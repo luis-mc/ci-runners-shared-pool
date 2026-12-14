@@ -37,7 +37,7 @@ const reviewPath = (id: number) => `/api/v1/repositories/${id}/pool-review`;
 /** The answers the Review keeps; `hosted` is the LOOK370 third answer of a kept runner to add. */
 type Choices = PoolReview['choices'] & { hosted?: Record<string, boolean> };
 type Answer = 'add' | 'hosted' | 'wait';
-type Decision = Extract<ReviewItem, { kind: 'add_kept' | 'no_machine' | 'public_kept' }>;
+type Decision = Extract<ReviewItem, { kind: 'add_kept' | 'no_machine' | 'public_kept' | 'too_large' }>;
 
 const short = (full: string) => full.split('/').pop() ?? full;
 
@@ -58,7 +58,10 @@ function answerBody(it: Decision, a: Answer): Partial<Choices> {
 }
 
 const isDecision = (it: ReviewItem): it is Decision =>
-  it.kind === 'add_kept' || it.kind === 'no_machine' || it.kind === 'public_kept';
+  it.kind === 'add_kept' ||
+  it.kind === 'no_machine' ||
+  it.kind === 'public_kept' ||
+  it.kind === 'too_large';
 
 /** One row of the table: a system's jobs of one repository and where they run. */
 interface Line {
@@ -127,10 +130,18 @@ function linesOf(
         }
         case 'no_machine':
         case 'public_kept':
+        case 'too_large':
           l = (r.choices.ticked[it.id] ?? false)
-            ? hosted
+            ? it.kind === 'too_large'
+              ? { ...hosted, where: W.whereHostedSize(it.size) }
+              : hosted
             : {
-                where: it.kind === 'no_machine' ? W.whereNoMachine(os) : W.wherePublic,
+                where:
+                  it.kind === 'no_machine'
+                    ? W.whereNoMachine(os)
+                    : it.kind === 'too_large'
+                      ? W.whereTooLarge(it.size, it.largest)
+                      : W.wherePublic,
                 kind: 'waiting',
                 word: W.state.waits,
                 onPool: false,
@@ -293,16 +304,30 @@ export function PoolOnReview({
                           )
                         : it.kind === 'no_machine'
                           ? W.answerNoMachine(it.os)
-                          : W.answerPublic;
+                          : it.kind === 'too_large'
+                            ? W.answerTooLarge(it.size)
+                            : W.answerPublic;
+                    // D648: no machine runs the system: Add a machine for it. D649: too large: Open Machines.
+                    const way =
+                      it.kind === 'no_machine' ? (
+                        <LinkButton to={`/pool/machines/add?os=${it.os}`}>{W.addMachine}</LinkButton>
+                      ) : it.kind === 'too_large' ? (
+                        <LinkButton to="/pool/machines">{W.openMachines}</LinkButton>
+                      ) : null;
                     return (
                       <Stack key={`${r.repository_id}:${it.id}`} gap="tight">
                         <ChoiceField
-                          label={W.answerLabel(it.os, short(r.full_name), it.jobs)}
+                          label={
+                            it.kind === 'too_large'
+                              ? W.answerLabelSize(it.os, it.size, short(r.full_name), it.jobs)
+                              : W.answerLabel(it.os, short(r.full_name), it.jobs)
+                          }
                           help={help}
                           value={a}
                           choices={choices}
                           onChange={(v) => answer(r.repository_id, answerBody(it, v as Answer))}
                         />
+                        {way}
                         {it.kind === 'add_kept' && a === 'add' && it.machines.length > 1 ? (
                           <SelectField
                             label={W.machineName}

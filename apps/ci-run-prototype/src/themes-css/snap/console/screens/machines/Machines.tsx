@@ -1,5 +1,5 @@
 // Machines (web-console 4.4, R5.22): list, detail, budget, slots, drain, resume, remove.
-import { BUDGET_WORDS } from '../budgetWords';
+import { BUDGET_WORDS, budgetInUnits, budgetText, budgetTotals, shareOf } from '../budgetWords';
 import { HelpTerm } from '../help/HelpTerm';
 import {
   Button,
@@ -31,7 +31,7 @@ import {
   Text,
   TextLink,
   formatPast,
-  formatPercent,
+
   formatSize,
   type Column,
   useMachineCardForm,
@@ -67,7 +67,10 @@ import { CAPS, HOOK_WAIT_MAX, PauseControls } from './MachineLimits';
 import { MachineRunners } from '../runners/MachineRunners';
 import { MachineReady } from './MachineReady';
 import { PolicyStatus, takingState } from './MachinePolicy';
-import { MIN_CPUS, MIN_GIB, gib, cpuWord } from './PoolSize';
+import { cpuWord } from './PoolSize';
+import { modelGet, type MachineJobsModel } from '../runnermodel/api';
+import { jobsModelPath } from '../runnermodel/MachineJobsPane';
+import { MODEL_WORDS } from '../runnermodel/words';
 import { RecoverySection } from './Recovery';
 
 type Machine = Schemas['Machine'];
@@ -183,9 +186,8 @@ export function MachinesList({ more }: { more?: ReactNode } = {}) {
     { id: 'pool', header: 'Pool', cell: (m) => poolText(m) },
     {
       id: 'budget',
-      header: 'Load budget',
-      cell: (m) =>
-        `${m.settings.budget_memory_pct}% memory, ${m.settings.budget_cpu_pct}% CPU`,
+      header: BUDGET_WORDS.name,
+      cell: (m) => budgetText(m, true),
     },
     {
       id: 'state',
@@ -199,7 +201,7 @@ export function MachinesList({ more }: { more?: ReactNode } = {}) {
           return (
             <Stack gap="tight">
               <Status kind={u.kind} word={capital(u.word)} />
-              {over ? <Status kind="failed" word="over its load budget" /> : null}
+              {over ? <Status kind="failed" word="over its CI budget" /> : null}
             </Stack>
           );
         }
@@ -458,8 +460,11 @@ export function MachineBody({
     target?.scrollIntoView?.({ block: 'center' });
   }, [hash]);
 
-  const [mem, setMem] = useState(m.settings.budget_memory_pct);
-  const [cpu, setCpu] = useState(m.settings.budget_cpu_pct);
+  // LOOK372 (D646): the CI budget is edited in CPUs and GB of this machine, never a percent.
+  const total = budgetTotals(m);
+  const savedUnits = budgetInUnits(m);
+  const [gbB, setGbB] = useState(savedUnits.gb);
+  const [cpuB, setCpuB] = useState(savedUnits.cpus);
   const [slots, setSlots] = useState(m.settings.job_slots);
   const [drain, setDrain] = useState(m.settings.drain_timeout_minutes);
   const [allowed, setAllowed] = useState<string[]>(m.settings.allowed_backends);
@@ -487,8 +492,8 @@ export function MachineBody({
   const [saved, setSaved] = useState(false);
   const hint = useBudgetHint(m);
   const settingsChanges =
-    (mem !== m.settings.budget_memory_pct ? 1 : 0) +
-    (cpu !== m.settings.budget_cpu_pct ? 1 : 0) +
+    (gbB !== savedUnits.gb ? 1 : 0) +
+    (cpuB !== savedUnits.cpus ? 1 : 0) +
     (slots !== m.settings.job_slots ? 1 : 0) +
     (drain !== m.settings.drain_timeout_minutes ? 1 : 0) +
     (!floorOff && floor !== floorSaved ? 1 : 0) +
@@ -502,8 +507,9 @@ export function MachineBody({
   const changeCount = settingsChanges;
   const body = useMemo(
     () => ({
-      budget_memory_pct: mem,
-      budget_cpu_pct: cpu,
+      budget_memory_pct:
+        gbB !== savedUnits.gb ? shareOf(gbB, total.gb) : m.settings.budget_memory_pct,
+      budget_cpu_pct: cpuB !== savedUnits.cpus ? shareOf(cpuB, total.cpus) : m.settings.budget_cpu_pct,
       job_slots: slots,
       drain_timeout_minutes: drain,
       allowed_backends: allowed as Schemas['BackendName'][],
@@ -517,7 +523,7 @@ export function MachineBody({
         ? { cpu_cap_pct: cap as Schemas['CpuCapPct'] }
         : {}),
     }),
-    [mem, cpu, slots, drain, allowed, floor, floorOff, floorSaved, mode, modeSaved, battery, batterySaved, hook, hookSaved, cap, capSaved, capUnsupported],
+    [gbB, cpuB, savedUnits.gb, savedUnits.cpus, total.gb, total.cpus, m.settings.budget_memory_pct, m.settings.budget_cpu_pct, slots, drain, allowed, floor, floorOff, floorSaved, mode, modeSaved, battery, batterySaved, hook, hookSaved, cap, capSaved, capUnsupported],
   );
 
   const saveAsk = useQuestion(
@@ -535,10 +541,10 @@ export function MachineBody({
   );
   const save = useCommand(async () => {
     const problems: string[] = [];
-    if (mem < 1 || mem > 100)
-      problems.push(`${BUDGET_WORDS.memory.label} must be from 1% to 100%.`);
-    if (cpu < 1 || cpu > 100)
-      problems.push(`${BUDGET_WORDS.cpu.label} must be from 1% to 100%.`);
+    if (gbB < 1 || gbB > total.gb)
+      problems.push(BUDGET_WORDS.memory.range(total.gb));
+    if (cpuB < 1 || cpuB > total.cpus)
+      problems.push(BUDGET_WORDS.cpu.range(total.cpus));
     if (slots < 1) problems.push(`${BUDGET_WORDS.slots.label} must be at least 1.`);
     if (!floorOff && (floor < 1 || floor > 2000))
       problems.push('Free disk to keep must be from 1 GB to 2000 GB.');
@@ -605,15 +611,15 @@ export function MachineBody({
             { name: 'State', value: <Status kind={state.kind} word={state.word} /> },
             { name: 'Last seen', value: formatPast(m.last_seen_at) },
             {
-              name: 'Load budget',
-              value: `memory ${formatPercent(m.settings.budget_memory_pct)}, CPU ${formatPercent(m.settings.budget_cpu_pct)}`,
-              help: <HelpTerm term="budget" label="Load budget" />,
+              name: BUDGET_WORDS.name,
+              value: budgetText(m),
+              help: <HelpTerm term="budget" label={BUDGET_WORDS.name} />,
             },
             ...(f?.cpu_model
               ? [{ name: 'CPU', value: `${f.cpu_model}, ${f.cores ?? '?'} cores` }]
               : []),
             ...(f?.memory_bytes
-              ? [{ name: 'Memory', value: formatSize(f.memory_bytes) }]
+              ? [{ name: 'Memory', value: `${budgetTotals(m).gb} GB` }]
               : []),
             ...(f?.agent_version ? [{ name: 'Agent', value: f.agent_version }] : []),
           ]}
@@ -676,28 +682,29 @@ export function MachineBody({
             <PauseControls m={m} onChanged={onChanged} />
           </Stack>
         </Section>
-        <Section title="Budget and slots">
+        <Section title={BUDGET_WORDS.section}>
           <Stack>
+            <Text>{BUDGET_WORDS.sentence(cpuB, total.cpus, gbB, total.gb)}</Text>
             <FieldGrid>
               <NumberField
-                label={BUDGET_WORDS.memory.label}
-                help={withHint(BUDGET_WORDS.memory.help, hint.memory)}
-                value={mem}
-                unit="%"
+                label={BUDGET_WORDS.cpu.label}
+                help={withHint(BUDGET_WORDS.cpu.help(total.cpus), hint.cpu)}
+                value={cpuB}
+                unit={BUDGET_WORDS.cpu.unit(total.cpus)}
                 min={1}
-                max={100}
-                changed={mem !== m.settings.budget_memory_pct}
-                onChange={setMem}
+                max={total.cpus}
+                changed={cpuB !== savedUnits.cpus}
+                onChange={setCpuB}
               />
               <NumberField
-                label={BUDGET_WORDS.cpu.label}
-                help={withHint(BUDGET_WORDS.cpu.help, hint.cpu)}
-                value={cpu}
-                unit="%"
+                label={BUDGET_WORDS.memory.label}
+                help={withHint(BUDGET_WORDS.memory.help(total.gb), hint.memory)}
+                value={gbB}
+                unit={BUDGET_WORDS.memory.unit(total.gb)}
                 min={1}
-                max={100}
-                changed={cpu !== m.settings.budget_cpu_pct}
-                onChange={setCpu}
+                max={total.gb}
+                changed={gbB !== savedUnits.gb}
+                onChange={setGbB}
               />
               <NumberField
                 label={BUDGET_WORDS.slots.label}
@@ -754,7 +761,7 @@ export function MachineBody({
               help={
                 capUnsupported
                   ? 'Not supported on macOS yet. The runners use all the CPU.'
-                  : 'The most CPU the runner processes may use. The load budget stays as it is.'
+                  : 'The most CPU the runner processes may use. The CI budget stays as it is.'
               }
               value={String(cap)}
               choices={CAPS.map((c) => ({
@@ -774,7 +781,7 @@ export function MachineBody({
             {m.backends.length > 0 ? (
               <Stack gap="tight">
                 <Text>
-                  <b>Runners live as</b>
+                  <b>Jobs may run in</b>
                 </Text>
                 {untickedUsable.length > 0 ? (
                   <Message
@@ -789,13 +796,13 @@ export function MachineBody({
                       </Button>
                     }
                   >
-                    {`${untickedUsable.map((b) => b.name).join(', ')} ${untickedUsable.length === 1 ? 'is' : 'are'} installed and works on this machine, but is not turned on. Tick it and press Save so this machine can run its runners.`}
+                    {`${untickedUsable.map((b) => b.name).join(', ')} ${untickedUsable.length === 1 ? 'is' : 'are'} installed and works on this machine, but is not turned on. Tick it and press Save so this machine can run its jobs.`}
                   </Message>
                 ) : null}
                 {m.backends.map((b) => (
                   <CheckRow
                     key={b.name}
-                    label={b.name}
+                    label={BACKEND_WORD[b.name] ?? b.name}
                     checked={allowed.includes(b.name)}
                     changed={
                       allowed.includes(b.name) !==
@@ -843,8 +850,8 @@ export function MachineBody({
       changes={changeCount}
       onSave={() => void save.run()}
       onCancel={() => {
-        setMem(m.settings.budget_memory_pct);
-        setCpu(m.settings.budget_cpu_pct);
+        setGbB(savedUnits.gb);
+        setCpuB(savedUnits.cpus);
         setSlots(m.settings.job_slots);
         setDrain(m.settings.drain_timeout_minutes);
         setFloor(floorSaved);
@@ -1012,44 +1019,43 @@ const MODE_HELP: Record<string, string> = {
   paused: 'Takes no new job. The jobs that run finish.',
 };
 
+/** LOOK372 (D651): where jobs run on the machine, in plain words (the backend name is the controller's). */
+const BACKEND_WORD: Record<string, string> = {
+  docker: 'Docker: fresh containers for Linux jobs',
+  podman: 'Podman: fresh containers for Linux jobs',
+  nerdctl: 'nerdctl: fresh containers for Linux jobs',
+  persistent: 'The machine itself: kept runners',
+  tart: 'Tart VMs: kept macOS runners',
+};
+
 const withHint = (help: string, hint: string | undefined) =>
   hint ? `${help} ${hint}` : help;
 
 /**
- * The recommendation of the former Pool size pane, as a hint on the budget fields (LOOK334, D563): the half of the free
- * room the controller computes, as a share of the memory and of the CPUs of the PC.
+ * LOOK372 (D646): the hint on the CI budget fields is the machine's own recommendation, in CPUs and GB, the same one the
+ * Jobs on this machine pane shows (measured, or still measuring).
  */
 function useBudgetHint(m: Machine): { memory?: string; cpu?: string } {
   const client = useClient();
   const [hint, setHint] = useState<{ memory?: string; cpu?: string }>({});
   useEffect(() => {
     let on = true;
-    void unwrap(
-      client.POST('/api/v1/machines/{machineId}/pool-size-check', {
-        params: { path: { machineId: m.id } },
-        body: {
-          pool_memory_gib: MIN_GIB,
-          pool_cpus: MIN_CPUS,
-        },
-      }),
-    )
-      .then((c) => {
-        const r = c.known ? c.recommended_half : undefined;
-        if (!on || !r) return;
-        const pct = c.total_gib ? Math.round((r.memory_gib / c.total_gib) * 100) : undefined;
-        const cores = m.facts?.cores;
-        const cpct = cores ? Math.round((r.cpus / cores) * 100) : undefined;
-        const next: { memory?: string; cpu?: string } = {
-          memory: `Recommended: ${pct !== undefined ? `${pct}% ` : ''}(about ${gib(r.memory_gib)}, ${cpuWord(r.cpus)}).`,
-        };
-        if (cpct !== undefined)
-          next.cpu = `Recommended: ${cpct}% (about ${cpuWord(r.cpus)}).`;
-        setHint(next);
+    void modelGet<MachineJobsModel>(client, jobsModelPath(m.id))
+      .then((j) => {
+        if (!on) return;
+        const r = j.budget.recommended;
+        if (j.budget.basis === 'measured' && r)
+          setHint({
+            memory: BUDGET_WORDS.recommended(`${r.memory_gb} GB`),
+            cpu: BUDGET_WORDS.recommended(cpuWord(r.cpus)),
+          });
+        else
+          setHint({ cpu: MODEL_WORDS.budgetMeasuring(j.budget.hours_left ?? 24) });
       })
       .catch(() => undefined);
     return () => {
       on = false;
     };
-  }, [client, m.id, m.facts?.cores]);
+  }, [client, m.id]);
   return hint;
 }

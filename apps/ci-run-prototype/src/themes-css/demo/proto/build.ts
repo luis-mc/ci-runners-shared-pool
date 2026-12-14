@@ -430,6 +430,11 @@ export function machineLoad(m: MachineDef, t: number): Schemas['Load'] {
   });
 }
 
+/** LOOK372 (D646): a CI budget saved from the machine page (shares of the machine), kept for this page. */
+export const BUDGET_SAVED = new Map<string, { cpu: number; memory: number }>();
+export const cpuBudgetOf = (m: MachineDef) => BUDGET_SAVED.get(m.id)?.cpu ?? m.cpuBudget;
+export const memoryBudgetOf = (m: MachineDef) => BUDGET_SAVED.get(m.id)?.memory ?? m.memoryBudget;
+
 export function apiMachine(
   m: MachineDef,
   t: number,
@@ -466,6 +471,10 @@ export function apiMachine(
         ? { taking_jobs: false, reason: 'stopped' }
         : { taking_jobs: true },
     is_controller: m.id === 'gameroompc',
+    // LOOK372 (D650): a Windows machine with Docker in WSL2 runs Linux containers.
+    ...(m.os === 'windows' && m.runners.some((r) => r.backend === 'container')
+      ? { container_os: 'linux' as const }
+      : {}),
     backends: backends.map((b) => ({
       name: b,
       present: true,
@@ -474,8 +483,8 @@ export function apiMachine(
       version: '1',
     })),
     settings: {
-      budget_memory_pct: m.memoryBudget,
-      budget_cpu_pct: m.cpuBudget,
+      budget_memory_pct: memoryBudgetOf(m),
+      budget_cpu_pct: cpuBudgetOf(m),
       job_slots: m.slots,
       light_slots: Math.max(1, Math.floor(m.slots / 3)),
       heavy_slots: Math.max(1, Math.floor(m.slots / 3)),

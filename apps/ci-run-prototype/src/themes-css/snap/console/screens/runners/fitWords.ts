@@ -1,15 +1,8 @@
 // LOOK365 (owner, 14 Dec): the words of the runner count on Add runners. They go in content.md, "Add runners count words".
-import type { Kind } from './kinds';
+// LOOK372 (D651): only kept runners are added; the old "Most at once" ceiling of one-job containers is gone.
 
-export const FIT_LABEL: Record<Kind, string> = {
-  persistent: 'Runners to add',
-  ephemeral: 'Most at once',
-};
-export const FIT_HELP: Partial<Record<Kind, string>> = {
-  persistent: 'Each runner runs one job at a time.',
-  ephemeral:
-    'The pool makes a fresh container for each job, up to this many at the same time.',
-};
+export const FIT_LABEL = 'Runners to add';
+export const FIT_HELP = 'Each kept runner runs one job at a time.';
 export const FIT_MEASURING = '(estimate until 24 h of measurements)';
 export const FIT_UNKNOWN = 'Room not known yet.';
 export const FIT_FREES = {
@@ -27,7 +20,7 @@ export const FIT_SHORT = {
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 const num = (n: number) => String(Math.round(n * 10) / 10);
 
-/** "Room for 3 more medium runners on GameRoomPC (2 GiB and 0.5 CPUs each). Recommended: 2, up to 3 jobs ...". */
+/** "Room for 3 more medium runners on GameRoomPC (8 GB and 4 CPUs each). Recommended: 2, up to 3 jobs ...". */
 export function roomLine(
   room: number,
   size: string,
@@ -39,7 +32,7 @@ export function roomLine(
   const reason = rec.reason.replace(/\.$/, '');
   return (
     `Room for ${room} more ${size} ${plural(room, 'runner', 'runners')} on ${machine} ` +
-    `(${num(need.memory_gib)} GiB and ${num(need.cpus)} ${plural(need.cpus, 'CPU', 'CPUs')} each). ` +
+    `(${num(need.memory_gib)} GB and ${num(need.cpus)} ${plural(need.cpus, 'CPU', 'CPUs')} each). ` +
     `Recommended: ${rec.count} \u2014 ${reason}.` +
     (measuring ? ` ${FIT_MEASURING}` : '')
   );

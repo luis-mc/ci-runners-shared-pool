@@ -1587,18 +1587,26 @@ The Service section of the machine page, the Restart the service wizard of an ag
 | Field note, a saved value above 2 | Saved as {n} minutes. The hook cuts the wait to 2. Set 2 or less and press Save. |
 | Doctor fix | On the machine page set Longest wait for a slot to 2 minutes or less. (The Open button goes to the field.) |
 
-## Budget and slot words (CRSP500)
+## Budget and slot words (CRSP500, LOOK372)
 
-The fields Memory budget, CPU budget, Job slots and Longest wait for a slot, on the machine page (section Budget and slots) and, for the first three, on Settings, Budgets. One source in the code (`apps/controller-console/src/screens/budgetWords.ts`), so both screens say the same. Each field has one plain help line: what it limits and what happens at the limit. Built from the shared NumberField part (its `anchorId` keeps the Doctor deep link `#gate-max-wait` on the field's own box, so the field stays in the grid).
+The fields CPUs for jobs, Memory for jobs, Job slots and Longest wait for a slot, on the machine page (section CI budget and slots). One source in the code (`screens/budgetWords.ts`), so every screen says the same. LOOK372 (owner D646): a machine's CI budget shows and is edited in CPUs and GB of that machine, never as a percent, everywhere it shows (machine page, Machines list, Add a machine Done, machine facts, load meters). Settings, Budgets and Machines, Default settings no longer offer a budget share for every machine. Each field has one plain help line: what it limits and what happens at the limit. Built from the shared NumberField part.
 
 | Where | Words |
 |---|---|
-| Memory budget, help | The share of memory that jobs may use. At the limit, new jobs wait. |
-| CPU budget, help | The share of processor time that jobs may use. At the limit, new jobs wait. |
+| Name of the setting | CI budget |
+| Section title | CI budget and slots |
+| The budget, one line | Jobs may use {c} of {C} CPUs and {g} of {G} GB |
+| The budget, list cell | {c} of {C} CPUs, {g} of {G} GB |
+| CPUs for jobs, help | How many of the {C} CPUs of this machine jobs may use. At the limit, new jobs wait. (unit "of {C} CPUs") |
+| Memory for jobs, help | How many of the {G} GB of this machine jobs may use. At the limit, new jobs wait. (unit "of {G} GB") |
+| Recommendation on the fields | Recommended: {n} CPUs. · Recommended: {g} GB. (the machine's measured recommendation; while measuring, the measuring line of the Jobs on this machine pane) |
+| New machines (Settings, Budgets) | A new machine's CI budget is set on its own page, in CPUs and GB. Until crsp has measured the machine's own use for 24 hours, new jobs keep to 2 CPUs and 4 GB. |
+| Load meters | {g} GB in use; CI budget {b} of {G} GB · {c} CPUs in use; CI budget {b} of {C} CPUs |
 | Job slots, help | How many jobs run at once. When every slot is busy, new jobs wait. |
 | Longest wait for a slot, label | Longest wait for a slot (the unit shows as "2 min") |
 | Longest wait for a slot, help | The longest a job waits for a free slot, in minutes. Never more than 2. |
-| Mistakes on Save | Memory budget must be from 1% to 100%. CPU budget must be from 1% to 100%. Job slots must be at least 1. Longest wait for a slot must be from 1 to 2 minutes. |
+| Mistakes on Save | CPUs for jobs must be from 1 to {C}. Memory for jobs must be from 1 to {G} GB. Job slots must be at least 1. Longest wait for a slot must be from 1 to 2 minutes. |
+| Retired words | Load budget · Memory budget · CPU budget · Budget the pool may use · any budget as "{n}% memory, {n}% CPU" |
 
 ## Pool size, the tick beside Save (CRSP500)
 
@@ -3334,3 +3342,22 @@ Prototype only. The words live in `screens/runnermodel/words.ts` (`MODEL_WORDS`)
 | Remove a machine, lines | Running jobs finish first. A running job is never cut. · Its runners, images, caches, settings and key go. |
 | Drain a runner (page text) | Drain lets its job finish, then stops. |
 | Removed words | Disk used (Machines list) · Over budget · Hosted minutes this month |
+
+## Runner model words (LOOK368, LOOK372)
+
+The words of the runner model (owner D87 to D100, D646 to D652): Linux jobs run in a fresh container each time; Windows and macOS jobs run on a kept runner, cleaned between jobs. There is no runner Type question anywhere. One source in the code (`screens/runnermodel/words.ts`).
+
+| Where | Words |
+|---|---|
+| Sizes (D647) | Small (2 CPUs, 4 GB) · Medium (4 CPUs, 8 GB) · Large (8 CPUs, 16 GB) |
+| Machines list, columns (D651) | Jobs it runs · CI budget |
+| Machines list, one system | Linux: fresh containers · Windows: {n} kept runners · macOS: no kept runner yet |
+| Runner kind (runner page "Runs as", job facts, Pool map) | Kept runner · Fresh container; job facts: kept runner, cleaned between jobs · fresh container for every job |
+| Machine settings, where jobs may run | Docker: fresh containers for Linux jobs · The machine itself: kept runners · Tart VMs: kept macOS runners |
+| Add runners count | Runners to add; help: Each kept runner runs one job at a time. Room line: Room for {n} more {size} runners on {machine} ({g} GB and {c} CPUs each). |
+| Add a machine, Windows with Docker in WSL2 (D650) | Question unchanged: Run Linux jobs in fresh containers on this machine? (recommended). Help: Docker runs in WSL2 here. Linux jobs run in its containers; Windows jobs keep running on Windows itself. Choices: Yes, a fresh container for each job · No, this machine runs only Windows jobs |
+| Review, no machine of the system (D648) | No machine runs {system}. Recommended: GitHub-hosted, as today. GitHub bills the minutes to the owner. Or add a {system} machine; until then the jobs wait. Choices GitHub-hosted (preselected) · Wait; link Add a machine (opens Add a machine with that system picked) |
+| Review, too large (D649) | Label: {system} jobs of {repo}, size {size} ({n} jobs). Help: Size {size} needs {c} CPUs and {g} GB, more than any machine's CI budget. Recommended: GitHub-hosted, as today. Or raise a budget, or add a bigger machine, in Machines. Choices GitHub-hosted (preselected) · Wait; link Open Machines. Table: GitHub-hosted, as today (size {size}) · Size {size} is larger than every CI budget (largest: {c} CPUs and {g} GB on {machine}) |
+| Job waits, too large (D649) | Size {size} ({c} CPUs, {g} GB) does not fit any machine's CI budget: the largest takes {size}. Raise a machine's budget or add a bigger machine, or run it on GitHub-hosted. Buttons Open Machines · Run it on GitHub-hosted |
+| Help, How jobs run, and sizes | Title "How jobs run, and sizes"; sections How jobs run · Sizes · Fresh containers and kept runners. Term "How jobs run" replaces "Runner type". |
+| Retired words (D651) | Runner type · Persistent · Ephemeral · Most at once · Most ephemeral runners at once · one-job · Runners live as · the Machines list Type filter (Docker containers, Tart VMs, Host runners, Other virtual machines) |

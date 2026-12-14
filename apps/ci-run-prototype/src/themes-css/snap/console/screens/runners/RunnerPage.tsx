@@ -433,7 +433,7 @@ function RunnerBody({
       <Section title="Runner">
         <FactGrid
           items={[
-            { name: 'Type', value: KIND_NAMES[r.kind] },
+            { name: 'Runs as', value: KIND_NAMES[r.kind] },
             { name: 'State', value: stateWord(r.state) },
             {
               name: 'Machine',

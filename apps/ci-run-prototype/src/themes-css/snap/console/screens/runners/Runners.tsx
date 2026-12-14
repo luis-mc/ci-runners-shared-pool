@@ -362,7 +362,8 @@ export function RunnersList() {
     }
   });
 
-  // CRSP767 (prototype `runnerColumns`): the list is Status, Runner, Machine, Type, System, Size.
+  // CRSP767 (prototype `runnerColumns`): the list is Status, Runner, Machine, System, Size. LOOK372 (D651): no Type
+  // column: every runner listed is a kept runner (Linux jobs in fresh containers are no runners).
   // LOOK326, LOOK327 (owner): no Running, Jobs today, CPU or Memory column and no busy or idle; Setup is about managing the pool, not what runs. No press sits on a list row; the fixes sit on the rows of the Issues tab, the rest on the runner page.
   const listColumns: Column<Runner>[] = [
     {
@@ -392,18 +393,6 @@ export function RunnersList() {
       cell: (r) => <MachineLink id={r.machine_id} name={r.machine_name} />,
       sort: (r) => r.machine_name,
       line: 2,
-    },
-    {
-      id: 'iso',
-      header: 'Type',
-      // UX-61: the tag is the isolation word; the long text (a persistent runner keeps its state) is the hover text.
-      cell: (r) => (
-        <span title={isolationText(r)}>
-          <Tag>{typeTag(r)}</Tag>
-        </span>
-      ),
-      sort: (r) => r.isolation,
-      secondary: true,
     },
     {
       id: 'system',

@@ -1,6 +1,7 @@
 // LOOK177: "Machine facts", folded: one grid of everything the machine reports. A fact it does not report shows `*`,
 // and one footnote says why (Windows does not report some of them). Q-M2: one row, Uptime (7 days), links to Setup,
 // where the history is.
+import { BUDGET_WORDS, budgetText, budgetTotals } from '../../budgetWords';
 import { machinePath } from '../../crsp/common/paths';
 import {
   FACT_UNKNOWN,
@@ -65,8 +66,8 @@ export function factsOf(
       ),
     },
     {
-      name: 'Budget the pool may use',
-      value: `${m.settings.budget_memory_pct}% memory, ${m.settings.budget_cpu_pct}% CPU`,
+      name: BUDGET_WORDS.name,
+      value: budgetText(m),
     },
     {
       name: 'Uptime',
@@ -294,13 +295,17 @@ export function MachineFacts({ m, health }: { m: Machine; health: Health | undef
   );
 }
 
-/** The names of the short list of the Setup machine page (LOOK334): what the machine is, not what it does now. */
+/**
+ * The names of the short list of the Setup machine page (LOOK334): what the machine is, not what it does now. LOOK372:
+ * no "Runners live as" (the Jobs on this machine pane says how each system runs), and CPUs and Memory in the same units
+ * as the CI budget (D646).
+ */
 const SHORT_FACTS = [
   'Status',
   'System',
   'Hardware',
+  'CPUs',
   'Memory',
-  'Runners live as',
   'Agent',
   'Controller',
   'Runner app',
@@ -315,11 +320,12 @@ export function MachineFactsShort({ m, health }: { m: Machine; health: Health | 
   const items = factsOf(m, health, null)
     .filter((f) => (SHORT_FACTS as readonly string[]).includes(f.name))
     .filter((f) => f.value !== FACT_UNKNOWN);
-  const bytes = m.facts?.memory_bytes;
-  if (bytes) {
+  const total = budgetTotals(m);
+  if (total.gb > 0) {
     const at = items.findIndex((f) => f.name === 'Hardware');
-    items.splice(at < 0 ? 2 : at + 1, 0, { name: 'Memory', value: formatSize(bytes) });
+    items.splice(at < 0 ? 2 : at + 1, 0, { name: 'Memory', value: `${total.gb} GB` });
   }
+  if (total.cpus > 0) items.push({ name: 'CPUs', value: String(total.cpus) });
   const order = SHORT_FACTS as readonly string[];
   items.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
   return (

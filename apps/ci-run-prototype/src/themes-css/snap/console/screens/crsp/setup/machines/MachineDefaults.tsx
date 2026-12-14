@@ -1,8 +1,9 @@
 // CRSP767 (prototype `pool11.DefaultSettings`, D306): Setup > Machines > Default settings. One row per setting every
 // machine has a default for: the default (a select that saves at once), how many machines already have it, and Apply to
 // all machines, which asks first when some machines differ. A machine keeps its own value until the default is applied.
-// The defaults are the pool's (`settings/pool`: CPU budget, Memory budget, Keep free on disk); applying one is a change of
-// each machine (`PATCH machines/{id}`). "Clean the workspace" has no setting in the controller yet: the row says so.
+// The defaults are the pool's (`settings/pool`: Keep free on disk); applying one is a change of each machine
+// (`PATCH machines/{id}`). LOOK372 (D646): no CPU or memory budget row: a budget is CPUs and GB of one machine, set on
+// its own page, so a share for every machine is not offered. "Clean the workspace" has no setting in the controller yet: the row says so.
 import {
   CheckRow,
   Dialog,
@@ -29,7 +30,7 @@ interface Choice {
 }
 
 interface DefaultDef {
-  key: 'cpu' | 'mem' | 'free' | 'clean';
+  key: 'free' | 'clean';
   name: string;
   help: string;
   choices: readonly Choice[];
@@ -45,33 +46,12 @@ interface DefaultDef {
   notBuilt?: boolean;
 }
 
-const pct = (n: number): Choice => ({ value: String(n), label: `${n}%` });
 const gb = (n: number): Choice => ({
   value: String(n),
   label: n === 0 ? 'Not set' : `${n} GB`,
 });
 
 export const DEFAULT_DEFS: readonly DefaultDef[] = [
-  {
-    key: 'cpu',
-    name: 'CPU budget',
-    help: 'The share of the CPU the jobs may use before crsp stops giving the machine new jobs.',
-    choices: [50, 60, 70, 80].map(pct),
-    defaultOf: (p) => String(p.budget_cpu_pct),
-    ownOf: (m) => String(m.settings.budget_cpu_pct),
-    poolBody: (p, v) => ({ ...p, budget_cpu_pct: Number(v) }),
-    machineBody: (v) => ({ budget_cpu_pct: Number(v) }),
-  },
-  {
-    key: 'mem',
-    name: 'Memory budget',
-    help: 'The share of the memory the jobs may use before crsp stops giving the machine new jobs.',
-    choices: [75, 85, 90].map(pct),
-    defaultOf: (p) => String(p.budget_memory_pct),
-    ownOf: (m) => String(m.settings.budget_memory_pct),
-    poolBody: (p, v) => ({ ...p, budget_memory_pct: Number(v) }),
-    machineBody: (v) => ({ budget_memory_pct: Number(v) }),
-  },
   {
     key: 'free',
     name: 'Keep free on disk',
@@ -103,13 +83,13 @@ function choicesWith(d: DefaultDef, values: readonly string[]): Choice[] {
   const out = [...d.choices];
   for (const v of values)
     if (!out.some((c) => c.value === v))
-      out.push(d.key === 'free' ? gb(Number(v)) : pct(Number(v)));
+      out.push(gb(Number(v)));
   return out.sort((a, b) => Number(a.value) - Number(b.value) || 0);
 }
 
 const labelOf = (d: DefaultDef, v: string): string =>
   d.choices.find((c) => c.value === v)?.label ??
-  (d.key === 'free' ? gb(Number(v)).label : `${v}%`);
+  (d.key === 'free' ? gb(Number(v)).label : v);
 
 /** A machine takes no "not set" floor: applying a default that is not set has nothing to write. */
 const nothingToApply = (d: DefaultDef, pool: Pool): boolean =>

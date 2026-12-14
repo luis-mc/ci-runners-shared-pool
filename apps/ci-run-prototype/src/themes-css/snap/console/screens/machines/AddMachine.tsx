@@ -3,6 +3,7 @@
 // server: a stored join code that is still waiting with no live wait here reads Paused (UX-30).
 // When the controller's own PC is not in the pool, step 1 offers Add this PC first: one press, no system, code or
 // installer question; the controller's built-in agent joins by itself (CRSP496).
+import { budgetTotals } from '../budgetWords';
 import { MachineJoined, saveContainers } from '../runnermodel/MachineJoined';
 import { MODEL_WORDS } from '../runnermodel/words';
 import { ReadyDoor, needsEngine } from '../dependencies/ReadyDoor';
@@ -130,7 +131,10 @@ export function AddMachineWizard({ onDone }: Props) {
 
   const [phase, setPhase] = useState<WizardPhase>('loading');
   const [step, setStep] = useState(0);
-  const [os, setOs] = useState<OS>('linux');
+  // LOOK372 (D648): the Review's "Add a machine" for a system no machine runs opens with that system picked.
+  const [os, setOs] = useState<OS>(
+    () => (['linux', 'windows', 'macos'] as const).find((x) => x === params.get('os')) ?? 'linux',
+  );
   const [command, setCommand] = useState<string | undefined>(undefined);
   const [created, setCreated] = useState<
     { code: string; join: JoinCode; command: string } | undefined
@@ -189,7 +193,8 @@ export function AddMachineWizard({ onDone }: Props) {
         const pc = await unwrap(client.GET('/api/v1/this-pc')).catch(() => undefined);
         if (!on) return;
         setThisPc(pc);
-        if (pc?.can_add) {
+        // LOOK372 (D648): opened for a system (`?os=`), the wizard stays on another machine of that system.
+        if (pc?.can_add && !params.get('os')) {
           setTarget('this-pc');
           // The system of this PC, read from the browser that runs on it.
           const sys = navigator.userAgent;
@@ -707,8 +712,9 @@ export function AddMachineWizard({ onDone }: Props) {
                 { name: 'CPU', value: machine.facts?.cpu_model ?? 'not reported' },
                 {
                   name: 'Memory',
+                  // LOOK372 (D646): the same GB as the CI budget beside it.
                   value: machine.facts?.memory_bytes
-                    ? formatSize(machine.facts.memory_bytes)
+                    ? `${budgetTotals(machine).gb} GB`
                     : 'not reported',
                 },
                 {

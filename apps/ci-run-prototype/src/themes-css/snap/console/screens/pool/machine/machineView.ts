@@ -199,8 +199,8 @@ export function switchLine(
 }
 
 const KIND_WORDS: Record<Runner['kind'], string> = {
-  persistent: 'persistent',
-  ephemeral: 'one-job',
+  persistent: 'kept runner',
+  ephemeral: 'fresh container',
 };
 
 export interface RunnerLine {

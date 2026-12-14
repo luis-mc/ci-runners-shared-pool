@@ -29,6 +29,9 @@ function withoutContainers(m: MachineJobsModel): MachineJobsModel {
   };
 }
 
+/** A machine that runs Windows (or macOS) jobs itself and Linux jobs in Docker beside them: Docker in WSL2. */
+const wsl = (m: MachineJobsModel) => m.systems.some((s) => s.os === 'windows');
+
 export function MachineJoined({
   machineId,
   containers,
@@ -46,17 +49,21 @@ export function MachineJoined({
           <Stack>
             <SystemRows m={containers ? m : withoutContainers(m)} />
             {m.docker ? (
+              // D650: a Windows machine with Docker in WSL2 gets the same one-time question; its Windows jobs stay native.
               <ChoiceField
                 label={MODEL_WORDS.containersQuestion}
+                {...(wsl(m) ? { help: MODEL_WORDS.containersWslHelp } : {})}
                 value={containers ? 'yes' : 'no'}
                 onChange={(v) => onContainers(v === 'yes')}
                 choices={[
                   { value: 'yes', label: MODEL_WORDS.containersYes },
-                  {
-                    value: 'no',
-                    label: MODEL_WORDS.containersNo,
-                    description: MODEL_WORDS.containersNoHelp,
-                  },
+                  wsl(m)
+                    ? { value: 'no', label: MODEL_WORDS.containersWslNo }
+                    : {
+                        value: 'no',
+                        label: MODEL_WORDS.containersNo,
+                        description: MODEL_WORDS.containersNoHelp,
+                      },
                 ]}
               />
             ) : null}

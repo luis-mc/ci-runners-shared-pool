@@ -23,6 +23,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import type { Schemas } from '../../../../api/api';
 import { KIND_NAMES, OS_WORD } from '../../../runners/kinds';
+import { SIZE_WORD, type SizeName } from '../../../runnermodel/words';
 import { RunnerDetail, TEMP_LINE, type RunnerParts } from '../../../runners/RunnerPage';
 import { isolationText, runnerStatus } from '../../../runners/Runners';
 import { useRecommendations } from '../../common/model/seams';
@@ -86,10 +87,12 @@ function RunnerBodyView({
   const facts: FactItem[] = [
     { name: 'System', value: SYSTEM(r) },
     {
-      name: 'Type',
+      name: 'Runs as',
       value: KIND_NAMES[r.kind],
     },
-    ...(r.size_class ? [{ name: 'Size', value: r.size_class }] : []),
+    ...(r.size_class
+      ? [{ name: 'Size', value: SIZE_WORD[r.size_class as SizeName] ?? r.size_class }]
+      : []),
     { name: 'State', value: <Status kind={s.kind} word={s.word} /> },
   ];
   const setup: FactItem[] = [
@@ -176,5 +179,5 @@ function RunnerBodyView({
 }
 
 function PageTitle({ r }: { r: Runner }) {
-  return <PageHeader title={r.name} lead={`${SYSTEM(r)}, ${KIND_NAMES[r.kind]}.`} />;
+  return <PageHeader title={r.name} lead={`${SYSTEM(r)}, ${KIND_NAMES[r.kind].toLowerCase()}.`} />;
 }

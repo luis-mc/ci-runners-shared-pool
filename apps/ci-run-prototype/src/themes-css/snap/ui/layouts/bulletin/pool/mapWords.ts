@@ -22,7 +22,7 @@ export const MAP_WORDS = {
   ranFor: 'ran',
   slot: 'slot',
   free: 'free',
-  kind: { persistent: 'Persistent', ephemeral: 'Ephemeral' } as Record<string, string>,
+  kind: { persistent: 'Kept runner', ephemeral: 'Fresh container' } as Record<string, string>,
   offline: 'offline',
   machines: (n: number) => (n === 1 ? '1 machine' : `${n} machines`),
   os: { linux: 'Linux', windows: 'Windows', macos: 'macOS' } as Record<string, string>,
@@ -32,7 +32,7 @@ export const MAP_WORDS = {
       name: 'Machine',
       passes: 'the machine is online, taking jobs and of the job’s system',
     },
-    room: { name: 'Room', passes: 'the job fits the pool size, under the load budget' },
+    room: { name: 'Room', passes: 'the job fits the pool size, within the CI budget' },
     reservation: { name: 'Reservation', passes: 'no bigger job holds the room' },
     queue_order: {
       name: 'Queue order',

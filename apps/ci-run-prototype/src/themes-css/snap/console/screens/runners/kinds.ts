@@ -8,15 +8,15 @@ type OS = Schemas['OS'];
 type Machine = Schemas['Machine'];
 export type Kind = Schemas['RunnerKind'];
 
+/** LOOK372 (D651): the runner model's words: a kept runner (cleaned between jobs) or a fresh container per job. */
 export const KIND_NAMES: Record<Kind, string> = {
-  persistent: 'Persistent',
-  ephemeral: 'Ephemeral',
+  persistent: 'Kept runner',
+  ephemeral: 'Fresh container',
 };
 
 export const KIND_HELP: Record<Kind, string> = {
-  persistent: 'Keeps its tools and caches between jobs. Starts jobs faster.',
-  ephemeral:
-    'A fresh container for every job. Nothing carries over. Recommended for public repositories.',
+  persistent: 'Stays on the machine and is cleaned between jobs. Windows and macOS jobs run on kept runners.',
+  ephemeral: 'A fresh container for every job, then gone. Linux jobs run this way.',
 };
 
 export const OS_WORD: Record<OS, string> = {

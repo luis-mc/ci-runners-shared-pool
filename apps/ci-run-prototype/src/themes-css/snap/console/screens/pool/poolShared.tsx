@@ -1,4 +1,5 @@
 // The pool facts the Now area, the machine pages and the layout visuals read (LOOK176: moved out of the old Overview).
+import { budgetInUnits, budgetTotals } from '../budgetWords';
 import {
   Card,
   ExternalButton,
@@ -50,26 +51,25 @@ export function MachineLoadBars({
   const mem = m.load?.memory_pct;
   const cpu = m.load?.cpu_pct;
   const budget = m.settings;
+  // LOOK372 (D646): the load against the CI budget in GB and CPUs of the machine, never a percent.
+  const total = budgetTotals(m);
+  const ci = budgetInUnits(m);
+  const memGb = mem === undefined ? undefined : Math.round((mem / 100) * total.gb);
+  const cpus = cpu === undefined ? undefined : Math.round((cpu / 100) * total.cpus * 10) / 10;
   return (
     <MeterList>
       <LevelBar
         label="Memory"
-        value={mem ?? 0}
-        max={budget.budget_memory_pct}
-        text={
-          mem === undefined
-            ? 'not known'
-            : `${formatPercent(mem)} of ${formatPercent(budget.budget_memory_pct)}`
-        }
+        value={memGb ?? 0}
+        max={Math.max(1, ci.gb)}
+        text={memGb === undefined ? 'not known' : `${memGb} GB in use; CI budget ${ci.gb} of ${total.gb} GB`}
       />
       <LevelBar
         label="CPU"
-        value={cpu ?? 0}
-        max={budget.budget_cpu_pct}
+        value={cpus ?? 0}
+        max={Math.max(1, ci.cpus)}
         text={
-          cpu === undefined
-            ? 'not known'
-            : `${formatPercent(cpu)} of ${formatPercent(budget.budget_cpu_pct)}`
+          cpus === undefined ? 'not known' : `${cpus} CPUs in use; CI budget ${ci.cpus} of ${total.cpus} CPUs`
         }
       />
       <LevelBar

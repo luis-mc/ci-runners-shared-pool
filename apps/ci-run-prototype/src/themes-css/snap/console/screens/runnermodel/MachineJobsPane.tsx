@@ -22,9 +22,12 @@ import { HOW_LINE, HOW_LINE_NO_DOCKER, MODEL_WORDS } from './words';
 export const jobsModelPath = (machineId: string) =>
   `/api/v1/machines/${encodeURIComponent(machineId)}/jobs-model`;
 
-/** Whether the machine keeps runners of any system: only then does its page list runners (D89). */
+/**
+ * Whether the machine keeps runners: only then does its page list runners (D89). LOOK372: a system with no kept runner
+ * yet has its Add runners on its own line above, so an empty runners pane is not drawn.
+ */
 export const keepsRunners = (m: MachineJobsModel): boolean =>
-  m.systems.some((s) => s.how === 'kept');
+  m.systems.some((s) => s.how === 'kept' && (s.kept?.count ?? 0) > 0);
 
 export function useJobsModel(machineId: string) {
   const client = useClient();
@@ -75,7 +78,7 @@ export function budgetFacts(m: MachineJobsModel) {
       name: MODEL_WORDS.budgetName,
       value: (
         <Stack>
-          <Text>{MODEL_WORDS.budget(b.cpus, b.memory_gb)}</Text>
+          <Text>{MODEL_WORDS.budget(b.cpus, b.total_cpus, b.memory_gb, b.total_memory_gb)}</Text>
           <Text tone="muted">
             {b.basis === 'measured' && b.recommended
               ? MODEL_WORDS.budgetMeasured(b.recommended.cpus, b.recommended.memory_gb)

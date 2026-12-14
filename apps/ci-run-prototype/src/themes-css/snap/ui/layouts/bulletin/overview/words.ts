@@ -21,7 +21,7 @@ export const OVERVIEW_WORDS = {
   severity: { problem: 'Problem', 'needs-you': 'Needs you', note: 'Note' },
   nothingNeedsYou: 'Nothing needs you.',
   nothingWrong: 'Doctor found nothing.',
-  overBudget: 'over its load budget',
+  overBudget: 'over its CI budget',
   noMachine:
     'No machine is in the pool yet. Add a machine so jobs have somewhere to run.',
   addMachine: 'Add a machine',

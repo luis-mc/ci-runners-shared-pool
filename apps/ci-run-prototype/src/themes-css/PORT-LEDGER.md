@@ -192,3 +192,18 @@ Review switches: `?world=res23` shows the small pool (Linux server with Docker, 
 | Pool configuration | `/pool/configuration?world=res23` | New folded pane "Kept runners and warm pool": recycle after 100 jobs or 7 days, warm Windows 0, warm macOS 0, defaults on the right (D94, D95). | `PoolConfigurationPage.tsx`, new `runnermodel/KeptRunnersPane.tsx` | `GET/PUT /api/v1/settings/kept-runners` |
 
 Mock: `demo/proto/world.ts`, `demo/proto/runnerModel.ts`; `core.ts`, `repos.ts`, `runnerFit.ts` filter or size by the world. Outside `?world=res23` the old demo is unchanged except the screens above.
+
+## LOOK372 (14 Dec): the runner model everywhere (D646-D651)
+
+The runner model of LOOK368 now holds in every world (the full demo pool and `?world=res23`). Review switches: `?join=review-wsl` finishes Add a machine on GameRoomPC (Windows with Docker in WSL2, full pool only); `?wait=too_large` shows the too-large wait. Words: `snap/console/screens/runnermodel/words.ts`, `screens/budgetWords.ts`; content.md "Budget and slot words" and "Runner model words".
+
+| Screen | Route | What changed | Main target | API needed |
+| --- | --- | --- | --- | --- |
+| Machines list | `/pool/machines` | No Type filter; column Runners becomes "Jobs it runs" (Linux: fresh containers; Windows/macOS: n kept runners); new "CI budget" column "14 of 24 CPUs, 109 of 128 GB" (D646, D651). Default settings drop the CPU/Memory budget share rows. | `crsp/setup/machines/MachinesPage.tsx`, `MachineDefaults.tsx` | machine `facts.cores`, `facts.memory_bytes` |
+| Machine page | `/pool/machines/gameroompc` | Budget "Jobs may use 5 of 8 CPUs and 54 of 64 GB"; fields "CPUs for jobs" and "Memory for jobs" in units of the machine (saved as shares until the contract takes CPUs and GB) with the machine's measured recommendation; facts CPUs and Memory in the same GB; no "Runners live as"; the inline Add runners form is gone (Add runners opens the wizard); the runners pane shows only with kept runners. | `machines/Machines.tsx`, `pool/machine/MachineFacts.tsx`, `runners/MachineRunners.tsx`, `runnermodel/MachineJobsPane.tsx` | `PATCH /api/v1/machines/{id}` budget in CPUs and GB; jobs-model `budget.total_cpus`, `total_memory_gb` |
+| Add a machine | `/pool/machines/add?join=review-wsl`, `?os=macos` | D650: a Windows machine with Docker in WSL2 gets the container question with its own help; `?os=` opens on that system (D648 link). | `machines/AddMachine.tsx`, `runnermodel/MachineJoined.tsx` | none |
+| Turn on, Review | `/pool/repositories/change?to=on&repo=5&repo=6&world=res23` | D648: no machine of the system: GitHub-hosted preselected or Wait, link Add a machine. D649: a size larger than every CI budget gets its own line (Windows Large of padevia): GitHub-hosted preselected or Wait, link Open Machines; Apply writes `CRSP_RUNS_ON_WINDOWS_LARGE`. | `runnermodel/PoolOnReview.tsx` | pool-review item `too_large` |
+| Job, waiting | `/runs/8000003/jobs/9000040?wait=too_large` | Too large: Open Machines and Run it on GitHub-hosted. | `crsp/pool/run/JobBanners.tsx` | `wait_model.system` |
+| Add runners, Runners, runner page, Help | `/pool/runners/add`, `/pool/runners`, `/help/runner-kinds` | Sizes 2/4, 4/8, 8/16 (D647); no Type column; "Runs as: Kept runner"; no "Most at once"; Help "How jobs run, and sizes". | `runners/*`, `help/*` | runner-fit sizes |
+
+Mock: `world.ts` lists no container runner in the full pool (D89); `runnerModel.ts` sizes, `budgetOf`, too_large, `PATCH machines/:id`; `runnerFit.ts` model sizes everywhere; `build.ts` `container_os` and saved budget. Not changed (owned by LOOK370 at the time): the Repositories list "Runs on" column still reads the old "Any runner (default)" from `repositories/runnerKinds.ts`.

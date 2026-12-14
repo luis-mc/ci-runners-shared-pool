@@ -56,6 +56,14 @@ export function WaitingNote({ job }: { job: JobDetail }) {
         >
           {w.next}
         </Button>{' '}
+        {/* LOOK372 (D649): a job larger than every CI budget also has the GitHub-hosted way out. */}
+        {w.fallback ? (
+          <>
+            <Button onPress={() => void navigate(`/pool/repositories/${job.repository}#hosted-fallback`)}>
+              {w.fallback}
+            </Button>{' '}
+          </>
+        ) : null}
         {said}
       </Message>
     );

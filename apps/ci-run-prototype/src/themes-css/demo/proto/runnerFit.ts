@@ -29,17 +29,14 @@ interface Fit {
   frees?: ('smaller_size' | 'remove_runner' | 'larger_budget')[];
 }
 
-/** What one runner of a size needs (medium shown; the page asks for medium until it has a size field). */
+/**
+ * What one kept runner of a size holds: the runner model's sizes everywhere (LOOK372, D647, D651: Small 2 CPUs and
+ * 4 GB, Medium 4 and 8, Large 8 and 16; words.ts SIZE_WORD).
+ */
 const NEED: Record<string, { cpus: number; memory_gib: number; disk_gib: number }> = {
-  small: { cpus: 0.5, memory_gib: 1, disk_gib: 8 },
-  medium: { cpus: 0.5, memory_gib: 2, disk_gib: 12 },
-  large: { cpus: 1, memory_gib: 4, disk_gib: 20 },
-};
-/** LOOK368: in the small pool of `?world=res23` a kept runner has the runner model's sizes (words.ts SIZE_WORD). */
-const MODEL_NEED: Record<string, { cpus: number; memory_gib: number; disk_gib: number }> = {
-  small: { cpus: 1, memory_gib: 2, disk_gib: 8 },
-  medium: { cpus: 2, memory_gib: 4, disk_gib: 12 },
-  large: { cpus: 4, memory_gib: 8, disk_gib: 20 },
+  small: { cpus: 2, memory_gib: 4, disk_gib: 8 },
+  medium: { cpus: 4, memory_gib: 8, disk_gib: 12 },
+  large: { cpus: 8, memory_gib: 16, disk_gib: 20 },
 };
 /** Most jobs for a system waiting or running at once in the last 7 days (owner D633). */
 const BUSIEST: Record<string, number> = { linux: 3, windows: 2, macos: 1 };
@@ -67,9 +64,13 @@ function compute(
 ): Fit | undefined {
   const m = MACHINES.find((x) => x.id === id);
   if (!m) return undefined;
-  const world = res23();
-  const need = (world ? MODEL_NEED[size] : NEED[size]) ?? NEED.medium!;
-  const mine = world ? (keptAdded().includes(m.id) ? 1 : 0) : m.runners.length;
+  const need = NEED[size] ?? NEED.medium!;
+  // Kept runners only: a Linux job in a fresh container holds nothing while it waits (D89).
+  const mine = res23()
+    ? keptAdded().includes(m.id)
+      ? 1
+      : 0
+    : m.runners.filter((r) => r.backend !== 'container').length;
   const capCpu = Math.round(((m.cores * m.cpuBudget) / 100) * 10) / 10;
   const hostMem = (m.memoryGb * m.memoryBudget) / 100;
   const viaDocker = m.os === 'windows' && os === 'linux';

@@ -2,6 +2,8 @@
 // this tab (kept in sessionStorage, so the app's own links keep it); `?world=all` goes back to the full demo pool.
 // In it: one Linux machine with Docker (Linux server), one Windows machine (Windows build box), no Mac, one private
 // repository (luis-mc/padevia) and one public one (luis-mc/lan-link), both with the pool off so Turn on can be shown.
+import { MACHINES } from '../../../fleet';
+
 const KEY = 'crsp-proto-world';
 
 export function res23(): boolean {
@@ -44,9 +46,17 @@ export function addKept(machineId: string): void {
   }
 }
 
-/** In the small pool Linux server has no runner objects (D89) and Windows build box only what Apply added. */
+/**
+ * In the small pool Linux server has no runner objects (D89) and Windows build box only what Apply added. LOOK372 (D651):
+ * the full demo pool has the runner model too: a Linux job in a fresh container is no runner object, so only the kept
+ * runners (on the machine itself or in a VM) are listed.
+ */
 export function runnerInWorld(machineId: string, slot: number): boolean {
-  if (!res23()) return true;
+  if (!res23())
+    return (
+      MACHINES.find((m) => m.id === machineId)?.runners.find((r) => r.slot === slot)?.backend !==
+      'container'
+    );
   if (machineId === 'winbuild') return keptAdded().includes('winbuild') && slot === 1;
   return false;
 }

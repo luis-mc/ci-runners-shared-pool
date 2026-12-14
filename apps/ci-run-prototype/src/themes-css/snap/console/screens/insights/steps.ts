@@ -17,7 +17,7 @@ const BY_KIND: Record<string, Make> = {
   'wait.hold': (w, s) => [
     `Open Pool > Jobs and filter by ${w}${s ? ` and the job ${s}` : ''}.`,
     'Open Why waiting on a row of that job and read what holds it.',
-    'Change what the reason names: the runner, the image, or the load budget in Setup > Size and backends.',
+    'Change what the reason names: the runner, the image, or the CI budget of the machine in Setup > Machines.',
     'Run the job again and check that its wait is shorter.',
   ],
   'housekeeping.lane': (w, s) => [

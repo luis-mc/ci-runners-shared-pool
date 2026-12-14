@@ -603,8 +603,8 @@ export function AddRunnersWizard() {
           choices={SIZES.map((x) => ({ value: x, label: SIZE_WORD[x] }))}
         />
         <NumberField
-          label={FIT_LABEL[choice.kind]}
-          {...(FIT_HELP[choice.kind] ? { help: FIT_HELP[choice.kind] } : {})}
+          label={FIT_LABEL}
+          help={FIT_HELP}
           value={count}
           min={1}
           max={room !== undefined && room >= 1 ? room : 32}

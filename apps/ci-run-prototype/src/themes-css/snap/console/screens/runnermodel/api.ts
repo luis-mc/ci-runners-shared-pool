@@ -20,6 +20,9 @@ export interface MachineJobsModel {
   budget: {
     cpus: number;
     memory_gb: number;
+    /** D646: the machine's own CPUs and GB, so the budget reads "10 of 16 CPUs and 24 of 32 GB". */
+    total_cpus: number;
+    total_memory_gb: number;
     basis: 'measured' | 'measuring';
     recommended?: { cpus: number; memory_gb: number };
     hours_left?: number;
@@ -56,6 +59,15 @@ export type ReviewItem =
     }
   | { id: string; kind: 'kept_ready'; jobs: number; os: System; machine: string }
   | { id: string; kind: 'no_machine' | 'public_kept'; jobs: number; os: System }
+  | {
+      /** D649: jobs of a size no machine's CI budget holds. */
+      id: string;
+      kind: 'too_large';
+      jobs: number;
+      os: System;
+      size: SizeName;
+      largest?: { machine: string; cpus: number; gb: number };
+    }
   | { id: string; kind: 'hosted_label'; jobs: number; label: string }
   | { id: string; kind: 'cant_tell'; jobs: number; what: string };
 

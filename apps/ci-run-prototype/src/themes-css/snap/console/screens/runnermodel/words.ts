@@ -20,11 +20,17 @@ export const HOW_LINE: Record<System, string> = {
 /** A Linux machine without Docker keeps its runner on the machine itself (no container to start). */
 export const HOW_LINE_NO_DOCKER = 'Linux jobs: kept runner, cleaned between jobs (no Docker here)';
 
-/** The size words (RES23 Q2): the size belongs to the job; a kept runner keeps one size. */
+/** The size words (RES23 Q2, LOOK372 D647): the size belongs to the job; a kept runner keeps one size. */
 export const SIZE_WORD: Record<SizeName, string> = {
-  small: 'Small (1 CPU, 2 GB)',
-  medium: 'Medium (2 CPUs, 4 GB)',
-  large: 'Large (4 CPUs, 8 GB)',
+  small: 'Small (2 CPUs, 4 GB)',
+  medium: 'Medium (4 CPUs, 8 GB)',
+  large: 'Large (8 CPUs, 16 GB)',
+};
+/** D647: what one job or kept runner of a size holds. */
+export const SIZE_NEED: Record<SizeName, { cpus: number; gb: number }> = {
+  small: { cpus: 2, gb: 4 },
+  medium: { cpus: 4, gb: 8 },
+  large: { cpus: 8, gb: 16 },
 };
 export const SIZE_SHORT: Record<SizeName, string> = {
   small: 'small',
@@ -43,7 +49,11 @@ export const MODEL_WORDS = {
   runsTitle: 'This machine runs',
   howWord: { container: 'fresh', kept: 'kept', none: 'none yet' } as const,
   budgetName: 'CI budget',
-  budget: (cpus: number, gb: number) => `Use up to ${cpusWord(cpus)} and ${gb} GB for CI`,
+  /** D646: the CI budget in CPUs and GB of the machine, never a percent. */
+  budget: (cpus: number, totalCpus: number, gb: number, totalGb: number) =>
+    `Jobs may use ${cpus} of ${totalCpus} CPUs and ${gb} of ${totalGb} GB`,
+  budgetShort: (cpus: number, totalCpus: number, gb: number, totalGb: number) =>
+    `${cpus} of ${totalCpus} CPUs, ${gb} of ${totalGb} GB`,
   budgetMeasured: (cpus: number, gb: number) =>
     `Recommended: ${cpusWord(cpus)} and ${gb} GB, from 7 days of measured use.`,
   budgetMeasuring: (hoursLeft: number) =>
@@ -73,11 +83,22 @@ export const MODEL_WORDS = {
   recycleLine: (jobs: number, days: number) =>
     `Kept runners start clean again after ${jobsWord(jobs)} or ${plural(days, 'day')}.`,
 
+  // Machines list (LOOK372, D651): what each machine runs, one short line per system, and its CI budget (D646).
+  colJobsRun: 'Jobs it runs',
+  colBudget: 'CI budget',
+  listFresh: (os: System) => `${SYSTEM_WORD[os]}: fresh containers`,
+  listKept: (os: System, n: number) => `${SYSTEM_WORD[os]}: ${plural(n, 'kept runner')}`,
+  listNoKept: (os: System) => `${SYSTEM_WORD[os]}: no kept runner yet`,
+
   // Add a machine (D91)
   containersQuestion: 'Run Linux jobs in fresh containers on this machine? (recommended)',
   containersYes: 'Yes, a fresh container for each job',
   containersNo: 'No, keep a Linux runner on the machine',
   containersNoHelp: 'Only for a machine you trust with every repository: files stay between jobs.',
+  // D650: a Windows machine with Docker in WSL2 asks the same one question.
+  containersWslHelp:
+    'Docker runs in WSL2 here. Linux jobs run in its containers; Windows jobs keep running on Windows itself.',
+  containersWslNo: 'No, this machine runs only Windows jobs',
   canRun: 'This machine can run',
   saveAndOpen: 'Save and open the machine',
 
@@ -123,6 +144,18 @@ export const MODEL_WORDS = {
     `${jobsWord(n)}: crsp cannot tell where ${n === 1 ? 'it runs' : 'they run'} (${what}).`,
   openDoctor: 'Open Doctor',
   addMachine: 'Add a machine',
+  // D648, D649 (LOOK372): jobs no machine can take: no machine of their system, or larger than every CI budget.
+  tooLarge: (n: number, os: System, size: SizeName) =>
+    `${jobsWord(n)} on ${SYSTEM_WORD[os]} ${n === 1 ? 'asks' : 'ask'} for size ${SIZE_SHORT[size]}.`,
+  whereTooLarge: (size: SizeName, largest?: { machine: string; cpus: number; gb: number }) =>
+    largest
+      ? `Size ${SIZE_SHORT[size]} is larger than every CI budget (largest: ${cpusWord(largest.cpus)} and ${largest.gb} GB on ${largest.machine})`
+      : `Size ${SIZE_SHORT[size]} is larger than every CI budget`,
+  answerTooLarge: (size: SizeName) =>
+    `Size ${SIZE_SHORT[size]} needs ${SIZE_NEED[size].cpus} CPUs and ${SIZE_NEED[size].gb} GB, more than any machine's CI budget. Recommended: GitHub-hosted, as today. Or raise a budget, or add a bigger machine, in Machines.`,
+  answerLabelSize: (os: System, size: SizeName, repo: string, n: number) =>
+    `${SYSTEM_WORD[os]} jobs of ${repo}, size ${SIZE_SHORT[size]} (${jobsWord(n)})`,
+  openMachines: 'Open Machines',
   status: {
     ready: 'ready',
     adds: 'adds',
@@ -148,6 +181,7 @@ export const MODEL_WORDS = {
     `New kept runner on ${machine}, size ${SIZE_SHORT[size]}`,
   whereKept: (machine: string) => `Kept runner on ${machine}`,
   whereHosted: 'GitHub-hosted, as today',
+  whereHostedSize: (size: SizeName) => `GitHub-hosted, as today (size ${SIZE_SHORT[size]})`,
   whereNoMachine: (os: System) => `No machine runs ${SYSTEM_WORD[os]}`,
   wherePublic: 'A public repository never uses kept runners',
   whereNoKept: (os: System) => `No kept ${SYSTEM_WORD[os]} runner`,
@@ -168,7 +202,7 @@ export const MODEL_WORDS = {
       ? `No kept ${SYSTEM_WORD[os]} runner yet. Recommended: add one on ${machine}.`
       : `No kept ${SYSTEM_WORD[os]} runner yet. Recommended: add one, on the machine you pick.`,
   answerNoMachine: (os: System) =>
-    `No machine runs ${SYSTEM_WORD[os]}. Recommended: GitHub-hosted, as today. GitHub bills the minutes to the owner.`,
+    `No machine runs ${SYSTEM_WORD[os]}. Recommended: GitHub-hosted, as today. GitHub bills the minutes to the owner. Or add a ${SYSTEM_WORD[os]} machine; until then the jobs wait.`,
   answerPublic: 'A public repository never uses kept runners. Recommended: GitHub-hosted, as today.',
   answerAdd: 'Add runner',
   answerHosted: 'GitHub-hosted',
@@ -217,12 +251,18 @@ export const MODEL_WORDS = {
 export type ModelWait =
   | { id: 'no_system'; system: System }
   | { id: 'no_label'; label: string }
-  | { id: 'too_large'; size: SizeName; largest: SizeName }
+  | { id: 'too_large'; size: SizeName; largest: SizeName; system?: System }
   | { id: 'busy'; ahead: number }
   | { id: 'offline'; machine: string; machine_id: string }
   | { id: 'public_kept'; system: System };
 
-export function modelWait(w: ModelWait): { word: string; sentence: string; next: string } {
+export function modelWait(w: ModelWait): {
+  word: string;
+  sentence: string;
+  next: string;
+  /** D649: a second way out, beside the one action. */
+  fallback?: string;
+} {
   switch (w.id) {
     case 'no_system':
       return {
@@ -239,8 +279,9 @@ export function modelWait(w: ModelWait): { word: string; sentence: string; next:
     case 'too_large':
       return {
         word: `Size ${SIZE_SHORT[w.size]} does not fit`,
-        sentence: `Size ${SIZE_SHORT[w.size]} does not fit any machine: the largest is ${SIZE_SHORT[w.largest]}. Give a machine a larger CI budget, or ask for a smaller size.`,
+        sentence: `Size ${SIZE_SHORT[w.size]} (${SIZE_NEED[w.size].cpus} CPUs, ${SIZE_NEED[w.size].gb} GB) does not fit any machine's CI budget: the largest takes ${SIZE_SHORT[w.largest]}. Raise a machine's budget or add a bigger machine, or run it on GitHub-hosted.`,
         next: 'Open Machines',
+        fallback: 'Run it on GitHub-hosted',
       };
     case 'busy':
       return {

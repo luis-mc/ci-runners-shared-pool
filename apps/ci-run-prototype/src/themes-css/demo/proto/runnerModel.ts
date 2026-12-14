@@ -15,7 +15,18 @@ import { MACHINES, type MachineDef } from '../../../fleet';
 import type { Mock } from '../fixtures';
 import { repository } from '../fixtures';
 import { protoClock, isoOf } from './clock';
-import { apiJobDetail, apiMachine, jobAt, jobRec, repoId, repoOfId, type Schemas } from './build';
+import {
+  BUDGET_SAVED,
+  apiJobDetail,
+  apiMachine,
+  cpuBudgetOf,
+  jobAt,
+  jobRec,
+  memoryBudgetOf,
+  repoId,
+  repoOfId,
+  type Schemas,
+} from './build';
 import { apiRepository } from './repos';
 import { joinCodeOf } from './core';
 import {
@@ -33,11 +44,28 @@ type P = Record<string, string>;
 type SizeName = 'small' | 'medium' | 'large';
 type System = 'linux' | 'windows' | 'macos';
 
-const SIZE: Record<SizeName, { cpus: number; gb: number }> = {
-  small: { cpus: 1, gb: 2 },
-  medium: { cpus: 2, gb: 4 },
-  large: { cpus: 4, gb: 8 },
+/** LOOK372 (D647): the container and kept-runner sizes stay Small 2 CPUs/4 GB, Medium 4/8, Large 8/16. */
+export const SIZE: Record<SizeName, { cpus: number; gb: number }> = {
+  small: { cpus: 2, gb: 4 },
+  medium: { cpus: 4, gb: 8 },
+  large: { cpus: 8, gb: 16 },
 };
+const SIZE_ORDER: readonly SizeName[] = ['small', 'medium', 'large'];
+
+/** D646: a machine's CI budget in CPUs and GB (the fleet keeps it as a share of the machine). */
+export function budgetOf(m: MachineDef): { cpus: number; gb: number } {
+  return {
+    cpus: Math.round((m.cores * cpuBudgetOf(m)) / 100),
+    gb: Math.round((m.memoryGb * memoryBudgetOf(m)) / 100),
+  };
+}
+const fits = (m: MachineDef, size: SizeName) =>
+  SIZE[size].cpus <= budgetOf(m).cpus && SIZE[size].gb <= budgetOf(m).gb;
+/** The largest machine budget of a list, for the "too large" line (D649). */
+function largestOf(list: readonly MachineDef[]) {
+  const best = [...list].sort((a, b) => budgetOf(b).cpus - budgetOf(a).cpus)[0];
+  return best ? { machine: best.name, ...budgetOf(best) } : undefined;
+}
 
 /** Per machine: the measured basis and recommendation, and the size of its kept runners. */
 const OVER: Record<
@@ -94,8 +122,7 @@ function jobsModel(id: string) {
   const m = MACHINES.find((x) => x.id === id);
   if (!m || !machineInWorld(id)) return undefined;
   const over = OVER[id] ?? { basis: 'measured' as const };
-  const cpus = Math.round((m.cores * m.cpuBudget) / 100);
-  const gb = Math.round((m.memoryGb * m.memoryBudget) / 100);
+  const { cpus, gb } = budgetOf(m);
   const { docker, out } = systemsOf(m);
   // In the small pool a Windows machine had no kept runner before Apply, so the demo's old Windows jobs never ran there.
   const running = res23() && m.os !== 'linux' ? 0 : (apiMachine(m, protoClock.t, true).slots_used ?? 0);
@@ -104,16 +131,19 @@ function jobsModel(id: string) {
   const keptSize = SIZE[kept?.size ?? 'medium'];
   const keptBusy = Math.min(keptN, running);
   const containerJobs = out.some((s) => s.how === 'container') ? running - keptBusy : 0;
-  const usedC = (keptBusy + containerJobs) * SIZE.medium.cpus;
-  const usedM = (keptBusy + containerJobs) * SIZE.medium.gb;
-  const resC = (keptN - keptBusy) * keptSize.cpus;
-  const resM = (keptN - keptBusy) * keptSize.gb;
+  // The jobs that run now hold their size; the demo's jobs run at medium, and never past the budget.
+  const resC = Math.min(cpus, (keptN - keptBusy) * keptSize.cpus);
+  const resM = Math.min(gb, (keptN - keptBusy) * keptSize.gb);
+  const usedC = Math.min(cpus - resC, (keptBusy + containerJobs) * SIZE.medium.cpus);
+  const usedM = Math.min(gb - resM, (keptBusy + containerJobs) * SIZE.medium.gb);
   return {
     machine_id: id,
     systems: out,
     budget: {
       cpus,
       memory_gb: gb,
+      total_cpus: m.cores,
+      total_memory_gb: m.memoryGb,
       basis: over.basis,
       ...(over.recommended ? { recommended: over.recommended } : {}),
       ...(over.hours_left ? { hours_left: over.hours_left } : {}),
@@ -133,21 +163,22 @@ function jobsModel(id: string) {
 /** What the workflow files of each repository ask for (the needs scan, by system). */
 interface Needs {
   linux?: Partial<Record<SizeName, number>>;
-  windows?: number;
-  macos?: number;
+  windows?: Partial<Record<SizeName, number>>;
+  macos?: Partial<Record<SizeName, number>>;
   hosted?: { label: string; jobs: number };
   cantTell?: { what: string; jobs: number };
 }
 const NEEDS: Record<string, Needs> = {
   'luis-mc/padevia': {
     linux: { medium: 6, large: 2 },
-    windows: 2,
-    macos: 1,
+    // LOOK372 (D649): one Windows job asks for Large, which no Windows machine's CI budget holds.
+    windows: { medium: 2, large: 1 },
+    macos: { medium: 1 },
     hosted: { label: 'ubuntu-latest', jobs: 3 },
   },
   'luis-mc/lan-link': {
     linux: { medium: 5 },
-    windows: 1,
+    windows: { medium: 1 },
     cantTell: { what: 'runs-on comes from inputs.os', jobs: 1 },
   },
 };
@@ -169,30 +200,56 @@ function reviewOf(id: number) {
   const needs = NEEDS[full] ?? ANY;
   const pool = MACHINES.filter((m) => machineInWorld(m.id));
   const items: Item[] = [];
+  const sum = (n: Partial<Record<SizeName, number>>) =>
+    Object.values(n).reduce((a, b) => a + (b ?? 0), 0);
+  /** D649: the sizes no machine of the list can hold become one "too large" line each. */
+  const tooLarge = (os: System, n: Partial<Record<SizeName, number>>, list: MachineDef[]) => {
+    const keep: Partial<Record<SizeName, number>> = {};
+    for (const size of SIZE_ORDER) {
+      const jobs = n[size];
+      if (!jobs) continue;
+      if (list.some((m) => fits(m, size))) keep[size] = jobs;
+      else
+        items.push({
+          id: `${os}_${size}`,
+          kind: 'too_large',
+          os,
+          size,
+          jobs,
+          ...(largestOf(list) ? { largest: largestOf(list) } : {}),
+        });
+    }
+    return keep;
+  };
   if (needs.linux) {
-    const jobs = Object.values(needs.linux).reduce((a, b) => a + (b ?? 0), 0);
-    const where = pool.find((m) =>
+    const docker = pool.filter((m) =>
       systemsOf(m).out.some((s) => s.os === 'linux' && s.how === 'container'),
     );
-    items.push({
-      id: 'linux',
-      kind: 'linux',
-      jobs,
-      sizes: (Object.entries(needs.linux) as [SizeName, number][]).map(([size, n]) => ({
-        size,
-        jobs: n,
-      })),
-      ...(where ? { machine: { id: where.id, name: where.name } } : {}),
-      up_to: where?.slots ?? 0,
-    });
+    const where = docker[0];
+    const fitting = where ? tooLarge('linux', needs.linux, docker) : needs.linux;
+    const jobs = sum(fitting);
+    if (jobs > 0)
+      items.unshift({
+        id: 'linux',
+        kind: 'linux',
+        jobs,
+        sizes: (Object.entries(fitting) as [SizeName, number][]).map(([size, n]) => ({
+          size,
+          jobs: n,
+        })),
+        ...(where ? { machine: { id: where.id, name: where.name } } : {}),
+        up_to: where?.slots ?? 0,
+      });
   }
   for (const os of ['windows', 'macos'] as const) {
-    const jobs = needs[os];
-    if (!jobs) continue;
+    const need = needs[os];
+    if (!need || sum(need) === 0) continue;
     const fit = pool.filter((m) => m.os === os);
-    if (visibility === 'public') items.push({ id: os, kind: 'public_kept', jobs, os });
-    else if (fit.length === 0) items.push({ id: os, kind: 'no_machine', jobs, os });
+    if (visibility === 'public') items.push({ id: os, kind: 'public_kept', jobs: sum(need), os });
+    else if (fit.length === 0) items.push({ id: os, kind: 'no_machine', jobs: sum(need), os });
     else {
+      const jobs = sum(tooLarge(os, need, fit));
+      if (jobs === 0) continue;
       const ready = fit.find((m) => keptCount(m) > 0);
       items.push(
         ready
@@ -224,7 +281,9 @@ function reviewOf(id: number) {
         ticked[it.id] = list.length > 0;
         machine[it.id] = list[0]?.id ?? '';
       }
-      if (it.kind === 'no_machine' || it.kind === 'public_kept') ticked[it.id] = true;
+      // D652: GitHub-hosted is preselected for jobs no machine can take (no machine of the system, or too large).
+      if (it.kind === 'no_machine' || it.kind === 'public_kept' || it.kind === 'too_large')
+        ticked[it.id] = true;
     }
     choices.set(id, { ticked, machine, hosted: {} });
   }
@@ -270,6 +329,11 @@ function planSteps(repos: number[]): Step[] {
           true,
         );
       }
+      if (it.kind === 'too_large' && r.choices.ticked[it.id])
+        s(
+          'write_variable',
+          `Write CRSP_RUNS_ON_${String(it.os).toUpperCase()}_${String(it.size).toUpperCase()}: ${String(it.size)} ${SYS[it.os as System]} jobs run on GitHub-hosted`,
+        );
       if (
         ((it.kind === 'no_machine' || it.kind === 'public_kept') && r.choices.ticked[it.id]) ||
         (it.kind === 'add_kept' && !r.choices.ticked[it.id] && r.choices.hosted[it.id])
@@ -299,7 +363,7 @@ function planNow(id: string) {
     for (const s of steps) {
       if (s.action === 'pool_on' && s.repository_id) turnOn(s.repository_id);
       // LOOK370: the settings Apply wrote are saved, so Done reads them back as saved.
-      const v = /^Write (CRSP_RUNS_ON_[A-Z]+): (.*)$/.exec(s.text);
+      const v = /^Write (CRSP_RUNS_ON_[A-Z_]+): (.*)$/.exec(s.text);
       if (s.action === 'write_variable' && s.repository_id && v)
         saveVar(s.repository_id, v[1]!, v[2]!);
       if (s.action === 'add_runner') {
@@ -325,7 +389,7 @@ function waitOf(j: Schemas['JobDetail'], forced: string | null): Record<string, 
     case 'no_label':
       return { id: 'no_label', label: 'gpu' };
     case 'too_large':
-      return { id: 'too_large', size: 'large', largest: 'medium' };
+      return { id: 'too_large', size: 'large', largest: 'medium', system: os };
     case 'busy':
       return { id: 'busy', ahead: 3 };
     case 'offline':
@@ -360,6 +424,20 @@ const WAIT_REASON: Record<string, Schemas['WaitReason']> = {
 
 export function installRunnerModel(mock: Mock): void {
   mock
+    // LOOK372 (D646): the machine page saves the CI budget (sent as shares until the contract takes CPUs and GB).
+    .on(
+      'PATCH',
+      '/api/v1/machines/:id',
+      (c: { body?: { budget_cpu_pct?: number; budget_memory_pct?: number } }, p: P) => {
+        const m = MACHINES.find((x) => x.id === decodeURIComponent(p.id ?? ''));
+        if (!m) return { status: 404, error: { code: 'not_found', message: 'No such machine' } };
+        BUDGET_SAVED.set(m.id, {
+          cpu: c.body?.budget_cpu_pct ?? cpuBudgetOf(m),
+          memory: c.body?.budget_memory_pct ?? memoryBudgetOf(m),
+        });
+        return apiMachine(m, protoClock.t);
+      },
+    )
     .on('GET', '/api/v1/machines/:id/jobs-model', (_c: unknown, p: P) => {
       const m = jobsModel(decodeURIComponent(p.id ?? ''));
       return m ?? { status: 404, error: { code: 'not_found', message: 'No such machine' } };
@@ -411,7 +489,9 @@ export function installRunnerModel(mock: Mock): void {
         const made = joinCodeOf(p.id ?? '');
         if (made) return made;
       }
-      const which = p.id === 'review-windows' ? 'winbuild' : 'linuxsrv';
+      // LOOK372 (D650): `review-wsl` is GameRoomPC, a Windows PC with Docker in WSL2 (full demo pool only).
+      const which =
+        p.id === 'review-windows' ? 'winbuild' : p.id === 'review-wsl' ? 'gameroompc' : 'linuxsrv';
       return {
         id: p.id,
         state: 'joined',
