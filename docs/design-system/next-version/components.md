@@ -46,6 +46,7 @@ One numbered section per shared component. A part that nearly fits is extended w
 - **Guide line and row detail (CRSP497):** `guide` is one plain sentence the wizard draws under its steps, in every phase but loading: what the current step does and what it does not touch (content.md, Setup guidance words). A progress-list row may carry `detail`, one more line under it: the reason of a failed row. The step, lock, Stop and busy state stay in the part.
 - **Log closed (CRSP514):** `liveOpen` (default `true`) says whether the command log of the work starts open. A wizard whose step words already say what runs and how long it takes passes `false`: the log starts closed behind its own button and the person opens it when they want the commands. The step, lock, Stop and busy state stay in the part.
 - **Picture slot (CRSP474):** `picture` is a decorative picture (Greenhouse's pot) drawn after the step content once the wizard is done (`done`, `done-after-reload`). It is hidden from screen readers; the words of Done carry the result.
+- **Log under the result (D654, LOOK370):** once the wizard has ended (`done`, `done-after-reload`, `stopped`, `failed`) the command log is drawn after the step content and the picture, so the result comes first; while it runs or is paused the log stays above the step.
 - **Source:** `src/ui/wizard`
 - **Rules:** UX-5, UX-4, UX-24, UX-30, UX-35.
 - **Guard:** none yet.
@@ -587,6 +588,7 @@ A field's width caps its box, never its name and help: a lone field's name and h
 - **Rules:** UX-4, UX-13, UX-38, UX-71.
 - **Guard:** `scripts/design/action-bar.test.ts` (a primary button outside the bar, or two in it, fails; `action-bar.known.json` only shrinks); `e2e/tests/web-console/ux-routes.spec.ts` (`stickyWalk`: the bar never scrolls away and never covers the last row or the key-hint bar).
 - **Extended (CRSP473, LOOK84 B3):** `dock` is `page` (the default: the bar keeps the edges of the main column's content) or `foot` (the bar spans the whole window width, directly above the layout's status line; the layout sets `--ds-foot-height`, and with none the bar sits above the key-hint bar as before). The content, the order (status, secondary, the one primary) and the rules (UX-4, UX-71) are the same in both. `scripts/design/action-bar.test.ts` judges a primary in a `dock="foot"` bar like any other bar.
+- **Long label on a phone (LOOK370):** up to 599 px each button of the bar is full width and its label wraps inside it, so a long primary ("Turn on 2 repositories and add 1 kept runner") never widens the page. From 600 px up a label stays one line (UX-72).
 
 ## 49. Native update window and installer art
 

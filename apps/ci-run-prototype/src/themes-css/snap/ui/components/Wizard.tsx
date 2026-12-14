@@ -205,6 +205,15 @@ export function Wizard(p: WizardProps) {
   const last = p.steps.length - 1;
   const locked = p.phase === 'running' || p.phase === 'loading';
   const atEnd = END.includes(p.phase);
+  const livePart =
+    hasLive && (p.phase === 'running' || p.phase === 'paused' || atEnd) ? (
+      <LivePart
+        events={p.live ?? []}
+        running={p.phase === 'running'}
+        statusId={`${runId}-line`}
+        startOpen={p.liveOpen ?? true}
+      />
+    ) : null;
   const failedStep = p.phase === 'failed' ? p.failedAt : undefined;
   const current =
     failedStep !== undefined
@@ -349,15 +358,7 @@ export function Wizard(p: WizardProps) {
             />
           </div>
         ) : null}
-        {hasLive &&
-        (p.phase === 'running' || p.phase === 'paused' || END.includes(p.phase)) ? (
-          <LivePart
-            events={p.live ?? []}
-            running={p.phase === 'running'}
-            statusId={`${runId}-line`}
-            startOpen={p.liveOpen ?? true}
-          />
-        ) : null}
+        {!atEnd ? livePart : null}
         {p.progressList && p.progressList.length > 0 && p.phase !== 'loading' ? (
           <ol className="ds-wizard__progress" aria-label="Progress">
             {p.progressList.map((row) => (
@@ -394,6 +395,8 @@ export function Wizard(p: WizardProps) {
             {p.picture}
           </div>
         ) : null}
+        {/* D654 (LOOK370): once the job has ended the result comes first and its command log sits under it. */}
+        {atEnd ? livePart : null}
         {p.review && !atEnd && p.phase !== 'running' && p.phase !== 'loading' ? (
           <p className="ds-text">Nothing has changed yet.</p>
         ) : null}

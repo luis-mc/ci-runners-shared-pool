@@ -45,7 +45,8 @@ export function routingWhy(r: Repository): string {
     case 'cap_reached':
       return `The monthly cap of hosted minutes is reached. Jobs wait for a crsp machine.`;
     case 'public_repository':
-      return `A public repository never runs on GitHub-hosted runners. Jobs wait for a crsp machine.`;
+      // D653: a public repository may run on GitHub-hosted; this reason is only its fallback being off.
+      return `No crsp runner can take the jobs of this public repository and its hosted fallback is off. Jobs wait for a crsp machine.`;
     default:
       return 'A crsp machine is up.';
   }
@@ -120,7 +121,6 @@ export function HostedFields({
   value: HostedState;
   onChange: (next: HostedState) => void;
 }) {
-  const isPublic = r.visibility === 'public';
   const start = hostedStart(r);
   return (
     <Stack>
@@ -134,9 +134,6 @@ export function HostedFields({
           {
             value: HOSTED,
             label: 'Run on GitHub-hosted runners',
-            disabledReason: isPublic
-              ? 'A public repository never runs on GitHub-hosted runners.'
-              : undefined,
           },
         ]}
         help="Waiting costs nothing. Jobs stay queued on GitHub for up to 24 hours."

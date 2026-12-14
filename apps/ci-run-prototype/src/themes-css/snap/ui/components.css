@@ -346,6 +346,14 @@ body {
     inline-size: 100%;
     justify-content: center;
   }
+  /* LOOK370: at phone width a long bar label (e.g. "Turn on 2 repositories and add 1 kept runner") wraps
+     inside the full-width button instead of widening the page; the wide layout keeps one line (UX-72). */
+  .ds-action-bar .ds-button {
+    min-inline-size: 0;
+    white-space: normal;
+    text-align: center;
+    padding-block: var(--ds-space-2);
+  }
 }
 .ds-usermenu {
   position: relative;

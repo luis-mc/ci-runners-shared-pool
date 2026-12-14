@@ -74,6 +74,8 @@ A retired word is not drawn as a label, button or message. The guard scans the s
 | Submit | Save |
 | Click here | (name the action) |
 | Retry | Try again |
+| Use pool | Turn on (D655, LOOK370) |
+| Stop using pool | Turn off (D655, LOOK370) |
 | Reload | Refresh |
 | Abort | Stop |
 | Dismiss | Hide |
@@ -529,14 +531,14 @@ The words of the hosted fallback on a repository's page, the list and the Overvi
 | Choice | When no crsp machine can take these jobs |
 | Choices | Wait for a crsp machine, Run on GitHub-hosted runners |
 | Help | Waiting costs nothing. Jobs stay queued on GitHub for up to 24 hours. |
-| Reason, public | A public repository never runs on GitHub-hosted runners. |
+| Public repository | Run on GitHub-hosted runners is open to it too (D653, LOOK370); no reason line. |
 | Fields | Monthly cap of hosted minutes (help: 0 means no cap. Once the cap is reached this month, jobs wait again.), Hosted label for {os} (optional; help: Blank uses {default}.) |
 | Note | GitHub may bill these minutes for a private repository. crsp switches back as soon as a machine is up. |
 | Button | Save fallback (busy word: Saving) |
 | Question card | Title: Run on GitHub-hosted runners? Lines: GitHub may bill the minutes that run on GitHub-hosted runners for a private repository. / Jobs of {repository} run there only while no crsp machine can take them. crsp switches back as soon as a machine is up. Action: Turn on (busy word: Saving) |
 | Done | Saved. |
 | Column and fact | Jobs go to: crsp machines, GitHub-hosted runners, waiting for a machine, pool off |
-| Why | A crsp machine is up. / No crsp machine for {os} is up, so jobs run on GitHub-hosted runners. / No crsp machine for {os} is up. Jobs wait for one. / No crsp machine for {os} is up. Jobs move to GitHub-hosted runners if none comes back soon. / The monthly cap of hosted minutes is reached. Jobs wait for a crsp machine. / A public repository never runs on GitHub-hosted runners. Jobs wait for a crsp machine. |
+| Why | A crsp machine is up. / No crsp machine for {os} is up, so jobs run on GitHub-hosted runners. / No crsp machine for {os} is up. Jobs wait for one. / No crsp machine for {os} is up. Jobs move to GitHub-hosted runners if none comes back soon. / The monthly cap of hosted minutes is reached. Jobs wait for a crsp machine. / No crsp runner can take the jobs of this public repository and its hosted fallback is off. Jobs wait for a crsp machine. |
 | Fact | Hosted minutes this month |
 | Overview line | {n} repository runs on GitHub-hosted runners because no crsp machine is up. / {n} repositories run on GitHub-hosted runners because no crsp machine is up. |
 | Doctor, waiting | Jobs of {repository} wait: no crsp machine is up for {os} |
@@ -807,16 +809,16 @@ The words of the setting that lets the pool serve public repositories, and of th
 | Types: Private (default) / Types: Private & Public | The line near the title of Repositories. The value links to the setting. |
 | Visibility, Private, Public, Internal | The column and its values. |
 | Public repositories are off, so the pool does not serve this one. | The reason in a greyed public row. Link: Turn on public repositories. |
-| Use pool | Primary action of the action bar on Repositories, for the ticked repositories. Also the action on a repository's page. |
-| Stop using pool | Primary action of the action bar on Repositories when every ticked repository already uses the pool. Also the action on a repository's page. |
+| Turn on {n} | Primary action of the action bar on Repositories, for the ticked repositories (Turn on while none is ticked). Also the action on a repository's page: Turn on. Replaces the retired Use pool (D655). |
+| Turn off | The action on the page of a repository that uses the pool, and the row action on Repositories. Replaces the retired Stop using pool (D655). |
 | Nothing selected | Status line of the action bar on Repositories while nothing is ticked. |
 | {n} selected | Status line of the action bar while {n} rows are ticked. |
-| Tick the repositories that should use the pool. | Reason of the disabled Use pool while nothing is ticked. |
+| Tick at least one repository under Not using the pool. | Reason of the disabled Turn on while nothing is ticked. |
 | Discard changes? | Title of the question when the person leaves an edit screen with unsaved changes. Body: You changed this page and did not save. If you leave now, the changes are lost. Answers: Keep editing, Discard. |
 | Changed | The mark on a field whose value differs from what is saved. |
 | Unsaved changes ({n}) | Status line of the action bar on an edit screen while {n} things differ from what is saved. |
 | Saved | Status of the action bar after a save that left nothing changed; shown a few seconds, then quiet (LOOK114). |
-| Public repositories are off. Turn them on in Settings first. | The reason of a disabled Use pool, and of a repository that Add runners cannot choose. |
+| Public repositories are off. Turn them on in Settings first. | The reason of a disabled Turn on, and of a repository that Add runners cannot choose. |
 | Public repositories are off: {names}. Turn them on in Settings first. | The reason of the disabled Turn on N repositories when the selection holds a public one. |
 | {n} public repositories are not listed: public repositories are off. Turn them on in Settings to use the pool there. | Note in Turn on the pool. Action: Open the setting. |
 | Fix it | The link in the list from a repository with a Problem to its page. |
@@ -832,7 +834,7 @@ The words of the first-run fixes (web-console 4.1 and 4.3, CRSP124). The console
 | Add a repository | The button that opens GitHub's install page for the App in a new tab (Repositories, Turn on the pool). Busy word: Opening GitHub. |
 | Install the App on an organization | The same button in Add runners, when the App is on no organization. |
 | GitHub is open in a new tab. Pick the account and the repositories there, then come back to this tab. The list refreshes by itself. | Note under the install button after it opened GitHub. |
-| GitHub saved the App installation. The list below is read again. Tick the repositories you want and press Use pool. | Done message on Repositories after GitHub's return with setup_action install or update. Action: Use pool. |
+| GitHub saved the App installation. The list below is read again. Tick the repositories you want and press Turn on. | Done message on Repositories after GitHub's return with setup_action install or update. Action: Turn on. |
 | GitHub sent the install request to an owner of the account. The repositories show here when they approve it. | Needs-you message after the return with setup_action request. |
 | No repository is waiting. Install the App on a repository to turn the pool on for it, or open Repositories to see the ones that already use it. | Needs-you message in Turn on the pool when no repository is free. |
 | {n} runners failed. The State column says why. Remove a failed runner with Remove, then add runners again. | Needs-you message in Runners. |
@@ -3285,7 +3287,7 @@ Prototype only. The words live in `screens/runnermodel/words.ts` (`MODEL_WORDS`)
 |---|---|
 | Repositories list, tick | Tick {repository} to turn it on (accessible name of the box; only a row that does not use the pool has one) |
 | Repositories list, action bar | Nothing selected · {n} selected · Turn on · Turn on {n} · reason: Tick at least one repository under Not using the pool. |
-| Repository page, header action | Turn on (opens Turn on the pool at Review, Done comes back to the page) · Turn off (replaces Use pool and Stop using pool on this page) |
+| Repository page, header action | Turn on (opens Turn on the pool at Review, Done comes back to the page) · Turn off (Use pool and Stop using pool are retired everywhere, D655) |
 | Review guide | Where each job will run, and the answers that need you. |
 | Pane, table caption | Where the jobs run · lead: Each repository gets one setting for each system. Its code and workflows stay as they are. |
 | Columns | System · Repository · Jobs · Runs on · State |
