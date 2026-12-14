@@ -14010,7 +14010,19 @@ components:
         The removal of one runner (CRSP810, D626): a fixed plan decided at
         start. `total` never shrinks while it runs. A failed removal keeps what
         was done; `can_retry` says Retry is offered.
-      required: [runner_id, runner_name, state, steps, current, total, can_stop, can_retry, record_gone, attempt]
+      required:
+        [
+          runner_id,
+          runner_name,
+          state,
+          steps,
+          current,
+          total,
+          can_stop,
+          can_retry,
+          record_gone,
+          attempt,
+        ]
       properties:
         runner_id:
           type: string
