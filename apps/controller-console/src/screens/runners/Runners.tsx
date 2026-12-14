@@ -35,7 +35,7 @@ import { MachineLink, RUNNER_ADD_PATH, runnerPath } from '../crsp/common/links';
 import { RUNNERS_ISSUES_PATH, RUNNERS_PATH } from '../crsp/common/paths';
 import { PageTabs, issuesLabel, usePageTab, type PageTab } from '../crsp/common/pageTabs';
 import { FRAME_WORDS } from '../crsp/common/listParts';
-import { RUNNER_WORDS as W } from '../crsp/setup/runners/words';
+import { REMOVE_WORDS as RW, RUNNER_WORDS as W } from '../crsp/setup/runners/words';
 import { uncleanText } from './RunnerPage';
 import { isProblem } from '../doctor/areas';
 import { ProblemLeftovers, useProblemActions } from '../doctor/ElementProblems';
@@ -57,6 +57,14 @@ export function isolationText(r: Pick<Runner, 'isolation' | 'keeps_state'>): str
 }
 
 export function runnerStatus(r: Runner): { kind: StatusKind; word: string } {
+  // CRSP809: a removal on its way owns the runner: the word follows the plan (runners R5.218).
+  const removal = r.removal && r.removal.state !== 'done' ? r.removal : undefined;
+  if (removal)
+    return removal.state === 'stopped'
+      ? { kind: 'off', word: RW.listStopped }
+      : removal.state === 'failed'
+        ? { kind: 'failed', word: RW.listFailed }
+        : { kind: 'waiting', word: RW.listRunning(removal.current, removal.total) };
   // A runner whose clean-up failed takes no new job, whatever else it is (runners R5.90).
   if (r.unclean_reason) return { kind: 'waiting', word: 'not clean' };
   switch (r.state) {
