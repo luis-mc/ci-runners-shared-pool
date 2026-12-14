@@ -115,7 +115,8 @@ export const CLOUD_WORDS = {
   region: 'Region',
   regionHelp: 'Where the instance starts.',
   image: 'Image',
-  noMac: 'macOS needs a dedicated Mac host in AWS, which crsp does not start.',
+  // LOOK384 (D679): macOS stays off on AWS; the line says why.
+  noMac: 'AWS rents a Mac only as a whole host, paid for at least 24 hours. Add your own Mac for macOS jobs.',
   size: 'Size',
   sizeHelp: 'The instance type, with its CPUs, memory and price.',
   count: 'How many',
