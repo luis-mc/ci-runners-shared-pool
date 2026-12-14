@@ -122,15 +122,9 @@ func (b *Backend) HealServices(ctx context.Context) ([]backend.ServiceHealth, er
 	// CRSP803: the group right goes back on every pass, whatever the services do.
 	// The installer resets the data folder on every install and update and wipes
 	// it; the pass at start covers the first minutes after an update.
-	listed := false
-	for _, f := range found {
-		if f.Managed && strings.HasPrefix(accountName(f.Account), runners.AccountPrefix) && !listed {
-			listed = true
-			if lerr := b.ensureListRight(ctx); lerr != nil {
-				b.log("acl", lerr.Error())
-			}
-		}
-	}
+	// OPS120: every crsp runner service under the runners folder gets it, also
+	// one whose folder metadata could not be read (it is not "managed" then).
+	b.repairListRights(ctx, found)
 	for _, f := range found {
 		acct := accountName(f.Account)
 		if !f.Managed || !strings.HasPrefix(acct, runners.AccountPrefix) {
@@ -149,10 +143,6 @@ func (b *Backend) HealServices(ctx context.Context) ([]backend.ServiceHealth, er
 			if regranted {
 				b.log("logon", "gave "+h.Account+" the right to log on as a service again")
 			}
-		}
-		// A runner whose account lacks the list right of R5.183 gets it, once.
-		if _, rerr := b.repairAccountList(ctx, acct); rerr != nil {
-			b.log("acl", "could not repair the list right of "+h.Account+": "+b.redact(rerr.Error()))
 		}
 		if !f.Running {
 			now := b.clock()
