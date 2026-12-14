@@ -32,6 +32,7 @@ import {
   type Plan,
   type Repository,
 } from '../repositories/plans';
+import { POOL_PATH } from '../crsp/common/paths';
 import { PullingStep, ReadyMadeLine } from '../registry/PullingStep';
 import { planNotes, planPhases, useLiveLog } from '../liveLog';
 import { ReadyDoor, needsEngine } from '../dependencies/ReadyDoor';
@@ -44,6 +45,31 @@ import {
   sentence,
   type Kind,
 } from './kinds';
+import {
+  FIT_HELP,
+  FIT_LABEL,
+  FIT_UNKNOWN,
+  fullText,
+  overText,
+  roomLine,
+  type FIT_FREES,
+  type FIT_SHORT,
+} from './fitWords';
+
+/** The answer of GET /api/v1/machines/{machineId}/runner-fit (CRSP812; LOOK365). */
+interface RunnerFit {
+  need: { cpus: number; memory_gib: number; disk_gib?: number };
+  capacity_cpus: number;
+  capacity_memory_gib: number;
+  fits_more: number;
+  recommended: { count: number; reason: string; reason_code: string };
+  basis: 'measured' | 'measuring' | 'unknown';
+  known: boolean;
+  short?: keyof typeof FIT_SHORT;
+  frees?: (keyof typeof FIT_FREES)[];
+}
+/** The runner size the page asks about; the page has no size field yet. */
+const FIT_SIZE = 'medium';
 
 const STEPS = ['Runners', 'Review', 'Registering', 'Done'] as const;
 
@@ -126,7 +152,14 @@ export function AddRunnersWizard() {
   const [repos, setRepos] = useState<Repository[]>([]);
   const [os, setOs] = useState<OS>('linux');
   const [machineId, setMachineId] = useState('');
-  const [count, setCount] = useState(1);
+  const [count, setCountValue] = useState(1);
+  // The count follows the recommendation until the user (or the address) sets it.
+  const countSet = useRef(false);
+  const setCount = (n: number) => {
+    countSet.current = true;
+    setCountValue(n);
+  };
+  const [fit, setFit] = useState<RunnerFit | undefined>(undefined);
   // The kind the user picked; until then the D94(b) default stands. Keep dependencies is for a persistent runner.
   const [kindPick, setKindPick] = useState<Kind | undefined>(undefined);
   const [keepDeps, setKeepDeps] = useState(true);
@@ -234,7 +267,10 @@ export function AddRunnersWizard() {
           if (kept && (keptKind === 'persistent' || keptKind === 'ephemeral'))
             setKindPick(keptKind);
           const keptCount = Number(params.get('count'));
-          if (kept && Number.isInteger(keptCount) && keptCount >= 1) setCount(keptCount);
+          if (kept && Number.isInteger(keptCount) && keptCount >= 1) {
+            countSet.current = true;
+            setCountValue(keptCount);
+          }
         }
         if (storedPlan) {
           const p = await withDeadline(
@@ -280,6 +316,40 @@ export function AddRunnersWizard() {
   const supports = (m: Schemas['Machine']) => machineSupports(m, os);
   const picked = machines.find((m) => m.id === machineId);
   const choice = chooseKind(picked, os, repos, kindPick);
+  // The room of the machine for this system, type and size, read again when one of them changes (LOOK365).
+  useEffect(() => {
+    if (!machineId || !picked || !supports(picked)) {
+      setFit(undefined);
+      return;
+    }
+    let on = true;
+    // The path is not in the contract types yet (CRSP812), so the call is made through an untyped view of the client.
+    const ask = client as unknown as { GET: (path: string, init: unknown) => never };
+    void unwrap<RunnerFit>(
+      ask.GET('/api/v1/machines/{machineId}/runner-fit', {
+        params: {
+          path: { machineId },
+          query: { os, kind: choice.kind, size: FIT_SIZE },
+        },
+      }),
+    )
+      .then((f) => {
+        if (!on) return;
+        setFit(f);
+        if (!countSet.current)
+          setCountValue(Math.max(1, f.known ? f.recommended.count : 1));
+      })
+      .catch(() => on && setFit(undefined));
+    return () => {
+      on = false;
+    };
+  }, [client, machineId, os, choice.kind, picked?.id]);
+  const room = fit?.known ? fit.fits_more : undefined;
+  const overRoom = room !== undefined && count > room;
+  const overText_ =
+    overRoom && room >= 1 && picked
+      ? overText(picked.name, room, FIT_SIZE, count)
+      : undefined;
   const labelList = labels
     .split(',')
     .map((x) => x.trim())
@@ -290,6 +360,7 @@ export function AddRunnersWizard() {
     if (!machineId || !machines.some((m) => m.id === machineId && supports(m)))
       e.machine = 'Pick a machine that runs this system.';
     if (count < 1) e.count = 'Add at least 1 runner.';
+    if (overText_) e.count = overText_;
     setErrors(e);
     setRefusal(undefined);
     if (Object.keys(e).length) return;
@@ -568,18 +639,40 @@ export function AddRunnersWizard() {
           </Message>
         ) : null}
         <NumberField
-          label={ephemeral ? 'Most ephemeral runners at once' : 'Number of runners'}
-          {...(ephemeral
-            ? {
-                help: 'The pool makes a fresh container for each job, up to this many at the same time.',
-              }
-            : {})}
+          label={FIT_LABEL[choice.kind]}
+          {...(FIT_HELP[choice.kind] ? { help: FIT_HELP[choice.kind] } : {})}
           value={count}
           min={1}
-          max={32}
+          max={room !== undefined && room >= 1 ? room : 32}
+          disabled={room === 0}
           onChange={setCount}
-          {...(errors.count ? { error: errors.count } : {})}
+          {...(errors.count || overText_ ? { error: errors.count ?? overText_ } : {})}
         />
+        {fit && picked ? (
+          fit.known ? (
+            fit.fits_more >= 1 ? (
+              <Text tone="muted">
+                {roomLine(
+                  fit.fits_more,
+                  FIT_SIZE,
+                  picked.name,
+                  fit.need,
+                  fit.recommended,
+                  fit.basis === 'measuring',
+                )}
+              </Text>
+            ) : (
+              <Message
+                tone="note"
+                action={<LinkButton to={POOL_PATH}>Pool configuration</LinkButton>}
+              >
+                {fullText(picked.name, FIT_SIZE, fit.short ?? 'memory', fit.frees ?? [])}
+              </Message>
+            )
+          ) : (
+            <Text tone="muted">{FIT_UNKNOWN}</Text>
+          )
+        ) : null}
         {ephemeral ? null : (
           <CheckRow
             label="Keep downloaded dependencies"
@@ -741,8 +834,13 @@ export function AddRunnersWizard() {
           ? {
               label: 'Next',
               onPress: () => void toReview(),
-              disabled: machines.length === 0 || containerOff,
-              reason: machines.length === 0 ? 'Add a machine first.' : NOT_ALLOWED,
+              disabled: machines.length === 0 || containerOff || overRoom,
+              reason:
+                machines.length === 0
+                  ? 'Add a machine first.'
+                  : containerOff
+                    ? NOT_ALLOWED
+                    : (overText_ ?? 'No room for another runner on this machine.'),
             }
           : {
               label: ephemeral

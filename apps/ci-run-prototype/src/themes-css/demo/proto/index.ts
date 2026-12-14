@@ -7,6 +7,7 @@ import { installCore } from './core';
 import { installServices } from './services';
 import { startEvents } from './events';
 import { installRemoval } from './removal';
+import { installRunnerFit } from './runnerFit';
 
 export { ProtoClockBridge } from './bridge';
 
@@ -18,6 +19,7 @@ export function installProtoApi(mock: Mock): void {
   installAnalytics(mock);
   installServices(mock);
   installRemoval(mock);
+  installRunnerFit(mock);
   mock.protoMode = false;
   startEvents(mock);
   const w = window as unknown as { __demo?: Record<string, unknown> };

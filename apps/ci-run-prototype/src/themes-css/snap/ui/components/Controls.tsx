@@ -622,6 +622,7 @@ export function NumberField({
   help,
   error,
   changed,
+  disabled,
   anchorId,
 }: {
   label: string;
@@ -636,6 +637,8 @@ export function NumberField({
   error?: string | undefined;
   /** The value differs from what is saved: the field is marked "Changed" (LOOK21). */
   changed?: boolean | undefined;
+  /** The count cannot change (LOOK365: no room for another runner); the box says so by being disabled. */
+  disabled?: boolean | undefined;
   /** The `id` of the field's own box, for a deep link (`#gate-max-wait`); the field stays a child of its grid. */
   anchorId?: string | undefined;
 }) {
@@ -665,6 +668,7 @@ export function NumberField({
       <button
         type="button"
         className="ds-button ds-number"
+        disabled={disabled}
         aria-labelledby={`${id}-l ${id}-v`}
         onClick={() => {
           setBuffer(String(value));
