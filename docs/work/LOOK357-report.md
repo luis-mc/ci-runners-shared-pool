@@ -36,17 +36,12 @@ Branch LOOK357-port-config. Base: main + LOOK352, LOOK354, LOOK355, LOOK356 (joi
 - Tests of BusySlots, LoadMeters, StatsPane, RunningHere, old MachineBody (D610).
 - SharedServicesPage.test, address tests (consolepath, place, areaPages, serverLinks, oneBreadcrumb, Help, SetupTabs, GithubTabs, ImagesPage, Registry, Downloads, settings tests): the same expectations on the new addresses. These follow the address move (D596) and are the port itself; any other expectation that changes is listed here with old -> new and why before it is pushed (D629).
 
-## STOPPED (D629): 59 tests outside D625 and D605 need a change
+## Status (14 Dec 2026, fourth run)
+- Approvals now given: D625, D605, D610, D664 (all 59 + 1 tests below and SharedServicesPage.test.tsx), D665 (install notice moves to the top of the Repositories page, same words via content.md).
+- Local code of the third run was lost; this run redoes the port from the plan above. Any other failing test beyond these approvals: report only commit and stop (D629).
+- Steps are pushed one by one; progress list at the end of this file.
 
-Done on a local-only commit (not pushed: the gate cannot pass while these fail, and no test outside D625 and D605 may change). The code is the port of Release C T1: the Pool configuration tab row (Pool, GitHub App, Images, Cloud connectors) at `/pool/configuration/{github,images,cloud}`, the Pool tab as the prototype (Save starts the rename, no My machines pane, no More section), the GitHub App tab as open panes, no `/pool/shared/*` and no registry list routes, Go `consolepath` PoolGithub, PoolImages, PoolCloud, RepositoriesList removed (no More section, no Add a repository), OrgPools removed.
-
-D625 (approved): 51 tests deleted, all of them failed only because `RepositoriesList` is gone. Whole files: `apps/controller-console/src/screens/repositories/OrgPools.test.tsx` (4), `Repositories.owners.test.tsx` (5), `Repositories.sync.test.tsx` (1). Tests removed inside: `PublicRepositories.test.tsx` (2), `Repositories.panes.test.tsx` (3), `Repositories.test.tsx` (19), `RunsOnPr.test.tsx` (12), `needs.test.tsx` (3), `repositoryPage.test.tsx` (1), `crsp/setup/repositories/RepositoriesPage.test.tsx` (1). Total 51.
-
-Also deleted without approval, with the Shared services page it tests: `crsp/setup/shared/SharedServicesPage.test.tsx` (1 test, "lists the three services, with the registry folded into Images"). Needs a yes.
-
-Not changed yet: D605 `parts-live-css.test.ts`; D598, D599, D609, D604, D606, D607 look done by LOOK352-356 on main (to check); D610 deletions (BusySlots, LoadMeters, StatsPane, RunningHere, old MachineBody) not started.
-
-### Tests that fail and are not approved (old -> new, why)
+### Tests approved by D664 (old -> new, why)
 
 ### `src/screens/firstrun.test.tsx` (1)
 Old: `/pool/repositories?installation_id=1&setup_action=install` shows "GitHub saved the App installation...". New: no such line. Why: that notice lived in the Repositories list's More section (`RepositoriesList`), removed by D608/D612. Owner call: port the notice into the Repositories page (new words in content.md) or drop it.
@@ -157,5 +152,5 @@ Old: Settings opens "Cloud overflow in Setup > Shared services" at `/pool/shared
 
 Question for the owner: approve these test changes (they follow D596, D597, D599, D600 and the removal of the Shared services page), and say whether the App-install notice goes to the Repositories page or is dropped. Then the run continues from the local commit's content.
 
-## Open decisions
-(none)
+## Progress
+- [ ] 1 addresses and frame  - [ ] 2 tabs  - [ ] 3 Go  - [ ] 4 repositories  - [ ] 5 D598/599/605/607/609/610  - [ ] 6 docs
