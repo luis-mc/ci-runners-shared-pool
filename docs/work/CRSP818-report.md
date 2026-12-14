@@ -1,6 +1,20 @@
 # CRSP818 report: Add a machine join command on a new PC
 
-Status: STOPPED before code. The fix needs three existing test expectations changed, which the brief does not approve.
+Status (14 Dec, run 2): STOPPED again. The owner approved 3 test changes (D670, D671). The code is written and the 3 approved tests pass, but a FOURTH existing test must change and is not approved. No code is pushed; this commit is report only.
+
+## Fourth test, NOT approved: needs an owner answer
+
+`apps/controller/internal/api/machines_api_test.go` `TestJoinCodeRoutes` (POST /api/v1/join-codes, about line 208).
+- old: the mux has no installer source; it loops over `created.Commands.Items` and calls `strings.Contains(c.Command, created.Code)` and `strings.Contains(c.Command, created.Commands.CertSha256)` on each item.
+- new: two forced changes. (1) The contract change the brief asks for (`command` optional, add `reason`) makes the generated field `Command *string`, so `strings.Contains(c.Command, ...)` no longer compiles; it needs `*c.Command`. (2) Join-code creation answers with the same install commands, so on a mux with no installer source every item now has a reason and no command, and the loop would fail. Fix: give that test a mux with the fake installer source (the one D671 gives TestInstallCommandAndCADownload) and dereference `Command`, keeping the code and fingerprint checks.
+- why: the "no bare crsp command" rule applies to POST /join-codes too, not only GET /install-command.
+- Needed: owner approval of this fourth change (any `*c.Command` dereference in tests of the API package counts as one change).
+
+Work done and held (not pushed): service.go/sshunix.go (reason, no ConsoleURL guard, fingerprint check on the pinned unix path, plain-words reasons), openapi.yaml + 3 regenerated files, handlers_machines.go installToAPI, AddMachine.tsx note and disabled primary, next-version content.md + CHANGES, new Go tests (crsp818_test.go, one API test). machines tests pass with -race. Left to do after approval: that 4th test, console unit test, spec + change notes, generated docs build, gate, PR body.
+
+## Earlier status (run 1)
+
+The fix needed three existing test expectations changed, which the brief did not approve then.
 
 ## Ways the wrap can fail or be skipped (service.go InstallCommands, sshunix.go)
 
