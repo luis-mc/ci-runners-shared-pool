@@ -1,6 +1,6 @@
 # CRSP813 report: runner count box on Add runners
 
-Status: in progress. Branch CRSP813-runner-count, based on origin/main.
+Status: code saved as patch, waits for the two label tests (docs/work/CRSP813-impl.patch, made against d015b4d8; `git apply` it, then change the two tests below). Full e2e and the other gate steps passed with it; only unit-ts failed, on those two tests. Branch CRSP813-runner-count, based on origin/main.
 
 ## Existing tests that break because the behaviour must change (D629)
 
