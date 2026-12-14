@@ -1,0 +1,490 @@
+From 47321d71c3724d507ec5701ccde640de75bc1b04 Mon Sep 17 00:00:00 2001
+From: prototype <noreply@example.invalid>
+Date: Mon, 14 Dec 2026 09:54:31 +0000
+Subject: [PATCH] LOOK365: Add runners count shows room, recommendation and
+ limit
+
+---
+ .../src/themes-css/PORT-LEDGER.md             |   6 +
+ .../src/themes-css/demo/proto/index.ts        |   2 +
+ .../src/themes-css/demo/proto/runnerFit.ts    | 150 ++++++++++++++++++
+ .../console/screens/runners/AddRunners.tsx    | 122 ++++++++++++--
+ .../snap/console/screens/runners/fitWords.ts  |  59 +++++++
+ .../snap/ui/components/Controls.tsx           |   4 +
+ 6 files changed, 331 insertions(+), 12 deletions(-)
+ create mode 100644 apps/ci-run-prototype/src/themes-css/demo/proto/runnerFit.ts
+ create mode 100644 apps/ci-run-prototype/src/themes-css/snap/console/screens/runners/fitWords.ts
+
+diff --git a/apps/ci-run-prototype/src/themes-css/PORT-LEDGER.md b/apps/ci-run-prototype/src/themes-css/PORT-LEDGER.md
+index 7fcfaa438..782999df5 100644
+--- a/apps/ci-run-prototype/src/themes-css/PORT-LEDGER.md
++++ b/apps/ci-run-prototype/src/themes-css/PORT-LEDGER.md
+@@ -155,3 +155,9 @@ Other ledger additions of this task: Pool map has no Map / Tree / Table switch o
+ | A removed runner's address shows the Done state, never "Could not refresh the runner" | `crsp/setup/runners/RunnerPage.tsx` (reads the removal first) | `apps/console/.../runners/RunnerPage.tsx` | Open `/pool/runners/<removed id>`: wizard in done after reload, no error | |
+ | While a removal runs the runner page has one line "Removing: step k of n · Open" (stopped, failed have their own words); no Needs you banner, no Start; the list says "removing k/n", "removal stopped", "removal failed" | `snap/console/screens/runners/RunnerPage.tsx` (`problems`), `Runners.tsx` (`removalOf`, `runnerStatus`) | `apps/console/.../runners/RunnerPage.tsx`, `Runners.tsx` | A runner with a removal summary shows no Start and no Needs you; list word follows the summary | |
+ | Fake controller: timer-driven plan kept in localStorage; review switch `?removal=confirm\|running\|stopped\|failed\|done\|done-after-reload` on `/pool/runners/<id>` or `/pool/runners/<id>/remove` (example id `GameRoomPC-pool-3`) | `demo/proto/removal.ts`, `core.ts`, `index.ts` | none (prototype only) | | **API needed from the controller (CRSP810):** `GET /api/v1/runners/{id}/removal` returns the removal plan (`status` confirm/running/stopped/failed/done, `steps[]` with `name`, `state` waiting/running/done/failed/skipped and `detail`, `total`, `step`, `reason`, `stopping`, and the inventory: `registrations[{repository, service}]`, `files.path`, `cache_bytes`); `POST .../removal` starts it, `.../removal/stop` stops after the current step, `.../removal/resume` resumes or retries from the failed step. The plan outlives the runner (done is read after the runner is gone). `Runner.removal {status, step, total}` while one runs; `GET /runners/{id}` stays 404 once removed. |
++
++## LOOK365 (14 Dec): Add runners count fits the machine
++
++| Prototype file | Themes as CSS file | Main target | Test to add | Note |
++| --- | --- | --- | --- | --- |
++| Setup > Runners > Add runners, field "Number of runners" becomes "Runners to add" (persistent, help "Each runner runs one job at a time.") or "Most at once" (ephemeral, existing help). Under the box one line: "Room for N more medium runners on <machine> (<memory> GiB and <cpus> CPUs each). Recommended: R — <reason>." The box starts at the recommendation (until the user or the address sets a count); max = fits_more; Next is disabled with "<machine> has room for N more medium runners; asked for X." when the count is above it (the same words show as the field error). fits_more 0: the box is disabled and a note says what is short and what frees room (smaller size, remove a runner, larger pool budget) with a "Pool configuration" link. basis measuring adds "(estimate until 24 h of measurements)"; known false: no limit, line "Room not known yet." Machine, system and type changes read the answer again. The page has no size field yet, so it asks for `medium`. | `snap/console/screens/runners/AddRunners.tsx`, `fitWords.ts` (new), `snap/ui/components/Controls.tsx` (`NumberField` gains `disabled`) | `apps/console/src/screens/runners/AddRunners.tsx`, new words file (content.md, "Add runners count words"), `packages/ui/src/components/Controls.tsx` | Per case (room, tight, full, measuring, unknown): the line, the max, the default and the Next state read from the answer; changing machine, system or type reads again and resets an untouched count to the recommendation; a count above fits_more disables Next with the reason; fits_more 0 disables the box; known false never refuses; a 409 from POST /runner-plans shows its message on step 1; no sideways overflow at 1300 and 393 in Terminal, Radar, Worksheet | Review switch `?fit=room\|tight\|full\|measuring\|unknown` on `/pool/runners/add` (add `&machine=linuxsrv&os=linux&count=5` for a count above the room). **API read:** `GET /api/v1/machines/{machineId}/runner-fit?os=&kind=&size=` (CRSP812): `need {cpus, memory_gib, disk_gib?}`, `held[]`, `capacity_cpus`, `capacity_memory_gib`, `fits_more`, `recommended {count, reason, reason_code}`, `basis` measured\|measuring\|unknown, `known`, and when `fits_more` is 0 `short` (memory\|cpu\|both\|docker) and `frees[]` (the prototype uses `smaller_size`, `remove_runner`, `larger_budget`: confirm the codes). Mock in `demo/proto/runnerFit.ts`. The path is not in the contract types yet, so the page calls it through an untyped client view; remove that cast once the contract has it. |
+diff --git a/apps/ci-run-prototype/src/themes-css/demo/proto/index.ts b/apps/ci-run-prototype/src/themes-css/demo/proto/index.ts
+index cc2ba7763..8fba00e50 100644
+--- a/apps/ci-run-prototype/src/themes-css/demo/proto/index.ts
++++ b/apps/ci-run-prototype/src/themes-css/demo/proto/index.ts
+@@ -7,6 +7,7 @@ import { installCore } from './core';
+ import { installServices } from './services';
+ import { startEvents } from './events';
+ import { installRemoval } from './removal';
++import { installRunnerFit } from './runnerFit';
+ 
+ export { ProtoClockBridge } from './bridge';
+ 
+@@ -18,6 +19,7 @@ export function installProtoApi(mock: Mock): void {
+   installAnalytics(mock);
+   installServices(mock);
+   installRemoval(mock);
++  installRunnerFit(mock);
+   mock.protoMode = false;
+   startEvents(mock);
+   const w = window as unknown as { __demo?: Record<string, unknown> };
+diff --git a/apps/ci-run-prototype/src/themes-css/demo/proto/runnerFit.ts b/apps/ci-run-prototype/src/themes-css/demo/proto/runnerFit.ts
+new file mode 100644
+index 000000000..a1da82cf9
+--- /dev/null
++++ b/apps/ci-run-prototype/src/themes-css/demo/proto/runnerFit.ts
+@@ -0,0 +1,150 @@
++// LOOK365: the fake controller side of GET /api/v1/machines/{machineId}/runner-fit (CRSP812). The answer follows the
++// machine's own numbers: what its budget allows, what its runners already hold, what one more runner of the size needs.
++//
++// Review switch (Add runners page): `?fit=room|tight|full|measuring|unknown` forces that case for every machine.
++import { MACHINES } from '../../../fleet';
++import type { Mock } from '../fixtures';
++
++type Q = URLSearchParams;
++interface Fit {
++  need: { cpus: number; memory_gib: number; disk_gib?: number };
++  held: {
++    size: string;
++    count: number;
++    reserved_cpus: number;
++    reserved_memory_gib: number;
++  }[];
++  capacity_cpus: number;
++  capacity_memory_gib: number;
++  fits_more: number;
++  recommended: {
++    count: number;
++    reason: string;
++    reason_code: 'busiest_week' | 'no_history';
++  };
++  basis: 'measured' | 'measuring' | 'unknown';
++  known: boolean;
++  short?: 'memory' | 'cpu' | 'both' | 'docker';
++  frees?: ('smaller_size' | 'remove_runner' | 'larger_budget')[];
++}
++
++/** What one runner of a size needs (medium shown; the page asks for medium until it has a size field). */
++const NEED: Record<string, { cpus: number; memory_gib: number; disk_gib: number }> = {
++  small: { cpus: 0.5, memory_gib: 1, disk_gib: 8 },
++  medium: { cpus: 0.5, memory_gib: 2, disk_gib: 12 },
++  large: { cpus: 1, memory_gib: 4, disk_gib: 20 },
++};
++/** Most jobs for a system waiting or running at once in the last 7 days (owner D633). */
++const BUSIEST: Record<string, number> = { linux: 3, windows: 2, macos: 1 };
++/** The memory the Docker VM of a Windows host holds for Linux runners. */
++const DOCKER_VM_GIB = 32;
++
++const recommend = (room: number, busiest: number | undefined): Fit['recommended'] =>
++  busiest === undefined
++    ? {
++        count: Math.min(room, 2),
++        reason: 'no job history yet',
++        reason_code: 'no_history',
++      }
++    : {
++        count: room >= 1 ? Math.min(room, Math.max(1, busiest)) : 0,
++        reason: `up to ${busiest} jobs waited or ran at once in the last 7 days`,
++        reason_code: 'busiest_week',
++      };
++
++function compute(
++  id: string,
++  os: string,
++  size: string,
++  forced: string | null,
++): Fit | undefined {
++  const m = MACHINES.find((x) => x.id === id);
++  if (!m) return undefined;
++  const need = NEED[size] ?? NEED.medium!;
++  const mine = m.runners.length;
++  const capCpu = Math.round(((m.cores * m.cpuBudget) / 100) * 10) / 10;
++  const hostMem = (m.memoryGb * m.memoryBudget) / 100;
++  const viaDocker = m.os === 'windows' && os === 'linux';
++  const capMem =
++    Math.round((viaDocker ? Math.min(hostMem, DOCKER_VM_GIB) : hostMem) * 10) / 10;
++  const heldCpu = mine * need.cpus;
++  const heldMem = mine * need.memory_gib;
++  const byCpu = Math.floor((capCpu - heldCpu) / need.cpus + 1e-9);
++  const byMem = Math.floor((capMem - heldMem) / need.memory_gib + 1e-9);
++  let fits = Math.max(0, Math.min(byCpu, byMem));
++  let basis: Fit['basis'] = 'measured';
++  let known = true;
++  let busiest: number | undefined = BUSIEST[os] ?? 2;
++  let short: Fit['short'];
++  const base = {
++    need: { cpus: need.cpus, memory_gib: need.memory_gib, disk_gib: need.disk_gib },
++    held: [
++      {
++        size,
++        count: mine,
++        reserved_cpus: heldCpu,
++        reserved_memory_gib: heldMem,
++      },
++    ],
++    capacity_cpus: capCpu,
++    capacity_memory_gib: capMem,
++  };
++  if (forced === 'room') fits = 6;
++  else if (forced === 'tight') {
++    fits = 2;
++    busiest = 4;
++  } else if (forced === 'full') fits = 0;
++  else if (forced === 'measuring') {
++    fits = 4;
++    basis = 'measuring';
++    busiest = undefined;
++  } else if (forced === 'unknown') {
++    fits = 0;
++    basis = 'unknown';
++    known = false;
++    busiest = undefined;
++  }
++  if (known && fits === 0)
++    short =
++      forced === 'full'
++        ? 'memory'
++        : byMem <= byCpu
++          ? viaDocker
++            ? 'docker'
++            : 'memory'
++          : 'cpu';
++  return {
++    ...base,
++    fits_more: fits,
++    recommended: known
++      ? recommend(fits, busiest)
++      : { count: 1, reason: 'no job history yet', reason_code: 'no_history' },
++    basis,
++    known,
++    ...(short
++      ? {
++          short,
++          frees: ['smaller_size', 'remove_runner', 'larger_budget'] as Fit['frees'],
++        }
++      : {}),
++  } as Fit;
++}
++
++export function installRunnerFit(mock: Mock): void {
++  mock.on(
++    'GET',
++    '/api/v1/machines/:id/runner-fit',
++    (c: { query: Q }, p: Record<string, string>) => {
++      const forced = new URL(window.location.href).searchParams.get('fit');
++      const fit = compute(
++        decodeURIComponent(p.id ?? ''),
++        c.query.get('os') ?? 'linux',
++        c.query.get('size') ?? 'medium',
++        forced,
++      );
++      return (
++        fit ?? { status: 404, error: { code: 'not_found', message: 'No such machine' } }
++      );
++    },
++  );
++}
+diff --git a/apps/ci-run-prototype/src/themes-css/snap/console/screens/runners/AddRunners.tsx b/apps/ci-run-prototype/src/themes-css/snap/console/screens/runners/AddRunners.tsx
+index 5b1aa49f6..7ac441656 100644
+--- a/apps/ci-run-prototype/src/themes-css/snap/console/screens/runners/AddRunners.tsx
++++ b/apps/ci-run-prototype/src/themes-css/snap/console/screens/runners/AddRunners.tsx
+@@ -32,6 +32,7 @@ import {
+   type Plan,
+   type Repository,
+ } from '../repositories/plans';
++import { POOL_PATH } from '../crsp/common/paths';
+ import { PullingStep, ReadyMadeLine } from '../registry/PullingStep';
+ import { planNotes, planPhases, useLiveLog } from '../liveLog';
+ import { ReadyDoor, needsEngine } from '../dependencies/ReadyDoor';
+@@ -44,6 +45,31 @@ import {
+   sentence,
+   type Kind,
+ } from './kinds';
++import {
++  FIT_HELP,
++  FIT_LABEL,
++  FIT_UNKNOWN,
++  fullText,
++  overText,
++  roomLine,
++  type FIT_FREES,
++  type FIT_SHORT,
++} from './fitWords';
++
++/** The answer of GET /api/v1/machines/{machineId}/runner-fit (CRSP812; LOOK365). */
++interface RunnerFit {
++  need: { cpus: number; memory_gib: number; disk_gib?: number };
++  capacity_cpus: number;
++  capacity_memory_gib: number;
++  fits_more: number;
++  recommended: { count: number; reason: string; reason_code: string };
++  basis: 'measured' | 'measuring' | 'unknown';
++  known: boolean;
++  short?: keyof typeof FIT_SHORT;
++  frees?: (keyof typeof FIT_FREES)[];
++}
++/** The runner size the page asks about; the page has no size field yet. */
++const FIT_SIZE = 'medium';
+ 
+ const STEPS = ['Runners', 'Review', 'Registering', 'Done'] as const;
+ 
+@@ -126,7 +152,14 @@ export function AddRunnersWizard() {
+   const [repos, setRepos] = useState<Repository[]>([]);
+   const [os, setOs] = useState<OS>('linux');
+   const [machineId, setMachineId] = useState('');
+-  const [count, setCount] = useState(1);
++  const [count, setCountValue] = useState(1);
++  // The count follows the recommendation until the user (or the address) sets it.
++  const countSet = useRef(false);
++  const setCount = (n: number) => {
++    countSet.current = true;
++    setCountValue(n);
++  };
++  const [fit, setFit] = useState<RunnerFit | undefined>(undefined);
+   // The kind the user picked; until then the D94(b) default stands. Keep dependencies is for a persistent runner.
+   const [kindPick, setKindPick] = useState<Kind | undefined>(undefined);
+   const [keepDeps, setKeepDeps] = useState(true);
+@@ -234,7 +267,10 @@ export function AddRunnersWizard() {
+           if (kept && (keptKind === 'persistent' || keptKind === 'ephemeral'))
+             setKindPick(keptKind);
+           const keptCount = Number(params.get('count'));
+-          if (kept && Number.isInteger(keptCount) && keptCount >= 1) setCount(keptCount);
++          if (kept && Number.isInteger(keptCount) && keptCount >= 1) {
++            countSet.current = true;
++            setCountValue(keptCount);
++          }
+         }
+         if (storedPlan) {
+           const p = await withDeadline(
+@@ -280,6 +316,40 @@ export function AddRunnersWizard() {
+   const supports = (m: Schemas['Machine']) => machineSupports(m, os);
+   const picked = machines.find((m) => m.id === machineId);
+   const choice = chooseKind(picked, os, repos, kindPick);
++  // The room of the machine for this system, type and size, read again when one of them changes (LOOK365).
++  useEffect(() => {
++    if (!machineId || !picked || !supports(picked)) {
++      setFit(undefined);
++      return;
++    }
++    let on = true;
++    // The path is not in the contract types yet (CRSP812), so the call is made through an untyped view of the client.
++    const ask = client as unknown as { GET: (path: string, init: unknown) => never };
++    void unwrap<RunnerFit>(
++      ask.GET('/api/v1/machines/{machineId}/runner-fit', {
++        params: {
++          path: { machineId },
++          query: { os, kind: choice.kind, size: FIT_SIZE },
++        },
++      }),
++    )
++      .then((f) => {
++        if (!on) return;
++        setFit(f);
++        if (!countSet.current)
++          setCountValue(Math.max(1, f.known ? f.recommended.count : 1));
++      })
++      .catch(() => on && setFit(undefined));
++    return () => {
++      on = false;
++    };
++  }, [client, machineId, os, choice.kind, picked?.id]);
++  const room = fit?.known ? fit.fits_more : undefined;
++  const overRoom = room !== undefined && count > room;
++  const overText_ =
++    overRoom && room >= 1 && picked
++      ? overText(picked.name, room, FIT_SIZE, count)
++      : undefined;
+   const labelList = labels
+     .split(',')
+     .map((x) => x.trim())
+@@ -290,6 +360,7 @@ export function AddRunnersWizard() {
+     if (!machineId || !machines.some((m) => m.id === machineId && supports(m)))
+       e.machine = 'Pick a machine that runs this system.';
+     if (count < 1) e.count = 'Add at least 1 runner.';
++    if (overText_) e.count = overText_;
+     setErrors(e);
+     setRefusal(undefined);
+     if (Object.keys(e).length) return;
+@@ -568,18 +639,40 @@ export function AddRunnersWizard() {
+           </Message>
+         ) : null}
+         <NumberField
+-          label={ephemeral ? 'Most ephemeral runners at once' : 'Number of runners'}
+-          {...(ephemeral
+-            ? {
+-                help: 'The pool makes a fresh container for each job, up to this many at the same time.',
+-              }
+-            : {})}
++          label={FIT_LABEL[choice.kind]}
++          {...(FIT_HELP[choice.kind] ? { help: FIT_HELP[choice.kind] } : {})}
+           value={count}
+           min={1}
+-          max={32}
++          max={room !== undefined && room >= 1 ? room : 32}
++          disabled={room === 0}
+           onChange={setCount}
+-          {...(errors.count ? { error: errors.count } : {})}
++          {...(errors.count || overText_ ? { error: errors.count ?? overText_ } : {})}
+         />
++        {fit && picked ? (
++          fit.known ? (
++            fit.fits_more >= 1 ? (
++              <Text tone="muted">
++                {roomLine(
++                  fit.fits_more,
++                  FIT_SIZE,
++                  picked.name,
++                  fit.need,
++                  fit.recommended,
++                  fit.basis === 'measuring',
++                )}
++              </Text>
++            ) : (
++              <Message
++                tone="note"
++                action={<LinkButton to={POOL_PATH}>Pool configuration</LinkButton>}
++              >
++                {fullText(picked.name, FIT_SIZE, fit.short ?? 'memory', fit.frees ?? [])}
++              </Message>
++            )
++          ) : (
++            <Text tone="muted">{FIT_UNKNOWN}</Text>
++          )
++        ) : null}
+         {ephemeral ? null : (
+           <CheckRow
+             label="Keep downloaded dependencies"
+@@ -741,8 +834,13 @@ export function AddRunnersWizard() {
+           ? {
+               label: 'Next',
+               onPress: () => void toReview(),
+-              disabled: machines.length === 0 || containerOff,
+-              reason: machines.length === 0 ? 'Add a machine first.' : NOT_ALLOWED,
++              disabled: machines.length === 0 || containerOff || overRoom,
++              reason:
++                machines.length === 0
++                  ? 'Add a machine first.'
++                  : containerOff
++                    ? NOT_ALLOWED
++                    : (overText_ ?? 'No room for another runner on this machine.'),
+             }
+           : {
+               label: ephemeral
+diff --git a/apps/ci-run-prototype/src/themes-css/snap/console/screens/runners/fitWords.ts b/apps/ci-run-prototype/src/themes-css/snap/console/screens/runners/fitWords.ts
+new file mode 100644
+index 000000000..4cfb17994
+--- /dev/null
++++ b/apps/ci-run-prototype/src/themes-css/snap/console/screens/runners/fitWords.ts
+@@ -0,0 +1,59 @@
++// LOOK365 (owner, 14 Dec): the words of the runner count on Add runners. They go in content.md, "Add runners count words".
++import type { Kind } from './kinds';
++
++export const FIT_LABEL: Record<Kind, string> = {
++  persistent: 'Runners to add',
++  ephemeral: 'Most at once',
++};
++export const FIT_HELP: Partial<Record<Kind, string>> = {
++  persistent: 'Each runner runs one job at a time.',
++  ephemeral:
++    'The pool makes a fresh container for each job, up to this many at the same time.',
++};
++export const FIT_MEASURING = '(estimate until 24 h of measurements)';
++export const FIT_UNKNOWN = 'Room not known yet.';
++export const FIT_FREES = {
++  smaller_size: 'choose a smaller size',
++  remove_runner: 'remove a runner',
++  larger_budget: 'give the pool a larger budget',
++} as const;
++export const FIT_SHORT = {
++  memory: 'memory',
++  cpu: 'CPUs',
++  both: 'memory and CPUs',
++  docker: 'memory in the Docker VM',
++} as const;
++
++const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
++const num = (n: number) => String(Math.round(n * 10) / 10);
++
++/** "Room for 3 more medium runners on GameRoomPC (2 GiB and 0.5 CPUs each). Recommended: 2, up to 3 jobs ...". */
++export function roomLine(
++  room: number,
++  size: string,
++  machine: string,
++  need: { memory_gib: number; cpus: number },
++  rec: { count: number; reason: string },
++  measuring: boolean,
++): string {
++  const reason = rec.reason.replace(/\.$/, '');
++  return (
++    `Room for ${room} more ${size} ${plural(room, 'runner', 'runners')} on ${machine} ` +
++    `(${num(need.memory_gib)} GiB and ${num(need.cpus)} ${plural(need.cpus, 'CPU', 'CPUs')} each). ` +
++    `Recommended: ${rec.count} \u2014 ${reason}.` +
++    (measuring ? ` ${FIT_MEASURING}` : '')
++  );
++}
++export const overText = (machine: string, room: number, size: string, asked: number) =>
++  `${machine} has room for ${room} more ${size} ${plural(room, 'runner', 'runners')}; asked for ${asked}.`;
++export const fullText = (
++  machine: string,
++  size: string,
++  short: keyof typeof FIT_SHORT,
++  frees: readonly (keyof typeof FIT_FREES)[],
++) => {
++  const f = frees.map((x) => FIT_FREES[x]);
++  const list =
++    f.length > 1 ? `${f.slice(0, -1).join(', ')} or ${f[f.length - 1]}` : (f[0] ?? '');
++  return `${machine} has no room for another ${size} runner: it is short of ${FIT_SHORT[short]}.${list ? ` To make room, ${list}.` : ''}`;
++};
+diff --git a/apps/ci-run-prototype/src/themes-css/snap/ui/components/Controls.tsx b/apps/ci-run-prototype/src/themes-css/snap/ui/components/Controls.tsx
+index a17bf933a..9e07bd86c 100644
+--- a/apps/ci-run-prototype/src/themes-css/snap/ui/components/Controls.tsx
++++ b/apps/ci-run-prototype/src/themes-css/snap/ui/components/Controls.tsx
+@@ -622,6 +622,7 @@ export function NumberField({
+   help,
+   error,
+   changed,
++  disabled,
+   anchorId,
+ }: {
+   label: string;
+@@ -636,6 +637,8 @@ export function NumberField({
+   error?: string | undefined;
+   /** The value differs from what is saved: the field is marked "Changed" (LOOK21). */
+   changed?: boolean | undefined;
++  /** The count cannot change (LOOK365: no room for another runner); the box says so by being disabled. */
++  disabled?: boolean | undefined;
+   /** The `id` of the field's own box, for a deep link (`#gate-max-wait`); the field stays a child of its grid. */
+   anchorId?: string | undefined;
+ }) {
+@@ -665,6 +668,7 @@ export function NumberField({
+       <button
+         type="button"
+         className="ds-button ds-number"
++        disabled={disabled}
+         aria-labelledby={`${id}-l ${id}-v`}
+         onClick={() => {
+           setBuffer(String(value));
+-- 
+2.54.0.windows.1
+
