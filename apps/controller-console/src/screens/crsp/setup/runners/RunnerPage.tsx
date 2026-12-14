@@ -57,7 +57,7 @@ export function RunnerPage() {
       on = false;
     };
   }, [client, id]);
-  if (removed === undefined) return null;
+  // While the removal check is out the runner page draws its own loading state (one h1, UX-1), never a blank page.
   if (removed) return <RemoveRunnerPage />;
   return <RunnerDetail compose={(p) => <RunnerBodyView {...p} />} />;
 }
