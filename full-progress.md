@@ -1,11 +1,11 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 14 Dec 2026, 01:07 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 14 Dec 2026, 01:16 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**2**</sub> | <sub>**190**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**7**</sub> |
+| <sub>**2**</sub> | <sub>**1**</sub> | <sub>**190**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**7**</sub> |
 
-![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
+![Needs you](https://img.shields.io/badge/2%20need%20you-cf222e?style=flat-square) `LOOK357` Port C T1: Pool configuration tabs, addresses, Go paths, docs; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
 
 ## Releases in flight (2)
 
@@ -18,8 +18,8 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-160
-  R160 agents :active, r160p0, 2026-12-13T23:30, 2026-12-14T01:15
-  R160 join :r160p1, 2026-12-14T01:15, 2026-12-14T01:30
+  R160 agents :done, r160p0, 2026-12-13T23:30, 2026-12-14T01:15
+  R160 join :active, r160p1, 2026-12-14T01:15, 2026-12-14T01:30
   R160 ci :r160p2, 2026-12-14T01:30, 2026-12-14T01:55
   R160 merge :r160p3, 2026-12-14T01:55, 2026-12-14T02:00
   R160 install :r160p4, 2026-12-14T02:00, 2026-12-14T02:20
@@ -37,15 +37,15 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>23:30</sub> | <sub>01:15</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>01:15</sub> | <sub>01:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>23:30</sub> | <sub>01:15</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>01:15</sub> | <sub>01:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>01:30</sub> | <sub>01:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>01:55</sub> | <sub>02:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Install</sub> | <sub>02:00</sub> | <sub>02:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`LOOK357`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port C T1: Pool configuration tabs, addresses, Go paths, docs</sub> | <sub>14 Dec ~01:15</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`LOOK357`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Port C T1: Pool configuration tabs, addresses, Go paths, docs</sub> | <sub>14 Dec ~01:15</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`LOOK352`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port B6: parity check vs reference renders, plus LOOK274 fixes</sub> | <sub>13 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`LOOK354`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port C T2: machines list and one-page machine view</sub> | <sub>13 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`LOOK355`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port C T3: runners list and one-page runner view</sub> | <sub>13 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
