@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 14 Dec 2026, 22:05 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 14 Dec 2026, 22:15 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**5**</sub> | <sub>**186**</sub> | <sub>**4**</sub> | <sub>**41**</sub> |
+| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**186**</sub> | <sub>**4**</sub> | <sub>**42**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -54,14 +54,13 @@ gantt
 
 </details>
 
-## Running outside a release (2)
+## Running outside a release (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`LOOK383`</sub> | <sub>Prototype: Add machine/runners step order (where, system, join)</sub> | <sub>14 Dec ~22:50</sub> | <sub>local Sonnet agent, step reorder ~35 min</sub> |
 | <sub>`RES24`</sub> | <sub>Runner model spec plan from RES23 decisions</sub> | <sub>14 Dec ~22:00</sub> | <sub>RES24d cloud from 20:57: plan ~20 min + gate ~13 min + push</sub> |
 
 </details>
@@ -274,13 +273,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (46)
+## Shipped in the last 48 hours (47)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK383`</sub> | <sub>Prototype: Add machine/runners step order (where, system, join)</sub> | <sub>—</sub> | <sub>14 Dec 22:09</sub> |
 | <sub>`LOOK382`</sub> | <sub>Prototype: AWS Cloud machine uses System pick + Config step</sub> | <sub>—</sub> | <sub>14 Dec 21:54</sub> |
 | <sub>`CRSP813`</sub> | <sub>Console: Add runners count shows room, recommendation and limit</sub> | <sub>CRSP814</sub> | <sub>14 Dec 21:51</sub> |
 | <sub>`CRSP814`</sub> | <sub>Release: containers accept size labels</sub> | <sub>RELEASE-165</sub> | <sub>14 Dec 21:51</sub> |
@@ -338,7 +338,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>2</sub> | <sub>131</sub> | <sub>655</sub> | <sub>845</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>5</sub> | <sub>54</sub> | <sub>313</sub> | <sub>382</sub> | <sub>84%</sub> |
+| <sub>look</sub> | <sub>4</sub> | <sub>54</sub> | <sub>314</sub> | <sub>382</sub> | <sub>84%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>1</sub> | <sub>113</sub> | <sub>121</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
