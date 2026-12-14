@@ -19,7 +19,8 @@ import {
   Text,
   TextLink,
 } from '@snap/ui';
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { useParams } from 'react-router-dom';
 import type { Schemas } from '../../../../api/api';
 import { KIND_NAMES, OS_WORD } from '../../../runners/kinds';
 import { RunnerDetail, TEMP_LINE, type RunnerParts } from '../../../runners/RunnerPage';
@@ -29,6 +30,7 @@ import { usePageCrumbs } from '../../common/crumbs';
 import { MACHINES_PATH, RUNNERS_PATH } from '../../common/paths';
 import { Recommendations } from '../../common/runnerParts';
 import { RUNNER_WORDS as W } from './words';
+import { RemoveRunnerPage, readRemoval } from './RemoveRunnerPage';
 
 type Runner = Schemas['Runner'];
 type FactItem = { name: string; value: ReactNode };
@@ -36,6 +38,20 @@ type FactItem = { name: string; value: ReactNode };
 const SYSTEM = (r: Runner) => `${OS_WORD[r.os]} ${r.arch}`;
 
 export function RunnerPage() {
+  const { id = '' } = useParams();
+  // LOOK363: a runner that was removed has no page any more; its address shows the removal as done, not an error.
+  const [removed, setRemoved] = useState<boolean | undefined>(undefined);
+  useEffect(() => {
+    let on = true;
+    readRemoval(id)
+      .then((p) => on && setRemoved(p?.status === 'done'))
+      .catch(() => on && setRemoved(false));
+    return () => {
+      on = false;
+    };
+  }, [id]);
+  if (removed === undefined) return null;
+  if (removed) return <RemoveRunnerPage />;
   return (
     <RunnerDetail
       compose={(p) => <RunnerBodyView {...p} />}

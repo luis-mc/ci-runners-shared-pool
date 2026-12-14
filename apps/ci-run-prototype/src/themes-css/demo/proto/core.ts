@@ -23,15 +23,23 @@ import {
   repoOfId,
   runAt,
   runRec,
+  runnerApiName,
   runnerByApiId,
   runsNow,
   type Schemas,
 } from './build';
+import { isRemoved, removalSummary } from './removal';
 import { apiRepository, repositoryActivity } from './repos';
 
 type Q = URLSearchParams;
 const T = () => protoClock.t;
 const stale = { stale: false } as const;
+
+/** LOOK363: a runner whose removal is on its way is 'removing' and carries the summary the list and its page show. */
+const withRemoval = (r: Schemas['Runner']): Schemas['Runner'] => {
+  const removal = removalSummary(r.id);
+  return removal ? ({ ...r, state: 'removing', removal } as Schemas['Runner']) : r;
+};
 
 /** A page of an array by the `cursor` (an offset) and `limit` of the query. */
 function pageOf<X>(
@@ -262,15 +270,16 @@ export function installCore(mock: Mock): void {
       const mid = c.query.get('machine_id');
       const st = c.query.get('state');
       return {
-        items: allRunners(t()).filter(
-          (r) => (!mid || r.machine_id === mid) && (!st || r.state === st),
-        ),
+        items: allRunners(t())
+          .filter((r) => !isRemoved(r.id))
+          .map(withRemoval)
+          .filter((r) => (!mid || r.machine_id === mid) && (!st || r.state === st)),
       };
     })
     .on('GET', '/api/v1/runners/:id', (_c: unknown, p: Record<string, string>) => {
       const r = runnerByApiId(decodeURIComponent(p.id ?? ''));
-      return r
-        ? apiRunner(r, t())
+      return r && !isRemoved(runnerApiName(r))
+        ? withRemoval(apiRunner(r, t()))
         : { status: 404, error: { code: 'not_found', message: 'No such runner' } };
     })
     .on('GET', '/api/v1/runs', (c: { query: Q }) => ({

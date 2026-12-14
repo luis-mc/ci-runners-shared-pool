@@ -105,6 +105,11 @@ const RunnerPage = later(
   },
 );
 
+const RemoveRunnerPage = later(
+  () => import('./setup/runners/RemoveRunnerPage').then((m) => m.RemoveRunnerPage),
+  { heading: 'Remove a runner' },
+);
+
 const RegistryImagePage = later(
   () => import('../registry/RegistryImagePage').then((m) => m.RegistryImagePage),
   { heading: 'Image' },
@@ -225,6 +230,7 @@ export const crspRoutes = (
     <Route path="pool/runners/add" element={<AddRunnersPage />} />
     <Route path="pool/runners/issues" element={<RunnersPage />} />
     <Route path="pool/runners/:id" element={<RunnerPage />} />
+    <Route path="pool/runners/:id/remove" element={<RemoveRunnerPage />} />
     <Route
       path="pool/configuration/github"
       element={

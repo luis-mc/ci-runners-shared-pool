@@ -52,7 +52,21 @@ export function isolationText(r: Pick<Runner, 'isolation' | 'keeps_state'>): str
     : r.isolation;
 }
 
+/** LOOK363: the summary of a removal on its way, which the controller puts on the runner (CRSP810). */
+export function removalOf(
+  r: Runner,
+): { status: 'running' | 'stopped' | 'failed'; step: number; total: number } | undefined {
+  return (r as { removal?: ReturnType<typeof removalOf> }).removal;
+}
+
 export function runnerStatus(r: Runner): { kind: StatusKind; word: string } {
+  const removal = removalOf(r);
+  if (removal)
+    return removal.status === 'running'
+      ? { kind: 'waiting', word: `removing ${removal.step}/${removal.total}` }
+      : removal.status === 'stopped'
+        ? { kind: 'off', word: 'removal stopped' }
+        : { kind: 'failed', word: 'removal failed' };
   // A runner whose clean-up failed takes no new job, whatever else it is (runners R5.90).
   if (r.unclean_reason) return { kind: 'waiting', word: 'not clean' };
   switch (r.state) {

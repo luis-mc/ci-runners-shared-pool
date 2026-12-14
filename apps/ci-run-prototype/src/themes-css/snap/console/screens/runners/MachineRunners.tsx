@@ -17,8 +17,9 @@ import {
   TextLink,
   type Column,
 } from '@snap/ui';
-import { useEffect, useLayoutEffect, useState } from 'react';
-import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad } from '../../api/hooks';
 import { useSession } from '../../auth/session';
 import { useVersion } from '../../live/LiveProvider';
@@ -45,7 +46,7 @@ export function roomFor(count: number): number {
   return Math.max(MAX_RUNNERS - count, 0);
 }
 
-/** Pause or resume, drain and remove one runner; Remove asks in place and Escape closes the question (UX-46). */
+/** Pause or resume, drain and remove one runner; Remove opens the removal wizard (LOOK363, D626). */
 export function RunnerActions({
   r,
   admin,
@@ -58,7 +59,6 @@ export function RunnerActions({
   onChanged: () => void;
 }) {
   const client = useClient();
-  const [confirm, setConfirm] = useState(false);
   // CRSP712: a paused runner has the state `paused`; `stopped` is a stopped service, a different state.
   const paused = r.state === 'paused';
   const mayPause = r.managed && r.kind === 'persistent';
@@ -72,50 +72,12 @@ export function RunnerActions({
     await unwrap(client.POST(path[what], { params: { path: { runnerId: r.id } } }));
     onChanged();
   });
-  const remove = useCommand(async () => {
-    try {
-      await unwrap(
-        client.DELETE('/api/v1/runners/{runnerId}', {
-          params: { path: { runnerId: r.id }, query: { confirm: true } },
-        }),
-      );
-    } catch (e) {
-      // Already gone is what the person asked for.
-      if (!(e instanceof ApiError && e.code === 'not_found')) throw e;
-    }
-    setConfirm(false);
-    onChanged();
-  });
-  // A layout effect: Escape is heard from the moment the question shows.
-  useLayoutEffect(() => {
-    if (!confirm) return undefined;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setConfirm(false);
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [confirm]);
+  const navigate = useNavigate();
   const off = !admin;
-  const error = act.error ?? remove.error;
+  const error = act.error;
   return (
     <Stack gap="tight">
-      {confirm ? (
-        <Cluster>
-          <Text>{`Remove ${r.name}?`}</Text>
-          <Button
-            kind="danger"
-            onPress={() => void remove.run()}
-            busy={remove.busy}
-            busyLabel="Removing"
-          >
-            Remove
-          </Button>
-          <Button onPress={() => setConfirm(false)} disabled={remove.busy}>
-            Cancel
-          </Button>
-        </Cluster>
-      ) : (
-        <Cluster>
+      <Cluster>
           {paused ? (
             <Button
               onPress={() => void act.run('resume')}
@@ -147,7 +109,7 @@ export function RunnerActions({
             Drain
           </Button>
           <Button
-            onPress={() => setConfirm(true)}
+            onPress={() => void navigate(`/pool/runners/${encodeURIComponent(r.id)}/remove`)}
             disabled={off || r.state === 'removing'}
             reason={
               off ? why : r.state === 'removing' ? 'It is being removed.' : undefined
@@ -155,8 +117,7 @@ export function RunnerActions({
           >
             Remove
           </Button>
-        </Cluster>
-      )}
+      </Cluster>
       {error ? (
         <Message tone="problem">{`Could not change ${r.name}. ${error}`}</Message>
       ) : null}

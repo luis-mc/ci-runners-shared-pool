@@ -32,6 +32,8 @@ import {
   listenerText,
 } from './gateWords';
 import { KIND_NAMES, stateWord } from './kinds';
+import { REMOVE_WORDS as RW } from '../crsp/setup/runners/words';
+import { removalOf } from './Runners';
 import { RunnerActions } from './MachineRunners';
 import { RunnerJobs } from './RunnerJobs';
 
@@ -234,7 +236,23 @@ function RunnerBody({
     onChanged,
   );
 
-  const problems = (
+  // LOOK363: while a removal is on its way the page says so in one line and points to the wizard. No banner that asks
+  // for a press, no Start: the removal owns the runner until it is done, stopped or failed.
+  const removal = removalOf(r);
+  const problems = removal ? (
+    <Message
+      tone={removal.status === 'failed' ? 'problem' : 'note'}
+      dismissible={false}
+    >
+      {removal.status === 'failed'
+        ? RW.statusFailed(removal.step, removal.total)
+        : removal.status === 'stopped'
+          ? RW.statusStopped(removal.step, removal.total)
+          : RW.statusRunning(removal.step, removal.total)}
+      {' · '}
+      <TextLink to={`/pool/runners/${encodeURIComponent(r.id)}/remove`}>{RW.open}</TextLink>
+    </Message>
+  ) : (
     <>
       {r.unclean_reason ? (
         <Message
