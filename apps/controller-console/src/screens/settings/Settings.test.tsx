@@ -100,7 +100,7 @@ describe('Appearance (UX-60)', () => {
   it('saves the mode at once and applies it', async () => {
     const a = signedIn().on('PUT', '/api/v1/me/preferences', (c) => c.body);
     renderApp(a, '/settings/look');
-    const light = await screen.findByRole('radio', { name: 'Light' });
+    const light = await screen.findByRole('button', { name: 'Light' });
     fireEvent.click(light);
     await waitFor(() => expect(a.count('PUT', '/api/v1/me/preferences')).toBe(1));
     expect(a.calls.find((c) => c.method === 'PUT')?.body).toEqual({ mode: 'light' });
@@ -226,10 +226,12 @@ describe('Colour themes (UX-60)', () => {
     // A colour theme shows it, and Blocks is the default.
     const graphs = screen.getByRole('group', { name: 'Graphs' });
     expect(
-      within(graphs).getByRole<HTMLInputElement>('radio', { name: /^Blocks/ }).checked,
-    ).toBe(true);
+      within(graphs)
+        .getByRole('button', { name: /^Blocks/ })
+        .getAttribute('aria-pressed'),
+    ).toBe('true');
     expect(screen.queryByText(/Terminal themes/)).toBeNull();
-    fireEvent.click(within(graphs).getByRole('radio', { name: /^Dots/ }));
+    fireEvent.click(within(graphs).getByRole('button', { name: /^Dots/ }));
     expect(document.documentElement.getAttribute('data-graphs')).toBe('dotted');
     expect(mirror().graphs).toBe('dots');
     // The choice stays when the theme changes, to a Terminal theme and to another colour theme.
@@ -239,7 +241,7 @@ describe('Colour themes (UX-60)', () => {
     fireEvent.click(screen.getByRole('radio', { name: /^Nord/ }));
     expect(document.documentElement.getAttribute('data-graphs')).toBe('dotted');
     fireEvent.click(
-      within(screen.getByRole('group', { name: 'Graphs' })).getByRole('radio', {
+      within(screen.getByRole('group', { name: 'Graphs' })).getByRole('button', {
         name: /^Blocks/,
       }),
     );
@@ -270,19 +272,23 @@ describe('Colour themes (UX-60)', () => {
     renderApp(signedIn(), '/settings/look');
     await screen.findByRole('group', { name: 'Layout' });
     const order = ['Layout', 'Colour scheme', 'Graphs', 'Text size', 'Mode'].map((n) =>
-      n === 'Text size'
-        ? screen.getByRole('radiogroup', { name: n })
-        : screen.getByRole('group', { name: n }),
+      screen.getByRole('group', { name: n }),
     );
     for (let i = 1; i < order.length; i++)
       expect(
         order[i - 1]!.compareDocumentPosition(order[i]!) &
           Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
-    for (const n of ['Graphs', 'Mode'])
-      expect(screen.getByRole('group', { name: n }).hasAttribute('data-short')).toBe(
-        true,
+    // Graphs and Mode are one Segmented row each: a group of buttons, one of them pressed.
+    for (const n of ['Graphs', 'Mode']) {
+      const buttons = within(screen.getByRole('group', { name: n })).getAllByRole(
+        'button',
       );
+      expect(buttons.length).toBeGreaterThan(1);
+      expect(
+        buttons.filter((b) => b.getAttribute('aria-pressed') === 'true'),
+      ).toHaveLength(1);
+    }
   });
 
   it('offers only the registered layouts, Terminal marked current', async () => {
@@ -312,8 +318,8 @@ describe('Colour themes (UX-60)', () => {
     document.documentElement.removeAttribute('data-text-size');
     const a = signedIn().on('PUT', '/api/v1/me/preferences', (c) => c.body);
     renderApp(a, '/settings/look');
-    const group = await screen.findByRole('radiogroup', { name: 'Text size' });
-    const buttons = within(group).getAllByRole('radio');
+    const group = await screen.findByRole('group', { name: 'Text size' });
+    const buttons = within(group).getAllByRole('button');
     expect(buttons.map((b) => b.textContent)).toEqual([
       '70%',
       '80%',
@@ -323,17 +329,17 @@ describe('Colour themes (UX-60)', () => {
       '120%',
       '130%',
     ]);
-    expect(buttons[3]!.getAttribute('aria-checked')).toBe('true');
-    fireEvent.click(within(group).getByRole('radio', { name: '130%' }));
+    expect(buttons[3]!.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(within(group).getByRole('button', { name: '130%' }));
     expect(document.documentElement.getAttribute('data-text-size')).toBe('130');
     expect(mirror().textSize).toBe(130);
     await waitFor(() =>
       expect(a.calls.find((c) => c.method === 'PUT')?.body).toEqual({ textSize: 130 }),
     );
-    fireEvent.click(within(group).getByRole('radio', { name: '100%' }));
+    fireEvent.click(within(group).getByRole('button', { name: '100%' }));
     expect(document.documentElement.hasAttribute('data-text-size')).toBe(false);
     expect(mirror().textSize).toBe(100);
-    fireEvent.click(within(group).getByRole('radio', { name: '70%' }));
+    fireEvent.click(within(group).getByRole('button', { name: '70%' }));
     expect(document.documentElement.getAttribute('data-text-size')).toBe('70');
     expect(screen.queryByLabelText('Text size', { selector: 'select' })).toBeNull();
   });
