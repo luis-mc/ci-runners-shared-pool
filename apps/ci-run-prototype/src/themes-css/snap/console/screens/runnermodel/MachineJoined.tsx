@@ -47,7 +47,12 @@ export function MachineJoined({
       <Load result={result} what="what this machine can run" reload={reload}>
         {(m) => (
           <Stack>
-            <SystemRows m={containers ? m : withoutContainers(m)} />
+            {/* LOOK376: with Docker the question below says how Linux jobs run, so no Linux line repeats it. */}
+            {(() => {
+              const shown = containers ? m : withoutContainers(m);
+              const rows = m.docker ? shown.systems.filter((s) => s.os !== 'linux') : shown.systems;
+              return rows.length > 0 ? <SystemRows m={{ ...shown, systems: rows }} /> : null;
+            })()}
             {m.docker ? (
               // D650: a Windows machine with Docker in WSL2 gets the same one-time question; its Windows jobs stay native.
               <ChoiceField
@@ -67,7 +72,7 @@ export function MachineJoined({
                 ]}
               />
             ) : null}
-            <FactGrid items={budgetFacts(m)} />
+            <FactGrid dense items={budgetFacts(m)} />
           </Stack>
         )}
       </Load>

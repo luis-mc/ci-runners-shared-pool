@@ -7,7 +7,7 @@
 //   PUT  /api/v1/machines/{id}/linux-containers    D91 answer { on }
 //   GET  /api/v1/repositories/{id}/pool-review     D90 Review lines; PUT .../pool-review/choices keeps the ticks
 //   GET  /api/v1/settings/kept-runners, PUT        D94 warm pool, D95 recycle
-//   GET  /api/v1/join-codes/review-linux|review-windows   a joined machine, so Add a machine opens on Done
+//   GET  /api/v1/join-codes/review-linux|review-windows|review-macos   a joined machine, so Add a machine opens on Done
 //   repository-plans (POST, apply, GET, stop)       Turn on with the Review's ticks as steps
 //   GET  /api/v1/jobs/{id}                          adds `wait_model` (Q13); review switch `?wait=no_system|no_label|
 //                                                   too_large|busy|offline|public_kept` forces it on any job
@@ -491,7 +491,13 @@ export function installRunnerModel(mock: Mock): void {
       }
       // LOOK372 (D650): `review-wsl` is GameRoomPC, a Windows PC with Docker in WSL2 (full demo pool only).
       const which =
-        p.id === 'review-windows' ? 'winbuild' : p.id === 'review-wsl' ? 'gameroompc' : 'linuxsrv';
+        p.id === 'review-windows'
+          ? 'winbuild'
+          : p.id === 'review-wsl'
+            ? 'gameroompc'
+            : p.id === 'review-macos'
+              ? 'macmini'
+              : 'linuxsrv';
       return {
         id: p.id,
         state: 'joined',

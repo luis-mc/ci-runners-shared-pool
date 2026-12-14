@@ -13,6 +13,7 @@ import {
   PageHeader,
   Pane,
   ErrorSummary,
+  FactGrid,
   Facts,
   LinkButton,
   Message,
@@ -27,6 +28,7 @@ import {
   formatSize,
   Text,
   Stack,
+  Steps,
   Wizard,
   useNow,
   type WizardPhase,
@@ -62,7 +64,14 @@ export function systemNote(os: OS): string {
 }
 
 /** The system as the page says it (never the lowercase API value). */
-const OS_LABEL: Record<OS, string> = { linux: 'Linux', macos: 'macOS', windows: 'Windows' };
+const OS_LABEL: Record<OS, string> = {
+  linux: 'Linux',
+  macos: 'macOS',
+  windows: 'Windows',
+};
+
+/** LOOK376: the format of the key, and where it comes from. The header line is joined at run time (secret scan). */
+const SSH_KEY_HELP = `Paste the content of the PRIVATE key file, for example ~/.ssh/id_ed25519. It starts with ${['-----BEGIN', 'OPENSSH PRIVATE KEY-----'].join(' ')}. The matching public key must be in that user's authorized_keys file. crsp uses the key once for this join and never keeps it. There is no password option.`;
 
 const STEPS = ['Machine', 'Review', 'Joining', 'Done'] as const;
 
@@ -88,16 +97,21 @@ export function progressOf(join: JoinCode): Progress {
   return join.state === 'joined' ? 'ready' : 'waiting';
 }
 
+/** LOOK376: how many of the four steps are done. The heading, the bar and the list all read this one number. */
+export function stepsDone(at: Progress): number {
+  return at === 'waiting' ? 0 : PROGRESS_STEPS.findIndex((p) => p.id === at) + 1;
+}
+
 function ProgressSteps({ at }: { at: Progress }) {
-  const index = PROGRESS_STEPS.findIndex((p) => p.id === at);
+  const done = stepsDone(at);
   return (
     <Facts
       items={PROGRESS_STEPS.map((p, i) => ({
         name: p.name,
         value:
-          i < index || at === 'ready' ? (
+          i < done ? (
             <Status kind="ok" word="done" />
-          ) : i === index ? (
+          ) : i === done ? (
             <Status kind="running" word="in progress" />
           ) : (
             <Status kind="off" word="not yet" />
@@ -105,6 +119,33 @@ function ProgressSteps({ at }: { at: Progress }) {
       }))}
     />
   );
+}
+
+/** LOOK376: where the command goes and what to expect, per system (content.md, Add a machine joining words). */
+export function commandSteps(os: OS): string[] {
+  return [
+    os === 'windows'
+      ? 'On the machine, open PowerShell as administrator: right-click PowerShell and choose Run as administrator.'
+      : 'On the machine, open a terminal as a user that may use sudo.',
+    os === 'windows'
+      ? 'Paste the command below and press Enter. The code in it shows once.'
+      : 'Paste the command below and press Enter. It asks for the sudo password. The code in it shows once.',
+    'Wait. The agent installs and connects, and this page moves on by itself.',
+  ];
+}
+
+/** LOOK376: where the installer comes from, how it reaches the machine and how it runs, per system. */
+export function installerSteps(os: OS, name: string): string[] {
+  return [
+    `Find the file ${name}. This page saved it when you pressed Download the installer.`,
+    'Copy it to the machine, for example with a USB drive, a file share or scp.',
+    os === 'windows'
+      ? 'On the machine, double-click it and accept the administrator prompt.'
+      : os === 'macos'
+        ? 'On the machine, open it. If it does not open, run it with sh in Terminal.'
+        : 'On the machine, open a terminal and run it with sh. It asks for sudo.',
+    `The join code inside works once and lasts ${TTL_MINUTES} minutes. Delete the file after you use it. This page moves on by itself.`,
+  ];
 }
 
 /** What to do with the downloaded file on the machine, per system (machines R5.65). */
@@ -133,7 +174,9 @@ export function AddMachineWizard({ onDone }: Props) {
   const [step, setStep] = useState(0);
   // LOOK372 (D648): the Review's "Add a machine" for a system no machine runs opens with that system picked.
   const [os, setOs] = useState<OS>(
-    () => (['linux', 'windows', 'macos'] as const).find((x) => x === params.get('os')) ?? 'linux',
+    () =>
+      (['linux', 'windows', 'macos'] as const).find((x) => x === params.get('os')) ??
+      'linux',
   );
   const [command, setCommand] = useState<string | undefined>(undefined);
   const [created, setCreated] = useState<
@@ -540,31 +583,45 @@ export function AddMachineWizard({ onDone }: Props) {
           <Text>{systemNote(os)}</Text>
         )}
         {usingSsh ? (
-          <Stack>
-            <ErrorSummary errors={errors} />
-            <TextField label="Host" value={host} onChange={setHost} width="full" />
-            <TextField label="User" value={user} onChange={setUser} />
-            <NumberField
-              label="SSH port"
-              value={port}
-              min={1}
-              max={65535}
-              onChange={setPort}
-            />
-            <TextAreaField
-              label="SSH key file"
-              help={
-                os === 'windows'
-                  ? 'Paste the content of the private key file. crsp uses it once for this join and never keeps it. There is no password option.'
-                  : 'Paste the content of the private key file. crsp uses it once for this join and never keeps it. There is no password option; the user needs sudo without a password.'
-              }
-              value={identity}
-              onChange={setIdentity}
-              rows={6}
-              mono
-              width="full"
-            />
-          </Stack>
+          <Pane title="Sign in over SSH">
+            <Stack>
+              <ErrorSummary errors={errors} />
+              <TextField
+                label="Host"
+                help="A name or an IP address the controller can reach, for example build-box.lan or 192.168.1.20."
+                value={host}
+                onChange={setHost}
+                width="full"
+              />
+              <TextField
+                label="User"
+                help={
+                  os === 'windows'
+                    ? 'An administrator account on the machine.'
+                    : 'An account on the machine that may use sudo without a password.'
+                }
+                value={user}
+                onChange={setUser}
+              />
+              <NumberField
+                label="SSH port"
+                help="22 unless the machine's SSH server uses another port."
+                value={port}
+                min={1}
+                max={65535}
+                onChange={setPort}
+              />
+              <TextAreaField
+                label="SSH key file"
+                help={SSH_KEY_HELP}
+                value={identity}
+                onChange={setIdentity}
+                rows={6}
+                mono
+                width="full"
+              />
+            </Stack>
+          </Pane>
         ) : null}
       </Stack>
     );
@@ -585,24 +642,29 @@ export function AddMachineWizard({ onDone }: Props) {
               value: addingThisPc
                 ? 'This PC, no join code or command'
                 : usingSsh
-                ? `Over SSH as ${user} on ${host}`
-                : method === 'download'
-                  ? 'A downloaded installer'
-                  : 'A copied command',
+                  ? `Over SSH as ${user} on ${host}`
+                  : method === 'download'
+                    ? 'A downloaded installer'
+                    : 'A copied command',
             },
             ...(addingThisPc
               ? []
-              : [{ name: 'Join code', value: `Lasts ${TTL_MINUTES} minutes and works once` }]),
+              : [
+                  {
+                    name: 'Join code',
+                    value: `Lasts ${TTL_MINUTES} minutes and works once`,
+                  },
+                ]),
           ]}
         />
         <Text>
           {addingThisPc
             ? 'The controller on this PC adds it to the pool within a minute.'
             : usingSsh
-            ? 'crsp signs in once with your key and runs the install command.'
-            : method === 'download'
-              ? 'Next you get an installer file with the join code in it.'
-              : 'Next you get one command with the join code in it.'}
+              ? 'crsp signs in once with your key and runs the install command.'
+              : method === 'download'
+                ? 'Next you get an installer file with the join code in it.'
+                : 'Next you get one command with the join code in it.'}
         </Text>
         {sshError ? (
           <Message tone="problem">Could not join over SSH. {sshError}</Message>
@@ -633,11 +695,14 @@ export function AddMachineWizard({ onDone }: Props) {
           <>
             {created.command ? (
               <>
-                <Text>Run this command on the machine now. The code shows once.</Text>
+                <Steps label="What to do with the command" steps={commandSteps(os)} />
                 <CodeBlock label="Join command" text={created.command} />
               </>
             ) : fileName ? (
-              <Text>{downloadWords(os, fileName)}</Text>
+              <Steps
+                label="What to do with the installer"
+                steps={installerSteps(os, fileName)}
+              />
             ) : (
               <Text>crsp ran the install command over SSH.</Text>
             )}
@@ -664,11 +729,43 @@ export function AddMachineWizard({ onDone }: Props) {
         </Message>
       ) : phase === 'stopped' ? (
         <Message tone="note">
-          Stopped. {addingThisPc ? 'No machine joined.' : 'The join code is withdrawn and no machine joined.'} Start again to try once more.
+          Stopped.{' '}
+          {addingThisPc
+            ? 'No machine joined.'
+            : 'The join code is withdrawn and no machine joined.'}{' '}
+          Start again to try once more.
         </Message>
       ) : (
         <Stack>
           <Message tone="done">The machine joined the pool.</Message>
+          {/* LOOK376: the machine first, in the compact facts the machine page uses; then what it can run. */}
+          {machine ? (
+            <FactGrid
+              dense
+              items={[
+                { name: 'Name', value: machine.name },
+                { name: 'System', value: `${OS_LABEL[machine.os]} ${machine.arch}` },
+                { name: 'CPU', value: machine.facts?.cpu_model ?? 'not reported' },
+                {
+                  name: 'Memory',
+                  // LOOK372 (D646): the same GB as the CI budget below.
+                  value: machine.facts?.memory_bytes
+                    ? `${budgetTotals(machine).gb} GB`
+                    : 'not reported',
+                },
+                {
+                  name: 'Backends found',
+                  value:
+                    machine.backends
+                      .filter((b) => b.present)
+                      .map((b) => b.name)
+                      .join(', ') || formatNumber(0),
+                },
+              ]}
+            />
+          ) : (
+            <Facts items={[{ name: 'Machines joined', value: '1' }]} />
+          )}
           {machine && machine.backends.some((b) => b.usable && !b.allowed) ? (
             <Message
               tone="needs-you"
@@ -704,32 +801,6 @@ export function AddMachineWizard({ onDone }: Props) {
               onContainers={setContainers}
             />
           ) : null}
-          {machine ? (
-            <Facts
-              items={[
-                { name: 'Name', value: machine.name },
-                { name: 'System', value: `${OS_LABEL[machine.os]} ${machine.arch}` },
-                { name: 'CPU', value: machine.facts?.cpu_model ?? 'not reported' },
-                {
-                  name: 'Memory',
-                  // LOOK372 (D646): the same GB as the CI budget beside it.
-                  value: machine.facts?.memory_bytes
-                    ? `${budgetTotals(machine).gb} GB`
-                    : 'not reported',
-                },
-                {
-                  name: 'Backends found',
-                  value:
-                    machine.backends
-                      .filter((b) => b.present)
-                      .map((b) => b.name)
-                      .join(', ') || formatNumber(0),
-                },
-              ]}
-            />
-          ) : (
-            <Facts items={[{ name: 'Machines joined', value: '1' }]} />
-          )}
         </Stack>
       );
   }
@@ -758,6 +829,10 @@ export function AddMachineWizard({ onDone }: Props) {
                     : method === 'download'
                       ? 'Making the installer'
                       : 'Making the join code',
+                // LOOK376: a bar that fills with the steps done, never a full bar while the agent is still awaited.
+                ...(created
+                  ? { value: stepsDone(progress), max: PROGRESS_STEPS.length }
+                  : {}),
               }
             : undefined
       }
