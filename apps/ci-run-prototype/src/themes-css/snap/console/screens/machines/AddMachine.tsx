@@ -189,7 +189,12 @@ export function AddMachineWizard({ onDone }: Props) {
         const pc = await unwrap(client.GET('/api/v1/this-pc')).catch(() => undefined);
         if (!on) return;
         setThisPc(pc);
-        if (pc?.can_add) setTarget('this-pc');
+        if (pc?.can_add) {
+          setTarget('this-pc');
+          // The system of this PC, read from the browser that runs on it.
+          const sys = navigator.userAgent;
+          setOs(/Windows/i.test(sys) ? 'windows' : /Mac/i.test(sys) ? 'macos' : 'linux');
+        }
         if (storedJoin) {
           const join = await unwrap(
             client.GET('/api/v1/join-codes/{joinCodeId}', {
@@ -416,7 +421,13 @@ export function AddMachineWizard({ onDone }: Props) {
   }, [phase, created, client, finish, onDone]);
 
   const stop = async () => {
-    if (!created) return;
+    if (!created) {
+      // Add this PC has no join code to withdraw: stopping ends the wait.
+      live.current = false;
+      setStep(3);
+      setPhase('stopped');
+      return;
+    }
     setStopping(true);
     live.current = false;
     try {
@@ -453,6 +464,12 @@ export function AddMachineWizard({ onDone }: Props) {
   };
 
   const next = async () => {
+    // This PC needs no install command: Review comes at once, and Add this PC is pressed there.
+    if (target === 'this-pc') {
+      setStep(1);
+      setPhase('ready-to-review');
+      return;
+    }
     if (method === 'ssh') {
       const problems: string[] = [];
       if (!host.trim()) problems.push('Enter the host name or address.');
@@ -560,17 +577,23 @@ export function AddMachineWizard({ onDone }: Props) {
             { name: 'System', value: OS_LABEL[os] },
             {
               name: 'How it joins',
-              value: usingSsh
+              value: addingThisPc
+                ? 'This PC, no join code or command'
+                : usingSsh
                 ? `Over SSH as ${user} on ${host}`
                 : method === 'download'
                   ? 'A downloaded installer'
                   : 'A copied command',
             },
-            { name: 'Join code', value: `Lasts ${TTL_MINUTES} minutes and works once` },
+            ...(addingThisPc
+              ? []
+              : [{ name: 'Join code', value: `Lasts ${TTL_MINUTES} minutes and works once` }]),
           ]}
         />
         <Text>
-          {usingSsh
+          {addingThisPc
+            ? 'The controller on this PC adds it to the pool within a minute.'
+            : usingSsh
             ? 'crsp signs in once with your key and runs the install command.'
             : method === 'download'
               ? 'Next you get an installer file with the join code in it.'
@@ -636,8 +659,7 @@ export function AddMachineWizard({ onDone }: Props) {
         </Message>
       ) : phase === 'stopped' ? (
         <Message tone="note">
-          Stopped. The join code is withdrawn and no machine joined. Start again to make a
-          new one.
+          Stopped. {addingThisPc ? 'No machine joined.' : 'The join code is withdrawn and no machine joined.'} Start again to try once more.
         </Message>
       ) : (
         <Stack>
@@ -711,7 +733,11 @@ export function AddMachineWizard({ onDone }: Props) {
       name="Add a machine"
       steps={STEPS}
       current={step}
-      guide={ADD_MACHINE_GUIDE[step]}
+      guide={
+        step === 2 && addingThisPc
+          ? 'The controller on this PC adds it to the pool. Nothing to run.'
+          : ADD_MACHINE_GUIDE[step]
+      }
       phase={phase}
       reading="Reading the controller"
       progress={
@@ -729,20 +755,24 @@ export function AddMachineWizard({ onDone }: Props) {
               }
             : undefined
       }
-      canStop={!addingThisPc}
+      canStop
       stopping={stopping}
       onStop={() => void stop()}
+      // LOOK369: Joining and Done have no Back: a join in progress is stopped, not left, and Done is the end.
+      noBack={step >= 2}
       onBack={() => {
+        if (step >= 2) return;
         const i = Math.max(0, step - 1);
         setStep(i);
         setPhase(i === 0 ? 'first-run' : 'ready-to-review');
       }}
       onStep={(i) => {
+        if (step >= 2 || i >= 2) return;
         setStep(i);
         setPhase(i === 0 ? 'first-run' : 'ready-to-review');
       }}
       primary={
-        step === 0 && addingThisPc
+        step >= 1 && addingThisPc
           ? {
               label: 'Add this PC',
               busyLabel: 'Adding this PC',

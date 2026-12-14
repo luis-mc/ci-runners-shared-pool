@@ -110,6 +110,8 @@ export interface WizardProps {
   stopping?: boolean | undefined;
   onStop?: (() => void) | undefined;
   onBack?: (() => void) | undefined;
+  /** No Back button: a step that cannot be gone back to (Joining and Done of Add a machine, LOOK369). */
+  noBack?: boolean | undefined;
   /** The words of the left button when it is not Back: "Not now" on a Review that only asks (TRAY4). */
   backLabel?: string | undefined;
   /** A wizard whose work goes on without its window: Hide closes the window while it runs and stops nothing (TRAY4). */
@@ -292,7 +294,7 @@ export function Wizard(p: WizardProps) {
     );
   }
 
-  const showBack = !locked || p.phase === 'loading';
+  const showBack = (!locked || p.phase === 'loading') && !p.noBack;
   const canStopNow = p.phase === 'running' && p.canStop;
 
   return (
