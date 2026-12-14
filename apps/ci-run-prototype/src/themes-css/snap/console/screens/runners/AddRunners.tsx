@@ -81,7 +81,14 @@ interface RunnerFit {
 const SIZES: readonly SizeName[] = ['small', 'medium', 'large'];
 
 const SYSTEM_LABEL: Record<OS, string> = { linux: 'Linux', windows: 'Windows', macos: 'macOS' };
-const STEPS = ['Runners', 'Review', 'Registering', 'Done'] as const;
+/** LOOK383 (D674): Machine, then System, then Size and count; the shared wizard shows them as steps of their own. */
+const STEPS = ['Machine', 'System', 'Size and count', 'Review', 'Registering', 'Done'] as const;
+const PICK_GUIDE = [
+  'Choose the machine the runners go on. Nothing changes yet.',
+  'Choose the system of the runners. Only what this machine runs can be picked. Nothing changes yet.',
+  'Choose the size and how many kept runners. Nothing changes yet.',
+] as const;
+const PICK_TITLE = ['Machine', 'System', 'Size and count'] as const;
 
 /** What each step does and what it does not touch (CRSP497 A; content.md Setup guidance words). */
 export const ADD_RUNNERS_GUIDE = [
@@ -156,6 +163,8 @@ export function AddRunnersWizard() {
 
   const [phase, setPhase] = useState<WizardPhase>('loading');
   const [step, setStep] = useState(1);
+  // LOOK383 (D674): which of Machine, System, Size and count shows while step is 1.
+  const [pick, setPick] = useState(0);
   const [machines, setMachines] = useState<Schemas['Machine'][]>([]);
   const [repos, setRepos] = useState<Repository[]>([]);
   const [os, setOs] = useState<OS>('linux');
@@ -257,17 +266,18 @@ export function AddRunnersWizard() {
         // LOOK368 (D89): Linux needs no runners; a Linux ask opens on the first kept system a machine runs.
         if (askedOs === 'linux') setLinuxAsked(true);
         const keptOs = (o: string | undefined) => (o === 'windows' || o === 'macos' ? o : undefined);
+        // LOOK383 (D674): no machine is preselected; only a machine or system the address asks for is taken.
         const first =
           kept ??
           (keptOs(askedOs)
             ? m.items.find((x) => machineSupports(x, askedOs as OS))
-            : undefined) ??
-          m.items.find((x) => x.os === 'windows' || x.os === 'macos') ??
-          m.items[0];
-        if (first) {
+            : undefined);
+        {
           const kos = keptOs(askedOs);
-          setOs(kos && machineSupports(first, kos) ? kos : first.os === 'linux' ? 'windows' : first.os);
-          setMachineId(first.id);
+          if (first) {
+            setOs(kos && machineSupports(first, kos) ? kos : first.os === 'linux' ? 'windows' : first.os);
+            setMachineId(first.id);
+          }
           // A need from the repository page opens this wizard with its system, machine, count and labels as first
           // values; the user changes any of them (CRSP498).
           const askedLabels = params.get('labels')?.trim();
@@ -569,7 +579,10 @@ export function AddRunnersWizard() {
     }
     const why = problem;
     startAgain();
-    if (why) setRefusal(plainProblem(why, picked?.name).what);
+    if (why) {
+      setRefusal(plainProblem(why, picked?.name).what);
+      setPick(2);
+    }
   };
 
   const startAgain = () => {
@@ -581,6 +594,7 @@ export function AddRunnersWizard() {
     setFailedAt(undefined);
     setRefusal(undefined);
     setStep(1);
+    setPick(0);
     setPhase('first-run');
   };
 
@@ -589,7 +603,7 @@ export function AddRunnersWizard() {
   const prog = plan ? planProgress(plan) : { done: 0, total: 0 };
 
   let body;
-  if (step <= 1) {
+  if (step <= 1 && pick === 0) {
     body = (
       <Stack>
         {machines.length === 0 ? (
@@ -598,14 +612,6 @@ export function AddRunnersWizard() {
             action={<LinkButton to="/pool/machines/add">Add a machine</LinkButton>}
           >
             Add a machine first. Runners live on a machine.
-          </Message>
-        ) : null}
-        {linuxAsked ? (
-          <Message
-            tone="note"
-            action={<LinkButton to="/pool/machines">Open Machines</LinkButton>}
-          >
-            {`${MODEL_WORDS.linuxNoRunners} ${MODEL_WORDS.keptOnly}`}
           </Message>
         ) : null}
         <ChoiceField
@@ -644,6 +650,19 @@ export function AddRunnersWizard() {
             },
           ]}
         />
+      </Stack>
+    );
+  } else if (step <= 1 && pick === 1) {
+    body = (
+      <Stack>
+        {linuxAsked ? (
+          <Message
+            tone="note"
+            action={<LinkButton to="/pool/machines">Open Machines</LinkButton>}
+          >
+            {`${MODEL_WORDS.linuxNoRunners} ${MODEL_WORDS.keptOnly}`}
+          </Message>
+        ) : null}
         {machineId ? (
           <ChoiceField
             label="System"
@@ -675,6 +694,11 @@ export function AddRunnersWizard() {
             ]}
           />
         ) : null}
+      </Stack>
+    );
+  } else if (step <= 1) {
+    body = (
+      <Stack>
         {refusal ? <Message tone="problem">{refusal}</Message> : null}
         <ChoiceField
           label={MODEL_WORDS.sizeName}
@@ -878,8 +902,8 @@ export function AddRunnersWizard() {
     <Wizard
       name="Add runners"
       steps={STEPS}
-      current={step - 1}
-      guide={ADD_RUNNERS_GUIDE[step - 1]}
+      current={step <= 1 ? pick : step + 1}
+      guide={step <= 1 ? PICK_GUIDE[pick] : ADD_RUNNERS_GUIDE[step - 1] ?? ''}
       firstStep={0}
       phase={phase}
       reading="Reading machines"
@@ -897,28 +921,48 @@ export function AddRunnersWizard() {
       stopping={stopping}
       onStop={() => void stop()}
       onBack={() => {
+        if (step <= 1 && pick > 0) {
+          setPick(pick - 1);
+          return;
+        }
         setStep(1);
+        setPick(2);
         setPhase('first-run');
       }}
       onStep={(i) => {
-        if (i === 0) {
+        if (i <= 2) {
           setStep(1);
+          setPick(i);
           setPhase('first-run');
         }
       }}
       primary={
         step <= 1
-          ? {
-              label: 'Next',
-              onPress: () => void toReview(),
-              disabled: (machines.length === 0 && !awsReady) || containerOff || overRoom,
-              reason:
-                machines.length === 0
-                  ? 'Add a machine first.'
-                  : containerOff
-                    ? NOT_ALLOWED
-                    : (overText_ ?? 'No room for another runner on this machine.'),
-            }
+          ? pick === 0
+            ? {
+                label: 'Next',
+                onPress: () => setPick(1),
+                disabled: !machineId,
+                reason: machines.length === 0 ? 'Add a machine first.' : 'Pick a machine first.',
+              }
+            : pick === 1
+              ? {
+                  label: 'Next',
+                  onPress: () => setPick(2),
+                  disabled: !machineId || (!onAws && os === 'linux'),
+                  reason: machineId ? MODEL_WORDS.linuxDisabled : 'Pick a machine first.',
+                }
+              : {
+                  label: 'Next',
+                  onPress: () => void toReview(),
+                  disabled: (machines.length === 0 && !awsReady) || containerOff || overRoom,
+                  reason:
+                    machines.length === 0
+                      ? 'Add a machine first.'
+                      : containerOff
+                        ? NOT_ALLOWED
+                        : (overText_ ?? 'No room for another runner on this machine.'),
+                }
           : {
               label: onAws
                 ? `Start ${count} cloud ${count === 1 ? 'runner' : 'runners'}`
@@ -940,7 +984,7 @@ export function AddRunnersWizard() {
       <Section
         title={
           step <= 1
-            ? 'Runners to add'
+            ? (PICK_TITLE[pick] ?? '')
             : step === 2
               ? 'Review'
               : step === 3

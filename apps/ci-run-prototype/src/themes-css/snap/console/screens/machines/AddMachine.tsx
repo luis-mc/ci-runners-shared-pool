@@ -19,6 +19,7 @@ import {
   Message,
   SelectField,
   ChoiceChips,
+  ChoiceField,
   FieldGrid,
   NumberField,
   Status,
@@ -83,13 +84,23 @@ const OS_LABEL: Record<OS, string> = {
 /** LOOK376: the format of the key, and where it comes from. The header line is joined at run time (secret scan). */
 const SSH_KEY_HELP = `Paste the content of the PRIVATE key file, for example ~/.ssh/id_ed25519. It starts with ${['-----BEGIN', 'OPENSSH PRIVATE KEY-----'].join(' ')}. The matching public key must be in that user's authorized_keys file. crsp uses the key once for this join and never keeps it. There is no password option.`;
 
-const STEPS = ['Machine', 'Review', 'Joining', 'Done'] as const;
-/** LOOK382 (D672): the same list with Config, drawn only for the ways that need values (Over SSH, Cloud machine). */
-const STEPS_CONFIG = ['Machine', 'Config', 'Review', 'Joining', 'Done'] as const;
+/** LOOK383 (D673): the steps that apply to the picks. Where, then System, then How it joins (Local machine only);
+ * Config only for Over SSH and Cloud machine; then Review, Joining, Done. */
+function stepNames(cloud: boolean, config: boolean): string[] {
+  return [
+    'Where',
+    'System',
+    ...(cloud ? [] : ['How it joins']),
+    ...(config ? ['Config'] : []),
+    'Review',
+    'Joining',
+    'Done',
+  ];
+}
 
 /** What each step does and what it does not touch (CRSP497 A; content.md Setup guidance words). */
 export const ADD_MACHINE_GUIDE = [
-  'Choose the computer to add and how it joins. Nothing is installed yet.',
+  'Choose where the machine runs, its system and how it joins. Nothing is installed yet.',
   'Set the values this way needs. Nothing is installed yet.',
   'Check the machine and how it joins, then go on.',
   'crsp makes a one-time join code and waits for the machine to connect.',
@@ -121,6 +132,15 @@ export const CLOUD_WORDS = {
   startBusy: 'Starting in AWS',
   guideReview: 'Check the instance and what it costs, then start it. Nothing is started yet.',
   guideJoining: 'crsp starts the instance in AWS and waits for its agent to join.',
+  whereLabel: 'Where',
+  whereLocal: 'Local machine',
+  whereLocalHelp: 'A computer you run: crsp joins it with a command, an installer file, SSH, or this PC.',
+  whereCloud: 'Cloud machine (AWS)',
+  whereCloudHelp: 'crsp starts it in your AWS account and joins it by itself.',
+  guideWhere: 'Choose where the machine runs. Nothing is installed yet.',
+  guideSystem: 'Choose the system of the machine. Nothing is installed yet.',
+  guideJoin: 'Choose how the machine joins the pool. Nothing is installed yet.',
+  pickWhere: 'Pick where the machine runs first.',
 } as const;
 
 /** RES3: the three live steps of a join, in order, and the words the page says for each. */
@@ -260,6 +280,9 @@ export function AddMachineWizard({ onDone }: Props) {
   const [errors, setErrors] = useState<string[]>([]);
   const [thisPc, setThisPc] = useState<ThisPc | undefined>(undefined);
   const [target, setTarget] = useState<Target>('other');
+  // LOOK383 (D673): the first question has no answer until it is picked; sub is which pick shows while step is 0.
+  const [where, setWhere] = useState<'' | 'local' | 'cloud'>('');
+  const [sub, setSub] = useState(0);
   // LOOK368 (D91): the one question at Done, Yes preselected.
   const [containers, setContainers] = useState(true);
   // LOOK380 (D669): a cloud machine, the way that starts an EC2 instance in the owner's AWS account and keeps it.
@@ -313,12 +336,6 @@ export function AddMachineWizard({ onDone }: Props) {
           setInstanceType((t) => t || aws.types[1]?.id || aws.types[0]?.id || '');
         }
         // LOOK372 (D648): opened for a system (`?os=`), the wizard stays on another machine of that system.
-        if (pc?.can_add && !params.get('os')) {
-          setTarget('this-pc');
-          // The system of this PC, read from the browser that runs on it.
-          const sys = navigator.userAgent;
-          setOs(/Windows/i.test(sys) ? 'windows' : /Mac/i.test(sys) ? 'macos' : 'linux');
-        }
         if (storedJoin) {
           const join = await unwrap(
             client.GET('/api/v1/join-codes/{joinCodeId}', {
@@ -649,10 +666,17 @@ export function AddMachineWizard({ onDone }: Props) {
     setLaunch(undefined);
     live.current = false;
     setStep(0);
+    setSub(0);
+    setWhere('');
+    setTarget('other');
     setPhase('first-run');
   };
 
   const next = async () => {
+    if (sub < lastSub) {
+      setSub(sub + 1);
+      return;
+    }
     // This PC needs no install command: Review comes at once, and Add this PC is pressed there.
     if (target === 'this-pc') {
       setStep(2);
@@ -697,25 +721,39 @@ export function AddMachineWizard({ onDone }: Props) {
       : method === 'ssh'
         ? 'ssh'
         : 'installer';
-  const pickWay = (v: string) => {
-    if (v === 'this-pc') setTarget('this-pc');
-    else if (v === 'cloud') {
+  const pickWhere = (v: string) => {
+    if (v === 'cloud') {
+      setWhere('cloud');
       setTarget('cloud');
       // Cloud machines start Windows or Linux only; macOS is not offered on AWS.
       if (os === 'macos') setOs('linux');
+    } else {
+      setWhere('local');
+      setTarget((t) => (t === 'cloud' ? 'other' : t));
     }
-    else {
+  };
+  const pickWay = (v: string) => {
+    if (v === 'this-pc') {
+      setTarget('this-pc');
+      // The system of this PC, read from the browser that runs on it.
+      const sys = navigator.userAgent;
+      setOs(/Windows/i.test(sys) ? 'windows' : /Mac/i.test(sys) ? 'macos' : 'linux');
+    } else {
       setTarget('other');
       setMethod(v === 'command' ? 'copy' : v === 'ssh' ? 'ssh' : 'download');
     }
   };
   const ways = WAY_LABELS.filter(
-    (w) => (w.value !== 'this-pc' || thisPc?.can_add) && (w.value !== 'cloud' || catalog),
+    (w) => w.value !== 'cloud' && (w.value !== 'this-pc' || thisPc?.can_add),
   );
   const needsConfig = addingCloud || (target === 'other' && usingSsh);
-  const stepList = needsConfig ? STEPS_CONFIG : STEPS;
-  // The page keeps one internal step list (Machine, Config, Review, Joining, Done); the shared wizard shows Config only when this way needs it.
-  const shown = needsConfig || step === 0 ? step : step - 1;
+  const names = stepNames(addingCloud, needsConfig);
+  // The page keeps one internal step list (picks, Config, Review, Joining, Done); the shared wizard shows only the
+  // steps that apply to the picks, and this maps the internal step to its place in that list.
+  const pickCount = addingCloud ? 2 : 3;
+  const lastSub = pickCount - 1;
+  const shown =
+    step === 0 ? sub : step === 1 ? pickCount : pickCount + (needsConfig ? 1 : 0) + (step - 2);
   const cloudFacts = [
     { name: 'Region', value: region },
     {
@@ -734,39 +772,63 @@ export function AddMachineWizard({ onDone }: Props) {
     },
   ];
   let body;
-  if (step === 0) {
+  if (step === 0 && sub === 0) {
     body = (
       <Stack>
-        {/* CRSP412 (CORE-7, component 43): the two short choice lists share one row on a wide screen. */}
-        <FieldGrid>
-          <ChoiceChips
-            label="System"
-            value={os}
-            onChange={(v) => setOs(v as OS)}
-            choices={[
-              { value: 'linux', label: 'Linux' },
-              {
-                value: 'macos',
-                label: 'macOS',
-                ...(addingCloud ? { disabledReason: CLOUD_WORDS.noMac } : {}),
-              },
-              { value: 'windows', label: 'Windows' },
-            ]}
-          />
-          <ChoiceChips
-            label="How it joins"
-            value={way}
-            onChange={pickWay}
-            choices={ways}
-          />
-        </FieldGrid>
+        <ChoiceField
+          label={CLOUD_WORDS.whereLabel}
+          value={where}
+          onChange={pickWhere}
+          choices={[
+            {
+              value: 'local',
+              label: CLOUD_WORDS.whereLocal,
+              description: CLOUD_WORDS.whereLocalHelp,
+            },
+            {
+              value: 'cloud',
+              label: CLOUD_WORDS.whereCloud,
+              description: CLOUD_WORDS.whereCloudHelp,
+              ...(catalog?.connected ? {} : { disabledReason: CLOUD_WORDS.notConnected }),
+            },
+          ]}
+        />
+      </Stack>
+    );
+  } else if (step === 0 && sub === 1) {
+    body = (
+      <Stack>
+        <ChoiceChips
+          label="System"
+          value={os}
+          onChange={(v) => setOs(v as OS)}
+          choices={[
+            { value: 'linux', label: 'Linux' },
+            {
+              value: 'macos',
+              label: 'macOS',
+              ...(addingCloud ? { disabledReason: CLOUD_WORDS.noMac } : {}),
+            },
+            { value: 'windows', label: 'Windows' },
+          ]}
+        />
+        {addingCloud ? <Text>{CLOUD_WORDS.lead}</Text> : <Text>{systemNote(os)}</Text>}
+      </Stack>
+    );
+  } else if (step === 0) {
+    body = (
+      <Stack>
+        <ChoiceChips
+          label="How it joins"
+          value={way}
+          onChange={pickWay}
+          choices={ways}
+        />
         {addingThisPc ? (
           <Text>
             This PC runs the controller. It joins the pool by itself: no join code, no
             command and no installer.
           </Text>
-        ) : addingCloud ? (
-          <Text>{CLOUD_WORDS.lead}</Text>
         ) : (
           <Text>{systemNote(os)}</Text>
         )}
@@ -1091,7 +1153,7 @@ export function AddMachineWizard({ onDone }: Props) {
   return (
     <Wizard
       name="Add a machine"
-      steps={stepList}
+      steps={names}
       current={shown}
       guide={
         step === 3 && addingThisPc
@@ -1100,7 +1162,9 @@ export function AddMachineWizard({ onDone }: Props) {
             ? CLOUD_WORDS.guideReview
             : addingCloud && step === 3
               ? CLOUD_WORDS.guideJoining
-              : ADD_MACHINE_GUIDE[step]
+              : step === 0
+                ? [CLOUD_WORDS.guideWhere, CLOUD_WORDS.guideSystem, CLOUD_WORDS.guideJoin][sub]
+                : ADD_MACHINE_GUIDE[step]
       }
       phase={phase}
       reading="Reading the controller"
@@ -1138,18 +1202,28 @@ export function AddMachineWizard({ onDone }: Props) {
       noBack={step >= 3}
       onBack={() => {
         if (step >= 3) return;
+        if (step === 0) {
+          setSub(Math.max(0, sub - 1));
+          return;
+        }
         const i = step === 2 && !needsConfig ? 0 : Math.max(0, step - 1);
         setErrors([]);
         setStep(i);
+        if (i === 0) setSub(lastSub);
         setPhase(i <= 1 ? 'first-run' : 'ready-to-review');
       }}
       onStep={(i) => {
-        // i is the place in the shown list; the page's own list has Config always.
-        const at = needsConfig || i === 0 ? i : i + 1;
-        if (step >= 3 || at >= 3 || at > step) return;
+        // i is the place in the shown list: the picks first, then Config when it applies.
+        if (step >= 3 || i >= shown) return;
         setErrors([]);
-        setStep(at);
-        setPhase(at <= 1 ? 'first-run' : 'ready-to-review');
+        if (i < pickCount) {
+          setStep(0);
+          setSub(i);
+          setPhase('first-run');
+        } else {
+          setStep(1);
+          setPhase('first-run');
+        }
       }}
       primary={
         step >= 2 && addingCloud
@@ -1169,6 +1243,8 @@ export function AddMachineWizard({ onDone }: Props) {
                 label: 'Next',
                 busyLabel: 'Checking',
                 onPress: () => void next(),
+                disabled: sub === 0 && where === '',
+                reason: CLOUD_WORDS.pickWhere,
               }
             : step === 1
               ? {
