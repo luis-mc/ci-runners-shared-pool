@@ -8,7 +8,6 @@ import {
   Dialog,
   Message,
   Pane,
-  RowPressAction,
   SelectField,
   Table,
   type Column,
@@ -213,31 +212,6 @@ export function MachineDefaults({
                   : `${machines.length - differing(d).length} of ${machines.length}`,
               sort: (d) => (d.notBuilt ? -1 : machines.length - differing(d).length),
             },
-            {
-              id: 'apply',
-              header: 'Apply',
-              cell: (d) => (
-                <RowPressAction
-                  label="Apply to all machines"
-                  name={d.name}
-                  press={{
-                    onPress: () => press(d),
-                    busy: apply.busy,
-                    busyLabel: 'Applying',
-                    disabled:
-                      !admin ||
-                      d.notBuilt === true ||
-                      machines.length === 0 ||
-                      nothingToApply(d, pool),
-                    reason: d.notBuilt
-                      ? WORDS.notBuilt
-                      : nothingToApply(d, pool)
-                        ? 'Choose a default first.'
-                        : why,
-                  }}
-                />
-              ),
-            },
           ];
           const diff = ask ? differing(ask) : [];
           return (
@@ -259,6 +233,26 @@ export function MachineDefaults({
                 rows={DEFAULT_DEFS}
                 rowKey={(d) => d.key}
                 rowLabel={(d) => d.name}
+                action={{
+                  label: 'Apply to all machines',
+                  name: (d) => d.name,
+                  wide: true,
+                  press: (d) => ({
+                    onPress: () => press(d),
+                    busy: apply.busy,
+                    busyLabel: 'Applying',
+                    disabled:
+                      !admin ||
+                      d.notBuilt === true ||
+                      machines.length === 0 ||
+                      nothingToApply(d, pool),
+                    reason: d.notBuilt
+                      ? WORDS.notBuilt
+                      : nothingToApply(d, pool)
+                        ? 'Choose a default first.'
+                        : why,
+                  }),
+                }}
               />
               {ask ? (
                 <Dialog

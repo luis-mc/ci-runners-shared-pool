@@ -1771,10 +1771,9 @@
   letter-spacing: var(--tc-track-08);
   color: var(--ds-color-text);
 }
-/* the go lamp */
-:root[data-layout='mission']
-  .ds-header
-  :is(.ds-header__login > .ds-link, .ds-header__live-chip)::before {
+/* the go lamp, before the version; the live mark already has its own lamp (its status glyph), so it gets no second dot
+   (LOOK274, LOOK352) */
+:root[data-layout='mission'] .ds-header .ds-header__login > .ds-link::before {
   content: '';
   inline-size: 0.6rem;
   block-size: 0.6rem;

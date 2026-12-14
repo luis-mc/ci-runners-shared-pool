@@ -6,6 +6,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ApiProvider } from '../../api/api';
 import { SessionProvider } from '../../auth/session';
+import { CrumbContext, type Crumb } from '../../shell/pageCrumbs';
 import { type MockApi, apiError, signedIn } from '../../testing/mock';
 import { ChecksPage } from './ChecksPage';
 import {
@@ -115,6 +116,29 @@ function show(api: MockApi, path = '/runs/checks/a1b2c3d4e5f6') {
 const base = () => signedIn();
 
 describe('Checks page', () => {
+  it('hands the frame an empty trail: no page draws a breadcrumb (LOOK358, D544)', async () => {
+    const api = base().on('GET', '/api/v1/commits/:sha/checks', data());
+    const trails: (readonly Crumb[] | null)[] = [];
+    const client = createApiClient('http://controller.test', api.fetch as typeof fetch);
+    render(
+      <MemoryRouter initialEntries={['/runs/checks/a1b2c3d4e5f6']}>
+        <ApiProvider client={client}>
+          <ClockProvider>
+            <SessionProvider>
+              <CrumbContext.Provider value={(t) => trails.push(t)}>
+                <Routes>
+                  <Route path="runs/checks/:sha" element={<ChecksPage />} />
+                </Routes>
+              </CrumbContext.Provider>
+            </SessionProvider>
+          </ClockProvider>
+        </ApiProvider>
+      </MemoryRouter>,
+    );
+    await screen.findByRole('heading', { level: 1, name: 'Retry the upload' });
+    expect(trails[0]).toEqual([]);
+  });
+
   it('shows the commit, the result line, the failed check first and links', async () => {
     const api = base().on('GET', '/api/v1/commits/:sha/checks', data());
     show(api);

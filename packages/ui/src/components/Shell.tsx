@@ -89,10 +89,14 @@ function areaHere(pathname: string, i: NavItem): boolean {
 /** The area's link. An area with pages is marked by `aria-current` here, because the address of the link alone does not say it. */
 function AreaLink({
   item,
+  all,
   children,
   ...rest
 }: {
   item: NavItem;
+  /** The areas of the menu: one area is current, the first whose pages the address is in (LOOK352: /pool/board is Pool,
+   * not Setup, although Setup's own address /pool starts it). */
+  all: readonly NavItem[];
   children: ReactNode;
   'aria-keyshortcuts'?: string;
 }) {
@@ -113,7 +117,9 @@ function AreaLink({
     <Link
       to={item.to}
       className="ds-topmenu__link"
-      {...(areaHere(pathname, item) ? { 'aria-current': 'page' as const } : {})}
+      {...(all.find((a) => areaHere(pathname, a)) === item
+        ? { 'aria-current': 'page' as const }
+        : {})}
       {...rest}
     >
       {children}
@@ -170,6 +176,7 @@ function FlatMenu({
           <li key={i.to}>
             <AreaLink
               item={i}
+              all={items}
               {...(numberKeys && at < 9 ? { 'aria-keyshortcuts': String(at + 1) } : {})}
             >
               {i.glyph ? (
@@ -270,6 +277,7 @@ function RailMenu({
             <li key={i.to} data-current={current || undefined}>
               <AreaLink
                 item={i}
+                all={items}
                 {...(numberKeys && at < 9 ? { 'aria-keyshortcuts': String(at + 1) } : {})}
               >
                 {numberKeys && at < 9 ? (
@@ -471,7 +479,9 @@ export function PhoneMenu({
                   className="ds-phonemenu__area"
                   data-current={i === here || undefined}
                 >
-                  <AreaLink item={i}>{i.label}</AreaLink>
+                  <AreaLink item={i} all={items}>
+                    {i.label}
+                  </AreaLink>
                 </li>
               ))}
             </ul>

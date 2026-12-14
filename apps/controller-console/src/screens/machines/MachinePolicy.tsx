@@ -1,5 +1,5 @@
-// When this machine works (machines R5.61 to R5.64): the mode, the battery pause and the CPU cap.
-// Every control is saved at once (UX-22) and follows the tray: both write the same settings.
+// When this machine works (machines R5.61 to R5.64): the mode and the battery pause, fields of the machine page's one
+// Save bar (LOOK334, D598), and the pause of an hour, which acts at once. Both follow the tray: they write the same settings.
 import {
   Button,
   ChoiceField,
@@ -15,6 +15,7 @@ import {
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand } from '../../api/hooks';
 import { useSession } from '../../auth/session';
+import { PauseControls } from './MachineLimits';
 
 type Machine = Schemas['Machine'];
 type Settings = Schemas['MachineSettingsUpdate'];
@@ -59,11 +60,8 @@ const TAKING: Record<
     kind: 'off',
     note: 'It takes no new job while it runs on battery. The jobs that run finish.',
   },
-  busy: {
-    word: 'Busy',
-    kind: 'waiting',
-    note: 'Its load is over the budget. A new job waits until the load drops.',
-  },
+  // LOOK339 (owner D579): no live "Over budget" state in Setup; a busy machine reads as taking jobs.
+  busy: { word: 'Taking jobs', kind: 'ok', note: '' },
   base_image_missing: {
     word: 'Needs a base image',
     kind: 'off',
@@ -88,9 +86,8 @@ export interface TakingState {
 export function takingState(m: Machine): TakingState {
   const reason = m.taking.taking_jobs ? undefined : (m.taking.reason ?? 'stopped');
   if (!reason) {
-    // A machine that runs jobs says Busy, one that runs none says Taking jobs (CRSP555, as the prototype).
-    const word = (m.slots_used ?? 0) > 0 ? 'Busy' : 'Taking jobs';
-    return { taking: true, reason, word, kind: 'ok', note: '' };
+    // LOOK327 (owner): Setup says it takes jobs, never whether it runs one now.
+    return { taking: true, reason, word: 'Taking jobs', kind: 'ok', note: '' };
   }
   return { taking: false, reason, ...TAKING[reason] };
 }
@@ -101,30 +98,31 @@ export function PolicyStatus({ m }: { m: Machine }) {
   return <Status kind={t.kind} word={t.word} />;
 }
 
+/** The mode and the battery choice a page holds as fields of its one Save bar (LOOK334, D598). */
+export interface PolicyFields {
+  mode: Schemas['MachineMode'];
+  onMode: (v: Schemas['MachineMode']) => void;
+  battery: boolean;
+  onBattery: (on: boolean) => void;
+}
+
 export function MachinePolicySection({
   m,
   onChanged,
+  fields,
 }: {
   m: Machine;
   onChanged: () => void;
+  fields: PolicyFields;
 }) {
   const client = useClient();
   const session = useSession();
   const why = session.whyNot('admin');
   const s = m.settings;
-  const mode = s.mode ?? 'automatic';
+  const { mode, battery } = fields;
   const policy = m.policy;
   const heldByUser = Boolean(s.pause_until_resumed || s.pause_until);
 
-  const change = useCommand(async (body: Settings) => {
-    await unwrap(
-      client.PATCH('/api/v1/machines/{machineId}', {
-        params: { path: { machineId: m.id } },
-        body,
-      }),
-    );
-    onChanged();
-  });
   const resume = useCommand(async () => {
     const body: Settings = { pause: 'none' };
     if (mode === 'paused') body.mode = 'automatic';
@@ -167,25 +165,21 @@ export function MachinePolicySection({
             ...c,
             ...(!session.can('admin') ? { disabledReason: why } : {}),
           }))}
-          onChange={(v) => void change.run({ mode: v as Schemas['MachineMode'] })}
+          onChange={(v) => fields.onMode(v as Schemas['MachineMode'])}
         />
         <Switch
           label="Pause on battery"
-          on={mode === 'always' ? false : (s.pause_on_battery ?? true)}
-          busy={change.busy}
+          on={mode === 'always' ? false : battery}
           disabledReason={mode === 'always' ? 'Always ignores the battery.' : why}
-          onChange={(on) => void change.run({ pause_on_battery: on })}
+          onChange={fields.onBattery}
         />
         {mode === 'always' ? null : (
           <Text>
-            {s.pause_on_battery === false
+            {battery === false
               ? 'Off: the machine keeps taking jobs on battery.'
               : 'On: Automatic takes no new job while the machine runs on battery.'}
           </Text>
         )}
-        {change.error ? (
-          <Message tone="problem">Could not save. {change.error}</Message>
-        ) : null}
         {heldByUser || mode === 'paused' ? (
           <Cluster>
             <Button
@@ -202,6 +196,7 @@ export function MachinePolicySection({
         {resume.error ? (
           <Message tone="problem">Could not resume. {resume.error}</Message>
         ) : null}
+        <PauseControls m={m} onChanged={onChanged} />
       </Stack>
     </Section>
   );

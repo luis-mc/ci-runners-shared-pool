@@ -1,5 +1,6 @@
 // The Docker disk compact of one machine (caches R5.51 to R5.54, machines R5.66): the policy and its numbers.
-// Every control is saved at once (UX-22). Shared parts only; the words are in content.md ("Docker disk words").
+// LOOK334 (D598): the mode and the two numbers are fields of the machine page's one Save bar; Compact now acts at once.
+// Shared parts only; the words are in content.md ("Docker disk words").
 import {
   Button,
   ChoiceField,
@@ -15,13 +16,11 @@ import {
   formatDateTime,
   formatSize,
 } from '@crsp/ui';
-import { unwrap, useClient, type Schemas } from '../../api/api';
-import { useCommand } from '../../api/hooks';
+import type { Schemas } from '../../api/api';
 import { useSession } from '../../auth/session';
 import { CompactNow } from './CompactNow';
 
 type Machine = Schemas['Machine'];
-type Settings = Schemas['MachineSettingsUpdate'];
 
 const MODES = [
   { value: 'auto', label: 'Automatic' },
@@ -74,30 +73,33 @@ function statusKind(reason: string | undefined, enabled: boolean): StatusKind {
   return 'waiting';
 }
 
+/** The Docker disk fields a page holds for its one Save bar. */
+export interface DockerDiskFields {
+  mode: Schemas['DockerCompactMode'];
+  onMode: (v: Schemas['DockerCompactMode']) => void;
+  threshold: number;
+  onThreshold: (n: number) => void;
+  idle: number;
+  onIdle: (n: number) => void;
+}
+
 export function MachineDockerDiskSection({
   m,
   onChanged,
+  fields,
 }: {
   m: Machine;
   onChanged: () => void;
+  fields: DockerDiskFields;
 }) {
-  const client = useClient();
   const session = useSession();
   const why = session.whyNot('admin');
   const s = m.settings;
   const st = m.docker_compact_status;
-  const mode = s.docker_compact ?? 'auto';
-  const change = useCommand(async (body: Settings) => {
-    await unwrap(
-      client.PATCH('/api/v1/machines/{machineId}', {
-        params: { path: { machineId: m.id } },
-        body,
-      }),
-    );
-    onChanged();
-  });
+  const mode = fields.mode;
   // A machine with no Docker Desktop disk file and no choice made has nothing to show.
-  if (!st?.disk_present && mode === 'auto') return null;
+  if (!st?.disk_present && (s.docker_compact ?? 'auto') === 'auto' && mode === 'auto')
+    return null;
   const locked = !session.can('admin') ? { disabledReason: why } : {};
   return (
     <Section title="Docker disk">
@@ -148,43 +150,38 @@ export function MachineDockerDiskSection({
           help={MODE_HELP[mode]}
           value={mode}
           choices={MODES.map((c) => ({ ...c, ...locked }))}
-          onChange={(v) =>
-            void change.run({ docker_compact: v as Schemas['DockerCompactMode'] })
-          }
+          onChange={(v) => fields.onMode(v as Schemas['DockerCompactMode'])}
         />
         <NumberField
           label="Start when this much can be reclaimed"
-          value={s.docker_compact_threshold_gib ?? 30}
+          value={fields.threshold}
           unit=" GiB"
           min={1}
           max={100000}
-          onChange={(n) => void change.run({ docker_compact_threshold_gib: n })}
+          changed={fields.threshold !== (s.docker_compact_threshold_gib ?? 30)}
+          onChange={fields.onThreshold}
         />
         <NumberField
           label="Wait until the machine has been idle for"
           help="No job runs or waits for its runners."
-          value={s.docker_compact_idle_minutes ?? 30}
+          value={fields.idle}
           unit=" min"
           min={1}
           max={1440}
-          onChange={(n) => void change.run({ docker_compact_idle_minutes: n })}
+          changed={fields.idle !== (s.docker_compact_idle_minutes ?? 30)}
+          onChange={fields.onIdle}
         />
         <Text>
           It starts at any hour, once the machine has been idle for that long and that
           much can be reclaimed, and at most once a day. New jobs wait in the queue while
           the disk is made smaller. No job is stopped.
         </Text>
-        {change.error ? (
-          <Message tone="problem">Could not save. {change.error}</Message>
-        ) : null}
         <CompactNow m={m} onStarted={onChanged} />
         {st?.enabled && st.disk_present && !st.can_compact ? (
           <Cluster>
             <Button
-              onPress={() => void change.run({ docker_compact: 'off' })}
-              busy={change.busy}
-              busyLabel="Saving"
-              disabled={!session.can('admin')}
+              onPress={() => fields.onMode('off')}
+              disabled={!session.can('admin') || mode === 'off'}
               reason={why}
             >
               Turn off

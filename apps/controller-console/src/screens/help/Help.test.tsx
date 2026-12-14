@@ -1,10 +1,12 @@
 // CRSP740: Help as a documentation site (port of the prototype `help214.tsx`): the tree of topics in four groups, search,
 // one address per topic, Previous and Next, buttons that open console pages, no On this page column; and the terms that
 // open their topics.
-import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
-import { machine, renderApp, signedIn } from '../../testing/mock';
+import { MemoryRouter } from 'react-router-dom';
+import { HelpTerm } from './HelpTerm';
+import { renderApp, signedIn } from '../../testing/mock';
 import { TERMS } from './helpContent';
 import { HELP_WORDS } from './helpWords';
 import { FIX_TOPIC, fixTopicOf, helpPath } from './Help';
@@ -187,9 +189,11 @@ describe('Help (CRSP740)', () => {
 
 describe('a term opens its own help (LOOK44, LOOK63, UX-93)', () => {
   it('opens a short answer with a link to its Help section and closes with Escape', async () => {
-    renderApp(
-      signedIn().on('GET', '/api/v1/machines/:id', machine()),
-      '/pool/machines/m1?tab=settings',
+    // LOOK354 (D599): the one-page machine view carries no term help any more, so the part is drawn by itself.
+    render(
+      <MemoryRouter>
+        <HelpTerm term="slot" label="Slots in use" />
+      </MemoryRouter>,
     );
     const ask = await screen.findByRole('button', { name: 'Slots in use' });
     expect(ask.getAttribute('aria-expanded')).toBe('false');

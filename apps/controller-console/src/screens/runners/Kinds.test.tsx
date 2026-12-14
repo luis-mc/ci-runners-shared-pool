@@ -227,10 +227,13 @@ describe('Runner page (runners R5.89, R5.90)', () => {
       '/pool/runners/r2',
     );
     fireEvent.click(within(table).getByRole('link', { name: 'crsp-linux-1' }));
-    expect(await screen.findByText('Persistent. Keeps dependencies: no')).toBeTruthy();
+    expect(
+      await screen.findByRole('checkbox', { name: /Keep downloaded dependencies/ }),
+    ).toBeTruthy();
+    expect(screen.getByText('Persistent')).toBeTruthy();
   });
 
-  it('shows gated: offline by design, the weekly wake-up and why jobs wait (runners R5.140)', async () => {
+  it('shows gated: offline by design and the weekly wake-up, and no jobs waiting line (runners R5.140, D599)', async () => {
     const api = page().on('GET', '/api/v1/listener-gate', {
       enforce: false,
       wake_every_days: 7,
@@ -246,10 +249,11 @@ describe('Runner page (runners R5.89, R5.90)', () => {
         },
       ],
     });
-    renderApp(api, '/pool/runners/r1?tab=setup');
+    renderApp(api, '/pool/runners/r1');
     expect(await screen.findByText('gated: offline by design')).toBeTruthy();
     expect(screen.getByText('Weekly wake-up')).toBeTruthy();
-    expect(screen.getByText('waiting for room on M1: needs 6 CPU, 5 free')).toBeTruthy();
+    expect(screen.queryByText('Jobs waiting')).toBeNull();
+    expect(screen.queryByText('waiting for room on M1: needs 6 CPU, 5 free')).toBeNull();
     expect(screen.getByText(/The gate is in observe mode/)).toBeTruthy();
   });
 
@@ -259,39 +263,41 @@ describe('Runner page (runners R5.89, R5.90)', () => {
       wake_every_days: 7,
       runners: [],
     });
-    renderApp(api, '/pool/runners/r1?tab=setup');
+    renderApp(api, '/pool/runners/r1');
     await screen.findByText('Dependency cache size');
     expect(screen.queryByText('Weekly wake-up')).toBeNull();
   });
 
-  it('saves the keep-dependencies setting when it is clicked and says Saved, with no Save bar', async () => {
+  it('saves the keep-dependencies setting with the Save bar, not at once (LOOK335)', async () => {
     const api = page({ keep_dependencies: true });
-    renderApp(api, '/pool/runners/r1?tab=setup');
+    renderApp(api, '/pool/runners/r1');
     const box = await screen.findByRole<HTMLInputElement>('checkbox', {
       name: /Keep downloaded dependencies/,
     });
     expect(box.checked).toBe(true);
     expect(screen.getByText('Dependency cache size')).toBeTruthy();
     expect(screen.getByText('2.1 GB')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
+    const save = screen.getByRole<HTMLButtonElement>('button', { name: 'Save' });
+    expect(save.disabled).toBe(true);
     fireEvent.click(box);
+    expect(api.count('PATCH', '/api/v1/runners/r1/settings')).toBe(0);
+    expect(save.disabled).toBe(false);
+    fireEvent.click(save);
     await waitFor(() =>
       expect(api.count('PATCH', '/api/v1/runners/r1/settings')).toBe(1),
     );
     expect(api.calls.find((c) => c.method === 'PATCH')?.body).toEqual({
       keep_dependencies: false,
     });
-    await screen.findByText('Saved');
   });
 
-  it('clears the cache now, and says it waits for a running job', async () => {
-    const api = page({ state: 'busy' });
-    renderApp(api, '/pool/runners/r1?tab=setup');
-    expect(
-      await screen.findByText('A job is running. Clearing waits for it to finish.'),
-    ).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Clear now' }));
+  it('clears the cache now after one confirmation', async () => {
+    const api = page();
+    renderApp(api, '/pool/runners/r1');
+    fireEvent.click(await screen.findByRole('button', { name: 'Clear now' }));
+    expect(api.count('POST', '/api/v1/runners/r1/clear-cache')).toBe(0);
+    const ask = await screen.findByRole('dialog');
+    fireEvent.click(within(ask).getByRole('button', { name: 'Clear now' }));
     await waitFor(() =>
       expect(api.count('POST', '/api/v1/runners/r1/clear-cache')).toBe(1),
     );
@@ -309,7 +315,7 @@ describe('Runner page (runners R5.89, R5.90)', () => {
 
   it('has no dependency setting for an ephemeral runner', async () => {
     const api = page({ kind: 'ephemeral', keeps_state: false });
-    renderApp(api, '/pool/runners/r1?tab=setup');
+    renderApp(api, '/pool/runners/r1');
     await screen.findByRole('heading', { level: 1, name: 'crsp-linux-1' });
     expect(screen.queryByRole('checkbox', { name: /Keep downloaded/ })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Clear now' })).toBeNull();
@@ -334,10 +340,7 @@ describe('Repositories: runner kind (github-integration R5.60)', () => {
       .on('PATCH', '/api/v1/repositories/:id/policy', r);
 
   it('shows the kind with (default) and the capacity line on the repository page', async () => {
-    renderApp(
-      apiFor({ ...pub, visibility: 'private' }),
-      '/pool/repositories/octo/app?tab=rules',
-    );
+    renderApp(apiFor({ ...pub, visibility: 'private' }), '/pool/repositories/octo/app');
     expect(await screen.findByText('Ephemeral only (default)')).toBeTruthy();
     expect(
       screen.getByText('No ephemeral runner capacity: jobs would wait.'),
@@ -353,12 +356,12 @@ describe('Repositories: runner kind (github-integration R5.60)', () => {
         runner_kinds_set: true,
       },
     });
-    renderApp(apiFor(r), '/pool/repositories/octo/app?tab=rules');
+    renderApp(apiFor(r), '/pool/repositories/octo/app');
     expect((await screen.findAllByText('Ephemeral only')).length).toBeGreaterThan(0);
   });
 
   it('links to Add runners from the repository page when there is no capacity', async () => {
-    renderApp(apiFor(), '/pool/repositories/octo/app?tab=rules');
+    renderApp(apiFor(), '/pool/repositories/octo/app');
     const note = await screen.findByText(
       'No ephemeral runner capacity: jobs would wait.',
     );
@@ -371,7 +374,7 @@ describe('Repositories: runner kind (github-integration R5.60)', () => {
 
   it('asks before a public repository takes Any runner, then saves it', async () => {
     const api = apiFor();
-    renderApp(api, '/pool/repositories/octo/app?tab=rules');
+    renderApp(api, '/pool/repositories/octo/app');
     fireEvent.click(await screen.findByRole('radio', { name: /^Any runner/ }));
     expect(
       screen.getAllByText(/Anyone who can open a pull request may reach it/).length,
@@ -400,7 +403,7 @@ describe('Repositories: runner kind (github-integration R5.60)', () => {
       },
     });
     const api = apiFor(chosen);
-    renderApp(api, '/pool/repositories/octo/app?tab=rules');
+    renderApp(api, '/pool/repositories/octo/app');
     fireEvent.click(
       await screen.findByRole('radio', { name: /^Use the default \(Any runner\)/ }),
     );

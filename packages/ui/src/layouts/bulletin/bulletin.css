@@ -1210,6 +1210,11 @@ html.layout-bulletin {
   .layout-bulletin .ds-segmented__option {
     flex: 1 1 100%;
   }
+  /* LOOK358: the box of the Runs | Jobs switch keeps the width of its widest choice (the prototype's 152 px), it does not
+     grow into the free width of line 1 (LOOK350) and stretch the stacked choices to 199 px; Full screen stays at the end. */
+  .layout-bulletin .ds-view-frame__switch {
+    flex: 0 1 auto;
+  }
 }
 
 /* LOOK214: the docs layout (component 109) takes the layout's own link colour; the primary colour is too dark here. */

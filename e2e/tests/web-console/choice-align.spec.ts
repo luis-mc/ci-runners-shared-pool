@@ -6,11 +6,7 @@ import { signedIn } from './fixtures';
 
 const WIDTHS = [360, 393, 1300];
 const LAYOUTS = ['current', 'bulletin'];
-const ROUTES = [
-  '/pool/machines/m1?tab=settings',
-  '/pool/runners/add',
-  '/settings/console',
-];
+const ROUTES = ['/pool/machines/m1', '/pool/runners/add', '/settings/console'];
 
 for (const layout of LAYOUTS)
   for (const width of WIDTHS)
@@ -44,8 +40,7 @@ for (const layout of LAYOUTS)
           page.on('load', () => loads++);
           await page.goto(url);
           await page.locator('.ds-choice__row').first().waitFor({ state: 'attached' });
-          // A pane folded by default (the machine page) holds its boxes out of sight; open every fold to measure them.
-          // A fold can mount after the first box (a list that loads late), so the folds are opened again on every try
+          // A fold can mount after the first box (a list that loads late), so any fold is opened again on every try
           // until the first box shows, and once more in the measuring step itself.
           await expect
             .poll(() =>
@@ -107,19 +102,12 @@ for (const layout of LAYOUTS)
           graphs: 'blocks',
         });
         await mock.install(page);
-        await page.goto('/pool/machines/m1?tab=settings');
-        await page.locator('details').first().waitFor({ state: 'attached' });
-        await page.evaluate(() =>
-          document.querySelectorAll('details').forEach((d) => (d.open = true)),
-        );
-        // The page may draw its folds again while it settles: each poll try opens them once more.
-        const reopen = () =>
-          page.evaluate(() =>
-            document.querySelectorAll('details').forEach((d) => (d.open = true)),
-          );
-        // One try of a measure: open the folds, then the box if it is drawn now; null when the page has not drawn it.
+        await page.goto('/pool/machines/m1');
+        await expect(
+          page.getByRole('heading', { level: 1, name: 'build-1' }),
+        ).toBeVisible();
+        // One try of a measure: the box if it is drawn now; null when the page has not drawn it.
         const measure = async (loc: Locator) => {
-          await reopen();
           return (await loc.first().isVisible())
             ? loc
                 .first()
@@ -132,13 +120,13 @@ for (const layout of LAYOUTS)
           'CPU budget',
           'Job slots',
           'Time to finish running jobs',
+          'Wait for the job-started hook',
         ];
         const tops: Record<string, number> = {};
         for (const n of names) {
           const box = page.getByRole('button', { name: new RegExp(n) });
-          // The machine's settings sit in the page's closed More section, and the page draws again soon after it
-          // opens, which closes the section or takes the box away for a moment. Each try opens the folds and asks
-          // at once (no wait inside a try), so a box the page took away is tried again, not waited for.
+          // The page may draw again while it settles and take the box away for a moment. Each try asks at once (no
+          // wait inside a try), so a box the page took away is tried again, not waited for.
           await expect
             .poll(
               async () => {
@@ -202,7 +190,6 @@ for (const layout of LAYOUTS)
         // them, a fold opened). The tops judged are read again: all boxes in one call, in a page that is at rest (two
         // reads, a drawn frame apart, give the same tops).
         const readAll = async (): Promise<number[] | null> => {
-          await reopen();
           const handles = await Promise.all(
             names.map((n) =>
               page

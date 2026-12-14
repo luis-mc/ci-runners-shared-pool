@@ -80,27 +80,21 @@ test('Doctor: Get this machine ready opens inside Doctor, with the machine in th
   await expect(page.getByRole('region', { name: 'To fix', exact: true })).toBeVisible();
 });
 
-test('Machine page: the prototype tabs, each at its own address', async ({ page }) => {
+test('Machine page: one page, no tabs, Needs a look on it', async ({ page }) => {
   await signedIn()
     .on('GET', '/api/v1/machines', { items: [machine()] })
     .on('GET', '/api/v1/machines/:id', machine())
     .on('GET', '/api/v1/runners', { items: [] })
     .install(page);
   await page.goto('/pool/machines/m1');
-  const tabs = page.getByRole('tablist', { name: 'build-1 sections' });
-  await expect(tabs.getByRole('tab')).toHaveText([
-    'Overview',
-    'Runners',
-    'Jobs',
-    'Settings',
-    'Health',
-  ]);
-  await tabs.getByRole('tab', { name: 'Health' }).click();
-  await expect(page).toHaveURL(/\?tab=health/);
+  // LOOK334 (D598): no tabs, no `?tab=` address; every section is on the one page.
+  await expect(page.getByRole('tablist', { name: 'build-1 sections' })).toHaveCount(0);
   await expect(page.getByRole('region', { name: /Needs a look/ })).toBeVisible();
-  await page.goto('/pool/machines/m1?tab=settings');
-  await expect(tabs.getByRole('tab', { name: 'Settings' })).toHaveAttribute(
-    'aria-selected',
-    'true',
-  );
+  await expect(
+    page.getByRole('region', { name: 'Machine facts', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'Machine actions', exact: true }),
+  ).toBeVisible();
+  expect(new URL(page.url()).search).toBe('');
 });

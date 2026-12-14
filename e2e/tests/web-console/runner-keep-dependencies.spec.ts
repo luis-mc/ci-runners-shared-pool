@@ -1,11 +1,11 @@
-// CRSP654 (owner D227): the runner page saves "Keep downloaded dependencies" when it is clicked and says Saved; the
-// page has no Cancel/Save bar, because that is its only setting. A failed save puts the box back.
+// LOOK335 (owner D564): the runner page keeps "Keep downloaded dependencies" as a draft; the Save bar saves it, once.
+// It says nothing until the setting changed. A failed save keeps the draft and says so.
 import { expect, test } from '@playwright/test';
 import { runner, signedIn, type Call } from './fixtures';
 
 const PATCH = '/api/v1/runners/r1/settings';
 
-test('runner page: Keep downloaded dependencies saves on click and says Saved, with no Cancel/Save bar', async ({
+test('runner page: Keep downloaded dependencies is saved by the Save bar, not at once', async ({
   page,
 }) => {
   let keep = true;
@@ -16,22 +16,23 @@ test('runner page: Keep downloaded dependencies saves on click and says Saved, w
       return {};
     });
   await mock.install(page);
-  await page.goto('/pool/runners/r1?tab=setup');
+  await page.goto('/pool/runners/r1');
   const box = page.getByRole('checkbox', { name: /Keep downloaded dependencies/ });
+  const save = page.getByRole('button', { name: 'Save' });
   await expect(box).toBeChecked();
-  await expect(page.getByRole('button', { name: 'Save' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Cancel' })).toHaveCount(0);
+  await expect(save).toBeDisabled();
   await box.click();
-  await expect(page.getByText('Saved', { exact: true })).toBeVisible();
   await expect(box).not.toBeChecked();
+  await expect(save).toBeEnabled();
+  expect(mock.calls.filter((c) => c.method === 'PATCH' && c.path === PATCH)).toEqual([]);
+  await save.click();
+  await expect(save).toBeDisabled();
   expect(
     mock.calls.filter((c) => c.method === 'PATCH' && c.path === PATCH).map((c) => c.body),
   ).toEqual([{ keep_dependencies: false }]);
 });
 
-test('runner page: a failed save puts Keep downloaded dependencies back', async ({
-  page,
-}) => {
+test('runner page: a failed save keeps the draft and says why', async ({ page }) => {
   const mock = signedIn()
     .on('GET', '/api/v1/runners/r1', runner({ keep_dependencies: true }))
     .on('PATCH', PATCH, {
@@ -39,10 +40,10 @@ test('runner page: a failed save puts Keep downloaded dependencies back', async 
       error: { code: 'internal', message: 'The store is busy.' },
     });
   await mock.install(page);
-  await page.goto('/pool/runners/r1?tab=setup');
+  await page.goto('/pool/runners/r1');
   const box = page.getByRole('checkbox', { name: /Keep downloaded dependencies/ });
-  await expect(box).toBeChecked();
   await box.click();
-  await expect(box).toBeChecked();
-  await expect(page.getByText('Saved', { exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText(/Could not save\./)).toBeVisible();
+  await expect(box).not.toBeChecked();
 });

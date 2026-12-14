@@ -140,7 +140,11 @@ export class LiveStore {
   }
 
   private connect(): void {
-    this.set({ status: this.state.lastEventAt ? 'paused' : 'connecting' });
+    // A retry after a drop keeps the status 'paused': the banner "Live updates paused" must not leave and come back each
+    // time the stream is asked again (it moved the page by a banner's height every backoff step).
+    this.set({
+      status: this.state.lastEventAt || this.attempt > 0 ? 'paused' : 'connecting',
+    });
     const src = this.factory(this.url);
     this.source = src;
     src.onopen = () => {

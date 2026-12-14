@@ -93,6 +93,19 @@ describe('header', () => {
 // CRSP738: the Pool tab row (Now, History, the layout's visual, Machines) is gone. Today each Pool page (Runs, Jobs,
 // Repositories) has a Live and History switch ("Show"), and Runs has a "View" switch that names the layout's visual.
 describe('Pool pages', () => {
+  it('LOOK352: Radar draws the Pool tab row too, and only Pool is current', async () => {
+    renderApp(api(), '/pool/board', { layout: 'radar' });
+    const tabs = await screen.findByRole('tablist', { name: 'Pool sections' });
+    expect(within(tabs).getAllByRole('tab')).toHaveLength(6);
+    const areas = screen.getByRole('navigation', { name: 'Areas' });
+    const lit = within(areas)
+      .getAllByRole('link')
+      .filter((l) => l.getAttribute('aria-current') === 'page')
+      .map((l) => l.textContent);
+    expect(lit).toHaveLength(1);
+    expect(lit[0]).toContain('Pool');
+  });
+
   it.each(['/pool/timeline', '/pool/board', '/pool/radar', '/pool/map', '/pool/history'])(
     '%s opens its page with the Pool tab row',
     async (at) => {

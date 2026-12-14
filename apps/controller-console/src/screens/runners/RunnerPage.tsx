@@ -18,23 +18,22 @@ import {
   formatSize,
 } from '@crsp/ui';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../api/api';
-import { useCommand, useLoad } from '../../api/hooks';
+import { useCommand, useLoad, useQuestion } from '../../api/hooks';
 import { useSession } from '../../auth/session';
 import { useVersion } from '../../live/LiveProvider';
-import { Load } from '../common';
+import { RUNNERS_PATH } from '../crsp/common/paths';
+import { Ask, Load } from '../common';
 import {
   GATE_OBSERVE_NOTE,
   GATE_SECTION,
   GATE_WAKE_HELP,
   gateRowOf,
   listenerText,
-  waitingText,
 } from './gateWords';
-import { typeText } from './kinds';
+import { stateWord, typeText } from './kinds';
 import { RunnerActions } from './MachineRunners';
-import { RunnerJobs } from './RunnerJobs';
 
 type Runner = Schemas['Runner'];
 
@@ -74,7 +73,8 @@ export const CLEAN_WAIT_MS = 240_000;
 export const TEMP_LINE = 'Temporary files of each job are always removed.';
 
 /** What the new page (crsp/setup/runners/RunnerPage) gets to place: the runner, the notes that need the person, the
- * "Keep downloaded dependencies" setting as one control, and the listener gate and Dependencies sections (CRSP772). */
+ * "Keep downloaded dependencies" setting as one control with its draft and explicit save (LOOK335), the cache part with
+ * Clear now, the actions and the listener gate. */
 export interface RunnerParts {
   r: Runner;
   reload: () => void;
@@ -86,10 +86,18 @@ export interface RunnerParts {
   /** The value of the dependency setting as shown now, and a save of it. */
   keeps: boolean;
   saveKeeps: (next: boolean) => void;
+  /** LOOK335: the draft of the setting and its explicit save (the page's bar), and the parts the page places. */
+  keepSaved: boolean;
+  setKeeps: (next: boolean) => void;
+  saveDraft: () => void;
+  saving: boolean;
+  saveError: string | undefined;
+  /** The measured cache size (only when measured) and Clear now, with its one confirmation (persistent runner only). */
+  cache: ReactNode;
+  /** The Runner actions section (Pause or Resume, Drain, Remove). */
+  actions: ReactNode;
   /** The listener gate section; null when the gate does not hold this runner. */
   gate: ReactNode;
-  /** The Dependencies section (cache size, Clear now); null for an ephemeral runner. */
-  dependencies: ReactNode;
 }
 
 export function RunnerPage() {
@@ -146,6 +154,7 @@ function RunnerBody({
   compose?: ((p: RunnerParts) => ReactNode) | undefined;
 }) {
   const client = useClient();
+  const navigate = useNavigate();
   const session = useSession();
   const admin = session.can('admin');
   const why = session.whyNot('admin');
@@ -266,6 +275,26 @@ function RunnerBody({
     onChanged();
   });
 
+  // LOOK335: the setting is a draft saved by the page's one Save; Clear now asks once and says what it removes.
+  const saveDraft = useCommand(async () => {
+    await unwrap(
+      client.PATCH('/api/v1/runners/{runnerId}/settings', {
+        params: { path: { runnerId: r.id } },
+        body: { keep_dependencies: keeps },
+      }),
+    );
+    onChanged();
+  });
+  const clearAsk = useQuestion(
+    () =>
+      unwrap(
+        client.POST('/api/v1/runners/{runnerId}/clear-cache', {
+          params: { path: { runnerId: r.id } },
+        }),
+      ),
+    onChanged,
+  );
+
   const problems = (
     <>
       {r.unclean_reason ? (
@@ -334,100 +363,116 @@ function RunnerBody({
       ) : null}
     </>
   );
-  const keepControl = (
-    <Stack>
-      <CheckRow
-        label="Keep downloaded dependencies"
-        checked={keeps}
-        onChange={(next) => void save.run(next)}
-        {...(!admin ? { disabledReason: why } : {})}
-      />
-      {justSaved && !save.busy && !save.error ? (
-        <Message tone="done">Saved</Message>
-      ) : null}
-      {save.error ? <Message tone="problem">Could not save. {save.error}</Message> : null}
-    </Stack>
-  );
-  if (compose)
+  if (compose) {
+    const gateSection =
+      gate && gateRow ? (
+        <Section title={GATE_SECTION}>
+          <Stack>
+            {!gate.enforce ? <Message tone="note">{GATE_OBSERVE_NOTE}</Message> : null}
+            <FactGrid
+              items={[
+                { name: 'Listener', value: listenerText(gateRow) },
+                { name: 'Weekly wake-up', value: <DateTime value={gateRow.next_wake} /> },
+              ]}
+            />
+            <Text tone="muted">{GATE_WAKE_HELP}</Text>
+          </Stack>
+        </Section>
+      ) : null;
+    const cache = persistent ? (
+      <Stack gap="tight">
+        {r.dependency_cache_bytes !== undefined ? (
+          <Facts
+            items={[
+              {
+                name: 'Dependency cache size',
+                value: formatSize(r.dependency_cache_bytes),
+              },
+            ]}
+          />
+        ) : null}
+        <Cluster>
+          <Button
+            onPress={() =>
+              clearAsk.ask([
+                `Removes the downloaded dependencies of ${r.name} now.${
+                  r.dependency_cache_bytes !== undefined
+                    ? ` About ${formatSize(r.dependency_cache_bytes)} is freed.`
+                    : ''
+                } The next job downloads them again.`,
+              ])
+            }
+            disabled={!admin}
+            reason={why}
+          >
+            Clear now
+          </Button>
+        </Cluster>
+        <Ask
+          title="Clear the dependencies?"
+          action="Clear now"
+          busyLabel="Clearing"
+          q={clearAsk.question}
+          busy={clearAsk.busy}
+          error={clearAsk.error}
+          onCancel={clearAsk.cancel}
+          onConfirm={() => void clearAsk.confirm()}
+        />
+      </Stack>
+    ) : null;
     return compose({
       r,
       reload: onChanged,
       admin,
       why,
       problems,
-      keepControl,
+      keepControl: (
+        <CheckRow
+          label="Keep downloaded dependencies"
+          checked={keeps}
+          changed={keeps !== saved}
+          onChange={setKeeps}
+          {...(!admin ? { disabledReason: why } : {})}
+        />
+      ),
       keeps,
-      saveKeeps: (next) => void save.run(next),
-      gate:
-        gate && gateRow ? (
-          <Section title={GATE_SECTION}>
-            <Stack>
-              {!gate.enforce ? <Message tone="note">{GATE_OBSERVE_NOTE}</Message> : null}
-              <FactGrid
-                items={[
-                  { name: 'Listener', value: listenerText(gateRow) },
-                  {
-                    name: 'Weekly wake-up',
-                    value: <DateTime value={gateRow.next_wake} />,
-                  },
-                  { name: 'Jobs waiting', value: waitingText(gateRow) },
-                ]}
-              />
-              <Text tone="muted">{GATE_WAKE_HELP}</Text>
-            </Stack>
-          </Section>
-        ) : null,
-      dependencies: persistent ? (
-        <Section title="Dependencies">
+      saveKeeps: () => setKeeps(true),
+      keepSaved: saved,
+      setKeeps,
+      saveDraft: () => void saveDraft.run(),
+      saving: saveDraft.busy,
+      saveError: saveDraft.error,
+      cache,
+      gate: gateSection,
+      actions: (
+        <Section title="Runner actions">
           <Stack>
-            <Text>
-              {keeps
-                ? `${TEMP_LINE} Downloaded dependencies stay for the next job.`
-                : `${TEMP_LINE} Downloaded dependencies are removed after each job too.`}
+            <Text tone="muted">
+              Pause stops new jobs and keeps the runner. Drain lets its job finish, then
+              stops. Remove deletes it from the machine and GitHub; crsp can make it
+              again.
             </Text>
-            <Facts
-              items={[
-                {
-                  name: 'Dependency cache size',
-                  value:
-                    r.dependency_cache_bytes === undefined
-                      ? 'Not measured yet'
-                      : formatSize(r.dependency_cache_bytes),
-                },
-              ]}
+            <RunnerActions
+              r={r}
+              admin={admin}
+              why={why}
+              onChanged={onChanged}
+              onRemoved={() => void navigate(RUNNERS_PATH)}
             />
-            {/* UX-4: the runner page's one ActionBar is at its end; Clear now is a plain button here. */}
-            <Cluster>
-              <Button
-                onPress={() => void clear.run()}
-                busy={clear.busy}
-                busyLabel="Clearing"
-                disabled={!admin}
-                reason={why}
-              >
-                Clear now
-              </Button>
-            </Cluster>
-            {r.state === 'busy' ? (
-              <Text tone="muted">A job is running. Clearing waits for it to finish.</Text>
-            ) : null}
-            {clear.error ? (
-              <Message tone="problem">Could not clear. {clear.error}</Message>
-            ) : null}
           </Stack>
         </Section>
-      ) : null,
+      ),
     });
+  }
   return (
     <Stack>
       <PageHeader title={r.name} />
-      <RunnerJobs runner={r.name} />
       {problems}
       <Section title="Runner">
         <FactGrid
           items={[
             { name: 'Type', value: typeText(r) },
-            { name: 'State', value: r.state },
+            { name: 'State', value: stateWord(r.state) },
             {
               name: 'Machine',
               value: (
@@ -461,7 +506,6 @@ function RunnerBody({
               items={[
                 { name: 'Listener', value: listenerText(gateRow) },
                 { name: 'Weekly wake-up', value: <DateTime value={gateRow.next_wake} /> },
-                { name: 'Jobs waiting', value: waitingText(gateRow) },
               ]}
             />
             <Text tone="muted">{GATE_WAKE_HELP}</Text>

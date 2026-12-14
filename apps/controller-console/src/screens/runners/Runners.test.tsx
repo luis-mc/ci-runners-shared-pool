@@ -12,12 +12,10 @@ import {
   viewer,
 } from '../../testing/mock';
 import {
-  currentJobText,
   isolationText,
   runnerStatus,
   failedWords,
-  runnerSummary,
-  stateCounts,
+  stateChipOf,
   canPause,
   canResume,
   canRemove,
@@ -52,7 +50,7 @@ describe('isolationText (UX-61)', () => {
 });
 
 describe('Runners list', () => {
-  it('shows isolation, labels, state word and the current job', async () => {
+  it('shows isolation and the management state word, never busy, idle or the current job (LOOK327, D599)', async () => {
     const api = signedIn().on('GET', '/api/v1/runners', {
       items: [
         runner({ state: 'busy', current_job: job }),
@@ -70,9 +68,10 @@ describe('Runners list', () => {
     const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
     expect(within(table).getByText('persistent').className).toContain('ds-tag');
     expect(within(table).getByText('container').className).toContain('ds-tag');
-    expect(within(table).getByText('busy')).toBeTruthy();
-    expect(within(table).getByText('octo/app e2e')).toBeTruthy();
-    expect(within(table).getByText('idle')).toBeTruthy();
+    expect(within(table).getAllByText('online')).toHaveLength(2);
+    expect(within(table).queryByText('busy')).toBeNull();
+    expect(within(table).queryByText('idle')).toBeNull();
+    expect(within(table).queryByText('octo/app e2e')).toBeNull();
   });
 
   it('shows why a runner failed', async () => {
@@ -201,8 +200,8 @@ describe('Runners list', () => {
     const title = screen.getByRole('heading', { level: 1, name: 'Runners' });
     const line = title.parentElement?.textContent ?? '';
     expect(line).toContain('4 runners');
-    expect(line).toContain('1 busy');
-    expect(line).toContain('1 idle');
+    expect(line).not.toContain('busy');
+    expect(line).not.toContain('idle');
     expect(line).toContain('2 not taking jobs');
     const tabs = screen.getByRole('tablist', { name: 'Runners sections' });
     expect(within(tabs).getByRole('tab', { name: 'List' })).toBeTruthy();
@@ -212,8 +211,8 @@ describe('Runners list', () => {
     expect(document.querySelector('[role="meter"], [role="progressbar"]')).toBeNull();
   });
 
-  // CRSP767: the columns of the prototype; CPU and Memory say "no data" (the runner list has no load).
-  it('lists Status, Runner, Machine, Type, System, Size, Running, CPU, Memory and Jobs today', async () => {
+  // LOOK326: Setup lists management facts only; Running, CPU, Memory and Jobs today are in Pool.
+  it('lists Status, Runner, Machine, Type, System and Size, with no live columns (LOOK326, D599)', async () => {
     renderApp(
       signedIn().on('GET', '/api/v1/runners', { items: [runner()] }),
       '/pool/runners',
@@ -223,21 +222,10 @@ describe('Runners list', () => {
       within(table)
         .getAllByRole('columnheader')
         .map((h) => headName(h)),
-    ).toEqual([
-      'Status',
-      'Runner',
-      'Machine',
-      'Type',
-      'System',
-      'Size',
-      'Running',
-      'CPU',
-      'Memory',
-      'Jobs today',
-    ]);
+    ).toEqual(['Status', 'Runner', 'Machine', 'Type', 'System', 'Size']);
   });
 
-  // CRSP767: State chips (Every state, busy, idle, finishing, offline) and a Machine select.
+  // LOOK327: State chips (Every state, online, offline, paused) and a Machine select.
   it('filters by state chips and machine with the shared filter bar', async () => {
     const api = signedIn()
       .on('GET', '/api/v1/machines', { items: [machine()] })
@@ -246,7 +234,7 @@ describe('Runners list', () => {
           runner({ id: 'a', name: 'lx-idle' }),
           runner({ id: 'b', name: 'lx-busy', state: 'busy', current_job: job }),
           runner({ id: 'c', name: 'lx-off', state: 'offline' }),
-          runner({ id: 'd', name: 'lx-fin', state: 'draining' }),
+          runner({ id: 'd', name: 'lx-pau', state: 'paused' }),
         ],
       });
     renderApp(api, '/pool/runners');
@@ -256,9 +244,13 @@ describe('Runners list', () => {
     fireEvent.click(screen.getByRole('button', { name: 'offline' }));
     expect(screen.getByText('lx-off')).toBeTruthy();
     expect(screen.queryByText('lx-idle')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'finishing' }));
-    expect(screen.getByText('lx-fin')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'paused' }));
+    expect(screen.getByText('lx-pau')).toBeTruthy();
     expect(screen.queryByText('lx-off')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'online' }));
+    expect(screen.getByText('lx-idle')).toBeTruthy();
+    expect(screen.getByText('lx-busy')).toBeTruthy();
+    expect(screen.queryByText('lx-pau')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Every state' }));
     expect(screen.getByText('lx-idle')).toBeTruthy();
     expect(screen.getByText('lx-busy')).toBeTruthy();
@@ -589,46 +581,24 @@ describe('Add runners', () => {
   });
 });
 
-describe('Idle and busy at a glance (RES7)', () => {
-  const now = Date.parse('2026-11-15T12:10:00Z');
-
-  it('names the state as idle or busy', () => {
-    expect(runnerStatus(runner({ state: 'idle' }))).toEqual({ kind: 'ok', word: 'idle' });
+describe('Management states (LOOK327)', () => {
+  it('says online for an idle and a busy runner alike', () => {
+    expect(runnerStatus(runner({ state: 'idle' }))).toEqual({
+      kind: 'ok',
+      word: 'online',
+    });
     expect(runnerStatus(runner({ state: 'busy' }))).toEqual({
-      kind: 'running',
-      word: 'busy',
+      kind: 'ok',
+      word: 'online',
     });
   });
 
-  it('gives the running job with its repository and elapsed time', () => {
-    const r = runner({
-      state: 'busy',
-      current_job: { ...job, started_at: '2026-11-15T12:05:48Z' },
-    });
-    expect(currentJobText(r, now)).toBe('octo/app e2e, running 4 min 12 s');
-    expect(currentJobText(runner({ state: 'idle' }), now)).toBe('none');
-    expect(currentJobText(runner({ state: 'busy', current_job: job }), now)).toBe(
-      'octo/app e2e',
-    );
-  });
-
-  it('counts idle, busy and the rest', () => {
-    const items = [
-      runner({ state: 'idle' }),
-      runner({ id: 'r2', state: 'busy' }),
-      runner({ id: 'r3', state: 'busy' }),
-      runner({ id: 'r4', state: 'offline' }),
-    ];
-    expect(stateCounts(items)).toEqual({ idle: 1, busy: 2, paused: 0, other: 1 });
-  });
-
-  it('dims a zero and colours no zero', () => {
-    const s = runnerSummary([runner({ state: 'idle' })]);
-    expect(s.states).toEqual([
-      { count: 1, word: 'idle' },
-      { count: 0, word: 'busy' },
-      { count: 0, word: 'not ready', tone: 'warning' },
-    ]);
+  it('puts a runner in the online, offline or paused chip, and a removing one in none', () => {
+    expect(stateChipOf(runner({ state: 'busy' }))).toBe('online');
+    expect(stateChipOf(runner({ state: 'idle' }))).toBe('online');
+    expect(stateChipOf(runner({ state: 'paused' }))).toBe('paused');
+    expect(stateChipOf(runner({ state: 'failed' }))).toBe('offline');
+    expect(stateChipOf(runner({ state: 'draining' }))).toBeUndefined();
   });
 });
 
@@ -699,23 +669,15 @@ describe('Runner state words (CRSP639, CRSP712)', () => {
     expect(failedWords(2, 1)).not.toContain('Delete');
   });
 
-  it('a runner being removed says so, and one waiting for its job says finishing jobs', () => {
-    expect(runnerStatus(runner({ state: 'draining' })).word).toBe('finishing jobs');
+  it('a runner being removed says so, also while its job finishes (LOOK327)', () => {
+    expect(runnerStatus(runner({ state: 'draining' })).word).toBe('removing');
     expect(runnerStatus(runner({ state: 'removing' })).word).toBe('removing');
   });
 
-  it('a paused runner says paused, and the summary counts it apart from not ready', () => {
+  it('a paused runner says paused', () => {
     expect(runnerStatus(runner({ state: 'paused' }))).toEqual({
       kind: 'off',
       word: 'paused',
-    });
-    expect(
-      stateCounts([runner({ state: 'paused' }), runner({ state: 'offline' })]),
-    ).toEqual({
-      idle: 0,
-      busy: 0,
-      paused: 1,
-      other: 1,
     });
   });
 

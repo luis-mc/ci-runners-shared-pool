@@ -1,10 +1,10 @@
-// LOOK233 (prototype `setup6.RepoSetupScreen`, Overview tab): where the jobs of the repository go, what crsp checks live,
-// the rollout, the repair line, the last jobs and the facts row. The panes read the console's own data (the needs of the
-// repository, its jobs and machines); the shared parts draw them. The words are in `repoPageWords.ts`.
+// LOOK233 (prototype `setup6.RepoSetupScreen`), LOOK336 (one page): where the jobs of the repository go, what crsp checks,
+// the rollout, the repair line, the links to its runs and the facts row. D599: no live data (no job list, no machines
+// used) on a Setup page. The panes read the needs of the repository; the shared parts draw them. The words are in
+// `repoPageWords.ts`.
 import {
   CardGrid,
   FactGrid,
-  JobList,
   LinkButton,
   Message,
   Pane,
@@ -12,9 +12,7 @@ import {
   StatusRows,
   Text,
   TextLink,
-  formatDuration,
   formatTime,
-  type JobRowData,
   type StatusKind,
 } from '@crsp/ui';
 import { useEffect } from 'react';
@@ -22,8 +20,7 @@ import { unwrap, useClient, type Schemas } from '../../../../api/api';
 import { useLoad } from '../../../../api/hooks';
 import { TIMING } from '../../../../timing';
 import { useVersion } from '../../../../live/LiveProvider';
-import { repoRunsPath, runPath } from '../../common/paths';
-import { waitWords } from '../../../jobs/words';
+import { repoRunsPath } from '../../common/paths';
 import { needNotMet, repairPath, repoPath } from '../../../repositories/needs';
 import { variableStatus } from '../../../repositories/Repositories';
 import { learnedBy } from '../../../repositories/webhookHealth';
@@ -32,7 +29,6 @@ import { REPO_PAGE as W } from './repoPageWords';
 
 type Repository = Schemas['Repository'];
 type Need = Schemas['RepositoryNeed'];
-type Job = Schemas['Job'];
 
 /** The needs of the repository, read again as the Needs pane reads them (the server rescans on its own). */
 export function useRepositoryNeeds(repositoryId: number) {
@@ -56,28 +52,6 @@ export function useRepositoryNeeds(repositoryId: number) {
   return load.result.state === 'loading' || load.result.data === undefined
     ? undefined
     : load.result.data;
-}
-
-/** The jobs of the repository, the latest first, and how many there are. */
-export function useRepositoryJobs(repositoryId: number) {
-  const client = useClient();
-  const v = useVersion('jobs');
-  const { result } = useLoad(
-    () =>
-      unwrap(
-        client.GET('/api/v1/jobs', {
-          params: { query: { repository_id: repositoryId, limit: 25 } },
-        }),
-      ),
-    [repositoryId, v],
-  );
-  if (result.state === 'loading' || result.data === undefined) return undefined;
-  const at = (j: Job) =>
-    j.completed_at ?? j.started_at ?? j.queued_at ?? j.created_at ?? '';
-  return {
-    total: result.data.total ?? result.data.items.length,
-    items: [...result.data.items].sort((a, b) => at(b).localeCompare(at(a))),
-  };
 }
 
 /** `runs-on: [self-hosted, linux]`, the line a workflow carries. */
@@ -213,7 +187,7 @@ export function CheckedLive({
       count={checks.length}
       fold={{
         summary: bad ? W.checksLook(bad, checks.length) : W.checksAllPass(checks.length),
-        open: bad > 0,
+        open: true,
       }}
     >
       <StatusRows label={W.checksTitle}>
@@ -237,10 +211,8 @@ export function CheckedLive({
 /** "Rollout": what is done and what is next before the first job runs on the pool. */
 export function RolloutSteps({
   needs,
-  jobs,
 }: {
   needs: Schemas['RepositoryNeeds'] | undefined;
-  jobs: number;
 }) {
   const items = needs?.items ?? [];
   const steps = [
@@ -250,7 +222,6 @@ export function RolloutSteps({
       done: items.length > 0 && items.every((n) => n.hosted || !stuckNeed(n)),
       text: W.rolloutRunners,
     },
-    { done: jobs > 0, text: W.rolloutJob },
   ];
   return (
     <Pane title={W.rolloutTitle}>
@@ -287,58 +258,10 @@ export function RepairLine({ r }: { r: Repository }) {
   );
 }
 
-const STATE: Record<Job['state'], JobRowData['state']> = {
-  queued: 'waiting',
-  running: 'running',
-  done: 'passed',
-};
-
-function jobRowOf(j: Job): JobRowData {
-  const done = j.state === 'done';
-  const state: JobRowData['state'] = !done
-    ? STATE[j.state]
-    : j.result === 'cancelled'
-      ? 'cancelled'
-      : j.result === 'skipped'
-        ? 'skipped'
-        : j.result === 'success' || j.result === undefined
-          ? 'passed'
-          : 'failed';
-  return {
-    state,
-    name: j.job_name,
-    to: runPath(j.run_id, j.id),
-    inRun: `#${j.run_id}`,
-    line:
-      j.state === 'queued'
-        ? waitWords(j)
-        : state === 'failed'
-          ? (j.failure_summary ?? j.workflow ?? '')
-          : (j.step_current?.name ?? j.workflow ?? ''),
-    where: j.runner_name,
-    time:
-      j.run_seconds !== undefined
-        ? `${done ? 'took' : 'running'} ${formatDuration(j.run_seconds)}`
-        : undefined,
-  };
-}
-
-/** "Its last jobs": the latest three. */
-export function LastJobs({
-  r,
-  jobs,
-}: {
-  r: Repository;
-  jobs: { total: number; items: readonly Job[] } | undefined;
-}) {
-  const shown = (jobs?.items ?? []).slice(0, 3);
+/** "Its runs": the links to its runs now and its finished runs (the list lives in Pool, D599). */
+export function ItsRuns({ r }: { r: Repository }) {
   return (
-    <Pane title={W.lastJobs} count={jobs?.total ?? 0}>
-      {shown.length ? (
-        <JobList jobs={shown.map(jobRowOf)} />
-      ) : (
-        <Text tone="muted">{W.noJobs}</Text>
-      )}
+    <Pane title={W.itsRuns}>
       <Text>
         <TextLink to={repoRunsPath(r.full_name)}>{W.runsNow}</TextLink> {W.and}{' '}
         <TextLink to={repoRunsPath(r.full_name, true)}>{W.finishedRuns}</TextLink> {W.of}{' '}
@@ -348,53 +271,29 @@ export function LastJobs({
   );
 }
 
-/** The Repository and Machines used row at the end of the page. */
-export function RepositoryFacts({
-  r,
-  jobs,
-}: {
-  r: Repository;
-  jobs: { items: readonly Job[] } | undefined;
-}) {
-  const client = useClient();
-  const { result } = useLoad(() => unwrap(client.GET('/api/v1/machines')), [client]);
-  const names = new Map(
-    (result.state === 'ready' ? result.data.items : []).map((m) => [m.id, m.name]),
-  );
-  const used = [
-    ...new Set((jobs?.items ?? []).flatMap((j) => (j.machine_id ? [j.machine_id] : []))),
-  ].map((id) => names.get(id) ?? id);
-  return (
-    <FactGrid
-      dense
-      items={[
-        { name: W.factRepository, value: r.full_name },
-        { name: W.factMachines, value: used.length ? used.join(', ') : W.noMachines },
-      ]}
-    />
-  );
+/** The Repository row at the end of the page. */
+export function RepositoryFacts({ r }: { r: Repository }) {
+  return <FactGrid dense items={[{ name: W.factRepository, value: r.full_name }]} />;
 }
 
-/** The Overview tab: two columns of panes, as the prototype draws them. */
+/** The top of the page: two columns of panes, as the prototype draws them. */
 export function OverviewPanes({
   r,
   needs,
-  jobs,
 }: {
   r: Repository;
   needs: Schemas['RepositoryNeeds'] | undefined;
-  jobs: { total: number; items: readonly Job[] } | undefined;
 }) {
   return (
     <CardGrid columns={2}>
       <CardGrid columns={1}>
         <WhereJobsGo needs={needs} />
-        <RolloutSteps needs={needs} jobs={jobs?.total ?? 0} />
+        <RolloutSteps needs={needs} />
       </CardGrid>
       <CardGrid columns={1}>
         <CheckedLive r={r} needs={needs} />
         {r.pool_on ? <RepairLine r={r} /> : null}
-        <LastJobs r={r} jobs={jobs} />
+        <ItsRuns r={r} />
       </CardGrid>
     </CardGrid>
   );

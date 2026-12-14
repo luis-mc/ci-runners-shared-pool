@@ -57,24 +57,23 @@ test('/ goes to the search bar, and nothing fires while typing in it', async ({
   );
 });
 
-test('Down and j move through the page to a row, Up and k come back, Enter opens the row', async ({
+test('Down and j move through the page to a machine link, Up and k come back, Enter opens the machine', async ({
   page,
 }) => {
   await signedIn().install(page);
   await page.goto('/pool/machines');
   await expect(
-    page.getByRole('treegrid', { name: /Every machine of the pool/ }),
+    page.getByRole('table', { name: /Every machine of the pool/ }),
   ).toBeVisible();
   // CRSP767: the Machines list has no search (prototype). Down and Up in a native select change its value, so the walk
   // starts after the Size and Type selects of the filter row.
   await page.getByRole('combobox', { name: 'Type' }).focus();
   await page.keyboard.press('Tab');
-  // Down goes through the controls in page order until it reaches the first row.
-  // CRSP767: the list is the shared treegrid; its first body row takes focus.
+  // Down goes through the controls in page order until it reaches the first machine.
+  // LOOK331: the list has no row-open detail; the machine's name is the link that takes focus and opens the page.
   const row = page
-    .getByRole('treegrid', { name: /Every machine of the pool/ })
-    .getByRole('row')
-    .nth(1);
+    .getByRole('table', { name: /Every machine of the pool/ })
+    .getByRole('link', { name: 'build-1' });
   for (
     let i = 0;
     i < 40 && !(await row.evaluate((el) => el === document.activeElement));
