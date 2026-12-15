@@ -1,13 +1,13 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 15 Dec 2026, 13:55 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 15 Dec 2026, 14:18 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**191**</sub> | <sub>**4**</sub> | <sub>**33**</sub> |
+| <sub>**0**</sub> | <sub>**2**</sub> | <sub>**188**</sub> | <sub>**4**</sub> | <sub>**37**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
-## Releases in flight (2)
+## Releases in flight (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -24,11 +24,6 @@ gantt
   R166 merge :done, r166p3, 2026-12-15T13:00, 2026-12-15T13:05
   R166 install :done, r166p4, 2026-12-15T13:05, 2026-12-15T13:20
   R166 Live :milestone, r166m, 2026-12-15T13:20, 0m
-  section RELEASE-168
-  R168 ci :done, r168p0, 2026-12-15T10:31, 2026-12-15T11:00
-  R168 merge :done, r168p1, 2026-12-15T11:00, 2026-12-15T11:03
-  R168 install :done, r168p2, 2026-12-15T11:03, 2026-12-15T11:25
-  R168 Live :milestone, r168m, 2026-12-15T11:25, 0m
 ```
 
 ### RELEASE-166 — Release: LOOK359 fix with LOOK361 (80s Terminal, compact Look)
@@ -50,43 +45,10 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`CRSP818`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Join command works on a new PC: never show a bare crsp command</sub> | <sub>15 Dec</sub> | <sub>CI 4 workflows: 4 passed · CI stale: as of 13:55 UTC, 20 min old</sub> |
-| <sub>`LOOK357`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port C T1: Pool configuration tabs, addresses, Go paths, docs</sub> | <sub>15 Dec</sub> | <sub>CI 4 workflows: 4 passed · CI stale: as of 13:55 UTC, 20 min old</sub> |
-| <sub>`LOOK359`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Console: 80s Terminal, 3 machine schemes, CRT with per-layout defaults</sub> | <sub>14 Dec</sub> | <sub>CI 4 workflows: 4 passed · CI stale: as of 13:55 UTC, 20 min old</sub> |
-| <sub>`LOOK361`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Console: compact Look section (Graphs, Text size, Mode, CRT) per LOOK360</sub> | <sub>14 Dec</sub> | <sub>CI 4 workflows: 4 passed · CI stale: as of 13:55 UTC, 20 min old</sub> |
-
-</details>
-
-### RELEASE-168 — runner model spec (CRSP820)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**15 Dec ~11:25**</sub> | <sub>own run (not opened yet)</sub> | <sub>merged 11:00 as v0.1.102; release build ~15 min, then install via Settings</sub> |
-
-**RELEASE-168 CI stale: as of 13:55 UTC, 20 min old** · CI 5 workflows: 5 passed
-
-| CI workflow | State | Started | Time | Run |
-|:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>10:30 UTC</sub> | <sub>in 21m 46s</sub> | <sub>[CI run 49519188599 · pull request on CRSP821-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49519188599 "CI run 49519188599 · pull request on CRSP821-integration")</sub> |
-| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>10:30 UTC</sub> | <sub>in 1m 00s</sub> | <sub>[dev-standards run 49519188241 · pull request on CRSP821-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49519188241 "dev-standards run 49519188241 · pull request on CRSP821-integration")</sub> |
-| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>10:30 UTC</sub> | <sub>in 1m 14s</sub> | <sub>[Package run 49519188225 · pull request on CRSP821-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49519188225 "Package run 49519188225 · pull request on CRSP821-integration")</sub> |
-| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>10:59 UTC</sub> | <sub>in 25s</sub> | <sub>[Train cleanup run 49524489586 · pull request on CRSP821-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49524489586 "Train cleanup run 49524489586 · pull request on CRSP821-integration")</sub> |
-| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>10:30 UTC</sub> | <sub>in 1m 23s</sub> | <sub>[website run 49519188409 · pull request on CRSP821-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49519188409 "website run 49519188409 · pull request on CRSP821-integration")</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Ci</sub> | <sub>10:31</sub> | <sub>11:00</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>11:00</sub> | <sub>11:03</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>11:03</sub> | <sub>11:25</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`CRSP820`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Runner model spec (RES24 P1)</sub> | <sub>15 Dec</sub> | <sub>CI 3 workflows: 3 passed · CI stale: as of 13:55 UTC, 20 min old</sub> |
-| <sub>`CRSP822`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>AGENTS.md: tests follow decisions (D693)</sub> | <sub>15 Dec</sub> | <sub>CI 3 workflows: 3 passed · CI stale: as of 13:55 UTC, 20 min old</sub> |
-| <sub>`LOOK386`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Remove the controller's PC; agent installers only when missing</sub> | <sub>15 Dec</sub> | <sub>CI 4 workflows: 4 passed · CI stale: as of 13:55 UTC, 20 min old</sub> |
+| <sub>`CRSP818`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Join command works on a new PC: never show a bare crsp command</sub> | <sub>15 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
+| <sub>`LOOK357`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port C T1: Pool configuration tabs, addresses, Go paths, docs</sub> | <sub>15 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
+| <sub>`LOOK359`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Console: 80s Terminal, 3 machine schemes, CRT with per-layout defaults</sub> | <sub>14 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
+| <sub>`LOOK361`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Console: compact Look section (Graphs, Text size, Mode, CRT) per LOOK360</sub> | <sub>14 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 
 </details>
 
@@ -311,13 +273,17 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (53)
+## Shipped in the last 48 hours (57)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`CRSP822`</sub> | <sub>AGENTS.md: tests follow decisions (D693)</sub> | <sub>CRSP821</sub> | <sub>15 Dec 14:17</sub> |
+| <sub>`LOOK386`</sub> | <sub>Remove the controller's PC; agent installers only when missing</sub> | <sub>CRSP821</sub> | <sub>15 Dec 14:17</sub> |
+| <sub>`CRSP820`</sub> | <sub>Runner model spec (RES24 P1)</sub> | <sub>CRSP821</sub> | <sub>15 Dec 14:16</sub> |
+| <sub>`CRSP821`</sub> | <sub>RELEASE-168: runner model spec (CRSP820)</sub> | <sub>RELEASE-168</sub> | <sub>15 Dec 14:16</sub> |
 | <sub>`RES26`</sub> | <sub>Runners inside the machine page or a separate tab</sub> | <sub>—</sub> | <sub>15 Dec 11:01</sub> |
 | <sub>`LOOK391`</sub> | <sub>Add a machine: scan rows and Sign in form</sub> | <sub>—</sub> | <sub>15 Dec 10:16</sub> |
 | <sub>`LOOK392`</sub> | <sub>Add runners wizard: machine given, Linux dead end, stuck Next</sub> | <sub>—</sub> | <sub>15 Dec 10:06</sub> |
@@ -381,8 +347,8 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>2</sub> | <sub>134</sub> | <sub>655</sub> | <sub>848</sub> | <sub>83%</sub> |
-| <sub>look</sub> | <sub>4</sub> | <sub>56</sub> | <sub>322</sub> | <sub>392</sub> | <sub>84%</sub> |
+| <sub>project</sub> | <sub>1</sub> | <sub>132</sub> | <sub>658</sub> | <sub>848</sub> | <sub>84%</sub> |
+| <sub>look</sub> | <sub>4</sub> | <sub>55</sub> | <sub>323</sub> | <sub>392</sub> | <sub>84%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>1</sub> | <sub>113</sub> | <sub>121</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
