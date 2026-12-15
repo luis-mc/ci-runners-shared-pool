@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 15 Dec 2026, 07:48 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 15 Dec 2026, 07:51 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**5**</sub> | <sub>**187**</sub> | <sub>**5**</sub> | <sub>**36**</sub> |
+| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**188**</sub> | <sub>**5**</sub> | <sub>**37**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -76,21 +76,11 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`CRSP820`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Runner model spec (RES24 P1)</sub> | <sub>15 Dec ~01:40</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`CRSP822`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>AGENTS.md: tests follow decisions (D693)</sub> | <sub>15 Dec ~08:10</sub> | <sub>—</sub> |
 | <sub>`LOOK386`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Remove the controller's PC; agent installers only when missing</sub> | <sub>15 Dec ~01:40</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`CRSP820`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Runner model spec (RES24 P1)</sub> | <sub>15 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 
 </details>
-
-</details>
-
-## Running outside a release (1)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Task | Work | Expected | Waiting on |
-|:--|:--|:--|:--|
-| <sub>`LOOK388`</sub> | <sub>Prototype as one world: one demo data set, every page by navigation</sub> | <sub>15 Dec ~01:50</sub> | <sub>local Sonnet: data unify + crawl ~75 min</sub> |
 
 </details>
 
@@ -302,13 +292,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (51)
+## Shipped in the last 48 hours (52)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK388`</sub> | <sub>Prototype as one world: one demo data set, every page by navigation</sub> | <sub>—</sub> | <sub>15 Dec 07:51</sub> |
 | <sub>`LOOK387`</sub> | <sub>Setup machine page: no machine switch line</sub> | <sub>—</sub> | <sub>15 Dec 00:12</sub> |
 | <sub>`LOOK385`</sub> | <sub>Machine page in tabs</sub> | <sub>—</sub> | <sub>15 Dec 00:10</sub> |
 | <sub>`RES24`</sub> | <sub>Runner model spec plan from RES23 decisions</sub> | <sub>—</sub> | <sub>14 Dec 23:55</sub> |
@@ -363,15 +354,15 @@ gantt
 
 </details>
 
-## All tasks by feature (1443)
+## All tasks by feature (1444)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>3</sub> | <sub>132</sub> | <sub>655</sub> | <sub>847</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>6</sub> | <sub>54</sub> | <sub>317</sub> | <sub>387</sub> | <sub>84%</sub> |
+| <sub>project</sub> | <sub>3</sub> | <sub>133</sub> | <sub>655</sub> | <sub>848</sub> | <sub>83%</sub> |
+| <sub>look</sub> | <sub>5</sub> | <sub>54</sub> | <sub>318</sub> | <sub>387</sub> | <sub>84%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>1</sub> | <sub>113</sub> | <sub>121</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
