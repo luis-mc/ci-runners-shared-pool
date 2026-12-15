@@ -3,7 +3,7 @@
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**5**</sub> | <sub>**184**</sub> | <sub>**1**</sub> | <sub>**22**</sub> |
+| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**184**</sub> | <sub>**1**</sub> | <sub>**23**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -51,14 +51,13 @@ gantt
 
 </details>
 
-## Running outside a release (3)
+## Running outside a release (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`LOOK395`</sub> | <sub>Prototype: machine Overview in clear clusters</sub> | <sub>15 Dec ~23:35</sub> | <sub>local agent from 22:25, Budget tab added 22:30: ~60 min</sub> |
 | <sub>`LOOK396`</sub> | <sub>Layout cards show each layout's real look and default colours</sub> | <sub>15 Dec ~23:50</sub> | <sub>local agent from 22:35, Look tabs added 22:40: ~75 min</sub> |
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>16 Dec ~01:30</sub> | <sub>comics CI started 22:27 ~40 min per round, ~3 rounds</sub> |
 
@@ -269,13 +268,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (64)
+## Shipped in the last 48 hours (65)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK395`</sub> | <sub>Prototype: machine Overview in clear clusters</sub> | <sub>—</sub> | <sub>15 Dec 22:25</sub> |
 | <sub>`CRSP818`</sub> | <sub>Join command works on a new PC: never show a bare crsp command</sub> | <sub>LOOK371</sub> | <sub>15 Dec 22:20</sub> |
 | <sub>`LOOK357`</sub> | <sub>Port C T1: Pool configuration tabs, addresses, Go paths, docs</sub> | <sub>LOOK371</sub> | <sub>15 Dec 22:20</sub> |
 | <sub>`LOOK359`</sub> | <sub>Console: 80s Terminal, 3 machine schemes, CRT with per-layout defaults</sub> | <sub>LOOK371</sub> | <sub>15 Dec 22:19</sub> |
@@ -351,7 +351,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>659</sub> | <sub>848</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>4</sub> | <sub>52</sub> | <sub>329</sub> | <sub>395</sub> | <sub>85%</sub> |
+| <sub>look</sub> | <sub>3</sub> | <sub>52</sub> | <sub>330</sub> | <sub>395</sub> | <sub>86%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>1</sub> | <sub>113</sub> | <sub>121</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
