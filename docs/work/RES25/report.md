@@ -1,6 +1,6 @@
 # RES25 report: Add a machine fully from the controller
 
-Status: IN PROGRESS. Research only; no code, no test, no spec edit outside `docs/work/RES25/`.
+Status: DONE (sections 0 to 6). Research only; no code, no test, no spec edit outside `docs/work/RES25/`.
 
 Owner goal (verbatim): "research how knowing the machines ip and system can be used to further automate the add machine wizard with the goal of user being able to do all the process from the controller wizard".
 
@@ -201,3 +201,101 @@ Failure modes and the plain words (one recovery each, no terminal):
 | Kubernetes `kubeadm join` | Bootstrap token with TTL plus `--discovery-token-ca-cert-hash sha256:...` | Already copied (code plus certificate fingerprint) |
 | Jamf / Intune | Zero-touch needs the device registered with Apple Business Manager or Autopilot (not for a home); user enrolment opens an enrolment URL on the device that serves the right profile | The enrolment URL opened on the device, OS detected, one download |
 | Home Assistant discovery | Zeroconf, SSDP and DHCP discovery; found devices appear as *Discovered* cards; Add or Ignore | The UX of found items: one card per machine, Add, Ignore (remembered), streamed as found |
+
+## 6. Proposed wizard
+
+### 6.1 Steps, Where to Done
+
+Shared wizard part; the page passes data only. `A` = automatic (no press), `P` = one press by the owner, `H` = a human action that cannot be removed.
+
+| Step | What happens | SSH door (key or password) | WinRM door (later) | No door: Open on that computer | This PC |
+|---|---|---|---|---|---|
+| 1 Where | This PC (when it can be added, R5.90), Local machine, Other ways (Copy a command, Installer file) | P | P | P | P (then straight to Joining) |
+| 2 Scanning (D696) | First time: the permission question card (6.3). Checks first that the console listens on a LAN address and the host is not on a Public network. Streams found machines as cards (name, address, system guess with chip, doors, "already in the pool" folded); Stop; Scan again; *Type an address* for a machine the scan missed | A, then P to pick | A, P | A, P | - |
+| 3 Sign in | System and How it joins filled from the pick. SSH: user, password or key file, host key shown ("same key as when found"). WinRM: user, password. No door: this step is replaced by *Open on that computer* | P (type credential, confirm key) | P | H: open the link on the target, open the file, approve admin once | - |
+| 4 Review | Lists each admin action (R5.45), the installer it will use (system, arch, version), the runner types it will prepare, and "Nothing has changed yet." | P | P | (skipped: the target's own admin prompt is the yes) | - |
+| 5 Joining | Live: sign in, admin check, download, SHA-256, install, join, connected (R5.4a) | A | A | A (waits on the code) | A |
+| 6 Get ready | Dependency setup for what the chosen runner types need; Install for me or Not now; reboot: Restart now or Later; resumes by itself after the reboot | P (consent), A, P for restart | same | same | same |
+| 7 Check | Self test (section 4) | A | A | A | A |
+| 8 Done | What was proven, next action | - | - | - | - |
+
+Human actions left, and why each cannot go:
+
+| Human action | Why it stays |
+|---|---|
+| Allow the scan once | It touches every device on the LAN; consent per controller (D696) |
+| Pick the machine | Only the owner knows which computer is meant to join |
+| Type a credential once (SSH or WinRM) | Proof that the owner controls the target; never stored, so it cannot be reused later |
+| Confirm the host key | Stops a LAN impostor taking the credential; one press when it matches the scan |
+| Open the link on the target and approve admin once (no door) | A machine with no remote sign-in cannot be made to run code from the network without exploiting it; the OS admin prompt is the owner's consent on that machine |
+| Restart now | A restart can lose someone's unsaved work on that computer |
+| Accept a licence (Docker Desktop) | crsp never accepts a licence for the owner (dependency-setup D-DEP-4) |
+
+Per system, the shortest path out of the box:
+
+| Target | Out of the box | Fully from the console? |
+|---|---|---|
+| Linux server, Pi with SSH ticked | SSH open | Yes: pick, password once, done |
+| Windows 10/11 with OpenSSH Server added | SSH open | Yes |
+| macOS with Remote Login on | SSH open | Yes |
+| Windows 10/11 default | No door | One trip: open the link, approve UAC |
+| macOS default | No door | One trip: open the link, open the `.pkg`, password |
+| Linux desktop default | No door | One trip: open the link, run the `.sh` file (the file manager or a terminal) |
+
+### 6.2 Options ranked
+
+1. **Scan (D696) by connect probes, neighbour table, mDNS, NetBIOS, SMB and SSH greetings**, local subnets only, rate-capped, from the host (the built-in agent when the controller is in Docker). Recommend: build first; it removes typing the address and picking the system for every path.
+2. **SSH with a password once, plus `sudo -S`**. Recommend: build second; it turns "needs a key file and NOPASSWD sudo" into "type the password you already know", which covers every machine with SSH on. Needs the owner to change D59 (Q1).
+3. **Open on that computer**: a short link with a one-time code that serves the right installer file and auto-waits. Recommend: build third; it is the only path for default Windows and macOS and replaces the terminal command as the fallback.
+4. **Get ready, Restart and Check inside the wizard** (dependency setup hand-over, fixed actions `RestartComputer` and `SelfTest`, resume after reboot). Recommend: build with or right after 3; without it a Windows machine joins but cannot run container jobs.
+5. **Pre-check of the console address and network profile** at the start of Scanning. Recommend: build with 1; cheap, and the commonest reason nothing works.
+6. **WinRM with a password once** when 5985 answers. Recommend: later, only if an owner has WinRM machines; rare at home, NTLM relay risk.
+7. **Standing controller SSH key on the target**. Recommend: do not build (2.3); the agent link already covers every later action.
+8. **SMB service install (PsExec-style), RDP automation, default-credential tries, OS fingerprinting by raw packets**. Recommend: never; blocked by default on Windows, flagged by Defender, and outside the "no exploitation, no aggressive scanning" line.
+
+### 6.3 The Settings permission
+
+Settings > Networking > *Find computers on this network* (owner or admin; off until the first Scanning asks; the question card is the same switch):
+
+- Covers: the subnets of the controller host's own network interfaces (named on the card, for example `192.0.2.0/24`), private ranges only, at most a /23 each; the probes in 1.1 (TCP connects to 7 ports, mDNS, NetBIOS name, SMB and SSH greetings, optional SSDP); 100 connects per second; one scan at a time; results kept 1 hour in memory.
+- Does not cover: any sign-in, any credential, any scan outside those subnets, any scan without the owner pressing Scan (no background scanning).
+- Words: "crsp looks for computers on {subnet} by knocking on a few ports. It signs in to none and keeps no list. Allow once for this controller?" Allow, Not now.
+- Turning it off hides Scanning; Add a machine then starts at *Type an address* or Other ways.
+
+### 6.4 Spec changes needed (IDs are the next free ones at write time; the agent who builds re-checks)
+
+Machines spec (`docs/features/machines/spec.md`):
+
+| ID | Change |
+|---|---|
+| R5.3a (change) | Add the password way: user and password typed once, `password` and `keyboard-interactive`, `sudo -S` fed the same password (or a second sudo password field), held in memory for the join only, zeroed, never stored or logged; key way unchanged. Replaces "There is no password option" (needs Q1) |
+| R5.96 (new) | Scan the local network: methods, ports, scope (own subnets, private, at most /23), rate cap, Stop, results streamed, kept 1 hour in memory, audit rows, never a sign-in |
+| R5.97 (new) | System guess from the scan (SMB build, SSH greeting, mDNS model, NetBIOS) shown as a guess; sign-in result wins; 32-bit and unsupported systems refused in plain words |
+| R5.98 (new) | Open on that computer: short link `/add/{code}` on the console address, one-time code (R5.4 rules), no sign-in page that detects OS and CPU and serves the R5.65 file; the wizard waits on the code (R5.4a) |
+| R5.99 (new) | Fixed agent actions `ScanLocalNetwork`, `RestartComputer`, `SelfTest` (R5.91 pattern: no free text; audit rows) |
+| R5.100 (new) | Resume after a restart: the plan is kept on the controller; the first heartbeat after the restart resumes it at Check, from the wizard or the machine page |
+| R5.101 (new) | Check step: the self test and the Done words |
+| R5.102 (new) | Pre-checks before a scan: console on a LAN address, controller host network not Public |
+| Section 4 table | New rows: Scanning, Sign in, Open on that computer, Get ready, Restarting, Check |
+| Section 8 | The failure table of section 4 of this report |
+| 2 Goals | "Add a machine with one command and one approval" becomes "Add a machine from the console: pick it, sign in once, done; one trip to the target only when it has no remote sign-in" |
+
+Web-console spec: R5.17 (Add a machine wizard) and R5.66 (installer download) re-stated for the new step list; a new requirement for the scan's found-machine cards (Add, Ignore, already in the pool). Operations spec: the Settings > Networking permission row (next to R5.90). Dependency-setup spec: Add a machine as a caller, with the resume after restart. Design system `next-version`: content words for the scan, the permission card, Open on that computer and every failure line; CHANGES entry.
+
+### 6.5 Owner questions (each with the recommended answer)
+
+| # | Question | Recommended answer |
+|---|---|---|
+| Q1 | May the SSH join take a password once (and feed it to sudo), changing D59 "no password option"? | Yes; used for one join in memory, never stored, never logged |
+| Q2 | When a target has no door, is one trip to it (open a link, approve admin once) acceptable as the floor, or must the wizard never offer it? | Accept it as the floor; no safe remote way exists for default Windows and macOS |
+| Q3 | Leave a controller SSH key on the target after the join? | No; the agent link covers every later action and Remove then has nothing extra to revoke |
+| Q4 | Scan scope: only the controller host's own subnets, private ranges, at most /23 each, no typed ranges? | Yes; plus *Type an address* for one machine outside it |
+| Q5 | When the controller runs in Docker, scan through the controller's built-in agent on the host? | Yes; a bridge container cannot see the LAN |
+| Q6 | Should joined agents later scan their own subnets (a second VLAN)? | Later, behind the same permission, after the first scan ships |
+| Q7 | Show non-computers (printers, phones, TVs) in the scan list? | Folded under "N other devices"; never offered to add |
+| Q8 | Build WinRM now? | No; later, only when an owner has WinRM machines |
+| Q9 | May the wizard restart the target computer (for WSL2) after a yes, warning when someone is signed in? | Yes; Restart now or Later, never on its own |
+| Q10 | Check step: local self test only, or also a real GitHub job? | Local self test in the wizard; a real job stays a Pool or Doctor action |
+| Q11 | Open on that computer: serve on the console port with its self-signed certificate (browser warning) rather than a plain HTTP port? | Console port, HTTPS; the file inside pins the certificate |
+| Q12 | Keep an *Ignore* list of found machines the owner dismissed? | Yes, stored as the device's host name and MAC hash only, removable in Settings |
+| Q13 | Order of build | Scan plus pre-checks, then SSH password, then Open on that computer, then Get ready, Restart and Check |
