@@ -13,6 +13,14 @@ Standing rules for every agent working in this repository. `CLAUDE.md` imports t
 - Before you finish: `python3 <luismc-docs>/scripts/docs_check.py`.
 
 <!-- design-system-checklist:start -->
+## Tests and owner decisions (D693)
+
+- A test that fails only because a recorded owner decision changed the behaviour it checks: update it to the new behaviour. No question to the owner.
+- Tests of a feature that a decision removed: delete them with the feature.
+- List each one in the pull request body: test, decision ID, old -> new, or "deleted, removed by Dn".
+- A failing test that no decision explains: stop and ask the owner. It may be a bug.
+- Never weaken a test to hide a bug, skip or quarantine it, add it to a known list, or set a lint to warn.
+
 ## Secret scan
 
 - Planted fake secrets in tests are built at run time (concatenate or generate), never written as literals.
