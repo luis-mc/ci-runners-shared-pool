@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 15 Dec 2026, 22:45 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 15 Dec 2026, 22:48 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**5**</sub> | <sub>**184**</sub> | <sub>**1**</sub> | <sub>**25**</sub> |
+| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**184**</sub> | <sub>**1**</sub> | <sub>**26**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -35,13 +35,13 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~00:55**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud agents from 22:20 ~90 min, join, CI ~35 min</sub> |
 
-**RELEASE-169 CI as of 22:45 UTC** · CI 3 workflows: 1 running, 2 passed
+**RELEASE-169 CI as of 22:48 UTC** · CI 3 workflows: 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
 | <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:44 UTC</sub> | <sub>in 22s</sub> | <sub>[CI run 49666396414 · pull request on LOOK378-plain-choice](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49666396414 "CI run 49666396414 · pull request on LOOK378-plain-choice")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:44 UTC</sub> | <sub>in 1s</sub> | <sub>[dev-standards run 49666396303 · pull request on LOOK378-plain-choice](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49666396303 "dev-standards run 49666396303 · pull request on LOOK378-plain-choice")</sub> |
-| <sub>website</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>22:44 UTC</sub> | <sub>elapsed 25s</sub> | <sub>[website run 49666396264 · pull request on LOOK378-plain-choice](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49666396264 "website run 49666396264 · pull request on LOOK378-plain-choice")</sub> |
+| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:44 UTC</sub> | <sub>in 1m 19s</sub> | <sub>[website run 49666396264 · pull request on LOOK378-plain-choice](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49666396264 "website run 49666396264 · pull request on LOOK378-plain-choice")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
@@ -59,7 +59,7 @@ gantt
 
 </details>
 
-## Running outside a release (3)
+## Running outside a release (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -67,7 +67,6 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`LOOK397`</sub> | <sub>Prototype: repository page as tabs per topic with guidance and defaults</sub> | <sub>16 Dec ~00:20</sub> | <sub>local agent from 22:50: 5 tabs, ~15 files, walk ~90 min</sub> |
-| <sub>`LOOK399`</sub> | <sub>Prototype: Settings home in topic groups</sub> | <sub>16 Dec ~00:00</sub> | <sub>local agent from 22:55: regroup + 2 row changes + walk ~60 min</sub> |
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>16 Dec ~01:30</sub> | <sub>comics CI started 22:27 ~40 min per round, ~3 rounds</sub> |
 
 </details>
@@ -277,13 +276,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (67)
+## Shipped in the last 48 hours (68)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK399`</sub> | <sub>Prototype: Settings home in topic groups</sub> | <sub>—</sub> | <sub>15 Dec 22:48</sub> |
 | <sub>`LOOK398`</sub> | <sub>Prototype: Colour scheme tab lists every scheme</sub> | <sub>—</sub> | <sub>15 Dec 22:38</sub> |
 | <sub>`LOOK396`</sub> | <sub>Layout cards show each layout's real look and default colours</sub> | <sub>—</sub> | <sub>15 Dec 22:29</sub> |
 | <sub>`LOOK395`</sub> | <sub>Prototype: machine Overview in clear clusters</sub> | <sub>—</sub> | <sub>15 Dec 22:25</sub> |
@@ -362,7 +362,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>659</sub> | <sub>848</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>4</sub> | <sub>52</sub> | <sub>332</sub> | <sub>398</sub> | <sub>85%</sub> |
+| <sub>look</sub> | <sub>3</sub> | <sub>52</sub> | <sub>333</sub> | <sub>398</sub> | <sub>86%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>1</sub> | <sub>113</sub> | <sub>121</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
