@@ -119,10 +119,14 @@ test.describe('Settings > Appearance', () => {
     await expect(root).not.toHaveAttribute('data-pal', /.*/);
     const graphs = page.getByRole('group', { name: 'Graphs' });
     await expect(graphs).toBeVisible();
-    await expect(graphs.getByRole('radio', { name: /^Blocks/ })).toBeChecked();
+    // LOOK361 (owner-decided compact Look): Graphs is a Segmented row of buttons (aria-pressed), not a radio group.
+    await expect(graphs.getByRole('button', { name: /^Blocks/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     await expect(page.getByText('How charts are drawn in every theme')).toBeVisible();
     await expect(root).not.toHaveAttribute('data-graphs', /.*/);
-    await graphs.getByRole('radio', { name: /^Dots/ }).check({ force: true });
+    await graphs.getByRole('button', { name: /^Dots/ }).click();
     await expect(root).toHaveAttribute('data-graphs', 'dotted');
     // A Terminal palette applies at once and the Graphs choice stays (UX-109, CRSP494, D459).
     await page.getByRole('radio', { name: /^Dracula/ }).check({ force: true });
