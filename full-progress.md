@@ -72,7 +72,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`CRSP822`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>AGENTS.md: tests follow decisions (D693)</sub> | <sub>15 Dec ~08:10</sub> | <sub>CI 2 workflows: 1 running, 1 passed</sub> |
+| <sub>`CRSP822`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>AGENTS.md: tests follow decisions (D693)</sub> | <sub>15 Dec ~08:10</sub> | <sub>CI 2 workflows: 2 passed</sub> |
 | <sub>`LOOK386`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Remove the controller's PC; agent installers only when missing</sub> | <sub>15 Dec ~09:00</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`CRSP820`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Runner model spec (RES24 P1)</sub> | <sub>15 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 
