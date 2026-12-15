@@ -3,6 +3,7 @@
 // server: a stored join code that is still waiting with no live wait here reads Paused (UX-30).
 // When the controller's own PC is not in the pool, step 1 offers Add this PC first: one press, no system, code or
 // installer question; the controller's built-in agent joins by itself (CRSP496).
+import { AgentInstallersNotice } from '../settings/installerStatus';
 import { ReadyDoor, needsEngine } from '../dependencies/ReadyDoor';
 import {
   CodeBlock,
@@ -509,6 +510,7 @@ export function AddMachineWizard({ onDone }: Props) {
             choices={ways}
           />
         </FieldGrid>
+        {addingThisPc ? null : <AgentInstallersNotice />}
         {os === 'windows' && way !== 'installer' && way !== 'this-pc' ? (
           <Message tone="note">
             {usingSsh
