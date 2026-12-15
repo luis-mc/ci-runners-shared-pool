@@ -15,7 +15,8 @@ function plannedBack(m: Machine): string | undefined {
   return !m.online && c?.deadline_at ? formatTime(c.deadline_at) : undefined;
 }
 
-export function MachineHead({ m }: { m: Machine }) {
+/** LOOK387 (owner, 15 Dec): the Setup machine page shows no switch line (`switcher={false}`). */
+export function MachineHead({ m, switcher = true }: { m: Machine; switcher?: boolean }) {
   const machines = useMachines();
   const others =
     machines.result.state === 'ready' || machines.result.state === 'failed'
@@ -25,7 +26,7 @@ export function MachineHead({ m }: { m: Machine }) {
   return (
     <>
       <PageHeader title={m.name} lead={leadOf(m, host, formatTime, plannedBack(m))} />
-      {others.length > 1 ? (
+      {switcher && others.length > 1 ? (
         <Text>
           Machines:{' '}
           {switchLine(others, m.id).map((o, i) => (

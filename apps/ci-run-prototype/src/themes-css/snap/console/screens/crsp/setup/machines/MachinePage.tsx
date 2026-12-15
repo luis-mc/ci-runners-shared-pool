@@ -48,7 +48,7 @@ export function MachinePage() {
     <MachineDetail
       compose={(p) => (
         <MachineTrail id={id} name={p.m.name}>
-          <MachineHead m={p.m} />
+          <MachineHead m={p.m} switcher={false} />
           {p.actions}
           <Tabs
             label={W.label}
