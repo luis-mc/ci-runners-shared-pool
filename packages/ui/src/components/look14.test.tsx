@@ -46,7 +46,7 @@ describe('structured choice rows (LOOK14)', () => {
     expect(queryByLabelText('Own')).toBeTruthy();
   });
 
-  it('aligns the radio to the first line, has no divider and no left bar, and marks the chosen one with a tint (LOOK364)', () => {
+  it('aligns the radio to the first line, has no divider and no left bar, and no box or tint on an option (LOOK364, D667)', () => {
     expect(css).toMatch(
       /\.ds-choice__row\[data-structured\] \{[^}]*align-items: flex-start/,
     );
@@ -55,7 +55,9 @@ describe('structured choice rows (LOOK14)', () => {
       /\.ds-choice__row\[data-structured\] \{[^}]*border-inline-start/,
     );
     expect(css).toContain('.ds-choice__row[data-structured]:hover');
-    expect(css).toMatch(
+    // D667: plain part, no per-option border and no per-option tint (was: a box border and a 10% tint).
+    expect(css).not.toMatch(/\.ds-choice__option \{[^}]*border/);
+    expect(css).not.toMatch(
       /\.ds-choice__row\[data-structured\]\[data-selected\] \{[^}]*background/,
     );
   });
