@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 15 Dec 2026, 14:18 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 15 Dec 2026, 14:20 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**2**</sub> | <sub>**188**</sub> | <sub>**4**</sub> | <sub>**37**</sub> |
+| <sub>**0**</sub> | <sub>**1**</sub> | <sub>**188**</sub> | <sub>**4**</sub> | <sub>**38**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -51,17 +51,6 @@ gantt
 | <sub>`LOOK361`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Console: compact Look section (Graphs, Text size, Mode, CRT) per LOOK360</sub> | <sub>14 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 
 </details>
-
-</details>
-
-## Running outside a release (1)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Task | Work | Expected | Waiting on |
-|:--|:--|:--|:--|
-| <sub>`LOOK393`</sub> | <sub>Runners from the machine: prototype D712-D717</sub> | <sub>15 Dec ~12:40</sub> | <sub>local agent from 11:20: 6 screens + walks, LOOK391 pace ~80 min</sub> |
 
 </details>
 
@@ -273,13 +262,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (57)
+## Shipped in the last 48 hours (58)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK393`</sub> | <sub>Runners from the machine: prototype D712-D717</sub> | <sub>—</sub> | <sub>15 Dec 14:18</sub> |
 | <sub>`CRSP822`</sub> | <sub>AGENTS.md: tests follow decisions (D693)</sub> | <sub>CRSP821</sub> | <sub>15 Dec 14:17</sub> |
 | <sub>`LOOK386`</sub> | <sub>Remove the controller's PC; agent installers only when missing</sub> | <sub>CRSP821</sub> | <sub>15 Dec 14:17</sub> |
 | <sub>`CRSP820`</sub> | <sub>Runner model spec (RES24 P1)</sub> | <sub>CRSP821</sub> | <sub>15 Dec 14:16</sub> |
@@ -348,7 +338,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>132</sub> | <sub>658</sub> | <sub>848</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>4</sub> | <sub>55</sub> | <sub>323</sub> | <sub>392</sub> | <sub>84%</sub> |
+| <sub>look</sub> | <sub>3</sub> | <sub>55</sub> | <sub>324</sub> | <sub>392</sub> | <sub>85%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>1</sub> | <sub>113</sub> | <sub>121</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
