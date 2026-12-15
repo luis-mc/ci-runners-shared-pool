@@ -291,9 +291,14 @@ func (s *Service) LocalCredential(ctx context.Context) (string, error) {
 }
 
 // InstallCommand is one install command for one OS (R5.3).
+//
+// A manual join never gets a bare crsp command: a new PC has no crsp. Either
+// Command is the wrapped one that fetches and checks the agent, or Command is
+// empty and Reason says in plain words why (CRSP818).
 type InstallCommand struct {
 	OS      string
 	Command string
+	Reason  string
 }
 
 // InstallCommands builds the command per OS. It carries the controller
@@ -307,17 +312,47 @@ type InstallCommand struct {
 // command is enough. The commands of an SSH join are the plain ones.
 func (s *Service) InstallCommands(code string) []InstallCommand {
 	cmds := s.baseCommands(code)
-	if s.o.AgentInstallers == nil || s.o.ConsoleURL == "" {
+	if s.o.AgentInstallers == nil {
+		for i := range cmds {
+			cmds[i].Command = ""
+			cmds[i].Reason = "This controller build has no agent installers, so it cannot give a command for a PC without crsp. Use the installer file or Over SSH."
+		}
 		return cmds
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	for i := range cmds {
-		if wrapped, err := s.manualInstall(ctx, cmds[i].OS, cmds[i].Command); err == nil {
-			cmds[i].Command = wrapped
+		wrapped, err := s.manualInstall(ctx, cmds[i].OS, cmds[i].Command)
+		if err != nil {
+			cmds[i].Command = ""
+			cmds[i].Reason = installReason(cmds[i].OS, err)
+			continue
 		}
+		cmds[i].Command = wrapped
 	}
 	return cmds
+}
+
+// installReason is the plain-words reason a command could not be made.
+func installReason(osName string, err error) string {
+	switch {
+	case errors.Is(err, errNoFingerprint):
+		return "This controller has no certificate fingerprint to pin the installer download to. Use the installer file or Over SSH."
+	case errors.Is(err, errBadInstaller):
+		return "The installer information for " + osLabel(osName) + " is not valid, so no command is given. Use the installer file or Over SSH."
+	default:
+		return "The installer for " + osLabel(osName) + " could not be found. Check that the controller can reach the release, or use the installer file or Over SSH."
+	}
+}
+
+func osLabel(osName string) string {
+	switch osName {
+	case "windows":
+		return "Windows"
+	case "macos":
+		return "macOS"
+	}
+	return "Linux"
 }
 
 func (s *Service) baseCommands(code string) []InstallCommand {

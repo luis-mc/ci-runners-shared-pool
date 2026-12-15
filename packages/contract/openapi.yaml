@@ -13976,12 +13976,16 @@ components:
           type: array
           items:
             type: object
-            required: [os, command]
+            required: [os]
             properties:
               os:
                 $ref: '#/components/schemas/OS'
               command:
                 type: string
+                description: The command to paste. Absent when no safe command can be made; then reason says why. Never a bare crsp command.
+              reason:
+                type: string
+                description: Plain words, why there is no command for this system.
     PoolSettings:
       type: object
       required:

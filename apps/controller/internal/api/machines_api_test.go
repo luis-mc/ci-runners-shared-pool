@@ -3,6 +3,8 @@ package api
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/auth"
 	"io"
@@ -24,15 +26,34 @@ func (fakeCA) CAPEM() []byte {
 	return []byte("-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----\n")
 }
 
-func machinesMux(t *testing.T) (*http.ServeMux, *machines.MemRepo, string) {
-	mux, repo, id, _ := machinesMuxSvc(t)
+// fakeInstallers is an agent installer source built at run time: the checksum is
+// computed here, never written as a literal.
+type fakeInstallers struct{}
+
+func (fakeInstallers) AgentInstaller(_ context.Context, goos, arch string) (machines.PackageRef, error) {
+	ext := "tar.gz"
+	if goos == "windows" {
+		ext = "zip"
+	}
+	short := map[string]string{"amd64": "x64", "arm64": "arm64"}[arch]
+	name := "CrspAgent-1.2.3-" + map[string]string{"windows": "win", "linux": "linux", "macos": "macos"}[goos] + "-" + short + "." + ext
+	sum := sha256.Sum256([]byte(name))
+	return machines.PackageRef{Name: name, URL: "https://example.invalid/releases/" + name, SHA256: hex.EncodeToString(sum[:])}, nil
+}
+
+func machinesMux(t *testing.T, mods ...func(*machines.Options)) (*http.ServeMux, *machines.MemRepo, string) {
+	mux, repo, id, _ := machinesMuxSvc(t, mods...)
 	return mux, repo, id
 }
 
-func machinesMuxSvc(t *testing.T) (*http.ServeMux, *machines.MemRepo, string, *machines.Service) {
+func machinesMuxSvc(t *testing.T, mods ...func(*machines.Options)) (*http.ServeMux, *machines.MemRepo, string, *machines.Service) {
 	t.Helper()
 	repo := machines.NewMemRepo()
-	svc := machines.New(machines.Options{Repo: repo, ControllerAddress: "pool.lan", AgentPort: 8461, Fingerprint: strings.Repeat("ab", 32)})
+	o := machines.Options{Repo: repo, ControllerAddress: "pool.lan", AgentPort: 8461, Fingerprint: strings.Repeat("ab", 32)}
+	for _, m := range mods {
+		m(&o)
+	}
+	svc := machines.New(o)
 	// A machine that joined: through the service, as the agent link does.
 	code, err := svc.CreateJoinCode(context.Background(), "owner", 0)
 	if err != nil {
@@ -173,7 +194,7 @@ func TestRemoveNamesWhatGoesThenRemoves(t *testing.T) {
 }
 
 func TestJoinCodeRoutes(t *testing.T) {
-	mux, _, _ := machinesMux(t)
+	mux, _, _ := machinesMux(t, func(o *machines.Options) { o.AgentInstallers = fakeInstallers{} })
 	rec := doM(t, mux, "POST", "/api/v1/join-codes", map[string]any{"ttl_minutes": 30})
 	if rec.Code != 201 {
 		t.Fatalf("%d %s", rec.Code, rec.Body)
@@ -187,8 +208,8 @@ func TestJoinCodeRoutes(t *testing.T) {
 		t.Fatalf("commands = %+v", created.Commands)
 	}
 	for _, c := range created.Commands.Items {
-		if !strings.Contains(c.Command, created.Code) || !strings.Contains(c.Command, created.Commands.CertSha256) {
-			t.Fatalf("command %q lacks the code or the fingerprint", c.Command)
+		if c.Command == nil || !strings.Contains(*c.Command, created.Code) || !strings.Contains(*c.Command, created.Commands.CertSha256) {
+			t.Fatalf("command %v lacks the code or the fingerprint", c.Command)
 		}
 	}
 	// The state route never returns the code.
@@ -215,19 +236,42 @@ func TestJoinCodeRoutes(t *testing.T) {
 
 // R5.3: the install command per OS, without a join code.
 func TestInstallCommandAndCADownload(t *testing.T) {
-	mux, _, _ := machinesMux(t)
+	mux, _, _ := machinesMux(t, func(o *machines.Options) { o.AgentInstallers = fakeInstallers{} })
 	rec := doM(t, mux, "GET", "/api/v1/install-command", nil)
 	if rec.Code != 200 {
 		t.Fatalf("%d", rec.Code)
 	}
 	var ic gen.InstallCommands
 	_ = json.Unmarshal(rec.Body.Bytes(), &ic)
-	if len(ic.Items) != 3 || !strings.Contains(ic.Items[0].Command, "<join code>") || ic.CertSha256 == "" {
+	if len(ic.Items) != 3 || ic.Items[0].Command == nil || !strings.Contains(*ic.Items[0].Command, "<join code>") || ic.CertSha256 == "" {
 		t.Fatalf("%+v", ic)
+	}
+	for _, it := range ic.Items {
+		if it.Command == nil || !strings.Contains(*it.Command, "pool.lan:8461") || !strings.Contains(*it.Command, ic.CertSha256) {
+			t.Fatalf("%s: the command lacks the address, port or fingerprint: %+v", it.Os, it)
+		}
 	}
 	rec = doM(t, mux, "GET", "/api/v1/ca.pem", nil)
 	if rec.Code != 200 || rec.Header().Get("Content-Type") != "application/x-pem-file" || !strings.HasPrefix(rec.Body.String(), "-----BEGIN CERTIFICATE-----") {
 		t.Fatalf("%d %q %q", rec.Code, rec.Header().Get("Content-Type"), rec.Body)
+	}
+}
+
+// CRSP818: with no installer source the API gives no command and a reason, never a bare crsp command.
+func TestInstallCommandHasNoBareCommandWithoutInstallers(t *testing.T) {
+	mux, _, _ := machinesMux(t)
+	for _, path := range []string{"/api/v1/install-command"} {
+		rec := doM(t, mux, "GET", path, nil)
+		var ic gen.InstallCommands
+		_ = json.Unmarshal(rec.Body.Bytes(), &ic)
+		if rec.Code != 200 || len(ic.Items) != 3 {
+			t.Fatalf("%d %s", rec.Code, rec.Body)
+		}
+		for _, it := range ic.Items {
+			if it.Command != nil || it.Reason == nil || *it.Reason == "" {
+				t.Fatalf("%s: want a reason and no command: %+v", it.Os, it)
+			}
+		}
 	}
 }
 
