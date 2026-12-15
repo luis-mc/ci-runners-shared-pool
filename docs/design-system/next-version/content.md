@@ -2463,6 +2463,10 @@ The words of the first-run step that names the pool and of the wizard that renam
 | Text size sample line | Sample: {machine} is running 8 jobs, 3 waiting. |
 | Text size help | How big the text is, in percent of the standard size. The choice is saved at once. |
 | A layout's own theme, Radar, Pool Map and Pulse | Radar (Default), Pool Map (Default), Pulse (Default) (D151) |
+| Colour scheme groups (LOOK398), in this order | This layout's scheme, Layout schemes, 80s machines, Classic |
+| Colour scheme names (LOOK398) | Layout schemes read `<layout> palette` (Radar palette, Worksheet palette); 80s machines VT100 green, IBM amber, Micro (C64); the 80s machines show Dark only |
+| Saved line (LOOK398) | `<Setting>: <choice> saved` (Colour scheme: Tokyo Night saved), shown under the tabs for about 4 seconds, cleared when the tab changes; failure `Could not save <setting>: <choice>` |
+| Now line (LOOK398) | `<Layout> · <Colour scheme> · <mode>` (Terminal · Tokyo Night · system) |
 
 Layout names and their one line (the Layout picker):
 
@@ -3527,3 +3531,14 @@ Owner D712 to D717 (15 Dec). Runners are made on the machine, not in a stand-alo
 | Machine Runners tab, Linux (D712, D717) | No Add form. One line: "Linux jobs run in a fresh container each time, up to {n} at once." Kept Linux runners crsp placed for repositories that keep caches show as read-only rows tagged "For Keep caches" with the words "Placed by crsp" in place of the buttons, and the line "Linux jobs on this machine use the runner below, which crsp placed itself. It has no Add or Remove." |
 | Setup > Runners, the fleet list (D713, D714) | Read only. Filters State (online, offline, paused), System, Machine, Size; search box "Search runners" (Name or label). The Machine cell opens that machine's Runners tab. Select all {n} and Clear. Bar: status "{n} selected" (else "Tick runners to pause or resume them."), Resume {n} runners, Pause {n} runners. Disabled: None of the ticked runners can be paused. / None of the ticked runners is paused. No Add and no Remove. Empty: "No runners yet. Windows and macOS machines get runners from their machine page. Linux jobs need none." with Open Machines. |
 | Links that opened Add runners (D715) | Repository needs and Doctor fixes open the Runners tab of the machine the controller picks, with the Add form open and filled from the link (number, size, labels). When no machine of that system exists: "No machine runs {system} jobs yet. Add one, and its runners come with it." with the button "Add a machine for {system} jobs". The Repositories no-capacity message has Open Machines. |
+
+## Settings groups words (LOOK399, D727, D728)
+
+Settings home has eight frames, in this order, each titled with its count: You (Look, Stay signed in) · People and access (Users, Sign-in address, CLI tokens, Tray links) · Updates (Update window, Agent installers) · Notices (Notices) · GitHub (GitHub App key, Webhooks) · Data and history (Keep job history, Log retention, Backups, Config export, Audit log) · Network (Network ports, Scan the local network, Metrics) · Jobs (Defaults for new machines, Cloud overflow). Two columns on a wide screen, one on a narrow one. There is no Advanced frame.
+
+| Where | Words |
+| --- | --- |
+| Look row | "{Layout} · {Colour scheme} · {mode}", for example "Terminal · Tokyo Night · system" |
+| Stay signed in row | "1 hour", "2 hours" (never "1 hours") |
+| Defaults for new machines (was Budgets) | Row line: "Job slots 4, longest wait 10 min; each machine's Budget tab can change it". Page lead: "Used when a machine is added: how many jobs run at once and the longest a job waits for a slot. Each machine's Budget tab overrides it." Section: "Defaults for new machines". Text: "crsp uses these when a machine is added. Each machine's Budget tab overrides them for that machine. A machine that already joined keeps its own, so no runner restarts and no running job is waited for." |
+| Cloud overflow row | End word "Open"; it opens Setup, Pool configuration, Cloud connectors. The setting lives only there; the old address /settings/cloud opens that tab. |

@@ -9,7 +9,14 @@ import { TextSizeChoice } from './TextSizeChoice';
 import { Segmented, Tabs } from './Controls';
 import { Section, Stack } from './layout';
 
-import { THEME_CHOICES } from '../themes';
+import {
+  EXTRA_SCHEME_CHOICES,
+  LAYOUT_SCHEMES,
+  MACHINE_SCHEMES,
+  THEME_CHOICES,
+  layoutSchemeOf,
+  type ThemeInfo,
+} from '../themes';
 
 /** What a change may carry; a field left out keeps its value. */
 export interface LookChange {
@@ -119,6 +126,10 @@ const W = {
   theme: 'Colour scheme',
   tabs: 'Look sections',
   themeHelp: 'The colour scheme of the console. The choice is saved at once.',
+  groupOwn: "This layout's scheme",
+  groupLayouts: 'Layout schemes',
+  groupMachines: '80s machines',
+  groupClassic: 'Classic',
   dark: 'Dark',
   light: 'Light',
   display: 'Display',
@@ -144,8 +155,27 @@ export function LookSettings({
   const [own, setOwn] = useState<LookTab>('layout');
   const tab = tabProp ?? own;
   const nameOf = (slug: string) => LAYOUT_WORDS[slug]?.name ?? slug;
-  // One scheme list, no "Default" entry (LOOK287): each layout applies its own scheme when it is picked.
-  const themes = THEME_CHOICES;
+  // LOOK398: every colour scheme, in four groups: the layout's own, the other layouts', the 80s machines, the classic ones.
+  const ownId = layoutSchemeOf(look.layout);
+  const everyExtra: readonly ThemeInfo[] = EXTRA_SCHEME_CHOICES;
+  const ownInfo = everyExtra.find((t) => t.id === ownId);
+  const layoutOnes = LAYOUT_SCHEMES.map((l) => `${l.slug}-default`).filter((id) => id !== ownId);
+  const groups: { id: string; label: string; items: readonly ThemeInfo[] }[] = [
+    { id: 'own', label: W.groupOwn, items: ownInfo ? [ownInfo] : [] },
+    {
+      id: 'layouts',
+      label: W.groupLayouts,
+      items: everyExtra.filter((t) => layoutOnes.includes(t.id)),
+    },
+    {
+      id: 'machines',
+      label: W.groupMachines,
+      items: MACHINE_SCHEMES.filter((t) => t.id !== ownId),
+    },
+    { id: 'classic', label: W.groupClassic, items: THEME_CHOICES },
+  ].filter((g) => g.items.length > 0);
+  // The 80s machines are dark only: they show no made-up Light sample.
+  const darkOnly = (id: string) => MACHINE_SCHEMES.some((m) => m.id === id);
   // One frame per section, none inside another (CRSP658): Layout, Theme and Display (LOOK360), each with its help line.
   return (
     <Stack gap="section">
@@ -159,6 +189,10 @@ export function LookSettings({
           else setOwn(t);
         }}
       />
+      {/* LOOK398: one live region right under the tabs, always drawn so a screen reader hears each change; the page clears it after a few seconds. */}
+      <p className="ds-field__help" role="status" aria-live="polite" data-look-status>
+        {status}
+      </p>
       {tab === 'layout' ? (
         <Section title={W.layout}>
           <div className="ds-field" data-width="full">
@@ -180,18 +214,27 @@ export function LookSettings({
       ) : null}
       {tab === 'scheme' ? (
         <Section title={W.theme}>
-          <ChoiceField
-            label={W.theme}
-            hideLabel
-            help={W.themeHelp}
-            value={look.theme}
-            onChange={(v) => onChange({ theme: v })}
-            choices={themes.map((t) => ({
-              value: t.id,
-              label: t.name,
-              swatches: { theme: t.id, dark: W.dark, light: W.light },
-            }))}
-          />
+          <p className="ds-field__help">{W.themeHelp}</p>
+          <Stack gap="section">
+            {groups.map((g) => (
+              <div key={g.id} data-scheme-group={g.id}>
+                <ChoiceField
+                  label={g.label}
+                  value={look.theme}
+                  onChange={(v) => onChange({ theme: v })}
+                  choices={g.items.map((t) => ({
+                    value: t.id,
+                    label: t.name,
+                    swatches: {
+                      theme: t.id,
+                      dark: W.dark,
+                      light: darkOnly(t.id) ? undefined : W.light,
+                    },
+                  }))}
+                />
+              </div>
+            ))}
+          </Stack>
         </Section>
       ) : null}
       {tab === 'display' ? (
@@ -259,11 +302,6 @@ export function LookSettings({
             </div>
           </div>
         </Section>
-      ) : null}
-      {status ? (
-        <p className="ds-field__help" role="status">
-          {status}
-        </p>
       ) : null}
     </Stack>
   );

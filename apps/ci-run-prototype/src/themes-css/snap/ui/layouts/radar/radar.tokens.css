@@ -1,6 +1,7 @@
 /* Colours of radar-default: the data of themeData.ts, in its own file because only token files may hold a raw colour (design-system-follow guard). radar.test.tsx fails when they drift. */
 /* theme:start */
-:root[data-theme-id='radar-default'] {
+:root[data-theme-id='radar-default'],
+.ds-theme-swatch[data-theme-id='radar-default'] {
   --ds-color-page: #000000;
   --ds-color-surface: #0a0a0a;
   --ds-color-selection: #44475a;
@@ -88,7 +89,8 @@
     --ds-color-on-problem-tint: #b01e3c;
   }
 }
-:root[data-theme='light'][data-theme-id='radar-default'] {
+:root[data-theme='light'][data-theme-id='radar-default'],
+.ds-theme-swatch[data-theme='light'][data-theme-id='radar-default'] {
   --ds-color-page: #ebe8f5;
   --ds-color-surface: #f6f4fc;
   --ds-color-selection: #d6cff0;
@@ -131,7 +133,8 @@
   --ds-color-problem-tint: #eedae5;
   --ds-color-on-problem-tint: #b01e3c;
 }
-:root[data-theme='dark'][data-theme-id='radar-default'] {
+:root[data-theme='dark'][data-theme-id='radar-default'],
+.ds-theme-swatch[data-theme='dark'][data-theme-id='radar-default'] {
   --ds-color-page: #000000;
   --ds-color-surface: #0a0a0a;
   --ds-color-selection: #44475a;

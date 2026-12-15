@@ -1,6 +1,7 @@
 /* Colours of prompt-default: the data of themeData.ts, in its own file because only token files may hold a raw colour (design-system-follow guard). prompt.test.tsx fails when they drift. */
 /* theme:start */
-:root[data-theme-id='prompt-default'] {
+:root[data-theme-id='prompt-default'],
+.ds-theme-swatch[data-theme-id='prompt-default'] {
   --ds-color-page: #0b0d14;
   --ds-color-surface: #151926;
   --ds-color-selection: #1c2132;
@@ -88,7 +89,8 @@
     --ds-color-on-problem-tint: #b0213a;
   }
 }
-:root[data-theme='light'][data-theme-id='prompt-default'] {
+:root[data-theme='light'][data-theme-id='prompt-default'],
+.ds-theme-swatch[data-theme='light'][data-theme-id='prompt-default'] {
   --ds-color-page: #f2f3f8;
   --ds-color-surface: #ffffff;
   --ds-color-selection: #eef0f7;
@@ -131,7 +133,8 @@
   --ds-color-problem-tint: #f4e5ea;
   --ds-color-on-problem-tint: #b0213a;
 }
-:root[data-theme='dark'][data-theme-id='prompt-default'] {
+:root[data-theme='dark'][data-theme-id='prompt-default'],
+.ds-theme-swatch[data-theme='dark'][data-theme-id='prompt-default'] {
   --ds-color-page: #0b0d14;
   --ds-color-surface: #151926;
   --ds-color-selection: #1c2132;

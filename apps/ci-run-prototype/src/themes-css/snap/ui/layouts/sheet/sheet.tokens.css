@@ -1,6 +1,7 @@
 /* Colours of sheet-default: the data of themeData.ts, in its own file because only token files may hold a raw colour (design-system-follow guard). sheet.test.tsx fails when they drift. */
 /* theme:start */
-:root[data-theme-id='sheet-default'] {
+:root[data-theme-id='sheet-default'],
+.ds-theme-swatch[data-theme-id='sheet-default'] {
   --ds-color-page: #0f151c;
   --ds-color-surface: #151d27;
   --ds-color-selection: #223246;
@@ -88,7 +89,8 @@
     --ds-color-on-problem-tint: #b0271f;
   }
 }
-:root[data-theme='light'][data-theme-id='sheet-default'] {
+:root[data-theme='light'][data-theme-id='sheet-default'],
+.ds-theme-swatch[data-theme='light'][data-theme-id='sheet-default'] {
   --ds-color-page: #f3f2ea;
   --ds-color-surface: #fcfbf5;
   --ds-color-selection: #dfe6ee;
@@ -131,7 +133,8 @@
   --ds-color-problem-tint: #f4dcd5;
   --ds-color-on-problem-tint: #b0271f;
 }
-:root[data-theme='dark'][data-theme-id='sheet-default'] {
+:root[data-theme='dark'][data-theme-id='sheet-default'],
+.ds-theme-swatch[data-theme='dark'][data-theme-id='sheet-default'] {
   --ds-color-page: #0f151c;
   --ds-color-surface: #151d27;
   --ds-color-selection: #223246;

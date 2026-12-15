@@ -1,6 +1,7 @@
 /* Colours of bulletin-default: the data of themeData.ts, in its own file because only token files may hold a raw colour (design-system-follow guard). bulletin.test.tsx fails when they drift. */
 /* theme:start */
-:root[data-theme-id='bulletin-default'] {
+:root[data-theme-id='bulletin-default'],
+.ds-theme-swatch[data-theme-id='bulletin-default'] {
   --ds-color-page: #07071f;
   --ds-color-surface: #0d0d33;
   --ds-color-selection: #2a2a8a;
@@ -88,7 +89,8 @@
     --ds-color-on-problem-tint: #a40000;
   }
 }
-:root[data-theme='light'][data-theme-id='bulletin-default'] {
+:root[data-theme='light'][data-theme-id='bulletin-default'],
+.ds-theme-swatch[data-theme='light'][data-theme-id='bulletin-default'] {
   --ds-color-page: #dedeea;
   --ds-color-surface: #f1f1f8;
   --ds-color-selection: #c4c4ea;
@@ -131,7 +133,8 @@
   --ds-color-problem-tint: #e8d4da;
   --ds-color-on-problem-tint: #a40000;
 }
-:root[data-theme='dark'][data-theme-id='bulletin-default'] {
+:root[data-theme='dark'][data-theme-id='bulletin-default'],
+.ds-theme-swatch[data-theme='dark'][data-theme-id='bulletin-default'] {
   --ds-color-page: #07071f;
   --ds-color-surface: #0d0d33;
   --ds-color-selection: #2a2a8a;

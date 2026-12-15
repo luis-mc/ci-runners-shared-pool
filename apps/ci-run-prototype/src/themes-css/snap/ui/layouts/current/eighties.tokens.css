@@ -1,5 +1,6 @@
 /* LOOK278 (D516, D517): three 80s terminal colour schemes, colour only (the D515 palette rule: tokens, no shape). VT100 green is P1 phosphor green on near-black, IBM amber is P3 amber on black, Micro is a C64 light blue on blue. Dark only; the CRT strength is a layout option (themes/eighties.css), not a scheme. Contrast: look269/80s/contrast.txt. */
-:root[data-theme-id='vt100-green'] {
+:root[data-theme-id='vt100-green'],
+.ds-theme-swatch[data-theme-id='vt100-green'] {
   --ds-color-page: #020a04;
   --ds-color-surface: #05150a;
   --ds-color-selection: #0a3a1a;
@@ -55,7 +56,8 @@
   --ds-look-money: #d8ff5c;
   --ds-glow-focus: 0 0 0 1px #a6ffc0;
 }
-:root[data-theme-id='ibm-amber'] {
+:root[data-theme-id='ibm-amber'],
+.ds-theme-swatch[data-theme-id='ibm-amber'] {
   --ds-color-page: #080500;
   --ds-color-surface: #120b00;
   --ds-color-selection: #3a2700;
@@ -112,7 +114,8 @@
   --ds-glow-focus: 0 0 0 1px #ffd98a;
 }
 :root[data-theme-id='micro-c64'],
-.ds-terminal-preview[data-theme-id='micro-c64'] {
+.ds-terminal-preview[data-theme-id='micro-c64'],
+.ds-theme-swatch[data-theme-id='micro-c64'] {
   --ds-color-page: #352879;
   --ds-color-surface: #2c2166;
   --ds-color-selection: #3f3283;

@@ -202,3 +202,49 @@ export function applyThemeChoice(id: string): void {
     applyThemeName(TERMINAL_THEME_ID);
   } else applyThemeName(id);
 }
+
+/** LOOK278 (D516): the 80s machine schemes of the Terminal layout, colour only, dark only. */
+export const MACHINE_SCHEMES: readonly ThemeInfo[] = [
+  { id: 'vt100-green', name: 'VT100 green' },
+  { id: 'ibm-amber', name: 'IBM amber' },
+  { id: 'micro-c64', name: 'Micro (C64)' },
+];
+
+/** The layouts that carry their own scheme `<slug>-default` (every layout but Terminal, whose own scheme is Micro (C64)). */
+export const LAYOUT_SCHEMES: readonly { slug: string; name: string }[] = [
+  { slug: 'radar', name: 'Radar' },
+  { slug: 'bulletin', name: 'Bulletin' },
+  { slug: 'phosphor', name: 'Phosphor CRT' },
+  { slug: 'neon', name: 'Neon' },
+  { slug: 'gates', name: 'Gate Board' },
+  { slug: 'prompt', name: 'Prompt' },
+  { slug: 'mission', name: 'Mission Control' },
+  { slug: 'pixel', name: 'Pixel' },
+  { slug: 'sheet', name: 'Worksheet' },
+];
+
+/** The colour schemes that are not in `THEME_CHOICES`: the layout schemes and the 80s machines (LOOK398). */
+export const EXTRA_SCHEME_CHOICES: readonly ThemeInfo[] = [
+  ...MACHINE_SCHEMES,
+  ...LAYOUT_SCHEMES.map((l) => ({ id: `${l.slug}-default`, name: `${l.name} palette` })),
+];
+
+/** Every colour scheme the console offers, the order of the review app's drop-down. */
+export const ALL_SCHEME_CHOICES: readonly ThemeInfo[] = [
+  ...THEME_CHOICES,
+  ...EXTRA_SCHEME_CHOICES,
+];
+
+export function isSchemeChoice(id: unknown): boolean {
+  return ALL_SCHEME_CHOICES.some((t) => t.id === id);
+}
+
+/** The scheme a layout paints in on its own: Terminal's Micro (C64), else `<slug>-default`. */
+export function layoutSchemeOf(slug: string): string {
+  return slug === 'current' ? 'micro-c64' : `${slug}-default`;
+}
+
+/** The name of a scheme id, or the id. */
+export function schemeName(id: string): string {
+  return ALL_SCHEME_CHOICES.find((t) => t.id === id)?.name ?? id;
+}

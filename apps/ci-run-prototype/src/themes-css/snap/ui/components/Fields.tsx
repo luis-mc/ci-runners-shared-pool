@@ -155,7 +155,7 @@ export interface Choice {
   /** A theme id: the row shows a live ThemePreview of that theme in dark and in light; a Terminal choice has no light sample (UX-60, component 42). */
   preview?: string | undefined;
   /** A theme id: the row shows a dark and a light ThemeSwatch of that theme under the name (component 42, 95). */
-  swatches?: { theme: string; dark: string; light: string } | undefined;
+  swatches?: { theme: string; dark: string; light: string | undefined } | undefined;
   /** Why the choice cannot be taken (UX-38). */
   disabledReason?: string | undefined;
   /** Line 2, in the normal colour: the value of the option, such as an address (LOOK14). */
@@ -305,11 +305,13 @@ export function ChoiceField(
                       side="dark"
                       label={c.swatches.dark}
                     />
-                    <ThemeSwatch
-                      theme={c.swatches.theme}
-                      side="light"
-                      label={c.swatches.light}
-                    />
+                    {c.swatches.light ? (
+                      <ThemeSwatch
+                        theme={c.swatches.theme}
+                        side="light"
+                        label={c.swatches.light}
+                      />
+                    ) : null}
                   </span>
                 ) : null}
                 {c.disabledReason ? (

@@ -5,7 +5,7 @@
 // later layout tasks add their entry to `LAYOUTS` and take their slug off `PENDING_LAYOUT_SLUGS` by registering it.
 import type { ComponentType, ReactNode } from 'react';
 import type { FrameProps } from '../components/Shell';
-import { THEME_CHOICES, TEXT_SIZE_DEFAULT, TEXT_SIZE_STEPS } from '../themes';
+import { isSchemeChoice, TEXT_SIZE_DEFAULT, TEXT_SIZE_STEPS } from '../themes';
 import { lazyLayout } from './lazy';
 import { Frame } from './current/Frame';
 import { Preview } from './current/Preview';
@@ -448,7 +448,7 @@ export function resolveLook(
   const layout = layoutOf(r.layout, layouts);
   const wanted = r.theme;
   const themeId =
-    typeof wanted === 'string' && THEME_CHOICES.some((t) => t.id === wanted)
+    typeof wanted === 'string' && isSchemeChoice(wanted)
       ? wanted
       : layout.theme;
   const mode: ThemeMode =

@@ -1,12 +1,22 @@
 // The rows of Settings (LOOK130; owner decisions of 04 Dec 2026, D194): one definition for each setting, in the order
 // of the list. A row has its group, its name, why it matters, what Save does, the form that changes it and how the
 // list shows its value. Every word is in content.md "Settings rows words". There is no Update channel row.
-import type { ReactNode } from 'react';
+import { useSyncExternalStore, type ReactNode } from 'react';
+import { Navigate } from 'react-router-dom';
+import { getTheme, subscribeTheme } from '../../../../themeRoot';
 import { unwrap, useClient } from '../../api/api';
 import { useLifecycle } from '../../api/lifecycle';
 import { useLoad } from '../../api/hooks';
 import { useLook } from '../../shell/lookPreferences';
-import { Cluster, LAYOUT_WORDS, LinkButton, Section, Stack, Text } from '@snap/ui';
+import {
+  Cluster,
+  LAYOUT_WORDS,
+  LinkButton,
+  Section,
+  Stack,
+  Text,
+  schemeName,
+} from '@snap/ui';
 import { NIGHT_FROM, NIGHT_UNTIL, lw } from '@snap/ui/lifecycle';
 import {
   AppKeySettings,
@@ -26,7 +36,6 @@ import { ScanNetworkSettings } from './ScanNetwork';
 import { scanSettingGet } from '../machines/scanApi';
 import { SCAN_WORDS } from '../machines/scanWords';
 import { NotificationsSettings } from './Notifications';
-import { OverflowSettings } from './Overflow';
 import { RetentionSetting, updateChoiceOf } from './SettingFields';
 import { SignInLengthSettings } from './SignInLength';
 import { TrayLinksSettings } from './TrayLinks';
@@ -54,8 +63,39 @@ function AgentInstallersBody() {
   );
 }
 
-export type SettingGroup = 'You' | 'System' | 'Advanced';
-export const GROUPS: readonly SettingGroup[] = ['You', 'System', 'Advanced'];
+export type SettingGroup =
+  | 'You'
+  | 'People and access'
+  | 'Updates'
+  | 'Notices'
+  | 'GitHub'
+  | 'Data and history'
+  | 'Network'
+  | 'Jobs';
+/** LOOK399 (D727): topic groups, in this order. */
+export const GROUPS: readonly SettingGroup[] = [
+  'You',
+  'People and access',
+  'Updates',
+  'Notices',
+  'GitHub',
+  'Data and history',
+  'Network',
+  'Jobs',
+];
+/** The rows of each group, in the order the list shows them. */
+const GROUP_ORDER: Record<SettingGroup, readonly string[]> = {
+  You: ['look', 'sign-in'],
+  'People and access': ['users', 'signin-address', 'cli-tokens', 'tray-links'],
+  Updates: ['updates', 'agent-installers'],
+  Notices: ['notices'],
+  GitHub: ['app-key', 'webhooks'],
+  'Data and history': ['history', 'logs', 'backups', 'export'],
+  Network: ['port', 'scan-network', 'metrics'],
+  Jobs: ['budgets', 'cloud'],
+};
+export const rowsOf = (group: SettingGroup): SettingRow[] =>
+  GROUP_ORDER[group].flatMap((k) => SETTING_ROWS.filter((r) => r.key === k));
 
 /** What the list shows, by key: the value form of each row (content.md). */
 export type Values = Record<string, string>;
@@ -89,7 +129,7 @@ export const SETTING_ROWS: readonly SettingRow[] = [
     why: 'The colours of this console on this computer.',
     effect: 'The console changes at once for you only.',
     aside: 'Change',
-    fallback: 'Radar, dark',
+    fallback: 'Radar \u00B7 Radar palette \u00B7 system',
     form: () => <LookPageSettings />,
     savesAtOnce: true,
   },
@@ -107,7 +147,7 @@ export const SETTING_ROWS: readonly SettingRow[] = [
   {
     key: 'updates',
     anchor: 'updates',
-    group: 'System',
+    group: 'Updates',
     name: 'Update window',
     why: 'When crsp installs a new version. It waits for running jobs to end first.',
     effect: 'The next version installs inside this window.',
@@ -118,7 +158,7 @@ export const SETTING_ROWS: readonly SettingRow[] = [
   {
     key: 'notices',
     anchor: 'notifications',
-    group: 'System',
+    group: 'Notices',
     name: 'Notices',
     why: 'Where a failed job or an offline machine is told to you.',
     effect: 'Notices go to the place you pick.',
@@ -129,7 +169,7 @@ export const SETTING_ROWS: readonly SettingRow[] = [
   {
     key: 'history',
     anchor: 'retention',
-    group: 'System',
+    group: 'Data and history',
     name: 'Keep job history',
     why: 'How many days of finished jobs crsp keeps. Older jobs are removed; Analytics cannot reach back further.',
     effect: 'Jobs older than this are removed in the next nightly clean-up.',
@@ -147,7 +187,7 @@ export const SETTING_ROWS: readonly SettingRow[] = [
   {
     key: 'users',
     anchor: 'users',
-    group: 'System',
+    group: 'People and access',
     name: 'Users',
     why: 'Who may open this console. One person per line, a GitHub login each.',
     effect: 'Only these people can sign in.',
@@ -158,7 +198,7 @@ export const SETTING_ROWS: readonly SettingRow[] = [
   {
     key: 'signin-address',
     anchor: 'network',
-    group: 'System',
+    group: 'People and access',
     name: 'Sign-in address',
     why: 'The address people type to open this console from outside this network.',
     effect: 'The sign-in link and the tray links use the new address.',
@@ -169,7 +209,7 @@ export const SETTING_ROWS: readonly SettingRow[] = [
   {
     key: 'backups',
     anchor: 'backups',
-    group: 'System',
+    group: 'Data and history',
     name: 'Backups',
     why: "A copy of crsp's own data, kept so a machine can be rebuilt. Back up now makes one at once.",
     effect: 'The next daily backup keeps this many copies.',
@@ -180,7 +220,7 @@ export const SETTING_ROWS: readonly SettingRow[] = [
   {
     key: 'export',
     anchor: 'config-export',
-    group: 'System',
+    group: 'Data and history',
     name: 'Config export',
     why: "The pool's settings as one file, to keep or to set up another controller. It holds no secrets.",
     effect: 'Nothing changes; the file is made when you press Export.',
@@ -198,7 +238,7 @@ export const SETTING_ROWS: readonly SettingRow[] = [
   {
     key: 'agent-installers',
     anchor: 'agent-installers',
-    group: 'System',
+    group: 'Updates',
     name: 'Agent installers',
     why: 'The installers a new machine downloads from this controller.',
     effect: 'New machines get the installers you chose.',
@@ -209,7 +249,7 @@ export const SETTING_ROWS: readonly SettingRow[] = [
   {
     key: 'logs',
     anchor: 'log-retention',
-    group: 'Advanced',
+    group: 'Data and history',
     name: 'Log retention',
     why: 'How long the full log of a job is kept. The summary line stays as long as the job history.',
     effect: 'Older logs are removed in the next clean-up.',
@@ -220,19 +260,20 @@ export const SETTING_ROWS: readonly SettingRow[] = [
   {
     key: 'cloud',
     anchor: 'overflow',
-    group: 'Advanced',
+    group: 'Jobs',
     name: 'Cloud overflow',
     why: 'When a job waits very long, crsp can let GitHub-hosted runners take it (this costs money per minute). Off keeps every job on your machines.',
     effect: 'Jobs that wait longer than this go to GitHub-hosted runners.',
-    aside: 'Change',
+    aside: 'Open',
     fallback: 'Off, never',
     to: '/pool/configuration/cloud',
-    form: () => <OverflowSettings />,
+    // LOOK399 (D728): the setting lives only in Setup, Pool configuration, Cloud connectors; this page just goes there.
+    form: () => <Navigate to="/pool/configuration/cloud" replace />,
   },
   {
     key: 'scan-network',
     anchor: 'scan-network',
-    group: 'System',
+    group: 'Network',
     name: SCAN_WORDS.settingName,
     why: SCAN_WORDS.settingWhy,
     effect: SCAN_WORDS.settingEffect,
@@ -244,7 +285,7 @@ export const SETTING_ROWS: readonly SettingRow[] = [
   {
     key: 'port',
     anchor: 'network',
-    group: 'Advanced',
+    group: 'Network',
     name: 'Network ports',
     why: 'The port this console listens on. The machines connect to the agent port, 8444, set in the installer.',
     effect: 'The console restarts on the new port; the address in your browser changes.',
@@ -255,11 +296,11 @@ export const SETTING_ROWS: readonly SettingRow[] = [
   {
     key: 'budgets',
     anchor: 'budgets',
-    group: 'Advanced',
-    name: 'Budgets',
-    why: 'The defaults a new machine starts with: how many jobs run at once and the longest a job waits for a slot.',
+    group: 'Jobs',
+    name: 'Defaults for new machines',
+    why: 'Used when a machine is added: how many jobs run at once and the longest a job waits for a slot. Each machine\'s Budget tab overrides it.',
     effect:
-      'Applies to machines added after you save; a machine keeps its own on its page.',
+      'Applies to machines added after you save; a machine keeps its own on its Budget tab.',
     aside: 'Change',
     fallback: 'Open to see',
     form: () => (
@@ -274,7 +315,7 @@ export const SETTING_ROWS: readonly SettingRow[] = [
   {
     key: 'cli-tokens',
     anchor: 'cli-tokens',
-    group: 'Advanced',
+    group: 'People and access',
     name: 'CLI tokens',
     why: 'The tokens the crsp command line uses to sign in. Each has a name and an end date.',
     effect: 'A new token is shown once; a revoked token stops working at once.',
@@ -285,7 +326,7 @@ export const SETTING_ROWS: readonly SettingRow[] = [
   {
     key: 'tray-links',
     anchor: 'tray-links',
-    group: 'Advanced',
+    group: 'People and access',
     name: 'Tray links',
     why: 'The trays that may open this console as a user.',
     effect: 'An unlinked tray can no longer run actions.',
@@ -296,7 +337,7 @@ export const SETTING_ROWS: readonly SettingRow[] = [
   {
     key: 'webhooks',
     anchor: 'webhooks',
-    group: 'Advanced',
+    group: 'GitHub',
     name: 'Webhooks',
     why: 'How GitHub tells crsp about a job the moment it is queued. Without it crsp asks GitHub every 15 seconds.',
     effect: 'The webhook is changed at GitHub and tested first.',
@@ -307,7 +348,7 @@ export const SETTING_ROWS: readonly SettingRow[] = [
   {
     key: 'app-key',
     anchor: 'github-app',
-    group: 'Advanced',
+    group: 'GitHub',
     name: 'GitHub App key',
     why: 'The private key of the crsp GitHub App. Replace it when GitHub gave you a new one.',
     effect: 'The old key stays in use until GitHub accepts the new one.',
@@ -318,7 +359,7 @@ export const SETTING_ROWS: readonly SettingRow[] = [
   {
     key: 'metrics',
     anchor: 'metrics',
-    group: 'Advanced',
+    group: 'Network',
     name: 'Metrics',
     why: 'Where Prometheus-style numbers of the pool can be read.',
     effect: 'The address starts or stops answering.',
@@ -335,8 +376,8 @@ const days = (n: number | undefined, fallback: string) =>
   n === undefined ? fallback : `${n} days`;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** The Look row and the page's Now say the same words: the layout's name and the mode (CRSP658). */
-export const lookLine = (slug: string, mode: string) =>
-  `${LAYOUT_WORDS[slug]?.name ?? cap(slug)}, ${mode}`;
+export const lookLine = (slug: string, scheme: string, mode: string) =>
+  `${LAYOUT_WORDS[slug]?.name ?? cap(slug)} \u00B7 ${schemeName(scheme)} \u00B7 ${mode}`;
 
 /** The agent port is fixed in the installer (the Network ports row says so). */
 const AGENT_PORT = 8444;
@@ -369,6 +410,7 @@ export function useSettingValues(): { values: Values; reload: () => void } {
   const client = useClient();
   const lifecycle = useLifecycle();
   const look = useLook();
+  const theme = useSyncExternalStore(subscribeTheme, getTheme);
   const { result, reload } = useLoad(async () => {
     const [
       pool,
@@ -413,7 +455,7 @@ export function useSettingValues(): { values: Values; reload: () => void } {
     const p = ok(pool);
     if (p) {
       v['budgets'] =
-        `Job slots ${p.default_job_slots}, longest wait ${ok(queue)?.no_runner_wait_minutes ?? '?'} min`;
+        `Job slots ${p.default_job_slots}, longest wait ${ok(queue)?.no_runner_wait_minutes ?? '?'} min; each machine's Budget tab can change it`;
     }
     const s = ok(settings);
     if (s) {
@@ -424,7 +466,9 @@ export function useSettingValues(): { values: Values; reload: () => void } {
     if (si) {
       const h = si.idle_minutes / 60;
       v['sign-in'] =
-        h >= 48 ? `${Math.round(h / 24)} days` : `${Math.round(h * 100) / 100} hours`;
+        h >= 48
+          ? `${Math.round(h / 24)} days`
+          : `${Math.round(h * 100) / 100} ${Math.round(h * 100) / 100 === 1 ? 'hour' : 'hours'}`;
     }
     const st = ok(status);
     if (st) {
@@ -486,7 +530,7 @@ export function useSettingValues(): { values: Values; reload: () => void } {
     return v;
   }, []);
   const values: Values = {
-    look: lookLine(look.layout.slug, look.mode),
+    look: lookLine(theme.layout, theme.scheme, look.mode),
     ...(result.state === 'ready' ? result.data : {}),
   };
   return { values, reload };

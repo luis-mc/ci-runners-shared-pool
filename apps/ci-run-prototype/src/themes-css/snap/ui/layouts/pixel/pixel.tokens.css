@@ -1,6 +1,7 @@
 /* Colours of pixel-default: the data of themeData.ts, in its own file because only token files may hold a raw colour (design-system-follow guard). pixel.test.tsx fails when they drift. */
 /* theme:start */
-:root[data-theme-id='pixel-default'] {
+:root[data-theme-id='pixel-default'],
+.ds-theme-swatch[data-theme-id='pixel-default'] {
   --ds-color-page: #0f1a17;
   --ds-color-surface: #16251f;
   --ds-color-selection: #22392f;
@@ -88,7 +89,8 @@
     --ds-color-on-problem-tint: #a81f36;
   }
 }
-:root[data-theme='light'][data-theme-id='pixel-default'] {
+:root[data-theme='light'][data-theme-id='pixel-default'],
+.ds-theme-swatch[data-theme='light'][data-theme-id='pixel-default'] {
   --ds-color-page: #f4ecd8;
   --ds-color-surface: #fbf6e8;
   --ds-color-selection: #e6d9b8;
@@ -131,7 +133,8 @@
   --ds-color-problem-tint: #f2d5cc;
   --ds-color-on-problem-tint: #a81f36;
 }
-:root[data-theme='dark'][data-theme-id='pixel-default'] {
+:root[data-theme='dark'][data-theme-id='pixel-default'],
+.ds-theme-swatch[data-theme='dark'][data-theme-id='pixel-default'] {
   --ds-color-page: #0f1a17;
   --ds-color-surface: #16251f;
   --ds-color-selection: #22392f;

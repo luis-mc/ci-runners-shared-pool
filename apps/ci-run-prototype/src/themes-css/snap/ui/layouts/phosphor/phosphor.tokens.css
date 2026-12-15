@@ -1,6 +1,7 @@
 /* Colours of phosphor-default: the data of themeData.ts, in its own file because only token files may hold a raw colour (design-system-follow guard). phosphor.test.tsx fails when they drift. */
 /* theme:start */
-:root[data-theme-id='phosphor-default'] {
+:root[data-theme-id='phosphor-default'],
+.ds-theme-swatch[data-theme-id='phosphor-default'] {
   --ds-color-page: #0c0800;
   --ds-color-surface: #150e00;
   --ds-color-selection: #2a1c00;
@@ -88,7 +89,8 @@
     --ds-color-on-problem-tint: #03210e;
   }
 }
-:root[data-theme='light'][data-theme-id='phosphor-default'] {
+:root[data-theme='light'][data-theme-id='phosphor-default'],
+.ds-theme-swatch[data-theme='light'][data-theme-id='phosphor-default'] {
   --ds-color-page: #e8f0e0;
   --ds-color-surface: #dbe7d2;
   --ds-color-selection: #cfdcc4;
@@ -131,7 +133,8 @@
   --ds-color-problem-tint: #dbe7d2;
   --ds-color-on-problem-tint: #03210e;
 }
-:root[data-theme='dark'][data-theme-id='phosphor-default'] {
+:root[data-theme='dark'][data-theme-id='phosphor-default'],
+.ds-theme-swatch[data-theme='dark'][data-theme-id='phosphor-default'] {
   --ds-color-page: #0c0800;
   --ds-color-surface: #150e00;
   --ds-color-selection: #2a1c00;

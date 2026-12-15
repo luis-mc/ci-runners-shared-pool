@@ -21,6 +21,7 @@ import {
   Stack,
   Status,
   Table,
+  LAYOUT_WORDS,
   LAYOUTS,
   LOOK_TABS,
   LookSettings,
@@ -30,9 +31,10 @@ import {
   TimePicker,
   formatDateTime,
   formatSize,
+  schemeName,
   type Column,
 } from '@snap/ui';
-import { useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { getTheme, setCrt, subscribeTheme } from '../../../../themeRoot';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad, useQuestion } from '../../api/hooks';
@@ -294,7 +296,8 @@ export function LookPageSettings() {
       : /^#(display|crt|text-size|graphs|mode)/.test(hash)
         ? 'display'
         : 'layout');
-  const setTab = (next: LookTab) =>
+  const setTab = (next: LookTab) => {
+    setStatus(undefined);
     setQuery(
       (q) => {
         const n = new URLSearchParams(q);
@@ -304,25 +307,41 @@ export function LookPageSettings() {
       },
       { replace: true },
     );
+  };
+  // LOOK398: each choice saves at once and says so briefly, naming what changed ("Colour scheme: Tokyo Night saved");
+  // the line goes after a few seconds or when the tab changes.
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const say = (text: string, keep: boolean) => {
+    clearTimeout(timer.current);
+    setStatus(text);
+    if (keep) timer.current = setTimeout(() => setStatus(undefined), 4000);
+  };
   const change = (patch: LookChange) => {
-    const what = patch.layout
-      ? 'the layout'
+    const [what, word] = patch.layout
+      ? ['Layout', LAYOUT_WORDS[patch.layout]?.name ?? patch.layout]
       : patch.theme
-        ? 'the theme'
+        ? ['Colour scheme', schemeName(patch.theme)]
         : patch.graphs
-          ? 'the graphs'
+          ? ['Graphs', patch.graphs === 'dots' ? 'Dots' : 'Blocks']
           : patch.textSize !== undefined
-            ? 'the text size'
-            : 'the mode';
-    setStatus(`Saving ${what}.`);
-    // One status line after every change (CRSP658): it says what was saved, or that the save failed.
-    void saveLook(client, patch).then((ok) =>
-      setStatus(ok ? `Saved ${what}.` : `Could not save ${what}.`),
+            ? ['Text size', `${patch.textSize}%`]
+            : ['Mode', patch.mode ?? ''];
+    say(`${what}: ${word} saving`, false);
+    // What is on screen is the truth (the review app's own drop-downs change it too), so every save carries it.
+    const full: LookChange = {
+      layout: theme.layout,
+      theme: theme.scheme,
+      ...patch,
+    };
+    void saveLook(client, full).then((ok) =>
+      say(ok ? `${what}: ${word} saved` : `Could not save ${what.toLowerCase()}: ${word}`, true),
     );
   };
   const value = {
-    layout: look.layout.slug,
-    theme: look.themeId,
+    // The page root is what is on screen (the review app's drop-downs change it too), so the choices show it.
+    layout: theme.layout,
+    theme: theme.scheme,
     mode: look.mode,
     textSize: look.textSize,
     graphs: look.graphs,

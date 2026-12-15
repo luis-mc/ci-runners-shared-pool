@@ -2,7 +2,11 @@
 // attributes on the page root and nothing else: the React tree, the views, the words and the data never read it.
 // This module is the one place the root attributes are written; the switcher, the address (?layout=&scheme=) and the
 // console's own Settings > Appearance all go through `setTheme`.
-import { THEME_CHOICES, TERMINAL_CHOICE_PREFIX } from './snap/ui/themes';
+import {
+  ALL_SCHEME_CHOICES,
+  MACHINE_SCHEMES,
+  TERMINAL_CHOICE_PREFIX,
+} from './snap/ui/themes';
 
 /** The layouts this section covers, in the order the switcher shows them. `rootClass` is the class main's CSS is scoped to. */
 export const THEME_LAYOUTS = [
@@ -19,35 +23,10 @@ export const THEME_LAYOUTS = [
 ] as const;
 export type ThemeLayoutId = (typeof THEME_LAYOUTS)[number]['id'];
 
-/** The layouts whose own palette the console offers as `<slug>-default` (every layout of main). */
-const LAYOUT_PALETTES = [
-  ['radar', 'Radar'],
-  ['bulletin', 'Bulletin'],
-  ['phosphor', 'Phosphor CRT'],
-  ['neon', 'Neon'],
-  ['gates', 'Gate Board'],
-  ['prompt', 'Prompt'],
-  ['mission', 'Mission Control'],
-  ['pixel', 'Pixel'],
-  ['sheet', 'Worksheet'],
-] as const;
-
-/** LOOK278 (D516): the 80s machine schemes of the Terminal layout, colour only. */
-export const MACHINE_SCHEMES = [
-  { id: 'vt100-green', name: 'VT100 green' },
-  { id: 'ibm-amber', name: 'IBM amber' },
-  { id: 'micro-c64', name: 'Micro (C64)' },
-] as const;
+export { MACHINE_SCHEMES };
 
 /** Every colour scheme the console offers: its twelve themes, the three 80s machines, then each layout's own palette. */
-export const THEME_SCHEMES: readonly { id: string; name: string }[] = [
-  ...THEME_CHOICES.map((t) => ({ id: t.id, name: t.name })),
-  ...MACHINE_SCHEMES,
-  ...LAYOUT_PALETTES.map(([slug, name]) => ({
-    id: `${slug}-default`,
-    name: `${name} palette`,
-  })),
-];
+export const THEME_SCHEMES: readonly { id: string; name: string }[] = ALL_SCHEME_CHOICES;
 
 /** The scheme a layout used to paint in by default: the Theme the switcher opens with for that layout. */
 export const DEFAULT_SCHEME: Readonly<Record<ThemeLayoutId, string>> = {
