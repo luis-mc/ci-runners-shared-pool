@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 15 Dec 2026, 09:51 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 15 Dec 2026, 09:52 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -303,7 +303,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (52)
+## Shipped in the last 48 hours (50)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -360,8 +360,6 @@ gantt
 | <sub>`LOOK358`</sub> | <sub>Port C: Bulletin phone view switch width, Checks page vs prototype</sub> | <sub>LOOK353</sub> | <sub>14 Dec 03:27</sub> |
 | <sub>`LOOK346`</sub> | <sub>Port release B: Pool pages, run and job page, layouts</sub> | <sub>RELEASE-157</sub> | <sub>13 Dec 23:56</sub> |
 | <sub>`OPS118`</sub> | <sub>Release: idle runner CPU fix</sub> | <sub>RELEASE-159</sub> | <sub>13 Dec 23:56</sub> |
-| <sub>`OPS115`</sub> | <sub>Ops fixes release: pool CPU report backend, CI flakes</sub> | <sub>RELEASE-158</sub> | <sub>13 Dec 09:51</sub> |
-| <sub>`OPS116`</sub> | <sub>Merge delivery 1.98 CI templates into project files</sub> | <sub>OPS115</sub> | <sub>13 Dec 09:51</sub> |
 
 </details>
 
