@@ -86,9 +86,15 @@ export const MACHINES: readonly MachineDef[] = [
     cpuBudget: 60,
     backendText: 'Docker containers in WSL2',
     labels: GRP_LABELS,
-    runners: GRP_IDS.map((id, i) =>
-      rn('gameroompc', 'pool', i + 1, id, 'container', GRP_LABELS, grpNote),
-    ),
+    runners: [
+      ...GRP_IDS.map((id, i) =>
+        rn('gameroompc', 'pool', i + 1, id, 'container', GRP_LABELS, grpNote),
+      ),
+      // LOOK394: two kept Windows runners (Largest job Medium), so Windows jobs run beside the Linux ones from the start.
+      ...[1298241101, 1298241102].map((id, i) =>
+        rn('gameroompc', 'native', i + 7, id, 'native', ['windows', 'x64'], 'Windows service; D:\\work wiped before each job'),
+      ),
+    ],
     base: { memory: 41, cpu: 8 },
     perJob: { memory: 7, cpu: 6 },
     phase: 0,

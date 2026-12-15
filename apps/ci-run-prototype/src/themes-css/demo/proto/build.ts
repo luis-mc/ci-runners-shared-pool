@@ -414,7 +414,7 @@ export { runRec, jobRec, jobAt, runAt };
 
 const SIZE_CLASS: Record<string, Schemas['Runner']['size_class']> = {
   container: 'medium',
-  'tart-vm': 'large',
+  'tart-vm': 'medium',
   host: 'medium',
   native: 'medium',
 };
@@ -423,6 +423,18 @@ const SIZE_CLASS: Record<string, Schemas['Runner']['size_class']> = {
 function baseSize(backend: string): 'small' | 'medium' | 'large' {
   const s = SIZE_CLASS[backend];
   return s === 'small' || s === 'large' ? s : 'medium';
+}
+
+/** LOOK394 (D720): no runner starts with a Largest job above its machine's whole CI budget; it gets the largest size that fits. */
+function fitSize(size: 'small' | 'medium' | 'large', machineId: string): 'small' | 'medium' | 'large' {
+  const m = MACHINES.find((x) => x.id === machineId);
+  if (!m) return size;
+  const cpus = Math.round((m.cores * cpuBudgetOf(m)) / 100);
+  const gb = Math.round((m.memoryGb * memoryBudgetOf(m)) / 100);
+  const need = { small: [2, 4], medium: [4, 8], large: [8, 16] } as const;
+  const order = ['large', 'medium', 'small'] as const;
+  const from = order.indexOf(size);
+  return order.slice(from).find((s) => need[s][0] <= cpus && need[s][1] <= gb) ?? 'small';
 }
 
 export function machineLoad(m: MachineDef, t: number): Schemas['Load'] {
@@ -545,7 +557,7 @@ export function apiRunner(r: RunnerDef, t: number): Schemas['Runner'] {
     state,
     managed: true,
     keeps_state: r.backend === 'host' || r.backend === 'native',
-    size_class: sizeOfRunner(r.name, baseSize(r.backend)),
+    size_class: fitSize(sizeOfRunner(r.name, baseSize(r.backend)), r.machineId),
     github_runner_id: Number(/-r(\d+)$/.exec(r.name)?.[1] ?? 0) || undefined,
     current_job: cur ? apiJob(cur) : undefined,
     created_at: isoOf(-86400 * 30),
