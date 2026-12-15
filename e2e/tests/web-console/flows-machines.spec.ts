@@ -162,10 +162,12 @@ test('Images opens from the menu and its Caches tab lists the caches of each mac
   await mock.install(page);
   await page.goto('/');
   await page.getByRole('link', { name: 'Setup', exact: true }).click();
-  // CRSP768 (D346): Images is one page under the Shared services tab with eight tabs; Caches is its fourth tab.
-  await page.getByRole('tab', { name: 'Shared services', exact: true }).click();
-  await page.getByRole('link', { name: 'Images', exact: true }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Images' })).toBeVisible();
+  // CRSP768 (D346): Images is a tab of Pool configuration with eight tabs of its own; Caches is its fourth tab.
+  await page.getByRole('tab', { name: 'Pool configuration', exact: true }).click();
+  await page.getByRole('tab', { name: 'Images', exact: true }).click();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Pool configuration' }),
+  ).toBeVisible();
   await page.getByRole('tab', { name: 'Caches', exact: true }).click();
   await expect(page).toHaveURL(/tab=caches/);
   // A cache is one table row: its name, its size, the machine it is on, and Clear.
@@ -192,7 +194,7 @@ test('Wipe a cache asks first, names the cache, its size and the job, and wipes 
       return cache({ state: 'wiping', waiting_for: ['octo/app e2e'] });
     });
   await mock.install(page);
-  await page.goto('/pool/shared/images?tab=caches');
+  await page.goto('/pool/configuration/images?tab=caches');
   await page
     .getByRole('button', { name: /^Clear/ })
     .first()

@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { signedIn } from './fixtures';
-// LOOK190 (port P37, owner answer to Q-S2): Setup > Shared services > Cloud overflow.
+// LOOK190 (port P37, owner answer to Q-S2): Setup > Pool configuration > Cloud connectors.
 test('cloud overflow: the wait comes first, AWS EC2 stays, Save sends the wait', async ({
   page,
 }) => {

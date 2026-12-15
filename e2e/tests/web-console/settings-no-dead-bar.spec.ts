@@ -22,7 +22,7 @@ for (const path of ['/settings/sign-in']) {
   });
 }
 
-// LOOK193 (port P39), prototype detail (settings6.tsx Group): the Cloud overflow row opens Setup > Shared services, so
+// LOOK193 (port P39), prototype detail (settings6.tsx Group): the Cloud overflow row opens Setup > Pool configuration, so
 // Settings has no page of its own with a bar for it; the list ends with the last change of a person, as a sentence.
 test('Cloud overflow row opens Setup, and the list ends with the last person change', async ({
   page,

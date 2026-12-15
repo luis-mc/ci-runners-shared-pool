@@ -138,11 +138,30 @@ describe('words', () => {
 });
 
 describe('Image registry folded into the Images page (CRSP768)', () => {
-  it('opens the Images tab from the old address: one row per image, Replace on the newer one, one next step', async () => {
+  it('answers Not found at the old registry list address (D596: no redirect)', async () => {
     renderApp(api(), '/pool/shared/registry');
-    expect(await screen.findByRole('heading', { name: 'Images', level: 1 })).toBeTruthy();
+    expect(await screen.findByText('This page does not exist.')).toBeTruthy();
+  });
+
+  it('answers Not found at the old budgets address (D596: no redirect)', async () => {
+    renderApp(api(), '/pool/shared/registry/budgets');
+    expect(await screen.findByText('This page does not exist.')).toBeTruthy();
+  });
+
+  it('answers Not found at the old mirror address (D596: no redirect)', async () => {
+    renderApp(api(), '/pool/shared/registry/mirror');
+    expect(await screen.findByText('This page does not exist.')).toBeTruthy();
+  });
+
+  it('opens the Images tab of Pool configuration: one row per image, Replace on the newer one, one next step', async () => {
+    renderApp(api(), '/pool/configuration/images');
     expect(
-      (await screen.findByRole('tab', { name: 'Images' })).getAttribute('aria-selected'),
+      await screen.findByRole('heading', { name: 'Pool configuration', level: 1 }),
+    ).toBeTruthy();
+    expect(
+      (await screen.findByRole('tab', { name: 'Images', selected: true })).getAttribute(
+        'aria-selected',
+      ),
     ).toBe('true');
     expect((await screen.findAllByText('Go and Node')).length).toBeGreaterThan(0);
     expect(screen.getAllByText('newer one found').length).toBeGreaterThan(0);
@@ -153,8 +172,8 @@ describe('Image registry folded into the Images page (CRSP768)', () => {
     expect(screen.queryAllByText(/^Delete/)).toHaveLength(0);
   });
 
-  it('opens Retention from the old budgets address: the budgets, the recommendations and Clean up now', async () => {
-    renderApp(api(), '/pool/shared/registry/budgets');
+  it('opens Retention at its own address: the budgets, the recommendations and Clean up now', async () => {
+    renderApp(api(), '/pool/configuration/images?tab=retention');
     expect(
       (await screen.findByRole('tab', { name: 'Retention' })).getAttribute(
         'aria-selected',
@@ -166,8 +185,8 @@ describe('Image registry folded into the Images page (CRSP768)', () => {
     expect(screen.getAllByText(/is a newer version/).length).toBeGreaterThan(0);
   });
 
-  it('opens Mirror from the old mirror address', async () => {
-    renderApp(api(), '/pool/shared/registry/mirror');
+  it('opens Mirror at its own address', async () => {
+    renderApp(api(), '/pool/configuration/images?tab=mirror');
     expect(
       (await screen.findByRole('tab', { name: 'Mirror' })).getAttribute('aria-selected'),
     ).toBe('true');
@@ -179,7 +198,7 @@ describe('Image registry folded into the Images page (CRSP768)', () => {
       api().on('GET', '/api/v1/registry/overview', () =>
         apiError(501, 'not_implemented', 'Not built yet.'),
       ),
-      '/pool/shared/images',
+      '/pool/configuration/images',
     );
     expect(await screen.findByText(/Could not load the images\./)).toBeTruthy();
     expect(screen.getAllByRole('button', { name: 'Try again' }).length).toBeGreaterThan(
@@ -202,7 +221,7 @@ describe('Image registry folded into the Images page (CRSP768)', () => {
           },
         }),
       ),
-      '/pool/shared/images',
+      '/pool/configuration/images',
     );
     expect(
       await screen.findByText(/The registry is not running\. The folder is full\./),
@@ -216,7 +235,7 @@ describe('Image registry folded into the Images page (CRSP768)', () => {
         '/api/v1/registry/overview',
         overview({ recommendations: [], images: { standard: 0, custom: 0 } }),
       ),
-      '/pool/shared/images',
+      '/pool/configuration/images',
     );
     expect(await screen.findByText(/No images yet\./)).toBeTruthy();
   });
@@ -249,7 +268,7 @@ describe('what the server now says (REG14)', () => {
           ],
         }),
       ),
-      '/pool/shared/registry',
+      '/pool/configuration/images?tab=retention',
     );
     expect(
       (await screen.findAllByText(/Node web c57a88 is a newer version/)).length,
@@ -259,7 +278,7 @@ describe('what the server now says (REG14)', () => {
   it('writes the unused days the server counted', async () => {
     renderApp(
       api([img({ id: 'img_b', profile: 'Node web', unused_days: 70 })]),
-      '/pool/shared/registry',
+      '/pool/configuration/images',
     );
     expect(await screen.findByText('unused 70 days')).toBeTruthy();
   });
@@ -283,7 +302,7 @@ describe('what the server now says (REG14)', () => {
           ],
         }),
       ),
-      '/pool/shared/registry/img_a',
+      '/pool/configuration/registry/img_a',
     );
     expect(
       await screen.findByText(/A runner uses this image\. The registry refuses/),
@@ -302,7 +321,7 @@ describe('what the server now says (REG14)', () => {
           pulls_text: 'Pulled 3 times in the last 14 days.',
         }),
       ),
-      '/pool/shared/registry/img_a',
+      '/pool/configuration/registry/img_a',
     );
     expect(await screen.findByText(/It is deleted 9 days after the branch/)).toBeTruthy();
     expect(screen.getByText('Pulled 3 times in the last 14 days.')).toBeTruthy();
@@ -332,7 +351,7 @@ describe('Replace wizard steps (REG14)', () => {
     };
     renderApp(
       api().on('GET', '/api/v1/registry/replace-plans/:id', plan),
-      '/pool/shared/registry/img_n/replace?plan=plan_1',
+      '/pool/configuration/registry/img_n/replace?plan=plan_1',
     );
     expect(await screen.findByText('Point octo/docs at c57a88')).toBeTruthy();
     expect(screen.getByText('Point octo/site at c57a88')).toBeTruthy();
@@ -352,7 +371,7 @@ describe('Replace wizard steps (REG14)', () => {
           bodies.push(c.body);
           return apiError(409, 'conflict', 'Stop here.');
         }),
-      '/pool/shared/registry/img_a',
+      '/pool/configuration/registry/img_a',
     );
     fireEvent.click(await screen.findByRole('button', { name: 'Go back to this one' }));
     await waitFor(() => expect(bodies).toEqual([{ new_image_id: 'img_a' }]));
@@ -373,7 +392,7 @@ describe('Image page', () => {
                 { kind: 'image', id: 'img_a', text: '1.0 GB freed' },
               ]);
         }),
-      '/pool/shared/registry/img_a',
+      '/pool/configuration/registry/img_a',
     );
     fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
     expect(await screen.findByText('1.0 GB freed')).toBeTruthy();
@@ -404,7 +423,7 @@ describe('Image page', () => {
             { kind: 'job', id: '8133', text: 'job 8133 of octo/app' },
           ]),
         ),
-      '/pool/shared/registry/img_a',
+      '/pool/configuration/registry/img_a',
     );
     fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
     expect(await screen.findByText(/job 8133 of octo\/app/)).toBeTruthy();
@@ -416,7 +435,7 @@ describe('Image page', () => {
   it('says not scanned yet', async () => {
     renderApp(
       api().on('GET', '/api/v1/registry/images/:id', detail(img())),
-      '/pool/shared/registry/img_a',
+      '/pool/configuration/registry/img_a',
     );
     expect(await screen.findByText(/Not scanned yet\./)).toBeTruthy();
   });

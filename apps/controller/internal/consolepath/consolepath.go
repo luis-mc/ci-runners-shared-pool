@@ -19,12 +19,14 @@ const (
 	Runs         = "/runs"
 	PoolTimeline = "/pool/timeline"
 	Jobs         = PoolTimeline + "?show=jobs"
-	// PoolRepositories, PoolConfiguration, PoolMachines, PoolRunners and PoolShared are the Setup pages under /pool.
+	// PoolRepositories, PoolConfiguration, PoolMachines, PoolRunners are the Setup pages under /pool; PoolGithub, PoolImages and PoolCloud are the tabs of Pool configuration (LOOK357, D596: /pool/shared is gone).
 	PoolRepositories  = "/pool/repositories"
 	PoolConfiguration = "/pool/configuration"
 	PoolMachines      = "/pool/machines"
 	PoolRunners       = "/pool/runners"
-	PoolShared        = "/pool/shared"
+	PoolGithub        = PoolConfiguration + "/github"
+	PoolImages        = PoolConfiguration + "/images"
+	PoolCloud         = PoolConfiguration + "/cloud"
 	// AddRepository, AddMachine and AddRunner are the wizards of Setup.
 	AddRepository = PoolRepositories + "/add"
 	AddMachine    = PoolMachines + "/add"

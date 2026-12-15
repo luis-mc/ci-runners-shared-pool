@@ -29,7 +29,9 @@ export const IMAGE_TAB_LABEL: Record<ImageTab, string> = {
 
 /** The address of one tab of the Images page; the first tab has no query. */
 export const imagesTabPath = (tab: ImageTab): string =>
-  tab === 'images' ? '/pool/shared/images' : `/pool/shared/images?tab=${tab}`;
+  tab === 'images'
+    ? '/pool/configuration/images'
+    : `/pool/configuration/images?tab=${tab}`;
 
 type Build = Schemas['ImageBuild'];
 type Summary = Schemas['RegistryImageSummary'];

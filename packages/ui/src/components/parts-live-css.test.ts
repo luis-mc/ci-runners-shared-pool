@@ -15,7 +15,8 @@ describe('CRSP471 section of components.css', () => {
   it('fixes no pixel font size (UX-111)', () => {
     const sizes = [...section.matchAll(/font-size:\s*([^;]+);/g)].map((m) => m[1] ?? '');
     expect(sizes.length).toBeGreaterThan(5);
-    for (const s of sizes) expect(s).toMatch(/var\(--ds-size-\d\)/);
+    // D605 (LOOK357): the row size token --ds-size-row is on the scale too; four rules use it, as the prototype does.
+    for (const s of sizes) expect(s).toMatch(/var\(--ds-size-(?:\d|row)\)/);
   });
   it('has no colour literal (UX-103)', () => {
     expect(section).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/);

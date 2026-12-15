@@ -10126,7 +10126,7 @@ fieldset.ds-chips {
 }
 
 .ds-pooltree {
-  font-size: var(--ds-size-3);
+  font-size: var(--ds-size-row);
   color: var(--ds-color-text);
   min-width: 0;
 }
@@ -10141,7 +10141,7 @@ fieldset.ds-chips {
 .ds-pooltree__sidehead {
   margin: 0;
   height: var(--ds-pooltree-row);
-  font-size: var(--ds-size-3);
+  font-size: var(--ds-size-row);
   color: var(--ds-color-text-muted);
 }
 
@@ -10542,7 +10542,7 @@ button.ds-jobslist__row:hover {
 .ds-state-board__head {
   margin: 0;
   padding-block-end: var(--ds-space-1);
-  font-size: var(--ds-size-3);
+  font-size: var(--ds-size-row);
   border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
 }
 

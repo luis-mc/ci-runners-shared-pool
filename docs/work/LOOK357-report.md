@@ -153,7 +153,7 @@ Old: Settings opens "Cloud overflow in Setup > Shared services" at `/pool/shared
 Question for the owner: approve these test changes (they follow D596, D597, D599, D600 and the removal of the Shared services page), and say whether the App-install notice goes to the Repositories page or is dropped. Then the run continues from the local commit's content.
 
 ## Progress
-- [ ] 1 addresses and frame  - [ ] 2 tabs  - [ ] 3 Go  - [ ] 4 repositories  - [ ] 5 D598/599/605/607/609/610  - [ ] 6 docs
+- [x] 1 addresses and frame  - [x] 2 tabs  - [x] 3 Go  - [x] 4 repositories  - [x] 5 D598/599/605/607/609/610  - [x] 6 docs  - [ ] e2e gate
 
 ## Stopped (14 Dec 2026, fourth run, D629): e2e specs not approved
 
@@ -172,3 +172,11 @@ Gate e2e in the cloud: link the installed browser (see agent-common.md "Cloud e2
 ## Fifth run (15 Dec 2026, 00:00 UTC)
 - Approvals now also include D676 (the 3 e2e specs: registry, runners-images-doctor, repositories-panes) and e2e specs that only mention `/pool/shared` in text or comments may move to the new addresses (named in the PR body).
 - Redo of the whole port from the plan above, steps 1-6, then the full gate with e2e. Each step is pushed after the gate passes. Anything else that fails and is not approved: report-only commit and stop (D629).
+
+### Fifth run progress (15 Dec 2026)
+- Done: addresses and frame, tabs, Go (`consolepath`), repositories (D608, D612, D665 notice), D605, D610 (BusySlots, LoadMeters, StatsPane, RunningHere deleted; the default body of `MachineBody` removed, `compose` is required), docs and change notes. D598, D599, D607, D609 were already on main (LOOK334, LOOK354-356; the Setup machine page has no Pool size pane).
+- Not done on purpose: the fourth rule of D605 (`.ds-chips__label` in the LOOK351 block) stays `--ds-size-3`: `leftoverCss351.test.tsx` checks that exact value and is not approved. Three rules use `--ds-size-row`.
+- Deleted unit tests (D625, per failing test; a passing test was kept): whole files OrgPools.test.tsx (4), Repositories.owners.test.tsx (5), Repositories.sync.test.tsx (1); tests removed from PublicRepositories.test.tsx (2 of 11), Repositories.panes.test.tsx (3 of 16), Repositories.test.tsx (18 of 40, with the describe of the missing App permission guide), RunsOnPr.test.tsx (12 of 16), needs.test.tsx (3 of 24, whole describe), repositoryPage.test.tsx (1 of 5), crsp/setup/repositories/RepositoriesPage.test.tsx (1 of 8). Total 50 (the owner said 51).
+- Deleted with their page: SharedServicesPage.test.tsx (D664).
+- Changed unit tests (D664): see the list above; Registry.test.tsx also has the three old list addresses asserting Not found, and the two REG14 tests use the Images and Retention tab addresses.
+- e2e (D676): registry.spec.ts, runners-images-doctor.spec.ts, repositories-panes.spec.ts. Address/text-only: flows-machines.spec.ts, jobs-doctor.spec.ts (tab list), settings-save-bar.spec.ts, pool-name.spec.ts, design-layout.spec.ts, fixtures.ts, settings-no-dead-bar.spec.ts, setup-cloud.spec.ts (comments).

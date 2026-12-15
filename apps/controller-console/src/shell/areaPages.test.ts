@@ -23,7 +23,6 @@ describe('the sub-pages of the areas', () => {
       ['/pool/configuration', 'Pool configuration'],
       ['/pool/machines', 'Machines'],
       ['/pool/runners', 'Runners'],
-      ['/pool/shared', 'Shared services'],
     ]);
   });
   it('lists CRSP first, then Pool and Setup', () => {

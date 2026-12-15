@@ -19,7 +19,7 @@ const SCREENS: {
     name: 'list',
     path: '/pool/repositories',
     panes: ['Using the pool', 'Not using the pool'],
-    primaries: ['Add a repository'],
+    primaries: [],
   },
   // LOOK336: the detail page is one page, every part open; its one primary is the Save of its one form.
   {

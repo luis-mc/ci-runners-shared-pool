@@ -153,13 +153,16 @@ const ID_WORDS: Record<string, string> = {
 const PAGE_WORDS: Record<string, string> = {
   '/pool/machines/:id/restart': 'Restart the service',
   '/pool/machines/:id/ready': 'Get this machine ready',
-  '/pool/shared/registry/:id/replace': 'Replace an image',
+  '/pool/configuration/registry/:id/replace': 'Replace an image',
   '/analytics/finding/:id/change': 'Review the change',
 };
 
 /** The in-page tabs of an area's pages (Live/History, Issues, Defaults, Sizes, Updates, Audit log): a tab is no deeper page. */
 const TAB_PATHS = new Set([
   '/pool/configuration/sizes',
+  '/pool/configuration/github',
+  '/pool/configuration/images',
+  '/pool/configuration/cloud',
   '/pool/machines/defaults',
   '/pool/machines/issues',
   '/pool/runners/issues',

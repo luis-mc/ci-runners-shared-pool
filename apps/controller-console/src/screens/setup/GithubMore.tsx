@@ -1,13 +1,11 @@
-// CRSP772: the bodies of the GitHub App page's tabs (Repositories, Webhooks, Permissions, People, Settings). They load
-// with the page's tab row; the people, the CLI tokens and the App key are Settings parts, so this is fetched with them and
+// CRSP772, LOOK357 (D597): the body of the GitHub App tab of Pool configuration, as open panes. It loads with the
+// page; the people, the CLI tokens and the App key are Settings parts, so this is fetched with them and
 // the page's own chunk stays within its budget (R6.12).
 import {
   ActionBar,
-  Button,
   Empty,
   Facts,
   Pane,
-  Section,
   Status,
   Table,
   Text,
@@ -16,9 +14,8 @@ import {
 } from '@crsp/ui';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useLoad } from '../../api/hooks';
-import { useSession } from '../../auth/session';
 import { Load } from '../common';
-import { GITHUB_PATH, repositoryPath } from '../crsp/common/paths';
+import { repositoryPath } from '../crsp/common/paths';
 import { InstallAppButton } from '../repositories/InstallApp';
 import { OrgPools } from '../repositories/OrgPools';
 import { variableStatus } from '../repositories/Repositories';
@@ -34,29 +31,28 @@ import { AppKeySettings, UsersSettings } from '../settings/Settings';
 
 type Installation = Schemas['Installation'];
 
-/** The body of the tab the address names. */
-export function GithubTabBody({ tab }: { tab: string }) {
+/** The body of the GitHub App tab: open panes, no second tab row (D597). The App and its owners, the repositories the App
+ * sees, the webhooks, the permissions, the people, the CLI tokens and the App key, in the order of the old sub-tabs. */
+export function GithubTabBody() {
   const client = useClient();
   const { result, reload } = useLoad(() => allRepositories(client), []);
   return (
     <>
-      {tab === 'repositories' ? (
-        <Load result={result} what="the repositories" reload={reload}>
-          {(data) => <RepositoriesTab items={data.items} onReturn={reload} />}
-        </Load>
-      ) : null}
-      {tab === 'webhooks' ? (
-        <Load result={result} what="the repositories" reload={reload}>
-          {(data) => <WebhooksTab items={data.items} />}
-        </Load>
-      ) : null}
-      {tab === 'permissions' ? <PermissionsTab /> : null}
-      {tab === 'people' ? <PeopleTab /> : null}
-      {tab === 'settings' ? (
-        <Load result={result} what="the repositories" reload={reload}>
-          {(data) => <SettingsTab items={data.items} />}
-        </Load>
-      ) : null}
+      <Load result={result} what="the repositories" reload={reload}>
+        {(data) => (
+          <>
+            <AppPane items={data.items} />
+            <RepositoriesTab items={data.items} onReturn={reload} />
+            <WebhooksTab items={data.items} />
+          </>
+        )}
+      </Load>
+      <PermissionsTab />
+      <PeopleTab />
+      <Load result={result} what="the repositories" reload={reload}>
+        {(data) => <OrgPools version={data.items.length} />}
+      </Load>
+      <AppKeySettings />
     </>
   );
 }
@@ -113,7 +109,7 @@ function RepositoriesTab({
         </Text>
       </Pane>
       <ActionBar
-        label="Repositories"
+        label="GitHub App"
         primary={
           <InstallAppButton
             kind="primary"
@@ -247,66 +243,26 @@ function PeopleTab() {
   );
 }
 
-function SettingsTab({ items }: { items: readonly Repository[] }) {
+function AppPane({ items }: { items: readonly Repository[] }) {
   const client = useClient();
   const health = useLoad(() => unwrap(client.GET('/api/v1/github/app-health')), []);
   const owners = [...new Set(items.map((r) => r.owner))].sort();
   return (
-    <>
-      <Pane title="The App">
-        <Facts
-          items={[
-            {
-              name: 'App',
-              value:
-                health.result.state === 'ready' && health.result.data.gone ? (
-                  <Status kind="failed" word="gone" />
-                ) : (
-                  <Status kind="ok" word="installed" />
-                ),
-            },
-            { name: 'Owners', value: owners.join(', ') || 'none yet' },
-          ]}
-        />
-      </Pane>
-      <PoolNameSection />
-      <OrgPools version={items.length} />
-      <AppKeySettings />
-    </>
-  );
-}
-
-/** The pool name and the way to rename it (runners R5.178). */
-export function PoolNameSection() {
-  const client = useClient();
-  const session = useSession();
-  const info = useLoad(() => unwrap(client.GET('/api/v1/pool/name')), []);
-  const admin = session.can('admin');
-  return (
-    <Section title="Pool name">
+    <Pane title="The App">
       <Facts
         items={[
           {
-            name: 'Name',
+            name: 'App',
             value:
-              info.result.state === 'ready' ? (
-                info.result.data.name
+              health.result.state === 'ready' && health.result.data.gone ? (
+                <Status kind="failed" word="gone" />
               ) : (
-                <Text tone="muted">Not known yet.</Text>
+                <Status kind="ok" word="installed" />
               ),
           },
-          {
-            name: 'Rename',
-            value: admin ? (
-              <TextLink to={`${GITHUB_PATH}/rename`}>Rename the pool</TextLink>
-            ) : (
-              <Button disabled reason={session.whyNot('admin')}>
-                Rename the pool
-              </Button>
-            ),
-          },
+          { name: 'Owners', value: owners.join(', ') || 'none yet' },
         ]}
       />
-    </Section>
+    </Pane>
   );
 }

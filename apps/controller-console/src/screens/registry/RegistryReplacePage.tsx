@@ -297,9 +297,9 @@ function ReplaceBody({
         }
         donePrimary={{
           label: 'Open the images',
-          onPress: () => void navigate('/pool/shared/images'),
+          onPress: () => void navigate('/pool/configuration/images'),
         }}
-        onStartAgain={() => void navigate(`/pool/shared/registry/${imageId}`)}
+        onStartAgain={() => void navigate(`/pool/configuration/registry/${imageId}`)}
         onTryAgain={() => void start.run()}
       >
         {current === 0 && compare ? (

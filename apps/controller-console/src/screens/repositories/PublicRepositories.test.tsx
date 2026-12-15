@@ -109,28 +109,7 @@ describe('Enable for public repositories (settings)', () => {
   });
 });
 
-describe('Repositories: public repositories on the Pool setup page', () => {
-  it('does not list a public repository while the setting is off and offers the setting (UX-8)', async () => {
-    renderApp(list(setting(signedIn(), false)), '/pool/repositories');
-    expect(await screen.findByRole('checkbox', { name: 'octo/app' })).toBeTruthy();
-    expect(screen.queryByRole('checkbox', { name: 'octo/site' })).toBeNull();
-    expect(
-      screen.getByText(
-        /1 public repository is not listed: the pool serves private repositories only\./,
-      ),
-    ).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Open the setting' }));
-  });
-
-  it('lists a public repository like any other while the setting is on', async () => {
-    renderApp(list(setting(signedIn(), true), [priv, pub]), '/pool/repositories');
-    const site = await screen.findByRole<HTMLInputElement>('checkbox', {
-      name: 'octo/site',
-    });
-    expect(site.disabled).toBe(false);
-    expect(screen.queryByText(/not listed/)).toBeNull();
-  });
-});
+describe('Repositories: public repositories on the Pool setup page', () => {});
 
 describe('Repositories: the problem of a public repository', () => {
   it('shows the Problem of a public repository on the pool while off, with its two actions', async () => {
