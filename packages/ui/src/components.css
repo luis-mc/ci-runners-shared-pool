@@ -9702,7 +9702,7 @@ fieldset.ds-chips {
 }
 /* LOOK379 (D668, D607): facts a wizard step lists plainly use the body text size, not the small card size. */
 .ds-wizard .ds-inline-facts {
-  font-size: inherit;
+  font-size: var(--ds-size-3);
 }
 .ds-state-lines,
 .ds-unit-blocks {
