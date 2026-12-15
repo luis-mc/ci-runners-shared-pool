@@ -1,5 +1,5 @@
 // CRSP735, LOOK334 (owner D560-D563): Setup > Machines > one machine, no More section and no folded pane.
-// LOOK385 (owner D680) replaces the one-page rule for this page: it has seven tabs, Overview, Issues, Runners, Settings,
+// LOOK385 (owner D680) replaces the one-page rule for this page: it has seven tabs, Overview, Runners, Settings,
 // Disks, Events and Actions (LOOK388, owner D688 "issues should be a tab" and owner 15 Dec: "machine actions should be a tab too"), because one column mixed what is information, what sets up the machine and what sets up its runners.
 //   Overview: the short facts, the jobs on this machine, the uptime (read only), and one line when there are issues.
 //   Issues:   the Machines page's Issues set narrowed to this machine (the tab label has the count and the problem mark).
