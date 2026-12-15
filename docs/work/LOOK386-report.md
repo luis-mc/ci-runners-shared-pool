@@ -16,3 +16,7 @@ The controller API already accepts remove of the controller machine (CRSP496, wi
 ## Plan
 - Console: MachineActions + MachineBulk allow Pause/Remove for the controller machine; Setup > Machines gets "Add this PC to the pool" when `/api/v1/this-pc` says can_add; Agent installers button removed; missing-installers notice on Setup > Machines and Add a machine; Settings > Updates "Open to see" becomes per system and CPU stored or missing.
 - Specs: machines, web-console, operations; change notes; next-version content + CHANGES.
+
+## Status: NOT READY (waits for owner approval of the two tests above)
+
+Code is done and tested (vitest on machines, setup machines, settings: all pass except the MachinesPage bottom-bar test; new `ControllerPc.test.tsx` 6 pass; tsc clean). The pre-push gate cannot pass while that test fails, so the code commit cannot be pushed. The full diff of `apps/` is in `docs/work/LOOK386-code-diff.md`; after approval: apply it (`git apply`), change the two tests, run the gate, push.
