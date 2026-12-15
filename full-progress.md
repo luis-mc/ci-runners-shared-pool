@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 15 Dec 2026, 10:25 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 15 Dec 2026, 10:30 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**2**</sub> | <sub>**191**</sub> | <sub>**5**</sub> | <sub>**37**</sub> |
+| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**191**</sub> | <sub>**4**</sub> | <sub>**37**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -18,18 +18,17 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-166
-  R166 fix :active, r166p0, 2026-12-15T09:06, 2026-12-15T10:30
-  R166 join :r166p1, 2026-12-15T10:30, 2026-12-15T10:35
+  R166 fix :done, r166p0, 2026-12-15T09:06, 2026-12-15T10:30
+  R166 join :active, r166p1, 2026-12-15T10:30, 2026-12-15T10:35
   R166 ci :r166p2, 2026-12-15T11:00, 2026-12-15T11:35
   R166 merge :r166p3, 2026-12-15T11:35, 2026-12-15T11:40
   R166 install :r166p4, 2026-12-15T11:40, 2026-12-15T11:55
   R166 Live :milestone, r166m, 2026-12-15T11:55, 0m
   section RELEASE-168
-  R168 fix :done, r168p0, 2026-12-15T09:14, 2026-12-15T10:15
-  R168 join :done, r168p1, 2026-12-15T10:15, 2026-12-15T10:20
-  R168 ci :active, r168p2, 2026-12-15T10:20, 2026-12-15T10:55
-  R168 merge :r168p3, 2026-12-15T10:55, 2026-12-15T11:00
-  R168 Live :milestone, r168m, 2026-12-15T11:00, 0m
+  R168 join :done, r168p0, 2026-12-15T10:15, 2026-12-15T10:30
+  R168 ci :r168p1, 2026-12-15T10:31, 2026-12-15T11:06
+  R168 merge :r168p2, 2026-12-15T11:06, 2026-12-15T11:10
+  R168 Live :milestone, r168m, 2026-12-15T11:10, 0m
 ```
 
 ### RELEASE-166 — Release: LOOK359 fix with LOOK361 (80s Terminal, compact Look)
@@ -43,8 +42,8 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Fix</sub> | <sub>09:06</sub> | <sub>10:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>10:30</sub> | <sub>10:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>09:06</sub> | <sub>10:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>10:30</sub> | <sub>10:35</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>11:00</sub> | <sub>11:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>11:35</sub> | <sub>11:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Install</sub> | <sub>11:40</sub> | <sub>11:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
@@ -65,14 +64,22 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**15 Dec ~11:00**</sub> | <sub>own run (not opened yet)</sub> | <sub>LOOK386 spec merge by cloud agent, then CI ~35 min</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**15 Dec ~11:10**</sub> | <sub>own run (not opened yet)</sub> | <sub>CI on #1046 started 10:31, ~35 min</sub> |
+
+**RELEASE-168 CI as of 10:30 UTC** · CI 4 workflows: 3 running, 1 queued
+
+| CI workflow | State | Started | Time | Run |
+|:--|:--|:-:|--:|:-:|
+| <sub>CI</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>10:30 UTC</sub> | <sub>—</sub> | <sub>[CI run 49519188599 · pull request on CRSP821-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49519188599 "CI run 49519188599 · pull request on CRSP821-integration")</sub> |
+| <sub>dev-standards</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>10:30 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[dev-standards run 49519188241 · pull request on CRSP821-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49519188241 "dev-standards run 49519188241 · pull request on CRSP821-integration")</sub> |
+| <sub>Package</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>10:30 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[Package run 49519188225 · pull request on CRSP821-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49519188225 "Package run 49519188225 · pull request on CRSP821-integration")</sub> |
+| <sub>website</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>10:30 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[website run 49519188409 · pull request on CRSP821-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49519188409 "website run 49519188409 · pull request on CRSP821-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Fix</sub> | <sub>09:14</sub> | <sub>10:15</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>10:15</sub> | <sub>10:20</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>10:20</sub> | <sub>10:55</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>10:55</sub> | <sub>11:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>10:15</sub> | <sub>10:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>10:31</sub> | <sub>11:06</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>11:06</sub> | <sub>11:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
