@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 15 Dec 2026, 00:11 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 15 Dec 2026, 00:12 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**5**</sub> | <sub>**186**</sub> | <sub>**5**</sub> | <sub>**43**</sub> |
+| <sub>**0**</sub> | <sub>**5**</sub> | <sub>**186**</sub> | <sub>**5**</sub> | <sub>**44**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -25,7 +25,7 @@ gantt
   R166 install :r166p4, 2026-12-15T03:30, 2026-12-15T03:50
   R166 Live :milestone, r166m, 2026-12-15T03:50, 0m
   section RELEASE-168
-  R168 agents :r168p0, 2026-12-15T00:12, 2026-12-15T01:40
+  R168 agents :active, r168p0, 2026-12-15T00:12, 2026-12-15T01:40
   R168 join :r168p1, 2026-12-15T01:40, 2026-12-15T01:45
   R168 ci :r168p2, 2026-12-15T01:45, 2026-12-15T02:20
   R168 merge :r168p3, 2026-12-15T02:20, 2026-12-15T02:25
@@ -69,7 +69,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>00:12</sub> | <sub>01:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>00:12</sub> | <sub>01:40</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>01:40</sub> | <sub>01:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>01:45</sub> | <sub>02:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>02:20</sub> | <sub>02:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
@@ -291,13 +291,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (50)
+## Shipped in the last 48 hours (51)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK387`</sub> | <sub>Setup machine page: no machine switch line</sub> | <sub>—</sub> | <sub>15 Dec 00:12</sub> |
 | <sub>`LOOK385`</sub> | <sub>Machine page in tabs</sub> | <sub>—</sub> | <sub>15 Dec 00:10</sub> |
 | <sub>`RES24`</sub> | <sub>Runner model spec plan from RES23 decisions</sub> | <sub>—</sub> | <sub>14 Dec 23:55</sub> |
 | <sub>`LOOK384`</sub> | <sub>Add runners: no Linux dead end</sub> | <sub>—</sub> | <sub>14 Dec 23:53</sub> |
@@ -351,7 +352,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1441)
+## All tasks by feature (1442)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -359,7 +360,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>4</sub> | <sub>131</sub> | <sub>655</sub> | <sub>847</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>5</sub> | <sub>54</sub> | <sub>316</sub> | <sub>385</sub> | <sub>84%</sub> |
+| <sub>look</sub> | <sub>5</sub> | <sub>54</sub> | <sub>317</sub> | <sub>386</sub> | <sub>84%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>1</sub> | <sub>113</sub> | <sub>121</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
