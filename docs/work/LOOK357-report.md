@@ -168,3 +168,7 @@ Needed changes, if the owner approves (each spec keeps what it checks):
 Still to do after approval: D605 (components.css four rules + parts-live-css.test.ts), D610 deletions (BusySlots, LoadMeters, StatsPane, RunningHere, old MachineBody default), docs (web-console, registry, caches specs, content.md, CHANGES.md, change notes), then the finish steps. The local port commit existed in a cloud container only and is lost when it ends; the next run redoes it (about 2 hours).
 
 Gate e2e in the cloud: link the installed browser (see agent-common.md "Cloud e2e gate recipe") and build `bin/crsp` first (`go tool task build`).
+
+## Fifth run (15 Dec 2026, 00:00 UTC)
+- Approvals now also include D676 (the 3 e2e specs: registry, runners-images-doctor, repositories-panes) and e2e specs that only mention `/pool/shared` in text or comments may move to the new addresses (named in the PR body).
+- Redo of the whole port from the plan above, steps 1-6, then the full gate with e2e. Each step is pushed after the gate passes. Anything else that fails and is not approved: report-only commit and stop (D629).
