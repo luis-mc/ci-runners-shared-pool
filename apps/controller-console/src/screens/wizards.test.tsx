@@ -78,7 +78,7 @@ function read(state: WizardState, name: string, canStop: boolean): WizardSnapsho
     job: { canStop, canPause: false },
     done: {
       text: (doneEl?.textContent ?? '').trim(),
-      counts: group.querySelectorAll('.ds-facts__row').length,
+      counts: group.querySelectorAll('.ds-facts__row, .ds-inline-facts__row').length,
     },
     waitLines: new Set([
       ...group.querySelectorAll('[data-wait]'),
@@ -203,7 +203,7 @@ const machineDriver: WizardDriver = {
     if (state === 'ready-to-review') return snap();
     await press('Get the command');
     if (state === 'running') {
-      await screen.findByText(/Run this command on the machine now/);
+      await screen.findByText(/Paste the command below and press Enter/);
       return snap();
     }
     await screen.findByText('The machine joined the pool.');
@@ -908,7 +908,7 @@ describe('wizard harness (UX-5, UX-30, UX-54, R5.19)', () => {
     await screen.findByRole('radio', { name: 'Linux' });
     await press('Next');
     await press('Get the command');
-    await screen.findByText(/Run this command on the machine now/);
+    await screen.findByText(/Paste the command below and press Enter/);
     fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
     await screen.findByText(/Stopped\. The join code is withdrawn/);
     expect(api.count('DELETE', '/api/v1/join-codes/j1')).toBe(1);

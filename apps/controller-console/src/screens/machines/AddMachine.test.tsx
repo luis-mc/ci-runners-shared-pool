@@ -4,7 +4,14 @@ import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TIMING } from '../../timing';
 import { MockApi, apiError, machine, renderApp, signedIn } from '../../testing/mock';
-import { downloadWords, progressOf, systemNote } from './AddMachine';
+import {
+  commandSteps,
+  downloadWords,
+  installerSteps,
+  progressOf,
+  stepsDone,
+  systemNote,
+} from './AddMachine';
 
 afterEach(cleanup);
 beforeEach(() => {
@@ -95,7 +102,13 @@ describe('Copy and wait', () => {
     expect(block.textContent).toContain('--join-code CODE-1');
     expect(screen.getAllByRole('button', { name: 'Copy' })).toHaveLength(1);
     expect(screen.getByText('Waiting for the agent')).toBeTruthy();
+    // LOOK379 (D668): three numbered steps above the command.
+    const steps = screen.getByRole('list', { name: 'What to do with the command' });
+    expect(within(steps).getAllByRole('listitem')).toHaveLength(3);
     await screen.findByText('The machine joined the pool.');
+    // LOOK379 (D668): Done shows the machine first, as plain facts.
+    expect(screen.getByText('Backends found')).toBeTruthy();
+    expect(screen.getByText('Backends found').closest('.ds-inline-facts')).toBeTruthy();
     expect(a.count('GET', '/api/v1/join-codes/j1')).toBeGreaterThanOrEqual(6);
   });
 
@@ -363,6 +376,21 @@ describe('Installer file', () => {
     await screen.findByText(/Could not make the installer\./);
     expect(screen.getByText(/Copy the command instead/)).toBeTruthy();
     expect(saved).toHaveLength(0);
+  });
+
+  it('numbers the steps of the command and of the installer per system (LOOK379, D668)', () => {
+    expect(commandSteps('linux')[0]).toMatch(/terminal as a user that may use sudo/);
+    expect(commandSteps('windows')[0]).toMatch(/PowerShell as administrator/);
+    expect(commandSteps('windows')[1]).not.toMatch(/sudo/);
+    expect(installerSteps('macos', 'f.command')).toHaveLength(4);
+    expect(installerSteps('linux', 'f.sh')[0]).toMatch(/Find the file f\.sh/);
+    expect(installerSteps('windows', 'f.cmd')[2]).toMatch(/double-click/);
+  });
+
+  it('counts the steps done the same for the bar and the list (LOOK379, D668)', () => {
+    expect(['waiting', 'connected', 'runners_ready', 'ready'].map((p) => stepsDone(p as never))).toEqual(
+      [0, 2, 3, 4],
+    );
   });
 
   it('words the steps per system', () => {
