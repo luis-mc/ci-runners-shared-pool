@@ -3,6 +3,7 @@
 // Mock data only: nothing is added to the pool.
 import type { Mock } from '../fixtures';
 import type { Schemas } from '../../snap/console/api/api';
+import { addRunnerDemo, type SizeName } from './runnerState';
 
 type Plan = Schemas['Plan'];
 type Step = Schemas['PlanStep'];
@@ -10,9 +11,15 @@ interface Body {
   os?: string;
   machine_id?: string;
   count?: number;
+  /** LOOK393: the size of the kept runners and the labels they carry (not in the contract yet). */
+  size?: string;
+  labels?: string[];
 }
 const STEP_MS = 1200;
-const made = new Map<string, { plan: Plan; started?: number; stopped?: boolean }>();
+const made = new Map<
+  string,
+  { plan: Plan; started?: number; stopped?: boolean; machineId: string; size: SizeName; labels: string[]; added: number }
+>();
 let seq = 0;
 
 function now(id: string): Plan | undefined {
@@ -26,6 +33,12 @@ function now(id: string): Plan | undefined {
     if (i === done && !rec.stopped) return { ...s, state: 'running', detail: `Registering runner ${i + 1} with GitHub` };
     return { ...s, state: 'planned' };
   });
+  // LOOK393: each runner joins the machine as its step is done, so every list counts it from then on.
+  const sure = Math.min(done, steps.length);
+  while (rec.added < sure) {
+    rec.added += 1;
+    addRunnerDemo(rec.machineId, rec.size, rec.labels);
+  }
   const finished = done >= steps.length;
   rec.plan = { ...rec.plan, state: finished ? 'done' : 'applying', steps };
   return rec.plan;
@@ -53,7 +66,14 @@ export function installRunnerPlans(mock: Mock): void {
           state: 'planned',
         })),
       };
-      made.set(id, { plan });
+      const size = c.body?.size;
+      made.set(id, {
+        plan,
+        machineId: c.body?.machine_id ?? '',
+        size: size === 'small' || size === 'large' ? size : 'medium',
+        labels: (c.body?.labels ?? []).filter((l) => l !== 'self-hosted'),
+        added: 0,
+      });
       return plan;
     })
     .on('POST', '/api/v1/runner-plans/:id/apply', (_c: unknown, p: Record<string, string>) => {

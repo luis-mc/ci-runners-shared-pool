@@ -5,7 +5,10 @@
 // installer question; the controller's built-in agent joins by itself (CRSP496).
 import { budgetTotals } from '../budgetWords';
 import { MachineJoined, saveContainers } from '../runnermodel/MachineJoined';
-import { MODEL_WORDS } from '../runnermodel/words';
+import { KEPT_WORDS, MODEL_WORDS, type SizeName } from '../runnermodel/words';
+import { KeptRunnersFields, useRunnerFit, type RunnerFit } from '../runners/KeptRunners';
+import { MadeRunners, type KeptMade } from '../runners/MadeRunners';
+import { makeKeptRunners } from '../runners/keptApi';
 import { ReadyDoor, needsEngine } from '../dependencies/ReadyDoor';
 import {
   CodeBlock,
@@ -338,6 +341,12 @@ export function AddMachineWizard({ onDone }: Props) {
   const [containers, setContainers] = useState(true);
   // D711: with No, Docker is optional and this tick says whether Get ready installs it anyway.
   const [dockerToo, setDockerToo] = useState(true);
+  // LOOK393 (D712): Windows and macOS machines get kept runners from Review: how many (about, until measured), their size, or none.
+  const [keptCount, setKeptCount] = useState(1);
+  const [keptSize, setKeptSize] = useState<SizeName>('medium');
+  const [keptNone, setKeptNone] = useState(false);
+  const keptTouched = useRef(false);
+  const [keptMade, setKeptMade] = useState<KeptMade | undefined>(undefined);
   // LOOK380 (D669): a cloud machine, the way that starts an EC2 instance in the owner's AWS account and keeps it.
   const [catalog, setCatalog] = useState<AwsCatalog | undefined>(undefined);
   const [region, setRegion] = useState('');
@@ -886,6 +895,11 @@ export function AddMachineWizard({ onDone }: Props) {
   /** The name the machine has in the pool: the scan's, or the one typed. */
   const nameOf = picked?.name || machineName.trim() || host.trim() || 'the machine';
   /** The agent has joined. A local machine goes on to Get ready (D706); This PC and the cloud end here. */
+  const keptOn = target === 'other' && (os === 'windows' || os === 'macos');
+  const keptFit = useRunnerFit(keptOn && step === 2 ? { estimateFor: nameOf } : undefined, os, keptSize);
+  useEffect(() => {
+    if (!keptTouched.current && keptFit?.known) setKeptCount(Math.max(1, keptFit.recommended.count));
+  }, [keptFit]);
   const afterJoin = (machineId: string | undefined) => {
     setJoinedId(machineId);
     if (target !== 'other') {
@@ -957,6 +971,37 @@ export function AddMachineWizard({ onDone }: Props) {
   const completeLocal = async () => {
     // D711: the answer of Review is saved once, when the machine has passed its check.
     if (joinedId) await saveContainers(client, joinedId, containers).catch(() => undefined);
+    // LOOK393 (D712): joining re-checks the asked number against the machine's real room, then makes the kept runners.
+    if (joinedId && keptOn && !keptNone && keptCount > 0) {
+      let fits: number | undefined;
+      try {
+        const ask = client as unknown as { GET: (path: string, init: unknown) => never };
+        const real = await unwrap<RunnerFit>(
+          ask.GET('/api/v1/machines/{machineId}/runner-fit', {
+            params: { path: { machineId: joinedId }, query: { os, kind: 'persistent', size: keptSize } },
+          }),
+        );
+        fits = real.known ? real.fits_more : undefined;
+      } catch {
+        fits = undefined;
+      }
+      const n = fits === undefined ? keptCount : Math.min(keptCount, fits);
+      let problem: string | undefined;
+      if (n > 0) {
+        try {
+          const p = await makeKeptRunners(
+            client,
+            { os, machineId: joinedId, count: n, size: keptSize },
+            async () => true,
+            () => undefined,
+          );
+          if (p && p.state !== 'done') problem = p.steps.find((x) => x.state === 'failed')?.error ?? 'A step failed.';
+        } catch (e) {
+          problem = e instanceof Error ? e.message : 'The controller did not answer.';
+        }
+      }
+      setKeptMade({ asked: keptCount, fits, size: keptSize, problem });
+    }
     await finish(
       {
         id: '',
@@ -1055,6 +1100,8 @@ export function AddMachineWizard({ onDone }: Props) {
     setCreated(undefined);
     setCommand(undefined);
     setMachine(undefined);
+    setKeptMade(undefined);
+    keptTouched.current = false;
     setProblem(undefined);
     setProgress('waiting');
     setHostChanged(false);
@@ -1557,8 +1604,9 @@ export function AddMachineWizard({ onDone }: Props) {
         containers={containers}
         dockerToo={dockerToo}
         ask={
-          os === 'macos' ? null : (
+          os === 'macos' && !keptOn ? null : (
             <Stack>
+              {os === 'macos' ? null : (
               <ChoiceField
                 label={MODEL_WORDS.containersQuestion}
                 help={os === 'windows' ? MODEL_WORDS.containersWslHelp : MODEL_WORDS.containersNoHelp}
@@ -1569,9 +1617,26 @@ export function AddMachineWizard({ onDone }: Props) {
                   { value: 'no', label: os === 'windows' ? MODEL_WORDS.containersWslNo : MODEL_WORDS.containersNo },
                 ]}
               />
-              {containers ? null : (
+              )}
+              {containers || os === 'macos' ? null : (
                 <CheckRow label={JW.dockerToo} checked={dockerToo} onChange={setDockerToo} />
               )}
+              {keptOn ? (
+                <KeptRunnersFields
+                  machine={nameOf}
+                  count={keptCount}
+                  onCount={(n) => {
+                    keptTouched.current = true;
+                    setKeptCount(n);
+                  }}
+                  size={keptSize}
+                  onSize={setKeptSize}
+                  fit={keptFit}
+                  label={KEPT_WORDS.countReviewAbout}
+                  about
+                  none={{ value: keptNone, onChange: setKeptNone }}
+                />
+              ) : null}
             </Stack>
           )
         }
@@ -1858,6 +1923,9 @@ export function AddMachineWizard({ onDone }: Props) {
               machineId={machine.id}
             />
           ) : null}
+          {machine && keptMade ? (
+            <MadeRunners machineId={machine.id} machineName={machine.name} made={keptMade} />
+          ) : null}
         </Stack>
       );
   }
@@ -2053,30 +2121,13 @@ export function AddMachineWizard({ onDone }: Props) {
       {...(onDone
         ? {}
         : {
+            // LOOK393 (D712): Done keeps Open the machine and drops Set up runners: kept runners were made at Review or are added on the
+            // machine's Runners tab.
             ...(machine
-              ? {
-                  // LOOK369: the next job is the machine's runners; the Add runners flow opens on this machine.
-                  // D88/D89: a Linux machine has no runners to add, so its one next step is the machine itself.
-                  doneSecondary:
-                    machine.os === 'linux'
-                      ? { label: JW.addAnother, onPress: startAgain }
-                      : {
-                          label: JW.openMachine,
-                          onPress: () => {
-                            void navigate(`/pool/machines/${machine.id}`);
-                          },
-                        },
-                }
+              ? { doneSecondary: { label: JW.addAnother, onPress: startAgain } }
               : {}),
-            donePrimary: machine && machine.os === 'linux'
+            donePrimary: machine
               ? { label: JW.openMachine, onPress: () => void navigate(`/pool/machines/${machine.id}`) }
-              : machine
-              ? {
-                  label: 'Set up runners',
-                  onPress: () => {
-                    void navigate(`/pool/runners/add?machine=${encodeURIComponent(machine.id)}`);
-                  },
-                }
               : {
                   label: 'Open Machines',
                   onPress: () => void navigate('/pool/machines'),

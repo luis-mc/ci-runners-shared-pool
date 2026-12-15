@@ -106,14 +106,24 @@ export const repoPath = (fullName: string) => `/pool/repositories/${fullName}`;
 /** The address of a repository's page, at its needs pane. */
 export const needsPath = (fullName: string) => `/pool/repositories/${fullName}#needs`;
 
-/** The address of the Add runners wizard with what the need asks for filled in as first values. */
+/**
+ * LOOK393 (owner D715): the address a missing-runner link opens. Runners are made on a machine's Runners tab, so a need that names
+ * the machine the controller picked opens that tab with the Add form open and filled (count, size, labels from the link). A need
+ * with no machine opens the old address, which finds a machine of that system, or offers Add a machine for it.
+ */
 export function addRunnerPath(a: NonNullable<RepositoryNeed['add_runner']>): string {
-  const q = new URLSearchParams({ os: a.os });
-  if (a.machine_id) q.set('machine', a.machine_id);
+  const q = new URLSearchParams();
+  const size = (a as { size?: string }).size;
+  if (a.machine_id) {
+    q.set('tab', 'runners');
+    q.set('add', '1');
+  } else q.set('os', a.os);
   q.set('count', String(Math.max(1, a.count)));
+  if (size) q.set('size', size);
   if (a.labels.length > 0) q.set('labels', a.labels.join(','));
-  if (a.kind) q.set('kind', a.kind);
-  return `/pool/runners/add?${q.toString()}`;
+  return a.machine_id
+    ? `/pool/machines/${encodeURIComponent(a.machine_id)}?${q.toString()}`
+    : `/pool/runners/add?${q.toString()}`;
 }
 
 /** The repair wizard for one repository, coming back to its needs pane. */

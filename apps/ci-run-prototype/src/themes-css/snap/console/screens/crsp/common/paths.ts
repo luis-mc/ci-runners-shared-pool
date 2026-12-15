@@ -50,7 +50,6 @@ export const REPOSITORY_ADD_PATH = `${REPOSITORIES_PATH}/add`;
 export const REPOSITORY_CHANGE_PATH = `${REPOSITORIES_PATH}/change`;
 export const REPOSITORY_TURN_ON_PATH = `${REPOSITORIES_PATH}/turn-on`;
 export const MACHINE_ADD_PATH = `${MACHINES_PATH}/add`;
-export const RUNNER_ADD_PATH = `${RUNNERS_PATH}/add`;
 
 /** Adds `?name=value` pairs (empty values left out) to a path. */
 export function withQuery(

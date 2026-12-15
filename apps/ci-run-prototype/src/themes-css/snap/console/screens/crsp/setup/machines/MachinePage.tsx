@@ -9,7 +9,7 @@
 // Only the head stays above the tabs on every tab. The tab is in the address (`?tab=`, Overview when it is
 // missing), so a link opens a tab. The field state lives in the machine body, so switching a tab loses nothing. LOOK368:
 // "Jobs on this machine" follows the facts; the runners list is for a machine that keeps runners.
-import { LinkButton, Pane, Tabs, Text, TextLink } from '@snap/ui';
+import { Tabs, Text, TextLink } from '@snap/ui';
 import type { ReactNode } from 'react';
 import { useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { MachineDetail, type MachineParts } from '../../../machines/Machines';
@@ -21,8 +21,8 @@ import { usePageCrumbs } from '../../common/crumbs';
 import { MACHINES_PATH, REPOSITORIES_PATH } from '../../common/links';
 import { MACHINE_TABS, machineTabPath, type MachineTab } from '../../common/paths';
 import { MachineHead } from '../../../pool/machine/MachineHead';
-import { MachineJobsPane, keepsRunners, useJobsModel } from '../../../runnermodel/MachineJobsPane';
-import { MACHINE_TAB_WORDS as W, SYSTEM_WORD, type System } from '../../../runnermodel/words';
+import { MachineJobsPane } from '../../../runnermodel/MachineJobsPane';
+import { MACHINE_TAB_WORDS as W } from '../../../runnermodel/words';
 import { MachineEvents } from './MachineEvents';
 
 const TAB_LABEL: Record<MachineTab, string> = {
@@ -59,9 +59,6 @@ export function MachinePage() {
 function MachineTabs({ id, p }: { id: string; p: MachineParts }) {
   const tab = useMachineTab();
   const [, setQuery] = useSearchParams();
-  // LOOK368 (D89): Linux jobs need no runner objects, so a machine that keeps no runner has no runners list.
-  const model = useJobsModel(id).result;
-  const listRunners = model.state !== 'ready' || keepsRunners(model.data);
   // LOOK388 (owner D688): the issues of this machine are the Machines page's Issues set narrowed to it, and the tab label is
   // the label of every Issues tab (the word, the count when there is one, the problem mark).
   const { own } = useMachineOwn(p.m);
@@ -119,26 +116,8 @@ function MachineTabs({ id, p }: { id: string; p: MachineParts }) {
           emptyText={W.issuesEmpty(p.m.name)}
         />
       ) : null}
-      {tab === 'runners' ? (
-        listRunners ? (
-          p.runners
-        ) : (
-          <Pane title={W.runners}>
-            <Text>
-              <b>{W.noRunnersTitle}</b>
-            </Text>
-            <Text>{W.noRunnersLinux}</Text>
-            {p.m.os === 'windows' || p.m.os === 'macos' ? (
-              <>
-                <Text>{W.noRunnersKept(SYSTEM_WORD[p.m.os as System])}</Text>
-                <LinkButton to={`/pool/runners/add?machine=${p.m.id}&os=${p.m.os}`}>
-                  {W.addRunners}
-                </LinkButton>
-              </>
-            ) : null}
-          </Pane>
-        )
-      ) : null}
+      {/* LOOK393 (D712): runners are made here: the list, Change size and Remove on a row, the Add form; Linux: a line, no form. */}
+      {tab === 'runners' ? p.runners : null}
       {tab === 'settings' ? (
         <>
           {p.settings}

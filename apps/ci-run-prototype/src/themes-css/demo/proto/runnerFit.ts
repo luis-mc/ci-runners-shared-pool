@@ -2,7 +2,8 @@
 // machine's own numbers: what its budget allows, what its runners already hold, what one more runner of the size needs.
 //
 // Review switch (Add runners page): `?fit=room|tight|full|measuring|unknown` forces that case for every machine.
-import { MACHINES } from '../../../fleet';
+import { MACHINES, type MachineDef } from '../../../fleet';
+import { hardwareOf } from './added';
 import type { Mock } from '../fixtures';
 
 type Q = URLSearchParams;
@@ -55,6 +56,8 @@ const recommend = (room: number, busiest: number | undefined): Fit['recommended'
         reason_code: 'busiest_week',
       };
 
+type Host = Pick<MachineDef, 'cores' | 'memoryGb' | 'cpuBudget' | 'memoryBudget' | 'os' | 'runners'>;
+
 function compute(
   id: string,
   os: string,
@@ -63,6 +66,10 @@ function compute(
 ): Fit | undefined {
   const m = MACHINES.find((x) => x.id === id);
   if (!m) return undefined;
+  return computeFor(m, os, size, forced);
+}
+
+function computeFor(m: Host, os: string, size: string, forced: string | null): Fit {
   const need = NEED[size] ?? NEED.medium!;
   // Kept runners only: a Linux job in a fresh container holds nothing while it waits (D89).
   const mine = m.runners.filter((r) => r.backend !== 'container').length;
@@ -134,7 +141,25 @@ function compute(
   } as Fit;
 }
 
+/** LOOK393 (D712): the room a machine that has not joined yet is likely to have, from what the scan saw; only an estimate. */
+export function estimateFor(name: string, os: string, size: string): Fit {
+  const hw = hardwareOf(name);
+  const host: Host = {
+    os: os as MachineDef['os'],
+    cores: hw.cores,
+    memoryGb: hw.gb,
+    cpuBudget: 60,
+    memoryBudget: 85,
+    runners: [],
+  };
+  const f = computeFor(host, os, size, null);
+  return { ...f, basis: 'measuring', recommended: recommend(f.fits_more, undefined) };
+}
+
 export function installRunnerFit(mock: Mock): void {
+  mock.on('GET', '/api/v1/runner-fit-estimate', (c: { query: Q }) =>
+    estimateFor(c.query.get('name') ?? '', c.query.get('os') ?? 'windows', c.query.get('size') ?? 'medium'),
+  );
   mock.on(
     'GET',
     '/api/v1/machines/:id/runner-fit',

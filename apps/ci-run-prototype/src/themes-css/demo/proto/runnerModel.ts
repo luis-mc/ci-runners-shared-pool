@@ -31,6 +31,7 @@ import {
 import { apiRepository } from './repos';
 import { joinCodeOf } from './core';
 import { addKept, saveVar, turnOn } from './world';
+import { sizeOfRunner } from './runnerState';
 
 type Q = URLSearchParams;
 type P = Record<string, string>;
@@ -93,7 +94,8 @@ function keptCount(m: MachineDef): number {
 function systemsOf(m: MachineDef) {
   const docker = hasDocker(m);
   const kept = keptCount(m);
-  const size = OVER[m.id]?.kept ?? 'medium';
+  const first = m.runners.find((r) => r.backend !== 'container');
+  const size = first ? sizeOfRunner(first.name, OVER[m.id]?.kept ?? 'medium') : (OVER[m.id]?.kept ?? 'medium');
   const containersOn = linuxContainers.get(m.id) ?? !addedKept.has(m.id);
   const out: {
     os: System;
@@ -505,12 +507,50 @@ export function installRunnerModel(mock: Mock): void {
     })
     .on('GET', '/api/v1/repositories/:id/needs', (_c: unknown, p: P) => {
       const full = repoOfId(Number(p.id));
+      // LOOK393 (D715): one repository's signing job asks for a Windows runner with the label `signing`, which no runner has
+      // yet. The need names the machine the controller picks (the first Windows machine with room, GameRoomPC) and carries
+      // the count, size and labels, so its link opens that machine's Runners tab with the Add form filled. Once a runner
+      // with the label exists, the need is ready.
+      const served = MACHINES.flatMap((m) => m.runners).filter((r) => r.labels.includes('signing')).map((r) => r.name);
+      const signing =
+        full === 'luis-mc/padevia'
+          ? [
+              {
+                id: 'sign-windows',
+                status: served.length > 0 ? 'ready' : 'needs_runner',
+                os: 'windows',
+                arch: 'x64',
+                size: 'small',
+                container: false,
+                hosted: false,
+                labels: ['self-hosted', 'windows', 'x64', 'signing'],
+                served_by: served,
+                ...(served.length > 0 ? {} : { problem: 'No Windows runner has the label signing, which the Sign installer job asks for.' }),
+                action: served.length > 0 ? 'none' : 'add_runner',
+                ...(served.length > 0
+                  ? {}
+                  : {
+                      add_runner: {
+                        os: 'windows',
+                        machine_id: 'gameroompc',
+                        machine_name: 'GameRoomPC',
+                        count: 1,
+                        labels: ['windows', 'x64', 'signing'],
+                        kind: 'persistent',
+                        // Not in the contract types yet (LOOK393): the size the job asks for, which the Add form is filled with.
+                        size: 'small',
+                      },
+                    }),
+                jobs: [{ workflow: '.github/workflows/release.yml', job: 'Sign installer', line: 23 }],
+              },
+            ]
+          : [];
       return {
         repository_id: Number(p.id),
         full_name: full ?? 'octo/app',
-        status: 'ready',
+        status: signing.some((n) => n.status !== 'ready') ? 'needs_runner' : 'ready',
         scanned_at: '2026-11-14T09:00:00Z',
-        items: [],
+        items: signing,
       };
     })
     // LOOK388: the repository page's Rollout reads the trial; the demo pool has no trial running (mode off).

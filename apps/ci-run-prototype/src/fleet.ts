@@ -158,19 +158,31 @@ export const MACHINES: readonly MachineDef[] = [
     cpuBudget: 60,
     backendText: 'Docker containers',
     labels: ['linux', 'x64'],
-    runners: [1, 2, 3, 4, 5, 6].map((n) =>
+    runners: [
+      ...[1, 2, 3, 4, 5, 6].map((n) =>
+        rn(
+          'linuxsrv',
+          'docker',
+          n,
+          1298240200 + n,
+          'container',
+          n === 6 ? ['linux', 'x64', 'gpu'] : ['linux', 'x64'],
+          n === 6
+            ? 'Docker container with the NVIDIA runtime, cleaned before each job'
+            : 'Docker container, cleaned before each job',
+        ),
+      ),
+      // LOOK393 (D717): a repository that keeps caches between jobs has one kept Linux runner; crsp places it itself.
       rn(
         'linuxsrv',
-        'docker',
-        n,
-        1298240200 + n,
-        'container',
-        n === 6 ? ['linux', 'x64', 'gpu'] : ['linux', 'x64'],
-        n === 6
-          ? 'Docker container with the NVIDIA runtime, cleaned before each job'
-          : 'Docker container, cleaned before each job',
+        'cache',
+        7,
+        1298240260,
+        'host',
+        ['linux', 'x64', 'keep-caches'],
+        'systemd service; kept for repositories that keep caches between jobs',
       ),
-    ),
+    ],
     base: { memory: 12, cpu: 6 },
     perJob: { memory: 10, cpu: 9 },
     phase: 2.1,

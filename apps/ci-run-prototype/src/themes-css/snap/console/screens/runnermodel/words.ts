@@ -386,11 +386,6 @@ export const MACHINE_TAB_WORDS = {
   actions: 'Actions',
   issuesEmpty: (name: string) => `Nothing on ${name} needs a look.`,
   issuesLine: (n: number) => (n === 1 ? '1 issue needs a look' : `${n} issues need a look`),
-  noRunnersTitle: 'This machine keeps no runners',
-  noRunnersLinux:
-    'Linux jobs run here in a fresh container each, so they need no runners.',
-  noRunnersKept: (system: string) =>
-    `${system} jobs run on kept runners. Add them with Add runners.`,
   addRunners: 'Add runners',
   eventsTitle: 'Events on this machine',
   eventsEmpty:
@@ -404,4 +399,64 @@ export const MACHINE_TAB_WORDS = {
   eventsCaption: (name: string) => `Events on ${name}`,
   diskSpaceTitle: 'Disk space',
   wslTitle: 'WSL memory cap',
+} as const;
+
+/**
+ * LOOK393 (owner D712 to D717): the words of runners made from the machine. One part draws the Kept runners fields on Add a
+ * machine's Review and on the machine's Runners tab. They go in content.md, "Runners from the machine words".
+ */
+export const KEPT_WORDS = {
+  // The fields, one part on both pages
+  countAdd: 'Runners to add',
+  countReview: 'Kept runners',
+  countReviewAbout: 'Kept runners (about)',
+  countHelp: 'Each kept runner runs one job at a time.',
+  none: 'None for now',
+  noneHelp: 'The machine joins with no kept runner. Add them later on its Runners tab.',
+  aboutHelp: 'About means an estimate from what the scan found. Joining checks the real room on the machine.',
+  // The Add form of the Runners tab
+  addTitle: 'Add runners',
+  add: (n: number) => `Add ${n} kept ${n === 1 ? 'runner' : 'runners'}`,
+  adding: 'Adding',
+  addingProgress: (done: number, total: number) => `Adding runner ${Math.min(done + 1, total)} of ${total}`,
+  added: (n: number, machine: string) => `${n} kept ${n === 1 ? 'runner' : 'runners'} added to ${machine}.`,
+  addFailed: (why: string) => `Could not add the runners. ${why}`,
+  zero: 'Add at least 1 runner.',
+  filled: 'The link filled in the number, the size and the labels. Change them if you like, then press Add.',
+  labelsNote: (labels: string) => `Labels: ${labels}.`,
+  // Linux machines (D712, D717)
+  linuxFresh: (n: number) => `Linux jobs run in a fresh container each time, up to ${n} at once.`,
+  linuxFreshPlain: 'Linux jobs run in a fresh container each time.',
+  linuxKept: 'Repositories that keep caches use the runner below for their Linux jobs. crsp placed it itself, so it has no Add or Remove.',
+  linuxNoDocker: 'Linux jobs on this machine run on the runners below, which crsp placed itself. They have no Add or Remove.',
+  forKeepCaches: 'For Keep caches',
+  placed: 'Placed by crsp',
+  placedHeader: 'Action',
+  noRunnersYet: (system: string) => `No kept ${system} runner yet. Add some below.`,
+  // Change size (D716)
+  changeSize: 'Change size',
+  sizeTitle: (name: string) => `Change the size of ${name}`,
+  sizeHelp: 'crsp drains the runner, then makes it again at the new size. A running job finishes first.',
+  save: 'Save',
+  saving: 'Saving',
+  cancel: 'Cancel',
+  changingSize: 'Its size is changing.',
+  sizeSame: 'It already has this size.',
+  resizing: (size: string) =>
+    `Draining, then recycled at ${size.charAt(0).toUpperCase()}${size.slice(1)}; a running job finishes first`,
+  remove: 'Remove',
+  removing: 'It is being removed.',
+  // Add a machine: Review and Done (D712)
+  reviewLine: (n: number, size: string, about: boolean) =>
+    `${about ? 'About ' : ''}${n} kept ${n === 1 ? 'runner' : 'runners'}, size ${size}`,
+  making: (name: string) => `Making the kept runners on ${name}.`,
+  madeTitle: 'Kept runners',
+  made: (n: number, name: string) => `${n} kept ${n === 1 ? 'runner' : 'runners'} made on ${name}.`,
+  fewer: (asked: number, fits: number, name: string, size: string) =>
+    `${asked} asked, ${fits} fits: ${name} has room for ${fits} more ${size} ${fits === 1 ? 'runner' : 'runners'}. Make room, then add the rest on its Runners tab.`,
+  noneMade: (name: string) => `No kept runner was made on ${name}. Add them on its Runners tab.`,
+  // Links that used to open Add runners (D715)
+  noMachineFor: (system: string) => `No machine runs ${system} jobs yet. Add one, and its runners come with it.`,
+  addMachineFor: (system: string) => `Add a machine for ${system} jobs`,
+  placingTitle: 'Finding the machine',
 } as const;

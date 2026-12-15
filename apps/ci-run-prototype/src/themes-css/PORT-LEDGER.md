@@ -241,3 +241,14 @@ Mock: `demo/proto/scan.ts` (7.5 s scan, 254 addresses; switches `?scan=on|off|em
 | Settings, Scan the local network | `/settings/scan-network` | Ignored machines with Remove | `ScanNetwork.tsx` | same ignored endpoints |
 
 Mock: `demo/proto/join.ts` and `demo/proto/scan.ts`. Switches: `?scan=remote` (a controller that cannot see the LAN, Raspberry Pi 5 scans), `?scan=remote-none` (no pool machine on the network), `?check=fail` (the first real job fails, retry passes), `?check=reset`. The QR code is a placeholder pane: the prototype has no QR encoder and none was added.
+
+## LOOK393: runners are made from the machine (D712 to D717)
+
+| Screen | Address | What it holds | Console part | Demo API |
+|---|---|---|---|---|
+| Add a machine, Review and Done | `/pool/machines/add` | Windows and macOS: Kept runners (about), Size, None for now; Done lists the runners made and "{n} asked, {m} fits" | `KeptRunners.tsx`, `MadeRunners.tsx`, `keptApi.ts`, `AddMachine.tsx` | `GET /api/v1/runner-fit-estimate`, `GET /machines/{id}/runner-fit`, `POST /runner-plans` (size, labels) and `apply` add runners to the world |
+| Machine, Runners tab | `/pool/machines/{id}?tab=runners` (`&add=1&count=&size=&labels=`) | Table with Change size and Remove, the Add form, Linux line, read-only Keep caches rows | `MachineRunners.tsx`, `AddRunnersInline.tsx` | `POST /api/v1/runners/{id}/size`, runner `resize` while it drains |
+| Setup > Runners | `/pool/runners` | Read-only fleet list, filters State, System, Machine, Size, search, Pause and Resume of ticked rows | `Runners.tsx`, `RunnerBulk.tsx` | `POST /api/v1/runners/{id}/pause|resume` |
+| Old Add runners address | `/pool/runners/add` | Redirects to the machine's Runners tab, else Setup > Machines, else offers Add a machine for the system | `AddRunnersRedirect.tsx` | none |
+
+Demo overlay: `demo/proto/runnerState.ts` holds paused runners, sizes, pending size changes and the runners added in the session. The repository `luis-mc/padevia` needs a Windows runner with the label signing until one is added.

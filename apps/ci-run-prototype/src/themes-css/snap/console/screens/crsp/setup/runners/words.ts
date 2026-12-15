@@ -6,11 +6,26 @@ export const RUNNER_WORDS = {
   keepName: 'Keep downloaded dependencies',
   keepScope: 'Pool default',
   keepDefault: 'Yes',
-  addRunners: 'Add runners',
   tabs: 'Runners sections',
   issuesTitle: 'Runner setup issues',
   issuesEmpty: 'No runner has a setup issue.',
-  tickHint: 'Tick runners to pause, resume or remove them.',
+  tickHint: 'Tick runners to pause or resume them.',
+  // LOOK393 (D713): the fleet list is read only; runners are made and removed on the machine page.
+  searchLabel: 'Search runners',
+  searchPlaceholder: 'Name or label',
+  empty: 'No runners yet. Windows and macOS machines get runners from their machine page. Linux jobs need none.',
+  openMachines: 'Open Machines',
+  noMatch: (n: number) =>
+    `${n} runners are hidden by the search and the filters. Clear them to see all.`,
+  clear: 'Clear search and filters',
+  selectAll: (n: number) => `Select all ${n}`,
+  clearTicks: 'Clear',
+  pause: 'Pause',
+  resume: 'Resume',
+  pauseN: (n: number) => `Pause ${n} ${n === 1 ? 'runner' : 'runners'}`,
+  resumeN: (n: number) => `Resume ${n} ${n === 1 ? 'runner' : 'runners'}`,
+  noPause: 'None of the ticked runners can be paused.',
+  noResume: 'None of the ticked runners is paused.',
 } as const;
 
 // LOOK363 (owner D626): the words of the Remove a runner wizard.

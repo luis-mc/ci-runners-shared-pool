@@ -18,6 +18,12 @@ export const addedKept = new Set<string>();
 const slug = (name: string): string => `added-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 export const addedIdOf = slug;
 
+/** LOOK393: the cores and memory the demo gives a machine of this name (the scan's text), for the room estimate before it joins. */
+export const hardwareOf = (name: string): { cores: number; gb: number } => {
+  const hw = HARDWARE[name];
+  return { cores: hw?.cores ?? 4, gb: hw?.gb ?? 8 };
+};
+
 /** Makes the machine (once per name) and returns its id. */
 export function addMachineDemo(name: string, os: OsName, arch: 'amd64' | 'arm64' = 'amd64'): string {
   const id = slug(name);

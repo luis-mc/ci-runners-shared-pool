@@ -17,6 +17,7 @@ import { useClient } from '../../api/api';
 import { useLoad } from '../../api/hooks';
 import { Load } from '../common';
 import { modelGet, type MachineJobsModel } from './api';
+import { machineTabPath } from '../crsp/common/paths';
 import { HOW_LINE, HOW_LINE_NO_DOCKER, MODEL_WORDS } from './words';
 
 export const jobsModelPath = (machineId: string) =>
@@ -58,7 +59,7 @@ export function SystemRows({ m }: { m: MachineJobsModel }) {
             }
             actions={
               none ? (
-                <LinkButton to={`/pool/runners/add?machine=${m.machine_id}&os=${s.os}`}>
+                <LinkButton to={`${machineTabPath(m.machine_id, 'runners')}&add=1`}>
                   {MODEL_WORDS.addRunners}
                 </LinkButton>
               ) : undefined

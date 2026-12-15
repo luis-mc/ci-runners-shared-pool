@@ -30,6 +30,7 @@ import { isoOf } from './clock';
 import { DISK_FILLING } from './uptime';
 import { backendsOf } from './backends';
 import { flowOf } from './flow';
+import { isPaused, resizeOf, sizeOfRunner } from './runnerState';
 
 export type Schemas = components['schemas'];
 type Loose<T> = { [K in keyof T]: T[K] | undefined };
@@ -418,6 +419,12 @@ const SIZE_CLASS: Record<string, Schemas['Runner']['size_class']> = {
   native: 'medium',
 };
 
+/** The size a kept runner of this backend starts at (the sizes the runner model has: small, medium, large). */
+function baseSize(backend: string): 'small' | 'medium' | 'large' {
+  const s = SIZE_CLASS[backend];
+  return s === 'small' || s === 'large' ? s : 'medium';
+}
+
 export function machineLoad(m: MachineDef, t: number): Schemas['Load'] {
   const l = machineLoadAt(m, t);
   const off = machineStateAt(m, t) === 'offline';
@@ -515,10 +522,14 @@ export function apiRunner(r: RunnerDef, t: number): Schemas['Runner'] {
       ? 'offline'
       : st === 'draining' && !cur
         ? 'draining'
-        : cur
-          ? 'busy'
-          : 'idle';
-  return exact<Schemas['Runner']>({
+        : isPaused(r.name)
+          ? 'paused'
+          : cur
+            ? 'busy'
+            : 'idle';
+  // LOOK393 (D716): a size change drains the runner and recycles it at the new size; the row says so meanwhile.
+  const resize = resizeOf(r.name);
+  const out = exact<Schemas['Runner']>({
     id: runnerApiName(r),
     name: runnerApiName(r),
     machine_id: r.machineId,
@@ -534,11 +545,12 @@ export function apiRunner(r: RunnerDef, t: number): Schemas['Runner'] {
     state,
     managed: true,
     keeps_state: r.backend === 'host' || r.backend === 'native',
-    size_class: SIZE_CLASS[r.backend],
+    size_class: sizeOfRunner(r.name, baseSize(r.backend)),
     github_runner_id: Number(/-r(\d+)$/.exec(r.name)?.[1] ?? 0) || undefined,
     current_job: cur ? apiJob(cur) : undefined,
     created_at: isoOf(-86400 * 30),
   });
+  return resize ? ({ ...out, resize: { to: resize } } as Schemas['Runner']) : out;
 }
 
 export const allRunners = (t: number): Schemas['Runner'][] =>

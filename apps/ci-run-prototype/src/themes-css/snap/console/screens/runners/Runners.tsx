@@ -20,9 +20,14 @@ import {
   type StatusKind,
   ActionBar,
   type RowPress,
+  type RowActionSpec,
+  LinkButton,
+  Text,
 } from '@snap/ui';
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { KEPT_WORDS as K } from '../runnermodel/words';
+import { useRunnerBulk } from './RunnerBulk';
 import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad, useQuestion } from '../../api/hooks';
 import { useSession } from '../../auth/session';
@@ -31,8 +36,8 @@ import { Ask, Load } from '../common';
 import { needsYes } from '../repositories/plans';
 import { OS_WORD, engineCause, oneStop } from './kinds';
 import { useMachines } from '../../api/machines';
-import { MachineLink, RUNNER_ADD_PATH, runnerPath } from '../crsp/common/links';
-import { RUNNERS_ISSUES_PATH, RUNNERS_PATH } from '../crsp/common/paths';
+import { MachineLink, runnerPath } from '../crsp/common/links';
+import { MACHINES_PATH, RUNNERS_ISSUES_PATH, RUNNERS_PATH } from '../crsp/common/paths';
 import { FRAME_WORDS } from '../crsp/common/listParts';
 import { PageTabs, issuesLabel, usePageTab, type PageTab } from '../crsp/common/pageTabs';
 import { RUNNER_WORDS as W } from '../crsp/setup/runners/words';
@@ -97,6 +102,16 @@ export function runnerStatus(r: Runner): { kind: StatusKind; word: string } {
   }
 }
 
+/** LOOK393 (D716): the size a runner is being changed to, which the controller puts on the runner while it drains. */
+export function resizeOf(r: Runner): string | undefined {
+  return (r as { resize?: { to: string } }).resize?.to;
+}
+
+/** LOOK393 (D717): a kept Linux runner placed by crsp for repositories that keep caches: read only, no Add or Remove. */
+export function forKeepCaches(r: Pick<Runner, 'os' | 'isolation'>): boolean {
+  return r.os === 'linux' && r.isolation === 'persistent';
+}
+
 /** D32: the runners of each machine together, machines in name order. */
 export function groupByMachine<T extends Pick<Runner, 'machine_id' | 'machine_name'>>(
   rows: readonly T[],
@@ -142,7 +157,7 @@ export function failedWords(n: number, again = 0): string {
 }
 
 const LEAVING_POLL_MS = 3000;
-const FILTER_IDS = ['machine', 'state'] as const;
+const FILTER_IDS = ['machine', 'state', 'system', 'size'] as const;
 
 /** CRSP767, LOOK327: the state chips of the list are the management states: online, offline, paused. */
 export const STATE_CHIPS = ['online', 'offline', 'paused'] as const;
@@ -216,7 +231,13 @@ const RUNNER_LIST_COLUMNS: Column<Runner>[] = [
     header: 'Status',
     cell: (r) => {
       const st = runnerStatus(r);
-      return <Status kind={st.kind} word={st.word} />;
+      const to = resizeOf(r);
+      return (
+        <>
+          <Status kind={st.kind} word={st.word} />
+          {to ? <Text tone="muted">{K.resizing(to)}</Text> : null}
+        </>
+      );
     },
     sort: (r) => r.state,
     line: 1,
@@ -225,7 +246,12 @@ const RUNNER_LIST_COLUMNS: Column<Runner>[] = [
     id: 'name',
     header: 'Runner',
     grow: 2,
-    cell: (r) => <TextLink to={runnerPath(r.id)}>{r.name}</TextLink>,
+    cell: (r) => (
+      <>
+        <TextLink to={runnerPath(r.id)}>{r.name}</TextLink>
+        {forKeepCaches(r) ? <Tag>{K.forKeepCaches}</Tag> : null}
+      </>
+    ),
     // A long name is cut in the phone row; the hover text reads it whole (UX-72).
     title: (r) => r.name,
     sort: (r) => r.name,
@@ -235,7 +261,8 @@ const RUNNER_LIST_COLUMNS: Column<Runner>[] = [
     id: 'machine',
     header: 'Machine',
     grow: 1,
-    cell: (r) => <MachineLink id={r.machine_id} name={r.machine_name} />,
+    // LOOK393 (D713): the fleet list links each machine to its Runners tab, where runners are made and removed.
+    cell: (r) => <MachineLink id={r.machine_id} name={r.machine_name} tab="runners" />,
     sort: (r) => r.machine_name,
     line: 2,
   },
@@ -262,18 +289,31 @@ const RUNNER_LIST_COLUMNS: Column<Runner>[] = [
 export function RunnerListTable({
   rows,
   caption = 'Every runner of the pool',
+  selection,
+  action,
+  hideMachine = false,
 }: {
   rows: readonly Runner[];
   caption?: string;
+  /** LOOK393 (D714): ticks on the rows; the fleet list pauses and resumes the ticked ones. */
+  selection?: { picked: ReadonlySet<string>; toggle: (id: string) => void } | undefined;
+  /** LOOK393 (D716): the row action (the machine's Runners tab: Change size, then Remove). */
+  action?: RowActionSpec<Runner> | undefined;
+  /** The machine's own tab: every row is on this machine, so the Machine column is left out. */
+  hideMachine?: boolean;
 }) {
   return (
     <Table
       caption={caption}
-      columns={RUNNER_LIST_COLUMNS}
+      columns={hideMachine ? RUNNER_LIST_COLUMNS.filter((c) => c.id !== 'machine') : RUNNER_LIST_COLUMNS}
       rows={[...rows]}
       rowKey={(r) => r.id}
       rowLabel={(r) => `${r.name} on ${r.machine_name}`}
       fold="lines"
+      {...(selection
+        ? { selected: selection.picked, onToggle: selection.toggle, toggleLabel: (r: Runner) => `Tick ${r.name}` }
+        : {})}
+      {...(action ? { action } : {})}
     />
   );
 }
@@ -319,6 +359,9 @@ export function RunnersList() {
     setFvState((old) => ({ ...old, [id]: value }));
   const machineId = fv.machine ?? '';
   const stateChip = fv.state ?? '';
+  const systemId = fv.system ?? '';
+  const sizeId = fv.size ?? '';
+  const [q, setQ] = useState('');
   // The runners the open Remove question is about (CRSP712).
   const [removeIds, setRemoveIds] = useState<string[]>([]);
   const admin = session.can('admin');
@@ -345,6 +388,9 @@ export function RunnersList() {
       reload();
     },
   );
+
+  // LOOK393 (D714): the fleet list ticks rows to pause or resume them; Remove lives on the machine's Runners tab.
+  const bulk = useRunnerBulk(result.state === 'ready' ? result.data.items : [], reload);
 
   const [replacing, setReplacing] = useState<Runner | undefined>(undefined);
   const replace = useQuestion(
@@ -562,10 +608,20 @@ export function RunnersList() {
             {
               id: 'state',
               label: 'State',
-              kind: 'chips',
+              // LOOK393 (D713): four filters and a search share one row, so State is a box like the others.
               allLabel: 'Every state',
               value: stateChip,
               options: STATE_CHIPS.map((w) => ({ value: w, label: w })),
+            },
+            {
+              id: 'system',
+              label: 'System',
+              allLabel: 'Every system',
+              value: systemId,
+              options: [...new Set(data.items.map((r) => r.os))].map((os) => ({
+                value: os,
+                label: OS_WORD[os],
+              })),
             },
             {
               id: 'machine',
@@ -574,11 +630,26 @@ export function RunnersList() {
               value: machineId,
               options: machineList.map((m) => ({ value: m.id, label: m.name })),
             },
+            {
+              id: 'size',
+              label: 'Size',
+              allLabel: 'Every size',
+              value: sizeId,
+              options: [...new Set(data.items.map((r) => r.size_class).filter((x): x is NonNullable<typeof x> => Boolean(x)))].map(
+                (z) => ({ value: z, label: z }),
+              ),
+            },
           ];
+          const needle = q.trim().toLowerCase();
           const shown = data.items.filter(
             (r) =>
               (!machineId || r.machine_id === machineId) &&
-              (!stateChip || stateChipOf(r) === stateChip),
+              (!stateChip || stateChipOf(r) === stateChip) &&
+              (!systemId || r.os === systemId) &&
+              (!sizeId || r.size_class === sizeId) &&
+              (!needle ||
+                r.name.toLowerCase().includes(needle) ||
+                r.labels.some((l) => l.toLowerCase().includes(needle))),
           );
           return (
             <Stack>
@@ -601,6 +672,7 @@ export function RunnersList() {
               {cleanNow.error ? (
                 <Message tone="problem">{`Could not clean up. ${cleanNow.error}`}</Message>
               ) : null}
+              {bulk.notices}
               {tab === 'issues' ? (
                 <Pane
                   title={W.issuesTitle}
@@ -629,7 +701,10 @@ export function RunnersList() {
                 </Pane>
               ) : data.items.length === 0 ? (
                 <Pane title={W.allRunners} count={0}>
-                  <Empty title="No runners yet. Use Add runners at the top to start." />
+                  <Empty
+                    title={W.empty}
+                    action={<LinkButton to={MACHINES_PATH}>{W.openMachines}</LinkButton>}
+                  />
                 </Pane>
               ) : (
                 // LOOK331: the filters and the list share the frame of the Pool views.
@@ -644,18 +719,32 @@ export function RunnersList() {
                       filters={filterDefs}
                       onChange={setFv}
                       fold={false}
+                      search={{ value: q, onChange: setQ, label: W.searchLabel, placeholder: W.searchPlaceholder }}
+                      extra={
+                        shown.length > 0 ? (
+                          <>
+                            <Button onPress={() => bulk.pick(shown.map((r) => r.id))}>
+                              {W.selectAll(shown.length)}
+                            </Button>
+                            <Button
+                              onPress={() => bulk.pick([])}
+                              disabled={bulk.picked.size === 0}
+                              title="Nothing is ticked."
+                            >
+                              {W.clearTicks}
+                            </Button>
+                          </>
+                        ) : undefined
+                      }
                       count={`${shown.length} ${shown.length === 1 ? 'runner' : 'runners'}`}
                     />
                   }
                 >
                   <>
                     {shown.length === 0 ? (
-                      <Message tone="note">
-                        {data.items.length} runners are hidden by the filters. Choose
-                        Every state or Every machine to see all.
-                      </Message>
+                      <Message tone="note">{W.noMatch(data.items.length)}</Message>
                     ) : (
-                      <RunnerListTable rows={shown} />
+                      <RunnerListTable rows={shown} selection={{ picked: bulk.picked, toggle: bulk.toggle }} />
                     )}
                   </>
                 </ViewFrame>
@@ -704,7 +793,7 @@ export function RunnersList() {
         }}
         onConfirm={() => void cleanup.confirm()}
       />
-      {/* UX-4: Add runners belongs to the list; the Issues tab has its fixes on the rows, and Open Doctor is its one primary. */}
+      {/* LOOK393 (D713): the list is read only: Pause and Resume of the ticked rows; runners are made on the machine page. */}
       {tab === 'issues' && result.state === 'ready' ? (
         <ActionBar
           label="Issues"
@@ -715,20 +804,7 @@ export function RunnersList() {
           }
         />
       ) : null}
-      {tab === 'list' ? (
-        <ActionBar
-          primary={
-            <Button
-              kind="primary"
-              disabled={!admin}
-              reason={admin ? undefined : why}
-              onPress={() => void navigate(RUNNER_ADD_PATH)}
-            >
-              Add runners
-            </Button>
-          }
-        />
-      ) : null}
+      {tab === 'list' && result.state === 'ready' && result.data.items.length > 0 ? bulk.bar() : null}
     </Page>
   );
 }

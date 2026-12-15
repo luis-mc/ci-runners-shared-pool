@@ -1,6 +1,6 @@
 // The shared Needs part (CRSP512; CRSP506, web-console 4.1): one repository's needs as rows (Ready, Fixable, Missing
 // a runner, Not served, Can't tell), with a visible next step on every row that is not ready, one press to set a
-// stale runs-on variable (CRSP505), the Add runners wizard prefilled and coming back, Scan again, and the Switch to
+// stale runs-on variable (CRSP505), the Add form of the machine's Runners tab opened and filled (LOOK393), Scan again, and the Switch to
 // crsp runners pane when the workflows name runner labels themselves. Turn on the pool, Change pool and the
 // repository page all draw it; the page passes data only (CORE-1 to CORE-7, UX-4, UX-6, UX-13, UX-30, UX-38). The
 // server does every GitHub call. The words are in content.md, "Repository check words".
@@ -39,6 +39,7 @@ import {
   type RepositoryNeed,
   type RepositoryNeeds,
 } from './needs';
+import { MACHINES_PATH } from '../crsp/common/paths';
 import { LAYER_WORDS, LayerStep, layerBusy } from './layerStep';
 import { RunsOnPrPane } from './RunsOnPr';
 import { StuckRunsOffer } from './stuckRuns';
@@ -100,14 +101,6 @@ export const NEXT_STEP: Record<NeedAction, (n: RepositoryNeed) => string> = {
   add_layer: (n) => LAYER_WORDS.add(n.layer?.id ?? 'the'),
   rebuild_for_layer: (n) => LAYER_WORDS.rebuild(n.layer?.id ?? 'the'),
 };
-
-/** The address of the Add runners wizard for a missing runner, coming back to `back` when it is done. */
-export function addRunnerAndBack(
-  a: NonNullable<RepositoryNeed['add_runner']>,
-  back: string,
-): string {
-  return `${addRunnerPath(a)}&return=${encodeURIComponent(back)}`;
-}
 
 /** The words of one fix's answer. The fix starts no run; the runs that waited are offered after it (stuckRuns.tsx). */
 export function fixWords(r: NeedFixResult): string {
@@ -222,7 +215,7 @@ export function NextAction({
     case 'add_runner':
       return (
         <LinkButton
-          to={n.add_runner ? addRunnerAndBack(n.add_runner, back) : '/pool/runners/add'}
+          to={n.add_runner ? addRunnerPath(n.add_runner) : MACHINES_PATH}
         >
           {word}
         </LinkButton>
