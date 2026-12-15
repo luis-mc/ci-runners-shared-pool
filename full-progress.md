@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 15 Dec 2026, 13:15 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 15 Dec 2026, 13:25 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -22,7 +22,7 @@ gantt
   R166 join :done, r166p1, 2026-12-15T12:20, 2026-12-15T12:25
   R166 ci :done, r166p2, 2026-12-15T12:25, 2026-12-15T13:00
   R166 merge :done, r166p3, 2026-12-15T13:00, 2026-12-15T13:05
-  R166 install :active, r166p4, 2026-12-15T13:05, 2026-12-15T13:20
+  R166 install :done, r166p4, 2026-12-15T13:05, 2026-12-15T13:20
   R166 Live :milestone, r166m, 2026-12-15T13:20, 0m
   section RELEASE-168
   R168 ci :done, r168p0, 2026-12-15T10:31, 2026-12-15T11:00
@@ -46,7 +46,7 @@ gantt
 | <sub>Join</sub> | <sub>12:20</sub> | <sub>12:25</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>12:25</sub> | <sub>13:00</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>13:00</sub> | <sub>13:05</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>13:05</sub> | <sub>13:20</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>13:05</sub> | <sub>13:20</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -66,7 +66,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**15 Dec ~11:25**</sub> | <sub>own run (not opened yet)</sub> | <sub>merged 11:00 as v0.1.102; release build ~15 min, then install via Settings</sub> |
 
-**RELEASE-168 CI as of 13:15 UTC** · CI 5 workflows: 5 passed
+**RELEASE-168 CI as of 13:25 UTC** · CI 5 workflows: 5 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
