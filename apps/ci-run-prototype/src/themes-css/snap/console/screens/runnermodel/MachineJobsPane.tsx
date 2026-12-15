@@ -12,6 +12,7 @@ import {
   StateStrip,
   StatusRows,
   Text,
+  TextLink,
 } from '@snap/ui';
 import { useClient } from '../../api/api';
 import { useLoad } from '../../api/hooks';
@@ -110,7 +111,8 @@ export function BudgetUse({ m }: { m: MachineJobsModel }) {
   const parts = [
     ...kept.map((os) => ({
       key: os,
-      kind: 'running' as const,
+      // not `running`: that kind is drawn underlined in some themes and read as a link (LOOK395)
+      kind: 'ok' as const,
       word: MODEL_WORDS.useWord(os),
       count: m.now[os]?.cpus ?? 0,
     })),
@@ -155,20 +157,78 @@ export function limitFacts(m: MachineJobsModel) {
   ];
 }
 
-export function MachineJobsPane({ machineId }: { machineId: string }) {
+/** LOOK395 (D723): the Budget tab's top: the live use of the CI budget, the jobs that wait, and the one note that nothing is reserved. */
+export function BudgetNowPane({ machineId }: { machineId: string }) {
   const { result, reload } = useJobsModel(machineId);
   return (
-    <Pane title={MODEL_WORDS.paneTitle}>
+    <Pane title={MODEL_WORDS.useTabTitle}>
       <Load result={result} what="how this machine runs jobs" reload={reload}>
         {(m) => (
           <Stack>
-            <SystemRows m={m} />
-            <FactGrid items={budgetFacts(m)} />
             <BudgetUse m={m} />
-            <FactGrid items={limitFacts(m)} />
-            <Text tone="muted">{MODEL_WORDS.oneBudget}</Text>
+            <FactGrid items={limitFacts(m).filter((f) => f.name === MODEL_WORDS.waitingName)} dense />
+            <Text tone="muted">{MODEL_WORDS.oneBudget(limitSystemsOf(m))}</Text>
           </Stack>
         )}
+      </Load>
+    </Pane>
+  );
+}
+
+/** LOOK395: the Overview's "Jobs" cluster, one plain line per system it runs (kept or fresh). */
+export function MachineJobsPane({ machineId }: { machineId: string }) {
+  const { result, reload } = useJobsModel(machineId);
+  return (
+    <Pane title={MODEL_WORDS.jobsTitle}>
+      <Load result={result} what="how this machine runs jobs" reload={reload}>
+        {(m) => <SystemRows m={m} />}
+      </Load>
+    </Pane>
+  );
+}
+
+export interface NowLines {
+  state: string;
+  disk: string;
+  runners: string;
+}
+
+/**
+ * LOOK395 (D723, D725): the Overview's "Now" cluster: the state and one summary line per topic tab, each a link to its tab.
+ * The page passes the words of the disk and runner lines; the budget line is read here from the same model as its tab.
+ */
+export function MachineNowPane({ machineId, lines }: { machineId: string; lines: NowLines }) {
+  const { result, reload } = useJobsModel(machineId);
+  return (
+    <Pane title={MODEL_WORDS.nowTitle}>
+      <Load result={result} what="how this machine runs jobs" reload={reload}>
+        {(m) => {
+          const waiting = m.waiting.reduce((n, w) => n + w.jobs, 0);
+          return (
+            <FactGrid
+              dense
+              items={[
+                { name: MODEL_WORDS.nowStatus, value: lines.state },
+                {
+                  name: MODEL_WORDS.nowBudget,
+                  value: (
+                    <TextLink to={machineTabPath(machineId, 'budget')}>
+                      {MODEL_WORDS.nowBudgetLine(m.capacity.cpus.used, m.budget.cpus, waiting)}
+                    </TextLink>
+                  ),
+                },
+                {
+                  name: MODEL_WORDS.nowDisk,
+                  value: <TextLink to={machineTabPath(machineId, 'disks')}>{lines.disk}</TextLink>,
+                },
+                {
+                  name: MODEL_WORDS.nowRunners,
+                  value: <TextLink to={machineTabPath(machineId, 'runners')}>{lines.runners}</TextLink>,
+                },
+              ]}
+            />
+          );
+        }}
       </Load>
     </Pane>
   );

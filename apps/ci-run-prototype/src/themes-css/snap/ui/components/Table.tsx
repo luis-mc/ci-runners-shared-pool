@@ -587,6 +587,7 @@ export function Table<T>({
                         <td
                           className="ds-table__action"
                           data-wide={action.wide || undefined}
+                          data-multi={action.press?.(row)?.then ? true : undefined}
                         >
                           {(() => {
                             const to = action.to?.(row);

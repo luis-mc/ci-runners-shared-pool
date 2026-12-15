@@ -7,6 +7,8 @@ import {
   FACT_UNKNOWN,
   FactGrid,
   Pane,
+  Stack,
+  Text,
   TextLink,
   formatDateTime,
   formatNumber,
@@ -19,6 +21,7 @@ import { unwrap, useClient, type Schemas } from '../../../api/api';
 import { useLoad } from '../../../api/hooks';
 import { OS_NAME, dockerBytes, skewWords, uptimeWords } from '../machineHealth';
 import { or } from './machineView';
+import { MODEL_WORDS } from '../../runnermodel/words';
 
 type Machine = Schemas['Machine'];
 type Health = Schemas['MachineHealth'];
@@ -316,6 +319,13 @@ const SHORT_FACTS = [
 ] as const;
 
 /** The short facts: only what is known (no `*`, no footnote), in a pane that never folds. */
+/** LOOK395: the short facts in three groups (Hardware, Software, Power); `Status` is the Now cluster's. */
+const FACT_GROUPS = [
+  { title: MODEL_WORDS.factsHardware, names: ['System', 'Hardware', 'CPUs', 'Memory'] },
+  { title: MODEL_WORDS.factsSoftware, names: ['Agent', 'Controller', 'Runner app', 'Docker', 'WSL'] },
+  { title: MODEL_WORDS.factsPower, names: ['Power', 'Sleep'] },
+] as const;
+
 export function MachineFactsShort({ m, health }: { m: Machine; health: Health | undefined }) {
   const items = factsOf(m, health, null)
     .filter((f) => (SHORT_FACTS as readonly string[]).includes(f.name))
@@ -329,8 +339,29 @@ export function MachineFactsShort({ m, health }: { m: Machine; health: Health | 
   const order = SHORT_FACTS as readonly string[];
   items.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
   return (
-    <Pane title="Machine facts">
-      <FactGrid items={items} />
+    <Pane title={MODEL_WORDS.factsMachineTitle}>
+      <Stack>
+        {FACT_GROUPS.map((g) => {
+          const own = items.filter((f) => (g.names as readonly string[]).includes(f.name));
+          return own.length === 0 ? null : (
+            <Stack key={g.title} gap="tight">
+              <Text>
+                <b>{g.title}</b>
+              </Text>
+              <FactGrid items={own} dense />
+            </Stack>
+          );
+        })}
+      </Stack>
     </Pane>
   );
+}
+
+/** LOOK395: the machine's state as one fact, for the Now cluster. */
+export function machineStateOf(m: Machine): string {
+  return m.online
+    ? m.state === 'active'
+      ? 'online'
+      : m.state
+    : `offline${m.state_reason ? `: ${m.state_reason}` : ''}`;
 }

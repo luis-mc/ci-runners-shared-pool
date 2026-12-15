@@ -20,11 +20,11 @@ export function roomLine(
   measuring: boolean,
 ): string {
   const reason = rec.reason.replace(/\.$/, '');
-  return (
-    `A ${size} runner takes jobs up to ${num(need.cpus)} ${plural(need.cpus, 'CPU', 'CPUs')} and ${num(need.memory_gib)} GB on ${machine}. ` +
-    `Recommended: ${rec.count} \u2014 ${reason}.` +
-    (measuring ? ` ${FIT_MEASURING}` : '')
-  );
+  // LOOK395: the sentence about what a size takes is left out: the Largest job field below says it.
+  void size;
+  void machine;
+  void need;
+  return `Recommended: ${rec.count} \u2014 ${reason}.` + (measuring ? ` ${FIT_MEASURING}` : '');
 }
 /** The one refusal left: a Largest job above the whole CI budget. */
 export const aboveBudgetText = (
@@ -32,4 +32,4 @@ export const aboveBudgetText = (
   size: string,
   budget: { cpus: number; memory_gib: number },
 ) =>
-  `${machine}: largest job ${size} is above the whole CI budget (${num(budget.cpus)} ${plural(budget.cpus, 'CPU', 'CPUs')}, ${num(budget.memory_gib)} GB). Choose a smaller largest job, or raise the budget in Settings.`;
+  `${machine}: largest job ${size} is above the whole CI budget (${num(budget.cpus)} ${plural(budget.cpus, 'CPU', 'CPUs')}, ${num(budget.memory_gib)} GB). Choose a smaller largest job, or raise the budget on the Budget tab.`;

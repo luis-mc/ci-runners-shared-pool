@@ -419,6 +419,8 @@ export interface MachineParts {
   actions: ReactNode;
   uptime: ReactNode;
   settings: ReactNode;
+  /** LOOK395 (D723): the Budget tab's fields (the CI budget, jobs at once, hook wait, CPU cap), saved with the `edit` bar. */
+  budget: ReactNode;
   /** LOOK385 (D680): the disk fields (Free disk to keep) and the Docker disk, with their own Save bar `editDisks`. */
   disks: ReactNode;
   status: ReactNode;
@@ -778,6 +780,27 @@ export function MachineBody({
             <PauseControls m={m} onChanged={onChanged} />
           </Stack>
         </Section>
+        <MachineBackends
+          m={m}
+          allowed={allowed}
+          onChange={setAllowed}
+          admin={admin}
+          why={why}
+        />
+      </Stack>
+    </form>
+  );
+  // LOOK395 (D723, D725): the Budget tab's own fields: the CI budget, the jobs at once of each system, the time to finish
+  // running jobs, the job-started hook and the CPU cap. The free-disk floor is the Disks tab's setting.
+  const budgetSection = (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        void save.run();
+      }}
+    >
+      <Stack>
+        <ErrorSummary errors={errors} />
         <Section title={BUDGET_WORDS.section}>
           <Stack>
             <Text>{BUDGET_WORDS.sentence(cpuB, total.cpus, gbB, total.gb)}</Text>
@@ -850,33 +873,26 @@ export function MachineBody({
                 <WslAdviceBlock advice={wslAdvice} />
               </Stack>
             ) : null}
-            <ChoiceField
-              label="CPU cap while someone uses the computer"
-              help={
-                capUnsupported
-                  ? 'Not supported on macOS yet. The runners use all the CPU.'
-                  : 'The most CPU the runner processes may use. The CI budget stays as it is.'
-              }
-              value={String(cap)}
-              choices={CAPS.map((c) => ({
-                value: String(c),
-                label: `${c}%`,
-                ...(capUnsupported
-                  ? { disabledReason: 'Not supported on macOS yet.' }
-                  : {}),
-              }))}
-              onChange={(v) => setCap(Number(v))}
-            />
+            {capUnsupported ? (
+              // D724: a setting this system does not support shows its title and one line, no options.
+              <Stack gap="tight">
+                <Text>
+                  <b>{BUDGET_WORDS.capName}</b>
+                </Text>
+                <Text tone="muted">{BUDGET_WORDS.capUnsupported}</Text>
+              </Stack>
+            ) : (
+              <ChoiceField
+                label={BUDGET_WORDS.capName}
+                help={BUDGET_WORDS.capHelp}
+                value={String(cap)}
+                choices={CAPS.map((c) => ({ value: String(c), label: `${c}%` }))}
+                onChange={(v) => setCap(Number(v))}
+              />
+            )}
             {flat ? null : floorNote}
           </Stack>
         </Section>
-        <MachineBackends
-          m={m}
-          allowed={allowed}
-          onChange={setAllowed}
-          admin={admin}
-          why={why}
-        />
       </Stack>
     </form>
   );
@@ -897,6 +913,7 @@ export function MachineBody({
       {actionsSection}
       {uptimeSection}
       {settingsSection}
+      {budgetSection}
       {statusMessages}
     </>
   );
@@ -955,6 +972,7 @@ export function MachineBody({
       actions: actionsSection,
       uptime: uptimeSection,
       settings: settingsSection,
+      budget: budgetSection,
       disks: disksSection,
       status: statusMessages,
       diskStatus: statusOf('disks'),

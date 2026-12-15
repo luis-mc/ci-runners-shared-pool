@@ -8,6 +8,9 @@ type Machine = Schemas['Machine'];
 
 export const BUDGET_WORDS = {
   name: 'CI budget',
+  capName: 'CPU cap while someone uses the computer',
+  capHelp: 'The most CPU the runner processes may use. The CI budget stays as it is.',
+  capUnsupported: 'Not supported on macOS yet. Jobs may use all the CPU of the budget.',
   section: 'CI budget and jobs at once',
   sentence: (cpus: number, totalCpus: number, gb: number, totalGb: number) =>
     `Jobs may use ${cpus} of ${totalCpus} CPUs and ${gb} of ${totalGb} GB.`,

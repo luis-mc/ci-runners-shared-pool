@@ -84,14 +84,38 @@ export const MODEL_WORDS = {
   useTitle: 'CI budget in use now',
   useWord: (os: System) => `${SYSTEM_WORD[os]} jobs (CPUs)`,
   useFree: 'Free (CPUs)',
+  /** LOOK395: said against the CI budget, so it is not read as the machine's own CPUs (the Budget line says "of 10 CPUs"). */
   useLabel: (used: number, cpus: number, gb: number, usedGb: number) =>
-    `${used} of ${cpus} CPUs and ${usedGb} of ${gb} GB in use`,
+    `${used} of ${cpus} CPUs and ${usedGb} of ${gb} GB of the CI budget in use`,
+  /** LOOK395 (D723, D725): the clusters of the Overview and the Budget tab. */
+  nowTitle: 'Now',
+  jobsTitle: 'Jobs',
+  useTabTitle: 'In use now',
+  nowStatus: 'Status',
+  nowBudget: 'Budget',
+  nowDisk: 'Disk',
+  nowRunners: 'Runners',
+  nowBudgetLine: (used: number, cpus: number, waiting: number) =>
+    `${used} of ${cpus} CPUs in use, ${waiting} waiting`,
+  nowDiskLine: (free: string, days: string | undefined) => `${free} free${days ? `, full in about ${days} days` : ''}`,
+  nowDiskUnknown: 'not reported',
+  nowRunnersLine: (kept: number, busy: number) => `${kept} kept, ${busy} busy`,
+  nowRunnersNone: 'none kept',
+  factsHardware: 'Hardware',
+  factsSoftware: 'Software',
+  factsPower: 'Power',
+  factsMachineTitle: 'Machine',
   waitingName: 'Waiting',
   waitingLine: (jobs: number, os: System, cpus: number) =>
     `${jobs} ${SYSTEM_WORD[os]} ${jobs === 1 ? 'job' : 'jobs'} (needs ${plural(cpus, 'CPU')})`,
   waitingNone: 'No job waits for room.',
-  oneBudget:
-    'One budget for all jobs, whatever the system. Nothing is reserved for a runner or a system: Linux jobs use the room Windows jobs leave, and the other way round.',
+  /** LOOK395: names only the systems this machine runs; one system has no split sentence. */
+  oneBudget: (systems: readonly System[]) => {
+    const [a, b] = systems.length > 1 ? [systems[0], systems[systems.length - 1]] : [undefined, undefined];
+    return a && b
+      ? `One budget for all jobs. Nothing is reserved for a runner or a system: ${SYSTEM_WORD[b]} jobs use the room ${SYSTEM_WORD[a]} jobs leave, and the other way round.`
+      : 'One budget for all jobs. Nothing is reserved for a runner.';
+  },
   limitAbove: (name: string, n: number, cpus: number) =>
     `${name}: ${n} at once is more than the CI budget can run. A job needs at least 1 CPU and the budget has ${plural(cpus, 'CPU')}. Use ${cpus} or fewer.`,
   limitMin: (name: string) => `${name}: at least 1 at once.`,
@@ -395,6 +419,7 @@ export const MACHINE_TAB_WORDS = {
   overview: 'Overview',
   issues: 'Issues',
   runners: 'Runners',
+  budget: 'Budget',
   settings: 'Settings',
   disks: 'Disks',
   events: 'Events',
@@ -412,7 +437,7 @@ export const MACHINE_TAB_WORDS = {
   eventsNote: 'The newest 50 times of the last 30 days, and what was done on this machine:',
   uptimeSeeAll: 'See every time it took no jobs',
   eventsCaption: (name: string) => `Events on ${name}`,
-  diskSpaceTitle: 'Disk space',
+  diskSpaceTitle: 'Disk setting',
   wslTitle: 'WSL memory cap',
 } as const;
 
@@ -449,7 +474,7 @@ export const KEPT_WORDS = {
   placedHeader: 'Action',
   noRunnersYet: (system: string) => `No kept ${system} runner yet. Add some below.`,
   // Change size (D716)
-  changeSize: 'Change size',
+  changeSize: 'Change largest job',
   sizeTitle: (name: string) => `Change the largest job of ${name}`,
   sizeHelp: 'crsp drains the runner, then makes it again with the new largest job. A running job finishes first.',
   sizeLabel: LARGEST_JOB,
@@ -471,7 +496,7 @@ export const KEPT_WORDS = {
   tooBig: (name: string, size: string, budget: string) =>
     `Largest job ${size} is above the whole CI budget of ${name} (${budget}), so no runner was made. Pick a smaller largest job on its Runners tab.`,
   sizeAboveBudget: (name: string, size: string, budget: string) =>
-    `${name}: largest job ${size} is above the whole CI budget (${budget}). Choose a smaller largest job, or raise the budget in Settings.`,
+    `${name}: largest job ${size} is above the whole CI budget (${budget}). Choose a smaller largest job, or raise the budget on the Budget tab.`,
   atOnceNote: (os: string, n: number) => `${os} jobs run up to ${n} at once on this machine, whatever the number of runners.`,
   noneMade: (name: string) => `No kept runner was made on ${name}. Add them on its Runners tab.`,
   // Links that used to open Add runners (D715)

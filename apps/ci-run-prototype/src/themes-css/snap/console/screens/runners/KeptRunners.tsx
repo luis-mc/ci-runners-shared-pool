@@ -4,7 +4,7 @@
 import { CheckRow, ChoiceField, Message, NumberField, Stack, Text } from '@snap/ui';
 import { useEffect, useState } from 'react';
 import { unwrap, useClient } from '../../api/api';
-import { KEPT_WORDS as K, LARGEST_JOB, LARGEST_JOB_HELP, SIZE_SHORT, SIZE_WORD, type SizeName } from '../runnermodel/words';
+import { KEPT_WORDS as K, LARGEST_JOB, LARGEST_JOB_HELP, SIZE_NEED, SIZE_SHORT, SIZE_WORD, type SizeName } from '../runnermodel/words';
 import { FIT_UNKNOWN, aboveBudgetText, roomLine } from './fitWords';
 
 /** The answer of GET /api/v1/machines/{machineId}/runner-fit (CRSP812; LOOK365), or of the estimate before a machine joined. */
@@ -23,7 +23,24 @@ export interface RunnerFit {
 
 /** The sizes a kept runner can have; the first value is medium (RES23 Q2). */
 export const KEPT_SIZES: readonly SizeName[] = ['small', 'medium', 'large'];
-export const sizeChoices = KEPT_SIZES.map((x) => ({ value: x, label: SIZE_WORD[x] }));
+/**
+ * LOOK395: the Largest job choices. A size above the whole CI budget of the machine is disabled, and the choice says why
+ * (once the budget is known; while it is only an estimate every size can be picked).
+ */
+export const sizeChoicesFor = (fit: RunnerFit | undefined, about = false) =>
+  KEPT_SIZES.map((x) => {
+    const over =
+      !about &&
+      fit?.known &&
+      (SIZE_NEED[x].cpus > fit.capacity_cpus || SIZE_NEED[x].gb > fit.capacity_memory_gib);
+    return {
+      value: x,
+      label: SIZE_WORD[x],
+      ...(over
+        ? { disabledReason: `Above the CI budget (${fit.capacity_cpus} CPUs, ${fit.capacity_memory_gib} GB).` }
+        : {}),
+    };
+  });
 
 /** Where the room comes from: a machine in the pool, or the estimate for a machine that has not joined yet. */
 export type FitSource = { machineId: string } | { estimateFor: string } | undefined;
@@ -143,7 +160,7 @@ export function KeptRunnersFields({
         help={LARGEST_JOB_HELP}
         value={size}
         onChange={(v) => onSize(v as SizeName)}
-        choices={sizeChoices}
+        choices={sizeChoicesFor(fit, about)}
       />
       {none ? <CheckRow label={K.none} checked={none.value} onChange={none.onChange} help={K.noneHelp} /> : null}
     </Stack>

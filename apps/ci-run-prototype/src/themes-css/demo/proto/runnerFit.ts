@@ -52,7 +52,7 @@ const recommend = (cap: number, busiest: number | undefined): Fit['recommended']
       }
     : {
         count: Math.min(cap, Math.max(1, busiest)),
-        reason: `up to ${busiest} jobs waited or ran at once in the last 7 days`,
+        reason: `up to ${busiest} ${busiest === 1 ? 'job' : 'jobs'} waited or ran at once in the last 7 days`,
         reason_code: 'busiest_week',
       };
 

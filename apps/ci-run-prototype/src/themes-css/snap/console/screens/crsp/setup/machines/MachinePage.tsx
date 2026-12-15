@@ -21,7 +21,11 @@ import { usePageCrumbs } from '../../common/crumbs';
 import { MACHINES_PATH, REPOSITORIES_PATH } from '../../common/links';
 import { MACHINE_TABS, machineTabPath, type MachineTab } from '../../common/paths';
 import { MachineHead } from '../../../pool/machine/MachineHead';
-import { MachineJobsPane } from '../../../runnermodel/MachineJobsPane';
+import { BudgetNowPane, MachineJobsPane, MachineNowPane } from '../../../runnermodel/MachineJobsPane';
+import { mergeDrives } from '../../../pool/machine/machineView';
+import { machineStateOf } from '../../../pool/machine/MachineFacts';
+import { MODEL_WORDS } from '../../../runnermodel/words';
+import { formatSize } from '@snap/ui';
 import { MACHINE_TAB_WORDS as W } from '../../../runnermodel/words';
 import { MachineEvents } from './MachineEvents';
 
@@ -29,6 +33,7 @@ const TAB_LABEL: Record<MachineTab, string> = {
   overview: W.overview,
   issues: W.issues,
   runners: W.runners,
+  budget: W.budget,
   settings: W.settings,
   disks: W.disks,
   events: W.events,
@@ -40,7 +45,7 @@ function useMachineTab(): MachineTab {
   const [query] = useSearchParams();
   const { hash } = useLocation();
   const asked = MACHINE_TABS.find((t) => t === query.get('tab'));
-  return asked ?? (hash === '#gate-max-wait' ? 'settings' : 'overview');
+  return asked ?? (hash === '#gate-max-wait' ? 'budget' : 'overview');
 }
 
 export function MachinePage() {
@@ -61,7 +66,20 @@ function MachineTabs({ id, p }: { id: string; p: MachineParts }) {
   const [, setQuery] = useSearchParams();
   // LOOK388 (owner D688): the issues of this machine are the Machines page's Issues set narrowed to it, and the tab label is
   // the label of every Issues tab (the word, the count when there is one, the problem mark).
-  const { own } = useMachineOwn(p.m);
+  const { own, h } = useMachineOwn(p.m);
+  const drives = mergeDrives(h?.volumes ?? []).filter((d) => d.free !== undefined);
+  const tightest = [...drives].sort((a, b) => (a.free ?? 0) - (b.free ?? 0))[0];
+  const keptRunners = own.filter((r) => r.isolation === 'persistent' || r.keeps_state);
+  const nowLines = {
+    state: machineStateOf(p.m),
+    disk: tightest
+      ? MODEL_WORDS.nowDiskLine(formatSize(tightest.free ?? 0), tightest.days !== undefined ? String(Math.round(tightest.days)) : undefined)
+      : MODEL_WORDS.nowDiskUnknown,
+    runners:
+      keptRunners.length > 0
+        ? MODEL_WORDS.nowRunnersLine(keptRunners.length, keptRunners.filter((r) => r.state === 'busy').length)
+        : MODEL_WORDS.nowRunnersNone,
+  };
   const found = useMachineIssues(
     p.m,
     own.map((r) => r.name),
@@ -100,8 +118,9 @@ function MachineTabs({ id, p }: { id: string; p: MachineParts }) {
               <TextLink to={machineTabPath(p.m.id, 'issues')}>{W.issuesLine(issues.count)}</TextLink>
             </Text>
           ) : null}
-          <MachineShortFacts m={p.m} />
+          <MachineNowPane machineId={id} lines={nowLines} />
           <MachineJobsPane machineId={id} />
+          <MachineShortFacts m={p.m} />
           {p.uptime}
         </>
       ) : null}
@@ -118,6 +137,15 @@ function MachineTabs({ id, p }: { id: string; p: MachineParts }) {
       ) : null}
       {/* LOOK393 (D712): runners are made here: the list, Change size and Remove on a row, the Add form; Linux: a line, no form. */}
       {tab === 'runners' ? p.runners : null}
+      {/* LOOK395 (D723): the Budget tab: the live use first, then the fields, saved with the Save bar. */}
+      {tab === 'budget' ? (
+        <>
+          <BudgetNowPane machineId={id} />
+          {p.budget}
+          {p.status}
+          {p.edit}
+        </>
+      ) : null}
       {tab === 'settings' ? (
         <>
           {p.settings}

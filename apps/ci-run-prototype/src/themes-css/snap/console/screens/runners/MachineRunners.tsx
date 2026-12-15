@@ -12,9 +12,9 @@ import { useSession } from '../../auth/session';
 import { useVersion } from '../../live/LiveProvider';
 import { Load } from '../common';
 import { useJobsModel } from '../runnermodel/MachineJobsPane';
-import { KEPT_WORDS as K, SIZE_WORD, type SizeName } from '../runnermodel/words';
+import { KEPT_WORDS as K, type SizeName } from '../runnermodel/words';
 import { AddRunnersInline } from './AddRunnersInline';
-import { KEPT_SIZES, overBudgetText, useRunnerFit } from './KeptRunners';
+import { overBudgetText, sizeChoicesFor, useRunnerFit } from './KeptRunners';
 import { RunnerListTable, canPause, forKeepCaches, resizeOf } from './Runners';
 
 type Machine = Schemas['Machine'];
@@ -136,7 +136,7 @@ function ChangeSize({ r, onDone, onCancel }: { r: Runner; onDone: () => void; on
           help={K.sizeHelp}
           value={size}
           onChange={(v) => setSize(v as SizeName)}
-          choices={KEPT_SIZES.map((x) => ({ value: x, label: SIZE_WORD[x] }))}
+          choices={sizeChoicesFor(fit)}
         />
         {save.error ? <Message tone="problem">{`Could not change the largest job. ${save.error}`}</Message> : null}
         <Cluster>
@@ -241,7 +241,7 @@ export function MachineRunners({ m }: { m: Machine }) {
               ) : (
                 <>
                   {!kept ? <Text tone="muted">{cachesOnly ? K.linuxKept : K.linuxNoDocker}</Text> : null}
-                  <RunnerListTable rows={rows} caption={`Runners on ${m.name}`} action={action} />
+                  <RunnerListTable rows={rows} caption={`Runners on ${m.name}`} action={action} hideMachine />
                 </>
               )}
             </Pane>

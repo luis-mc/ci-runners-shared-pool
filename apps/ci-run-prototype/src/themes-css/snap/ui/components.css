@@ -10135,3 +10135,19 @@ button.ds-stepboard__more {
   block-size: var(--ds-space-3);
   background: var(--ds-color-running);
 }
+
+/* LOOK395: a row with two actions (Change largest job, Remove) shows them on one line, side by side; the second is quiet text in the danger colour. */
+.ds-table td.ds-table__action[data-multi] {
+  white-space: nowrap;
+}
+.ds-table td.ds-table__action[data-multi] .ds-button-wrap {
+  display: inline-flex;
+}
+.ds-table td.ds-table__action[data-multi] .ds-button {
+  inline-size: auto;
+}
+.ds-table td.ds-table__action[data-multi] .ds-button[data-kind='danger'] {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ds-color-problem);
+}
