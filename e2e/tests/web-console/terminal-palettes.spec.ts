@@ -124,7 +124,7 @@ test.describe('Settings > Appearance', () => {
       'aria-pressed',
       'true',
     );
-    await expect(page.getByText('How charts are drawn in every theme')).toBeVisible();
+    // LOOK361: the compact Look has no help line under Graphs (one line a row); the line's words are no longer on the page.
     await expect(root).not.toHaveAttribute('data-graphs', /.*/);
     await graphs.getByRole('button', { name: /^Dots/ }).click();
     await expect(root).toHaveAttribute('data-graphs', 'dotted');
