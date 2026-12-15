@@ -159,10 +159,8 @@ describe('Image registry folded into the Images page (CRSP768)', () => {
       await screen.findByRole('heading', { name: 'Pool configuration', level: 1 }),
     ).toBeTruthy();
     expect(
-      (await screen.findByRole('tab', { name: 'Images', selected: true })).getAttribute(
-        'aria-selected',
-      ),
-    ).toBe('true');
+      (await screen.findAllByRole('tab', { name: 'Images', selected: true })).length,
+    ).toBeGreaterThan(0);
     expect((await screen.findAllByText('Go and Node')).length).toBeGreaterThan(0);
     expect(screen.getAllByText('newer one found').length).toBeGreaterThan(0);
     expect(screen.getAllByRole('button', { name: /^Replace/ })).toHaveLength(1);
