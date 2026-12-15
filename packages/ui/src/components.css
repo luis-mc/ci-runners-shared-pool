@@ -2135,6 +2135,11 @@ legend > .ds-field__changed {
   gap: var(--ds-space-1);
   margin-block-end: var(--ds-space-2);
 }
+/* A plain option (no description) in a group that has boxed options keeps the radio on the boxed options' edge:
+   the box border plus the row's side padding (the radios of one choice share one left edge). */
+.ds-choice:has(> .ds-choice__option) > .ds-choice__row:not([data-card]) {
+  padding-inline: calc(var(--ds-space-3) + var(--ds-border-thin));
+}
 .ds-choice__option {
   display: grid;
   gap: var(--ds-space-2);
