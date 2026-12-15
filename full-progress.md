@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 15 Dec 2026, 13:05 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 15 Dec 2026, 13:15 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**191**</sub> | <sub>**4**</sub> | <sub>**35**</sub> |
+| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**191**</sub> | <sub>**4**</sub> | <sub>**34**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -66,7 +66,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**15 Dec ~11:25**</sub> | <sub>own run (not opened yet)</sub> | <sub>merged 11:00 as v0.1.102; release build ~15 min, then install via Settings</sub> |
 
-**RELEASE-168 CI as of 13:05 UTC** · CI 5 workflows: 5 passed
+**RELEASE-168 CI as of 13:15 UTC** · CI 5 workflows: 5 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
