@@ -52,7 +52,7 @@ gantt
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`CRSP818`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Join command works on a new PC: never show a bare crsp command</sub> | <sub>15 Dec ~01:15</sub> | <sub>CI 3 workflows: 3 passed</sub> |
-| <sub>`LOOK357`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port C T1: Pool configuration tabs, addresses, Go paths, docs</sub> | <sub>15 Dec ~02:30</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`LOOK357`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port C T1: Pool configuration tabs, addresses, Go paths, docs</sub> | <sub>15 Dec ~02:30</sub> | <sub>CI 3 workflows: 1 running, 2 passed</sub> |
 | <sub>`LOOK359`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Console: 80s Terminal, 3 machine schemes, CRT with per-layout defaults</sub> | <sub>14 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`LOOK361`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Console: compact Look section (Graphs, Text size, Mode, CRT) per LOOK360</sub> | <sub>14 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 
