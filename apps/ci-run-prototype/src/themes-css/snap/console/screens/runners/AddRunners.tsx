@@ -314,6 +314,13 @@ export function AddRunnersWizard() {
           return;
         }
         setStep(1);
+        // LOOK392: a machine the address names fills the Machine step, so the wizard starts at the next step: System
+        // when the machine runs both kept systems, else Size and count. A Linux-only machine opens System, which
+        // says in one message that it needs no runners.
+        if (kept) {
+          const own = (['windows', 'macos'] as const).filter((o) => machineSupports(kept, o));
+          setPick(own.length === 1 ? 2 : 1);
+        }
         setPhase('first-run');
       } catch (e) {
         if (!on) return;
@@ -599,11 +606,38 @@ export function AddRunnersWizard() {
   };
 
   const containerOff = picked !== undefined && choice.none;
+  // LOOK392: a machine with no kept system (Linux only) is never taken past the Machine step.
+  const linuxOnlyPicked =
+    !onAws &&
+    picked !== undefined &&
+    !(['windows', 'macos'] as const).some((o) => machineSupports(picked, o));
+  const linuxOnlyMachines = machines.filter(
+    (m) => !(['windows', 'macos'] as const).some((o) => machineSupports(m, o)),
+  );
+  // The machine already chosen, shown as a fact with Change on the later steps.
+  const chosenMachine = (
+    <Stack>
+      <Facts items={[{ name: 'Machine', value: onAws ? 'AWS' : (picked?.name ?? '') }]} />
+      <Button onPress={() => setPick(0)}>{MODEL_WORDS.changeMachine}</Button>
+    </Stack>
+  );
 
   const prog = plan ? planProgress(plan) : { done: 0, total: 0 };
 
   let body;
-  if (step <= 1 && pick === 0) {
+  if (step <= 1 && pick > 0 && linuxOnlyPicked && picked) {
+    body = (
+      <Stack>
+        {chosenMachine}
+        <Message
+          tone="note"
+          action={<LinkButton to={`/pool/machines/${picked.id}`}>{MODEL_WORDS.openMachine}</LinkButton>}
+        >
+          {MODEL_WORDS.linuxOnlyMachine}
+        </Message>
+      </Stack>
+    );
+  } else if (step <= 1 && pick === 0) {
     body = (
       <Stack>
         {machines.length === 0 ? (
@@ -658,11 +692,17 @@ export function AddRunnersWizard() {
             },
           ]}
         />
+        {linuxOnlyMachines.map((m) => (
+          <LinkButton key={m.id} to={`/pool/machines/${m.id}`}>
+            {MODEL_WORDS.openNamed(m.name)}
+          </LinkButton>
+        ))}
       </Stack>
     );
   } else if (step <= 1 && pick === 1) {
     body = (
       <Stack>
+        {chosenMachine}
         {linuxAsked ? (
           <Message
             tone="note"
@@ -702,6 +742,7 @@ export function AddRunnersWizard() {
   } else if (step <= 1) {
     body = (
       <Stack>
+        {chosenMachine}
         {refusal ? <Message tone="problem">{refusal}</Message> : null}
         <ChoiceField
           label={MODEL_WORDS.sizeName}
@@ -945,26 +986,48 @@ export function AddRunnersWizard() {
             ? {
                 label: 'Next',
                 onPress: () => setPick(1),
-                disabled: !machineId,
-                reason: machines.length === 0 ? 'Add a machine first.' : 'Pick a machine first.',
+                disabled: !machineId || linuxOnlyPicked,
+                reason:
+                  machines.length === 0
+                    ? 'Add a machine first.'
+                    : linuxOnlyPicked
+                      ? MODEL_WORDS.linuxOnlyMachine
+                      : 'Pick a machine first.',
               }
             : pick === 1
               ? {
                   label: 'Next',
                   onPress: () => setPick(2),
-                  disabled: !machineId || (!onAws && os === 'linux'),
-                  reason: machineId ? MODEL_WORDS.linuxDisabled : 'Pick a machine first.',
+                  disabled: !machineId || linuxOnlyPicked || (!onAws && os === 'linux'),
+                  reason: !machineId
+                    ? 'Pick a machine first.'
+                    : linuxOnlyPicked
+                      ? MODEL_WORDS.pickAnother
+                      : MODEL_WORDS.linuxDisabled,
                 }
               : {
                   label: 'Next',
                   onPress: () => void toReview(),
-                  disabled: (machines.length === 0 && !awsReady) || containerOff || overRoom,
+                  disabled:
+                    (machines.length === 0 && !awsReady) ||
+                    !machineId ||
+                    linuxOnlyPicked ||
+                    containerOff ||
+                    overRoom,
+                  // Every disabled case says why (UX rule: a disabled button says why).
                   reason:
                     machines.length === 0
                       ? 'Add a machine first.'
-                      : containerOff
-                        ? NOT_ALLOWED
-                        : (overText_ ?? 'No room for another runner on this machine.'),
+                      : !machineId
+                        ? 'Pick a machine first.'
+                        : linuxOnlyPicked
+                          ? MODEL_WORDS.pickAnother
+                          : containerOff
+                            ? NOT_ALLOWED
+                            : (overText_ ??
+                              (size === 'small'
+                                ? MODEL_WORDS.noRoomAtAll(picked?.name ?? 'this machine')
+                                : MODEL_WORDS.noRoomFor(size, picked?.name ?? 'this machine'))),
                 }
           : {
               label: onAws

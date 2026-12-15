@@ -112,7 +112,17 @@ export const MODEL_WORDS = {
   keptOnly: 'Add runners is for kept Windows and macOS runners.',
   // LOOK384 (D678): no dead end; a Linux-only machine is greyed on the Machine step, and a machine that runs Linux
   // containers says so on the System step.
-  linuxOnlyMachine: 'Runs Linux jobs already, a fresh container each. Nothing to add here.',
+  linuxOnlyMachine:
+    'Linux jobs need no runners here: each job starts in a fresh container. Nothing to add.',
+  // LOOK392: opened for one machine; Linux-only machines get one message, never the later steps.
+  openMachine: 'Open the machine',
+  openNamed: (name: string) => `Open ${name}`,
+  changeMachine: 'Change',
+  pickAnother: 'Pick a machine that runs Windows or macOS.',
+  noRoomFor: (size: string, name: string) =>
+    `No room for a ${size} runner on ${name}. Choose a smaller size, or make room on the machine.`,
+  noRoomAtAll: (name: string) =>
+    `No room for another runner on ${name}. Make room on the machine first: remove a runner or give the pool a larger budget.`,
   linuxJobsToo: 'Linux jobs',
   linuxAlsoHere: 'Linux jobs run on this machine too, each in a fresh container. They need no runners.',
   noMac: 'No machine runs macOS. Add a Mac first.',
@@ -355,6 +365,8 @@ export const BACKEND_WORDS = {
     }
   },
   tick: (names: string[]) => `Tick ${names.join(', ')}`,
+  // LOOK391: more than one job system is there; crsp uses the one Get ready set up and says so, with no tick to make.
+  usesOne: (name: string) => `crsp uses ${name} for these jobs. It is the one Get ready set up.`,
   unticked: (names: string[]) =>
     `${names.join(', ')} ${names.length === 1 ? 'is' : 'are'} installed and works on this machine, but is not turned on. Tick it and press Save so this machine can run its jobs.`,
 } as const;
