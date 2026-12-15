@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 15 Dec 2026, 22:22 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 15 Dec 2026, 22:23 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -59,7 +59,7 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`LOOK395`</sub> | <sub>Prototype: machine Overview in clear clusters</sub> | <sub>15 Dec ~23:35</sub> | <sub>local agent from 22:25, Budget tab added 22:30: ~60 min</sub> |
-| <sub>`LOOK396`</sub> | <sub>Layout cards show each layout's real look and default colours</sub> | <sub>15 Dec ~23:35</sub> | <sub>local agent from 22:35: ~3 files + walk ~60 min</sub> |
+| <sub>`LOOK396`</sub> | <sub>Layout cards show each layout's real look and default colours</sub> | <sub>15 Dec ~23:50</sub> | <sub>local agent from 22:35, Look tabs added 22:40: ~75 min</sub> |
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>16 Dec ~01:30</sub> | <sub>comics CI started 22:27 ~40 min per round, ~3 rounds</sub> |
 
 </details>
