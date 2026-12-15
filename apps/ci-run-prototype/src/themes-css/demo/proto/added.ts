@@ -1,0 +1,62 @@
+// LOOK391 (item 5): a machine that Add a machine has just added is its own machine in the demo fleet, with its own name,
+// system, CPU and memory (from the scan), not an existing one. Its job systems follow what Get ready set up, and the
+// answer to the container question of Review (D711).
+import { MACHINES, type MachineDef } from '../../../fleet';
+import type { OsName } from '../../snap/console/screens/machines/addApi';
+import { setBackends } from './backends';
+
+/** CPU, memory and system text of the demo machines the scan finds; any other name gets a plain default. */
+const HARDWARE: Record<string, { cpu: string; cores: number; gb: number; label: string }> = {
+  'old-laptop': { cpu: 'Intel Core i5-8250U', cores: 4, gb: 16, label: 'Ubuntu 22.04 LTS' },
+  'OFFICE-PC': { cpu: 'Intel Core i7-12700', cores: 12, gb: 32, label: 'Windows 11 Pro' },
+};
+/** The machines whose Docker answers: their Linux jobs run in fresh containers. */
+export const addedDocker = new Set<string>();
+const slug = (name: string): string => `added-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+export const addedIdOf = slug;
+
+/** Makes the machine (once per name) and returns its id. */
+export function addMachineDemo(name: string, os: OsName, arch: 'amd64' | 'arm64' = 'amd64'): string {
+  const id = slug(name);
+  if (MACHINES.some((m) => m.id === id)) return id;
+  const hw = HARDWARE[name] ?? { cpu: 'Unknown CPU', cores: 4, gb: 8, label: os === 'windows' ? 'Windows 11' : os === 'macos' ? 'macOS 15' : 'Ubuntu 24.04 LTS' };
+  const def: MachineDef = {
+    id,
+    name,
+    os,
+    osLabel: hw.label,
+    arch,
+    host: `${hw.label}, ${arch === 'arm64' ? 'arm64' : 'x64'}`,
+    hardware: `${hw.cpu}, ${hw.cores} cores`,
+    cores: hw.cores,
+    memoryGb: hw.gb,
+    slots: Math.max(1, Math.floor(hw.cores / 2)),
+    memoryBudget: 85,
+    cpuBudget: 60,
+    backendText: os === 'linux' ? 'Docker containers' : 'Kept runners',
+    labels: [os, arch === 'arm64' ? 'arm64' : 'x64'],
+    runners: [],
+    base: { memory: 8, cpu: 3 },
+    perJob: { memory: 20, cpu: 20 },
+    phase: 1.3,
+    windows: [],
+  };
+  (MACHINES as MachineDef[]).push(def);
+  setBackends(id, os, { docker: false });
+  return id;
+}
+
+/** Get ready ran: Docker is there or not, and a Linux machine that answered No keeps one runner of its own. */
+export function setupAdded(name: string, os: OsName, o: { containers: boolean; docker: boolean }): void {
+  const id = slug(name);
+  const def = MACHINES.find((m) => m.id === id);
+  if (!def) return;
+  setBackends(id, os, { docker: o.docker, kept: os === 'linux' && !o.containers });
+  if (o.docker && o.containers) addedDocker.add(id);
+  else addedDocker.delete(id);
+  if (os === 'linux' && !o.containers) {
+    (def as { runners: MachineDef['runners'] }).runners = [
+      { name: `${id}-host-1-r1298241001`, machineId: id, slot: 1, backend: 'host', labels: ['linux', 'x64'], note: 'systemd service; workspace wiped before each job' },
+    ];
+  }
+}

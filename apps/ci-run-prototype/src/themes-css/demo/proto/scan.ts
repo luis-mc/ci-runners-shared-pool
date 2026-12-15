@@ -260,3 +260,8 @@ export function hostPrintOf(address: string): string {
   const hit = timeline().find((r) => r.m.address === address)?.m;
   return hit?.ssh_print ?? printOf(address);
 }
+
+/** LOOK391: the found machine at an address (the machine Add a machine then adds), if the scan finds one there. */
+export function foundAt(address: string): FoundMachine | undefined {
+  return timeline().find((r) => r.m.address === address)?.m;
+}

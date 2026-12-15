@@ -47,3 +47,18 @@ export function backendsOf(id: string): { backends: Backend[]; allowed: Name[] }
     allowed: set.filter(([, a]) => a).map(([b]) => b.name),
   };
 }
+
+/** LOOK391: the places a machine that was just added can run jobs, after Get ready (see added.ts). */
+export function setBackends(id: string, os: 'linux' | 'macos' | 'windows', o: { docker: boolean; kept?: boolean }): void {
+  const k = o.kept ? [kept()] : [];
+  SETS[id] =
+    os === 'windows'
+      ? o.docker
+        ? [ok('wsl2', '2.4.8'), ok('docker', '27.1.1')]
+        : [no('wsl2', 'WSL 2 is not installed.'), no('docker', 'Docker is not installed.')]
+      : os === 'macos'
+        ? [kept(), ok('tart', '2.20')]
+        : o.docker
+          ? [ok('docker', '27.1.1'), ...k]
+          : [no('docker', 'Docker is not installed.'), ...k];
+}

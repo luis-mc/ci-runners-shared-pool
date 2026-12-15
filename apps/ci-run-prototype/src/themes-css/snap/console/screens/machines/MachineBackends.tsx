@@ -81,6 +81,13 @@ export function MachineBackends({
             <Text>
               <b>{g.title}</b>
             </Text>
+            {(() => {
+              const usable = g.places.filter((n) => by.get(n)?.usable);
+              const used = usable.filter((n) => allowed.includes(n));
+              return usable.length > 1 && used.length === 1 ? (
+                <Text>{W.usesOne(W.word[used[0] as string] ?? (used[0] as string))}</Text>
+              ) : null;
+            })()}
             {g.places.map((n) => {
               const b = by.get(n);
               if (!b) return null;

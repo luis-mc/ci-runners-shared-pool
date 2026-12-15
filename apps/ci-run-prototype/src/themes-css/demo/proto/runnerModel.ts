@@ -11,6 +11,7 @@
 //   repository-plans (POST, apply, GET, stop)       Turn on with the Review's ticks as steps
 //   GET  /api/v1/jobs/{id}                          adds `wait_model` (Q13); review switch `?wait=no_system|no_label|
 //                                                   too_large|busy|offline|public_kept` forces it on any job
+import { addedDocker } from './added';
 import { MACHINES, type MachineDef } from '../../../fleet';
 import type { Mock } from '../fixtures';
 import { repository } from '../fixtures';
@@ -83,7 +84,7 @@ const WSL: Record<string, { cap_gb?: number; spare_gb: number; pc_uses_gb: numbe
 
 const linuxContainers = new Map<string, boolean>();
 const hasDocker = (m: MachineDef) =>
-  m.runners.some((r) => r.backend === 'container') || m.id === 'linuxsrv';
+  m.runners.some((r) => r.backend === 'container') || m.id === 'linuxsrv' || addedDocker.has(m.id);
 
 function keptCount(m: MachineDef): number {
   return m.runners.filter((r) => r.backend !== 'container').length;

@@ -797,7 +797,8 @@ body {
   opacity: 0.6;
 }
 .ds-button[data-busy]::before {
-  content: '▶';
+  /* LOOK391: a busy button is locked and says so; a play arrow looked pressable. */
+  content: '◐';
 }
 .ds-number {
   font-variant-numeric: tabular-nums;

@@ -303,7 +303,9 @@ function installCommands(code: string): Schemas['InstallCommands'] {
   };
 }
 
-export function newJoin(ttlMinutes = 15): Schemas['JoinCode'] {
+/** The machine each join code makes (an added machine, LOOK391); a code without one makes the demo's Linux server. */
+const joinedTo = new Map<string, string>();
+export function newJoin(ttlMinutes = 15, machineId?: string): Schemas['JoinCode'] {
   const t = protoClock.t;
   const join: Schemas['JoinCode'] = {
     id: `jc-${hex(8)}`,
@@ -315,6 +317,7 @@ export function newJoin(ttlMinutes = 15): Schemas['JoinCode'] {
   joinCodes.set(join.id, join);
   madeAt.set(join.id, Date.now());
   latestJoin = join.id;
+  if (machineId) joinedTo.set(join.id, machineId);
   return join;
 }
 
@@ -324,7 +327,7 @@ export function joinCodeOf(id: string): Schemas['JoinCode'] | undefined {
   if (!join || join.state !== 'waiting') return join;
   // The agent connects, makes its runners and joins a few seconds after the code is made.
   const age = Date.now() - (madeAt.get(join.id) ?? 0);
-  if (age > 8000) return { ...join, state: 'joined', progress: 'ready', machine_id: 'linuxsrv' };
+  if (age > 8000) return { ...join, state: 'joined', progress: 'ready', machine_id: joinedTo.get(join.id) ?? 'linuxsrv' };
   if (age > 6000) return { ...join, progress: 'runners_ready' };
   if (age > 3000) return { ...join, progress: 'connected' };
   return join;

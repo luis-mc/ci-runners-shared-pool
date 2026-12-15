@@ -24,6 +24,7 @@ import {
   SelectField,
   ChoiceChips,
   ChoiceField,
+  CheckRow,
   FieldGrid,
   NumberField,
   Status,
@@ -44,7 +45,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
 import { fileNameOf, saveBlob } from '../../api/download';
-import { Ask } from '../common';
 import {
   ignoredAdd,
   ignoredGet,
@@ -218,6 +218,14 @@ export function cloudStepsDone(state: AwsLaunch['state']): number {
   return i < 0 ? 0 : state === 'ready' ? CLOUD_STEPS.length : i;
 }
 
+/** The value and the top of the Get ready bar: every step counts one; the download counts the share of its bytes. */
+function setupBar(setup: Schemas['Machine'] extends never ? never : import('./addApi').MachineSetup): { value: number; max: number } {
+  const steps = setup.items.flatMap((i) => i.steps ?? []);
+  const share = setup.bytes && setup.bytes.total > 0 ? setup.bytes.done / setup.bytes.total : 0;
+  const done = steps.filter((x) => x.state === 'done').length + (steps.some((x) => x.detail && x.state === 'running') ? share : 0);
+  return { value: Math.round(done * 100), max: Math.max(1, steps.length) * 100 };
+}
+
 function ProgressSteps({
   at,
   steps = PROGRESS_STEPS,
@@ -315,7 +323,8 @@ export function AddMachineWizard({ onDone }: Props) {
   const [port, setPort] = useState(22);
   const [identity, setIdentity] = useState('');
   const [progress, setProgress] = useState<Progress>('waiting');
-  const [hostKey, setHostKey] = useState<string | undefined>(undefined);
+  // LOOK391: the controller found another host key than the scan saw; nothing was sent to the machine.
+  const [hostChanged, setHostChanged] = useState(false);
   const [sshError, setSshError] = useState<string | undefined>(undefined);
   const [downloadError, setDownloadError] = useState<string | undefined>(undefined);
   const [fileName, setFileName] = useState<string | undefined>(undefined);
@@ -327,6 +336,8 @@ export function AddMachineWizard({ onDone }: Props) {
   const [sub, setSub] = useState(0);
   // LOOK368 (D91): the one question at Done, Yes preselected.
   const [containers, setContainers] = useState(true);
+  // D711: with No, Docker is optional and this tick says whether Get ready installs it anyway.
+  const [dockerToo, setDockerToo] = useState(true);
   // LOOK380 (D669): a cloud machine, the way that starts an EC2 instance in the owner's AWS account and keeps it.
   const [catalog, setCatalog] = useState<AwsCatalog | undefined>(undefined);
   const [region, setRegion] = useState('');
@@ -759,11 +770,12 @@ export function AddMachineWizard({ onDone }: Props) {
 
   // Joining: make the one-time code, then wait for the agent. The code never goes in a URL (R6.4).
   // Over SSH the controller runs the command itself; the key text is sent once and dropped here (RES3).
-  const startJoining = async (confirmedHostKey?: string) => {
+  const startJoining = async () => {
     setStep(3);
     setPhase('running');
     setProgress('waiting');
     setSshError(undefined);
+    setHostChanged(false);
     setDownloadError(undefined);
     live.current = true;
     try {
@@ -819,12 +831,12 @@ export function AddMachineWizard({ onDone }: Props) {
                 ...(sudoDifferent && os !== 'windows' ? { sudo_password: sudoPassword } : {}),
               }
             : { identity }),
-          ...(confirmedHostKey ? { host_fingerprint: confirmedHostKey } : {}),
+          // The key the scan saw: the controller compares it before it sends anything (LOOK391).
+          ...(picked?.ssh_print ? { host_fingerprint: picked.ssh_print } : {}),
         });
         setIdentity('');
         setPassword('');
         setSudoPassword('');
-        setHostKey(undefined);
         setCreated({ code: '', join, command: '' });
         const next = new URLSearchParams(params);
         next.set('join', join.id);
@@ -842,9 +854,9 @@ export function AddMachineWizard({ onDone }: Props) {
       setParams(next, { replace: true });
     } catch (e) {
       live.current = false;
-      if (e instanceof ApiError && e.code === 'needs_confirmation') {
-        // The host key is asked once; nothing ran yet (UX-9).
-        setHostKey(e.details[0]?.text ?? '');
+      if (e instanceof ApiError && e.code === 'host_key_changed') {
+        // Another key than the scan saw: stop. Nothing was sent, and the only way on is a new scan.
+        setHostChanged(true);
         setStep(2);
         setPhase('ready-to-review');
         return;
@@ -903,18 +915,18 @@ export function AddMachineWizard({ onDone }: Props) {
     setStep(5);
     setPhase('loading');
     try {
-      const s = await setupMake(client, { name: nameOf, os });
+      const s = await setupMake(client, { name: nameOf, os, containers, install_docker: containers || dockerToo });
       setSetup(s);
       setPhase(toSetupPhase(s));
     } catch (e) {
       failAfterJoin(e);
     }
   };
-  const setupDo = async (act: 'install' | 'restart' | 'later' | 'skip') => {
+  const setupDo = async (act: 'install' | 'restart' | 'later' | 'skip' | 'retry') => {
     if (!setup) return;
     try {
       // After an install or a restart the wizard goes on by itself when the machine is ready (D706).
-      resuming.current = act === 'install' || act === 'restart';
+      resuming.current = act === 'install' || act === 'restart' || act === 'retry';
       const s = await setupAct(client, setup.id, act);
       setSetup(s);
       setPhase(toSetupPhase(s));
@@ -943,6 +955,8 @@ export function AddMachineWizard({ onDone }: Props) {
   };
   /** Both the self-test and the GitHub job passed: Done. */
   const completeLocal = async () => {
+    // D711: the answer of Review is saved once, when the machine has passed its check.
+    if (joinedId) await saveContainers(client, joinedId, containers).catch(() => undefined);
     await finish(
       {
         id: '',
@@ -1043,7 +1057,7 @@ export function AddMachineWizard({ onDone }: Props) {
     setMachine(undefined);
     setProblem(undefined);
     setProgress('waiting');
-    setHostKey(undefined);
+    setHostChanged(false);
     setSshError(undefined);
     setDownloadError(undefined);
     setFileName(undefined);
@@ -1071,6 +1085,15 @@ export function AddMachineWizard({ onDone }: Props) {
     setScanPick('');
     setTarget('other');
     setPhase('first-run');
+  };
+
+  // LOOK391: back to the scan after the host key changed; the machine is looked for again.
+  const rescan = () => {
+    setHostChanged(false);
+    setStep(0);
+    setSub(kinds.indexOf('scan'));
+    setPhase('first-run');
+    void runScan();
   };
 
   const next = async () => {
@@ -1292,16 +1315,6 @@ export function AddMachineWizard({ onDone }: Props) {
                     cell: (f: FoundMachine) => pool.join(f.join),
                     wrap: true,
                   },
-                  {
-                    id: 'ignore',
-                    header: 'Ignore',
-                    cell: (f: FoundMachine) =>
-                      f.machine_id ? null : (
-                        <Button onPress={() => void ignoreFound(f)} title={`${pool.ignore}: ${f.name}`}>
-                          {pool.ignore}
-                        </Button>
-                      ),
-                  },
                 ]}
                 rows={foundRows}
                 rowKey={(f: FoundMachine) => f.id}
@@ -1311,12 +1324,14 @@ export function AddMachineWizard({ onDone }: Props) {
                 action={{
                   label: 'Pick',
                   name: (f: FoundMachine) => f.name,
-                  press: (f: FoundMachine) => ({
+                  press: (f: FoundMachine) =>
+                    f.machine_id
+                      ? { text: pool.inPool, onPress: () => undefined }
+                      : {
                     label: scanPick === `found:${f.id}` ? 'Picked' : 'Pick',
                     onPress: () => setScanPick(`found:${f.id}`),
-                    disabled: Boolean(f.machine_id),
-                    ...(f.machine_id ? { reason: pool.inPool } : {}),
-                  }),
+                    then: { label: pool.ignore, onPress: () => void ignoreFound(f) },
+                  },
                 }}
               />
             ) : null}
@@ -1454,7 +1469,6 @@ export function AddMachineWizard({ onDone }: Props) {
         identity={identity}
         onIdentity={setIdentity}
         os={os}
-        hostKey={picked?.ssh_print}
         errors={errors}
         note={undefined}
         ways={ways}
@@ -1540,6 +1554,27 @@ export function AddMachineWizard({ onDone }: Props) {
   } else if (step === 2 && !addingCloud) {
     body = (
       <ReviewBody
+        containers={containers}
+        dockerToo={dockerToo}
+        ask={
+          os === 'macos' ? null : (
+            <Stack>
+              <ChoiceField
+                label={MODEL_WORDS.containersQuestion}
+                help={os === 'windows' ? MODEL_WORDS.containersWslHelp : MODEL_WORDS.containersNoHelp}
+                value={containers ? 'yes' : 'no'}
+                onChange={(v) => setContainers(v === 'yes')}
+                choices={[
+                  { value: 'yes', label: MODEL_WORDS.containersYes },
+                  { value: 'no', label: os === 'windows' ? MODEL_WORDS.containersWslNo : MODEL_WORDS.containersNo },
+                ]}
+              />
+              {containers ? null : (
+                <CheckRow label={JW.dockerToo} checked={dockerToo} onChange={setDockerToo} />
+              )}
+            </Stack>
+          )
+        }
         name={nameOf}
         address={picked?.address ?? (usingSsh ? host : undefined)}
         os={os}
@@ -1556,6 +1591,13 @@ export function AddMachineWizard({ onDone }: Props) {
         plan={plan}
         note={
           <>
+            {hostChanged ? (
+              <Message tone="problem" dismissible={false}>
+                {JW.hostKeyChanged(nameOf)}
+              </Message>
+            ) : usingSsh && picked?.ssh_print ? (
+              <Text>{JW.hostKeyChecked}</Text>
+            ) : null}
             {sshError ? <Message tone="problem">{JW.failedSsh(sshError)}</Message> : null}
             {downloadError ? (
               <Message tone="problem">Could not make the installer. {downloadError}</Message>
@@ -1685,6 +1727,7 @@ export function AddMachineWizard({ onDone }: Props) {
         setup={setup}
         onNotNow={() => void setupDo('skip')}
         onLater={() => void setupDo('later')}
+        onRetry={() => void setupDo('retry')}
       />
     );
   } else if (step === 6) {
@@ -1737,11 +1780,6 @@ export function AddMachineWizard({ onDone }: Props) {
           <Message tone="done">
             {check?.state === 'passed' ? JW.doneChecked(nameOf) : 'The machine joined the pool.'}
           </Message>
-          {setup && setup.phase === 'later' ? (
-            <Message tone="needs-you" dismissible={false}>
-              {JW.laterNote(setup.machine_name)}
-            </Message>
-          ) : null}
           {addingCloud && launch ? (
             <>
               <InlineFacts
@@ -1773,6 +1811,21 @@ export function AddMachineWizard({ onDone }: Props) {
                     ? `${budgetTotals(machine).gb} GB`
                     : 'not reported',
                 },
+                ...(() => {
+                  const made = (setup?.items ?? []).filter(
+                    (i) => (i.steps?.length ?? 0) > 0 && i.state === 'ready' && i.id !== 'runner',
+                  );
+                  return made.length > 0
+                    ? [
+                        {
+                          name: JW.doneSetBy,
+                          value: JW.doneInstalled(
+                            made.map((i) => (i.from ?? i.name).split(' from ')[0] ?? i.name).join(' and '),
+                          ),
+                        },
+                      ]
+                    : [];
+                })(),
                 {
                   name: 'Backends found',
                   value:
@@ -1786,22 +1839,8 @@ export function AddMachineWizard({ onDone }: Props) {
           ) : (
             <Facts items={[{ name: 'Machines joined', value: '1' }]} />
           )}
-          {machine && machine.backends.some((b) => b.usable && !b.allowed) ? (
-            <Message
-              tone="needs-you"
-              action={
-                <LinkButton to={`/pool/machines/${machine.id}`}>
-                  Open the machine
-                </LinkButton>
-              }
-            >
-              {`${machine.backends
-                .filter((b) => b.usable && !b.allowed)
-                .map((b) => b.name)
-                .join(
-                  ', ',
-                )} is installed on this machine but not turned on. Open the machine, tick it and press Save to let it run runners.`}
-            </Message>
+          {machine && machine.os === 'linux' ? (
+            <Text>{containers ? JW.doneLinuxFresh(machine.name) : JW.doneLinuxKept(machine.name)}</Text>
           ) : null}
           {machine &&
           needsEngine(machine, 'linux') &&
@@ -1817,8 +1856,6 @@ export function AddMachineWizard({ onDone }: Props) {
           {machine ? (
             <MachineJoined
               machineId={machine.id}
-              containers={containers}
-              onContainers={setContainers}
             />
           ) : null}
         </Stack>
@@ -1863,6 +1900,8 @@ export function AddMachineWizard({ onDone }: Props) {
                 setup.phase === 'restarting'
                   ? JW.restarting(setup.machine_name)
                   : JW.installing(setup.machine_name),
+              // LOOK391: the bar is the steps done of all the steps (the download by its bytes), never full before the end.
+              ...(setup.phase === 'installing' ? setupBar(setup) : {}),
             }
           : phase === 'running' && step === 6
             ? {
@@ -1952,11 +1991,11 @@ export function AddMachineWizard({ onDone }: Props) {
               onPress: () => void startCloud(),
             }
           : step === 5 && setup
-            ? setup.phase === 'asking' || setup.phase === 'installing'
+            ? setup.phase === 'asking' || setup.phase === 'installing' || setup.phase === 'failed'
               ? {
-                  label: JW.install,
+                  label: setup.phase === 'failed' ? JW.tryAgain : JW.install,
                   busyLabel: JW.installBusy,
-                  onPress: () => void setupDo('install'),
+                  onPress: () => void setupDo(setup.phase === 'failed' ? 'retry' : 'install'),
                 }
               : setup.phase === 'needs_restart' || setup.phase === 'restarting'
                 ? {
@@ -1973,6 +2012,8 @@ export function AddMachineWizard({ onDone }: Props) {
                   busyLabel: JW.checkAgainBusy,
                   onPress: () => void retryCheck(),
                 }
+              : step === 2 && hostChanged
+                ? { label: JW.rescan, busyLabel: JW.rescanBusy, onPress: () => rescan() }
               : step === 0
                 ? {
                     label: kind === 'scan' && scanPick === 'this-pc' ? 'Add this PC' : 'Next',
@@ -2015,28 +2056,25 @@ export function AddMachineWizard({ onDone }: Props) {
             ...(machine
               ? {
                   // LOOK369: the next job is the machine's runners; the Add runners flow opens on this machine.
-                  doneSecondary: {
-                    label: MODEL_WORDS.saveAndOpen,
-                    onPress: () => {
-                      void saveContainers(client, machine.id, containers)
-                        .catch(() => undefined)
-                        .finally(() => void navigate(`/pool/machines/${machine.id}`));
-                    },
-                  },
+                  // D88/D89: a Linux machine has no runners to add, so its one next step is the machine itself.
+                  doneSecondary:
+                    machine.os === 'linux'
+                      ? { label: JW.addAnother, onPress: startAgain }
+                      : {
+                          label: JW.openMachine,
+                          onPress: () => {
+                            void navigate(`/pool/machines/${machine.id}`);
+                          },
+                        },
                 }
               : {}),
-            donePrimary: machine
+            donePrimary: machine && machine.os === 'linux'
+              ? { label: JW.openMachine, onPress: () => void navigate(`/pool/machines/${machine.id}`) }
+              : machine
               ? {
                   label: 'Set up runners',
                   onPress: () => {
-                    void saveContainers(client, machine.id, containers)
-                      .catch(() => undefined)
-                      .finally(
-                        () =>
-                          void navigate(
-                            `/pool/runners/add?machine=${encodeURIComponent(machine.id)}`,
-                          ),
-                      );
+                    void navigate(`/pool/runners/add?machine=${encodeURIComponent(machine.id)}`);
                   },
                 }
               : {
@@ -2046,23 +2084,6 @@ export function AddMachineWizard({ onDone }: Props) {
           })}
     >
       {body}
-      <Ask
-        title={JW.hostKeyTitle}
-        action={JW.hostKeyYes}
-        busyLabel={JW.signingIn}
-        q={
-          hostKey !== undefined
-            ? {
-                items: [JW.hostKeyItem(host, hostKey)],
-                waitsFor: [],
-              }
-            : undefined
-        }
-        busy={false}
-        error={undefined}
-        onCancel={() => setHostKey(undefined)}
-        onConfirm={() => void startJoining(hostKey)}
-      />
     </Wizard>
   );
 }

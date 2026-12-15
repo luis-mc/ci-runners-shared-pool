@@ -6,7 +6,7 @@
 //   POST /api/v1/join-links { name, os }        a short link on the console address; GET /api/v1/join-links/:id reads the wait
 //   GET  /api/v1/join-pages/:code               what the no-sign-in page (/add/:code) shows; no session needed
 //   POST /api/v1/machine-setups                 starts Get ready for a joined machine; GET /:id reads it
-//   POST /api/v1/machine-setups/:id/{install|restart|later|skip}
+//   POST /api/v1/machine-setups/:id/{install|restart|later|skip|retry}
 //   POST /api/v1/machine-checks                 starts Check (self-test and one real GitHub job); GET /:id reads it; POST /:id/retry
 import type { ApiClient } from '@snap/contract';
 import { unwrap, type Schemas } from '../../api/api';
@@ -43,17 +43,41 @@ export interface JoinPage {
   installers: { os: OsName; arch: 'x64' | 'arm64'; system: string; file: string; size: string }[];
 }
 
+/** LOOK391: one small step of an item (Download, Install the packages) with the time it took. */
+export interface SetupStep {
+  name: string;
+  state: 'done' | 'running' | 'waiting' | 'failed';
+  /** Seconds taken: the whole time for a done step, the time so far for a running one. */
+  seconds?: number;
+  /** What the step has now, such as "42 of 118 MB". */
+  detail?: string;
+}
+
 export interface SetupItem {
   id: string;
   name: string;
-  state: 'ready' | 'missing' | 'installing' | 'restart';
+  state: 'ready' | 'missing' | 'installing' | 'restart' | 'failed';
+  /** What is installed and from where: "Docker Engine 27.x from download.docker.com". */
+  from?: string;
+  /** The version, once known. */
+  version?: string;
+  steps?: SetupStep[];
+  /** A failed item: which step, and the reason in plain words. */
+  failure?: { step: string; reason: string };
 }
 
 export interface MachineSetup {
   id: string;
   machine_name: string;
-  phase: 'asking' | 'installing' | 'needs_restart' | 'restarting' | 'ready' | 'later' | 'skipped';
+  phase: 'asking' | 'installing' | 'needs_restart' | 'restarting' | 'ready' | 'later' | 'skipped' | 'failed';
   items: SetupItem[];
+  /** LOOK391: while installing, seconds since it started and the minutes the controller thinks are left. */
+  elapsed_s?: number;
+  left_min?: number;
+  /** The last lines of the install output, oldest first. */
+  output?: string[];
+  /** The download now, in bytes, when one runs. */
+  bytes?: { done: number; total: number };
   /** Set when someone is signed in on the machine: a restart would close their work. */
   signed_in?: string;
 }
@@ -99,11 +123,11 @@ export const joinLinkRead = (c: ApiClient, id: string) =>
   unwrap<JoinLink>(loose(c).GET(`/api/v1/join-links/${id}`));
 export const joinPageRead = (c: ApiClient, code: string) =>
   unwrap<JoinPage>(loose(c).GET(`/api/v1/join-pages/${code}`));
-export const setupMake = (c: ApiClient, body: { name: string; os: OsName }) =>
+export const setupMake = (c: ApiClient, body: { name: string; os: OsName; containers?: boolean; install_docker?: boolean }) =>
   unwrap<MachineSetup>(loose(c).POST('/api/v1/machine-setups', { body }));
 export const setupRead = (c: ApiClient, id: string) =>
   unwrap<MachineSetup>(loose(c).GET(`/api/v1/machine-setups/${id}`));
-export const setupAct = (c: ApiClient, id: string, act: 'install' | 'restart' | 'later' | 'skip') =>
+export const setupAct = (c: ApiClient, id: string, act: 'install' | 'restart' | 'later' | 'skip' | 'retry') =>
   unwrap<MachineSetup>(loose(c).POST(`/api/v1/machine-setups/${id}/${act}`));
 export const checkMake = (c: ApiClient, body: { name: string; os: OsName }) =>
   unwrap<MachineCheck>(loose(c).POST('/api/v1/machine-checks', { body }));

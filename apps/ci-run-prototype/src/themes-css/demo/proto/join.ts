@@ -1,7 +1,7 @@
 // LOOK390 (D697 to D709): the fake controller side of the new steps of Add a machine (the API asks are in the PORT-LEDGER
 // LOOK390 section). One demo world: the machines are the LOOK389 found ones (`scan.ts`) and the fleet's. Nothing is installed.
 //   GET  /api/v1/join-plan?os=&arch=           what the join installs and does
-//   POST /api/v1/join-codes/ssh                signs in once: the host key is asked first (409 needs_confirmation), a password
+//   POST /api/v1/join-codes/ssh                signs in once: the host key is asked first (409 host_key_changed when it is not the scanned one), a password
 //                                              of `wrong` is refused; the typed password is never kept
 //   POST /api/v1/join-links { name, os }       a short link; GET /api/v1/join-links/:id reads the wait (it turns green by itself
 //                                              about 11 seconds after the link is made)
@@ -19,10 +19,12 @@ import type {
   JoinPlan,
   MachineCheck,
   MachineSetup,
+  SetupItem,
   OsName,
 } from '../../snap/console/screens/machines/addApi';
 import { newJoin } from './core';
-import { hostPrintOf } from './scan';
+import { addMachineDemo, setupAdded } from './added';
+import { foundAt, hostPrintOf } from './scan';
 
 const KEY = 'crsp-proto-check';
 const ASKED = new URL(window.location.href).searchParams.get('check');
@@ -32,6 +34,22 @@ try {
 } catch {
   // No storage: the switch then holds for this load only.
 }
+// LOOK391: `?hostkey=changed` makes every machine show another SSH host key than the scan saw; `?hostkey=reset` clears it.
+const HK = 'crsp-proto-hostkey';
+const HK_ASKED = new URL(window.location.href).searchParams.get('hostkey');
+try {
+  if (HK_ASKED === 'reset') window.sessionStorage.removeItem(HK);
+  else if (HK_ASKED === 'changed') window.sessionStorage.setItem(HK, 'changed');
+} catch {
+  // No storage: the switch then holds for this load only.
+}
+const hostKeyChanged = (): boolean => {
+  try {
+    return window.sessionStorage.getItem(HK) === 'changed';
+  } catch {
+    return HK_ASKED === 'changed';
+  }
+};
 const failFirst = (): boolean => {
   try {
     return window.sessionStorage.getItem(KEY) === 'fail';
@@ -76,6 +94,7 @@ const plan = (os: OsName, arch: string): JoinPlan => {
 
 // Join links
 const links = new Map<string, { link: JoinLink; at: number }>();
+const linkMachine = new Map<string, string>();
 const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 let linkSeq = 0;
 const codeNext = (): string => {
@@ -87,10 +106,11 @@ const linkNow = (rec: { link: JoinLink; at: number }): JoinLink => {
   const age = Date.now() - rec.at;
   const progress: JoinLink['progress'] = age > 11000 ? 'ready' : age > 9000 ? 'runners_ready' : age > 6000 ? 'connected' : 'waiting';
   const state: JoinLink['state'] = age > 11000 ? 'joined' : age > 6000 ? 'installing' : age > 3500 ? 'opened' : 'waiting';
-  return { ...rec.link, state, progress, ...(state === 'joined' ? { machine_id: JOINED_AS[rec.link.os] } : {}) };
+  return { ...rec.link, state, progress, ...(state === 'joined' ? { machine_id: linkMachine.get(rec.link.id) ?? JOINED_AS[rec.link.os] } : {}) };
 };
 
-// Get ready
+// Get ready (LOOK391: each item has its own steps with the time they took, what is installed and from where, the last
+// lines of the output, and a failure that names the step; `?setup=fail` makes the first install of Docker fail once)
 interface SetupRec {
   id: string;
   name: string;
@@ -99,28 +119,190 @@ interface SetupRec {
   restartAt?: number;
   later?: boolean;
   skipped?: boolean;
+  /** The first install fails once (`?setup=fail`); Try again then works. */
+  failOnce?: boolean;
+  /** D711: the answer of Review: Linux jobs in fresh containers; and whether Docker is installed at all. */
+  containers: boolean;
+  docker: boolean;
 }
 const setups = new Map<string, SetupRec>();
-const INSTALL_MS = 5500;
+const SETUP_ASKED = new URL(window.location.href).searchParams.get('setup');
 const RESTART_MS = 6500;
+
+interface StepDef {
+  name: string;
+  ms: number;
+  /** The megabytes of a download step. */
+  mb?: number;
+  lines: string[];
+}
+interface ItemDef {
+  id: string;
+  name: string;
+  from: string;
+  version: string;
+  /** The step after which the version is known. */
+  knownAt: number;
+  steps: StepDef[];
+}
+const DOCKER_LINUX: ItemDef = {
+  id: 'docker',
+  name: 'Docker engine',
+  from: 'Docker Engine 27.x from download.docker.com',
+  version: '27.1.1',
+  knownAt: 2,
+  steps: [
+    { name: "Add Docker's package source", ms: 900, lines: ['$ curl -fsSL https://download.docker.com/linux/ubuntu/gpg', 'OK', 'Hit:1 https://download.docker.com/linux/ubuntu jammy InRelease'] },
+    { name: 'Download', ms: 2600, mb: 118, lines: ['Get:2 https://download.docker.com/linux/ubuntu jammy/stable amd64 docker-ce 5:27.1.1 [26.4 MB]', 'Get:3 .../containerd.io 1.7.19 [29.5 MB]', 'Fetched 118 MB'] },
+    { name: 'Install the packages', ms: 1800, lines: ['Unpacking docker-ce (5:27.1.1) ...', 'Setting up containerd.io (1.7.19) ...', 'Setting up docker-ce (5:27.1.1) ...'] },
+    { name: 'Start the service', ms: 700, lines: ['$ systemctl enable --now docker', 'Created symlink /etc/systemd/system/multi-user.target.wants/docker.service'] },
+    { name: 'Let the runner user use Docker', ms: 600, lines: ['$ usermod -aG docker crsp-runner'] },
+    { name: 'Test: run a small container', ms: 1200, lines: ['$ docker run --rm hello-world', 'Hello from Docker!', 'This message shows that your installation appears to be working correctly.'] },
+  ],
+};
+const WSL2: ItemDef = {
+  id: 'wsl2',
+  name: 'WSL 2',
+  from: 'WSL 2 from Microsoft (a Windows feature and its Linux kernel update)',
+  version: '2.4.8',
+  knownAt: 1,
+  steps: [
+    { name: 'Turn on WSL', ms: 1000, lines: ['> dism /online /enable-feature /featurename:Microsoft-Windows-Subsystem-Linux', 'The operation completed successfully.'] },
+    { name: 'Install the Linux kernel update', ms: 1800, lines: ['> wsl --update', 'Downloading: WSL 2.4.8', 'Installing: WSL 2.4.8', 'WSL 2.4.8 has been installed.'] },
+  ],
+};
+const DOCKER_WSL: ItemDef = {
+  id: 'docker',
+  name: 'Docker in WSL 2',
+  from: 'Docker Engine 27.x from download.docker.com, inside WSL 2',
+  version: '27.1.1',
+  knownAt: 1,
+  steps: [
+    { name: 'Install Docker Engine in WSL 2', ms: 2200, lines: ['> wsl -d Ubuntu -- sh get-docker.sh', 'Setting up docker-ce (5:27.1.1) ...', 'Setting up containerd.io (1.7.19) ...'] },
+    { name: 'Test: run a small container', ms: 1200, lines: ['> wsl -d Ubuntu -- docker run --rm hello-world', 'Hello from Docker!'] },
+  ],
+};
+const TART: ItemDef = { id: 'tart', name: 'Tart for macOS jobs', from: 'Tart from the Homebrew cask cirruslabs/cli', version: '2.20', knownAt: 0, steps: [] };
+const RUNNER_LINUX: ItemDef = {
+  id: 'runner',
+  name: 'Linux runner',
+  from: 'The crsp runner for GitHub, from the controller',
+  version: '2.321.0',
+  knownAt: 0,
+  steps: [{ name: 'Register the Linux runner', ms: 1200, lines: ['$ crsp-agent runner register --kept', 'Runner registered with GitHub: ready'] }],
+};
+const defsOf = (r: SetupRec): ItemDef[] =>
+  r.os === 'windows'
+    ? r.docker
+      ? [WSL2, DOCKER_WSL]
+      : []
+    : r.os === 'macos'
+      ? [TART]
+      : [...(r.docker ? [DOCKER_LINUX] : []), ...(r.containers ? [] : [RUNNER_LINUX])];
+const totalMs = (r: SetupRec): number => defsOf(r).reduce((n, d) => n + d.steps.reduce((m, st) => m + st.ms, 0), 0);
+/** The step Docker fails at when `failOnce` is on. */
+const FAIL_STEP = 'Install the packages';
+const FAIL_WHY = 'The package manager is locked by another process (apt is running an update on this machine). Wait a minute and try again.';
+
+type StepState = NonNullable<SetupItem['steps']>[number];
+function itemNow(d: ItemDef, base: number, aged: number, failing: boolean): { item: SetupItem; lines: string[]; bytes?: { done: number; total: number } } {
+  let at = base;
+  const steps: StepState[] = [];
+  const lines: string[] = [];
+  let bytes: { done: number; total: number } | undefined;
+  let failure: SetupItem['failure'];
+  d.steps.forEach((st, i) => {
+    const start = at;
+    at += st.ms;
+    if (failure) {
+      steps.push({ name: st.name, state: 'waiting' });
+      return;
+    }
+    if (aged >= at) {
+      steps.push({ name: st.name, state: 'done', seconds: Math.max(1, Math.round(st.ms / 1000)) });
+      lines.push(...st.lines);
+      return;
+    }
+    if (aged >= start) {
+      const frac = (aged - start) / st.ms;
+      if (failing && st.name === FAIL_STEP && frac > 0.4) {
+        failure = { step: st.name, reason: FAIL_WHY };
+        steps.push({ name: st.name, state: 'failed', seconds: Math.max(1, Math.round((aged - start) / 1000)), detail: 'Failed' });
+        lines.push(st.lines[0] ?? '', 'E: Could not get lock /var/lib/dpkg/lock-frontend. It is held by process 2381 (apt)', 'E: Unable to acquire the dpkg frontend lock, is another process using it?');
+        return;
+      }
+      const shown = Math.max(1, Math.ceil(st.lines.length * frac));
+      lines.push(...st.lines.slice(0, shown));
+      const detail = st.mb ? `${Math.round(st.mb * frac)} of ${st.mb} MB` : undefined;
+      if (st.mb) bytes = { done: Math.round(st.mb * frac * 1048576), total: st.mb * 1048576 };
+      steps.push({ name: st.name, state: 'running', seconds: Math.max(0, Math.round((aged - start) / 1000)), ...(detail ? { detail } : {}) });
+      return;
+    }
+    steps.push({ name: st.name, state: 'waiting' });
+    void i;
+  });
+  const done = steps.every((x) => x.state === 'done');
+  const started = steps.some((x) => x.state !== 'waiting');
+  const known = steps.slice(0, d.knownAt + 1).every((x) => x.state === 'done');
+  const state: SetupItem['state'] = failure ? 'failed' : done ? 'ready' : started ? 'installing' : 'missing';
+  return {
+    item: {
+      id: d.id,
+      name: d.name,
+      from: d.from,
+      ...(known ? { version: d.version } : {}),
+      steps,
+      ...(failure ? { failure } : {}),
+      state,
+    },
+    lines,
+    ...(bytes ? { bytes } : {}),
+  };
+}
+
 function setupNow(r: SetupRec): MachineSetup {
   const win = r.os === 'windows';
-  const names = win ? [['wsl2', 'WSL 2'], ['docker', 'Docker in WSL 2']] : r.os === 'macos' ? [['tart', 'Tart for macOS jobs']] : [['docker', 'Docker engine']];
-  const make = (state: MachineSetup['items'][number]['state']): MachineSetup['items'] =>
-    names.map(([id, name]) => ({ id: id ?? '', name: name ?? '', state }));
+  const defs = defsOf(r);
   const base = { id: r.id, machine_name: r.name, ...(win ? { signed_in: 'Anna' } : {}) };
-  if (r.os === 'macos') return { ...base, phase: 'ready', items: make('ready') };
-  if (r.skipped) return { ...base, phase: 'skipped', items: make('missing') };
-  if (r.installAt === undefined) return { ...base, phase: 'asking', items: make('missing') };
+  const plain = (state: SetupItem['state']): SetupItem[] => defs.map((d) => ({ id: d.id, name: d.name, from: d.from, state }));
+  if (r.os === 'macos') return { ...base, phase: 'ready', items: plain('ready') };
+  if (defs.length === 0) return { ...base, phase: 'ready', items: [] };
+  if (r.skipped) return { ...base, phase: 'skipped', items: plain('missing') };
+  if (r.installAt === undefined) return { ...base, phase: 'asking', items: plain('missing') };
   const aged = Date.now() - r.installAt;
-  if (aged < INSTALL_MS) return { ...base, phase: 'installing', items: make('installing') };
-  if (!win) return { ...base, phase: 'ready', items: make('ready') };
+  const total = totalMs(r);
+  const failing = Boolean(r.failOnce);
+  let offset = 0;
+  const parts = defs.map((d) => {
+    const part = itemNow(d, offset, aged, failing && d.id === 'docker');
+    offset += d.steps.reduce((m, st) => m + st.ms, 0);
+    return part;
+  });
+  const items = parts.map((x) => x.item);
+  const lines = parts.flatMap((x) => x.lines);
+  const bytes = parts.find((x) => x.bytes)?.bytes;
+  if (items.some((i) => i.state === 'failed')) {
+    return { ...base, phase: 'failed', items, elapsed_s: Math.round(aged / 1000), output: lines.slice(-12) };
+  }
+  if (aged < total) {
+    return {
+      ...base,
+      phase: 'installing',
+      items,
+      elapsed_s: Math.round(aged / 1000),
+      left_min: Math.max(1, Math.ceil((total - aged) / 2500)),
+      output: lines.slice(-12),
+      ...(bytes ? { bytes } : {}),
+    };
+  }
+  const withText = items.map((i) => ({ ...i, state: win ? ('restart' as const) : i.state }));
+  if (!win) return { ...base, phase: 'ready', items, output: lines.slice(-12) };
   if (r.restartAt !== undefined) {
     return Date.now() - r.restartAt < RESTART_MS
-      ? { ...base, phase: 'restarting', items: make('restart') }
-      : { ...base, phase: 'ready', items: make('ready') };
+      ? { ...base, phase: 'restarting', items: withText }
+      : { ...base, phase: 'ready', items: items.map((i) => ({ ...i, state: 'ready' as const })) };
   }
-  return { ...base, phase: r.later ? 'later' : 'needs_restart', items: make('restart') };
+  return { ...base, phase: r.later ? 'later' : 'needs_restart', items: withText, output: lines.slice(-12) };
 }
 
 // Check
@@ -174,11 +356,15 @@ export function installJoin(mock: Mock): void {
       (c: { body?: { host?: string; password?: string; user?: string; identity?: string; host_fingerprint?: string } }) => {
         const b = c.body ?? {};
         const key = hostPrintOf(b.host ?? '');
-        if (b.host_fingerprint !== key)
-          return failure(409, 'needs_confirmation', 'Confirm the host key first.', [{ kind: 'ssh_print', id: b.host ?? '', text: key }]);
+        // LOOK391: the controller compares the key itself before it sends anything. ?hostkey=changed shows another key.
+        const shown = hostKeyChanged() ? `${key}-changed` : key;
+        if (b.host_fingerprint && b.host_fingerprint !== shown)
+          return failure(409, 'host_key_changed', 'The host key is not the one that was found.', [{ kind: 'ssh_print', id: b.host ?? '', text: shown }]);
         if (b.password === 'wrong')
           return failure(401, 'sign_in_failed', 'The user or password was not accepted by the machine.');
-        return newJoin();
+        // LOOK391: the machine that joins is the one the scan found, with its own name, system and size.
+        const f = foundAt(b.host ?? '');
+        return newJoin(15, f ? addMachineDemo(f.name, f.os, f.arch) : undefined);
       },
     )
     .on('POST', '/api/v1/join-links', (c: { body?: { name?: string; os?: OsName } }) => {
@@ -196,6 +382,7 @@ export function installJoin(mock: Mock): void {
         progress: 'waiting',
       };
       links.set(link.id, { link, at: Date.now() });
+      if (c.body?.name) linkMachine.set(link.id, addMachineDemo(c.body.name, os));
       return link;
     })
     .on('GET', '/api/v1/join-links/:id', (_c: unknown, p: Record<string, string>) => {
@@ -222,9 +409,10 @@ export function installJoin(mock: Mock): void {
       };
       return page;
     })
-    .on('POST', '/api/v1/machine-setups', (c: { body?: { name?: string; os?: OsName } }) => {
-      const rec: SetupRec = { id: `ms-${++n}`, name: c.body?.name ?? 'New machine', os: c.body?.os ?? 'linux' };
+    .on('POST', '/api/v1/machine-setups', (c: { body?: { name?: string; os?: OsName; containers?: boolean; install_docker?: boolean } }) => {
+      const rec: SetupRec = { id: `ms-${++n}`, name: c.body?.name ?? 'New machine', os: c.body?.os ?? 'linux', containers: c.body?.containers ?? true, docker: c.body?.install_docker ?? true, ...(SETUP_ASKED === 'fail' ? { failOnce: true } : {}) };
       setups.set(rec.id, rec);
+      if (defsOf(rec).length === 0) setupAdded(rec.name, rec.os, { containers: rec.containers, docker: false });
       return setupNow(rec);
     })
     .on('GET', '/api/v1/machine-setups/:id', (_c: unknown, p: Record<string, string>) => {
@@ -235,9 +423,14 @@ export function installJoin(mock: Mock): void {
       const rec = setups.get(p.id ?? '');
       if (!rec) return failure(404, 'not_found', 'No such setup');
       if (p.act === 'install') rec.installAt = Date.now();
+      else if (p.act === 'retry') {
+        rec.failOnce = false;
+        rec.installAt = Date.now();
+      }
       else if (p.act === 'restart') rec.restartAt = Date.now();
       else if (p.act === 'later') rec.later = true;
       else if (p.act === 'skip') rec.skipped = true;
+      if (p.act === 'install' || p.act === 'retry') setupAdded(rec.name, rec.os, { containers: rec.containers, docker: rec.docker });
       return setupNow(rec);
     })
     .on('POST', '/api/v1/machine-checks', (c: { body?: { name?: string } }) => {

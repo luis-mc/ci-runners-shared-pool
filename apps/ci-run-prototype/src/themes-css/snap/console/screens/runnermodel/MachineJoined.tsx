@@ -1,7 +1,7 @@
 // LOOK368 (D91, RES23 section 4 step 1): at Done of Add a machine, what the new machine can run, its CI budget with
 // the basis, and, when Docker answers there, the one question "Run Linux jobs in fresh containers on this machine?
 // (recommended)" with Yes preselected. Nothing else to pick. The wizard's Done button saves the answer.
-import { ChoiceField, InlineFacts, Pane, Stack } from '@snap/ui';
+import { InlineFacts, Pane, Stack } from '@snap/ui';
 import type { ApiClient } from '@snap/contract';
 import { Load } from '../common';
 import { modelPut, type MachineJobsModel } from './api';
@@ -32,15 +32,7 @@ function withoutContainers(m: MachineJobsModel): MachineJobsModel {
 /** A machine that runs Windows (or macOS) jobs itself and Linux jobs in Docker beside them: Docker in WSL2. */
 const wsl = (m: MachineJobsModel) => m.systems.some((s) => s.os === 'windows');
 
-export function MachineJoined({
-  machineId,
-  containers,
-  onContainers,
-}: {
-  machineId: string;
-  containers: boolean;
-  onContainers: (on: boolean) => void;
-}) {
+export function MachineJoined({ machineId }: { machineId: string }) {
   const { result, reload } = useJobsModel(machineId);
   return (
     <Pane title={MODEL_WORDS.canRun} plain>
@@ -49,26 +41,10 @@ export function MachineJoined({
           <Stack>
             {/* LOOK376: with Docker the question below says how Linux jobs run, so no Linux line repeats it. */}
             {(() => {
-              const shown = containers ? m : withoutContainers(m);
+              const shown = m;
               const rows = m.docker ? shown.systems.filter((s) => s.os !== 'linux') : shown.systems;
               return rows.length > 0 ? <SystemRows m={{ ...shown, systems: rows }} /> : null;
             })()}
-            {m.docker ? (
-              // D650: a Windows machine with Docker in WSL2 gets the same one-time question; its Windows jobs stay native.
-              <ChoiceField
-                label={MODEL_WORDS.containersQuestion}
-                help={wsl(m) ? MODEL_WORDS.containersWslHelp : MODEL_WORDS.containersNoHelp}
-                value={containers ? 'yes' : 'no'}
-                onChange={(v) => onContainers(v === 'yes')}
-                choices={[
-                  { value: 'yes', label: MODEL_WORDS.containersYes },
-                  {
-                    value: 'no',
-                    label: wsl(m) ? MODEL_WORDS.containersWslNo : MODEL_WORDS.containersNo,
-                  },
-                ]}
-              />
-            ) : null}
             <InlineFacts items={budgetFacts(m)} />
           </Stack>
         )}

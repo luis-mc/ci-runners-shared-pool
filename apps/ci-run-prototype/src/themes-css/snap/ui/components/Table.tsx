@@ -188,6 +188,10 @@ export interface RowPress {
   disabled?: boolean | undefined;
   /** Why it is disabled, shown next to the button. */
   reason?: string | undefined;
+  /** LOOK391: plain words in place of the button, for a row the action does not apply to (Already in the pool). */
+  text?: string | undefined;
+  /** LOOK391: a second button right after the first in the same cell (Ignore after Pick). */
+  then?: (RowPress & { label: string }) | undefined;
 }
 
 export interface LongText {

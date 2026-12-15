@@ -74,7 +74,6 @@ export interface SignInProps {
   identity: string;
   onIdentity: (v: string) => void;
   os: OsName;
-  hostKey: string | undefined;
   errors: string[];
   note: string | undefined;
   ways: React.ReactNode;
@@ -90,10 +89,6 @@ export function SignInBody(p: SignInProps) {
       <Pane title={W.signInPane}>
         <Stack>
           <ErrorSummary errors={p.errors} />
-          <FieldGrid>
-            <TextField label={W.host} help={W.hostHelp} value={p.host} onChange={p.onHost} />
-            <TextField label={W.user} help={W.userHelp} value={p.user} onChange={p.onUser} />
-          </FieldGrid>
           <ChoiceChips
             label={W.how}
             value={p.how}
@@ -103,38 +98,54 @@ export function SignInBody(p: SignInProps) {
               { value: 'key', label: W.howKey },
             ]}
           />
-          {p.how === 'password' ? (
-            <>
-              <TextField label={W.password} help={W.passwordHelp} value={p.password} onChange={p.onPassword} secret />
-              {p.os === 'windows' ? null : (
-                <>
-                  <CheckRow label={W.sudoDifferent} checked={p.sudoDifferent} onChange={p.onSudoDifferent} />
-                  {p.sudoDifferent ? (
-                    <TextField
-                      label={W.sudoPassword}
-                      help={W.sudoPasswordHelp}
-                      value={p.sudoPassword}
-                      onChange={p.onSudoPassword}
-                      secret
-                    />
-                  ) : null}
-                </>
-              )}
-            </>
-          ) : (
-            <TextAreaField
-              label={W.howKey}
-              help={W.keyHelp}
-              value={p.identity}
-              onChange={p.onIdentity}
-              rows={6}
-              mono
-              width="full"
+          <FieldGrid>
+            <TextField
+              label={W.user}
+              help={W.userHelp}
+              value={p.user}
+              onChange={p.onUser}
+              autoComplete="username"
             />
-          )}
-          <NumberField label={W.port} help={W.portHelp} value={p.port} min={1} max={65535} onChange={p.onPort} />
-          {p.hostKey ? <Text>{W.hostKeyFound(p.hostKey)}</Text> : null}
-        </Stack>
+            {p.how === 'password' ? (
+              <TextField
+                label={W.passwordOf(p.user)}
+                help={W.passwordHelp}
+                value={p.password}
+                onChange={p.onPassword}
+                secret
+                autoComplete="current-password"
+              />
+            ) : (
+              <TextAreaField
+                label={W.howKey}
+                help={W.keyHelp}
+                value={p.identity}
+                onChange={p.onIdentity}
+                rows={6}
+                mono
+                width="full"
+              />
+            )}
+          </FieldGrid>
+          {p.how === 'password' && p.os !== 'windows' ? (
+            <>
+              <CheckRow label={W.sudoDifferent} checked={p.sudoDifferent} onChange={p.onSudoDifferent} />
+              {p.sudoDifferent ? (
+                <TextField
+                  label={W.sudoPassword}
+                  help={W.sudoPasswordHelp}
+                  value={p.sudoPassword}
+                  onChange={p.onSudoPassword}
+                  secret
+                />
+              ) : null}
+            </>
+          ) : null}
+          <FieldGrid>
+            <TextField label={W.host} help={W.hostHelp} value={p.host} onChange={p.onHost} />
+            <NumberField label={W.port} help={W.portHelp} value={p.port} min={1} max={65535} onChange={p.onPort} />
+          </FieldGrid>
+                  </Stack>
       </Pane>
       {p.note ? <Message tone="problem">{p.note}</Message> : null}
       {p.ways}
@@ -194,6 +205,9 @@ export function ReviewBody({
   way,
   plan,
   note,
+  containers,
+  dockerToo,
+  ask,
 }: {
   name: string;
   address: string | undefined;
@@ -202,9 +216,27 @@ export function ReviewBody({
   way: string;
   plan: JoinPlan | undefined;
   note: React.ReactNode;
+  /** D711: the answer to the container question; the admin-rights list and the runner types follow it. */
+  containers: boolean;
+  dockerToo: boolean;
+  /** The container question and the Docker tick, drawn by the page (it holds the answers). */
+  ask: React.ReactNode;
 }) {
+  const needDocker = os !== 'macos' && (containers || dockerToo);
+  const actions = plan
+    ? [
+        ...plan.actions.filter((a) => needDocker || !/docker group/i.test(a)),
+        ...(needDocker ? [W.actionDocker(os)] : []),
+      ]
+    : [];
+  const runnerTypes = plan
+    ? os === 'macos' || containers
+      ? plan.runner_types
+      : [os === 'windows' ? 'Windows native' : W.runnersKept]
+    : [];
   return (
     <Stack>
+      {ask}
       <Facts
         items={[
           { name: W.reviewMachine, value: address ? `${name}, ${address}` : name },
@@ -218,13 +250,13 @@ export function ReviewBody({
               ]
             : []),
           { name: W.reviewHow, value: way },
-          ...(plan ? [{ name: W.reviewRunners, value: plan.runner_types.join(', ') }] : []),
+          ...(plan ? [{ name: W.reviewRunners, value: runnerTypes.join(', ') }] : []),
           ...(plan ? [{ name: W.reviewController, value: plan.controller.fingerprint }] : []),
         ]}
       />
       {plan ? (
         <Pane title={W.reviewActions}>
-          <BulletList items={plan.actions} label={W.reviewActions} />
+          <BulletList items={actions} label={W.reviewActions} />
         </Pane>
       ) : null}
       <Text>{W.leaves(name)}</Text>
@@ -271,37 +303,85 @@ export function LinkWait({
   );
 }
 
-const ITEM_STATUS: Record<MachineSetup['items'][number]['state'], { kind: 'ok' | 'running' | 'off' | 'waiting'; word: string }> = {
+const ITEM_STATUS: Record<MachineSetup['items'][number]['state'], { kind: 'ok' | 'running' | 'off' | 'waiting' | 'failed'; word: string }> = {
   ready: { kind: 'ok', word: W.state.ready },
   missing: { kind: 'off', word: W.state.missing },
   installing: { kind: 'running', word: W.state.installing },
   restart: { kind: 'waiting', word: W.state.restart },
+  failed: { kind: 'failed', word: W.state.failed },
 };
+
+/** The sub-step of an item: its state word, the time it took, and what it has now (42 of 118 MB). */
+function stepStatus(st: NonNullable<MachineSetup['items'][number]['steps']>[number]) {
+  const s = st.seconds ?? 0;
+  const detail = st.detail && st.state === 'running' ? ` (${st.detail})` : '';
+  if (st.state === 'done') return <Status kind="ok" word={W.stepDone(s)} />;
+  if (st.state === 'running') return <Status kind="running" word={`${W.stepRunning(s)}${detail}`} />;
+  if (st.state === 'failed') return <Status kind="failed" word={W.stepFailed(s)} />;
+  return <Status kind="off" word={W.stepWaiting} />;
+}
 
 /** Get ready (D706): what the chosen runner types need, per item, and the restart question when one is due. */
 export function ReadyBody({
   setup,
   onNotNow,
   onLater,
+  onRetry,
 }: {
   setup: MachineSetup;
   onNotNow: () => void;
   onLater: () => void;
+  onRetry: () => void;
 }) {
   const name = setup.machine_name;
   const allReady = setup.items.every((i) => i.state === 'ready');
+  const withSteps = setup.items.some((i) => (i.steps?.length ?? 0) > 0 && setup.phase !== 'asking');
   return (
     <Stack>
-      {setup.phase === 'asking' ? <Text>{W.readyLead(name)}</Text> : null}
-      {allReady && setup.phase === 'ready' ? (
+      {setup.phase === 'asking' && setup.items.length > 0 ? <Text>{W.readyLead(name)}</Text> : null}
+      {setup.items.length === 0 ? (
+        <Message tone="done" dismissible={false}>{W.readyNothing(name)}</Message>
+      ) : allReady && setup.phase === 'ready' ? (
         <Message tone="done" dismissible={false}>{W.readyNone(name)}</Message>
       ) : null}
-      <Facts
-        items={setup.items.map((i) => ({
-          name: i.name,
-          value: <Status kind={ITEM_STATUS[i.state].kind} word={ITEM_STATUS[i.state].word} />,
-        }))}
-      />
+      {setup.phase === 'installing' && setup.elapsed_s !== undefined ? (
+        <Text>{W.timeLine(setup.elapsed_s, setup.left_min)}</Text>
+      ) : null}
+      {withSteps ? (
+        setup.items.map((i) => (
+          <Pane key={i.id} title={i.name}>
+            <Stack>
+              {i.from ? <Text>{W.fromLine(i.from, i.version)}</Text> : null}
+              {(i.steps?.length ?? 0) > 0 ? (
+                <Facts items={(i.steps ?? []).map((st) => ({ name: st.name, value: stepStatus(st) }))} />
+              ) : (
+                <Status kind={ITEM_STATUS[i.state].kind} word={ITEM_STATUS[i.state].word} />
+              )}
+              {i.failure ? (
+                <Message
+                  tone="problem"
+                  dismissible={false}
+                  action={<Button onPress={onRetry}>{W.tryAgain}</Button>}
+                >
+                  {W.itemFailed(i.failure.step, i.failure.reason)}
+                </Message>
+              ) : null}
+            </Stack>
+          </Pane>
+        ))
+      ) : setup.items.length > 0 ? (
+        <Facts
+          items={setup.items.map((i) => ({
+            name: i.name,
+            value: <Status kind={ITEM_STATUS[i.state].kind} word={ITEM_STATUS[i.state].word} />,
+          }))}
+        />
+      ) : null}
+      {setup.output && setup.output.length > 0 && setup.phase !== 'asking' ? (
+        <MoreSection title={W.showOutput}>
+          <CodeBlock text={setup.output.join('\n')} label={W.outputLabel} wrap={false} />
+        </MoreSection>
+      ) : null}
       {setup.phase === 'asking' ? (
         <Cluster>
           <Button onPress={onNotNow}>{W.notNow}</Button>
