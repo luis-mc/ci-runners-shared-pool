@@ -69,7 +69,11 @@ export function systemNote(os: OS): string {
 }
 
 /** The system as the page says it (never the lowercase API value). */
-const OS_LABEL: Record<OS, string> = { linux: 'Linux', macos: 'macOS', windows: 'Windows' };
+const OS_LABEL: Record<OS, string> = {
+  linux: 'Linux',
+  macos: 'macOS',
+  windows: 'Windows',
+};
 
 /** LOOK379 (D668): the format of the key, and where it comes from. The header line is joined at run time (secret scan). */
 const SSH_KEY_HELP = `Paste the content of the PRIVATE key file, for example ~/.ssh/id_ed25519. It starts with ${['-----BEGIN', 'OPENSSH PRIVATE KEY-----'].join(' ')}. The matching public key must be in that user's authorized_keys file. crsp uses the key once for this join and never keeps it. There is no password option.`;

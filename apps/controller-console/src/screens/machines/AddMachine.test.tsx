@@ -388,9 +388,11 @@ describe('Installer file', () => {
   });
 
   it('counts the steps done the same for the bar and the list (LOOK379, D668)', () => {
-    expect(['waiting', 'connected', 'runners_ready', 'ready'].map((p) => stepsDone(p as never))).toEqual(
-      [0, 2, 3, 4],
-    );
+    expect(
+      ['waiting', 'connected', 'runners_ready', 'ready'].map((p) =>
+        stepsDone(p as never),
+      ),
+    ).toEqual([0, 2, 3, 4]);
   });
 
   it('words the steps per system', () => {
