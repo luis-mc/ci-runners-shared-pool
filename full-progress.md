@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 15 Dec 2026, 22:55 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 15 Dec 2026, 23:04 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -35,7 +35,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~00:55**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud agents from 22:20 ~90 min, join, CI ~35 min</sub> |
 
-**RELEASE-169 CI as of 22:55 UTC** · CI 3 workflows: 3 passed
+**RELEASE-169 CI as of 23:04 UTC** · CI 3 workflows: 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -53,7 +53,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`LOOK379`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Console: Add machine Joining guidance + install in command</sub> | <sub>15 Dec ~23:50</sub> | <sub>—</sub> |
+| <sub>`LOOK379`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Console: Add machine Joining guidance + install in command</sub> | <sub>15 Dec ~23:50</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 
 </details>
 
