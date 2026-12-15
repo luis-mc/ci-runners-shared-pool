@@ -2,11 +2,11 @@
 // choice (42 with the swatch 95), Graphs, Text size (105) and Mode, in that order, each saved at once. The part holds
 // no server call: the page gives it the look on screen and takes each change as one patch (`lookPreferences`). The
 // words are the "Layout words" and "Theme words" of content.md.
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ChoiceField } from './Fields';
 import { LayoutPicker } from './LayoutPicker';
 import { TextSizeChoice } from './TextSizeChoice';
-import { Segmented } from './Controls';
+import { Segmented, Tabs } from './Controls';
 import { Section, Stack } from './layout';
 
 import { THEME_CHOICES } from '../themes';
@@ -42,7 +42,10 @@ export interface LookLayout {
 
 /** Layout names and their one line (content.md, Layout words), by slug. */
 export const LAYOUT_WORDS: Readonly<Record<string, { name: string; line: string }>> = {
-  current: { name: 'Terminal', line: 'The console as it ships today.' },
+  current: {
+    name: 'Terminal',
+    line: 'An 80s terminal: purple-blue, box frames, reverse-video rows and CRT lines.',
+  },
   neon: {
     name: 'Neon',
     line: 'Deep purple-black with flat fills and a glow on live things only.',
@@ -81,7 +84,19 @@ export const LAYOUT_WORDS: Readonly<Record<string, { name: string; line: string 
   },
 };
 
+/** The three tabs of Settings, Look (LOOK396); the page keeps the tab in the address (`?tab=`). */
+export const LOOK_TABS = ['layout', 'scheme', 'display'] as const;
+export type LookTab = (typeof LOOK_TABS)[number];
+const TAB_LABEL: Record<LookTab, string> = {
+  layout: 'Layout',
+  scheme: 'Colour scheme',
+  display: 'Display',
+};
+
 export interface LookSettingsProps {
+  /** The tab on screen and how to change it; left out, the part keeps the tab itself (opens on Layout). */
+  tab?: LookTab | undefined;
+  onTab?: ((tab: LookTab) => void) | undefined;
   look: LookValue;
   /** The registered layouts only (a layout that is not built is not listed). */
   layouts: readonly LookLayout[];
@@ -101,8 +116,9 @@ const W = {
   layout: 'Layout',
   layoutHelp: 'How the console is arranged. The choice is saved at once.',
   current: 'Current',
-  theme: 'Theme',
-  themeHelp: 'The colours of the console. The choice is saved at once.',
+  theme: 'Colour scheme',
+  tabs: 'Look sections',
+  themeHelp: 'The colour scheme of the console. The choice is saved at once.',
   dark: 'Dark',
   light: 'Light',
   display: 'Display',
@@ -122,108 +138,128 @@ export function LookSettings({
   status,
   sampleMachine = 'home-pc',
   crt,
+  tab: tabProp,
+  onTab,
 }: LookSettingsProps) {
+  const [own, setOwn] = useState<LookTab>('layout');
+  const tab = tabProp ?? own;
   const nameOf = (slug: string) => LAYOUT_WORDS[slug]?.name ?? slug;
   // One scheme list, no "Default" entry (LOOK287): each layout applies its own scheme when it is picked.
   const themes = THEME_CHOICES;
   // One frame per section, none inside another (CRSP658): Layout, Theme and Display (LOOK360), each with its help line.
   return (
     <Stack gap="section">
-      <Section title={W.layout}>
-        <div className="ds-field" data-width="full">
-          <p className="ds-field__help">{W.layoutHelp}</p>
-          <LayoutPicker
-            label={W.layout}
-            currentLabel={W.current}
-            current={look.layout}
-            onPick={(slug) => onChange({ layout: slug })}
-            layouts={layouts.map((l) => ({
-              slug: l.slug,
-              name: nameOf(l.slug),
-              description: LAYOUT_WORDS[l.slug]?.line ?? '',
-              preview: l.preview,
+      <Tabs
+        label={W.tabs}
+        tabs={LOOK_TABS.map((t) => ({ id: t, label: TAB_LABEL[t] }))}
+        current={tab}
+        onChange={(id) => {
+          const t = LOOK_TABS.find((x) => x === id) ?? 'layout';
+          if (onTab) onTab(t);
+          else setOwn(t);
+        }}
+      />
+      {tab === 'layout' ? (
+        <Section title={W.layout}>
+          <div className="ds-field" data-width="full">
+            <p className="ds-field__help">{W.layoutHelp}</p>
+            <LayoutPicker
+              label={W.layout}
+              currentLabel={W.current}
+              current={look.layout}
+              onPick={(slug) => onChange({ layout: slug })}
+              layouts={layouts.map((l) => ({
+                slug: l.slug,
+                name: nameOf(l.slug),
+                description: LAYOUT_WORDS[l.slug]?.line ?? '',
+                preview: l.preview,
+              }))}
+            />
+          </div>
+        </Section>
+      ) : null}
+      {tab === 'scheme' ? (
+        <Section title={W.theme}>
+          <ChoiceField
+            label={W.theme}
+            hideLabel
+            help={W.themeHelp}
+            value={look.theme}
+            onChange={(v) => onChange({ theme: v })}
+            choices={themes.map((t) => ({
+              value: t.id,
+              label: t.name,
+              swatches: { theme: t.id, dark: W.dark, light: W.light },
             }))}
           />
-        </div>
-      </Section>
-      <Section title={W.theme}>
-        <ChoiceField
-          label={W.theme}
-          hideLabel
-          help={W.themeHelp}
-          value={look.theme}
-          onChange={(v) => onChange({ theme: v })}
-          choices={themes.map((t) => ({
-            value: t.id,
-            label: t.name,
-            swatches: { theme: t.id, dark: W.dark, light: W.light },
-          }))}
-        />
-      </Section>
-      <Section title={W.display} hint={W.displayHelp}>
-        <div className="ds-setting-grid">
-          {crt ? (
+        </Section>
+      ) : null}
+      {tab === 'display' ? (
+        <Section title={W.display} hint={W.displayHelp}>
+          <div className="ds-setting-grid">
+            {crt ? (
+              <div className="ds-setting">
+                <span className="ds-setting__label">{W.crt}</span>
+                <div className="ds-setting__control">
+                  <Segmented<LookCrt>
+                    label={W.crt}
+                    allLabel={null}
+                    options={[
+                      { value: 'off', label: 'Off' },
+                      { value: 'subtle', label: 'Subtle' },
+                      { value: 'full', label: 'Full' },
+                    ]}
+                    value={crt.value}
+                    onChange={(v) => v && crt.onChange(v)}
+                  />
+                </div>
+              </div>
+            ) : null}
             <div className="ds-setting">
-              <span className="ds-setting__label">{W.crt}</span>
+              <span className="ds-setting__label">{W.graphs}</span>
               <div className="ds-setting__control">
-                <Segmented<LookCrt>
-                  label={W.crt}
+                <Segmented<'blocks' | 'dots'>
+                  label={W.graphs}
                   allLabel={null}
                   options={[
-                    { value: 'off', label: 'Off' },
-                    { value: 'subtle', label: 'Subtle' },
-                    { value: 'full', label: 'Full' },
+                    { value: 'blocks', label: 'Blocks' },
+                    { value: 'dots', label: 'Dots' },
                   ]}
-                  value={crt.value}
-                  onChange={(v) => v && crt.onChange(v)}
+                  value={look.graphs}
+                  onChange={(v) => v && onChange({ graphs: v })}
                 />
               </div>
             </div>
-          ) : null}
-          <div className="ds-setting">
-            <span className="ds-setting__label">{W.graphs}</span>
-            <div className="ds-setting__control">
-              <Segmented<'blocks' | 'dots'>
-                label={W.graphs}
-                allLabel={null}
-                options={[
-                  { value: 'blocks', label: 'Blocks' },
-                  { value: 'dots', label: 'Dots' },
-                ]}
-                value={look.graphs}
-                onChange={(v) => v && onChange({ graphs: v })}
-              />
+            <div className="ds-setting">
+              <span className="ds-setting__label">{W.textSize}</span>
+              <div className="ds-setting__control">
+                <TextSizeChoice
+                  label={W.textSize}
+                  value={look.textSize}
+                  onChange={(v) => onChange({ textSize: v })}
+                  sample={sample(sampleMachine)}
+                />
+              </div>
+            </div>
+            <div className="ds-setting">
+              <span className="ds-setting__label">{W.mode}</span>
+              <div className="ds-setting__control">
+                <Segmented<LookValue['mode']>
+                  label={W.mode}
+                  allLabel={null}
+                  options={[
+                    { value: 'system', label: 'System' },
+                    { value: 'dark', label: 'Dark' },
+                    { value: 'light', label: 'Light' },
+                  ]}
+                  value={look.mode}
+                  onChange={(v) => v && onChange({ mode: v })}
+                />
+              </div>
             </div>
           </div>
-          <div className="ds-setting">
-            <span className="ds-setting__label">{W.textSize}</span>
-            <div className="ds-setting__control">
-              <TextSizeChoice
-                label={W.textSize}
-                value={look.textSize}
-                onChange={(v) => onChange({ textSize: v })}
-                sample={sample(sampleMachine)}
-              />
-            </div>
-          </div>
-          <div className="ds-setting">
-            <span className="ds-setting__label">{W.mode}</span>
-            <div className="ds-setting__control">
-              <Segmented<LookValue['mode']>
-                label={W.mode}
-                allLabel={null}
-                options={[
-                  { value: 'system', label: 'System' },
-                  { value: 'dark', label: 'Dark' },
-                  { value: 'light', label: 'Light' },
-                ]}
-                value={look.mode}
-                onChange={(v) => v && onChange({ mode: v })}
-              />
-            </div>
-          </div>
-        </div>
-      </Section>
+        </Section>
+      ) : null}
       {status ? (
         <p className="ds-field__help" role="status">
           {status}

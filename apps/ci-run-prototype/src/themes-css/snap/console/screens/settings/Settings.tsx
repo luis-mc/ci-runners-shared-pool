@@ -1,6 +1,7 @@
 // Settings (web-console 4.9, R5.27, R5.28): Users and roles, Look, Retention, Backups. Settings hold
 // configuration only (UX-52). Each sub-page is a form that ends with Cancel and Save (UX-24), or a switch or
 // one-choice list saved at once (UX-22).
+import { useLocation, useSearchParams } from 'react-router-dom';
 import {
   Button,
   ChoiceField,
@@ -21,7 +22,9 @@ import {
   Status,
   Table,
   LAYOUTS,
+  LOOK_TABS,
   LookSettings,
+  type LookTab,
   type LookChange,
   TextField,
   TimePicker,
@@ -279,6 +282,28 @@ export function LookPageSettings() {
   const look = useLook();
   const theme = useSyncExternalStore(subscribeTheme, getTheme);
   const [status, setStatus] = useState<string | undefined>();
+  // LOOK396: the three tabs each have their own address (`?tab=scheme`, `?tab=display`; Layout when missing). An old link to the
+  // sections (`#theme`, `#display`) opens the matching tab.
+  const [query, setQuery] = useSearchParams();
+  const { hash } = useLocation();
+  const asked = LOOK_TABS.find((t) => t === query.get('tab'));
+  const tab: LookTab =
+    asked ??
+    (/^#(theme|colou?r-?scheme|scheme)/.test(hash)
+      ? 'scheme'
+      : /^#(display|crt|text-size|graphs|mode)/.test(hash)
+        ? 'display'
+        : 'layout');
+  const setTab = (next: LookTab) =>
+    setQuery(
+      (q) => {
+        const n = new URLSearchParams(q);
+        if (next === 'layout') n.delete('tab');
+        else n.set('tab', next);
+        return n;
+      },
+      { replace: true },
+    );
   const change = (patch: LookChange) => {
     const what = patch.layout
       ? 'the layout'
@@ -304,6 +329,8 @@ export function LookPageSettings() {
   };
   return (
     <LookSettings
+      tab={tab}
+      onTab={setTab}
       look={value}
       layouts={LAYOUTS.map((l) => ({
         slug: l.slug,

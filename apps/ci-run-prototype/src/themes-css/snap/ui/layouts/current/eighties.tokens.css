@@ -111,7 +111,8 @@
   --ds-look-money: #fff0a3;
   --ds-glow-focus: 0 0 0 1px #ffd98a;
 }
-:root[data-theme-id='micro-c64'] {
+:root[data-theme-id='micro-c64'],
+.ds-terminal-preview[data-theme-id='micro-c64'] {
   --ds-color-page: #352879;
   --ds-color-surface: #2c2166;
   --ds-color-selection: #3f3283;

@@ -1073,3 +1073,60 @@
     --ds-scanline-focus: none;
   }
 }
+
+/* LOOK396: the picker picture of the 80s Terminal: the layout's own scheme (Micro C64, tokens from eighties.tokens.css), a box frame
+   with a reverse-video row and a prompt line, and the CRT scan lines. A picture, not a control. */
+.ds-terminal-preview {
+  position: relative;
+  display: grid;
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-3);
+  inline-size: 100%;
+  aspect-ratio: 3 / 2;
+  align-content: center;
+  box-sizing: border-box;
+  color: var(--ds-color-text);
+  background: var(--ds-color-page);
+  border: var(--ds-border-thin) solid var(--ds-color-divider);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-size-1);
+  pointer-events: none;
+  overflow: hidden;
+}
+.ds-terminal-preview::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(to bottom, transparent 0 2px, rgb(0 0 0 / 0.18) 2px 3px);
+}
+.ds-terminal-preview__frame {
+  display: grid;
+  padding-block: var(--ds-space-2) var(--ds-space-1);
+  border: 2px double var(--ds-color-border);
+  background: var(--ds-color-surface);
+}
+.ds-terminal-preview__title {
+  padding-inline: var(--ds-space-2);
+  color: var(--ds-color-on-primary);
+  background: var(--ds-color-primary);
+}
+.ds-terminal-preview__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+  padding-inline: var(--ds-space-2);
+}
+.ds-terminal-preview__row[data-selected] {
+  color: var(--ds-color-on-primary);
+  background: var(--ds-color-text);
+}
+.ds-terminal-preview__prompt {
+  color: var(--ds-color-accent);
+}
+.ds-terminal-preview__caret {
+  display: inline-block;
+  inline-size: 0.6em;
+  block-size: 1em;
+  vertical-align: text-bottom;
+  background: var(--ds-color-text);
+}

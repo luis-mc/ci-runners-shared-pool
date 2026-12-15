@@ -2468,7 +2468,7 @@ Layout names and their one line (the Layout picker):
 
 | Layout | One line |
 |---|---|
-| Terminal | The console as it ships today. |
+| Terminal | An 80s terminal: purple-blue, box frames, reverse-video rows and CRT lines. |
 | Bulletin | A dial-up board: ANSI blocks, a numbered menu, big banner titles. |
 | Mission Control | One status sentence, then a wall of telemetry in simple colours. |
 | Phosphor | An old terminal: one glowing ink, a legend of function keys along the bottom. |
