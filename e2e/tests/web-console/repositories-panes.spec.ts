@@ -18,7 +18,8 @@ const SCREENS: {
   {
     name: 'list',
     path: '/pool/repositories',
-    panes: ['Using the pool', 'Not using the pool'],
+    // LOOK357 (D608, D625): the old groups Using the pool and Not using the pool went with the list; the one pane is Repositories.
+    panes: ['Repositories'],
     primaries: [],
   },
   // LOOK336: the detail page is one page, every part open; its one primary is the Save of its one form.

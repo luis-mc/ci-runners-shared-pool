@@ -46,5 +46,5 @@ test('Cloud overflow row opens Setup, and the list ends with the last person cha
     page.getByText('Last change: luis-mc set Job timeout from 360 to 120 minutes.'),
   ).toBeVisible();
   await page.getByRole('button', { name: /^Cloud overflow/ }).click();
-  await expect(page).toHaveURL(/\/pool\/shared\/cloud$/);
+  await expect(page).toHaveURL(/\/pool\/configuration\/cloud$/);
 });

@@ -11,9 +11,9 @@ test('cloud overflow: the wait comes first, AWS EC2 stays, Save sends the wait',
     .install(page);
   // Prototype detail (CloudScreen): the address moved to Setup; the old Settings address goes there.
   await page.goto('/settings/cloud');
-  await expect(page).toHaveURL(/\/pool\/shared\/cloud$/);
+  await expect(page).toHaveURL(/\/pool\/configuration\/cloud$/);
   await expect(
-    page.getByRole('heading', { name: 'Cloud overflow', level: 1 }),
+    page.getByRole('heading', { name: 'Pool configuration', level: 1 }),
   ).toBeVisible();
   // Prototype detail (pane "When"): "Send a waiting job away" is the first control; Off is the start.
   const when = page.getByRole('radio', { name: /Off, never/ });
