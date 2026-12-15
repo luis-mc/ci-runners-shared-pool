@@ -3542,3 +3542,15 @@ Settings home has eight frames, in this order, each titled with its count: You (
 | Stay signed in row | "1 hour", "2 hours" (never "1 hours") |
 | Defaults for new machines (was Budgets) | Row line: "Job slots 4, longest wait 10 min; each machine's Budget tab can change it". Page lead: "Used when a machine is added: how many jobs run at once and the longest a job waits for a slot. Each machine's Budget tab overrides it." Section: "Defaults for new machines". Text: "crsp uses these when a machine is added. Each machine's Budget tab overrides them for that machine. A machine that already joined keeps its own, so no runner restarts and no running job is waited for." |
 | Cloud overflow row | End word "Open"; it opens Setup, Pool configuration, Cloud connectors. The setting lives only there; the old address /settings/cloud opens that tab. |
+
+## Repository page words, LOOK397 (owner D726)
+
+| Where | Words |
+|---|---|
+| Tabs | Overview; Setup steps; Jobs; Image; Policy. The tab is in the address (`?tab=`). |
+| Overview, Now | One sentence from the steps: "Not using crsp yet: its jobs run on GitHub." / "The pool is on, but crsp has not read the workflow files yet." / "{n} job(s) cannot start on crsp yet: ... wait for a runner." / "Some workflows still send their jobs to GitHub." / "crsp is trying this repository. Rollout step: {step}." / "crsp runs this repository's {Linux and Windows} jobs." Under it: "Next step: {step}." or "Nothing is left to do." The next step is one button. |
+| Overview, Topics and Facts | Topics: one line each for Setup steps, Jobs, Image, Policy with Open. "{n} of {total} steps done. Next: {step}." "{n} jobs sized by crsp; {k} set by hand." "{profile} profile, {n} extra packages." "Every setting is at its default." / "{n} settings differ from the default: {names}." Facts: Jobs go to, Why, Variables, Last webhook delivery, Jobs are learned by. |
+| Setup steps | "Do the steps in order. A step says what crsp does and what you do. A finished step stays here with its result." Steps: 1. Turn on the pool; 2. Check what the jobs need; 3. Switch to crsp runners; 4. Roll out step by step (optional). Status words: done, now, later, optional. A later step says "Finish the steps above first." Failing workflow file checks show under step 3 as "Workflow file checks to fix"; guardrails under step 4 as "Guardrails to pass before Live". |
+| Jobs | Panes: Where jobs run; Job sizes ("crsp sizes each job by itself. Pick a size to override it; Automatic goes back to the size crsp finds."), one Size choice (Automatic, Light, Normal, Heavy) with a quiet line "{Size}, CPU {n}, memory {n}. {Set here. / Measured from past runs. / Guessed from the workflow file. / The default.}"; Copy line; "The cost table is the guess crsp starts from." Open the cost table; Job slots. |
+| Image | Image profile (Default: Let crsp decide) with the services note only when it starts some; Extra packages (Default: none); one Save bar. |
+| Policy | Panes: Which jobs and how many; Safety; For each job; Hosted fallback. Every setting shows "Default: {value}", one line of when to change it, and Use the default when it differs. |

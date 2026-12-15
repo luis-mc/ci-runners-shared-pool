@@ -70,7 +70,14 @@ const checkColumns: Column<Check>[] = [
   },
 ];
 
-export function CiChecksPane({ repositoryId }: { repositoryId: number }) {
+export function CiChecksPane({
+  repositoryId,
+  onlyFailing,
+}: {
+  repositoryId: number;
+  /** LOOK397: the Setup steps tab shows the checks only when one fails, under the step they block, with this title. */
+  onlyFailing?: { title: string; lead: string } | undefined;
+}) {
   const { result, reload } = useWorkflowChecks(repositoryId);
   return (
     <Load
@@ -83,8 +90,12 @@ export function CiChecksPane({ repositoryId }: { repositoryId: number }) {
         </Pane>
       }
     >
-      {(l) => (
-        <Pane title="CI checks" count={l.items.length}>
+      {(all) => {
+        const l = onlyFailing ? { ...all, items: all.items.filter((c) => c.status === 'fail') } : all;
+        if (onlyFailing && l.items.length === 0) return null;
+        return (
+        <Pane title={onlyFailing?.title ?? 'CI checks'} count={l.items.length}>
+          {onlyFailing ? <Text>{onlyFailing.lead}</Text> : null}
           {l.items.length === 0 ? (
             <Empty title="No workflow file was checked yet." />
           ) : (
@@ -101,12 +112,22 @@ export function CiChecksPane({ repositoryId }: { repositoryId: number }) {
             </Stack>
           )}
         </Pane>
-      )}
+        );
+      }}
     </Load>
   );
 }
 
-export function GuardrailsPane({ fullName }: { fullName: string }) {
+export function GuardrailsPane({
+  fullName,
+  hideEmpty = false,
+  title = 'Guardrails',
+}: {
+  fullName: string;
+  /** LOOK397: nothing is drawn when the project reports no guardrail. */
+  hideEmpty?: boolean | undefined;
+  title?: string | undefined;
+}) {
   const { result, reload } = useGuardrails();
   return (
     <Load
@@ -121,8 +142,9 @@ export function GuardrailsPane({ fullName }: { fullName: string }) {
     >
       {(l) => {
         const row = l.items.find((r) => r.repository === fullName);
+        if (hideEmpty && !row) return null;
         return (
-          <Pane title="Guardrails">
+          <Pane title={title}>
             {row ? (
               <Table
                 caption="Guardrails of this project"

@@ -4,12 +4,12 @@
 import {
   Segmented,
   Empty,
-  LinkButton,
   Message,
   Pane,
   Stack,
   Table,
   Text,
+  TextLink,
   type Column,
 } from '@snap/ui';
 import { useState } from 'react';
@@ -17,6 +17,7 @@ import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad } from '../../api/hooks';
 import { useSession } from '../../auth/session';
 import { Load } from '../common';
+import { REPO_WORDS as W } from '../crsp/setup/repositories/repoWords';
 
 type Row = Schemas['JobSizeRow'];
 type Size = Schemas['JobSizeClass'];
@@ -78,116 +79,99 @@ export function JobSizesPane({ fullName }: { fullName: string }) {
       .catch(() => setCopyError(true));
   };
 
+  // LOOK397 (owner D726): one Size choice per job, with where the size came from as one quiet line under it.
   const columns: Column<Row>[] = [
-    { id: 'job', header: 'Job', cell: (r) => r.job, sort: (r) => r.job, kind: 'grow' },
+    { id: 'job', header: W.jobColumn, cell: (r) => r.job, sort: (r) => r.job, kind: 'grow' },
     {
       id: 'size',
-      header: 'Size',
+      header: W.sizeColumn,
+      kind: 'grow',
+      grow: 3,
       cell: (r) => (
         <Stack gap="tight">
-          <Text>{sizeWord(r.class)}</Text>
-          <Text tone="muted">{`CPU ${r.weight.cpu}, memory ${r.weight.memory}`}</Text>
+          {admin ? (
+            <Segmented
+              label={`Size of ${r.job}`}
+              allLabel={W.sizeAuto}
+              options={[
+                { value: 'light', label: 'Light' },
+                { value: 'normal', label: 'Normal' },
+                { value: 'heavy', label: 'Heavy' },
+              ]}
+              value={r.override_console as Size | ''}
+              onChange={(v) => void save.run(r.job, v)}
+            />
+          ) : (
+            <Text>{sizeWord(r.class)}</Text>
+          )}
+          <Text tone="muted">{sourceLine(r)}</Text>
         </Stack>
       ),
       sort: (r) => r.class,
     },
-    {
-      id: 'source',
-      header: 'Where the size came from',
-      kind: 'grow',
-      grow: 2,
-      cell: (r) => (
-        <Stack gap="tight">
-          <Text>{sourceWords(r)}</Text>
-          {r.reset_note ? <Text tone="muted">{r.reset_note}</Text> : null}
-        </Stack>
-      ),
-      sort: (r) => r.source,
-    },
-    {
-      id: 'file',
-      header: 'From .crsp.yml',
-      cell: (r) => sizeWord(r.override_file),
-      secondary: true,
-    },
-    {
-      id: 'here',
-      header: 'Set here',
-      cell: (r) => sizeWord(r.override_console),
-      secondary: true,
-    },
-    // A viewer sees the two values and no field (admin only, R5.87).
-    ...(admin
-      ? [
-          {
-            id: 'change',
-            header: 'Change the size here',
-            kind: 'grow' as const,
-            cell: (r: Row) => (
-              <Segmented
-                label={`Size of ${r.job}`}
-                allLabel="No override"
-                options={[
-                  { value: 'light', label: 'Light' },
-                  { value: 'normal', label: 'Normal' },
-                  { value: 'heavy', label: 'Heavy' },
-                ]}
-                value={r.override_console as Size | ''}
-                onChange={(v) => void save.run(r.job, v)}
-              />
-            ),
-          },
-        ]
-      : []),
   ];
 
   return (
     <Load result={result} what="the job sizes" reload={reload}>
       {(l) => (
-        <>
-          <Pane title="Job sizes" count={l.items.length}>
-            <Stack>
-              {l.file_error ? (
-                <Message tone="needs-you">
-                  {`.crsp.yml could not be read: ${l.file_error}. Sizes from the file are left out until it can be read.`}
-                </Message>
-              ) : null}
-              {!admin ? <Message tone="note">{session.whyNot('admin')}</Message> : null}
-              {save.error ? (
-                <Message tone="problem">{`Could not save the size. ${save.error}`}</Message>
-              ) : null}
-              {l.items.length === 0 ? (
-                <Empty title="No jobs are known for this repository yet. They show here after crsp has read its workflows." />
-              ) : (
-                <Table
-                  caption="Job sizes"
-                  columns={columns}
-                  rows={l.items}
-                  rowKey={(r) => r.job}
-                  action={{
-                    label: 'Copy line',
-                    name: (r) => `${r.job} to .crsp.yml`,
-                    press: (r) => ({ onPress: () => copy(r) }),
-                  }}
-                />
-              )}
-              {copied ? (
-                <Message tone="done">{`Copied the line for ${copied}. Paste it into .crsp.yml.`}</Message>
-              ) : null}
-              {copyError ? (
-                <Message tone="problem">
-                  Could not copy. Select the line and copy it yourself.
-                </Message>
-              ) : null}
-            </Stack>
-          </Pane>
-          <Pane title="Cost table">
-            <LinkButton to="/pool/configuration/sizes#cost-table">
-              Open the cost table
-            </LinkButton>
-          </Pane>
-        </>
+        <Pane title={W.sizesTitle} count={l.items.length}>
+          <Stack>
+            <Text>{W.sizesLead}</Text>
+            {l.file_error ? (
+              <Message tone="needs-you">
+                {`.crsp.yml could not be read: ${l.file_error}. Sizes from the file are left out until it can be read.`}
+              </Message>
+            ) : null}
+            {!admin ? <Message tone="note">{session.whyNot('admin')}</Message> : null}
+            {save.error ? (
+              <Message tone="problem">{`Could not save the size. ${save.error}`}</Message>
+            ) : null}
+            {l.items.length === 0 ? (
+              <Empty title="No jobs are known for this repository yet. They show here after crsp has read its workflows." />
+            ) : (
+              <Table
+                caption="Job sizes"
+                columns={columns}
+                rows={l.items}
+                rowKey={(r) => r.job}
+                action={{
+                  label: 'Copy line',
+                  name: (r) => `${r.job} to .crsp.yml`,
+                  press: (r) => ({ onPress: () => copy(r) }),
+                }}
+              />
+            )}
+            {copied ? (
+              <Message tone="done">{`Copied the line for ${copied}. Paste it into .crsp.yml.`}</Message>
+            ) : null}
+            {copyError ? (
+              <Message tone="problem">
+                Could not copy. Select the line and copy it yourself.
+              </Message>
+            ) : null}
+            <Text tone="muted">
+              {W.costLead} <TextLink to="/pool/configuration/sizes#cost-table">{W.costLink}</TextLink>
+            </Text>
+          </Stack>
+        </Pane>
       )}
     </Load>
   );
+}
+
+/** The quiet line under a size: what the size is and where it came from, in one sentence. */
+function sourceLine(r: Row): string {
+  const source =
+    r.source === 'override'
+      ? W.sourceOverride
+      : r.source === 'measured'
+        ? W.sourceMeasured
+        : r.source === 'scan'
+          ? r.confidence === 'low'
+            ? W.sourceScanLow
+            : W.sourceScan
+          : W.sourceDefault;
+  const file = r.override_file ? ` ${W.alsoInFile(sizeWord(r.override_file))}` : '';
+  const note = r.reset_note ? ` ${r.reset_note}` : '';
+  return `${W.sizeNow(sizeWord(r.class), r.weight.cpu, r.weight.memory, source)}${file}${note}`;
 }

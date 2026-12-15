@@ -12,7 +12,7 @@ import {
   Text,
   TextField,
 } from '@snap/ui';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useLoad, useQuestion } from '../../api/hooks';
 import { useSession } from '../../auth/session';
@@ -59,10 +59,16 @@ export function RolloutPane({
   repositoryId,
   fullName,
   poolOn,
+  bare = false,
+  onChanged,
 }: {
   repositoryId: number;
   fullName: string;
   poolOn: boolean;
+  /** LOOK397: drawn inside a step of the Setup steps tab, which has its own frame and title. */
+  bare?: boolean | undefined;
+  /** The step moved: the page reads its state again. */
+  onChanged?: (() => void) | undefined;
 }) {
   const client = useClient();
   const session = useSession();
@@ -100,12 +106,13 @@ export function RolloutPane({
     () => {
       setTarget(undefined);
       reload();
+      onChanged?.();
     },
   );
   const why = session.whyNot('admin');
 
-  return (
-    <Pane title="Rollout">
+  const frame = (body: ReactNode) => (bare ? <>{body}</> : <Pane title="Rollout">{body}</Pane>);
+  return frame(
       <Load result={result} what="the rollout" reload={reload}>
         {(t) => {
           const forward = nextStep(t.mode);
@@ -116,9 +123,11 @@ export function RolloutPane({
           };
           return (
             <Stack>
-              <Text>
-                {`How much of ${fullName} the pool takes. Each move asks first. You go one step forward at a time and back whenever you like.`}
-              </Text>
+              {bare ? null : (
+                <Text>
+                  {`How much of ${fullName} the pool takes. Each move asks first. You go one step forward at a time and back whenever you like.`}
+                </Text>
+              )}
               <Facts
                 items={[
                   { name: 'Step', value: STEP_WORDS[t.mode] },
@@ -181,7 +190,6 @@ export function RolloutPane({
             </Stack>
           );
         }}
-      </Load>
-    </Pane>
+      </Load>,
   );
 }

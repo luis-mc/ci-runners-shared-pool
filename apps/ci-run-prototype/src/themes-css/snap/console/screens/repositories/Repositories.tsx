@@ -1,28 +1,20 @@
 // Repositories (web-console 4.3, R5.21): list with search and filters, selection, turn the pool on or off,
 // and the policy of one repository.
-import { HOW_LINE, MODEL_WORDS } from '../runnermodel/words';
-import { MACHINES_PATH } from '../crsp/common/paths';
-import { RUNNER_WORDS } from '../crsp/setup/runners/words';
 import {
   ActionBar,
   Button,
-  CheckRow,
   Cluster,
   Empty,
   ErrorSummary,
   Facts,
-  FactGrid,
   LinkButton,
   Message,
-  NumberField,
   Page,
   PageHeader,
   Pane,
   Stack,
   Status,
   Text,
-  TextAreaField,
-  TextField,
   TextLink,
   formatPast,
   useNow,
@@ -38,14 +30,10 @@ import { useCommand, useLoad, useQuestion, withDeadline } from '../../api/hooks'
 import { TIMING } from '../../timing';
 import { useSession } from '../../auth/session';
 import { RunsOnPrPane } from './RunsOnPr';
-import { ImageProfilePane } from './ImageProfile';
-import { RolloutPane } from './Rollout';
 import { useVersion } from '../../live/LiveProvider';
 import { Ask, Load } from '../common';
-import { later } from '../lazy';
 import {
   ANY_RUNNER_WARNING,
-  NO_CAPACITY,
   kindSelection,
   type KindSelection,
 } from './runnerKinds';
@@ -60,11 +48,9 @@ import {
   turnsFallbackOn,
   type HostedState,
 } from './fallback';
-import { RepoCloud } from './RepoCloud';
 import { InstallAppButton } from './InstallApp';
 import { idsOf } from './planSummary';
 import { useGitHubRefresh } from './useGitHubRefresh';
-import { CiChecksPane, GuardrailsPane, JobSlotsPane } from '../insights/RepositoryPanes';
 import { MissingPermissionsGuide } from '../GrantGuide';
 import { OrgPools } from './OrgPools';
 import { PoolGroup, PoolHealth, groupsOf } from './PoolGroups';
@@ -75,12 +61,9 @@ import {
   useHashScroll,
   type RepositoryNeeds,
 } from './needs';
-import { NeedsPane, openFix, type NeedsReport } from './check';
+import { openFix } from './check';
+import type { PolicyForm } from './PolicyTab';
 
-// Job sizes is below the fold: it loads with the page, so the first JavaScript stays within its budget (R6.12).
-const JobSizesPane = later(() => import('./JobSizes').then((m) => m.JobSizesPane), {
-  loading: 'Loading job sizes',
-});
 import { allRepositories, applyChanges, type Repository } from './plans';
 import {
   PUBLIC_OFF_REASON,
@@ -521,19 +504,47 @@ export function RepositoriesList({ embedded = false }: { embedded?: boolean } = 
   return embedded ? body : <Page>{body}</Page>;
 }
 
-/** What a page that lays the repository out itself gets: the head (title, problem, needs) and the rest (every other part). */
+/**
+ * What the repository page gets to lay out (LOOK397, owner D726): the header above the tabs, the one form state of the Policy
+ * tab and the Image tab with their Save bars, the facts, and the dialogs. The page passes tabs; this body keeps every value,
+ * so switching a tab loses nothing.
+ */
 export interface RepositoryParts {
-  head: ReactNode;
-  rest: ReactNode;
   r: Repository;
+  reload: () => void;
+  admin: boolean;
+  /** The title with Turn on or Turn off, the problem of the repository and the notes about public repositories. */
+  header: ReactNode;
+  /** The Turn on button with the words the caller picks (the header and the Overview use the same button). */
+  turnOn: (label: string) => ReactNode;
+  needs: RepositoryNeeds | undefined;
+  /** The facts the Overview shows: variables, where jobs go, the last delivery, how jobs are learned. */
+  facts: { name: string; value: ReactNode }[];
+  /** The webhook note, when deliveries fail. */
+  polling: ReactNode;
+  form: PolicyForm;
+  /** The names of the settings that are not at their default. */
+  policyBar: ReactNode;
+  policyChanges: number;
+  packages: {
+    text: string;
+    set: (v: string) => void;
+    changed: boolean;
+    error: string | undefined;
+    saved: string;
+    /** Saves the list; resolves when it is saved. */
+    save: () => Promise<void>;
+    reset: () => void;
+  };
+  dialogs: ReactNode;
 }
 
 export function RepositoryDetail({
   compose,
 }: {
-  /** Setup > Repositories > one repository (CRSP734) places the parts in the prototype's order. */
-  compose?: ((parts: RepositoryParts) => ReactNode) | undefined;
-} = {}) {
+  /** Setup > Repositories > one repository lays the parts out in tabs (LOOK397). */
+  compose: (parts: RepositoryParts) => ReactNode;
+}) {
   const { owner = '', name = '' } = useParams();
   const client = useClient();
   const v = useVersion('plans');
@@ -576,7 +587,7 @@ function RepositoryBody({
 }: {
   r: Repository;
   onChanged: () => void;
-  compose?: ((parts: RepositoryParts) => ReactNode) | undefined;
+  compose: (parts: RepositoryParts) => ReactNode;
 }) {
   const client = useClient();
   const session = useSession();
@@ -598,6 +609,7 @@ function RepositoryBody({
   const [packages, setPackages] = useState(startPackages);
   const [errors, setErrors] = useState<string[]>([]);
   const [saved, setSaved] = useState<string | undefined>(undefined);
+  const [packagesSaved, setPackagesSaved] = useState('');
 
   const split = (s: string) =>
     s
@@ -639,8 +651,8 @@ function RepositoryBody({
     diff.kinds ||
     diff.caches ||
     diff.hosted;
-  const packagesChanged = diff.packages;
-  const changeCount = Object.values(diff).filter(Boolean).length;
+  // The Policy tab counts its own fields; the Image tab counts the packages (and the profile it holds itself).
+  const changeCount = Object.entries(diff).filter(([k, v]) => v && k !== 'packages').length;
   /** Cancel: the form goes back to what is saved. */
   const cancel = () => {
     setLabels(p.labels.join(', '));
@@ -652,7 +664,6 @@ function RepositoryBody({
     setKinds(kindSelection(p));
     setCaches(savedCaches);
     setHosted(hostedStart(r));
-    setPackages(startPackages);
     setErrors([]);
     setSaved(undefined);
   };
@@ -661,7 +672,7 @@ function RepositoryBody({
   // A public repository on Any runner lets its jobs reach a persistent runner (github-integration R5.60).
   const anyRisk = diff.kinds && r.visibility === 'public' && kinds === 'any_runner';
 
-  /** One request for the policy and the hosted fallback, one for the packages: only what changed. */
+  /** One request for the policy and the hosted fallback: only what changed. */
   const send = async (confirm: { fork?: boolean; cost?: boolean }) => {
     if (policyChanged)
       await unwrap(
@@ -675,16 +686,19 @@ function RepositoryBody({
           },
         }),
       );
-    if (packagesChanged) {
-      const list = await unwrap(
-        client.PUT('/api/v1/repositories/{repositoryId}/extra-packages', {
-          params: { path: { repositoryId: r.id } },
-          body: { text: packages },
-        }),
-      );
-      setPackages(list.text);
-    }
-    setSaved(policyChanged || packagesChanged ? 'Saved.' : 'Nothing changed.');
+    setSaved(policyChanged ? 'Saved.' : 'Nothing changed.');
+    onChanged();
+  };
+  /** The extra packages are saved by the Image tab's own bar. */
+  const savePackages = async () => {
+    const list = await unwrap(
+      client.PUT('/api/v1/repositories/{repositoryId}/extra-packages', {
+        params: { path: { repositoryId: r.id } },
+        body: { text: packages },
+      }),
+    );
+    setPackages(list.text);
+    setPackagesSaved('Saved.');
     onChanged();
   };
   const riskQ = useQuestion(
@@ -696,7 +710,7 @@ function RepositoryBody({
     const problems: string[] = [];
     if (max < 1) problems.push('Maximum parallel jobs must be at least 1.');
     if (split(labels).length === 0) problems.push('Add at least one label.');
-    problems.push(...hostedMistakes(hosted), ...packageMistakes(packages));
+    problems.push(...hostedMistakes(hosted));
     setErrors(problems);
     if (problems.length) return;
     if (forkRisk || costRisk || anyRisk) {
@@ -736,15 +750,45 @@ function RepositoryBody({
     onChanged();
   });
   const publicOff = publicWhileOff(r, enabled);
-  const [needs, setNeeds] = useState<NeedsReport | undefined>(undefined);
-  const vs = variableStatus(r, needs?.needs);
+  // The needs as the pool last read them: the page's one source for what is left to do. A scan or a fix reloads the repository,
+  // which reads them again.
+  const needsRead = useLoad(
+    () =>
+      unwrap(
+        client.GET('/api/v1/repositories/{repositoryId}/needs', {
+          params: { path: { repositoryId: r.id }, query: { as_on: false } },
+        }),
+      ),
+    [r.id],
+    [r],
+  );
+  const needs = needsRead.result.state === 'loading' ? undefined : needsRead.result.data;
+  const vs = variableStatus(r, needs);
   const managed = new Set<string>(r.variables.map((x) => x.name));
-  const named = needVariables(needs?.needs).filter((x) => !managed.has(x.name));
-  // The Switch to crsp runners pane moves up, under the needs, when a need asks for it (CRSP512 G).
-  const switchUp =
-    needs?.needs?.items.some((n) => n.action === 'change_workflow') ?? false;
+  const named = needVariables(needs).filter((x) => !managed.has(x.name));
   useHashScroll(true);
-  const head = (
+  const turnOnReason = !admin
+    ? session.whyNot('admin')
+    : !mayTry(r)
+      ? 'You need admin rights on this repository in GitHub.'
+      : publicOff
+        ? 'Public repositories are off. Turn them on in Settings first.'
+        : undefined;
+  // LOOK370: the one Turn on the pool wizard, at Review for this repository; Done comes back here.
+  const turnOn = (label: string) => (
+    <Button
+      disabled={!admin || !mayTry(r) || publicOff}
+      reason={turnOnReason}
+      onPress={() =>
+        void navigate(
+          `/pool/repositories/change?to=on&repo=${r.id}&return=${encodeURIComponent(`/pool/repositories/${r.full_name}`)}`,
+        )
+      }
+    >
+      {label}
+    </Button>
+  );
+  const header = (
     <>
       <PageHeader
         title={r.full_name}
@@ -759,26 +803,7 @@ function RepositoryBody({
               Turn off
             </Button>
           ) : (
-            <Button
-              disabled={!admin || !mayTry(r) || publicOff}
-              reason={
-                !admin
-                  ? session.whyNot('admin')
-                  : !mayTry(r)
-                    ? 'You need admin rights on this repository in GitHub.'
-                    : publicOff
-                      ? 'Public repositories are off. Turn them on in Settings first.'
-                      : undefined
-              }
-              // LOOK370: the one Turn on the pool wizard, at Review for this repository; Done comes back here.
-              onPress={() =>
-                void navigate(
-                  `/pool/repositories/change?to=on&repo=${r.id}&return=${encodeURIComponent(`/pool/repositories/${r.full_name}`)}`,
-                )
-              }
-            >
-              Turn on
-            </Button>
+            turnOn('Turn on')
           )
         }
       />
@@ -845,190 +870,45 @@ function RepositoryBody({
           <TextLink to={PUBLIC_SETTING_PATH}>Turn on public repositories</TextLink>
         </Message>
       ) : null}
-      {/* What the repository needs comes first: it holds the next step (CRSP514, P finding 7). */}
-      <NeedsPane
-        repositoryId={r.id}
-        fullName={r.full_name}
-        onScanned={onChanged}
-        onNeeds={setNeeds}
-      />
-      <Pane title="State">
-        <FactGrid
-          items={[
-            {
-              name: 'Pool',
-              value: (
-                <Status
-                  kind={r.pool_on ? 'ok' : 'off'}
-                  word={r.pool_on ? 'pool on' : 'pool off'}
-                />
-              ),
-            },
-            ...(poolOffWhy(r) ? [{ name: 'Why it is off', value: poolOffWhy(r) }] : []),
-            { name: 'Variables', value: <Status kind={vs.kind} word={vs.word} /> },
-            ...(r.pool_on
-              ? [
-                  {
-                    name: 'Jobs can run',
-                    value: <Status {...needsWord(r.needs_status)} />,
-                  },
-                ]
-              : []),
-            { name: 'Jobs go to', value: <WhereJobsGo r={r} /> },
-            {
-              name: MODEL_WORDS.howTitle,
-              value: (
-                <Stack>
-                  <Text>{caches && r.visibility !== 'public' ? MODEL_WORDS.keepCachesOn : HOW_LINE.linux}</Text>
-                  <Text>{HOW_LINE.windows}</Text>
-                  <Text>{HOW_LINE.macos}</Text>
-                </Stack>
-              ),
-            },
-            { name: 'Why', value: routingWhy(r) },
-            ...(r.pool_on
-              ? [
-                  { name: 'Last webhook delivery', value: <DeliveryWhen r={r} /> },
-                  {
-                    name: 'Jobs are learned by',
-                    value: learnedBy(r),
-                  },
-                ]
-              : []),
-            ...r.variables.map((x) => ({
-              name: x.name,
-              value: x.status.replace('_', ' '),
-            })),
-            ...named.map((x) => ({
-              name: x.name,
-              value: x.wrong ? 'wrong' : 'ok',
-            })),
-          ]}
-        />
-      </Pane>
     </>
   );
-  const rest = (
+  const facts = [
+    { name: 'Jobs go to', value: <WhereJobsGo r={r} /> },
+    { name: 'Why', value: routingWhy(r) },
+    { name: 'Variables', value: <Status kind={vs.kind} word={vs.word} /> },
+    ...(r.pool_on
+      ? [
+          { name: 'Last webhook delivery', value: <DeliveryWhen r={r} /> },
+          { name: 'Jobs are learned by', value: learnedBy(r) },
+        ]
+      : []),
+    ...r.variables.map((x) => ({ name: x.name, value: x.status.replace('_', ' ') })),
+    ...named.map((x) => ({ name: x.name, value: x.wrong ? 'wrong' : 'ok' })),
+  ];
+  const form: PolicyForm = {
+    labels,
+    setLabels,
+    groups,
+    setGroups,
+    max,
+    setMax,
+    priority,
+    setPriority,
+    forks,
+    setForks,
+    jobDb,
+    setJobDb,
+    caches,
+    setCaches,
+    hosted,
+    hostedSaved: hostedStart(r),
+    setHosted,
+    diff,
+    locked: admin ? undefined : session.whyNot('admin'),
+  };
+  const policyBar = (
     <>
-      {r.pool_on ? <PollingNotice r={r} onChanged={onChanged} /> : null}
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void save.run();
-        }}
-      >
-        <Stack>
-          <ErrorSummary errors={errors} />
-          <Pane title="Policy">
-            <Stack>
-              <TextField
-                label="Labels"
-                help="Separate labels with commas."
-                value={labels}
-                changed={diff.labels}
-                onChange={setLabels}
-                width="full"
-              />
-              <TextField
-                label="Runner groups"
-                optional
-                value={groups}
-                changed={diff.groups}
-                onChange={setGroups}
-                width="full"
-              />
-              <Cluster>
-                <NumberField
-                  label="Maximum parallel jobs"
-                  value={max}
-                  changed={diff.max}
-                  min={1}
-                  max={64}
-                  onChange={setMax}
-                />
-                <NumberField
-                  label="Priority"
-                  value={priority}
-                  changed={diff.priority}
-                  min={0}
-                  max={100}
-                  onChange={setPriority}
-                />
-              </Cluster>
-              <CheckRow
-                label="Run jobs from public forks"
-                checked={forks}
-                changed={diff.forks}
-                onChange={setForks}
-              />
-              <CheckRow
-                label="A database for each job"
-                help="crsp starts a database for each job of this repository and writes the old pool's db.env. The database is removed when the job ends."
-                checked={jobDb}
-                changed={diff.jobDb}
-                onChange={setJobDb}
-              />
-              {/* LOOK368 (D87, D88, D96): no Runner type question. A private repository may keep its Linux caches
-                  between jobs (advanced opt-in, never preselected); a public one always gets a fresh container. */}
-              {r.visibility === 'public' ? (
-                <Message tone="note">{MODEL_WORDS.publicNoKeep}</Message>
-              ) : (
-                <CheckRow
-                  label={MODEL_WORDS.keepCaches}
-                  help={MODEL_WORDS.keepCachesHelp}
-                  checked={caches}
-                  changed={diff.caches}
-                  onChange={setCaches}
-                />
-              )}
-              {r.pool_on && r.ephemeral_capacity === false ? (
-                <Message
-                  tone="needs-you"
-                  action={<LinkButton to={MACHINES_PATH}>{RUNNER_WORDS.openMachines}</LinkButton>}
-                >
-                  {NO_CAPACITY}
-                </Message>
-              ) : null}
-              {forks ? (
-                <Message tone="needs-you">
-                  Jobs from public forks run code you did not write. Save asks once more
-                  before this takes effect.
-                </Message>
-              ) : null}
-            </Stack>
-          </Pane>
-          <RepoCloud r={r} value={hosted} onChange={setHosted} />
-          <Pane title="Extra packages">
-            <Stack>
-              <TextAreaField
-                label="Extra packages"
-                help="Distribution packages added to the pool image, one name per line."
-                value={packages}
-                changed={diff.packages}
-                onChange={setPackages}
-                rows={6}
-                width="full"
-                mono
-                optional
-                error={packageMistakes(packages)[0]}
-              />
-              <Message tone="note">
-                A changed list builds a new image aside. Running jobs keep the old image
-                until they end.
-              </Message>
-            </Stack>
-          </Pane>
-        </Stack>
-      </form>
-      <ImageProfilePane repositoryId={r.id} />
-      <CiChecksPane repositoryId={r.id} />
-      <GuardrailsPane fullName={r.full_name} />
-      <JobSlotsPane repositoryId={r.id} />
-      {r.pool_on ? (
-        <RolloutPane repositoryId={r.id} fullName={r.full_name} poolOn={r.pool_on} />
-      ) : null}
-      {r.pool_on && !switchUp ? <RunsOnPrPane repositoryId={r.id} /> : null}
-      <JobSizesPane fullName={r.full_name} />
+      <ErrorSummary errors={errors} />
       {saved ? <Message tone="done">{saved}</Message> : null}
       {save.error ? <Message tone="problem">Could not save. {save.error}</Message> : null}
       <EditBar
@@ -1040,6 +920,10 @@ function RepositoryBody({
         blocked={!admin}
         why={session.whyNot('admin')}
       />
+    </>
+  );
+  const dialogs = (
+    <>
       <Ask
         title={riskTitle}
         action={risks > 1 ? 'Save' : costRisk ? 'Turn on' : 'Allow'}
@@ -1062,14 +946,39 @@ function RepositoryBody({
       />
     </>
   );
-  return compose ? (
-    compose({ head, rest, r })
-  ) : (
-    <>
-      {head}
-      {rest}
-    </>
-  );
+  return compose({
+    r,
+    reload: onChanged,
+    admin,
+    header,
+    turnOn,
+    needs,
+    facts,
+    polling: r.pool_on ? <PollingNotice r={r} onChanged={onChanged} /> : null,
+    form,
+    policyBar,
+    policyChanges: changeCount,
+    packages: {
+      text: packages,
+      set: (v: string) => {
+        setPackages(v);
+        setPackagesSaved('');
+      },
+      changed: diff.packages,
+      error: packageMistakes(packages)[0],
+      saved: packagesSaved,
+      save: async () => {
+        const bad = packageMistakes(packages);
+        if (bad.length > 0) throw new Error(bad[0]);
+        await savePackages();
+      },
+      reset: () => {
+        setPackages(startPackages);
+        setPackagesSaved('');
+      },
+    },
+    dialogs,
+  });
 }
 
 const PACKAGE_NAME = /^[A-Za-z0-9][A-Za-z0-9+.-]*$/;

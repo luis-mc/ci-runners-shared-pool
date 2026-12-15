@@ -10,8 +10,8 @@ import {
 } from '../../../model';
 import { demoOn } from '../../../demo';
 import { exact, ownerOf, repoId, shortName, type Schemas } from './build';
-import { isoOf } from './clock';
-import { savedVars, turnedOn } from './world';
+import { isoOf, protoClock } from './clock';
+import { savedPolicy, savedVars, turnedOn } from './world';
 
 export function apiRepository(full: string): Schemas['Repository'] {
   const off = demoOn('repooff') && shortName(full) === 'lan-link' && !turnedOn(repoId(full));
@@ -35,23 +35,44 @@ export function apiRepository(full: string): Schemas['Repository'] {
             value: v.value,
           }))
         : [],
+    // LOOK397: what the repository page saved in this tab reads back (Policy, Extra packages).
     policy: {
       priority: 10,
       max_parallel_jobs: 6,
       allow_fork_pull_requests: false,
       labels: ['self-hosted'],
       runner_groups: [],
+      ...(savedPolicy(repoId(full)) as object),
     },
     checked_at: isoOf(0),
     fallback_mode: undefined,
     pool_off_at: undefined,
     archived: undefined,
     pool_off_reason: undefined,
-    routing: undefined,
+    // LOOK397: a repository on the pool is served by a crsp machine and its webhook delivered a minute ago; one that is off has neither,
+    // so the page never says "pool on" beside "jobs go to: pool off".
+    routing: off
+      ? undefined
+      : exact<NonNullable<Schemas['Repository']['routing']>>({
+          where: 'crsp',
+          why: 'machine_up',
+          oses: undefined,
+          used_minutes: 0,
+          target: undefined,
+        }),
     needs_status: undefined,
     needs_why: undefined,
     ephemeral_capacity: undefined,
-    webhook: undefined,
+    webhook: off
+      ? undefined
+      : exact<NonNullable<Schemas['Repository']['webhook']>>({
+          mode: 'webhook',
+          last_delivery_at: isoOf(protoClock.t - 70),
+          last_result: 'ok',
+          failures_in_a_row: 0,
+          polling_since: undefined,
+          webhooks_off: undefined,
+        }),
     problem: undefined,
     runs_on_change: undefined,
     actions_settings: undefined,

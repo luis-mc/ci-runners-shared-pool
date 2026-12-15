@@ -772,7 +772,7 @@ function signedInBase(user: unknown): Mock {
           job,
           class: cls,
           source,
-          weight: { cpu: 2, memory: 4 },
+          weight: cls === 'light' ? { cpu: 1, memory: 2 } : cls === 'heavy' ? { cpu: 4, memory: 8 } : { cpu: 2, memory: 4 },
           confidence: source === 'scan' ? 'low' : undefined,
           reasons: [],
           services: [],

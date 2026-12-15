@@ -69,3 +69,23 @@ export function saveVar(id: number, name: string, value: string): void {
     // A tab without storage keeps nothing.
   }
 }
+
+/** LOOK397: the policy, extra packages and image profile a repository page saved, per repository, kept for this tab. */
+const POLICY = 'crsp-proto-policy';
+type Saved = Record<string, Record<string, unknown>>;
+export function savedPolicy(id: number): Record<string, unknown> {
+  try {
+    return (JSON.parse(window.sessionStorage.getItem(POLICY) ?? '{}') as Saved)[String(id)] ?? {};
+  } catch {
+    return {};
+  }
+}
+export function savePolicy(id: number, patch: Record<string, unknown>): void {
+  try {
+    const all = JSON.parse(window.sessionStorage.getItem(POLICY) ?? '{}') as Saved;
+    all[String(id)] = { ...(all[String(id)] ?? {}), ...patch };
+    window.sessionStorage.setItem(POLICY, JSON.stringify(all));
+  } catch {
+    // A tab without storage keeps nothing; the page reads the sample values.
+  }
+}

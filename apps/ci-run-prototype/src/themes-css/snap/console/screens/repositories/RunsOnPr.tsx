@@ -12,7 +12,7 @@ import {
   Stack,
   Text,
 } from '@snap/ui';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad } from '../../api/hooks';
 import { useSession } from '../../auth/session';
@@ -71,7 +71,11 @@ export function RunsOnPrPane({
   id,
   needed = false,
   parts,
+  onChanged,
+  bare = false,
 }: {
+  /** LOOK397: drawn inside a step of the repository page, which has its own frame and title. */
+  bare?: boolean | undefined;
   repositoryId?: number;
   /** The pane's id; on a repository's page it is runs-on-pr. */
   id?: string | undefined;
@@ -79,6 +83,8 @@ export function RunsOnPrPane({
   needed?: boolean | undefined;
   /** What the next pull request does, and what the user fixes in crsp instead (CRSP709). */
   parts?: { pullRequest: readonly string[]; inCrsp: readonly string[] } | undefined;
+  /** The pull request was opened: the page reads its state again (LOOK397). */
+  onChanged?: (() => void) | undefined;
 }) {
   const client = useClient();
   const session = useSession();
@@ -123,6 +129,7 @@ export function RunsOnPrPane({
       );
       setPreviews(undefined);
       setResults(r.items);
+      onChanged?.();
     } catch (e) {
       if (e instanceof ApiError && e.code === 'needs_permission') {
         setRefused(true);
@@ -190,8 +197,15 @@ export function RunsOnPrPane({
   if (probe === 'none' && results === undefined)
     return <Text>All jobs run on crsp.</Text>;
 
-  return (
-    <Pane title="Switch to crsp runners" {...(all ? {} : { id: id ?? 'runs-on-pr' })}>
+  const frame = (body: ReactNode) =>
+    bare ? (
+      <>{body}</>
+    ) : (
+      <Pane title="Switch to crsp runners" {...(all ? {} : { id: id ?? 'runs-on-pr' })}>
+        {body}
+      </Pane>
+    );
+  return frame(
       <Stack>
         {needed ? (
           <Message tone="needs-you">
@@ -215,11 +229,13 @@ export function RunsOnPrPane({
             <CappedList items={[...parts.inCrsp]} />
           </Stack>
         ) : null}
+        {bare ? null : (
         <Text>
           {all
             ? 'crsp opens one pull request on each repository with the pool on. It changes each routed runs-on line to its own runner label. You review and merge it; crsp never merges.'
             : 'crsp opens one pull request on this repository. It changes each routed runs-on line to its own runner label. You review and merge it; crsp never merges.'}
         </Text>
+        )}
         {previews === undefined && results === undefined ? (
           <Button
             onPress={() => void preview.run()}
@@ -350,7 +366,6 @@ export function RunsOnPrPane({
               </Message>
             ))
           : null}
-      </Stack>
-    </Pane>
+      </Stack>,
   );
 }

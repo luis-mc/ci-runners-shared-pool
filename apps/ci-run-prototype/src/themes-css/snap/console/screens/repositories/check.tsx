@@ -291,9 +291,18 @@ export function NeedsCheck({
   onChanged,
   scanOnOpen = false,
   asOn = false,
+  title,
+  hideSwitch = false,
+  bare = false,
 }: {
+  /** LOOK397: drawn inside a step of the repository page, which has its own frame, title and `needs` anchor. */
+  bare?: boolean | undefined;
   repositoryId: number;
   fullName: string;
+  /** LOOK397: the pane's title on the repository page (the Setup steps tab names the pane after what it found). */
+  title?: string | undefined;
+  /** LOOK397: the Switch to crsp runners pane is its own step on the repository page, so this part leaves it out. */
+  hideSwitch?: boolean | undefined;
   /** Where a wizard opened from a row comes back to. */
   back?: string | undefined;
   page?: boolean | undefined;
@@ -487,12 +496,20 @@ export function NeedsCheck({
     },
   ];
   const switchApplies = data?.items.some((n) => n.action === 'change_workflow') ?? false;
-  return (
-    <>
+  const frame = (body: ReactNode) =>
+    bare ? (
+      <>{body}</>
+    ) : (
       <Pane
-        title={page ? 'What this repository needs' : fullName}
+        title={page ? (title ?? 'What this repository needs') : fullName}
         {...(page ? { id: 'needs' } : {})}
       >
+        {body}
+      </Pane>
+    );
+  return (
+    <>
+      {frame(
         <Load result={result} what="what the repository needs" reload={reload}>
           {() => {
             if (!data) return null;
@@ -505,7 +522,7 @@ export function NeedsCheck({
                 {!scanned ? (
                   <Text tone="muted">{`Reading the workflow files of ${fullName}`}</Text>
                 ) : null}
-                {page ? (
+                {page && !bare ? (
                   <Cluster>
                     <Status {...needsWord(data.status)} />
                     <Text tone="muted">
@@ -514,6 +531,9 @@ export function NeedsCheck({
                         : 'Not checked yet.'}
                     </Text>
                   </Cluster>
+                ) : null}
+                {page && bare && data.scanned_at ? (
+                  <Text tone="muted">{`Checked ${formatPast(data.scanned_at, now)}.`}</Text>
                 ) : null}
                 {data.error ? (
                   <Message tone="problem">
@@ -530,12 +550,12 @@ export function NeedsCheck({
                     }
                   </Message>
                 ) : null}
-                {allReady ? (
+                {allReady && !bare ? (
                   <Message tone="done">
                     Every job of this repository has a runner.
                   </Message>
                 ) : null}
-                {open.length > 0 ? (
+                {open.length > 0 && !bare ? (
                   <Message tone="needs-you">
                     {open.length === 1
                       ? 'The jobs of this repository wait for 1 fix. Its next step is in the row.'
@@ -597,9 +617,9 @@ export function NeedsCheck({
               </Stack>
             );
           }}
-        </Load>
-      </Pane>
-      {switchApplies ? (
+        </Load>,
+      )}
+      {switchApplies && !hideSwitch ? (
         <RunsOnPrPane
           repositoryId={repositoryId}
           id={switchId}
@@ -629,7 +649,11 @@ export function NeedsPane({
   fullName,
   onScanned,
   onNeeds,
+  title,
+  bare,
 }: {
+  title?: string | undefined;
+  bare?: boolean | undefined;
   repositoryId: number;
   fullName: string;
   /** The needs changed (a scan ran): the page may read the repository again. */
@@ -641,6 +665,9 @@ export function NeedsPane({
       repositoryId={repositoryId}
       fullName={fullName}
       page
+      title={title}
+      hideSwitch
+      bare={bare}
       onNeeds={onNeeds}
       onChanged={onScanned}
     />

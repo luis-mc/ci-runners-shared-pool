@@ -30,7 +30,7 @@ import {
 } from './build';
 import { apiRepository } from './repos';
 import { joinCodeOf } from './core';
-import { addKept, saveVar, turnOn } from './world';
+import { addKept, saveVar, savePolicy, savedPolicy, turnOn } from './world';
 import { sizeOfRunner } from './runnerState';
 import { limitOf, setLimits } from './runnerLimits';
 
@@ -324,6 +324,88 @@ function reviewOf(id: number) {
   return { repository_id: id, full_name: full, visibility, items, choices: choices.get(id)! };
 }
 
+/** LOOK397: the repositories whose Switch to crsp runners pull request was opened in this tab. */
+const switched = new Set<number>();
+/** LOOK397: the rollout step each repository was moved to in this tab. */
+const trialModes = new Map<number, 'off' | 'observe' | 'shadow' | 'canary' | 'live'>();
+
+/**
+ * LOOK397: what the workflow files of a repository need, as the pool read them. A repository that is off the pool has not been
+ * scanned (no scan time, no rows) until Scan reads it; one on the pool was scanned a few minutes ago. Every repository asks for a
+ * Linux runner the Linux server serves; padevia also asks for a Windows runner with the label signing that nobody has yet.
+ */
+function needsOf(id: number, scan: boolean) {
+  const full = repoOfId(id);
+  const on = full ? apiRepository(full).pool_on : true;
+  if (!on && !scan)
+    return { repository_id: id, full_name: full ?? 'octo/app', status: 'not_scanned', items: [] };
+  const linuxServer = MACHINES.find((m) => m.os === 'linux')?.name ?? 'Linux server';
+  const linux = {
+    id: 'linux',
+    status: 'ready',
+    os: 'linux',
+    arch: 'x64',
+    size: 'medium',
+    container: true,
+    hosted: false,
+    labels: ['self-hosted', 'linux', 'x64'],
+    served_by: [linuxServer],
+    action: 'none',
+    jobs: [
+      { workflow: '.github/workflows/ci.yml', job: 'build', line: 14 },
+      { workflow: '.github/workflows/ci.yml', job: 'test', line: 31 },
+    ],
+  };
+  const served = MACHINES.flatMap((m) => m.runners)
+    .filter((r) => r.labels.includes('signing'))
+    .map((r) => r.name);
+  const signing =
+    full === 'luis-mc/padevia'
+      ? [
+          {
+            id: 'sign-windows',
+            status: served.length > 0 ? 'ready' : 'needs_runner',
+            os: 'windows',
+            arch: 'x64',
+            size: 'small',
+            container: false,
+            hosted: false,
+            labels: ['self-hosted', 'windows', 'x64', 'signing'],
+            served_by: served,
+            ...(served.length > 0
+              ? {}
+              : { problem: 'No Windows runner has the label signing, which the Sign installer job asks for.' }),
+            action: served.length > 0 ? 'none' : 'add_runner',
+            // LOOK393 (D715): the need names the machine the controller picks and carries the count, size and labels, so its link
+            // opens that machine's Runners tab with the Add form filled. Once a runner with the label exists, the need is ready.
+            ...(served.length > 0
+              ? {}
+              : {
+                  add_runner: {
+                    os: 'windows',
+                    machine_id: 'gameroompc',
+                    machine_name: 'GameRoomPC',
+                    count: 1,
+                    labels: ['windows', 'x64', 'signing'],
+                    kind: 'persistent',
+                    // Not in the contract types yet (LOOK393): the size the job asks for, which the Add form is filled with.
+                    size: 'small',
+                  },
+                }),
+            jobs: [{ workflow: '.github/workflows/release.yml', job: 'Sign installer', line: 23 }],
+          },
+        ]
+      : [];
+  const items = [linux, ...signing];
+  return {
+    repository_id: id,
+    full_name: full ?? 'octo/app',
+    status: items.some((n) => n.status !== 'ready') ? 'needs_runner' : 'ready',
+    scanned_at: isoOf(protoClock.t - (scan ? 0 : 25 * 60)),
+    items,
+  };
+}
+
 /** D94, D95: the pool's kept-runner values. */
 const kept_ = { recycle_jobs: 100, recycle_days: 7, warm: { windows: 0, macos: 0 } };
 
@@ -550,66 +632,104 @@ export function installRunnerModel(mock: Mock): void {
         machine_id: which,
       };
     })
-    .on('GET', '/api/v1/repositories/:id/needs', (_c: unknown, p: P) => {
-      const full = repoOfId(Number(p.id));
-      // LOOK393 (D715): one repository's signing job asks for a Windows runner with the label `signing`, which no runner has
-      // yet. The need names the machine the controller picks (the first Windows machine with room, GameRoomPC) and carries
-      // the count, size and labels, so its link opens that machine's Runners tab with the Add form filled. Once a runner
-      // with the label exists, the need is ready.
-      const served = MACHINES.flatMap((m) => m.runners).filter((r) => r.labels.includes('signing')).map((r) => r.name);
-      const signing =
-        full === 'luis-mc/padevia'
-          ? [
-              {
-                id: 'sign-windows',
-                status: served.length > 0 ? 'ready' : 'needs_runner',
-                os: 'windows',
-                arch: 'x64',
-                size: 'small',
-                container: false,
-                hosted: false,
-                labels: ['self-hosted', 'windows', 'x64', 'signing'],
-                served_by: served,
-                ...(served.length > 0 ? {} : { problem: 'No Windows runner has the label signing, which the Sign installer job asks for.' }),
-                action: served.length > 0 ? 'none' : 'add_runner',
-                ...(served.length > 0
-                  ? {}
-                  : {
-                      add_runner: {
-                        os: 'windows',
-                        machine_id: 'gameroompc',
-                        machine_name: 'GameRoomPC',
-                        count: 1,
-                        labels: ['windows', 'x64', 'signing'],
-                        kind: 'persistent',
-                        // Not in the contract types yet (LOOK393): the size the job asks for, which the Add form is filled with.
-                        size: 'small',
-                      },
-                    }),
-                jobs: [{ workflow: '.github/workflows/release.yml', job: 'Sign installer', line: 23 }],
-              },
-            ]
-          : [];
+    .on('GET', '/api/v1/repositories/:id/needs', (_c: unknown, p: P) => needsOf(Number(p.id), false))
+    // LOOK397: Scan again reads the workflow files; a repository that is off the pool is read as if it were on.
+    .on('POST', '/api/v1/repositories/:id/needs/scan', (_c: unknown, p: P) => needsOf(Number(p.id), true))
+    // LOOK397: the Switch to crsp runners step. padevia still routes its jobs by name, so it has one change to open; the other
+    // repositories were switched already. Opening the pull request is remembered for this tab (the owner merges it on GitHub).
+    .on('GET', '/api/v1/runs-on-pr', (c: { query: URLSearchParams }) => {
+      const id = Number(c.query.get('repository_id'));
+      const full = repoOfId(id) ?? 'octo/app';
+      const change = full === 'luis-mc/padevia' && !switched.has(id);
       return {
-        repository_id: Number(p.id),
-        full_name: full ?? 'octo/app',
-        status: signing.some((n) => n.status !== 'ready') ? 'needs_runner' : 'ready',
-        scanned_at: '2026-11-14T09:00:00Z',
-        items: signing,
+        items: [
+          {
+            repository_id: id,
+            full_name: full,
+            state: change ? 'change' : 'nothing_to_change',
+            mode: 'pr',
+            files: change
+              ? [
+                  {
+                    path: '.github/workflows/ci.yml',
+                    diff: '-    runs-on: [self-hosted, linux]\n+    runs-on: ${{ vars.CRSP_RUNS_ON_LINUX }}',
+                  },
+                ]
+              : [],
+            diff: change ? '-    runs-on: [self-hosted, linux]\n+    runs-on: ${{ vars.CRSP_RUNS_ON_LINUX }}' : '',
+            skipped: [],
+          },
+        ],
       };
     })
-    // LOOK388: the repository page's Rollout reads the trial; the demo pool has no trial running (mode off).
+    // LOOK397: the Save of the Policy tab, the extra packages and the image profile stay for this tab.
+    .on('PATCH', '/api/v1/repositories/:id/policy', (c: { body?: Record<string, unknown> }, p: P) => {
+      const { confirm_fork_risk: _f, confirm_fallback_cost: _c, ...patch } = c.body ?? {};
+      void _f;
+      void _c;
+      savePolicy(Number(p.id), patch);
+      return apiRepository(repoOfId(Number(p.id)) ?? 'octo/app').policy;
+    })
+    .on('PUT', '/api/v1/repositories/:id/extra-packages', (c: { body?: { text?: string } }, p: P) => {
+      const text = (c.body?.text ?? '').trim();
+      savePolicy(Number(p.id), { extra_packages: text === '' ? [] : text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean) });
+      return { text };
+    })
+    .on('PUT', '/api/v1/repositories/:id/image-profile', (c: { body?: { profile_id?: string } }, p: P) => {
+      savePolicy(Number(p.id), { image_profile: c.body?.profile_id ?? '' });
+      return {};
+    })
+    .on('GET', '/api/v1/repositories/:id/image-profile', (_c: unknown, p: P) => {
+      const base = { layers: [], toolchains: [], services: [], repositories: [] };
+      const choices = [
+        { id: 'base', title: 'Base', kind: 'standard', ...base },
+        {
+          id: 'rust-cross',
+          title: 'Rust and cross builds',
+          kind: 'standard',
+          ...base,
+          layers: [{ id: 'llvm', name: 'LLVM cross-compiler', purpose: 'clang-cl' }],
+          services: [
+            { name: 'postgres', image: 'postgres:16' },
+            { name: 'redis', image: 'redis:7' },
+          ],
+        },
+      ];
+      const chosen = String(savedPolicy(Number(p.id))['image_profile'] ?? '');
+      return { chosen, profile: choices.find((x) => x.id === chosen) ?? choices[0], choices };
+    })
+    .on('POST', '/api/v1/runs-on-pr', (c: { body?: { repository_id?: number } }) => {
+      const id = c.body?.repository_id ?? 0;
+      switched.add(id);
+      return {
+        items: [
+          {
+            repository_id: id,
+            full_name: repoOfId(id) ?? 'octo/app',
+            state: 'opened',
+            number: 41,
+            url: `https://github.com/${repoOfId(id) ?? 'octo/app'}/pull/41`,
+          },
+        ],
+      };
+    })
+    // LOOK388: the repository page's Rollout reads the trial; the demo pool has no trial running until one is moved (LOOK397: the
+    // move is kept for this tab, so the Overview and the Setup steps agree on the step).
     .on('GET', '/api/v1/repositories/:id/trial', (_c: unknown, p: P) => {
       const side = { runs: 0, succeeded: 0, avg_wait_sec: 0, avg_run_sec: 0 };
       return {
         repository: repoOfId(Number(p.id)) ?? 'octo/app',
-        mode: 'off' as const,
+        mode: trialModes.get(Number(p.id)) ?? ('off' as const),
         variables: [],
         total: 0,
         hosted: side,
         crsp: side,
         jobs: [],
       };
+    })
+    .on('PUT', '/api/v1/repositories/:id/trial', (c: { body?: { mode?: string } }, p: P) => {
+      trialModes.set(Number(p.id), (c.body?.mode ?? 'off') as 'off');
+      return { repository: repoOfId(Number(p.id)) ?? 'octo/app', mode: c.body?.mode ?? 'off' };
     })
     .on('GET', '/api/v1/repositories/:id', (_c: unknown, p: P) => {
       const full = repoOfId(Number(p.id));
