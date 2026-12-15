@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 15 Dec 2026, 22:44 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 15 Dec 2026, 22:45 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -34,6 +34,14 @@ gantt
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~00:55**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud agents from 22:20 ~90 min, join, CI ~35 min</sub> |
+
+**RELEASE-169 CI as of 22:45 UTC** · CI 3 workflows: 1 running, 2 passed
+
+| CI workflow | State | Started | Time | Run |
+|:--|:--|:-:|--:|:-:|
+| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:44 UTC</sub> | <sub>in 22s</sub> | <sub>[CI run 49666396414 · pull request on LOOK378-plain-choice](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49666396414 "CI run 49666396414 · pull request on LOOK378-plain-choice")</sub> |
+| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:44 UTC</sub> | <sub>in 1s</sub> | <sub>[dev-standards run 49666396303 · pull request on LOOK378-plain-choice](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49666396303 "dev-standards run 49666396303 · pull request on LOOK378-plain-choice")</sub> |
+| <sub>website</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>22:44 UTC</sub> | <sub>elapsed 25s</sub> | <sub>[website run 49666396264 · pull request on LOOK378-plain-choice](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49666396264 "website run 49666396264 · pull request on LOOK378-plain-choice")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
