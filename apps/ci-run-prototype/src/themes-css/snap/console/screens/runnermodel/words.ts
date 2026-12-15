@@ -311,3 +311,28 @@ export function modelWait(w: ModelWait): {
       };
   }
 }
+
+/**
+ * LOOK385 (owner D680): the words of the machine page tabs. They go in content.md, "Machine page tab words".
+ * Overview shows, Runners lists the kept runners, Settings and Disks hold the fields (each saves its own), Events is the log.
+ */
+export const MACHINE_TAB_WORDS = {
+  label: 'Machine sections',
+  overview: 'Overview',
+  runners: 'Runners',
+  settings: 'Settings',
+  disks: 'Disks',
+  events: 'Events',
+  noRunnersTitle: 'This machine keeps no runners',
+  noRunnersLinux:
+    'Linux jobs run here in a fresh container each, so they need no runners.',
+  noRunnersKept: (system: string) =>
+    `${system} jobs run on kept runners. Add them with Add runners.`,
+  addRunners: 'Add runners',
+  eventsTitle: 'Events on this machine',
+  eventsEmpty: 'Nothing has been recorded for this machine yet.',
+  eventsWhen: 'When',
+  eventsWhat: 'What',
+  eventsCaption: (name: string) => `Events on ${name}`,
+  diskSpaceTitle: 'Disk space',
+} as const;

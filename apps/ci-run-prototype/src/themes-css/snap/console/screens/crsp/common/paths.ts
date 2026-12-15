@@ -72,6 +72,11 @@ export const jobPath = (id: number): string => `${JOBS_LIVE}/${id}`;
 export const checksPath = (sha: string, repo?: string): string =>
   withQuery(`${RUNS_LIVE}/checks/${sha}`, { repository: repo });
 export const machinePath = (id: string): string => `${MACHINES_PATH}/${id}`;
+/** LOOK385 (D680): the tabs of one machine page; the tab is in the address (`?tab=`), Overview when it is missing. */
+export const MACHINE_TABS = ['overview', 'runners', 'settings', 'disks', 'events'] as const;
+export type MachineTab = (typeof MACHINE_TABS)[number];
+export const machineTabPath = (id: string, tab: MachineTab): string =>
+  tab === 'overview' ? machinePath(id) : `${machinePath(id)}?tab=${tab}`;
 export const machineRestartPath = (id: string): string =>
   `${MACHINES_PATH}/${id}/restart`;
 export const machineReadyPath = (id: string): string => `${MACHINES_PATH}/${id}/ready`;

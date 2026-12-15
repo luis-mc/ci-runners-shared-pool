@@ -3408,3 +3408,14 @@ Two ways to use AWS, drawn so the owner can pick one. Both run in the owner's ow
 | Add runners, order (D674) | Steps: Machine, System, Size and count, Review, Registering, Done. No machine is preselected; Next disabled until a pick: Pick a machine first. Guides: Choose the machine the runners go on. Nothing changes yet. · Choose the system of the runners. Only what this machine runs can be picked. Nothing changes yet. · Choose the size and how many kept runners. Nothing changes yet. |
 | Add runners, AWS | Review facts Machine · System · Size · Instance · Cost while it runs. Primary Start {n} cloud runner(s). Done: {n} cloud runner(s) starting in AWS. Facts Name · Instance · Cost. |
 | Help topic | Title AWS machines: pay per job, or always on. Intro: Two ways to use AWS. Both run in your own AWS account. Headings AWS overflow: pay per job · Cloud machine: always on. Overflow: crsp starts one machine for one waiting job and ends it when the job ends. Cost: only the minutes a job ran. Nothing runs, and nothing is billed, while no job waits. Caches: none are kept. Every job starts on a clean machine. Best for: a few jobs now and then, when your own machines are full or off. Cloud machine: crsp starts an instance that joins the pool like any machine and stays until you stop it. Cost: by the hour, all the time it exists, with or without jobs. Caches: they stay warm between jobs, so builds start faster. Best for: steady work that needs a bigger or different machine than yours. Links Open Cloud connectors · Add a machine |
+
+## Machine page tab words (LOOK385)
+
+The tabs of one machine page in Setup (owner D680). One source in the code (`MACHINE_TAB_WORDS` in `screens/runnermodel/words.ts`).
+
+| Where | Words |
+|---|---|
+| Tab row (label: Machine sections) | Overview · Runners · Settings · Disks · Events |
+| Runners tab, a machine that keeps no runners | This machine keeps no runners. Linux jobs run here in a fresh container each, so they need no runners. Windows and macOS machines add: "Windows jobs run on kept runners. Add them with Add runners." Button: Add runners |
+| Disks tab, field group | Disk space (Free disk to keep) |
+| Events tab | Events on this machine · When · What · "Nothing has been recorded for this machine yet." |

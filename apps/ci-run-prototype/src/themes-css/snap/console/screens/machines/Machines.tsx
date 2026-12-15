@@ -59,10 +59,12 @@ import {
   MACHINE_ADD_PATH,
   machinePath,
   machineReadyPath,
+  machineTabPath,
 } from '../crsp/common/paths';
 import { useMachineBulk } from './MachineBulk';
 import { MachineUptimeSection } from './MachineUptime';
 import { MachineActionsPane } from './MachineActions';
+import { MachineDockerDiskSection } from './MachineDockerDisk';
 import { CAPS, HOOK_WAIT_MAX, PauseControls } from './MachineLimits';
 import { MachineRunners } from '../runners/MachineRunners';
 import { MachineReady } from './MachineReady';
@@ -70,7 +72,7 @@ import { PolicyStatus, takingState } from './MachinePolicy';
 import { cpuWord } from './PoolSize';
 import { modelGet, type MachineJobsModel } from '../runnermodel/api';
 import { jobsModelPath } from '../runnermodel/MachineJobsPane';
-import { MODEL_WORDS } from '../runnermodel/words';
+import { MACHINE_TAB_WORDS, MODEL_WORDS } from '../runnermodel/words';
 import { RecoverySection } from './Recovery';
 
 type Machine = Schemas['Machine'];
@@ -136,7 +138,7 @@ export function PoolSizeCard({ m }: { m: Machine }) {
     <Card title={`${m.name}: pool size`}>
       <Stack>
         {poolMeters(m)}
-        <LinkButton to={machinePath(m.id)}>Change the pool size</LinkButton>
+        <LinkButton to={machineTabPath(m.id, 'settings')}>Change the pool size</LinkButton>
       </Stack>
     </Card>
   );
@@ -222,9 +224,9 @@ export function MachinesList({ more }: { more?: ReactNode } = {}) {
             header: 'Action',
             cell: (m: Machine) =>
               rowActions ? (
-                <LinkButton to={machinePath(m.id)}>Change the pool size</LinkButton>
+                <LinkButton to={machineTabPath(m.id, 'settings')}>Change the pool size</LinkButton>
               ) : (
-                <TextLink to={machinePath(m.id)}>Change the pool size</TextLink>
+                <TextLink to={machineTabPath(m.id, 'settings')}>Change the pool size</TextLink>
               ),
           } satisfies Column<Machine>,
         ]
@@ -234,7 +236,7 @@ export function MachinesList({ more }: { more?: ReactNode } = {}) {
   const actionColumn: Column<Machine> = {
     id: 'action',
     header: 'Action',
-    cell: (m) => <LinkButton to={machinePath(m.id)}>Change the pool size</LinkButton>,
+    cell: (m) => <LinkButton to={machineTabPath(m.id, 'settings')}>Change the pool size</LinkButton>,
   };
   const listOf = (extras: boolean) => {
     const toolbarOf = (data: { items: Machine[] }, rows: Machine[]) => (
@@ -415,8 +417,12 @@ export interface MachineParts {
   actions: ReactNode;
   uptime: ReactNode;
   settings: ReactNode;
+  /** LOOK385 (D680): the disk fields (Free disk to keep) and the Docker disk, with their own Save bar `editDisks`. */
+  disks: ReactNode;
   status: ReactNode;
+  diskStatus: ReactNode;
   edit: ReactNode;
+  editDisks: ReactNode;
   dialogs: ReactNode;
 }
 
@@ -489,14 +495,19 @@ export function MachineBody({
     return () => clearInterval(timer);
   }, [applying, onChanged]);
   const [errors, setErrors] = useState<string[]>([]);
-  const [saved, setSaved] = useState(false);
+  const [diskErrors, setDiskErrors] = useState<string[]>([]);
+  // LOOK385 (D680): on the composed page each tab with fields saves its own fields; the states live here, so a tab switch loses nothing.
+  type Scope = 'settings' | 'disks';
+  const [saved, setSaved] = useState<Scope | false>(false);
+  const [scope, setScope] = useState<Scope>('settings');
   const hint = useBudgetHint(m);
+  const floorChange = !floorOff && floor !== floorSaved ? 1 : 0;
   const settingsChanges =
     (gbB !== savedUnits.gb ? 1 : 0) +
     (cpuB !== savedUnits.cpus ? 1 : 0) +
     (slots !== m.settings.job_slots ? 1 : 0) +
     (drain !== m.settings.drain_timeout_minutes ? 1 : 0) +
-    (!floorOff && floor !== floorSaved ? 1 : 0) +
+    (flat ? 0 : floorChange) +
     (allowed.slice().sort().join() !== m.settings.allowed_backends.slice().sort().join()
       ? 1
       : 0) +
@@ -504,6 +515,7 @@ export function MachineBody({
     (battery !== batterySaved ? 1 : 0) +
     (hook !== hookSaved ? 1 : 0) +
     (!capUnsupported && cap !== capSaved ? 1 : 0);
+  const diskChanges = flat ? floorChange : 0;
   const changeCount = settingsChanges;
   const body = useMemo(
     () => ({
@@ -514,7 +526,7 @@ export function MachineBody({
       drain_timeout_minutes: drain,
       allowed_backends: allowed as Schemas['BackendName'][],
       // Sent only when changed: saving other fields must not pin the value of the start.
-      ...(!floorOff && floor !== floorSaved ? { disk_floor_gib: floor } : {}),
+      ...(!flat && floorChange ? { disk_floor_gib: floor } : {}),
       // Sent only when changed: the hook wait and the CPU cap keep what the agent reports otherwise.
       ...(mode !== modeSaved ? { mode } : {}),
       ...(battery !== batterySaved ? { pause_on_battery: battery } : {}),
@@ -523,39 +535,47 @@ export function MachineBody({
         ? { cpu_cap_pct: cap as Schemas['CpuCapPct'] }
         : {}),
     }),
-    [gbB, cpuB, savedUnits.gb, savedUnits.cpus, total.gb, total.cpus, m.settings.budget_memory_pct, m.settings.budget_cpu_pct, slots, drain, allowed, floor, floorOff, floorSaved, mode, modeSaved, battery, batterySaved, hook, hookSaved, cap, capSaved, capUnsupported],
+    [flat, gbB, cpuB, savedUnits.gb, savedUnits.cpus, total.gb, total.cpus, m.settings.budget_memory_pct, m.settings.budget_cpu_pct, slots, drain, allowed, floor, floorOff, floorSaved, mode, modeSaved, battery, batterySaved, hook, hookSaved, cap, capSaved, capUnsupported],
   );
 
+  const diskBody = useMemo(
+    () => (floorChange ? { disk_floor_gib: floor } : {}),
+    [floorChange, floor],
+  );
+  const sent = scope === 'disks' ? diskBody : body;
   const saveAsk = useQuestion(
     () =>
       unwrap(
         client.PATCH('/api/v1/machines/{machineId}', {
           params: { path: { machineId: m.id } },
-          body: { ...body, confirm: true },
+          body: { ...sent, confirm: true },
         }),
       ),
     () => {
-      setSaved(true);
+      setSaved(scope);
       onChanged();
     },
   );
-  const save = useCommand(async () => {
+  const save = useCommand(async (which: Scope = 'settings') => {
+    setScope(which);
     const problems: string[] = [];
-    if (gbB < 1 || gbB > total.gb)
-      problems.push(BUDGET_WORDS.memory.range(total.gb));
-    if (cpuB < 1 || cpuB > total.cpus)
-      problems.push(BUDGET_WORDS.cpu.range(total.cpus));
-    if (slots < 1) problems.push(`${BUDGET_WORDS.slots.label} must be at least 1.`);
-    if (!floorOff && (floor < 1 || floor > 2000))
+    if (which === 'settings') {
+      if (gbB < 1 || gbB > total.gb)
+        problems.push(BUDGET_WORDS.memory.range(total.gb));
+      if (cpuB < 1 || cpuB > total.cpus)
+        problems.push(BUDGET_WORDS.cpu.range(total.cpus));
+      if (slots < 1) problems.push(`${BUDGET_WORDS.slots.label} must be at least 1.`);
+      if (hook < 1 || hook > HOOK_WAIT_MAX)
+        problems.push(
+          `${BUDGET_WORDS.gate.label} must be from 1 to ${HOOK_WAIT_MAX} minutes.`,
+        );
+    }
+    if ((which === 'disks' || !flat) && !floorOff && (floor < 1 || floor > 2000))
       problems.push('Free disk to keep must be from 1 GB to 2000 GB.');
-    if (hook < 1 || hook > HOOK_WAIT_MAX)
-      problems.push(
-        `${BUDGET_WORDS.gate.label} must be from 1 to ${HOOK_WAIT_MAX} minutes.`,
-      );
-    setErrors(problems);
+    (which === 'disks' ? setDiskErrors : setErrors)(problems);
     if (problems.length) return;
-    if (settingsChanges === 0) {
-      setSaved(true);
+    if ((which === 'disks' ? diskChanges : settingsChanges) === 0) {
+      setSaved(which);
       onChanged();
       return;
     }
@@ -563,10 +583,10 @@ export function MachineBody({
       await unwrap(
         client.PATCH('/api/v1/machines/{machineId}', {
           params: { path: { machineId: m.id } },
-          body,
+          body: which === 'disks' ? diskBody : body,
         }),
       );
-      setSaved(true);
+      setSaved(which);
       onChanged();
     } catch (e) {
       if (
@@ -652,6 +672,52 @@ export function MachineBody({
       <MachineUptimeSection machineId={m.id} />
     </>
   );
+  const floorNote = (
+    <>
+            {floorOff ? (
+              <Text>
+                The floor is off in config.toml on this machine. It cannot be changed here.
+              </Text>
+            ) : null}
+    </>
+  );
+  const floorField = (
+    <>
+              {floorOff ? (
+                <Facts items={[{ name: 'Free disk to keep', value: 'Off' }]} />
+              ) : (
+                <NumberField
+                  label="Free disk to keep"
+                  help="Under this much free space new jobs wait (disk_low). Running jobs finish."
+                  value={floor}
+                  unit=" GB"
+                  min={1}
+                  max={2000}
+                  changed={floor !== floorSaved}
+                  onChange={setFloor}
+                />
+              )}
+    </>
+  );
+  const disksSection = (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        void save.run('disks');
+      }}
+    >
+      <Stack>
+        <ErrorSummary errors={diskErrors} />
+        <Section title={MACHINE_TAB_WORDS.diskSpaceTitle}>
+          <Stack>
+            <FieldGrid>{floorField}</FieldGrid>
+            {floorNote}
+          </Stack>
+        </Section>
+        <MachineDockerDiskSection m={m} onChanged={onChanged} />
+      </Stack>
+    </form>
+  );
   const settingsSection = (
     <form
       onSubmit={(e) => {
@@ -725,20 +791,7 @@ export function MachineBody({
                 changed={drain !== m.settings.drain_timeout_minutes}
                 onChange={setDrain}
               />
-              {floorOff ? (
-                <Facts items={[{ name: 'Free disk to keep', value: 'Off' }]} />
-              ) : (
-                <NumberField
-                  label="Free disk to keep"
-                  help="Under this much free space new jobs wait (disk_low). Running jobs finish."
-                  value={floor}
-                  unit=" GB"
-                  min={1}
-                  max={2000}
-                  changed={floor !== floorSaved}
-                  onChange={setFloor}
-                />
-              )}
+              {flat ? null : floorField}
               <NumberField
                 anchorId="gate-max-wait"
                 label="Wait for the job-started hook"
@@ -773,11 +826,7 @@ export function MachineBody({
               }))}
               onChange={(v) => setCap(Number(v))}
             />
-            {floorOff ? (
-              <Text>
-                The floor is off in config.toml on this machine. It cannot be changed here.
-              </Text>
-            ) : null}
+            {flat ? null : floorNote}
             {m.backends.length > 0 ? (
               <Stack gap="tight">
                 <Text>
@@ -826,14 +875,15 @@ export function MachineBody({
       </Stack>
     </form>
   );
-  const statusMessages = (
+  const statusOf = (which: Scope) => (
     <>
-      {saved ? <Message tone="done">Settings saved.</Message> : null}
-      {save.error ? (
+      {saved === which ? <Message tone="done">Settings saved.</Message> : null}
+      {scope === which && save.error ? (
         <Message tone="problem">Could not save. {save.error} Try again.</Message>
       ) : null}
     </>
   );
+  const statusMessages = statusOf('settings');
   const sections = (
     <>
       {factsSection}
@@ -845,22 +895,27 @@ export function MachineBody({
       {statusMessages}
     </>
   );
-  const edit = (
+  const editBar = (which: Scope) => (
     <EditBar
-      changes={changeCount}
-      onSave={() => void save.run()}
+      changes={which === 'disks' ? diskChanges : changeCount}
+      onSave={() => void save.run(which)}
       onCancel={() => {
-        setGbB(savedUnits.gb);
-        setCpuB(savedUnits.cpus);
-        setSlots(m.settings.job_slots);
-        setDrain(m.settings.drain_timeout_minutes);
-        setFloor(floorSaved);
-        setAllowed(m.settings.allowed_backends);
-        setMode(modeSaved);
-        setBattery(batterySaved);
-        setHook(hookSaved);
-        setCap(capSaved);
-        setErrors([]);
+        if (which === 'settings') {
+          setGbB(savedUnits.gb);
+          setCpuB(savedUnits.cpus);
+          setSlots(m.settings.job_slots);
+          setDrain(m.settings.drain_timeout_minutes);
+          setAllowed(m.settings.allowed_backends);
+          setMode(modeSaved);
+          setBattery(batterySaved);
+          setHook(hookSaved);
+          setCap(capSaved);
+          setErrors([]);
+          if (!flat) setFloor(floorSaved);
+        } else {
+          setFloor(floorSaved);
+          setDiskErrors([]);
+        }
       }}
       submit={false}
       busy={save.busy}
@@ -868,6 +923,8 @@ export function MachineBody({
       why={why}
     />
   );
+  const edit = editBar('settings');
+  const editDisks = editBar('disks');
   const dialogs = (
     <>
       <Ask
@@ -893,8 +950,11 @@ export function MachineBody({
       actions: actionsSection,
       uptime: uptimeSection,
       settings: settingsSection,
+      disks: disksSection,
       status: statusMessages,
+      diskStatus: statusOf('disks'),
       edit,
+      editDisks,
       dialogs,
     });
   return (

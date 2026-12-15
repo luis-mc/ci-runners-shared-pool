@@ -68,14 +68,17 @@ export function useMachineOwn(m: Schemas['Machine']) {
 export function MachineTop({
   m,
   notices,
+  head = true,
 }: {
   m: Schemas['Machine'];
   notices?: ReactNode;
+  /** LOOK385: the machine page draws the head itself, above its tabs. */
+  head?: boolean;
 }) {
   const { own, h } = useMachineOwn(m);
   return (
     <Stack gap="section">
-      <MachineHead m={m} />
+      {head ? <MachineHead m={m} /> : null}
       {notices}
       <ElementProblems
         match={onMachine(
