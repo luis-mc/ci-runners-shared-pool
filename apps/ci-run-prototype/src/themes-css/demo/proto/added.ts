@@ -12,6 +12,9 @@ const HARDWARE: Record<string, { cpu: string; cores: number; gb: number; label: 
 };
 /** The machines whose Docker answers: their Linux jobs run in fresh containers. */
 export const addedDocker = new Set<string>();
+/** Docker is installed on the machine (whatever the container answer was), and the machines that keep a Linux runner. */
+export const addedInstalled = new Set<string>();
+export const addedKept = new Set<string>();
 const slug = (name: string): string => `added-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 export const addedIdOf = slug;
 
@@ -54,6 +57,10 @@ export function setupAdded(name: string, os: OsName, o: { containers: boolean; d
   setBackends(id, os, { docker: o.docker, kept: os === 'linux' && !o.containers });
   if (o.docker && o.containers) addedDocker.add(id);
   else addedDocker.delete(id);
+  if (o.docker) addedInstalled.add(id);
+  else addedInstalled.delete(id);
+  if (os === 'linux' && !o.containers) addedKept.add(id);
+  else addedKept.delete(id);
   if (os === 'linux' && !o.containers) {
     (def as { runners: MachineDef['runners'] }).runners = [
       { name: `${id}-host-1-r1298241001`, machineId: id, slot: 1, backend: 'host', labels: ['linux', 'x64'], note: 'systemd service; workspace wiped before each job' },
