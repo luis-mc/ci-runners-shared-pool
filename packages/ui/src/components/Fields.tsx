@@ -262,7 +262,7 @@ export function ChoiceField(
         ) : null}
         {props.error ? <p className="ds-field__error">{props.error}</p> : null}
         {props.choices.map((c) => {
-          const structured = Boolean(c.detail || c.description);
+          const structured = Boolean(c.detail || c.description || c.disabledReason);
           const row = (
             <label
               className="ds-choice__row"
@@ -313,7 +313,7 @@ export function ChoiceField(
                   </span>
                 ) : null}
                 {c.disabledReason ? (
-                  <span className="ds-choice__reason"> {c.disabledReason}</span>
+                  <span className="ds-choice__description">{c.disabledReason}</span>
                 ) : null}
               </span>
             </label>
