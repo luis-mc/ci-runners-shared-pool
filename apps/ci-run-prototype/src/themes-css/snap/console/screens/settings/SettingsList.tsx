@@ -19,8 +19,8 @@ import { SettingHost } from './SettingHost';
 import { OLD_ADDRESS } from './sections';
 import {
   GROUPS,
-  SETTING_ROWS,
   rowOf,
+  rowsOf,
   useSettingValues,
   type SettingGroup,
   type SettingRow,
@@ -36,10 +36,8 @@ const itemOf = (r: SettingRow, values: Values): RowItem => ({
 });
 
 function Group({ group, values }: { group: SettingGroup; values: Values }) {
-  const items = SETTING_ROWS.filter((r) => r.group === group).map((r) =>
-    itemOf(r, values),
-  );
-  if (group === 'System')
+  const items = rowsOf(group).map((r) => itemOf(r, values));
+  if (group === 'Data and history')
     items.push({
       key: 'audit',
       title: 'Audit log',
@@ -63,12 +61,11 @@ export function SettingsListPage() {
         title="Settings"
         lead="One list of values. Click one to change it on its own page."
       />
-      <PaneColumns columns={3}>
-        {GROUPS.filter((g) => g !== 'Advanced').map((g) => (
+      <PaneColumns columns={2} align="start">
+        {GROUPS.map((g) => (
           <Group key={g} group={g} values={values} />
         ))}
       </PaneColumns>
-      <Group group="Advanced" values={values} />
       <Text>
         Last change: {values['last-change'] ?? 'none yet'}{' '}
         <TextLink to="/settings/audit">Open the audit log</TextLink>.

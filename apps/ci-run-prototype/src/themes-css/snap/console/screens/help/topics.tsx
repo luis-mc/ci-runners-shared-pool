@@ -112,14 +112,23 @@ const RUNS_ON = 'runs-on: [self-hosted, crsp-pool, linux, x64]';
 // ---------------------------------------------------------------------------------------------------------------
 // Settings: one line each, from the console's own list of settings (drawn by `HelpSettingsList`, which loads with Settings).
 
-const SETTING_GROUPS: readonly SettingGroup[] = ['You', 'System', 'Advanced'];
+const SETTING_GROUPS: readonly SettingGroup[] = [
+  'You',
+  'People and access',
+  'Updates',
+  'Notices',
+  'GitHub',
+  'Data and history',
+  'Network',
+  'Jobs',
+];
 
 const settingsBlocks = (): Block[] => {
   const out: Block[] = [
     p('Each setting has its own page. Press its name to change it there.'),
   ];
   for (const group of SETTING_GROUPS) {
-    out.push(h(`settings-${group.toLowerCase()}`, group));
+    out.push(h(`settings-${group.toLowerCase().replace(/ /g, '-')}`, group));
     out.push({ k: 'settings', group });
   }
   return out;

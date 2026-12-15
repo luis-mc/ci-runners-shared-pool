@@ -144,12 +144,12 @@ function BudgetsForm({
   return (
     <div>
       <Stack>
-        <Section title="New machines">
+        <Section title="Defaults for new machines">
           <Stack>
             <Text>
-              These are the settings a machine gets when it joins. A machine that already
-              joined keeps its own, so no runner restarts and no running job is waited
-              for.
+              crsp uses these when a machine is added. Each machine&apos;s Budget tab
+              overrides them for that machine. A machine that already joined keeps its
+              own, so no runner restarts and no running job is waited for.
             </Text>
             {/* LOOK372 (D646): no share of a machine here: each machine's CI budget is set in CPUs and GB on its page. */}
             <Text tone="muted">{BUDGET_WORDS.newMachine}</Text>
