@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 15 Dec 2026, 18:08 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 15 Dec 2026, 18:14 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -18,7 +18,7 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-166
-  R166 install :r166p0, 2026-12-15T18:10, 2026-12-15T18:25
+  R166 install :active, r166p0, 2026-12-15T18:10, 2026-12-15T18:25
   R166 Live :milestone, r166m, 2026-12-15T18:25, 0m
 ```
 
@@ -31,7 +31,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**15 Dec ~18:25**</sub> | <sub>own run (not opened yet)</sub> | <sub>v0.1.103 tagged 18:09; Release build ~10 min, then install</sub> |
 
-**RELEASE-166 CI as of 18:08 UTC** · CI 5 workflows: 5 passed
+**RELEASE-166 CI as of 18:14 UTC** · CI 5 workflows: 5 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -43,7 +43,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Install</sub> | <sub>18:10</sub> | <sub>18:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>18:10</sub> | <sub>18:25</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
