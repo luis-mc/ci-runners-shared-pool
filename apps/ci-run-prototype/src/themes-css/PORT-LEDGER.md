@@ -219,3 +219,13 @@ Drawn in the Terminal layout so the owner can pick one. Review switches (kept fo
 | Compare | `/help/aws-two-ways` | Help topic with the trade-off in plain words. | `screens/help/topics.tsx` | none |
 
 Mock: `demo/proto/aws.ts`; client calls `screens/setup/awsApi.ts` (untyped until the contract has the paths). Done of a cloud machine shows facts from the launch, not a machine record: the demo fleet has no cloud machine to open.
+
+## LOOK389 (15 Dec): Scanning step of Add a machine (D696)
+
+| Screen | Route | What changed | Main target | API needed |
+| --- | --- | --- | --- | --- |
+| Add a machine, Scanning | `/pool/machines/add` (Local machine, then Next) | New step after Where: progress, found machines table with Pick, Rescan, Not listed and This PC choices | `screens/machines/AddMachine.tsx`, `scanApi.ts`, `scanWords.ts` | `POST /api/v1/network-scan` starts a scan; `GET /api/v1/network-scan/{id}` returns `{state, scanned, total, found[], skipped}` and grows; `DELETE` stops it |
+| Settings, Scan the local network | `/settings/scan-network` | New System setting, saves at once | `screens/settings/ScanNetwork.tsx` | `GET`/`PUT /api/v1/settings/network-scan` `{enabled, firewall_blocked?}` |
+
+Mock: `demo/proto/scan.ts` (7.5 s scan, 254 addresses; switches `?scan=on|off|empty|firewall|reset`); calls go through an untyped view of the client (`scanApi.ts`) until the contract has the paths.
+

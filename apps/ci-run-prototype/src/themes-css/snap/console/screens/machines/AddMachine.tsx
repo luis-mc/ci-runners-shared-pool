@@ -17,6 +17,9 @@ import {
   Facts,
   LinkButton,
   Message,
+  Button,
+  Cluster,
+  Progress,
   SelectField,
   ChoiceChips,
   ChoiceField,
@@ -31,6 +34,7 @@ import {
   Text,
   Stack,
   Steps,
+  Table,
   Wizard,
   useNow,
   type WizardPhase,
@@ -40,6 +44,17 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
 import { fileNameOf, saveBlob } from '../../api/download';
 import { Ask } from '../common';
+import {
+  scanRead,
+  scanRun,
+  scanStop,
+  scanSettingGet,
+  scanSettingPut,
+  type FoundMachine,
+  type NetworkScanResult,
+  type NetworkScanSetting,
+} from './scanApi';
+import { SCAN_WORDS } from './scanWords';
 import { TIMING } from '../../timing';
 import {
   awsDelete,
@@ -84,11 +99,13 @@ const OS_LABEL: Record<OS, string> = {
 /** LOOK376: the format of the key, and where it comes from. The header line is joined at run time (secret scan). */
 const SSH_KEY_HELP = `Paste the content of the PRIVATE key file, for example ~/.ssh/id_ed25519. It starts with ${['-----BEGIN', 'OPENSSH PRIVATE KEY-----'].join(' ')}. The matching public key must be in that user's authorized_keys file. crsp uses the key once for this join and never keeps it. There is no password option.`;
 
-/** LOOK383 (D673): the steps that apply to the picks. Where, then System, then How it joins (Local machine only);
+/** LOOK389 (D696): Scanning follows Where for a Local machine; Cloud machine has none.
+ * LOOK383 (D673): the steps that apply to the picks. Where, then System, then How it joins (Local machine only);
  * Config only for Over SSH and Cloud machine; then Review, Joining, Done. */
 function stepNames(cloud: boolean, config: boolean): string[] {
   return [
     'Where',
+    ...(cloud ? [] : [SCAN_WORDS.stepName]),
     'System',
     ...(cloud ? [] : ['How it joins']),
     ...(config ? ['Config'] : []),
@@ -292,6 +309,15 @@ export function AddMachineWizard({ onDone }: Props) {
   const [instanceType, setInstanceType] = useState('');
   const [count, setCount] = useState(1);
   const [launch, setLaunch] = useState<AwsLaunch | undefined>(undefined);
+  // LOOK389 (D696): the Scanning step of a local machine. `scanSetting` is the permission; `scan` the last result.
+  const [scanSetting, setScanSetting] = useState<NetworkScanSetting | undefined>(undefined);
+  const [scan, setScan] = useState<NetworkScanResult | undefined>(undefined);
+  const [scanProblem, setScanProblem] = useState<string | undefined>(undefined);
+  const [firewall, setFirewall] = useState(false);
+  const [allowing, setAllowing] = useState(false);
+  const [scanning, setScanning] = useState(false);
+  const scanRun_ = useRef(0);
+  const [scanPick, setScanPick] = useState('');
   const known = useRef<Set<string>>(new Set());
   const live = useRef(false);
 
@@ -454,6 +480,72 @@ export function AddMachineWizard({ onDone }: Props) {
     }, TIMING.joinPollMs);
     return () => clearInterval(timer);
   }, [phase, target, launch, client]);
+
+  // LOOK389 (D696): the scan runs on the step itself, behind the wizard's wait state (phase loading, UX-38). It runs only
+  // when the owner allowed it in Settings; otherwise the step asks once.
+  const runScan = async () => {
+    const mine = ++scanRun_.current;
+    setScanProblem(undefined);
+    setFirewall(false);
+    setScanPick('');
+    setScan(undefined);
+    try {
+      const setting = await scanSettingGet(client).catch(() => ({ enabled: false }));
+      if (mine !== scanRun_.current) return;
+      setScanSetting(setting);
+      if (!setting.enabled) return;
+      setScanning(true);
+      let r = await scanRun(client);
+      for (;;) {
+        if (mine !== scanRun_.current) return;
+        setScan(r);
+        if (r.state !== 'scanning') break;
+        await new Promise((res) => setTimeout(res, TIMING.scanPollMs));
+        if (mine !== scanRun_.current) return;
+        r = await scanRead(client, r.id);
+      }
+    } catch (e) {
+      if (mine !== scanRun_.current) return;
+      if (e instanceof ApiError && e.code === 'firewall') setFirewall(true);
+      else setScanProblem(`${SCAN_WORDS.failed} ${e instanceof Error ? e.message : ''}`.trim());
+    }
+    if (mine === scanRun_.current) setScanning(false);
+  };
+  /** Going on or back from the step stops a scan still running: it ends and the list stays as it was. */
+  const endScan = () => {
+    scanRun_.current++;
+    if (scanning && scan) void scanStop(client, scan.id).catch(() => undefined);
+    setScanning(false);
+  };
+  const allowScan = async () => {
+    setAllowing(true);
+    try {
+      await scanSettingPut(client, true);
+    } catch (e) {
+      setAllowing(false);
+      setScanProblem(`${SCAN_WORDS.failed} ${e instanceof Error ? e.message : ''}`.trim());
+      return;
+    }
+    setAllowing(false);
+    await runScan();
+  };
+  /** What the pick on the Scanning step fills in: a found machine sets System and How it joins (SSH when it is open). */
+  const applyScanPick = () => {
+    if (scanPick === 'this-pc') {
+      pickWay('this-pc');
+      return;
+    }
+    const f = scan?.found.find((x) => `found:${x.id}` === scanPick);
+    setTarget('other');
+    if (f) {
+      setOs(f.os);
+      setMethod(f.join === 'ssh' ? 'ssh' : 'copy');
+      if (f.join === 'ssh') {
+        setHost(f.address);
+        setPort(22);
+      }
+    }
+  };
 
   // Planning: the install command for the chosen system.
   const toReview = async () => {
@@ -669,13 +761,20 @@ export function AddMachineWizard({ onDone }: Props) {
     setStep(0);
     setSub(0);
     setWhere('');
+    setScan(undefined);
+    setScanPick('');
     setTarget('other');
     setPhase('first-run');
   };
 
   const next = async () => {
     if (sub < lastSub) {
+      if (kinds[sub] === 'scan') {
+        applyScanPick();
+        endScan();
+      }
       setSub(sub + 1);
+      if (kinds[sub + 1] === 'scan') void runScan();
       return;
     }
     // This PC needs no install command: Review comes at once, and Add this PC is pressed there.
@@ -751,7 +850,12 @@ export function AddMachineWizard({ onDone }: Props) {
   const names = stepNames(addingCloud, needsConfig);
   // The page keeps one internal step list (picks, Config, Review, Joining, Done); the shared wizard shows only the
   // steps that apply to the picks, and this maps the internal step to its place in that list.
-  const pickCount = addingCloud ? 2 : 3;
+  // LOOK389: the picks, in order. Scanning is only for a Local machine.
+  const kinds: ('where' | 'scan' | 'system' | 'join')[] = addingCloud
+    ? ['where', 'system']
+    : ['where', 'scan', 'system', 'join'];
+  const kind = kinds[sub] ?? 'where';
+  const pickCount = kinds.length;
   const lastSub = pickCount - 1;
   const shown =
     step === 0 ? sub : step === 1 ? pickCount : pickCount + (needsConfig ? 1 : 0) + (step - 2);
@@ -773,7 +877,123 @@ export function AddMachineWizard({ onDone }: Props) {
     },
   ];
   let body;
-  if (step === 0 && sub === 0) {
+  if (step === 0 && kind === 'scan') {
+    const pool = SCAN_WORDS;
+    // Found machines are a table (name, address, system, how it can join) with one Pick button on each row; the two other
+    // ways are a short choice list under it. One pick at a time: choosing in one clears the other.
+    const foundPicked = scanPick.startsWith('found:');
+    const choices = [
+      { value: 'manual', label: pool.manual, description: pool.manualHelp },
+      ...(thisPc?.can_add
+        ? [{ value: 'this-pc', label: pool.thisPc, description: pool.thisPcHelp }]
+        : []),
+    ];
+    body = (
+      <Stack>
+        {(
+          <>
+            {scanSetting && !scanSetting.enabled ? (
+              <Message
+                tone="needs-you"
+                action={
+                  <Cluster>
+                    <Button
+                      onPress={() => void allowScan()}
+                      busy={allowing}
+                      busyLabel={pool.allowBusy}
+                    >
+                      {pool.allow}
+                    </Button>
+                    <LinkButton to="/settings/scan-network">{pool.openSetting}</LinkButton>
+                  </Cluster>
+                }
+              >
+                {pool.allowLine}
+              </Message>
+            ) : null}
+            {firewall ? (
+              <Message
+                tone="needs-you"
+                action={<Button onPress={() => void runScan()}>{pool.rescan}</Button>}
+              >
+                {pool.firewall}
+              </Message>
+            ) : null}
+            {scanProblem ? <Message tone="problem">{scanProblem}</Message> : null}
+            {scan && scan.state === 'done' && scan.found.length === 0 ? <Message tone="note">{pool.empty}</Message> : null}
+            {scanning ? (
+              <Stack gap="tight">
+                <Text>
+                  {pool.progress(scan?.scanned ?? 0, scan?.total ?? 254, scan?.found.length ?? 0)}
+                </Text>
+                <Progress
+                  label={pool.scanning}
+                  value={scan?.scanned ?? 0}
+                  max={scan?.total ?? 254}
+                />
+              </Stack>
+            ) : scan && scan.state === 'done' ? (
+              <Text>{pool.finished(scan.total, scan.found.length)}</Text>
+            ) : null}
+            {scan && scan.found.length > 0 ? (
+              <Table
+                caption={pool.found}
+                columns={[
+                  { id: 'name', header: 'Name', cell: (f: FoundMachine) => f.name },
+                  { id: 'address', header: 'Address', cell: (f: FoundMachine) => f.address },
+                  {
+                    id: 'system',
+                    header: 'System',
+                    cell: (f: FoundMachine) => `${OS_LABEL[f.os]} ${f.arch}`,
+                  },
+                  {
+                    id: 'join',
+                    header: 'How it can join',
+                    cell: (f: FoundMachine) => pool.join(f.join),
+                    wrap: true,
+                  },
+                ]}
+                rows={scan.found}
+                rowKey={(f: FoundMachine) => f.id}
+                rowLabel={(f: FoundMachine) => f.name}
+                fold="lines"
+                {...(foundPicked ? { current: scanPick.slice(6) } : {})}
+                action={{
+                  label: 'Pick',
+                  name: (f: FoundMachine) => f.name,
+                  press: (f: FoundMachine) => ({
+                    label: scanPick === `found:${f.id}` ? 'Picked' : 'Pick',
+                    onPress: () => setScanPick(`found:${f.id}`),
+                    disabled: Boolean(f.machine_id),
+                    ...(f.machine_id ? { reason: pool.inPool } : {}),
+                  }),
+                }}
+              />
+            ) : null}
+            <ChoiceField
+              label={scan && scan.found.length > 0 ? 'Or add it another way' : 'Add it this way'}
+              value={foundPicked ? '' : scanPick}
+              onChange={setScanPick}
+              choices={choices}
+            />
+            {scan && scan.skipped > 0 ? <Text>{pool.skipped(scan.skipped)}</Text> : null}
+            {scanSetting?.enabled ? (
+              <Cluster>
+                <Button
+                  onPress={() => {
+                    endScan();
+                    void runScan();
+                  }}
+                >
+                  {pool.rescan}
+                </Button>
+              </Cluster>
+            ) : null}
+          </>
+        )}
+      </Stack>
+    );
+  } else if (step === 0 && kind === 'where') {
     body = (
       <Stack>
         <ChoiceField
@@ -796,7 +1016,7 @@ export function AddMachineWizard({ onDone }: Props) {
         />
       </Stack>
     );
-  } else if (step === 0 && sub === 1) {
+  } else if (step === 0 && kind === 'system') {
     body = (
       <Stack>
         <ChoiceChips
@@ -1164,7 +1384,12 @@ export function AddMachineWizard({ onDone }: Props) {
             : addingCloud && step === 3
               ? CLOUD_WORDS.guideJoining
               : step === 0
-                ? [CLOUD_WORDS.guideWhere, CLOUD_WORDS.guideSystem, CLOUD_WORDS.guideJoin][sub]
+                ? {
+                      where: CLOUD_WORDS.guideWhere,
+                      scan: SCAN_WORDS.guide,
+                      system: CLOUD_WORDS.guideSystem,
+                      join: CLOUD_WORDS.guideJoin,
+                    }[kind]
                 : ADD_MACHINE_GUIDE[step]
       }
       phase={phase}
@@ -1203,6 +1428,7 @@ export function AddMachineWizard({ onDone }: Props) {
       noBack={step >= 3}
       onBack={() => {
         if (step >= 3) return;
+        endScan();
         if (step === 0) {
           setSub(Math.max(0, sub - 1));
           return;
@@ -1216,6 +1442,7 @@ export function AddMachineWizard({ onDone }: Props) {
       onStep={(i) => {
         // i is the place in the shown list: the picks first, then Config when it applies.
         if (step >= 3 || i >= shown) return;
+        endScan();
         setErrors([]);
         if (i < pickCount) {
           setStep(0);
@@ -1244,8 +1471,9 @@ export function AddMachineWizard({ onDone }: Props) {
                 label: 'Next',
                 busyLabel: 'Checking',
                 onPress: () => void next(),
-                disabled: sub === 0 && where === '',
-                reason: CLOUD_WORDS.pickWhere,
+                disabled:
+                  (kind === 'where' && where === '') || (kind === 'scan' && scanPick === ''),
+                reason: kind === 'scan' ? SCAN_WORDS.pickFirst : CLOUD_WORDS.pickWhere,
               }
             : step === 1
               ? {

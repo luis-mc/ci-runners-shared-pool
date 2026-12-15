@@ -2,6 +2,8 @@
 // never changes them.
 export const TIMING = {
   joinPollMs: 2000,
+  /** LOOK389: how often the Scanning step reads the growing scan. */
+  scanPollMs: 700,
   planPollMs: 1000,
   /** How often an open Review or Check looks whether its plan is older than 10 minutes (CRSP514). */
   planFreshCheckMs: 30_000,

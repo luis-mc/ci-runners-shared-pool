@@ -3447,3 +3447,24 @@ Settings tab of a machine page (owner D689). One source in the code (`BACKEND_WO
 | Needs you line | {names} is installed and works on this machine, but is not turned on. Tick it and press Save so this machine can run its jobs. Button: Tick {names} |
 | Overview line, issues | 1 issue needs a look · {n} issues need a look (links to the Issues tab) |
 | Issues tab, none | Nothing on {machine} needs a look. |
+
+## Add a machine scanning words (LOOK389)
+
+One source in the code (`SCAN_WORDS` in `screens/machines/scanWords.ts`).
+
+| Where | Words |
+|---|---|
+| Step name | Scanning (after Where, Local machine only) |
+| Guide | crsp looks for computers on your network that it can run on. Nothing is installed yet. |
+| Permission line (Needs you) | crsp may scan your network for machines to add. It does not until you allow it. Buttons: Allow scanning (busy: Saving) · Open the setting |
+| Firewall line (Needs you, only when the controller says so) | Windows may block the scan. In Windows Security, allow crsp through the firewall and turn on network discovery, then press Rescan. Button: Rescan |
+| Progress | Scanning your network: {done} of {total} addresses, {n} machines found (1 machine found) · Done: Scanned {total} addresses, {n} machines found. |
+| Table | Caption Machines found on your network. Columns Name · Address · System ({system} {arch}) · How it can join. Row button Pick, then Picked; disabled with Already in the pool |
+| How it can join | SSH is open · Windows remote access is open · No remote access: install by command or installer |
+| Skipped | {n} other devices were skipped. They are phones, printers, TVs and the like, and crsp cannot run on them. (1 other device was skipped. It is a phone, printer, TV or the like, and crsp cannot run on it.) |
+| Empty | No machine on your network can run crsp yet. Check that the machine is on and on this network, then press Rescan. |
+| Other ways | Or add it another way: Not listed? Add it by name, command or installer file (Pick the system and how it joins yourself.) · This PC (The PC the controller runs on joins by itself.) |
+| Next, locked | Pick a machine from the list, or one of the other choices. |
+| Failed | Could not scan the network. {reason} |
+| Setting (Settings, System) | Name Scan the local network. Why: Lets the controller look for computers on your network when you add a machine. When you choose: Add a machine lists the compatible machines it finds. Nothing is installed by a scan. Check: Scan the local network for machines to add (help: The controller sends a short question to each address on your network and lists the computers crsp can run on. Off until you allow it.) Value in the list: On · Off, not allowed yet |
+

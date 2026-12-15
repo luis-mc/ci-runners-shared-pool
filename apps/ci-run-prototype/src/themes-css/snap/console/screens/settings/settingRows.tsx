@@ -22,6 +22,9 @@ import { InsightsUpdateSettings } from './InsightsUpdate';
 import { SavingsRatesSettings } from '../savings/SavingsRates';
 import { MetricsSettings } from './MetricsSettings';
 import { NetworkSettings } from './ListenAddress';
+import { ScanNetworkSettings } from './ScanNetwork';
+import { scanSettingGet } from '../machines/scanApi';
+import { SCAN_WORDS } from '../machines/scanWords';
 import { NotificationsSettings } from './Notifications';
 import { OverflowSettings } from './Overflow';
 import { RetentionSetting, updateChoiceOf } from './SettingFields';
@@ -227,6 +230,18 @@ export const SETTING_ROWS: readonly SettingRow[] = [
     form: () => <OverflowSettings />,
   },
   {
+    key: 'scan-network',
+    anchor: 'scan-network',
+    group: 'System',
+    name: SCAN_WORDS.settingName,
+    why: SCAN_WORDS.settingWhy,
+    effect: SCAN_WORDS.settingEffect,
+    aside: 'Change',
+    fallback: SCAN_WORDS.settingOff,
+    form: (reload) => <ScanNetworkSettings onSaved={reload} />,
+    savesAtOnce: true,
+  },
+  {
     key: 'port',
     anchor: 'network',
     group: 'Advanced',
@@ -371,6 +386,7 @@ export function useSettingValues(): { values: Values; reload: () => void } {
       listen,
       webhook,
       setup,
+      scanSetting,
     ] = await Promise.allSettled([
       unwrap(client.GET('/api/v1/settings/pool')),
       unwrap(client.GET('/api/v1/settings/queue')),
@@ -389,6 +405,7 @@ export function useSettingValues(): { values: Values; reload: () => void } {
       unwrap(client.GET('/api/v1/settings/listen-address')),
       unwrap(client.GET('/api/v1/app/webhook')),
       unwrap(client.GET('/api/v1/setup')),
+      scanSettingGet(client),
     ]);
     const v: Values = {};
     const ok = <T,>(r: PromiseSettledResult<T>) =>
@@ -462,6 +479,8 @@ export function useSettingValues(): { values: Values; reload: () => void } {
         w.state === 'off'
           ? 'Off, crsp asks GitHub every 15 seconds'
           : `${w.state === 'failing' ? 'Failing' : 'On'}${w.address ? `, ${w.address}` : ''}`;
+    const sc = ok(scanSetting);
+    if (sc) v['scan-network'] = sc.enabled ? SCAN_WORDS.settingOn : SCAN_WORDS.settingOff;
     const app = ok(setup)?.app;
     if (app) v['app-key'] = `App ${app.slug}, key in use`;
     return v;
