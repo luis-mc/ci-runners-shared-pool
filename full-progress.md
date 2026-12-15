@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 15 Dec 2026, 08:01 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 15 Dec 2026, 08:02 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -18,11 +18,12 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-166
-  R166 join :r166p0, 2026-12-15T08:05, 2026-12-15T08:15
-  R166 ci :r166p1, 2026-12-15T08:15, 2026-12-15T08:50
-  R166 merge :r166p2, 2026-12-15T08:50, 2026-12-15T08:55
-  R166 install :r166p3, 2026-12-15T08:55, 2026-12-15T09:10
-  R166 Live :milestone, r166m, 2026-12-15T09:10, 0m
+  R166 fix :r166p0, 2026-12-15T08:08, 2026-12-15T08:40
+  R166 join :r166p1, 2026-12-15T08:40, 2026-12-15T08:45
+  R166 ci :r166p2, 2026-12-15T08:45, 2026-12-15T09:20
+  R166 merge :r166p3, 2026-12-15T09:20, 2026-12-15T09:25
+  R166 install :r166p4, 2026-12-15T09:25, 2026-12-15T09:40
+  R166 Live :milestone, r166m, 2026-12-15T09:40, 0m
   section RELEASE-168
   R168 join :r168p0, 2026-12-15T09:00, 2026-12-15T09:05
   R168 ci :r168p1, 2026-12-15T09:05, 2026-12-15T09:40
@@ -37,14 +38,15 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**15 Dec ~09:10**</sub> | <sub>own run (not opened yet)</sub> | <sub>join now, CI ~35 min, tag + install ~15 min</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**15 Dec ~09:40**</sub> | <sub>own run (not opened yet)</sub> | <sub>docs conflicts resolved by cloud agent, then CI ~35 min</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Join</sub> | <sub>08:05</sub> | <sub>08:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>08:15</sub> | <sub>08:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>08:50</sub> | <sub>08:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>08:55</sub> | <sub>09:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>08:08</sub> | <sub>08:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>08:40</sub> | <sub>08:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>08:45</sub> | <sub>09:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>09:20</sub> | <sub>09:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>09:25</sub> | <sub>09:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -88,7 +90,7 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`LOOK389`</sub> | <sub>Prototype: Add a machine scans the local network</sub> | <sub>15 Dec ~09:15</sub> | <sub>local Sonnet agent ~70 min (wizard step, demo data, settings, crawl)</sub> |
-| <sub>`RES25`</sub> | <sub>Research: automate Add a machine from a found IP and system</sub> | <sub>15 Dec ~09:30</sub> | <sub>cloud Opus research ~75 min</sub> |
+| <sub>`RES25`</sub> | <sub>Research: automate Add a machine from a found IP and system</sub> | <sub>15 Dec ~09:30</sub> | <sub>cloud Opus run 08:05 + ~85 min</sub> |
 
 </details>
 
@@ -100,9 +102,9 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`CRSP280`</sub> | <sub>Row L: code signing (deferred)</sub> | <sub>31 Jan</sub> | <sub>deferred by owner to 31 Jan</sub> |
-| <sub>`LOOK378`</sub> | <sub>Console: plain choice part (no per-option border or tint)</sub> | <sub>15 Dec ~10:30</sub> | <sub>launch when RELEASE-166 merges ~08:55 + ~90 min agent</sub> |
-| <sub>`LOOK379`</sub> | <sub>Console: Add machine Joining guidance + install in command</sub> | <sub>15 Dec ~10:30</sub> | <sub>launch when RELEASE-166 merges ~08:55 + ~90 min agent</sub> |
-| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>15 Dec ~12:00</sub> | <sub>starts when RELEASE-166 is Live ~09:10, CI loop ~3 h</sub> |
+| <sub>`LOOK378`</sub> | <sub>Console: plain choice part (no per-option border or tint)</sub> | <sub>15 Dec ~11:00</sub> | <sub>launch when RELEASE-166 merges ~09:25 + ~90 min agent</sub> |
+| <sub>`LOOK379`</sub> | <sub>Console: Add machine Joining guidance + install in command</sub> | <sub>15 Dec ~11:00</sub> | <sub>launch when RELEASE-166 merges ~09:25 + ~90 min agent</sub> |
+| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>15 Dec ~12:40</sub> | <sub>starts when RELEASE-166 is Live ~09:40, CI loop ~3 h</sub> |
 
 </details>
 
