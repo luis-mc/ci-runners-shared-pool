@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 15 Dec 2026, 22:32 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 15 Dec 2026, 22:33 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**5**</sub> | <sub>**184**</sub> | <sub>**1**</sub> | <sub>**24**</sub> |
+| <sub>**0**</sub> | <sub>**6**</sub> | <sub>**184**</sub> | <sub>**1**</sub> | <sub>**24**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -51,7 +51,7 @@ gantt
 
 </details>
 
-## Running outside a release (3)
+## Running outside a release (4)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -60,6 +60,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`LOOK397`</sub> | <sub>Prototype: repository page as tabs per topic with guidance and defaults</sub> | <sub>16 Dec ~00:20</sub> | <sub>local agent from 22:50: 5 tabs, ~15 files, walk ~90 min</sub> |
 | <sub>`LOOK398`</sub> | <sub>Prototype: Colour scheme tab lists every scheme</sub> | <sub>16 Dec ~00:00</sub> | <sub>local agent from 22:50: list + groups + save message ~70 min</sub> |
+| <sub>`LOOK399`</sub> | <sub>Prototype: Settings home in topic groups</sub> | <sub>16 Dec ~00:00</sub> | <sub>local agent from 22:55: regroup + 2 row changes + walk ~60 min</sub> |
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>16 Dec ~01:30</sub> | <sub>comics CI started 22:27 ~40 min per round, ~3 rounds</sub> |
 
 </details>
@@ -345,7 +346,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1456)
+## All tasks by feature (1457)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -353,7 +354,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>659</sub> | <sub>848</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>4</sub> | <sub>52</sub> | <sub>331</sub> | <sub>397</sub> | <sub>85%</sub> |
+| <sub>look</sub> | <sub>5</sub> | <sub>52</sub> | <sub>331</sub> | <sub>398</sub> | <sub>85%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>1</sub> | <sub>113</sub> | <sub>121</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
