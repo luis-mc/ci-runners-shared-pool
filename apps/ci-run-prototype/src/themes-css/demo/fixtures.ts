@@ -336,10 +336,10 @@ const demoLog = (): DemoLog => {
   d.fixtureOnly ??= [];
   return d as DemoLog;
 };
-const keyOf = (c: Call) => `${c.method} ${c.path}`;
+const printOf = (c: Call) => `${c.method} ${c.path}`;
 function noteUnanswered(c: Call): void {
   const l = demoLog().unanswered;
-  if (!l.includes(keyOf(c))) l.push(keyOf(c));
+  if (!l.includes(printOf(c))) l.push(printOf(c));
 }
 function noteFixtureOnly(key: string): void {
   const l = demoLog().fixtureOnly;

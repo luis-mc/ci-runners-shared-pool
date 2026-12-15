@@ -184,7 +184,7 @@ function timelineRows(t: OverviewTimeline, n: number, asTable: boolean): R[] {
       right: i >= 3,
       cell: (r) => <>{r[keys[i]!]}</>,
     }));
-    return tableRows({ n, cols, rows, keyOf: (r) => r.id, prefix: 'tl', limits: [5, 3] });
+    return tableRows({ n, cols, rows, printOf: (r) => r.id, prefix: 'tl', limits: [5, 3] });
   }
   const label = 2;
   const out: R[] = [
@@ -576,7 +576,7 @@ export function SheetOverview({
         n,
         cols,
         rows: cards,
-        keyOf: (c) => c.id,
+        printOf: (c) => c.id,
         prefix: 'mt',
         limits: [5, 3],
         rowClass: (c) => (byId.get(c.id)?.online === false ? 'sh-off' : undefined),

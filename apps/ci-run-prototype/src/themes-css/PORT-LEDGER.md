@@ -229,3 +229,15 @@ Mock: `demo/proto/aws.ts`; client calls `screens/setup/awsApi.ts` (untyped until
 
 Mock: `demo/proto/scan.ts` (7.5 s scan, 254 addresses; switches `?scan=on|off|empty|firewall|reset`); calls go through an untyped view of the client (`scanApi.ts`) until the contract has the paths.
 
+
+## LOOK390 (15 Dec): the whole flow of Add a machine (D697 to D709)
+
+| Screen | Route | What changed | Main target | API needed |
+| --- | --- | --- | --- | --- |
+| Add a machine, Scanning | `/pool/machines/add` | Scan source line, typed range (private, at most 1,024 addresses), Type an address, Ignore with N ignored and Undo, no-source case | `AddMachine.tsx`, `scanApi.ts`, `scanWords.ts` | `POST /api/v1/network-scan {range?}` (422 `bad_range`), `POST /api/v1/network-scan/probe`, `GET/POST /api/v1/network-scan/ignored`, `DELETE .../ignored/{id}`; the scan result has `source` |
+| Sign in / Open on that computer | same | SSH with user and password (or key file); no door gets a link, QR, name and expiry; Other ways fold | `JoinSteps.tsx`, `addApi.ts`, `joinWords.ts` | `POST /api/v1/join-codes/ssh` accepts `password`, `sudo_password`; `GET /api/v1/join-plan`; `POST /api/v1/join-links`, `GET /api/v1/join-links/{id}` |
+| The link page | `/add/{code}` | No sign-in page: detects system and CPU, one Download button, fingerprint, certificate note | `JoinLinkPage.tsx` | `GET /api/v1/join-pages/{code}` (no session) |
+| Get ready, Check | same | Dependency setup with Install for me / Not now, Restart now / Later, resumes after the restart; self-test plus one real GitHub job with retry | `JoinSteps.tsx`, `AddMachine.tsx` | `POST /api/v1/machine-setups`, `GET .../{id}`, `POST .../{id}/install|restart|later|skip`; `POST /api/v1/machine-checks`, `GET .../{id}`, `POST .../{id}/retry` |
+| Settings, Scan the local network | `/settings/scan-network` | Ignored machines with Remove | `ScanNetwork.tsx` | same ignored endpoints |
+
+Mock: `demo/proto/join.ts` and `demo/proto/scan.ts`. Switches: `?scan=remote` (a controller that cannot see the LAN, Raspberry Pi 5 scans), `?scan=remote-none` (no pool machine on the network), `?check=fail` (the first real job fails, retry passes), `?check=reset`. The QR code is a placeholder pane: the prototype has no QR encoder and none was added.

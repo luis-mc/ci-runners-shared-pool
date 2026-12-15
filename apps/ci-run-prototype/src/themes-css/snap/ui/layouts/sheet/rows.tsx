@@ -161,7 +161,7 @@ export interface TableOpts<R> {
   n: number;
   cols: readonly Col<R>[];
   rows: readonly R[];
-  keyOf: (r: R) => string;
+  printOf: (r: R) => string;
   prefix: string;
   /** A class for a row (an offline row is quiet). */
   rowClass?: ((r: R) => string | undefined) | undefined;
@@ -175,7 +175,7 @@ export function tableRows<R>(o: TableOpts<R>): ReactElement<RowProps>[] {
   const { n, cols, rows, prefix } = o;
   if (n === 2) {
     for (const r of rows) {
-      const k = `${prefix}-${o.keyOf(r)}`;
+      const k = `${prefix}-${o.printOf(r)}`;
       const name = cols.find((c) => c.rank === 1) ?? cols[0]!;
       const state = cols.find((c) => c.state);
       const cls = o.rowClass?.(r);
@@ -224,7 +224,7 @@ export function tableRows<R>(o: TableOpts<R>): ReactElement<RowProps>[] {
   );
   for (const r of rows)
     out.push(
-      <Row key={`${prefix}-${o.keyOf(r)}`} className={o.rowClass?.(r)}>
+      <Row key={`${prefix}-${o.printOf(r)}`} className={o.rowClass?.(r)}>
         {plan.map((p, i) => (
           <Cell
             key={p.col.id}

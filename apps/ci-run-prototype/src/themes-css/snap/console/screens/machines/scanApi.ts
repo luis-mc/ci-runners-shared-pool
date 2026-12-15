@@ -19,6 +19,8 @@ export interface FoundMachine {
   join: FoundJoin;
   /** Set when the machine is already one of the pool's machines. */
   machine_id?: string;
+  /** LOOK390 (D697): the SSH host key as it was found, in short form; the sign-in compares it. */
+  ssh_print?: string;
 }
 
 export interface NetworkScanSetting {
@@ -38,6 +40,8 @@ export interface NetworkScanResult {
   found: FoundMachine[];
   /** Devices that answered and crsp cannot run on (phones, printers, TVs): counted, never listed. */
   skipped: number;
+  /** LOOK390 (D703): who scanned. The controller when it can see the network, else a pool machine on it, else nobody. */
+  source: { kind: 'controller' } | { kind: 'machine'; name: string } | { kind: 'none' };
 }
 
 type Loose = {
@@ -59,3 +63,18 @@ export const scanRead = (client: ApiClient, id: string) =>
   unwrap<NetworkScanResult>(loose(client).GET(`/api/v1/network-scan/${id}`));
 export const scanStop = (client: ApiClient, id: string) =>
   unwrap<undefined>(loose(client).DELETE(`/api/v1/network-scan/${id}`));
+
+// LOOK390 (D701 to D704, D709): where the scan ran, a typed range, a typed address, and the ignored machines.
+//   POST   /api/v1/network-scan { range? }       a range that is private and at most 1,024 addresses; else 422 with the words
+//   POST   /api/v1/network-scan/probe { address } one machine by address
+//   GET    /api/v1/network-scan/ignored          { items }; POST { id } ignores a found machine; DELETE /:id takes it back
+export const scanRunRange = (client: ApiClient, range?: string) =>
+  unwrap<NetworkScanResult>(loose(client).POST('/api/v1/network-scan', range ? { body: { range } } : undefined));
+export const scanProbe = (client: ApiClient, address: string) =>
+  unwrap<FoundMachine>(loose(client).POST('/api/v1/network-scan/probe', { body: { address } }));
+export const ignoredGet = (client: ApiClient) =>
+  unwrap<{ items: FoundMachine[] }>(loose(client).GET('/api/v1/network-scan/ignored'));
+export const ignoredAdd = (client: ApiClient, machine: FoundMachine) =>
+  unwrap<{ items: FoundMachine[] }>(loose(client).POST('/api/v1/network-scan/ignored', { body: machine }));
+export const ignoredRemove = (client: ApiClient, id: string) =>
+  unwrap<{ items: FoundMachine[] }>(loose(client).DELETE(`/api/v1/network-scan/ignored/${id}`));

@@ -7,6 +7,11 @@
 //   GET  /api/v1/network-scan/:id        the same, grown; DELETE stops it
 // Review switches (kept in sessionStorage for this tab): `?scan=firewall` makes the Windows firewall block the scan;
 // `?scan=empty` finds nothing; `?scan=on` / `?scan=off` set the permission; `?scan=reset` clears them.
+// LOOK390 (D701 to D704, D709): `?scan=remote` is a controller that cannot see the LAN (on AWS, or in Docker's private
+// network): Raspberry Pi 5, a pool machine on 192.168.1.0/24, scans for it; `?scan=remote-none` has no pool machine on the
+// network at all. Both start with scanning allowed. A typed range must be private (10/8, 172.16/12, 192.168/16) and at most
+// 1,024 addresses (422 with the words otherwise). `POST /api/v1/network-scan/probe { address }` looks at one address.
+// `GET|POST /api/v1/network-scan/ignored` and `DELETE /api/v1/network-scan/ignored/:id` keep the ignored machines.
 import type { Mock } from '../fixtures';
 import { MACHINES } from '../../../fleet';
 import type { FoundMachine, NetworkScanResult } from '../../snap/console/screens/machines/scanApi';
@@ -15,7 +20,14 @@ const KEY = 'crsp-proto-scan';
 const ASKED = new URL(window.location.href).searchParams.get('scan');
 try {
   if (ASKED === 'reset') window.sessionStorage.removeItem(KEY);
-  else if (ASKED === 'firewall' || ASKED === 'empty' || ASKED === 'on' || ASKED === 'off')
+  else if (
+    ASKED === 'firewall' ||
+    ASKED === 'empty' ||
+    ASKED === 'on' ||
+    ASKED === 'off' ||
+    ASKED === 'remote' ||
+    ASKED === 'remote-none'
+  )
     window.sessionStorage.setItem(KEY, ASKED);
 } catch {
   // No storage: the switch then holds for this load only.
@@ -28,7 +40,28 @@ const kept = (): string | null => {
   }
 };
 
-let enabled = kept() === 'on' || kept() === 'empty';
+let enabled = kept() === 'on' || kept() === 'empty' || kept() === 'remote' || kept() === 'remote-none';
+const IGNORED_STORE = 'crsp-proto-scan-ignored';
+const ignored = new Map<string, FoundMachine>();
+try {
+  if (ASKED === 'reset') window.sessionStorage.removeItem(IGNORED_STORE);
+  for (const f of JSON.parse(window.sessionStorage.getItem(IGNORED_STORE) ?? '[]') as FoundMachine[]) ignored.set(f.id, f);
+} catch {
+  // No storage: the ignored machines then last for this load only.
+}
+const keepIgnored = (): void => {
+  try {
+    window.sessionStorage.setItem(IGNORED_STORE, JSON.stringify([...ignored.values()]));
+  } catch {
+    // Not kept.
+  }
+};
+/** A short SSH host key, the same every time for one machine. */
+const printOf = (id: string): string => {
+  let h = 2166136261;
+  for (const ch of id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  return `SHA256:${h.toString(16).padStart(8, '0')}${(h ^ 0x5bd1e995).toString(16).slice(-4)}`;
+};
 
 const poolOf = (id: string, address: string): FoundMachine | undefined => {
   const m = MACHINES.find((x) => x.id === id);
@@ -41,15 +74,17 @@ const poolOf = (id: string, address: string): FoundMachine | undefined => {
     arch: m.arch,
     join: m.os === 'windows' ? 'windows-remote' : 'ssh',
     machine_id: m.id,
+    ...(m.os === 'windows' ? {} : { ssh_print: printOf(id) }),
   };
 };
 
-const NEW: FoundMachine[] = [
+const NEW_ROWS: FoundMachine[] = [
   { id: 'old-laptop', name: 'old-laptop', address: '192.168.1.23', os: 'linux', arch: 'amd64', join: 'ssh' },
   { id: 'studio-mac', name: 'Studio MacBook', address: '192.168.1.31', os: 'macos', arch: 'arm64', join: 'ssh' },
   { id: 'office-pc', name: 'OFFICE-PC', address: '192.168.1.40', os: 'windows', arch: 'amd64', join: 'none' },
   { id: 'build-nuc', name: 'BUILD-NUC', address: '192.168.1.52', os: 'windows', arch: 'amd64', join: 'windows-remote' },
 ];
+const NEW: FoundMachine[] = NEW_ROWS.map((m) => (m.join === 'ssh' ? { ...m, ssh_print: printOf(m.id) } : m));
 
 /** Every machine with the second it is identified at: the list grows while the scan runs (about 7.5 seconds in all). */
 function timeline(): { at: number; m: FoundMachine }[] {
@@ -69,22 +104,82 @@ function timeline(): { at: number; m: FoundMachine }[] {
 const TOTAL_MS = 7500;
 const ADDRESSES = 254;
 const SKIPPED = 7;
-const scans = new Map<string, { at: number; cancelled?: number }>();
+const MAIN = '192.168.1.0/24';
+interface Range {
+  label: string;
+  first: number;
+  last: number;
+  total: number;
+}
+const MAIN_RANGE: Range = { label: MAIN, first: 0xc0a80100, last: 0xc0a801ff, total: ADDRESSES };
+const scans = new Map<string, { at: number; cancelled?: number; range: Range }>();
 let seq = 0;
+
+const ipNum = (a: string): number | undefined => {
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(a.trim());
+  if (!m) return undefined;
+  const o = m.slice(1).map(Number);
+  if (o.some((x) => x > 255)) return undefined;
+  return ((o[0] ?? 0) * 16777216 + (o[1] ?? 0) * 65536 + (o[2] ?? 0) * 256 + (o[3] ?? 0)) >>> 0;
+};
+const isPrivate = (n: number): boolean =>
+  n >>> 24 === 10 || n >>> 20 === 0xac1 || n >>> 16 === 0xc0a8;
+
+/** A typed range: private and at most 1,024 addresses, or the plain words that say why not (D701). */
+function parseRange(text: string): Range | { error: string } {
+  const m = /^\s*(\d{1,3}(?:\.\d{1,3}){3})\/(\d{1,2})\s*$/.exec(text);
+  const base = m ? ipNum(m[1] ?? '') : undefined;
+  const prefix = m ? Number(m[2]) : -1;
+  if (base === undefined || prefix < 0 || prefix > 32)
+    return { error: 'Write the range like 192.168.2.0/24: an address, a slash and a size.' };
+  const size = 2 ** (32 - prefix);
+  const first = Math.floor(base / size) * size;
+  const label = `${[24, 16, 8, 0].map((sh) => Math.floor(first / 2 ** sh) % 256).join('.')}/${prefix}`;
+  const inside =
+    (first >>> 24 === 10 && prefix >= 8) ||
+    (first >>> 20 === 0xac1 && prefix >= 12) ||
+    (first >>> 16 === 0xc0a8 && prefix >= 16);
+  if (!inside)
+    return {
+      error: `${label} is not a private range. crsp scans only 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16, never the internet.`,
+    };
+  if (size > 1024)
+    return {
+      error: `${label} has ${size.toLocaleString('en-US')} addresses. crsp scans at most 1,024 at a time, so use /22 or a smaller range.`,
+    };
+  return { label, first, last: first + size - 1, total: prefix >= 31 ? size : size - 2 };
+}
+
+const modeOf = (): 'controller' | 'remote' | 'remote-none' =>
+  kept() === 'remote' ? 'remote' : kept() === 'remote-none' ? 'remote-none' : 'controller';
+/** The pool machine that runs the scan when the controller cannot see the network (D703): Raspberry Pi 5, at 192.168.1.14. */
+const RPI = ipNum('192.168.1.14') ?? 0;
+function sourceOf(r: Range): NetworkScanResult['source'] {
+  const mode = modeOf();
+  if (mode === 'controller') return { kind: 'controller' };
+  if (mode === 'remote' && r.first <= RPI && r.last >= RPI) return { kind: 'machine', name: 'Raspberry Pi 5' };
+  return { kind: 'none' };
+}
 
 function stateOf(id: string): NetworkScanResult | undefined {
   const sc = scans.get(id);
   if (!sc) return undefined;
+  const source = sourceOf(sc.range);
   const t = Math.min((sc.cancelled ?? Date.now()) - sc.at, TOTAL_MS);
-  const empty = kept() === 'empty';
+  const empty = kept() === 'empty' || source.kind === 'none';
+  const inRange = (m: FoundMachine) => {
+    const n = ipNum(m.address) ?? 0;
+    return n >= sc.range.first && n <= sc.range.last && !ignored.has(m.id);
+  };
   return {
     id,
-    state: sc.cancelled !== undefined ? 'stopped' : t >= TOTAL_MS ? 'done' : 'scanning',
-    network: '192.168.1.0/24',
-    scanned: Math.floor((ADDRESSES * t) / TOTAL_MS),
-    total: ADDRESSES,
-    found: empty ? [] : timeline().filter((r) => r.at <= t).map((r) => r.m),
-    skipped: empty ? 0 : Math.floor((SKIPPED * t) / TOTAL_MS),
+    state: sc.cancelled !== undefined ? 'stopped' : source.kind === 'none' || t >= TOTAL_MS ? 'done' : 'scanning',
+    network: sc.range.label,
+    scanned: source.kind === 'none' ? 0 : Math.floor((sc.range.total * t) / TOTAL_MS),
+    total: sc.range.total,
+    found: empty ? [] : timeline().filter((r) => r.at <= t && inRange(r.m)).map((r) => r.m),
+    skipped: empty || sc.range.first > MAIN_RANGE.first || sc.range.last < MAIN_RANGE.last ? 0 : Math.floor((SKIPPED * t) / TOTAL_MS),
+    source,
   };
 }
 
@@ -98,7 +193,7 @@ export function installScan(mock: Mock): void {
       enabled = c.body?.enabled === true;
       return { enabled, ...(kept() === 'firewall' ? { firewall_blocked: true } : {}) };
     })
-    .on('POST', '/api/v1/network-scan', async () => {
+    .on('POST', '/api/v1/network-scan', async (c: { body?: { range?: string } }) => {
       if (!enabled)
         return {
           status: 403,
@@ -111,16 +206,57 @@ export function installScan(mock: Mock): void {
           error: { code: 'firewall', message: 'The Windows firewall blocked the scan.' },
         };
       }
+      let range = MAIN_RANGE;
+      if (c.body?.range) {
+        const r = parseRange(c.body.range);
+        if ('error' in r) return { status: 422, error: { code: 'bad_range', message: r.error } };
+        range = r;
+      }
       const id = `scan-${++seq}`;
-      scans.set(id, { at: Date.now() });
+      scans.set(id, { at: Date.now(), range });
       return stateOf(id);
     })
     .on('GET', '/api/v1/network-scan/:id', (_c: unknown, p: Record<string, string>) =>
       stateOf(p.id ?? '') ?? { status: 404, error: { code: 'not_found', message: 'No such scan' } },
     )
+    .on('POST', '/api/v1/network-scan/probe', (c: { body?: { address?: string } }) => {
+      const a = (c.body?.address ?? '').trim();
+      const n = ipNum(a);
+      if (n === undefined)
+        return { status: 422, error: { code: 'bad_address', message: 'Write the address like 192.168.1.40: four numbers with dots.' } };
+      if (!isPrivate(n))
+        return {
+          status: 422,
+          error: { code: 'bad_address', message: `${a} is not a private address. crsp looks only at 10.x.x.x, 172.16.x.x to 172.31.x.x and 192.168.x.x.` },
+        };
+      const hit = timeline().find((r) => r.m.address === a)?.m;
+      if (!hit)
+        return {
+          status: 404,
+          error: { code: 'no_answer', message: `Nothing answered at ${a}. Check the address and that the machine is on.` },
+        };
+      return hit;
+    })
+    .on('GET', '/api/v1/network-scan/ignored', () => ({ items: [...ignored.values()] }))
+    .on('POST', '/api/v1/network-scan/ignored', (c: { body?: FoundMachine }) => {
+      if (c.body?.id) ignored.set(c.body.id, c.body);
+      keepIgnored();
+      return { items: [...ignored.values()] };
+    })
+    .on('DELETE', '/api/v1/network-scan/ignored/:id', (_c: unknown, p: Record<string, string>) => {
+      ignored.delete(p.id ?? '');
+      keepIgnored();
+      return { items: [...ignored.values()] };
+    })
     .on('DELETE', '/api/v1/network-scan/:id', (_c: unknown, p: Record<string, string>) => {
       const sc = scans.get(p.id ?? '');
       if (sc && sc.cancelled === undefined) sc.cancelled = Date.now();
       return undefined;
     });
+}
+
+/** The SSH host key a machine shows, by address: the one the scan found (the join compares them, D697). */
+export function hostPrintOf(address: string): string {
+  const hit = timeline().find((r) => r.m.address === address)?.m;
+  return hit?.ssh_print ?? printOf(address);
 }

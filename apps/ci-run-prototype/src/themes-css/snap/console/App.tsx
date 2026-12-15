@@ -40,6 +40,11 @@ const NoticesScreen = later(
   () => import('./screens/notices/Notices').then((m) => m.NoticesScreen),
   { heading: 'Notices' },
 );
+// LOOK390 (D698): the page a join link opens on the machine to be added; no sign-in, so it sits outside the Gate.
+const JoinLinkPage = later(
+  () => import('./screens/machines/JoinLinkPage').then((m) => m.JoinLinkPage),
+  { heading: 'Add a machine' },
+);
 const TrayLinkPage = later(() => import('./auth/TrayLink').then((m) => m.TrayLinkPage), {
   heading: 'Link this tray',
 });
@@ -187,6 +192,7 @@ export function App({
             <ArrowNavigation>
               <Routes>
                 <Route path="/sign-in" element={<SignInPage />} />
+                <Route path="/add/:code" element={<JoinLinkPage />} />
                 <Route
                   path="/setup"
                   element={

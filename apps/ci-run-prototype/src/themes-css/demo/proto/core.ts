@@ -303,7 +303,7 @@ function installCommands(code: string): Schemas['InstallCommands'] {
   };
 }
 
-function newJoin(ttlMinutes = 15): Schemas['JoinCode'] {
+export function newJoin(ttlMinutes = 15): Schemas['JoinCode'] {
   const t = protoClock.t;
   const join: Schemas['JoinCode'] = {
     id: `jc-${hex(8)}`,

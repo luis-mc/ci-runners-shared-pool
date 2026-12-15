@@ -9,6 +9,7 @@ import { MODEL_WORDS } from '../runnermodel/words';
 import { ReadyDoor, needsEngine } from '../dependencies/ReadyDoor';
 import {
   CodeBlock,
+  MoreSection,
   Page,
   PageHeader,
   Pane,
@@ -45,8 +46,12 @@ import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
 import { fileNameOf, saveBlob } from '../../api/download';
 import { Ask } from '../common';
 import {
+  ignoredAdd,
+  ignoredGet,
+  ignoredRemove,
+  scanProbe,
   scanRead,
-  scanRun,
+  scanRunRange,
   scanStop,
   scanSettingGet,
   scanSettingPut,
@@ -55,6 +60,32 @@ import {
   type NetworkScanSetting,
 } from './scanApi';
 import { SCAN_WORDS } from './scanWords';
+import {
+  checkMake,
+  checkRead,
+  checkRetry,
+  joinLinkMake,
+  joinLinkRead,
+  joinPlan,
+  joinSsh,
+  setupAct,
+  setupMake,
+  setupRead,
+  type JoinLink,
+  type JoinPlan,
+  type MachineCheck,
+  type MachineSetup,
+} from './addApi';
+import { JOIN_WORDS as JW } from './joinWords';
+import {
+  LinkWait,
+  OpenBody,
+  ReadyBody,
+  ReviewBody,
+  SignInBody,
+  WaysFold,
+  type JoinMethod,
+} from './JoinSteps';
 import { TIMING } from '../../timing';
 import {
   awsDelete,
@@ -69,18 +100,9 @@ type JoinCode = Schemas['JoinCode'];
 type Machine = Schemas['Machine'];
 type OS = Schemas['OS'];
 type Progress = NonNullable<JoinCode['progress']>;
-type Method = 'copy' | 'ssh' | 'download';
+type Method = JoinMethod;
 type ThisPc = Schemas['ThisPc'];
 type Target = 'this-pc' | 'other' | 'cloud';
-
-type Way = 'command' | 'this-pc' | 'ssh' | 'installer' | 'cloud';
-const WAY_LABELS: readonly { value: Way; label: string }[] = [
-  { value: 'command', label: 'Run a command' },
-  { value: 'this-pc', label: 'This PC' },
-  { value: 'ssh', label: 'Over SSH' },
-  { value: 'installer', label: 'Installer file' },
-  { value: 'cloud', label: 'Cloud machine (AWS)' },
-];
 
 /** The note under the join way, per system (prototype Add a machine, pane 2). */
 export function systemNote(os: OS): string {
@@ -99,18 +121,20 @@ const OS_LABEL: Record<OS, string> = {
 /** LOOK376: the format of the key, and where it comes from. The header line is joined at run time (secret scan). */
 const SSH_KEY_HELP = `Paste the content of the PRIVATE key file, for example ~/.ssh/id_ed25519. It starts with ${['-----BEGIN', 'OPENSSH PRIVATE KEY-----'].join(' ')}. The matching public key must be in that user's authorized_keys file. crsp uses the key once for this join and never keeps it. There is no password option.`;
 
-/** LOOK389 (D696): Scanning follows Where for a Local machine; Cloud machine has none.
- * LOOK383 (D673): the steps that apply to the picks. Where, then System, then How it joins (Local machine only);
- * Config only for Over SSH and Cloud machine; then Review, Joining, Done. */
-function stepNames(cloud: boolean, config: boolean): string[] {
+/** LOOK390 (D700): the steps that apply to the picks. A cloud machine keeps Where, System, Config, Review, Joining, Done.
+ * This PC goes from Scanning straight to Joining. Any other local machine signs in (SSH) or is opened on that computer
+ * (no remote sign-in), then Review, Joining, Get ready, Check, Done. */
+function stepNames(kind: 'cloud' | 'this-pc' | 'other', joinName: string): string[] {
+  if (kind === 'cloud') return ['Where', 'System', 'Config', 'Review', 'Joining', 'Done'];
+  if (kind === 'this-pc') return ['Where', SCAN_WORDS.stepName, 'Joining', 'Done'];
   return [
     'Where',
-    ...(cloud ? [] : [SCAN_WORDS.stepName]),
-    'System',
-    ...(cloud ? [] : ['How it joins']),
-    ...(config ? ['Config'] : []),
+    SCAN_WORDS.stepName,
+    joinName,
     'Review',
     'Joining',
+    JW.stepReady,
+    JW.stepCheck,
     'Done',
   ];
 }
@@ -285,7 +309,7 @@ export function AddMachineWizard({ onDone }: Props) {
   const [problem, setProblem] = useState<string | undefined>(undefined);
   const [machine, setMachine] = useState<Machine | undefined>(undefined);
   const [stopping, setStopping] = useState(false);
-  const [method, setMethod] = useState<Method>('copy');
+  const [method, setMethod] = useState<Method>('link');
   const [host, setHost] = useState('');
   const [user, setUser] = useState('');
   const [port, setPort] = useState(22);
@@ -320,6 +344,29 @@ export function AddMachineWizard({ onDone }: Props) {
   const [scanPick, setScanPick] = useState('');
   const known = useRef<Set<string>>(new Set());
   const live = useRef(false);
+  // LOOK390: the machine the scan or the typed name picked, how to sign in, and the steps after Joining.
+  const [arch, setArch] = useState<'amd64' | 'arm64'>('amd64');
+  const [machineName, setMachineName] = useState('');
+  const [picked, setPicked] = useState<FoundMachine | undefined>(undefined);
+  const [how, setHow] = useState<'password' | 'key'>('password');
+  const [password, setPassword] = useState('');
+  const [sudoDifferent, setSudoDifferent] = useState(false);
+  const [sudoPassword, setSudoPassword] = useState('');
+  const [plan, setPlan] = useState<JoinPlan | undefined>(undefined);
+  const [link, setLink] = useState<JoinLink | undefined>(undefined);
+  const [setup, setSetup] = useState<MachineSetup | undefined>(undefined);
+  const [check, setCheck] = useState<MachineCheck | undefined>(undefined);
+  const [joinedId, setJoinedId] = useState<string | undefined>(undefined);
+  const [stoppedAfterJoin, setStoppedAfterJoin] = useState(false);
+  const [rangeText, setRangeText] = useState('');
+  const [rangeError, setRangeError] = useState<string | undefined>(undefined);
+  const [rangeBusy, setRangeBusy] = useState(false);
+  const [addressText, setAddressText] = useState('');
+  const [addressError, setAddressError] = useState<string | undefined>(undefined);
+  const [looking, setLooking] = useState(false);
+  const [extra, setExtra] = useState<FoundMachine[]>([]);
+  const [ignored, setIgnored] = useState<FoundMachine[]>([]);
+  const resuming = useRef(false);
 
   const finish = useCallback(
     async (join: JoinCode, afterReload: boolean) => {
@@ -482,20 +529,33 @@ export function AddMachineWizard({ onDone }: Props) {
   }, [phase, target, launch, client]);
 
   // LOOK389 (D696): the scan runs on the step itself, behind the wizard's wait state (phase loading, UX-38). It runs only
-  // when the owner allowed it in Settings; otherwise the step asks once.
-  const runScan = async () => {
+  // when the owner allowed it in Settings; otherwise the step asks once. LOOK390 (D701): a typed range scans that range.
+  const runScan = async (range?: string) => {
     const mine = ++scanRun_.current;
     setScanProblem(undefined);
     setFirewall(false);
-    setScanPick('');
-    setScan(undefined);
+    if (!range) {
+      setScanPick('');
+      setScan(undefined);
+      setExtra([]);
+    }
     try {
       const setting = await scanSettingGet(client).catch(() => ({ enabled: false }));
       if (mine !== scanRun_.current) return;
       setScanSetting(setting);
+      void ignoredGet(client)
+        .then((l) => setIgnored(l.items))
+        .catch(() => undefined);
       if (!setting.enabled) return;
       setScanning(true);
-      let r = await scanRun(client);
+      if (range) setRangeBusy(true);
+      let r = await scanRunRange(client, range);
+      setRangeBusy(false);
+      if (range) {
+        setRangeError(undefined);
+        setScanPick('');
+        setExtra([]);
+      }
       for (;;) {
         if (mine !== scanRun_.current) return;
         setScan(r);
@@ -505,8 +565,10 @@ export function AddMachineWizard({ onDone }: Props) {
         r = await scanRead(client, r.id);
       }
     } catch (e) {
+      setRangeBusy(false);
       if (mine !== scanRun_.current) return;
-      if (e instanceof ApiError && e.code === 'firewall') setFirewall(true);
+      if (e instanceof ApiError && e.code === 'bad_range') setRangeError(e.message);
+      else if (e instanceof ApiError && e.code === 'firewall') setFirewall(true);
       else setScanProblem(`${SCAN_WORDS.failed} ${e instanceof Error ? e.message : ''}`.trim());
     }
     if (mine === scanRun_.current) setScanning(false);
@@ -516,6 +578,7 @@ export function AddMachineWizard({ onDone }: Props) {
     scanRun_.current++;
     if (scanning && scan) void scanStop(client, scan.id).catch(() => undefined);
     setScanning(false);
+    setRangeBusy(false);
   };
   const allowScan = async () => {
     setAllowing(true);
@@ -529,23 +592,149 @@ export function AddMachineWizard({ onDone }: Props) {
     setAllowing(false);
     await runScan();
   };
-  /** What the pick on the Scanning step fills in: a found machine sets System and How it joins (SSH when it is open). */
-  const applyScanPick = () => {
-    if (scanPick === 'this-pc') {
-      pickWay('this-pc');
+  const scanThisRange = () => {
+    if (!rangeText.trim()) {
+      setRangeError(SCAN_WORDS.rangeEmpty);
       return;
     }
-    const f = scan?.found.find((x) => `found:${x.id}` === scanPick);
-    setTarget('other');
-    if (f) {
-      setOs(f.os);
-      setMethod(f.join === 'ssh' ? 'ssh' : 'copy');
-      if (f.join === 'ssh') {
-        setHost(f.address);
-        setPort(22);
-      }
+    setRangeError(undefined);
+    void runScan(rangeText.trim());
+  };
+  /** D702: one machine, by its address. A machine that answers is added to the list and picked. */
+  const lookAtAddress = async () => {
+    if (!addressText.trim()) {
+      setAddressError(SCAN_WORDS.addressEmpty);
+      return;
+    }
+    setAddressError(undefined);
+    setLooking(true);
+    try {
+      const f = await scanProbe(client, addressText.trim());
+      setExtra((x) => (x.some((y) => y.id === f.id) ? x : [...x, f]));
+      setScanPick(f.machine_id ? '' : `found:${f.id}`);
+      setAddressText('');
+    } catch (e) {
+      setAddressError(e instanceof Error ? e.message : SCAN_WORDS.failed);
+    }
+    setLooking(false);
+  };
+  /** D709: a found machine the owner does not want listed is remembered; Undo takes it back. */
+  const ignoreFound = async (f: FoundMachine) => {
+    try {
+      const l = await ignoredAdd(client, f);
+      setIgnored(l.items);
+      setScan((s) => (s ? { ...s, found: s.found.filter((x) => x.id !== f.id) } : s));
+      setExtra((x) => x.filter((y) => y.id !== f.id));
+      if (scanPick === `found:${f.id}`) setScanPick('');
+    } catch (e) {
+      setScanProblem(e instanceof Error ? e.message : SCAN_WORDS.failed);
     }
   };
+  const unignoreFound = async (f: FoundMachine) => {
+    try {
+      const l = await ignoredRemove(client, f.id);
+      setIgnored(l.items);
+      setScan((s) => (s && !s.found.some((x) => x.id === f.id) ? { ...s, found: [...s.found, f] } : s));
+    } catch (e) {
+      setScanProblem(e instanceof Error ? e.message : SCAN_WORDS.failed);
+    }
+  };
+  const foundRows: FoundMachine[] = [
+    ...(scan?.found ?? []),
+    ...extra.filter((x) => !scan?.found.some((y) => y.id === x.id)),
+  ];
+  /** What the pick on the Scanning step fills in: a found machine sets the name, system and how it joins (SSH when it is open). */
+  const applyScanPick = () => {
+    const f = foundRows.find((x) => `found:${x.id}` === scanPick);
+    setTarget('other');
+    setPicked(f);
+    setPassword('');
+    setSudoPassword('');
+    if (f) {
+      setOs(f.os);
+      setArch(f.arch);
+      setMachineName(f.name);
+      setHost(f.address);
+      setPort(22);
+      // D705: Windows remote access is information only; a machine with no SSH is opened on that computer.
+      setMethod(f.join === 'ssh' ? 'ssh' : 'link');
+    } else {
+      setMachineName('');
+      setHost('');
+      setMethod('link');
+    }
+  };
+  const chooseThisPc = () => {
+    setTarget('this-pc');
+    // The system of this PC, read from the browser that runs on it.
+    const sys = navigator.userAgent;
+    setOs(/Windows/i.test(sys) ? 'windows' : /Mac/i.test(sys) ? 'macos' : 'linux');
+  };
+
+  // LOOK390 (D698): Open on that computer. The wait follows the link until the machine has joined by itself.
+  useEffect(() => {
+    if (phase !== 'running' || method !== 'link' || !link || step !== 3) return;
+    const timer = setInterval(() => {
+      void joinLinkRead(client, link.id)
+        .then((l) => {
+          if (!live.current) return;
+          setLink(l);
+          setProgress(l.progress);
+          if (l.state === 'joined') {
+            live.current = false;
+            afterJoin(l.machine_id);
+          } else if (Date.parse(l.expires_at) < Date.now()) {
+            live.current = false;
+            setProblem('The link ran out before the machine joined.');
+            setStep(4);
+            setPhase('failed');
+          }
+        })
+        .catch(() => undefined);
+    }, TIMING.joinPollMs);
+    return () => clearInterval(timer);
+    // afterJoin only sets state and starts the setup call.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, method, link, step, client]);
+
+  // LOOK390 (D706): Get ready. Installing and restarting are read until the machine answers; the wizard then goes on by
+  // itself (Check). Nothing here restarts the machine unless Restart now is pressed.
+  const toSetupPhase = (s: MachineSetup): WizardPhase =>
+    s.phase === 'installing' || s.phase === 'restarting' ? 'running' : 'ready-to-review';
+  useEffect(() => {
+    if (step !== 5 || !setup || (setup.phase !== 'installing' && setup.phase !== 'restarting')) return;
+    const timer = setInterval(() => {
+      void setupRead(client, setup.id)
+        .then((s) => {
+          setSetup(s);
+          setPhase(toSetupPhase(s));
+          if (s.phase === 'ready' && resuming.current) {
+            resuming.current = false;
+            void startCheck(s.machine_name);
+          }
+        })
+        .catch(() => undefined);
+    }, TIMING.dependencyPollMs);
+    return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, setup, client]);
+
+  // LOOK390 (D707): Check. The self-test and the real GitHub job are read until both end; Done waits for them.
+  useEffect(() => {
+    if (step !== 6 || phase !== 'running' || !check || check.state !== 'running') return;
+    const timer = setInterval(() => {
+      void checkRead(client, check.id)
+        .then((c) => {
+          setCheck(c);
+          if (c.state === 'passed') {
+            void completeLocal();
+          } else if (c.state === 'failed') setPhase('ready-to-review');
+        })
+        .catch(() => undefined);
+    }, TIMING.dependencyPollMs);
+    return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, phase, check, client]);
 
   // Planning: the install command for the chosen system.
   const toReview = async () => {
@@ -558,6 +747,7 @@ export function AddMachineWizard({ onDone }: Props) {
     setStep(2);
     setPhase('planning');
     try {
+      setPlan(await joinPlan(client, os, arch).catch(() => undefined));
       const cmds = await unwrap(client.GET('/api/v1/install-command'));
       setCommand(cmds.items.find((c) => c.os === os)?.command ?? '');
       setPhase('ready-to-review');
@@ -611,20 +801,29 @@ export function AddMachineWizard({ onDone }: Props) {
         setParams(next, { replace: true });
         return;
       }
+      if (method === 'link') {
+        // D698: a short link on the console address. The page there gives the installer; this page waits for the machine.
+        setLink(await joinLinkMake(client, { name: nameOf, os }));
+        return;
+      }
       if (method === 'ssh') {
-        const join = await unwrap(
-          client.POST('/api/v1/join-codes/ssh', {
-            body: {
-              os,
-              host: host.trim(),
-              port,
-              user: user.trim(),
-              identity,
-              ...(confirmedHostKey ? { host_fingerprint: confirmedHostKey } : {}),
-            },
-          }),
-        );
+        // D697: the password is sent once, held in this tab's memory only until then, and dropped. It is never stored.
+        const join = await joinSsh(client, {
+          os,
+          host: host.trim(),
+          port,
+          user: user.trim(),
+          ...(how === 'password'
+            ? {
+                password,
+                ...(sudoDifferent && os !== 'windows' ? { sudo_password: sudoPassword } : {}),
+              }
+            : { identity }),
+          ...(confirmedHostKey ? { host_fingerprint: confirmedHostKey } : {}),
+        });
         setIdentity('');
+        setPassword('');
+        setSudoPassword('');
         setHostKey(undefined);
         setCreated({ code: '', join, command: '' });
         const next = new URLSearchParams(params);
@@ -672,6 +871,91 @@ export function AddMachineWizard({ onDone }: Props) {
     }
   };
 
+  /** The name the machine has in the pool: the scan's, or the one typed. */
+  const nameOf = picked?.name || machineName.trim() || host.trim() || 'the machine';
+  /** The agent has joined. A local machine goes on to Get ready (D706); This PC and the cloud end here. */
+  const afterJoin = (machineId: string | undefined) => {
+    setJoinedId(machineId);
+    if (target !== 'other') {
+      void finish(
+        {
+          id: '',
+          state: 'joined',
+          created_at: '',
+          expires_at: '',
+          ...(machineId ? { machine_id: machineId } : {}),
+        },
+        false,
+      ).then(() => {
+        if (onDone) onDone(undefined);
+      });
+      return;
+    }
+    void startSetup();
+  };
+  const failAfterJoin = (e: unknown) => {
+    resuming.current = false;
+    setProblem(e instanceof Error ? e.message : 'The controller did not answer.');
+    setStep(4);
+    setPhase('failed');
+  };
+  const startSetup = async () => {
+    setStep(5);
+    setPhase('loading');
+    try {
+      const s = await setupMake(client, { name: nameOf, os });
+      setSetup(s);
+      setPhase(toSetupPhase(s));
+    } catch (e) {
+      failAfterJoin(e);
+    }
+  };
+  const setupDo = async (act: 'install' | 'restart' | 'later' | 'skip') => {
+    if (!setup) return;
+    try {
+      // After an install or a restart the wizard goes on by itself when the machine is ready (D706).
+      resuming.current = act === 'install' || act === 'restart';
+      const s = await setupAct(client, setup.id, act);
+      setSetup(s);
+      setPhase(toSetupPhase(s));
+    } catch (e) {
+      failAfterJoin(e);
+    }
+  };
+  const startCheck = async (name = nameOf) => {
+    setStep(6);
+    setPhase('running');
+    setCheck(undefined);
+    try {
+      setCheck(await checkMake(client, { name, os }));
+    } catch (e) {
+      failAfterJoin(e);
+    }
+  };
+  const retryCheck = async () => {
+    if (!check) return;
+    setPhase('running');
+    try {
+      setCheck(await checkRetry(client, check.id));
+    } catch (e) {
+      failAfterJoin(e);
+    }
+  };
+  /** Both the self-test and the GitHub job passed: Done. */
+  const completeLocal = async () => {
+    await finish(
+      {
+        id: '',
+        state: 'joined',
+        created_at: '',
+        expires_at: '',
+        ...(joinedId ? { machine_id: joinedId } : {}),
+      },
+      false,
+    );
+    if (onDone) onDone(undefined);
+  };
+
   useEffect(() => {
     if (phase !== 'running' || !created) return;
     const id = created.join.id;
@@ -686,8 +970,7 @@ export function AddMachineWizard({ onDone }: Props) {
           setProgress(progressOf(join));
           if (join.state === 'joined' && progressOf(join) === 'ready') {
             live.current = false;
-            await finish(join, false);
-            if (onDone) onDone(undefined);
+            afterJoin(join.machine_id);
           } else if (join.state === 'expired') {
             live.current = false;
             setProblem('The join code ran out before the agent joined.');
@@ -705,6 +988,15 @@ export function AddMachineWizard({ onDone }: Props) {
   }, [phase, created, client, finish, onDone]);
 
   const stop = async () => {
+    if (step >= 5) {
+      // The machine already joined: stopping leaves its setup or check as it is.
+      live.current = false;
+      resuming.current = false;
+      setStoppedAfterJoin(true);
+      setStep(4);
+      setPhase('stopped');
+      return;
+    }
     if (target === 'cloud') {
       // The instance is ended in AWS and no machine joins.
       live.current = false;
@@ -720,7 +1012,7 @@ export function AddMachineWizard({ onDone }: Props) {
       return;
     }
     if (!created) {
-      // Add this PC has no join code to withdraw: stopping ends the wait.
+      // Add this PC and an open link have no join code to withdraw: stopping ends the wait.
       live.current = false;
       setStep(4);
       setPhase('stopped');
@@ -756,8 +1048,22 @@ export function AddMachineWizard({ onDone }: Props) {
     setDownloadError(undefined);
     setFileName(undefined);
     setIdentity('');
+    setPassword('');
+    setSudoPassword('');
+    setSudoDifferent(false);
+    setPlan(undefined);
+    setLink(undefined);
+    setSetup(undefined);
+    setCheck(undefined);
+    setJoinedId(undefined);
+    setStoppedAfterJoin(false);
+    setPicked(undefined);
+    setMachineName('');
+    setMethod('link');
+    setExtra([]);
     setLaunch(undefined);
     live.current = false;
+    resuming.current = false;
     setStep(0);
     setSub(0);
     setWhere('');
@@ -768,59 +1074,64 @@ export function AddMachineWizard({ onDone }: Props) {
   };
 
   const next = async () => {
-    if (sub < lastSub) {
-      if (kinds[sub] === 'scan') {
-        applyScanPick();
-        endScan();
+    if (kind === 'scan') {
+      endScan();
+      // D700: This PC goes straight to Joining; nothing else to ask.
+      if (scanPick === 'this-pc') {
+        chooseThisPc();
+        await addThisPc();
+        return;
       }
+      applyScanPick();
+      setErrors([]);
+      setSub(sub + 1);
+      return;
+    }
+    if (sub < lastSub) {
       setSub(sub + 1);
       if (kinds[sub + 1] === 'scan') void runScan();
       return;
     }
-    // This PC needs no install command: Review comes at once, and Add this PC is pressed there.
-    if (target === 'this-pc') {
-      setStep(2);
-      setPhase('ready-to-review');
-      return;
-    }
-    // LOOK382 (D672): Over SSH and Cloud machine go on to Config; the others skip it.
-    if (target === 'cloud' || method === 'ssh') {
+    // LOOK382 (D672): Cloud machine goes on to Config.
+    if (target === 'cloud') {
       setErrors([]);
       setStep(1);
       setPhase('first-run');
       return;
     }
+    // Sign in or Open on that computer: check the values, then Review.
+    const problems: string[] = [];
+    if (usingSsh) {
+      if (!host.trim()) problems.push(JW.problemHost);
+      if (!user.trim()) problems.push(JW.problemUser);
+      if (how === 'password' && !password) problems.push(JW.problemPassword);
+      if (how === 'password' && sudoDifferent && os !== 'windows' && !sudoPassword)
+        problems.push(JW.problemSudo);
+      if (how === 'key' && !identity.trim()) problems.push(JW.problemKey);
+    } else if (method === 'link' && !nameOf.trim()) problems.push(JW.problemName);
+    setErrors(problems);
+    if (problems.length) return;
     await toReview();
   };
-  // The Config step: check its values, then Review.
+  // The Config step (a cloud machine only): check its values, then Review.
   const fromConfig = async () => {
     const problems: string[] = [];
-    if (target === 'cloud') {
-      if (!catalog?.connected)
-        problems.push('Connect AWS first, in Setup > Pool > Cloud connectors.');
-      if (!Number.isInteger(count) || count < 1 || count > 10)
-        problems.push('Enter a count from 1 to 10.');
-    } else {
-      if (!host.trim()) problems.push('Enter the host name or address.');
-      if (!user.trim()) problems.push('Enter the user name.');
-      if (!identity.trim()) problems.push('Paste the SSH key file.');
-    }
+    if (!catalog?.connected) problems.push('Connect AWS first, in Setup > Pool > Cloud connectors.');
+    if (!Number.isInteger(count) || count < 1 || count > 10)
+      problems.push('Enter a count from 1 to 10.');
     setErrors(problems);
     if (problems.length) return;
     await toReview();
   };
   const usingSsh = method === 'ssh';
-  const addingThisPc = target === 'this-pc';
   const addingCloud = target === 'cloud';
-  const way: Way = addingThisPc
-    ? 'this-pc'
-    : addingCloud
-      ? 'cloud'
-      : method === 'copy'
-      ? 'command'
-      : method === 'ssh'
-        ? 'ssh'
-        : 'installer';
+  const kinds: ('where' | 'scan' | 'system' | 'join')[] = addingCloud
+    ? ['where', 'system']
+    : ['where', 'scan', 'join'];
+  const kind = kinds[sub] ?? 'where';
+  const pickCount = kinds.length;
+  const lastSub = pickCount - 1;
+  const addingThisPc = target === 'this-pc' || (step === 0 && kind === 'scan' && scanPick === 'this-pc');
   const pickWhere = (v: string) => {
     if (v === 'cloud') {
       setWhere('cloud');
@@ -832,33 +1143,22 @@ export function AddMachineWizard({ onDone }: Props) {
       setTarget((t) => (t === 'cloud' ? 'other' : t));
     }
   };
-  const pickWay = (v: string) => {
-    if (v === 'this-pc') {
-      setTarget('this-pc');
-      // The system of this PC, read from the browser that runs on it.
-      const sys = navigator.userAgent;
-      setOs(/Windows/i.test(sys) ? 'windows' : /Mac/i.test(sys) ? 'macos' : 'linux');
-    } else {
-      setTarget('other');
-      setMethod(v === 'command' ? 'copy' : v === 'ssh' ? 'ssh' : 'download');
-    }
+  const needsConfig = addingCloud;
+  const joinName = usingSsh ? JW.stepSignIn : JW.stepOpen;
+  const names = stepNames(addingCloud ? 'cloud' : addingThisPc ? 'this-pc' : 'other', joinName);
+  // The page keeps one internal step list (picks, Config, Review, Joining, Done, Get ready, Check); the shared wizard shows
+  // only the steps that apply to the picks, and this maps the internal step to its place in that list by its name.
+  // LOOK389/390: the picks, in order. Scanning is only for a Local machine; Sign in or Open on that computer follows it.
+  const pickName = { where: 'Where', scan: SCAN_WORDS.stepName, system: 'System', join: joinName }[kind];
+  const stepName: Record<number, string> = {
+    1: 'Config',
+    2: 'Review',
+    3: 'Joining',
+    4: 'Done',
+    5: JW.stepReady,
+    6: JW.stepCheck,
   };
-  const ways = WAY_LABELS.filter(
-    (w) => w.value !== 'cloud' && (w.value !== 'this-pc' || thisPc?.can_add),
-  );
-  const needsConfig = addingCloud || (target === 'other' && usingSsh);
-  const names = stepNames(addingCloud, needsConfig);
-  // The page keeps one internal step list (picks, Config, Review, Joining, Done); the shared wizard shows only the
-  // steps that apply to the picks, and this maps the internal step to its place in that list.
-  // LOOK389: the picks, in order. Scanning is only for a Local machine.
-  const kinds: ('where' | 'scan' | 'system' | 'join')[] = addingCloud
-    ? ['where', 'system']
-    : ['where', 'scan', 'system', 'join'];
-  const kind = kinds[sub] ?? 'where';
-  const pickCount = kinds.length;
-  const lastSub = pickCount - 1;
-  const shown =
-    step === 0 ? sub : step === 1 ? pickCount : pickCount + (needsConfig ? 1 : 0) + (step - 2);
+  const shown = Math.max(0, names.indexOf(step === 0 ? pickName : (stepName[step] ?? 'Done')));
   const cloudFacts = [
     { name: 'Region', value: region },
     {
@@ -879,15 +1179,47 @@ export function AddMachineWizard({ onDone }: Props) {
   let body;
   if (step === 0 && kind === 'scan') {
     const pool = SCAN_WORDS;
-    // Found machines are a table (name, address, system, how it can join) with one Pick button on each row; the two other
+    // Found machines are a table (name, address, system, how it can join) with one Pick button on each row; the other
     // ways are a short choice list under it. One pick at a time: choosing in one clears the other.
     const foundPicked = scanPick.startsWith('found:');
+    const noSource = scan?.source.kind === 'none';
     const choices = [
+      {
+        value: 'address',
+        label: pool.address,
+        description: pool.addressHelp,
+        extra: (
+          <Stack>
+            <TextField
+              label={pool.addressLabel}
+              value={addressText}
+              onChange={setAddressText}
+              error={addressError}
+            />
+            <Cluster>
+              <Button
+                onPress={() => void lookAtAddress()}
+                busy={looking}
+                busyLabel={pool.addressBusy}
+              >
+                {pool.addressLook}
+              </Button>
+            </Cluster>
+          </Stack>
+        ),
+      },
       { value: 'manual', label: pool.manual, description: pool.manualHelp },
-      ...(thisPc?.can_add
+      ...(thisPc?.can_add && !noSource
         ? [{ value: 'this-pc', label: pool.thisPc, description: pool.thisPcHelp }]
         : []),
     ];
+    const sourceLine = !scan
+      ? null
+      : scan.source.kind === 'controller'
+        ? pool.sourceController
+        : scan.source.kind === 'machine'
+          ? pool.sourceMachine(scan.source.name, scan.network)
+          : null;
     body = (
       <Stack>
         {(
@@ -920,11 +1252,18 @@ export function AddMachineWizard({ onDone }: Props) {
               </Message>
             ) : null}
             {scanProblem ? <Message tone="problem">{scanProblem}</Message> : null}
-            {scan && scan.state === 'done' && scan.found.length === 0 ? <Message tone="note">{pool.empty}</Message> : null}
+            {noSource && scan ? (
+              <Message tone="needs-you" dismissible={false}>
+                {pool.noSource(scan.network)}
+              </Message>
+            ) : null}
+            {scan && scan.state === 'done' && !noSource && foundRows.length === 0 ? (
+              <Message tone="note">{pool.empty}</Message>
+            ) : null}
             {scanning ? (
               <Stack gap="tight">
                 <Text>
-                  {pool.progress(scan?.scanned ?? 0, scan?.total ?? 254, scan?.found.length ?? 0)}
+                  {pool.progress(scan?.scanned ?? 0, scan?.total ?? 254, foundRows.length)}
                 </Text>
                 <Progress
                   label={pool.scanning}
@@ -932,10 +1271,11 @@ export function AddMachineWizard({ onDone }: Props) {
                   max={scan?.total ?? 254}
                 />
               </Stack>
-            ) : scan && scan.state === 'done' ? (
+            ) : scan && scan.state === 'done' && !noSource ? (
               <Text>{pool.finished(scan.total, scan.found.length)}</Text>
             ) : null}
-            {scan && scan.found.length > 0 ? (
+            {sourceLine ? <Text>{sourceLine}</Text> : null}
+            {foundRows.length > 0 ? (
               <Table
                 caption={pool.found}
                 columns={[
@@ -952,8 +1292,18 @@ export function AddMachineWizard({ onDone }: Props) {
                     cell: (f: FoundMachine) => pool.join(f.join),
                     wrap: true,
                   },
+                  {
+                    id: 'ignore',
+                    header: 'Ignore',
+                    cell: (f: FoundMachine) =>
+                      f.machine_id ? null : (
+                        <Button onPress={() => void ignoreFound(f)} title={`${pool.ignore}: ${f.name}`}>
+                          {pool.ignore}
+                        </Button>
+                      ),
+                  },
                 ]}
-                rows={scan.found}
+                rows={foundRows}
                 rowKey={(f: FoundMachine) => f.id}
                 rowLabel={(f: FoundMachine) => f.name}
                 fold="lines"
@@ -970,13 +1320,32 @@ export function AddMachineWizard({ onDone }: Props) {
                 }}
               />
             ) : null}
+            {scan && scan.skipped > 0 ? <Text>{pool.skipped(scan.skipped)}</Text> : null}
+            {ignored.length > 0 ? (
+              <MoreSection title={pool.ignoredLine(ignored.length)}>
+                <Table
+                  caption={pool.ignoredCaption}
+                  columns={[
+                    { id: 'name', header: 'Name', cell: (f: FoundMachine) => f.name },
+                    { id: 'address', header: 'Address', cell: (f: FoundMachine) => f.address },
+                  ]}
+                  rows={ignored}
+                  rowKey={(f: FoundMachine) => f.id}
+                  rowLabel={(f: FoundMachine) => f.name}
+                  action={{
+                    label: pool.undo,
+                    name: (f: FoundMachine) => f.name,
+                    press: (f: FoundMachine) => ({ onPress: () => void unignoreFound(f) }),
+                  }}
+                />
+              </MoreSection>
+            ) : null}
             <ChoiceField
-              label={scan && scan.found.length > 0 ? 'Or add it another way' : 'Add it this way'}
+              label={foundRows.length > 0 ? 'Or add it another way' : 'Add it this way'}
               value={foundPicked ? '' : scanPick}
               onChange={setScanPick}
               choices={choices}
             />
-            {scan && scan.skipped > 0 ? <Text>{pool.skipped(scan.skipped)}</Text> : null}
             {scanSetting?.enabled ? (
               <Cluster>
                 <Button
@@ -988,6 +1357,24 @@ export function AddMachineWizard({ onDone }: Props) {
                   {pool.rescan}
                 </Button>
               </Cluster>
+            ) : null}
+            {scanSetting?.enabled ? (
+              <MoreSection title={pool.rangeFold}>
+                <Stack>
+                  <TextField
+                    label={pool.rangeLabel}
+                    help={pool.rangeHelp}
+                    value={rangeText}
+                    onChange={setRangeText}
+                    error={rangeError}
+                  />
+                  <Cluster>
+                    <Button onPress={scanThisRange} busy={rangeBusy} busyLabel={pool.rangeBusy}>
+                      {pool.rangeScan}
+                    </Button>
+                  </Cluster>
+                </Stack>
+              </MoreSection>
             ) : null}
           </>
         )}
@@ -1036,35 +1423,63 @@ export function AddMachineWizard({ onDone }: Props) {
         {addingCloud ? <Text>{CLOUD_WORDS.lead}</Text> : <Text>{systemNote(os)}</Text>}
       </Stack>
     );
-  } else if (step === 0) {
-    body = (
-      <Stack>
-        <ChoiceChips
-          label="How it joins"
-          value={way}
-          onChange={pickWay}
-          choices={ways}
-        />
-        {addingThisPc ? (
-          <Text>
-            This PC runs the controller. It joins the pool by itself: no join code, no
-            command and no installer.
-          </Text>
-        ) : (
-          <Text>{systemNote(os)}</Text>
-        )}
-      </Stack>
+  } else if (step === 0 && kind === 'join') {
+    const ways = (
+      <WaysFold
+        value={method}
+        onChange={(v) => {
+          setErrors([]);
+          setSshError(undefined);
+          setMethod(v);
+        }}
+        ssh={picked?.join === 'ssh'}
+      />
+    );
+    body = usingSsh ? (
+      <SignInBody
+        host={host}
+        onHost={setHost}
+        user={user}
+        onUser={setUser}
+        how={how}
+        onHow={setHow}
+        password={password}
+        onPassword={setPassword}
+        sudoDifferent={sudoDifferent}
+        onSudoDifferent={setSudoDifferent}
+        sudoPassword={sudoPassword}
+        onSudoPassword={setSudoPassword}
+        port={port}
+        onPort={setPort}
+        identity={identity}
+        onIdentity={setIdentity}
+        os={os}
+        hostKey={picked?.ssh_print}
+        errors={errors}
+        note={undefined}
+        ways={ways}
+      />
+    ) : (
+      <OpenBody
+        name={machineName}
+        onName={setMachineName}
+        nameFixed={Boolean(picked)}
+        os={os}
+        onOs={(v) => {
+          setOs(v);
+          setArch(v === 'macos' ? 'arm64' : 'amd64');
+        }}
+        osFixed={Boolean(picked)}
+        systemNote={systemNote(os)}
+        errors={errors}
+        note={undefined}
+        ways={ways}
+      />
     );
   } else if (step === 1) {
     // LOOK382 (D672): Config, only for the ways that need values.
     body = (
       <Stack>
-        {os === 'windows' && usingSsh && !addingThisPc ? (
-          <Message tone="note">
-            A Windows machine needs the OpenSSH server, and the user must be an
-            administrator.
-          </Message>
-        ) : null}
         {addingCloud && catalog ? (
           <Pane title={CLOUD_WORDS.paneTitle}>
             <Stack>
@@ -1114,47 +1529,6 @@ export function AddMachineWizard({ onDone }: Props) {
             </Stack>
           </Pane>
         ) : null}
-        {usingSsh ? (
-          <Pane title="Sign in over SSH">
-            <Stack>
-              <ErrorSummary errors={errors} />
-              <TextField
-                label="Host"
-                help="A name or an IP address the controller can reach, for example build-box.lan or 192.168.1.20."
-                value={host}
-                onChange={setHost}
-                width="full"
-              />
-              <TextField
-                label="User"
-                help={
-                  os === 'windows'
-                    ? 'An administrator account on the machine.'
-                    : 'An account on the machine that may use sudo without a password.'
-                }
-                value={user}
-                onChange={setUser}
-              />
-              <NumberField
-                label="SSH port"
-                help="22 unless the machine's SSH server uses another port."
-                value={port}
-                min={1}
-                max={65535}
-                onChange={setPort}
-              />
-              <TextAreaField
-                label="SSH key file"
-                help={SSH_KEY_HELP}
-                value={identity}
-                onChange={setIdentity}
-                rows={6}
-                mono
-                width="full"
-              />
-            </Stack>
-          </Pane>
-        ) : null}
       </Stack>
     );
   } else if (step === 2 && phase === 'failed') {
@@ -1162,6 +1536,33 @@ export function AddMachineWizard({ onDone }: Props) {
       <Message tone="problem">
         Could not get the install command. {problem ?? 'The controller did not answer.'}
       </Message>
+    );
+  } else if (step === 2 && !addingCloud) {
+    body = (
+      <ReviewBody
+        name={nameOf}
+        address={picked?.address ?? (usingSsh ? host : undefined)}
+        os={os}
+        arch={arch}
+        way={
+          usingSsh
+            ? JW.howSsh(user, host)
+            : method === 'link'
+              ? JW.howLink
+              : method === 'download'
+                ? JW.howInstaller
+                : JW.howCommand
+        }
+        plan={plan}
+        note={
+          <>
+            {sshError ? <Message tone="problem">{JW.failedSsh(sshError)}</Message> : null}
+            {downloadError ? (
+              <Message tone="problem">Could not make the installer. {downloadError}</Message>
+            ) : null}
+          </>
+        }
+      />
     );
   } else if (step === 2) {
     body = (
@@ -1229,6 +1630,15 @@ export function AddMachineWizard({ onDone }: Props) {
         <ProgressSteps at={progress} />
       </Stack>
     );
+  } else if (step === 3 && method === 'link') {
+    body = (
+      <LinkWait
+        link={link}
+        left={link ? Date.parse(link.expires_at) - now : undefined}
+        progressRows={<ProgressSteps at={progress} />}
+        previewTo={link ? `/add/${link.code}` : undefined}
+      />
+    );
   } else if (step === 3) {
     const left = created ? Date.parse(created.join.expires_at) - now : undefined;
     body = (
@@ -1269,25 +1679,69 @@ export function AddMachineWizard({ onDone }: Props) {
         )}
       </Stack>
     );
+  } else if (step === 5 && setup) {
+    body = (
+      <ReadyBody
+        setup={setup}
+        onNotNow={() => void setupDo('skip')}
+        onLater={() => void setupDo('later')}
+      />
+    );
+  } else if (step === 6) {
+    body = (
+      <Stack>
+        <Text>{JW.checkLead}</Text>
+        {check ? (
+          <Text>{JW.checkJobWhy(check.job.repo)}</Text>
+        ) : null}
+        {check && check.rows.some((r) => r.name === JW.checkReal && r.status !== 'later') ? (
+          <Cluster>
+            <LinkButton to={check.job.to}>{JW.checkJobLink}</LinkButton>
+          </Cluster>
+        ) : null}
+        {check?.state === 'failed' ? (
+          <Message tone="problem" dismissible={false}>
+            {JW.checkFailed(check.problem ?? '')}
+          </Message>
+        ) : null}
+      </Stack>
+    );
   } else {
     body =
       phase === 'failed' ? (
         <Message tone="problem">
-          The machine did not join. {problem ?? ''} Try again to make a new join code.
+          {step === 4 && joinedId !== undefined
+            ? `The machine joined the pool, but the setup stopped. ${problem ?? ''}`
+            : `The machine did not join. ${problem ?? ''} Try again to make a new join code.`}
         </Message>
       ) : phase === 'stopped' ? (
         <Message tone="note">
-          Stopped.{' '}
-          {addingThisPc
-            ? 'No machine joined.'
-            : addingCloud
-              ? CLOUD_WORDS.stopped
-              : 'The join code is withdrawn and no machine joined.'}{' '}
-          Start again to try once more.
+          {stoppedAfterJoin ? (
+            JW.stoppedAfterJoin
+          ) : (
+            <>
+              Stopped.{' '}
+              {addingThisPc
+                ? 'No machine joined.'
+                : addingCloud
+                  ? CLOUD_WORDS.stopped
+                  : method === 'link'
+                    ? 'The link is withdrawn and no machine joined.'
+                    : 'The join code is withdrawn and no machine joined.'}{' '}
+              Start again to try once more.
+            </>
+          )}
         </Message>
       ) : (
         <Stack>
-          <Message tone="done">The machine joined the pool.</Message>
+          <Message tone="done">
+            {check?.state === 'passed' ? JW.doneChecked(nameOf) : 'The machine joined the pool.'}
+          </Message>
+          {setup && setup.phase === 'later' ? (
+            <Message tone="needs-you" dismissible={false}>
+              {JW.laterNote(setup.machine_name)}
+            </Message>
+          ) : null}
           {addingCloud && launch ? (
             <>
               <InlineFacts
@@ -1383,43 +1837,80 @@ export function AddMachineWizard({ onDone }: Props) {
             ? CLOUD_WORDS.guideReview
             : addingCloud && step === 3
               ? CLOUD_WORDS.guideJoining
-              : step === 0
+              : step === 3 && method === 'link'
+                ? JW.guideLink
+                : step === 0
                 ? {
-                      where: CLOUD_WORDS.guideWhere,
-                      scan: SCAN_WORDS.guide,
-                      system: CLOUD_WORDS.guideSystem,
-                      join: CLOUD_WORDS.guideJoin,
-                    }[kind]
-                : ADD_MACHINE_GUIDE[step]
+                    where: CLOUD_WORDS.guideWhere,
+                    scan: SCAN_WORDS.guide,
+                    system: CLOUD_WORDS.guideSystem,
+                    join: usingSsh ? JW.guideSignIn : JW.guideOpen,
+                  }[kind]
+                : step === 2 && !addingCloud
+                  ? JW.guideReview
+                  : step === 5
+                    ? JW.guideReady
+                    : step === 6
+                      ? JW.guideCheck
+                      : step === 4 ? undefined : ADD_MACHINE_GUIDE[Math.min(step, 3)]
       }
       phase={phase}
-      reading="Reading the controller"
+      reading={step === 5 ? 'Looking at what the machine has' : 'Reading the controller'}
       progress={
-        phase === 'running' && addingThisPc
-          ? { text: 'Waiting for this PC to join' }
-          : phase === 'running' && addingCloud
+        phase === 'running' && step === 5 && setup
+          ? {
+              text:
+                setup.phase === 'restarting'
+                  ? JW.restarting(setup.machine_name)
+                  : JW.installing(setup.machine_name),
+            }
+          : phase === 'running' && step === 6
             ? {
-                text: launch
-                  ? (CLOUD_STEPS.find((p) => p.id === launch.state)?.name ?? CLOUD_WORDS.making)
-                  : CLOUD_WORDS.making,
-                value: launch ? cloudStepsDone(launch.state) : 0,
-                max: CLOUD_STEPS.length,
+                text: JW.checkRunning(nameOf),
+                value: check ? check.rows.filter((r) => r.status === 'done').length : 0,
+                max: 4,
               }
-            : phase === 'running'
-            ? {
-                text: created
-                  ? `${PROGRESS_STEPS.find((p) => p.id === progress)?.name ?? 'Waiting for the agent'}, ${formatTimeLeft(Date.parse(created.join.expires_at) - now)}`
-                  : usingSsh
-                    ? 'Signing in over SSH'
-                    : method === 'download'
-                      ? 'Making the installer'
-                      : 'Making the join code',
-                // LOOK376: a bar that fills with the steps done, never a full bar while the agent is still awaited.
-                ...(created
-                  ? { value: stepsDone(progress), max: PROGRESS_STEPS.length }
-                  : {}),
-              }
-            : undefined
+            : phase === 'running' && addingThisPc
+              ? { text: 'Waiting for this PC to join' }
+              : phase === 'running' && addingCloud
+                ? {
+                    text: launch
+                      ? (CLOUD_STEPS.find((p) => p.id === launch.state)?.name ?? CLOUD_WORDS.making)
+                      : CLOUD_WORDS.making,
+                    value: launch ? cloudStepsDone(launch.state) : 0,
+                    max: CLOUD_STEPS.length,
+                  }
+                : phase === 'running' && method === 'link'
+                  ? {
+                      text: link
+                        ? `${link.progress === 'waiting' ? `Waiting for ${link.name} to open the link` : (PROGRESS_STEPS.find((p) => p.id === progress)?.name ?? '')}, ${formatTimeLeft(Date.parse(link.expires_at) - now)}`
+                        : 'Making the link',
+                      ...(link ? { value: stepsDone(progress), max: PROGRESS_STEPS.length } : {}),
+                    }
+                  : phase === 'running'
+                    ? {
+                        text: created
+                          ? `${PROGRESS_STEPS.find((p) => p.id === progress)?.name ?? 'Waiting for the agent'}, ${formatTimeLeft(Date.parse(created.join.expires_at) - now)}`
+                          : usingSsh
+                            ? JW.signingIn
+                            : method === 'download'
+                              ? 'Making the installer'
+                              : 'Making the join code',
+                        // LOOK376: a bar that fills with the steps done, never a full bar while the agent is still awaited.
+                        ...(created
+                          ? { value: stepsDone(progress), max: PROGRESS_STEPS.length }
+                          : {}),
+                      }
+                    : undefined
+      }
+      progressList={
+        step === 6 && check
+          ? check.rows.map((r) => ({
+              name: r.name,
+              status: r.status,
+              ...(r.detail ? { detail: r.detail } : {}),
+            }))
+          : undefined
       }
       canStop
       stopping={stopping}
@@ -1460,36 +1951,60 @@ export function AddMachineWizard({ onDone }: Props) {
               busyLabel: CLOUD_WORDS.startBusy,
               onPress: () => void startCloud(),
             }
-          : step >= 2 && addingThisPc
-          ? {
-              label: 'Add this PC',
-              busyLabel: 'Adding this PC',
-              onPress: () => void addThisPc(),
-            }
-          : step === 0
-            ? {
-                label: 'Next',
-                busyLabel: 'Checking',
-                onPress: () => void next(),
-                disabled:
-                  (kind === 'where' && where === '') || (kind === 'scan' && scanPick === ''),
-                reason: kind === 'scan' ? SCAN_WORDS.pickFirst : CLOUD_WORDS.pickWhere,
-              }
-            : step === 1
+          : step === 5 && setup
+            ? setup.phase === 'asking' || setup.phase === 'installing'
               ? {
-                  label: 'Next',
-                  busyLabel: 'Checking',
-                  onPress: () => void fromConfig(),
+                  label: JW.install,
+                  busyLabel: JW.installBusy,
+                  onPress: () => void setupDo('install'),
                 }
-            : {
-                label: usingSsh
-                  ? 'Connect and install'
-                  : method === 'download'
-                    ? 'Download the installer'
-                    : 'Get the command',
-                busyLabel: 'Waiting for the machine',
-                onPress: () => void startJoining(),
-              }
+              : setup.phase === 'needs_restart' || setup.phase === 'restarting'
+                ? {
+                    label: JW.restartNow,
+                    busyLabel: JW.restartBusy,
+                    onPress: () => void setupDo('restart'),
+                  }
+                : setup.phase === 'later'
+                  ? { label: 'Finish', onPress: () => void completeLocal() }
+                  : { label: 'Next', onPress: () => void startCheck() }
+            : step === 6
+              ? {
+                  label: JW.checkAgain,
+                  busyLabel: JW.checkAgainBusy,
+                  onPress: () => void retryCheck(),
+                }
+              : step === 0
+                ? {
+                    label: kind === 'scan' && scanPick === 'this-pc' ? 'Add this PC' : 'Next',
+                    busyLabel: 'Checking',
+                    onPress: () => void next(),
+                    disabled:
+                      (kind === 'where' && where === '') ||
+                      (kind === 'scan' && (scanPick === '' || scanPick === 'address' || looking)),
+                    reason:
+                      kind === 'scan'
+                        ? scanPick === 'address'
+                          ? SCAN_WORDS.lookFirst
+                          : SCAN_WORDS.pickFirst
+                        : CLOUD_WORDS.pickWhere,
+                  }
+                : step === 1
+                  ? {
+                      label: 'Next',
+                      busyLabel: 'Checking',
+                      onPress: () => void fromConfig(),
+                    }
+                  : {
+                      label: usingSsh
+                        ? JW.start.ssh
+                        : method === 'link'
+                          ? JW.start.link
+                          : method === 'download'
+                            ? JW.start.installer
+                            : JW.start.command,
+                      busyLabel: 'Waiting for the machine',
+                      onPress: () => void startJoining(),
+                    }
       }
       review={step === 2}
       onStartAgain={startAgain}
@@ -1532,13 +2047,13 @@ export function AddMachineWizard({ onDone }: Props) {
     >
       {body}
       <Ask
-        title="Is this the host key?"
-        action="Yes, sign in"
-        busyLabel="Signing in"
+        title={JW.hostKeyTitle}
+        action={JW.hostKeyYes}
+        busyLabel={JW.signingIn}
         q={
           hostKey !== undefined
             ? {
-                items: [`Host ${host} shows the key ${hostKey}`],
+                items: [JW.hostKeyItem(host, hostKey)],
                 waitsFor: [],
               }
             : undefined
