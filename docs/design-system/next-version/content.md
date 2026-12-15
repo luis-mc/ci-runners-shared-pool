@@ -4803,7 +4803,7 @@ The words of the runner count on Add runners step 1 (`apps/controller-console/sr
 
 ## Runner model words (CRSP820)
 
-The words of the runner model (runners R5.219 to R5.223, scheduling R5.112 to R5.115, machines R5.96 to R5.98, github-integration R5.129, R5.130, web-console R5.201 to R5.206, doctor R5.72; owner decisions D87 to D110, D646 to D661, D678 to D680; UX-123 to UX-125). Not built: the console takes them in the runner model's code release. `{system}` is Linux, Windows or macOS; `{size}` is Small, Medium or Large.
+The words of the runner model (runners R5.219 to R5.223, scheduling R5.112 to R5.115, machines R5.96 to R5.98, github-integration R5.129, R5.130, web-console R5.201 to R5.206, doctor R5.72; owner decisions D87 to D110, D646 to D661, D678 to D680, D683 to D695; UX-123 to UX-125). Not built: the console takes them in the runner model's code release. `{system}` is Linux, Windows or macOS; `{size}` is Small, Medium or Large.
 
 | Word | Where |
 | --- | --- |
@@ -4825,7 +4825,15 @@ The words of the runner model (runners R5.219 to R5.223, scheduling R5.112 to R5
 | Small (2 CPU, 4 GB) | Size. Also Medium (4 CPU, 8 GB) and Large (8 CPU, 16 GB). There is no XL. |
 | Memory | The Machines list filter that was Size (D661). |
 | Pool | The first Setup tab, which was Pool configuration (LOOK374). |
-| Overview, Runners, Settings, Disks, Events | The machine page tabs (D680); the tab row is named {machine} sections. |
+| Overview, Runners, Settings, Disks, Events, Actions, Issues | The machine page tabs in this order (D680, D685, D694); the tab row is named {machine} sections. Issues shows the problem mark and the count above 0. |
+| {n} issues need a look | The Overview line that opens the Issues tab (D694); *1 issue needs a look*. |
+| See every time it took no jobs | The link under the uptime cards on Overview; opens Events (D686). |
+| When, What, Lasted, Why/Who | The Events columns (D686). |
+| Nothing happened on this machine yet. | The empty Events tab. |
+| Restart the agent | The Actions tab row that opens the machine restart wizard (D695); was Restart the crsp service. |
+| The controller keeps running. Add this PC brings the agent back. | The line of the Actions tab on the controller's PC (D695). |
+| Where jobs run | The Settings section of the backends by job system (D689): Linux jobs, Windows jobs, macOS jobs. |
+| Kept runner, Hyper-V VM, macOS VM, WSL 2 (where Docker runs) | The values of Where jobs run; Linux jobs show the engine name (Docker, Podman, nerdctl). |
 | Linux jobs run here in a fresh container each time; add runners only for Windows or macOS. | The empty state of the machine page Runners tab. |
 | Linux jobs run on {machine} too, in a fresh container each time. | The System step of Add runners, one line per machine that runs Linux containers (D678). |
 | Linux jobs run in a fresh container each time; turn on containers on a machine. | The same step when no machine runs Linux containers. |
