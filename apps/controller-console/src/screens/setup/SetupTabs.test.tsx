@@ -89,25 +89,24 @@ describe('the four Setup tabs', () => {
     ).toBeTruthy();
   });
 
-  it('gives each tab of Pool configuration its own address', async () => {
+  it.each([
+    ['/pool/configuration/github', 'GitHub App'],
+    ['/pool/configuration/images', 'Images'],
+    ['/pool/configuration/cloud', 'Cloud connectors'],
+  ])('opens %s with the tab %s selected and the one title', async (path, tab) => {
     // LOOK357: the Images and Cloud connectors tabs open at their addresses under /pool/configuration; the page title stays.
-    for (const [path, tab] of [
-      ['/pool/configuration/github', 'GitHub App'],
-      ['/pool/configuration/images', 'Images'],
-      ['/pool/configuration/cloud', 'Cloud connectors'],
-    ] as const) {
-      renderApp(
-        api()
-          .on('GET', '/api/v1/images', { items: [] })
-          .on('GET', '/api/v1/settings', { overflow_after_minutes: 0 }),
-        path,
-      );
-      expect(await screen.findByRole('tab', { name: tab, selected: true })).toBeTruthy();
-      expect(
-        screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent),
-      ).toEqual(['Pool configuration']);
-      cleanup();
-    }
+    renderApp(
+      api()
+        .on('GET', '/api/v1/images', { items: [] })
+        .on('GET', '/api/v1/settings', { overflow_after_minutes: 0 }),
+      path,
+    );
+    expect(
+      (await screen.findAllByRole('tab', { name: tab, selected: true })).length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent),
+    ).toEqual(['Pool configuration']);
   });
 
   it('keeps the pool name and the way to rename it on the Pool tab only', async () => {

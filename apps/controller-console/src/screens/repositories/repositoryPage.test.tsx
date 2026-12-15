@@ -81,5 +81,3 @@ describe('repository page', () => {
     expect(STEP_HELP.off).not.toMatch(/No trial/);
   });
 });
-
-describe('pool list bar', () => {});

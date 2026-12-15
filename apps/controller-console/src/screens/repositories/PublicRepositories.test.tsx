@@ -109,8 +109,6 @@ describe('Enable for public repositories (settings)', () => {
   });
 });
 
-describe('Repositories: public repositories on the Pool setup page', () => {});
-
 describe('Repositories: the problem of a public repository', () => {
   it('shows the Problem of a public repository on the pool while off, with its two actions', async () => {
     const problem = {
