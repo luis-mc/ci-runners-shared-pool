@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 15 Dec 2026, 15:46 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 15 Dec 2026, 15:48 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -18,7 +18,7 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-166
-  R166 fix :r166p0, 2026-12-15T15:47, 2026-12-15T16:30
+  R166 fix :active, r166p0, 2026-12-15T15:47, 2026-12-15T16:30
   R166 join :r166p1, 2026-12-15T16:30, 2026-12-15T16:40
   R166 ci :r166p2, 2026-12-15T16:40, 2026-12-15T17:15
   R166 merge :r166p3, 2026-12-15T17:15, 2026-12-15T17:20
@@ -37,7 +37,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Fix</sub> | <sub>15:47</sub> | <sub>16:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>15:47</sub> | <sub>16:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>16:30</sub> | <sub>16:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>16:40</sub> | <sub>17:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>17:15</sub> | <sub>17:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
