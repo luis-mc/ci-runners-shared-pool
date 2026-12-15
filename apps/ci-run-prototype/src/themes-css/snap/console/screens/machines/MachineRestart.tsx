@@ -69,7 +69,7 @@ export function MachineRestartPage() {
     m
       ? {
           name: m.name,
-          role: m.is_controller ? ('controller' as const) : ('agent' as const),
+          role: 'agent' as const,
           os: m.os,
         }
       : undefined;
@@ -129,8 +129,7 @@ export function MachineRestartPage() {
   const settle = (m: Machine, afterReload: boolean) => {
     setMachine(m);
     const c = restartOf(m);
-    if (m.is_controller) setPhase('stopped');
-    else if (c?.state === 'needs_you') {
+    if (c?.state === 'needs_you') {
       setProblem('The service could not restart. Resume the machine, then try again.');
       setPhase('failed');
     } else if (c) {

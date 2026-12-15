@@ -12,11 +12,11 @@ type Machine = Schemas['Machine'];
 
 /** CRSP712: the controller machine is the PC the console runs on; it is never paused or removed from here. */
 export const canPauseMachine = (m: Machine): boolean =>
-  !m.is_controller && m.state === 'active';
+  m.state === 'active';
 export const canResumeMachine = (m: Machine): boolean =>
-  !m.is_controller && m.state === 'drained';
+  m.state === 'drained';
 export const canRemoveMachine = (m: Machine): boolean =>
-  !m.is_controller && m.state !== 'removing';
+  m.state !== 'removing';
 
 export interface MachineBulk {
   picked: ReadonlySet<string>;
@@ -97,7 +97,6 @@ export function useMachineBulk(
   const toPause = chosen.filter(canPauseMachine);
   const toResume = chosen.filter(canResumeMachine);
   const toRemove = chosen.filter(canRemoveMachine);
-  const controller = chosen.filter((m) => m.is_controller);
   const noTick = 'Tick one or more machines in the list first.';
   const count = (n: number) => `${n} ${n === 1 ? 'machine' : 'machines'}`;
   const refusal = (n: number, none: string) =>
@@ -106,9 +105,7 @@ export function useMachineBulk(
       : chosen.length === 0
         ? noTick
         : n === 0
-          ? controller.length === chosen.length
-            ? 'The controller machine is not paused or removed from here.'
-            : none
+          ? none
           : undefined;
   return {
     picked,
@@ -124,11 +121,6 @@ export function useMachineBulk(
       <>
         {bulk.error ? (
           <Message tone="problem">{`Could not pause or resume. ${bulk.error}`}</Message>
-        ) : null}
-        {controller.length > 0 ? (
-          <Message tone="note">
-            {`${controller.map((m) => m.name).join(', ')} ${controller.length === 1 ? 'is' : 'are'} the controller machine. It is not paused or removed from here.`}
-          </Message>
         ) : null}
       </>
     ),

@@ -18,11 +18,10 @@ const REMOVE_LINES = [
   'Its runners, images, caches, settings and key go.',
 ];
 
-/** The page the Restart row opens: the wizard waits for the running jobs; the controller's own PC restarts from Updates. */
-export function restartPath(m: Pick<Machine, 'id' | 'is_controller'>): string {
-  return m.is_controller
-    ? '/settings/updates/review?kind=restart'
-    : machineRestartPath(m.id);
+/** The page the Restart row opens: the wizard waits for the running jobs. D695 (owner 15 Dec): a machine page acts on the
+ * agent on that machine, the controller's PC included; the controller itself restarts from Settings, Updates. */
+export function restartPath(m: Pick<Machine, 'id'>): string {
+  return machineRestartPath(m.id);
 }
 
 function Row({
@@ -125,7 +124,7 @@ export function MachineActionsPane({
     // The cancel callbacks change at every render; the key handler only needs the asking flag.
   }, [asking]);
 
-  const restartOff = !admin || (!m.online && !m.is_controller);
+  const restartOff = !admin || !m.online;
   return (
     <Pane
       title="Machine actions"
@@ -133,18 +132,17 @@ export function MachineActionsPane({
         ? {}
         : {
             fold: {
-              summary: m.is_controller
-                ? 'Restart the service'
-                : 'Pause or resume, restart the service, remove from the pool',
+              summary: 'Pause or resume, restart the agent, remove from the pool',
             },
           })}
     >
       <Stack>
         {m.is_controller ? (
           <Text tone="muted">
-            {`${m.name} is the PC the controller runs on. It stays in the pool: it is not paused or removed from here.`}
+            {`The controller also runs on ${m.name}. These actions are for its agent only: the controller keeps running, and Add this PC puts the agent back after a remove.`}
           </Text>
-        ) : (
+        ) : null}
+        {(
           <Row
             title={stopped ? 'Resume' : 'Pause'}
             line={
@@ -208,7 +206,7 @@ export function MachineActionsPane({
           </Row>
         )}
         <Row
-          title="Restart the crsp service"
+          title="Restart the agent"
           line={`Restarts the agent on ${m.name}; no running job is stopped.`}
         >
           <Button
@@ -219,7 +217,7 @@ export function MachineActionsPane({
             Restart
           </Button>
         </Row>
-        {m.is_controller ? null : (
+        {(
           <Row
             title="Remove from the pool"
             line={
