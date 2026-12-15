@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 15 Dec 2026, 08:45 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 15 Dec 2026, 08:55 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**190**</sub> | <sub>**5**</sub> | <sub>**35**</sub> |
+| <sub>**0**</sub> | <sub>**2**</sub> | <sub>**190**</sub> | <sub>**5**</sub> | <sub>**36**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -81,17 +81,6 @@ gantt
 | <sub>`LOOK386`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Remove the controller's PC; agent installers only when missing</sub> | <sub>15 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 
 </details>
-
-</details>
-
-## Running outside a release (1)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Task | Work | Expected | Waiting on |
-|:--|:--|:--|:--|
-| <sub>`RES25`</sub> | <sub>Research: automate Add a machine from a found IP and system</sub> | <sub>15 Dec ~09:30</sub> | <sub>cloud Opus run 08:05 + ~85 min</sub> |
 
 </details>
 
@@ -303,13 +292,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (53)
+## Shipped in the last 48 hours (54)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`RES25`</sub> | <sub>Research: automate Add a machine from a found IP and system</sub> | <sub>—</sub> | <sub>15 Dec 08:48</sub> |
 | <sub>`LOOK389`</sub> | <sub>Prototype: Add a machine scans the local network</sub> | <sub>—</sub> | <sub>15 Dec 08:10</sub> |
 | <sub>`LOOK388`</sub> | <sub>Prototype as one world: one demo data set, every page by navigation</sub> | <sub>—</sub> | <sub>15 Dec 07:51</sub> |
 | <sub>`LOOK387`</sub> | <sub>Setup machine page: no machine switch line</sub> | <sub>—</sub> | <sub>15 Dec 00:12</sub> |
@@ -377,7 +367,7 @@ gantt
 | <sub>look</sub> | <sub>3</sub> | <sub>56</sub> | <sub>319</sub> | <sub>388</sub> | <sub>84%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>1</sub> | <sub>113</sub> | <sub>121</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
-| <sub>research</sub> | <sub>1</sub> | <sub>0</sub> | <sub>22</sub> | <sub>25</sub> | <sub>96%</sub> |
+| <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>23</sub> | <sub>25</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
 | <sub>tray</sub> | <sub>0</sub> | <sub>0</sub> | <sub>12</sub> | <sub>12</sub> | <sub>100%</sub> |
 
