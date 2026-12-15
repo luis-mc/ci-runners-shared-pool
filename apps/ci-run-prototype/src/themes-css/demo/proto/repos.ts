@@ -11,28 +11,24 @@ import {
 import { demoOn } from '../../../demo';
 import { exact, ownerOf, repoId, shortName, type Schemas } from './build';
 import { isoOf } from './clock';
-import { WORLD_REPOS, res23, savedVars, turnedOn } from './world';
+import { savedVars, turnedOn } from './world';
 
 export function apiRepository(full: string): Schemas['Repository'] {
-  // LOOK368: in the small pool of `?world=res23` the two repositories start with the pool off (Turn on shows the Review).
-  const world = res23() ? WORLD_REPOS[full] : undefined;
-  const off = world
-    ? !turnedOn(repoId(full))
-    : demoOn('repooff') && shortName(full) === 'lan-link';
+  const off = demoOn('repooff') && shortName(full) === 'lan-link' && !turnedOn(repoId(full));
   return exact<Schemas['Repository']>({
     id: repoId(full),
     full_name: full,
     owner: ownerOf(full),
     name: shortName(full),
     installation_id: 1,
-    visibility: world ?? 'private',
+    visibility: shortName(full) === 'lan-link' ? 'public' : 'private',
     default_branch: 'main',
     pool_on: !off,
     user_is_github_admin: true,
     user_admin_known: true,
     // LOOK370: in the small pool the settings Apply wrote are read back as saved.
     variables:
-      world && !off
+      !off
         ? savedVars(repoId(full)).map((v) => ({
             name: v.name as Schemas['RepositoryVariable']['name'],
             status: 'ok' as const,

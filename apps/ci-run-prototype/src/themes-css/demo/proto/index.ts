@@ -10,6 +10,8 @@ import { installRemoval } from './removal';
 import { installRunnerFit } from './runnerFit';
 import { installRunnerModel } from './runnerModel';
 import { installAws } from './aws';
+import { installUptime } from './uptime';
+import { installProfiles } from './profiles';
 import { installRunnerPlans } from './runnerPlans';
 
 export { ProtoClockBridge } from './bridge';
@@ -19,13 +21,16 @@ export function installProtoApi(mock: Mock): void {
   protoClock.start();
   mock.protoMode = true;
   installCore(mock);
-  installAnalytics(mock);
   installServices(mock);
   installRemoval(mock);
   installRunnerFit(mock);
   installRunnerModel(mock);
   installAws(mock);
   installRunnerPlans(mock);
+  installUptime(mock);
+  installProfiles(mock);
+  // LOOK388: last, so `/api/v1/jobs/stats` is not read as the job "stats" of `/api/v1/jobs/:id` (the last handler added wins).
+  installAnalytics(mock);
   mock.protoMode = false;
   startEvents(mock);
   const w = window as unknown as { __demo?: Record<string, unknown> };

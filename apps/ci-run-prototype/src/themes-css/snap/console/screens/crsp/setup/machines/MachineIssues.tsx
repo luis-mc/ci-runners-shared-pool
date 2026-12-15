@@ -6,7 +6,8 @@
 import { ActionBar, Button, Message, Pane, ProblemRow } from '@snap/ui';
 import { useCallback, useState } from 'react';
 import { unwrap, useClient, type Schemas } from '../../../../api/api';
-import { useCommand } from '../../../../api/hooks';
+import { useCommand, useLoad } from '../../../../api/hooks';
+import { useVersion } from '../../../../live/LiveProvider';
 import { useSession } from '../../../../auth/session';
 import { isProblem } from '../../../doctor/areas';
 import { FindingRow, resultText } from '../../../doctor/FixIt';
@@ -28,6 +29,8 @@ export interface MachineIssueSet {
   /** Machines the controller flags that no finding names. */
   flagged: { m: Machine; reason: string }[];
   count: number;
+  /** LOOK388: the machines that need a look (the Machines header counts these), whatever names them. */
+  machineIds: string[];
 }
 
 /** What the Issues tab lists and counts: the Doctor's findings first, then the machines only the controller flags. */
@@ -43,17 +46,67 @@ export function machineIssues(
       const p = machineProblem(m);
       return p ? [{ m, reason: p.reason }] : [];
     });
-  return { findings: list, flagged, count: list.length + flagged.length };
+  const ids = new Set([
+    ...list.filter((f) => f.subject.kind === 'machine').map((f) => f.subject.id),
+    ...machines.filter((m) => machineProblem(m) !== undefined).map((m) => m.id),
+  ]);
+  return {
+    findings: list,
+    flagged,
+    count: list.length + flagged.length,
+    machineIds: [...ids],
+  };
+}
+
+/**
+ * LOOK388 (owner D688): the issues of ONE machine, the same set as the Machines page's Issues tab narrowed to it: the findings
+ * about the machine or its runners, and the controller's own flag when no finding names it.
+ */
+export function issuesOfMachine(
+  all: MachineIssueSet,
+  m: Machine,
+  runnerNames: readonly string[],
+): MachineIssueSet {
+  const findings = all.findings.filter(
+    (f) =>
+      (f.subject.kind === 'machine' && f.subject.id === m.id) ||
+      (f.subject.kind === 'runner' && runnerNames.includes(f.subject.name)),
+  );
+  const flagged = all.flagged.filter((x) => x.m.id === m.id);
+  const count = findings.length + flagged.length;
+  return { findings, flagged, count, machineIds: count > 0 ? [m.id] : [] };
+}
+
+/** The issues of one machine, read the way the Machines page reads them (the Doctor's findings and the machine's own flag). */
+export function useMachineIssues(m: Machine, runnerNames: readonly string[]) {
+  const client = useClient();
+  const dv = useVersion('doctor');
+  const findings = useLoad(
+    () => unwrap(client.GET('/api/v1/doctor/findings', { params: { query: {} } })),
+    [client, dv],
+  );
+  const issues = issuesOfMachine(
+    machineIssues(
+      findings.result.state === 'ready' ? findings.result.data.items : undefined,
+      [m],
+    ),
+    m,
+    runnerNames,
+  );
+  return { issues, reload: findings.reload };
 }
 
 export function MachineIssues({
   issues,
   admin,
   reload,
+  emptyText = 'No machine or runner has a setup issue.',
 }: {
   issues: MachineIssueSet;
   admin: boolean;
   reload: () => void;
+  /** The words when there is no issue; the machine page names the machine. */
+  emptyText?: string;
 }) {
   const client = useClient();
   const why = useSession().whyNot('admin');
@@ -86,7 +139,7 @@ export function MachineIssues({
     <>
       <Pane title="Machine and runner setup issues" count={issues.count}>
         {issues.count === 0 ? (
-          <Message tone="done">No machine or runner has a setup issue.</Message>
+          <Message tone="done">{emptyText}</Message>
         ) : (
           <ul className="ds-plain-list">
             {issues.findings.map((f) => (

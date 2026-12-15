@@ -83,21 +83,62 @@ export interface WslAdvice {
   warning?: string | undefined;
 }
 
+/** What the WSL memory cap block needs to know (OPS61); the pool size check and the machine's jobs model both give it. */
+export interface WslFacts {
+  /** The cap in `.wslconfig` now, in GiB; undefined when the file sets none. */
+  capGib?: number | undefined;
+  /** The cap is more than the PC can spare. */
+  aboveSpare: boolean;
+  /** What Windows and the apps use (p95), for the warning line. */
+  pcUsesGib?: number | undefined;
+}
+
 /** The WSL memory cap block: what the file allows now, the cap that matches the pool, and the lines to copy (OPS61). */
-export function wslAdvice(c: Check, poolMem: number): WslAdvice | undefined {
-  if (!c.wsl_pool || poolMem <= 0) return undefined;
-  const capNow = c.wsl_cap_set
-    ? gib(c.wsl_cap_gib ?? 0)
-    : 'not set (WSL takes half of the PC)';
+export function wslAdviceOf(f: WslFacts, poolMem: number): WslAdvice | undefined {
+  if (poolMem <= 0) return undefined;
+  const set = f.capGib !== undefined;
   return {
-    capNow,
+    capNow: set ? gib(f.capGib ?? 0) : 'not set (WSL takes half of the PC)',
     recommended: gib(poolMem),
     lines: wslLines(poolMem),
     warning:
-      c.wsl_cap_above_pc && c.wsl_cap_set
-        ? `The WSL memory cap (${gib(c.wsl_cap_gib ?? 0)}) is more than the PC can spare${c.host_p95_gib !== undefined ? ` after what it uses (${gib(c.host_p95_gib)})` : ''}.`
+      f.aboveSpare && set
+        ? `The WSL memory cap (${gib(f.capGib ?? 0)}) is more than the PC can spare${f.pcUsesGib !== undefined ? ` after what it uses (${gib(f.pcUsesGib)})` : ''}.`
         : undefined,
   };
+}
+
+export function wslAdvice(c: Check, poolMem: number): WslAdvice | undefined {
+  if (!c.wsl_pool) return undefined;
+  return wslAdviceOf(
+    {
+      capGib: c.wsl_cap_set ? (c.wsl_cap_gib ?? 0) : undefined,
+      aboveSpare: Boolean(c.wsl_cap_above_pc),
+      pcUsesGib: c.host_p95_gib,
+    },
+    poolMem,
+  );
+}
+
+/** The cap now, the cap to set, a "Needs you" line when the cap is too high, the lines with Copy, and the restart note. */
+export function WslAdviceBlock({ advice }: { advice: WslAdvice }) {
+  return (
+    <Stack gap="tight">
+      <Facts
+        items={[
+          { name: 'WSL memory cap now', value: advice.capNow },
+          { name: 'Recommended WSL memory cap', value: advice.recommended },
+        ]}
+      />
+      {advice.warning ? <Message tone="needs-you">{advice.warning}</Message> : null}
+      <CodeBlock text={advice.lines} label="Recommended .wslconfig lines" />
+      <Text tone="muted">
+        Copy these lines into .wslconfig in your user folder. crsp does not change that
+        file. WSL must restart for a change to apply: run wsl --shutdown, with no job
+        running.
+      </Text>
+    </Stack>
+  );
 }
 
 /** The size the controller would fit when the memory asked for is more than the room. */
@@ -530,23 +571,7 @@ export function usePoolSize(m: Machine, onChanged: () => void): PoolSizeForm {
         ) : null}
         {problem ? <Message tone="problem">{problem}</Message> : null}
         {room?.known && roomHow(room) ? <Text tone="muted">{roomHow(room)}</Text> : null}
-        {wsl ? (
-          <Stack gap="tight">
-            <Facts
-              items={[
-                { name: 'WSL memory cap now', value: wsl.capNow },
-                { name: 'Recommended WSL memory cap', value: wsl.recommended },
-              ]}
-            />
-            {wsl.warning ? <Message tone="needs-you">{wsl.warning}</Message> : null}
-            <CodeBlock text={wsl.lines} label="Recommended .wslconfig lines" />
-            <Text tone="muted">
-              Copy these lines into .wslconfig in your user folder. crsp does not change
-              that file. WSL must restart for a change to apply: run wsl --shutdown, with
-              no job running.
-            </Text>
-          </Stack>
-        ) : null}
+        {wsl ? <WslAdviceBlock advice={wsl} /> : null}
       </Stack>
     </Section>
   );

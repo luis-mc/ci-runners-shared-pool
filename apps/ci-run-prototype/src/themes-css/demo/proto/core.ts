@@ -30,7 +30,7 @@ import {
 } from './build';
 import { isRemoved, removalSummary } from './removal';
 import { apiRepository, repositoryActivity } from './repos';
-import { machineInWorld, repoInWorld, runnerInWorld } from './world';
+import { runnerInWorld } from './world';
 
 type Q = URLSearchParams;
 const T = () => protoClock.t;
@@ -335,7 +335,7 @@ export function installCore(mock: Mock): void {
   mock
     .on('GET', '/api/v1/overview', () => apiOverview(t()))
     .on('GET', '/api/v1/machines', () => ({
-      items: MACHINES.filter((m) => machineInWorld(m.id)).map((m) => apiMachine(m, t())),
+      items: MACHINES.map((m) => apiMachine(m, t())),
     }))
     .on('GET', '/api/v1/machines/:id', (_c: unknown, p: Record<string, string>) => {
       const m = machineOf(p.id ?? '');
@@ -346,11 +346,10 @@ export function installCore(mock: Mock): void {
     .on('GET', '/api/v1/runners', (c: { query: Q }) => {
       const mid = c.query.get('machine_id');
       const st = c.query.get('state');
-      // LOOK368: the small pool of `?world=res23` lists only the runners it has (world.ts).
       const shown = new Set(
         MACHINES.flatMap((m) =>
           m.runners
-            .filter((r) => machineInWorld(m.id) && runnerInWorld(m.id, r.slot))
+            .filter((r) => runnerInWorld(m.id, r.slot))
             .map(runnerApiName),
         ),
       );
@@ -484,7 +483,7 @@ export function installCore(mock: Mock): void {
     .on('GET', '/api/v1/github/repositories', (c: { query: Q }) => {
       const pool = c.query.get('pool');
       const text = (c.query.get('q') ?? '').toLowerCase();
-      const rows = REPOS.filter(repoInWorld).map(apiRepository).filter(
+      const rows = REPOS.map(apiRepository).filter(
         (r) =>
           (!pool || (pool === 'on') === r.pool_on) &&
           (!text || r.full_name.toLowerCase().includes(text)),

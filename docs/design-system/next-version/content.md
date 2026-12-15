@@ -3415,7 +3415,35 @@ The tabs of one machine page in Setup (owner D680). One source in the code (`MAC
 
 | Where | Words |
 |---|---|
-| Tab row (label: Machine sections) | Overview · Runners · Settings · Disks · Events |
+| Tab row (label: Machine sections) | Overview · Runners · Settings · Disks · Events · Actions (LOOK388) |
 | Runners tab, a machine that keeps no runners | This machine keeps no runners. Linux jobs run here in a fresh container each, so they need no runners. Windows and macOS machines add: "Windows jobs run on kept runners. Add them with Add runners." Button: Add runners |
 | Disks tab, field group | Disk space (Free disk to keep) |
 | Events tab | Events on this machine · When · What · "Nothing has been recorded for this machine yet." |
+
+## WSL memory cap on the machine page (LOOK388)
+
+Under the CI budget on the Settings tab of a Windows machine whose Linux containers run in WSL2 (owner D683). One source in the code (`MACHINE_TAB_WORDS.wslTitle` in `screens/runnermodel/words.ts`; the rest are the words of the pool size section in `screens/machines/PoolSize.tsx`).
+
+| Where | Words |
+|---|---|
+| Heading | WSL memory cap |
+| Facts | WSL memory cap now (a size, or "not set (WSL takes half of the PC)") · Recommended WSL memory cap |
+| Needs you line | The WSL memory cap ({cap}) is more than the PC can spare after what it uses ({gb}). |
+| Lines to copy (label: Recommended .wslconfig lines) | `[wsl2]` then `memory={n}GB`, with Copy |
+| Note | Copy these lines into .wslconfig in your user folder. crsp does not change that file. WSL must restart for a change to apply: run wsl --shutdown, with no job running. |
+
+| Machine Events tab, one timeline (LOOK388) | Columns When · What · Lasted · Why / Who. Lead line: "The newest 50 times of the last 30 days, and what was done on this machine:". Empty (a brand new machine): "Nothing has been recorded for this machine yet. It is new: its first events show here." Overview Uptime link: "See every time it took no jobs". |
+
+## Where jobs run (LOOK388)
+
+Settings tab of a machine page (owner D689). One source in the code (`BACKEND_WORDS` in `screens/runnermodel/words.ts`).
+
+| Where | Words |
+|---|---|
+| Section | Where jobs run |
+| Group titles | Linux jobs run in · Windows jobs run on · macOS jobs run on |
+| Choices | Docker: a fresh container for each job · Podman: a fresh container for each job · nerdctl: a fresh container for each job · WSL 2: where Docker runs on this PC · Hyper-V: a Windows VM, one kept ready · Tart: a macOS VM, one kept ready · This machine itself: kept Windows runners, cleaned between jobs · This machine itself: kept macOS runners, cleaned between jobs · This machine itself: a kept Linux runner (no container engine here) |
+| Help under a choice | Version {n}; or the plain reason it cannot be used (for example "Docker is not installed.") |
+| Needs you line | {names} is installed and works on this machine, but is not turned on. Tick it and press Save so this machine can run its jobs. Button: Tick {names} |
+| Overview line, issues | 1 issue needs a look · {n} issues need a look (links to the Issues tab) |
+| Issues tab, none | Nothing on {machine} needs a look. |

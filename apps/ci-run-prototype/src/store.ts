@@ -433,6 +433,63 @@ const INITIAL_AUDIT: readonly AuditEntry[] = [
     text: 'Windows build box reported a restart for Windows updates.',
     code: 'agent.report machine=winbuild reason=reboot kb=KB5048652 evt=evt_98b0',
   },
+  // LOOK388: every demo machine has something on its Events tab.
+  {
+    id: 'evt_9a10',
+    at: 'Today 06:50',
+    who: 'luis-mc',
+    kind: 'person',
+    text: 'luis-mc added 1 runner on Windows build box.',
+    code: 'runner.create machine=winbuild count=1 labels=windows+x64 actor=luis-mc evt=evt_9a10',
+  },
+  {
+    id: 'evt_9890',
+    at: 'Yesterday 19:20',
+    who: 'luis-mc',
+    kind: 'person',
+    text: 'luis-mc resumed Raspberry Pi 5.',
+    code: 'machine.resume machine=rpi5 actor=luis-mc evt=evt_9890',
+  },
+  {
+    id: 'evt_988e',
+    at: 'Yesterday 18:20',
+    who: 'luis-mc',
+    kind: 'person',
+    text: 'luis-mc paused Raspberry Pi 5 for an hour.',
+    code: 'machine.pause machine=rpi5 for=1h actor=luis-mc evt=evt_988e',
+  },
+  {
+    id: 'evt_9870',
+    at: 'Yesterday 11:05',
+    who: 'luis-mc',
+    kind: 'person',
+    text: 'luis-mc saved the settings of GameRoomPC (CI budget memory from 54 GB to 48 GB).',
+    code: 'machine.settings machine=gameroompc key=budget_memory old=54 new=48 actor=luis-mc evt=evt_9870',
+  },
+  {
+    id: 'evt_9860',
+    at: 'Yesterday 10:30',
+    who: 'luis-mc',
+    kind: 'person',
+    text: 'luis-mc restarted the crsp service on Linux server.',
+    code: 'machine.restart machine=linuxsrv actor=luis-mc evt=evt_9860',
+  },
+  {
+    id: 'evt_9850',
+    at: 'Yesterday 08:16',
+    who: 'crsp',
+    kind: 'machine',
+    text: 'crsp made 2 runners on Raspberry Pi 5 and registered them with GitHub.',
+    code: 'runner.create machine=rpi5 count=2 backend=host actor=system evt=evt_9850',
+  },
+  {
+    id: 'evt_9840',
+    at: 'Yesterday 08:15',
+    who: 'Raspberry Pi 5',
+    kind: 'machine',
+    text: 'Raspberry Pi 5 joined the pool.',
+    code: 'agent.join machine=rpi5 os=linux evt=evt_9840',
+  },
 ];
 
 // ---------------------------------------------------------------------------------------------------------------

@@ -37,6 +37,11 @@ export interface MachineJobsModel {
   docker: boolean;
   linux_containers: boolean;
   recycle: { jobs: number; days: number };
+  /**
+   * LOOK388 (D683): a Windows machine whose Linux containers run in WSL2 has a WSL memory cap in `.wslconfig`. `cap_gb` is
+   * missing when the file sets none; `spare_gb` is what the PC can spare for WSL after what it uses (`pc_uses_gb`).
+   */
+  wsl?: { cap_gb?: number; spare_gb: number; pc_uses_gb: number };
 }
 
 /** One line of the Review of Turn on (D90, D96). */

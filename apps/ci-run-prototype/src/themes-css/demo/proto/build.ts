@@ -27,6 +27,8 @@ import {
   runnerShort,
 } from '../../../data';
 import { isoOf } from './clock';
+import { DISK_FILLING } from './uptime';
+import { backendsOf } from './backends';
 import { flowOf } from './flow';
 
 export type Schemas = components['schemas'];
@@ -448,9 +450,6 @@ export function apiMachine(
         .slice(0, m.slots) // LOOK373: a machine never runs more jobs than it has slots ("19 of 6 in use" was untrue)
         .map(apiJob)
     : [];
-  const backends = [
-    ...new Set(m.runners.map((r) => BACKEND[r.backend] as Schemas['BackendName'])),
-  ];
   const off = st === 'offline';
   const draining = st === 'draining';
   return exact<Schemas['Machine']>({
@@ -472,24 +471,21 @@ export function apiMachine(
         ? { taking_jobs: false, reason: 'stopped' }
         : { taking_jobs: true },
     is_controller: m.id === 'gameroompc',
+    // LOOK388: what the controller says is wrong, the same fact the machine's health shows (uptime.ts), so every page counts it.
+    ...(m.id === DISK_FILLING.machine ? { problem: DISK_FILLING.problem } : {}),
     // LOOK372 (D650): a Windows machine with Docker in WSL2 runs Linux containers.
     ...(m.os === 'windows' && m.runners.some((r) => r.backend === 'container')
       ? { container_os: 'linux' as const }
       : {}),
-    backends: backends.map((b) => ({
-      name: b,
-      present: true,
-      usable: true,
-      allowed: true,
-      version: '1',
-    })),
+    // LOOK388: the places this machine's own system can run jobs (backends.ts), not a list made from its runners.
+    backends: backendsOf(m.id).backends,
     settings: {
       budget_memory_pct: memoryBudgetOf(m),
       budget_cpu_pct: cpuBudgetOf(m),
       job_slots: m.slots,
       light_slots: Math.max(1, Math.floor(m.slots / 3)),
       heavy_slots: Math.max(1, Math.floor(m.slots / 3)),
-      allowed_backends: backends,
+      allowed_backends: backendsOf(m.id).allowed,
       drain_timeout_minutes: 30,
       windows_symlink_right: m.os === 'windows',
     },

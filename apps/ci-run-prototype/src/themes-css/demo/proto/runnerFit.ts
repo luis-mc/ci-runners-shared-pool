@@ -4,7 +4,6 @@
 // Review switch (Add runners page): `?fit=room|tight|full|measuring|unknown` forces that case for every machine.
 import { MACHINES } from '../../../fleet';
 import type { Mock } from '../fixtures';
-import { keptAdded, res23 } from './world';
 
 type Q = URLSearchParams;
 interface Fit {
@@ -66,11 +65,7 @@ function compute(
   if (!m) return undefined;
   const need = NEED[size] ?? NEED.medium!;
   // Kept runners only: a Linux job in a fresh container holds nothing while it waits (D89).
-  const mine = res23()
-    ? keptAdded().includes(m.id)
-      ? 1
-      : 0
-    : m.runners.filter((r) => r.backend !== 'container').length;
+  const mine = m.runners.filter((r) => r.backend !== 'container').length;
   const capCpu = Math.round(((m.cores * m.cpuBudget) / 100) * 10) / 10;
   const hostMem = (m.memoryGb * m.memoryBudget) / 100;
   const viaDocker = m.os === 'windows' && os === 'linux';

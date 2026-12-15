@@ -2,7 +2,9 @@
 // 30 days, and why it took no job in each period. Shared parts only; the words are in content.md ("Machine uptime words").
 import {
   Button,
+  DateTime,
   Facts,
+  LinkButton,
   Failed,
   Loading,
   Section,
@@ -20,6 +22,9 @@ import {
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useLoad } from '../../api/hooks';
 import { useVersion } from '../../live/LiveProvider';
+import { machineTabPath } from '../crsp/common/paths';
+import { MACHINE_TAB_WORDS as W } from '../runnermodel/words';
+import type { ReactNode } from 'react';
 
 type Uptime = Schemas['MachineUptime'];
 type Window = Schemas['UptimeWindow'];
@@ -118,12 +123,12 @@ export function MachineUptimeSection({ machineId }: { machineId: string }) {
           action={<Button onPress={reload}>Try again</Button>}
         />
       ) : null}
-      {result.state !== 'loading' && result.data ? <Body up={result.data} /> : null}
+      {result.state !== 'loading' && result.data ? <Body up={result.data} machineId={machineId} /> : null}
     </Section>
   );
 }
 
-function Body({ up }: { up: Uptime }) {
+function Body({ up, machineId }: { up: Uptime; machineId: string }) {
   if (!up.watched) {
     return (
       <Text>
@@ -133,38 +138,6 @@ function Body({ up }: { up: Uptime }) {
     );
   }
   const notes = watchedNote(up.windows);
-  const columns: Column<Period>[] = [
-    {
-      id: 'since',
-      header: 'From',
-      cell: (p) => formatDateTime(p.started_at),
-      sort: (p) => p.started_at,
-    },
-    {
-      id: 'length',
-      header: 'Lasted',
-      cell: (p) =>
-        p.ended_at
-          ? formatDuration((Date.parse(p.ended_at) - Date.parse(p.started_at)) / 1000)
-          : 'Now',
-    },
-    {
-      id: 'state',
-      header: 'State',
-      cell: (p) =>
-        p.offline ? (
-          <Status kind="failed" word="Offline" />
-        ) : (
-          <Status kind="waiting" word="Online, took no jobs" />
-        ),
-    },
-    {
-      id: 'why',
-      header: 'Why',
-      cell: (p) => uptimeWhy(p.reason),
-      kind: 'grow',
-    },
-  ];
   return (
     <Stack>
       <Tiles windows={up.windows} />
@@ -172,19 +145,56 @@ function Body({ up }: { up: Uptime }) {
       {up.periods.length === 0 ? (
         <Text>This machine took jobs the whole time it was watched.</Text>
       ) : (
-        <>
-          <Text>
-            While a machine takes no jobs, new jobs go to the fallback runner when one is
-            set up. The newest 50 times of the last 30 days:
-          </Text>
-          <Table
-            caption="Times this machine took no jobs"
-            columns={columns}
-            rows={up.periods}
-            rowKey={(p) => p.started_at}
-          />
-        </>
+        <LinkButton to={machineTabPath(machineId, 'events')}>{W.uptimeSeeAll}</LinkButton>
       )}
     </Stack>
+  );
+}
+
+/** One line of the machine's timeline: a time it took no jobs, or an action recorded for it (LOOK388). */
+export interface TimelineRow {
+  key: string;
+  at: string;
+  what: ReactNode;
+  /** Blank for an action. */
+  lasted: string;
+  /** Why it took no jobs, or who did the action. */
+  why: string;
+}
+
+/** The times it took no jobs as timeline rows (the "Times this machine took no jobs" rows of the Uptime pane before LOOK388). */
+export function periodRows(periods: readonly Period[]): TimelineRow[] {
+  return periods.map((p) => ({
+    key: `p-${p.started_at}`,
+    at: p.started_at,
+    what: p.offline ? (
+      <Status kind="failed" word="Offline" />
+    ) : (
+      <Status kind="waiting" word="Online, took no jobs" />
+    ),
+    lasted: p.ended_at
+      ? formatDuration((Date.parse(p.ended_at) - Date.parse(p.started_at)) / 1000)
+      : 'Now',
+    why: uptimeWhy(p.reason),
+  }));
+}
+
+const TIMELINE_COLUMNS: Column<TimelineRow>[] = [
+  { id: 'at', header: W.eventsWhen, cell: (r) => <DateTime value={r.at} />, sort: (r) => r.at, line: 2 },
+  { id: 'what', header: W.eventsWhat, grow: 2, cell: (r) => r.what, line: 1, wrap: true },
+  { id: 'lasted', header: W.eventsLasted, cell: (r) => r.lasted },
+  { id: 'why', header: W.eventsWhy, kind: 'grow', cell: (r) => r.why },
+];
+
+/** The one table of a machine's timeline: When, What, Lasted, Why / Who. */
+export function TimelineTable({ caption, rows }: { caption: string; rows: readonly TimelineRow[] }) {
+  return (
+    <Table<TimelineRow>
+      caption={caption}
+      columns={TIMELINE_COLUMNS}
+      rows={[...rows]}
+      rowKey={(r) => r.key}
+      rowLabel={(r) => `${formatDateTime(r.at)} ${r.lasted}`}
+    />
   );
 }

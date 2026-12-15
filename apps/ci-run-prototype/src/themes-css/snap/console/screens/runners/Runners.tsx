@@ -207,6 +207,77 @@ const tabsOf = (issues: number): PageTab[] => [
   },
 ];
 
+// CRSP767 (prototype `runnerColumns`): the list is Status, Runner, Machine, System, Size. LOOK372 (D651): no Type
+// column: every runner listed is a kept runner (Linux jobs in fresh containers are no runners).
+// LOOK326, LOOK327 (owner): no Running, Jobs today, CPU or Memory column and no busy or idle; Setup is about managing the pool, not what runs. No press sits on a list row; the fixes sit on the rows of the Issues tab, the rest on the runner page.
+const RUNNER_LIST_COLUMNS: Column<Runner>[] = [
+  {
+    id: 'state',
+    header: 'Status',
+    cell: (r) => {
+      const st = runnerStatus(r);
+      return <Status kind={st.kind} word={st.word} />;
+    },
+    sort: (r) => r.state,
+    line: 1,
+  },
+  {
+    id: 'name',
+    header: 'Runner',
+    grow: 2,
+    cell: (r) => <TextLink to={runnerPath(r.id)}>{r.name}</TextLink>,
+    // A long name is cut in the phone row; the hover text reads it whole (UX-72).
+    title: (r) => r.name,
+    sort: (r) => r.name,
+    line: 1,
+  },
+  {
+    id: 'machine',
+    header: 'Machine',
+    grow: 1,
+    cell: (r) => <MachineLink id={r.machine_id} name={r.machine_name} />,
+    sort: (r) => r.machine_name,
+    line: 2,
+  },
+  {
+    id: 'system',
+    header: 'System',
+    cell: (r) => <Tag>{OS_WORD[r.os]}</Tag>,
+    sort: (r) => r.os,
+    secondary: true,
+  },
+  {
+    id: 'size',
+    header: 'Size',
+    cell: (r) => (r.size_class ? <Tag>{r.size_class}</Tag> : 'not set'),
+    sort: (r) => r.size_class ?? '',
+    secondary: true,
+  },
+];
+
+/**
+ * LOOK388 (owner D687, "layout should be the same"): the one runners table. The Setup > Runners list and the Runners tab of a
+ * machine page both draw it, so the columns and the look are the same; the tab passes only the runners of its machine.
+ */
+export function RunnerListTable({
+  rows,
+  caption = 'Every runner of the pool',
+}: {
+  rows: readonly Runner[];
+  caption?: string;
+}) {
+  return (
+    <Table
+      caption={caption}
+      columns={RUNNER_LIST_COLUMNS}
+      rows={[...rows]}
+      rowKey={(r) => r.id}
+      rowLabel={(r) => `${r.name} on ${r.machine_name}`}
+      fold="lines"
+    />
+  );
+}
+
 export function RunnersList() {
   const client = useClient();
   const navigate = useNavigate();
@@ -361,54 +432,6 @@ export function RunnersList() {
       setStartId(undefined);
     }
   });
-
-  // CRSP767 (prototype `runnerColumns`): the list is Status, Runner, Machine, System, Size. LOOK372 (D651): no Type
-  // column: every runner listed is a kept runner (Linux jobs in fresh containers are no runners).
-  // LOOK326, LOOK327 (owner): no Running, Jobs today, CPU or Memory column and no busy or idle; Setup is about managing the pool, not what runs. No press sits on a list row; the fixes sit on the rows of the Issues tab, the rest on the runner page.
-  const listColumns: Column<Runner>[] = [
-    {
-      id: 'state',
-      header: 'Status',
-      cell: (r) => {
-        const st = runnerStatus(r);
-        return <Status kind={st.kind} word={st.word} />;
-      },
-      sort: (r) => r.state,
-      line: 1,
-    },
-    {
-      id: 'name',
-      header: 'Runner',
-      grow: 2,
-      cell: (r) => <TextLink to={runnerPath(r.id)}>{r.name}</TextLink>,
-      // A long name is cut in the phone row; the hover text reads it whole (UX-72).
-      title: (r) => r.name,
-      sort: (r) => r.name,
-      line: 1,
-    },
-    {
-      id: 'machine',
-      header: 'Machine',
-      grow: 1,
-      cell: (r) => <MachineLink id={r.machine_id} name={r.machine_name} />,
-      sort: (r) => r.machine_name,
-      line: 2,
-    },
-    {
-      id: 'system',
-      header: 'System',
-      cell: (r) => <Tag>{OS_WORD[r.os]}</Tag>,
-      sort: (r) => r.os,
-      secondary: true,
-    },
-    {
-      id: 'size',
-      header: 'Size',
-      cell: (r) => (r.size_class ? <Tag>{r.size_class}</Tag> : 'not set'),
-      sort: (r) => r.size_class ?? '',
-      secondary: true,
-    },
-  ];
 
   // The Issues tab (prototype `ProblemsPane`): one row per runner with a setup problem, its fix on the row, the full
   // error under the row. UX-72 (4): one press per row, with the word of the work it does. A runner whose registration
@@ -632,14 +655,7 @@ export function RunnersList() {
                         Every state or Every machine to see all.
                       </Message>
                     ) : (
-                      <Table
-                        caption="Every runner of the pool"
-                        columns={listColumns}
-                        rows={shown}
-                        rowKey={(r) => r.id}
-                        rowLabel={(r) => `${r.name} on ${r.machine_name}`}
-                        fold="lines"
-                      />
+                      <RunnerListTable rows={shown} />
                     )}
                   </>
                 </ViewFrame>

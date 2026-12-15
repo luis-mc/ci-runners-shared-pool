@@ -1,13 +1,13 @@
 // LOOK368: the fake controller side of the runner model (RES23 D87 to D96). Linux jobs run in a fresh container each
 // time and need no runner objects; Windows and macOS jobs run on kept runners. The answers follow the machines of the
-// demo pool, or the small pool of `?world=res23` (world.ts).
+// one demo pool (`fleet.ts`; LOOK388 dropped the small pool of `?world=res23`).
 //
 // Paths (none is in the contract yet; the API asks are in the PORT-LEDGER LOOK368 section):
 //   GET  /api/v1/machines/{id}/jobs-model          systems, CI budget and basis, capacity used/reserved/free
 //   PUT  /api/v1/machines/{id}/linux-containers    D91 answer { on }
 //   GET  /api/v1/repositories/{id}/pool-review     D90 Review lines; PUT .../pool-review/choices keeps the ticks
 //   GET  /api/v1/settings/kept-runners, PUT        D94 warm pool, D95 recycle
-//   GET  /api/v1/join-codes/review-linux|review-windows|review-macos   a joined machine, so Add a machine opens on Done
+//   GET  /api/v1/join-codes/review-linux|review-windows|review-wsl|review-macos   a joined machine, so Add a machine opens on Done
 //   repository-plans (POST, apply, GET, stop)       Turn on with the Review's ticks as steps
 //   GET  /api/v1/jobs/{id}                          adds `wait_model` (Q13); review switch `?wait=no_system|no_label|
 //                                                   too_large|busy|offline|public_kept` forces it on any job
@@ -29,15 +29,7 @@ import {
 } from './build';
 import { apiRepository } from './repos';
 import { joinCodeOf } from './core';
-import {
-  WORLD_REPOS,
-  addKept,
-  keptAdded,
-  machineInWorld,
-  res23,
-  saveVar,
-  turnOn,
-} from './world';
+import { addKept, saveVar, turnOn } from './world';
 
 type Q = URLSearchParams;
 type P = Record<string, string>;
@@ -84,12 +76,16 @@ const OVER: Record<
   rpi5: { basis: 'measured', recommended: { cpus: 2, memory_gb: 4 }, kept: 'small' },
 };
 
+/** LOOK388 (D683): the WSL memory cap of each Windows machine whose Linux containers run in WSL2 (GameRoomPC). */
+const WSL: Record<string, { cap_gb?: number; spare_gb: number; pc_uses_gb: number }> = {
+  gameroompc: { cap_gb: 48, spare_gb: 37, pc_uses_gb: 26 },
+};
+
 const linuxContainers = new Map<string, boolean>();
 const hasDocker = (m: MachineDef) =>
   m.runners.some((r) => r.backend === 'container') || m.id === 'linuxsrv';
 
 function keptCount(m: MachineDef): number {
-  if (res23()) return keptAdded().includes(m.id) ? 1 : 0;
   return m.runners.filter((r) => r.backend !== 'container').length;
 }
 
@@ -120,12 +116,11 @@ function systemsOf(m: MachineDef) {
 
 function jobsModel(id: string) {
   const m = MACHINES.find((x) => x.id === id);
-  if (!m || !machineInWorld(id)) return undefined;
+  if (!m) return undefined;
   const over = OVER[id] ?? { basis: 'measured' as const };
   const { cpus, gb } = budgetOf(m);
   const { docker, out } = systemsOf(m);
-  // In the small pool a Windows machine had no kept runner before Apply, so the demo's old Windows jobs never ran there.
-  const running = res23() && m.os !== 'linux' ? 0 : (apiMachine(m, protoClock.t, true).slots_used ?? 0);
+  const running = apiMachine(m, protoClock.t, true).slots_used ?? 0;
   const kept = out.find((s) => s.how === 'kept')?.kept;
   const keptN = kept?.count ?? 0;
   const keptSize = SIZE[kept?.size ?? 'medium'];
@@ -157,6 +152,7 @@ function jobsModel(id: string) {
     docker,
     linux_containers: linuxContainers.get(id) ?? true,
     recycle: { jobs: kept_.recycle_jobs, days: kept_.recycle_days },
+    ...(m.os === 'windows' && docker && (WSL[id] ?? undefined) ? { wsl: WSL[id] } : {}),
   };
 }
 
@@ -196,9 +192,9 @@ const choices = new Map<number, Choices>();
 function reviewOf(id: number) {
   const full = repoOfId(id);
   if (!full) return undefined;
-  const visibility = res23() ? (WORLD_REPOS[full] ?? 'private') : 'private';
+  const visibility = full.endsWith('/lan-link') ? 'public' : 'private';
   const needs = NEEDS[full] ?? ANY;
-  const pool = MACHINES.filter((m) => machineInWorld(m.id));
+  const pool = [...MACHINES];
   const items: Item[] = [];
   const sum = (n: Partial<Record<SizeName, number>>) =>
     Object.values(n).reduce((a, b) => a + (b ?? 0), 0);
@@ -400,7 +396,7 @@ function waitOf(j: Schemas['JobDetail'], forced: string | null): Record<string, 
       break;
   }
   if (j.state !== 'queued' || !j.wait_reason) return undefined;
-  if (os !== 'linux' && !MACHINES.some((m) => machineInWorld(m.id) && m.os === os))
+  if (os !== 'linux' && !MACHINES.some((m) => m.os === os))
     return { id: 'no_system', system: os };
   if (j.wait_reason === 'no_runner_with_labels') {
     const plain = new Set(['self-hosted', 'linux', 'windows', 'macos', 'x64', 'arm64']);
@@ -480,7 +476,7 @@ export function installRunnerModel(mock: Mock): void {
       return kept_;
     })
     .on('GET', '/api/v1/settings/public-repositories', () => ({
-      enabled: res23(),
+      enabled: true,
       public_on_pool: 0,
     }))
     .on('GET', '/api/v1/join-codes/:id', (_c: unknown, p: P) => {
@@ -509,16 +505,29 @@ export function installRunnerModel(mock: Mock): void {
     .on('GET', '/api/v1/repositories/:id/needs', (_c: unknown, p: P) => {
       const full = repoOfId(Number(p.id));
       return {
-        repository_id: res23() ? Number(p.id) : 7,
-        full_name: res23() && full ? full : 'octo/app',
+        repository_id: Number(p.id),
+        full_name: full ?? 'octo/app',
         status: 'ready',
         scanned_at: '2026-11-14T09:00:00Z',
         items: [],
       };
     })
+    // LOOK388: the repository page's Rollout reads the trial; the demo pool has no trial running (mode off).
+    .on('GET', '/api/v1/repositories/:id/trial', (_c: unknown, p: P) => {
+      const side = { runs: 0, succeeded: 0, avg_wait_sec: 0, avg_run_sec: 0 };
+      return {
+        repository: repoOfId(Number(p.id)) ?? 'octo/app',
+        mode: 'off' as const,
+        variables: [],
+        total: 0,
+        hosted: side,
+        crsp: side,
+        jobs: [],
+      };
+    })
     .on('GET', '/api/v1/repositories/:id', (_c: unknown, p: P) => {
       const full = repoOfId(Number(p.id));
-      return res23() && full && full in WORLD_REPOS ? apiRepository(full) : repository();
+      return full ? apiRepository(full) : repository();
     })
     .on('POST', '/api/v1/repository-plans', (c: { body?: { changes?: { repository_id: number }[] } }) => {
       planSeq += 1;

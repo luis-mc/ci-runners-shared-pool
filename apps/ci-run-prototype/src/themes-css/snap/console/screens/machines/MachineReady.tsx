@@ -1,6 +1,7 @@
 // The way into "Get this machine ready" from the machine's own page (CRSP711, DEP13). When a backend the machine's
 // runners need, or any backend that runs Linux, is missing, not running or not usable, a Needs you note says what
 // and its button opens the wizard; Continue leads back here. Nothing is shown when all is usable.
+import { BACKEND_WORDS as MODEL_BACKEND_WORDS } from '../runnermodel/words';
 import { useClient, unwrap, type Schemas } from '../../api/api';
 import { useLoad } from '../../api/hooks';
 import { ReadyDoor } from '../dependencies/ReadyDoor';
@@ -11,17 +12,6 @@ type Runner = Pick<Schemas['Runner'], 'backend' | 'os' | 'kind'>;
 
 /** The backends that run Linux jobs in a container or a distro. */
 const LINUX_BACKENDS: readonly string[] = ['docker', 'podman', 'nerdctl', 'wsl2'];
-
-const BACKEND_WORDS: Record<string, string> = {
-  docker: 'Docker',
-  podman: 'Podman',
-  nerdctl: 'nerdctl',
-  wsl2: 'WSL2',
-  hyperv: 'Hyper-V',
-  kvm: 'KVM',
-  tart: 'Tart',
-  firecracker: 'Firecracker',
-};
 
 export interface ReadyNeed {
   words: string;
@@ -66,7 +56,7 @@ export function readyNeed(
   const parts = [...names]
     .sort((a, b) => order(a) - order(b))
     .map((n) => {
-      const word = BACKEND_WORDS[n] ?? n;
+      const word = MODEL_BACKEND_WORDS.word[n] ?? n;
       return state(n)?.present === true ? `${word} is not running` : `${word} is missing`;
     });
   return {

@@ -313,16 +313,67 @@ export function modelWait(w: ModelWait): {
 }
 
 /**
+ * LOOK388 (owner D689): where a machine's jobs run, by job system. They go in content.md, "Where jobs run".
+ * KVM and Firecracker are not here: under the runner model Linux jobs run in fresh containers (D87), so they are no place jobs run.
+ */
+export const BACKEND_WORDS = {
+  section: 'Where jobs run',
+  linuxTitle: 'Linux jobs run in',
+  windowsTitle: 'Windows jobs run on',
+  macosTitle: 'macOS jobs run on',
+  notUsable: 'Not usable on this machine.',
+  word: {
+    docker: 'Docker',
+    podman: 'Podman',
+    nerdctl: 'nerdctl',
+    wsl2: 'WSL 2',
+    hyperv: 'Hyper-V',
+    tart: 'Tart',
+    persistent: 'This machine itself',
+    kvm: 'KVM',
+    firecracker: 'Firecracker',
+  } as Record<string, string>,
+  /** The words of one choice: the place, and what it does for that system. */
+  place: (name: string, group: 'linux' | 'windows' | 'macos'): string => {
+    switch (name) {
+      case 'docker':
+        return group === 'linux' ? 'Docker: a fresh container for each job' : 'Docker';
+      case 'podman':
+        return 'Podman: a fresh container for each job';
+      case 'nerdctl':
+        return 'nerdctl: a fresh container for each job';
+      case 'wsl2':
+        return 'WSL 2: where Docker runs on this PC';
+      case 'hyperv':
+        return 'Hyper-V: a Windows VM, one kept ready';
+      case 'tart':
+        return 'Tart: a macOS VM, one kept ready';
+      default:
+        return group === 'linux'
+          ? 'This machine itself: a kept Linux runner (no container engine here)'
+          : `This machine itself: kept ${group === 'windows' ? 'Windows' : 'macOS'} runners, cleaned between jobs`;
+    }
+  },
+  tick: (names: string[]) => `Tick ${names.join(', ')}`,
+  unticked: (names: string[]) =>
+    `${names.join(', ')} ${names.length === 1 ? 'is' : 'are'} installed and works on this machine, but is not turned on. Tick it and press Save so this machine can run its jobs.`,
+} as const;
+
+/**
  * LOOK385 (owner D680): the words of the machine page tabs. They go in content.md, "Machine page tab words".
  * Overview shows, Runners lists the kept runners, Settings and Disks hold the fields (each saves its own), Events is the log.
  */
 export const MACHINE_TAB_WORDS = {
   label: 'Machine sections',
   overview: 'Overview',
+  issues: 'Issues',
   runners: 'Runners',
   settings: 'Settings',
   disks: 'Disks',
   events: 'Events',
+  actions: 'Actions',
+  issuesEmpty: (name: string) => `Nothing on ${name} needs a look.`,
+  issuesLine: (n: number) => (n === 1 ? '1 issue needs a look' : `${n} issues need a look`),
   noRunnersTitle: 'This machine keeps no runners',
   noRunnersLinux:
     'Linux jobs run here in a fresh container each, so they need no runners.',
@@ -330,9 +381,15 @@ export const MACHINE_TAB_WORDS = {
     `${system} jobs run on kept runners. Add them with Add runners.`,
   addRunners: 'Add runners',
   eventsTitle: 'Events on this machine',
-  eventsEmpty: 'Nothing has been recorded for this machine yet.',
+  eventsEmpty:
+    'Nothing has been recorded for this machine yet. It is new: its first events show here.',
   eventsWhen: 'When',
   eventsWhat: 'What',
+  eventsLasted: 'Lasted',
+  eventsWhy: 'Why / Who',
+  eventsNote: 'The newest 50 times of the last 30 days, and what was done on this machine:',
+  uptimeSeeAll: 'See every time it took no jobs',
   eventsCaption: (name: string) => `Events on ${name}`,
   diskSpaceTitle: 'Disk space',
+  wslTitle: 'WSL memory cap',
 } as const;

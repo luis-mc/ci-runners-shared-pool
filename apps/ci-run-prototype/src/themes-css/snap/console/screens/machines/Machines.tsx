@@ -68,8 +68,9 @@ import { MachineDockerDiskSection } from './MachineDockerDisk';
 import { CAPS, HOOK_WAIT_MAX, PauseControls } from './MachineLimits';
 import { MachineRunners } from '../runners/MachineRunners';
 import { MachineReady } from './MachineReady';
+import { MachineBackends } from './MachineBackends';
 import { PolicyStatus, takingState } from './MachinePolicy';
-import { cpuWord } from './PoolSize';
+import { WslAdviceBlock, cpuWord, wslAdviceOf } from './PoolSize';
 import { modelGet, type MachineJobsModel } from '../runnermodel/api';
 import { jobsModelPath } from '../runnermodel/MachineJobsPane';
 import { MACHINE_TAB_WORDS, MODEL_WORDS } from '../runnermodel/words';
@@ -501,6 +502,18 @@ export function MachineBody({
   const [saved, setSaved] = useState<Scope | false>(false);
   const [scope, setScope] = useState<Scope>('settings');
   const hint = useBudgetHint(m);
+  // LOOK388 (D683): the WSL memory cap advice sits under the CI budget, for a Windows machine whose containers run in WSL2 only.
+  // The cap to set follows the memory of the CI budget, and never more than the PC can spare.
+  const wslAdvice = hint.wsl
+    ? wslAdviceOf(
+        {
+          capGib: hint.wsl.cap_gb,
+          aboveSpare: (hint.wsl.cap_gb ?? 0) > hint.wsl.spare_gb,
+          pcUsesGib: hint.wsl.pc_uses_gb,
+        },
+        Math.min(gbB, hint.wsl.spare_gb),
+      )
+    : undefined;
   const floorChange = !floorOff && floor !== floorSaved ? 1 : 0;
   const settingsChanges =
     (gbB !== savedUnits.gb ? 1 : 0) +
@@ -606,7 +619,6 @@ export function MachineBody({
     }
   });
 
-  const untickedUsable = m.backends.filter((b) => b.usable && !allowed.includes(b.name));
   const f = m.facts;
   const notices = (
     <>
@@ -654,7 +666,7 @@ export function MachineBody({
   );
   const runnersSection = (
     <>
-      <MachineRunners m={m} flat={flat} />
+      <MachineRunners m={m} />
     </>
   );
   const actionsSection = (
@@ -809,6 +821,14 @@ export function MachineBody({
                 onChange={setHook}
               />
             </FieldGrid>
+            {wslAdvice ? (
+              <Stack gap="tight">
+                <Text>
+                  <b>{MACHINE_TAB_WORDS.wslTitle}</b>
+                </Text>
+                <WslAdviceBlock advice={wslAdvice} />
+              </Stack>
+            ) : null}
             <ChoiceField
               label="CPU cap while someone uses the computer"
               help={
@@ -827,51 +847,15 @@ export function MachineBody({
               onChange={(v) => setCap(Number(v))}
             />
             {flat ? null : floorNote}
-            {m.backends.length > 0 ? (
-              <Stack gap="tight">
-                <Text>
-                  <b>Jobs may run in</b>
-                </Text>
-                {untickedUsable.length > 0 ? (
-                  <Message
-                    tone="needs-you"
-                    action={
-                      <Button
-                        onPress={() =>
-                          setAllowed((a) => [...a, ...untickedUsable.map((b) => b.name)])
-                        }
-                      >
-                        {`Tick ${untickedUsable.map((b) => b.name).join(', ')}`}
-                      </Button>
-                    }
-                  >
-                    {`${untickedUsable.map((b) => b.name).join(', ')} ${untickedUsable.length === 1 ? 'is' : 'are'} installed and works on this machine, but is not turned on. Tick it and press Save so this machine can run its jobs.`}
-                  </Message>
-                ) : null}
-                {m.backends.map((b) => (
-                  <CheckRow
-                    key={b.name}
-                    label={BACKEND_WORD[b.name] ?? b.name}
-                    checked={allowed.includes(b.name)}
-                    changed={
-                      allowed.includes(b.name) !==
-                      m.settings.allowed_backends.includes(b.name)
-                    }
-                    onChange={(c) =>
-                      setAllowed((a) =>
-                        c ? [...a, b.name] : a.filter((x) => x !== b.name),
-                      )
-                    }
-                    help={b.usable ? (b.version ?? '') : ''}
-                    {...(!admin || !b.usable
-                      ? { disabledReason: !admin ? why : (b.reason ?? 'Not usable here.') }
-                      : {})}
-                  />
-                ))}
-              </Stack>
-            ) : null}
           </Stack>
         </Section>
+        <MachineBackends
+          m={m}
+          allowed={allowed}
+          onChange={setAllowed}
+          admin={admin}
+          why={why}
+        />
       </Stack>
     </form>
   );
@@ -1079,15 +1063,6 @@ const MODE_HELP: Record<string, string> = {
   paused: 'Takes no new job. The jobs that run finish.',
 };
 
-/** LOOK372 (D651): where jobs run on the machine, in plain words (the backend name is the controller's). */
-const BACKEND_WORD: Record<string, string> = {
-  docker: 'Docker: fresh containers for Linux jobs',
-  podman: 'Podman: fresh containers for Linux jobs',
-  nerdctl: 'nerdctl: fresh containers for Linux jobs',
-  persistent: 'The machine itself: kept runners',
-  tart: 'Tart VMs: kept macOS runners',
-};
-
 const withHint = (help: string, hint: string | undefined) =>
   hint ? `${help} ${hint}` : help;
 
@@ -1095,22 +1070,32 @@ const withHint = (help: string, hint: string | undefined) =>
  * LOOK372 (D646): the hint on the CI budget fields is the machine's own recommendation, in CPUs and GB, the same one the
  * Jobs on this machine pane shows (measured, or still measuring).
  */
-function useBudgetHint(m: Machine): { memory?: string; cpu?: string } {
+function useBudgetHint(m: Machine): {
+  memory?: string;
+  cpu?: string;
+  wsl?: NonNullable<MachineJobsModel['wsl']>;
+} {
   const client = useClient();
-  const [hint, setHint] = useState<{ memory?: string; cpu?: string }>({});
+  const [hint, setHint] = useState<{
+    memory?: string;
+    cpu?: string;
+    wsl?: NonNullable<MachineJobsModel['wsl']>;
+  }>({});
   useEffect(() => {
     let on = true;
     void modelGet<MachineJobsModel>(client, jobsModelPath(m.id))
       .then((j) => {
         if (!on) return;
         const r = j.budget.recommended;
+        const wsl = j.wsl ? { wsl: j.wsl } : {};
         if (j.budget.basis === 'measured' && r)
           setHint({
             memory: BUDGET_WORDS.recommended(`${r.memory_gb} GB`),
             cpu: BUDGET_WORDS.recommended(cpuWord(r.cpus)),
+            ...wsl,
           });
         else
-          setHint({ cpu: MODEL_WORDS.budgetMeasuring(j.budget.hours_left ?? 24) });
+          setHint({ cpu: MODEL_WORDS.budgetMeasuring(j.budget.hours_left ?? 24), ...wsl });
       })
       .catch(() => undefined);
     return () => {
