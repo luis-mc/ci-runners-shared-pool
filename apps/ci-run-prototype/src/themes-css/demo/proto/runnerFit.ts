@@ -1,23 +1,25 @@
 // LOOK365: the fake controller side of GET /api/v1/machines/{machineId}/runner-fit (CRSP812). The answer follows the
-// machine's own numbers: what its budget allows, what its runners already hold, what one more runner of the size needs.
+// machine's own numbers: its whole CI budget and the Largest job asked for (LOOK394: nothing is reserved per runner).
 //
-// Review switch (Add runners page): `?fit=room|tight|full|measuring|unknown` forces that case for every machine.
+// Review switch: `?fit=tight|full|measuring|unknown` forces that case for every machine.
 import { MACHINES, type MachineDef } from '../../../fleet';
 import { hardwareOf } from './added';
 import type { Mock } from '../fixtures';
+import { limitOf } from './runnerLimits';
 
 type Q = URLSearchParams;
+// LOOK394 (D718, D720): one CI budget per machine is shared by all its jobs; a kept runner reserves nothing. Its size is the
+// Largest job one of its jobs may be, so the only refusal left is a Largest job above the whole budget.
 interface Fit {
+  /** The Largest job asked for. */
   need: { cpus: number; memory_gib: number; disk_gib?: number };
-  held: {
-    size: string;
-    count: number;
-    reserved_cpus: number;
-    reserved_memory_gib: number;
-  }[];
+  /** The whole CI budget of the machine, for the system asked for. */
   capacity_cpus: number;
   capacity_memory_gib: number;
-  fits_more: number;
+  /** The Largest job is not above the whole budget. */
+  size_fits: boolean;
+  /** Jobs of this system that may run at once on the machine (its limit). */
+  at_once: number;
   recommended: {
     count: number;
     reason: string;
@@ -25,8 +27,6 @@ interface Fit {
   };
   basis: 'measured' | 'measuring' | 'unknown';
   known: boolean;
-  short?: 'memory' | 'cpu' | 'both' | 'docker';
-  frees?: ('smaller_size' | 'remove_runner' | 'larger_budget')[];
 }
 
 /**
@@ -43,15 +43,15 @@ const BUSIEST: Record<string, number> = { linux: 3, windows: 2, macos: 1 };
 /** The memory the Docker VM of a Windows host holds for Linux runners. */
 const DOCKER_VM_GIB = 32;
 
-const recommend = (room: number, busiest: number | undefined): Fit['recommended'] =>
+const recommend = (cap: number, busiest: number | undefined): Fit['recommended'] =>
   busiest === undefined
     ? {
-        count: Math.min(room, 2),
+        count: Math.min(cap, 2),
         reason: 'no job history yet',
         reason_code: 'no_history',
       }
     : {
-        count: room >= 1 ? Math.min(room, Math.max(1, busiest)) : 0,
+        count: Math.min(cap, Math.max(1, busiest)),
         reason: `up to ${busiest} jobs waited or ran at once in the last 7 days`,
         reason_code: 'busiest_week',
       };
@@ -66,79 +66,42 @@ function compute(
 ): Fit | undefined {
   const m = MACHINES.find((x) => x.id === id);
   if (!m) return undefined;
-  return computeFor(m, os, size, forced);
+  return computeFor(m, os, size, forced, limitOf(id, os as 'windows' | 'macos' | 'linux'));
 }
 
-function computeFor(m: Host, os: string, size: string, forced: string | null): Fit {
+function computeFor(m: Host, os: string, size: string, forced: string | null, atOnce: number): Fit {
   const need = NEED[size] ?? NEED.medium!;
-  // Kept runners only: a Linux job in a fresh container holds nothing while it waits (D89).
-  const mine = m.runners.filter((r) => r.backend !== 'container').length;
-  const capCpu = Math.round(((m.cores * m.cpuBudget) / 100) * 10) / 10;
+  const capCpu = Math.round((m.cores * m.cpuBudget) / 100);
   const hostMem = (m.memoryGb * m.memoryBudget) / 100;
   const viaDocker = m.os === 'windows' && os === 'linux';
   const capMem =
-    Math.round((viaDocker ? Math.min(hostMem, DOCKER_VM_GIB) : hostMem) * 10) / 10;
-  const heldCpu = mine * need.cpus;
-  const heldMem = mine * need.memory_gib;
-  const byCpu = Math.floor((capCpu - heldCpu) / need.cpus + 1e-9);
-  const byMem = Math.floor((capMem - heldMem) / need.memory_gib + 1e-9);
-  let fits = Math.max(0, Math.min(byCpu, byMem));
+    Math.round(viaDocker ? Math.min(hostMem, DOCKER_VM_GIB) : hostMem);
+  let sizeFits = need.cpus <= capCpu && need.memory_gib <= capMem;
   let basis: Fit['basis'] = 'measured';
   let known = true;
   let busiest: number | undefined = BUSIEST[os] ?? 2;
-  let short: Fit['short'];
-  const base = {
-    need: { cpus: need.cpus, memory_gib: need.memory_gib, disk_gib: need.disk_gib },
-    held: [
-      {
-        size,
-        count: mine,
-        reserved_cpus: heldCpu,
-        reserved_memory_gib: heldMem,
-      },
-    ],
-    capacity_cpus: capCpu,
-    capacity_memory_gib: capMem,
-  };
-  if (forced === 'room') fits = 6;
-  else if (forced === 'tight') {
-    fits = 2;
-    busiest = 4;
-  } else if (forced === 'full') fits = 0;
+  if (forced === 'tight') busiest = 4;
+  else if (forced === 'full') sizeFits = false;
   else if (forced === 'measuring') {
-    fits = 4;
     basis = 'measuring';
     busiest = undefined;
   } else if (forced === 'unknown') {
-    fits = 0;
     basis = 'unknown';
     known = false;
     busiest = undefined;
   }
-  if (known && fits === 0)
-    short =
-      forced === 'full'
-        ? 'memory'
-        : byMem <= byCpu
-          ? viaDocker
-            ? 'docker'
-            : 'memory'
-          : 'cpu';
   return {
-    ...base,
-    fits_more: fits,
+    need: { cpus: need.cpus, memory_gib: need.memory_gib, disk_gib: need.disk_gib },
+    capacity_cpus: capCpu,
+    capacity_memory_gib: capMem,
+    size_fits: sizeFits,
+    at_once: atOnce,
     recommended: known
-      ? recommend(fits, busiest)
+      ? recommend(atOnce, busiest)
       : { count: 1, reason: 'no job history yet', reason_code: 'no_history' },
     basis,
     known,
-    ...(short
-      ? {
-          short,
-          frees: ['smaller_size', 'remove_runner', 'larger_budget'] as Fit['frees'],
-        }
-      : {}),
-  } as Fit;
+  };
 }
 
 /** LOOK393 (D712): the room a machine that has not joined yet is likely to have, from what the scan saw; only an estimate. */
@@ -152,8 +115,8 @@ export function estimateFor(name: string, os: string, size: string): Fit {
     memoryBudget: 85,
     runners: [],
   };
-  const f = computeFor(host, os, size, null);
-  return { ...f, basis: 'measuring', recommended: recommend(f.fits_more, undefined) };
+  const f = computeFor(host, os, size, null, 2);
+  return { ...f, basis: 'measuring', recommended: recommend(f.at_once, undefined) };
 }
 
 export function installRunnerFit(mock: Mock): void {

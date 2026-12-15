@@ -49,6 +49,7 @@ import {
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad, useQuestion } from '../../api/hooks';
 import { useMachines } from '../../api/machines';
+import { SYSTEM_WORD, type System } from '../runnermodel/words';
 import { useSession } from '../../auth/session';
 import { useVersion } from '../../live/LiveProvider';
 import { Ask, Load } from '../common';
@@ -72,7 +73,7 @@ import { MachineBackends } from './MachineBackends';
 import { PolicyStatus, takingState } from './MachinePolicy';
 import { WslAdviceBlock, cpuWord, wslAdviceOf } from './PoolSize';
 import { modelGet, type MachineJobsModel } from '../runnermodel/api';
-import { jobsModelPath } from '../runnermodel/MachineJobsPane';
+import { jobsModelPath, limitSystemsOf, useJobsModel } from '../runnermodel/MachineJobsPane';
 import { MACHINE_TAB_WORDS, MODEL_WORDS } from '../runnermodel/words';
 import { RecoverySection } from './Recovery';
 
@@ -472,7 +473,15 @@ export function MachineBody({
   const savedUnits = budgetInUnits(m);
   const [gbB, setGbB] = useState(savedUnits.gb);
   const [cpuB, setCpuB] = useState(savedUnits.cpus);
-  const [slots, setSlots] = useState(m.settings.job_slots);
+  // LOOK394 (D721): the most jobs of each system at once, read from the jobs model; the person's edits are kept here.
+  const jobsModel = useJobsModel(m.id);
+  const savedLimits = jobsModel.result.state === 'ready' ? jobsModel.result.data : undefined;
+  const limitSystems = savedLimits ? limitSystemsOf(savedLimits) : [];
+  const [limitEdit, setLimitEdit] = useState<Partial<Record<System, number>>>({});
+  const limitNow = (os: System) => limitEdit[os] ?? savedLimits?.limits[os] ?? 1;
+  const limitChanged = (os: System) => limitNow(os) !== (savedLimits?.limits[os] ?? limitNow(os));
+  const limitChanges = limitSystems.filter(limitChanged).length;
+  const limitsWsl = Boolean(savedLimits?.wsl) && limitSystems.includes('windows');
   const [drain, setDrain] = useState(m.settings.drain_timeout_minutes);
   const [allowed, setAllowed] = useState<string[]>(m.settings.allowed_backends);
   // The floor in force: the console value, else what the agent started with (runners R5.83, OPS86).
@@ -518,7 +527,7 @@ export function MachineBody({
   const settingsChanges =
     (gbB !== savedUnits.gb ? 1 : 0) +
     (cpuB !== savedUnits.cpus ? 1 : 0) +
-    (slots !== m.settings.job_slots ? 1 : 0) +
+    limitChanges +
     (drain !== m.settings.drain_timeout_minutes ? 1 : 0) +
     (flat ? 0 : floorChange) +
     (allowed.slice().sort().join() !== m.settings.allowed_backends.slice().sort().join()
@@ -535,7 +544,9 @@ export function MachineBody({
       budget_memory_pct:
         gbB !== savedUnits.gb ? shareOf(gbB, total.gb) : m.settings.budget_memory_pct,
       budget_cpu_pct: cpuB !== savedUnits.cpus ? shareOf(cpuB, total.cpus) : m.settings.budget_cpu_pct,
-      job_slots: slots,
+      ...(limitChanges > 0
+        ? { job_limits: Object.fromEntries(limitSystems.map((os) => [os, limitNow(os)])) }
+        : {}),
       drain_timeout_minutes: drain,
       allowed_backends: allowed as Schemas['BackendName'][],
       // Sent only when changed: saving other fields must not pin the value of the start.
@@ -548,7 +559,7 @@ export function MachineBody({
         ? { cpu_cap_pct: cap as Schemas['CpuCapPct'] }
         : {}),
     }),
-    [flat, gbB, cpuB, savedUnits.gb, savedUnits.cpus, total.gb, total.cpus, m.settings.budget_memory_pct, m.settings.budget_cpu_pct, slots, drain, allowed, floor, floorOff, floorSaved, mode, modeSaved, battery, batterySaved, hook, hookSaved, cap, capSaved, capUnsupported],
+    [flat, gbB, cpuB, savedUnits.gb, savedUnits.cpus, total.gb, total.cpus, m.settings.budget_memory_pct, m.settings.budget_cpu_pct, limitEdit, savedLimits, drain, allowed, floor, floorOff, floorSaved, mode, modeSaved, battery, batterySaved, hook, hookSaved, cap, capSaved, capUnsupported],
   );
 
   const diskBody = useMemo(
@@ -566,6 +577,7 @@ export function MachineBody({
       ),
     () => {
       setSaved(scope);
+      jobsModel.reload();
       onChanged();
     },
   );
@@ -577,7 +589,12 @@ export function MachineBody({
         problems.push(BUDGET_WORDS.memory.range(total.gb));
       if (cpuB < 1 || cpuB > total.cpus)
         problems.push(BUDGET_WORDS.cpu.range(total.cpus));
-      if (slots < 1) problems.push(`${BUDGET_WORDS.slots.label} must be at least 1.`);
+      // D718: a limit above the whole CI budget could never be reached (a job needs at least 1 CPU), so it is refused with why.
+      for (const os of limitSystems) {
+        const name = BUDGET_WORDS.limit.label(SYSTEM_WORD[os], os === 'linux' && limitsWsl);
+        if (limitNow(os) < 1) problems.push(MODEL_WORDS.limitMin(name));
+        else if (limitNow(os) > cpuB) problems.push(MODEL_WORDS.limitAbove(name, limitNow(os), cpuB));
+      }
       if (hook < 1 || hook > HOOK_WAIT_MAX)
         problems.push(
           `${BUDGET_WORDS.gate.label} must be from 1 to ${HOOK_WAIT_MAX} minutes.`,
@@ -600,6 +617,7 @@ export function MachineBody({
         }),
       );
       setSaved(which);
+      jobsModel.reload();
       onChanged();
     } catch (e) {
       if (
@@ -784,15 +802,18 @@ export function MachineBody({
                 changed={gbB !== savedUnits.gb}
                 onChange={setGbB}
               />
-              <NumberField
-                label={BUDGET_WORDS.slots.label}
-                help={BUDGET_WORDS.slots.help}
-                value={slots}
-                min={1}
-                max={64}
-                changed={slots !== m.settings.job_slots}
-                onChange={setSlots}
-              />
+              {limitSystems.map((os) => (
+                <NumberField
+                  key={os}
+                  label={BUDGET_WORDS.limit.label(SYSTEM_WORD[os], os === 'linux' && limitsWsl)}
+                  help={BUDGET_WORDS.limit.help(SYSTEM_WORD[os])}
+                  value={limitNow(os)}
+                  min={1}
+                  max={64}
+                  changed={limitChanged(os)}
+                  onChange={(n) => setLimitEdit((cur) => ({ ...cur, [os]: n }))}
+                />
+              ))}
               <NumberField
                 label="Time to finish running jobs"
                 help="How long running jobs may take to finish when new jobs are stopped. crsp never cuts a job."
@@ -887,7 +908,7 @@ export function MachineBody({
         if (which === 'settings') {
           setGbB(savedUnits.gb);
           setCpuB(savedUnits.cpus);
-          setSlots(m.settings.job_slots);
+          setLimitEdit({});
           setDrain(m.settings.drain_timeout_minutes);
           setAllowed(m.settings.allowed_backends);
           setMode(modeSaved);

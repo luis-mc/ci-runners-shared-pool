@@ -1,15 +1,15 @@
-// LOOK368 (D87, D88, D89, D92, D95): the machine page's "Jobs on this machine" pane. One plain line per system it runs
-// (Linux: a fresh container each time; Windows and macOS: a kept runner, cleaned between jobs), the CI budget in plain
-// numbers with its basis (measured or measuring), the job slots, capacity used / reserved / free now, and what kept
-// runners hold while idle. Shared parts only (StatusRow, FactGrid, MeterRow); words from words.ts.
+// LOOK368 (D87, D88, D89, D92, D95), LOOK394 (D718, D721): the machine page's "Jobs on this machine" pane. One plain line per system
+// it runs (Linux: a fresh container each time; Windows and macOS: a kept runner, cleaned between jobs), the one CI budget in plain
+// numbers with its basis, one live use bar coloured by what runs now (Windows or macOS jobs, Linux jobs, free), one line per system
+// with its limit at once, and the jobs that wait for room. Nothing is reserved. Shared parts only (StatusRow, FactGrid, StateStrip).
 import {
   FactGrid,
   LinkButton,
-  MeterRow,
   Pane,
   Stack,
   Status,
   StatusRow,
+  StateStrip,
   StatusRows,
   Text,
 } from '@snap/ui';
@@ -52,7 +52,7 @@ export function SystemRows({ m }: { m: MachineJobsModel }) {
             title={s.no_docker ? HOW_LINE_NO_DOCKER : HOW_LINE[s.os]}
             detail={
               s.how === 'container'
-                ? MODEL_WORDS.linuxUpTo(m.slots)
+                ? undefined
                 : none
                   ? MODEL_WORDS.noKeptYet(s.os)
                   : `${MODEL_WORDS.keptCount(s.kept?.count ?? 0, s.kept?.size ?? 'medium')}. ${MODEL_WORDS.recycleLine(m.recycle.jobs, m.recycle.days)}`
@@ -71,7 +71,7 @@ export function SystemRows({ m }: { m: MachineJobsModel }) {
   );
 }
 
-/** The budget facts: "Use up to N CPUs and M GB for CI", its basis and recommendation, and the job slots. */
+/** The budget facts: "Jobs may use N of M CPUs and G of T GB", its basis and recommendation. */
 export function budgetFacts(m: MachineJobsModel) {
   const b = m.budget;
   return [
@@ -97,7 +97,61 @@ export function budgetFacts(m: MachineJobsModel) {
         />
       ),
     },
-    { name: MODEL_WORDS.slotsName, value: MODEL_WORDS.slots(m.slots) },
+  ];
+}
+
+/** Whether Linux jobs run in WSL 2 on this machine (a Windows host), for the line "Linux jobs (WSL 2)". */
+const inWsl = (m: MachineJobsModel) => m.systems.some((s) => s.os === 'windows') && Boolean(m.wsl);
+
+/** D721: the live use of the one budget, by what runs now (Windows or macOS jobs, Linux jobs, free). */
+export function BudgetUse({ m }: { m: MachineJobsModel }) {
+  const b = m.budget;
+  const kept = (['windows', 'macos'] as const).filter((os) => m.now[os]);
+  const parts = [
+    ...kept.map((os) => ({
+      key: os,
+      kind: 'running' as const,
+      word: MODEL_WORDS.useWord(os),
+      count: m.now[os]?.cpus ?? 0,
+    })),
+    ...(m.now.linux
+      ? [{ key: 'linux', kind: 'info' as const, word: MODEL_WORDS.useWord('linux'), count: m.now.linux.cpus }]
+      : []),
+    { key: 'free', kind: 'off' as const, word: MODEL_WORDS.useFree, count: m.capacity.cpus.free },
+  ].filter((x) => x.count > 0);
+  return (
+    <Stack gap="tight">
+      <Text>
+        {MODEL_WORDS.useLabel(m.capacity.cpus.used, b.cpus, b.memory_gb, m.capacity.memory_gb.used)}
+      </Text>
+      <StateStrip items={parts} label={MODEL_WORDS.useTitle} />
+    </Stack>
+  );
+}
+
+/** The systems a machine has a limit for, Windows or macOS before Linux (the order of the bar). */
+export const limitSystemsOf = (m: MachineJobsModel) =>
+  m.systems
+    .map((s) => s.os)
+    .filter((os, i, all) => all.indexOf(os) === i)
+    .sort((a, b) => Number(a === 'linux') - Number(b === 'linux'));
+
+/** D721: one line per system with its limit at once, and the jobs that do not fit now. */
+export function limitFacts(m: MachineJobsModel) {
+  const wsl = inWsl(m);
+  const lines = limitSystemsOf(m).map((os) => ({
+    name: MODEL_WORDS.atOnceName(os, wsl),
+    value: MODEL_WORDS.atOnce(m.limits[os] ?? 0),
+  }));
+  return [
+    ...lines,
+    {
+      name: MODEL_WORDS.waitingName,
+      value:
+        m.waiting.length === 0
+          ? MODEL_WORDS.waitingNone
+          : m.waiting.map((w) => MODEL_WORDS.waitingLine(w.jobs, w.os, w.cpus)).join('; '),
+    },
   ];
 }
 
@@ -106,53 +160,15 @@ export function MachineJobsPane({ machineId }: { machineId: string }) {
   return (
     <Pane title={MODEL_WORDS.paneTitle}>
       <Load result={result} what="how this machine runs jobs" reload={reload}>
-        {(m) => {
-          const c = m.capacity;
-          return (
-            <Stack>
-              <SystemRows m={m} />
-              <FactGrid
-                items={[
-                  ...budgetFacts(m),
-                  {
-                    name: MODEL_WORDS.reservedIdleName,
-                    value: MODEL_WORDS.reservedIdle(
-                      m.reserved_idle.cpus,
-                      m.reserved_idle.memory_gb,
-                    ),
-                  },
-                ]}
-              />
-              <MeterRow
-                meters={[
-                  {
-                    key: 'cpu',
-                    label: 'CPUs',
-                    value: c.cpus.used + c.cpus.reserved,
-                    max: m.budget.cpus,
-                    text: MODEL_WORDS.cpuMeter(c.cpus.used, c.cpus.reserved, c.cpus.free),
-                  },
-                  {
-                    key: 'memory',
-                    label: 'Memory',
-                    value: c.memory_gb.used + c.memory_gb.reserved,
-                    max: m.budget.memory_gb,
-                    text: MODEL_WORDS.memoryMeter(
-                      c.memory_gb.used,
-                      c.memory_gb.reserved,
-                      c.memory_gb.free,
-                    ),
-                  },
-                ]}
-              />
-              <Text tone="muted">
-                {m.budget.basis === 'measured'
-                  ? MODEL_WORDS.sharing
-                  : MODEL_WORDS.sharingMeasuring}
-              </Text>
-            </Stack>
-          );
-        }}
+        {(m) => (
+          <Stack>
+            <SystemRows m={m} />
+            <FactGrid items={budgetFacts(m)} />
+            <BudgetUse m={m} />
+            <FactGrid items={limitFacts(m)} />
+            <Text tone="muted">{MODEL_WORDS.oneBudget}</Text>
+          </Stack>
+        )}
       </Load>
     </Pane>
   );

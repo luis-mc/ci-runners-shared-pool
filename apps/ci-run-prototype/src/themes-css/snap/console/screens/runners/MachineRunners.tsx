@@ -14,7 +14,7 @@ import { Load } from '../common';
 import { useJobsModel } from '../runnermodel/MachineJobsPane';
 import { KEPT_WORDS as K, SIZE_WORD, type SizeName } from '../runnermodel/words';
 import { AddRunnersInline } from './AddRunnersInline';
-import { KEPT_SIZES } from './KeptRunners';
+import { KEPT_SIZES, overBudgetText, useRunnerFit } from './KeptRunners';
 import { RunnerListTable, canPause, forKeepCaches, resizeOf } from './Runners';
 
 type Machine = Schemas['Machine'];
@@ -119,6 +119,9 @@ function ChangeSize({ r, onDone, onCancel }: { r: Runner; onDone: () => void; on
     onDone();
   });
   const same = size === sizeNow(r);
+  // D718: the one refusal is a Largest job above the whole CI budget of the machine.
+  const fit = useRunnerFit({ machineId: r.machine_id }, r.os, size);
+  const over = overBudgetText(fit, size, r.machine_name);
   // The form opens below the list: it scrolls into view when a row asks for it.
   const top = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
@@ -129,21 +132,21 @@ function ChangeSize({ r, onDone, onCancel }: { r: Runner; onDone: () => void; on
     <Pane title={K.sizeTitle(r.name)}>
       <Stack>
         <ChoiceField
-          label="Size"
+          label={K.sizeLabel}
           help={K.sizeHelp}
           value={size}
           onChange={(v) => setSize(v as SizeName)}
           choices={KEPT_SIZES.map((x) => ({ value: x, label: SIZE_WORD[x] }))}
         />
-        {save.error ? <Message tone="problem">{`Could not change the size. ${save.error}`}</Message> : null}
+        {save.error ? <Message tone="problem">{`Could not change the largest job. ${save.error}`}</Message> : null}
         <Cluster>
           <Button
             kind="primary"
             onPress={() => void save.run()}
             busy={save.busy}
             busyLabel={K.saving}
-            disabled={same}
-            reason={same ? K.sizeSame : undefined}
+            disabled={same || Boolean(over)}
+            reason={over ?? (same ? K.sizeSame : undefined)}
           >
             {K.save}
           </Button>

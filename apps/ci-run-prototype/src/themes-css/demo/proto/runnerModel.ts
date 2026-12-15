@@ -3,7 +3,7 @@
 // one demo pool (`fleet.ts`; LOOK388 dropped the small pool of `?world=res23`).
 //
 // Paths (none is in the contract yet; the API asks are in the PORT-LEDGER LOOK368 section):
-//   GET  /api/v1/machines/{id}/jobs-model          systems, CI budget and basis, capacity used/reserved/free
+//   GET  /api/v1/machines/{id}/jobs-model          systems, CI budget and basis, what runs now by system, the limits at once and the waiting jobs, capacity used/free
 //   PUT  /api/v1/machines/{id}/linux-containers    D91 answer { on }
 //   GET  /api/v1/repositories/{id}/pool-review     D90 Review lines; PUT .../pool-review/choices keeps the ticks
 //   GET  /api/v1/settings/kept-runners, PUT        D94 warm pool, D95 recycle
@@ -32,6 +32,7 @@ import { apiRepository } from './repos';
 import { joinCodeOf } from './core';
 import { addKept, saveVar, turnOn } from './world';
 import { sizeOfRunner } from './runnerState';
+import { limitOf, setLimits } from './runnerLimits';
 
 type Q = URLSearchParams;
 type P = Record<string, string>;
@@ -117,6 +118,39 @@ function systemsOf(m: MachineDef) {
   return { docker, out };
 }
 
+/**
+ * LOOK394 (D718, D721): what runs on the machine now, by system, drawn from its one CI budget. Jobs of every system take from the same
+ * CPUs and GB; nothing is held back for a runner or a system. GameRoomPC is the demo's busy machine: one Windows job and one Linux
+ * job run, and a Linux job waits because the free CPUs are fewer than it needs.
+ */
+function useNow(m: MachineDef, systems: readonly System[], running: number, cpus: number, gb: number) {
+  // A kept system with no runner yet runs no job (its jobs wait for a runner).
+  const keptN = keptCount(m);
+  const on = (os: System) => systems.includes(os) && (os === 'linux' || keptN > 0 || m.os === 'linux');
+  const now: Partial<Record<System, { jobs: number; cpus: number; gb: number }>> = {};
+  const waiting: { os: System; jobs: number; cpus: number; gb: number }[] = [];
+  if (m.id === 'gameroompc' && on('windows') && on('linux')) {
+    now.windows = { jobs: 1, cpus: 2, gb: 4 };
+    now.linux = { jobs: 1, cpus: 2, gb: 4 };
+    waiting.push({ os: 'linux', jobs: 1, cpus: 4, gb: 8 });
+    return { now, waiting };
+  }
+  let left = running;
+  let freeC = cpus;
+  let freeG = gb;
+  const live = systems.filter(on);
+  live.forEach((os, i) => {
+    const jobs = i === live.length - 1 ? left : Math.floor(left / 2);
+    left -= jobs;
+    const c = Math.min(freeC, jobs * SIZE.medium.cpus);
+    const g = Math.min(freeG, jobs * SIZE.medium.gb);
+    freeC -= c;
+    freeG -= g;
+    now[os] = { jobs, cpus: c, gb: g };
+  });
+  return { now, waiting };
+}
+
 function jobsModel(id: string) {
   const m = MACHINES.find((x) => x.id === id);
   if (!m) return undefined;
@@ -124,16 +158,12 @@ function jobsModel(id: string) {
   const { cpus, gb } = budgetOf(m);
   const { docker, out } = systemsOf(m);
   const running = apiMachine(m, protoClock.t, true).slots_used ?? 0;
-  const kept = out.find((s) => s.how === 'kept')?.kept;
-  const keptN = kept?.count ?? 0;
-  const keptSize = SIZE[kept?.size ?? 'medium'];
-  const keptBusy = Math.min(keptN, running);
-  const containerJobs = out.some((s) => s.how === 'container') ? running - keptBusy : 0;
-  // The jobs that run now hold their size; the demo's jobs run at medium, and never past the budget.
-  const resC = Math.min(cpus, (keptN - keptBusy) * keptSize.cpus);
-  const resM = Math.min(gb, (keptN - keptBusy) * keptSize.gb);
-  const usedC = Math.min(cpus - resC, (keptBusy + containerJobs) * SIZE.medium.cpus);
-  const usedM = Math.min(gb - resM, (keptBusy + containerJobs) * SIZE.medium.gb);
+  const systems = out.map((s) => s.os);
+  const limits: Partial<Record<System, number>> = {};
+  for (const os of systems) limits[os] = limitOf(m.id, os);
+  const { now, waiting } = useNow(m, systems, running, cpus, gb);
+  const usedC = Object.values(now).reduce((n, x) => n + x.cpus, 0);
+  const usedM = Object.values(now).reduce((n, x) => n + x.gb, 0);
   return {
     machine_id: id,
     systems: out,
@@ -146,12 +176,17 @@ function jobsModel(id: string) {
       ...(over.recommended ? { recommended: over.recommended } : {}),
       ...(over.hours_left ? { hours_left: over.hours_left } : {}),
     },
-    slots: m.slots,
+    /** Jobs of each system that may run at once (D721). */
+    limits,
+    /** What the jobs running now use of the one budget, by system. */
+    now,
+    /** Jobs that do not fit now and wait for room. */
+    waiting,
+    slots: Object.values(limits).reduce((n, x) => n + (x ?? 0), 0),
     capacity: {
-      cpus: { used: usedC, reserved: resC, free: Math.max(0, cpus - usedC - resC) },
-      memory_gb: { used: usedM, reserved: resM, free: Math.max(0, gb - usedM - resM) },
+      cpus: { used: usedC, free: Math.max(0, cpus - usedC) },
+      memory_gb: { used: usedM, free: Math.max(0, gb - usedM) },
     },
-    reserved_idle: { cpus: resC, memory_gb: resM },
     docker,
     linux_containers: linuxContainers.get(id) ?? true,
     recycle: { jobs: kept_.recycle_jobs, days: kept_.recycle_days },
@@ -427,13 +462,23 @@ export function installRunnerModel(mock: Mock): void {
     .on(
       'PATCH',
       '/api/v1/machines/:id',
-      (c: { body?: { budget_cpu_pct?: number; budget_memory_pct?: number } }, p: P) => {
+      (
+        c: {
+          body?: {
+            budget_cpu_pct?: number;
+            budget_memory_pct?: number;
+            job_limits?: Partial<Record<System, number>>;
+          };
+        },
+        p: P,
+      ) => {
         const m = MACHINES.find((x) => x.id === decodeURIComponent(p.id ?? ''));
         if (!m) return { status: 404, error: { code: 'not_found', message: 'No such machine' } };
         BUDGET_SAVED.set(m.id, {
           cpu: c.body?.budget_cpu_pct ?? cpuBudgetOf(m),
           memory: c.body?.budget_memory_pct ?? memoryBudgetOf(m),
         });
+        if (c.body?.job_limits) setLimits(m.id, c.body.job_limits);
         return apiMachine(m, protoClock.t);
       },
     )

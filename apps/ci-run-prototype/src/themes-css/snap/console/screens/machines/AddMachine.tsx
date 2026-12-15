@@ -973,19 +973,20 @@ export function AddMachineWizard({ onDone }: Props) {
     if (joinedId) await saveContainers(client, joinedId, containers).catch(() => undefined);
     // LOOK393 (D712): joining re-checks the asked number against the machine's real room, then makes the kept runners.
     if (joinedId && keptOn && !keptNone && keptCount > 0) {
-      let fits: number | undefined;
+      let real: RunnerFit | undefined;
       try {
         const ask = client as unknown as { GET: (path: string, init: unknown) => never };
-        const real = await unwrap<RunnerFit>(
+        real = await unwrap<RunnerFit>(
           ask.GET('/api/v1/machines/{machineId}/runner-fit', {
             params: { path: { machineId: joinedId }, query: { os, kind: 'persistent', size: keptSize } },
           }),
         );
-        fits = real.known ? real.fits_more : undefined;
       } catch {
-        fits = undefined;
+        real = undefined;
       }
-      const n = fits === undefined ? keptCount : Math.min(keptCount, fits);
+      // D718: nothing is reserved, so the real budget only refuses a Largest job above the whole of it.
+      const sizeFits = real?.known ? real.size_fits : undefined;
+      const n = sizeFits === false ? 0 : keptCount;
       let problem: string | undefined;
       if (n > 0) {
         try {
@@ -1000,7 +1001,13 @@ export function AddMachineWizard({ onDone }: Props) {
           problem = e instanceof Error ? e.message : 'The controller did not answer.';
         }
       }
-      setKeptMade({ asked: keptCount, fits, size: keptSize, problem });
+      setKeptMade({
+        asked: keptCount,
+        sizeFits,
+        size: keptSize,
+        ...(real ? { budget: `${real.capacity_cpus} CPUs, ${real.capacity_memory_gib} GB` } : {}),
+        problem,
+      });
     }
     await finish(
       {

@@ -23,7 +23,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import type { Schemas } from '../../../../api/api';
 import { KIND_NAMES, OS_WORD } from '../../../runners/kinds';
-import { SIZE_WORD, type SizeName } from '../../../runnermodel/words';
+import { LARGEST_JOB, SIZE_WORD, type SizeName } from '../../../runnermodel/words';
 import { RunnerDetail, TEMP_LINE, type RunnerParts } from '../../../runners/RunnerPage';
 import { isolationText, runnerStatus } from '../../../runners/Runners';
 import { useRecommendations } from '../../common/model/seams';
@@ -91,7 +91,7 @@ function RunnerBodyView({
       value: KIND_NAMES[r.kind],
     },
     ...(r.size_class
-      ? [{ name: 'Size', value: SIZE_WORD[r.size_class as SizeName] ?? r.size_class }]
+      ? [{ name: LARGEST_JOB, value: SIZE_WORD[r.size_class as SizeName] ?? r.size_class }]
       : []),
     { name: 'State', value: <Status kind={s.kind} word={s.word} /> },
   ];

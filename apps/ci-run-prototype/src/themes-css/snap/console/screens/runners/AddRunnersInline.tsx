@@ -1,5 +1,5 @@
 // LOOK393 (owner D712, D715): the Add runners form of a machine's Runners tab. It replaces the stand-alone Add runners wizard:
-// no machine to pick (the page is the machine), the number with its room line, the size, and one Add button. A link from a
+// no machine to pick (the page is the machine), the number with its line, the Largest job (LOOK394), and one Add button. A link from a
 // repository need or a Doctor fix opens the tab with `?add=1&count=&size=&labels=` and the form comes filled.
 import { Button, Cluster, Message, Pane, Stack, Text } from '@snap/ui';
 import { useEffect, useRef, useState } from 'react';
@@ -9,7 +9,7 @@ import { useMounted } from '../../api/mounted';
 import { useSession } from '../../auth/session';
 import { planProgress, type Plan } from '../repositories/plans';
 import { KEPT_WORDS as K, type SizeName } from '../runnermodel/words';
-import { KeptRunnersFields, overRoomText, roomOf, useRunnerFit } from './KeptRunners';
+import { KeptRunnersFields, overBudgetText, useRunnerFit } from './KeptRunners';
 import { makeKeptRunners } from './keptApi';
 
 type Machine = Schemas['Machine'];
@@ -62,16 +62,16 @@ export function AddRunnersInline({
     if (asked.add) top.current?.scrollIntoView({ block: 'center' });
   }, [asked.add]);
 
-  const room = roomOf(fit);
-  const over = overRoomText(fit, count, size, m.name);
+  // D718: no room is counted; the one refusal is a Largest job above the whole CI budget.
+  const over = overBudgetText(fit, size, m.name);
   const labelsText = asked.labels.join(', ');
   const why = !admin
     ? session.whyNot('admin')
-    : room === 0
-      ? `No room for another ${size} runner on ${m.name}. Choose a smaller size, or make room on the machine.`
+    : over
+      ? over
       : count < 1
         ? K.zero
-        : over;
+        : undefined;
   const disabled = busy || Boolean(why);
 
   const add = async () => {
@@ -126,7 +126,6 @@ export function AddRunnersInline({
             onSize={setSize}
             fit={fit}
             label={K.countAdd}
-            error={over}
             disabled={busy}
           />
           {labelsText ? <Text tone="muted">{K.labelsNote(labelsText)}</Text> : null}

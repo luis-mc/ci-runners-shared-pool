@@ -14,7 +14,7 @@ export interface MachineJobsModel {
     how: 'container' | 'kept';
     /** Linux on a machine without Docker keeps its runner on the machine. */
     no_docker?: boolean;
-    /** Kept runners of this system on the machine, and their one size. */
+    /** Kept runners of this system on the machine, and their Largest job (D720). */
     kept?: { count: number; size: SizeName };
   }[];
   budget: {
@@ -27,12 +27,18 @@ export interface MachineJobsModel {
     recommended?: { cpus: number; memory_gb: number };
     hours_left?: number;
   };
+  /** D718, D721: jobs of each system that may run at once. Nothing is reserved by a limit, a runner or a system. */
+  limits: Partial<Record<System, number>>;
+  /** What the jobs running now use of the one budget, by system. */
+  now: Partial<Record<System, { jobs: number; cpus: number; gb: number }>>;
+  /** Jobs that do not fit now and wait for room. */
+  waiting: { os: System; jobs: number; cpus: number; gb: number }[];
+  /** The limits added up. */
   slots: number;
   capacity: {
-    cpus: { used: number; reserved: number; free: number };
-    memory_gb: { used: number; reserved: number; free: number };
+    cpus: { used: number; free: number };
+    memory_gb: { used: number; free: number };
   };
-  reserved_idle: { cpus: number; memory_gb: number };
   /** D91: Docker answers on the machine, and whether Linux jobs run in containers there. */
   docker: boolean;
   linux_containers: boolean;

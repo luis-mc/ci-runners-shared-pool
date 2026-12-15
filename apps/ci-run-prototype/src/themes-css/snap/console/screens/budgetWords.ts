@@ -8,7 +8,7 @@ type Machine = Schemas['Machine'];
 
 export const BUDGET_WORDS = {
   name: 'CI budget',
-  section: 'CI budget and slots',
+  section: 'CI budget and jobs at once',
   sentence: (cpus: number, totalCpus: number, gb: number, totalGb: number) =>
     `Jobs may use ${cpus} of ${totalCpus} CPUs and ${gb} of ${totalGb} GB.`,
   recommended: (what: string) => `Recommended: ${what}.`,
@@ -31,6 +31,12 @@ export const BUDGET_WORDS = {
   slots: {
     label: 'Job slots',
     help: 'How many jobs run at once. When every slot is busy, new jobs wait.',
+  },
+  /** LOOK394 (D718, D721): the most jobs of one system at once; the jobs of every system share the one budget above. */
+  limit: {
+    label: (system: string, wsl: boolean) => `${system} jobs${wsl ? ' (WSL 2)' : ''} at once`,
+    help: (system: string) =>
+      `The most ${system} jobs that run together. They share the CI budget above with every other job; nothing is reserved for ${system}.`,
   },
   gate: {
     label: 'Longest wait for a slot',

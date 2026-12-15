@@ -26,7 +26,9 @@ import {
 } from '@snap/ui';
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { KEPT_WORDS as K } from '../runnermodel/words';
+import { KEPT_WORDS as K, LARGEST_JOB, SIZE_WORD, upTo, type SizeName } from '../runnermodel/words';
+
+const isSize = (v: unknown): v is SizeName => v === 'small' || v === 'medium' || v === 'large';
 import { useRunnerBulk } from './RunnerBulk';
 import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad, useQuestion } from '../../api/hooks';
@@ -222,7 +224,7 @@ const tabsOf = (issues: number): PageTab[] => [
   },
 ];
 
-// CRSP767 (prototype `runnerColumns`): the list is Status, Runner, Machine, System, Size. LOOK372 (D651): no Type
+// CRSP767 (prototype `runnerColumns`): the list is Status, Runner, Machine, System, Largest job (LOOK394, D720: a per-job cap that reserves nothing). LOOK372 (D651): no Type
 // column: every runner listed is a kept runner (Linux jobs in fresh containers are no runners).
 // LOOK326, LOOK327 (owner): no Running, Jobs today, CPU or Memory column and no busy or idle; Setup is about managing the pool, not what runs. No press sits on a list row; the fixes sit on the rows of the Issues tab, the rest on the runner page.
 const RUNNER_LIST_COLUMNS: Column<Runner>[] = [
@@ -275,8 +277,8 @@ const RUNNER_LIST_COLUMNS: Column<Runner>[] = [
   },
   {
     id: 'size',
-    header: 'Size',
-    cell: (r) => (r.size_class ? <Tag>{r.size_class}</Tag> : 'not set'),
+    header: LARGEST_JOB,
+    cell: (r) => (isSize(r.size_class) ? upTo(r.size_class) : 'not set'),
     sort: (r) => r.size_class ?? '',
     secondary: true,
   },
@@ -632,11 +634,11 @@ export function RunnersList() {
             },
             {
               id: 'size',
-              label: 'Size',
-              allLabel: 'Every size',
+              label: LARGEST_JOB,
+              allLabel: 'Every largest job',
               value: sizeId,
               options: [...new Set(data.items.map((r) => r.size_class).filter((x): x is NonNullable<typeof x> => Boolean(x)))].map(
-                (z) => ({ value: z, label: z }),
+                (z) => ({ value: z, label: isSize(z) ? SIZE_WORD[z] : z }),
               ),
             },
           ];

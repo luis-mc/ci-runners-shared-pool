@@ -252,3 +252,8 @@ Mock: `demo/proto/join.ts` and `demo/proto/scan.ts`. Switches: `?scan=remote` (a
 | Old Add runners address | `/pool/runners/add` | Redirects to the machine's Runners tab, else Setup > Machines, else offers Add a machine for the system | `AddRunnersRedirect.tsx` | none |
 
 Demo overlay: `demo/proto/runnerState.ts` holds paused runners, sizes, pending size changes and the runners added in the session. The repository `luis-mc/padevia` needs a Windows runner with the label signing until one is added.
+
+## LOOK394 (D718, D720, D721): one CI budget per machine
+
+- One CI budget per machine is shared by all its jobs; a runner or a system reserves nothing. Windows and macOS runner size is now "Largest job" (a per-job cap). The machine Overview shows one use bar (Windows or macOS jobs, Linux jobs, free), one "jobs at once" limit per system (edited on Settings) and the jobs that wait. The only refusals left: a limit or a Largest job above the whole budget.
+- API asks: `jobs-model` gains `limits`, `now`, `waiting` (no `reserved`); `runner-fit` answers `size_fits` and `at_once` (no `fits_more`); the machine PATCH takes `job_limits`.

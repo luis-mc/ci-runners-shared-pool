@@ -20,11 +20,22 @@ export const HOW_LINE: Record<System, string> = {
 /** A Linux machine without Docker keeps its runner on the machine itself (no container to start). */
 export const HOW_LINE_NO_DOCKER = 'Linux jobs: kept runner, cleaned between jobs (no Docker here)';
 
-/** The size words (RES23 Q2, LOOK372 D647): the size belongs to the job; a kept runner keeps one size. */
+/**
+ * The size words (RES23 Q2, LOOK372 D647; LOOK394 D720): a Windows or macOS runner's size is the Largest job one of its jobs may
+ * be. It reserves nothing: the machine's one CI budget is shared by all its jobs.
+ */
 export const SIZE_WORD: Record<SizeName, string> = {
-  small: 'Small (2 CPUs, 4 GB)',
-  medium: 'Medium (4 CPUs, 8 GB)',
-  large: 'Large (8 CPUs, 16 GB)',
+  small: 'Small: up to 2 CPUs, 4 GB',
+  medium: 'Medium: up to 4 CPUs, 8 GB',
+  large: 'Large: up to 8 CPUs, 16 GB',
+};
+export const LARGEST_JOB = 'Largest job';
+export const LARGEST_JOB_HELP =
+  'The most one job on this runner may use. It reserves nothing: every job shares the machine\'s one CI budget.';
+/** The cap as a short phrase: "up to 4 CPUs, 8 GB". */
+export const upTo = (size: SizeName): string => {
+  const n = SIZE_NEEDS[size];
+  return `up to ${plural(n.cpus, 'CPU')}, ${n.gb} GB`;
 };
 /** D647: what one job or kept runner of a size holds. */
 export const SIZE_NEED: Record<SizeName, { cpus: number; gb: number }> = {
@@ -32,6 +43,7 @@ export const SIZE_NEED: Record<SizeName, { cpus: number; gb: number }> = {
   medium: { cpus: 4, gb: 8 },
   large: { cpus: 8, gb: 16 },
 };
+const SIZE_NEEDS = SIZE_NEED;
 export const SIZE_SHORT: Record<SizeName, string> = {
   small: 'small',
   medium: 'medium',
@@ -63,25 +75,32 @@ export const MODEL_WORDS = {
     `Measuring this machine's own use: a recommendation in ${hoursLeft} h. Until then crsp keeps to 2 CPUs and 4 GB for new jobs.`,
   basisName: 'Basis',
   basis: { measured: 'measured', measuring: 'measuring' } as const,
-  slotsName: 'Job slots',
-  slots: (n: number) => `${jobsWord(n)} at once at most`,
-  capacityTitle: 'Capacity now',
-  cpuMeter: (used: number, reserved: number, free: number) =>
-    `CPUs: ${used} used, ${reserved} reserved, ${free} free`,
-  memoryMeter: (used: number, reserved: number, free: number) =>
-    `Memory: ${used} GB used, ${reserved} GB reserved, ${free} GB free`,
-  reservedIdleName: 'Reserved while idle',
-  reservedIdle: (cpus: number, gb: number) =>
-    cpus === 0 ? 'Nothing: no kept runner here' : `${cpusWord(cpus)} and ${gb} GB (kept runners with no job)`,
-  sharing:
-    'CPUs may be booked up to 1.5 times the budget while measured use stays low; memory is never booked past the budget.',
-  sharingMeasuring: 'CPUs are not shared past the budget until measuring ends.',
+  /** D721: one line per system, the most jobs of it at once. */
+  atOnceName: (os: System, wsl: boolean) =>
+    `${SYSTEM_WORD[os]} jobs${os === 'linux' && wsl ? ' (WSL 2)' : ''}`,
+  atOnce: (n: number) => `up to ${n} at once`,
+  atOnceLine: (os: System, n: number, wsl: boolean) =>
+    `${SYSTEM_WORD[os]} jobs${os === 'linux' && wsl ? ' (WSL 2)' : ''}: up to ${n} at once`,
+  useTitle: 'CI budget in use now',
+  useWord: (os: System) => `${SYSTEM_WORD[os]} jobs (CPUs)`,
+  useFree: 'Free (CPUs)',
+  useLabel: (used: number, cpus: number, gb: number, usedGb: number) =>
+    `${used} of ${cpus} CPUs and ${usedGb} of ${gb} GB in use`,
+  waitingName: 'Waiting',
+  waitingLine: (jobs: number, os: System, cpus: number) =>
+    `${jobs} ${SYSTEM_WORD[os]} ${jobs === 1 ? 'job' : 'jobs'} (needs ${plural(cpus, 'CPU')})`,
+  waitingNone: 'No job waits for room.',
+  oneBudget:
+    'One budget for all jobs, whatever the system. Nothing is reserved for a runner or a system: Linux jobs use the room Windows jobs leave, and the other way round.',
+  limitAbove: (name: string, n: number, cpus: number) =>
+    `${name}: ${n} at once is more than the CI budget can run. A job needs at least 1 CPU and the budget has ${plural(cpus, 'CPU')}. Use ${cpus} or fewer.`,
+  limitMin: (name: string) => `${name}: at least 1 at once.`,
   busyDone: 'You get a notice when it starts. Nothing else to do.',
   linuxUpTo: (n: number) => `up to ${jobsWord(n)} at once`,
   noKeptYet: (os: System) =>
     `No kept ${SYSTEM_WORD[os]} runner yet: one is added when a repository needs it.`,
   keptCount: (n: number, size: SizeName) =>
-    `${plural(n, `kept runner`)}, size ${SIZE_SHORT[size]}`,
+    `${plural(n, `kept runner`)}, largest job ${upTo(size)}`,
   addRunners: 'Add runners',
   recycleLine: (jobs: number, days: number) =>
     `Kept runners start clean again after ${jobsWord(jobs)} or ${plural(days, 'day')}.`,
@@ -119,16 +138,12 @@ export const MODEL_WORDS = {
   openNamed: (name: string) => `Open ${name}`,
   changeMachine: 'Change',
   pickAnother: 'Pick a machine that runs Windows or macOS.',
-  noRoomFor: (size: string, name: string) =>
-    `No room for a ${size} runner on ${name}. Choose a smaller size, or make room on the machine.`,
-  noRoomAtAll: (name: string) =>
-    `No room for another runner on ${name}. Make room on the machine first: remove a runner or give the pool a larger budget.`,
   linuxJobsToo: 'Linux jobs',
   linuxAlsoHere: 'Linux jobs run on this machine too, each in a fresh container. They need no runners.',
   noMac: 'No machine runs macOS. Add a Mac first.',
   noWindows: 'No machine runs Windows. Add a Windows machine first.',
-  sizeName: 'Size',
-  sizeHelp: 'A kept runner keeps one size. Recommended from the jobs that will use it.',
+  sizeName: LARGEST_JOB,
+  sizeHelp: 'The most one job on the runner may use. Recommended from the jobs that will use it.',
 
   // Turn the pool on: Review (D90, D96)
   reviewTitle: (repo: string) => `What ${repo} needs`,
@@ -140,7 +155,7 @@ export const MODEL_WORDS = {
   needsKept: (n: number, os: System) =>
     `${jobsWord(n)} on ${SYSTEM_WORD[os]}: need a kept ${SYSTEM_WORD[os]} runner.`,
   addKept: (os: System, machine: string, size: SizeName) =>
-    `Add 1 kept ${SYSTEM_WORD[os]} runner on ${machine}, size ${SIZE_SHORT[size]}`,
+    `Add 1 kept ${SYSTEM_WORD[os]} runner on ${machine}, largest job ${upTo(size)}`,
   addKeptHelp: (machines: number) =>
     machines === 1
       ? 'Ticked: this is the one machine that fits.'
@@ -196,7 +211,7 @@ export const MODEL_WORDS = {
     `Fresh container per job on ${machine} (${sizes}), up to ${upTo} at once`,
   whereLinuxNone: 'No machine with Docker runs Linux jobs yet',
   whereKeptNew: (machine: string, size: SizeName) =>
-    `New kept runner on ${machine}, size ${SIZE_SHORT[size]}`,
+    `New kept runner on ${machine}, largest job ${upTo(size)}`,
   whereKept: (machine: string) => `Kept runner on ${machine}`,
   whereHosted: 'GitHub-hosted, as today',
   whereHostedSize: (size: SizeName) => `GitHub-hosted, as today (size ${SIZE_SHORT[size]})`,
@@ -413,7 +428,7 @@ export const KEPT_WORDS = {
   countHelp: 'Each kept runner runs one job at a time.',
   none: 'None for now',
   noneHelp: 'The machine joins with no kept runner. Add them later on its Runners tab.',
-  aboutHelp: 'About means an estimate from what the scan found. Joining checks the real room on the machine.',
+  aboutHelp: 'About means an estimate from what the scan found. Joining checks the largest job against the real CI budget.',
   // The Add form of the Runners tab
   addTitle: 'Add runners',
   add: (n: number) => `Add ${n} kept ${n === 1 ? 'runner' : 'runners'}`,
@@ -435,25 +450,29 @@ export const KEPT_WORDS = {
   noRunnersYet: (system: string) => `No kept ${system} runner yet. Add some below.`,
   // Change size (D716)
   changeSize: 'Change size',
-  sizeTitle: (name: string) => `Change the size of ${name}`,
-  sizeHelp: 'crsp drains the runner, then makes it again at the new size. A running job finishes first.',
+  sizeTitle: (name: string) => `Change the largest job of ${name}`,
+  sizeHelp: 'crsp drains the runner, then makes it again with the new largest job. A running job finishes first.',
+  sizeLabel: LARGEST_JOB,
   save: 'Save',
   saving: 'Saving',
   cancel: 'Cancel',
-  changingSize: 'Its size is changing.',
-  sizeSame: 'It already has this size.',
+  changingSize: 'Its largest job is changing.',
+  sizeSame: 'It already has this largest job.',
   resizing: (size: string) =>
-    `Draining, then recycled at ${size.charAt(0).toUpperCase()}${size.slice(1)}; a running job finishes first`,
+    `Draining, then recycled with largest job ${size}; a running job finishes first`,
   remove: 'Remove',
   removing: 'It is being removed.',
   // Add a machine: Review and Done (D712)
   reviewLine: (n: number, size: string, about: boolean) =>
-    `${about ? 'About ' : ''}${n} kept ${n === 1 ? 'runner' : 'runners'}, size ${size}`,
+    `${about ? 'About ' : ''}${n} kept ${n === 1 ? 'runner' : 'runners'}, largest job ${size}`,
   making: (name: string) => `Making the kept runners on ${name}.`,
   madeTitle: 'Kept runners',
   made: (n: number, name: string) => `${n} kept ${n === 1 ? 'runner' : 'runners'} made on ${name}.`,
-  fewer: (asked: number, fits: number, name: string, size: string) =>
-    `${asked} asked, ${fits} fits: ${name} has room for ${fits} more ${size} ${fits === 1 ? 'runner' : 'runners'}. Make room, then add the rest on its Runners tab.`,
+  tooBig: (name: string, size: string, budget: string) =>
+    `Largest job ${size} is above the whole CI budget of ${name} (${budget}), so no runner was made. Pick a smaller largest job on its Runners tab.`,
+  sizeAboveBudget: (name: string, size: string, budget: string) =>
+    `${name}: largest job ${size} is above the whole CI budget (${budget}). Choose a smaller largest job, or raise the budget in Settings.`,
+  atOnceNote: (os: string, n: number) => `${os} jobs run up to ${n} at once on this machine, whatever the number of runners.`,
   noneMade: (name: string) => `No kept runner was made on ${name}. Add them on its Runners tab.`,
   // Links that used to open Add runners (D715)
   noMachineFor: (system: string) => `No machine runs ${system} jobs yet. Add one, and its runners come with it.`,
