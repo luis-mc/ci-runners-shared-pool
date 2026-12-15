@@ -2,7 +2,7 @@
    Off: nothing. Subtle: calm lit scanlines, a small halo on text, a mild vignette. Full: stronger lit lines with dark gaps,
    bloom on text and bright fills, a deep vignette, a curved-glass sheen top-left, the rounded inset frame, a slow rolling
    band and a gentle flicker. Two fixed overlays that take no clicks: :root::before the lit lines, :root::after the glass.
-   The tints come from the scheme's own text and primary tokens, so a dark page shows lit lines and a light one dark lines. */
+   The glow strength of Full is the scheme's `--ds-crt-glow-near` and `--ds-crt-glow-far` (a scheme whose light text sits on a mid-dark fill lowers them so the glow keeps the text at AA). The tints come from the scheme's own text and primary tokens, so a dark page shows lit lines and a light one dark lines. */
 :root:is([data-crt='subtle'], [data-crt='full'])::before,
 :root:is([data-crt='subtle'], [data-crt='full'])::after {
   content: '';
@@ -51,8 +51,10 @@
 }
 :root[data-crt='full'] body {
   text-shadow:
-    0 0 3px color-mix(in srgb, var(--ds-color-text) 75%, transparent),
-    0 0 10px color-mix(in srgb, var(--ds-color-primary) 40%, transparent);
+    0 0 3px
+      color-mix(in srgb, var(--ds-color-text) var(--ds-crt-glow-near, 75%), transparent),
+    0 0 10px
+      color-mix(in srgb, var(--ds-color-primary) var(--ds-crt-glow-far, 40%), transparent);
 }
 :root[data-crt='full']::before {
   background:

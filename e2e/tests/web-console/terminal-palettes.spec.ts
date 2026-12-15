@@ -113,9 +113,10 @@ test.describe('Settings > Appearance', () => {
     await page.goto('/settings/appearance');
     await headingShown(page);
     const root = page.locator('html');
-    // The default (Terminal Dracula) already shows the Graphs choice, with Blocks chosen.
+    // The default (Terminal Micro (C64), D627) already shows the Graphs choice, with Blocks chosen.
     await expect(root).toHaveAttribute('data-theme-name', 'terminal');
-    await expect(root).toHaveAttribute('data-pal', 'dracula');
+    await expect(root).toHaveAttribute('data-theme-id', 'micro-c64');
+    await expect(root).not.toHaveAttribute('data-pal', /.*/);
     const graphs = page.getByRole('group', { name: 'Graphs' });
     await expect(graphs).toBeVisible();
     await expect(graphs.getByRole('radio', { name: /^Blocks/ })).toBeChecked();

@@ -1,5 +1,5 @@
-// CRSP430, LOOK265 (D461, D469): a new user opens in Terminal with Dracula, dark; a saved choice keeps winning. On
-// Settings, Look the Colour scheme list checks Dracula (named without "Terminal", LOOK287) and the Theme line says "Terminal · Dracula".
+// CRSP430, LOOK265 (D461, D469): a new user opens in Terminal with Micro (C64), dark; a saved choice keeps winning. On
+// Settings, Look the Colour scheme list checks Micro (C64) (LOOK359, D627) and the Theme line says "Terminal · Micro (C64)".
 // D461 replaces the old assertions that a saved look was read from the old browser keys: those keys and a mirror
 // without `v: 2` are ignored once, and nothing is sent to the server for them.
 import { expect, test } from '@playwright/test';
@@ -15,7 +15,7 @@ const saved = (theme: string) => ({
 });
 
 test.describe('default theme', () => {
-  test('nothing saved: Terminal, Dracula, dark, and the Colour scheme says so', async ({
+  test('nothing saved: Terminal, Micro (C64), dark, and the Colour scheme says so', async ({
     page,
   }) => {
     await signedIn().on('GET', '/api/v1/me/preferences', { theme: 'dark' }).install(page);
@@ -26,10 +26,11 @@ test.describe('default theme', () => {
     const root = page.locator('html');
     await expect(root).toHaveAttribute('data-layout', 'current');
     await expect(root).toHaveAttribute('data-theme-name', 'terminal');
-    await expect(root).toHaveAttribute('data-pal', 'dracula');
+    await expect(root).toHaveAttribute('data-theme-id', 'micro-c64');
+    await expect(root).not.toHaveAttribute('data-pal', /.*/);
     await expect(root).toHaveAttribute('data-theme', 'dark');
-    await expect(page.getByRole('radio', { name: /^Dracula/ })).toBeChecked();
-    await expect(page.getByText('Theme: Terminal · Dracula')).toBeVisible();
+    await expect(page.getByRole('radio', { name: /^Micro \(C64\)/ })).toBeChecked();
+    await expect(page.getByText('Theme: Terminal · Micro (C64)')).toBeVisible();
   });
 
   test('a saved colour theme keeps winning', async ({ page }) => {
@@ -66,8 +67,9 @@ test.describe('default theme', () => {
     await page.goto('/settings/appearance');
     await headingShown(page);
     await expect(page.locator('html')).toHaveAttribute('data-theme-name', 'terminal');
-    await expect(page.locator('html')).toHaveAttribute('data-pal', 'dracula');
-    await expect(page.getByRole('radio', { name: /^Dracula/ })).toBeChecked();
+    await expect(page.locator('html')).toHaveAttribute('data-theme-id', 'micro-c64');
+    await expect(page.locator('html')).not.toHaveAttribute('data-pal', /.*/);
+    await expect(page.getByRole('radio', { name: /^Micro \(C64\)/ })).toBeChecked();
     expect(puts).toEqual([]);
   });
 });

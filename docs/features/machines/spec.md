@@ -16,7 +16,7 @@ code:
   - apps/controller/internal/machinehealth/**
   - apps/controller/internal/dockercompact/**
 design_system: [UX-4, UX-5, UX-6, UX-9, UX-13, UX-16, UX-17, UX-18, UX-19, UX-22, UX-26, UX-29, UX-30, UX-38, UX-41, UX-52, UX-53, UX-58, UX-62]
-last_verified: 2026-12-14
+last_verified: 2026-12-15
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -125,7 +125,7 @@ The overview shows machines and load and only links here (UX-52). Busy buttons f
 
 ### 5.2 Join
 
-**R5.3** (M1) — **Add machine** shows one install command per OS (Windows, Linux, macOS). The command carries the controller address, port 8461, the controller certificate's SHA-256 fingerprint and a one-time join code.
+**R5.3** (M1) — **Add machine** shows one install command per OS (Windows, Linux, macOS). The command carries the controller address, port 8461, the controller certificate's SHA-256 fingerprint and a one-time join code. A manual join never shows a bare `crsp` or `crsp.exe` command, because a new PC has no `crsp` (CRSP818): the command first downloads the agent installer, checks its SHA-256 and installs it when `crsp` is missing (R5.3a). With no console address (the default, loopback listen) the download is the release asset, with no certificate pin; with a console address it is the controller's own LAN link. When the command cannot be made (a build without agent installers, an installer that cannot be found or is not valid, no fingerprint to pin), the API gives that system no `command` and a `reason` in plain words (`installCommands` item: `command` optional, `reason`), the console shows the reason, turns the primary off with it and offers *Installer file* or *Over SSH*. Plain commands stay only for SSH joins, which the controller runs itself.
 
 **R5.4** (M1) — A join code works once. It expires after 15 minutes by default (ceiling 24 hours). The console shows when it expires. A new code makes the old unused one invalid.
 
@@ -494,7 +494,7 @@ A row marked built has its test. A row marked planned has no test yet; its path 
 | R5.2 | apps/controller/internal/machines/local_agent_test.go | built (CRSP120) |
 | R5.3 | apps/controller/internal/machines/joincode_test.go | planned |
 | R5.4 | apps/controller/internal/machines/joincode_test.go | planned |
-| R5.3a | apps/controller/internal/machines/sshjoin_test.go (fake and real SSH exchange); apps/controller/internal/machines/sshwin_test.go (Windows: cmd and PowerShell shells, non-admin refusal, download with SHA-256 before install, install command with `--yes`, key never persisted, progress, TestSSHJoinWindowsPinsTheControllerCertificate: the pin is set before the download and the GitHub fallback keeps normal TLS); apps/controller/cmd/crsp/agent_install_test.go TestInstallYesNeedsNoStdin; apps/controller/internal/api/machines_ssh_join_test.go; apps/controller-console/src/screens/machines/AddMachine.test.tsx (RES3, CRSP123) |
+| R5.3a | apps/controller/internal/machines/sshjoin_test.go (fake and real SSH exchange); apps/controller/internal/machines/sshwin_test.go (Windows: cmd and PowerShell shells, non-admin refusal, download with SHA-256 before install, install command with `--yes`, key never persisted, progress, TestSSHJoinWindowsPinsTheControllerCertificate: the pin is set before the download and the GitHub fallback keeps normal TLS); apps/controller/cmd/crsp/agent_install_test.go TestInstallYesNeedsNoStdin; apps/controller/internal/api/machines_ssh_join_test.go; apps/controller-console/src/screens/machines/AddMachine.test.tsx (RES3, CRSP123, CRSP818 No command for a system); apps/controller/internal/machines/crsp818_test.go (no bare command, reason on each failure path); apps/controller/internal/machines/sshagent_test.go TestInstallCommandsWrapFromTheReleaseWithoutAConsoleAddress; apps/controller/internal/api/machines_api_test.go TestInstallCommandHasNoBareCommandWithoutInstallers |
 | R5.4a | apps/controller/internal/api/machines_ssh_join_test.go TestJoinCodeProgressWaitingConnectedReady; apps/controller-console/src/screens/machines/AddMachine.test.tsx (RES3) |
 | R5.5 | apps/controller/internal/agent/join_test.go | planned |
 | R5.6 | apps/controller/internal/machines/join_test.go | planned |

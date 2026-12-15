@@ -9974,8 +9974,12 @@ type InstallCommands struct {
 	CertSha256        string `json:"cert_sha256"`
 	ControllerAddress string `json:"controller_address"`
 	Items             []struct {
-		Command string `json:"command"`
-		Os      OS     `json:"os"`
+		// Command The command to paste. Absent when no safe command can be made; then reason says why. Never a bare crsp command.
+		Command *string `json:"command,omitempty"`
+		Os      OS      `json:"os"`
+
+		// Reason Plain words, why there is no command for this system.
+		Reason *string `json:"reason,omitempty"`
 	} `json:"items"`
 }
 

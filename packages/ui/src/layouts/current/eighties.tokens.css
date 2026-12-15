@@ -178,4 +178,6 @@
   --ds-look-low: #bcb3f8;
   --ds-look-money: #f4ee9a;
   --ds-glow-focus: 0 0 0 1px #e0daff;
+  --ds-crt-glow-near: 25%;
+  --ds-crt-glow-far: 8%;
 }

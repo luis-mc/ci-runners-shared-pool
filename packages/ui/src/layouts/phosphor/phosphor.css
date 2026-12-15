@@ -283,6 +283,8 @@
    the mask, painted in the primary), then a glowing block cursor; the controls are plain screen text that turns
    inverse on hover and focus, the version prompted by `>`; a double rule (the screen's ═) closes the bar. */
 :root[data-layout='phosphor'] {
+  /* UX-69 A3 exception (D656): this layout marks the open top-menu item in reverse video; the e2e guard reads this flag */
+  --ds-menu-reverse: 1;
   --tc-logo: var(--tc-logo-scan);
   --tc-logo-ratio: var(--tc-logo-scan-ratio);
   --tc-logo-h: 2.5rem;
