@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 15 Dec 2026, 10:07 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 15 Dec 2026, 10:17 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**191**</sub> | <sub>**5**</sub> | <sub>**36**</sub> |
+| <sub>**0**</sub> | <sub>**2**</sub> | <sub>**191**</sub> | <sub>**5**</sub> | <sub>**37**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -25,8 +25,8 @@ gantt
   R166 install :r166p4, 2026-12-15T11:40, 2026-12-15T11:55
   R166 Live :milestone, r166m, 2026-12-15T11:55, 0m
   section RELEASE-168
-  R168 fix :active, r168p0, 2026-12-15T09:14, 2026-12-15T10:15
-  R168 join :r168p1, 2026-12-15T10:15, 2026-12-15T10:20
+  R168 fix :done, r168p0, 2026-12-15T09:14, 2026-12-15T10:15
+  R168 join :active, r168p1, 2026-12-15T10:15, 2026-12-15T10:20
   R168 ci :r168p2, 2026-12-15T10:20, 2026-12-15T10:55
   R168 merge :r168p3, 2026-12-15T10:55, 2026-12-15T11:00
   R168 Live :milestone, r168m, 2026-12-15T11:00, 0m
@@ -69,8 +69,8 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Fix</sub> | <sub>09:14</sub> | <sub>10:15</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>10:15</sub> | <sub>10:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>09:14</sub> | <sub>10:15</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>10:15</sub> | <sub>10:20</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>10:20</sub> | <sub>10:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>10:55</sub> | <sub>11:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
@@ -84,14 +84,13 @@ gantt
 
 </details>
 
-## Running outside a release (2)
+## Running outside a release (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`LOOK391`</sub> | <sub>Add a machine: scan rows and Sign in form</sub> | <sub>15 Dec ~10:30</sub> | <sub>local agent from 09:52: Table second action, sign-in layout, walk ~40 min</sub> |
 | <sub>`RES26`</sub> | <sub>Runners inside the machine page or a separate tab</sub> | <sub>15 Dec ~11:10</sub> | <sub>cloud Opus from 10:08: read specs + 10 products, report ~60 min</sub> |
 
 </details>
@@ -304,13 +303,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (51)
+## Shipped in the last 48 hours (52)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK391`</sub> | <sub>Add a machine: scan rows and Sign in form</sub> | <sub>—</sub> | <sub>15 Dec 10:16</sub> |
 | <sub>`LOOK392`</sub> | <sub>Add runners wizard: machine given, Linux dead end, stuck Next</sub> | <sub>—</sub> | <sub>15 Dec 10:06</sub> |
 | <sub>`LOOK390`</sub> | <sub>Prototype: Add a machine fully from the controller (RES25 decisions)</sub> | <sub>—</sub> | <sub>15 Dec 09:25</sub> |
 | <sub>`RES25`</sub> | <sub>Research: automate Add a machine from a found IP and system</sub> | <sub>—</sub> | <sub>15 Dec 08:48</sub> |
@@ -373,7 +373,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>2</sub> | <sub>134</sub> | <sub>655</sub> | <sub>848</sub> | <sub>83%</sub> |
-| <sub>look</sub> | <sub>4</sub> | <sub>56</sub> | <sub>321</sub> | <sub>391</sub> | <sub>84%</sub> |
+| <sub>look</sub> | <sub>3</sub> | <sub>56</sub> | <sub>322</sub> | <sub>391</sub> | <sub>84%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>1</sub> | <sub>113</sub> | <sub>121</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>1</sub> | <sub>0</sub> | <sub>23</sub> | <sub>26</sub> | <sub>96%</sub> |
