@@ -772,8 +772,27 @@ func (s *server) GetSession(ctx context.Context, _ gen.GetSessionRequestObject) 
 	return gen.GetSession200JSONResponse{User: toUser(u), Csrf: p.CSRF, GithubSignin: signin}, nil
 }
 
+// crtOf is the CRT strength a record carries; a record with none (saved before the CRT layer, or a layout just picked)
+// leaves the field out and the console reads its layout's default (LOOK359).
+func crtOf(p auth.Preferences) *gen.PreferencesCrt {
+	if p.CRT == "" {
+		return nil
+	}
+	c := gen.PreferencesCrt(p.CRT)
+	return &c
+}
+
+// crtField reads the CRT of a save as a plain string; nil keeps the stored value.
+func crtField(c *gen.PreferencesUpdateCrt) *string {
+	if c == nil {
+		return nil
+	}
+	v := string(*c)
+	return &v
+}
+
 func toPreferences(p auth.Preferences) gen.Preferences {
-	return gen.Preferences{Layout: p.Layout, Theme: p.Theme, Mode: gen.Theme(p.Mode), TextSize: p.TextSize, Graphs: p.Graphs}
+	return gen.Preferences{Layout: p.Layout, Theme: p.Theme, Mode: gen.Theme(p.Mode), TextSize: p.TextSize, Graphs: p.Graphs, Crt: crtOf(p)}
 }
 
 // GetPreferences implements GET /api/v1/me/preferences: the caller's own record, or the defaults.
@@ -796,7 +815,7 @@ func (s *server) UpdatePreferences(ctx context.Context, req gen.UpdatePreference
 		return fail(auth.Invalid("the request is empty"))
 	}
 	b := req.Body
-	u := auth.PreferencesUpdate{Layout: b.Layout, Theme: b.Theme, TextSize: b.TextSize, Graphs: b.Graphs}
+	u := auth.PreferencesUpdate{Layout: b.Layout, Theme: b.Theme, TextSize: b.TextSize, Graphs: b.Graphs, CRT: crtField(b.Crt)}
 	if b.Mode != nil {
 		m := string(*b.Mode)
 		u.Mode = &m

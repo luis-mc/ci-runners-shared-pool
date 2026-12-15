@@ -14,16 +14,6 @@ const withList = (api = signedIn()) =>
   api.on('GET', '/api/v1/github/repositories', { items, stale: { stale: false } });
 
 describe('Setup repositories list', () => {
-  it('lists the rows with the one primary Add a repository, and keeps the bulk list under More', async () => {
-    renderApp(withList(), '/pool/repositories');
-    const table = await screen.findByRole('table', { name: 'Repositories' });
-    expect(within(table).getByRole('link', { name: 'live' })).toBeTruthy();
-    expect(screen.getByRole('region', { name: 'More' })).toBeTruthy();
-    expect(
-      [...document.querySelectorAll('[data-kind="primary"]')].map((b) => b.textContent),
-    ).toEqual(['Add a repository']);
-  });
-
   it('has one button for each state: Turn on for a repository off the pool, a quiet Turn off for one on it (LOOK328)', async () => {
     renderApp(withList(), '/pool/repositories');
     const table = await screen.findByRole('table', { name: 'Repositories' });

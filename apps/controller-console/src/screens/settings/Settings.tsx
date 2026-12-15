@@ -284,9 +284,11 @@ export function LookPageSettings() {
         ? 'the theme'
         : patch.graphs
           ? 'the graphs'
-          : patch.textSize !== undefined
-            ? 'the text size'
-            : 'the mode';
+          : patch.crt
+            ? 'the CRT'
+            : patch.textSize !== undefined
+              ? 'the text size'
+              : 'the mode';
     setStatus(`Saving ${what}.`);
     // One status line after every change (CRSP658): it says what was saved, or that the save failed.
     void saveLook(client, patch).then((ok) =>
@@ -299,6 +301,7 @@ export function LookPageSettings() {
     mode: look.mode,
     textSize: look.textSize,
     graphs: look.graphs,
+    crt: look.crt,
   };
   return (
     <LookSettings

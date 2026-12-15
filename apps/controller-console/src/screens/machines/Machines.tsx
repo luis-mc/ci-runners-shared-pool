@@ -366,8 +366,8 @@ function carry(query: URLSearchParams, keys: string[]): string {
 export function MachineDetail({
   compose,
 }: {
-  compose?: ((parts: MachineParts) => ReactNode) | undefined;
-} = {}) {
+  compose: (parts: MachineParts) => ReactNode;
+}) {
   const { id = '' } = useParams();
   const [query] = useSearchParams();
   const client = useClient();
@@ -426,7 +426,7 @@ export function MachineBody({
 }: {
   m: Machine;
   onChanged: () => void;
-  compose?: ((parts: MachineParts) => ReactNode) | undefined;
+  compose: (parts: MachineParts) => ReactNode;
 }) {
   const client = useClient();
   const session = useSession();
@@ -435,7 +435,7 @@ export function MachineBody({
   const why = session.whyNot('admin');
   const s = machineStatus(m);
   // The composed page (Setup) never folds a pane (LOOK334).
-  const flat = compose !== undefined;
+  const flat = true;
   // One state (OPS29): the State fact, the Now line, its note and the header button all read `taking`.
   const t = takingState(m);
   const stopped = t.reason === 'stopped';
@@ -889,17 +889,6 @@ export function MachineBody({
       ) : null}
     </>
   );
-  const sections = (
-    <>
-      {factsSection}
-      {recoverySection}
-      {runnersSection}
-      {actionsSection}
-      {uptimeSection}
-      {settingsSection}
-      {statusMessages}
-    </>
-  );
   const edit = (
     <EditBar
       changes={changeCount}
@@ -943,30 +932,20 @@ export function MachineBody({
       />
     </>
   );
-  if (compose)
-    return compose({
-      m,
-      reload: onChanged,
-      notices,
-      facts: factsSection,
-      recovery: recoverySection,
-      runners: runnersSection,
-      actions: actionsSection,
-      uptime: uptimeSection,
-      settings: settingsSection,
-      status: statusMessages,
-      edit,
-      dialogs,
-    });
-  return (
-    <>
-      <PageHeader title={m.name} lead={`${m.os} ${m.arch}`} />
-      {notices}
-      {sections}
-      {edit}
-      {dialogs}
-    </>
-  );
+  return compose({
+    m,
+    reload: onChanged,
+    notices,
+    facts: factsSection,
+    recovery: recoverySection,
+    runners: runnersSection,
+    actions: actionsSection,
+    uptime: uptimeSection,
+    settings: settingsSection,
+    status: statusMessages,
+    edit,
+    dialogs,
+  });
 }
 
 function minutes(seconds: number): string {

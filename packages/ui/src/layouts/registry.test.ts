@@ -141,19 +141,24 @@ describe('registry', () => {
       expect(layoutOf(gone).slug).toBe('current');
       const look = resolveLook({ layout: gone, theme: `${gone}-default` });
       expect(look.layout.slug).toBe('current');
-      expect(look.themeId).toBe(DEFAULT_SCHEME_ID);
+      expect(look.themeId).toBe('micro-c64');
     }
   });
 });
 
 describe('colour schemes (D459, D461)', () => {
-  it('are the 12 themes + the 9 layout palettes (21 choices; the word default is stored, not offered, LOOK287)', () => {
-    expect(SCHEME_CHOICES).toHaveLength(21);
-    expect(new Set(SCHEME_CHOICES.map((s) => s.id)).size).toBe(21);
+  it('are the 12 themes + the 3 machine schemes + the 9 layout palettes (24 choices; the word default is stored, not offered, LOOK287, LOOK359)', () => {
+    expect(SCHEME_CHOICES).toHaveLength(24);
+    expect(new Set(SCHEME_CHOICES.map((s) => s.id)).size).toBe(24);
     expect(SCHEME_CHOICES.slice(0, 12).map((s) => s.id)).toEqual(
       THEME_CHOICES.map((t) => t.id),
     );
-    const palettes = SCHEME_CHOICES.slice(12);
+    expect(SCHEME_CHOICES.slice(12, 15).map((s) => s.id)).toEqual([
+      'vt100-green',
+      'ibm-amber',
+      'micro-c64',
+    ]);
+    const palettes = SCHEME_CHOICES.slice(15);
     expect(palettes.map((s) => s.id)).toEqual(
       LAYOUT_ORDER.slice(1).map((slug) => `${slug}-default`),
     );
@@ -168,7 +173,9 @@ describe('colour schemes (D459, D461)', () => {
     expect(src).toContain('ids = append(ids, l+"-default")');
     expect(src).toContain('ids := []string{"default",');
     for (const t of THEME_CHOICES) expect(src).toContain(`"${t.id}"`);
-    for (const s of SCHEME_CHOICES.slice(12))
+    for (const m of ['vt100-green', 'ibm-amber', 'micro-c64'])
+      expect(src).toContain(`"${m}"`);
+    for (const s of SCHEME_CHOICES.slice(15))
       expect(LAYOUT_SLUGS).toContain(s.id.replace(/-default$/, '') as never);
     expect(resolveSchemeId('current-default')).toBe(DEFAULT_SCHEME_ID);
     expect(resolveSchemeId('default')).toBe(DEFAULT_SCHEME_ID);
@@ -186,7 +193,7 @@ describe('colour schemes (D459, D461)', () => {
   it("paint the layout's own scheme for default, a missing or an unknown value (LOOK286)", () => {
     for (const theme of ['default', undefined, 'gone']) {
       for (const layout of LAYOUT_ORDER) {
-        const want = layout === 'current' ? DEFAULT_SCHEME_ID : `${layout}-default`;
+        const want = layout === 'current' ? 'micro-c64' : `${layout}-default`;
         expect(resolveLook({ layout, theme }).themeId).toBe(want);
       }
     }
@@ -216,7 +223,7 @@ describe('resolveLook', () => {
     for (const none of [undefined, null, {}]) {
       const look = resolveLook(none);
       expect(look.layout.slug).toBe('current');
-      expect(look.themeId).toBe(DEFAULT_SCHEME_ID);
+      expect(look.themeId).toBe('micro-c64');
       expect(look.mode).toBe('system');
       expect(look.textSize).toBe(100);
       expect(look.graphs).toBe('blocks');
@@ -246,7 +253,7 @@ describe('resolveLook', () => {
       graphs: 'lines',
     });
     expect(look.layout.slug).toBe('current');
-    expect(look.themeId).toBe(DEFAULT_SCHEME_ID);
+    expect(look.themeId).toBe('micro-c64');
     expect(look.mode).toBe('system');
     expect(look.textSize).toBe(100);
     expect(look.graphs).toBe('blocks');
@@ -255,15 +262,15 @@ describe('resolveLook', () => {
   it('keeps a chosen Terminal layout and its own theme (CRSP558)', () => {
     const look = resolveLook({ layout: 'current', theme: 'default' });
     expect(look.layout.slug).toBe('current');
-    expect(look.themeId).toBe('terminal-dracula');
+    expect(look.themeId).toBe('micro-c64');
   });
 
   it('paints the layout default theme for the stored word "default"', () => {
     expect(resolveLook({ layout: 'current', theme: 'default' }).themeId).toBe(
-      'terminal-dracula',
+      'micro-c64',
     );
     expect(resolveLook({ layout: 'current', theme: 'current-default' }).themeId).toBe(
-      'terminal-dracula',
+      'micro-c64',
     );
     const t = resolveLook({ layout: 'sheet', theme: 'default' }, [TEST_LAYOUT]);
     expect(t.themeId).toBe('nord');

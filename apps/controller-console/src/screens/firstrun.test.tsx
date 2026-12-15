@@ -172,9 +172,8 @@ describe('Repositories after GitHub installed the App (finding 14)', () => {
     const api = signedIn().on('GET', '/api/v1/github/repositories', page([repository()]));
     renderApp(api, '/pool/repositories?installation_id=1&setup_action=install');
     expect(await screen.findByText(/GitHub saved the App installation/)).toBeTruthy();
-    expect(
-      await screen.findByRole('region', { name: /^Not using the pool/ }),
-    ).toBeTruthy();
+    // LOOK357 (D665): the notice is at the top of the Repositories page; the list is its table.
+    expect(await screen.findByRole('table', { name: 'Repositories' })).toBeTruthy();
   });
 });
 

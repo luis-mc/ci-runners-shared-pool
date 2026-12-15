@@ -6,9 +6,9 @@ import { expect, test, type Page } from '@playwright/test';
 import { signedIn } from './fixtures';
 import { headingShown } from './ux-guards';
 
-/** Each layout, its name, and the id and name of the scheme it brings (LOOK286; Terminal's paints Dracula, D469). */
+/** Each layout, its name, and the id and name of the scheme it brings (LOOK286; Terminal's paints Micro (C64), D627). */
 const LAYOUTS: [slug: string, name: string, schemeId: string, schemeName: string][] = [
-  ['current', 'Terminal', 'terminal-dracula', 'Dracula'],
+  ['current', 'Terminal', 'micro-c64', 'Micro (C64)'],
   ['radar', 'Radar', 'radar-default', 'Radar palette'],
   ['bulletin', 'Bulletin', 'bulletin-default', 'Bulletin palette'],
   ['phosphor', 'Phosphor', 'phosphor-default', 'Phosphor CRT palette'],
@@ -70,7 +70,9 @@ test.describe('look picker', () => {
       await expect(root).toHaveAttribute('data-theme-id', schemeId);
       await expect(page.getByText(`Theme: ${name} · ${schemeName}`)).toBeVisible();
       await expect(layoutCard(page, slug)).toHaveAttribute('aria-pressed', 'true');
-      await expect(scheme(page, new RegExp(`^${schemeName}`))).toBeChecked();
+      await expect(
+        scheme(page, new RegExp(`^${schemeName.replace(/[()]/g, '\\$&')}`)),
+      ).toBeChecked();
     }
     // A layout pick sends the layout with its own scheme.
     for (const body of puts.filter((b) => 'layout' in b))
@@ -124,14 +126,14 @@ test.describe('look picker', () => {
     await install(page);
     await open(page);
     const list = page.getByRole('group', { name: 'Colour scheme' });
-    await expect(list.getByRole('radio')).toHaveCount(21);
+    await expect(list.getByRole('radio')).toHaveCount(24);
     await expect(page.getByRole('radio', { name: /^Default colours/ })).toHaveCount(0);
     await expect(page.getByRole('radio', { name: /^Terminal / })).toHaveCount(0);
     await expect(page.getByRole('group', { name: 'Terminal palettes' })).toHaveCount(0);
-    // Each Terminal palette swatch draws its own primary colour, not the Terminal base (btop, Dracula and Mocha share a black page).
+    // Each Terminal palette swatch draws its own primary colour, not the Terminal base (btop, Dracula and Mocha share a black page). The names are exact: the machine schemes VT100 green and IBM amber also end in "green, Dark" and "amber, Dark" (LOOK359).
     const pageColour = (name: string) =>
       list
-        .getByRole('img', { name })
+        .getByRole('img', { name, exact: true })
         .evaluate((el) =>
           getComputedStyle(el).getPropertyValue('--ds-color-primary').trim(),
         );
@@ -169,7 +171,7 @@ test.describe('look picker', () => {
     await open(page);
     const root = page.locator('html');
     await expect(root).toHaveAttribute('data-layout', 'current');
-    await expect(root).toHaveAttribute('data-theme-id', 'terminal-dracula');
+    await expect(root).toHaveAttribute('data-theme-id', 'micro-c64');
     await expect(root).toHaveAttribute('data-theme', 'dark');
     expect(puts).toEqual([]);
   });

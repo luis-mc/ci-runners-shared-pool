@@ -505,10 +505,18 @@ func installToAPI(svc MachinesService, code string) gen.InstallCommands {
 	addr, port, fp := svc.ControllerInfo()
 	out := gen.InstallCommands{ControllerAddress: addr, AgentPort: port, CertSha256: fp}
 	for _, c := range svc.InstallCommands(code) {
-		out.Items = append(out.Items, struct {
-			Command string `json:"command"`
-			Os      gen.OS `json:"os"`
-		}{Command: c.Command, Os: gen.OS(c.OS)})
+		item := struct {
+			Command *string `json:"command,omitempty"`
+			Os      gen.OS  `json:"os"`
+			Reason  *string `json:"reason,omitempty"`
+		}{Os: gen.OS(c.OS)}
+		if c.Command != "" {
+			item.Command = machinesPtr(c.Command)
+		}
+		if c.Reason != "" {
+			item.Reason = machinesPtr(c.Reason)
+		}
+		out.Items = append(out.Items, item)
 	}
 	return out
 }

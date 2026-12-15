@@ -1,6 +1,7 @@
-// CRSP772, LOOK336 (prototype `setup6.RepoSetupScreen` and `pages217.GithubAppScreen`): the repository page is one page
-// with no tabs; the GitHub App page has the prototype's tabs, each at its own `?tab=` address, against the mocked API.
-// One frame at 360, 393 and 1300 px: no scroll sideways.
+// CRSP772, LOOK336 (prototype `setup6.RepoSetupScreen`): the repository page is one page with no tabs, against the
+// mocked API. One frame at 360, 393 and 1300 px: no scroll sideways. LOOK357 (owner D597): the GitHub App is a tab of
+// Pool configuration with its parts open and no tab row of its own, so the tests of its old tab row and `?tab=`
+// addresses are gone; its address is checked by ux-routes.spec.ts.
 import { expect, test, type Page } from '@playwright/test';
 import { failure, repository, signedIn } from './fixtures';
 
@@ -78,49 +79,4 @@ test('repository page: an address with a part scrolls to that part', async ({ pa
   await expect(
     page.getByRole('region', { name: 'Hosted fallback', exact: true }),
   ).toBeInViewport();
-});
-
-const GITHUB_TABS: {
-  query: string;
-  tab: string;
-  text: string | RegExp;
-}[] = [
-  { query: '', tab: 'Repositories', text: 'Repositories the App sees' },
-  { query: '?tab=webhooks', tab: 'Webhooks', text: 'Last delivery of each repository' },
-  { query: '?tab=permissions', tab: 'Permissions', text: 'Permissions by installation' },
-  { query: '?tab=people', tab: 'People', text: /CLI tokens/ },
-  { query: '?tab=settings', tab: 'Settings', text: 'GitHub App key' },
-];
-
-for (const width of WIDTHS) {
-  for (const t of GITHUB_TABS) {
-    test(`GitHub App page, tab ${t.tab} by address at ${width} px`, async ({ page }) => {
-      await world().install(page);
-      await page.setViewportSize({ width, height: 900 });
-      await page.goto(`/pool/shared/github${t.query}`);
-      const tabs = page.getByRole('tablist', { name: 'GitHub App sections' });
-      await expect(tabs).toBeVisible();
-      await expect(tabs.getByRole('tab', { name: t.tab, exact: true })).toHaveAttribute(
-        'aria-selected',
-        'true',
-      );
-      if (typeof t.text === 'string' && t.tab !== 'Settings')
-        await expect(page.getByRole('table', { name: t.text })).toBeVisible();
-      else
-        await expect(page.getByRole('heading', { name: t.text }).first()).toBeVisible();
-      await noSideScroll(page);
-    });
-  }
-}
-
-test('GitHub App page: pressing a tab changes the address and Repositories has no query', async ({
-  page,
-}) => {
-  await world().install(page);
-  await page.goto('/pool/shared/github');
-  const tabs = page.getByRole('tablist', { name: 'GitHub App sections' });
-  await tabs.getByRole('tab', { name: 'Webhooks', exact: true }).click();
-  await expect(page).toHaveURL(/\/pool\/shared\/github\?tab=webhooks$/);
-  await tabs.getByRole('tab', { name: 'Repositories', exact: true }).click();
-  await expect(page).toHaveURL(/\/pool\/shared\/github$/);
 });

@@ -24,7 +24,9 @@ describe('placeOf', () => {
       '/pool/machines/issues',
       '/pool/runners',
       '/pool/runners/issues',
-      '/pool/shared',
+      '/pool/configuration/github',
+      '/pool/configuration/images',
+      '/pool/configuration/cloud',
       '/doctor',
       '/analytics',
       '/analytics/suggestions',
@@ -44,7 +46,12 @@ describe('placeOf', () => {
   });
   it('names the area then its page on a page below a top page', () => {
     expect(placeOf('/runs/100').trail[0]).toEqual({ label: 'Pool', to: '/repositories' });
-    expect(labels('/pool/shared/github')).toEqual(['Setup', 'Shared services', 'github']);
+    expect(labels('/pool/configuration/github/rename')).toEqual([
+      'Setup',
+      'Pool configuration',
+      'github',
+      'rename',
+    ]);
   });
   it('links each step up and keeps a name deeper down as it is', () => {
     expect(placeOf('/runs/100').trail).toEqual([

@@ -165,18 +165,38 @@ func TestInstallCommandsShowTheLANLinkWhenAgentInstallersAreThere(t *testing.T) 
 	}
 }
 
-func TestInstallCommandsStayPlainWithoutAConsoleAddressOrOnAFailure(t *testing.T) { // CRSP304
-	for name, mod := range map[string]func(*machines.Options){
-		"no console": func(o *machines.Options) { o.AgentInstallers = &fakeAgentInstallers{} },
-		"no installer": func(o *machines.Options) {
+func TestInstallCommandsStayPlainWithoutAConsoleAddressOrOnAFailure(t *testing.T) { // CRSP304, CRSP818 (D670)
+	// On an installer lookup failure: no command (never a bare crsp one) and a reason.
+	{
+		e := newEnv(t, func(o *machines.Options) {
 			o.AgentInstallers = &fakeAgentInstallers{err: errors.New("x")}
 			o.ConsoleURL = "https://pool.lan:8460"
-		},
-	} {
-		e := newEnv(t, mod)
+		})
+		cmds := e.Svc.InstallCommands("C")
+		if len(cmds) != 3 {
+			t.Fatalf("commands = %v", cmds)
+		}
+		for _, c := range cmds {
+			if c.Command != "" || c.Reason == "" {
+				t.Fatalf("%s: want a reason and no command: %+v", c.OS, c)
+			}
+		}
+	}
+	// With no console address and a working installer source: the command is wrapped from the release URL.
+	{
+		e := newEnv(t, func(o *machines.Options) { o.AgentInstallers = &fakeAgentInstallers{} })
 		for _, c := range e.Svc.InstallCommands("C") {
-			if !strings.Contains(c.Command, "agent install --controller pool.lan:8461") || strings.Contains(c.Command, "agent-installers") {
-				t.Fatalf("%s: %s: %q", name, c.OS, c.Command)
+			if c.Reason != "" || c.Command == "" {
+				t.Fatalf("%s: %+v", c.OS, c)
+			}
+			if !strings.Contains(c.Command, "CrspAgent-1.2.3") || !strings.Contains(c.Command, goodSum) || !strings.Contains(c.Command, "agent install --controller pool.lan:8461") {
+				t.Fatalf("%s: not wrapped from the release: %s", c.OS, c.Command)
+			}
+			if strings.Contains(c.Command, "CrspPin") || strings.Contains(c.Command, "--pinnedpubkey") {
+				t.Fatalf("%s: a release download is not pinned: %s", c.OS, c.Command)
+			}
+			if !strings.HasPrefix(c.Command, "sh -c ") && !strings.HasPrefix(c.Command, "$crsp") {
+				t.Fatalf("%s: bare command: %s", c.OS, c.Command)
 			}
 		}
 	}

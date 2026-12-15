@@ -192,13 +192,20 @@ func TestMigrationLookResetKeepsModeTextSizeAndGraphs(t *testing.T) {
 		1: {Layout: "bulletin", Theme: "nord", Mode: "dark", TextSize: 120, Graphs: "dots"},
 		2: {Layout: "radar", Theme: "radar-default", Mode: "light", TextSize: 80, Graphs: "blocks"},
 	}
+	// A named-column insert: the table is at version 61, before the crt column (LOOK359), so the store's own insert cannot run.
 	for id, pr := range saved {
-		if err := a.SetPreferences(ctx, id, pr); err != nil {
+		if _, err := db.db.ExecContext(ctx,
+			`INSERT INTO user_preferences (github_user_id, theme, layout, theme_id, text_size, graphs) VALUES (?, ?, ?, ?, ?, ?)`,
+			id, pr.Mode, pr.Layout, pr.Theme, pr.TextSize, pr.Graphs); err != nil {
 			t.Fatal(err)
 		}
 	}
 	if _, err := p.UpTo(ctx, 62); err != nil {
 		t.Fatalf("up to 62: %v", err)
+	}
+	// 63 adds the crt column (LOOK359), which the store's own read selects.
+	if _, err := p.UpTo(ctx, 63); err != nil {
+		t.Fatalf("up to 63: %v", err)
 	}
 	for id, pr := range saved {
 		got, ok, err := a.GetPreferences(ctx, id)

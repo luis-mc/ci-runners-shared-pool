@@ -44,10 +44,10 @@ async function open(page: Page, layout: string) {
 async function ready(page: Page, layout: string) {
   const root = page.locator('html');
   await expect(root).toHaveAttribute('data-layout', layout);
-  // The record's `default` scheme is Terminal's Dracula palette (look-picker.spec.ts).
+  // The record's `default` scheme is Terminal's Micro (C64) scheme (look-picker.spec.ts).
   await expect(root).toHaveAttribute(
     'data-theme-id',
-    layout === 'current' ? 'terminal-dracula' : `${layout}-default`,
+    layout === 'current' ? 'micro-c64' : `${layout}-default`,
   );
   await expect(page.locator('main .ds-h1').first()).toBeVisible();
   await expect(page.locator('[data-state="loading"]')).toHaveCount(0);

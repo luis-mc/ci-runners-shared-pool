@@ -7035,7 +7035,8 @@ export interface components {
          *       "theme": "default",
          *       "mode": "dark",
          *       "textSize": 100,
-         *       "graphs": "blocks"
+         *       "graphs": "blocks",
+         *       "crt": "full"
          *     }
          */
         Preferences: {
@@ -7048,6 +7049,11 @@ export interface components {
             textSize: number;
             /** @description Graph style, blocks or dots. */
             graphs: string;
+            /**
+             * @description The CRT layer (LOOK359), the third axis of a look. Left out when none was saved: a look saved before it, or a layout just picked, reads as its layout's default (Full for Terminal and Phosphor, Off for every other layout).
+             * @enum {string}
+             */
+            crt?: "off" | "subtle" | "full";
         };
         /**
          * @description The fields to change; a field left out keeps its value. An older client may send the mode as `theme` with one of system, dark or light and no `mode`; it is read as the mode.
@@ -7061,6 +7067,8 @@ export interface components {
             mode?: components["schemas"]["Theme"];
             textSize?: number;
             graphs?: string;
+            /** @enum {string} */
+            crt?: "off" | "subtle" | "full";
         };
         /**
          * @example {
@@ -8778,7 +8786,10 @@ export interface components {
             cert_sha256: string;
             items: {
                 os: components["schemas"]["OS"];
-                command: string;
+                /** @description The command to paste. Absent when no safe command can be made; then reason says why. Never a bare crsp command. */
+                command?: string;
+                /** @description Plain words, why there is no command for this system. */
+                reason?: string;
             }[];
         };
         /**

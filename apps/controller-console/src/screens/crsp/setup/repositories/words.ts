@@ -39,6 +39,10 @@ export const SETUP_WORDS = {
   fix: 'Fix',
   turnOn: 'Turn on',
   turnOff: 'Turn off',
+  installSaved:
+    'GitHub saved the App installation. The list below is read again. Tick the repositories you want and press Turn on.',
+  installRequested:
+    'GitHub sent the install request to an owner of the account. The repositories show here when they approve it.',
   accessLink: 'Give crsp access to more repositories',
   accessHint: 'A repository missing here: give the crsp GitHub App access to it.',
 } as const;

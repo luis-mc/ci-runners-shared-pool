@@ -77,9 +77,9 @@ describe('Images page', () => {
   it('has the eight tabs of the prototype, Images first, and the count of images up to date', async () => {
     renderApp(
       api([image(), image({ id: 'i2', needs_rebuild: true })]),
-      '/pool/shared/images',
+      '/pool/configuration/images',
     );
-    await screen.findByRole('heading', { name: 'Images', level: 1 });
+    await screen.findByRole('heading', { name: 'Pool configuration', level: 1 });
     const row = await screen.findByRole('tablist', { name: 'Images tabs' });
     const tabs = within(row).getAllByRole('tab');
     expect(tabs.map((t) => t.textContent)).toEqual([
@@ -98,7 +98,7 @@ describe('Images page', () => {
   });
 
   it('gives each tab its own address', async () => {
-    renderApp(api([image()]), '/pool/shared/images?tab=scans');
+    renderApp(api([image()]), '/pool/configuration/images?tab=scans');
     expect(
       (await screen.findByRole('tab', { name: 'Scans' })).getAttribute('aria-selected'),
     ).toBe('true');
@@ -139,7 +139,7 @@ describe('Images page', () => {
         })
         .on('GET', '/api/v1/repositories/1/image-profile', choice(''))
         .on('GET', '/api/v1/repositories/2/image-profile', choice('rust')),
-      '/pool/shared/images?tab=profiles',
+      '/pool/configuration/images?tab=profiles',
     );
     expect(await screen.findByRole('combobox', { name: 'alpha' })).toBeTruthy();
     expect(screen.getByRole<HTMLSelectElement>('combobox', { name: 'beta' }).value).toBe(
@@ -155,7 +155,7 @@ describe('Images page', () => {
   it('puts a failed build above the tabs, with the old image still used, and Build again', async () => {
     renderApp(
       api([image({ state: 'failed', error: 'the download timed out' })]),
-      '/pool/shared/images',
+      '/pool/configuration/images',
     );
     expect(await screen.findByText(/the download timed out/)).toBeTruthy();
     expect(screen.getByText(/is still used\./)).toBeTruthy();
@@ -165,7 +165,7 @@ describe('Images page', () => {
   it('keeps Rebuild now on the Builds tab, one for each machine image', async () => {
     renderApp(
       api([image(), image({ id: 'i2', os: 'macos' })]),
-      '/pool/shared/images?tab=builds',
+      '/pool/configuration/images?tab=builds',
     );
     expect(await screen.findByText(/No builds yet\./)).toBeTruthy();
     expect((await screen.findAllByRole('button', { name: /^Rebuild now/ })).length).toBe(
@@ -180,7 +180,7 @@ describe('Images page', () => {
         { kind: 'cache', id: 'c1', text: 'Tool cache of crsp-linux-1, 3.2 GB' },
       ]),
     );
-    renderApp(a, '/pool/shared/images?tab=caches');
+    renderApp(a, '/pool/configuration/images?tab=caches');
     fireEvent.click(await screen.findByRole('button', { name: /^Clear/ }));
     const dialog = await screen.findByRole('dialog', {
       name: 'Clear Tool cache of crsp-linux-1?',

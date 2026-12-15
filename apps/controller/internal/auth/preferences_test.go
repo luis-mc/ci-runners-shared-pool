@@ -31,6 +31,19 @@ func TestThemeIDsMatchTheConsoleThemes(t *testing.T) {
 	for _, m := range idRe.FindAllStringSubmatch(block("TERMINAL_PALETTE_CHOICES"), -1) {
 		ts = append(ts, "terminal-"+m[1])
 	}
+	// The three 80s machine schemes (LOOK359) have their own list on the server and in themes.ts.
+	var machines []string
+	for _, m := range regexp.MustCompile(`id: '([a-z0-9-]+)'`).FindAllStringSubmatch(block("MACHINE_SCHEME_CHOICES"), -1) {
+		machines = append(machines, m[1])
+	}
+	if !slices.Equal(machines, MachineThemeIDs) {
+		t.Errorf("machine scheme ids: themes.ts has %v, MachineThemeIDs has %v", machines, MachineThemeIDs)
+	}
+	for _, id := range machines {
+		if !slices.Contains(ThemeIDs, id) {
+			t.Errorf("machine scheme id %q is in themes.ts but not in ThemeIDs", id)
+		}
+	}
 	if len(ts) != 12 {
 		t.Fatalf("the console has %d theme ids, want 12: %v", len(ts), ts)
 	}
@@ -40,7 +53,7 @@ func TestThemeIDsMatchTheConsoleThemes(t *testing.T) {
 		}
 	}
 	for _, id := range ThemeIDs {
-		if id == "default" || len(id) > 8 && id[len(id)-8:] == "-default" {
+		if id == "default" || slices.Contains(MachineThemeIDs, id) || len(id) > 8 && id[len(id)-8:] == "-default" {
 			continue
 		}
 		if !slices.Contains(ts, id) {

@@ -90,7 +90,7 @@ export function ScansTab() {
                 action={{
                   label: 'Open',
                   name: (i) => `${imageName(i)} ${shortKey(i.key)}`,
-                  to: (i) => `/pool/shared/registry/${i.id}`,
+                  to: (i) => `/pool/configuration/registry/${i.id}`,
                 }}
               />
             )}

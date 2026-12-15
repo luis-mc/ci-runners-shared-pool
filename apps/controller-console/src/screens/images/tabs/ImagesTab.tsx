@@ -173,9 +173,12 @@ function ImagesBody({
                   ? {
                       label: 'Replace',
                       onPress: () =>
-                        void navigate(`/pool/shared/registry/${i.id}/replace`),
+                        void navigate(`/pool/configuration/registry/${i.id}/replace`),
                     }
-                  : { onPress: () => void navigate(`/pool/shared/registry/${i.id}`) },
+                  : {
+                      onPress: () =>
+                        void navigate(`/pool/configuration/registry/${i.id}`),
+                    },
             }}
           />
         )}

@@ -52,6 +52,13 @@ const WAY_LABELS: readonly { value: Way; label: string }[] = [
   { value: 'installer', label: 'Installer file' },
 ];
 
+/** The words when the controller gave no command and no reason of its own (CRSP818). */
+export const NO_COMMAND_FALLBACK =
+  'The controller could not make a command for this system.';
+
+/** What to do instead when there is no command (CRSP818). */
+export const NO_COMMAND_NEXT = 'Go back and pick Installer file or Over SSH.';
+
 /** The note under the join way, per system (prototype Add a machine, pane 2). */
 export function systemNote(os: OS): string {
   if (os === 'linux') return 'Needs Docker and a user that may use sudo.';
@@ -128,6 +135,8 @@ export function AddMachineWizard({ onDone }: Props) {
   const [step, setStep] = useState(0);
   const [os, setOs] = useState<OS>('linux');
   const [command, setCommand] = useState<string | undefined>(undefined);
+  // CRSP818: why the controller gave no command for this system (never a bare crsp command).
+  const [noCommand, setNoCommand] = useState<string | undefined>(undefined);
   const [created, setCreated] = useState<
     { code: string; join: JoinCode; command: string } | undefined
   >(undefined);
@@ -264,7 +273,9 @@ export function AddMachineWizard({ onDone }: Props) {
     setPhase('planning');
     try {
       const cmds = await unwrap(client.GET('/api/v1/install-command'));
-      setCommand(cmds.items.find((c) => c.os === os)?.command ?? '');
+      const item = cmds.items.find((c) => c.os === os);
+      setCommand(item?.command ?? '');
+      setNoCommand(item?.command ? undefined : (item?.reason ?? NO_COMMAND_FALLBACK));
       setPhase('ready-to-review');
     } catch (e) {
       setProblem(e instanceof Error ? e.message : 'The controller did not answer.');
@@ -433,6 +444,7 @@ export function AddMachineWizard({ onDone }: Props) {
     setParams(next, { replace: true });
     setCreated(undefined);
     setCommand(undefined);
+    setNoCommand(undefined);
     setMachine(undefined);
     setProblem(undefined);
     setProgress('waiting');
@@ -573,6 +585,11 @@ export function AddMachineWizard({ onDone }: Props) {
               ? 'Next you get an installer file for this system with the join code in it. Open it on the machine, then delete the file.'
               : 'Next you get one command with the join code in it. Run it on the machine.'}
         </Text>
+        {method === 'copy' && !addingThisPc && noCommand ? (
+          <Message tone="problem">
+            {noCommand} {NO_COMMAND_NEXT}
+          </Message>
+        ) : null}
         {sshError ? (
           <Message tone="problem">Could not join over SSH. {sshError}</Message>
         ) : null}
@@ -751,6 +768,9 @@ export function AddMachineWizard({ onDone }: Props) {
                     ? 'Download the installer'
                     : 'Get the command',
                 busyLabel: 'Waiting for the machine',
+                ...(method === 'copy' && !addingThisPc && noCommand
+                  ? { disabled: true, reason: noCommand }
+                  : {}),
                 onPress: () => void startJoining(),
               }
       }

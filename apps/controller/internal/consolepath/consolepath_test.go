@@ -25,7 +25,7 @@ var routes = []string{
 	"/pool/configuration",
 	"/pool/machines", "/pool/machines/add", "/pool/machines/:id",
 	"/pool/runners", "/pool/runners/add", "/pool/runners/:id",
-	"/pool/shared",
+	"/pool/configuration/github", "/pool/configuration/images", "/pool/configuration/cloud",
 	"/setup", "/doctor", "/settings", "/settings/updates", "/settings/updates/review", "/settings/audit",
 	"/settings/github", "/settings/notifications", "/notices", "/update", "/tray/link",
 }
@@ -74,7 +74,7 @@ func requireRoutes(t *testing.T, all []string) {
 
 func TestEveryBuiltAddressIsARoute_MenuPages(t *testing.T) {
 	requireRoutes(t, []string{
-		Overview, PoolTimeline, Jobs, PoolRepositories, PoolConfiguration, PoolMachines, PoolRunners, PoolShared,
+		Overview, PoolTimeline, Jobs, PoolRepositories, PoolConfiguration, PoolMachines, PoolRunners, PoolGithub, PoolImages, PoolCloud,
 	})
 }
 
@@ -111,7 +111,7 @@ func TestBuiltAddresses(t *testing.T) {
 }
 
 // retired is an address that does not exist any more. No redirect answers it (D320).
-var retired = regexp.MustCompile(`^(/setup/|/pool/(now|jobs|runs|history|live|queue)(/|$|\?)|/shared-pool|/(machines|runners)(/|$|\?|#)|/repositories/[^h])`)
+var retired = regexp.MustCompile(`^(/setup/|/pool/(now|jobs|runs|history|live|queue|shared)(/|$|\?)|/shared-pool|/(machines|runners)(/|$|\?|#)|/repositories/[^h])`)
 
 // TestNoStrayConsolePath reads every Go source of the controller and fails on a string that names a retired console
 // address, or on a console address written outside this package that is not in the route list.

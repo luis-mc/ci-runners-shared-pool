@@ -510,14 +510,12 @@ The words of Settings, Appearance (UX-60).
 | Choice help | The colours of the console. The choice is saved at once. |
 | Theme choices | Phosphor, Tokyo Night, Catppuccin, Gruvbox, Solarized, Nord, Terminal Green, Terminal Amber, Terminal Ice, Terminal btop, Terminal Dracula, Terminal Mocha |
 | Graphs label | Graphs |
-| Graphs help | How charts are drawn in every theme; bars keep their blocks. The choice is saved at once. |
 | Graphs choices | Blocks, Dots |
 | Text size label | Text size |
-| Text size help | How big the text is, in percent of the standard size. The choice is saved at once. |
 | Text size choices | 80%, 90%, 100%, 110%, 120%, 130% |
 | Theme names | Phosphor, Tokyo Night, Catppuccin, Gruvbox, Solarized, Nord, Terminal Green, Terminal Amber, Terminal Ice, Terminal btop, Terminal Dracula, Terminal Mocha |
 | Mode label | Mode |
-| Mode help | System follows your device. The choice is saved at once. |
+| Display section (LOOK361) | Display; help: System follows your device. The choice is saved at once.; rows CRT, Graphs, Text size, Mode |
 | Mode choices | System, Dark, Light |
 | Passing message | Saving the mode. |
 | Failure | Could not save the mode. |
@@ -581,6 +579,7 @@ The words of the Add a machine wizard (machines R5.3a, R5.4a), the runner states
 | SSH errors | Enter the host name or address. / Enter the user name. / Paste the SSH key file. |
 | Review facts | System, How it joins (A copied command / Over SSH as {user} on {host} / A downloaded installer), Join code (Lasts 15 minutes and works once) |
 | Review lines | crsp signs in once with your key, runs the install command and signs out. The key is not stored. / Next you get one command with the join code in it. Run it on the machine. / Next you get an installer file for this system with the join code in it. Open it on the machine, then delete the file. |
+| No command | The controller gave no command for this system (CRSP818). The line is the controller's reason in plain words, or: The controller could not make a command for this system. Then: Go back and pick Installer file or Over SSH. The primary Get the command is off and shows the reason. The controller's reasons: This controller build has no agent installers, so it cannot give a command for a PC without crsp. Use the installer file or Over SSH. / The installer for {Windows, Linux or macOS} could not be found. Check that the controller can reach the release, or use the installer file or Over SSH. / The installer information for {system} is not valid, so no command is given. Use the installer file or Over SSH. / This controller has no certificate fingerprint to pin the installer download to. Use the installer file or Over SSH. |
 | Join command | Run this command on the machine now. The code shows once. / crsp ran the install command over SSH. Waiting for the agent. |
 | Installer saved | The installer is saved as {file name}. It holds a one-time join code, valid 15 minutes. Delete the file after you use it. Then, per system: Windows: On the machine, double-click it and accept the administrator prompt. Waiting for the agent. / macOS: On the machine, open it. If it does not open, run it with sh in Terminal. Waiting for the agent. / Linux: On the machine, run it with sh. It asks for sudo. Waiting for the agent. |
 | Installer wait | Making the installer (the wait text while the file is made) |
@@ -674,7 +673,7 @@ The words of the section on the repositories screen (github-integration R5.21).
 |---|---|
 | Section | Pool per organization |
 | Lead | Organization runners work in one runner group that only the repositories with the pool on can use. Only an owner of the organization on GitHub can turn this on. Personal accounts keep repository runners. |
-| Columns | Organization, Runners, Runner group, Repositories in the group, Use organization runners |
+| Columns | Organization, Runners, Runner group, Repositories in the group, Org runners |
 | Switch | Organization runners for {organization} (the switch saves at once; words On and Off) |
 | Status | organization runners, repository runners |
 | Reason, not available | The pool per organization is not available here. / the reason the controller names, for example that the App lacks the organization runner permission |
@@ -726,7 +725,7 @@ The words of the pane *Image profile* on a repository's page (registry R5.77, R5
 
 ## Image profile per repository words (LOOK236)
 
-The words of the pane *Image profile per repository* on the Profiles tab of Images (`/pool/shared/images?tab=profiles`); it replaces the fold *Image for each repository*. The row is the shared setting row.
+The words of the pane *Image profile per repository* on the Profiles tab of Images (`/pool/configuration/images?tab=profiles`); it replaces the fold *Image for each repository*. The row is the shared setting row.
 
 | Where | Word |
 |---|---|
@@ -4558,7 +4557,9 @@ The Look settings page (Layout and Colour scheme), added by LOOK260 for the Them
 | How the console is drawn. Every layout shows the same pages. | The hint of the Layout row. |
 | The colours. Any scheme works with any layout. | The hint of the Colour scheme row. |
 | Colour scheme | The name of the one scheme list (LOOK287; read by a screen reader, the row title shows it). |
-| Phosphor; Tokyo Night; Catppuccin; Gruvbox; Solarized; Nord; Green; Amber; Ice; btop; Dracula; Mocha | The 12 schemes at the top of the one list, in this order (LOOK287): the six Terminal palettes are named without "Terminal". |
+| Phosphor; Tokyo Night; Catppuccin; Gruvbox; Solarized; Nord; Green; Amber; Ice; btop; Dracula; Mocha | The 12 schemes at the top of the one list, in this order (LOOK287): the six Terminal palettes are named without "Terminal". 24 schemes in all with the three machines (LOOK359). |
+| VT100 green; IBM amber; Micro (C64) | The three 80s machine schemes (LOOK359), after the six Terminal palettes in the one list and before the nine layout palettes. |
+| CRT; Off; Subtle; Full | The name of the CRT strength and its three values (LOOK359). The words are held here for the control that LOOK361 adds to Look settings; no screen shows them yet. |
 | Terminal; Radar; Bulletin; Phosphor; Neon; Gate Board; Prompt; Mission Control; Pixel; Worksheet | The ten layout names, in this order (existing words, listed once here). |
 | Colour themes; Terminal palettes; Layout palettes | No longer shown (LOOK287): the three groups are one list. |
 | Default colours | No longer shown (LOOK287): the stored `default` checks the scheme it paints. |
@@ -4800,6 +4801,19 @@ The words of the runner count on Add runners step 1 (`apps/controller-console/sr
 | {machine} has no room for another {size} runner: it is short of {memory, CPUs, memory and CPUs, or memory in the Docker VM}. To make room: {what frees room, in the controller's words, with `;` and `or`}. | The note when nothing fits; the count is disabled. |
 | Pool configuration | The button of that note; opens Pool configuration. |
 | Room not known yet. | The line when the machine's budget is not known: no limit is checked. |
+
+## LOOK357 Pool configuration tabs and install notices
+
+Pool configuration is one page with a tab row (`/pool/configuration`, `/pool/configuration/github`, `/pool/configuration/images`, `/pool/configuration/cloud`). Shared services is gone (words retired: Shared services, Back to Shared services, Open Shared services).
+
+| Word | Where |
+|---|---|
+| Pool configuration; Where the jobs of your repositories run. | Title and lead of the page, above every tab. |
+| Pool configuration sections | The name of the tab row for a screen reader. |
+| Pool; GitHub App; Images; Cloud connectors | The four tabs. |
+| The crsp App, whether its webhooks deliver, and who may sign in. | The lead of the GitHub App tab (one text line, muted); its panes are open, with no second tab row. |
+| GitHub saved the App installation. The list below is read again. Tick the repositories you want and press Turn on. | The notice at the top of the Repositories page after an install (it moved from the old More section). |
+| GitHub sent the install request to an owner of the account. The repositories show here when they approve it. | The notice at the top of the Repositories page after an install request. |
 
 ## Controller PC and agent installer words (LOOK386)
 
