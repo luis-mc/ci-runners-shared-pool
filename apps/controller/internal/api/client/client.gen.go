@@ -3575,6 +3575,48 @@ func (e PoolSizeCheckShort) Valid() bool {
 	}
 }
 
+// Defines values for PreferencesCrt.
+const (
+	PreferencesCrtFull   PreferencesCrt = "full"
+	PreferencesCrtOff    PreferencesCrt = "off"
+	PreferencesCrtSubtle PreferencesCrt = "subtle"
+)
+
+// Valid indicates whether the value is a known member of the PreferencesCrt enum.
+func (e PreferencesCrt) Valid() bool {
+	switch e {
+	case PreferencesCrtFull:
+		return true
+	case PreferencesCrtOff:
+		return true
+	case PreferencesCrtSubtle:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PreferencesUpdateCrt.
+const (
+	PreferencesUpdateCrtFull   PreferencesUpdateCrt = "full"
+	PreferencesUpdateCrtOff    PreferencesUpdateCrt = "off"
+	PreferencesUpdateCrtSubtle PreferencesUpdateCrt = "subtle"
+)
+
+// Valid indicates whether the value is a known member of the PreferencesUpdateCrt enum.
+func (e PreferencesUpdateCrt) Valid() bool {
+	switch e {
+	case PreferencesUpdateCrtFull:
+		return true
+	case PreferencesUpdateCrtOff:
+		return true
+	case PreferencesUpdateCrtSubtle:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for QueueSettingsOrder.
 const (
 	EventClass    QueueSettingsOrder = "event_class"
@@ -11959,6 +12001,9 @@ type PoolTimeline struct {
 
 // Preferences The user's own look settings (web-console 4.9). A user reads and writes only their own record.
 type Preferences struct {
+	// Crt The CRT layer (LOOK359), the third axis of a look. Left out when none was saved: a look saved before it, or a layout just picked, reads as its layout's default (Full for Terminal and Phosphor, Off for every other layout).
+	Crt *PreferencesCrt `json:"crt,omitempty"`
+
 	// Graphs Graph style, blocks or dots.
 	Graphs string `json:"graphs"`
 
@@ -11973,14 +12018,21 @@ type Preferences struct {
 	Theme string `json:"theme"`
 }
 
+// PreferencesCrt The CRT layer (LOOK359), the third axis of a look. Left out when none was saved: a look saved before it, or a layout just picked, reads as its layout's default (Full for Terminal and Phosphor, Off for every other layout).
+type PreferencesCrt string
+
 // PreferencesUpdate The fields to change; a field left out keeps its value. An older client may send the mode as `theme` with one of system, dark or light and no `mode`; it is read as the mode.
 type PreferencesUpdate struct {
-	Graphs   *string `json:"graphs,omitempty"`
-	Layout   *string `json:"layout,omitempty"`
-	Mode     *Theme  `json:"mode,omitempty"`
-	TextSize *int    `json:"textSize,omitempty"`
-	Theme    *string `json:"theme,omitempty"`
+	Crt      *PreferencesUpdateCrt `json:"crt,omitempty"`
+	Graphs   *string               `json:"graphs,omitempty"`
+	Layout   *string               `json:"layout,omitempty"`
+	Mode     *Theme                `json:"mode,omitempty"`
+	TextSize *int                  `json:"textSize,omitempty"`
+	Theme    *string               `json:"theme,omitempty"`
 }
+
+// PreferencesUpdateCrt defines model for PreferencesUpdate.Crt.
+type PreferencesUpdateCrt string
 
 // PublicRepositories defines model for PublicRepositories.
 type PublicRepositories struct {

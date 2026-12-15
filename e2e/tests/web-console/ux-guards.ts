@@ -565,13 +565,14 @@ const MEASURES = {
       if (gap < want - 1) bad.push(label(next) + ' is ' + Math.round(gap) + ' px under the tab row, the page gap is ' + want + ' px');
     }
     return bad;`,
-  /** UX-69 (A3): the open menu item has no box: no side border, no outline, no fill. */
+  /** UX-69 (A3): the open menu item has no box: no side border, no outline, no fill. D656: a layout that declares reverse video (custom property --ds-menu-reverse: 1 on the page root: Phosphor and the 80s Terminal) may fill it. */
   navBox: `${VISIBLE}
     const bad = [];
+    const reverse = getComputedStyle(document.documentElement).getPropertyValue('--ds-menu-reverse').trim() === '1';
     for (const e of document.querySelectorAll('.ds-topmenu [aria-current=page]')) {
       const s = getComputedStyle(e);
       for (const side of ['Left', 'Right', 'Top']) if (parseFloat(s['border' + side + 'Width']) > 0 && s['border' + side + 'Style'] !== 'none') bad.push(label(e) + ' has a ' + side.toLowerCase() + ' border');
-      if (s.backgroundColor !== 'rgba(0, 0, 0, 0)') bad.push(label(e) + ' has a fill ' + s.backgroundColor);
+      if (!reverse && s.backgroundColor !== 'rgba(0, 0, 0, 0)') bad.push(label(e) + ' has a fill ' + s.backgroundColor);
       if (parseFloat(s.borderBottomWidth) < 3) bad.push(label(e) + ' underline is under 3 px');
     }
     return bad;`,

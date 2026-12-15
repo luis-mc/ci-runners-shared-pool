@@ -140,7 +140,7 @@ describe('Look settings', () => {
     expect(onChange).toHaveBeenLastCalledWith({ mode: 'light' });
   });
 
-  it('offers the 21 colour schemes in one list with no Default entry, whatever the layout (LOOK287)', () => {
+  it('offers the 24 colour schemes in one list with no Default entry, whatever the layout (LOOK287)', () => {
     const group = (name: string) =>
       within(screen.getByRole('group', { name }))
         .getAllByRole('radio')
@@ -166,6 +166,9 @@ describe('Look settings', () => {
         'terminal-btop',
         'terminal-dracula',
         'terminal-mocha',
+        'vt100-green',
+        'ibm-amber',
+        'micro-c64',
         'radar-default',
         'bulletin-default',
         'phosphor-default',
@@ -233,10 +236,10 @@ describe('Look settings', () => {
     );
     expect(
       container.querySelectorAll('.ds-theme-swatch[data-theme="dark"]'),
-    ).toHaveLength(21);
+    ).toHaveLength(24);
     expect(
       container.querySelectorAll('.ds-theme-swatch[data-theme="light"]'),
-    ).toHaveLength(21);
+    ).toHaveLength(24);
   });
 });
 

@@ -40,12 +40,13 @@ describe('theme-init.js', () => {
     expect(root.getAttribute('data-layout')).toBe('bulletin');
   });
 
-  it('opens in Terminal Dracula, dark, with nothing saved', () => {
+  it('opens in Terminal Micro (C64), dark, CRT Full, with nothing saved (LOOK359)', () => {
     boot();
     expect(root.getAttribute('data-theme-name')).toBe('terminal');
-    expect(root.getAttribute('data-pal')).toBe('dracula');
+    expect(root.hasAttribute('data-pal')).toBe(false);
     expect(root.getAttribute('data-theme')).toBe('dark');
-    expect(root.getAttribute('data-theme-id')).toBe('terminal-dracula');
+    expect(root.getAttribute('data-theme-id')).toBe('micro-c64');
+    expect(root.getAttribute('data-crt')).toBe('full');
   });
 
   it('sets the theme id beside the name and palette (CRSP465)', () => {
@@ -78,8 +79,8 @@ describe('theme-init.js', () => {
     boot({ 'crsp.look': JSON.stringify({ v: 2, layout: 'sheet', theme: 'gone' }) });
     expect(root.getAttribute('data-theme-id')).toBe('sheet-default');
     boot({ 'crsp.look': JSON.stringify({ v: 2, layout: 'current' }) });
-    expect(root.getAttribute('data-theme-id')).toBe('terminal-dracula');
-    expect(root.getAttribute('data-pal')).toBe('dracula');
+    expect(root.getAttribute('data-theme-id')).toBe('micro-c64');
+    expect(root.hasAttribute('data-pal')).toBe(false);
   });
 
   it('a saved system mode leaves the mode to the device', () => {
@@ -142,7 +143,7 @@ describe('theme-init.js', () => {
         }),
       );
       expect(root.getAttribute('data-layout')).toBe('current');
-      expect(root.getAttribute('data-theme-id')).toBe('terminal-dracula');
+      expect(root.getAttribute('data-theme-id')).toBe('micro-c64');
       expect(root.getAttribute('data-theme')).toBe('dark');
       expect(root.hasAttribute('data-text-size')).toBe(false);
       expect(root.hasAttribute('data-graphs')).toBe(false);
@@ -151,7 +152,7 @@ describe('theme-init.js', () => {
     it('falls back to the defaults when the mirror is not readable', () => {
       boot({ 'crsp.look': '{not json' });
       expect(root.getAttribute('data-layout')).toBe('current');
-      expect(root.getAttribute('data-theme-id')).toBe('terminal-dracula');
+      expect(root.getAttribute('data-theme-id')).toBe('micro-c64');
       expect(root.getAttribute('data-theme')).toBe('dark');
     });
 
@@ -169,7 +170,7 @@ describe('theme-init.js', () => {
       'crsp.theme-graphs': 'dotted',
       'crsp.text-size': '110',
     });
-    expect(root.getAttribute('data-theme-id')).toBe('terminal-dracula');
+    expect(root.getAttribute('data-theme-id')).toBe('micro-c64');
     expect(root.getAttribute('data-theme')).toBe('light');
     expect(root.getAttribute('data-graphs')).toBe('dotted');
     expect(root.getAttribute('data-text-size')).toBe('110');
@@ -185,7 +186,7 @@ describe('theme-init.js', () => {
       }),
     });
     expect(root.getAttribute('data-layout')).toBe('current');
-    expect(root.getAttribute('data-theme-id')).toBe('terminal-dracula');
+    expect(root.getAttribute('data-theme-id')).toBe('micro-c64');
     expect(root.getAttribute('data-theme')).toBe('dark');
     expect(root.hasAttribute('data-text-size')).toBe(false);
   });
