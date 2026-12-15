@@ -100,7 +100,7 @@ describe('Setup machines list', () => {
     expect(screen.getByText('1 machine')).toBeTruthy();
   });
 
-  it('has the bottom bar with Agent installers and the one primary Add a machine, disabled with its reason for a viewer', async () => {
+  it('has the bottom bar with the one primary Add a machine, disabled with its reason for a viewer', async () => {
     renderApp(
       list().on('GET', '/api/v1/me', {
         user: viewer,
@@ -115,7 +115,7 @@ describe('Setup machines list', () => {
       within(bar)
         .getAllByRole('button')
         .map((b) => b.textContent),
-    ).toEqual(['Agent installers', 'Add a machine']);
+    ).toEqual(['Add a machine']);
     expect(
       within(bar).getByRole<HTMLButtonElement>('button', { name: 'Add a machine' })
         .disabled,

@@ -1905,6 +1905,20 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Rules:** CORE-3, CORE-5, UX-49.
 - **Guard:** `packages/ui/src/components/RowTimelineNote.test.tsx`
 
+## 151. Proposal row
+
+- **Status:** proposed (CRSP820; owner decisions D90, D652; UX-124). Not built.
+- **Used for:** one proposal at the Review of a wizard that turns something on (Turn on the pool, Change pool), inside the shared Needs part of the repository screens: a kept runner to add on a machine, GitHub-hosted for a system or a size, a machine to add.
+- **Anatomy and looks:** a list row with a check box (component 6 look), the proposal sentence (*Add 1 kept Windows runner on {machine}*), an optional reason line under it, and, when several machines fit, a compact select of the machines on the same row. Tokens only.
+- **States:** checked, unchecked, greyed with its reason (UX-38), applying (the row's progress word), done, failed with its reason. The page passes the state; the part never decides it.
+- **Keyboard and screen reader:** the check box is the row's name; the machine select is labelled *Machine for {proposal}*; the progress word is in a live region of the wizard (component 4).
+- **Narrow screens:** the select goes under the sentence below 600 px (UX-49); the row never scrolls sideways.
+- **Shares:** the step, lock and busy state stay in the shared Wizard (component 4); this part draws one row only.
+- **Props:** `id`, `text`, `reason`, `checked`, `onCheck`, `choices` (machines, optional), `choice`, `onChoose`, `state`, `stateReason`, `disabled`, `disabledReason`.
+- **Source:** to be added in `packages/ui/src/components/ProposalRow.tsx` by the console task.
+- **Rules:** UX-124, UX-38, UX-49, CORE-3, CORE-5.
+- **Guard:** to be added with the part (`ProposalRow.test.tsx`).
+
 ### Amended by LOOK343 (port of LOOK268 to LOOK309)
 
 - **129 Row timeline:** a run header (a group with `bar`) has a caret that folds its jobs, Expand all and Collapse all in the empty left cell of the ruler row (`rulerStart`, by default its own pair), and `oneLine` makes a header one line like a step row (D543, D544). A row with nothing to open is a plain line, not a button; a row opens details (`detail`), a log (`log`, `logKey`, with the timeline's `logs`), or picks (`onPress`, `selected`). A line may carry a second line `sub` and a third `where`; a bar waiting is hatched. `flat` draws the rows as a plain list of steps without an axis. Added props: `startFolded`, `logs`, `rulerStart`, `oneLine`, `flat`. Words of the log tools (Search logs, Timestamps, Follow, Expand all, Collapse all) are in content.md.

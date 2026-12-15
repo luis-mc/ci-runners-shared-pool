@@ -49,15 +49,6 @@ func machineState(m client.Machine) string {
 	return string(m.State)
 }
 
-// refuseController stops pause, drain and remove of the controller's own
-// machine: it is never offered in the console either (machines R5.1).
-func refuseController(m client.Machine, verb string) error {
-	if m.IsController {
-		return fail(ExitUsage, "%s is the machine the controller runs on. crsp does not %s it. Nothing changed.", m.Name, verb)
-	}
-	return nil
-}
-
 func backendNames(m client.Machine) string {
 	var n []string
 	for _, b := range m.Backends {
@@ -294,9 +285,6 @@ func (c *call) drainOrRemove(args []string, remove bool) error {
 	}
 	m, err := c.findMachine(s, args[0])
 	if err != nil {
-		return err
-	}
-	if err := refuseController(m, verb); err != nil {
 		return err
 	}
 	title := "This pauses machine " + m.Name + ". It takes no new jobs; running jobs finish."

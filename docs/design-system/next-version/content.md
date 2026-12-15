@@ -1273,6 +1273,8 @@ The words of Settings > Access > Webhooks and the link on the repository page (g
 
 The words of Add runners step 1, the Runners list, the runner page and the Repositories page for the kind of a runner (runners R5.89 to R5.92, github-integration R5.60, web-console R5.101, R5.102; owner decisions D93, D94, D95, 2026-11-18).
 
+**Retired by the runner model (CRSP820, owner decisions D88, D651), removed from the console in the runner model's code release:** the rows Kind, Persistent, Ephemeral, the three *is chosen because* lines, the greyed-kind reasons, the container-backend note, Most at once, Allow {n} ephemeral runner(s), the Isolation third line *Persistent. Keeps dependencies*, Runner kind, Ephemeral only (default), the public *Any runner* warning and *No ephemeral runner capacity*. The keep-dependencies rows (Keep downloaded dependencies, Saved, Temporary files..., Dependencies, Dependency cache size, Clear now and its line, not clean) stay, for kept runners. The default names row stays for Windows and macOS and a kept Linux runner. The new words are in *Runner model words (CRSP820)*.
+
 | Word | Where and meaning |
 |---|---|
 | Kind | The label of the one-choice list on Add runners step 1. |
@@ -1693,6 +1695,8 @@ The fields Memory budget, CPU budget, Job slots and Longest wait for a slot, on 
 | Longest wait for a slot, label | Longest wait for a slot (the unit shows as "2 min") |
 | Longest wait for a slot, help | The longest a job waits for a free slot, in minutes. Never more than 2. |
 | Mistakes on Save | Memory budget must be from 1% to 100%. CPU budget must be from 1% to 100%. Job slots must be at least 1. Longest wait for a slot must be from 1 to 2 minutes. |
+
+**Changed by the runner model (CRSP820, owner decisions D646, D103, UX-125):** Memory budget and CPU budget (help and mistakes) leave with the percent budget in the runner model's code release; the CI budget words in *Runner model words (CRSP820)* replace them. Job slots and Longest wait for a slot stay.
 
 ## Pool size, the tick beside Save (CRSP500)
 
@@ -4810,3 +4814,81 @@ Pool configuration is one page with a tab row (`/pool/configuration`, `/pool/con
 | The crsp App, whether its webhooks deliver, and who may sign in. | The lead of the GitHub App tab (one text line, muted); its panes are open, with no second tab row. |
 | GitHub saved the App installation. The list below is read again. Tick the repositories you want and press Turn on. | The notice at the top of the Repositories page after an install (it moved from the old More section). |
 | GitHub sent the install request to an owner of the account. The repositories show here when they approve it. | The notice at the top of the Repositories page after an install request. |
+
+## Controller PC and agent installer words (LOOK386)
+
+The words of D681 (the controller's own PC leaves and rejoins the pool) and D682 (agent installers show as a notice). Code: `apps/controller-console/src/screens/machines/MachineActions.tsx`, `screens/crsp/setup/machines/MachinesPage.tsx`, `screens/settings/installerStatus.tsx`.
+
+| Word | Where |
+| --- | --- |
+| Add this PC to the pool | The secondary button of the Setup > Machines bar while the controller's own PC is out of the pool; opens Add a machine on its Add this PC choice. |
+| The controller keeps running on this PC. Add this PC puts it back in the pool. | The last line of the Remove question of the controller's own PC. |
+| Agent installers are missing for {systems}. A new machine of that system cannot download its installer yet. | The notice on Setup > Machines and Add a machine while an installer is missing; {systems} is each missing system and CPU, for example Windows amd64. |
+| Import the agent installers | The link of that notice; opens Settings > Updates > Agent installers > Import. |
+| {system} stored, {system} missing | The value of the row Agent installers in Settings: one entry per system and CPU, for example Linux amd64 stored, Windows amd64 missing. |
+| No installer listed yet | The value of that row while the controller lists no installer. |
+| Not read yet | The value of that row when the controller did not answer. |
+
+## Runner model words (CRSP820)
+
+The words of the runner model (runners R5.219 to R5.223, scheduling R5.112 to R5.115, machines R5.96 to R5.98, github-integration R5.129, R5.130, web-console R5.201 to R5.206, doctor R5.72; owner decisions D87 to D110, D646 to D661, D678 to D680, D683 to D695; UX-123 to UX-125). Not built: the console takes them in the runner model's code release. `{system}` is Linux, Windows or macOS; `{size}` is Small, Medium or Large.
+
+| Word | Where |
+| --- | --- |
+| Linux jobs run in a fresh container each time. | The system line for Linux (UX-123): Add runners, the machine page Overview, Done of Add a machine. |
+| Windows jobs run on a kept runner, cleaned between jobs. | The system line for Windows. The same for macOS with its name. |
+| Linux jobs: a fresh container each time, up to {n} at once. | The machine page Overview, one line per system (machines R5.97). Windows and macOS: *Windows jobs: a kept runner, cleaned between jobs.* |
+| Linux jobs: off. Turn on containers in Settings. | The same place when the machine has Docker and the container backend is off. |
+| Fresh container | The Type value of a container made for one job (runners R5.151). |
+| Kept runner | The Type value of a runner that stays between jobs (runners R5.151). |
+| Run Linux jobs in fresh containers on this machine? | The container question of Add a machine (machines R5.96). Answers: Yes (recommended), No. |
+| Linux jobs will not run on this machine. | The line under No. |
+| Linux jobs in fresh containers | The setting on the machine page Settings tab, with Turn on / Turn off. |
+| CI budget | The label of the machine's budget (UX-125). Fields: CPUs, GB. |
+| CI may use up to {cpus} CPUs and {gb} GB. | The line of the CI budget on the machine page and in the Pool size words. |
+| Recommended from this machine's use | The help of the recommendation, with the button Use the recommendation. |
+| Measuring this machine: CI uses {cpus} CPUs and {gb} GB until 24 h of measurements. | The note while the basis is measuring (machines R5.71). |
+| Up to {n} CPUs of jobs at once: {cpus} CPUs, CPU shared 1.5 times | The CPU sharing line when the basis is measured (scheduling R5.113). |
+| CPUs must be a whole number from 1 to {cores}. GB must be from 4 to {memory}, in steps of 0.5. | Mistakes on Save of the CI budget. |
+| Small (2 CPU, 4 GB) | Size. Also Medium (4 CPU, 8 GB) and Large (8 CPU, 16 GB). There is no XL. |
+| Memory | The Machines list filter that was Size (D661). |
+| Pool | The first Setup tab, which was Pool configuration (LOOK374). |
+| Overview, Runners, Settings, Disks, Events, Actions, Issues | The machine page tabs in this order (D680, D685, D694); the tab row is named {machine} sections. Issues shows the problem mark and the count above 0. |
+| {n} issues need a look | The Overview line that opens the Issues tab (D694); *1 issue needs a look*. |
+| See every time it took no jobs | The link under the uptime cards on Overview; opens Events (D686). |
+| When, What, Lasted, Why/Who | The Events columns (D686). |
+| Nothing happened on this machine yet. | The empty Events tab. |
+| Restart the agent | The Actions tab row that opens the machine restart wizard (D695); was Restart the crsp service. |
+| The controller keeps running. Add this PC brings the agent back. | The line of the Actions tab on the controller's PC (D695). |
+| Where jobs run | The Settings section of the backends by job system (D689): Linux jobs, Windows jobs, macOS jobs. |
+| Kept runner, Hyper-V VM, macOS VM, WSL 2 (where Docker runs) | The values of Where jobs run; Linux jobs show the engine name (Docker, Podman, nerdctl). |
+| Linux jobs run here in a fresh container each time; add runners only for Windows or macOS. | The empty state of the machine page Runners tab. |
+| Linux jobs run on {machine} too, in a fresh container each time. | The System step of Add runners, one line per machine that runs Linux containers (D678). |
+| Linux jobs run in a fresh container each time; turn on containers on a machine. | The same step when no machine runs Linux containers. |
+| {machine} runs Linux jobs only; they need no runner. | The reason of a greyed Linux-only machine in the Machine step of Add runners (D678). |
+| AWS rents a Mac only as a whole host, paid for at least 24 hours. | The reason of greyed macOS on an AWS machine (D679). |
+| Linux jobs run in fresh containers; turn on Keep caches between jobs on a private repository for a kept Linux runner. | The refusal of a Linux runner plan. |
+| Keep caches between jobs | The setting of a private repository (runners R5.221), with Turn on / Turn off. Help: Linux jobs use kept runners, so tools and caches stay between jobs. The kept runners serve every pool repository that turns this on. |
+| Private repositories only | The reason of the greyed Keep caches between jobs on a public repository. |
+| CRSP adds kept Linux runners on {machine}. | The line before Turn on, when no kept Linux runner exists yet. |
+| Weight | The repository field (1 to 10, default 1). Help: A repository of weight 2 gets two turns for each turn of a repository of weight 1. |
+| Recycle kept runners after | The machine Settings row, with the fields jobs (0 to 10 000) and days (0 to 90). Help: 0 turns that limit off. A runner is drained and registered again from clean; a running job is never cut. |
+| Recycles after {n} more jobs or on {date} | The runner page line of a kept runner. |
+| Warm runners per system | The machine Settings row (scheduling R5.66). Help: Ready runners kept waiting for the next job. |
+| This job asks for {size}; no {system} machine can hold it. | The too-large line (scheduling R5.114, web-console R5.203). Actions: Open Machines, Run on GitHub-hosted. |
+| Run {size} {system} jobs on GitHub-hosted? | The question card of Run on GitHub-hosted for a size. Line: GitHub may bill the minutes these jobs use. |
+| Add 1 kept {system} runner on {machine} | A proposal row at the Review of Turn on the pool (component 151; {n} kept runners for more). |
+| Run {system} jobs on GitHub-hosted | A proposal row for a system no machine runs, or a public repository's Windows and macOS jobs. |
+| Add a machine for {system} jobs | A proposal row for a system no machine runs. |
+| Run {size} {system} jobs on GitHub-hosted | A proposal row for a too-large need. |
+| Apply | The one primary of that Review (busy word: Applying). |
+| The pool is turned off for {repository}. | Wait reason `repository_off` (scheduling R5.115). Action: Open the repository. |
+| No machine runs {system} jobs. | Wait reason `no_machine`. Actions: Add a machine, Run on GitHub-hosted. |
+| Public repositories do not run {system} jobs on kept runners. | Wait reason `public_not_kept`. Action: Run on GitHub-hosted. |
+| Every {system} machine is offline. | Wait reason `machine_offline`. Action: Open Machines. |
+| Every {system} machine is paused or in a maintenance window. | Wait reason `machine_paused`. Action: Open Machines. |
+| No runner carries the labels {labels}. | Wait reason `no_runner`. Action: Add runners. |
+| The CI budget of {machine} is in use: the job needs {cpus} CPUs and {gb} GB; {free_cpus} CPUs and {free_gb} GB are free. | Wait reason `budget_used`. Action: Open {machine}. |
+| No room now: all job slots are busy; {n} jobs ahead. | Wait reason `no_room`. No action. |
+| Waiting for a warm {system} VM to start. | Wait reason `warming`. No action. |
+| Waiting | The column of the Jobs queue that shows the one wait reason (web-console R5.205). |

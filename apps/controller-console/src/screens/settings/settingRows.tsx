@@ -4,6 +4,7 @@
 import type { ReactNode } from 'react';
 import { unwrap, useClient } from '../../api/api';
 import { useLifecycle } from '../../api/lifecycle';
+import { installerLine } from './installerStatus';
 import { useLoad } from '../../api/hooks';
 import { useLook } from '../../shell/lookPreferences';
 import { Cluster, LAYOUT_WORDS, LinkButton, Section, Stack, Text } from '@crsp/ui';
@@ -203,7 +204,7 @@ export const SETTING_ROWS: readonly SettingRow[] = [
     why: 'The installers a new machine downloads from this controller.',
     effect: 'New machines get the installers you chose.',
     aside: 'Open',
-    fallback: 'Open to see',
+    fallback: 'Not read yet',
     form: () => <AgentInstallersBody />,
   },
   {
@@ -374,6 +375,7 @@ export function useSettingValues(): { values: Values; reload: () => void } {
       listen,
       webhook,
       setup,
+      installers,
     ] = await Promise.allSettled([
       unwrap(client.GET('/api/v1/settings/pool')),
       unwrap(client.GET('/api/v1/settings/queue')),
@@ -392,6 +394,7 @@ export function useSettingValues(): { values: Values; reload: () => void } {
       unwrap(client.GET('/api/v1/settings/listen-address')),
       unwrap(client.GET('/api/v1/app/webhook')),
       unwrap(client.GET('/api/v1/setup')),
+      unwrap(client.GET('/api/v1/agent-installers')),
     ]);
     const v: Values = {};
     const ok = <T,>(r: PromiseSettledResult<T>) =>
@@ -465,6 +468,8 @@ export function useSettingValues(): { values: Values; reload: () => void } {
         w.state === 'off'
           ? 'Off, crsp asks GitHub every 15 seconds'
           : `${w.state === 'failing' ? 'Failing' : 'On'}${w.address ? `, ${w.address}` : ''}`;
+    const ai = ok(installers);
+    if (ai) v['agent-installers'] = installerLine(ai.installers);
     const app = ok(setup)?.app;
     if (app) v['app-key'] = `App ${app.slug}, key in use`;
     return v;
