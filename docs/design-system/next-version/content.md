@@ -4801,6 +4801,20 @@ The words of the runner count on Add runners step 1 (`apps/controller-console/sr
 | Pool configuration | The button of that note; opens Pool configuration. |
 | Room not known yet. | The line when the machine's budget is not known: no limit is checked. |
 
+## Controller PC and agent installer words (LOOK386)
+
+The words of D681 (the controller's own PC leaves and rejoins the pool) and D682 (agent installers show as a notice). Code: `apps/controller-console/src/screens/machines/MachineActions.tsx`, `screens/crsp/setup/machines/MachinesPage.tsx`, `screens/settings/installerStatus.tsx`.
+
+| Word | Where |
+| --- | --- |
+| Add this PC to the pool | The secondary button of the Setup > Machines bar while the controller's own PC is out of the pool; opens Add a machine on its Add this PC choice. |
+| The controller keeps running on this PC. Add this PC puts it back in the pool. | The last line of the Remove question of the controller's own PC. |
+| Agent installers are missing for {systems}. A new machine of that system cannot download its installer yet. | The notice on Setup > Machines and Add a machine while an installer is missing; {systems} is each missing system and CPU, for example Windows amd64. |
+| Import the agent installers | The link of that notice; opens Settings > Updates > Agent installers > Import. |
+| {system} stored, {system} missing | The value of the row Agent installers in Settings: one entry per system and CPU, for example Linux amd64 stored, Windows amd64 missing. |
+| No installer listed yet | The value of that row while the controller lists no installer. |
+| Not read yet | The value of that row when the controller did not answer. |
+
 ## Runner model words (CRSP820)
 
 The words of the runner model (runners R5.219 to R5.223, scheduling R5.112 to R5.115, machines R5.96 to R5.98, github-integration R5.129, R5.130, web-console R5.201 to R5.206, doctor R5.72; owner decisions D87 to D110, D646 to D661, D678 to D680, D683 to D695; UX-123 to UX-125). Not built: the console takes them in the runner model's code release. `{system}` is Linux, Windows or macOS; `{size}` is Small, Medium or Large.
