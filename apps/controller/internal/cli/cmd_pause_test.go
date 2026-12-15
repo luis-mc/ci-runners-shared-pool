@@ -50,15 +50,20 @@ func TestMachinePauseIsDrainAndListsPaused(t *testing.T) {
 	}
 }
 
-func TestControllerMachineIsNeverPausedOrRemoved(t *testing.T) {
-	for _, verb := range []string{"pause", "drain", "remove"} {
+func TestControllerMachineCanBePausedAndRemovedLikeAnyOther(t *testing.T) {
+	for _, tc := range []struct{ verb, call, past string }{
+		{"pause", "POST /api/v1/machines/m_hub/drain", "paused"},
+		{"drain", "POST /api/v1/machines/m_hub/drain", "paused"},
+		{"remove", "DELETE /api/v1/machines/m_hub", "removed"},
+	} {
 		f := newFixture(t)
 		m := machineJSON("hub", "active", true)
 		m["is_controller"] = true
 		f.machines(m)
-		code, _, e := f.run("machine", verb, "hub", "--yes")
-		if code != ExitUsage || !strings.Contains(e, "the machine the controller runs on") || f.called("POST") || f.called("DELETE") {
-			t.Fatalf("%s: %d %q %v", verb, code, e, f.calls)
+		f.reply(tc.call, 202, change("done"))
+		code, _, e := f.run("machine", tc.verb, "hub", "--yes")
+		if code != 0 || !f.called(tc.call) || strings.Contains(e, "the machine the controller runs on") || !strings.Contains(e, tc.past) {
+			t.Fatalf("%s: %d %q %v", tc.verb, code, e, f.calls)
 		}
 	}
 }
