@@ -44,6 +44,9 @@ const REMOVE_LINES = [
   'Running jobs finish first. A running job is never cut.',
   'Its runners, images, caches, settings and key go.',
 ];
+// D681: the PC the controller runs on can leave the pool; the controller service keeps running.
+const CONTROLLER_STAYS =
+  'The controller keeps running on this PC. Add this PC puts it back in the pool.';
 
 export function MachineActionsPane({
   m,
@@ -98,7 +101,7 @@ export function MachineActionsPane({
     } catch (e) {
       if (e instanceof ApiError && e.code === 'needs_confirmation') {
         // LOOK339: the question says what goes, never which jobs run (no live job names in Setup).
-        removeQ.ask(REMOVE_LINES);
+        removeQ.ask(m.is_controller ? [...REMOVE_LINES, CONTROLLER_STAYS] : REMOVE_LINES);
         setRemoving(true);
         return;
       }
@@ -133,18 +136,12 @@ export function MachineActionsPane({
         ? {}
         : {
             fold: {
-              summary: m.is_controller
-                ? 'Restart the service'
-                : 'Pause or resume, restart the service, remove from the pool',
+              summary: 'Pause or resume, restart the service, remove from the pool',
             },
           })}
     >
       <Stack>
-        {m.is_controller ? (
-          <Text tone="muted">
-            {`${m.name} is the PC the controller runs on. It stays in the pool: it is not paused or removed from here.`}
-          </Text>
-        ) : (
+        {
           <Row
             title={stopped ? 'Resume' : 'Pause'}
             line={
@@ -204,7 +201,7 @@ export function MachineActionsPane({
               <Message tone="problem">{`Could not pause. ${drain.error}`}</Message>
             ) : null}
           </Row>
-        )}
+        }
         <Row
           title="Restart the crsp service"
           line={`Restarts the agent on ${m.name}; no running job is stopped.`}
@@ -217,7 +214,7 @@ export function MachineActionsPane({
             Restart
           </Button>
         </Row>
-        {m.is_controller ? null : (
+        {
           <Row
             title="Remove from the pool"
             line={
@@ -262,7 +259,7 @@ export function MachineActionsPane({
               <Message tone="problem">{`Could not read what goes. ${look.error}`}</Message>
             ) : null}
           </Row>
-        )}
+        }
       </Stack>
     </Pane>
   );

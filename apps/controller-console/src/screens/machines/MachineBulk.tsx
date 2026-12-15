@@ -1,6 +1,6 @@
 // CRSP712 (moved from the Machines list by CRSP735): Pause, Resume and Remove of the machines ticked in the list. Pause
 // keeps the machine in the pool and takes no new job (running jobs finish); Resume undoes it; Remove asks first and waits
-// for a running job. The controller machine is never paused or removed from here. One part for the list of Setup.
+// for a running job. The controller machine is paused and removed like any other (D681). One part for the list of Setup.
 import { ActionBar, Button, Message, selectedStatus } from '@crsp/ui';
 import { useState, type ReactNode } from 'react';
 import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
@@ -10,13 +10,10 @@ import { Ask } from '../common';
 
 type Machine = Schemas['Machine'];
 
-/** CRSP712: the controller machine is the PC the console runs on; it is never paused or removed from here. */
-export const canPauseMachine = (m: Machine): boolean =>
-  !m.is_controller && m.state === 'active';
-export const canResumeMachine = (m: Machine): boolean =>
-  !m.is_controller && m.state === 'drained';
-export const canRemoveMachine = (m: Machine): boolean =>
-  !m.is_controller && m.state !== 'removing';
+/** D681: the controller machine is paused and removed like any other; the controller service itself keeps running. */
+export const canPauseMachine = (m: Machine): boolean => m.state === 'active';
+export const canResumeMachine = (m: Machine): boolean => m.state === 'drained';
+export const canRemoveMachine = (m: Machine): boolean => m.state !== 'removing';
 
 export interface MachineBulk {
   picked: ReadonlySet<string>;
@@ -97,19 +94,10 @@ export function useMachineBulk(
   const toPause = chosen.filter(canPauseMachine);
   const toResume = chosen.filter(canResumeMachine);
   const toRemove = chosen.filter(canRemoveMachine);
-  const controller = chosen.filter((m) => m.is_controller);
   const noTick = 'Tick one or more machines in the list first.';
   const count = (n: number) => `${n} ${n === 1 ? 'machine' : 'machines'}`;
   const refusal = (n: number, none: string) =>
-    !admin
-      ? why
-      : chosen.length === 0
-        ? noTick
-        : n === 0
-          ? controller.length === chosen.length
-            ? 'The controller machine is not paused or removed from here.'
-            : none
-          : undefined;
+    !admin ? why : chosen.length === 0 ? noTick : n === 0 ? none : undefined;
   return {
     picked,
     toggle: (id) =>
@@ -124,11 +112,6 @@ export function useMachineBulk(
       <>
         {bulk.error ? (
           <Message tone="problem">{`Could not pause or resume. ${bulk.error}`}</Message>
-        ) : null}
-        {controller.length > 0 ? (
-          <Message tone="note">
-            {`${controller.map((m) => m.name).join(', ')} ${controller.length === 1 ? 'is' : 'are'} the controller machine. It is not paused or removed from here.`}
-          </Message>
         ) : null}
       </>
     ),

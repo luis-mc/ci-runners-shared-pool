@@ -9,7 +9,7 @@ owner: owner
 type: reference
 code: [apps/controller/cmd/crsp/**, apps/controller/internal/cli/**]
 design_system: [content action-vocabulary, content message-wording, content dates-times-numbers]
-last_verified: 2026-12-14
+last_verified: 2026-12-15
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -252,7 +252,7 @@ A command that Ctrl-C cut off may still run on the machine until its own timeout
 
 **R5.66** (CRSP498, built) — `repo needs <owner/name>` MUST print what the jobs of a repository need and whether the pool serves each need (ready, needs a runner, needs a fix, not served). `--scan` reads the workflow files again first; `--json` prints the API answer. It changes nothing in the pool.
 
-**R5.67** (CRSP712, built; runners R5.208, machines R5.94) — `runner pause NAME` and `runner resume NAME` MUST pause a runner (it keeps its registration, takes no new job, a running job finishes) and undo it; `machine pause NAME` MUST do what `machine drain NAME` does (the same operation, `drainMachine`); `drain` stays as an alias and `pause` is the word the summary lists. `machine resume NAME`, `machine remove NAME` and `runner remove NAME` MUST wait for running jobs and print the jobs they wait for; they never cut a job. `machine list` shows a drained machine as `paused`. `machine pause`, `machine drain` and `machine remove` MUST refuse the machine the controller runs on (`is_controller`) with a plain message and exit 2, and send nothing. `--json` prints the runner or the change.
+**R5.67** (CRSP712, built; runners R5.208, machines R5.94) — `runner pause NAME` and `runner resume NAME` MUST pause a runner (it keeps its registration, takes no new job, a running job finishes) and undo it; `machine pause NAME` MUST do what `machine drain NAME` does (the same operation, `drainMachine`); `drain` stays as an alias and `pause` is the word the summary lists. `machine resume NAME`, `machine remove NAME` and `runner remove NAME` MUST wait for running jobs and print the jobs they wait for; they never cut a job. `machine list` shows a drained machine as `paused`. `machine pause`, `machine drain` and `machine remove` treat the machine the controller runs on (`is_controller`) like any other machine (LOOK386, D681): same question, same request, no refusal. `--json` prints the runner or the change.
 
 ## 6. Non-functional requirements
 
