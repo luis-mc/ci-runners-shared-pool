@@ -119,7 +119,7 @@ func TestJoinMakesNamesUnique(t *testing.T) {
 // R5.3 (M1 by owner decision): one install command per OS carries the address,
 // port 8461, the certificate fingerprint and the code.
 func TestInstallCommandsCarryAddressPortFingerprintAndCode(t *testing.T) {
-	e := newEnv(t)
+	e := newEnv(t, func(o *machines.Options) { o.AgentInstallers = &fakeAgentInstallers{} })
 	cmds := e.Svc.InstallCommands("CODE123")
 	if len(cmds) != 3 {
 		t.Fatalf("commands = %v", cmds)

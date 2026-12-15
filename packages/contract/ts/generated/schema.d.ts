@@ -8786,7 +8786,10 @@ export interface components {
             cert_sha256: string;
             items: {
                 os: components["schemas"]["OS"];
-                command: string;
+                /** @description The command to paste. Absent when no safe command can be made; then reason says why. Never a bare crsp command. */
+                command?: string;
+                /** @description Plain words, why there is no command for this system. */
+                reason?: string;
             }[];
         };
         /**

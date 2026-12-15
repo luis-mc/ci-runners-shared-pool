@@ -245,6 +245,37 @@ describe('Over SSH', () => {
 
 // machines R5.65 (CRSP122): "Download an installer" is one more entry of the join choice. The file is made
 // only when Join a machine is pressed; the wizard then waits on the code's progress like a copied command.
+// CRSP818: no bare crsp command; the reason shows, the primary is off and the other ways stay.
+describe('No command for a system', () => {
+  it('shows the reason, disables the primary with it and never shows a command', async () => {
+    const reason =
+      'The installer for Linux could not be found. Use the installer file or Over SSH.';
+    const a = signedIn()
+      .on('GET', '/api/v1/machines', { items: [] })
+      .on('GET', '/api/v1/install-command', {
+        controller_address: 'c',
+        agent_port: 8461,
+        cert_sha256: 'ab',
+        items: [{ os: 'linux', reason }],
+      });
+    renderApp(a, '/pool/machines/add');
+    await screen.findByRole('radio', { name: 'Linux' });
+    await press('Next');
+    await screen.findByText(/Nothing has changed yet/);
+    expect(
+      (await screen.findAllByText(/The installer for Linux could not be found/)).length,
+    ).toBeGreaterThan(0);
+    expect(screen.getByText(/pick Installer file or Over SSH/)).toBeTruthy();
+    const primary = screen.getByRole('button', { name: /Get the command/ });
+    expect(
+      (primary as HTMLButtonElement).disabled ||
+        primary.getAttribute('aria-disabled') === 'true',
+    ).toBe(true);
+    expect(document.body.textContent).not.toMatch(/crsp agent install/);
+    expect(a.count('POST', '/api/v1/join-codes')).toBe(0);
+  });
+});
+
 describe('Installer file', () => {
   let saved: { name: string; type: string }[] = [];
   beforeEach(() => {
