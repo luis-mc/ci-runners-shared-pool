@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 15 Dec 2026, 09:59 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 15 Dec 2026, 10:06 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**191**</sub> | <sub>**5**</sub> | <sub>**35**</sub> |
+| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**191**</sub> | <sub>**5**</sub> | <sub>**36**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -84,7 +84,7 @@ gantt
 
 </details>
 
-## Running outside a release (3)
+## Running outside a release (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -92,7 +92,6 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`LOOK391`</sub> | <sub>Add a machine: scan rows and Sign in form</sub> | <sub>15 Dec ~10:30</sub> | <sub>local agent from 09:52: Table second action, sign-in layout, walk ~40 min</sub> |
-| <sub>`LOOK392`</sub> | <sub>Add runners wizard: machine given, Linux dead end, stuck Next</sub> | <sub>15 Dec ~10:45</sub> | <sub>local agent from 10:00: one wizard file, walk 3 paths ~45 min</sub> |
 | <sub>`RES26`</sub> | <sub>Runners inside the machine page or a separate tab</sub> | <sub>15 Dec ~11:10</sub> | <sub>cloud Opus from 10:08: read specs + 10 products, report ~60 min</sub> |
 
 </details>
@@ -305,13 +304,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (50)
+## Shipped in the last 48 hours (51)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK392`</sub> | <sub>Add runners wizard: machine given, Linux dead end, stuck Next</sub> | <sub>—</sub> | <sub>15 Dec 10:06</sub> |
 | <sub>`LOOK390`</sub> | <sub>Prototype: Add a machine fully from the controller (RES25 decisions)</sub> | <sub>—</sub> | <sub>15 Dec 09:25</sub> |
 | <sub>`RES25`</sub> | <sub>Research: automate Add a machine from a found IP and system</sub> | <sub>—</sub> | <sub>15 Dec 08:48</sub> |
 | <sub>`LOOK389`</sub> | <sub>Prototype: Add a machine scans the local network</sub> | <sub>—</sub> | <sub>15 Dec 08:10</sub> |
@@ -373,7 +373,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>2</sub> | <sub>134</sub> | <sub>655</sub> | <sub>848</sub> | <sub>83%</sub> |
-| <sub>look</sub> | <sub>5</sub> | <sub>56</sub> | <sub>320</sub> | <sub>391</sub> | <sub>84%</sub> |
+| <sub>look</sub> | <sub>4</sub> | <sub>56</sub> | <sub>321</sub> | <sub>391</sub> | <sub>84%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>1</sub> | <sub>113</sub> | <sub>121</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>1</sub> | <sub>0</sub> | <sub>23</sub> | <sub>26</sub> | <sub>96%</sub> |
