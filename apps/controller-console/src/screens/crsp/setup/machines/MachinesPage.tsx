@@ -3,7 +3,8 @@
 // filter row (System chips, Size, Type, count) and one table of every machine, problems first: Status, Machine, System,
 // Version, Last seen and its runners (LOOK336, LOOK339: no Disk used). LOOK331: the filters sit in the Pool views' frame (ViewFrame). LOOK327 (owner): no live line, no Slots busy,
 // CPU or Memory column, no busy or idle word; Setup is the pool's management, the Pool section shows what runs. The bottom bar holds
-// Agent installers and Add a machine. Pause, Resume and Remove are on the machine's own page (the row ticks are gone).
+// Add a machine, and Add this PC to the pool when the controller's own PC is out of the pool (D681); the agent installers
+// show only as a notice when one is missing (D682). Pause, Resume and Remove are on the machine's own page (the row ticks are gone).
 import {
   ActionBar,
   Button,
@@ -47,14 +48,12 @@ import {
 import { FRAME_WORDS } from '../../common/listParts';
 import { PageTabs, usePageTab, type PageTab } from '../../common/pageTabs';
 import { WORDS } from '../../common/words';
+import { AgentInstallersNotice } from '../../../settings/installerStatus';
 import { MachineDefaults } from './MachineDefaults';
 import { MachineIssues, machineIssues } from './MachineIssues';
 
 type Runner = Schemas['Runner'];
 type Machine = Schemas['Machine'];
-
-/** Where the agent installers are (Settings keeps the page). */
-const INSTALLERS_PATH = '/settings/agent-installers';
 
 const GIB = 2 ** 30;
 type Size = 'small' | 'medium' | 'large';
@@ -129,6 +128,12 @@ export function MachinesPage() {
   const size = fv.size ?? '';
   const type = fv.type ?? '';
   const navigate = useNavigate();
+  // D681: when the controller's own PC left the pool, the bar offers it back (an older controller has no answer: no button).
+  const thisPcLoad = useLoad(
+    () => unwrap(client.GET('/api/v1/this-pc')).catch(() => undefined),
+    [client, v],
+  );
+  const thisPc = thisPcLoad.result.state === 'ready' ? thisPcLoad.result.data : undefined;
   const items = result.state === 'ready' ? result.data.items : [];
   const issues = machineIssues(
     findings.result.state === 'ready' ? findings.result.data.items : undefined,
@@ -270,6 +275,7 @@ export function MachinesPage() {
           ];
           return (
             <>
+              <AgentInstallersNotice />
               <ViewFrame
                 fullScreen={false}
                 title="All machines"
@@ -316,9 +322,15 @@ export function MachinesPage() {
                   </Button>
                 }
                 secondary={
-                  <Button onPress={() => void navigate(INSTALLERS_PATH)}>
-                    Agent installers
-                  </Button>
+                  thisPc && !thisPc.in_pool && thisPc.can_add ? (
+                    <Button
+                      disabled={!session.can('admin')}
+                      reason={session.whyNot('admin')}
+                      onPress={() => void navigate(MACHINE_ADD_PATH)}
+                    >
+                      Add this PC to the pool
+                    </Button>
+                  ) : undefined
                 }
               />
             </>

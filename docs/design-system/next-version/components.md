@@ -1058,7 +1058,7 @@ What the code shows, in short: only Terminal (`current`, `L/current/screens.tsx`
 | Layout picker card | NEW | 94 Layout picker | all 16: `baseline/Ux.tsx:92-113` (plain), `L/bulletin/index.tsx:1367-1435`, `L/mission/ux.tsx:43-110`, `L/phosphor/index.tsx:1697-1750`, `L/radar/Ux.tsx:44-111`, `L/poolmap/ux.tsx:39-98`, `L/pulse/index.tsx:1287-1315`, `L/classic/ux.tsx:15-33`, `L/neon/ux.tsx:32`, `L/gates/ux.tsx:26`, `L/pixel/ux.tsx:80-108`, `L/sheet/screensB.tsx:925-940`, `L/ledger/ux.tsx:17-73`, `L/greenhouse/ux.tsx:53-90`, `L/tree/Ux.tsx:41-60`, `L/prompt/index.tsx:1572-1618`; Terminal uses `Card` + `Button` (`L/current/screens.tsx:974-990`) | cards with a picture (most), rows (Gates, Sheet, Tree): one part, `variant: cards | rows`; the picture is the layout's own `LayoutPreview` |
 | Theme swatch list | EXTEND + NEW | 42 Theme choice + 95 Theme swatch | 15 copies of the dark-and-light swatch pair: `baseline/Ux.tsx:25-40` (6 chips), `L/classic/ux.tsx:65-175` (`Aa` + 4 chips, two buttons that also set the mode), `L/pixel/ux.tsx:22-46`, `L/sheet/screensB.tsx:850-870`, `L/tree/Ux.tsx:24-39`, `L/poolmap/ux.tsx:22-37`, `L/radar/Ux.tsx:28-42`, `L/pulse/index.tsx:1244-1262`, `L/mission/ux.tsx:27-40`, `L/ledger/ux.tsx:12-20`, `L/greenhouse/ux.tsx:100-135`, `L/neon/ux.tsx:100-135`, `L/gates/ux.tsx:89-140` (a table), `L/bulletin/index.tsx:1350`, `L/phosphor/index.tsx:1669`, `L/prompt/index.tsx:1555`; Terminal uses `ChoiceField` with `preview` (`ThemePreview`) | Theme choice lists "{layout} (Default)" first; each row shows a `ThemeSwatch` for dark and light drawn from `ThemeSet` data; `ThemePreview` stays the large form |
 | Mode and Graphs choices | EXISTING | 13 One-choice list (UX-100 short choices) | 16 copies: radios, segmented buttons (`L/tree/Ux.tsx:77-105`); Terminal uses `ChoiceField` in a `FieldGrid` (`L/current/screens.tsx:1001-1030`) | one `ChoiceField` each, in one row (UX-100) |
-| Text size choice | NEW | 105 Text size choice (D159, D160) | 16 copies, each retired: the radio list (Terminal, `ChoiceField`, `L/current/screens.tsx:1001-1030`), minus and plus (Frames, `L/classic/ux.tsx:205-225`), steppers and sliders (Gate Board `L/gates/ux.tsx:143-200`, Neon `L/neon/ux.tsx:180-195`, Pixel `L/pixel/ux.tsx:178-195`), the plain row of the other 11 | one row of seven equal buttons, 70 % to 130 %, each label drawn at its size; 3 + 1 + 3 on a phone; used in the Text size row of 96 Look settings by all 16 layouts |
+| Text size choice | NEW | 105 Text size choice (D159, D160) | 16 copies, each retired: the radio list (Terminal, `ChoiceField`, `L/current/screens.tsx:1001-1030`), minus and plus (Frames, `L/classic/ux.tsx:205-225`), steppers and sliders (Gate Board `L/gates/ux.tsx:143-200`, Neon `L/neon/ux.tsx:180-195`, Pixel `L/pixel/ux.tsx:178-195`), the plain row of the other 11 | one Segmented row of seven buttons, 70 % to 130 %, on one line (LOOK361); used in the Text size row of 96 Look settings by all 16 layouts |
 | Settings, Look screen | NEW | 96 Look settings | every layout draws it itself (`ux` screen of all 16; plain reference `baseline/Ux.tsx`) | one shared section, layout frames it |
 | StepBoard | NEW | 97 Step board | all 16 through `parts/StepBoard/StepBoard.tsx` (445 lines, CSS 675); frames: `L/bulletin/index.tsx:1293`, `L/mission/board.tsx:15-75`, `L/phosphor/index.tsx:1525`, `L/radar/Boards.tsx:20-95`, `L/pixel/boards.tsx:37`, `L/gates/trace.tsx:581` (BoardHost), `L/pulse/index.tsx:1402` (BoardStrip), `L/tree/screens.tsx:96-124` | move into `@crsp/ui` as is; variants board, tree, table already in the part |
 | PoolTree | NEW | 98 Pool tree | all 16 through `parts/PoolTree/PoolTree.tsx` (642 lines + model, cells, tree, CSS 1097); folded big pool hand-rolled twice: `L/radar/Folded.tsx:85-292`, `L/tree/Fold.tsx:117-209` | move into `@crsp/ui`; add `fold` (group a big pool by system, size or repository) |
@@ -1121,7 +1121,7 @@ Where several layouts hand-roll the same part, the NEW or EXTEND row names the o
 ## 96. Look settings
 
 - **Status:** built (CRSP470).
-- **Used for:** the whole of Settings, Look (the tab named Look, D152) in every layout: Layout picker (94), Theme choice (42 with 95), Graphs (component 13, one row, UX-100), Text size (component 105, D159) and Mode (component 13, one row, UX-100), in that order, each saved at once.
+- **Used for:** the whole of Settings, Look (the tab named Look, D152) in every layout: Layout picker (94), Theme choice (42 with 95), one Display section of Segmented rows (CRT, Graphs, Text size component 105 D159, Mode; LOOK361), in that order, each saved at once.
 - **Props:** none from a page; it reads and writes the one preference record per user on the server (`/api/v1/me/preferences`, D153, D154; tokens.md "Theme keys and layouts"); `layoutPreviews` comes from the layout registry.
 - **States:** loading, saving (a passing message), save failed (the Failure words), offline (choices kept locally until saved), signed out or no record (the browser uses the defaults: Terminal, its default theme, System, 100 %, Blocks; D155).
 - **Text size row:** component 105 replaces every form the layouts draw today: the radio list (Terminal), the stepper and slider forms (Gate Board, Neon, Pixel) and the plain row (D160).
@@ -1904,6 +1904,20 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Source:** `packages/ui/src/components/RowTimelineNote.tsx`
 - **Rules:** CORE-3, CORE-5, UX-49.
 - **Guard:** `packages/ui/src/components/RowTimelineNote.test.tsx`
+
+## 151. Proposal row
+
+- **Status:** proposed (CRSP820; owner decisions D90, D652; UX-124). Not built.
+- **Used for:** one proposal at the Review of a wizard that turns something on (Turn on the pool, Change pool), inside the shared Needs part of the repository screens: a kept runner to add on a machine, GitHub-hosted for a system or a size, a machine to add.
+- **Anatomy and looks:** a list row with a check box (component 6 look), the proposal sentence (*Add 1 kept Windows runner on {machine}*), an optional reason line under it, and, when several machines fit, a compact select of the machines on the same row. Tokens only.
+- **States:** checked, unchecked, greyed with its reason (UX-38), applying (the row's progress word), done, failed with its reason. The page passes the state; the part never decides it.
+- **Keyboard and screen reader:** the check box is the row's name; the machine select is labelled *Machine for {proposal}*; the progress word is in a live region of the wizard (component 4).
+- **Narrow screens:** the select goes under the sentence below 600 px (UX-49); the row never scrolls sideways.
+- **Shares:** the step, lock and busy state stay in the shared Wizard (component 4); this part draws one row only.
+- **Props:** `id`, `text`, `reason`, `checked`, `onCheck`, `choices` (machines, optional), `choice`, `onChoose`, `state`, `stateReason`, `disabled`, `disabledReason`.
+- **Source:** to be added in `packages/ui/src/components/ProposalRow.tsx` by the console task.
+- **Rules:** UX-124, UX-38, UX-49, CORE-3, CORE-5.
+- **Guard:** to be added with the part (`ProposalRow.test.tsx`).
 
 ### Amended by LOOK343 (port of LOOK268 to LOOK309)
 
