@@ -673,7 +673,7 @@ The words of the section on the repositories screen (github-integration R5.21).
 |---|---|
 | Section | Pool per organization |
 | Lead | Organization runners work in one runner group that only the repositories with the pool on can use. Only an owner of the organization on GitHub can turn this on. Personal accounts keep repository runners. |
-| Columns | Organization, Runners, Runner group, Repositories in the group, Use organization runners |
+| Columns | Organization, Runners, Runner group, Repositories in the group, Org runners |
 | Switch | Organization runners for {organization} (the switch saves at once; words On and Off) |
 | Status | organization runners, repository runners |
 | Reason, not available | The pool per organization is not available here. / the reason the controller names, for example that the App lacks the organization runner permission |
