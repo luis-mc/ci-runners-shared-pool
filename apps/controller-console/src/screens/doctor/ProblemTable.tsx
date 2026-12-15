@@ -66,7 +66,6 @@ const PLACE_NAME: [RegExp, string][] = [
   [/^\/pool\/machines/, 'Machines'],
   [/^\/pool\/repositories/, 'Repositories'],
   [/^\/pool\/configuration/, 'Pool configuration'],
-  [/^\/pool\/shared/, 'Shared services'],
   [/^\/settings/, 'Settings'],
 ];
 const placeName = (to: string): string =>

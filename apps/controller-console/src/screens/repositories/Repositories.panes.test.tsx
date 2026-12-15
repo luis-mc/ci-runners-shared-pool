@@ -28,43 +28,6 @@ async function repoHeading(name: string) {
 }
 
 describe('Repositories list in a pane', () => {
-  it('draws the groups as panes, one tick row per repository, and no toolbar (CORE-1)', async () => {
-    renderApp(list(signedIn()), '/pool/repositories');
-    const group = await screen.findByRole('region', { name: /^Not using the pool/ });
-    expect(group.closest('.ds-pane')).toBeTruthy();
-    expect(
-      within(group).getByRole('heading', { level: 2, name: /^Not using the pool/ }),
-    ).toBeTruthy();
-    expect(within(group).getByRole('checkbox', { name: 'octo/app' })).toBeTruthy();
-  });
-
-  it('has its one primary button in the action bar, locked until a row is ticked (UX-4, UX-71, UX-12)', async () => {
-    renderApp(list(signedIn()), '/pool/repositories');
-    await screen.findByRole('region', { name: /^Not using the pool/ });
-    const bar = within(screen.getByRole('region', { name: 'More' })).getByText(
-      'Nothing selected',
-    ).parentElement as HTMLElement;
-    // The page's own primary is Add a repository; the bulk button is a default button in the More section.
-    expect(primaries()).toEqual(['Add a repository']);
-    expect(
-      within(bar).getByRole<HTMLButtonElement>('button', { name: 'Turn on' }).disabled,
-    ).toBe(true);
-    expect(screen.getAllByText('Tick at least one repository.').length).toBeGreaterThan(
-      0,
-    );
-    fireEvent.click(screen.getByRole('checkbox', { name: 'octo/app' }));
-    expect(within(bar).getByRole('button', { name: 'Turn on 1' })).toBeTruthy();
-    expect(primaries()).toEqual(['Add a repository']);
-  });
-
-  it('shows the health tiles above the groups', async () => {
-    renderApp(list(signedIn()), '/pool/repositories');
-    await screen.findByRole('region', { name: /^Not using the pool/ });
-    for (const t of ['Machines', 'Runners', 'GitHub App', 'Repositories'])
-      expect(screen.getAllByText(t).length).toBeGreaterThan(0);
-    expect(screen.getByText('0 of 1')).toBeTruthy();
-  });
-
   it('keeps the pane when the controller fails (UX-28)', async () => {
     renderApp(
       signedIn().on(

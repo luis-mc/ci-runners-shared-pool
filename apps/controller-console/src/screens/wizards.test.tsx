@@ -746,7 +746,7 @@ const renameDriver: WizardDriver = {
       env_override: false,
     });
     let stopAsked = false;
-    let path = '/pool/shared/github/rename';
+    let path = '/pool/configuration/github/rename';
     if (state === 'loading') api.on('GET', '/api/v1/pool/name', never);
     if (state === 'planning') api.on('POST', '/api/v1/pool/renames', never);
     else api.on('POST', '/api/v1/pool/renames', rnPlanned());

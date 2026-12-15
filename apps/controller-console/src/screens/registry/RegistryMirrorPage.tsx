@@ -1,5 +1,5 @@
 // The pull-through mirror of upstream base images (REG5 spec section 4, REG9): on or off, its upstreams and budget.
-// CRSP768: drawn in the Mirror tab of the Images page; the old address `/pool/shared/registry/mirror` opens that tab.
+// CRSP768: drawn in the Mirror tab of the Images page; the old address `/pool/configuration/registry/mirror` opens that tab.
 import {
   CheckRow,
   EditBar,

@@ -56,7 +56,7 @@ function renderRouted() {
       },
     ],
     // CRSP738: Setup moved under /pool (OLD_TO_NEW)
-    { initialEntries: ['/pool/shared/images/i1'] },
+    { initialEntries: ['/pool/configuration/images/i1'] },
   );
   render(<RouterProvider router={router} />);
   return router;
@@ -95,11 +95,11 @@ describe('Image layers edit bar', () => {
     expect(await screen.findByText('Discard changes?')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Keep editing' }));
     await waitFor(() => expect(screen.queryByText('Discard changes?')).toBeNull());
-    expect(router.state.location.pathname).toBe('/pool/shared/images/i1');
+    expect(router.state.location.pathname).toBe('/pool/configuration/images/i1');
     fireEvent.click(screen.getByRole('link', { name: 'images' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Discard' }));
     await waitFor(() =>
-      expect(router.state.location.pathname).toBe('/pool/shared/images'),
+      expect(router.state.location.pathname).toBe('/pool/configuration/images'),
     );
   });
 });

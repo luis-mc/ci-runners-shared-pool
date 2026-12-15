@@ -276,7 +276,6 @@ test('Pool and Analytics: the tabs are in one order', async ({ page }) => {
     'Pool configuration',
     'Machines',
     'Runners',
-    'Shared services',
   ]);
 });
 

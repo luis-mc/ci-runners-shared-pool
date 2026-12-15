@@ -2,16 +2,15 @@
 // sees: its state, where its jobs run, and one button for each state: Fix, Turn on or a quiet Turn off (which opens the
 // short Turn off wizard). LOOK327 (owner): no Jobs today column; Setup is the pool's management, not what runs.
 // LOOK328: the quiet GitHub access link under the list. LOOK331: the search, the filter and the list share the frame
-// of the Pool views. D578 (no prototype pattern): the console's own list (turn several on or off at once, repair, the App, organisation
-// pools, the GitHub sync notes) and the one primary Add a repository have no prototype pattern; they stay (the bar
-// above the More section, the More section at the end). LOOK367 (prototype LOOK366): two tabs, List and Issues N, each at
+// of the Pool views. LOOK357 (D608, D612, D665): no More section and no Add a repository button, exactly the prototype; a repository is
+// added only through the GitHub App (the empty list says so, and the quiet link under the list opens GitHub). The notice
+// after an install ("GitHub saved the App installation...") is at the top of this page. LOOK367 (prototype LOOK366): two tabs, List and Issues N, each at
 // its own address (like Machines); the "Repository issues" box is the Issues tab.
 import {
-  ActionBar,
   Empty,
   FilterBar,
   LinkButton,
-  MoreSection,
+  Message,
   Page,
   PageHeader,
   Pane,
@@ -26,15 +25,14 @@ import {
   type FilterDef,
   type StatusKind,
 } from '@crsp/ui';
-import { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { TIMING } from '../../../../timing';
 import { unwrap, useClient } from '../../../../api/api';
 import { useLoad } from '../../../../api/hooks';
 import { useSession } from '../../../../auth/session';
 import { useVersion } from '../../../../live/LiveProvider';
 import { Load } from '../../../common';
-import { RepositoriesList } from '../../../repositories/Repositories';
 import { InstallAppButton } from '../../../repositories/InstallApp';
 import { needNotMet, needsPath } from '../../../repositories/needs';
 import { allRepositories, type Repository } from '../../../repositories/plans';
@@ -44,7 +42,6 @@ import { PageTabs, usePageTab, type PageTab } from '../../common/pageTabs';
 import {
   REPOSITORIES_ISSUES_PATH,
   REPOSITORIES_PATH,
-  REPOSITORY_ADD_PATH,
   REPOSITORY_CHANGE_PATH,
   repositoryPath,
   withQuery,
@@ -143,6 +140,19 @@ export function RepositoriesPage() {
   const q = (fv.q ?? '').trim().toLowerCase();
   const f = (fv.state ?? '') as Filter;
   const admin = session.can('admin');
+  // D665: GitHub's return from the App's install page carries setup_action (install, update or request): told once at
+  // the top of the page, the address is cleaned and the list is read again.
+  const [params, setParams] = useSearchParams();
+  const [returned] = useState(() => params.get('setup_action') ?? undefined);
+  useEffect(() => {
+    if (!params.has('setup_action') && !params.has('installation_id')) return;
+    const next = new URLSearchParams(params);
+    next.delete('setup_action');
+    next.delete('installation_id');
+    setParams(next, { replace: true });
+    reload();
+    // Read once on arrival.
+  }, []);
   const issueCount = useRepositoryIssueCount();
   const tabs: PageTab[] = [
     { id: 'list', label: 'List', to: REPOSITORIES_PATH },
@@ -156,6 +166,11 @@ export function RepositoriesPage() {
   const tab = usePageTab(tabs);
   return (
     <Page>
+      {returned ? (
+        <Message tone={returned === 'request' ? 'needs-you' : 'done'}>
+          {returned === 'request' ? W.installRequested : W.installSaved}
+        </Message>
+      ) : null}
       {result.state === 'ready' ? null : <PageHeader title={W.listTitle} />}
       <Load result={result} what="repositories" reload={reload}>
         {(data) => {
@@ -284,23 +299,10 @@ export function RepositoriesPage() {
                   <AccessLink admin={admin} onReturn={reload} />
                 </>
               )}
-              <ActionBar
-                label={W.listTitle}
-                primary={
-                  <LinkButton kind="primary" to={REPOSITORY_ADD_PATH}>
-                    {W.addTitle}
-                  </LinkButton>
-                }
-              />
             </>
           );
         }}
       </Load>
-      {result.state === 'ready' && result.data.items.length > 0 ? (
-        <MoreSection title={WORDS.more}>
-          <RepositoriesList embedded />
-        </MoreSection>
-      ) : null}
     </Page>
   );
 }

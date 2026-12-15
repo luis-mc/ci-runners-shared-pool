@@ -38,10 +38,10 @@ describe('old addresses: shared pool, machines, runners and images', () => {
     ['/machines/m1', '/pool/machines/m1'],
     ['/runners', '/pool/runners'],
     ['/runners/r-1', '/pool/runners/r-1'],
-    ['/images', '/pool/shared'],
-    ['/caches', '/pool/shared'],
+    ['/images', '/pool/configuration/images'],
+    ['/caches', '/pool/configuration/images'],
     ['/repositories/12', '/pool/repositories'],
-    ['/pool/images', '/pool/shared'],
+    ['/pool/images', '/pool/configuration/images'],
     ['/pool/size', '/pool/configuration/sizes'],
   ])('%s opens %s', opensTheNewAddress);
 });
@@ -84,7 +84,7 @@ describe('old addresses: Now, History and Setup tabs', () => {
     ['/setup/pool', '/pool/configuration'],
     ['/setup/pool/machines/m1', '/pool/machines/m1'],
     ['/setup/pool/runners/r-1', '/pool/runners/r-1'],
-    ['/setup/shared', '/pool/shared'],
+    ['/setup/shared', '/pool/configuration'],
     ['/setup/sizes', '/pool/configuration/sizes'],
   ])('%s opens %s', opensTheNewAddress);
 });

@@ -1,6 +1,7 @@
-// CRSP772 (prototype `pages217.GithubAppScreen`, `GH_TABS`): the GitHub App page has Repositories, Webhooks, Permissions,
-// People and Settings at `?tab=` (no query for Repositories); each tab holds what the API tells.
-import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+// CRSP772 (prototype `pages217.GithubAppScreen`, `GH_TABS`), LOOK357 (D596, D597): the GitHub App is one tab of Pool
+// configuration at /pool/configuration/github. Its Repositories, Webhooks, Permissions, People, CLI tokens and App key are
+// open panes (no second tab row); each pane holds what the API tells.
+import { cleanup, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { renderApp, repository, signedIn } from '../../testing/mock';
 
@@ -44,27 +45,24 @@ const world = () =>
     .on('GET', '/api/v1/users', { items: [] })
     .on('GET', '/api/v1/auth/cli/tokens', { items: [] });
 
-const open = async (tab: string) => {
-  renderApp(world(), `/pool/shared/github${tab ? `?tab=${tab}` : ''}`);
-  await screen.findByRole('tablist', { name: 'GitHub App sections' });
+const open = async () => {
+  renderApp(world(), '/pool/configuration/github');
+  await screen.findByRole('tab', { name: 'GitHub App', selected: true });
 };
-const tablist = () => screen.getByRole('tablist', { name: 'GitHub App sections' });
 
-describe('GitHub App page tabs', () => {
-  it('has the prototype tabs in order, Repositories selected without a query', async () => {
-    await open('');
+describe('GitHub App tab', () => {
+  it('is one tab of Pool configuration with open panes and no second tab row', async () => {
+    await open();
     expect(
-      within(tablist())
+      within(screen.getByRole('tablist', { name: 'Pool configuration sections' }))
         .getAllByRole('tab')
         .map((t) => t.textContent),
-    ).toEqual(['Repositories', 'Webhooks', 'Permissions', 'People', 'Settings']);
-    expect(
-      within(tablist()).getByRole('tab', { name: 'Repositories', selected: true }),
-    ).toBeTruthy();
+    ).toEqual(['Pool', 'GitHub App', 'Images', 'Cloud connectors']);
+    expect(screen.queryByRole('tablist', { name: 'GitHub App sections' })).toBeNull();
   });
 
   it('Repositories: each repository with what the App knows of it', async () => {
-    await open('');
+    await open();
     const table = await screen.findByRole('table', { name: 'Repositories the App sees' });
     expect(within(table).getByRole('link', { name: 'octo/app' })).toBeTruthy();
     expect(within(table).getByRole('link', { name: 'octo/late' })).toBeTruthy();
@@ -72,7 +70,7 @@ describe('GitHub App page tabs', () => {
   });
 
   it('Webhooks: whether they deliver and the last delivery of each repository', async () => {
-    await open('webhooks');
+    await open();
     expect(await screen.findByText('1 repository missed a delivery')).toBeTruthy();
     expect(
       screen.getByRole('table', { name: 'Last delivery of each repository' }),
@@ -80,7 +78,7 @@ describe('GitHub App page tabs', () => {
   });
 
   it('Permissions: what each installation lacks', async () => {
-    await open('permissions');
+    await open();
     const table = await screen.findByRole('table', {
       name: 'Permissions by installation',
     });
@@ -93,7 +91,7 @@ describe('GitHub App page tabs', () => {
         items: [],
         stale: { stale: false },
       }),
-      '/pool/shared/github?tab=permissions',
+      '/pool/configuration/github',
     );
     expect(
       await screen.findByText('The App is not installed on an account yet.'),
@@ -101,25 +99,22 @@ describe('GitHub App page tabs', () => {
   });
 
   it('People: the people who may sign in and the CLI tokens', async () => {
-    await open('people');
+    await open();
     expect(await screen.findByRole('heading', { name: /CLI tokens/i })).toBeTruthy();
   });
 
-  it('Settings: the App, the pool name and the App key', async () => {
-    await open('settings');
-    expect(await screen.findByRole('link', { name: 'Rename the pool' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'GitHub App key' })).toBeTruthy();
+  it('App: the App and its owners, the App key, and the pool name only on the Pool tab', async () => {
+    await open();
+    expect(await screen.findByRole('heading', { name: 'GitHub App key' })).toBeTruthy();
     expect(screen.getByText('installed')).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Rename the pool' })).toBeNull();
   });
 
-  it('pressing a tab shows its content; an unknown tab opens Repositories', async () => {
-    await open('nope');
-    expect(
-      await screen.findByRole('table', { name: 'Repositories the App sees' }),
-    ).toBeTruthy();
-    fireEvent.click(within(tablist()).getByRole('tab', { name: 'Webhooks' }));
+  it('the old tab addresses show the same panes; an old ?tab= is ignored', async () => {
+    renderApp(world(), '/pool/configuration/github?tab=webhooks');
     expect(
       await screen.findByRole('table', { name: 'Last delivery of each repository' }),
     ).toBeTruthy();
+    expect(screen.getByRole('table', { name: 'Repositories the App sees' })).toBeTruthy();
   });
 });

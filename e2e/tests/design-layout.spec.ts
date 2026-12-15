@@ -242,19 +242,47 @@ const SCREENS: {
   },
   { name: 'add runners', path: '/pool/runners/add', ready: 'Add runners' },
   // CRSP768 (D346): one Images page, eight tabs, each its own address.
-  { name: 'images', path: '/pool/shared/images', ready: 'Images' },
-  { name: 'images builds', path: '/pool/shared/images?tab=builds', ready: 'Images' },
-  { name: 'images profiles', path: '/pool/shared/images?tab=profiles', ready: 'Images' },
-  { name: 'images caches', path: '/pool/shared/images?tab=caches', ready: 'Images' },
-  { name: 'images mirror', path: '/pool/shared/images?tab=mirror', ready: 'Images' },
+  { name: 'images', path: '/pool/configuration/images', ready: 'Pool configuration' },
+  {
+    name: 'images builds',
+    path: '/pool/configuration/images?tab=builds',
+    ready: 'Pool configuration',
+  },
+  {
+    name: 'images profiles',
+    path: '/pool/configuration/images?tab=profiles',
+    ready: 'Pool configuration',
+  },
+  {
+    name: 'images caches',
+    path: '/pool/configuration/images?tab=caches',
+    ready: 'Pool configuration',
+  },
+  {
+    name: 'images mirror',
+    path: '/pool/configuration/images?tab=mirror',
+    ready: 'Pool configuration',
+  },
   {
     name: 'images retention',
-    path: '/pool/shared/images?tab=retention',
-    ready: 'Images',
+    path: '/pool/configuration/images?tab=retention',
+    ready: 'Pool configuration',
   },
-  { name: 'images scans', path: '/pool/shared/images?tab=scans', ready: 'Images' },
-  { name: 'images settings', path: '/pool/shared/images?tab=settings', ready: 'Images' },
-  { name: 'image detail', path: '/pool/shared/images/img_m1_linux', ready: 'build-1' },
+  {
+    name: 'images scans',
+    path: '/pool/configuration/images?tab=scans',
+    ready: 'Pool configuration',
+  },
+  {
+    name: 'images settings',
+    path: '/pool/configuration/images?tab=settings',
+    ready: 'Pool configuration',
+  },
+  {
+    name: 'image detail',
+    path: '/pool/configuration/images/img_m1_linux',
+    ready: 'build-1',
+  },
   // CRSP636, prototype detail (LOOK130): Settings is a list of rows and each setting opens alone at /settings/<key>, so the
   // old tab addresses redirect to a page whose one heading is the setting's name.
   { name: 'settings access', path: '/settings/access', ready: 'Users' },
@@ -596,7 +624,7 @@ test('setup without a link names the tray, not a terminal', async ({ page }) => 
 // phone the area's tab row is the shared phone menu's row at the top of the frame (the notes may sit between it and
 // the title, so the gap rule is for a row inside the page), and the areas are its tab bar, not a Menu button. That row
 // scrolls inside itself (LOOK219): the current tab is in view and the page never scrolls sideways.
-for (const path of ['/pool/repositories', '/pool/configuration', '/pool/shared']) {
+for (const path of ['/pool/repositories', '/pool/configuration']) {
   for (const width of [1300, 393, 360]) {
     test(`tab row, title gap and left edges at ${width} px: ${path}`, async ({
       page,

@@ -16,9 +16,10 @@ const api = () =>
       stale: { stale: false },
     });
 
-// CRSP738: since RELEASE-129 Setup has five tabs (Repositories, Pool configuration, Machines, Runners, Shared services)
-// and every address starts with /pool; `/setup` is the first-run page.
-describe('the five Setup tabs', () => {
+// CRSP738: since RELEASE-129 Setup has tabs and every address starts with /pool; `/setup` is the first-run page. LOOK357
+// (D596): four tabs (Repositories, Pool configuration, Machines, Runners); the shared services are the tabs of Pool
+// configuration (Pool, GitHub App, Images, Cloud connectors), each at its own address under it.
+describe('the four Setup tabs', () => {
   it('opens the Repositories tab from /pool', async () => {
     renderApp(api(), '/pool');
     expect(
@@ -29,20 +30,14 @@ describe('the five Setup tabs', () => {
     ).toEqual(['Repositories']);
   });
 
-  it('draws the five tabs, in order, and moves between them with the keyboard', async () => {
+  it('draws the four tabs, in order, and moves between them with the keyboard', async () => {
     renderApp(api(), '/pool/repositories');
     const tabs = await screen.findByRole('tablist', { name: 'Setup sections' });
     expect(
       within(tabs)
         .getAllByRole('tab')
         .map((t) => t.textContent),
-    ).toEqual([
-      'Repositories',
-      'Pool configuration',
-      'Machines',
-      'Runners',
-      'Shared services',
-    ]);
+    ).toEqual(['Repositories', 'Pool configuration', 'Machines', 'Runners']);
     const first = within(tabs).getByRole('tab', { name: 'Repositories' });
     first.focus();
     fireEvent.keyDown(first, { key: 'ArrowRight' });
@@ -58,7 +53,7 @@ describe('the five Setup tabs', () => {
     );
     fireEvent.keyDown(document.activeElement as HTMLElement, { key: 'End' });
     expect(
-      await screen.findByRole('tab', { name: 'Shared services', selected: true }),
+      await screen.findByRole('tab', { name: 'Runners', selected: true }),
     ).toBeTruthy();
   });
 
@@ -66,19 +61,25 @@ describe('the five Setup tabs', () => {
     ['/pool/configuration', 'Pool configuration'],
     ['/pool/machines', 'Machines'],
     ['/pool/runners', 'Runners'],
-    ['/pool/shared', 'Shared services'],
+    ['/pool/configuration/github', 'Pool configuration'],
   ])('%s is under the %s tab', async (path, tab) => {
     renderApp(api(), path);
     expect(await screen.findByRole('tab', { name: tab, selected: true })).toBeTruthy();
   });
 
-  it('shows the machines and the ways to the runners and sizes on Pool configuration', async () => {
-    // CRSP738: the machines table is on the Machines tab; Pool configuration counts them and links to Machines.
+  it('shows the tab row of Pool configuration, with no My machines pane and no More section', async () => {
+    // LOOK337, LOOK325, LOOK329: the Pool tab is the first of four tabs; the machines are on the Machines tab.
     renderApp(api(), '/pool/configuration');
-    expect(await screen.findByText('My machines')).toBeTruthy();
-    expect(await screen.findByRole('link', { name: 'Open Machines' })).toBeTruthy();
-    expect(screen.getByText('Sizes and backends')).toBeTruthy();
-    expect(screen.getByText(/Every runner of the pool/)).toBeTruthy();
+    const tabs = await screen.findByRole('tablist', {
+      name: 'Pool configuration sections',
+    });
+    expect(
+      within(tabs)
+        .getAllByRole('tab')
+        .map((t) => t.textContent),
+    ).toEqual(['Pool', 'GitHub App', 'Images', 'Cloud connectors']);
+    expect(screen.queryByText('My machines')).toBeNull();
+    expect(screen.queryByRole('region', { name: 'More' })).toBeNull();
   });
 
   it('lists the machines on the Machines tab', async () => {
@@ -88,46 +89,50 @@ describe('the five Setup tabs', () => {
     ).toBeTruthy();
   });
 
-  it('lists the three shared services on Shared services', async () => {
-    // CRSP738: the page reads the images, the registry, the settings and the pool name; Cloud overflow is "Cloud
-    // connectors" and Images and caches is "Images" in the table of today.
+  it.each([
+    ['/pool/configuration/github', 'GitHub App'],
+    ['/pool/configuration/images', 'Images'],
+    ['/pool/configuration/cloud', 'Cloud connectors'],
+  ])('opens %s with the tab %s selected and the one title', async (path, tab) => {
+    // LOOK357: the Images and Cloud connectors tabs open at their addresses under /pool/configuration; the page title stays.
     renderApp(
       api()
         .on('GET', '/api/v1/images', { items: [] })
-        .on('GET', '/api/v1/settings', { overflow_after_minutes: 0 })
-        .on('GET', '/api/v1/pool/name', { name: 'home' })
-        .on('GET', '/api/v1/registry/overview', {
-          where: { host: 'h:1', folder: '/r', read_only: false, running: true },
-          budgets: [],
-          last_7_days: { pulls: 1, builds_avoided: 0, saved_seconds: 0, bytes_pulled: 0 },
-          recommendations: [],
-          images: { standard: 0, custom: 0 },
-          in_flight: { builds: 0, pulls: 0, pushes: 0 },
-        }),
-      '/pool/shared',
-    );
-    for (const title of ['Cloud connectors', 'Images', 'GitHub App'])
-      expect(await screen.findByRole('link', { name: title })).toBeTruthy();
-  });
-
-  it('opens the GitHub App page with the pool name and the way to rename it', async () => {
-    renderApp(
-      api().on('GET', '/api/v1/pool/name', { name: 'home' }),
-      '/pool/shared/github?tab=settings',
+        .on('GET', '/api/v1/settings', { overflow_after_minutes: 0 }),
+      path,
     );
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'GitHub App' }),
+      (await screen.findAllByRole('tab', { name: tab, selected: true })).length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent),
+    ).toEqual(['Pool configuration']);
+  });
+
+  it('keeps the pool name and the way to rename it on the Pool tab only', async () => {
+    renderApp(
+      api().on('GET', '/api/v1/pool/name', { name: 'home' }),
+      '/pool/configuration/github',
+    );
+    expect(
+      await screen.findByRole('tab', { name: 'GitHub App', selected: true }),
     ).toBeTruthy();
-    expect(await screen.findByRole('link', { name: 'Rename the pool' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Rename the pool' })).toBeNull();
+    expect(screen.queryByRole('textbox', { name: 'Pool name' })).toBeNull();
   });
 });
 
 describe('the old Setup addresses', () => {
-  it.each(['/setup/summary', '/setup/cloud', '/setup/github'])(
-    '%s answers Not found',
-    async (path) => {
-      renderApp(api(), path);
-      expect(await screen.findByText('This page does not exist.')).toBeTruthy();
-    },
-  );
+  it.each([
+    '/setup/summary',
+    '/setup/cloud',
+    '/setup/github',
+    '/pool/shared',
+    '/pool/shared/github',
+    '/pool/shared/images',
+    '/pool/shared/registry',
+  ])('%s answers Not found', async (path) => {
+    renderApp(api(), path);
+    expect(await screen.findByText('This page does not exist.')).toBeTruthy();
+  });
 });

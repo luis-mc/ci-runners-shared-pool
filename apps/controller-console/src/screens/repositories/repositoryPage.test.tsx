@@ -1,6 +1,6 @@
 // CRSP514: the repository page shows its title once, the needs first, and one meaning per word; the pool list's
 // bar counts every ticked row.
-import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { cleanup, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { renderApp, repository, signedIn } from '../../testing/mock';
 import type { Schemas } from '../../api/api';
@@ -79,34 +79,5 @@ describe('repository page', () => {
   it('the first rollout step is No trial, never a second meaning of on and off', () => {
     expect(STEP_WORDS.off).toBe('No trial');
     expect(STEP_HELP.off).not.toMatch(/No trial/);
-  });
-});
-
-describe('pool list bar', () => {
-  it('counts a ticked row of Using the pool, and says why the primary waits', async () => {
-    const api = signedIn().on('GET', '/api/v1/github/repositories', {
-      items: [
-        repository({ id: 1, full_name: 'octo/off', name: 'off', pool_on: false }),
-        repository({
-          id: 9,
-          full_name: 'octo/live',
-          name: 'live',
-          pool_on: true,
-          needs_status: 'ready',
-        }),
-      ],
-      stale: { stale: false },
-    });
-    renderApp(api, '/pool/repositories');
-    const using = await screen.findByRole('region', { name: /^Using the pool/ });
-    expect(screen.getByText('Nothing selected')).toBeTruthy();
-    fireEvent.click(within(using).getByRole('checkbox', { name: /^octo\/live/ }));
-    expect(await screen.findByText('1 selected')).toBeTruthy();
-    expect(screen.queryByText('0 selected')).toBeNull();
-    expect(
-      screen.getByText(
-        'The ticked repositories use the pool already. Turn them off in Using the pool.',
-      ),
-    ).toBeTruthy();
   });
 });

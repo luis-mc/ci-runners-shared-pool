@@ -245,8 +245,10 @@ describe('Settings list columns and Look page (CRSP658)', () => {
     await text(/^GitHub App key/, 'App crsp-home');
   });
 
-  it('opens Cloud overflow in Setup > Shared services', () => {
-    expect(SETTING_ROWS.find((r) => r.key === 'cloud')?.to).toBe('/pool/shared/cloud');
+  it('opens Cloud overflow in the Cloud connectors tab of Pool configuration', () => {
+    expect(SETTING_ROWS.find((r) => r.key === 'cloud')?.to).toBe(
+      '/pool/configuration/cloud',
+    );
   });
 
   it('says the last change as the sentence of the newest person entry, asking for people only', async () => {

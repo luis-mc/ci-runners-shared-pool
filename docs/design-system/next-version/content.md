@@ -673,7 +673,7 @@ The words of the section on the repositories screen (github-integration R5.21).
 |---|---|
 | Section | Pool per organization |
 | Lead | Organization runners work in one runner group that only the repositories with the pool on can use. Only an owner of the organization on GitHub can turn this on. Personal accounts keep repository runners. |
-| Columns | Organization, Runners, Runner group, Repositories in the group, Use organization runners |
+| Columns | Organization, Runners, Runner group, Repositories in the group, Org runners |
 | Switch | Organization runners for {organization} (the switch saves at once; words On and Off) |
 | Status | organization runners, repository runners |
 | Reason, not available | The pool per organization is not available here. / the reason the controller names, for example that the App lacks the organization runner permission |
@@ -725,7 +725,7 @@ The words of the pane *Image profile* on a repository's page (registry R5.77, R5
 
 ## Image profile per repository words (LOOK236)
 
-The words of the pane *Image profile per repository* on the Profiles tab of Images (`/pool/shared/images?tab=profiles`); it replaces the fold *Image for each repository*. The row is the shared setting row.
+The words of the pane *Image profile per repository* on the Profiles tab of Images (`/pool/configuration/images?tab=profiles`); it replaces the fold *Image for each repository*. The row is the shared setting row.
 
 | Where | Word |
 |---|---|
@@ -4801,6 +4801,19 @@ The words of the runner count on Add runners step 1 (`apps/controller-console/sr
 | {machine} has no room for another {size} runner: it is short of {memory, CPUs, memory and CPUs, or memory in the Docker VM}. To make room: {what frees room, in the controller's words, with `;` and `or`}. | The note when nothing fits; the count is disabled. |
 | Pool configuration | The button of that note; opens Pool configuration. |
 | Room not known yet. | The line when the machine's budget is not known: no limit is checked. |
+
+## LOOK357 Pool configuration tabs and install notices
+
+Pool configuration is one page with a tab row (`/pool/configuration`, `/pool/configuration/github`, `/pool/configuration/images`, `/pool/configuration/cloud`). Shared services is gone (words retired: Shared services, Back to Shared services, Open Shared services).
+
+| Word | Where |
+|---|---|
+| Pool configuration; Where the jobs of your repositories run. | Title and lead of the page, above every tab. |
+| Pool configuration sections | The name of the tab row for a screen reader. |
+| Pool; GitHub App; Images; Cloud connectors | The four tabs. |
+| The crsp App, whether its webhooks deliver, and who may sign in. | The lead of the GitHub App tab (one text line, muted); its panes are open, with no second tab row. |
+| GitHub saved the App installation. The list below is read again. Tick the repositories you want and press Turn on. | The notice at the top of the Repositories page after an install (it moved from the old More section). |
+| GitHub sent the install request to an owner of the account. The repositories show here when they approve it. | The notice at the top of the Repositories page after an install request. |
 
 ## Controller PC and agent installer words (LOOK386)
 

@@ -1,7 +1,7 @@
 // R5.21: the repositories screen lists repositories with pool state, labels, limits and variable status; it
 // turns the pool on and off and edits the policy.
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { TIMING } from '../../timing';
 import { fallbackLabel, jobsNowText } from './Repositories';
 import {
@@ -37,145 +37,6 @@ async function repoHeading(name: string) {
 }
 
 describe('Repositories list', () => {
-  it('shows one tick row per repository in its group, with the variable word (LOOK29, CRSP359)', async () => {
-    renderApp(withRepos(signedIn()), '/pool/repositories');
-    const needs = await screen.findByRole('region', { name: /^Needs you/ });
-    expect(within(needs).getByRole('checkbox', { name: /^octo[/]site/ })).toBeTruthy();
-    expect(within(needs).getByText('wrong variable')).toBeTruthy();
-    const not = screen.getByRole('region', { name: /^Not using the pool/ });
-    expect(within(not).getByRole('checkbox', { name: 'octo/app' })).toBeTruthy();
-    // CRSP412 (UX-6, UX-38): an empty group says what to do and shows no locked button.
-    const using = screen.getByRole('region', { name: /^Using the pool/ });
-    expect(using.textContent).toContain('No repository uses the pool yet.');
-    expect(within(using).queryByRole('button', { name: /^Turn off/ })).toBeNull();
-  });
-
-  it('starts the Needs you rows ticked; Repair is the one primary in the action bar and Turn on waits for a tick (UX-4, UX-12, UX-71)', async () => {
-    renderApp(withRepos(signedIn()), '/pool/repositories');
-    const needs = await screen.findByRole('region', { name: /^Needs you/ });
-    await waitFor(() =>
-      expect(
-        within(needs).getByRole<HTMLInputElement>('checkbox', {
-          name: /^octo[/]site/,
-        }).checked,
-      ).toBe(true),
-    );
-    const bar = within(screen.getByRole('region', { name: 'More' })).getByText(
-      /selected$/,
-    ).parentElement as HTMLElement;
-    expect(within(bar).getByRole('button', { name: 'Repair 1' })).toBeTruthy();
-    // The bar owns Repair; the pane has only the selection buttons of UX-12.
-    expect(
-      within(needs)
-        .getAllByRole('button')
-        .map((b) => b.textContent),
-    ).toEqual(['Select all 1', 'Clear']);
-    const not = screen.getByRole('region', { name: /^Not using the pool/ });
-    expect(
-      within(not).getByRole<HTMLButtonElement>('button', { name: 'Turn on' }).disabled,
-    ).toBe(true);
-    fireEvent.click(within(not).getByRole('checkbox', { name: 'octo/app' }));
-    expect(within(not).getByRole('button', { name: 'Turn on 1' })).toBeTruthy();
-  });
-
-  it('every row opens its repository page and an unmet need links to its needs pane (LOOK113)', async () => {
-    renderApp(
-      withRepos(signedIn(), [
-        repository({
-          id: 9,
-          full_name: 'octo/live',
-          name: 'live',
-          pool_on: true,
-          needs_status: 'needs_fix',
-        }),
-        repository(),
-      ]),
-      '/pool/repositories',
-    );
-    const using = await screen.findByRole('region', { name: /^Using the pool/ });
-    expect(
-      within(using).getByRole('link', { name: 'octo/live' }).getAttribute('href'),
-    ).toBe('/pool/repositories/octo/live');
-    expect(
-      within(using).getByRole('link', { name: 'needs a fix' }).getAttribute('href'),
-    ).toBe('/pool/repositories/octo/live#needs');
-    const not = screen.getByRole('region', { name: /^Not using the pool/ });
-    expect(within(not).getByRole('link', { name: 'octo/app' }).getAttribute('href')).toBe(
-      '/pool/repositories/octo/app',
-    );
-  });
-
-  it('opens the change wizard with the ticked repositories (Turn on, Turn off, Repair)', async () => {
-    const api = withRepos(signedIn(), [
-      repository(),
-      repository({
-        id: 9,
-        full_name: 'octo/live',
-        name: 'live',
-        pool_on: true,
-        needs_status: 'ready',
-      }),
-    ]).on('POST', '/api/v1/repository-plans', {
-      id: 'p1',
-      area: 'repositories',
-      state: 'planned',
-      created_at: 'x',
-      created_by: 'octo',
-      steps: [
-        {
-          id: 's1',
-          action: 'pool_off',
-          text: 'Turn off octo/live',
-          target: 'octo/live',
-          needs_yes: false,
-          state: 'planned',
-        },
-      ],
-    });
-    renderApp(api, '/pool/repositories');
-    const using = await screen.findByRole('region', { name: /^Using the pool/ });
-    fireEvent.click(within(using).getByRole('checkbox', { name: /^octo\/live/ }));
-    fireEvent.click(within(using).getByRole('button', { name: 'Turn off 1' }));
-    expect(await screen.findByRole('heading', { name: 'What is removed' })).toBeTruthy();
-    expect(
-      (
-        api.calls.find((c) => c.path === '/api/v1/repository-plans')?.body as {
-          changes: { pool: string; repository_id: number }[];
-        }
-      ).changes,
-    ).toEqual([{ repository_id: 9, pool: 'off' }]);
-    expect(api.count('POST', '/api/v1/repository-plans/p1/apply')).toBe(0);
-  });
-
-  it('disables turn-on for a repository without GitHub admin rights and says why (UX-38)', async () => {
-    renderApp(
-      withRepos(signedIn(), [repository({ user_is_github_admin: false })]),
-      '/pool/repositories',
-    );
-    const not = await screen.findByRole('region', { name: /^Not using the pool/ });
-    expect(
-      within(not).getByRole<HTMLInputElement>('checkbox', { name: /^octo[/]app/ })
-        .disabled,
-    ).toBe(true);
-    expect(
-      within(not).getByText('You need admin rights on this repository in GitHub.'),
-    ).toBeTruthy();
-  });
-
-  it('does not say "you need admin rights" when the flag was not read (OPS15)', async () => {
-    renderApp(
-      withRepos(signedIn(), [
-        repository({ user_is_github_admin: false, user_admin_known: false }),
-      ]),
-      '/pool/repositories',
-    );
-    const not = await screen.findByRole('region', { name: /^Not using the pool/ });
-    expect(
-      within(not).getByRole<HTMLInputElement>('checkbox', { name: 'octo/app' }).disabled,
-    ).toBe(false);
-    expect(screen.queryByText(/You need admin rights/)).toBeNull();
-  });
-
   it('says what to do when the App is on no repository', async () => {
     renderApp(withRepos(signedIn(), []), '/pool/repositories');
     expect(
@@ -185,87 +46,6 @@ describe('Repositories list', () => {
     ).toBeTruthy();
   });
 
-  it('shows the last copy with its age when GitHub cannot be reached', async () => {
-    const api = signedIn().on('GET', '/api/v1/github/repositories', {
-      items: [repository()],
-      stale: { stale: true, as_of: '2026-11-14T08:00:00Z', reason: 'unreachable' },
-    });
-    renderApp(api, '/pool/repositories');
-    expect(
-      await screen.findByText(
-        /GitHub could not be reached\. The list is the last copy, from 2026-11-14/,
-      ),
-    ).toBeTruthy();
-    expect(screen.getByRole('region', { name: /^Not using the pool/ })).toBeTruthy();
-  });
-
-  it('says the sign-in ended, never that GitHub is down (CRSP148)', async () => {
-    const api = signedIn().on('GET', '/api/v1/github/repositories', {
-      items: [repository()],
-      stale: { stale: true, reason: 'session_expired' },
-    });
-    renderApp(api, '/pool/repositories');
-    expect(await screen.findByText(/Your GitHub sign-in ended/)).toBeTruthy();
-    expect(screen.queryByText(/not answering/)).toBeNull();
-  });
-
-  it('offers Sign in with GitHub again and returns to the same screen (OPS13, UX-6)', async () => {
-    const assign = vi.fn();
-    vi.stubGlobal('location', { ...window.location, assign });
-    try {
-      const api = signedIn().on('GET', '/api/v1/github/repositories', {
-        items: [repository()],
-        stale: { stale: true, reason: 'session_expired' },
-      });
-      renderApp(api, '/pool/repositories?q=web');
-      await screen.findByText(/Your GitHub sign-in ended/);
-      fireEvent.click(screen.getByRole('button', { name: 'Sign in with GitHub again' }));
-      expect(assign).toHaveBeenCalledWith(
-        '/auth/github/login?return_to=' + encodeURIComponent('/pool/repositories?q=web'),
-      );
-    } finally {
-      vi.unstubAllGlobals();
-    }
-  });
-
-  it('has no sign-in button when the reason is not the sign-in (OPS13)', async () => {
-    const api = signedIn().on('GET', '/api/v1/github/repositories', {
-      items: [repository()],
-      stale: { stale: true, reason: 'unreachable' },
-    });
-    renderApp(api, '/pool/repositories');
-    await screen.findByText(/GitHub could not be reached/);
-    expect(
-      screen.queryByRole('button', { name: 'Sign in with GitHub again' }),
-    ).toBeNull();
-  });
-
-  it('shows the real GitHub status and message (UX-28, CRSP148)', async () => {
-    const api = signedIn().on('GET', '/api/v1/github/repositories', {
-      items: [repository()],
-      stale: {
-        stale: true,
-        reason: 'github_error',
-        status: 422,
-        message: 'Validation Failed',
-      },
-    });
-    renderApp(api, '/pool/repositories');
-    expect(
-      await screen.findByText(/GitHub answered 422: Validation Failed\./),
-    ).toBeTruthy();
-  });
-
-  it('does not say "you need admin rights" while the list is the last copy (CRSP148)', async () => {
-    const api = signedIn().on('GET', '/api/v1/github/repositories', {
-      items: [repository({ user_is_github_admin: false })],
-      stale: { stale: true, reason: 'session_expired' },
-    });
-    renderApp(api, '/pool/repositories');
-    await screen.findByText(/Your GitHub sign-in ended/);
-    expect(screen.queryByText(/You need admin rights/)).toBeNull();
-  });
-
   it('says could not load when the controller fails', async () => {
     const api = signedIn().on('GET', '/api/v1/github/repositories', () =>
       apiError(502, 'github_unavailable', 'GitHub says no.'),
@@ -273,16 +53,6 @@ describe('Repositories list', () => {
     renderApp(api, '/pool/repositories');
     expect(await screen.findByText(/Could not load repositories\./)).toBeTruthy();
     expect(screen.getByText(/GitHub is not answering\. Try again\./)).toBeTruthy();
-  });
-
-  it('opens GitHub through the install link for a repository that is not listed', async () => {
-    const api = withRepos(signedIn()).on('GET', '/api/v1/github/install-url', {
-      url: 'https://github.example/apps/x/installations/new',
-    });
-    renderApp(api, '/pool/repositories');
-    await screen.findByRole('region', { name: /^Not using the pool/ });
-    fireEvent.click(screen.getByRole('button', { name: 'Install the App on more' }));
-    await waitFor(() => expect(api.count('GET', '/api/v1/github/install-url')).toBe(1));
   });
 });
 
@@ -548,40 +318,6 @@ describe('Webhook health (RES14)', () => {
     },
   });
 
-  it('says in the GitHub App pane how many repositories missed a delivery', async () => {
-    renderApp(
-      withRepos(signedIn(), [polling, healthy, repository()]),
-      '/pool/repositories',
-    );
-    await screen.findByRole('region', { name: /^Not using the pool/ });
-    const app = screen.getByRole('region', { name: 'GitHub App' });
-    expect(within(app).getByText('1 repository missed a delivery')).toBeTruthy();
-  });
-
-  it('says jobs are found by polling, with no delivery tick, when no webhook is set up (CRSP513)', async () => {
-    const none = repository({
-      id: 12,
-      full_name: 'octo/nohook2',
-      owner: 'octo',
-      name: 'nohook2',
-      pool_on: true,
-      webhook: {
-        mode: 'webhook',
-        failures_in_a_row: 0,
-        webhooks_off: true,
-      },
-    });
-    renderApp(withRepos(signedIn(), [none]), '/pool/repositories');
-    await screen.findByRole('region', { name: /^Using the pool/ });
-    const app = screen.getByRole('region', { name: 'GitHub App' });
-    expect(
-      within(app).getByText(
-        'Jobs are found by checking GitHub every 15 seconds. No webhook is set up, and none is needed.',
-      ),
-    ).toBeTruthy();
-    expect(within(app).queryByText('delivering')).toBeNull();
-  });
-
   it('says plainly when the App has no webhook (OPS22)', async () => {
     const none = repository({
       id: 11,
@@ -672,12 +408,6 @@ describe('A repository that left the installation (github-integration R5.22)', (
   const reason =
     "This repository left the GitHub App's installation, so its pool was turned off.";
 
-  it('says in the list that it left the installation', async () => {
-    renderApp(withRepos(signedIn(), [left, repository()]), '/pool/repositories');
-    const not = await screen.findByRole('region', { name: /^Not using the pool/ });
-    expect(within(not).getByText('left the installation')).toBeTruthy();
-  });
-
   it('gives the reason on the repository page', async () => {
     const a = withRepos(signedIn(), [left]).on('GET', '/api/v1/repositories/:id', left);
     renderApp(a, '/pool/repositories/octo/gone');
@@ -693,75 +423,6 @@ describe('A repository that left the installation (github-integration R5.22)', (
     renderApp(a, '/pool/repositories/octo/app');
     await repoHeading('octo/app');
     expect(screen.queryByText(reason)).toBeNull();
-  });
-});
-
-describe('Missing App permission on Repositories (R5.86)', () => {
-  const grant = {
-    ready: false,
-    next: 'accept',
-    missing: ['secrets'],
-    installation_id: 10,
-    steps: [
-      { id: 'install', done: true, permissions: [] },
-      { id: 'ask', done: true, permissions: [] },
-      {
-        id: 'accept',
-        done: false,
-        permissions: ['secrets'],
-        url: 'https://github.com/settings/installations/10',
-      },
-    ],
-  };
-
-  it('shows the guided grant for an installation that lacks a permission, with one action', async () => {
-    const api = withRepos(signedIn())
-      .on('GET', '/api/v1/github/installations', {
-        items: [
-          {
-            id: 10,
-            account_login: 'octo',
-            account_type: 'User',
-            suspended: false,
-            repository_selection: 'selected',
-            missing_permissions: ['secrets'],
-          },
-        ],
-        stale: { stale: false },
-      })
-      .on('GET', '/api/v1/github/grant', grant);
-    renderApp(api, '/pool/repositories');
-    const open = await screen.findByRole('button', { name: 'Accept it on GitHub' });
-    expect(open.getAttribute('href')).toBe(
-      'https://github.com/settings/installations/10',
-    );
-    expect(
-      api.calls
-        .find((c) => c.path === '/api/v1/github/grant')
-        ?.query.get('installation_id'),
-    ).toBe('10');
-  });
-
-  it('shows nothing when every installation has what the App asks for', async () => {
-    const api = withRepos(signedIn()).on('GET', '/api/v1/github/installations', {
-      items: [
-        {
-          id: 10,
-          account_login: 'octo',
-          account_type: 'User',
-          suspended: false,
-          repository_selection: 'selected',
-        },
-      ],
-      stale: { stale: false },
-    });
-    renderApp(api, '/pool/repositories');
-    await screen.findByRole('region', { name: /^Not using the pool/ });
-    await waitFor(() =>
-      expect(api.count('GET', '/api/v1/github/installations')).toBeGreaterThan(0),
-    );
-    expect(screen.queryByRole('button', { name: /on GitHub$/ })).toBeNull();
-    expect(api.count('GET', '/api/v1/github/grant')).toBe(0);
   });
 });
 
