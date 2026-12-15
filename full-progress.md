@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 15 Dec 2026, 08:25 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 15 Dec 2026, 08:35 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -25,10 +25,11 @@ gantt
   R166 install :r166p4, 2026-12-15T09:25, 2026-12-15T09:40
   R166 Live :milestone, r166m, 2026-12-15T09:40, 0m
   section RELEASE-168
-  R168 join :r168p0, 2026-12-15T09:00, 2026-12-15T09:05
-  R168 ci :r168p1, 2026-12-15T09:05, 2026-12-15T09:40
-  R168 merge :r168p2, 2026-12-15T09:40, 2026-12-15T09:45
-  R168 Live :milestone, r168m, 2026-12-15T09:45, 0m
+  R168 agents :active, r168p0, 2026-12-15T08:32, 2026-12-15T09:30
+  R168 join :r168p1, 2026-12-15T09:30, 2026-12-15T09:35
+  R168 ci :r168p2, 2026-12-15T09:35, 2026-12-15T10:10
+  R168 merge :r168p3, 2026-12-15T10:10, 2026-12-15T10:15
+  R168 Live :milestone, r168m, 2026-12-15T10:15, 0m
 ```
 
 ### RELEASE-166 — Release: LOOK359 fix with LOOK361 (80s Terminal, compact Look)
@@ -64,19 +65,20 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**15 Dec ~09:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>waits LOOK386b ~09:00; CI ~35 min</sub> |
+| <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**15 Dec ~10:15**</sub> | <sub>own run (not opened yet)</sub> | <sub>waits CRSP820b spec update; CI ~35 min</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Join</sub> | <sub>09:00</sub> | <sub>09:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>09:05</sub> | <sub>09:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>09:40</sub> | <sub>09:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>08:32</sub> | <sub>09:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>09:30</sub> | <sub>09:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>09:35</sub> | <sub>10:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>10:10</sub> | <sub>10:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`LOOK386`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Remove the controller's PC; agent installers only when missing</sub> | <sub>15 Dec ~09:00</sub> | <sub>CI 4 workflows: 1 running, 3 passed</sub> |
-| <sub>`CRSP820`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Runner model spec (RES24 P1)</sub> | <sub>15 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`CRSP820`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Runner model spec (RES24 P1)</sub> | <sub>15 Dec ~09:30</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`CRSP822`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>AGENTS.md: tests follow decisions (D693)</sub> | <sub>15 Dec</sub> | <sub>CI 2 workflows: 2 passed</sub> |
+| <sub>`LOOK386`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Remove the controller's PC; agent installers only when missing</sub> | <sub>15 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 
 </details>
 
@@ -371,8 +373,8 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>2</sub> | <sub>134</sub> | <sub>655</sub> | <sub>848</sub> | <sub>83%</sub> |
-| <sub>look</sub> | <sub>4</sub> | <sub>55</sub> | <sub>319</sub> | <sub>388</sub> | <sub>84%</sub> |
+| <sub>project</sub> | <sub>3</sub> | <sub>133</sub> | <sub>655</sub> | <sub>848</sub> | <sub>83%</sub> |
+| <sub>look</sub> | <sub>3</sub> | <sub>56</sub> | <sub>319</sub> | <sub>388</sub> | <sub>84%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>1</sub> | <sub>113</sub> | <sub>121</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>1</sub> | <sub>0</sub> | <sub>22</sub> | <sub>25</sub> | <sub>96%</sub> |
