@@ -9,7 +9,7 @@ owner: owner
 type: reference
 code: [apps/controller/internal/agentinstallers/**, installer/agent/**, apps/controller/internal/addresses/**, apps/controller/internal/update/**, apps/controller/internal/recovery/**, apps/controller/internal/backup/**, apps/controller/internal/configio/**, apps/controller/internal/install/**, installer/**, apps/controller/cmd/crsp/service_*.go]
 design_system: [components 4, components 9, components 16, components 18, components 34, UX-5, UX-6, UX-9, UX-13, UX-26, UX-29, UX-30, UX-34, UX-38, UX-62]
-last_verified: 2026-12-11
+last_verified: 2026-12-15
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -398,6 +398,8 @@ Not built: a copyable reinstall command with a one-time token in the console, an
 **R5.127** (CRSP235; machines R5.81; tray R5.15 to R5.18) — **Restart the service is a console step, never only a tray step.** The controller's own service restarts from Settings, Updates (the button Restart the service opens the Review step, the same page the tray opens: `/settings/updates/review?kind=restart`, `POST /api/v1/service/restart`). An agent machine restarts from its machine page (Setup, Machines, the machine, Restart the service; `POST /api/v1/machines/{id}/restart`, machines R5.81). Both use the shared wizard: Review lists the running jobs the restart waits for, then Restarting, then the console sees the service answer again (the controller) or the agent connect again (an agent), then Done. No running job is cut; the button that starts the work is busy while it runs. Both are audited with their actor. Built (CRSP235).
 
 **R5.178** (CRSP755) — **A pool image swap keeps the pool's CPU and memory caps.** A switch of the persistent pool to a new image (layer add, image refresh, crsp update) reads the caps of the container it replaces (`HostConfig.NanoCpus`, `HostConfig.Memory`) before it removes it. The caps the controller remembers win; when it remembers none (after a controller restart), the new pool starts with the old container's caps, then the configured ones, so it never starts without `--cpus` and `--memory` that the old pool had. The same caps are used when the old image is put back after a failed swap. Source: `apps/controller/internal/backend/container/refresh.go` (`swap`), `persistent.go` (`persistentCaps`, `persistentDefault`). Tests: `TestSwapKeepsThePoolCaps`, `TestSwapPrefersTheKnownCaps`.
+
+**R5.179** (LOOK386, owner decision D682 of 15 Dec 2026; R5.132; web-console R5.201) — **The agent installers show only when one is missing.** Setup > Machines has no *Agent installers* button next to *Add a machine*. When `GET /api/v1/agent-installers` lists an installer that is not stored (an offline controller that was never given the release files), Setup > Machines and Add a machine show a notice that names the systems and CPUs concerned, with a link to Settings > Updates > Agent installers > Import. The row of Settings, Updates stays, and its value states for each system and CPU whether the installer is stored or missing (for example *Linux amd64 stored, Windows amd64 missing*), no longer *Open to see*.
 
 ```mermaid
 stateDiagram-v2
