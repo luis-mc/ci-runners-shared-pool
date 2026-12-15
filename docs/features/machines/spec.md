@@ -16,7 +16,7 @@ code:
   - apps/controller/internal/machinehealth/**
   - apps/controller/internal/dockercompact/**
 design_system: [UX-4, UX-5, UX-6, UX-9, UX-13, UX-16, UX-17, UX-18, UX-19, UX-22, UX-26, UX-29, UX-30, UX-38, UX-41, UX-52, UX-53, UX-58, UX-62]
-last_verified: 2026-12-14
+last_verified: 2026-12-15
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -604,7 +604,7 @@ A row marked built has its test. A row marked planned has no test yet; its path 
 | R5.95 | `apps/controller/internal/backend/container/poolwatch_test.go` TestParseStatsReadsCPUAndMemory, TestParseBytesUnits, TestWatchReadsRealCPUAndMemoryWithoutLogs, TestSpinIsReportedAfterTheTimeWithNoJob, TestSpinIsNotReportedWhenAJobRunsOrCPUDrops, TestSpinLimitsComeFromTheWatchConfig, TestAnExitedPoolIsStartedAgainAndRecorded, TestAnExitJustNowIsLeftAloneForASwap, TestAPoolTheSwapWorksOnIsNotStarted, TestRestartBacksOffAndStopsAtTheCap, TestTriesStartAgainOnlyAfterTheContainerStaysUp, TestAutoStartCanBeTurnedOff, TestAnEngineThatDoesNotAnswerIsNotReadAsZero, TestDefaultPoolCPUsIsSixtyPercentAndConfigurable, TestTheShippedConfigCapsAPoolContainerAndAPoolSizeReplacesIt; `apps/controller/internal/agent/health/pooluse_test.go` TestReportCarriesPoolUseFromTheWatch, TestReportSaysWhyThereIsNoPoolUse; `apps/controller/internal/api/handlers_machinehealth_test.go` TestMachineHealthRouteCarriesPoolUse, TestMachineHealthRouteSaysWhyPoolUseIsMissing; `apps/controller/internal/machinehealth/autostart_test.go` TestEachAutoStartIsAuditedOnceInOrder, TestAnAuditFailureIsTriedAgainWithTheNextReport, TestAutoStartsOfOneMachineDoNotHideAnothers; `apps/controller/cmd/crsp/pool_watch_wiring_test.go` TestPoolUseProtoCarriesUseAndAutoStarts, TestPoolUseProtoSaysWhenTheEngineWasNotRead; `apps/controller/cmd/crsp/health_wiring_test.go` TestAutoStartDetailsAreInPlainWords | built (OPS104) |
 | R5.96 | planned (CRSP820): `apps/controller/internal/machines/joincode_test.go` allowed backends after the answer; `apps/controller-console/src/screens/machines/AddMachine.test.tsx` the container question | planned |
 | R5.97 | planned (CRSP820): `apps/controller-console/src/screens/crsp/setup/machines/MachinePage.test.tsx` one line per system | planned |
-| R5.98 | planned (CRSP820): `MachinePage.test.tsx` five tabs, `?tab=`, actions in the header, a Save bar per form tab; DOM layout at 360, 393 and 1300 px | planned |
+| R5.98 | planned (CRSP820): `apps/controller-console/src/screens/crsp/setup/machines/MachinePage.test.tsx` five tabs, `?tab=`, actions in the header, a Save bar per form tab; DOM layout at 360, 393 and 1300 px | planned |
 
 ## 10. Decisions
 
@@ -667,6 +667,7 @@ Built in CRSP75: `apps/controller/internal/power/` (battery), `apps/controller/i
 
 A rule this spec cites is proven by a test that exists. A rule whose guard is still `none yet` (ux-rules.md) is held by the follow guard, which fails when the rule table is malformed or a citation does not resolve.
 
+Proof: UX-123, UX-124, UX-125 `scripts/design/design-system-follow.test.ts` (CRSP820: rules proposed in next-version, guard none yet; the code release adds their tests)
 Proof: UX-4, UX-10, UX-16, UX-17, UX-42, UX-51 `e2e/tests/web-console/ux-routes.spec.ts`
 Proof: CORE-1, CORE-7, UX-5, UX-6, UX-18, UX-19, UX-22, UX-23, UX-25, UX-26, UX-28, UX-29, UX-30, UX-34, UX-41, UX-52, UX-53, UX-54, UX-56, UX-58, UX-61, UX-62 `scripts/design/design-system-follow.test.ts`
 Proof: UX-9 `e2e/tests/web-console/ux-static.spec.ts`

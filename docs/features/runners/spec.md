@@ -17,7 +17,7 @@ code:
   - apps/controller/internal/regcreds/**
   - apps/controller/internal/toolstore/**
 design_system: [CORE-1, CORE-3, CORE-5, UX-4, UX-5, UX-6, UX-9, UX-13, UX-19, UX-25, UX-29, UX-30, UX-38, UX-53, UX-58, UX-61, UX-62]
-last_verified: 2026-12-14
+last_verified: 2026-12-15
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -926,7 +926,7 @@ Rows that name a test file are built and run in CI; rows that say `planned:` are
 | R5.68 | apps/controller/internal/backend/windows/rights_test.go TestStartGrantsRightsThroughInterface, TestRerunChangesRightThroughInterface, TestStartFailsWhenRightsFail, TestSymlinkStatusUsesGranter, TestPSStatusReadsOnly; windows_test.go TestSymlinkRightOnlyWhenAsked, TestSymlinkChangeUpdatesRightOnly |
 | R5.70 | apps/controller/internal/runners/route_size_test.go TestRoutingIgnoresNames, TestRouteValidate; apps/controller/internal/scheduler/gate_test.go TestGateIgnoresTheRunnerName; apps/controller/internal/store/migrations_test.go TestIntegrationRunnerRouteMigration | new, handover lesson 3 |
 | R5.79 | apps/controller/internal/runners/view_test.go TestTruthMapsGitHubAndServiceToState, TestListViewReconcilesAgainstGitHubAndAgent; apps/controller/internal/api/handlers_runners_test.go TestRunnerCarriesMachineNameAndReason | new, CRSP128 |
-| R5.71 | apps/controller/internal/runners/route_size_test.go TestSizeClassTableAndParse, TestSizeClassMatching; apps/controller/internal/store/migrations_test.go TestIntegrationRunnerRouteMigration; planned (CRSP820): the `xl` cases become "unknown class is refused" in `route_size_test.go`, `sizeclass_service_test.go`, `fit_test.go` | new, handover lessons 2 and 8 |
+| R5.71 | apps/controller/internal/runners/route_size_test.go TestSizeClassTableAndParse, TestSizeClassMatching; apps/controller/internal/store/migrations_test.go TestIntegrationRunnerRouteMigration; planned (CRSP820): the `xl` cases become "unknown class is refused" in `apps/controller/internal/runners/route_size_test.go`, `apps/controller/internal/runners/sizeclass_service_test.go`, `apps/controller/internal/runners/fit_test.go` | new, handover lessons 2 and 8 |
 | R5.72 | `apps/controller/internal/runnerid/runnerid_test.go` TestStableAllocation, TestNoOverlapBetweenRunners, TestNoOverlapWithHostUsers, TestExhaustion, TestConcurrentAllocationIsUnique, TestParseAndValidate; `apps/controller/internal/store/store_test.go` TestIntegrationRunnerIDsSurviveReopen; `apps/controller/internal/backend/container/pool_test.go` TestRunArgsUsesPersistentUID, TestOwnLaneChownsToUID; `apps/controller/internal/backend/linux/linux_test.go` TestUserGetsPersistentUID |
 | R5.73 | apps/controller/internal/demand/demand_test.go TestFinishedOrCancelledJobStartsNoRunner, TestRecheckOnlyForOldEventsAndFailsClosed (RES1); apps/controller/internal/demand/waitlog_test.go TestMatchNamesTheSameLabelEveryTime, TestWaitingJobIsLoggedOnceNotEveryTick, TestWaitingJobWithTwoMachinesLogsOneReason (CRSP422) |
 | R5.74 | apps/controller/internal/agent/baseimage_test.go TestMissingBaseImageStopsAccepting, TestVMBaseDiskProbe; apps/controller/internal/doctor/checks/baseimage_test.go TestBaseImageCheck (RES2) |

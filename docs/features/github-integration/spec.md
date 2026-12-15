@@ -21,7 +21,7 @@ code:
   - apps/controller-console/src/features/repositories/**
   - apps/controller-console/src/features/users/**
 design_system: [CORE-3, CORE-5, components 4, components 9, components 15, components 18, components 19, rules UX-5, rules UX-6, rules UX-9, rules UX-22, rules UX-26, rules UX-28, rules UX-29, rules UX-30, rules UX-38, rules UX-58, rules UX-62]
-last_verified: 2026-12-11
+last_verified: 2026-12-15
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -628,7 +628,7 @@ Rows marked planned are not built yet; the others name the test files. The fake 
 | R5.126 | `apps/controller/internal/repos/runsonchange_test.go` TestRunsOnPRStateFollowsEventsAndPoll, TestRunsOnPRPollCatchesAMissedWebhook; `apps/controller/internal/github/pullrequest_event_test.go` TestParsePullRequestEvent, TestWebhookDeliversPullRequest |
 | R5.127 | `apps/controller/internal/github/pullrequest_event_test.go` TestWebhookDeliversPullRequest |
 | R5.128 | `apps/controller/internal/repos/orgpolicy_test.go` TestOrgPolicyAllowedBlockedAndGroup, TestOrgPolicySilentWhenPersonalOrUnreadable; `apps/controller-console/src/screens/repositories/PublicRepositories.test.tsx` the organization policy problem |
-| R5.129 | planned (CRSP820): `apps/controller/internal/repos` the pool plan proposes per need and changes nothing before Apply; `apps/controller-console/src/screens/repositories/needsStep.test.tsx`, `RepositoryWizard.test.tsx`, `ChangePool.test.tsx` |
+| R5.129 | planned (CRSP820): `apps/controller/internal/repos` the pool plan proposes per need and changes nothing before Apply; `apps/controller-console/src/screens/repositories/needsStep.test.tsx`, `apps/controller-console/src/screens/repositories/RepositoryWizard.test.tsx`, `apps/controller-console/src/screens/repositories/ChangePool.test.tsx` |
 | R5.130 | planned (CRSP820): `apps/controller/internal/routing/routing_test.go`, `apps/controller/internal/repos/sizelabels_test.go` a listed size flips to the hosted label and back |
 
 ## 10. Decisions
