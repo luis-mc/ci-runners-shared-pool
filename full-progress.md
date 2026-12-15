@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 15 Dec 2026, 16:34 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 15 Dec 2026, 16:44 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**1**</sub> | <sub>**188**</sub> | <sub>**4**</sub> | <sub>**37**</sub> |
+| <sub>**0**</sub> | <sub>**1**</sub> | <sub>**188**</sub> | <sub>**4**</sub> | <sub>**36**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -19,8 +19,8 @@ gantt
   axisFormat %H:%M
   section RELEASE-166
   R166 fix :done, r166p0, 2026-12-15T15:47, 2026-12-15T16:30
-  R166 join :active, r166p1, 2026-12-15T16:30, 2026-12-15T16:40
-  R166 ci :r166p2, 2026-12-15T16:40, 2026-12-15T17:15
+  R166 join :done, r166p1, 2026-12-15T16:30, 2026-12-15T16:40
+  R166 ci :active, r166p2, 2026-12-15T16:40, 2026-12-15T17:15
   R166 merge :r166p3, 2026-12-15T17:15, 2026-12-15T17:20
   R166 install :r166p4, 2026-12-15T17:20, 2026-12-15T17:35
   R166 Live :milestone, r166m, 2026-12-15T17:35, 0m
@@ -38,8 +38,8 @@ gantt
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Fix</sub> | <sub>15:47</sub> | <sub>16:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>16:30</sub> | <sub>16:40</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>16:40</sub> | <sub>17:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>16:30</sub> | <sub>16:40</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>16:40</sub> | <sub>17:15</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>17:15</sub> | <sub>17:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Install</sub> | <sub>17:20</sub> | <sub>17:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
