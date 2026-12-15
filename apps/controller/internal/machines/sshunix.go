@@ -17,6 +17,11 @@ import (
 // the archive and runs the installer's install.sh. Over SSH the owner never sees
 // an installer; the audit log holds the step, never a secret.
 
+var (
+	errBadInstaller  = errors.New("the installer source gave an address or a checksum that is not valid")
+	errNoFingerprint = errors.New("this controller has no certificate fingerprint to pin the installer download to")
+)
+
 // baseOf is scheme and host of an address: https://pool.lan:8460.
 func baseOf(raw string) string {
 	u, err := url.Parse(raw)
@@ -38,7 +43,7 @@ func (s *Service) agentRefs(ctx context.Context, osName string) ([2]PackageRef, 
 			return picks, fmt.Errorf("crsp may not be on the machine and its installer could not be found: %w", err)
 		}
 		if !shaRe.MatchString(ref.SHA256) || !winRoot.MatchString(ref.Name) || !strings.HasPrefix(ref.URL, "https://") || strings.ContainsAny(ref.URL, "\r\n") {
-			return picks, errors.New("the installer source gave an address or a checksum that is not valid")
+			return picks, errBadInstaller
 		}
 		picks[i] = ref
 	}
@@ -102,6 +107,9 @@ func (s *Service) manualInstall(ctx context.Context, osName, cmd string) (string
 		return "", err
 	}
 	if osName != "windows" {
+		if (picks[0].SelfSigned || picks[1].SelfSigned) && !shaRe.MatchString(strings.ToLower(strings.ReplaceAll(s.o.Fingerprint, ":", ""))) {
+			return "", errNoFingerprint
+		}
 		return "sh -c " + shQuote(unixScript(picks, "sudo", s.o.Fingerprint, cmd)), nil
 	}
 	pin := strings.ToLower(strings.ReplaceAll(s.o.Fingerprint, ":", ""))
@@ -112,7 +120,7 @@ func (s *Service) manualInstall(ctx context.Context, osName, cmd string) (string
 		ref := picks[i]
 		if ref.SelfSigned {
 			if !shaRe.MatchString(pin) {
-				return "", errors.New("this controller has no certificate fingerprint to pin the installer download to")
+				return "", errNoFingerprint
 			}
 			ref.PinSHA256 = pin
 		}

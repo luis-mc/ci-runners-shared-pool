@@ -46,12 +46,17 @@ describe('structured choice rows (LOOK14)', () => {
     expect(queryByLabelText('Own')).toBeTruthy();
   });
 
-  it('aligns the radio to the first line, divides options and marks the chosen one', () => {
+  it('aligns the radio to the first line, has no divider and no left bar, and marks the chosen one with a tint (LOOK364)', () => {
     expect(css).toMatch(
       /\.ds-choice__row\[data-structured\] \{[^}]*align-items: flex-start/,
     );
-    expect(css).toMatch(/\.ds-choice__option \{[^}]*border-block-start/);
+    expect(css).not.toMatch(/\.ds-choice__option \{[^}]*border-block-start/);
+    expect(css).not.toMatch(
+      /\.ds-choice__row\[data-structured\] \{[^}]*border-inline-start/,
+    );
     expect(css).toContain('.ds-choice__row[data-structured]:hover');
-    expect(css).toContain('.ds-choice__row[data-structured][data-selected]');
+    expect(css).toMatch(
+      /\.ds-choice__row\[data-structured\]\[data-selected\] \{[^}]*background/,
+    );
   });
 });

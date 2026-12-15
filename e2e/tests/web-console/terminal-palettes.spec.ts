@@ -113,15 +113,20 @@ test.describe('Settings > Appearance', () => {
     await page.goto('/settings/appearance');
     await headingShown(page);
     const root = page.locator('html');
-    // The default (Terminal Dracula) already shows the Graphs choice, with Blocks chosen.
+    // The default (Terminal Micro (C64), D627) already shows the Graphs choice, with Blocks chosen.
     await expect(root).toHaveAttribute('data-theme-name', 'terminal');
-    await expect(root).toHaveAttribute('data-pal', 'dracula');
+    await expect(root).toHaveAttribute('data-theme-id', 'micro-c64');
+    await expect(root).not.toHaveAttribute('data-pal', /.*/);
     const graphs = page.getByRole('group', { name: 'Graphs' });
     await expect(graphs).toBeVisible();
-    await expect(graphs.getByRole('radio', { name: /^Blocks/ })).toBeChecked();
-    await expect(page.getByText('How charts are drawn in every theme')).toBeVisible();
+    // LOOK361 (owner-decided compact Look): Graphs is a Segmented row of buttons (aria-pressed), not a radio group.
+    await expect(graphs.getByRole('button', { name: /^Blocks/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    // LOOK361: the compact Look has no help line under Graphs (one line a row); the line's words are no longer on the page.
     await expect(root).not.toHaveAttribute('data-graphs', /.*/);
-    await graphs.getByRole('radio', { name: /^Dots/ }).check({ force: true });
+    await graphs.getByRole('button', { name: /^Dots/ }).click();
     await expect(root).toHaveAttribute('data-graphs', 'dotted');
     // A Terminal palette applies at once and the Graphs choice stays (UX-109, CRSP494, D459).
     await page.getByRole('radio', { name: /^Dracula/ }).check({ force: true });

@@ -73,14 +73,13 @@ describe('ThemeApplier', () => {
       mode: 'light',
       textSize: 120,
       graphs: 'dots',
+      crt: 'full',
     });
   });
 
-  it('uses the defaults for a record that has none of the theme: Terminal Dracula', async () => {
+  it('uses the defaults for a record that has none of the theme: Terminal Micro (C64)', async () => {
     mount(new MockApi().on('GET', '/api/v1/me/preferences', record));
-    await waitFor(() =>
-      expect(root.getAttribute('data-theme-id')).toBe('terminal-dracula'),
-    );
+    await waitFor(() => expect(root.getAttribute('data-theme-id')).toBe('micro-c64'));
     expect(root.getAttribute('data-layout')).toBe('current');
   });
 
@@ -128,18 +127,18 @@ describe('ThemeApplier', () => {
       graphs: 'dots',
       textSize: 90,
     });
-    expect(root.getAttribute('data-theme-id')).toBe('terminal-dracula');
+    expect(root.getAttribute('data-theme-id')).toBe('micro-c64');
     expect(root.getAttribute('data-text-size')).toBe('90');
   });
 });
 
 describe('the first screen of a browser with a look from before version 2', () => {
-  it('paints Terminal Dracula with the old text size while the server answers (D473)', () => {
+  it('paints Terminal Micro (C64) with the old text size while the server answers (D473)', () => {
     window.localStorage.removeItem(LOOK_STORAGE);
     window.localStorage.setItem('crsp.theme-name', 'gruvbox');
     window.localStorage.setItem('crsp.text-size', '120');
     showMirroredLook();
-    expect(root.getAttribute('data-theme-id')).toBe('terminal-dracula');
+    expect(root.getAttribute('data-theme-id')).toBe('micro-c64');
     expect(root.getAttribute('data-layout')).toBe('current');
     expect(root.getAttribute('data-text-size')).toBe('120');
   });
@@ -151,7 +150,7 @@ describe('the first screen of a browser with a look from before version 2', () =
     );
     showMirroredLook();
     expect(root.getAttribute('data-layout')).toBe('current');
-    expect(root.getAttribute('data-theme-id')).toBe('terminal-dracula');
+    expect(root.getAttribute('data-theme-id')).toBe('micro-c64');
     const api = new MockApi().on('GET', '/api/v1/me/preferences', () =>
       apiError(503, 'unavailable', 'down'),
     );
@@ -177,8 +176,8 @@ describe('a reply from before CRSP468', () => {
     mount(new MockApi().on('GET', '/api/v1/me/preferences', { theme: 'light' }));
     await waitFor(() => expect(root.getAttribute('data-theme')).toBe('light'));
     expect(root.getAttribute('data-layout')).toBe('current');
-    // D469, LOOK286: no saved scheme paints the layout's own one, Terminal Dracula under Terminal.
-    expect(root.getAttribute('data-theme-id')).toBe('terminal-dracula');
+    // D469, LOOK286: no saved scheme paints the layout's own one, Micro (C64) under Terminal (LOOK359).
+    expect(root.getAttribute('data-theme-id')).toBe('micro-c64');
   });
 });
 
@@ -284,12 +283,49 @@ describe('saveLook order and the stale-fetch guard (LOOK286)', () => {
     expect(await saveLook(clientOf(api), { theme: 'nord' })).toBe(true);
     expect(root.getAttribute('data-layout')).toBe('radar');
     expect(root.getAttribute('data-theme-id')).toBe('nord');
-    // Back to Terminal: its own scheme is Terminal Dracula (D469).
+    // Back to Terminal: its own scheme is Micro (C64) (LOOK359).
     expect(await saveLook(clientOf(api), { layout: 'current' })).toBe(true);
-    expect(root.getAttribute('data-theme-id')).toBe('terminal-dracula');
+    expect(root.getAttribute('data-theme-id')).toBe('micro-c64');
     expect(api.calls.at(-1)?.body).toEqual({
       layout: 'current',
       theme: 'current-default',
     });
+  });
+
+  it('applies the CRT of a layout pick and keeps a CRT or scheme picked after it (LOOK359)', async () => {
+    const api = new MockApi().on('PUT', '/api/v1/me/preferences', (c) => ({
+      ...record,
+      ...(c.body as object),
+    }));
+    // A fresh Terminal is Micro (C64) with CRT Full; Radar opens with CRT Off; Phosphor with CRT Full.
+    expect(await saveLook(clientOf(api), { layout: 'radar' })).toBe(true);
+    expect(root.getAttribute('data-crt')).toBe('off');
+    expect(mirrored().crt).toBe('off');
+    expect(await saveLook(clientOf(api), { layout: 'phosphor' })).toBe(true);
+    expect(root.getAttribute('data-crt')).toBe('full');
+    // A CRT picked after the layout is saved and kept when the scheme changes.
+    expect(await saveLook(clientOf(api), { crt: 'subtle' })).toBe(true);
+    expect(api.calls.at(-1)?.body).toEqual({ crt: 'subtle' });
+    expect(await saveLook(clientOf(api), { theme: 'ibm-amber' })).toBe(true);
+    expect(root.getAttribute('data-crt')).toBe('subtle');
+    expect(root.getAttribute('data-theme-id')).toBe('ibm-amber');
+    // The next layout pick brings its own CRT again.
+    expect(await saveLook(clientOf(api), { layout: 'current' })).toBe(true);
+    expect(root.getAttribute('data-crt')).toBe('full');
+    expect(root.getAttribute('data-theme-id')).toBe('micro-c64');
+  });
+
+  it('gives a record saved before the CRT layer its scheme and its layout default CRT (LOOK359)', async () => {
+    mount(
+      new MockApi().on('GET', '/api/v1/me/preferences', {
+        ...record,
+        layout: 'radar',
+        theme: 'terminal-amber',
+      }),
+    );
+    await waitFor(() =>
+      expect(root.getAttribute('data-theme-id')).toBe('terminal-amber'),
+    );
+    expect(root.getAttribute('data-crt')).toBe('off');
   });
 });

@@ -5,7 +5,11 @@
 // (`auth/preferences.go`) and a test compares the two.
 import type { ComponentType, ReactNode } from 'react';
 import {
+  CRT_STRENGTHS,
+  defaultCrtOf,
+  type CrtStrength,
   SCHEME_CHOICES,
+  TERMINAL_OWN_SCHEME_ID,
   resolveSchemeId,
   TEXT_SIZE_DEFAULT,
   TEXT_SIZE_STEPS,
@@ -56,7 +60,7 @@ export interface LayoutInfo {
   readonly rootClass: string;
   /**
    * The layout's own colour scheme, `<slug>-default` (LOOK286): picking the layout applies it, and a record whose scheme
-   * is `default`, missing or unknown paints it. Terminal's `current-default` paints Terminal Dracula (D469). A scheme
+   * is `default`, missing or unknown paints it. Terminal's `current-default` paints Micro (C64) (LOOK359; was Terminal Dracula, D469). A scheme
    * the user picks after the layout stays, whatever the layout.
    */
   readonly theme: string;
@@ -477,6 +481,8 @@ export interface LookRecord {
   mode?: unknown;
   textSize?: unknown;
   graphs?: unknown;
+  /** LOOK359: `off`, `subtle` or `full`; a record without it reads as its layout's default. */
+  crt?: unknown;
 }
 
 export interface Look {
@@ -487,6 +493,8 @@ export interface Look {
   /** Percent of the base type scale. */
   textSize: number;
   graphs: GraphStyle;
+  /** LOOK359: the CRT layer (`data-crt` on the root). */
+  crt: CrtStrength;
 }
 
 /** The sizes a record may hold: the steps of `themes.ts` (70 to 130). */
@@ -504,12 +512,14 @@ export function resolveLook(
   const r = record ?? {};
   const layout = layoutOf(r.layout, layouts);
   // A picked scheme paints whatever the layout (D461). `default`, a missing or an unknown value paint the layout's own
-  // scheme (LOOK286): `<slug>-default`, and Terminal Dracula for Terminal's `current-default`.
+  // scheme (LOOK286): `<slug>-default`, and Micro (C64) for Terminal's `current-default`.
   const wanted = r.theme;
   const themeId =
     typeof wanted === 'string' && SCHEME_CHOICES.some((t) => t.id === wanted)
       ? wanted
-      : resolveSchemeId(layout.theme);
+      : layout.slug === 'current'
+        ? TERMINAL_OWN_SCHEME_ID
+        : resolveSchemeId(layout.theme);
   const mode: ThemeMode =
     r.mode === 'dark' || r.mode === 'light' || r.mode === 'system' ? r.mode : 'system';
   const textSize =
@@ -517,5 +527,7 @@ export function resolveLook(
       ? r.textSize
       : TEXT_SIZE_DEFAULT;
   const graphs: GraphStyle = r.graphs === 'dots' ? 'dots' : 'blocks';
-  return { layout, themeId, mode, textSize, graphs };
+  const crt: CrtStrength =
+    CRT_STRENGTHS.find((c) => c === r.crt) ?? defaultCrtOf(layout.slug);
+  return { layout, themeId, mode, textSize, graphs, crt };
 }

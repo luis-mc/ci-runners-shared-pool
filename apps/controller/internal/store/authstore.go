@@ -396,14 +396,14 @@ func (a *AuthStore) GetPreferences(ctx context.Context, userID int64) (auth.Pref
 	if err != nil {
 		return auth.Preferences{}, false, err
 	}
-	return auth.Preferences{Layout: r.Layout, Theme: r.ThemeID, Mode: r.Theme, TextSize: int(r.TextSize), Graphs: r.Graphs}, true, nil
+	return auth.Preferences{Layout: r.Layout, Theme: r.ThemeID, Mode: r.Theme, TextSize: int(r.TextSize), Graphs: r.Graphs, CRT: r.Crt}, true, nil
 }
 
 func (a *AuthStore) SetPreferences(ctx context.Context, userID int64, p auth.Preferences) error {
 	ctx, cancel := withDeadline(ctx)
 	defer cancel()
 	return a.s.q.SetPreferences(ctx, sqlcgen.SetPreferencesParams{
-		GithubUserID: userID, Theme: p.Mode, Layout: p.Layout, ThemeID: p.Theme, TextSize: int64(p.TextSize), Graphs: p.Graphs,
+		GithubUserID: userID, Theme: p.Mode, Layout: p.Layout, ThemeID: p.Theme, TextSize: int64(p.TextSize), Graphs: p.Graphs, Crt: p.CRT,
 	})
 }
 

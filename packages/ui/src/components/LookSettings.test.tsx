@@ -119,11 +119,7 @@ describe('Look settings', () => {
     const onChange = vi.fn();
     render(<LookSettings look={look} layouts={two} onChange={onChange} />);
     const names = ['Layout', 'Colour scheme', 'Graphs', 'Text size', 'Mode'];
-    const els = names.map((n) =>
-      n === 'Text size'
-        ? screen.getByRole('radiogroup', { name: n })
-        : screen.getByRole('group', { name: n }),
-    );
+    const els = names.map((n) => screen.getByRole('group', { name: n }));
     for (let i = 1; i < els.length; i++)
       expect(
         els[i - 1]!.compareDocumentPosition(els[i]!) & Node.DOCUMENT_POSITION_FOLLOWING,
@@ -132,15 +128,15 @@ describe('Look settings', () => {
     expect(onChange).toHaveBeenLastCalledWith({ layout: 'neon', theme: 'neon-default' });
     fireEvent.click(screen.getByRole('radio', { name: /^Nord/ }));
     expect(onChange).toHaveBeenLastCalledWith({ theme: 'nord' });
-    fireEvent.click(screen.getByRole('radio', { name: 'Dots' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Dots' }));
     expect(onChange).toHaveBeenLastCalledWith({ graphs: 'dots' });
-    fireEvent.click(screen.getByRole('radio', { name: '80%' }));
+    fireEvent.click(screen.getByRole('button', { name: '80%' }));
     expect(onChange).toHaveBeenLastCalledWith({ textSize: 80 });
-    fireEvent.click(screen.getByRole('radio', { name: 'Light' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Light' }));
     expect(onChange).toHaveBeenLastCalledWith({ mode: 'light' });
   });
 
-  it('offers the 21 colour schemes in one list with no Default entry, whatever the layout (LOOK287)', () => {
+  it('offers the 24 colour schemes in one list with no Default entry, whatever the layout (LOOK287)', () => {
     const group = (name: string) =>
       within(screen.getByRole('group', { name }))
         .getAllByRole('radio')
@@ -166,6 +162,9 @@ describe('Look settings', () => {
         'terminal-btop',
         'terminal-dracula',
         'terminal-mocha',
+        'vt100-green',
+        'ibm-amber',
+        'micro-c64',
         'radar-default',
         'bulletin-default',
         'phosphor-default',
@@ -233,22 +232,22 @@ describe('Look settings', () => {
     );
     expect(
       container.querySelectorAll('.ds-theme-swatch[data-theme="dark"]'),
-    ).toHaveLength(21);
+    ).toHaveLength(24);
     expect(
       container.querySelectorAll('.ds-theme-swatch[data-theme="light"]'),
-    ).toHaveLength(21);
+    ).toHaveLength(24);
   });
 });
 
 describe('Look settings frames (CRSP658)', () => {
-  it('draws one frame for each of Layout, Colour scheme, Graphs, Text size and Mode, with no frame inside a frame', () => {
+  it('draws one frame for each of Layout, Colour scheme and Display, with no frame inside a frame', () => {
     const { container } = render(
       <LookSettings look={look} layouts={two} onChange={() => undefined} />,
     );
     const titles = [
       ...container.querySelectorAll('.ds-pane > .ds-pane__head h2, .ds-pane h2'),
     ].map((h) => h.textContent);
-    expect(titles).toEqual(['Layout', 'Colour scheme', 'Graphs', 'Text size', 'Mode']);
+    expect(titles).toEqual(['Layout', 'Colour scheme', 'Display']);
     expect(container.querySelectorAll('.ds-pane .ds-pane').length).toBe(0);
     expect(screen.queryByRole('heading', { name: 'Look' })).toBeNull();
   });

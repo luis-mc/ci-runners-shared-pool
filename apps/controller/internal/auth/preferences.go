@@ -3,13 +3,15 @@ package auth
 import "context"
 
 // Preferences is one user's look settings (web-console 4.9, CRSP468). Layout and Theme are ids; Mode is system, dark
-// or light; TextSize is a percent; Graphs is blocks or dots.
+// or light; TextSize is a percent; Graphs is blocks or dots; CRT is off, subtle or full (LOOK359). An empty CRT is a look
+// saved before the CRT layer: it reads as its layout's default.
 type Preferences struct {
 	Layout   string
 	Theme    string
 	Mode     string
 	TextSize int
 	Graphs   string
+	CRT      string
 }
 
 // PreferencesUpdate carries the fields a save sends; a nil field keeps what is stored.
@@ -19,6 +21,7 @@ type PreferencesUpdate struct {
 	Mode     *string
 	TextSize *int
 	Graphs   *string
+	CRT      *string
 }
 
 // DefaultPreferences is what a user with no saved record reads: Terminal with the default colours, which resolve to
@@ -34,6 +37,19 @@ var TextSizes = []int{70, 80, 90, 100, 110, 120, 130}
 // GraphStyles are the graph styles.
 var GraphStyles = []string{"blocks", "dots"}
 
+// CRTStrengths are the CRT layer strengths (LOOK359).
+var CRTStrengths = []string{"off", "subtle", "full"}
+
+// DefaultCRT is the CRT a layout opens with: Terminal and Phosphor Full, every other layout Off (LOOK359, LOOK284). A record
+// with no CRT of its own (a look saved before the CRT layer, or a layout just picked) shows no `crt` field, and the console
+// reads it as its layout's default; the layout and the scheme stay as saved.
+func DefaultCRT(layout string) string {
+	if layout == "current" || layout == "phosphor" {
+		return "full"
+	}
+	return "off"
+}
+
 // LayoutSlugs are the 10 console layouts. The list is the one place the server reads; a test compares it with the
 // console's own list. Frames, Tree, Pulse, Ledger, Greenhouse and Pool Map were removed (LOOK175).
 var LayoutSlugs = []string{
@@ -41,13 +57,18 @@ var LayoutSlugs = []string{
 	"mission", "pixel", "sheet", "radar",
 }
 
-// ThemeIDs are the theme ids a save may carry: the default, the 12 console themes of packages/ui/src/themes.ts and
-// one `<slug>-default` per layout. A test compares the 12 with the TypeScript list.
+// MachineThemeIDs are the three 80s machine colour schemes (LOOK359, packages/ui/src/themes.ts). A test compares them
+// with the TypeScript list.
+var MachineThemeIDs = []string{"vt100-green", "ibm-amber", "micro-c64"}
+
+// ThemeIDs are the theme ids a save may carry: the default, the 12 console themes of packages/ui/src/themes.ts, the 3
+// machine schemes and one `<slug>-default` per layout. A test compares the 12 and the 3 with the TypeScript list.
 var ThemeIDs = func() []string {
 	ids := []string{"default",
 		"phosphor", "tokyo-night", "catppuccin", "gruvbox", "solarized", "nord",
 		"terminal-green", "terminal-amber", "terminal-ice", "terminal-btop", "terminal-dracula", "terminal-mocha",
 	}
+	ids = append(ids, MachineThemeIDs...)
 	for _, l := range LayoutSlugs {
 		ids = append(ids, l+"-default")
 	}
@@ -105,6 +126,8 @@ func (s *Service) UpdatePreferences(ctx context.Context, p Principal, u Preferen
 			return Preferences{}, Invalid("layout is not one the console has")
 		}
 		cur.Layout = *u.Layout
+		// Picking a layout brings its own CRT (empty reads as the layout's default); a CRT sent beside it wins (LOOK359).
+		cur.CRT = ""
 	}
 	if u.Theme != nil {
 		// An older client sent the mode as "theme": with no mode beside it, that is still the mode.
@@ -135,6 +158,12 @@ func (s *Service) UpdatePreferences(ctx context.Context, p Principal, u Preferen
 			return Preferences{}, Invalid("graphs must be blocks or dots")
 		}
 		cur.Graphs = *u.Graphs
+	}
+	if u.CRT != nil {
+		if !oneOf(*u.CRT, CRTStrengths) {
+			return Preferences{}, Invalid("crt must be off, subtle or full")
+		}
+		cur.CRT = *u.CRT
 	}
 	if err := s.store.SetPreferences(ctx, p.UserID, cur); err != nil {
 		return Preferences{}, err
