@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 15 Dec 2026, 15:04 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 15 Dec 2026, 15:14 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**1**</sub> | <sub>**188**</sub> | <sub>**4**</sub> | <sub>**38**</sub> |
+| <sub>**0**</sub> | <sub>**1**</sub> | <sub>**188**</sub> | <sub>**4**</sub> | <sub>**37**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
