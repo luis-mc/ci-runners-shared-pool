@@ -141,7 +141,15 @@ func cmdMachine() *command {
 						_, _ = fmt.Fprintf(c.env.Stderr, "Name it %q when the agent asks.\n", n)
 					}
 					for _, it := range r.JSON201.Commands.Items {
-						_, _ = fmt.Fprintf(c.env.Stdout, "%s: %s\n", it.Os, it.Command)
+						if it.Command == nil {
+							why := "no command could be made; use join-file"
+							if it.Reason != nil {
+								why = *it.Reason
+							}
+							_, _ = fmt.Fprintf(c.env.Stdout, "%s: no command. %s\n", it.Os, why)
+							continue
+						}
+						_, _ = fmt.Fprintf(c.env.Stdout, "%s: %s\n", it.Os, *it.Command)
 					}
 					return nil
 				}},
