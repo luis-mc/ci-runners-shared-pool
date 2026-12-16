@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 09:33 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 09:38 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**184**</sub> | <sub>**1**</sub> | <sub>**19**</sub> |
+| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**185**</sub> | <sub>**1**</sub> | <sub>**19**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -18,12 +18,10 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-169
-  R169 fix :done, r169p0, 2026-12-15T23:41, 2026-12-16T00:05
-  R169 join :done, r169p1, 2026-12-16T00:05, 2026-12-16T00:08
-  R169 ci :done, r169p2, 2026-12-16T00:08, 2026-12-16T00:40
-  R169 merge :done, r169p3, 2026-12-16T00:40, 2026-12-16T00:45
-  R169 install :done, r169p4, 2026-12-16T00:45, 2026-12-16T01:05
-  R169 Live :milestone, r169m, 2026-12-16T01:05, 0m
+  R169 ci :active, r169p0, 2026-12-16T09:38, 2026-12-16T10:15
+  R169 merge :r169p1, 2026-12-16T10:15, 2026-12-16T10:20
+  R169 install :r169p2, 2026-12-16T10:20, 2026-12-16T10:40
+  R169 Live :milestone, r169m, 2026-12-16T10:40, 0m
 ```
 
 ### RELEASE-169 — Console: plain choice part (no per-option border or tint)
@@ -33,33 +31,31 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~01:05**</sub> | <sub>own run (not opened yet)</sub> | <sub>LOOK379 docs conflict fix (cloud ~25 min), then release CI ~35 min</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~10:40**</sub> | <sub>own run (not opened yet)</sub> | <sub>PR #1051 full CI ~35 min from 09:38, then tag + install ~20 min</sub> |
 
-**RELEASE-169 CI as of 09:33 UTC** · CI 3 workflows: 3 passed
+**RELEASE-169 CI as of 09:38 UTC** · CI 3 workflows: 2 running, 1 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:44 UTC</sub> | <sub>in 22s</sub> | <sub>[CI run 49666396414 · pull request on LOOK378-plain-choice](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49666396414 "CI run 49666396414 · pull request on LOOK378-plain-choice")</sub> |
-| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:44 UTC</sub> | <sub>in 1s</sub> | <sub>[dev-standards run 49666396303 · pull request on LOOK378-plain-choice](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49666396303 "dev-standards run 49666396303 · pull request on LOOK378-plain-choice")</sub> |
-| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:44 UTC</sub> | <sub>in 1m 19s</sub> | <sub>[website run 49666396264 · pull request on LOOK378-plain-choice](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49666396264 "website run 49666396264 · pull request on LOOK378-plain-choice")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>09:37 UTC</sub> | <sub>elapsed 40s</sub> | <sub>[CI run 49765838926 · pull request on LOOK378-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49765838926 "CI run 49765838926 · pull request on LOOK378-integration")</sub> |
+| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>09:37 UTC</sub> | <sub>in 53s</sub> | <sub>[dev-standards run 49765838896 · pull request on LOOK378-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49765838896 "dev-standards run 49765838896 · pull request on LOOK378-integration")</sub> |
+| <sub>website</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>09:37 UTC</sub> | <sub>elapsed 40s</sub> | <sub>[website run 49765838975 · pull request on LOOK378-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49765838975 "website run 49765838975 · pull request on LOOK378-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Fix</sub> | <sub>23:41</sub> | <sub>00:05</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>00:05</sub> | <sub>00:08</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>00:08</sub> | <sub>00:40</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>00:40</sub> | <sub>00:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>00:45</sub> | <sub>01:05</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>09:38</sub> | <sub>10:15</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>10:15</sub> | <sub>10:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>10:20</sub> | <sub>10:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`LOOK379`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Console: Add machine Joining guidance + install in command</sub> | <sub>15 Dec ~23:50</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`LOOK379`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Console: Add machine Joining guidance + install in command</sub> | <sub>16 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 
 </details>
 
 </details>
 
-## Running outside a release (1)
+## Running outside a release (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -67,6 +63,7 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>16 Dec ~01:30</sub> | <sub>comics CI started 22:27 ~40 min per round, ~3 rounds</sub> |
+| <sub>`OPS122`</sub> | <sub>Why crsp takes no comics-organizer jobs (queued since 08:39)</sub> | <sub>16 Dec ~10:20</sub> | <sub>local read-only agent from 09:45, ~35 min</sub> |
 
 </details>
 
@@ -341,7 +338,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1457)
+## All tasks by feature (1458)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -349,8 +346,8 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>659</sub> | <sub>848</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>2</sub> | <sub>52</sub> | <sub>334</sub> | <sub>398</sub> | <sub>86%</sub> |
-| <sub>operations</sub> | <sub>1</sub> | <sub>1</sub> | <sub>113</sub> | <sub>121</sub> | <sub>98%</sub> |
+| <sub>look</sub> | <sub>1</sub> | <sub>53</sub> | <sub>334</sub> | <sub>398</sub> | <sub>86%</sub> |
+| <sub>operations</sub> | <sub>2</sub> | <sub>1</sub> | <sub>113</sub> | <sub>122</sub> | <sub>97%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
