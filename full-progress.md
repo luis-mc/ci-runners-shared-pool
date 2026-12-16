@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 20:33 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 20:42 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**186**</sub> | <sub>**2**</sub> | <sub>**1**</sub> | <sub>**25**</sub> |
+| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**186**</sub> | <sub>**2**</sub> | <sub>**4**</sub> | <sub>**25**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -34,7 +34,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~19:20**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud fix from 17:26 ~50 min, rejoin, CI ~30, Release ~10, install</sub> |
 
-**RELEASE-171 CI as of 20:33 UTC** · CI 4 workflows: 1 failed, 3 passed
+**RELEASE-171 CI as of 20:42 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -84,7 +84,7 @@ gantt
 
 </details>
 
-## To do (1)
+## To do (4)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -92,6 +92,9 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`LOOK410`</sub> | <sub>Doctor and repo issues: one issue per cause, a button per row, counts</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`OPS131`</sub> | <sub>Release e2e flake fixes: settled scroll, one ready signal</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`OPS132`</sub> | <sub>Public repos on the pool: approved writers, own branches (design B)</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`OPS133`</sub> | <sub>Study: Windows VM backend for crsp jobs</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
 
@@ -352,7 +355,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1477)
+## All tasks by feature (1480)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -361,7 +364,7 @@ gantt
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>659</sub> | <sub>848</sub> | <sub>84%</sub> |
 | <sub>look</sub> | <sub>2</sub> | <sub>53</sub> | <sub>344</sub> | <sub>409</sub> | <sub>86%</sub> |
-| <sub>operations</sub> | <sub>4</sub> | <sub>2</sub> | <sub>118</sub> | <sub>130</sub> | <sub>95%</sub> |
+| <sub>operations</sub> | <sub>7</sub> | <sub>2</sub> | <sub>118</sub> | <sub>133</sub> | <sub>93%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
