@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 16:55 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 16:56 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -45,7 +45,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`OPS126`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Clean up now still times out on gameroompc-pool-2 after v0.1.104</sub> | <sub>16 Dec ~18:20</sub> | <sub>CI 6 workflows: 3 running, 1 queued, 2 passed</sub> |
+| <sub>`OPS126`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Clean up now still times out on gameroompc-pool-2 after v0.1.104</sub> | <sub>16 Dec ~18:20</sub> | <sub>CI 6 workflows: 1 running, 5 passed</sub> |
 | <sub>`LOOK401`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Console: Settings home as five tabs of topic groups (port of LOOK399, LOOK400)</sub> | <sub>16 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`OPS125`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Drop warm runners: no extra ready runner, no warm rows</sub> | <sub>16 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 
