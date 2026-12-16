@@ -174,7 +174,7 @@ func (l *link) containerClean(ctx context.Context, cr ContainerRunners, name str
 					}
 					return
 				case errors.Is(err, container.ErrRunnerBusy):
-					idle, busyFile = false, true
+					busyFile = true
 				default:
 					l.cfg.Logger.Warn("clean up failed", "runner", name, "err", err)
 					if ask {
