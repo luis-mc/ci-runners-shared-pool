@@ -67,6 +67,17 @@ func (c containerRunners) Clean(ctx context.Context) ([]agent.ContainerClean, er
 	return out, err
 }
 
+// CleanRunner implements agent.ContainerCleaner (OPS123).
+func (c containerRunners) CleanRunner(ctx context.Context, name string) error {
+	p, ok := c.b.(interface {
+		CleanRunner(ctx context.Context, name string) error
+	})
+	if !ok {
+		return errors.New("this machine's container backend cannot clean a runner")
+	}
+	return p.CleanRunner(ctx, name)
+}
+
 func (c containerRunners) Apply(ctx context.Context, name string, keep, clear bool) error {
 	return c.b.ApplyHygiene(ctx, name, keep, clear)
 }
@@ -78,8 +89,9 @@ type poolLayerContainer interface {
 }
 
 var (
-	_ agent.PoolLayerRunner = containerRunners{}
-	_ agent.PoolImageRunner = containerRunners{}
+	_ agent.PoolLayerRunner  = containerRunners{}
+	_ agent.PoolImageRunner  = containerRunners{}
+	_ agent.ContainerCleaner = containerRunners{}
 )
 
 // poolImageContainer is the container backend's way to rebuild the image of

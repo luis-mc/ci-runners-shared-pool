@@ -1853,7 +1853,12 @@ body {
    starts on the same edge as the fields above it (LOOK25, CORE-7). LOOK144: a row with a description is pulled the
    same, so it no longer sits 15 px right of the plain rows beside it. */
 .ds-choice__row:not([data-card]) > :is(.ds-checkbox, .ds-radio) {
-  margin-inline-start: calc((var(--ds-icon-size) - var(--ds-target-min)) / 2);
+  margin-inline: calc((var(--ds-icon-size) - var(--ds-target-min)) / 2);
+}
+/* LOOK277: the circle sits on the middle of the label's first line (the label's own padding centres the line in the same
+   44 px). LOOK378: the gap between circle and label is the row gap of a plain row, so every label of one list starts on one edge. */
+.ds-choice__row[data-structured] {
+  align-items: flex-start;
 }
 .ds-field[data-width='full'] {
   max-inline-size: var(--ds-width-field-full);
@@ -2128,38 +2133,33 @@ legend > .ds-field__changed {
   }
 }
 /* option with a name, a value and a description: radio on the first line, the whole option is the target.
-   LOOK364: the options of one field are one group, a tight stack of light boxes under the field name (no divider
-   between them, no bar); each box has room on all sides around the radio, and the filled radio, the bold name and a
-   scheme tint mark the choice. */
+   LOOK376 (owner 14 Dec, D667): no box around any option and no tint: the options of one field are one plain list,
+   every option the same with or without a description or a reason; the filled radio and the bold name mark the choice. */
 .ds-choice:has(> .ds-choice__option) {
   gap: var(--ds-space-1);
   margin-block-end: var(--ds-space-2);
 }
-/* A plain option (no description) in a group that has boxed options keeps the radio on the boxed options' edge:
-   the box border plus the row's side padding (the radios of one choice share one left edge). */
-.ds-choice:has(> .ds-choice__option) > .ds-choice__row:not([data-card]) {
-  padding-inline: calc(var(--ds-space-3) + var(--ds-border-thin));
-}
 .ds-choice__option {
   display: grid;
   gap: var(--ds-space-2);
-  border: var(--ds-border-thin) solid var(--ds-color-border);
-  border-radius: var(--ds-radius-2, var(--ds-radius-1, 2px));
 }
 .ds-choice__row[data-structured] {
   align-items: flex-start;
-  padding: var(--ds-space-1) var(--ds-space-3);
-  border-radius: inherit;
+  padding: var(--ds-space-1) 0;
+  /* LOOK277 (owner 10 Dec): no bar on the chosen row; the filled radio and the bold name mark it. */
   cursor: pointer;
 }
 .ds-choice__row[data-structured]:hover {
   background: var(--ds-color-surface-hover, var(--ds-color-surface));
 }
-.ds-choice__row[data-structured][data-selected] {
-  background: color-mix(in srgb, var(--ds-color-primary) 10%, var(--ds-color-surface));
+.ds-choice__row[data-structured][data-selected] .ds-choice__name {
+  color: var(--ds-color-text);
 }
 .ds-choice__row[data-structured][data-disabled] {
   cursor: not-allowed;
+}
+.ds-choice__row[data-structured][data-disabled] .ds-choice__name {
+  color: var(--ds-color-text-muted);
 }
 .ds-choice__row[data-structured] .ds-choice__text {
   display: grid;
@@ -9699,6 +9699,10 @@ fieldset.ds-chips {
   margin: 0;
   min-inline-size: 0;
   overflow-wrap: anywhere;
+}
+/* LOOK379 (D668, D607): facts a wizard step lists plainly use the body text size, not the small card size. */
+.ds-wizard .ds-inline-facts {
+  font-size: var(--ds-size-3);
 }
 .ds-state-lines,
 .ds-unit-blocks {
