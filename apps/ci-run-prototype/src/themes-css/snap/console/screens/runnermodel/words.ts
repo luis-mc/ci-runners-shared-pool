@@ -472,6 +472,7 @@ export const KEPT_WORDS = {
   kindHeader: 'Kind',
   kindFresh: 'Fresh',
   kindPersistent: 'Persistent (keeps caches)',
+  kindPersistentPlain: 'Persistent',
   placed: 'Placed by crsp',
   placedHeader: 'Action',
   noRunnersYet: (system: string) => `No kept ${system} runner yet. Add some below.`,

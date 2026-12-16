@@ -3680,9 +3680,10 @@ Owner decisions 16 Dec (D746 to D749). Prototype only.
 | One issue per cause | Every issues list (Doctor To fix, Setup > Repositories, Machines and Runners Issues, an element page) draws one row for the failed checks that share one cause, named by the cause: "moobable: setup is incomplete (CRSP_RUNS_ON_WINDOWS missing)". The row ends "(from 3 checks)" when it is more than one check. Its count is the count of issues. |
 | Checks inside an issue | The row's Details lists the checks of the issue by name, each with its own result: "Repository variable CRSP_RUNS_ON_WINDOWS set: missing". The Why is said once. |
 | Buttons | Setup incomplete: "Finish setup" (busy "Finishing setup"). No machine offers macOS: "Choose where macOS jobs run" (opens Pool configuration > Where jobs run). Agent two versions behind: "Update agent" (busy "Updating"). Jobs wait for a Mac: "Add a Mac machine" (opens Add a machine). |
+| Doctor tab | "To fix 6": the red issues only, as in the title line (D756); the warnings stay listed below the red rows on the same tab. |
 | Doctor title line | "6 to fix · 2 warnings · 75 checks". |
 | Checks tab line | "8 failed · 2 warnings · 65 passed", over the table: the counts of checks. |
 | Checks table | Column "What it checks" names the check ("macOS jobs have a machine", "Repository variable CRSP_RUNS_ON_WINDOWS set"). Column "Result" (was "Now") is that check's own short result ("2 jobs failed", "missing", "answers in 63 ms"). The cause and the advice are only on the issue. Note: "Every check that ran, with its own result. Several failed checks can be one issue on the To fix tab; See issue opens it." |
 | See issue | Opens Doctor on To fix with that issue's row open and in view. |
-| Runners list | A "Kind" column in place of the "For Keep caches" tag beside the name: "Fresh" (made new for each job) and "Persistent (keeps caches)" (a runner that keeps its state between jobs, among them the Linux runners crsp places for Keep caches, read only). |
+| Runners list | A "Kind" column in place of the "For Keep caches" tag beside the name: "Fresh" (made new for each job), "Persistent" (a runner that keeps its state between jobs, such as a Windows host runner) and "Persistent (keeps caches)" (only the Linux runners crsp places for Keep caches, read only) (D757). |
 

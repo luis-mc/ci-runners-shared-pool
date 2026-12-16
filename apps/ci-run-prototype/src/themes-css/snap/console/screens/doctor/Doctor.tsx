@@ -252,7 +252,7 @@ export function DoctorScreen() {
                 tabs={[
                   {
                     id: 'issues',
-                    label: W.tabToFix(problems.length),
+                    label: W.tabToFix(toFix),
                     tone: problems.length > 0 ? 'problem' : undefined,
                   },
                   { id: 'checks', label: W.tabChecks(items.length) },

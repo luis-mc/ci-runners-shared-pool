@@ -1,7 +1,7 @@
 --- read-only proofs at 1300
 PASS header reads "6 to fix · 2 warnings · 75 checks"
 PASS no "failing" count in the header
-PASS tab To fix 8 (the 8 issue rows)
+PASS tab To fix 6 (red issues only; the 2 warnings are listed below)
 PASS moobable is one issue named by its cause, "(from 3 checks)"
 PASS the symptom "no event seen for 3 h" is not the issue title
 PASS moobable appears as one issue row
@@ -41,7 +41,8 @@ PASS Repositories Issues: no overflow at 1300
 PASS repo-issues: no overflow at 360
 PASS 360: one moobable issue with its button
 PASS no "For Keep caches" tag
-PASS Runners has a Kind column with Fresh and Persistent (keeps caches)
+PASS Runners has a Kind column: Fresh, Persistent, Persistent (keeps caches)
+PASS a Windows host runner reads Persistent
 PASS nothing sits beside a runner name
 PASS Runners: no overflow at 1300
 PASS runners: no overflow at 360

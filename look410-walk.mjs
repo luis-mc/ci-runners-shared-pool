@@ -40,7 +40,7 @@ for (const width of [1300]) {
   let t = flat(await main(p));
   ok(/6 to fix · 2 warnings · 75 checks/.test(t), 'header reads "6 to fix · 2 warnings · 75 checks"');
   ok(!/failing/.test(t), 'no "failing" count in the header');
-  ok(await p.getByRole('tab', { name: /^To fix 8/ }).count() === 1, 'tab To fix 8 (the 8 issue rows)');
+  ok(await p.getByRole('tab', { name: /^To fix 6$|^To fix 6\b/ }).count() === 1, 'tab To fix 6 (red issues only; the 2 warnings are listed below)');
   ok(/moobable setup is incomplete \(CRSP_RUNS_ON_WINDOWS missing\) \(from 3 checks\)/.test(t), 'moobable is one issue named by its cause, "(from 3 checks)"');
   ok(!/no event seen for 3 h/.test(t), 'the symptom "no event seen for 3 h" is not the issue title');
   ok((t.match(/moobable setup is incomplete/g) ?? []).length === 1, 'moobable appears as one issue row');
@@ -99,7 +99,8 @@ for (const width of [1300]) {
   await goSetup(p, 'Runners');
   t = flat(await main(p));
   ok(!/For Keep caches/.test(t), 'no "For Keep caches" tag');
-  ok(/Kind/.test(t) && /Fresh/.test(t) && /Persistent \(keeps caches\)/.test(t), 'Runners has a Kind column with Fresh and Persistent (keeps caches)');
+  ok(/Kind/.test(t) && /Fresh/.test(t) && /Persistent \(keeps caches\)/.test(t) && /Persistent(?! \()/.test(t), 'Runners has a Kind column: Fresh, Persistent, Persistent (keeps caches)');
+  const kinds = await p.locator('tr', { hasText: 'native' }).first().innerText(); ok(/Persistent(?! \()/.test(kinds) && !/keeps caches/.test(kinds), 'a Windows host runner reads Persistent');
   const tagBesideName = await p.locator('main td a, main [role=cell] a').evaluateAll((as) => as.some((a) => a.nextElementSibling && /keeps|Keep/.test(a.nextElementSibling.textContent ?? '')));
   ok(!tagBesideName, 'nothing sits beside a runner name');
   await p.screenshot({ path: 'look410-runners.png', fullPage: true });

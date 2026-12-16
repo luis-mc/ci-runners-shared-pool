@@ -30,4 +30,3 @@ PASS Back again returns to To fix
 PASS viewer: Fix disabled
 PASS clean world: Nothing to fix
 ALL PASS
-WATCHDOG

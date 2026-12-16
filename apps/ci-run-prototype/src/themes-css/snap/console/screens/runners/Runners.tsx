@@ -269,10 +269,10 @@ const RUNNER_LIST_COLUMNS: Column<Runner>[] = [
   },
   {
     // LOOK410 (D754): what the runner is, in its own column: a runner that keeps its state between jobs (the Linux ones crsp
-    // placed for Keep caches, D717, and the Windows host runners) is persistent; the others are made fresh for each job.
+    // placed for Keep caches, D717, and the Windows host runners) is persistent (D757); the others are made fresh for each job.
     id: 'kind',
     header: K.kindHeader,
-    cell: (r) => (r.keeps_state ? K.kindPersistent : K.kindFresh),
+    cell: (r) => (forKeepCaches(r) ? K.kindPersistent : r.keeps_state ? K.kindPersistentPlain : K.kindFresh),
     sort: (r) => (r.keeps_state ? 1 : 0),
     line: 2,
   },
