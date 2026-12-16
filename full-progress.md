@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 21:43 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 21:53 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -18,8 +18,8 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-171
-  R171 fix :active, r171p0, 2026-12-16T20:43, 2026-12-16T21:45
-  R171 ci :r171p1, 2026-12-16T21:50, 2026-12-16T22:25
+  R171 fix :done, r171p0, 2026-12-16T20:43, 2026-12-16T21:45
+  R171 ci :active, r171p1, 2026-12-16T21:50, 2026-12-16T22:25
   R171 merge :r171p2, 2026-12-16T22:25, 2026-12-16T22:30
   R171 install :r171p3, 2026-12-16T22:30, 2026-12-16T22:45
   R171 Live :milestone, r171m, 2026-12-16T22:45, 0m
@@ -34,7 +34,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~22:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>LOOK401 fix 2 from 20:43 ~60 min, rejoin +OPS126, CI ~35, install</sub> |
 
-**RELEASE-171 CI as of 21:43 UTC** · CI 4 workflows: 1 failed, 3 passed
+**RELEASE-171 CI as of 21:53 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -45,14 +45,14 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Fix</sub> | <sub>20:43</sub> | <sub>21:45</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>21:50</sub> | <sub>22:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>20:43</sub> | <sub>21:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>21:50</sub> | <sub>22:25</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>22:25</sub> | <sub>22:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Install</sub> | <sub>22:30</sub> | <sub>22:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`OPS129`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Release CI speed-ups: cache, Linux-only needs, shard weights, image skip</sub> | <sub>16 Dec ~22:45</sub> | <sub>CI 3 workflows: 1 running, 2 passed</sub> |
+| <sub>`OPS129`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Release CI speed-ups: cache, Linux-only needs, shard weights, image skip</sub> | <sub>16 Dec ~22:45</sub> | <sub>CI 3 workflows: 1 queued, 2 passed</sub> |
 | <sub>`OPS131`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Release e2e flake fixes: settled scroll, one ready signal</sub> | <sub>16 Dec ~22:30</sub> | <sub>—</sub> |
 | <sub>`LOOK401`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Console: Settings home as five tabs of topic groups (port of LOOK399, LOOK400)</sub> | <sub>16 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`OPS125`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Drop warm runners: no extra ready runner, no warm rows</sub> | <sub>16 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
@@ -291,7 +291,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (51)
+## Shipped in the last 48 hours (46)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -344,11 +344,6 @@ gantt
 | <sub>`LOOK384`</sub> | <sub>Add runners: no Linux dead end</sub> | <sub>—</sub> | <sub>14 Dec 23:53</sub> |
 | <sub>`LOOK383`</sub> | <sub>Prototype: Add machine/runners step order (where, system, join)</sub> | <sub>—</sub> | <sub>14 Dec 22:09</sub> |
 | <sub>`LOOK382`</sub> | <sub>Prototype: AWS Cloud machine uses System pick + Config step</sub> | <sub>—</sub> | <sub>14 Dec 21:54</sub> |
-| <sub>`CRSP813`</sub> | <sub>Console: Add runners count shows room, recommendation and limit</sub> | <sub>CRSP814</sub> | <sub>14 Dec 21:51</sub> |
-| <sub>`CRSP814`</sub> | <sub>Release: containers accept size labels</sub> | <sub>RELEASE-165</sub> | <sub>14 Dec 21:51</sub> |
-| <sub>`CRSP815`</sub> | <sub>Containers accept cpu=N and ram=N size labels (RES23 F1)</sub> | <sub>CRSP814</sub> | <sub>14 Dec 21:51</sub> |
-| <sub>`CRSP817`</sub> | <sub>Plugin config: delivery 1.98.1, docs 2.49.0, project-setup 1.29.0</sub> | <sub>CRSP819</sub> | <sub>14 Dec 21:49</sub> |
-| <sub>`CRSP819`</sub> | <sub>RELEASE-167: plugin config + generated docs LF</sub> | <sub>RELEASE-167</sub> | <sub>14 Dec 21:49</sub> |
 
 </details>
 
