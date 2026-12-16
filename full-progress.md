@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 17:53 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 18:01 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
-| Needs you | Running | Built | Waiting | Live in 24 h |
-|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**5**</sub> | <sub>**186**</sub> | <sub>**2**</sub> | <sub>**24**</sub> |
+| Needs you | Running | Built | Waiting | To do | Live in 24 h |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**186**</sub> | <sub>**2**</sub> | <sub>**1**</sub> | <sub>**25**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -34,7 +34,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~19:20**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud fix from 17:26 ~50 min, rejoin, CI ~30, Release ~10, install</sub> |
 
-**RELEASE-171 CI as of 17:53 UTC** · CI 4 workflows: 1 failed, 3 passed
+**RELEASE-171 CI as of 18:01 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -53,7 +53,7 @@ gantt
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`OPS126`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Clean up now still times out on gameroompc-pool-2 after v0.1.104</sub> | <sub>16 Dec ~18:20</sub> | <sub>CI 6 workflows: 6 passed</sub> |
-| <sub>`OPS129`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Release CI speed-ups: cache, Linux-only needs, shard weights, image skip</sub> | <sub>16 Dec ~19:10</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`OPS129`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Release CI speed-ups: cache, Linux-only needs, shard weights, image skip</sub> | <sub>16 Dec ~19:10</sub> | <sub>CI 3 workflows: 1 running, 2 passed</sub> |
 | <sub>`LOOK401`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Console: Settings home as five tabs of topic groups (port of LOOK399, LOOK400)</sub> | <sub>16 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`OPS125`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Drop warm runners: no extra ready runner, no warm rows</sub> | <sub>16 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 
@@ -61,7 +61,7 @@ gantt
 
 </details>
 
-## Running outside a release (2)
+## Running outside a release (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -69,7 +69,6 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>16 Dec ~18:00</sub> | <sub>after v0.1.104 install ~15:50 + Windows runner, then CI runs + fix loops ~2 h</sub> |
-| <sub>`OPS128`</sub> | <sub>Study: why release e2e shards go red (9 of 11 red release runs)</sub> | <sub>16 Dec ~18:45</sub> | <sub>Opus local from 17:40: logs of ~11 red runs + specs + write-up ~65 min</sub> |
 
 </details>
 
@@ -82,6 +81,17 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`CRSP280`</sub> | <sub>Row L: code signing (deferred)</sub> | <sub>31 Jan</sub> | <sub>deferred by owner to 31 Jan</sub> |
 | <sub>`OPS124`</sub> | <sub>Doctor's Actions-permission fix leads to the right GitHub page</sub> | <sub>16 Dec ~18:15</sub> | <sub>local agent from 17:00: 3-step fix flow + walk ~75 min</sub> |
+
+</details>
+
+## To do (1)
+
+<details>
+<summary><sub>Show / hide</sub></summary>
+
+| Task | Work | Expected | Waiting on |
+|:--|:--|:--|:--|
+| <sub>`LOOK410`</sub> | <sub>Doctor and repo issues: one issue per cause, a button per row, counts</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
 
@@ -279,13 +289,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (60)
+## Shipped in the last 48 hours (61)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`OPS128`</sub> | <sub>Study: why release e2e shards go red (9 of 11 red release runs)</sub> | <sub>—</sub> | <sub>16 Dec 18:00</sub> |
 | <sub>`OPS130`</sub> | <sub>Study: public repos on the pool for approved GitHub users only</sub> | <sub>—</sub> | <sub>16 Dec 17:48</sub> |
 | <sub>`LOOK408`</sub> | <sub>Prototype: public repositories shown as not served while the switch is off</sub> | <sub>—</sub> | <sub>16 Dec 17:39</sub> |
 | <sub>`OPS127`</sub> | <sub>Study: cut the release CI time (26-35 min today)</sub> | <sub>—</sub> | <sub>16 Dec 17:24</sub> |
@@ -349,7 +360,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1476)
+## All tasks by feature (1477)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -357,8 +368,8 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>659</sub> | <sub>848</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>1</sub> | <sub>53</sub> | <sub>344</sub> | <sub>408</sub> | <sub>86%</sub> |
-| <sub>operations</sub> | <sub>5</sub> | <sub>2</sub> | <sub>117</sub> | <sub>130</sub> | <sub>94%</sub> |
+| <sub>look</sub> | <sub>2</sub> | <sub>53</sub> | <sub>344</sub> | <sub>409</sub> | <sub>86%</sub> |
+| <sub>operations</sub> | <sub>4</sub> | <sub>2</sub> | <sub>118</sub> | <sub>130</sub> | <sub>95%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
