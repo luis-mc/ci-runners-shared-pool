@@ -24,7 +24,7 @@ export function AddRunnersInline({
 }: {
   m: Machine;
   onChanged: () => void;
-  /** The size the machine's kept runners have now: a new runner starts there. */
+  /** The size the machine's persistent runners have now: a new runner starts there. */
   defaultSize?: SizeName | undefined;
 }) {
   const client = useClient();

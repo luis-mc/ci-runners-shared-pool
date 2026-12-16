@@ -1,12 +1,12 @@
 // LOOK368 (D90, D96; RES23 section 4 step 2), redesigned in LOOK370 (owner, 14 Dec: "extremely confusing"): the
 // Review and the Done of Turn on the pool, for every repository at once. In one look:
 //   1. Where the jobs run: one table of the jobs by system across the repositories (Linux: a fresh container per job,
-//      sized per job; Windows and macOS: a kept runner), one plain line each, no box per repository;
-//   2. Your answers: only the needs that need a person, each already on the recommended answer (add the kept runner
+//      sized per job; Windows and macOS: a persistent runner), one plain line each, no box per repository;
+//   2. Your answers: only the needs that need a person, each already on the recommended answer (add the persistent runner
 //      on the machine that fits; jobs no machine can take stay on GitHub-hosted, as today). One Apply does them all;
 //      nothing is silent, every answer is on the page;
 //   3. Not moved to the pool: jobs that name GitHub's own labels and jobs crsp cannot read, one line and one action.
-// Done reads the same table again with what is true now (settings saved, the kept runner online), one sentence that
+// Done reads the same table again with what is true now (settings saved, the persistent runner online), one sentence that
 // never says more than the table, and one next step.
 // Shared parts only (Pane, Table, Status, ChoiceField, SelectField, StatusRows, Message); words from words.ts.
 import {
@@ -34,14 +34,14 @@ import { MODEL_WORDS as W, SIZE_SHORT, SYSTEM_WORD, type System } from './words'
 
 const reviewPath = (id: number) => `/api/v1/repositories/${id}/pool-review`;
 
-/** The answers the Review keeps; `hosted` is the LOOK370 third answer of a kept runner to add. */
+/** The answers the Review keeps; `hosted` is the LOOK370 third answer of a persistent runner to add. */
 type Choices = PoolReview['choices'] & { hosted?: Record<string, boolean> };
 type Answer = 'add' | 'hosted' | 'wait';
 type Decision = Extract<ReviewItem, { kind: 'add_kept' | 'no_machine' | 'public_kept' | 'too_large' }>;
 
 const short = (full: string) => full.split('/').pop() ?? full;
 
-/** How many kept runners the answers add: the wizard's primary says it (CORE-5). */
+/** How many persistent runners the answers add: the wizard's primary says it (CORE-5). */
 export const keptToAdd = (r: PoolReview): number =>
   r.items.filter((it) => it.kind === 'add_kept' && r.choices.ticked[it.id]).length;
 
@@ -72,7 +72,7 @@ interface Line {
   where: string;
   kind: StatusKind;
   word: string;
-  /** Done: a kept runner that is not online yet holds these jobs. */
+  /** Done: a persistent runner that is not online yet holds these jobs. */
   waitsFor?: { os: System; machine: string } | undefined;
   onPool: boolean;
 }
@@ -149,7 +149,7 @@ function linesOf(
           break;
       }
       if (done && l.onPool) {
-        // Done says only what is true now: the setting saved, and for a kept runner, that it is online.
+        // Done says only what is true now: the setting saved, and for a persistent runner, that it is online.
         if (!done.saved.has(r.repository_id))
           l = { ...l, kind: 'waiting', word: W.state.notSaved, onPool: false, waitsFor: undefined };
         else if (os !== 'linux' && !done.online.has(os))

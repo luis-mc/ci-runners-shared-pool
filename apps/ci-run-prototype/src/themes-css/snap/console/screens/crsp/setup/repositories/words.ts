@@ -36,6 +36,13 @@ export const SETUP_WORDS = {
   stateNeeds: 'Needs you',
   stateUsing: 'Using the pool',
   stateOff: 'Not using the pool',
+  // LOOK408 (D747): a public repository while the Public repositories switch is Off.
+  statePublicOff: 'Public, off',
+  tabPrivate: 'Private',
+  tabPublic: 'Public',
+  publicOffLine: 'Public repositories are off.',
+  noPublic: 'No public repository.',
+  noPrivate: 'No private repository.',
   fix: 'Fix',
   turnOn: 'Turn on',
   turnOff: 'Turn off',

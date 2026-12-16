@@ -11,4 +11,6 @@ export const POOL_WORDS = {
   tabAws: 'AWS',
   // LOOK407 (D743): a place's tab is open only while that place is on in Where jobs run.
   tabOffWhy: (place: string) => `Turn on ${place} in Where jobs run to set it up.`,
+  // LOOK408 (D746): the AWS tab is open while an account is connected, even with AWS off as a place.
+  tabAwsOffWhy: 'Connect an AWS account, or turn on AWS in Where jobs run, to set it up.',
 } as const;

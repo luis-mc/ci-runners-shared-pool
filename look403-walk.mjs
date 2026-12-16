@@ -12,7 +12,7 @@ await p.getByText(/^Pool$/).last().click(); await p.waitForTimeout(1000);
 let t = await main();
 ok(/pool\/configuration/.test(p.url()), 'on Pool > Configuration');
 ok(!/warm/i.test(t), 'no "warm" text on the pool page');
-ok(/Kept runners/.test(t) && !/Kept runners and/.test(t), 'frame title is Kept runners');
+ok(/Persistent runners/.test(t) && !/Persistent runners and/.test(t) && !/Kept runner/.test(t), 'frame title is Persistent runners');
 ok(/it does not stop it/.test(t), 'line says reports only (switch off)');
 const sw = p.getByLabel('Stop the job at this time');
 await sw.click(); await p.waitForTimeout(1200);

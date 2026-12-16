@@ -10,11 +10,11 @@ export interface MachineJobsModel {
   machine_id: string;
   systems: {
     os: System;
-    /** container: a fresh container per job (D87); kept: a kept runner, cleaned between jobs. */
+    /** container: a fresh container per job (D87); kept: a persistent runner, cleaned between jobs. */
     how: 'container' | 'kept';
     /** Linux on a machine without Docker keeps its runner on the machine. */
     no_docker?: boolean;
-    /** Kept runners of this system on the machine, and their Largest job (D720). */
+    /** Persistent runners of this system on the machine, and their Largest job (D720). */
     kept?: { count: number; size: SizeName };
   }[];
   budget: {
@@ -87,7 +87,7 @@ export interface PoolReview {
   full_name: string;
   visibility: 'public' | 'private';
   items: ReviewItem[];
-  /** The answers kept so far: a tick per item id, and the machine of each kept runner to add. */
+  /** The answers kept so far: a tick per item id, and the machine of each persistent runner to add. */
   choices: { ticked: Record<string, boolean>; machine: Record<string, string> };
 }
 

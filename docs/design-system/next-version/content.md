@@ -3634,6 +3634,7 @@ Owner D735 to D745 (16 Dec). Prototype only. Setup > Pool configuration tabs: Po
 | Doctor issue | "2 macOS jobs failed: no machine offers macOS"; fix link Open Where jobs run. |
 | Tabs part | A tab may be disabled with a reason (title and hidden text, dimmed, cannot open). |
 
+
 ## Doctor: App permission fix, OPS124
 
 Owner finding 16 Dec: the Fix of "The App needs the new Actions permission" opened the installation page, which has nothing to press. The fix is two places on GitHub. Prototype first; the real console draws the same dialog.
@@ -3652,3 +3653,22 @@ Owner finding 16 Dec: the Fix of "The App needs the new Actions permission" open
 | Parts | The shared Dialog, Facts, Stack, Text, Message, Status and ExternalButton. The two page addresses come from the controller (`GET /github/grant`, steps `ask` and `accept`), never typed in the page. |
 | Demo | The first check says step 1 is open, the second says step 2 is open, the third passes and the issue is gone. |
 
+## Public repositories, persistent words, LOOK408
+
+Owner decisions 16 Dec (D746 to D749). Prototype only.
+
+| Word | Text |
+| --- | --- |
+| Repositories tabs | Setup > Repositories has three tabs: "Private N" (first, no ?tab), "Public N" (?tab=public), "Issues N" last. Each has its own list, State filter, search and selection; the action bar counts the visible tab only. Empty: "No public repository." / "No private repository." |
+| Public tab, switch Off, line | One line above the list: "Public repositories are off." + link "Change in Pool configuration" (opens the Pool tab, where the switch is). Shown once, not on each row. |
+| Public repository, switch Off, State | "Public, off" (shared Status part, quiet, not an error). The row counts under the State filter "Not using the pool", stays one line, and has no tick. |
+| Public repository, switch Off, Action | Turn on, disabled by the shared disabled-with-reason Button; its reason "Public repositories are off." is read out and not drawn (title and hidden text). |
+| Public repository, switch On | As any repository: "Not using the pool" with Turn on enabled. |
+| Repository page, switch Off | Turn on is disabled with "Public repositories are off."; the note under the header: "Public repositories are off, so the pool does not serve this one." + link "Change in Pool configuration". |
+| Add and Turn on wizards | "Public repositories are off." as the reason; "Change that in Pool configuration" replaces "Turn them on in Settings". |
+| Persistent runners | The runner kind whose state stays between jobs (was "Kept runners"). Pool tab frame "Persistent runners"; every "kept runner(s)" in Help, machine pages, Review and Done reads "persistent runner(s)". The other kind keeps its name: fresh container. |
+| Persistent AWS machine | The AWS machine that stays in the pool (was "Cloud machine"). Add a machine choice "Persistent AWS machine" ("crsp starts it in your AWS account, joins it by itself and keeps it in the pool until you stop it."); its pane title; Help heading "Persistent AWS machine: always on"; the AWS tab line "To keep a machine in the pool, add a Persistent AWS machine." + link "Add a Persistent AWS machine". |
+| Connect from Add a machine | Persistent AWS machine, Config, no account yet: "No AWS account is connected yet. Connect one below: crsp starts the machine in it. The AWS tab of Pool configuration opens too." + the Connect AWS form. Without an answer from the controller: "This controller cannot start AWS machines." |
+| AWS tab, open | Open while an account is connected, even with AWS off as a place; then a note: "AWS is off in Where jobs run, so no job goes to it. The account stays connected." + Open Where jobs run. |
+| AWS tab, disabled | Only when no account is connected and AWS is off: "Connect an AWS account, or turn on AWS in Where jobs run, to set it up." By address it reads "AWS is off and no account is connected. Connect one from Add a machine > Persistent AWS machine, or turn AWS on in Where jobs run." |
+| Config problem | "Connect an AWS account first." |

@@ -1,5 +1,5 @@
 // LOOK368 (D87, D88, D89, D92, D95), LOOK394 (D718, D721): the machine page's "Jobs on this machine" pane. One plain line per system
-// it runs (Linux: a fresh container each time; Windows and macOS: a kept runner, cleaned between jobs), the one CI budget in plain
+// it runs (Linux: a fresh container each time; Windows and macOS: a persistent runner, cleaned between jobs), the one CI budget in plain
 // numbers with its basis, one live use bar coloured by what runs now (Windows or macOS jobs, Linux jobs, free), one line per system
 // with its limit at once, and the jobs that wait for room. Nothing is reserved. Shared parts only (StatusRow, FactGrid, StateStrip).
 import {
@@ -25,7 +25,7 @@ export const jobsModelPath = (machineId: string) =>
   `/api/v1/machines/${encodeURIComponent(machineId)}/jobs-model`;
 
 /**
- * Whether the machine keeps runners: only then does its page list runners (D89). LOOK372: a system with no kept runner
+ * Whether the machine keeps runners: only then does its page list runners (D89). LOOK372: a system with no persistent runner
  * yet has its Add runners on its own line above, so an empty runners pane is not drawn.
  */
 export const keepsRunners = (m: MachineJobsModel): boolean =>

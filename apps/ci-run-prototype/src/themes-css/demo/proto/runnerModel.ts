@@ -1,5 +1,5 @@
 // LOOK368: the fake controller side of the runner model (RES23 D87 to D96). Linux jobs run in a fresh container each
-// time and need no runner objects; Windows and macOS jobs run on kept runners. The answers follow the machines of the
+// time and need no runner objects; Windows and macOS jobs run on persistent runners. The answers follow the machines of the
 // one demo pool (`fleet.ts`; LOOK388 dropped the small pool of `?world=res23`).
 //
 // Paths (none is in the contract yet; the API asks are in the PORT-LEDGER LOOK368 section):
@@ -13,6 +13,7 @@
 //                                                   too_large|busy|offline|public_kept` forces it on any job
 import { addedDocker, addedInstalled, addedKept } from './added';
 import { MACHINES, type MachineDef } from '../../../fleet';
+import { RUN_REPOS } from '../../../model';
 import type { Mock } from '../fixtures';
 import { repository } from '../fixtures';
 import { protoClock, isoOf } from './clock';
@@ -24,13 +25,16 @@ import {
   jobAt,
   jobRec,
   memoryBudgetOf,
+  EXTRA_REPOS,
+  PUBLIC_REPOS,
   repoId,
   repoOfId,
+  shortName,
   type Schemas,
 } from './build';
 import { apiRepository } from './repos';
 import { joinCodeOf } from './core';
-import { addKept, saveVar, savePolicy, savedPolicy, turnOn } from './world';
+import { addKept, publicOn, saveVar, savePolicy, savedPolicy, setPublicOn, turnOn } from './world';
 import { sizeOfRunner } from './runnerState';
 import { limitOf, setLimits } from './runnerLimits';
 
@@ -62,7 +66,7 @@ function largestOf(list: readonly MachineDef[]) {
   return best ? { machine: best.name, ...budgetOf(best) } : undefined;
 }
 
-/** Per machine: the measured basis and recommendation, and the size of its kept runners. */
+/** Per machine: the measured basis and recommendation, and the size of its persistent runners. */
 const OVER: Record<
   string,
   {
@@ -222,15 +226,21 @@ type Item = Record<string, unknown> & { id: string; kind: string };
 type Choices = {
   ticked: Record<string, boolean>;
   machine: Record<string, string>;
-  /** LOOK370: a need with a kept runner to add may instead run on GitHub-hosted. */
+  /** LOOK370: a need with a persistent runner to add may instead run on GitHub-hosted. */
   hosted: Record<string, boolean>;
 };
 const choices = new Map<number, Choices>();
 
+/** LOOK408 (D747): how many public repositories use the pool now (only asked while the switch is On). */
+const publicOnPool = (): number =>
+  [...RUN_REPOS, ...EXTRA_REPOS].filter(
+    (r) => PUBLIC_REPOS.includes(shortName(r)) && apiRepository(r).pool_on,
+  ).length;
+
 function reviewOf(id: number) {
   const full = repoOfId(id);
   if (!full) return undefined;
-  const visibility = full.endsWith('/lan-link') ? 'public' : 'private';
+  const visibility = PUBLIC_REPOS.includes(shortName(full)) ? 'public' : 'private';
   const needs = NEEDS[full] ?? ANY;
   const pool = [...MACHINES];
   const items: Item[] = [];
@@ -304,7 +314,7 @@ function reviewOf(id: number) {
   if (needs.cantTell)
     items.push({ id: 'cant_tell', kind: 'cant_tell', jobs: needs.cantTell.jobs, what: needs.cantTell.what });
   // LOOK370 (owner): every answer starts on the recommended one, shown and changeable on the Review (never silent):
-  // a kept runner to add is ticked on the first machine that fits; jobs no machine can take stay on GitHub-hosted,
+  // a persistent runner to add is ticked on the first machine that fits; jobs no machine can take stay on GitHub-hosted,
   // where they run today.
   if (!choices.has(id)) {
     const ticked: Record<string, boolean> = {};
@@ -605,10 +615,17 @@ export function installRunnerModel(mock: Mock): void {
       Object.assign(kept_, c.body ?? {});
       return kept_;
     })
+    // LOOK408 (D747): the switch is kept for this tab; turning it off stops the pool of every public repository on it.
     .on('GET', '/api/v1/settings/public-repositories', () => ({
-      enabled: true,
-      public_on_pool: 0,
+      enabled: publicOn(),
+      public_on_pool: publicOn() ? publicOnPool() : 0,
     }))
+    .on('PUT', '/api/v1/settings/public-repositories', (c: { body?: { enabled?: boolean } }) => {
+      const stopped = publicOn() ? publicOnPool() : 0;
+      const enabled = c.body?.enabled !== false;
+      setPublicOn(enabled);
+      return { enabled, public_on_pool: enabled ? publicOnPool() : 0, stopped: enabled ? 0 : stopped };
+    })
     .on('GET', '/api/v1/join-codes/:id', (_c: unknown, p: P) => {
       // LOOK369: a code the Add a machine wizard made stays waiting; only the review ids are a joined machine.
       if (!p.id?.startsWith('review-')) {

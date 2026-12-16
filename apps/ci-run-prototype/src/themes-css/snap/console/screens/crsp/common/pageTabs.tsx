@@ -7,7 +7,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 export interface PageTab {
   id: string;
   label: string;
-  /** The tab's own address (no query: the filters of a tab stay with it). */
+  /** The tab's own address. A tab may differ only by `?tab=` (LOOK408: Repositories, Private and Public); other filters stay with the tab. */
   to: string;
   tone?: 'problem' | undefined;
   /** LOOK407 (D743): the reason the tab is off now; the tab is shown disabled with it. */
@@ -19,9 +19,15 @@ export const issuesLabel = (n: number): string => (n > 0 ? `Issues ${n}` : 'Issu
 
 /** The tab the address names; the first tab when none matches. */
 export function usePageTab(tabs: readonly PageTab[]): string {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const path = pathname.replace(/\/+$/, '') || '/';
-  return (tabs.find((t) => t.to === path) ?? tabs[0])?.id ?? '';
+  const asked = new URLSearchParams(search).get('tab') ?? '';
+  const byQuery = tabs.some((t) => t.to.includes('?tab='));
+  const at = (t: PageTab): boolean => {
+    const [p = '', q = ''] = t.to.split('?');
+    return p === path && (!byQuery || (new URLSearchParams(q).get('tab') ?? '') === asked);
+  };
+  return (tabs.find(at) ?? tabs[0])?.id ?? '';
 }
 
 export function PageTabs({ label, tabs }: { label: string; tabs: readonly PageTab[] }) {

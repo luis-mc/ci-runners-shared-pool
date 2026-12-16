@@ -17,9 +17,9 @@ console.log('URL', p.url());
 for (const n of ['Pool', 'GitHub App', 'Images', 'Where jobs run', 'GitHub-hosted runners', 'AWS']) ok(await tab(n).count() === 1, `tab ${n}`);
 ok(await tab('Cloud connectors').count() === 0, 'no Cloud connectors tab');
 ok(!/\bMode\b/.test(t) && !/Only my machines|Only AWS|Only GitHub runners|Mix with priority/.test(t), 'Pool tab: no Mode frame');
-ok((await tab('AWS').getAttribute('aria-disabled')) === 'true', 'AWS tab disabled while AWS is off');
+// LOOK408 (D746): the demo account is connected, so the AWS tab is open while AWS is off as a place.
+ok((await tab('AWS').getAttribute('aria-disabled')) !== 'true', 'AWS tab open while AWS is off but an account is connected');
 ok((await tab('GitHub-hosted runners').getAttribute('aria-disabled')) !== 'true', 'GitHub-hosted tab open (place is on)');
-ok(/Turn on AWS in Where jobs run/.test((await tab('AWS').getAttribute('title')) ?? ''), 'AWS tab says why');
 // 2. Where jobs run
 await tab('Where jobs run').click(); await p.waitForTimeout(1200);
 t = await main();
@@ -37,10 +37,11 @@ ok(!/Cloud overflow|Cloud connectors|Hosted fallback/.test(t), 'no old words');
 ok(await p.getByRole('button', { name: 'Save' }).count() === 1, 'one Save');
 ok(await p.getByRole('button', { name: 'Change' }).count() >= 1, 'GitHub-hosted row has Change');
 await p.screenshot({ path: 'look407-where.png', fullPage: true });
-// AWS tab disabled: a click does nothing
-await tab('AWS').click({ force: true }).catch(() => {}); await p.waitForTimeout(400);
-ok(/configuration\/where/.test(p.url()), 'disabled AWS tab does not open');
+// LOOK408: AWS tab opens with the account connected and says the place is off
+await tab('AWS').click(); await p.waitForTimeout(1200);
+ok(/configuration\/aws/.test(p.url()) && /AWS is off in Where jobs run, so no job goes to it/.test(await main()), 'AWS tab opens, says the place is off');
 await p.screenshot({ path: 'look407-aws-off.png', fullPage: true });
+await tab('Where jobs run').click(); await p.waitForTimeout(900);
 // 3. GitHub-hosted tab
 await tab('GitHub-hosted runners').click(); await p.waitForTimeout(1000);
 t = await main();

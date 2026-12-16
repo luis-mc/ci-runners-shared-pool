@@ -42,7 +42,7 @@ export function addMachineDemo(name: string, os: OsName, arch: 'amd64' | 'arm64'
     slots: Math.max(1, Math.floor(hw.cores / 2)),
     memoryBudget: 85,
     cpuBudget: 60,
-    backendText: os === 'linux' ? 'Docker containers' : 'Kept runners',
+    backendText: os === 'linux' ? 'Docker containers' : 'Persistent runners',
     labels: [os, arch === 'arm64' ? 'arm64' : 'x64'],
     runners: [],
     base: { memory: 8, cpu: 3 },

@@ -3,7 +3,7 @@
 // Disks, Events and Actions (LOOK388, owner D688 "issues should be a tab" and owner 15 Dec: "machine actions should be a tab too"), because one column mixed what is information, what sets up the machine and what sets up its runners.
 //   Overview: the short facts, the jobs on this machine, the uptime (read only), and one line when there are issues.
 //   Issues:   the Machines page's Issues set narrowed to this machine (the tab label has the count and the problem mark).
-//   Runners:  the kept runners with Add runners, or why there are none.
+//   Runners:  the persistent runners with Add runners, or why there are none.
 //   Settings: when it works and the CI budget, with the tab's Save bar.   Disks: the disks and the disk fields, with their own Save bar.
 //   Events:   what was recorded for the machine.   Actions: Pause, Restart the crsp service, Remove from the pool.
 // Only the head stays above the tabs on every tab. The tab is in the address (`?tab=`, Overview when it is

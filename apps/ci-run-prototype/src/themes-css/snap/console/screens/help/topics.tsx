@@ -357,9 +357,9 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
           Docker in WSL2). Nothing to add: there are no Linux runners.
         </>,
         <>
-          {b('Windows')}: a kept runner on the machine itself, cleaned between jobs.
+          {b('Windows')}: a persistent runner on the machine itself, cleaned between jobs.
         </>,
-        <>{b('macOS')}: a kept runner on a Mac, cleaned between jobs.</>,
+        <>{b('macOS')}: a persistent runner on a Mac, cleaned between jobs.</>,
       ]),
       h('sizes', 'Sizes'),
       p(
@@ -375,12 +375,12 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
         'runs-on: [self-hosted, crsp-pool, linux, x64, size-large]',
       ),
       go({ to: SIZES_PATH, label: 'Open Size and backends' }),
-      h('types', 'Fresh containers and kept runners'),
+      h('types', 'Fresh containers and persistent runners'),
       p(
         'A fresh container does one job and is gone. Nothing from the job stays. Every Linux job runs this way.',
       ),
       p(
-        'A kept runner stays and takes job after job; crsp cleans it between jobs and starts it clean again after 100 jobs or 7 days. Windows and macOS jobs run on kept runners. A public repository never uses one.',
+        'A persistent runner stays and takes job after job; crsp cleans it between jobs and starts it clean again after 100 jobs or 7 days. Windows and macOS jobs run on persistent runners. A public repository never uses one.',
       ),
       go({ to: RUNNERS_PATH, label: 'Open Runners' }),
     ],
@@ -389,9 +389,9 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
   'aws-two-ways': {
     id: 'aws-two-ways',
     section: 'concepts',
-    title: 'AWS machines: pay per job, or always on',
+    title: 'AWS machines: pay per job, or persistent',
     intro: 'Two ways to use AWS. Both run in your own AWS account.',
-    keywords: 'aws ec2 where jobs run instance cost hour cache cloud machine per job',
+    keywords: 'aws ec2 where jobs run instance cost hour cache persistent aws machine cloud machine per job',
     blocks: [
       h('overflow', 'AWS as a place: pay per job'),
       p('crsp starts one machine for one waiting job and ends it when the job ends.'),
@@ -401,7 +401,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
         <>{b('Best for')}: a few jobs now and then, when your own machines are full or off.</>,
       ]),
       go({ to: '/pool/configuration/where', label: 'Open Where jobs run' }),
-      h('cloud-machine', 'Cloud machine: always on'),
+      h('cloud-machine', 'Persistent AWS machine: always on'),
       p('crsp starts an instance that joins the pool like any machine and stays until you stop it.'),
       list([
         <>{b('Cost')}: by the hour, all the time it exists, with or without jobs.</>,
@@ -409,6 +409,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
         <>{b('Best for')}: steady work that needs a bigger or different machine than yours.</>,
       ]),
       go({ to: ADD_MACHINE, label: 'Add a machine' }),
+      p('An AWS account connected for a persistent AWS machine also opens the AWS tab in Pool configuration, even while AWS is off in Where jobs run.'),
     ],
   },
 

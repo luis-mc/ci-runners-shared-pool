@@ -8,7 +8,7 @@ import type { Mock } from '../fixtures';
 import { limitOf } from './runnerLimits';
 
 type Q = URLSearchParams;
-// LOOK394 (D718, D720): one CI budget per machine is shared by all its jobs; a kept runner reserves nothing. Its size is the
+// LOOK394 (D718, D720): one CI budget per machine is shared by all its jobs; a persistent runner reserves nothing. Its size is the
 // Largest job one of its jobs may be, so the only refusal left is a Largest job above the whole budget.
 interface Fit {
   /** The Largest job asked for. */
@@ -30,7 +30,7 @@ interface Fit {
 }
 
 /**
- * What one kept runner of a size holds: the runner model's sizes everywhere (LOOK372, D647, D651: Small 2 CPUs and
+ * What one persistent runner of a size holds: the runner model's sizes everywhere (LOOK372, D647, D651: Small 2 CPUs and
  * 4 GB, Medium 4 and 8, Large 8 and 16; words.ts SIZE_WORD).
  */
 const NEED: Record<string, { cpus: number; memory_gib: number; disk_gib: number }> = {

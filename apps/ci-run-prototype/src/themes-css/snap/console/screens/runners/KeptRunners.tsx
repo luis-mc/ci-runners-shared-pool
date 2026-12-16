@@ -1,4 +1,4 @@
-// LOOK393 (owner D712): the one part that draws the Kept runners fields. Add a machine's Review (a machine that has not joined:
+// LOOK393 (owner D712): the one part that draws the Persistent runners fields. Add a machine's Review (a machine that has not joined:
 // an estimate, "about") and the Add form of a machine's Runners tab (the real room) both draw it, so the number, its room line
 // and the size read the same on both. The page holds the values and passes data only.
 import { CheckRow, ChoiceField, Message, NumberField, Stack, Text } from '@snap/ui';
@@ -21,7 +21,7 @@ export interface RunnerFit {
   known: boolean;
 }
 
-/** The sizes a kept runner can have; the first value is medium (RES23 Q2). */
+/** The sizes a persistent runner can have; the first value is medium (RES23 Q2). */
 export const KEPT_SIZES: readonly SizeName[] = ['small', 'medium', 'large'];
 /**
  * LOOK395: the Largest job choices. A size above the whole CI budget of the machine is disabled, and the choice says why
@@ -137,7 +137,7 @@ export function KeptRunnersFields({
   error?: string | undefined;
   /** The room is an estimate (Add a machine's Review): the count has no hard top. */
   about?: boolean;
-  /** Add a machine only: "None for now" lets the machine join with no kept runner. */
+  /** Add a machine only: "None for now" lets the machine join with no persistent runner. */
   none?: { value: boolean; onChange: (v: boolean) => void };
   disabled?: boolean;
 }) {

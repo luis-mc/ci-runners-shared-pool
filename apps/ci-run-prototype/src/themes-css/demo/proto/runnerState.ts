@@ -1,4 +1,4 @@
-// LOOK393 (owner D712 to D717): what the runner commands change in the one demo world. A kept runner added from a machine
+// LOOK393 (owner D712 to D717): what the runner commands change in the one demo world. A persistent runner added from a machine
 // page or from Add a machine joins the machine's runner list (so every page counts it), a pause or a size change is kept
 // here, and a size change takes a few seconds: the runner drains (a running job finishes first), then is recycled at the new
 // size. Mock data only; nothing is added to a real pool.
@@ -50,7 +50,7 @@ const NOTE: Record<string, string> = {
   linux: 'systemd service; workspace wiped before each job',
 };
 
-/** Adds one kept runner to a machine of the demo fleet and returns it. */
+/** Adds one persistent runner to a machine of the demo fleet and returns it. */
 export function addRunnerDemo(
   machineId: string,
   size: SizeName,

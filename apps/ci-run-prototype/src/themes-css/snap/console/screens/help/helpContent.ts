@@ -23,7 +23,7 @@ export const TERMS = {
     term: 'How jobs run',
     to: '/help/runner-kinds#types',
     answer:
-      'Linux jobs run in a fresh container each time. Windows and macOS jobs run on a kept runner, cleaned between jobs. There is no type to pick.',
+      'Linux jobs run in a fresh container each time. Windows and macOS jobs run on a persistent runner, cleaned between jobs. There is no type to pick.',
   },
   elsewhere: {
     term: 'Run elsewhere',

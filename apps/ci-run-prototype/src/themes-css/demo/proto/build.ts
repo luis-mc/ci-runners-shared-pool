@@ -47,8 +47,13 @@ export function exact<T>(o: Loose<T>): T {
 // Ids and names
 
 /** The repository ids of the controller: the position of the repository in the prototype's list (from 1). */
-export const repoId = (repo: string): number => RUN_REPOS.indexOf(repo) + 1;
-export const repoOfId = (id: number): string | undefined => RUN_REPOS[id - 1];
+/** LOOK408 (D747): two public repositories that have no runs yet, so the list shows both states of the Public repositories switch. */
+export const EXTRA_REPOS: readonly string[] = ['luis-mc/aboutme', 'luis-mc/wc26-sticker-tracker'];
+const LISTED_REPOS: readonly string[] = [...RUN_REPOS, ...EXTRA_REPOS];
+/** The public repositories of the demo (the others are private). */
+export const PUBLIC_REPOS: readonly string[] = ['lan-link', 'aboutme', 'wc26-sticker-tracker'];
+export const repoId = (repo: string): number => LISTED_REPOS.indexOf(repo) + 1;
+export const repoOfId = (id: number): string | undefined => LISTED_REPOS[id - 1];
 const owner = (repo: string) => repo.split('/')[0] ?? '';
 const shortName = (repo: string) => repo.replace(/^[^/]+\//, '');
 
@@ -419,7 +424,7 @@ const SIZE_CLASS: Record<string, Schemas['Runner']['size_class']> = {
   native: 'medium',
 };
 
-/** The size a kept runner of this backend starts at (the sizes the runner model has: small, medium, large). */
+/** The size a persistent runner of this backend starts at (the sizes the runner model has: small, medium, large). */
 function baseSize(backend: string): 'small' | 'medium' | 'large' {
   const s = SIZE_CLASS[backend];
   return s === 'small' || s === 'large' ? s : 'medium';

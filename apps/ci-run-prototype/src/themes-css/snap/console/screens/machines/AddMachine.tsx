@@ -94,10 +94,13 @@ import {
   awsDelete,
   awsGet,
   awsPost,
+  keepAwsConnected,
   perHour,
   type AwsCatalog,
   type AwsLaunch,
+  type AwsOverflow,
 } from '../setup/awsApi';
+import { Connection } from '../setup/AwsOverflow';
 
 type JoinCode = Schemas['JoinCode'];
 type Machine = Schemas['Machine'];
@@ -151,11 +154,12 @@ export const ADD_MACHINE_GUIDE = [
 ] as const;
 const TTL_MINUTES = 15;
 
-/** LOOK380 (D669): the words of Cloud machine (AWS), the way that keeps an EC2 instance in the pool (content.md, Cloud machine words). */
+/** LOOK380 (D669): the words of the Persistent AWS machine (LOOK408, D749: it was Cloud machine), the way that keeps an EC2 instance in the pool (content.md, Cloud machine words, Public repositories, persistent words, LOOK408). */
 export const CLOUD_WORDS = {
-  lead: 'crsp starts an EC2 instance in your AWS account. It joins the pool like any machine and keeps its caches between jobs. It runs, and AWS bills it by the hour, until you stop it.',
-  paneTitle: 'Cloud machine',
-  notConnected: 'AWS is not connected. Connect it once in Setup > Pool > AWS (turn AWS on in Where jobs run first), then add cloud machines here.',
+  lead: 'crsp starts an EC2 instance in your AWS account. It joins the pool like any machine and keeps its caches between jobs. It stays, and AWS bills it by the hour, until you stop it.',
+  paneTitle: 'Persistent AWS machine',
+  notConnected: 'No AWS account is connected yet. Connect one below: crsp starts the machine in it. The AWS tab of Pool configuration opens too.',
+  notAvailable: 'This controller cannot start AWS machines.',
   region: 'Region',
   regionHelp: 'Where the instance starts.',
   image: 'Image',
@@ -180,8 +184,8 @@ export const CLOUD_WORDS = {
   whereLabel: 'Where',
   whereLocal: 'Local machine',
   whereLocalHelp: 'A computer you run: crsp joins it with a command, an installer file, SSH, or this PC.',
-  whereCloud: 'Cloud machine (AWS)',
-  whereCloudHelp: 'crsp starts it in your AWS account and joins it by itself.',
+  whereCloud: 'Persistent AWS machine',
+  whereCloudHelp: 'crsp starts it in your AWS account, joins it by itself and keeps it in the pool until you stop it.',
   guideWhere: 'Choose where the machine runs. Nothing is installed yet.',
   guideSystem: 'Choose the system of the machine. Nothing is installed yet.',
   guideJoin: 'Choose how the machine joins the pool. Nothing is installed yet.',
@@ -341,7 +345,7 @@ export function AddMachineWizard({ onDone }: Props) {
   const [containers, setContainers] = useState(true);
   // D711: with No, Docker is optional and this tick says whether Get ready installs it anyway.
   const [dockerToo, setDockerToo] = useState(true);
-  // LOOK393 (D712): Windows and macOS machines get kept runners from Review: how many (about, until measured), their size, or none.
+  // LOOK393 (D712): Windows and macOS machines get persistent runners from Review: how many (about, until measured), their size, or none.
   const [keptCount, setKeptCount] = useState(1);
   const [keptSize, setKeptSize] = useState<SizeName>('medium');
   const [keptNone, setKeptNone] = useState(false);
@@ -349,6 +353,21 @@ export function AddMachineWizard({ onDone }: Props) {
   const [keptMade, setKeptMade] = useState<KeptMade | undefined>(undefined);
   // LOOK380 (D669): a cloud machine, the way that starts an EC2 instance in the owner's AWS account and keeps it.
   const [catalog, setCatalog] = useState<AwsCatalog | undefined>(undefined);
+  // LOOK408 (D746): connecting the account here keeps the AWS tab of Pool configuration open, even with AWS off as a place.
+  const [overflow, setOverflow] = useState<AwsOverflow | undefined>(undefined);
+  const reloadAws = useCallback(async () => {
+    const c = await awsGet<AwsCatalog>(client, '/api/v1/aws/catalog');
+    setCatalog(c);
+    keepAwsConnected(c.connected);
+    setOverflow(await awsGet<AwsOverflow>(client, '/api/v1/aws/overflow'));
+  }, [client]);
+  const wantsConnect = target === 'cloud' && catalog !== undefined && !catalog.connected;
+  useEffect(() => {
+    if (wantsConnect && !overflow)
+      void awsGet<AwsOverflow>(client, '/api/v1/aws/overflow')
+        .then(setOverflow)
+        .catch(() => undefined);
+  }, [wantsConnect, overflow, client]);
   const [region, setRegion] = useState('');
   const [instanceType, setInstanceType] = useState('');
   const [count, setCount] = useState(1);
@@ -971,7 +990,7 @@ export function AddMachineWizard({ onDone }: Props) {
   const completeLocal = async () => {
     // D711: the answer of Review is saved once, when the machine has passed its check.
     if (joinedId) await saveContainers(client, joinedId, containers).catch(() => undefined);
-    // LOOK393 (D712): joining re-checks the asked number against the machine's real room, then makes the kept runners.
+    // LOOK393 (D712): joining re-checks the asked number against the machine's real room, then makes the persistent runners.
     if (joinedId && keptOn && !keptNone && keptCount > 0) {
       let real: RunnerFit | undefined;
       try {
@@ -1193,7 +1212,7 @@ export function AddMachineWizard({ onDone }: Props) {
   // The Config step (a cloud machine only): check its values, then Review.
   const fromConfig = async () => {
     const problems: string[] = [];
-    if (!catalog?.connected) problems.push('Connect AWS first, in Setup > Pool > AWS.');
+    if (!catalog?.connected) problems.push('Connect an AWS account first.');
     if (!Number.isInteger(count) || count < 1 || count > 10)
       problems.push('Enter a count from 1 to 10.');
     setErrors(problems);
@@ -1466,7 +1485,7 @@ export function AddMachineWizard({ onDone }: Props) {
               value: 'cloud',
               label: CLOUD_WORDS.whereCloud,
               description: CLOUD_WORDS.whereCloudHelp,
-              ...(catalog?.connected ? {} : { disabledReason: CLOUD_WORDS.notConnected }),
+              ...(catalog ? {} : { disabledReason: CLOUD_WORDS.notAvailable }),
             },
           ]}
         />
@@ -1553,14 +1572,12 @@ export function AddMachineWizard({ onDone }: Props) {
             <Stack>
               <ErrorSummary errors={errors} />
               {catalog.connected ? null : (
-                <Message
-                  tone="needs-you"
-                  action={
-                    <LinkButton to="/pool/configuration/aws">Open AWS</LinkButton>
-                  }
-                >
-                  {CLOUD_WORDS.notConnected}
-                </Message>
+                <Stack>
+                  <Message tone="needs-you">{CLOUD_WORDS.notConnected}</Message>
+                  {overflow ? (
+                    <Connection data={overflow} onChanged={() => void reloadAws()} />
+                  ) : null}
+                </Stack>
               )}
               <FieldGrid>
                 <SelectField
@@ -2128,7 +2145,7 @@ export function AddMachineWizard({ onDone }: Props) {
       {...(onDone
         ? {}
         : {
-            // LOOK393 (D712): Done keeps Open the machine and drops Set up runners: kept runners were made at Review or are added on the
+            // LOOK393 (D712): Done keeps Open the machine and drops Set up runners: persistent runners were made at Review or are added on the
             // machine's Runners tab.
             ...(machine
               ? { doneSecondary: { label: JW.addAnother, onPress: startAgain } }

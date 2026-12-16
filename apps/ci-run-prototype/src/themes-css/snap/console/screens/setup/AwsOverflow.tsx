@@ -1,6 +1,6 @@
 // Setup > Pool > AWS: one machine for each waiting job (LOOK380, owner decision D669; spec docs/features/aws-overflow). LOOK407
 // (D743): its own tab of Pool configuration, open only while AWS is on in Where jobs run; the order is set there once and the
-// money limit of the place is the one field here (D738). The other way, a machine that stays, is Add a machine > Cloud machine
+// money limit of the place is the one field here (D738). The other way, a machine that stays, is Add a machine > Persistent AWS machine
 // (AWS), which links to this tab. Shared parts only (UX-2, UX-22, UX-71); the words are in
 // design system `next-version/content.md` (AWS overflow words, Where jobs run LOOK407).
 import {
@@ -21,6 +21,7 @@ import {
   Table,
   Text,
   TextField,
+  TextLink,
   formatDuration,
   type Column,
 } from '@snap/ui';
@@ -36,6 +37,7 @@ import {
   awsGet,
   awsPost,
   awsPut,
+  keepAwsConnected,
   typeWords,
   type AwsCatalog,
   type AwsInstance,
@@ -71,8 +73,12 @@ export const AWS_OVERFLOW_WORDS = {
   nowTitle: 'AWS machines now',
   empty: 'No AWS machine is running.',
   emptyHelp: 'A machine appears here when a job leaves your machines and AWS takes it.',
-  off: 'AWS is off. Turn it on in Where jobs run to set it up.',
+  off: 'AWS is off and no account is connected. Connect one from Add a machine > Persistent AWS machine, or turn AWS on in Where jobs run.',
   offLink: 'Open Where jobs run',
+  // LOOK408 (D746): an account is connected while AWS is off as a place.
+  persistent: 'To keep a machine in the pool, add a Persistent AWS machine.',
+  persistentLink: 'Add a Persistent AWS machine',
+  offConnected: 'AWS is off in Where jobs run, so no job goes to it. The account stays connected.',
   kept: 'Each one is a virtual machine for one job. Nothing is kept between jobs.',
 } as const;
 
@@ -97,18 +103,20 @@ const columns: Column<AwsInstance>[] = [
   { id: 'cost', header: 'Cost so far', cell: (i) => `$${i.cost_usd.toFixed(2)}` },
 ];
 
-function Connection({ data, onChanged }: { data: AwsOverflow; onChanged: () => void }) {
+export function Connection({ data, onChanged }: { data: AwsOverflow; onChanged: () => void }) {
   const client = useClient();
   const session = useSession();
   const [arn, setArn] = useState('');
   const [asking, setAsking] = useState(false);
   const connect = useCommand(async () => {
     await awsPost(client, '/api/v1/aws/overflow/connect', { role_arn: arn });
+    keepAwsConnected(true);
     setArn('');
     onChanged();
   });
   const disconnect = useCommand(async () => {
     await awsDelete(client, '/api/v1/aws/overflow/connect');
+    keepAwsConnected(false);
     setAsking(false);
     onChanged();
   });
@@ -307,8 +315,14 @@ export function AwsOverflowSection() {
     const t = setInterval(reload, 4000);
     return () => clearInterval(t);
   }, [reload]);
-  // The place is off (the address was opened by hand): the tab says so and points to the switch (D743).
-  if (places && !placeOf(places, 'aws').enabled)
+  const off = places !== undefined && !placeOf(places, 'aws').enabled;
+  const connected = result.state === 'ready' ? result.data.data.connected : undefined;
+  useEffect(() => {
+    if (connected !== undefined) keepAwsConnected(connected);
+  }, [connected]);
+  // The place is off and no account is connected (the address was opened by hand): the tab says so and points to the switch
+  // (D743). LOOK408 (D746): with an account connected the tab opens, and a note says the place is off.
+  if (off && connected === false)
     return (
       <Message tone="note" action={<LinkButton to={WHERE_PATH}>{AWS_OVERFLOW_WORDS.offLink}</LinkButton>}>
         {AWS_OVERFLOW_WORDS.off}
@@ -316,7 +330,16 @@ export function AwsOverflowSection() {
     );
   return (
     <Stack>
+      {off ? (
+        <Message tone="note" action={<LinkButton to={WHERE_PATH}>{AWS_OVERFLOW_WORDS.offLink}</LinkButton>}>
+          {AWS_OVERFLOW_WORDS.offConnected}
+        </Message>
+      ) : null}
       <Text tone="muted">{AWS_OVERFLOW_WORDS.lead}</Text>
+      <Text tone="muted">
+        {AWS_OVERFLOW_WORDS.persistent}{' '}
+        <TextLink to="/pool/machines/add">{AWS_OVERFLOW_WORDS.persistentLink}</TextLink>
+      </Text>
       <Load result={result} what="AWS" reload={reload}>
         {({ data, catalog, places: p }) => (
           <Stack>

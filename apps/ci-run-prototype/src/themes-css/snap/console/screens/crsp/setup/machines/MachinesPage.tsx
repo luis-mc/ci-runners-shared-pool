@@ -3,7 +3,7 @@
 // filter row (System chips, Memory, count) and one table of every machine, problems first: Status, Machine, System,
 // Version, Last seen, the jobs it runs and its CI budget (LOOK336, LOOK339: no Disk used). LOOK372 (D646, D651): no
 // runner Type filter (Linux jobs run in fresh containers, which are no runners); each system says how its jobs run, with
-// the count of its kept runners, and the CI budget is CPUs and GB of the machine. LOOK331: the filters sit in the Pool views' frame (ViewFrame). LOOK327 (owner): no live line, no Slots busy,
+// the count of its persistent runners, and the CI budget is CPUs and GB of the machine. LOOK331: the filters sit in the Pool views' frame (ViewFrame). LOOK327 (owner): no live line, no Slots busy,
 // CPU or Memory column, no busy or idle word; Setup is the pool's management, the Pool section shows what runs. The bottom bar holds
 // Agent installers and Add a machine. Pause, Resume and Remove are on the machine's own page (the row ticks are gone).
 import {
@@ -78,7 +78,7 @@ const systemTag = (m: Machine): string =>
     ? `${OS_WORD[m.os] ?? m.os}, ${OS_WORD[m.container_os] ?? m.container_os} containers`
     : (OS_WORD[m.os] ?? m.os);
 
-/** LOOK372 (D651): one short line per system the machine runs: Linux in fresh containers, the rest on kept runners. */
+/** LOOK372 (D651): one short line per system the machine runs: Linux in fresh containers, the rest on persistent runners. */
 function JobsLines({ row }: { row: MachineRow }) {
   const m = row.m;
   const docker = m.backends.some((b) => b.name === 'docker' && b.usable && b.allowed);

@@ -9,19 +9,25 @@ import {
   runningJobsOf,
 } from '../../../model';
 import { demoOn } from '../../../demo';
-import { exact, ownerOf, repoId, shortName, type Schemas } from './build';
+import { PUBLIC_REPOS, exact, ownerOf, repoId, shortName, type Schemas } from './build';
 import { isoOf, protoClock } from './clock';
-import { savedPolicy, savedVars, turnedOn } from './world';
+import { publicOn, savedPolicy, savedVars, turnedOn } from './world';
 
 export function apiRepository(full: string): Schemas['Repository'] {
-  const off = demoOn('repooff') && shortName(full) === 'lan-link' && !turnedOn(repoId(full));
+  const isPublic = PUBLIC_REPOS.includes(shortName(full));
+  // LOOK408 (D747): while Public repositories is off the pool serves no public repository; the two extra ones were never on it.
+  const never = full.endsWith('/aboutme') || full.endsWith('/wc26-sticker-tracker');
+  const off =
+    (demoOn('repooff') && shortName(full) === 'lan-link' && !turnedOn(repoId(full))) ||
+    (isPublic && !publicOn()) ||
+    (never && !turnedOn(repoId(full)));
   return exact<Schemas['Repository']>({
     id: repoId(full),
     full_name: full,
     owner: ownerOf(full),
     name: shortName(full),
     installation_id: 1,
-    visibility: shortName(full) === 'lan-link' ? 'public' : 'private',
+    visibility: isPublic ? 'public' : 'private',
     default_branch: 'main',
     pool_on: !off,
     user_is_github_admin: true,

@@ -1,4 +1,4 @@
-// LOOK393 (owner D712): Add a machine's Done lists the kept runners the join made, with a note when the Largest job turned out above the real CI budget (LOOK394). The list is the shared runners table, so it looks like the machine's Runners tab.
+// LOOK393 (owner D712): Add a machine's Done lists the persistent runners the join made, with a note when the Largest job turned out above the real CI budget (LOOK394). The list is the shared runners table, so it looks like the machine's Runners tab.
 import { Message, Pane, Stack, Text } from '@snap/ui';
 import { unwrap, useClient } from '../../api/api';
 import { useLoad } from '../../api/hooks';

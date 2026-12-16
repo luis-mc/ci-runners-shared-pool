@@ -1,4 +1,4 @@
-// LOOK368 (D94, D95): Pool configuration's values of the runner model, open like every frame (LOOK402, D732: frames never fold): start a kept runner
+// LOOK368 (D94, D95): Pool configuration's values of the runner model, open like every frame (LOOK402, D732: frames never fold): start a persistent runner
 // clean after 100 jobs or 7 days (a drain and a register again from clean) (LOOK403, D734: no pre-started runners). Plain fields with a quiet reset line when a value differs from crsp's default (LOOK402); a number saves on its own,
 // as the Pool pane's numbers do.
 import { Message, NumberField, Pane, SettingRow, SettingRows } from '@snap/ui';

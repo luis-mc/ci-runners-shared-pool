@@ -61,6 +61,7 @@ import { allRepositories, applyChanges, type Repository } from './plans';
 import {
   PUBLIC_OFF_REASON,
   PUBLIC_SETTING_PATH,
+  PUBLIC_WORDS,
   mayTry,
   publicWhileOff,
   usePublicRepositories,
@@ -247,8 +248,7 @@ export function RepositoriesList({ embedded = false }: { embedded?: boolean } = 
     // While the list is the last copy the admin flag is unknown, not "no": the plan checks it again (CRSP148, R5.19).
     if (!stale && !mayTry(r))
       return 'You need admin rights on this repository in GitHub.';
-    if (publicWhileOff(r, enabled))
-      return 'Public repositories are off. Turn them on in Settings first.';
+    if (publicWhileOff(r, enabled)) return PUBLIC_WORDS.reason;
     return undefined;
   };
   const blocked = admin ? undefined : session.whyNot('admin');
@@ -746,7 +746,7 @@ function RepositoryBody({
     : !mayTry(r)
       ? 'You need admin rights on this repository in GitHub.'
       : publicOff
-        ? 'Public repositories are off. Turn them on in Settings first.'
+        ? PUBLIC_WORDS.reason
         : undefined;
   // LOOK370: the one Turn on the pool wizard, at Review for this repository; Done comes back here.
   const turnOn = (label: string) => (
@@ -841,7 +841,7 @@ function RepositoryBody({
       {publicOff && !r.problem ? (
         <Message tone="note">
           {PUBLIC_OFF_REASON}{' '}
-          <TextLink to={PUBLIC_SETTING_PATH}>Turn on public repositories</TextLink>
+          <TextLink to={PUBLIC_SETTING_PATH}>{PUBLIC_WORDS.change}</TextLink>
         </Message>
       ) : null}
     </>

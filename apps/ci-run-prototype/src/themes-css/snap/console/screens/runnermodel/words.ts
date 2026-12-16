@@ -1,5 +1,5 @@
 // LOOK368 (owner decisions D87 to D96, research RES23 sections 3 and 4): the words of the runner model. Linux jobs run
-// in a fresh container each time; Windows and macOS jobs run on a kept runner, cleaned between jobs. They go in
+// in a fresh container each time; Windows and macOS jobs run on a persistent runner, cleaned between jobs. They go in
 // content.md, "Runner model words". Data in, words out: no markup here.
 
 export type System = 'linux' | 'windows' | 'macos';
@@ -14,11 +14,11 @@ export const SYSTEM_WORD: Record<System, string> = {
 /** D88: how each system runs its jobs, one plain line, never a Type question. */
 export const HOW_LINE: Record<System, string> = {
   linux: 'Linux jobs: fresh container each time',
-  windows: 'Windows jobs: kept runner, cleaned between jobs',
-  macos: 'macOS jobs: kept runner, cleaned between jobs',
+  windows: 'Windows jobs: persistent runner, cleaned between jobs',
+  macos: 'macOS jobs: persistent runner, cleaned between jobs',
 };
 /** A Linux machine without Docker keeps its runner on the machine itself (no container to start). */
-export const HOW_LINE_NO_DOCKER = 'Linux jobs: kept runner, cleaned between jobs (no Docker here)';
+export const HOW_LINE_NO_DOCKER = 'Linux jobs: persistent runner, cleaned between jobs (no Docker here)';
 
 /**
  * The size words (RES23 Q2, LOOK372 D647; LOOK394 D720): a Windows or macOS runner's size is the Largest job one of its jobs may
@@ -37,7 +37,7 @@ export const upTo = (size: SizeName): string => {
   const n = SIZE_NEEDS[size];
   return `up to ${plural(n.cpus, 'CPU')}, ${n.gb} GB`;
 };
-/** D647: what one job or kept runner of a size holds. */
+/** D647: what one job or persistent runner of a size holds. */
 export const SIZE_NEED: Record<SizeName, { cpus: number; gb: number }> = {
   small: { cpus: 2, gb: 4 },
   medium: { cpus: 4, gb: 8 },
@@ -63,7 +63,7 @@ export const MODEL_WORDS = {
   budgetName: 'CI budget',
   /** LOOK373 (D651): the Repositories list, column "Runs on", for a repository on the pool. */
   runsOnFresh: 'Fresh container',
-  runsOnKeptOrFresh: 'Kept runner or fresh container',
+  runsOnKeptOrFresh: 'Persistent runner or fresh container',
   /** D646: the CI budget in CPUs and GB of the machine, never a percent. */
   budget: (cpus: number, totalCpus: number, gb: number, totalGb: number) =>
     `Jobs may use ${cpus} of ${totalCpus} CPUs and ${gb} of ${totalGb} GB`,
@@ -124,17 +124,17 @@ export const MODEL_WORDS = {
   noKeptYet: (os: System) =>
     `No kept ${SYSTEM_WORD[os]} runner yet: one is added when a repository needs it.`,
   keptCount: (n: number, size: SizeName) =>
-    `${plural(n, `kept runner`)}, largest job ${upTo(size)}`,
+    `${plural(n, `persistent runner`)}, largest job ${upTo(size)}`,
   addRunners: 'Add runners',
   recycleLine: (jobs: number, days: number) =>
-    `Kept runners start clean again after ${jobsWord(jobs)} or ${plural(days, 'day')}.`,
+    `Persistent runners start clean again after ${jobsWord(jobs)} or ${plural(days, 'day')}.`,
 
   // Machines list (LOOK372, D651): what each machine runs, one short line per system, and its CI budget (D646).
   colJobsRun: 'Jobs it runs',
   colBudget: 'CI budget',
   listFresh: (os: System) => `${SYSTEM_WORD[os]}: fresh containers`,
-  listKept: (os: System, n: number) => `${SYSTEM_WORD[os]}: ${plural(n, 'kept runner')}`,
-  listNoKept: (os: System) => `${SYSTEM_WORD[os]}: no kept runner yet`,
+  listKept: (os: System, n: number) => `${SYSTEM_WORD[os]}: ${plural(n, 'persistent runner')}`,
+  listNoKept: (os: System) => `${SYSTEM_WORD[os]}: no persistent runner yet`,
 
   // Add a machine (D91)
   containersQuestion: 'Run Linux jobs in fresh containers on this machine?',
@@ -186,11 +186,11 @@ export const MODEL_WORDS = {
       : `${machines} machines fit: pick one, then tick it.`,
   machineName: 'Machine',
   keptReady: (n: number, os: System, machine: string) =>
-    `${jobsWord(n)} on ${SYSTEM_WORD[os]}: run on the kept runner of ${machine}.`,
+    `${jobsWord(n)} on ${SYSTEM_WORD[os]}: run on the persistent runner of ${machine}.`,
   noMachine: (n: number, os: System) =>
     `${jobsWord(n)} on ${SYSTEM_WORD[os]}: no machine runs ${SYSTEM_WORD[os]}. ${n === 1 ? 'It waits' : 'They wait'}.`,
   publicKept: (n: number, os: System) =>
-    `${jobsWord(n)} on ${SYSTEM_WORD[os]}: a public repository never uses kept runners. ${n === 1 ? 'It waits' : 'They wait'}.`,
+    `${jobsWord(n)} on ${SYSTEM_WORD[os]}: a public repository never uses persistent runners. ${n === 1 ? 'It waits' : 'They wait'}.`,
   hostedInstead: (n: number) =>
     n === 1 ? 'Open Where jobs run for this job' : 'Open Where jobs run for these jobs',
   hostedHelp: 'GitHub bills these minutes to the repository owner.',
@@ -220,7 +220,7 @@ export const MODEL_WORDS = {
     github: 'on GitHub',
     cantTell: "can't tell",
   } as const,
-  applyAdds: (n: number) => (n === 0 ? '' : ` and add ${plural(n, 'kept runner')}`),
+  applyAdds: (n: number) => (n === 0 ? '' : ` and add ${plural(n, 'persistent runner')}`),
 
   // LOOK370 (owner): one Review for every repository: where the jobs run (one table by system), your answers (each on
   // the recommended one), and what the pool does not take. Done reads the same table back with what is true now.
@@ -235,12 +235,12 @@ export const MODEL_WORDS = {
     `Fresh container per job on ${machine} (${sizes}), up to ${upTo} at once`,
   whereLinuxNone: 'No machine with Docker runs Linux jobs yet',
   whereKeptNew: (machine: string, size: SizeName) =>
-    `New kept runner on ${machine}, largest job ${upTo(size)}`,
-  whereKept: (machine: string) => `Kept runner on ${machine}`,
+    `New persistent runner on ${machine}, largest job ${upTo(size)}`,
+  whereKept: (machine: string) => `Persistent runner on ${machine}`,
   whereHosted: 'GitHub-hosted, as today',
   whereHostedSize: (size: SizeName) => `GitHub-hosted, as today (size ${SIZE_SHORT[size]})`,
   whereNoMachine: (os: System) => `No machine runs ${SYSTEM_WORD[os]}`,
-  wherePublic: 'A public repository never uses kept runners',
+  wherePublic: 'A public repository never uses persistent runners',
   whereNoKept: (os: System) => `No kept ${SYSTEM_WORD[os]} runner`,
   state: {
     ready: 'ready',
@@ -260,7 +260,7 @@ export const MODEL_WORDS = {
       : `No kept ${SYSTEM_WORD[os]} runner yet. Recommended: add one, on the machine you pick.`,
   answerNoMachine: (os: System) =>
     `No machine runs ${SYSTEM_WORD[os]}. Recommended: GitHub-hosted, as today. GitHub bills the minutes to the owner. Or add a ${SYSTEM_WORD[os]} machine; until then the jobs wait.`,
-  answerPublic: 'A public repository never uses kept runners. Recommended: GitHub-hosted, as today.',
+  answerPublic: 'A public repository never uses persistent runners. Recommended: GitHub-hosted, as today.',
   answerAdd: 'Add runner',
   answerHosted: 'GitHub-hosted',
   answerWait: 'Wait',
@@ -273,7 +273,7 @@ export const MODEL_WORDS = {
   doneOn: (repos: number, onPool: number) =>
     `The pool is on for ${plural(repos, 'repository', 'repositories')}. ${onPool === 1 ? '1 job runs' : `${onPool} jobs run`} on the pool now.`,
   doneWaitRunner: (n: number, os: System, machine: string) =>
-    `${jobsWord(n)} on ${SYSTEM_WORD[os]} ${n === 1 ? 'waits' : 'wait'} until the kept runner on ${machine} is online.`,
+    `${jobsWord(n)} on ${SYSTEM_WORD[os]} ${n === 1 ? 'waits' : 'wait'} until the persistent runner on ${machine} is online.`,
   doneWaitNone: (n: number) =>
     `${jobsWord(n)} ${n === 1 ? 'waits' : 'wait'}: no machine can take ${n === 1 ? 'it' : 'them'} yet.`,
   doneNotSaved: (repo: string) =>
@@ -290,11 +290,11 @@ export const MODEL_WORDS = {
     "Linux jobs of this repository use one kept container: tools, dependencies and build output stay. Only this repository's jobs use it.",
   keepCachesOn: 'Linux jobs: kept container, caches stay between jobs',
   publicNoKeep:
-    'Public repository: every Linux job runs in a fresh container, and Windows and macOS jobs never use kept runners. They wait or run on GitHub-hosted.',
+    'Public repository: every Linux job runs in a fresh container, and Windows and macOS jobs never use persistent runners. They wait or run on GitHub-hosted.',
 
   // Pool configuration (D94, D95)
-  advancedTitle: 'Kept runners',
-  recycleJobs: 'Start a kept runner clean after',
+  advancedTitle: 'Persistent runners',
+  recycleJobs: 'Start a persistent runner clean after',
   recycleJobsHelp: 'crsp drains it, then registers it again from clean.',
   recycleDays: 'Or after',
   // LOOK403 (D733): Job timeout on the Pool page says what crsp does at the time.
@@ -354,7 +354,7 @@ export function modelWait(w: ModelWait): {
     case 'public_kept':
       return {
         word: 'Public repository',
-        sentence: `A public repository never uses kept runners, so its ${SYSTEM_WORD[w.system]} jobs wait. A place in Where jobs run can take them.`,
+        sentence: `A public repository never uses persistent runners, so its ${SYSTEM_WORD[w.system]} jobs wait. A place in Where jobs run can take them.`,
         next: 'Open Where jobs run',
       };
   }
@@ -411,7 +411,7 @@ export const BACKEND_WORDS = {
 
 /**
  * LOOK385 (owner D680): the words of the machine page tabs. They go in content.md, "Machine page tab words".
- * Overview shows, Runners lists the kept runners, Settings and Disks hold the fields (each saves its own), Events is the log.
+ * Overview shows, Runners lists the persistent runners, Settings and Disks hold the fields (each saves its own), Events is the log.
  */
 export const MACHINE_TAB_WORDS = {
   label: 'Machine sections',
@@ -441,17 +441,17 @@ export const MACHINE_TAB_WORDS = {
 } as const;
 
 /**
- * LOOK393 (owner D712 to D717): the words of runners made from the machine. One part draws the Kept runners fields on Add a
+ * LOOK393 (owner D712 to D717): the words of runners made from the machine. One part draws the Persistent runners fields on Add a
  * machine's Review and on the machine's Runners tab. They go in content.md, "Runners from the machine words".
  */
 export const KEPT_WORDS = {
   // The fields, one part on both pages
   countAdd: 'Runners to add',
-  countReview: 'Kept runners',
-  countReviewAbout: 'Kept runners (about)',
-  countHelp: 'Each kept runner runs one job at a time.',
+  countReview: 'Persistent runners',
+  countReviewAbout: 'Persistent runners (about)',
+  countHelp: 'Each persistent runner runs one job at a time.',
   none: 'None for now',
-  noneHelp: 'The machine joins with no kept runner. Add them later on its Runners tab.',
+  noneHelp: 'The machine joins with no persistent runner. Add them later on its Runners tab.',
   aboutHelp: 'About means an estimate from what the scan found. Joining checks the largest job against the real CI budget.',
   // The Add form of the Runners tab
   addTitle: 'Add runners',
@@ -489,15 +489,15 @@ export const KEPT_WORDS = {
   // Add a machine: Review and Done (D712)
   reviewLine: (n: number, size: string, about: boolean) =>
     `${about ? 'About ' : ''}${n} kept ${n === 1 ? 'runner' : 'runners'}, largest job ${size}`,
-  making: (name: string) => `Making the kept runners on ${name}.`,
-  madeTitle: 'Kept runners',
+  making: (name: string) => `Making the persistent runners on ${name}.`,
+  madeTitle: 'Persistent runners',
   made: (n: number, name: string) => `${n} kept ${n === 1 ? 'runner' : 'runners'} made on ${name}.`,
   tooBig: (name: string, size: string, budget: string) =>
     `Largest job ${size} is above the whole CI budget of ${name} (${budget}), so no runner was made. Pick a smaller largest job on its Runners tab.`,
   sizeAboveBudget: (name: string, size: string, budget: string) =>
     `${name}: largest job ${size} is above the whole CI budget (${budget}). Choose a smaller largest job, or raise the budget on the Budget tab.`,
   atOnceNote: (os: string, n: number) => `${os} jobs run up to ${n} at once on this machine, whatever the number of runners.`,
-  noneMade: (name: string) => `No kept runner was made on ${name}. Add them on its Runners tab.`,
+  noneMade: (name: string) => `No persistent runner was made on ${name}. Add them on its Runners tab.`,
   // Links that used to open Add runners (D715)
   noMachineFor: (system: string) => `No machine runs ${system} jobs yet. Add one, and its runners come with it.`,
   addMachineFor: (system: string) => `Add a machine for ${system} jobs`,

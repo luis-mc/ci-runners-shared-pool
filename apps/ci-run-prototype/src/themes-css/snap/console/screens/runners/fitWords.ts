@@ -1,10 +1,10 @@
 // LOOK365 (owner, 14 Dec): the words of the runner count on Add runners. They go in content.md, "Add runners count words".
-// LOOK372 (D651): only kept runners are added; the old "Most at once" ceiling of one-job containers is gone.
+// LOOK372 (D651): only persistent runners are added; the old "Most at once" ceiling of one-job containers is gone.
 // LOOK394 (D718, D720): a runner's size is its Largest job and reserves nothing, so no room is counted and no sum is refused.
 
 export const FIT_LABEL = 'Runners to add';
 export const FIT_SIZE_LABEL = 'Largest job';
-export const FIT_HELP = 'Each kept runner runs one job at a time.';
+export const FIT_HELP = 'Each persistent runner runs one job at a time.';
 export const FIT_MEASURING = '(estimate until 24 h of measurements)';
 export const FIT_UNKNOWN = 'Room not known yet.';
 

@@ -29,6 +29,7 @@ import {
   type Schemas,
 } from './build';
 import { isRemoved, removalSummary } from './removal';
+import { EXTRA_REPOS } from './build';
 import { apiRepository, repositoryActivity } from './repos';
 import { runnerInWorld } from './world';
 
@@ -486,7 +487,7 @@ export function installCore(mock: Mock): void {
     .on('GET', '/api/v1/github/repositories', (c: { query: Q }) => {
       const pool = c.query.get('pool');
       const text = (c.query.get('q') ?? '').toLowerCase();
-      const rows = REPOS.map(apiRepository).filter(
+      const rows = [...REPOS, ...EXTRA_REPOS].map(apiRepository).filter(
         (r) =>
           (!pool || (pool === 'on') === r.pool_on) &&
           (!text || r.full_name.toLowerCase().includes(text)),

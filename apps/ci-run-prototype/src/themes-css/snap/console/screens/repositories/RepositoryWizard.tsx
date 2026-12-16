@@ -48,6 +48,7 @@ import {
 } from './planSummary';
 import {
   PUBLIC_SETTING_PATH,
+  PUBLIC_WORDS,
   mayTry,
   publicWhileOff,
   usePublicRepositories,
@@ -136,7 +137,7 @@ export function RepositoryWizard({
   const [stopError, setStopError] = useState<string | undefined>(undefined);
   const [reports, setReports] = useState<Record<number, NeedsReport>>({});
   const [waiting, setWaiting] = useState<Waiting | undefined>(undefined);
-  // LOOK368 (D90): the kept runners each repository's Review adds, for the one Apply's label.
+  // LOOK368 (D90): the persistent runners each repository's Review adds, for the one Apply's label.
   const [adds, setAdds] = useState<Record<number, number>>({});
 
   // The live run (UX-88): the command log shows each step in plain words and its result, closed at first.
@@ -566,7 +567,7 @@ export function RepositoryWizard({
                 {blocked.length > 0
                   ? `No repository is free for you to turn on. ${blocked.length === 1 ? 'One needs' : `${blocked.length} need`} admin rights in GitHub: ask an owner to give you admin rights, then open this page again. Or install the App on a repository you own.`
                   : onlyPublicLeft
-                    ? 'No repository is free: the ones left are public, and public repositories are off. Turn them on in Settings, then open this page again.'
+                    ? 'No repository is free: the ones left are public, and public repositories are off. Change that in Pool configuration, then open this page again.'
                     : 'No repository is waiting. Install the App on a repository to turn the pool on for it, or open Repositories to see the ones that already use it.'}
               </Message>
             ) : (
@@ -607,11 +608,11 @@ export function RepositoryWizard({
         {publicOff.length > 0 && eligible.length > 0 ? (
           <Message
             tone="note"
-            action={<LinkButton to={PUBLIC_SETTING_PATH}>Open the setting</LinkButton>}
+            action={<LinkButton to={PUBLIC_SETTING_PATH}>{PUBLIC_WORDS.change}</LinkButton>}
           >
             {publicOff.length} public{' '}
             {publicOff.length === 1 ? 'repository is' : 'repositories are'} not listed:
-            public repositories are off. Turn them on in Settings to use the pool there.
+            public repositories are off. Change that in Pool configuration to use the pool there.
           </Message>
         ) : null}
         {blocked.length > 0 && eligible.length > 0 ? (

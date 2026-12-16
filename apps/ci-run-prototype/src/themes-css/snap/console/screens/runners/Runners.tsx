@@ -225,7 +225,7 @@ const tabsOf = (issues: number): PageTab[] => [
 ];
 
 // CRSP767 (prototype `runnerColumns`): the list is Status, Runner, Machine, System, Largest job (LOOK394, D720: a per-job cap that reserves nothing). LOOK372 (D651): no Type
-// column: every runner listed is a kept runner (Linux jobs in fresh containers are no runners).
+// column: every runner listed is a persistent runner (Linux jobs in fresh containers are no runners).
 // LOOK326, LOOK327 (owner): no Running, Jobs today, CPU or Memory column and no busy or idle; Setup is about managing the pool, not what runs. No press sits on a list row; the fixes sit on the rows of the Issues tab, the rest on the runner page.
 const RUNNER_LIST_COLUMNS: Column<Runner>[] = [
   {

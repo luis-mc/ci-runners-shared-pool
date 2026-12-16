@@ -99,7 +99,7 @@ export function RunnerActions({
   );
 }
 
-/** The size a kept runner has now (the controller names it on the row). */
+/** The size a persistent runner has now (the controller names it on the row). */
 const sizeNow = (r: Runner): SizeName =>
   r.size_class === 'small' || r.size_class === 'large' ? r.size_class : 'medium';
 
@@ -163,7 +163,7 @@ function ChangeSize({ r, onDone, onCancel }: { r: Runner; onDone: () => void; on
 /**
  * The runners of one machine. LOOK388 (owner D687): the list is the Setup > Runners list part (`RunnerListTable`), filtered to
  * this machine, so both pages look the same. Windows and macOS: the list, its row actions and the Add runners form. Linux: the
- * fresh-container line, and only the kept runners crsp placed for Keep caches (read only).
+ * fresh-container line, and only the persistent runners crsp placed for Keep caches (read only).
  */
 export function MachineRunners({ m }: { m: Machine }) {
   const client = useClient();

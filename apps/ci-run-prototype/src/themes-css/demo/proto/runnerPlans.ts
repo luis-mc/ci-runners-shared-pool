@@ -11,7 +11,7 @@ interface Body {
   os?: string;
   machine_id?: string;
   count?: number;
-  /** LOOK393: the size of the kept runners and the labels they carry (not in the contract yet). */
+  /** LOOK393: the size of the persistent runners and the labels they carry (not in the contract yet). */
   size?: string;
   labels?: string[];
 }

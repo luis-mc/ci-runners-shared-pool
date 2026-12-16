@@ -1,4 +1,4 @@
-// LOOK393 (owner D712): making kept runners on a machine, for the Add form of the Runners tab and for Add a machine. One plan
+// LOOK393 (owner D712): making persistent runners on a machine, for the Add form of the Runners tab and for Add a machine. One plan
 // (the plan of runners R5.1: one add_runner step for each runner), applied and read until it ends.
 import type { ApiClient } from '@snap/contract';
 import { TIMING } from '../../timing';
