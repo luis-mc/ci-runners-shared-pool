@@ -150,6 +150,7 @@ type Service struct {
 	hygMu        sync.Mutex           // guards clearPending
 	clearPending map[string]bool      // machine|runner name -> a cache clear was asked
 	cleanNow     map[string]*cleanAsk // machine|runner name -> the Clean up now it waits for (CRSP717, CRSP798)
+	healing      map[string]*healTry  // registration id -> the heal tries of a registration left not clean (OPS126)
 
 	legacyMu    sync.Mutex     // guards legacyTries
 	legacyTries map[string]int // runner id -> failed tries to remove a light runner left by an older version
@@ -927,7 +928,7 @@ func (s *Service) removeRegistration(ctx context.Context, r Record, actor, actio
 	}
 	if err := s.step(ctx, "the container engine or agent of "+r.Name, func(ctx context.Context) error {
 		return s.Agent.RemoveRunner(ctx, r.MachineID, RemoveRequest{RunnerID: r.ID, ServiceName: r.ServiceName, RemoveToken: token, KeepFiles: keepFiles})
-	}); err != nil {
+	}); err != nil && !isGoneText(err.Error()) { // a runner already gone on the machine (its state folder too, OPS126) goes on
 		return fmt.Errorf("removal failed, the runner is left as it was: %w", err)
 	}
 	if err := s.deleteLeftRegistration(ctx, t, r); err != nil {

@@ -90,6 +90,8 @@ func startRecovery(ctx context.Context, logger *slog.Logger, svc *runners.Servic
 					logger.Info("a runner stuck in creating was settled", "runner", n)
 				}
 			}
+			// A registration left not clean heals without a click: Clean up now with a growing wait, then made again (OPS126).
+			svc.HealUnclean(ctx)
 			// A removal that no run drives any more ends as failed, never as an endless "removing" (CRSP810).
 			if settled, err := svc.SettleStuckRemovals(ctx, creatingAfter, "recovery"); err != nil && ctx.Err() == nil {
 				logger.Warn("settle removing runners", "err", err)
