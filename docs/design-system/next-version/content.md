@@ -4878,7 +4878,6 @@ The words of the runner model (runners R5.219 to R5.223, scheduling R5.112 to R5
 | Weight | The repository field (1 to 10, default 1). Help: A repository of weight 2 gets two turns for each turn of a repository of weight 1. |
 | Recycle kept runners after | The machine Settings row, with the fields jobs (0 to 10 000) and days (0 to 90). Help: 0 turns that limit off. A runner is drained and registered again from clean; a running job is never cut. |
 | Recycles after {n} more jobs or on {date} | The runner page line of a kept runner. |
-| Warm runners per system | The machine Settings row (scheduling R5.66). Help: Ready runners kept waiting for the next job. |
 | This job asks for {size}; no {system} machine can hold it. | The too-large line (scheduling R5.114, web-console R5.203). Actions: Open Machines, Run on GitHub-hosted. |
 | Run {size} {system} jobs on GitHub-hosted? | The question card of Run on GitHub-hosted for a size. Line: GitHub may bill the minutes these jobs use. |
 | Add 1 kept {system} runner on {machine} | A proposal row at the Review of Turn on the pool (component 151; {n} kept runners for more). |
@@ -4894,7 +4893,6 @@ The words of the runner model (runners R5.219 to R5.223, scheduling R5.112 to R5
 | No runner carries the labels {labels}. | Wait reason `no_runner`. Action: Add runners. |
 | The CI budget of {machine} is in use: the job needs {cpus} CPUs and {gb} GB; {free_cpus} CPUs and {free_gb} GB are free. | Wait reason `budget_used`. Action: Open {machine}. |
 | No room now: all job slots are busy; {n} jobs ahead. | Wait reason `no_room`. No action. |
-| Waiting for a warm {system} VM to start. | Wait reason `warming`. No action. |
 | Waiting | The column of the Jobs queue that shows the one wait reason (web-console R5.205). |
 
 ## Settings home tabs, LOOK401 (owner D727, D728, D729)
