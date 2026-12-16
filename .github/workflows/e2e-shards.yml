@@ -123,10 +123,10 @@ jobs:
           rc=0
           if [ -n "$files" ]; then
             # shellcheck disable=SC2086
-            PLAYWRIGHT_JSON_OUTPUT_NAME=test-results/playwright-times-files.json pnpm exec playwright test --output=test-results/artifacts/files $files || rc=$?
+            if ! PLAYWRIGHT_JSON_OUTPUT_NAME=test-results/playwright-times-files.json pnpm exec playwright test --output=test-results/artifacts/files $files; then rc=1; fi
           fi
           for s in $slices; do
-            PLAYWRIGHT_JSON_OUTPUT_NAME="test-results/playwright-times-routes-$s.json" pnpm exec playwright test --output="test-results/artifacts/routes-$s" --shard="$s/16" e2e/tests/web-console/ux-routes.spec.ts || rc=$?
+            if ! PLAYWRIGHT_JSON_OUTPUT_NAME="test-results/playwright-times-routes-$s.json" pnpm exec playwright test --output="test-results/artifacts/routes-$s" --shard="$s/16" e2e/tests/web-console/ux-routes.spec.ts; then rc=1; fi
           done
           # CRSP791 part 3: the a11y spec in the default layout is sliced the same way as its Bulletin copy
           # (`--fully-parallel --shard=a/S`, one run per slice); every slice runs on exactly one shard.
@@ -134,7 +134,7 @@ jobs:
             [ -n "$slice" ] || continue
             echo "shard $SHARD slice $slice of $spec"
             name="test-results/playwright-times-files-$(basename "$spec" .spec.ts)-${slice%/*}.json"
-            PLAYWRIGHT_JSON_OUTPUT_NAME="$name" pnpm exec playwright test --output="test-results/artifacts/files-$(basename "$spec" .spec.ts)-${slice%/*}" --fully-parallel --shard="$slice" "$spec" || rc=$?
+            if ! PLAYWRIGHT_JSON_OUTPUT_NAME="$name" pnpm exec playwright test --output="test-results/artifacts/files-$(basename "$spec" .spec.ts)-${slice%/*}" --fully-parallel --shard="$slice" "$spec"; then rc=1; fi
           done <<< "$fslices"
           exit "$rc"
 
@@ -164,7 +164,7 @@ jobs:
             echo "shard $SHARD Bulletin guard specs:"
             echo "$bulletin"
             # shellcheck disable=SC2086
-            PLAYWRIGHT_JSON_OUTPUT_NAME=test-results/playwright-times-bulletin.json pnpm exec playwright test --output=test-results/artifacts/bulletin $bulletin || rc=$?
+            if ! PLAYWRIGHT_JSON_OUTPUT_NAME=test-results/playwright-times-bulletin.json pnpm exec playwright test --output=test-results/artifacts/bulletin $bulletin; then rc=1; fi
           fi
           # CRSP791 part 3: the a11y guard is sliced like ux-routes (`--shard=a/S`, one run per slice, its own JSON name).
           # --fully-parallel lets Playwright cut the one file into slices; the spec and its tests are unchanged.
@@ -172,7 +172,7 @@ jobs:
             [ -n "$slice" ] || continue
             echo "shard $SHARD Bulletin slice $slice of $spec"
             name="test-results/playwright-times-bulletin-$(basename "$spec" .spec.ts)-${slice%/*}.json"
-            PLAYWRIGHT_JSON_OUTPUT_NAME="$name" pnpm exec playwright test --output="test-results/artifacts/bulletin-$(basename "$spec" .spec.ts)-${slice%/*}" --fully-parallel --shard="$slice" "$spec" || rc=$?
+            if ! PLAYWRIGHT_JSON_OUTPUT_NAME="$name" pnpm exec playwright test --output="test-results/artifacts/bulletin-$(basename "$spec" .spec.ts)-${slice%/*}" --fully-parallel --shard="$slice" "$spec"; then rc=1; fi
           done <<< "$bslices"
           exit "$rc"
 

@@ -182,7 +182,7 @@ class Workflows(unittest.TestCase):
     def test_the_plan_step_skips_release_and_push_runs(self):
         step = CI[CI.index("- id: reach"):]
         step = step[:step.index("\n  # CRSP376")]
-        self.assertIn('[ "$RELEASE" = "true" ] || [ "$EVENT" = "push" ]', step)
+        self.assertIn('true:*|*:push)', step)
         self.assertIn("scripts/ci/reach_plan.py --github-output", step)
         self.assertIn("lifecycle=true", step)  # a failed plan runs the lane
 

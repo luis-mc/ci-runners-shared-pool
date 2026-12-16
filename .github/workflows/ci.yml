@@ -179,13 +179,16 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          if [ "$RELEASE" = "true" ] || [ "$EVENT" = "push" ]; then
-            printf 'lifecycle=false\nlifecycle_arches=["x64"]\n' >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
+          case "$RELEASE:$EVENT" in
+            true:*|*:push)
+              printf 'lifecycle=false\nlifecycle_arches=["x64"]\n' >> "$GITHUB_OUTPUT"
+              exit 0 ;;
+          esac
           base="${BASE_REF:-$DEFAULT_BRANCH}"
-          python3 scripts/ci/reach_plan.py --github-output --base "origin/$base" ||
+          if ! python3 scripts/ci/reach_plan.py --github-output --base "origin/$base"; then
+            echo "::warning::reach plan failed, the x64 lifecycle lane runs"
             printf 'lifecycle=true\nlifecycle_arches=["x64"]\n' >> "$GITHUB_OUTPUT"
+          fi
 
   # CRSP376 (S21, S2, DL-118): a costly lane is skipped only when main holds a pass record with the same inputs
   # key (scripts/delivery/pass_records.py to-result reads main's records and nothing else; the inputs of each lane
