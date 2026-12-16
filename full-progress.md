@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 14:43 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 14:53 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -35,13 +35,16 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~15:50**</sub> | <sub>own run (not opened yet)</sub> | <sub>OPS123 spec dates (cloud ~30 min), join ~25, CI ~35, install</sub> |
 
-**RELEASE-169 CI as of 14:43 UTC** · CI 3 workflows: 3 passed
+**RELEASE-169 CI as of 14:53 UTC** · CI 6 workflows: 1 queued, 5 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>13:29 UTC</sub> | <sub>in 23s</sub> | <sub>[CI run 49808070345 · pull request on LOOK378-plain-choice](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49808070345 "CI run 49808070345 · pull request on LOOK378-plain-choice")</sub> |
-| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>13:29 UTC</sub> | <sub>in 2s</sub> | <sub>[dev-standards run 49808070216 · pull request on LOOK378-plain-choice](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49808070216 "dev-standards run 49808070216 · pull request on LOOK378-plain-choice")</sub> |
-| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>13:29 UTC</sub> | <sub>in 1m 19s</sub> | <sub>[website run 49808070224 · pull request on LOOK378-plain-choice](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49808070224 "website run 49808070224 · pull request on LOOK378-plain-choice")</sub> |
+| <sub>CI</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>14:47 UTC</sub> | <sub>—</sub> | <sub>[CI run 49824132180 · pull request on LOOK378-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49824132180 "CI run 49824132180 · pull request on LOOK378-integration")</sub> |
+| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:47 UTC</sub> | <sub>in 49s</sub> | <sub>[dev-standards run 49824132195 · pull request on LOOK378-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49824132195 "dev-standards run 49824132195 · pull request on LOOK378-integration")</sub> |
+| <sub>Installer packages</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:47 UTC</sub> | <sub>in 4m 32s</sub> | <sub>[Installer packages run 49824132148 · pull request on LOOK378-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49824132148 "Installer packages run 49824132148 · pull request on LOOK378-integration")</sub> |
+| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:47 UTC</sub> | <sub>in 1m 28s</sub> | <sub>[Package run 49824132135 · pull request on LOOK378-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49824132135 "Package run 49824132135 · pull request on LOOK378-integration")</sub> |
+| <sub>Tray smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:47 UTC</sub> | <sub>in 3m 40s</sub> | <sub>[Tray smoke run 49824132138 · pull request on LOOK378-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49824132138 "Tray smoke run 49824132138 · pull request on LOOK378-integration")</sub> |
+| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:47 UTC</sub> | <sub>in 1m 46s</sub> | <sub>[website run 49824132181 · pull request on LOOK378-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49824132181 "website run 49824132181 · pull request on LOOK378-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
