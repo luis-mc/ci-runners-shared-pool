@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 17:16 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 17:19 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**5**</sub> | <sub>**186**</sub> | <sub>**2**</sub> | <sub>**21**</sub> |
+| <sub>**0**</sub> | <sub>**5**</sub> | <sub>**186**</sub> | <sub>**2**</sub> | <sub>**22**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -33,11 +33,11 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~18:00**</sub> | <sub>own run (not opened yet)</sub> | <sub>CI from 17:05 ~35 min, then merge, tag, Release ~10 min, install</sub> |
 
-**RELEASE-171 CI as of 17:16 UTC** · CI 4 workflows: 1 running, 3 passed
+**RELEASE-171 CI as of 17:19 UTC** · CI 4 workflows: 1 running, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>17:04 UTC</sub> | <sub>elapsed 11m 35s</sub> | <sub>[CI run 49854250881 · pull request on LOOK404-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49854250881 "CI run 49854250881 · pull request on LOOK404-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>17:04 UTC</sub> | <sub>elapsed 14m 35s</sub> | <sub>[CI run 49854250881 · pull request on LOOK404-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49854250881 "CI run 49854250881 · pull request on LOOK404-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>17:04 UTC</sub> | <sub>in 53s</sub> | <sub>[dev-standards run 49854250522 · pull request on LOOK404-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49854250522 "dev-standards run 49854250522 · pull request on LOOK404-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>17:04 UTC</sub> | <sub>in 1m 29s</sub> | <sub>[Package run 49854250553 · pull request on LOOK404-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49854250553 "Package run 49854250553 · pull request on LOOK404-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>17:04 UTC</sub> | <sub>in 1m 21s</sub> | <sub>[website run 49854250950 · pull request on LOOK404-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49854250950 "website run 49854250950 · pull request on LOOK404-integration")</sub> |
@@ -277,13 +277,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (56)
+## Shipped in the last 48 hours (57)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK409`</sub> | <sub>Prototype: action bar keeps the button at the right; reason sits left of it</sub> | <sub>—</sub> | <sub>16 Dec 17:18</sub> |
 | <sub>`LOOK407`</sub> | <sub>Prototype: one 'Where jobs run' tab (places in order, money per place)</sub> | <sub>—</sub> | <sub>16 Dec 16:27</sub> |
 | <sub>`LOOK378`</sub> | <sub>Console: plain choice part (no per-option border or tint)</sub> | <sub>RELEASE-169</sub> | <sub>16 Dec 16:08</sub> |
 | <sub>`LOOK379`</sub> | <sub>Console: Add machine Joining guidance + install in command</sub> | <sub>LOOK378</sub> | <sub>16 Dec 16:08</sub> |
@@ -343,7 +344,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1472)
+## All tasks by feature (1473)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -351,7 +352,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>659</sub> | <sub>848</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>2</sub> | <sub>53</sub> | <sub>342</sub> | <sub>407</sub> | <sub>86%</sub> |
+| <sub>look</sub> | <sub>2</sub> | <sub>53</sub> | <sub>343</sub> | <sub>408</sub> | <sub>86%</sub> |
 | <sub>operations</sub> | <sub>4</sub> | <sub>2</sub> | <sub>115</sub> | <sub>127</sub> | <sub>95%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
