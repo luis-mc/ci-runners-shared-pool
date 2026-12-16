@@ -92,8 +92,9 @@ func (s *Service) SweepStaleRegistrations(ctx context.Context, actor string) ([]
 			errs = append(errs, err) // fail closed
 			continue
 		}
+		replaced := replacedRegistrations(list, recs)
 		for _, g := range list {
-			if !s.isStale(g, owned, ownedID, prefixes) {
+			if !s.isStale(g, owned, ownedID, prefixes) && !replaced[g.ID] {
 				continue
 			}
 			err := s.GitHub.DeleteRunner(ctx, t.InstallationID, t.Scope, g.ID)
@@ -126,4 +127,33 @@ func (s *Service) isStale(g github.Runner, owned map[string]bool, ownedID map[in
 
 func staleScopeKey(sc Scope) string {
 	return fmt.Sprintf("%s|%d|%s|%s", sc.Kind, sc.RepositoryID, sc.Organization, sc.Group)
+}
+
+// replacedRegistrations finds the old registrations of a runner crsp registered
+// again (OPS123): GitHub keeps the earlier registration of the same name,
+// offline and with another id, beside the new one. One is returned only when
+// all of these hold: its name is a registration crsp made for a runner of its
+// own (the name shape of staleName), a record of crsp has that name and its
+// GitHub id is listed under that name, the entry itself is offline, not busy
+// and not the record's id. The runner crsp keeps is never touched.
+func replacedRegistrations(list []github.Runner, recs []Record) map[int64]bool {
+	keep := map[string]int64{}
+	for _, r := range recs {
+		if r.Managed && r.GitHubRunnerID != 0 && staleName.MatchString(r.Name) {
+			keep[r.Name] = r.GitHubRunnerID
+		}
+	}
+	listedID := map[int64]bool{}
+	for _, g := range list {
+		listedID[g.ID] = true
+	}
+	out := map[int64]bool{}
+	for _, g := range list {
+		id, ok := keep[g.Name]
+		if !ok || id == g.ID || !listedID[id] || g.Busy || !strings.EqualFold(g.Status, "offline") {
+			continue
+		}
+		out[g.ID] = true
+	}
+	return out
 }

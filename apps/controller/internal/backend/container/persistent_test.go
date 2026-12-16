@@ -602,3 +602,29 @@ func TestSwapPrefersTheKnownCaps(t *testing.T) {
 		t.Fatalf("known caps not used: %s", got)
 	}
 }
+
+// OPS123: CleanRunner runs clean.sh job-completed for the runner inside the
+// pool container, as the container's own user, and refuses a name that is not
+// a plain runner name.
+func TestCleanRunnerRunsTheCleanUpScriptInThePool(t *testing.T) {
+	r := newPersistentRig(t, 64000)
+	if _, err := r.b.StartPersistent(ctx, persistentSpec(), backend.StartConfig{Registration: "reg-tok"}); err != nil {
+		t.Fatal(err)
+	}
+	before := len(r.f.calls)
+	if err := r.b.CleanRunner(ctx, "p1"); err != nil {
+		t.Fatal(err)
+	}
+	var seen string
+	for _, c := range r.f.calls[before:] {
+		if strings.Contains(c, "clean.sh") {
+			seen = c
+		}
+	}
+	if seen == "" || !strings.Contains(seen, "job-completed") || !strings.Contains(seen, "docker exec "+PersistentPool) || strings.Contains(seen, " -u ") {
+		t.Fatalf("clean-up call: %q", seen)
+	}
+	if err := r.b.CleanRunner(ctx, "../x"); err == nil {
+		t.Fatal("a name with a path was accepted")
+	}
+}
