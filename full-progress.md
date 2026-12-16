@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 23:10 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 23:19 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**4**</sub> | <sub>**9**</sub> | <sub>**187**</sub> | <sub>**2**</sub> | <sub>**2**</sub> | <sub>**18**</sub> |
+| <sub>**4**</sub> | <sub>**10**</sub> | <sub>**187**</sub> | <sub>**2**</sub> | <sub>**2**</sub> | <sub>**18**</sub> |
 
 ![Needs you](https://img.shields.io/badge/4%20need%20you-cf222e?style=flat-square) `LOOK411` Repository page: setup steps as lines, no rollout, read-only job sizes; `LOOK413` Machine page: CI share slider, auto WSL cap, autosave, 3 tabs; `LOOK415` Motion setting (On default) + Terminal active tab padding; `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
 
@@ -18,11 +18,11 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-171
-  R171 fix :done, r171p0, 2026-12-16T20:43, 2026-12-16T21:45
-  R171 ci :done, r171p1, 2026-12-16T21:50, 2026-12-16T22:25
-  R171 merge :done, r171p2, 2026-12-16T22:25, 2026-12-16T22:30
-  R171 install :done, r171p3, 2026-12-16T22:30, 2026-12-16T22:45
-  R171 Live :milestone, r171m, 2026-12-16T22:45, 0m
+  R171 join :r171p0, 2026-12-16T23:20, 2026-12-16T23:45
+  R171 ci :r171p1, 2026-12-16T23:45, 2026-12-17T00:20
+  R171 merge :r171p2, 2026-12-17T00:20, 2026-12-17T00:25
+  R171 install :r171p3, 2026-12-17T00:25, 2026-12-17T00:40
+  R171 Live :milestone, r171m, 2026-12-17T00:40, 0m
   section RELEASE-172
   R172 agents :active, r172p0, 2026-12-16T22:53, 2026-12-16T23:50
   R172 join :r172p1, 2026-12-16T23:50, 2026-12-17T00:05
@@ -39,9 +39,9 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~22:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>LOOK401 fix 2 from 20:43 ~60 min, rejoin +OPS126, CI ~35, install</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~00:40**</sub> | <sub>own run (not opened yet)</sub> | <sub>LOOK401 fix 2 from 20:43 ~60 min, rejoin +OPS126, CI ~35, install</sub> |
 
-**RELEASE-171 CI as of 23:10 UTC** · CI 4 workflows: 1 failed, 3 passed
+**RELEASE-171 CI as of 23:19 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -52,10 +52,10 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Fix</sub> | <sub>20:43</sub> | <sub>21:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>21:50</sub> | <sub>22:25</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>22:25</sub> | <sub>22:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>22:30</sub> | <sub>22:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>23:20</sub> | <sub>23:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>23:45</sub> | <sub>00:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>00:20</sub> | <sub>00:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>00:25</sub> | <sub>00:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -87,6 +87,7 @@ gantt
 |:--|:--|:--|:--|:--|
 | <sub>`OPS129`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Release CI speed-ups: cache, Linux-only needs, shard weights, image skip</sub> | <sub>16 Dec ~22:45</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`OPS134`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Go tests agent and mirror fail on Windows when run in full</sub> | <sub>16 Dec ~23:25</sub> | <sub>CI 1 workflows: 1 running</sub> |
+| <sub>`OPS137`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Pre-push generated-docs check: no false stale on Windows CRLF builds</sub> | <sub>16 Dec ~23:50</sub> | <sub>—</sub> |
 
 </details>
 
@@ -393,7 +394,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1491)
+## All tasks by feature (1492)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -402,7 +403,7 @@ gantt
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>659</sub> | <sub>848</sub> | <sub>84%</sub> |
 | <sub>look</sub> | <sub>8</sub> | <sub>53</sub> | <sub>346</sub> | <sub>417</sub> | <sub>85%</sub> |
-| <sub>operations</sub> | <sub>8</sub> | <sub>3</sub> | <sub>119</sub> | <sub>136</sub> | <sub>91%</sub> |
+| <sub>operations</sub> | <sub>9</sub> | <sub>3</sub> | <sub>119</sub> | <sub>137</sub> | <sub>91%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
