@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 16:33 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 16:43 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -281,7 +281,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (58)
+## Shipped in the last 48 hours (57)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -345,7 +345,6 @@ gantt
 | <sub>`LOOK367`</sub> | <sub>Console: Repositories page gets List and Issues N inner tabs (port of LOOK366)</sub> | <sub>LOOK362</sub> | <sub>14 Dec 19:49</sub> |
 | <sub>`LOOK372`</sub> | <sub>Prototype: new runner model in every world (D646-D651)</sub> | <sub>—</sub> | <sub>14 Dec 18:31</sub> |
 | <sub>`LOOK370`</sub> | <sub>Prototype: Turn on the pool, clear entry and Review</sub> | <sub>—</sub> | <sub>14 Dec 17:03</sub> |
-| <sub>`LOOK369`</sub> | <sub>Prototype: Add a machine, fewer words, vertical choices, Review works</sub> | <sub>—</sub> | <sub>14 Dec 16:36</sub> |
 
 </details>
 
