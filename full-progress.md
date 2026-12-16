@@ -1,9 +1,9 @@
 # Full Progress
 **CI Runners Shared Pool** · last update 16 Dec 2026, 16:54 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
-| Needs you | Running | Built | Waiting | To do | Live in 24 h |
-|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**186**</sub> | <sub>**1**</sub> | <sub>**1**</sub> | <sub>**21**</sub> |
+| Needs you | Running | Built | Waiting | Live in 24 h |
+|:-:|:-:|:-:|:-:|:-:|
+| <sub>**0**</sub> | <sub>**5**</sub> | <sub>**186**</sub> | <sub>**1**</sub> | <sub>**21**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -53,7 +53,7 @@ gantt
 
 </details>
 
-## Running outside a release (2)
+## Running outside a release (3)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -62,6 +62,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`LOOK408`</sub> | <sub>Prototype: public repositories shown as not served while the switch is off</sub> | <sub>16 Dec ~18:05</sub> | <sub>local agent from 16:50: public state, word renames, 4 walks ~75 min</sub> |
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>16 Dec ~18:00</sub> | <sub>after v0.1.104 install ~15:50 + Windows runner, then CI runs + fix loops ~2 h</sub> |
+| <sub>`OPS124`</sub> | <sub>Doctor's Actions-permission fix leads to the right GitHub page</sub> | <sub>16 Dec ~18:15</sub> | <sub>local agent from 17:00: 3-step fix flow + walk ~75 min</sub> |
 
 </details>
 
@@ -73,17 +74,6 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`CRSP280`</sub> | <sub>Row L: code signing (deferred)</sub> | <sub>31 Jan</sub> | <sub>deferred by owner to 31 Jan</sub> |
-
-</details>
-
-## To do (1)
-
-<details>
-<summary><sub>Show / hide</sub></summary>
-
-| Task | Work | Expected | Waiting on |
-|:--|:--|:--|:--|
-| <sub>`OPS124`</sub> | <sub>Doctor's Actions-permission fix leads to the right GitHub page</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
 
