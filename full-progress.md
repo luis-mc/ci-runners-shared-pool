@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 16:28 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 16:33 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**185**</sub> | <sub>**1**</sub> | <sub>**1**</sub> | <sub>**21**</sub> |
+| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**185**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**21**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -46,7 +46,7 @@ gantt
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`OPS125`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Drop warm runners: no extra ready runner, no warm rows</sub> | <sub>16 Dec ~17:15</sub> | <sub>CI 4 workflows: 4 passed</sub> |
-| <sub>`OPS126`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Clean up now still times out on gameroompc-pool-2 after v0.1.104</sub> | <sub>16 Dec ~17:40</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`OPS126`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Clean up now still times out on gameroompc-pool-2 after v0.1.104</sub> | <sub>16 Dec ~17:40</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`LOOK401`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Console: Settings home as five tabs of topic groups (port of LOOK399, LOOK400)</sub> | <sub>16 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 
 </details>
@@ -75,13 +75,14 @@ gantt
 
 </details>
 
-## To do (1)
+## To do (2)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
+| <sub>`LOOK408`</sub> | <sub>Prototype: public repositories shown as not served while the switch is off</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS124`</sub> | <sub>Doctor's Actions-permission fix leads to the right GitHub page</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
@@ -348,7 +349,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1470)
+## All tasks by feature (1471)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -356,7 +357,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>659</sub> | <sub>848</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>1</sub> | <sub>53</sub> | <sub>342</sub> | <sub>406</sub> | <sub>86%</sub> |
+| <sub>look</sub> | <sub>2</sub> | <sub>53</sub> | <sub>342</sub> | <sub>407</sub> | <sub>86%</sub> |
 | <sub>operations</sub> | <sub>4</sub> | <sub>1</sub> | <sub>115</sub> | <sub>126</sub> | <sub>96%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
