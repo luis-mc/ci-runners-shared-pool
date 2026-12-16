@@ -124,6 +124,8 @@ func (l *link) reportCleanFor(ctx context.Context, cleaned string) {
 type hygieneKeeper struct {
 	mu     sync.Mutex
 	active map[string]bool
+	// lastAuto is when the automatic clean-up of a runner last ran (OPS123).
+	lastAuto map[string]time.Time
 }
 
 func (l *link) applyHygiene(ctx context.Context, m *agentv1.RunnerHygiene) {
@@ -145,6 +147,9 @@ func (l *link) applyHygiene(ctx context.Context, m *agentv1.RunnerHygiene) {
 		return
 	}
 	if m.GetCleanNow() {
+		l.cleanNow(ctx, m.GetRunnerName(), folder)
+	} else if st, err := hygiene.ReadState(sysFS{}, folder); err == nil && st.UncleanReason != "" && l.autoCleanDue(m.GetRunnerName()) {
+		// A runner left not clean whose job is gone is cleaned without a click (OPS123).
 		l.cleanNow(ctx, m.GetRunnerName(), folder)
 	}
 	if hygiene.ReadKeep(sysFS{}, folder) != m.GetKeepDependencies() {
@@ -221,6 +226,24 @@ func (l *link) applyContainerHygiene(ctx context.Context, m *agentv1.RunnerHygie
 		for _, s := range states {
 			known = known || s.Name == name
 		}
+	}
+	if m.GetCleanNow() {
+		// Clean up now (OPS123): the clean-up script of the runner runs in the pool
+		// container, and the answer to the controller says what it left or what
+		// blocked it, never nothing.
+		if !known {
+			// An engine that does not answer says nothing here: the controller's
+			// time limit words that, and a stuck pool was reported above.
+			if err == nil {
+				l.reportCleanResult(ctx, name, "the pool container of this machine does not list runner "+name+"; it may be stopped or still starting")
+			}
+			return
+		}
+		l.containerClean(ctx, cr, name, true)
+	} else if reason, ok := containerCleanReason(ctx, cr, name); ok && reason != "" && l.autoCleanDue(name) {
+		// A runner left not clean whose job is gone (for example the pool restarted
+		// during a job) is cleaned without a click (OPS123).
+		l.containerClean(ctx, cr, name, false)
 	}
 	if !known {
 		return

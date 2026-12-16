@@ -55,7 +55,8 @@ func (l *link) cleanNow(ctx context.Context, runner, folder string) {
 		}
 		deadline := time.Now().Add(limit)
 		for {
-			if idle, _ := l.cfg.Gate.HoldRunner(runner); idle {
+			idle, waiting := l.cfg.Gate.HoldRunner(runner)
+			if idle {
 				run := l.cfg.CleanRunner
 				if run == nil {
 					run = func(f string) hooks.CleanResult { return l.runCleaner(f, deadline) }
@@ -67,6 +68,9 @@ func (l *link) cleanNow(ctx context.Context, runner, folder string) {
 			}
 			if time.Now().After(deadline) {
 				l.cfg.Logger.Warn("clean up now: the runner did not become idle in time", "runner", runner, "limit", limit)
+				// The controller's ask ends with the real cause, not with its own
+				// time limit (OPS123).
+				l.reportBlocked(ctx, runner, blockedWords(runner, waiting, false))
 				return
 			}
 			select {
