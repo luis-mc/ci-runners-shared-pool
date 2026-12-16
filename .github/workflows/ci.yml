@@ -191,6 +191,10 @@ jobs:
             if [ "$EVENT" != "workflow_dispatch" ] &&
                python3 scripts/delivery/pass_records.py to-result --shard "$shard" --out "lane-$shard.json"; then
               hit=true
+              # OPS129: a lane carried by a record is a green result with its hash, shown in the run summary.
+              key=$(python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); print(r["key"], r["record_branch"], r["record_sha"][:12])' "lane-$shard.json")
+              set -- $key
+              echo "- lane \`$shard\`: carried green from a pass record, inputs hash \`$1\` (built on $2 at $3); the lane did not run" >> "$GITHUB_STEP_SUMMARY"
             fi
             echo "$shard=$hit" >> "$GITHUB_OUTPUT"
           done
@@ -665,6 +669,26 @@ jobs:
     needs: [decide, carry, build, lint, types, lane-records]
     if: ${{ always() && needs.decide.outputs.skip != 'true' && needs.decide.outputs.image != 'false' && needs.lane-records.outputs.image != 'true' && needs.build.result == 'success' && fromJSON(needs.carry.outputs.plan || '{}')['run_image'] != 'false' && needs.decide.outputs.release != 'true' && (needs.lint.result == 'success' || needs.lint.result == 'skipped') && (needs.types.result == 'success' || needs.types.result == 'skipped') }}
     uses: ./.github/workflows/image-build.yml
+  # OPS129: the image lane is keyed on images/ and the files the image build reads, not on apps/ or packages/, so a
+  # release whose image inputs match a pass record of main carries the lane (lane-records). The one step that uses
+  # the app, the crsp binary of THIS run starting in the base image OS, stays here and runs whenever the lane is carried.
+  image-app:
+    name: image app check
+    needs: [decide, carry, build, lane-records]
+    if: ${{ always() && needs.decide.outputs.skip != 'true' && needs.lane-records.outputs.image == 'true' && needs.build.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: crsp-linux-amd64
+          path: bin
+      - name: The crsp binary starts in the base image OS
+        run: |
+          chmod +x bin/crsp
+          # Same OS as the base image (images/linux-base/Dockerfile FROM), and the same `crsp version` check as its last stage.
+          docker run --rm -v "$PWD/bin:/opt/crsp-bin:ro" ubuntu:24.04 /opt/crsp-bin/crsp version
+          echo "- image app check: crsp of this run starts in ubuntu:24.04 (base image carried from a pass record)" >> "$GITHUB_STEP_SUMMARY"
   image-release:
     needs: [decide, carry, build, lane-records]
     if: ${{ always() && needs.decide.outputs.skip != 'true' && needs.decide.outputs.image != 'false' && needs.lane-records.outputs.image != 'true' && needs.build.result == 'success' && fromJSON(needs.carry.outputs.plan || '{}')['run_image'] != 'false' && needs.decide.outputs.release == 'true' }}
@@ -831,6 +855,7 @@ jobs:
         build,
         build-other,
         image,
+        image-app,
         image-release,
         e2e-shards,
         e2e-shards-release,
@@ -866,6 +891,8 @@ jobs:
           ignore="decide,carry,lane-records"
           # CRSP376: a lane skipped because main holds a pass record with the same inputs is proven, not missing.
           if [ "$RECORD_IMAGE" = "true" ]; then ignore="$ignore,image"; fi
+          # OPS129: the app step of a carried image lane runs only then; any other run skips it on purpose.
+          if [ "$RECORD_IMAGE" != "true" ]; then ignore="$ignore,image-app"; fi
           if [ "$RECORD_OS" = "true" ]; then ignore="$ignore,test-os"; fi
           if [ "$GO_PLAN" = "false" ]; then ignore="$ignore,go-race"; fi
           if [ "$WEB_PLAN" = "false" ]; then ignore="$ignore,web-tests"; fi
@@ -896,6 +923,7 @@ jobs:
         build,
         build-other,
         image,
+        image-app,
         image-release,
         e2e-shards,
         e2e-shards-release,
