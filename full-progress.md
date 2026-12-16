@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 13:53 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 14:03 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -18,12 +18,12 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-169
-  R169 fix :done, r169p0, 2026-12-16T13:14, 2026-12-16T13:40
-  R169 join :active, r169p1, 2026-12-16T13:40, 2026-12-16T14:05
-  R169 ci2 :r169p2, 2026-12-16T14:05, 2026-12-16T14:40
-  R169 merge :r169p3, 2026-12-16T14:40, 2026-12-16T14:45
-  R169 install :r169p4, 2026-12-16T14:45, 2026-12-16T15:00
-  R169 Live :milestone, r169m, 2026-12-16T15:00, 0m
+  R169 fix :active, r169p0, 2026-12-16T13:58, 2026-12-16T14:30
+  R169 join :r169p1, 2026-12-16T14:30, 2026-12-16T14:55
+  R169 ci2 :r169p2, 2026-12-16T14:55, 2026-12-16T15:30
+  R169 merge :r169p3, 2026-12-16T15:30, 2026-12-16T15:35
+  R169 install :r169p4, 2026-12-16T15:35, 2026-12-16T15:50
+  R169 Live :milestone, r169m, 2026-12-16T15:50, 0m
 ```
 
 ### RELEASE-169 — Console: plain choice part (no per-option border or tint)
@@ -33,9 +33,9 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~15:00**</sub> | <sub>own run (not opened yet)</sub> | <sub>spec-date fix (cloud ~25 min), local join ~25 min, CI ~35 min, install</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~15:50**</sub> | <sub>own run (not opened yet)</sub> | <sub>OPS123 spec dates (cloud ~30 min), join ~25, CI ~35, install</sub> |
 
-**RELEASE-169 CI as of 13:53 UTC** · CI 3 workflows: 3 passed
+**RELEASE-169 CI as of 14:03 UTC** · CI 3 workflows: 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -45,11 +45,11 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Fix</sub> | <sub>13:14</sub> | <sub>13:40</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>13:40</sub> | <sub>14:05</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci2</sub> | <sub>14:05</sub> | <sub>14:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>14:40</sub> | <sub>14:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>14:45</sub> | <sub>15:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>13:58</sub> | <sub>14:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>14:30</sub> | <sub>14:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci2</sub> | <sub>14:55</sub> | <sub>15:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>15:30</sub> | <sub>15:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>15:35</sub> | <sub>15:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -287,7 +287,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (52)
+## Shipped in the last 48 hours (51)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -345,7 +345,6 @@ gantt
 | <sub>`LOOK370`</sub> | <sub>Prototype: Turn on the pool, clear entry and Review</sub> | <sub>—</sub> | <sub>14 Dec 17:03</sub> |
 | <sub>`LOOK369`</sub> | <sub>Prototype: Add a machine, fewer words, vertical choices, Review works</sub> | <sub>—</sub> | <sub>14 Dec 16:36</sub> |
 | <sub>`LOOK368`</sub> | <sub>Prototype runner model: Add machine, repo Review, wait reasons</sub> | <sub>—</sub> | <sub>14 Dec 15:13</sub> |
-| <sub>`RES23`</sub> | <sub>Research: how CRSP creates runners (types, sizes, on demand, fitting machines)</sub> | <sub>—</sub> | <sub>14 Dec 13:59</sub> |
 
 </details>
 
