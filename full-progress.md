@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 09:42 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 09:43 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -33,11 +33,11 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~10:40**</sub> | <sub>own run (not opened yet)</sub> | <sub>PR #1051 full CI ~35 min from 09:38, then tag + install ~20 min</sub> |
 
-**RELEASE-169 CI as of 09:42 UTC** · CI 3 workflows: 1 running, 2 passed
+**RELEASE-169 CI as of 09:43 UTC** · CI 3 workflows: 1 running, 2 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>09:37 UTC</sub> | <sub>elapsed 4m 40s</sub> | <sub>[CI run 49765838926 · pull request on LOOK378-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49765838926 "CI run 49765838926 · pull request on LOOK378-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>09:37 UTC</sub> | <sub>elapsed 5m 40s</sub> | <sub>[CI run 49765838926 · pull request on LOOK378-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49765838926 "CI run 49765838926 · pull request on LOOK378-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>09:37 UTC</sub> | <sub>in 53s</sub> | <sub>[dev-standards run 49765838896 · pull request on LOOK378-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49765838896 "dev-standards run 49765838896 · pull request on LOOK378-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>09:37 UTC</sub> | <sub>in 1m 28s</sub> | <sub>[website run 49765838975 · pull request on LOOK378-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49765838975 "website run 49765838975 · pull request on LOOK378-integration")</sub> |
 
