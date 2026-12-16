@@ -734,10 +734,16 @@ func (x *remover) targetIDs() []string {
 	return out
 }
 
+// stateGoneMarker is what the pool container says when a registration's state
+// folder (/state/NAME) is gone: nothing is left on the machine to deregister
+// with, so the controller deletes it on GitHub with its own access (OPS126).
+// An older agent says it with the shell's "can't cd to /state/NAME".
+const stateGoneMarker = "runner state is gone"
+
 // isGoneText says an error means the thing is already gone.
 func isGoneText(s string) bool {
 	l := strings.ToLower(s)
-	for _, w := range []string{"cannot find any service", "no such service", "no such container", "no such runner", "does not exist", "already gone", "not installed", "service not found", "runner not found"} {
+	for _, w := range []string{"cannot find any service", "no such service", "no such container", "no such runner", "does not exist", "already gone", "not installed", "service not found", "runner not found", stateGoneMarker, "can't cd to /state/"} {
 		if strings.Contains(l, w) {
 			return true
 		}

@@ -206,6 +206,7 @@ type fakeAgent struct {
 	cleanErr error  // CleanUp fails with it
 	errRef   string // service ref returned with addErr: the service exists but did not start
 	rmErr    error
+	rmErrFor map[string]error // RemoveRunner fails with it for that runner id
 }
 
 func (a *fakeAgent) AddRunner(_ context.Context, _ string, spec backend.RunnerSpec, cfg backend.StartConfig) (backend.Handle, error) {
@@ -229,6 +230,9 @@ func (a *fakeAgent) StartService(_ context.Context, _ string, svc string) error 
 func (a *fakeAgent) RemoveRunner(_ context.Context, _ string, req RemoveRequest) error {
 	if a.rmErr != nil {
 		return a.rmErr
+	}
+	if err := a.rmErrFor[req.RunnerID]; err != nil {
+		return err
 	}
 	a.removed = append(a.removed, req)
 	return nil
