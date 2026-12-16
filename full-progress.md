@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 21:13 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 21:29 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -34,7 +34,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~22:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>LOOK401 fix 2 from 20:43 ~60 min, rejoin +OPS126, CI ~35, install</sub> |
 
-**RELEASE-171 CI as of 21:13 UTC** · CI 4 workflows: 1 failed, 3 passed
+**RELEASE-171 CI as of 21:29 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -291,7 +291,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (53)
+## Shipped in the last 48 hours (51)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -349,8 +349,6 @@ gantt
 | <sub>`CRSP815`</sub> | <sub>Containers accept cpu=N and ram=N size labels (RES23 F1)</sub> | <sub>CRSP814</sub> | <sub>14 Dec 21:51</sub> |
 | <sub>`CRSP817`</sub> | <sub>Plugin config: delivery 1.98.1, docs 2.49.0, project-setup 1.29.0</sub> | <sub>CRSP819</sub> | <sub>14 Dec 21:49</sub> |
 | <sub>`CRSP819`</sub> | <sub>RELEASE-167: plugin config + generated docs LF</sub> | <sub>RELEASE-167</sub> | <sub>14 Dec 21:49</sub> |
-| <sub>`LOOK380`</sub> | <sub>Prototype: AWS machines, overflow vs Add machine</sub> | <sub>—</sub> | <sub>14 Dec 21:28</sub> |
-| <sub>`LOOK381`</sub> | <sub>Prototype: help text mono in Terminal layout</sub> | <sub>—</sub> | <sub>14 Dec 21:16</sub> |
 
 </details>
 
