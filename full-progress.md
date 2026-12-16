@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 22:16 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 22:20 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**5**</sub> | <sub>**187**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**27**</sub> |
+| <sub>**1**</sub> | <sub>**6**</sub> | <sub>**187**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**22**</sub> |
 
 ![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
 
@@ -34,7 +34,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~22:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>LOOK401 fix 2 from 20:43 ~60 min, rejoin +OPS126, CI ~35, install</sub> |
 
-**RELEASE-171 CI as of 22:16 UTC** · CI 4 workflows: 1 failed, 3 passed
+**RELEASE-171 CI as of 22:20 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -73,7 +73,7 @@ gantt
 
 </details>
 
-## Running outside a release (2)
+## Running outside a release (3)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -82,6 +82,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`LOOK411`</sub> | <sub>Repository page: setup steps as lines, no rollout, read-only job sizes</sub> | <sub>16 Dec ~22:45</sub> | <sub>default ETA, other: 30 min</sub> |
 | <sub>`LOOK412`</sub> | <sub>Audit Setup pages: every hand setting, can crsp decide it</sub> | <sub>16 Dec ~22:45</sub> | <sub>default ETA, other: 30 min</sub> |
+| <sub>`LOOK413`</sub> | <sub>Machine page: CI share slider, auto WSL cap, autosave, 3 tabs</sub> | <sub>16 Dec ~22:50</sub> | <sub>default ETA, other: 30 min</sub> |
 
 </details>
 
@@ -358,7 +359,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1484)
+## All tasks by feature (1485)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -366,7 +367,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>659</sub> | <sub>848</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>3</sub> | <sub>53</sub> | <sub>345</sub> | <sub>411</sub> | <sub>86%</sub> |
+| <sub>look</sub> | <sub>4</sub> | <sub>53</sub> | <sub>345</sub> | <sub>412</sub> | <sub>86%</sub> |
 | <sub>operations</sub> | <sub>7</sub> | <sub>3</sub> | <sub>119</sub> | <sub>135</sub> | <sub>92%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
