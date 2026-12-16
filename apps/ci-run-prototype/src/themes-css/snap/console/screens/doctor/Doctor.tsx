@@ -33,7 +33,7 @@ import { asksFirst, canFix, useFixes, type Finding } from './fixClient';
 import { LeftoverPane, useLeftovers } from './Leftovers';
 import { checkScope } from './ManualFold';
 import { ProblemTable, type ProblemActions } from './ProblemTable';
-import { doctorProblemPath } from './problems';
+import { doctorProblemPath, problemsOf } from './problems';
 import { openTarget } from './serverLinks';
 
 type Run = Schemas['DoctorRun'];
@@ -63,7 +63,9 @@ const checkRow = (f: Finding): CheckRow => {
   const area = areaOf(f);
   const name = f.fix.target ?? f.subject.name;
   const item = name === area || name === f.subject.kind ? '-' : name;
-  const what = item !== '-' && f.title.startsWith(`${item}: `) ? f.title.slice(item.length + 2) : f.title;
+  // LOOK410 (D753): the check's own name, never its result or the issue's cause.
+  const title = f.check_name ?? f.title;
+  const what = item !== '-' && title.startsWith(`${item}: `) ? title.slice(item.length + 2) : title;
   return { f, area, what, item, issue: isProblem(f) ? keyOf(f) : undefined };
 };
 
@@ -85,8 +87,8 @@ const checkColumns: Column<CheckRow>[] = [
     id: 'fact',
     header: W.fact,
     grow: 3,
-    cell: (r) => r.f.detail ?? r.f.subject.name,
-    secondary: true,
+    cell: (r) => r.f.result ?? r.f.detail ?? r.f.subject.name,
+    line: 2,
   },
   {
     id: 'issue',
@@ -167,17 +169,11 @@ export function DoctorScreen() {
 
   const checking = running || start.busy;
   const noRun = data !== undefined && !data.last_run_at && items.length === 0;
-  // One issue can come from several failed checks: they share the server's finding id; the first of them (the check named
-  // like the issue when there is one) draws the issue's row.
-  const failed = items.filter(isProblem);
-  const from: Record<string, number> = {};
-  for (const f of failed) from[keyOf(f)] = (from[keyOf(f)] ?? 0) + 1;
-  const problems = [...new Map(failed.map((f) => [keyOf(f), f] as const)).values()].map(
-    (f) => failed.find((g) => keyOf(g) === keyOf(f) && g.check === keyOf(f)) ?? f,
-  );
-  const safe = problems.filter(
-    (f) => canFix(f) && !asksFirst(f) && fixes.states[findingKey(f)]?.phase !== 'running',
-  );
+  // LOOK410 (D750): one issue can come from several failed checks; `problemsOf` is the one grouping rule of every issues list.
+  const problems = problemsOf(items);
+  const safe = problems
+    .map((p) => p.f)
+    .filter((f) => canFix(f) && !asksFirst(f) && fixes.states[findingKey(f)]?.phase !== 'running');
   const busyFixes = Object.values(fixes.states).filter(
     (s) => s.phase === 'running',
   ).length;
@@ -190,8 +186,12 @@ export function DoctorScreen() {
         areaOrder(x.area, y.area) ||
         x.what.localeCompare(y.what),
     );
+  // D752: the header counts issues (to fix = the red ones, then the warnings); the Checks tab counts checks.
+  const toFix = problems.filter((p) => p.f.severity === 'fail').length;
+  const warnings = problems.length - toFix;
   const failing = items.filter((f) => f.severity === 'fail').length;
-  const warnings = items.filter((f) => f.severity === 'warn').length;
+  const checkWarnings = items.filter((f) => f.severity === 'warn').length;
+  const passing = items.filter((f) => f.severity === 'ok').length;
 
   // Fix all is the action bar's primary while two or more safe fixes wait or fixes run.
   const fixBar = safe.length >= 2 || busyFixes > 0 || fixes.all.running;
@@ -217,16 +217,15 @@ export function DoctorScreen() {
         facts={
           data && !noRun
             ? [
-                { count: problems.length, word: W.toFixCount, tone: problems.length > 0 ? 'danger' : undefined },
-                { count: items.length, word: W.checksCount },
-                { count: failing, word: W.failingCount, tone: failing > 0 ? 'danger' : undefined },
-                ...(warnings > 0 ? [{ count: warnings, word: W.warningCount }] : []),
+                { count: toFix, word: W.toFixCount, tone: toFix > 0 ? 'danger' : undefined },
+                ...(warnings > 0 ? [{ count: warnings, word: 'warning', plural: W.warningCount }] : []),
+                { count: items.length, word: 'check', plural: W.checksCount },
               ]
             : undefined
         }
         live={
           data && !noRun && at
-            ? { at, text: `${W.status(problems.length, items.length)} · ${at}` }
+            ? { at, text: `${W.status(toFix, warnings, items.length)} · ${at}` }
             : undefined
         }
       />
@@ -274,7 +273,7 @@ export function DoctorScreen() {
                 {problems.length === 0 ? (
                   <Text tone="muted">{W.nothingToFix}</Text>
                 ) : (
-                  <ProblemTable findings={problems} caption={W.toFix} act={act} from={from} />
+                  <ProblemTable findings={items} caption={W.toFix} act={act} />
                 )}
                 {lo.phase !== 'idle' ? (
                   <LeftoverPane
@@ -289,6 +288,7 @@ export function DoctorScreen() {
             {noRun || tab !== 'checks' ? null : (
               <>
                 <Text tone="muted">{W.checksNote}</Text>
+                <Text>{W.checksCounts(failing, checkWarnings, passing)}</Text>
                 <Table<CheckRow>
                   caption={W.checksCaption}
                   columns={checkColumns}

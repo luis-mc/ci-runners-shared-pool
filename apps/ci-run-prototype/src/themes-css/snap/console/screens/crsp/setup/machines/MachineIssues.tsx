@@ -13,6 +13,7 @@ import { isProblem } from '../../../doctor/areas';
 import { FindingRow, resultText } from '../../../doctor/FixIt';
 import { useFixes, type Finding } from '../../../doctor/fixClient';
 import { checkScope } from '../../../doctor/ManualFold';
+import { leadFindings } from '../../../doctor/problems';
 import { machineProblem } from '../../../pool/machineProblems';
 import { machineStatus } from '../../../pool/poolShared';
 import { machinePath } from '../../common/links';
@@ -38,7 +39,8 @@ export function machineIssues(
   findings: readonly Finding[] | undefined,
   machines: readonly Machine[],
 ): MachineIssueSet {
-  const list = (findings ?? []).filter(isSetupIssue);
+  // LOOK410 (D750): the checks of one issue are one row and one count (the one grouping rule).
+  const list = leadFindings((findings ?? []).filter(isSetupIssue));
   const named = new Set(list.map((f) => f.subject.id));
   const flagged = machines
     .filter((m) => !named.has(m.id))

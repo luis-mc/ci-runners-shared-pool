@@ -1,0 +1,59 @@
+--- read-only proofs at 1300
+PASS header reads "6 to fix · 2 warnings · 75 checks"
+PASS no "failing" count in the header
+PASS tab To fix 8 (the 8 issue rows)
+PASS moobable is one issue named by its cause, "(from 3 checks)"
+PASS the symptom "no event seen for 3 h" is not the issue title
+PASS moobable appears as one issue row
+PASS button on a row: Resume
+PASS button on a row: Clean up
+PASS button on a row: Fix
+PASS button on a row: Update agent
+PASS button on a row: Finish setup
+PASS button on a row: Restart agent
+PASS button on a row: Choose where macOS jobs run
+PASS button on a row: Add a Mac machine
+PASS 8 issue rows (8)
+PASS every issue row has an action button: 1,1,1,1,1,1,1,1
+PASS the issue lists its 3 checks by name
+PASS each of the 3 checks has its own result
+PASS the Why is said once
+PASS Doctor To fix: no overflow at 1300
+PASS doctor: no overflow at 360
+PASS 360: header and the buttons are there
+PASS Checks columns: What it checks, Result; no Now
+PASS Checks tab has its own counts "8 failed · 2 warnings · 65 passed"
+PASS a check is named "macOS jobs have a machine", result "2 jobs failed"
+PASS check named for the variable; a passed row keeps its value "answers in 63 ms"
+PASS no cause or advice text repeated on the check rows
+PASS moobable has 3 check rows (3)
+PASS moobable rows each have their own result
+PASS Checks: no overflow at 1300
+PASS checks: no overflow at 360
+PASS 360: Checks shows the check and its result
+PASS See issue opens To fix at the moobable issue: doctor?layout=terminal&scheme=tokyo-night&crt=off#problem-repo-moobable
+PASS the issue row is in view
+PASS the issue is open (its checks and Why are shown)
+PASS Repositories Issues tab count is 1: ✕ Issues 1
+PASS Repositories > Issues shows moobable once, "(from 3 checks)"
+PASS one issue row on Repositories > Issues
+PASS Repositories Issues: no overflow at 1300
+PASS repo-issues: no overflow at 360
+PASS 360: one moobable issue with its button
+PASS no "For Keep caches" tag
+PASS Runners has a Kind column with Fresh and Persistent (keeps caches)
+PASS nothing sits beside a runner name
+PASS Runners: no overflow at 1300
+PASS runners: no overflow at 360
+PASS 360: Runners has the Kind values
+--- buttons and fixes at 1300
+PASS Choose where macOS jobs run opens Where jobs run: /pool/configuration/where?layout=termina
+PASS Add a Mac machine opens Add a machine
+PASS Update agent shows its busy state
+PASS Update agent done: the warning is gone, "6 to fix · 1 warning"
+PASS Finish setup shows its busy state
+PASS Finish setup done: the issue is gone, "5 to fix · 1 warning"
+PASS moobable's 3 checks pass now
+PASS Checks tab counts follow: 5 failed · 1 warning · 69 passed
+PASS Repositories Issues tab has no count after the fix
+ALL PASS

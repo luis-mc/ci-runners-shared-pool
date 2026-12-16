@@ -468,7 +468,10 @@ export const KEPT_WORDS = {
   linuxFreshPlain: 'Linux jobs run in a fresh container each time.',
   linuxKept: 'Repositories that keep caches use the runner below for their Linux jobs. crsp placed it itself, so it has no Add or Remove.',
   linuxNoDocker: 'Linux jobs on this machine run on the runners below, which crsp placed itself. They have no Add or Remove.',
-  forKeepCaches: 'For Keep caches',
+  /** LOOK410 (D754): the Kind column of the runners list, in place of a tag beside the name. */
+  kindHeader: 'Kind',
+  kindFresh: 'Fresh',
+  kindPersistent: 'Persistent (keeps caches)',
   placed: 'Placed by crsp',
   placedHeader: 'Action',
   noRunnersYet: (system: string) => `No kept ${system} runner yet. Add some below.`,

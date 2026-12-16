@@ -1,0 +1,45 @@
+PASS Pool tab says Persistent runners, no Kept runner
+PASS Public repositories starts On
+TABS Private 8 | Public 3 | ✕ Issues 1
+PASS tabs: Private N, Public N, Issues last
+PASS Private is the default, no ?tab
+PASS Private tab lists private repositories only
+PASS Public tab is in the address: http://127.0.0.1:5291/pool/repositories?tab=public&layout=terminal&scheme=tokyo-night&crt=off
+PASS aboutme is on the Public tab
+PASS switch On: aboutme reads Not using the pool
+PASS switch On: Turn on is live
+PASS switch On: no off line on the Public tab
+PASS switch is Off
+PASS switch Off: aboutme State is Public, off
+PASS Turn on is a disabled button
+PASS the row itself is short: no link, the reason is not drawn
+PASS the link is there once, above the list
+PASS one line: Public repositories are off. Change in Pool configuration
+PASS wc26-sticker-tracker reads Public, off
+PASS lan-link reads Public, off
+PASS State filter Not using the pool lists aboutme
+PASS no overflow at 360
+PASS Private tab has no ?tab
+PASS a private repository is untouched
+ROW HEIGHTS 60.5 61
+PASS a public row is as high as a private row (one line)
+PASS Back returns to the Public tab
+PASS Issues tab opens
+PASS the link opens the Pool tab: http://127.0.0.1:5291/pool/configuration?layout=terminal&scheme=tokyo-night&crt=off
+PASS the switch there is Off
+PASS repository page: reason and link
+PASS repository page: Turn on disabled
+PASS switch On again: Turn on is live
+PASS Pool tab: no kept runner text
+HELP http://127.0.0.1:5291/help/what?layout=terminal&scheme=tokyo-night&crt=off 1693
+PASS Help: no kept runner text
+NOTE no help link /persistent runners/i
+PASS Help topic /AWS machines/: no kept runner or Cloud machine
+PASS Add a machine: Persistent AWS machine, no Cloud machine
+PASS no account, AWS off: AWS tab disabled
+PASS the tab says why
+PASS Add machine Config: connect here, no "turn AWS on first"
+PASS account connected from Add a machine
+PASS AWS tab enabled after connecting, AWS still off
+PASS AWS tab opens: place off note and the Persistent AWS machine link
+ALL PASS

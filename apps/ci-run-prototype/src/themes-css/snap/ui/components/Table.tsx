@@ -3,6 +3,7 @@
 // active row, Enter opens it (UX-57): the shell sets `data-list-row` and the handler reads it.
 import {
   Fragment,
+  useEffect,
   useId,
   useMemo,
   useState,
@@ -262,6 +263,7 @@ export function Table<T>({
   onPick,
   sortStart,
   sortWords,
+  openKeys,
 }: {
   caption: string;
   /** Draws the table inside a pane with this title and the row count; leave out when the page already has one. */
@@ -327,9 +329,16 @@ export function Table<T>({
   sortStart?: SortState | undefined;
   /** The words of the sort; the shared defaults are content.md's (LOOK223). */
   sortWords?: TableSortWords | undefined;
+  /** LOOK410: keys of rows to open (a detail row): a link to one row opens it. Rows the person closed stay closed until the keys change. */
+  openKeys?: readonly string[] | undefined;
 }) {
   const base = useId();
-  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set(openKeys));
+  const asked = (openKeys ?? []).join('\u0000');
+  useEffect(() => {
+    if (!asked) return;
+    setOpen((o) => new Set([...o, ...asked.split('\u0000')]));
+  }, [asked]);
   const plan = foldPlan(columns);
   const toggleOpen = (key: string) =>
     setOpen((o) => {

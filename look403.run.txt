@@ -1,0 +1,11 @@
+PASS on Pool > Configuration
+PASS no "warm" text on the pool page
+PASS frame title is Persistent runners
+PASS line says reports only (switch off)
+PASS line flips to stops after switch on
+PASS line flips back after switch off
+PASS no overflow at 393
+PASS no overflow at 360
+PASS no overflow at 1300
+ALL PASS
+WATCHDOG

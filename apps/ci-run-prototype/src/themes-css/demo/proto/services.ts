@@ -22,6 +22,7 @@ let enforceTimers_ = false;
 import { isoOf, protoClock } from './clock';
 import { missingSystemFails } from './places';
 import { registryState, servicesState, storeState } from './stores';
+import { saveVar } from './world';
 
 const GIB = 1024 ** 3;
 const t = () => protoClock.t;
@@ -276,6 +277,11 @@ function finding(f: {
   command?: string;
   action?: { id: NonNullable<Finding['action']>['id']; label: string };
   findingId?: string;
+  /** LOOK410: what the check looks at, its own short result, the issue's cause-named title and the button that opens `link` (D750 to D753). */
+  checkName?: string;
+  result?: string;
+  issueTitle?: string;
+  button?: string;
 }): Finding {
   return exact<Finding>({
     check: f.check,
@@ -288,9 +294,13 @@ function finding(f: {
       ...(f.command ? { command: f.command } : {}),
       ...(f.link ? { link: f.link } : {}),
       ...(f.admin !== undefined ? { admin: f.admin } : {}),
+      ...(f.button ? { button: f.button } : {}),
       target: f.name,
     },
     needs_admin: Boolean(f.admin),
+    ...(f.checkName ? { check_name: f.checkName } : {}),
+    ...(f.result ? { result: f.result } : {}),
+    ...(f.issueTitle ? { issue_title: f.issueTitle } : {}),
     finding_id: f.findingId ?? f.check,
     items: undefined,
     action: f.action,
@@ -326,6 +336,8 @@ function seededFindings(): Finding[] {
       detail: 'A person paused it 2 h ago and did not resume it. Jobs for its labels wait on other machines.',
       link: page(ml.id),
       action: { id: 'resume_machine', label: 'Resume' },
+      checkName: `${ml.name}: takes new jobs`,
+      result: 'draining, paused 2 h ago',
     }),
     // A fail whose fix asks first (machine); the first try fails with a reason, the second works.
     finding({
@@ -339,6 +351,8 @@ function seededFindings(): Finding[] {
       link: page(ma.id),
       admin: true,
       action: { id: 'clean_disk', label: 'Clean up' },
+      checkName: `${ma.name}: free disk on D:`,
+      result: '4 GB free',
     }),
     // OPS124: the App has no Actions write yet. Its Fix is the guided two-place fix (App permissions, then the installation).
     finding({
@@ -351,6 +365,8 @@ function seededFindings(): Finding[] {
       detail: 'Cancel and re-run need Actions at write level. Missing: actions (needs write, has read).',
       link: '/pool/configuration/github',
       admin: true,
+      checkName: 'GitHub App has the Actions permission',
+      result: 'missing: write (has read)',
     }),
     // A warning on a machine.
     finding({
@@ -362,8 +378,11 @@ function seededFindings(): Finding[] {
       title: `${mb.name} runs agent v0.1.26, two versions behind`,
       detail: 'It still works. Update it from Settings > Updates when no job runs on it.',
       link: page(mb.id),
+      action: { id: 'update_agent', label: 'Update agent' },
+      checkName: `${mb.name}: agent version`,
+      result: 'v0.1.26, two behind',
     }),
-    // One issue from three failed checks (repository).
+    // One issue from three failed checks (repository): one cause, so one issue named by it (LOOK410, D750).
     ...(['labels', 'vars', 'webhook'] as const).map((k) =>
       finding({
         check: `${k}-${short}`,
@@ -381,6 +400,15 @@ function seededFindings(): Finding[] {
           'The repository was moved to the pool by hand and some of its setup was left out; its jobs may wait without a runner.',
         link: `/pool/repositories/${repo}`,
         findingId: `repo-${short}`,
+        issueTitle: `${short}: setup is incomplete (CRSP_RUNS_ON_WINDOWS missing)`,
+        action: { id: 'finish_repository_setup', label: 'Finish setup' },
+        checkName:
+          k === 'labels'
+            ? 'Every runs-on line has a runner'
+            : k === 'vars'
+              ? 'Repository variable CRSP_RUNS_ON_WINDOWS set'
+              : 'Last event seen',
+        result: k === 'labels' ? '1 line has no runner' : k === 'vars' ? 'missing' : 'none for 3 h',
       }),
     ),
     // A runner.
@@ -394,6 +422,8 @@ function seededFindings(): Finding[] {
       detail: 'Its listener has not answered for 9 min. Restart the agent on its machine.',
       link: `/pool/runners/${ru.name}`,
       action: { id: 'restart_agent', label: 'Restart agent' },
+      checkName: 'Runner listener answers',
+      result: 'no answer for 9 min',
     }),
     // LOOK407 (D739): the pool does not send macOS jobs elsewhere, so they fail. The fix is the switch in Where jobs run.
     finding({
@@ -407,6 +437,9 @@ function seededFindings(): Finding[] {
         'No machine in the pool offers macOS, and the pool is set to not send those jobs to other places, so they fail. In Where jobs run, choose "Send them to the places at once", or add a Mac machine.',
       link: '/pool/configuration/where',
       admin: true,
+      button: 'Choose where macOS jobs run',
+      checkName: 'macOS jobs have a machine',
+      result: '2 jobs failed',
     }),
     // The pool.
     finding({
@@ -418,9 +451,35 @@ function seededFindings(): Finding[] {
       title: 'macOS jobs waited 9 min on average today',
       detail: 'One Mac runs them. Add a Mac machine, or allow a second VM on the Mac mini.',
       link: '/pool/machines/add',
+      button: 'Add a Mac machine',
+      checkName: 'macOS jobs start within 5 min',
+      result: 'waited 9 min on average',
     }),
   ];
 }
+
+/** LOOK410: each seeded check's own result once its issue is fixed. */
+const PASSED_RESULT: Record<string, string> = {
+  'github.app.permissions': 'has Actions: Read and write',
+  'pool-missing-system': 'none failed',
+  listener: 'answers',
+  'pool-queue': 'under 5 min',
+};
+const passedResult = (check: string): string =>
+  PASSED_RESULT[check] ??
+  (check.startsWith('hb-')
+    ? 'taking jobs'
+    : check.startsWith('disk-')
+      ? '38 GB free'
+      : check.startsWith('ver-')
+        ? 'v0.1.28, current'
+        : check.startsWith('labels-')
+          ? 'all lines matched'
+          : check.startsWith('vars-')
+            ? 'set'
+            : check.startsWith('webhook-')
+              ? 'event 2 min ago'
+              : 'ok');
 
 function apiFindings(): Finding[] {
   const checks = [
@@ -445,6 +504,9 @@ function apiFindings(): Finding[] {
       subject: { kind: c.group, id: c.target ?? c.id, name: c.target ?? c.group },
       severity: c.ok ? 'ok' : 'fail',
       title: c.name,
+      // LOOK410 (D753): the check's own name and result; the cause stays on the issue (`detail`).
+      check_name: c.name,
+      result: linked ? 'no answer on the last 2 deliveries' : c.fact,
       detail: c.ok ? c.fact : (c.detail ?? c.fact),
       fix: {
         text: c.ok ? c.fact : (c.detail ?? c.fact),
@@ -477,6 +539,7 @@ function apiFindings(): Finding[] {
           severity: 'ok',
           title: s.check === 'pool-missing-system' ? 'Jobs for a system no machine offers' : s.title,
           detail: s.check === 'pool-missing-system' ? 'The pool sends them to the places in Where jobs run.' : 'Fixed just now.',
+          result: passedResult(s.check),
           action: undefined,
         })
       : s;
@@ -677,7 +740,13 @@ export function installServices(mock: Mock): void {
       if (!j)
         return { id: p.fixId ?? '', state: 'failed' as const, progress: { done: 0, total: 1 }, message: 'Unknown fix.' };
       const over = Date.now() - j.at >= FIX_RUN_MS;
-      if (over && j.ok) resolvedFindings.add(j.findingId);
+      if (over && j.ok) {
+        resolvedFindings.add(j.findingId);
+        // LOOK410 (D751): Finish setup writes the variable the repository was missing, so its page reads it back as set.
+        const repo = REPOS[0];
+        if (j.action === 'finish_repository_setup' && repo)
+          saveVar(repoId(repo), 'CRSP_RUNS_ON_WINDOWS', 'self-hosted');
+      }
       return {
         id: p.fixId ?? '',
         state: over ? (j.ok ? ('done' as const) : ('failed' as const)) : ('running' as const),

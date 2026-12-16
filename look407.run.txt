@@ -1,0 +1,37 @@
+URL http://127.0.0.1:5291/pool/configuration?layout=terminal&scheme=tokyo-night&crt=off
+PASS tab Pool
+PASS tab GitHub App
+PASS tab Images
+PASS tab Where jobs run
+PASS tab GitHub-hosted runners
+PASS tab AWS
+PASS no Cloud connectors tab
+PASS Pool tab: no Mode frame
+PASS AWS tab open while AWS is off but an account is connected
+PASS GitHub-hosted tab open (place is on)
+URL http://127.0.0.1:5291/pool/configuration/where?layout=terminal&scheme=tokyo-night&crt=off
+PASS rule said once
+PASS both triggers
+PASS missing-system switch with Don't run default
+PASS places in order: Your machines, GitHub-hosted, AWS, Other
+PASS money bar
+PASS GitHub-hosted: $15.30 of $20.00
+PASS where jobs go now shows the macOS failure
+PASS no old words
+PASS one Save
+PASS GitHub-hosted row has Change
+PASS AWS tab opens, says the place is off
+PASS GitHub-hosted tab: limit, spend, labels
+PASS AWS tab enabled after turning AWS on
+PASS AWS tab: setup, one money limit, no second order
+PASS repo Policy: no fallback, cap or labels
+PASS repo Policy points to Where jobs run
+PASS machine page: How jobs run
+PASS Settings home row renamed
+PASS /pool/configuration/cloud redirects
+PASS /settings/cloud redirects
+PASS no overflow at 393
+PASS no overflow at 360
+PASS no overflow at 1300
+ALL PASS
+WATCHDOG

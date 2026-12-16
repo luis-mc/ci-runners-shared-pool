@@ -9,8 +9,12 @@ export const DOCTOR_WORDS = {
   fixAll: (n: number) => `Fix all ${n}`,
   fixing: (n: number) => `Fixing ${n}`,
   safe: (n: number) => `${n} safe to fix at once.`,
-  status: (fix: number, checks: number) =>
-    fix ? `${fix} to fix, ${checks} checks` : `Nothing to fix, ${checks} checks`,
+  /** LOOK410 (D752): issues first (to fix = the red ones, then the warnings), then the checks that ran. */
+  status: (fix: number, warnings: number, checks: number) =>
+    `${fix ? `${fix} to fix` : 'Nothing to fix'}${warnings ? ` · ${warnings} ${warnings === 1 ? 'warning' : 'warnings'}` : ''} · ${checks} checks`,
+  /** The line over the Checks table: its own counts of checks, not of issues. */
+  checksCounts: (failed: number, warnings: number, passed: number) =>
+    `${failed} failed · ${warnings} ${warnings === 1 ? 'warning' : 'warnings'} · ${passed} passed`,
   /** LOOK406: the two tabs, the label of each with its count after the name. */
   tabLabel: 'Doctor',
   tabToFix: (n: number) => (n > 0 ? `To fix ${n}` : 'To fix'),
@@ -24,7 +28,8 @@ export const DOCTOR_WORDS = {
   colItem: 'Machine or item',
   colIssue: 'Issue',
   seeIssue: 'See issue',
-  checksNote: 'Every check that ran, with its result. A failed check can feed one issue on the To fix tab.',
+  checksNote:
+    'Every check that ran, with its own result. Several failed checks can be one issue on the To fix tab; See issue opens it.',
   pass: 'pass',
   warn: 'warning',
   fail: 'failed',
@@ -33,7 +38,7 @@ export const DOCTOR_WORDS = {
   checking: 'Checking',
   noRun: 'No check has run yet.',
   check: 'What it checks',
-  fact: 'Now',
+  fact: 'Result',
   severity: 'Level',
   what: 'Problem',
   why: 'Why',
@@ -55,7 +60,6 @@ export const DOCTOR_WORDS = {
   /** The count words of the page header's title line. */
   toFixCount: 'to fix',
   checksCount: 'checks',
-  failingCount: 'failing',
   warningCount: 'warnings',
   /** Messages the page shows above the table. */
   runError: (reason: string) => `Could not run the checks. ${reason} Try again.`,

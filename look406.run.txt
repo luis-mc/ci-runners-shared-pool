@@ -1,0 +1,33 @@
+URL http://127.0.0.1:5291/doctor?layout=terminal&scheme=tokyo-night&crt=off
+PASS Doctor opens on To fix, no tab in address
+PASS tab "To fix N"
+PASS tab "Checks N"
+PASS no More section, no "could save"
+PASS grouped issue says "from 3 checks"
+PASS Fix button Resume
+PASS Fix button Clean up
+PASS Fix button Restart agent
+PASS Run checks again on To fix
+PASS Resume done, issue gone
+PASS failed fix shows its reason
+URL http://127.0.0.1:5291/doctor?tab=checks&layout=terminal&scheme=tokyo-night&crt=off
+PASS tab in address
+PASS Run checks again on Checks
+PASS Area and Machine or item columns
+PASS no Clock-<machine> labels
+PASS one table
+PASS no folds
+PASS failing and passing rows
+PASS See issue link on a failing row
+PASS no overflow at 393
+PASS no overflow at 360
+PASS no overflow at 1300
+URL http://127.0.0.1:5291/doctor?layout=terminal&scheme=tokyo-night&crt=off#problem-pool-missing-system
+PASS See issue: To fix tab with anchor
+PASS issue row in view
+PASS Back returns to Checks
+PASS Back again returns to To fix
+PASS viewer: Fix disabled
+PASS clean world: Nothing to fix
+ALL PASS
+WATCHDOG

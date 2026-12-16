@@ -9883,8 +9883,16 @@ export interface components {
                 target?: string;
                 /** @description True when the fix needs administrator rights on the machine. */
                 admin?: boolean;
+                /** @description LOOK410 (D751): the word of the row's button when the fix is to open `link` (a screen where the person chooses). */
+                button?: string;
             };
             needs_admin: boolean;
+            /** @description LOOK410 (D753): what the check looks at, in words ("macOS jobs have a machine"). */
+            check_name?: string;
+            /** @description LOOK410 (D753): this check's own short result ("2 jobs failed", "missing", "answers in 63 ms"). */
+            result?: string;
+            /** @description LOOK410 (D750): the issue this check feeds, named by its cause; every check of one `finding_id` carries the same text. */
+            issue_title?: string;
             /** @description The id POST /api/v1/doctor/fixes takes (`check` and `subject.id` joined by `:`). */
             finding_id?: string;
             /** @description The things the finding lists, for example the runner leftovers of a machine (doctor R5.48). */
@@ -9892,7 +9900,7 @@ export interface components {
             /** @description The one button the finding offers. `resume_machine`, `restart_agent`, `reconnect_via_peer` (another machine or the tray sends wake or restart), `start_engine`, `fix_container_dns`, `clean_disk` (fixed allowlist, latest check only) and `rerun_job` run through POST /api/v1/doctor/fixes. `remove_runner_leftovers` removes `items` through POST /api/v1/machines/{machineId}/runner-leftovers/remove (the subject is the machine). `remove_github_runner` and `remove_runner_record` send `args` through POST /api/v1/doctor/registration-fixes. */
             action?: {
                 /** @enum {string} */
-                id: "remove_runner_leftovers" | "remove_github_runner" | "remove_runner_record" | "resume_machine" | "restart_agent" | "reconnect_via_peer" | "start_engine" | "fix_container_dns" | "clean_disk" | "rerun_job" | "send_test_webhook";
+                id: "remove_runner_leftovers" | "remove_github_runner" | "remove_runner_record" | "resume_machine" | "restart_agent" | "reconnect_via_peer" | "start_engine" | "fix_container_dns" | "clean_disk" | "rerun_job" | "send_test_webhook" | "finish_repository_setup" | "update_agent";
                 label: string;
                 args?: components["schemas"]["RegistrationActionArgs"];
             };
@@ -9925,7 +9933,7 @@ export interface components {
         DoctorFixRequest: {
             finding_id: string;
             /** @enum {string} */
-            action_id: "resume_machine" | "restart_agent" | "reconnect_via_peer" | "start_engine" | "fix_container_dns" | "clean_disk" | "rerun_job" | "send_test_webhook";
+            action_id: "resume_machine" | "restart_agent" | "reconnect_via_peer" | "start_engine" | "fix_container_dns" | "clean_disk" | "rerun_job" | "send_test_webhook" | "finish_repository_setup" | "update_agent";
             /** @default false */
             confirm: boolean;
         };

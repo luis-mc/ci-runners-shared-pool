@@ -72,6 +72,10 @@ function FixDetail({
   const why = f.detail ?? f.fix.text;
   const items: { name: string; value: ReactNode }[] = [
     ...(why ? [{ name: W.why, value: why }] : []),
+    // LOOK410 (D750): an issue from several checks lists them, each with its own result; the cause is said once, above.
+    ...(p.checks.length > 1
+      ? p.checks.map((c) => ({ name: c.check_name ?? c.title, value: c.result ?? c.detail ?? '' }))
+      : []),
     ...(does ? [{ name: W.does, value: does }] : []),
     { name: W.target, value: f.subject.name },
     { name: W.admin, value: f.needs_admin ? W.adminYes : W.adminNo },
@@ -119,13 +123,10 @@ export function ProblemTable({
   caption,
   act,
   repo,
-  from,
 }: {
   findings: readonly Finding[];
   caption: string;
   act: ProblemActions;
-  /** LOOK406: how many failed checks an issue comes from, by issue id; the row says so when it is more than one. */
-  from?: Readonly<Record<string, number>> | undefined;
   /** Drawn on a repository page: a problem a machine causes names that machine. */
   repo?: string | undefined;
 }) {
@@ -144,6 +145,10 @@ export function ProblemTable({
     if (hash.startsWith('#problem-'))
       document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'center' });
   }, [hash, ids]);
+  // LOOK410: a link to one issue (See issue on the Checks tab) opens its row, so the cause and its checks are in view.
+  const openKeys = hash.startsWith('#problem-')
+    ? problems.filter((p) => problemAnchor(p.id) === hash.slice(1)).map((p) => p.id)
+    : [];
 
   const track = async (id: string, run: () => Promise<unknown>) => {
     setBusy((b) => ({ ...b, [id]: true }));
@@ -250,6 +255,9 @@ export function ProblemTable({
         onPress: () => void track(p.id, () => startService(f)),
         ...off,
       };
+    // LOOK410 (D751): a fix that is a choice on another screen names it on the button (`fix.button`) and opens `fix.link`.
+    if (f.fix.button && f.fix.link?.startsWith('/'))
+      return { label: f.fix.button, onPress: () => void nav(consoleAddress(f.fix.link ?? '')), ...off };
     if (f.capacity_hint)
       return { label: W.addMachine, onPress: () => void nav(MACHINE_ADD_PATH) };
     if (f.manual && f.manual.length > 0)
@@ -272,7 +280,7 @@ export function ProblemTable({
         <span id={problemAnchor(p.id)}>
           <Status kind={p.kind} word={p.word} iconOnly />{' '}
           {p.to ? <TextLink to={p.to}>{p.obj}</TextLink> : p.obj} {p.what}
-          {(from?.[p.id] ?? 0) > 1 ? ` ${W.fromChecks(from?.[p.id] ?? 0)}` : ''}
+          {p.checks.length > 1 ? ` ${W.fromChecks(p.checks.length)}` : ''}
         </span>
       ),
       sort: (p) => (p.kind === 'failed' ? 0 : 1),
@@ -299,6 +307,7 @@ export function ProblemTable({
         rowKey={(p) => p.id}
         rowLabel={(p) => `${p.obj} ${p.what}`}
         fold="lines"
+        openKeys={openKeys}
         detail={{
           label: 'Details',
           rowOpen: true,

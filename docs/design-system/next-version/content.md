@@ -3602,9 +3602,9 @@ The Doctor page has two tabs, like the machine and repository pages. The tab is 
 | --- | --- |
 | Tab 1 | "To fix N" (the issues; "To fix" with no count when there are none; problem mark when there are some). Empty: "Nothing to fix. Every check passes or only gives a note." |
 | Tab 2 | "Checks N", N = every check that ran (pass, warning, failed). One table, no folds. Note: "Every check that ran, with its result. A failed check can feed one issue on the To fix tab." |
-| Checks columns | Status (pass, warning, failed), Area, What it checks, Machine or item, Now, Issue ("See issue" on a failed or warning row; it opens To fix with that issue in view). Sorted failed, then warning, then pass; then by area. |
+| Checks columns | Status (pass, warning, failed), Area, What it checks, Machine or item, Result, Issue ("See issue" on a failed or warning row; it opens To fix with that issue in view). Sorted failed, then warning, then pass; then by area. |
 | Areas | Pool, GitHub and webhook, Repositories, Machines, Runners, Images and caches. A check never makes an area name of its own (no "Clock-gameroompc"); the machine or item goes in its column. |
-| Title line | "N to fix · M checks · K failing · L warnings" (failing and warnings only when above 0). |
+| Title line | "N to fix · L warnings · M checks": issues, not checks (LOOK410, D752); warnings only when above 0. |
 | Issue made of several checks | The issue row ends "(from N checks)" when N is more than 1. |
 | Run checks again | Stays reachable on both tabs (page action beside the title, or the action bar). |
 
@@ -3672,3 +3672,17 @@ Owner decisions 16 Dec (D746 to D749). Prototype only.
 | AWS tab, open | Open while an account is connected, even with AWS off as a place; then a note: "AWS is off in Where jobs run, so no job goes to it. The account stays connected." + Open Where jobs run. |
 | AWS tab, disabled | Only when no account is connected and AWS is off: "Connect an AWS account, or turn on AWS in Where jobs run, to set it up." By address it reads "AWS is off and no account is connected. Connect one from Add a machine > Persistent AWS machine, or turn AWS on in Where jobs run." |
 | Config problem | "Connect an AWS account first." |
+
+## One issue, a button on every row, Result column, Kind column, LOOK410 (owner 16 Dec, D750 to D754)
+
+| Where | Words |
+| --- | --- |
+| One issue per cause | Every issues list (Doctor To fix, Setup > Repositories, Machines and Runners Issues, an element page) draws one row for the failed checks that share one cause, named by the cause: "moobable: setup is incomplete (CRSP_RUNS_ON_WINDOWS missing)". The row ends "(from 3 checks)" when it is more than one check. Its count is the count of issues. |
+| Checks inside an issue | The row's Details lists the checks of the issue by name, each with its own result: "Repository variable CRSP_RUNS_ON_WINDOWS set: missing". The Why is said once. |
+| Buttons | Setup incomplete: "Finish setup" (busy "Finishing setup"). No machine offers macOS: "Choose where macOS jobs run" (opens Pool configuration > Where jobs run). Agent two versions behind: "Update agent" (busy "Updating"). Jobs wait for a Mac: "Add a Mac machine" (opens Add a machine). |
+| Doctor title line | "6 to fix · 2 warnings · 75 checks". |
+| Checks tab line | "8 failed · 2 warnings · 65 passed", over the table: the counts of checks. |
+| Checks table | Column "What it checks" names the check ("macOS jobs have a machine", "Repository variable CRSP_RUNS_ON_WINDOWS set"). Column "Result" (was "Now") is that check's own short result ("2 jobs failed", "missing", "answers in 63 ms"). The cause and the advice are only on the issue. Note: "Every check that ran, with its own result. Several failed checks can be one issue on the To fix tab; See issue opens it." |
+| See issue | Opens Doctor on To fix with that issue's row open and in view. |
+| Runners list | A "Kind" column in place of the "For Keep caches" tag beside the name: "Fresh" (made new for each job) and "Persistent (keeps caches)" (a runner that keeps its state between jobs, among them the Linux runners crsp places for Keep caches, read only). |
+

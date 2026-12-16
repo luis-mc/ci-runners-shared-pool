@@ -251,7 +251,6 @@ const RUNNER_LIST_COLUMNS: Column<Runner>[] = [
     cell: (r) => (
       <>
         <TextLink to={runnerPath(r.id)}>{r.name}</TextLink>
-        {forKeepCaches(r) ? <Tag>{K.forKeepCaches}</Tag> : null}
       </>
     ),
     // A long name is cut in the phone row; the hover text reads it whole (UX-72).
@@ -266,6 +265,15 @@ const RUNNER_LIST_COLUMNS: Column<Runner>[] = [
     // LOOK393 (D713): the fleet list links each machine to its Runners tab, where runners are made and removed.
     cell: (r) => <MachineLink id={r.machine_id} name={r.machine_name} tab="runners" />,
     sort: (r) => r.machine_name,
+    line: 2,
+  },
+  {
+    // LOOK410 (D754): what the runner is, in its own column: a runner that keeps its state between jobs (the Linux ones crsp
+    // placed for Keep caches, D717, and the Windows host runners) is persistent; the others are made fresh for each job.
+    id: 'kind',
+    header: K.kindHeader,
+    cell: (r) => (r.keeps_state ? K.kindPersistent : K.kindFresh),
+    sort: (r) => (r.keeps_state ? 1 : 0),
     line: 2,
   },
   {

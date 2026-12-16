@@ -48,6 +48,18 @@ export const FIX_WORDS: Partial<Record<string, FixWords>> = {
     does: 'ask GitHub for a test delivery',
     asksFirst: false,
   },
+  // LOOK410 (D751): a repository moved to the pool by hand gets what its setup left out (the same steps the Add repository
+  // wizard runs: the variables, the runs-on lines), and an agent two versions behind is updated.
+  finish_repository_setup: {
+    busyLabel: 'Finishing setup',
+    does: 'write the missing repository variables and the runs-on lines',
+    asksFirst: false,
+  },
+  update_agent: {
+    busyLabel: 'Updating',
+    does: 'update the agent to the current version',
+    asksFirst: false,
+  },
 };
 
 /** The id POST /doctor/fixes takes: the one the server served, else the check and the subject joined by `:`. */

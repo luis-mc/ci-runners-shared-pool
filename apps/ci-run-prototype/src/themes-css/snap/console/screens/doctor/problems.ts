@@ -20,6 +20,8 @@ export interface Problem {
   what: string;
   /** The Help guide of this kind of problem. */
   topic?: string | undefined;
+  /** LOOK410 (D750): every failed or warning check that feeds this one issue (the lead one first); one when it has a cause of its own. */
+  checks: Finding[];
 }
 
 /** The status word of a problem: what is wrong in one word (prototype), else the severity word (UX-58). */
@@ -129,7 +131,10 @@ export function doesSentence(f: Finding): string | undefined {
   return does ? `${does.charAt(0).toUpperCase()}${does.slice(1)}.` : undefined;
 }
 
-export function toProblem(f: Finding): Problem {
+/** LOOK410 (D750): the words of an issue are its cause's, not the symptom of one check (`issue_title`, else the check's title). */
+export const issueTitle = (f: Finding): string => f.issue_title ?? f.title;
+
+export function toProblem(f: Finding, checks: Finding[] = [f]): Problem {
   const w = problemWord(f);
   const target = openTarget(f);
   return {
@@ -139,16 +144,41 @@ export function toProblem(f: Finding): Problem {
     word: w.word,
     obj: f.subject.name,
     to: target === '/doctor' ? undefined : target,
-    what: shortWhat(f.title, f.subject.name),
+    what: shortWhat(issueTitle(f), f.subject.name),
     topic: topicOf(f),
+    checks,
   };
 }
 
-/** The problems of a list of findings, worst first, the order of the doctor kept within a level. */
+/**
+ * LOOK410 (D750), the ONE grouping rule of every issues list (Doctor To fix, Setup > Repositories, Machines, Runners, an
+ * element page): the failed and warning checks that share the server's `finding_id` are one issue. The lead is the check
+ * named like the issue when there is one, else the first; the worst level of the group is the issue's level.
+ */
+export function issueGroups(items: readonly Finding[]): { lead: Finding; checks: Finding[] }[] {
+  const by = new Map<string, Finding[]>();
+  for (const f of items.filter(isProblem)) {
+    const id = findingId(f);
+    by.set(id, [...(by.get(id) ?? []), f]);
+  }
+  return [...by.entries()].map(([id, checks]) => {
+    const lead =
+      checks.find((g) => g.check === id && g.severity === 'fail') ??
+      checks.find((g) => g.severity === 'fail') ??
+      checks.find((g) => g.check === id) ??
+      checks[0]!;
+    return { lead, checks: [lead, ...checks.filter((g) => g !== lead)] };
+  });
+}
+
+/** The lead check of each issue: what a list counts and draws when it has no table of its own. */
+export const leadFindings = (items: readonly Finding[]): Finding[] =>
+  issueGroups(items).map((g) => g.lead);
+
+/** The problems of a list of findings, one per issue, worst first, the order of the doctor kept within a level. */
 export function problemsOf(items: readonly Finding[]): Problem[] {
-  return items
-    .filter(isProblem)
-    .map(toProblem)
+  return issueGroups(items)
+    .map((g) => toProblem(g.lead, g.checks))
     .sort((a, b) => Number(b.kind === 'failed') - Number(a.kind === 'failed'));
 }
 
