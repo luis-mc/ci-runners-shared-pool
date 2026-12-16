@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 14:53 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 15:03 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -19,8 +19,8 @@ gantt
   axisFormat %H:%M
   section RELEASE-169
   R169 fix :done, r169p0, 2026-12-16T13:58, 2026-12-16T14:30
-  R169 join :active, r169p1, 2026-12-16T14:30, 2026-12-16T14:55
-  R169 ci2 :r169p2, 2026-12-16T14:55, 2026-12-16T15:30
+  R169 join :done, r169p1, 2026-12-16T14:30, 2026-12-16T14:55
+  R169 ci2 :active, r169p2, 2026-12-16T14:55, 2026-12-16T15:30
   R169 merge :r169p3, 2026-12-16T15:30, 2026-12-16T15:35
   R169 install :r169p4, 2026-12-16T15:35, 2026-12-16T15:50
   R169 Live :milestone, r169m, 2026-12-16T15:50, 0m
@@ -35,11 +35,11 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~15:50**</sub> | <sub>own run (not opened yet)</sub> | <sub>OPS123 spec dates (cloud ~30 min), join ~25, CI ~35, install</sub> |
 
-**RELEASE-169 CI as of 14:53 UTC** · CI 6 workflows: 1 queued, 5 passed
+**RELEASE-169 CI as of 15:03 UTC** · CI 6 workflows: 1 running, 5 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>14:47 UTC</sub> | <sub>—</sub> | <sub>[CI run 49824132180 · pull request on LOOK378-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49824132180 "CI run 49824132180 · pull request on LOOK378-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>14:47 UTC</sub> | <sub>elapsed 15m 01s</sub> | <sub>[CI run 49824132180 · pull request on LOOK378-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49824132180 "CI run 49824132180 · pull request on LOOK378-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:47 UTC</sub> | <sub>in 49s</sub> | <sub>[dev-standards run 49824132195 · pull request on LOOK378-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49824132195 "dev-standards run 49824132195 · pull request on LOOK378-integration")</sub> |
 | <sub>Installer packages</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:47 UTC</sub> | <sub>in 4m 32s</sub> | <sub>[Installer packages run 49824132148 · pull request on LOOK378-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49824132148 "Installer packages run 49824132148 · pull request on LOOK378-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:47 UTC</sub> | <sub>in 1m 28s</sub> | <sub>[Package run 49824132135 · pull request on LOOK378-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49824132135 "Package run 49824132135 · pull request on LOOK378-integration")</sub> |
@@ -49,8 +49,8 @@ gantt
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Fix</sub> | <sub>13:58</sub> | <sub>14:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>14:30</sub> | <sub>14:55</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci2</sub> | <sub>14:55</sub> | <sub>15:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>14:30</sub> | <sub>14:55</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci2</sub> | <sub>14:55</sub> | <sub>15:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>15:30</sub> | <sub>15:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Install</sub> | <sub>15:35</sub> | <sub>15:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
