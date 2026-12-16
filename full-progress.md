@@ -1,11 +1,11 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 22:44 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 22:45 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**6**</sub> | <sub>**187**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**20**</sub> |
+| <sub>**2**</sub> | <sub>**5**</sub> | <sub>**187**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**20**</sub> |
 
-![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
+![Needs you](https://img.shields.io/badge/2%20need%20you-cf222e?style=flat-square) `LOOK411` Repository page: setup steps as lines, no rollout, read-only job sizes; `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
 
 ## Releases in flight (1)
 
@@ -21,7 +21,7 @@ gantt
   R171 fix :done, r171p0, 2026-12-16T20:43, 2026-12-16T21:45
   R171 ci :done, r171p1, 2026-12-16T21:50, 2026-12-16T22:25
   R171 merge :done, r171p2, 2026-12-16T22:25, 2026-12-16T22:30
-  R171 install :active, r171p3, 2026-12-16T22:30, 2026-12-16T22:45
+  R171 install :done, r171p3, 2026-12-16T22:30, 2026-12-16T22:45
   R171 Live :milestone, r171m, 2026-12-16T22:45, 0m
 ```
 
@@ -34,7 +34,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~22:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>LOOK401 fix 2 from 20:43 ~60 min, rejoin +OPS126, CI ~35, install</sub> |
 
-**RELEASE-171 CI as of 22:44 UTC** · CI 4 workflows: 1 failed, 3 passed
+**RELEASE-171 CI as of 22:45 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -48,7 +48,7 @@ gantt
 | <sub>Fix</sub> | <sub>20:43</sub> | <sub>21:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>21:50</sub> | <sub>22:25</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>22:25</sub> | <sub>22:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>22:30</sub> | <sub>22:45</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>22:30</sub> | <sub>22:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -62,18 +62,7 @@ gantt
 
 </details>
 
-## Needs you (1)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Task | Work | Expected | Waiting on |
-|:--|:--|:--|:--|
-| <sub>`OPS124`</sub> | <sub>Doctor's Actions-permission fix leads to the right GitHub page</sub> | <sub>16 Dec ~23:59</sub> | <sub>waits on owner review of the prototype Doctor App-permission fix</sub> |
-
-</details>
-
-## Running outside a release (3)
+## Needs you (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -81,6 +70,17 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`LOOK411`</sub> | <sub>Repository page: setup steps as lines, no rollout, read-only job sizes</sub> | <sub>16 Dec ~22:45</sub> | <sub>default ETA, other: 30 min</sub> |
+| <sub>`OPS124`</sub> | <sub>Doctor's Actions-permission fix leads to the right GitHub page</sub> | <sub>16 Dec ~23:59</sub> | <sub>waits on owner review of the prototype Doctor App-permission fix</sub> |
+
+</details>
+
+## Running outside a release (2)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Task | Work | Expected | Waiting on |
+|:--|:--|:--|:--|
 | <sub>`LOOK413`</sub> | <sub>Machine page: CI share slider, auto WSL cap, autosave, 3 tabs</sub> | <sub>16 Dec ~22:50</sub> | <sub>default ETA, other: 30 min</sub> |
 | <sub>`LOOK414`</sub> | <sub>Fresh-user journey under 10 min: test, fix, repeat in the prototype</sub> | <sub>16 Dec ~23:00</sub> | <sub>default ETA, other: 30 min</sub> |
 
