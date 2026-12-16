@@ -31,11 +31,12 @@ export const jobsModelPath = (machineId: string) =>
 export const keepsRunners = (m: MachineJobsModel): boolean =>
   m.systems.some((s) => s.how === 'kept' && (s.kept?.count ?? 0) > 0);
 
-export function useJobsModel(machineId: string) {
+/** `rev` changes when the page saved something that moves the model (the share), so the panes read it again (LOOK413). */
+export function useJobsModel(machineId: string, rev = 0) {
   const client = useClient();
   return useLoad(
     (signal) => modelGet<MachineJobsModel>(client, jobsModelPath(machineId), signal),
-    [machineId],
+    [machineId, rev],
   );
 }
 
@@ -158,8 +159,8 @@ export function limitFacts(m: MachineJobsModel) {
 }
 
 /** LOOK395 (D723): the Budget tab's top: the live use of the CI budget, the jobs that wait, and the one note that nothing is reserved. */
-export function BudgetNowPane({ machineId }: { machineId: string }) {
-  const { result, reload } = useJobsModel(machineId);
+export function BudgetNowPane({ machineId, rev = 0 }: { machineId: string; rev?: number }) {
+  const { result, reload } = useJobsModel(machineId, rev);
   return (
     <Pane title={MODEL_WORDS.useTabTitle}>
       <Load result={result} what="how this machine runs jobs" reload={reload}>
@@ -176,8 +177,8 @@ export function BudgetNowPane({ machineId }: { machineId: string }) {
 }
 
 /** LOOK395: the Overview's "Jobs" cluster, one plain line per system it runs (kept or fresh). */
-export function MachineJobsPane({ machineId }: { machineId: string }) {
-  const { result, reload } = useJobsModel(machineId);
+export function MachineJobsPane({ machineId, rev = 0 }: { machineId: string; rev?: number }) {
+  const { result, reload } = useJobsModel(machineId, rev);
   return (
     <Pane title={MODEL_WORDS.jobsTitle}>
       <Load result={result} what="how this machine runs jobs" reload={reload}>
@@ -189,47 +190,26 @@ export function MachineJobsPane({ machineId }: { machineId: string }) {
 
 export interface NowLines {
   state: string;
-  disk: string;
   runners: string;
 }
 
 /**
- * LOOK395 (D723, D725): the Overview's "Now" cluster: the state and one summary line per topic tab, each a link to its tab.
- * The page passes the words of the disk and runner lines; the budget line is read here from the same model as its tab.
+ * LOOK395 (D723, D725), LOOK413 (D771): the Overview's "Now" cluster: the state, and the runners as a link to the Runners tab. The use of
+ * the CI budget is the "In use now" pane; the disk is its own row. The page passes the words of the runner line.
  */
 export function MachineNowPane({ machineId, lines }: { machineId: string; lines: NowLines }) {
-  const { result, reload } = useJobsModel(machineId);
   return (
     <Pane title={MODEL_WORDS.nowTitle}>
-      <Load result={result} what="how this machine runs jobs" reload={reload}>
-        {(m) => {
-          const waiting = m.waiting.reduce((n, w) => n + w.jobs, 0);
-          return (
-            <FactGrid
-              dense
-              items={[
-                { name: MODEL_WORDS.nowStatus, value: lines.state },
-                {
-                  name: MODEL_WORDS.nowBudget,
-                  value: (
-                    <TextLink to={machineTabPath(machineId, 'budget')}>
-                      {MODEL_WORDS.nowBudgetLine(m.capacity.cpus.used, m.budget.cpus, waiting)}
-                    </TextLink>
-                  ),
-                },
-                {
-                  name: MODEL_WORDS.nowDisk,
-                  value: <TextLink to={machineTabPath(machineId, 'disks')}>{lines.disk}</TextLink>,
-                },
-                {
-                  name: MODEL_WORDS.nowRunners,
-                  value: <TextLink to={machineTabPath(machineId, 'runners')}>{lines.runners}</TextLink>,
-                },
-              ]}
-            />
-          );
-        }}
-      </Load>
+      <FactGrid
+        dense
+        items={[
+          { name: MODEL_WORDS.nowStatus, value: lines.state },
+          {
+            name: MODEL_WORDS.nowRunners,
+            value: <TextLink to={machineTabPath(machineId, 'runners')}>{lines.runners}</TextLink>,
+          },
+        ]}
+      />
     </Pane>
   );
 }

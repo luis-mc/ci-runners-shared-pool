@@ -2,6 +2,7 @@
 // machine (prototype `MachineScreen`). Q-M1: the crumbs read Machines > name.
 import { machinePath } from '../../crsp/common/paths';
 import { PageHeader, Strong, Text, TextLink, formatTime } from '@snap/ui';
+import type { ReactNode } from 'react';
 import type { Schemas } from '../../../api/api';
 import { useMachines } from '../../../api/machines';
 import { OS_NAME } from '../machineHealth';
@@ -16,7 +17,8 @@ function plannedBack(m: Machine): string | undefined {
 }
 
 /** LOOK387 (owner, 15 Dec): the Setup machine page shows no switch line (`switcher={false}`). */
-export function MachineHead({ m, switcher = true }: { m: Machine; switcher?: boolean }) {
+/** LOOK413 (D771): `action` is the page menu at the end of the title row (the machine's actions). */
+export function MachineHead({ m, switcher = true, action }: { m: Machine; switcher?: boolean; action?: ReactNode }) {
   const machines = useMachines();
   const others =
     machines.result.state === 'ready' || machines.result.state === 'failed'
@@ -25,7 +27,7 @@ export function MachineHead({ m, switcher = true }: { m: Machine; switcher?: boo
   const host = m.os_label ?? OS_NAME[m.os] ?? m.os;
   return (
     <>
-      <PageHeader title={m.name} lead={leadOf(m, host, formatTime, plannedBack(m))} />
+      <PageHeader title={m.name} lead={leadOf(m, host, formatTime, plannedBack(m))} action={action} />
       {switcher && others.length > 1 ? (
         <Text>
           Machines:{' '}

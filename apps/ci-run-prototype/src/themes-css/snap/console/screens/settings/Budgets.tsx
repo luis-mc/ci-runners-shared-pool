@@ -147,7 +147,7 @@ function BudgetsForm({
         <Section title="Defaults for new machines">
           <Stack>
             <Text>
-              crsp uses these when a machine is added. Each machine&apos;s Budget tab
+              crsp uses these when a machine is added. Each machine&apos;s Overview
               overrides them for that machine. A machine that already joined keeps its
               own, so no runner restarts and no running job is waited for.
             </Text>

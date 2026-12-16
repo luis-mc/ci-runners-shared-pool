@@ -10180,3 +10180,20 @@ button.ds-stepboard__more {
   border-color: transparent;
   color: var(--ds-color-problem);
 }
+
+/* LOOK413 (D768): the slider part. The track and handle are the system's own, tinted by the accent token; the value sits at the end of the name line. */
+.ds-slider__input {
+  inline-size: 100%;
+  min-block-size: var(--ds-space-6);
+  margin: 0;
+  accent-color: var(--ds-color-accent);
+  cursor: pointer;
+}
+.ds-slider__input:disabled {
+  cursor: not-allowed;
+}
+.ds-slider__value {
+  color: var(--ds-color-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}

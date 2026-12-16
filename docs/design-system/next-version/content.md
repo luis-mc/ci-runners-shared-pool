@@ -3419,9 +3419,9 @@ The tabs of one machine page in Setup (owner D680). One source in the code (`MAC
 
 | Where | Words |
 |---|---|
-| Tab row (label: Machine sections) | Overview · Runners · Settings · Disks · Events · Actions (LOOK388) |
+| Tab row (label: Machine sections) | Overview · Runners · Events (LOOK413, owner D771; was Overview, Runners, Settings, Disks, Events, Actions) |
 | Runners tab, a machine that keeps no runners | This machine keeps no runners. Linux jobs run here in a fresh container each, so they need no runners. Windows and macOS machines add: "Windows jobs run on kept runners. Add them with Add runners." Button: Add runners |
-| Disks tab, field group | Disk space (Free disk to keep) |
+| Overview, issues | "1 issue · Open in Doctor" (links to Doctor); "{n} issues · Open in Doctor" |
 | Events tab | Events on this machine · When · What · "Nothing has been recorded for this machine yet." |
 
 ## WSL memory cap on the machine page (LOOK388)
@@ -3701,3 +3701,21 @@ Owner decisions 16 Dec (D746 to D749). Prototype only.
 | Job sizes | Read only. Line: "{Size} · CPU {n}, memory {n} · {why}"; why is "set here", "measured from past runs", "guessed from the workflow file", "guessed from the workflow file, low confidence" or "the default"; a file size adds " · also in .crsp.yml: {Size}". Row menu button "Change size" with Automatic, Light, Normal, Heavy (the one in force reads "(now)"). Lead: "crsp sizes each job by itself. Change a size from the menu on its row only when crsp is wrong; Automatic goes back to the size crsp finds." |
 | Image tab | Box "What the image holds" with the lead "crsp detects these from the repository. When a job fails for a missing tool, crsp adds the package and reruns the job once by itself." Columns Layer, Adds, Why (for example "Rust toolchain" / "rust-toolchain.toml", "Node 24" / ".nvmrc", "libssl-dev" / "added after build failed 16 Dec, rerun passed"). Box "History" (only when it has lines; columns When, What happened): "Added libssl-dev after build failed; rerun passed." The Overview line: "{n} layers, detected from the repository. Read only." |
 | Doctor | A heal that failed: "crsp could not find the package for 'xyz: command not found' in build", button "Open the job log". Job slots advice: "its job limit held jobs back while slots were free", button "Review the change" (opens the Policy tab). |
+
+## Machine page, one share and no Save (LOOK413)
+
+The Overview of one machine in Setup (owner D768 to D771; prototype). One source in the code (`MACHINE_ONE_WORDS` in `screens/runnermodel/words.ts`). The old Budget, Settings, Disks and Actions tabs, the Save bar, the keypad dialog and the `[wsl2]` snippet are gone.
+
+| Where | Words |
+|---|---|
+| Title row menu | Actions · Restart the agent · Remove from pool (then "Remove {name}?") |
+| Share, heading and slider | Share of this PC for CI · help: "crsp works out the CPUs, the memory and the jobs at once from this share and the sizes of your jobs." · value "{n}%" |
+| Share, result line (read only) | "About {n} Linux and {n} Windows job at once · {n} of {n} CPUs · {n} of {n} GB" (job when 1, jobs otherwise) · "The CPUs or the memory were set by hand under Advanced." |
+| WSL memory cap line | "WSL memory cap set to {n} GB; WSL restarts when the {n} running Linux job ends" · no Linux job running: "WSL memory cap set to {n} GB; WSL restarted, no Linux job was running" |
+| Pause control (heading When it takes jobs, label This machine) | Take jobs: Takes jobs at any time, on battery too. · Pause until…: Takes no new job. The jobs that run finish. · Pause on battery: Takes jobs, and none while it runs on battery. · Pause until: In 1 hour / I resume it |
+| Saved line (shared part Saved and Undo) | "Saved · {what}" with Undo, then "Undone · {what}": Share of this PC: {n}% · Take jobs · Pause on battery · Paused for 1 hour · Paused until you resume · {Setting}: {value} |
+| Problem | Could not save. {error} Try again. |
+| Disk | Disk · "{free} free of {total} ({pct})" · "crsp cleans old images and caches by itself when free space is low." · warning only when cleaning cannot help: "This disk is full in about {n} days and cleaning cannot free enough. Add disk space or remove files you no longer need." · Not reported yet |
+| Found on this machine (read only) | WSL 2 · Docker · Podman · nerdctl · Tart · Windows jobs / macOS jobs / Linux jobs · "Version {v}" · Not installed · "{Version v, }installed, not used" · "Hyper-V off · crsp turns it on when Windows VM jobs start (one restart)" · "Run on persistent runners on this machine, cleaned between jobs" |
+| Advanced (fold) | Advanced · "Override what crsp works out, and the few settings that rarely change" · "crsp works these out. Change one only when it is wrong for this machine." · columns Setting · Now · Change · rows CPUs for jobs, Memory for jobs, Time to finish running jobs, Wait for the job-started hook, CPU cap while someone uses the PC, Free disk to keep · row menu Change with "Follow the share" |
+| Events lines | "crsp set the WSL memory cap on {machine} to {n} GB (.wslconfig saved with a backup). WSL restarts when no Linux job runs." · "Cleaned {n} GB of old images on {machine}, because free space was low." · "{who} set the share of {machine} for CI to {n}% ({n} of {n} CPUs, {n} of {n} GB)" |

@@ -19,7 +19,7 @@ ok(!frames.some(f => /Advanced|System/.test(f)), 'no Advanced or System frame');
 let t = await txt(); console.log(t);
 ok(/Look \| \w[\w ]* . Tokyo Night . system/.test(t), 'Look row says layout, scheme, mode');
 ok(!/1 hours/.test(t), 'no "1 hours"');
-ok(/Defaults for new machines/.test(t) && !/\bBudgets\b/.test(t) && /each machine's Budget tab can change it/.test(t), 'Budgets renamed');
+ok(/Defaults for new machines/.test(t) && !/\bBudgets\b/.test(t) && /each machine's Overview can change it/.test(t), 'Budgets renamed');
 const cols = await p.evaluate(() => { const f = [...document.querySelectorAll('main h2')].slice(0, 3).map(h => h.getBoundingClientRect().left); return f; });
 ok(cols[1] > cols[0] + 100 || cols[2] > cols[0] + 100, 'two columns at 1300 ' + JSON.stringify(cols));
 await shot('home');
@@ -34,7 +34,7 @@ for (const w of [1300, 360]) {
     const hs = await p.evaluate(() => [...document.querySelectorAll('h1')].map(h => h.textContent.trim()).join(' / '));
     ok(new RegExp(h1, 'i').test(hs), `${w}: ${name} opens "${hs}"`);
     if (w === 1300 && name === 'Cloud overflow') { ok(/\/pool\/configuration\/cloud/.test(p.url()), 'Cloud overflow opens Cloud connectors: ' + p.url()); await shot('cloud'); }
-    if (w === 1300 && name === 'Defaults for new machines') { const tt = await txt(); console.log(tt.slice(0, 700)); ok(/Budget tab/.test(tt) && /added/.test(tt), 'defaults page explains'); await shot('defaults'); }
+    if (w === 1300 && name === 'Defaults for new machines') { const tt = await txt(); console.log(tt.slice(0, 700)); ok(/Overview/.test(tt) && /added/.test(tt), 'defaults page explains'); await shot('defaults'); }
   }
 }
 await p.goto('http://127.0.0.1:5291/settings/cloud', { waitUntil: 'networkidle' }); await p.waitForTimeout(800);

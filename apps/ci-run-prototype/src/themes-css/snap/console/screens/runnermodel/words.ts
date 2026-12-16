@@ -416,15 +416,10 @@ export const BACKEND_WORDS = {
 export const MACHINE_TAB_WORDS = {
   label: 'Machine sections',
   overview: 'Overview',
-  issues: 'Issues',
   runners: 'Runners',
-  budget: 'Budget',
-  settings: 'Settings',
-  disks: 'Disks',
   events: 'Events',
-  actions: 'Actions',
-  issuesEmpty: (name: string) => `Nothing on ${name} needs a look.`,
-  issuesLine: (n: number) => (n === 1 ? '1 issue needs a look' : `${n} issues need a look`),
+  /** LOOK413 (D771): Issues moved to Doctor; the Overview has one link. */
+  issueLink: (n: number) => (n === 1 ? '1 issue · Open in Doctor' : `${n} issues · Open in Doctor`),
   addRunners: 'Add runners',
   eventsTitle: 'Events on this machine',
   eventsEmpty:
@@ -436,8 +431,103 @@ export const MACHINE_TAB_WORDS = {
   eventsNote: 'The newest 50 times of the last 30 days, and what was done on this machine:',
   uptimeSeeAll: 'See every time it took no jobs',
   eventsCaption: (name: string) => `Events on ${name}`,
-  diskSpaceTitle: 'Disk setting',
-  wslTitle: 'WSL memory cap',
+} as const;
+
+/**
+ * LOOK413 (owner D768 to D771): the words of the simplified machine page: one slider for the share of the PC, one pause control,
+ * the disk as one row, what crsp found as read-only text, and the few settings crsp works out itself under Advanced. They go in
+ * content.md, "Machine page, one share and no Save (LOOK413)".
+ */
+export const MACHINE_ONE_WORDS = {
+  menuLabel: 'Actions',
+  restart: 'Restart the agent',
+  remove: 'Remove from pool',
+  // The share (D768)
+  shareTitle: 'Share of this PC for CI',
+  shareLabel: 'Share of this PC for CI',
+  shareHelp: 'crsp works out the CPUs, the memory and the jobs at once from this share and the sizes of your jobs.',
+  shareValue: (n: number) => `${n}%`,
+  jobsPhrase: (parts: readonly { n: number; os: string }[]) => {
+    const list = parts.filter((p) => p.n > 0).map((p) => `${p.n} ${p.os}`);
+    const last = parts.filter((p) => p.n > 0).pop()?.n ?? 0;
+    return `${list.join(' and ')} ${last === 1 ? 'job' : 'jobs'}`;
+  },
+  shareLine: (jobs: string, cpus: number, totalCpus: number, gb: number, totalGb: number) =>
+    `About ${jobs} at once · ${cpus} of ${totalCpus} CPUs · ${gb} of ${totalGb} GB`,
+  shareByHand: 'The CPUs or the memory were set by hand under Advanced.',
+  wslLine: (cap: number, running: number) =>
+    running > 0
+      ? `WSL memory cap set to ${cap} GB; WSL restarts when the ${running} running Linux ${running === 1 ? 'job ends' : 'jobs end'}`
+      : `WSL memory cap set to ${cap} GB; WSL restarted, no Linux job was running`,
+  savedShare: (n: number) => `Share of this PC: ${n}%`,
+  // When it takes jobs (D771)
+  workTitle: 'When it takes jobs',
+  workLabel: 'This machine',
+  take: 'Take jobs',
+  pause: 'Pause until…',
+  battery: 'Pause on battery',
+  takeHelp: 'Takes jobs at any time, on battery too.',
+  pauseHelp: 'Takes no new job. The jobs that run finish.',
+  batteryHelp: 'Takes jobs, and none while it runs on battery.',
+  untilLabel: 'Pause until',
+  untilHour: 'In 1 hour',
+  untilResume: 'I resume it',
+  savedTake: 'Take jobs',
+  savedBattery: 'Pause on battery',
+  savedPauseHour: 'Paused for 1 hour',
+  savedPauseResume: 'Paused until you resume',
+  // The disk (D771)
+  diskTitle: 'Disk',
+  diskAuto: 'crsp cleans old images and caches by itself when free space is low.',
+  diskFree: (free: string, pct: string, total: string) => `${free} free of ${total} (${pct})`,
+  diskFull: (days: number) =>
+    `This disk is full in about ${days} days and cleaning cannot free enough. Add disk space or remove files you no longer need.`,
+  diskUnknown: 'Not reported yet',
+  // Found on this machine (read only)
+  foundTitle: 'Found on this machine',
+  foundWsl: 'WSL 2',
+  foundDocker: 'Docker',
+  foundPodman: 'Podman',
+  foundNerdctl: 'nerdctl',
+  foundTart: 'Tart',
+  foundHyperV: 'Hyper-V',
+  foundWindows: 'Windows jobs',
+  foundMac: 'macOS jobs',
+  foundLinux: 'Linux jobs',
+  version: (v: string) => `Version ${v}`,
+  notInstalled: 'Not installed',
+  installedUnused: (v: string | undefined) => `${v ? `Version ${v}, ` : ''}installed, not used`,
+  hypervOff: 'Hyper-V off · crsp turns it on when Windows VM jobs start (one restart)',
+  hypervOn: (v: string | undefined) => `${v ? `Version ${v}, ` : ''}on · crsp uses it when Windows VM jobs start`,
+  windowsOnMachine: 'Run on persistent runners on this machine, cleaned between jobs',
+  macOnMachine: 'Run on persistent runners on this machine, cleaned between jobs',
+  linuxOnMachine: 'Run on a persistent Linux runner on this machine (no container engine here)',
+  linuxContainers: (engine: string) => `Run in a fresh ${engine} container for each job`,
+  // Advanced (D768, D771)
+  advTitle: 'Advanced',
+  advSummary: 'Override what crsp works out, and the few settings that rarely change',
+  advIntro: 'crsp works these out. Change one only when it is wrong for this machine.',
+  advColSetting: 'Setting',
+  advColNow: 'Now',
+  advColChange: 'Change',
+  advChange: 'Change',
+  automatic: 'Automatic',
+  advCpus: 'CPUs for jobs',
+  advMemory: 'Memory for jobs',
+  advDrain: 'Time to finish running jobs',
+  advHook: 'Wait for the job-started hook',
+  advCap: 'CPU cap while someone uses the PC',
+  advFloor: 'Free disk to keep',
+  advCapNone: 'Not supported on macOS yet',
+  advFloorOff: 'Off in config.toml on this machine',
+  advCpusNow: (n: number, total: number, hand: boolean) => `${n} of ${total}${hand ? ' (by hand)' : ''}`,
+  advMemoryNow: (n: number, total: number, hand: boolean) => `${n} of ${total} GB${hand ? ' (by hand)' : ''}`,
+  min: (n: number) => `${n} min`,
+  pct: (n: number) => `${n}%`,
+  gb: (n: number) => `${n} GB`,
+  followShare: 'Automatic (follow the share)',
+  savedAdv: (what: string, now: string) => `${what}: ${now}`,
+  undoneAdv: 'Put back',
 } as const;
 
 /**
@@ -499,7 +589,7 @@ export const KEPT_WORDS = {
   tooBig: (name: string, size: string, budget: string) =>
     `Largest job ${size} is above the whole CI budget of ${name} (${budget}), so no runner was made. Pick a smaller largest job on its Runners tab.`,
   sizeAboveBudget: (name: string, size: string, budget: string) =>
-    `${name}: largest job ${size} is above the whole CI budget (${budget}). Choose a smaller largest job, or raise the budget on the Budget tab.`,
+    `${name}: largest job ${size} is above the whole CI budget (${budget}). Choose a smaller largest job, or raise the share of the PC for CI on the machine's Overview.`,
   atOnceNote: (os: string, n: number) => `${os} jobs run up to ${n} at once on this machine, whatever the number of runners.`,
   noneMade: (name: string) => `No persistent runner was made on ${name}. Add them on its Runners tab.`,
   // Links that used to open Add runners (D715)

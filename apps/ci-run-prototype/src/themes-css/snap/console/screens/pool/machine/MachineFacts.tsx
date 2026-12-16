@@ -301,7 +301,7 @@ export function MachineFacts({ m, health }: { m: Machine; health: Health | undef
 /**
  * The names of the short list of the Setup machine page (LOOK334): what the machine is, not what it does now. LOOK372:
  * no "Runners live as" (the Jobs on this machine pane says how each system runs), and CPUs and Memory in the same units
- * as the CI budget (D646).
+ * as the CI budget (D646). LOOK413 (D771): no Docker or WSL line either: the Found on this machine pane says them, read only.
  */
 const SHORT_FACTS = [
   'Status',
@@ -312,8 +312,6 @@ const SHORT_FACTS = [
   'Agent',
   'Controller',
   'Runner app',
-  'Docker',
-  'WSL',
   'Power',
   'Sleep',
 ] as const;
@@ -322,7 +320,7 @@ const SHORT_FACTS = [
 /** LOOK395: the short facts in three groups (Hardware, Software, Power); `Status` is the Now cluster's. */
 const FACT_GROUPS = [
   { title: MODEL_WORDS.factsHardware, names: ['System', 'Hardware', 'CPUs', 'Memory'] },
-  { title: MODEL_WORDS.factsSoftware, names: ['Agent', 'Controller', 'Runner app', 'Docker', 'WSL'] },
+  { title: MODEL_WORDS.factsSoftware, names: ['Agent', 'Controller', 'Runner app'] },
   { title: MODEL_WORDS.factsPower, names: ['Power', 'Sleep'] },
 ] as const;
 

@@ -1,59 +1,52 @@
 // CRSP735, LOOK334 (owner D560-D563): Setup > Machines > one machine, no More section and no folded pane.
-// LOOK385 (owner D680) replaces the one-page rule for this page: it has seven tabs, Overview, Runners, Settings,
-// Disks, Events and Actions (LOOK388, owner D688 "issues should be a tab" and owner 15 Dec: "machine actions should be a tab too"), because one column mixed what is information, what sets up the machine and what sets up its runners.
-//   Overview: the short facts, the jobs on this machine, the uptime (read only), and one line when there are issues.
-//   Issues:   the Machines page's Issues set narrowed to this machine (the tab label has the count and the problem mark).
+// LOOK413 (owner D768 to D771) simplifies it: three tabs, Overview, Runners and Events, and nothing to Save.
+//   Overview: the state and the runners line, how much of the CI budget is in use now, ONE slider for the share of this PC (the CPUs, the
+//             memory and the jobs at once follow from it), ONE pause control, the jobs it runs, the disks as one row each, what crsp found on
+//             the machine (read only), the short facts, the uptime, and Advanced (the few settings crsp works out itself, with a row menu).
+//             One line "1 issue · Open in Doctor" when there are issues.
 //   Runners:  the persistent runners with Add runners, or why there are none.
-//   Settings: when it works and the CI budget, with the tab's Save bar.   Disks: the disks and the disk fields, with their own Save bar.
-//   Events:   what was recorded for the machine.   Actions: Pause, Restart the crsp service, Remove from the pool.
-// Only the head stays above the tabs on every tab. The tab is in the address (`?tab=`, Overview when it is
-// missing), so a link opens a tab. The field state lives in the machine body, so switching a tab loses nothing. LOOK368:
-// "Jobs on this machine" follows the facts; the runners list is for a machine that keeps runners.
+//   Events:   what was recorded for the machine, among it every change made on this page and what crsp did by itself.
+// The machine's actions (Restart the agent, Remove from the pool) are one menu on the title row. Every change saves at once and says
+// "Saved · Undo" (D770). The tab is in the address (`?tab=`, Overview when it is missing); the old tab names (budget, settings, disks,
+// actions, issues) land on the place that took over (`OLD_MACHINE_TABS`).
 import { Tabs, Text, TextLink } from '@snap/ui';
-import type { ReactNode } from 'react';
-import { useLocation, useParams, useSearchParams } from 'react-router-dom';
+import { useState, type ReactNode } from 'react';
+import { Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { MachineDetail, type MachineParts } from '../../../machines/Machines';
-import { useSession } from '../../../../auth/session';
-import { issuesLabel } from '../../common/pageTabs';
-import { MachineIssues, useMachineIssues } from './MachineIssues';
-import { MachineDisks, MachineShortFacts, useMachineOwn } from '../../common/machinePanes';
 import { usePageCrumbs } from '../../common/crumbs';
 import { MACHINES_PATH, REPOSITORIES_PATH } from '../../common/links';
-import { MACHINE_TABS, machineTabPath, type MachineTab } from '../../common/paths';
+import { MACHINE_TABS, OLD_MACHINE_TABS, machineSpotPath, type MachineTab } from '../../common/paths';
 import { MachineHead } from '../../../pool/machine/MachineHead';
-import { BudgetNowPane, MachineJobsPane, MachineNowPane } from '../../../runnermodel/MachineJobsPane';
-import { mergeDrives } from '../../../pool/machine/machineView';
+import { BudgetNowPane, MachineJobsPane, MachineNowPane, useJobsModel } from '../../../runnermodel/MachineJobsPane';
 import { machineStateOf } from '../../../pool/machine/MachineFacts';
-import { MODEL_WORDS } from '../../../runnermodel/words';
-import { formatSize } from '@snap/ui';
-import { MACHINE_TAB_WORDS as W } from '../../../runnermodel/words';
+import { MODEL_WORDS, MACHINE_TAB_WORDS as W } from '../../../runnermodel/words';
+import { MachineShortFacts, useMachineOwn } from '../../common/machinePanes';
+import { useMachineIssues } from './MachineIssues';
 import { MachineEvents } from './MachineEvents';
+import { MachineShare } from './MachineShare';
+import { MachineWork } from './MachineWork';
+import { MachineDiskRow } from './MachineDiskRow';
+import { MachineFound } from './MachineFound';
+import { MachineAdvanced } from './MachineAdvanced';
+import { MachineMenu } from './MachineMenu';
 
 const TAB_LABEL: Record<MachineTab, string> = {
   overview: W.overview,
-  issues: W.issues,
   runners: W.runners,
-  budget: W.budget,
-  settings: W.settings,
-  disks: W.disks,
   events: W.events,
-  actions: W.actions,
 };
-
-/** The tab the address names; a link to a field of the settings (`#gate-max-wait`) opens Settings. */
-function useMachineTab(): MachineTab {
-  const [query] = useSearchParams();
-  const { hash } = useLocation();
-  const asked = MACHINE_TABS.find((t) => t === query.get('tab'));
-  return asked ?? (hash === '#gate-max-wait' ? 'budget' : 'overview');
-}
 
 export function MachinePage() {
   const { id = '' } = useParams();
+  const [query] = useSearchParams();
+  // An old link (`?tab=budget`) lands on the place that took over.
+  const old = OLD_MACHINE_TABS[query.get('tab') ?? ''];
+  if (old?.to) return <Navigate to={old.to} replace />;
+  if (old) return <Navigate to={old.spot ? machineSpotPath(id, old.spot) : `${MACHINES_PATH}/${id}`} replace />;
   return (
     <MachineDetail
       compose={(p) => (
-        <MachineTrail id={id} name={p.m.name}>
+        <MachineTrail name={p.m.name}>
           <MachineTabs id={id} p={p} />
         </MachineTrail>
       )}
@@ -62,19 +55,20 @@ export function MachinePage() {
 }
 
 function MachineTabs({ id, p }: { id: string; p: MachineParts }) {
-  const tab = useMachineTab();
-  const [, setQuery] = useSearchParams();
-  // LOOK388 (owner D688): the issues of this machine are the Machines page's Issues set narrowed to it, and the tab label is
-  // the label of every Issues tab (the word, the count when there is one, the problem mark).
+  const [query, setQuery] = useSearchParams();
+  const tab: MachineTab = MACHINE_TABS.find((t) => t === query.get('tab')) ?? 'overview';
+  // The jobs model is read again after a save that moves it (the share), so every pane that shows it follows.
+  const [rev, setRev] = useState(0);
+  const model = useJobsModel(id, rev);
+  const modelNow = model.result.state === 'ready' ? model.result.data : undefined;
+  const changed = () => {
+    setRev((n) => n + 1);
+    p.reload();
+  };
   const { own, h } = useMachineOwn(p.m);
-  const drives = mergeDrives(h?.volumes ?? []).filter((d) => d.free !== undefined);
-  const tightest = [...drives].sort((a, b) => (a.free ?? 0) - (b.free ?? 0))[0];
   const keptRunners = own.filter((r) => r.isolation === 'persistent' || r.keeps_state);
   const nowLines = {
     state: machineStateOf(p.m),
-    disk: tightest
-      ? MODEL_WORDS.nowDiskLine(formatSize(tightest.free ?? 0), tightest.days !== undefined ? String(Math.round(tightest.days)) : undefined)
-      : MODEL_WORDS.nowDiskUnknown,
     runners:
       keptRunners.length > 0
         ? MODEL_WORDS.nowRunnersLine(keptRunners.length, keptRunners.filter((r) => r.state === 'busy').length)
@@ -85,17 +79,12 @@ function MachineTabs({ id, p }: { id: string; p: MachineParts }) {
     own.map((r) => r.name),
   );
   const issues = found.issues;
-  const admin = useSession().can('admin');
   return (
     <>
-      <MachineHead m={p.m} switcher={false} />
+      <MachineHead m={p.m} switcher={false} action={<MachineMenu m={p.m} />} />
       <Tabs
         label={W.label}
-        tabs={MACHINE_TABS.map((t) =>
-          t === 'issues'
-            ? { id: t, label: issuesLabel(issues.count), tone: issues.count > 0 ? ('problem' as const) : undefined }
-            : { id: t, label: TAB_LABEL[t] },
-        )}
+        tabs={MACHINE_TABS.map((t) => ({ id: t, label: TAB_LABEL[t] }))}
         current={tab}
         onChange={(next) =>
           setQuery(
@@ -115,67 +104,29 @@ function MachineTabs({ id, p }: { id: string; p: MachineParts }) {
           {p.recovery}
           {issues.count > 0 ? (
             <Text>
-              <TextLink to={machineTabPath(p.m.id, 'issues')}>{W.issuesLine(issues.count)}</TextLink>
+              <TextLink to="/doctor">{W.issueLink(issues.count)}</TextLink>
             </Text>
           ) : null}
           <MachineNowPane machineId={id} lines={nowLines} />
-          <MachineJobsPane machineId={id} />
+          <BudgetNowPane machineId={id} rev={rev} />
+          <MachineShare m={p.m} model={modelNow} onChanged={changed} />
+          <MachineWork m={p.m} onChanged={changed} />
+          <MachineJobsPane machineId={id} rev={rev} />
+          <MachineDiskRow health={h} os={p.m.os} />
+          <MachineFound m={p.m} />
           <MachineShortFacts m={p.m} />
           {p.uptime}
+          <MachineAdvanced m={p.m} model={modelNow} onChanged={changed} />
         </>
-      ) : null}
-      {tab === 'issues' ? (
-        <MachineIssues
-          issues={issues}
-          admin={admin}
-          reload={() => {
-            found.reload();
-            p.reload();
-          }}
-          emptyText={W.issuesEmpty(p.m.name)}
-        />
       ) : null}
       {/* LOOK393 (D712): runners are made here: the list, Change size and Remove on a row, the Add form; Linux: a line, no form. */}
       {tab === 'runners' ? p.runners : null}
-      {/* LOOK395 (D723): the Budget tab: the live use first, then the fields, saved with the Save bar. */}
-      {tab === 'budget' ? (
-        <>
-          <BudgetNowPane machineId={id} />
-          {p.budget}
-          {p.status}
-          {p.edit}
-        </>
-      ) : null}
-      {tab === 'settings' ? (
-        <>
-          {p.settings}
-          {p.status}
-          {p.edit}
-        </>
-      ) : null}
-      {tab === 'disks' ? (
-        <>
-          <MachineDisks m={p.m} />
-          {p.disks}
-          {p.diskStatus}
-          {p.editDisks}
-        </>
-      ) : null}
       {tab === 'events' ? <MachineEvents machineId={p.m.id} name={p.m.name} /> : null}
-      {tab === 'actions' ? p.actions : null}
-      {p.dialogs}
     </>
   );
 }
 
-function MachineTrail({
-  name,
-  children,
-}: {
-  id: string;
-  name: string;
-  children: ReactNode;
-}) {
+function MachineTrail({ name, children }: { name: string; children: ReactNode }) {
   usePageCrumbs([
     { label: 'Setup', to: REPOSITORIES_PATH },
     { label: 'Machines', to: MACHINES_PATH },
@@ -183,3 +134,4 @@ function MachineTrail({
   ]);
   return <>{children}</>;
 }
+

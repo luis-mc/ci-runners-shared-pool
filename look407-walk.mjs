@@ -65,11 +65,10 @@ t = await main();
 ok(!/Run on GitHub-hosted runners|Monthly cap of hosted minutes|Hosted label for/.test(t), 'repo Policy: no fallback, cap or labels');
 ok(/Open Where jobs run/.test(t), 'repo Policy points to Where jobs run');
 await p.screenshot({ path: 'look407-repo.png', fullPage: true });
-// 6. Machine page says How jobs run
+// 6. Machine page: LOOK413 (D771) no Settings tab; the old How jobs run boxes are the read-only Found on this machine facts
 await p.goto('http://127.0.0.1:5291/pool/machines/gameroompc?layout=terminal&scheme=tokyo-night&crt=off', { waitUntil: 'networkidle' }); await p.waitForTimeout(1500);
-await p.getByRole('tab', { name: 'Settings', exact: true }).first().click(); await p.waitForTimeout(1000);
 t = await main();
-ok(/How jobs run/.test(t) && !/Where jobs run/.test(t), 'machine page: How jobs run');
+ok(/Found on this machine/.test(t) && !/How jobs run/.test(t) && !/Where jobs run/.test(t), 'machine page: Found on this machine (read only), no How jobs run boxes');
 // 7. Settings row and old addresses
 await p.goto('http://127.0.0.1:5291/settings?layout=terminal&scheme=tokyo-night&crt=off', { waitUntil: 'networkidle' }); await p.waitForTimeout(1200);
 await p.getByRole('tab', { name: /^Network and jobs/ }).click(); await p.waitForTimeout(800);

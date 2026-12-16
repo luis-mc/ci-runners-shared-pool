@@ -141,3 +141,5 @@ export * from './components/RowDetail';
 export * from './components/MoreSection';
 export * from './components/DocsLayout';
 export * from './components/CardLines';
+export * from './components/Slider';
+export * from './components/SavedUndo';

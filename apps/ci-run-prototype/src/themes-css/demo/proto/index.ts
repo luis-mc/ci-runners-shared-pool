@@ -17,6 +17,7 @@ import { installUptime } from './uptime';
 import { installProfiles } from './profiles';
 import { installRunnerPlans } from './runnerPlans';
 import { installRunnerOps } from './runnerOps';
+import { installMachinePrefs } from './machinePrefs';
 
 export { ProtoClockBridge } from './bridge';
 
@@ -35,6 +36,7 @@ export function installProtoApi(mock: Mock): void {
   installJoin(mock);
   installRunnerPlans(mock);
   installRunnerOps(mock);
+  installMachinePrefs(mock);
   installUptime(mock);
   installProfiles(mock);
   // LOOK388: last, so `/api/v1/jobs/stats` is not read as the job "stats" of `/api/v1/jobs/:id` (the last handler added wins).

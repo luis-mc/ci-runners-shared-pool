@@ -361,6 +361,23 @@ export interface AuditEntry {
 }
 
 const INITIAL_AUDIT: readonly AuditEntry[] = [
+  // LOOK413 (D769, D771): what crsp does by itself on GameRoomPC shows in its Events, not in a field of the page.
+  {
+    id: 'evt_9a35',
+    at: 'Today 07:12:30',
+    who: 'crsp',
+    kind: 'machine',
+    text: 'crsp set the WSL memory cap on GameRoomPC to 37 GB (.wslconfig saved with a backup). WSL restarts when no Linux job runs.',
+    code: 'wsl.cap machine=gameroompc cap=37GB actor=system evt=evt_9a35',
+  },
+  {
+    id: 'evt_9a34',
+    at: 'Today 07:10:08',
+    who: 'crsp',
+    kind: 'machine',
+    text: 'Cleaned 14 GB of old images on GameRoomPC, because free space was low.',
+    code: 'disk.cleanup machine=gameroompc freed=14GB reason=low_disk actor=system evt=evt_9a34',
+  },
   {
     id: 'evt_9a31',
     at: 'Today 08:02:10',

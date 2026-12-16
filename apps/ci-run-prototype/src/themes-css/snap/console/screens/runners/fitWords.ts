@@ -32,4 +32,4 @@ export const aboveBudgetText = (
   size: string,
   budget: { cpus: number; memory_gib: number },
 ) =>
-  `${machine}: largest job ${size} is above the whole CI budget (${num(budget.cpus)} ${plural(budget.cpus, 'CPU', 'CPUs')}, ${num(budget.memory_gib)} GB). Choose a smaller largest job, or raise the budget on the Budget tab.`;
+  `${machine}: largest job ${size} is above the whole CI budget (${num(budget.cpus)} ${plural(budget.cpus, 'CPU', 'CPUs')}, ${num(budget.memory_gib)} GB). Choose a smaller largest job, or raise the share of the PC for CI on the machine's Overview.`;

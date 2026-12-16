@@ -75,11 +75,26 @@ export const jobPath = (id: number): string => `${JOBS_LIVE}/${id}`;
 export const checksPath = (sha: string, repo?: string): string =>
   withQuery(`${RUNS_LIVE}/checks/${sha}`, { repository: repo });
 export const machinePath = (id: string): string => `${MACHINES_PATH}/${id}`;
-/** LOOK385 (D680): the tabs of one machine page; the tab is in the address (`?tab=`), Overview when it is missing. */
-export const MACHINE_TABS = ['overview', 'runners', 'budget', 'settings', 'disks', 'events', 'actions', 'issues'] as const;
+/** LOOK385 (D680), LOOK413 (D771): the tabs of one machine page; the tab is in the address (`?tab=`), Overview when it is missing. */
+export const MACHINE_TABS = ['overview', 'runners', 'events'] as const;
 export type MachineTab = (typeof MACHINE_TABS)[number];
 export const machineTabPath = (id: string, tab: MachineTab): string =>
   tab === 'overview' ? machinePath(id) : `${machinePath(id)}?tab=${tab}`;
+/** The places of the Overview a person can be sent to (a link opens the page at that pane). */
+export type MachineSpot = 'share' | 'when' | 'disk' | 'advanced';
+export const machineSpotPath = (id: string, spot: MachineSpot): string => `${machinePath(id)}#${spot}`;
+/**
+ * LOOK413 (D771): the tabs the machine page had before (Budget, Settings, Disks, Actions, Issues). An old link or `?tab=` value lands on
+ * the place that took over: Budget and Settings are the share and the pause control of the Overview, Disks is its disk row, Actions
+ * is the menu on the title row, and Issues is Doctor.
+ */
+export const OLD_MACHINE_TABS: Record<string, { spot?: MachineSpot; to?: string }> = {
+  budget: { spot: 'share' },
+  settings: { spot: 'when' },
+  disks: { spot: 'disk' },
+  actions: {},
+  issues: { to: '/doctor' },
+};
 export const machineRestartPath = (id: string): string =>
   `${MACHINES_PATH}/${id}/restart`;
 export const machineReadyPath = (id: string): string => `${MACHINES_PATH}/${id}/ready`;

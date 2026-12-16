@@ -1376,3 +1376,31 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Guard:** `packages/ui/src/components/GroupedTable.test.tsx` and the browser check at 360, 393 and 1300 px (no sideways scroll, no overlapping cells, one link a row).
 
 - **Row menu (LOOK411, `RowMenu`):** one button at the end of a table row that opens a short list of choices for that row (Change size: Automatic, Light, Normal, Heavy). The page passes `label`, `name` (the row), `items` (`value`, `label`, `current`) and `onPick`. The choice in force reads "(now)" and pressing it changes nothing. A press outside or Escape closes it (the shared popover dismiss). Use it for a rare per-row choice; a common action is a row button.
+
+## 112. Slider
+
+- **Status:** proposed (LOOK413, owner D768), built in `snap/ui`; the owner approves this entry.
+- **Used for:** one number the person chooses on a line from a minimum to a maximum, such as the share of a PC for CI. The value is shown as words next to the label and the result of the choice is read only under it.
+- **When not:** an exact count (a row menu, shown in the Advanced table of the machine page); a choice from a few named options (Choice field).
+- **Anatomy:** label, help line, a native range input, the live value at the end of the label line, a reason line when it cannot be moved.
+- **Looks:** full width; accent colour from `--ds-color-accent`; no new token. Classes `ds-slider__input`, `ds-slider__value`.
+- **States:** moving updates the value at once (`onChange`); letting go saves (`onCommit`); disabled shows the reason (UX-38).
+- **Keyboard and screen reader:** the arrow keys move one step, Home and End the ends; the value is the input's text value.
+- **Narrow screens:** full width at 360 and 393 px.
+- **Props:** `label`, `help`, `value`, `min`, `max`, `step`, `valueText`, `onChange`, `onCommit`, `disabledReason`.
+- **Source:** `snap/ui/components/Slider.tsx`, `snap/ui/components.css` (`.ds-slider__input`).
+- **Rules:** CORE-1, CORE-3, UX-16, UX-38.
+
+## 113. Saved and Undo
+
+- **Status:** proposed (LOOK413, owner D770), built in `snap/ui`; the owner approves this entry.
+- **Used for:** a change that saves at once: a line "Saved · {what}" with an Undo button for a few seconds, then "Undone · {what}" after Undo. It replaces a Save and Cancel bar.
+- **When not:** a change that needs a question first (the question card); a long form (the edit bar).
+- **Anatomy:** a done message with the words and one Undo button.
+- **Looks:** the done message of the Message part; no new token.
+- **States:** shown, undoing (button busy), undone; hides itself after the saved time plus two seconds.
+- **Keyboard and screen reader:** a polite live region; Undo is a button.
+- **Narrow screens:** wraps; no sideways scroll.
+- **Props:** `token`, `what`, `onUndo`, `undoing`, `undone`.
+- **Source:** `snap/ui/components/SavedUndo.tsx`.
+- **Rules:** CORE-2, CORE-4, UX-16.
