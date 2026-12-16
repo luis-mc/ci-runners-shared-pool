@@ -1,13 +1,13 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 12:16 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 12:18 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**2**</sub> | <sub>**185**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**17**</sub> |
+| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**185**</sub> | <sub>**1**</sub> | <sub>**1**</sub> | <sub>**17**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
-## Releases in flight (1)
+## Releases in flight (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -24,6 +24,12 @@ gantt
   R169 merge :r169p3, 2026-12-16T13:25, 2026-12-16T13:30
   R169 install :r169p4, 2026-12-16T13:30, 2026-12-16T13:50
   R169 Live :milestone, r169m, 2026-12-16T13:50, 0m
+  section RELEASE-170
+  R170 agents :active, r170p0, 2026-12-16T12:14, 2026-12-16T13:45
+  R170 ci :r170p1, 2026-12-16T13:50, 2026-12-16T14:25
+  R170 merge :r170p2, 2026-12-16T14:25, 2026-12-16T14:30
+  R170 install :r170p3, 2026-12-16T14:30, 2026-12-16T14:50
+  R170 Live :milestone, r170m, 2026-12-16T14:50, 0m
 ```
 
 ### RELEASE-169 — Console: plain choice part (no per-option border or tint)
@@ -35,7 +41,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~13:50**</sub> | <sub>own run (not opened yet)</sub> | <sub>radio-edge fix (cloud ~30 min), rejoin, CI ~35 min, tag+install</sub> |
 
-**RELEASE-169 CI as of 12:16 UTC** · CI 3 workflows: 1 failed, 2 passed
+**RELEASE-169 CI as of 12:18 UTC** · CI 3 workflows: 1 failed, 2 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -57,15 +63,34 @@ gantt
 
 </details>
 
+### RELEASE-170 — Stuck runner heals: Clean up now succeeds on an idle machine; no 65-min job cut
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~14:50**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud fix ~90 min, then release CI ~35 min, tag+install</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Agents</sub> | <sub>12:14</sub> | <sub>13:45</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>13:50</sub> | <sub>14:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>14:25</sub> | <sub>14:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>14:30</sub> | <sub>14:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+
 </details>
 
-## Running outside a release (1)
+</details>
+
+## Running outside a release (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
+| <sub>`LOOK400`</sub> | <sub>Prototype: Settings home as tabs of related groups</sub> | <sub>16 Dec ~13:20</sub> | <sub>local agent from 12:25: tabs on 3 files + walk ~55 min</sub> |
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>16 Dec ~13:00</sub> | <sub>OPS122 diagnosis ~10:20, fix + fresh comics run ~2.5 h</sub> |
 
 </details>
@@ -81,15 +106,13 @@ gantt
 
 </details>
 
-## To do (3)
+## To do (1)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`LOOK400`</sub> | <sub>Prototype: Settings home as tabs of related groups</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`OPS123`</sub> | <sub>Stuck runner heals: Clean up now succeeds on an idle machine; no 65-min job cut</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS124`</sub> | <sub>Doctor's Actions-permission fix leads to the right GitHub page</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
