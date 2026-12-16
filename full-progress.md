@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 10:33 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 10:43 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -20,7 +20,7 @@ gantt
   section RELEASE-169
   R169 ci :done, r169p0, 2026-12-16T09:38, 2026-12-16T10:15
   R169 merge :done, r169p1, 2026-12-16T10:15, 2026-12-16T10:20
-  R169 install :active, r169p2, 2026-12-16T10:20, 2026-12-16T10:40
+  R169 install :done, r169p2, 2026-12-16T10:20, 2026-12-16T10:40
   R169 Live :milestone, r169m, 2026-12-16T10:40, 0m
 ```
 
@@ -33,7 +33,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~10:40**</sub> | <sub>own run (not opened yet)</sub> | <sub>PR #1051 full CI ~35 min from 09:38, then tag + install ~20 min</sub> |
 
-**RELEASE-169 CI as of 10:33 UTC** · CI 3 workflows: 1 failed, 2 passed
+**RELEASE-169 CI as of 10:43 UTC** · CI 3 workflows: 1 failed, 2 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -45,7 +45,7 @@ gantt
 |:--|:-:|:-:|:--|
 | <sub>Ci</sub> | <sub>09:38</sub> | <sub>10:15</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>10:15</sub> | <sub>10:20</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>10:20</sub> | <sub>10:40</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>10:20</sub> | <sub>10:40</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
