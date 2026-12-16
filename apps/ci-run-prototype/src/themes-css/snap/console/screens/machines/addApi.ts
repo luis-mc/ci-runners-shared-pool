@@ -62,8 +62,8 @@ export interface SetupItem {
   /** The version, once known. */
   version?: string;
   steps?: SetupStep[];
-  /** A failed item: which step, and the reason in plain words. */
-  failure?: { step: string; reason: string };
+  /** A failed item: which step, and the reason in plain words. `setting` is a setting to change outside crsp (Proxmox): the button then says Check again. */
+  failure?: { step: string; reason: string; setting?: boolean };
 }
 
 export interface MachineSetup {
@@ -123,7 +123,7 @@ export const joinLinkRead = (c: ApiClient, id: string) =>
   unwrap<JoinLink>(loose(c).GET(`/api/v1/join-links/${id}`));
 export const joinPageRead = (c: ApiClient, code: string) =>
   unwrap<JoinPage>(loose(c).GET(`/api/v1/join-pages/${code}`));
-export const setupMake = (c: ApiClient, body: { name: string; os: OsName; containers?: boolean; install_docker?: boolean }) =>
+export const setupMake = (c: ApiClient, body: { name: string; os: OsName; containers?: boolean; install_docker?: boolean; proxmox?: 'container' | 'vm' }) =>
   unwrap<MachineSetup>(loose(c).POST('/api/v1/machine-setups', { body }));
 export const setupRead = (c: ApiClient, id: string) =>
   unwrap<MachineSetup>(loose(c).GET(`/api/v1/machine-setups/${id}`));

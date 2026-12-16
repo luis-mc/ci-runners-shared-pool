@@ -7,7 +7,10 @@ import type { ApiClient } from '@snap/contract';
 import { unwrap } from '../../api/api';
 
 /** How a found machine can join: SSH is open, Windows remote access is open, or neither (install by command or installer). */
-export type FoundJoin = 'ssh' | 'windows-remote' | 'none';
+export type FoundJoin = 'ssh' | 'windows-remote' | 'none' | 'this-pc' | 'cloud';
+
+/** LOOK417 (D801): a Proxmox host, or a guest on one (a container or a virtual machine), as the scan sees it (port 8006, the guest MAC prefix BC:24:11). */
+export type ProxmoxKind = 'host' | 'container' | 'vm';
 
 export interface FoundMachine {
   id: string;
@@ -21,6 +24,8 @@ export interface FoundMachine {
   machine_id?: string;
   /** LOOK390 (D697): the SSH host key as it was found, in short form; the sign-in compares it. */
   ssh_print?: string;
+  /** LOOK417 (D801): set when the machine is a Proxmox host or a container or VM on one. */
+  proxmox?: ProxmoxKind;
 }
 
 export interface NetworkScanSetting {

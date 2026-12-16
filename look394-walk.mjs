@@ -27,21 +27,21 @@ await tab(/^Runners/); await p.waitForTimeout(800); t = await txt(3000); console
 await click(p.getByRole('row').filter({ hasText: /native/ }).first().getByRole('button', { name: 'Change largest job' }));
 t = await txt(4000); console.log('CHANGE:', t.slice(900, 2200)); await shot('c-change-largest');
 ok(/Largest job/.test(t), 'Change size says Largest job');
-await click(p.getByRole('region', { name: /Change the largest job of/ }).getByRole('radio', { name: /^Large/ })); await p.waitForTimeout(600);
-t = await txt(5000); ok(/above the whole CI budget/.test(t), 'Large is refused with why (above the 5 CPU budget)'); await shot('c-change-refused');
+// LOOK417 (repair): the refusal is shown before the click. Large is disabled with "Above the CI budget (n CPUs, n GB)" (it was a click that then said "above the whole CI budget"); the one rule is unchanged: a Largest job above the whole budget is never made.
+{ const large = p.getByRole('region', { name: /Change the largest job of/ }).getByRole('radio', { name: /^Large/ });
+  ok(await large.isDisabled(), 'Large is disabled (above the 5 CPU budget)');
+  t = await txt(5000); ok(/Above the CI budget \(5 CPUs/.test(t), 'Large says why: Above the CI budget (5 CPUs, ...)'); await shot('c-change-refused'); }
 await click(p.getByRole('region', { name: /Change the largest job of/ }).getByRole('radio', { name: /^Small/ })); await click(p.getByRole('button', { name: 'Save', exact: true })); await p.waitForTimeout(1200); await shot('c-saved');
 // Add runners form, Large above the budget
 t = await txt(5000); console.log('ADD FORM:', t.slice(-900));
-// (d) Add a machine Review
+// (d) LOOK417 (D780, D781; was: Review says Largest job, no room line): Add a machine has no Review step and no Largest job; crsp places and sizes the runners.
 await goSetup('Machines');
 await click(p.getByText(/Add a machine/).first());
-await p.getByRole('radio', { name: /Local machine/ }).check({ force: true });
-await click(p.getByRole('button', { name: /^Next/ }));
 const allow = p.getByRole('button', { name: 'Allow scanning' }); if (await allow.count()) await allow.click();
-await p.waitForTimeout(8500);
-await click(p.getByRole('row', { name: /OFFICE-PC/ }).getByRole('button', { name: /^Pick/ })); await click(p.getByRole('button', { name: /^Next/ })); await click(p.getByRole('button', { name: /^Next/ }));
-t = await txt(2600); console.log('REVIEW:', t.slice(400, 1500)); await shot('d-review');
-ok(/Largest job/.test(t) && !/Room for/.test(t), 'Review says Largest job, no room line');
+await p.getByRole('row', { name: /OFFICE-PC/ }).getByRole('button', { name: /^Pick/ }).waitFor({ timeout: 20000 });
+await click(p.getByRole('row', { name: /OFFICE-PC/ }).getByRole('button', { name: /^Pick/ }));
+t = await txt(2600); console.log('SIGN-IN FACTS:', t.slice(400, 1500)); await shot('d-review');
+ok(!/Largest job/.test(t) && !/Room for/.test(t) && !/Persistent runners/.test(t), 'D780/D781: the step after Pick has no Largest job, no room line and no runner count');
 // (e) fleet list
 await goSetup('Runners'); await p.waitForTimeout(1000); t = await txt(3500); console.log('FLEET:', t.slice(0, 900)); await shot('e-fleet');
 ok(/Largest job/.test(t), 'fleet column Largest job');

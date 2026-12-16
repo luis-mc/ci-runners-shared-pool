@@ -3724,3 +3724,17 @@ The Overview of one machine in Setup (owner D768 to D771; prototype). One source
 | Advanced (fold) | Advanced · "Override what crsp works out, and the few settings that rarely change" · "crsp works these out. Change one only when it is wrong for this machine." · columns Setting · Now · Change · rows CPUs for jobs, Memory for jobs, Time to finish running jobs, Wait for the job-started hook, CPU cap while someone uses the PC, Free disk to keep · row menu Change with "Follow the share" |
 | Events lines | "crsp set the WSL memory cap on {machine} to {n} GB (.wslconfig saved with a backup). WSL restarts when no Linux job runs." · "Cleaned {n} GB of old images on {machine}, because free space was low." · "{who} set the share of {machine} for CI to {n}% ({n} of {n} CPUs, {n} of {n} GB)" |
 
+## Add a machine, one list and facts only (LOOK417, owner D780, D781, D801)
+
+| Where | Words |
+|---|---|
+| Steps (always six for a machine on the network) | Find · Sign in (or Open on that computer) · Joining · Get ready · Check · Done. An AWS machine: Find · System · Config · Review · Joining · Done. |
+| Find, lead | "Pick the machine to add. crsp looks for computers on your network that it can run on. Nothing is installed yet." · table "Machines you can add" with This PC first (only while it is not in the pool) and AWS machine last |
+| Find, rows | This PC: "This computer" · "Joins by itself, no sign-in needed" · button "Add this PC" · AWS machine: "Your AWS account" · "crsp starts an EC2 instance for you" · "Linux or Windows" |
+| Find, Proxmox | Host: "Proxmox host: crsp runs in its containers or VMs, not on the host" · container: "Proxmox container. SSH is open" · VM: "Proxmox VM. No remote sign-in: open a link on that computer" |
+| Find, Mac with Remote Login off | "Turn on Remote Login in System Settings > General > Sharing. Then press Rescan, or open a link on it" |
+| Sign in, facts under the fields | Machine · System · Runs · How it joins · "What crsp does with admin rights" (list) · "Nothing stays on {machine} but the crsp agent." Runs: "Windows jobs; Linux jobs in fresh containers (WSL 2)" · "macOS jobs in Tart VMs, 2 at a time" · "Linux jobs in fresh containers" |
+| Sign in, user help on a Proxmox container | "An account on the machine that may use sudo. On a Proxmox container this is usually root." |
+| Get ready, Proxmox container | item "Docker can run in this container" · "Turn on Nesting and keyctl for this container in Proxmox (Options > Features), then press Check again." · button Check again |
+| Get ready, Proxmox VM | item "Windows can run virtual machines here" · "Set the VM's processor type to host in Proxmox (Hardware > Processors), restart the VM, then press Check again." · button Check again |
+| Done | Name · System · CPU · Memory · Set by crsp · Runs · "Share for CI": "{n} CPUs and {n} GB. An estimate until 24 hours of use. You change the share on the machine page." |

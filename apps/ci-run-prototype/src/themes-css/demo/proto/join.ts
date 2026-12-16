@@ -23,7 +23,8 @@ import type {
   OsName,
 } from '../../snap/console/screens/machines/addApi';
 import { newJoin } from './core';
-import { addMachineDemo, setupAdded } from './added';
+import { THIS_PC, addMachineDemo, addThisPcDemo, addedIdOf, setupAdded } from './added';
+import { MACHINES } from '../../../fleet';
 import { foundAt, hostPrintOf } from './scan';
 
 const KEY = 'crsp-proto-check';
@@ -124,6 +125,9 @@ interface SetupRec {
   /** D711: the answer of Review: Linux jobs in fresh containers; and whether Docker is installed at all. */
   containers: boolean;
   docker: boolean;
+  /** LOOK417 (D801): the machine is a Proxmox container or VM; its setting is not set until Check again passes. */
+  proxmox?: 'container' | 'vm';
+  proxFail?: boolean;
 }
 const setups = new Map<string, SetupRec>();
 const SETUP_ASKED = new URL(window.location.href).searchParams.get('setup');
@@ -144,6 +148,8 @@ interface ItemDef {
   /** The step after which the version is known. */
   knownAt: number;
   steps: StepDef[];
+  /** LOOK417 (D801): the step this item fails at, with what to do; `when` says what makes it fail (the `?setup=fail` switch or a Proxmox setting that is not set yet). */
+  fail?: { step: string; reason: string; when: 'switch' | 'proxmox'; setting?: boolean };
 }
 const DOCKER_LINUX: ItemDef = {
   id: 'docker',
@@ -151,6 +157,7 @@ const DOCKER_LINUX: ItemDef = {
   from: 'Docker Engine 27.x from download.docker.com',
   version: '27.1.1',
   knownAt: 2,
+  fail: { step: 'Install the packages', reason: 'The package manager is locked by another process (apt is running an update on this machine). Wait a minute and try again.', when: 'switch' },
   steps: [
     { name: "Add Docker's package source", ms: 900, lines: ['$ curl -fsSL https://download.docker.com/linux/ubuntu/gpg', 'OK', 'Hit:1 https://download.docker.com/linux/ubuntu jammy InRelease'] },
     { name: 'Download', ms: 2600, mb: 118, lines: ['Get:2 https://download.docker.com/linux/ubuntu jammy/stable amd64 docker-ce 5:27.1.1 [26.4 MB]', 'Get:3 .../containerd.io 1.7.19 [29.5 MB]', 'Fetched 118 MB'] },
@@ -159,6 +166,25 @@ const DOCKER_LINUX: ItemDef = {
     { name: 'Let the runner user use Docker', ms: 600, lines: ['$ usermod -aG docker crsp-runner'] },
     { name: 'Test: run a small container', ms: 1200, lines: ['$ docker run --rm hello-world', 'Hello from Docker!', 'This message shows that your installation appears to be working correctly.'] },
   ],
+};
+// LOOK417 (D801): the one Proxmox setting each guest needs. The check fails until it is set; Check again then goes on.
+const PROX_CONTAINER: ItemDef = {
+  id: 'proxmox',
+  name: 'Docker can run in this container',
+  from: 'A Proxmox container needs Nesting and keyctl for Docker',
+  version: '',
+  knownAt: 99,
+  fail: { step: 'Look at the container', reason: 'Turn on Nesting and keyctl for this container in Proxmox (Options > Features), then press Check again.', when: 'proxmox', setting: true },
+  steps: [{ name: 'Look at the container', ms: 1000, lines: ['$ systemd-detect-virt', 'lxc', '$ docker info', 'Nesting and keyctl: on'] }],
+};
+const PROX_VM: ItemDef = {
+  id: 'proxmox',
+  name: 'Windows can run virtual machines here',
+  from: "A Proxmox VM needs the processor type host for WSL 2 and for Windows VM jobs",
+  version: '',
+  knownAt: 99,
+  fail: { step: 'Look at the processor', reason: "Set the VM's processor type to host in Proxmox (Hardware > Processors), restart the VM, then press Check again.", when: 'proxmox', setting: true },
+  steps: [{ name: 'Look at the processor', ms: 1000, lines: ['> systeminfo', 'Hyper-V Requirements: Virtualization Enabled In Firmware: Yes'] }],
 };
 const WSL2: ItemDef = {
   id: 'wsl2',
@@ -194,15 +220,12 @@ const RUNNER_LINUX: ItemDef = {
 const defsOf = (r: SetupRec): ItemDef[] =>
   r.os === 'windows'
     ? r.docker
-      ? [WSL2, DOCKER_WSL]
+      ? [...(r.proxmox === 'vm' ? [PROX_VM] : []), WSL2, DOCKER_WSL]
       : []
     : r.os === 'macos'
       ? [TART]
-      : [...(r.docker ? [DOCKER_LINUX] : []), ...(r.containers ? [] : [RUNNER_LINUX])];
+      : [...(r.proxmox === 'container' ? [PROX_CONTAINER] : []), ...(r.docker ? [DOCKER_LINUX] : []), ...(r.containers ? [] : [RUNNER_LINUX])];
 const totalMs = (r: SetupRec): number => defsOf(r).reduce((n, d) => n + d.steps.reduce((m, st) => m + st.ms, 0), 0);
-/** The step Docker fails at when `failOnce` is on. */
-const FAIL_STEP = 'Install the packages';
-const FAIL_WHY = 'The package manager is locked by another process (apt is running an update on this machine). Wait a minute and try again.';
 
 type StepState = NonNullable<SetupItem['steps']>[number];
 function itemNow(d: ItemDef, base: number, aged: number, failing: boolean): { item: SetupItem; lines: string[]; bytes?: { done: number; total: number } } {
@@ -218,6 +241,18 @@ function itemNow(d: ItemDef, base: number, aged: number, failing: boolean): { it
       steps.push({ name: st.name, state: 'waiting' });
       return;
     }
+    // A failing step stays failed from the moment it fails, until Check again or Try again makes a new attempt.
+    if (failing && d.fail && st.name === d.fail.step && aged >= start + st.ms * 0.4) {
+      failure = { step: st.name, reason: d.fail.reason, ...(d.fail.setting ? { setting: true } : {}) };
+      steps.push({ name: st.name, state: 'failed', seconds: Math.max(1, Math.round(Math.min(aged - start, st.ms) / 1000)), detail: 'Failed' });
+      lines.push(
+        st.lines[0] ?? '',
+        ...(d.fail.setting
+          ? ['The setting is not set yet. Nothing was changed.']
+          : ['E: Could not get lock /var/lib/dpkg/lock-frontend. It is held by process 2381 (apt)', 'E: Unable to acquire the dpkg frontend lock, is another process using it?']),
+      );
+      return;
+    }
     if (aged >= at) {
       steps.push({ name: st.name, state: 'done', seconds: Math.max(1, Math.round(st.ms / 1000)) });
       lines.push(...st.lines);
@@ -225,12 +260,6 @@ function itemNow(d: ItemDef, base: number, aged: number, failing: boolean): { it
     }
     if (aged >= start) {
       const frac = (aged - start) / st.ms;
-      if (failing && st.name === FAIL_STEP && frac > 0.4) {
-        failure = { step: st.name, reason: FAIL_WHY };
-        steps.push({ name: st.name, state: 'failed', seconds: Math.max(1, Math.round((aged - start) / 1000)), detail: 'Failed' });
-        lines.push(st.lines[0] ?? '', 'E: Could not get lock /var/lib/dpkg/lock-frontend. It is held by process 2381 (apt)', 'E: Unable to acquire the dpkg frontend lock, is another process using it?');
-        return;
-      }
       const shown = Math.max(1, Math.ceil(st.lines.length * frac));
       lines.push(...st.lines.slice(0, shown));
       const detail = st.mb ? `${Math.round(st.mb * frac)} of ${st.mb} MB` : undefined;
@@ -271,10 +300,13 @@ function setupNow(r: SetupRec): MachineSetup {
   if (r.installAt === undefined) return { ...base, phase: 'asking', items: plain('missing') };
   const aged = Date.now() - r.installAt;
   const total = totalMs(r);
-  const failing = Boolean(r.failOnce);
   let offset = 0;
+  let blocked = false;
   const parts = defs.map((d) => {
-    const part = itemNow(d, offset, aged, failing && d.id === 'docker');
+    const failing = d.fail ? (d.fail.when === 'proxmox' ? Boolean(r.proxFail) : Boolean(r.failOnce) && d.id === 'docker') : false;
+    // Items after a failed one wait: nothing goes on until it is fixed.
+    const part = itemNow(d, offset, blocked ? -1 : aged, failing);
+    if (part.item.state === 'failed') blocked = true;
     offset += d.steps.reduce((m, st) => m + st.ms, 0);
     return part;
   });
@@ -344,9 +376,32 @@ function checkNow(r: CheckRec): MachineCheck {
   return { id: r.id, state, rows, job: CHECK_JOB, ...(problem ? { problem } : {}) };
 }
 
+// LOOK417 (F2, F3, D802): This PC is the controller's own PC, a Windows 11 mini-PC with its own name and size. It joins a few
+// seconds after the press (or at once when the first run joined it), and Done shows these facts, not another machine's.
+let thisPcAt = 0;
+const thisPcId = addedIdOf(THIS_PC.name);
+const thisPcState = () => {
+  const exists = MACHINES.some((m) => m.id === thisPcId);
+  const inPool = exists && (thisPcAt === 0 || Date.now() - thisPcAt > 3500);
+  return {
+    in_pool: inPool,
+    can_add: !exists,
+    adding: exists && !inPool,
+    ...(inPool ? { machine_id: thisPcId } : {}),
+  };
+};
+
 export function installJoin(mock: Mock): void {
   let n = 0;
   mock
+    .on('GET', '/api/v1/this-pc', () => thisPcState())
+    .on('POST', '/api/v1/this-pc', () => {
+      if (!MACHINES.some((m) => m.id === thisPcId)) {
+        thisPcAt = Date.now();
+        addThisPcDemo();
+      }
+      return thisPcState();
+    })
     .on('GET', '/api/v1/join-plan', (c: { query: URLSearchParams }) =>
       plan((c.query.get('os') as OsName) ?? 'linux', c.query.get('arch') ?? 'amd64'),
     )
@@ -409,8 +464,16 @@ export function installJoin(mock: Mock): void {
       };
       return page;
     })
-    .on('POST', '/api/v1/machine-setups', (c: { body?: { name?: string; os?: OsName; containers?: boolean; install_docker?: boolean } }) => {
-      const rec: SetupRec = { id: `ms-${++n}`, name: c.body?.name ?? 'New machine', os: c.body?.os ?? 'linux', containers: c.body?.containers ?? true, docker: c.body?.install_docker ?? true, ...(SETUP_ASKED === 'fail' ? { failOnce: true } : {}) };
+    .on('POST', '/api/v1/machine-setups', (c: { body?: { name?: string; os?: OsName; containers?: boolean; install_docker?: boolean; proxmox?: 'container' | 'vm' } }) => {
+      const rec: SetupRec = {
+        id: `ms-${++n}`,
+        name: c.body?.name ?? 'New machine',
+        os: c.body?.os ?? 'linux',
+        containers: c.body?.containers ?? true,
+        docker: c.body?.install_docker ?? true,
+        ...(SETUP_ASKED === 'fail' ? { failOnce: true } : {}),
+        ...(c.body?.proxmox ? { proxmox: c.body.proxmox, proxFail: true } : {}),
+      };
       setups.set(rec.id, rec);
       if (defsOf(rec).length === 0) setupAdded(rec.name, rec.os, { containers: rec.containers, docker: false });
       return setupNow(rec);
@@ -425,6 +488,7 @@ export function installJoin(mock: Mock): void {
       if (p.act === 'install') rec.installAt = Date.now();
       else if (p.act === 'retry') {
         rec.failOnce = false;
+        rec.proxFail = false;
         rec.installAt = Date.now();
       }
       else if (p.act === 'restart') rec.restartAt = Date.now();

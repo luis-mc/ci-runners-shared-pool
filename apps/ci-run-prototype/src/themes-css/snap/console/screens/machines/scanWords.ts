@@ -2,9 +2,9 @@
 import type { FoundJoin } from './scanApi';
 
 export const SCAN_WORDS = {
-  stepName: 'Scanning',
-  guide: 'crsp looks for computers on your network that it can run on. Nothing is installed yet.',
-  found: 'Machines found on your network',
+  stepName: 'Find',
+  guide: 'Pick the machine to add. crsp looks for computers on your network that it can run on. Nothing is installed yet.',
+  found: 'Machines you can add',
   scanning: 'Scanning your network',
   progress: (done: number, total: number, found: number) =>
     `Scanning your network: ${done} of ${total} addresses, ${found === 1 ? '1 machine' : `${found} machines`} found`,
@@ -24,6 +24,20 @@ export const SCAN_WORDS = {
   manualHelp: 'You name the machine and pick its system. Then you open a short link on it.',
   thisPc: 'This PC',
   thisPcHelp: 'The PC the controller runs on joins by itself.',
+  // LOOK417 (F5): This PC and the AWS machine are rows of the list, not a second question.
+  thisPcAddress: 'This computer',
+  thisPcJoin: 'Joins by itself, no sign-in needed',
+  addThisPc: 'Add this PC',
+  cloudName: 'AWS machine',
+  cloudAddress: 'Your AWS account',
+  cloudJoin: 'crsp starts an EC2 instance for you',
+  cloudSystem: 'Linux or Windows',
+  // LOOK417 (D801, F7): what the scan says about a Proxmox host or guest, and a Mac with Remote Login off.
+  proxmoxHost: 'Proxmox host: crsp runs in its containers or VMs, not on the host',
+  proxmoxHostPick: 'Not on the host',
+  proxmoxContainer: 'Proxmox container. SSH is open',
+  proxmoxVm: 'Proxmox VM. No remote sign-in: open a link on that computer',
+  macRemoteLogin: 'Turn on Remote Login in System Settings > General > Sharing. Then press Rescan, or open a link on it',
   lookFirst: 'Look at the address first, then pick the machine it finds.',
   pickFirst: 'Pick a machine from the list, or one of the other choices.',
   failed: 'Could not scan the network.',
@@ -36,7 +50,30 @@ export const SCAN_WORDS = {
       ? 'SSH is open'
       : j === 'windows-remote'
         ? 'Windows remote access is open (crsp does not use it)'
-        : 'No remote sign-in: open a link on that computer',
+        : j === 'this-pc'
+          ? 'Joins by itself, no sign-in needed'
+          : j === 'cloud'
+            ? 'crsp starts an EC2 instance for you'
+            : 'No remote sign-in: open a link on that computer',
+  /** The "How it can join" text of one found machine (Proxmox and a Mac with Remote Login off say more). */
+  joinOf: (f: { join: FoundJoin; os: 'linux' | 'macos' | 'windows'; proxmox?: 'host' | 'container' | 'vm' }): string =>
+    f.proxmox === 'host'
+      ? 'Proxmox host: crsp runs in its containers or VMs, not on the host'
+      : f.proxmox === 'container'
+        ? 'Proxmox container. SSH is open'
+        : f.proxmox === 'vm'
+          ? 'Proxmox VM. No remote sign-in: open a link on that computer'
+          : f.join === 'none' && f.os === 'macos'
+            ? 'Turn on Remote Login in System Settings > General > Sharing. Then press Rescan, or open a link on it'
+            : f.join === 'ssh'
+              ? 'SSH is open'
+              : f.join === 'windows-remote'
+                ? 'Windows remote access is open (crsp does not use it)'
+                : f.join === 'this-pc'
+                  ? 'Joins by itself, no sign-in needed'
+                  : f.join === 'cloud'
+                    ? 'crsp starts an EC2 instance for you'
+                    : 'No remote sign-in: open a link on that computer',
   settingName: 'Scan the local network',
   settingWhy: 'Lets the controller look for computers on your network when you add a machine.',
   settingEffect: 'Add a machine lists the compatible machines it finds. Nothing is installed by a scan.',

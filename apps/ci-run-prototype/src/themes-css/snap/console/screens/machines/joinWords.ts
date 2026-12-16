@@ -21,6 +21,7 @@ export const JOIN_WORDS = {
   hostHelp: 'The address of the machine. It is filled in from the scan.',
   user: 'User',
   userHelp: 'An account on the machine that may use sudo (an administrator on Windows).',
+  userHelpProxmox: 'An account on the machine that may use sudo. On a Proxmox container this is usually root.',
   how: 'Sign in with',
   howPassword: 'User and password',
   howKey: 'Key file',
@@ -73,6 +74,14 @@ export const JOIN_WORDS = {
   howCommand: 'A command you copy to the machine',
   howInstaller: 'An installer file you copy to the machine',
   leaves: (name: string) => `Nothing stays on ${name} but the crsp agent.`,
+  // LOOK417 (D780, D781): Review is facts only, shown inside the sign-in step. crsp decides what the machine runs.
+  reviewRuns: 'Runs',
+  runsOf: (os: OsName): string =>
+    os === 'windows'
+      ? 'Windows jobs; Linux jobs in fresh containers (WSL 2)'
+      : os === 'macos'
+        ? 'macOS jobs in Tart VMs, 2 at a time'
+        : 'Linux jobs in fresh containers',
   start: { ssh: 'Connect and install', link: 'Make the link', command: 'Get the command', installer: 'Download the installer' },
 
   // Open: waiting (D698, D708)
@@ -110,6 +119,11 @@ export const JOIN_WORDS = {
   // Done (LOOK391): what is set up by Get ready, and the one next step per system.
   doneSetBy: 'Set up by crsp',
   doneInstalled: (what: string) => `${what}, installed by crsp`,
+  // LOOK417 (F3): a machine that joined seconds ago has an estimate, never a measured budget.
+  doneRuns: 'Runs',
+  doneShare: 'Share for CI',
+  doneShareValue: (cpus: number, gb: number) => `${cpus} CPUs and ${gb} GB. An estimate until 24 hours of use`,
+  doneShareHelp: 'You change the share on the machine page.',
   doneLinuxFresh: (name: string) =>
     `Linux jobs can run on ${name} now: each starts in a fresh container. There is nothing else to set up.`,
   doneLinuxKept: (name: string) => `1 Linux runner is ready on ${name}.`,
@@ -170,6 +184,11 @@ export const JOIN_WORDS = {
   checkJobWhy: (repo: string) => `crsp ran its check workflow in ${repo}. The job goes to the new machine only.`,
   checkFailed: (why: string) => `The check did not pass. ${why}`,
   checkAgain: 'Check again',
+  // LOOK417 (D801): the one Proxmox setting a guest needs, and the check that finds it missing.
+  proxContainerItem: 'Docker can run in this container',
+  proxContainerFix: 'Turn on Nesting and keyctl for this container in Proxmox (Options > Features), then press Check again.',
+  proxVmItem: 'Windows can run virtual machines here',
+  proxVmFix: "Set the VM's processor type to host in Proxmox (Hardware > Processors), restart the VM, then press Check again.",
   checkAgainBusy: 'Checking',
   checkPassed: 'The self-test and the GitHub job both passed.',
 

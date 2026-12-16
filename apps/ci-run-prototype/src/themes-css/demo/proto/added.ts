@@ -9,6 +9,21 @@ import { setBackends } from './backends';
 const HARDWARE: Record<string, { cpu: string; cores: number; gb: number; label: string }> = {
   'old-laptop': { cpu: 'Intel Core i5-8250U', cores: 4, gb: 16, label: 'Ubuntu 22.04 LTS' },
   'OFFICE-PC': { cpu: 'Intel Core i7-12700', cores: 12, gb: 32, label: 'Windows 11 Pro' },
+  // LOOK417 (F3): the controller's own PC, as the first-run persona has it (a Windows 11 mini-PC); and the guests and Macs the scan finds.
+  'Mini-PC (this PC)': { cpu: 'Intel Core i7-12700T', cores: 12, gb: 32, label: 'Windows 11 Pro' },
+  'docker-lxc': { cpu: 'Intel N100', cores: 4, gb: 8, label: 'Ubuntu 24.04 LTS' },
+  'win-vm': { cpu: 'Intel N100', cores: 4, gb: 8, label: 'Windows 11 Pro' },
+  'Studio MacBook': { cpu: 'Apple M2 Pro', cores: 10, gb: 16, label: 'macOS 15' },
+  'Mac mini (new)': { cpu: 'Apple M4', cores: 10, gb: 16, label: 'macOS 15' },
+  'BUILD-NUC': { cpu: 'Intel Core i5-1240P', cores: 12, gb: 16, label: 'Windows 11 Pro' },
+};
+/** LOOK417 (F2, F3, D802): the controller's own PC. Add a machine joins it here, and the first run joins it by the same call. */
+export const THIS_PC = { name: 'Mini-PC (this PC)', os: 'windows' as OsName, arch: 'amd64' as const };
+export const addThisPcDemo = (): string => {
+  const id = addMachineDemo(THIS_PC.name, THIS_PC.os, THIS_PC.arch);
+  // The controller's PC runs Linux jobs in Docker in WSL 2, set up when it was installed.
+  setupAdded(THIS_PC.name, THIS_PC.os, { containers: true, docker: true });
+  return id;
 };
 /** The machines whose Docker answers: their Linux jobs run in fresh containers. */
 export const addedDocker = new Set<string>();

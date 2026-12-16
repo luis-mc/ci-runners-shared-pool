@@ -4,11 +4,6 @@
 // When the controller's own PC is not in the pool, step 1 offers Add this PC first: one press, no system, code or
 // installer question; the controller's built-in agent joins by itself (CRSP496).
 import { budgetTotals } from '../budgetWords';
-import { MachineJoined, saveContainers } from '../runnermodel/MachineJoined';
-import { KEPT_WORDS, MODEL_WORDS, type SizeName } from '../runnermodel/words';
-import { KeptRunnersFields, useRunnerFit, type RunnerFit } from '../runners/KeptRunners';
-import { MadeRunners, type KeptMade } from '../runners/MadeRunners';
-import { makeKeptRunners } from '../runners/keptApi';
 import { ReadyDoor, needsEngine } from '../dependencies/ReadyDoor';
 import {
   CodeBlock,
@@ -27,7 +22,6 @@ import {
   SelectField,
   ChoiceChips,
   ChoiceField,
-  CheckRow,
   FieldGrid,
   NumberField,
   Status,
@@ -35,7 +29,6 @@ import {
   TextField,
   formatTimeLeft,
   formatNumber,
-  formatSize,
   Text,
   Stack,
   Steps,
@@ -80,11 +73,11 @@ import {
   type MachineSetup,
 } from './addApi';
 import { JOIN_WORDS as JW } from './joinWords';
+import { JoinReview } from './JoinReview';
 import {
   LinkWait,
   OpenBody,
   ReadyBody,
-  ReviewBody,
   SignInBody,
   WaysFold,
   type JoinMethod,
@@ -130,19 +123,10 @@ const SSH_KEY_HELP = `Paste the content of the PRIVATE key file, for example ~/.
 /** LOOK390 (D700): the steps that apply to the picks. A cloud machine keeps Where, System, Config, Review, Joining, Done.
  * This PC goes from Scanning straight to Joining. Any other local machine signs in (SSH) or is opened on that computer
  * (no remote sign-in), then Review, Joining, Get ready, Check, Done. */
-function stepNames(kind: 'cloud' | 'this-pc' | 'other', joinName: string): string[] {
-  if (kind === 'cloud') return ['Where', 'System', 'Config', 'Review', 'Joining', 'Done'];
-  if (kind === 'this-pc') return ['Where', SCAN_WORDS.stepName, 'Joining', 'Done'];
-  return [
-    'Where',
-    SCAN_WORDS.stepName,
-    joinName,
-    'Review',
-    'Joining',
-    JW.stepReady,
-    JW.stepCheck,
-    'Done',
-  ];
+function stepNames(kind: 'cloud' | 'other', joinName: string): string[] {
+  // LOOK417 (F5): Where is merged into the first step and Review into the sign-in step; the row is six steps whatever is picked.
+  if (kind === 'cloud') return [SCAN_WORDS.stepName, 'System', 'Config', 'Review', 'Joining', 'Done'];
+  return [SCAN_WORDS.stepName, joinName, 'Joining', JW.stepReady, JW.stepCheck, 'Done'];
 }
 
 /** What each step does and what it does not touch (CRSP497 A; content.md Setup guidance words). */
@@ -338,19 +322,10 @@ export function AddMachineWizard({ onDone }: Props) {
   const [errors, setErrors] = useState<string[]>([]);
   const [thisPc, setThisPc] = useState<ThisPc | undefined>(undefined);
   const [target, setTarget] = useState<Target>('other');
-  // LOOK383 (D673): the first question has no answer until it is picked; sub is which pick shows while step is 0.
-  const [where, setWhere] = useState<'' | 'local' | 'cloud'>('');
+  // LOOK417 (F5): sub is which pick shows while step is 0: the first one finds the machine, the second signs in (or picks the system of an AWS machine).
   const [sub, setSub] = useState(0);
-  // LOOK368 (D91): the one question at Done, Yes preselected.
-  const [containers, setContainers] = useState(true);
-  // D711: with No, Docker is optional and this tick says whether Get ready installs it anyway.
-  const [dockerToo, setDockerToo] = useState(true);
-  // LOOK393 (D712): Windows and macOS machines get persistent runners from Review: how many (about, until measured), their size, or none.
-  const [keptCount, setKeptCount] = useState(1);
-  const [keptSize, setKeptSize] = useState<SizeName>('medium');
-  const [keptNone, setKeptNone] = useState(false);
-  const keptTouched = useRef(false);
-  const [keptMade, setKeptMade] = useState<KeptMade | undefined>(undefined);
+  // LOOK417 (D780, D781): crsp decides what the machine runs and places it; there is no container question and no runner count.
+  const containers = true;
   // LOOK380 (D669): a cloud machine, the way that starts an EC2 instance in the owner's AWS account and keeps it.
   const [catalog, setCatalog] = useState<AwsCatalog | undefined>(undefined);
   // LOOK408 (D746): connecting the account here keeps the AWS tab of Pool configuration open, even with AWS off as a place.
@@ -471,6 +446,8 @@ export function AddMachineWizard({ onDone }: Props) {
           return;
         }
         setPhase('first-run');
+        // LOOK417 (F5): the first step is the scan itself: it starts at once, with no Next in front of it.
+        void runScan();
       } catch (e) {
         if (!on) return;
         setProblem(e instanceof Error ? e.message : 'The controller did not answer.');
@@ -480,6 +457,8 @@ export function AddMachineWizard({ onDone }: Props) {
     return () => {
       on = false;
     };
+    // runScan only sets state and calls the controller; the load runs once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [client, storedJoin, finish]);
 
   // Add this PC: one press; the built-in agent joins on its next try, within a minute (CRSP496).
@@ -683,8 +662,7 @@ export function AddMachineWizard({ onDone }: Props) {
     ...extra.filter((x) => !scan?.found.some((y) => y.id === x.id)),
   ];
   /** What the pick on the Scanning step fills in: a found machine sets the name, system and how it joins (SSH when it is open). */
-  const applyScanPick = () => {
-    const f = foundRows.find((x) => `found:${x.id}` === scanPick);
+  const applyFound = (f: FoundMachine | undefined) => {
     setTarget('other');
     setPicked(f);
     setPassword('');
@@ -695,6 +673,8 @@ export function AddMachineWizard({ onDone }: Props) {
       setMachineName(f.name);
       setHost(f.address);
       setPort(22);
+      // D801: on a Proxmox container the user is usually root.
+      setUser(f.proxmox === 'container' ? 'root' : '');
       // D705: Windows remote access is information only; a machine with no SSH is opened on that computer.
       setMethod(f.join === 'ssh' ? 'ssh' : 'link');
     } else {
@@ -702,6 +682,28 @@ export function AddMachineWizard({ onDone }: Props) {
       setHost('');
       setMethod('link');
     }
+  };
+  /** LOOK417: a press on Pick goes on at once; the pick and Next are one click. */
+  const pickFound = (f: FoundMachine) => {
+    endScan();
+    setScanPick(`found:${f.id}`);
+    applyFound(f);
+    setErrors([]);
+    setSub(1);
+  };
+  const pickCloud = () => {
+    endScan();
+    setScanPick('');
+    setTarget('cloud');
+    // Cloud machines start Windows or Linux only; macOS is not offered on AWS.
+    if (os === 'macos') setOs('linux');
+    setErrors([]);
+    setSub(1);
+  };
+  const addThisPcNow = () => {
+    endScan();
+    chooseThisPc();
+    void addThisPc();
   };
   const chooseThisPc = () => {
     setTarget('this-pc');
@@ -775,25 +777,10 @@ export function AddMachineWizard({ onDone }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, phase, check, client]);
 
-  // Planning: the install command for the chosen system.
+  // Review of an AWS machine. A machine on the network has no Review step: its facts are in the sign-in step (LOOK417).
   const toReview = async () => {
-    if (target === 'cloud') {
-      // A cloud machine has no install command: the instance starts with the join command in its start-up data.
-      setStep(2);
-      setPhase('ready-to-review');
-      return;
-    }
     setStep(2);
-    setPhase('planning');
-    try {
-      setPlan(await joinPlan(client, os, arch).catch(() => undefined));
-      const cmds = await unwrap(client.GET('/api/v1/install-command'));
-      setCommand(cmds.items.find((c) => c.os === os)?.command ?? '');
-      setPhase('ready-to-review');
-    } catch (e) {
-      setProblem(e instanceof Error ? e.message : 'The controller did not answer.');
-      setPhase('failed');
-    }
+    setPhase('ready-to-review');
   };
 
   // Joining: make the one-time code, then wait for the agent. The code never goes in a URL (R6.4).
@@ -885,8 +872,9 @@ export function AddMachineWizard({ onDone }: Props) {
       if (e instanceof ApiError && e.code === 'host_key_changed') {
         // Another key than the scan saw: stop. Nothing was sent, and the only way on is a new scan.
         setHostChanged(true);
-        setStep(2);
-        setPhase('ready-to-review');
+        setStep(0);
+        setSub(1);
+        setPhase('first-run');
         return;
       }
       if (
@@ -895,14 +883,16 @@ export function AddMachineWizard({ onDone }: Props) {
         (e.status < 500 || e.status === 501)
       ) {
         setDownloadError(e.message);
-        setStep(2);
-        setPhase('ready-to-review');
+        setStep(0);
+        setSub(1);
+        setPhase('first-run');
         return;
       }
       if (method === 'ssh' && e instanceof ApiError && e.status < 500) {
         setSshError(e.message);
-        setStep(2);
-        setPhase('ready-to-review');
+        setStep(0);
+        setSub(1);
+        setPhase('first-run');
         return;
       }
       setProblem(e instanceof Error ? e.message : 'Could not make a join code.');
@@ -914,11 +904,6 @@ export function AddMachineWizard({ onDone }: Props) {
   /** The name the machine has in the pool: the scan's, or the one typed. */
   const nameOf = picked?.name || machineName.trim() || host.trim() || 'the machine';
   /** The agent has joined. A local machine goes on to Get ready (D706); This PC and the cloud end here. */
-  const keptOn = target === 'other' && (os === 'windows' || os === 'macos');
-  const keptFit = useRunnerFit(keptOn && step === 2 ? { estimateFor: nameOf } : undefined, os, keptSize);
-  useEffect(() => {
-    if (!keptTouched.current && keptFit?.known) setKeptCount(Math.max(1, keptFit.recommended.count));
-  }, [keptFit]);
   const afterJoin = (machineId: string | undefined) => {
     setJoinedId(machineId);
     if (target !== 'other') {
@@ -948,9 +933,26 @@ export function AddMachineWizard({ onDone }: Props) {
     setStep(5);
     setPhase('loading');
     try {
-      const s = await setupMake(client, { name: nameOf, os, containers, install_docker: containers || dockerToo });
-      setSetup(s);
-      setPhase(toSetupPhase(s));
+      const s = await setupMake(client, {
+        name: nameOf,
+        os,
+        containers,
+        install_docker: true,
+        ...(picked?.proxmox === 'container' || picked?.proxmox === 'vm' ? { proxmox: picked.proxmox } : {}),
+      });
+      if (s.phase === 'asking' && s.items.length > 0) {
+        // LOOK417 (F5): the admin rights list was shown before Connect, so crsp goes on by itself; only a restart asks again.
+        resuming.current = true;
+        const run = await setupAct(client, s.id, 'install');
+        setSetup(run);
+        setPhase(toSetupPhase(run));
+      } else if (s.phase === 'ready') {
+        setSetup(s);
+        void startCheck(s.machine_name);
+      } else {
+        setSetup(s);
+        setPhase(toSetupPhase(s));
+      }
     } catch (e) {
       failAfterJoin(e);
     }
@@ -988,46 +990,6 @@ export function AddMachineWizard({ onDone }: Props) {
   };
   /** Both the self-test and the GitHub job passed: Done. */
   const completeLocal = async () => {
-    // D711: the answer of Review is saved once, when the machine has passed its check.
-    if (joinedId) await saveContainers(client, joinedId, containers).catch(() => undefined);
-    // LOOK393 (D712): joining re-checks the asked number against the machine's real room, then makes the persistent runners.
-    if (joinedId && keptOn && !keptNone && keptCount > 0) {
-      let real: RunnerFit | undefined;
-      try {
-        const ask = client as unknown as { GET: (path: string, init: unknown) => never };
-        real = await unwrap<RunnerFit>(
-          ask.GET('/api/v1/machines/{machineId}/runner-fit', {
-            params: { path: { machineId: joinedId }, query: { os, kind: 'persistent', size: keptSize } },
-          }),
-        );
-      } catch {
-        real = undefined;
-      }
-      // D718: nothing is reserved, so the real budget only refuses a Largest job above the whole of it.
-      const sizeFits = real?.known ? real.size_fits : undefined;
-      const n = sizeFits === false ? 0 : keptCount;
-      let problem: string | undefined;
-      if (n > 0) {
-        try {
-          const p = await makeKeptRunners(
-            client,
-            { os, machineId: joinedId, count: n, size: keptSize },
-            async () => true,
-            () => undefined,
-          );
-          if (p && p.state !== 'done') problem = p.steps.find((x) => x.state === 'failed')?.error ?? 'A step failed.';
-        } catch (e) {
-          problem = e instanceof Error ? e.message : 'The controller did not answer.';
-        }
-      }
-      setKeptMade({
-        asked: keptCount,
-        sizeFits,
-        size: keptSize,
-        ...(real ? { budget: `${real.capacity_cpus} CPUs, ${real.capacity_memory_gib} GB` } : {}),
-        problem,
-      });
-    }
     await finish(
       {
         id: '',
@@ -1126,8 +1088,6 @@ export function AddMachineWizard({ onDone }: Props) {
     setCreated(undefined);
     setCommand(undefined);
     setMachine(undefined);
-    setKeptMade(undefined);
-    keptTouched.current = false;
     setProblem(undefined);
     setProgress('waiting');
     setHostChanged(false);
@@ -1153,11 +1113,15 @@ export function AddMachineWizard({ onDone }: Props) {
     resuming.current = false;
     setStep(0);
     setSub(0);
-    setWhere('');
     setScan(undefined);
     setScanPick('');
     setTarget('other');
     setPhase('first-run');
+    // The PC may have joined since the page opened; the scan starts again at once (its permission is remembered).
+    void unwrap(client.GET('/api/v1/this-pc'))
+      .then(setThisPc)
+      .catch(() => undefined);
+    void runScan();
   };
 
   // LOOK391: back to the scan after the host key changed; the machine is looked for again.
@@ -1172,30 +1136,20 @@ export function AddMachineWizard({ onDone }: Props) {
   const next = async () => {
     if (kind === 'scan') {
       endScan();
-      // D700: This PC goes straight to Joining; nothing else to ask.
-      if (scanPick === 'this-pc') {
-        chooseThisPc();
-        await addThisPc();
-        return;
-      }
-      applyScanPick();
+      // A pick from the list goes on by itself (pickFound); this Next is for the typed address and the link.
+      applyFound(foundRows.find((x) => `found:${x.id}` === scanPick));
       setErrors([]);
       setSub(sub + 1);
       return;
     }
-    if (sub < lastSub) {
-      setSub(sub + 1);
-      if (kinds[sub + 1] === 'scan') void runScan();
-      return;
-    }
-    // LOOK382 (D672): Cloud machine goes on to Config.
+    // LOOK382 (D672): an AWS machine goes on to Config.
     if (target === 'cloud') {
       setErrors([]);
       setStep(1);
       setPhase('first-run');
       return;
     }
-    // Sign in or Open on that computer: check the values, then Review.
+    // Sign in or Open on that computer: check the values, then join (the facts of the old Review are on this step).
     const problems: string[] = [];
     if (usingSsh) {
       if (!host.trim()) problems.push(JW.problemHost);
@@ -1207,7 +1161,7 @@ export function AddMachineWizard({ onDone }: Props) {
     } else if (method === 'link' && !nameOf.trim()) problems.push(JW.problemName);
     setErrors(problems);
     if (problems.length) return;
-    await toReview();
+    await startJoining();
   };
   // The Config step (a cloud machine only): check its values, then Review.
   const fromConfig = async () => {
@@ -1221,31 +1175,19 @@ export function AddMachineWizard({ onDone }: Props) {
   };
   const usingSsh = method === 'ssh';
   const addingCloud = target === 'cloud';
-  const kinds: ('where' | 'scan' | 'system' | 'join')[] = addingCloud
-    ? ['where', 'system']
-    : ['where', 'scan', 'join'];
-  const kind = kinds[sub] ?? 'where';
+  const kinds: ('scan' | 'system' | 'join')[] = addingCloud ? ['scan', 'system'] : ['scan', 'join'];
+  const kind = kinds[sub] ?? 'scan';
   const pickCount = kinds.length;
   const lastSub = pickCount - 1;
-  const addingThisPc = target === 'this-pc' || (step === 0 && kind === 'scan' && scanPick === 'this-pc');
-  const pickWhere = (v: string) => {
-    if (v === 'cloud') {
-      setWhere('cloud');
-      setTarget('cloud');
-      // Cloud machines start Windows or Linux only; macOS is not offered on AWS.
-      if (os === 'macos') setOs('linux');
-    } else {
-      setWhere('local');
-      setTarget((t) => (t === 'cloud' ? 'other' : t));
-    }
-  };
+  const addingThisPc = target === 'this-pc';
   const needsConfig = addingCloud;
-  const joinName = usingSsh ? JW.stepSignIn : JW.stepOpen;
-  const names = stepNames(addingCloud ? 'cloud' : addingThisPc ? 'this-pc' : 'other', joinName);
+  // This PC asks nothing: its step reads as done. The row keeps its six steps whatever is picked (LOOK417).
+  const joinName = usingSsh || addingThisPc ? JW.stepSignIn : JW.stepOpen;
+  const names = stepNames(addingCloud ? 'cloud' : 'other', joinName);
   // The page keeps one internal step list (picks, Config, Review, Joining, Done, Get ready, Check); the shared wizard shows
   // only the steps that apply to the picks, and this maps the internal step to its place in that list by its name.
   // LOOK389/390: the picks, in order. Scanning is only for a Local machine; Sign in or Open on that computer follows it.
-  const pickName = { where: 'Where', scan: SCAN_WORDS.stepName, system: 'System', join: joinName }[kind];
+  const pickName = { scan: SCAN_WORDS.stepName, system: 'System', join: joinName }[kind];
   const stepName: Record<number, string> = {
     1: 'Config',
     2: 'Review',
@@ -1272,6 +1214,20 @@ export function AddMachineWizard({ onDone }: Props) {
       value: cloudType ? perHour(cloudType.usd_per_hour * count) : '',
     },
   ];
+  // LOOK417 (F6): the facts of the old Review sit in the sign-in step; the plan (what crsp does with admin rights) is read when it shows.
+  useEffect(() => {
+    if (step !== 0 || kind !== 'join') return;
+    let on = true;
+    void joinPlan(client, os, arch)
+      .then((p) => {
+        if (on) setPlan(p);
+      })
+      .catch(() => undefined);
+    return () => {
+      on = false;
+    };
+  }, [step, kind, os, arch, client]);
+  const thisPcOs: OS = /Windows/i.test(navigator.userAgent) ? 'windows' : /Mac/i.test(navigator.userAgent) ? 'macos' : 'linux';
   let body;
   if (step === 0 && kind === 'scan') {
     const pool = SCAN_WORDS;
@@ -1305,10 +1261,16 @@ export function AddMachineWizard({ onDone }: Props) {
         ),
       },
       { value: 'manual', label: pool.manual, description: pool.manualHelp },
-      ...(thisPc?.can_add && !noSource
-        ? [{ value: 'this-pc', label: pool.thisPc, description: pool.thisPcHelp }]
-        : []),
     ];
+    // LOOK417 (F5): This PC (only while it is not in the pool) and the AWS machine are rows of the list.
+    const thisPcRow: FoundMachine[] =
+      thisPc?.can_add && !noSource
+        ? [{ id: 'this-pc', name: pool.thisPc, address: pool.thisPcAddress, os: thisPcOs, arch: 'amd64', join: 'this-pc' }]
+        : [];
+    const cloudRow: FoundMachine[] = catalog
+      ? [{ id: 'cloud', name: pool.cloudName, address: pool.cloudAddress, os: 'linux', arch: 'amd64', join: 'cloud' }]
+      : [];
+    const listRows: FoundMachine[] = [...thisPcRow, ...foundRows, ...cloudRow];
     const sourceLine = !scan
       ? null
       : scan.source.kind === 'controller'
@@ -1371,7 +1333,7 @@ export function AddMachineWizard({ onDone }: Props) {
               <Text>{pool.finished(scan.total, scan.found.length)}</Text>
             ) : null}
             {sourceLine ? <Text>{sourceLine}</Text> : null}
-            {foundRows.length > 0 ? (
+            {listRows.length > 0 ? (
               <Table
                 caption={pool.found}
                 columns={[
@@ -1380,16 +1342,17 @@ export function AddMachineWizard({ onDone }: Props) {
                   {
                     id: 'system',
                     header: 'System',
-                    cell: (f: FoundMachine) => `${OS_LABEL[f.os]} ${f.arch}`,
+                    cell: (f: FoundMachine) =>
+                      f.join === 'cloud' ? pool.cloudSystem : f.join === 'this-pc' ? OS_LABEL[f.os] : `${OS_LABEL[f.os]} ${f.arch}`,
                   },
                   {
                     id: 'join',
                     header: 'How it can join',
-                    cell: (f: FoundMachine) => pool.join(f.join),
+                    cell: (f: FoundMachine) => pool.joinOf(f),
                     wrap: true,
                   },
                 ]}
-                rows={foundRows}
+                rows={listRows}
                 rowKey={(f: FoundMachine) => f.id}
                 rowLabel={(f: FoundMachine) => f.name}
                 fold="lines"
@@ -1400,11 +1363,17 @@ export function AddMachineWizard({ onDone }: Props) {
                   press: (f: FoundMachine) =>
                     f.machine_id
                       ? { text: pool.inPool, onPress: () => undefined }
-                      : {
-                    label: scanPick === `found:${f.id}` ? 'Picked' : 'Pick',
-                    onPress: () => setScanPick(`found:${f.id}`),
-                    then: { label: pool.ignore, onPress: () => void ignoreFound(f) },
-                  },
+                      : f.proxmox === 'host'
+                        ? { text: pool.proxmoxHostPick, onPress: () => undefined }
+                        : f.join === 'this-pc'
+                          ? { label: pool.addThisPc, onPress: addThisPcNow }
+                          : f.join === 'cloud'
+                            ? { label: 'Pick', onPress: pickCloud }
+                            : {
+                                label: 'Pick',
+                                onPress: () => pickFound(f),
+                                then: { label: pool.ignore, onPress: () => void ignoreFound(f) },
+                              },
                 }}
               />
             ) : null}
@@ -1429,7 +1398,7 @@ export function AddMachineWizard({ onDone }: Props) {
               </MoreSection>
             ) : null}
             <ChoiceField
-              label={foundRows.length > 0 ? 'Or add it another way' : 'Add it this way'}
+              label={listRows.length > 0 ? 'Or add it another way' : 'Add it this way'}
               value={foundPicked ? '' : scanPick}
               onChange={setScanPick}
               choices={choices}
@@ -1468,29 +1437,6 @@ export function AddMachineWizard({ onDone }: Props) {
         )}
       </Stack>
     );
-  } else if (step === 0 && kind === 'where') {
-    body = (
-      <Stack>
-        <ChoiceField
-          label={CLOUD_WORDS.whereLabel}
-          value={where}
-          onChange={pickWhere}
-          choices={[
-            {
-              value: 'local',
-              label: CLOUD_WORDS.whereLocal,
-              description: CLOUD_WORDS.whereLocalHelp,
-            },
-            {
-              value: 'cloud',
-              label: CLOUD_WORDS.whereCloud,
-              description: CLOUD_WORDS.whereCloudHelp,
-              ...(catalog ? {} : { disabledReason: CLOUD_WORDS.notAvailable }),
-            },
-          ]}
-        />
-      </Stack>
-    );
   } else if (step === 0 && kind === 'system') {
     body = (
       <Stack>
@@ -1523,6 +1469,39 @@ export function AddMachineWizard({ onDone }: Props) {
         ssh={picked?.join === 'ssh'}
       />
     );
+    // LOOK417 (F6): the facts the old Review showed, and what crsp does with admin rights, sit under the sign-in fields.
+    const joinNote = hostChanged
+      ? JW.hostKeyChanged(nameOf)
+      : sshError
+        ? JW.failedSsh(sshError)
+        : downloadError
+          ? `Could not make the installer. ${downloadError}`
+          : undefined;
+    const review = (
+      <JoinReview
+        name={nameOf}
+        address={picked?.address ?? (usingSsh ? host : undefined)}
+        os={os}
+        arch={arch}
+        way={
+          usingSsh
+            ? JW.howSsh(user, host)
+            : method === 'link'
+              ? JW.howLink
+              : method === 'download'
+                ? JW.howInstaller
+                : JW.howCommand
+        }
+        plan={plan}
+      />
+    );
+    const tail = (
+      <Stack>
+        {usingSsh && picked?.ssh_print && !hostChanged ? <Text>{JW.hostKeyChecked}</Text> : null}
+        {review}
+        {ways}
+      </Stack>
+    );
     body = usingSsh ? (
       <SignInBody
         host={host}
@@ -1542,9 +1521,10 @@ export function AddMachineWizard({ onDone }: Props) {
         identity={identity}
         onIdentity={setIdentity}
         os={os}
+        proxmoxContainer={picked?.proxmox === 'container'}
         errors={errors}
-        note={undefined}
-        ways={ways}
+        note={joinNote}
+        ways={tail}
       />
     ) : (
       <OpenBody
@@ -1559,8 +1539,8 @@ export function AddMachineWizard({ onDone }: Props) {
         osFixed={Boolean(picked)}
         systemNote={systemNote(os)}
         errors={errors}
-        note={undefined}
-        ways={ways}
+        note={joinNote}
+        ways={tail}
       />
     );
   } else if (step === 1) {
@@ -1621,79 +1601,6 @@ export function AddMachineWizard({ onDone }: Props) {
       <Message tone="problem">
         Could not get the install command. {problem ?? 'The controller did not answer.'}
       </Message>
-    );
-  } else if (step === 2 && !addingCloud) {
-    body = (
-      <ReviewBody
-        containers={containers}
-        dockerToo={dockerToo}
-        ask={
-          os === 'macos' && !keptOn ? null : (
-            <Stack>
-              {os === 'macos' ? null : (
-              <ChoiceField
-                label={MODEL_WORDS.containersQuestion}
-                help={os === 'windows' ? MODEL_WORDS.containersWslHelp : MODEL_WORDS.containersNoHelp}
-                value={containers ? 'yes' : 'no'}
-                onChange={(v) => setContainers(v === 'yes')}
-                choices={[
-                  { value: 'yes', label: MODEL_WORDS.containersYes },
-                  { value: 'no', label: os === 'windows' ? MODEL_WORDS.containersWslNo : MODEL_WORDS.containersNo },
-                ]}
-              />
-              )}
-              {containers || os === 'macos' ? null : (
-                <CheckRow label={JW.dockerToo} checked={dockerToo} onChange={setDockerToo} />
-              )}
-              {keptOn ? (
-                <KeptRunnersFields
-                  machine={nameOf}
-                  count={keptCount}
-                  onCount={(n) => {
-                    keptTouched.current = true;
-                    setKeptCount(n);
-                  }}
-                  size={keptSize}
-                  onSize={setKeptSize}
-                  fit={keptFit}
-                  label={KEPT_WORDS.countReviewAbout}
-                  about
-                  none={{ value: keptNone, onChange: setKeptNone }}
-                />
-              ) : null}
-            </Stack>
-          )
-        }
-        name={nameOf}
-        address={picked?.address ?? (usingSsh ? host : undefined)}
-        os={os}
-        arch={arch}
-        way={
-          usingSsh
-            ? JW.howSsh(user, host)
-            : method === 'link'
-              ? JW.howLink
-              : method === 'download'
-                ? JW.howInstaller
-                : JW.howCommand
-        }
-        plan={plan}
-        note={
-          <>
-            {hostChanged ? (
-              <Message tone="problem" dismissible={false}>
-                {JW.hostKeyChanged(nameOf)}
-              </Message>
-            ) : usingSsh && picked?.ssh_print ? (
-              <Text>{JW.hostKeyChecked}</Text>
-            ) : null}
-            {sshError ? <Message tone="problem">{JW.failedSsh(sshError)}</Message> : null}
-            {downloadError ? (
-              <Message tone="problem">Could not make the installer. {downloadError}</Message>
-            ) : null}
-          </>
-        }
-      />
     );
   } else if (step === 2) {
     body = (
@@ -1915,22 +1822,19 @@ export function AddMachineWizard({ onDone }: Props) {
                       ]
                     : [];
                 })(),
+                // LOOK417 (F3, D780): what it runs, as a fact; the share is an estimate until the machine has been measured.
+                { name: JW.doneRuns, value: JW.runsOf(machine.os) },
                 {
-                  name: 'Backends found',
-                  value:
-                    machine.backends
-                      .filter((b) => b.present)
-                      .map((b) => b.name)
-                      .join(', ') || formatNumber(0),
+                  name: JW.doneShare,
+                  value: machine.facts?.memory_bytes
+                    ? `${JW.doneShareValue(budgetTotals(machine).cpus, budgetTotals(machine).gb)}. ${JW.doneShareHelp}`
+                    : 'not reported',
                 },
               ]}
             />
           ) : (
             <Facts items={[{ name: 'Machines joined', value: '1' }]} />
           )}
-          {machine && machine.os === 'linux' ? (
-            <Text>{containers ? JW.doneLinuxFresh(machine.name) : JW.doneLinuxKept(machine.name)}</Text>
-          ) : null}
           {machine &&
           needsEngine(machine, 'linux') &&
           !machine.backends.some((b) => b.usable) ? (
@@ -1941,14 +1845,6 @@ export function AddMachineWizard({ onDone }: Props) {
               back="/pool/machines"
               words={`No container engine answers on ${machine.name}. Linux runners need one.`}
             />
-          ) : null}
-          {machine ? (
-            <MachineJoined
-              machineId={machine.id}
-            />
-          ) : null}
-          {machine && keptMade ? (
-            <MadeRunners machineId={machine.id} machineName={machine.name} made={keptMade} />
           ) : null}
         </Stack>
       );
@@ -1970,7 +1866,6 @@ export function AddMachineWizard({ onDone }: Props) {
                 ? JW.guideLink
                 : step === 0
                 ? {
-                    where: CLOUD_WORDS.guideWhere,
                     scan: SCAN_WORDS.guide,
                     system: CLOUD_WORDS.guideSystem,
                     join: usingSsh ? JW.guideSignIn : JW.guideOpen,
@@ -2053,6 +1948,7 @@ export function AddMachineWizard({ onDone }: Props) {
         endScan();
         if (step === 0) {
           setSub(Math.max(0, sub - 1));
+          if (sub - 1 <= 0) setTarget('other');
           return;
         }
         const i = step === 2 && !needsConfig ? 0 : Math.max(0, step - 1);
@@ -2085,7 +1981,12 @@ export function AddMachineWizard({ onDone }: Props) {
           : step === 5 && setup
             ? setup.phase === 'asking' || setup.phase === 'installing' || setup.phase === 'failed'
               ? {
-                  label: setup.phase === 'failed' ? JW.tryAgain : JW.install,
+                  label:
+                    setup.phase === 'failed'
+                      ? setup.items.some((i) => i.failure?.setting)
+                        ? JW.checkAgain
+                        : JW.tryAgain
+                      : JW.install,
                   busyLabel: JW.installBusy,
                   onPress: () => void setupDo(setup.phase === 'failed' ? 'retry' : 'install'),
                 }
@@ -2104,22 +2005,27 @@ export function AddMachineWizard({ onDone }: Props) {
                   busyLabel: JW.checkAgainBusy,
                   onPress: () => void retryCheck(),
                 }
-              : step === 2 && hostChanged
+              : step === 0 && kind === 'join' && hostChanged
                 ? { label: JW.rescan, busyLabel: JW.rescanBusy, onPress: () => rescan() }
+              : step === 0 && kind === 'join'
+                ? {
+                    label: usingSsh
+                      ? JW.start.ssh
+                      : method === 'link'
+                        ? JW.start.link
+                        : method === 'download'
+                          ? JW.start.installer
+                          : JW.start.command,
+                    busyLabel: 'Waiting for the machine',
+                    onPress: () => void next(),
+                  }
               : step === 0
                 ? {
-                    label: kind === 'scan' && scanPick === 'this-pc' ? 'Add this PC' : 'Next',
+                    label: 'Next',
                     busyLabel: 'Checking',
                     onPress: () => void next(),
-                    disabled:
-                      (kind === 'where' && where === '') ||
-                      (kind === 'scan' && (scanPick === '' || scanPick === 'address' || looking)),
-                    reason:
-                      kind === 'scan'
-                        ? scanPick === 'address'
-                          ? SCAN_WORDS.lookFirst
-                          : SCAN_WORDS.pickFirst
-                        : CLOUD_WORDS.pickWhere,
+                    disabled: kind === 'scan' && (scanPick === '' || scanPick === 'address' || looking),
+                    reason: scanPick === 'address' ? SCAN_WORDS.lookFirst : SCAN_WORDS.pickFirst,
                   }
                 : step === 1
                   ? {

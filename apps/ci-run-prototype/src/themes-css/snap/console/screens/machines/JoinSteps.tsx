@@ -1,7 +1,6 @@
 // LOOK390 (D697, D698, D699, D706, D707, D708): the bodies of the new steps of Add a machine. The wizard (AddMachine.tsx)
 // keeps the step, the lock, Stop and the busy state (UX-54); these parts draw the content of one step from the data it passes.
 import {
-  BulletList,
   Button,
   ChoiceChips,
   CheckRow,
@@ -23,8 +22,8 @@ import {
   TextField,
   formatTimeLeft,
 } from '@snap/ui';
-import type { JoinLink, JoinPlan, MachineSetup, OsName } from './addApi';
-import { JOIN_WORDS as W, OS_NAMES } from './joinWords';
+import type { JoinLink, MachineSetup, OsName } from './addApi';
+import { JOIN_WORDS as W } from './joinWords';
 
 export type JoinMethod = 'ssh' | 'link' | 'copy' | 'download';
 
@@ -74,6 +73,8 @@ export interface SignInProps {
   identity: string;
   onIdentity: (v: string) => void;
   os: OsName;
+  /** LOOK417: the machine is a Proxmox container: the user is usually root. */
+  proxmoxContainer?: boolean;
   errors: string[];
   note: string | undefined;
   ways: React.ReactNode;
@@ -101,7 +102,7 @@ export function SignInBody(p: SignInProps) {
           <FieldGrid>
             <TextField
               label={W.user}
-              help={W.userHelp}
+              help={p.proxmoxContainer ? W.userHelpProxmox : W.userHelp}
               value={p.user}
               onChange={p.onUser}
               autoComplete="username"
@@ -192,75 +193,6 @@ export function OpenBody(p: OpenProps) {
       )}
       {p.note ? <Message tone="problem">{p.note}</Message> : null}
       {p.ways}
-    </Stack>
-  );
-}
-
-/** Review (D697, D699): what crsp will do, in the words of a person, and the one thing that stays on the machine. */
-export function ReviewBody({
-  name,
-  address,
-  os,
-  arch,
-  way,
-  plan,
-  note,
-  containers,
-  dockerToo,
-  ask,
-}: {
-  name: string;
-  address: string | undefined;
-  os: OsName;
-  arch: string;
-  way: string;
-  plan: JoinPlan | undefined;
-  note: React.ReactNode;
-  /** D711: the answer to the container question; the admin-rights list and the runner types follow it. */
-  containers: boolean;
-  dockerToo: boolean;
-  /** The container question and the Docker tick, drawn by the page (it holds the answers). */
-  ask: React.ReactNode;
-}) {
-  const needDocker = os !== 'macos' && (containers || dockerToo);
-  const actions = plan
-    ? [
-        ...plan.actions.filter((a) => needDocker || !/docker group/i.test(a)),
-        ...(needDocker ? [W.actionDocker(os)] : []),
-      ]
-    : [];
-  const runnerTypes = plan
-    ? os === 'macos' || containers
-      ? plan.runner_types
-      : [os === 'windows' ? 'Windows native' : W.runnersKept]
-    : [];
-  return (
-    <Stack>
-      {ask}
-      <Facts
-        items={[
-          { name: W.reviewMachine, value: address ? `${name}, ${address}` : name },
-          { name: W.reviewSystem, value: `${OS_NAMES[os]} ${arch === 'arm64' ? 'arm64' : 'x64'}` },
-          ...(plan
-            ? [
-                {
-                  name: W.reviewInstaller,
-                  value: W.installerValue(plan.installer.system, plan.installer.arch, plan.installer.version),
-                },
-              ]
-            : []),
-          { name: W.reviewHow, value: way },
-          ...(plan ? [{ name: W.reviewRunners, value: runnerTypes.join(', ') }] : []),
-          ...(plan ? [{ name: W.reviewController, value: plan.controller.fingerprint }] : []),
-        ]}
-      />
-      {plan ? (
-        <Pane title={W.reviewActions}>
-          <BulletList items={actions} label={W.reviewActions} />
-        </Pane>
-      ) : null}
-      <Text>{W.leaves(name)}</Text>
-      {note}
     </Stack>
   );
 }
@@ -361,7 +293,7 @@ export function ReadyBody({
                 <Message
                   tone="problem"
                   dismissible={false}
-                  action={<Button onPress={onRetry}>{W.tryAgain}</Button>}
+                  action={<Button onPress={onRetry}>{i.failure.setting ? W.checkAgain : W.tryAgain}</Button>}
                 >
                   {W.itemFailed(i.failure.step, i.failure.reason)}
                 </Message>

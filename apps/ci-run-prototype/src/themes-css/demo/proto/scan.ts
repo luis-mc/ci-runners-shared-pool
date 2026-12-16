@@ -40,7 +40,26 @@ const kept = (): string | null => {
   }
 };
 
-let enabled = kept() === 'on' || kept() === 'empty' || kept() === 'remote' || kept() === 'remote-none';
+// LOOK417 (F5): the permission is asked once and remembered: the page keeps it for the tab (`?scan=reset` clears it, as does `?scan=off`).
+const ALLOWED = 'crsp-proto-scan-allowed';
+const allowedBefore = (): boolean => {
+  try {
+    if (ASKED === 'reset' || ASKED === 'off') window.sessionStorage.removeItem(ALLOWED);
+    return window.sessionStorage.getItem(ALLOWED) === '1';
+  } catch {
+    return false;
+  }
+};
+const rememberAllowed = (on: boolean): void => {
+  try {
+    if (on) window.sessionStorage.setItem(ALLOWED, '1');
+    else window.sessionStorage.removeItem(ALLOWED);
+  } catch {
+    // Not kept.
+  }
+};
+let enabled =
+  kept() === 'on' || kept() === 'empty' || kept() === 'remote' || kept() === 'remote-none' || allowedBefore();
 const IGNORED_STORE = 'crsp-proto-scan-ignored';
 const ignored = new Map<string, FoundMachine>();
 try {
@@ -79,7 +98,13 @@ const poolOf = (id: string, address: string): FoundMachine | undefined => {
 };
 
 const NEW_ROWS: FoundMachine[] = [
+  // LOOK417 (D801): a Proxmox host and the two guests the persona runs on it (a Docker container and a Windows VM, MAC prefix BC:24:11).
+  { id: 'pve', name: 'pve', address: '192.168.1.5', os: 'linux', arch: 'amd64', join: 'ssh', proxmox: 'host' },
   { id: 'old-laptop', name: 'old-laptop', address: '192.168.1.23', os: 'linux', arch: 'amd64', join: 'ssh' },
+  { id: 'docker-lxc', name: 'docker-lxc', address: '192.168.1.60', os: 'linux', arch: 'amd64', join: 'ssh', proxmox: 'container' },
+  { id: 'win-vm', name: 'win-vm', address: '192.168.1.61', os: 'windows', arch: 'amd64', join: 'none', proxmox: 'vm' },
+  // LOOK417 (F7): a Mac with Remote Login off shows no SSH and says how to turn it on.
+  { id: 'mac-mini-new', name: 'Mac mini (new)', address: '192.168.1.33', os: 'macos', arch: 'arm64', join: 'none' },
   { id: 'studio-mac', name: 'Studio MacBook', address: '192.168.1.31', os: 'macos', arch: 'arm64', join: 'ssh' },
   { id: 'office-pc', name: 'OFFICE-PC', address: '192.168.1.40', os: 'windows', arch: 'amd64', join: 'none' },
   { id: 'build-nuc', name: 'BUILD-NUC', address: '192.168.1.52', os: 'windows', arch: 'amd64', join: 'windows-remote' },
@@ -90,13 +115,17 @@ const NEW: FoundMachine[] = NEW_ROWS.map((m) => (m.join === 'ssh' ? { ...m, ssh_
 function timeline(): { at: number; m: FoundMachine }[] {
   const pool = (id: string, address: string) => poolOf(id, address);
   const rows: [number, FoundMachine | undefined][] = [
-    [1500, NEW[0]],
-    [2600, pool('macmini', '192.168.1.12')],
-    [3300, NEW[1]],
+    [800, NEW[0]],
+    [1500, NEW[1]],
+    [2000, pool('macmini', '192.168.1.12')],
+    [2400, NEW[2]],
+    [2800, NEW[3]],
+    [3100, NEW[4]],
+    [3500, NEW[5]],
     [4200, pool('rpi5', '192.168.1.14')],
-    [5200, NEW[2]],
+    [5200, NEW[6]],
     [5900, pool('winbuild', '192.168.1.18')],
-    [6600, NEW[3]],
+    [6600, NEW[7]],
   ];
   return rows.filter((r): r is [number, FoundMachine] => Boolean(r[1])).map(([at, m]) => ({ at, m }));
 }
@@ -191,6 +220,7 @@ export function installScan(mock: Mock): void {
     }))
     .on('PUT', '/api/v1/settings/network-scan', (c: { body?: { enabled?: boolean } }) => {
       enabled = c.body?.enabled === true;
+      rememberAllowed(enabled);
       return { enabled, ...(kept() === 'firewall' ? { firewall_blocked: true } : {}) };
     })
     .on('POST', '/api/v1/network-scan', async (c: { body?: { range?: string } }) => {
