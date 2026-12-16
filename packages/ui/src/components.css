@@ -570,6 +570,10 @@ body {
     display: none;
   }
 }
+.ds-page-header__sub {
+  margin: var(--ds-space-1) 0 0;
+  color: var(--ds-color-text-muted);
+}
 .ds-page-header__lead {
   margin: var(--ds-space-1) 0 0;
   color: var(--ds-color-text-muted);

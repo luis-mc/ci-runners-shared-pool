@@ -105,7 +105,7 @@ for (const width of WIDTHS) {
     ).install(page);
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/pool/repositories/octo/app');
-    await expect(page.getByRole('heading', { level: 1, name: 'octo/app' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'app' })).toBeVisible();
     await expect(page.getByText('Could not load the repository.')).toBeVisible();
   });
 }
