@@ -234,10 +234,13 @@ func (l *link) applyContainerHygiene(ctx context.Context, m *agentv1.RunnerHygie
 		if !known {
 			// An engine that does not answer says nothing here: the controller's
 			// time limit words that, and a stuck pool was reported above.
-			if err == nil {
-				l.reportCleanResult(ctx, name, "the pool container of this machine does not list runner "+name+"; it may be stopped or still starting")
+			if err != nil {
+				return
 			}
-			return
+			// The pool container is stopped or gone (OPS126): start it again.
+			if known = l.revivePool(ctx, cr, name); !known {
+				return
+			}
 		}
 		l.containerClean(ctx, cr, name, true)
 	} else if reason, ok := containerCleanReason(ctx, cr, name); ok && reason != "" && l.autoCleanDue(name) {

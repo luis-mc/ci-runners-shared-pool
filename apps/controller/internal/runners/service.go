@@ -117,6 +117,8 @@ type Service struct {
 	// CleanNowTimeout is how long a Clean up now may take before it ends as
 	// failed with a reason; zero is DefaultCleanNowTimeout (CRSP798).
 	CleanNowTimeout time.Duration
+	// PushCleanNow sends a waiting Clean up now to the agent of the machine at once; nil sends nothing (OPS126).
+	PushCleanNow func(machineID, runnerName string)
 
 	// LogInfo writes one INFO line; nil writes nothing.
 	LogInfo func(line string)
