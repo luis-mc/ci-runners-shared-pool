@@ -1,11 +1,11 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 23:03 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 23:05 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**2**</sub> | <sub>**8**</sub> | <sub>**187**</sub> | <sub>**2**</sub> | <sub>**2**</sub> | <sub>**18**</sub> |
+| <sub>**3**</sub> | <sub>**8**</sub> | <sub>**187**</sub> | <sub>**2**</sub> | <sub>**2**</sub> | <sub>**18**</sub> |
 
-![Needs you](https://img.shields.io/badge/2%20need%20you-cf222e?style=flat-square) `LOOK411` Repository page: setup steps as lines, no rollout, read-only job sizes; `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
+![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `LOOK411` Repository page: setup steps as lines, no rollout, read-only job sizes; `LOOK413` Machine page: CI share slider, auto WSL cap, autosave, 3 tabs; `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
 
 ## Releases in flight (2)
 
@@ -41,7 +41,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~22:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>LOOK401 fix 2 from 20:43 ~60 min, rejoin +OPS126, CI ~35, install</sub> |
 
-**RELEASE-171 CI as of 23:03 UTC** · CI 4 workflows: 1 failed, 3 passed
+**RELEASE-171 CI as of 23:05 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -92,7 +92,7 @@ gantt
 
 </details>
 
-## Needs you (2)
+## Needs you (3)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -100,6 +100,7 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`LOOK411`</sub> | <sub>Repository page: setup steps as lines, no rollout, read-only job sizes</sub> | <sub>16 Dec ~22:45</sub> | <sub>default ETA, other: 30 min</sub> |
+| <sub>`LOOK413`</sub> | <sub>Machine page: CI share slider, auto WSL cap, autosave, 3 tabs</sub> | <sub>16 Dec ~22:50</sub> | <sub>default ETA, other: 30 min</sub> |
 | <sub>`OPS124`</sub> | <sub>Doctor's Actions-permission fix leads to the right GitHub page</sub> | <sub>16 Dec ~23:59</sub> | <sub>waits on owner review of the prototype Doctor App-permission fix</sub> |
 
 </details>
@@ -111,9 +112,9 @@ gantt
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`LOOK413`</sub> | <sub>Machine page: CI share slider, auto WSL cap, autosave, 3 tabs</sub> | <sub>16 Dec ~22:50</sub> | <sub>default ETA, other: 30 min</sub> |
 | <sub>`LOOK414`</sub> | <sub>Fresh-user journey under 10 min: test, fix, repeat in the prototype</sub> | <sub>16 Dec ~23:00</sub> | <sub>default ETA, other: 30 min</sub> |
 | <sub>`LOOK415`</sub> | <sub>Motion setting (On default) + Terminal active tab padding</sub> | <sub>16 Dec ~23:20</sub> | <sub>default ETA, other: 30 min</sub> |
+| <sub>`LOOK416`</sub> | <sub>Fresh-install start in the prototype (LOOK414 F1) + repair stale walks</sub> | <sub>16 Dec ~23:35</sub> | <sub>default ETA, other: 30 min</sub> |
 
 </details>
 
@@ -390,7 +391,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1488)
+## All tasks by feature (1489)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -398,7 +399,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>659</sub> | <sub>848</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>5</sub> | <sub>53</sub> | <sub>346</sub> | <sub>414</sub> | <sub>85%</sub> |
+| <sub>look</sub> | <sub>6</sub> | <sub>53</sub> | <sub>346</sub> | <sub>415</sub> | <sub>85%</sub> |
 | <sub>operations</sub> | <sub>8</sub> | <sub>3</sub> | <sub>119</sub> | <sub>136</sub> | <sub>91%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
