@@ -3,7 +3,7 @@
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**186**</sub> | <sub>**2**</sub> | <sub>**4**</sub> | <sub>**25**</sub> |
+| <sub>**0**</sub> | <sub>**7**</sub> | <sub>**186**</sub> | <sub>**2**</sub> | <sub>**1**</sub> | <sub>**25**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -18,11 +18,11 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-171
-  R171 fix :done, r171p0, 2026-12-16T17:26, 2026-12-16T18:20
-  R171 ci2 :done, r171p1, 2026-12-16T18:25, 2026-12-16T19:00
-  R171 merge :done, r171p2, 2026-12-16T19:00, 2026-12-16T19:05
-  R171 install :done, r171p3, 2026-12-16T19:05, 2026-12-16T19:20
-  R171 Live :milestone, r171m, 2026-12-16T19:20, 0m
+  R171 fix :active, r171p0, 2026-12-16T20:43, 2026-12-16T21:45
+  R171 ci :r171p1, 2026-12-16T21:50, 2026-12-16T22:25
+  R171 merge :r171p2, 2026-12-16T22:25, 2026-12-16T22:30
+  R171 install :r171p3, 2026-12-16T22:30, 2026-12-16T22:45
+  R171 Live :milestone, r171m, 2026-12-16T22:45, 0m
 ```
 
 ### RELEASE-171 — Settings home tabs, drop warm runners (LOOK401, OPS125)
@@ -32,7 +32,7 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~19:20**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud fix from 17:26 ~50 min, rejoin, CI ~30, Release ~10, install</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~22:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>LOOK401 fix 2 from 20:43 ~60 min, rejoin +OPS126, CI ~35, install</sub> |
 
 **RELEASE-171 CI as of 20:42 UTC** · CI 4 workflows: 1 failed, 3 passed
 
@@ -45,15 +45,16 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Fix</sub> | <sub>17:26</sub> | <sub>18:20</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci2</sub> | <sub>18:25</sub> | <sub>19:00</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>19:00</sub> | <sub>19:05</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>19:05</sub> | <sub>19:20</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>20:43</sub> | <sub>21:45</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>21:50</sub> | <sub>22:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>22:25</sub> | <sub>22:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>22:30</sub> | <sub>22:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`OPS126`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Clean up now still times out on gameroompc-pool-2 after v0.1.104</sub> | <sub>16 Dec ~18:20</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`OPS129`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Release CI speed-ups: cache, Linux-only needs, shard weights, image skip</sub> | <sub>16 Dec ~19:10</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`OPS131`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Release e2e flake fixes: settled scroll, one ready signal</sub> | <sub>16 Dec ~22:30</sub> | <sub>—</sub> |
 | <sub>`LOOK401`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Console: Settings home as five tabs of topic groups (port of LOOK399, LOOK400)</sub> | <sub>16 Dec</sub> | <sub>CI 3 workflows: 3 passed · CI stale: as of 17:53 UTC, 2 h old</sub> |
 | <sub>`OPS125`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Drop warm runners: no extra ready runner, no warm rows</sub> | <sub>16 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 
@@ -61,14 +62,16 @@ gantt
 
 </details>
 
-## Running outside a release (1)
+## Running outside a release (3)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
+| <sub>`LOOK410`</sub> | <sub>Doctor and repo issues: one issue per cause, a button per row, counts</sub> | <sub>16 Dec ~22:15</sub> | <sub>local Sonnet from 20:43: 5 changes + walks ~90 min</sub> |
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>16 Dec ~18:00</sub> | <sub>after v0.1.104 install ~15:50 + Windows runner, then CI runs + fix loops ~2 h</sub> |
+| <sub>`OPS133`</sub> | <sub>Study: Windows VM backend for crsp jobs</sub> | <sub>16 Dec ~22:00</sub> | <sub>Opus local from 20:43: web research + write-up ~75 min</sub> |
 
 </details>
 
@@ -84,17 +87,14 @@ gantt
 
 </details>
 
-## To do (4)
+## To do (1)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`LOOK410`</sub> | <sub>Doctor and repo issues: one issue per cause, a button per row, counts</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`OPS131`</sub> | <sub>Release e2e flake fixes: settled scroll, one ready signal</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS132`</sub> | <sub>Public repos on the pool: approved writers, own branches (design B)</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`OPS133`</sub> | <sub>Study: Windows VM backend for crsp jobs</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
 
