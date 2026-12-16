@@ -176,3 +176,30 @@ func TestDeclaredChangesAreForRealMigrations(t *testing.T) {
 		}
 	}
 }
+
+// TestWarmRunnersDropIsDeclared uses the real declaration of migration 64 (OPS125, D734).
+func TestWarmRunnersDropIsDeclared(t *testing.T) {
+	var decls []store.DeclaredChange
+	for _, d := range store.DeclaredChanges {
+		if d.Migration == 64 {
+			decls = append(decls, d)
+		}
+	}
+	if len(decls) != 1 {
+		t.Fatalf("migration 64 needs exactly one declaration: %v", decls)
+	}
+	cols := []string{"id"}
+	with := map[string]store.TableData{"assign_warm": tbl(cols, []string{"1"}), "repos_state": tbl(cols, []string{"1"})}
+	without := map[string]store.TableData{"repos_state": tbl(cols, []string{"1"})}
+	notes, d := declaredDiffs(snap(63, with), snap(64, without), decls)
+	if len(d) != 0 || len(notes) != 1 || notes[0] != "LC-11 note: declared by migration 64 (OPS125): table assign_warm dropped" {
+		t.Fatalf("assign_warm dropped across migration 64 passes with a note: %v %v", notes, d)
+	}
+	if _, d := declaredDiffs(snap(64, with), snap(65, without), decls); len(d) != 1 {
+		t.Fatalf("a drop outside migration 64 must fail: %v", d)
+	}
+	other := map[string]store.TableData{"assign_warm": tbl(cols, []string{"1"}), "repos_state": tbl(cols, []string{"1"}), "machines": tbl(cols, []string{"1"})}
+	if _, d := declaredDiffs(snap(63, other), snap(64, without), decls); len(d) != 1 {
+		t.Fatalf("another lost table must still fail: %v", d)
+	}
+}
