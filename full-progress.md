@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 09:53 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 10:03 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -33,7 +33,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~10:40**</sub> | <sub>own run (not opened yet)</sub> | <sub>PR #1051 full CI ~35 min from 09:38, then tag + install ~20 min</sub> |
 
-**RELEASE-169 CI as of 09:53 UTC** · CI 3 workflows: 1 failed, 2 passed
+**RELEASE-169 CI as of 10:03 UTC** · CI 3 workflows: 1 failed, 2 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -271,7 +271,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (57)
+## Shipped in the last 48 hours (55)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -333,8 +333,6 @@ gantt
 | <sub>`CRSP810`</sub> | <sub>Runner removal: steady progress count, Windows removal finishes</sub> | <sub>CRSP811</sub> | <sub>14 Dec 12:31</sub> |
 | <sub>`CRSP811`</sub> | <sub>RELEASE-164: runner page and runner removal fixes</sub> | <sub>RELEASE-164</sub> | <sub>14 Dec 12:31</sub> |
 | <sub>`CRSP812`</sub> | <sub>Add runners: count fits the machine, controller recommends one</sub> | <sub>CRSP811</sub> | <sub>14 Dec 12:31</sub> |
-| <sub>`LOOK365`</sub> | <sub>Prototype: Add runners count shows room, recommendation and limit</sub> | <sub>—</sub> | <sub>14 Dec 09:55</sub> |
-| <sub>`OPS121`</sub> | <sub>Release: pool wedge detection and Windows runner folder access (OPS120)</sub> | <sub>RELEASE-161</sub> | <sub>14 Dec 09:55</sub> |
 
 </details>
 
