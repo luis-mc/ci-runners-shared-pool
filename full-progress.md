@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 20:45 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 20:46 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**5**</sub> | <sub>**187**</sub> | <sub>**2**</sub> | <sub>**1**</sub> | <sub>**25**</sub> |
+| <sub>**1**</sub> | <sub>**5**</sub> | <sub>**187**</sub> | <sub>**2**</sub> | <sub>**2**</sub> | <sub>**25**</sub> |
 
 ![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
 
@@ -34,7 +34,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~22:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>LOOK401 fix 2 from 20:43 ~60 min, rejoin +OPS126, CI ~35, install</sub> |
 
-**RELEASE-171 CI as of 20:45 UTC** · CI 4 workflows: 1 failed, 3 passed
+**RELEASE-171 CI as of 20:46 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -97,7 +97,7 @@ gantt
 
 </details>
 
-## To do (1)
+## To do (2)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -105,6 +105,7 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`OPS132`</sub> | <sub>Public repos on the pool: approved writers, own branches (design B)</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`OPS134`</sub> | <sub>Go tests agent and mirror fail on Windows when run in full</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
 
@@ -365,7 +366,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1480)
+## All tasks by feature (1481)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -374,7 +375,7 @@ gantt
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>659</sub> | <sub>848</sub> | <sub>84%</sub> |
 | <sub>look</sub> | <sub>2</sub> | <sub>53</sub> | <sub>344</sub> | <sub>409</sub> | <sub>86%</sub> |
-| <sub>operations</sub> | <sub>6</sub> | <sub>3</sub> | <sub>118</sub> | <sub>133</sub> | <sub>93%</sub> |
+| <sub>operations</sub> | <sub>7</sub> | <sub>3</sub> | <sub>118</sub> | <sub>134</sub> | <sub>92%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
