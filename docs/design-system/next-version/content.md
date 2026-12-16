@@ -3572,3 +3572,14 @@ Settings home is five tabs, like the machine page, the repository page and Setti
 | Tab row label | "Settings sections" |
 | Tab labels | "You 2", "Access 6", "Updates and notices 3", "Data 5", "Network and jobs 5" |
 | Help, Settings topic | Intro "Settings has five tabs. Each setting has its own page. Press its name to change it there." One heading per tab; under it each group's name in bold and its settings, one line each. |
+
+## Setting defaults, LOOK402 (owner D730, D731, D732)
+
+One rule for a setting row. A row shows "{Scope}: {value}" and "Use the default" only where something really follows a parent: a repository's settings follow the pool, a runner's "Keep downloaded dependencies" follows the pool, and a machine's Budget follows Settings > Defaults for new machines. Everywhere else (the pool page, Settings pages, Defaults for new machines itself, any other user of the row) the row is the plain field. When its value differs from crsp's own factory value, one quiet line sits under it with a small Reset; when it matches there is no line. A switch gets no line: the switch is the way back. Frames never fold: every field of a frame is open.
+
+| Where | Words |
+| --- | --- |
+| Plain row, value differs from the factory value | "crsp's default is {value} ·" then the button "Reset" (accessible name "Reset {setting} to crsp's default"). Not shown when the value matches, nor for a switch. |
+| Row that follows a parent | "{Pool default}: {value}" and "Use the default" (unchanged, LOOK211). |
+| Pool > Configuration > Pool | Pool name, Public repositories (switch, no line), Job timeout ("crsp's default is 30 minutes"), Queue order ("crsp's default is Fair share"). |
+| Pool > Configuration, Kept runners and warm pool | Frame open, no summary line: Start a kept runner clean after, Or after, Warm Windows runners, Warm macOS runners. |

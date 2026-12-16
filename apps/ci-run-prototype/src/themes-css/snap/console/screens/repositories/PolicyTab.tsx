@@ -90,6 +90,7 @@ export function PolicyTab({ r, f }: { r: Repository; f: PolicyForm }) {
       <Pane title={W.policyRouting}>
         <SettingRows>
           <SettingRow
+            follows
             name="Labels"
             scope={W.defaultScope}
             defaultText={D.labels}
@@ -108,6 +109,7 @@ export function PolicyTab({ r, f }: { r: Repository; f: PolicyForm }) {
             }
           />
           <SettingRow
+            follows
             name="Runner groups"
             scope={W.defaultScope}
             defaultText={W.none}
@@ -127,6 +129,7 @@ export function PolicyTab({ r, f }: { r: Repository; f: PolicyForm }) {
             }
           />
           <SettingRow
+            follows
             name="Maximum parallel jobs"
             scope={W.defaultScope}
             defaultText={String(D.max)}
@@ -146,6 +149,7 @@ export function PolicyTab({ r, f }: { r: Repository; f: PolicyForm }) {
             }
           />
           <SettingRow
+            follows
             name="Priority"
             scope={W.defaultScope}
             defaultText={String(D.priority)}
@@ -178,6 +182,7 @@ export function PolicyTab({ r, f }: { r: Repository; f: PolicyForm }) {
       <Pane title={W.policySafety}>
         <SettingRows>
           <SettingRow
+            follows
             name="Run jobs from public forks"
             scope={W.defaultScope}
             defaultText={yesNo(D.forks)}
@@ -205,6 +210,7 @@ export function PolicyTab({ r, f }: { r: Repository; f: PolicyForm }) {
       <Pane title={W.policyPerJob}>
         <SettingRows>
           <SettingRow
+            follows
             name="A database for each job"
             scope={W.defaultScope}
             defaultText={yesNo(D.jobDb)}
@@ -225,6 +231,7 @@ export function PolicyTab({ r, f }: { r: Repository; f: PolicyForm }) {
               preselected); a public one always gets a fresh container. */}
           {r.visibility === 'public' ? null : (
             <SettingRow
+              follows
               name={MODEL_WORDS.keepCaches}
               scope={W.defaultScope}
               defaultText={yesNo(D.caches)}
@@ -249,6 +256,7 @@ export function PolicyTab({ r, f }: { r: Repository; f: PolicyForm }) {
       <Pane title={W.policyHosted} id="hosted-fallback">
         <SettingRows>
           <SettingRow
+            follows
             name="When no crsp machine can take these jobs"
             scope={W.defaultScope}
             defaultText={W.waitDefault}
@@ -272,6 +280,7 @@ export function PolicyTab({ r, f }: { r: Repository; f: PolicyForm }) {
           {f.hosted.mode === 'hosted' ? (
             <>
               <SettingRow
+                follows
                 name="Monthly cap of hosted minutes"
                 scope={W.defaultScope}
                 defaultText={W.noCap}
@@ -291,6 +300,7 @@ export function PolicyTab({ r, f }: { r: Repository; f: PolicyForm }) {
               />
               {OS.map((os) => (
                 <SettingRow
+                  follows
                   key={os}
                   name={`Hosted label for ${OS_NAME[os]}`}
                   scope={W.defaultScope}

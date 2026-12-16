@@ -127,6 +127,7 @@ function RunnerBodyView({
           <Stack>
             <SettingRows>
               <SettingRow
+                follows
                 name={W.keepName}
                 scope={W.keepScope}
                 defaultText={W.keepDefault}

@@ -272,6 +272,12 @@ function apiFindings(): Schemas['DoctorFinding'][] {
 
 // --------------------------------------------------------------------------------------------------- install
 
+let queueNow_: { order: string[]; fair_share: boolean; no_runner_wait_minutes: number } = {
+  order: ['queued_at'],
+  fair_share: false,
+  no_runner_wait_minutes: 10,
+};
+
 export function installServices(mock: Mock): void {
   mock
     .on('GET', '/api/v1/me', () => ({
@@ -373,11 +379,16 @@ export function installServices(mock: Mock): void {
       grace_seconds: 60,
       extend_minutes: 30,
     }))
-    .on('GET', '/api/v1/settings/queue', () => ({
-      order: ['queued_at'],
-      fair_share: false,
-      no_runner_wait_minutes: 10,
-    }))
+    .on('PUT', '/api/v1/timer-settings', (c: { body?: { job_minutes?: number } }) => {
+      if (typeof c.body?.job_minutes === 'number')
+        saveSetting('timeout', String(c.body.job_minutes));
+      return { job_minutes: Number(storeState().settings.timeout ?? 360) };
+    })
+    .on('GET', '/api/v1/settings/queue', () => queueNow_)
+    .on('PUT', '/api/v1/settings/queue', (c: { body?: Record<string, unknown> }) => {
+      queueNow_ = { ...queueNow_, ...(c.body ?? {}) } as typeof queueNow_;
+      return queueNow_;
+    })
     .on('GET', '/api/v1/pool/name', () => ({
       name: storeState().poolName,
       source: 'stored',

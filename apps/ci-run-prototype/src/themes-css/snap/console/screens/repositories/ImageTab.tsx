@@ -94,6 +94,7 @@ export function ImageTab({
               <Stack>
                 <SettingRows>
                   <SettingRow
+                    follows
                     name={W.profileTitle}
                     scope={W.defaultScope}
                     defaultText={W.profileDefault}
@@ -125,6 +126,7 @@ export function ImageTab({
         <Stack>
           <SettingRows>
             <SettingRow
+              follows
               name={W.packagesTitle}
               scope={W.defaultScope}
               defaultText={W.none}

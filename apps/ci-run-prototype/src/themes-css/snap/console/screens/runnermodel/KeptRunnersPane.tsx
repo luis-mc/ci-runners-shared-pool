@@ -1,6 +1,6 @@
-// LOOK368 (D94, D95): Pool configuration's advanced values of the runner model, folded by default: start a kept runner
+// LOOK368 (D94, D95): Pool configuration's values of the runner model, open like every frame (LOOK402, D732: frames never fold): start a kept runner
 // clean after 100 jobs or 7 days (a drain and a register again from clean), and the warm pool per kept system (0 by
-// default; Linux needs none). The shared setting rows with the pool default on the right; a number saves on its own,
+// default; Linux needs none). Plain fields with a quiet reset line when a value differs from crsp's default (LOOK402); a number saves on its own,
 // as the Pool pane's numbers do.
 import { Message, NumberField, Pane, SettingRow, SettingRows } from '@snap/ui';
 import { useClient } from '../../api/api';
@@ -29,15 +29,8 @@ export function KeptRunnersPane() {
     await modelPut<KeptRunnerSettings>(client, PATH, next);
     reload();
   });
-  const warmTotal = v.warm.windows + v.warm.macos;
   return (
-    <Pane
-      title={MODEL_WORDS.advancedTitle}
-      fold={{
-        summary: MODEL_WORDS.advancedFold(v.recycle_jobs, v.recycle_days, warmTotal),
-        open: false,
-      }}
-    >
+    <Pane title={MODEL_WORDS.advancedTitle}>
       <SettingRows>
         <SettingRow
           name={MODEL_WORDS.recycleJobs}

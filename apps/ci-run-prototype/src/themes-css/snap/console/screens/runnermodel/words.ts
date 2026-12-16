@@ -294,8 +294,6 @@ export const MODEL_WORDS = {
 
   // Pool configuration (D94, D95)
   advancedTitle: 'Kept runners and warm pool',
-  advancedFold: (jobs: number, days: number, warm: number) =>
-    `Start clean after ${jobsWord(jobs)} or ${days} days; ${warm === 0 ? 'no runner waits warm' : `${warm} warm`}`,
   recycleJobs: 'Start a kept runner clean after',
   recycleJobsHelp: 'crsp drains it, then registers it again from clean.',
   recycleDays: 'Or after',
