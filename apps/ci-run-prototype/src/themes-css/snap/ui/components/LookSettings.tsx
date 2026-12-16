@@ -114,6 +114,8 @@ export interface LookSettingsProps {
   sampleMachine?: string;
   /** The CRT strength on screen and how to change it; left out, the CRT setting is not drawn. */
   crt?: { value: LookCrt; onChange: (value: LookCrt) => void };
+  /** LOOK415 (D793): the Motion choice on screen and how to change it; left out, the Motion setting is not drawn. */
+  motion?: { value: 'on' | 'off' | 'follow'; onChange: (value: 'on' | 'off' | 'follow') => void };
 }
 
 /** Words of Settings, Look (content.md, Layout words and Theme words). */
@@ -135,6 +137,7 @@ const W = {
   display: 'Display',
   displayHelp: 'System follows your device. The choice is saved at once.',
   crt: 'CRT',
+  motion: 'Motion',
   graphs: 'Graphs',
   textSize: 'Text size',
   mode: 'Mode',
@@ -149,6 +152,7 @@ export function LookSettings({
   status,
   sampleMachine = 'home-pc',
   crt,
+  motion,
   tab: tabProp,
   onTab,
 }: LookSettingsProps) {
@@ -254,6 +258,24 @@ export function LookSettings({
                     ]}
                     value={crt.value}
                     onChange={(v) => v && crt.onChange(v)}
+                  />
+                </div>
+              </div>
+            ) : null}
+            {motion ? (
+              <div className="ds-setting">
+                <span className="ds-setting__label">{W.motion}</span>
+                <div className="ds-setting__control">
+                  <Segmented<'on' | 'off' | 'follow'>
+                    label={W.motion}
+                    allLabel={null}
+                    options={[
+                      { value: 'on', label: 'On' },
+                      { value: 'off', label: 'Off' },
+                      { value: 'follow', label: 'Follow system' },
+                    ]}
+                    value={motion.value}
+                    onChange={(v) => v && motion.onChange(v)}
                   />
                 </div>
               </div>

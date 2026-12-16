@@ -31,6 +31,9 @@ export const WORDS = {
   motionProgress: 'Progress rings',
   motionSweep: 'Sweep',
   motionPulse: 'Pulse',
+  // LOOK415 (D793): the line that says the Radar is still because the Motion setting (or the system) is off.
+  motionIsOff: 'Motion is off (Settings > You)',
+  motionTurnOn: 'Turn on',
   // LOOK314 (D548): the Board's State buttons are its columns (Waiting, Running, Done) and Failed.
   stateDone: 'Done',
   statePassed: 'Passed',

@@ -3,6 +3,7 @@
 // runner; no State: a picture draws the whole pool), and the picture in the one ViewFrame with Full screen. The picture is
 // the same `VisualBody` the Runs views used. The page passes data only.
 import {
+  Button,
   FilterBar,
   Page,
   PageHeader,
@@ -83,6 +84,11 @@ function PoolPicture({ id, reload }: { id: PoolPictureId; reload: () => void }) 
                 />
               }
             >
+              {id === 'radar' && mo.stillOff ? (
+                <p className="ds-field__help" data-motion-off>
+                  {WORDS.motionIsOff} · <Button onPress={mo.turnOn}>{WORDS.motionTurnOn}</Button>
+                </p>
+              ) : null}
               {picture ? (
                 <VisualBody
                   visual={picture.visual}

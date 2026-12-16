@@ -244,12 +244,10 @@
 }
 
 /* Reduced motion (UX-106): no caret blink, no rolling band; the shared parts' transitions go too. */
-@media (prefers-reduced-motion: reduce) {
-  .layout-phosphor *,
-  .layout-phosphor *::before,
-  .layout-phosphor *::after {
+:root[data-motion='off'] .layout-phosphor *,
+:root[data-motion='off'] .layout-phosphor *::before,
+:root[data-motion='off'] .layout-phosphor *::after {
     animation: none !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}

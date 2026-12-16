@@ -594,12 +594,10 @@
     min-width: 5rem;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  :root .pov * {
+:root[data-motion='off'] .pov * {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
-}
 .layout-prompt .pov-link--dim {
   color: var(--ds-color-text-muted);
   font-weight: var(--ds-weight-regular, 400);

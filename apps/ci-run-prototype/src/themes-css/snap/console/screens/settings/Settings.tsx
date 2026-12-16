@@ -32,6 +32,8 @@ import {
   formatDateTime,
   formatSize,
   schemeName,
+  setMotion,
+  useMotionChoice,
   type Column,
 } from '@snap/ui';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -283,6 +285,7 @@ export function LookPageSettings() {
   const client = useClient();
   const look = useLook();
   const theme = useSyncExternalStore(subscribeTheme, getTheme);
+  const motion = useMotionChoice();
   const [status, setStatus] = useState<string | undefined>();
   // LOOK396: the three tabs each have their own address (`?tab=scheme`, `?tab=display`; Layout when missing). An old link to the
   // sections (`#theme`, `#display`) opens the matching tab.
@@ -359,6 +362,7 @@ export function LookPageSettings() {
       onChange={change}
       status={status}
       crt={{ value: theme.crt, onChange: setCrt }}
+      motion={{ value: motion, onChange: setMotion }}
     />
   );
 }

@@ -1175,14 +1175,12 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  :root .bov *,
-  :root .bov *::before,
-  :root .bov *::after {
+:root[data-motion='off'] .bov *,
+:root[data-motion='off'] .bov *::before,
+:root[data-motion='off'] .bov *::after {
     animation: none !important;
     transition: none !important;
   }
-}
 
 :root .bov-part {
   padding: calc(var(--ds-space-1) * 6.5) calc(var(--ds-space-1) * 4.5)

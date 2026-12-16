@@ -1068,11 +1068,9 @@
 /* shape:end */
 
 /* Reduced motion: the scanline goes (it is part of the Terminal shape, so the rule sits here; same weight as the shape rules above). */
-@media (prefers-reduced-motion: reduce) {
-  :root.layout-terminal {
+:root[data-motion='off'].layout-terminal {
     --ds-scanline-focus: none;
   }
-}
 
 /* LOOK396: the picker picture of the 80s Terminal: the layout's own scheme (Micro C64, tokens from eighties.tokens.css), a box frame
    with a reverse-video row and a prompt line, and the CRT scan lines. A picture, not a control. */

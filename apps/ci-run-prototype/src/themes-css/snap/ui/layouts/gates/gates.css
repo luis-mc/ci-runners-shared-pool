@@ -519,16 +519,14 @@
 }
 
 /* Reduced motion (UX-106): Gate Board has no motion of its own; the shared parts' transitions go too. */
-@media (prefers-reduced-motion: reduce) {
-  .layout-gates *,
-  .layout-gates *::before,
-  .layout-gates *::after {
+:root[data-motion='off'] .layout-gates *,
+:root[data-motion='off'] .layout-gates *::before,
+:root[data-motion='off'] .layout-gates *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}
 
 /* ---- CRSP562: the arrangement of the approved prototype. The rail at the left (product, status line, areas, the account
    and Commands at the foot), the column beside it (the bar, the page, the foot). Under 1100 px the shared rail menu is

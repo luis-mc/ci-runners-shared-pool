@@ -3123,8 +3123,7 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  :root {
+:root[data-motion='off'] {
     --ds-duration-fast: 0ms;
     --ds-duration-base: 0ms;
     --ds-duration-slow: 0ms;
@@ -3140,4 +3139,3 @@
     --ds-duration-pulse: 0ms;
     --ds-cursor-blink: 0ms;
   }
-}

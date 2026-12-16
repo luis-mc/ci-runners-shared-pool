@@ -75,6 +75,16 @@
   color: var(--ds-color-on-primary);
   background: var(--ds-color-primary);
 }
+/* LOOK415 (D792): the lit item of the menu row and of the tab row below it are one style: the same box, the same room round the words. */
+:root[data-layout='current'] :is(.ds-tab[aria-selected='true'], .ds-topmenu__link[aria-current='page']) {
+  box-sizing: border-box;
+  padding-inline: var(--ds-space-2, 8px);
+  padding-block: 0;
+  min-block-size: var(--ds-target-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
 :root[data-layout='current'] .ds-tab[aria-selected='true'] *,
 :root[data-layout='current'] .ds-topmenu__link[aria-current='page'] * {
   color: inherit;
@@ -211,10 +221,10 @@
     opacity: 1;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  :root:is([data-crt='subtle'], [data-crt='full'])::after,
-  :root:is([data-crt='subtle'], [data-crt='full']) .ds-view-frame__crt,
-  :root[data-layout='current'] .ds-h1::after {
+:root[data-motion='off']:is([data-crt='subtle'],
+:root[data-motion='off'] [data-crt='full'])::after,
+:root[data-motion='off']:is([data-crt='subtle'],
+:root[data-motion='off'] [data-crt='full']) .ds-view-frame__crt,
+:root[data-motion='off'][data-layout='current'] .ds-h1::after {
     animation: none;
   }
-}

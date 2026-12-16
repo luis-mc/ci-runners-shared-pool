@@ -6,8 +6,9 @@
 // fading tracks), Progress rings on busy runners, and a Sweep that lights each blip as it passes and flashes, once, a job that
 // moved to a new ring since the last pass.
 // One animation-frame loop moves everything, from the page's clock (`Date.now()` is the demo clock here, so `?pause=1` holds
-// the picture still). Under `prefers-reduced-motion: reduce` only still states are drawn: no travel, no sweep, no flash, no
+// the picture still). When motion is reduced (the Motion setting, or the system under Follow system) only still states are drawn: no travel, no sweep, no flash, no
 // fading; a track is one still line, a done mark is steady, the progress ring keeps its value (once a second).
+import { useReducedMotion } from '../../motion';
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import {
   GATE_R,
@@ -78,21 +79,6 @@ const BLIP_FLOOR = 0.12;
 const BLIP_STEADY = 0.6;
 /** Half the side of a finished job's mark in the DONE ring. */
 const DONE_HALF = 4.5;
-
-function useReducedMotion(): boolean {
-  const query = '(prefers-reduced-motion: reduce)';
-  const [reduced, setReduced] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia(query).matches,
-  );
-  useEffect(() => {
-    const mq = window.matchMedia(query);
-    const on = () => setReduced(mq.matches);
-    on();
-    mq.addEventListener('change', on);
-    return () => mq.removeEventListener('change', on);
-  }, []);
-  return reduced;
-}
 
 export interface OrbitMotionProps {
   model: OrbitModel;
