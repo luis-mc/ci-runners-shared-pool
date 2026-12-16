@@ -92,20 +92,20 @@ test.describe('LOOK401: Settings home tabs', () => {
   });
 
   for (const t of TABS)
-    for (const r of t.rows)
-      test(`${t.id}: ${r.name.source} opens from its tab, and Back returns to the tab`, async ({
-        page,
-      }) => {
-        await signedIn().install(page);
+    test(`${t.id}: every row opens from its tab, and Back returns to the tab`, async ({
+      page,
+    }) => {
+      await signedIn().install(page);
+      const home = new RegExp(`/settings${t.query.replace('?', '\\?')}$`);
+      for (const r of t.rows) {
         await page.goto(`/settings${t.query}`);
         await page.getByRole('button', { name: r.name }).click();
-        await expect(page).toHaveURL(r.to);
+        await expect(page, `${r.name.source} opens`).toHaveURL(r.to);
         await page.goBack();
-        await expect(page).toHaveURL(
-          new RegExp(`/settings${t.query.replace('?', '\\?')}$`),
-        );
+        await expect(page, `${r.name.source} Back`).toHaveURL(home);
         await expect(page.getByRole('tab', { selected: true })).toHaveText(t.label);
-      });
+      }
+    });
 
   test('the old Cloud overflow address goes to Pool configuration, Cloud connectors', async ({
     page,
@@ -117,16 +117,16 @@ test.describe('LOOK401: Settings home tabs', () => {
 });
 
 for (const width of [360, 393, 1300])
-  test.describe(`LOOK401: no overflow at ${width} px`, () => {
-    test.use({ viewport: { width, height: 900 } });
-    for (const t of TABS)
-      test(`${t.id} tab does not scroll sideways`, async ({ page }) => {
-        await signedIn().install(page);
-        await page.goto(`/settings${t.query}`);
-        await expect(page.getByRole('tab', { selected: true })).toHaveText(t.label);
-        await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible();
-        expect(
-          await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
-        ).toBe(true);
-      });
+  test(`LOOK401: no tab scrolls sideways at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await signedIn().install(page);
+    for (const t of TABS) {
+      await page.goto(`/settings${t.query}`);
+      await expect(page.getByRole('tab', { selected: true })).toHaveText(t.label);
+      await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible();
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        `${t.id} at ${width} px`,
+      ).toBe(true);
+    }
   });
