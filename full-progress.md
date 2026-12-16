@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 15 Dec 2026, 23:04 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 08:33 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**184**</sub> | <sub>**1**</sub> | <sub>**27**</sub> |
+| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**184**</sub> | <sub>**1**</sub> | <sub>**21**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -18,12 +18,12 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-169
-  R169 agents :active, r169p0, 2026-12-15T22:20, 2026-12-15T23:50
-  R169 join :r169p1, 2026-12-15T23:50, 2026-12-16T00:00
-  R169 ci :r169p2, 2026-12-16T00:00, 2026-12-16T00:35
-  R169 merge :r169p3, 2026-12-16T00:35, 2026-12-16T00:40
-  R169 install :r169p4, 2026-12-16T00:40, 2026-12-16T00:55
-  R169 Live :milestone, r169m, 2026-12-16T00:55, 0m
+  R169 fix :done, r169p0, 2026-12-15T23:41, 2026-12-16T00:05
+  R169 join :done, r169p1, 2026-12-16T00:05, 2026-12-16T00:08
+  R169 ci :done, r169p2, 2026-12-16T00:08, 2026-12-16T00:40
+  R169 merge :done, r169p3, 2026-12-16T00:40, 2026-12-16T00:45
+  R169 install :done, r169p4, 2026-12-16T00:45, 2026-12-16T01:05
+  R169 Live :milestone, r169m, 2026-12-16T01:05, 0m
 ```
 
 ### RELEASE-169 — Console: plain choice part (no per-option border or tint)
@@ -33,9 +33,9 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~00:55**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud agents from 22:20 ~90 min, join, CI ~35 min</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~01:05**</sub> | <sub>own run (not opened yet)</sub> | <sub>LOOK379 docs conflict fix (cloud ~25 min), then release CI ~35 min</sub> |
 
-**RELEASE-169 CI as of 23:04 UTC** · CI 3 workflows: 3 passed
+**RELEASE-169 CI as of 08:33 UTC** · CI 3 workflows: 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -45,11 +45,11 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>22:20</sub> | <sub>23:50</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>23:50</sub> | <sub>00:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>00:00</sub> | <sub>00:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>00:35</sub> | <sub>00:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>00:40</sub> | <sub>00:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>23:41</sub> | <sub>00:05</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>00:05</sub> | <sub>00:08</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>00:08</sub> | <sub>00:40</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>00:40</sub> | <sub>00:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>00:45</sub> | <sub>01:05</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -275,7 +275,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (69)
+## Shipped in the last 48 hours (56)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -338,19 +338,6 @@ gantt
 | <sub>`CRSP812`</sub> | <sub>Add runners: count fits the machine, controller recommends one</sub> | <sub>CRSP811</sub> | <sub>14 Dec 12:31</sub> |
 | <sub>`LOOK365`</sub> | <sub>Prototype: Add runners count shows room, recommendation and limit</sub> | <sub>—</sub> | <sub>14 Dec 09:55</sub> |
 | <sub>`OPS121`</sub> | <sub>Release: pool wedge detection and Windows runner folder access (OPS120)</sub> | <sub>RELEASE-161</sub> | <sub>14 Dec 09:55</sub> |
-| <sub>`LOOK364`</sub> | <sub>Prototype: option groups with descriptions read as one group, room to breathe</sub> | <sub>—</sub> | <sub>14 Dec 08:21</sub> |
-| <sub>`LOOK363`</sub> | <sub>Prototype: Remove a runner as a wizard (D626)</sub> | <sub>—</sub> | <sub>14 Dec 08:16</sub> |
-| <sub>`LOOK360`</sub> | <sub>Prototype: Graphs, Text size, Mode and CRT in one compact Look section</sub> | <sub>—</sub> | <sub>14 Dec 08:06</sub> |
-| <sub>`OPS119`</sub> | <sub>Plugin config: delivery 1.98.1, docs 2.49.0, project-setup 1.29.0 (D593)</sub> | <sub>RELEASE-162</sub> | <sub>14 Dec 05:02</sub> |
-| <sub>`OPS120`</sub> | <sub>Pool: wedged container after clean-up; Windows runner reads ProgramData</sub> | <sub>OPS121</sub> | <sub>14 Dec 04:59</sub> |
-| <sub>`LOOK352`</sub> | <sub>Port B6: parity check vs reference renders, plus LOOK274 fixes</sub> | <sub>LOOK353</sub> | <sub>14 Dec 03:27</sub> |
-| <sub>`LOOK353`</sub> | <sub>Release C: Setup port (LOOK352, LOOK354-LOOK357)</sub> | <sub>RELEASE-160</sub> | <sub>14 Dec 03:27</sub> |
-| <sub>`LOOK354`</sub> | <sub>Port C T2: machines list and one-page machine view</sub> | <sub>LOOK353</sub> | <sub>14 Dec 03:27</sub> |
-| <sub>`LOOK355`</sub> | <sub>Port C T3: runners list and one-page runner view</sub> | <sub>LOOK353</sub> | <sub>14 Dec 03:27</sub> |
-| <sub>`LOOK356`</sub> | <sub>Port C T4: repositories list and one-page repository view</sub> | <sub>LOOK353</sub> | <sub>14 Dec 03:27</sub> |
-| <sub>`LOOK358`</sub> | <sub>Port C: Bulletin phone view switch width, Checks page vs prototype</sub> | <sub>LOOK353</sub> | <sub>14 Dec 03:27</sub> |
-| <sub>`LOOK346`</sub> | <sub>Port release B: Pool pages, run and job page, layouts</sub> | <sub>RELEASE-157</sub> | <sub>13 Dec 23:56</sub> |
-| <sub>`OPS118`</sub> | <sub>Release: idle runner CPU fix</sub> | <sub>RELEASE-159</sub> | <sub>13 Dec 23:56</sub> |
 
 </details>
 
