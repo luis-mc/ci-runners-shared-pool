@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 17:03 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 17:04 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -18,12 +18,10 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-171
-  R171 agents :active, r171p0, 2026-12-16T14:25, 2026-12-16T17:15
-  R171 join :r171p1, 2026-12-16T17:15, 2026-12-16T17:40
-  R171 ci :r171p2, 2026-12-16T17:40, 2026-12-16T18:15
-  R171 merge :r171p3, 2026-12-16T18:15, 2026-12-16T18:20
-  R171 install :r171p4, 2026-12-16T18:20, 2026-12-16T18:40
-  R171 Live :milestone, r171m, 2026-12-16T18:40, 0m
+  R171 ci :r171p0, 2026-12-16T17:05, 2026-12-16T17:40
+  R171 merge :r171p1, 2026-12-16T17:40, 2026-12-16T17:45
+  R171 install :r171p2, 2026-12-16T17:45, 2026-12-16T18:00
+  R171 Live :milestone, r171m, 2026-12-16T18:00, 0m
 ```
 
 ### RELEASE-171 — Settings home tabs, drop warm runners (LOOK401, OPS125)
@@ -33,15 +31,22 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~18:40**</sub> | <sub>own run (not opened yet)</sub> | <sub>OPS125 READY ~17:15 last, join, CI ~35 min, install</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~18:00**</sub> | <sub>own run (not opened yet)</sub> | <sub>CI from 17:05 ~35 min, then merge, tag, Release ~10 min, install</sub> |
+
+**RELEASE-171 CI as of 17:04 UTC** · CI 4 workflows: 3 running, 1 queued
+
+| CI workflow | State | Started | Time | Run |
+|:--|:--|:-:|--:|:-:|
+| <sub>CI</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>17:04 UTC</sub> | <sub>—</sub> | <sub>[CI run 49854250881 · pull request on LOOK404-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49854250881 "CI run 49854250881 · pull request on LOOK404-integration")</sub> |
+| <sub>dev-standards</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>17:04 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[dev-standards run 49854250522 · pull request on LOOK404-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49854250522 "dev-standards run 49854250522 · pull request on LOOK404-integration")</sub> |
+| <sub>Package</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>17:04 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[Package run 49854250553 · pull request on LOOK404-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49854250553 "Package run 49854250553 · pull request on LOOK404-integration")</sub> |
+| <sub>website</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>17:04 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[website run 49854250950 · pull request on LOOK404-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49854250950 "website run 49854250950 · pull request on LOOK404-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>14:25</sub> | <sub>17:15</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>17:15</sub> | <sub>17:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>17:40</sub> | <sub>18:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>18:15</sub> | <sub>18:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>18:20</sub> | <sub>18:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>17:05</sub> | <sub>17:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>17:40</sub> | <sub>17:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>17:45</sub> | <sub>18:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -271,7 +276,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (57)
+## Shipped in the last 48 hours (56)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -334,7 +339,6 @@ gantt
 | <sub>`LOOK362`</sub> | <sub>RELEASE-163: 80s Terminal, machine schemes, CRT and a compact Look settings</sub> | <sub>RELEASE-163</sub> | <sub>14 Dec 19:49</sub> |
 | <sub>`LOOK367`</sub> | <sub>Console: Repositories page gets List and Issues N inner tabs (port of LOOK366)</sub> | <sub>LOOK362</sub> | <sub>14 Dec 19:49</sub> |
 | <sub>`LOOK372`</sub> | <sub>Prototype: new runner model in every world (D646-D651)</sub> | <sub>—</sub> | <sub>14 Dec 18:31</sub> |
-| <sub>`LOOK370`</sub> | <sub>Prototype: Turn on the pool, clear entry and Review</sub> | <sub>—</sub> | <sub>14 Dec 17:03</sub> |
 
 </details>
 
