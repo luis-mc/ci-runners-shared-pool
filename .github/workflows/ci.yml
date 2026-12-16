@@ -85,6 +85,9 @@ jobs:
       go_win_lint: ${{ steps.areas.outputs.go_win_lint }}
       build: ${{ steps.areas.outputs.build }}
       e2e-shards: ${{ steps.areas.outputs.e2e-shards }}
+      # OPS129 part 2 (D262): the release-only lanes the change reaches (scripts/ci/reach_plan.py).
+      reach-lifecycle: ${{ steps.reach.outputs.lifecycle }}
+      reach-arches: ${{ steps.reach.outputs.lifecycle_arches }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -166,6 +169,23 @@ jobs:
             args+=(--base "origin/$base")
           fi
           python3 scripts/delivery/area_select.py "${args[@]}" || echo "::warning::area plan failed, every job runs"
+      # OPS129 part 2 (D262): a task branch run (dispatch, join check or a ready pull request that is not a release)
+      # runs the lifecycle lanes when the change reaches them (store migrations, the lifecycle files), the lanes a
+      # release run runs anyway. A release run and a push to main plan nothing here. A failed plan runs the x64 lane.
+      - id: reach
+        env:
+          EVENT: ${{ github.event_name }}
+          RELEASE: ${{ steps.release.outputs.release }}
+          BASE_REF: ${{ github.base_ref }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [ "$RELEASE" = "true" ] || [ "$EVENT" = "push" ]; then
+            printf 'lifecycle=false\nlifecycle_arches=["x64"]\n' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          base="${BASE_REF:-$DEFAULT_BRANCH}"
+          python3 scripts/ci/reach_plan.py --github-output --base "origin/$base" ||
+            printf 'lifecycle=true\nlifecycle_arches=["x64"]\n' >> "$GITHUB_OUTPUT"
 
   # CRSP376 (S21, S2, DL-118): a costly lane is skipped only when main holds a pass record with the same inputs
   # key (scripts/delivery/pass_records.py to-result reads main's records and nothing else; the inputs of each lane
@@ -634,6 +654,18 @@ jobs:
       release: true
       # CRSP376: lifecycle.yml skips the MSI lanes itself when main holds a pass record with the same inputs.
       use_records: true
+
+  # OPS129 part 2 (D262): the x64 lifecycle lane on a task branch run whose change reaches it (a migration that drops a
+  # table breaks LC-11). Not on a release run (`lifecycle` above runs both lanes) and not part of the carry plan: it
+  # runs whenever the plan says so, on every head. A red lane makes the run red.
+  lifecycle-branch:
+    name: lifecycle (branch)
+    needs: decide
+    if: ${{ always() && needs.decide.outputs.skip != 'true' && needs.decide.outputs.release != 'true' && needs.decide.outputs.reach-lifecycle == 'true' }}
+    uses: ./.github/workflows/lifecycle.yml
+    with:
+      release: false
+      arches: ${{ needs.decide.outputs.reach-arches }}
 
   build:
     name: build

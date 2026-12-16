@@ -17,12 +17,20 @@ on:
         description: 'true: skip the MSI lanes when main holds a pass record with the same inputs (DL-118)'
         type: boolean
         default: false
+      arches:
+        description: 'JSON list of the lanes to run; OPS129 part 2: a branch run names ["x64"] (scripts/ci/reach_plan.py)'
+        type: string
+        default: '["x64","arm64"]'
   workflow_dispatch:
     inputs:
       release:
         description: 'true: every target lane must pass'
         type: boolean
         default: false
+      arches:
+        description: 'JSON list of the lanes to run'
+        type: string
+        default: '["x64","arm64"]'
 
 concurrency:
   group: lifecycle-${{ github.ref }}-${{ github.workflow }}
@@ -79,6 +87,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        arch: ${{ fromJSON(inputs.arches || '["x64","arm64"]') }}
         include:
           - { arch: x64, runner: windows-latest }
           - { arch: arm64, runner: windows-11-arm }

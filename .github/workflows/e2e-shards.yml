@@ -123,10 +123,10 @@ jobs:
           rc=0
           if [ -n "$files" ]; then
             # shellcheck disable=SC2086
-            PLAYWRIGHT_JSON_OUTPUT_NAME=test-results/playwright-times-files.json pnpm exec playwright test $files || rc=$?
+            PLAYWRIGHT_JSON_OUTPUT_NAME=test-results/playwright-times-files.json pnpm exec playwright test --output=test-results/artifacts/files $files || rc=$?
           fi
           for s in $slices; do
-            PLAYWRIGHT_JSON_OUTPUT_NAME="test-results/playwright-times-routes-$s.json" pnpm exec playwright test --shard="$s/16" e2e/tests/web-console/ux-routes.spec.ts || rc=$?
+            PLAYWRIGHT_JSON_OUTPUT_NAME="test-results/playwright-times-routes-$s.json" pnpm exec playwright test --output="test-results/artifacts/routes-$s" --shard="$s/16" e2e/tests/web-console/ux-routes.spec.ts || rc=$?
           done
           # CRSP791 part 3: the a11y spec in the default layout is sliced the same way as its Bulletin copy
           # (`--fully-parallel --shard=a/S`, one run per slice); every slice runs on exactly one shard.
@@ -134,7 +134,7 @@ jobs:
             [ -n "$slice" ] || continue
             echo "shard $SHARD slice $slice of $spec"
             name="test-results/playwright-times-files-$(basename "$spec" .spec.ts)-${slice%/*}.json"
-            PLAYWRIGHT_JSON_OUTPUT_NAME="$name" pnpm exec playwright test --fully-parallel --shard="$slice" "$spec" || rc=$?
+            PLAYWRIGHT_JSON_OUTPUT_NAME="$name" pnpm exec playwright test --output="test-results/artifacts/files-$(basename "$spec" .spec.ts)-${slice%/*}" --fully-parallel --shard="$slice" "$spec" || rc=$?
           done <<< "$fslices"
           exit "$rc"
 
@@ -164,7 +164,7 @@ jobs:
             echo "shard $SHARD Bulletin guard specs:"
             echo "$bulletin"
             # shellcheck disable=SC2086
-            PLAYWRIGHT_JSON_OUTPUT_NAME=test-results/playwright-times-bulletin.json pnpm exec playwright test $bulletin || rc=$?
+            PLAYWRIGHT_JSON_OUTPUT_NAME=test-results/playwright-times-bulletin.json pnpm exec playwright test --output=test-results/artifacts/bulletin $bulletin || rc=$?
           fi
           # CRSP791 part 3: the a11y guard is sliced like ux-routes (`--shard=a/S`, one run per slice, its own JSON name).
           # --fully-parallel lets Playwright cut the one file into slices; the spec and its tests are unchanged.
@@ -172,9 +172,28 @@ jobs:
             [ -n "$slice" ] || continue
             echo "shard $SHARD Bulletin slice $slice of $spec"
             name="test-results/playwright-times-bulletin-$(basename "$spec" .spec.ts)-${slice%/*}.json"
-            PLAYWRIGHT_JSON_OUTPUT_NAME="$name" pnpm exec playwright test --fully-parallel --shard="$slice" "$spec" || rc=$?
+            PLAYWRIGHT_JSON_OUTPUT_NAME="$name" pnpm exec playwright test --output="test-results/artifacts/bulletin-$(basename "$spec" .spec.ts)-${slice%/*}" --fully-parallel --shard="$slice" "$spec" || rc=$?
           done <<< "$bslices"
           exit "$rc"
+
+      # OPS129 part 2: a spec that measures time runs alone with one worker (scripts/ci/e2e_plan.py SOLO_SPECS), on the one
+      # shard with the least planned cost; the budget in perf-budgets.json is unchanged. It also runs after a red step.
+      - name: Playwright (timing specs, one worker)
+        if: ${{ !cancelled() }}
+        env:
+          E2E_BINARY: bin/crsp
+          SHARD: ${{ matrix.shard }}
+        run: |
+          all=$(find e2e/tests -name '*.spec.ts' ! -name ux-routes.spec.ts | sort)
+          solo=$(echo "$all" | python3 scripts/ci/e2e_plan.py --shard "$SHARD/4" --what solo)
+          if [ -z "$solo" ]; then
+            echo "shard $SHARD runs no timing spec"
+            exit 0
+          fi
+          echo "shard $SHARD timing specs, one worker:"
+          echo "$solo"
+          # shellcheck disable=SC2086
+          PLAYWRIGHT_JSON_OUTPUT_NAME=test-results/playwright-times-solo.json pnpm exec playwright test --workers=1 --output=test-results/artifacts/solo $solo
 
       # CRSP791: the time of every spec file of this shard, in the job log (`e2e-time` lines), so
       # scripts/ci/e2e-weights.json can be refreshed where the artifact host is not reachable. Report only.
@@ -202,7 +221,7 @@ jobs:
           E2E_BINARY: bin/crsp
           E2E_QUARANTINE: only
           PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/playwright-times-quarantine.json
-        run: pnpm exec playwright test --shard=${{ matrix.shard }}/4
+        run: pnpm exec playwright test --output=test-results/artifacts/quarantine --shard=${{ matrix.shard }}/4
 
       # Per-test times (Playwright JSON reporter); the e2e-times job merges them into
       # the artifact ci-e2e-timings.
@@ -213,9 +232,13 @@ jobs:
           path: test-results/playwright-times-*.json
           if-no-files-found: ignore
 
+      # OPS129 part 2: every `playwright test` call above writes to its own folder under test-results/artifacts (the
+      # old shared folder was emptied by the next call, so a red run kept nothing); playwright.config.ts keeps a
+      # trace and a screenshot of a failed test only. A red shard keeps them for 14 days.
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: failure()
         with:
           name: playwright-report-shard-${{ matrix.shard }}
           path: test-results/artifacts
+          retention-days: 14
           if-no-files-found: ignore

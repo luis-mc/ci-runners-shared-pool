@@ -147,6 +147,7 @@ class E2ePlan(unittest.TestCase):
         for k in range(1, 5):
             got += self._run(k, "files", files)
             slices += self._run(k, "slices", files)
+            got += self._run(k, "solo", files)  # OPS129 part 2: the timing spec runs alone on one shard, still exactly once
         self.assertEqual(sorted(got + ["e2e/tests/web-console/a11y.spec.ts"]), files)
         wf = (ROOT / ".github/workflows/e2e-shards.yml").read_text()  # LOOK245: the steps moved out of ci.yml
         n = int(re.search(r'--shard="\$s/(\d+)"', wf).group(1))

@@ -31,6 +31,10 @@ A pull request based on the default branch is never closed. A forge failure prin
 `join: could not close PR for <branch>: <reason>` and changes neither the exit code nor the push.
 Without --push nothing is closed.
 
+After a push the join prints what the joined diff reaches that a branch run skips (OPS129 part 2, D263: the Windows lifecycle
+lane for store migrations, the e2e specs of changed console screens; scripts/ci/reach_plan.py) and the `gh workflow run CI`
+command to run them before the release pull request is ready.
+
 --ci-gate (or "ci_gate": true in gate.json; DELIVERYSPEC DL-81, DL-83) is the light join of urgent work at code
 push: a branch whose agent's gate is its branch CI run (agent_ci.py) needs no gate result, so it is joined as
 soon as its code is pushed; a branch that does have a gate result is still checked. Without the flag nothing changes.
@@ -114,6 +118,30 @@ def write_join_result(root: Path, joined: list[str], stopped_at: str | None, con
 
 
 DOCS_SUMMARIES_PATH = ".delivery/docs-summaries.md"
+
+
+def reach_lines(root: Path, default_branch: str, remote: str = "origin") -> list[str]:
+    """OPS129 part 2 (D262, D263): the release-only lanes and e2e specs the joined diff reaches, as lines for the
+    join's output. Empty when the planner (scripts/ci/reach_plan.py) is missing or fails: the join never stops for it."""
+    tool = root / "scripts" / "ci" / "reach_plan.py"
+    if not tool.is_file():
+        return []
+    res = subprocess.run([sys.executable, str(tool), "--root", str(root), "--base", "%s/%s" % (remote, default_branch), "--json"],
+                         cwd=str(root), capture_output=True, text=True, encoding="utf-8")
+    if res.returncode != 0:
+        return []
+    try:
+        plan = json.loads(res.stdout)
+    except ValueError:
+        return []
+    out = []
+    if plan.get("lifecycle"):
+        out.append("lifecycle lanes: %s (%s)" % (", ".join(plan.get("lifecycle_arches") or ["x64"]), "; ".join(plan.get("reasons") or [])))
+    if plan.get("e2e") == "all":
+        out.append("e2e: every spec (a shared console file changed)")
+    elif plan.get("e2e") == "specs":
+        out.append("e2e: %d spec(s) reached" % len(plan.get("e2e_specs") or []))
+    return out
 
 
 def close_task_prs(root: Path, joined: list[str], default_branch: str) -> list[dict]:
@@ -998,6 +1026,9 @@ def main(argv: list[str] | None = None) -> int:
             dc.eprint("join: push of %s failed: %s" % (into, pushed.stderr.strip()))
             return dc.EXIT_FAIL
         print("join: pushed %s" % into)
+        for line in reach_lines(root, cfg["default_branch"], remote):
+            print("join: reach: %s; run them on %s before the release pull request is ready: gh workflow run CI --ref %s"
+                  % (line, into, into), flush=True)
         dc.ledger_record(root, "train_state", branch=into, state="pushed", by="join.py", create=True)
         if not getattr(args, "dry_run", False):
             extra["closed_prs"] = close_task_prs(root, joined, cfg["default_branch"])
