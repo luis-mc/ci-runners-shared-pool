@@ -4,8 +4,11 @@ import (
 	"context"
 	"errors"
 	"strings"
+	"sync/atomic"
 	"testing"
+	"time"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend/container"
 	agentv1 "github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/gen/agent/v1"
 )
@@ -50,6 +53,64 @@ func TestMachineReportCarriesContainerDNS(t *testing.T) {
 	last := s.msgs[len(s.msgs)-1].GetMachineReport()
 	if len(last.GetContainerDns().GetPools()) != 1 {
 		t.Fatalf("report after the probe: %v", last)
+	}
+}
+
+// slowHeal is a service heal that, the first time it runs, waits for the DNS probe to end and then for
+// another report to be sent (at most slowHealWait), as a heal that takes long on a busy machine does
+// (Windows CI): the report built around it is the slow one.
+type slowHeal struct {
+	probed chan struct{}
+	sent   *sent
+	first  atomic.Bool
+}
+
+const slowHealWait = 300 * time.Millisecond
+
+func (h *slowHeal) HealServices(ctx context.Context) ([]backend.ServiceHealth, error) {
+	if h.first.CompareAndSwap(false, true) {
+		select {
+		case <-h.probed:
+		case <-time.After(10 * time.Second):
+		}
+		for end := time.Now().Add(slowHealWait); time.Now().Before(end); time.Sleep(time.Millisecond) {
+			h.sent.mu.Lock()
+			n := len(h.sent.msgs)
+			h.sent.mu.Unlock()
+			if n > 0 {
+				break
+			}
+		}
+	}
+	return nil, nil
+}
+
+// probeSignal is a dnsPool whose probe tells when it has answered.
+type probeSignal struct {
+	*dnsPool
+	probed chan struct{}
+}
+
+func (p probeSignal) PoolsDNS(ctx context.Context) ([]container.PoolDNS, error) {
+	defer close(p.probed)
+	return p.dnsPool.PoolsDNS(ctx)
+}
+
+// A report built before the probe ended but slow to finish must not be the last one sent: the controller
+// would keep the machine without the DNS answer until the next probe.
+func TestSlowReportDoesNotReplaceTheOneWithTheProbe(t *testing.T) {
+	probed := make(chan struct{})
+	p := probeSignal{dnsPool: &dnsPool{pools: []container.PoolDNS{{Pool: "crsp-persistent-pool", Persistent: true, Failing: []string{"x"}}}}, probed: probed}
+	s := &sent{}
+	l, _ := newFixLink(&fixSys{goos: "linux"}, Config{Caches: FoundRunners{Container: p}, Healer: &slowHeal{probed: probed, sent: s}})
+	l.out = s.out
+	l.reportMachine(t.Context(), "")
+	l.bg.Wait()
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	last := s.msgs[len(s.msgs)-1].GetMachineReport()
+	if len(last.GetContainerDns().GetPools()) != 1 {
+		t.Fatalf("the last report must carry the probe: %v", last)
 	}
 }
 
