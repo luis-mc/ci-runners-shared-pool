@@ -1855,10 +1855,9 @@ body {
 .ds-choice__row:not([data-card]) > :is(.ds-checkbox, .ds-radio) {
   margin-inline: calc((var(--ds-icon-size) - var(--ds-target-min)) / 2);
 }
-/* LOOK277: the label follows the drawn circle at the small inline gap (the 44 px hit area is pulled in on both sides),
-   and the circle sits on the middle of the label's first line (the label's own padding centres the line in the same 44 px). */
+/* LOOK277: the circle sits on the middle of the label's first line (the label's own padding centres the line in the same
+   44 px). LOOK378: the gap between circle and label is the row gap of a plain row, so every label of one list starts on one edge. */
 .ds-choice__row[data-structured] {
-  gap: var(--ds-space-2);
   align-items: flex-start;
 }
 .ds-field[data-width='full'] {
@@ -2179,7 +2178,7 @@ legend > .ds-field__changed {
 .ds-choice__extra {
   /* LOOK144: the radio's hit area is pulled left, so its net width is the mean of the area and the drawn box. */
   padding-inline-start: calc(
-    (var(--ds-target-min) + var(--ds-icon-size)) / 2 + var(--ds-space-2)
+    (var(--ds-target-min) + var(--ds-icon-size)) / 2 + var(--ds-space-3)
   );
   padding-block-end: var(--ds-space-2);
 }
