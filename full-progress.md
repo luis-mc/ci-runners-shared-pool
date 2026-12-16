@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 23:53 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 23:54 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -41,11 +41,11 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~00:40**</sub> | <sub>own run (not opened yet)</sub> | <sub>LOOK401 fix 2 from 20:43 ~60 min, rejoin +OPS126, CI ~35, install</sub> |
 
-**RELEASE-171 CI as of 23:53 UTC** · CI 6 workflows: 1 failed, 1 queued, 4 passed
+**RELEASE-171 CI as of 23:54 UTC** · CI 6 workflows: 1 failed, 1 running, 4 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>23:39 UTC</sub> | <sub>—</sub> | <sub>[CI run 49933729012 · pull request on LOOK404-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49933729012 "CI run 49933729012 · pull request on LOOK404-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>23:39 UTC</sub> | <sub>elapsed 14m 19s</sub> | <sub>[CI run 49933729012 · pull request on LOOK404-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49933729012 "CI run 49933729012 · pull request on LOOK404-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>23:39 UTC</sub> | <sub>in 32s</sub> | <sub>[dev-standards run 49933728934 · pull request on LOOK404-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49933728934 "dev-standards run 49933728934 · pull request on LOOK404-integration")</sub> |
 | <sub>Installer packages</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>23:39 UTC</sub> | <sub>in 5m 00s</sub> | <sub>[Installer packages run 49933729002 · pull request on LOOK404-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49933729002 "Installer packages run 49933729002 · pull request on LOOK404-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>23:39 UTC</sub> | <sub>in 1m 21s</sub> | <sub>[Package run 49933729003 · pull request on LOOK404-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49933729003 "Package run 49933729003 · pull request on LOOK404-integration")</sub> |
@@ -342,7 +342,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (45)
+## Shipped in the last 48 hours (44)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -393,7 +393,6 @@ gantt
 | <sub>`LOOK387`</sub> | <sub>Setup machine page: no machine switch line</sub> | <sub>—</sub> | <sub>15 Dec 00:12</sub> |
 | <sub>`LOOK385`</sub> | <sub>Machine page in tabs</sub> | <sub>—</sub> | <sub>15 Dec 00:10</sub> |
 | <sub>`RES24`</sub> | <sub>Runner model spec plan from RES23 decisions</sub> | <sub>—</sub> | <sub>14 Dec 23:55</sub> |
-| <sub>`LOOK384`</sub> | <sub>Add runners: no Linux dead end</sub> | <sub>—</sub> | <sub>14 Dec 23:53</sub> |
 
 </details>
 
