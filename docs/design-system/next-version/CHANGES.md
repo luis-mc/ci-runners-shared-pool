@@ -185,3 +185,4 @@ One entry per change, `- C<n>: what changed (file; source)`.
 - C-LOOK379-2 (owner D668, D607; component changed): plain facts (inline facts) inside a wizard step use the body text size, not the small card size (`packages/ui` components.css).
 
 - C-OPS125-1 (owner D734, 16 Dec: drop warm runners; words removed): content.md no longer has the machine Settings row *Warm runners per system* nor the wait reason `warming` (*Waiting for a warm {system} VM to start.*). The pool keeps no warm runners (content.md; OPS125; scheduling R5.66).
+- C-RELEASE171-1 (owner D755; component changed): components.md 1 Page header: new `subtitle` prop, one muted line under the title on every page and layout (`packages/ui` layout.tsx, components.css `.ds-page-header__sub`); the repository page shows the repository's name as title and its owner under it, in the loading and the loaded state. Rules: UX-3.
