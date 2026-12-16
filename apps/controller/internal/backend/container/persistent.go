@@ -663,6 +663,36 @@ func (b *Backend) ApplyHygiene(ctx context.Context, name string, keep, clear boo
 	return b.step(ctx, "hygiene", args, "")
 }
 
+// ErrRunnerBusy is what CleanRunner answers when the runner of the pool
+// container has a job: the clean-up ends processes and removes files, so it
+// never runs under a job.
+var ErrRunnerBusy = errors.New("a job still runs on this runner")
+
+// CleanRunner runs the clean-up of one persistent runner inside the pool
+// container (clean.sh, the step the job-completed hook runs) and so rewrites
+// the runner's clean-up result (crsp-clean.json). A clean-up that leaves
+// something in place is not an error here: the new result says so and the
+// caller reads it. A runner with a job (its busy file) is refused with
+// ErrRunnerBusy (OPS123). The caller has checked the runner is idle for the
+// controller too.
+func (b *Backend) CleanRunner(ctx context.Context, name string) error {
+	if !safeName.MatchString(name) {
+		return fmt.Errorf("runner name %q cannot be used in a container", name)
+	}
+	script := `[ -e "$1/busy/$2" ] && exit 3; CRSP_RUNNER_DIR="$1/$2" sh "$1/bin/clean.sh" job-completed >/dev/null 2>&1; exit 0`
+	res, err := b.run(ctx, "exec", PersistentPool, "sh", "-c", script, "sh", StateDir, name)
+	if err != nil {
+		return err
+	}
+	switch res.ExitCode {
+	case 0:
+		return nil
+	case 3:
+		return ErrRunnerBusy
+	}
+	return fmt.Errorf("clean up: %s", b.redact(strings.TrimSpace(res.Stderr)))
+}
+
 // PreparePool makes what a runner choice needs before the first runner starts
 // (dependency setup DEP9): the base image of the machine through the same
 // local, registry, build path as a job pool, and, when persistent is set, the
