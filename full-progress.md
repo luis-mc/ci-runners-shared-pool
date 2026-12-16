@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 22:09 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 22:10 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -34,7 +34,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~22:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>LOOK401 fix 2 from 20:43 ~60 min, rejoin +OPS126, CI ~35, install</sub> |
 
-**RELEASE-171 CI as of 22:09 UTC** · CI 4 workflows: 1 failed, 3 passed
+**RELEASE-171 CI as of 22:10 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -292,7 +292,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (45)
+## Shipped in the last 48 hours (44)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -343,7 +343,6 @@ gantt
 | <sub>`LOOK385`</sub> | <sub>Machine page in tabs</sub> | <sub>—</sub> | <sub>15 Dec 00:10</sub> |
 | <sub>`RES24`</sub> | <sub>Runner model spec plan from RES23 decisions</sub> | <sub>—</sub> | <sub>14 Dec 23:55</sub> |
 | <sub>`LOOK384`</sub> | <sub>Add runners: no Linux dead end</sub> | <sub>—</sub> | <sub>14 Dec 23:53</sub> |
-| <sub>`LOOK383`</sub> | <sub>Prototype: Add machine/runners step order (where, system, join)</sub> | <sub>—</sub> | <sub>14 Dec 22:09</sub> |
 
 </details>
 
