@@ -699,6 +699,27 @@ jobs:
           pattern: ci-e2e-times-*
           merge-multiple: false
           path: ci-run-times
+      # OPS129: the weights the shard plan uses, rewritten from what this run measured. Nothing is committed: the
+      # next set is in the artifact (e2e-weights.next.json) and the summary names the command that applies it.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        continue-on-error: true
+        with:
+          sparse-checkout: scripts/ci
+      - name: Next e2e shard weights
+        continue-on-error: true
+        run: |
+          python3 scripts/ci/e2e_weights_refresh.py --dir ci-run-times --out ci-run-times/e2e-weights.next.json \
+            --source "CI run ${GITHUB_RUN_ID}" 2> weights.txt || true
+          cat weights.txt
+          if [ -f ci-run-times/e2e-weights.next.json ]; then
+            {
+              echo "### Next e2e shard weights"
+              echo
+              sed 's/^e2e_weights_refresh: //' weights.txt
+              echo
+              echo "Download the artifact \`ci-e2e-timings\`, then: \`cp <artifact>/e2e-weights.next.json scripts/ci/e2e-weights.json\`"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ci-e2e-timings
