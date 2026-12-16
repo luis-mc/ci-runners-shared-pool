@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 19:03 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 19:13 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -20,8 +20,8 @@ gantt
   section RELEASE-171
   R171 fix :done, r171p0, 2026-12-16T17:26, 2026-12-16T18:20
   R171 ci2 :done, r171p1, 2026-12-16T18:25, 2026-12-16T19:00
-  R171 merge :active, r171p2, 2026-12-16T19:00, 2026-12-16T19:05
-  R171 install :r171p3, 2026-12-16T19:05, 2026-12-16T19:20
+  R171 merge :done, r171p2, 2026-12-16T19:00, 2026-12-16T19:05
+  R171 install :active, r171p3, 2026-12-16T19:05, 2026-12-16T19:20
   R171 Live :milestone, r171m, 2026-12-16T19:20, 0m
 ```
 
@@ -34,7 +34,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~19:20**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud fix from 17:26 ~50 min, rejoin, CI ~30, Release ~10, install</sub> |
 
-**RELEASE-171 CI as of 19:03 UTC** · CI 4 workflows: 1 failed, 3 passed
+**RELEASE-171 CI as of 19:13 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -47,8 +47,8 @@ gantt
 |:--|:-:|:-:|:--|
 | <sub>Fix</sub> | <sub>17:26</sub> | <sub>18:20</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Ci2</sub> | <sub>18:25</sub> | <sub>19:00</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>19:00</sub> | <sub>19:05</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>19:05</sub> | <sub>19:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>19:00</sub> | <sub>19:05</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>19:05</sub> | <sub>19:20</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
