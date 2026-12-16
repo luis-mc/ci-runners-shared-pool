@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 23:43 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 23:50 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -18,14 +18,14 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-171
-  R171 join :active, r171p0, 2026-12-16T23:20, 2026-12-16T23:45
-  R171 ci :r171p1, 2026-12-16T23:45, 2026-12-17T00:20
+  R171 join :done, r171p0, 2026-12-16T23:20, 2026-12-16T23:45
+  R171 ci :active, r171p1, 2026-12-16T23:45, 2026-12-17T00:20
   R171 merge :r171p2, 2026-12-17T00:20, 2026-12-17T00:25
   R171 install :r171p3, 2026-12-17T00:25, 2026-12-17T00:40
   R171 Live :milestone, r171m, 2026-12-17T00:40, 0m
   section RELEASE-172
-  R172 agents :active, r172p0, 2026-12-16T22:53, 2026-12-16T23:50
-  R172 join :r172p1, 2026-12-16T23:50, 2026-12-17T00:05
+  R172 agents :done, r172p0, 2026-12-16T22:53, 2026-12-16T23:50
+  R172 join :active, r172p1, 2026-12-16T23:50, 2026-12-17T00:05
   R172 ci :r172p2, 2026-12-17T00:05, 2026-12-17T00:40
   R172 merge :r172p3, 2026-12-17T00:40, 2026-12-17T00:45
   R172 install :r172p4, 2026-12-17T00:45, 2026-12-17T00:55
@@ -41,21 +41,21 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~00:40**</sub> | <sub>own run (not opened yet)</sub> | <sub>LOOK401 fix 2 from 20:43 ~60 min, rejoin +OPS126, CI ~35, install</sub> |
 
-**RELEASE-171 CI as of 23:43 UTC** · CI 6 workflows: 1 failed, 2 running, 3 passed
+**RELEASE-171 CI as of 23:50 UTC** · CI 6 workflows: 1 failed, 1 running, 4 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>23:39 UTC</sub> | <sub>elapsed 3m 19s</sub> | <sub>[CI run 49933729012 · pull request on LOOK404-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49933729012 "CI run 49933729012 · pull request on LOOK404-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>23:39 UTC</sub> | <sub>elapsed 10m 19s</sub> | <sub>[CI run 49933729012 · pull request on LOOK404-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49933729012 "CI run 49933729012 · pull request on LOOK404-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>23:39 UTC</sub> | <sub>in 32s</sub> | <sub>[dev-standards run 49933728934 · pull request on LOOK404-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49933728934 "dev-standards run 49933728934 · pull request on LOOK404-integration")</sub> |
-| <sub>Installer packages</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>23:39 UTC</sub> | <sub>elapsed 3m 19s</sub> | <sub>[Installer packages run 49933729002 · pull request on LOOK404-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49933729002 "Installer packages run 49933729002 · pull request on LOOK404-integration")</sub> |
+| <sub>Installer packages</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>23:39 UTC</sub> | <sub>in 5m 00s</sub> | <sub>[Installer packages run 49933729002 · pull request on LOOK404-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49933729002 "Installer packages run 49933729002 · pull request on LOOK404-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>23:39 UTC</sub> | <sub>in 1m 21s</sub> | <sub>[Package run 49933729003 · pull request on LOOK404-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49933729003 "Package run 49933729003 · pull request on LOOK404-integration")</sub> |
 | <sub>Tray smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>23:39 UTC</sub> | <sub>in 3m 41s</sub> | <sub>[Tray smoke run 49933729048 · pull request on LOOK404-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49933729048 "Tray smoke run 49933729048 · pull request on LOOK404-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>23:39 UTC</sub> | <sub>in 1m 20s</sub> | <sub>[website run 49933729141 · pull request on LOOK404-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49933729141 "website run 49933729141 · pull request on LOOK404-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Join</sub> | <sub>23:20</sub> | <sub>23:45</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>23:45</sub> | <sub>00:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>23:20</sub> | <sub>23:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>23:45</sub> | <sub>00:20</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>00:20</sub> | <sub>00:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Install</sub> | <sub>00:25</sub> | <sub>00:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
@@ -78,15 +78,15 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>22:53</sub> | <sub>23:50</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>23:50</sub> | <sub>00:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>22:53</sub> | <sub>23:50</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>23:50</sub> | <sub>00:05</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>00:05</sub> | <sub>00:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>00:40</sub> | <sub>00:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Install</sub> | <sub>00:45</sub> | <sub>00:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`OPS129`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Release CI speed-ups: cache, Linux-only needs, shard weights, image skip</sub> | <sub>16 Dec ~22:45</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`OPS129`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Release CI speed-ups: cache, Linux-only needs, shard weights, image skip</sub> | <sub>17 Dec ~01:00</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`OPS131`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Release e2e flake fixes: settled scroll, one ready signal</sub> | <sub>17 Dec ~00:30</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`OPS134`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Go tests agent and mirror fail on Windows when run in full</sub> | <sub>16 Dec ~23:25</sub> | <sub>CI 3 workflows: 1 running, 2 passed</sub> |
 | <sub>`OPS137`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Pre-push generated-docs check: no false stale on Windows CRLF builds</sub> | <sub>16 Dec ~23:50</sub> | <sub>CI 2 workflows: 2 passed</sub> |
