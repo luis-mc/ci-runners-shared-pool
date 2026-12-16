@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 09:39 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 09:42 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**185**</sub> | <sub>**1**</sub> | <sub>**19**</sub> |
+| <sub>**0**</sub> | <sub>**2**</sub> | <sub>**185**</sub> | <sub>**1**</sub> | <sub>**20**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -33,11 +33,11 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~10:40**</sub> | <sub>own run (not opened yet)</sub> | <sub>PR #1051 full CI ~35 min from 09:38, then tag + install ~20 min</sub> |
 
-**RELEASE-169 CI as of 09:39 UTC** · CI 3 workflows: 1 running, 2 passed
+**RELEASE-169 CI as of 09:42 UTC** · CI 3 workflows: 1 running, 2 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>09:37 UTC</sub> | <sub>elapsed 1m 40s</sub> | <sub>[CI run 49765838926 · pull request on LOOK378-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49765838926 "CI run 49765838926 · pull request on LOOK378-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>09:37 UTC</sub> | <sub>elapsed 4m 40s</sub> | <sub>[CI run 49765838926 · pull request on LOOK378-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49765838926 "CI run 49765838926 · pull request on LOOK378-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>09:37 UTC</sub> | <sub>in 53s</sub> | <sub>[dev-standards run 49765838896 · pull request on LOOK378-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49765838896 "dev-standards run 49765838896 · pull request on LOOK378-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>09:37 UTC</sub> | <sub>in 1m 28s</sub> | <sub>[website run 49765838975 · pull request on LOOK378-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49765838975 "website run 49765838975 · pull request on LOOK378-integration")</sub> |
 
@@ -55,7 +55,7 @@ gantt
 
 </details>
 
-## Running outside a release (2)
+## Running outside a release (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -63,7 +63,6 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>16 Dec ~13:00</sub> | <sub>OPS122 diagnosis ~10:20, fix + fresh comics run ~2.5 h</sub> |
-| <sub>`OPS122`</sub> | <sub>Why crsp takes no comics-organizer jobs (queued since 08:39)</sub> | <sub>16 Dec ~10:20</sub> | <sub>local read-only agent from 09:45, ~35 min</sub> |
 
 </details>
 
@@ -272,13 +271,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (56)
+## Shipped in the last 48 hours (57)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`OPS122`</sub> | <sub>Why crsp takes no comics-organizer jobs (queued since 08:39)</sub> | <sub>—</sub> | <sub>16 Dec 09:40</sub> |
 | <sub>`LOOK397`</sub> | <sub>Prototype: repository page as tabs per topic with guidance and defaults</sub> | <sub>—</sub> | <sub>15 Dec 22:54</sub> |
 | <sub>`LOOK399`</sub> | <sub>Prototype: Settings home in topic groups</sub> | <sub>—</sub> | <sub>15 Dec 22:48</sub> |
 | <sub>`LOOK398`</sub> | <sub>Prototype: Colour scheme tab lists every scheme</sub> | <sub>—</sub> | <sub>15 Dec 22:38</sub> |
@@ -347,7 +347,7 @@ gantt
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>659</sub> | <sub>848</sub> | <sub>84%</sub> |
 | <sub>look</sub> | <sub>1</sub> | <sub>53</sub> | <sub>334</sub> | <sub>398</sub> | <sub>86%</sub> |
-| <sub>operations</sub> | <sub>2</sub> | <sub>1</sub> | <sub>113</sub> | <sub>122</sub> | <sub>97%</sub> |
+| <sub>operations</sub> | <sub>1</sub> | <sub>1</sub> | <sub>114</sub> | <sub>122</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
