@@ -1,11 +1,11 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 23:51 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 23:53 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**4**</sub> | <sub>**10**</sub> | <sub>**187**</sub> | <sub>**2**</sub> | <sub>**2**</sub> | <sub>**18**</sub> |
+| <sub>**5**</sub> | <sub>**10**</sub> | <sub>**187**</sub> | <sub>**2**</sub> | <sub>**2**</sub> | <sub>**18**</sub> |
 
-![Needs you](https://img.shields.io/badge/4%20need%20you-cf222e?style=flat-square) `LOOK411` Repository page: setup steps as lines, no rollout, read-only job sizes; `LOOK413` Machine page: CI share slider, auto WSL cap, autosave, 3 tabs; `LOOK415` Motion setting (On default) + Terminal active tab padding; `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
+![Needs you](https://img.shields.io/badge/5%20need%20you-cf222e?style=flat-square) `LOOK411` Repository page: setup steps as lines, no rollout, read-only job sizes; `LOOK413` Machine page: CI share slider, auto WSL cap, autosave, 3 tabs; `LOOK415` Motion setting (On default) + Terminal active tab padding; `LOOK417` LOOK414 round 2 A: Add a machine (Proxmox, Mac hint, This PC, review facts); `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
 
 ## Releases in flight (2)
 
@@ -41,11 +41,11 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~00:40**</sub> | <sub>own run (not opened yet)</sub> | <sub>LOOK401 fix 2 from 20:43 ~60 min, rejoin +OPS126, CI ~35, install</sub> |
 
-**RELEASE-171 CI as of 23:51 UTC** · CI 6 workflows: 1 failed, 1 running, 4 passed
+**RELEASE-171 CI as of 23:53 UTC** · CI 6 workflows: 1 failed, 1 running, 4 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>23:39 UTC</sub> | <sub>elapsed 11m 19s</sub> | <sub>[CI run 49933729012 · pull request on LOOK404-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49933729012 "CI run 49933729012 · pull request on LOOK404-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>23:39 UTC</sub> | <sub>elapsed 13m 19s</sub> | <sub>[CI run 49933729012 · pull request on LOOK404-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49933729012 "CI run 49933729012 · pull request on LOOK404-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>23:39 UTC</sub> | <sub>in 32s</sub> | <sub>[dev-standards run 49933728934 · pull request on LOOK404-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49933728934 "dev-standards run 49933728934 · pull request on LOOK404-integration")</sub> |
 | <sub>Installer packages</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>23:39 UTC</sub> | <sub>in 5m 00s</sub> | <sub>[Installer packages run 49933729002 · pull request on LOOK404-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49933729002 "Installer packages run 49933729002 · pull request on LOOK404-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>23:39 UTC</sub> | <sub>in 1m 21s</sub> | <sub>[Package run 49933729003 · pull request on LOOK404-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49933729003 "Package run 49933729003 · pull request on LOOK404-integration")</sub> |
@@ -95,7 +95,7 @@ gantt
 
 </details>
 
-## Needs you (4)
+## Needs you (5)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -105,6 +105,7 @@ gantt
 | <sub>`LOOK411`</sub> | <sub>Repository page: setup steps as lines, no rollout, read-only job sizes</sub> | <sub>16 Dec ~22:45</sub> | <sub>default ETA, other: 30 min</sub> |
 | <sub>`LOOK413`</sub> | <sub>Machine page: CI share slider, auto WSL cap, autosave, 3 tabs</sub> | <sub>16 Dec ~22:50</sub> | <sub>default ETA, other: 30 min</sub> |
 | <sub>`LOOK415`</sub> | <sub>Motion setting (On default) + Terminal active tab padding</sub> | <sub>16 Dec ~23:20</sub> | <sub>default ETA, other: 30 min</sub> |
+| <sub>`LOOK417`</sub> | <sub>LOOK414 round 2 A: Add a machine (Proxmox, Mac hint, This PC, review facts)</sub> | <sub>16 Dec ~23:40</sub> | <sub>default ETA, other: 30 min</sub> |
 | <sub>`OPS124`</sub> | <sub>Doctor's Actions-permission fix leads to the right GitHub page</sub> | <sub>16 Dec ~23:59</sub> | <sub>waits on owner review of the prototype Doctor App-permission fix</sub> |
 
 </details>
@@ -118,8 +119,8 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`LOOK414`</sub> | <sub>Fresh-user journey under 10 min: test, fix, repeat in the prototype</sub> | <sub>16 Dec ~23:00</sub> | <sub>default ETA, other: 30 min</sub> |
 | <sub>`LOOK416`</sub> | <sub>Fresh-install start in the prototype (LOOK414 F1) + repair stale walks</sub> | <sub>16 Dec ~23:35</sub> | <sub>default ETA, other: 30 min</sub> |
-| <sub>`LOOK417`</sub> | <sub>LOOK414 round 2 A: Add a machine (Proxmox, Mac hint, This PC, review facts)</sub> | <sub>16 Dec ~23:40</sub> | <sub>default ETA, other: 30 min</sub> |
 | <sub>`LOOK418`</sub> | <sub>LOOK414 round 2 C: repositories, Turn on, first job</sub> | <sub>16 Dec ~23:40</sub> | <sub>default ETA, other: 30 min</sub> |
+| <sub>`LOOK419`</sub> | <sub>D781 leftovers on Runners tab + repair walks 389/390/391/408/410</sub> | <sub>17 Dec ~00:25</sub> | <sub>default ETA, other: 30 min</sub> |
 
 </details>
 
@@ -396,7 +397,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1492)
+## All tasks by feature (1493)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -404,7 +405,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>659</sub> | <sub>848</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>8</sub> | <sub>53</sub> | <sub>346</sub> | <sub>417</sub> | <sub>85%</sub> |
+| <sub>look</sub> | <sub>9</sub> | <sub>53</sub> | <sub>346</sub> | <sub>418</sub> | <sub>85%</sub> |
 | <sub>operations</sub> | <sub>9</sub> | <sub>3</sub> | <sub>119</sub> | <sub>137</sub> | <sub>91%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
