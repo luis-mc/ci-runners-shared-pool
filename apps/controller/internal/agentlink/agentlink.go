@@ -318,6 +318,20 @@ type HygieneSink interface {
 	CleanNowPending(machineID, runnerName string) bool
 }
 
+// PushCleanNow tells the agent of a machine to clean up one runner now, without
+// waiting for its next report: a stopped pool container reports no runner, so no
+// report would carry the ask (OPS126).
+func (l *Link) PushCleanNow(machineID, runnerName string) {
+	if l.Hygiene == nil || l.Sender == nil {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	_ = l.Sender.Send(machineID, &agentv1.SessionResponse{Message: &agentv1.SessionResponse_RunnerHygiene{RunnerHygiene: &agentv1.RunnerHygiene{
+		RunnerName: runnerName, KeepDependencies: l.Hygiene.KeepDependencies(ctx, machineID, runnerName), CleanNow: true,
+	}}})
+}
+
 // onRunnerClean records what the agent read from each runner folder and answers
 // each runner with its settings: the keep setting, and a Clear now that is
 // waiting. The agent clears when the runner is idle and reports again, which
