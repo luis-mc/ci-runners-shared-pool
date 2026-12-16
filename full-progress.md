@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 14:23 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 14:33 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -18,8 +18,8 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-169
-  R169 fix :active, r169p0, 2026-12-16T13:58, 2026-12-16T14:30
-  R169 join :r169p1, 2026-12-16T14:30, 2026-12-16T14:55
+  R169 fix :done, r169p0, 2026-12-16T13:58, 2026-12-16T14:30
+  R169 join :active, r169p1, 2026-12-16T14:30, 2026-12-16T14:55
   R169 ci2 :r169p2, 2026-12-16T14:55, 2026-12-16T15:30
   R169 merge :r169p3, 2026-12-16T15:30, 2026-12-16T15:35
   R169 install :r169p4, 2026-12-16T15:35, 2026-12-16T15:50
@@ -35,7 +35,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~15:50**</sub> | <sub>own run (not opened yet)</sub> | <sub>OPS123 spec dates (cloud ~30 min), join ~25, CI ~35, install</sub> |
 
-**RELEASE-169 CI as of 14:23 UTC** · CI 3 workflows: 3 passed
+**RELEASE-169 CI as of 14:33 UTC** · CI 3 workflows: 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -45,15 +45,15 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Fix</sub> | <sub>13:58</sub> | <sub>14:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>14:30</sub> | <sub>14:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>13:58</sub> | <sub>14:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>14:30</sub> | <sub>14:55</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Ci2</sub> | <sub>14:55</sub> | <sub>15:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>15:30</sub> | <sub>15:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Install</sub> | <sub>15:35</sub> | <sub>15:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`LOOK401`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Console: Settings home as five tabs of topic groups (port of LOOK399, LOOK400)</sub> | <sub>16 Dec ~16:30</sub> | <sub>—</sub> |
+| <sub>`LOOK401`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Console: Settings home as five tabs of topic groups (port of LOOK399, LOOK400)</sub> | <sub>16 Dec ~16:30</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`LOOK379`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Console: Add machine Joining guidance + install in command</sub> | <sub>16 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`OPS123`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Stuck runner heals: Clean up now succeeds on an idle machine; no 65-min job cut</sub> | <sub>16 Dec ~15:00</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 
