@@ -59,7 +59,6 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`OPS131`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Release e2e flake fixes: settled scroll, one ready signal</sub> | <sub>16 Dec ~22:30</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`LOOK401`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Console: Settings home as five tabs of topic groups (port of LOOK399, LOOK400)</sub> | <sub>16 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`OPS125`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Drop warm runners: no extra ready runner, no warm rows</sub> | <sub>16 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`OPS126`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Clean up now still times out on gameroompc-pool-2 after v0.1.104</sub> | <sub>16 Dec ~22:45</sub> | <sub>CI 6 workflows: 6 passed</sub> |
@@ -86,6 +85,7 @@ gantt
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`OPS129`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Release CI speed-ups: cache, Linux-only needs, shard weights, image skip</sub> | <sub>16 Dec ~22:45</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`OPS131`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Release e2e flake fixes: settled scroll, one ready signal</sub> | <sub>17 Dec ~00:30</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`OPS134`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Go tests agent and mirror fail on Windows when run in full</sub> | <sub>16 Dec ~23:25</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`OPS137`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Pre-push generated-docs check: no false stale on Windows CRLF builds</sub> | <sub>16 Dec ~23:50</sub> | <sub>—</sub> |
 
