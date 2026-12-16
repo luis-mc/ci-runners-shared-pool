@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 22:23 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 22:31 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**6**</sub> | <sub>**187**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**22**</sub> |
+| <sub>**1**</sub> | <sub>**6**</sub> | <sub>**187**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**21**</sub> |
 
 ![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
 
@@ -19,9 +19,9 @@ gantt
   axisFormat %H:%M
   section RELEASE-171
   R171 fix :done, r171p0, 2026-12-16T20:43, 2026-12-16T21:45
-  R171 ci :active, r171p1, 2026-12-16T21:50, 2026-12-16T22:25
-  R171 merge :r171p2, 2026-12-16T22:25, 2026-12-16T22:30
-  R171 install :r171p3, 2026-12-16T22:30, 2026-12-16T22:45
+  R171 ci :done, r171p1, 2026-12-16T21:50, 2026-12-16T22:25
+  R171 merge :done, r171p2, 2026-12-16T22:25, 2026-12-16T22:30
+  R171 install :active, r171p3, 2026-12-16T22:30, 2026-12-16T22:45
   R171 Live :milestone, r171m, 2026-12-16T22:45, 0m
 ```
 
@@ -34,7 +34,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~22:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>LOOK401 fix 2 from 20:43 ~60 min, rejoin +OPS126, CI ~35, install</sub> |
 
-**RELEASE-171 CI as of 22:23 UTC** · CI 4 workflows: 1 failed, 3 passed
+**RELEASE-171 CI as of 22:31 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -46,9 +46,9 @@ gantt
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Fix</sub> | <sub>20:43</sub> | <sub>21:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>21:50</sub> | <sub>22:25</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>22:25</sub> | <sub>22:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>22:30</sub> | <sub>22:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>21:50</sub> | <sub>22:25</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>22:25</sub> | <sub>22:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>22:30</sub> | <sub>22:45</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -81,8 +81,8 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`LOOK411`</sub> | <sub>Repository page: setup steps as lines, no rollout, read-only job sizes</sub> | <sub>16 Dec ~22:45</sub> | <sub>default ETA, other: 30 min</sub> |
-| <sub>`LOOK412`</sub> | <sub>Audit Setup pages: every hand setting, can crsp decide it</sub> | <sub>16 Dec ~22:45</sub> | <sub>default ETA, other: 30 min</sub> |
 | <sub>`LOOK413`</sub> | <sub>Machine page: CI share slider, auto WSL cap, autosave, 3 tabs</sub> | <sub>16 Dec ~22:50</sub> | <sub>default ETA, other: 30 min</sub> |
+| <sub>`LOOK414`</sub> | <sub>Fresh-user journey under 10 min: test, fix, repeat in the prototype</sub> | <sub>16 Dec ~23:00</sub> | <sub>default ETA, other: 30 min</sub> |
 
 </details>
 
@@ -305,13 +305,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (44)
+## Shipped in the last 48 hours (45)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK412`</sub> | <sub>Audit Setup pages: every hand setting, can crsp decide it</sub> | <sub>—</sub> | <sub>16 Dec 22:29</sub> |
 | <sub>`LOOK410`</sub> | <sub>Doctor and repo issues: one issue per cause, a button per row, counts</sub> | <sub>—</sub> | <sub>16 Dec 21:07</sub> |
 | <sub>`OPS133`</sub> | <sub>Study: Windows VM backend for crsp jobs</sub> | <sub>—</sub> | <sub>16 Dec 20:47</sub> |
 | <sub>`OPS128`</sub> | <sub>Study: why release e2e shards go red (9 of 11 red release runs)</sub> | <sub>—</sub> | <sub>16 Dec 18:00</sub> |
@@ -359,7 +360,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1485)
+## All tasks by feature (1486)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -367,7 +368,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>659</sub> | <sub>848</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>4</sub> | <sub>53</sub> | <sub>345</sub> | <sub>412</sub> | <sub>86%</sub> |
+| <sub>look</sub> | <sub>4</sub> | <sub>53</sub> | <sub>346</sub> | <sub>413</sub> | <sub>86%</sub> |
 | <sub>operations</sub> | <sub>7</sub> | <sub>3</sub> | <sub>119</sub> | <sub>135</sub> | <sub>92%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
