@@ -7,6 +7,7 @@ import (
 	"time"
 	"testing"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
 )
 
@@ -153,5 +154,52 @@ func TestHealRemakesARegistrationWhoseStateIsGone(t *testing.T) {
 	}
 	if _, err := r.store.GetRunner(ctx, kid.ID); err == nil {
 		t.Fatalf("not removed; audit: %v", r.au.entries)
+	}
+}
+
+// OPS126: a registration whose pool runner is going away (here its removal
+// failed) and whose state the machine no longer lists leaves its same-name
+// offline entries at GitHub to no runner: the sweep removes them, never the id
+// the record holds and never a busy one. While the machine still lists it, or
+// its pool runner is well, they stay (OPS123).
+func TestSweepRemovesSameNameEntriesOfARegistrationNoRunnerOwns(t *testing.T) {
+	ctx := context.Background()
+	r, reg := poolRegRig(t, Idle, "")
+	reg.Name = "gameroompc-pool-2-r1298239042"
+	reg.ID = "r_reg2"
+	reg.GitHubRunnerID = 100
+	if err := r.store.InsertRunner(ctx, reg); err != nil {
+		t.Fatal(err)
+	}
+	r.svc.PoolRepos = func(context.Context) ([]PoolRepo, error) {
+		return []PoolRepo{{ID: 1378816711, FullName: "a/b", Scope: Scope{Kind: "repository", RepositoryID: 1378816711}}}, nil
+	}
+	list := []github.Runner{
+		{ID: 99, Name: reg.Name, Status: "offline"},
+		{ID: 98, Name: reg.Name, Status: "offline", Busy: true},
+	}
+	sweep := func() []int64 {
+		r.gh.deleted = nil
+		r.gh.runners = append([]github.Runner(nil), list...)
+		if _, err := r.svc.SweepStaleRegistrations(ctx, "recovery"); err != nil {
+			t.Fatal(err)
+		}
+		return r.gh.deleted
+	}
+	if got := sweep(); len(got) != 0 {
+		t.Fatalf("its pool runner is well: deleted %v", got)
+	}
+	p := Record{ID: "r_pool"}
+	if err := r.store.SetRunnerState(ctx, p.ID, Failed, "removal failed"); err != nil {
+		t.Fatal(err)
+	}
+	if got := sweep(); len(got) != 1 || got[0] != 99 {
+		t.Fatalf("deleted %v, want only 99", got)
+	}
+	r.svc.Services = func(context.Context, string) ([]backend.Found, error) {
+		return []backend.Found{{Name: reg.Name, ServiceName: reg.ServiceName}}, nil
+	}
+	if got := sweep(); len(got) != 0 {
+		t.Fatalf("the machine still lists it: deleted %v", got)
 	}
 }
