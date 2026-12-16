@@ -61,7 +61,7 @@ func TestMachineReportCarriesContainerDNS(t *testing.T) {
 // (Windows CI): the report built around it is the slow one.
 type slowHeal struct {
 	probed chan struct{}
-	sent   *sent
+	sent   chan struct{} // a report went out
 	first  atomic.Bool
 }
 
@@ -73,13 +73,9 @@ func (h *slowHeal) HealServices(ctx context.Context) ([]backend.ServiceHealth, e
 		case <-h.probed:
 		case <-time.After(10 * time.Second):
 		}
-		for end := time.Now().Add(slowHealWait); time.Now().Before(end); time.Sleep(time.Millisecond) {
-			h.sent.mu.Lock()
-			n := len(h.sent.msgs)
-			h.sent.mu.Unlock()
-			if n > 0 {
-				break
-			}
+		select {
+		case <-h.sent:
+		case <-time.After(slowHealWait):
 		}
 	}
 	return nil, nil
@@ -101,9 +97,17 @@ func (p probeSignal) PoolsDNS(ctx context.Context) ([]container.PoolDNS, error) 
 func TestSlowReportDoesNotReplaceTheOneWithTheProbe(t *testing.T) {
 	probed := make(chan struct{})
 	p := probeSignal{dnsPool: &dnsPool{pools: []container.PoolDNS{{Pool: "crsp-persistent-pool", Persistent: true, Failing: []string{"x"}}}}, probed: probed}
-	s := &sent{}
-	l, _ := newFixLink(&fixSys{goos: "linux"}, Config{Caches: FoundRunners{Container: p}, Healer: &slowHeal{probed: probed, sent: s}})
-	l.out = s.out
+	out := make(chan struct{}, 1)
+	l, s := newFixLink(&fixSys{goos: "linux"}, Config{Caches: FoundRunners{Container: p}, Healer: &slowHeal{probed: probed, sent: out}})
+	record := l.out
+	l.out = func(m *agentv1.SessionRequest) error {
+		err := record(m)
+		select {
+		case out <- struct{}{}:
+		default:
+		}
+		return err
+	}
 	l.reportMachine(t.Context(), "")
 	l.bg.Wait()
 	s.mu.Lock()
