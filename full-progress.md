@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 08:43 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 08:53 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**184**</sub> | <sub>**1**</sub> | <sub>**21**</sub> |
+| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**184**</sub> | <sub>**1**</sub> | <sub>**20**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -35,7 +35,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~01:05**</sub> | <sub>own run (not opened yet)</sub> | <sub>LOOK379 docs conflict fix (cloud ~25 min), then release CI ~35 min</sub> |
 
-**RELEASE-169 CI as of 08:43 UTC** · CI 3 workflows: 3 passed
+**RELEASE-169 CI as of 08:53 UTC** · CI 3 workflows: 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
