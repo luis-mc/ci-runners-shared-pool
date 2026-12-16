@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 16:13 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 16:23 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**185**</sub> | <sub>**1**</sub> | <sub>**1**</sub> | <sub>**20**</sub> |
+| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**185**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**20**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -75,7 +75,7 @@ gantt
 
 </details>
 
-## To do (1)
+## To do (2)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -83,6 +83,7 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`OPS124`</sub> | <sub>Doctor's Actions-permission fix leads to the right GitHub page</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`OPS126`</sub> | <sub>Clean up now still times out on gameroompc-pool-2 after v0.1.104</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
 
@@ -347,7 +348,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1469)
+## All tasks by feature (1470)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -356,7 +357,7 @@ gantt
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>659</sub> | <sub>848</sub> | <sub>84%</sub> |
 | <sub>look</sub> | <sub>2</sub> | <sub>53</sub> | <sub>341</sub> | <sub>406</sub> | <sub>86%</sub> |
-| <sub>operations</sub> | <sub>3</sub> | <sub>1</sub> | <sub>115</sub> | <sub>125</sub> | <sub>96%</sub> |
+| <sub>operations</sub> | <sub>4</sub> | <sub>1</sub> | <sub>115</sub> | <sub>126</sub> | <sub>96%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
