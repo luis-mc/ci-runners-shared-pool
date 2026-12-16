@@ -18,12 +18,9 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-169
-  R169 fix :done, r169p0, 2026-12-16T13:58, 2026-12-16T14:30
-  R169 join :done, r169p1, 2026-12-16T14:30, 2026-12-16T14:55
-  R169 ci2 :active, r169p2, 2026-12-16T14:55, 2026-12-16T15:30
-  R169 merge :r169p3, 2026-12-16T15:30, 2026-12-16T15:35
-  R169 install :r169p4, 2026-12-16T15:35, 2026-12-16T15:50
-  R169 Live :milestone, r169m, 2026-12-16T15:50, 0m
+  R169 merge :done, r169p0, 2026-12-16T15:17, 2026-12-16T15:23
+  R169 install :active, r169p1, 2026-12-16T15:23, 2026-12-16T15:55
+  R169 Live :milestone, r169m, 2026-12-16T15:55, 0m
 ```
 
 ### RELEASE-169 — Console: plain choice part (no per-option border or tint)
@@ -33,7 +30,7 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~15:50**</sub> | <sub>own run (not opened yet)</sub> | <sub>OPS123 spec dates (cloud ~30 min), join ~25, CI ~35, install</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~15:55**</sub> | <sub>own run (not opened yet)</sub> | <sub>v0.1.104 release build ~20 min, then install from Settings > Updates</sub> |
 
 **RELEASE-169 CI as of 15:23 UTC** · CI 7 workflows: 6 passed, 1 cancelled
 
@@ -49,11 +46,8 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Fix</sub> | <sub>13:58</sub> | <sub>14:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>14:30</sub> | <sub>14:55</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci2</sub> | <sub>14:55</sub> | <sub>15:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>15:30</sub> | <sub>15:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>15:35</sub> | <sub>15:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>15:17</sub> | <sub>15:23</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>15:23</sub> | <sub>15:55</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
