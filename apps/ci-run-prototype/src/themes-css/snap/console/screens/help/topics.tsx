@@ -296,7 +296,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
           {b('Setup')}: Pool (with its shared services), Repositories, Machines, Runners.
         </>,
         <>
-          {b('Doctor')}: checks and fixes. {b('Analytics')}: trends and savings.{' '}
+          {b('Doctor')}: what to fix (To fix tab) and every check (Checks tab). {b('Analytics')}: trends and savings.{' '}
           {b('Settings')}: the limits and your choices.
         </>,
       ]),

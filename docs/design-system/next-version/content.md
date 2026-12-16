@@ -3593,3 +3593,17 @@ The Pool page says what crsp does when a job passes its timeout, and carries the
 | Job timeout, switch off (crsp's default) | Line "crsp reports a job that runs longer; it does not stop it." and the switch "Stop the job at this time". |
 | Job timeout, switch on | Line "crsp stops a job that runs longer." The switch is the same value as the timers setting `enforce`. |
 | Kept runners frame | Title "Kept runners" (was "Kept runners and warm pool"). Rows: Start a kept runner clean after, Or after. The Warm Windows runners and Warm macOS runners rows are gone, with their help text. |
+
+## Doctor tabs, LOOK406 (owner 16 Dec)
+
+The Doctor page has two tabs, like the machine and repository pages. The tab is in the address (`?tab=checks`; none is To fix) and Back returns to the tab before. The More section (last check, webhook facts) and the link to suggestions are removed.
+
+| Where | Words |
+| --- | --- |
+| Tab 1 | "To fix N" (the issues; "To fix" with no count when there are none; problem mark when there are some). Empty: "Nothing to fix. Every check passes or only gives a note." |
+| Tab 2 | "Checks N", N = every check that ran (pass, warning, failed). One table, no folds. Note: "Every check that ran, with its result. A failed check can feed one issue on the To fix tab." |
+| Checks columns | Status (pass, warning, failed), Area, What it checks, Machine or item, Now, Issue ("See issue" on a failed or warning row; it opens To fix with that issue in view). Sorted failed, then warning, then pass; then by area. |
+| Areas | Pool, GitHub and webhook, Repositories, Machines, Runners, Images and caches. A check never makes an area name of its own (no "Clock-gameroompc"); the machine or item goes in its column. |
+| Title line | "N to fix · M checks · K failing · L warnings" (failing and warnings only when above 0). |
+| Issue made of several checks | The issue row ends "(from N checks)" when N is more than 1. |
+| Run checks again | Stays reachable on both tabs (page action beside the title, or the action bar). |

@@ -9,12 +9,25 @@ export const DOCTOR_WORDS = {
   fixAll: (n: number) => `Fix all ${n}`,
   fixing: (n: number) => `Fixing ${n}`,
   safe: (n: number) => `${n} safe to fix at once.`,
-  status: (fix: number, pass: number) =>
-    fix ? `${fix} to fix, ${pass} pass` : `Nothing to fix, ${pass} pass`,
-  passing: 'Passing',
-  suggestionsLine: (n: number, min: number) =>
-    `${n} ${n === 1 ? 'suggestion' : 'suggestions'} could save ${min} min a week`,
-  groupPass: (group: string, n: number) => `${group} ${n} pass`,
+  status: (fix: number, checks: number) =>
+    fix ? `${fix} to fix, ${checks} checks` : `Nothing to fix, ${checks} checks`,
+  /** LOOK406: the two tabs, the label of each with its count after the name. */
+  tabLabel: 'Doctor',
+  tabToFix: (n: number) => (n > 0 ? `To fix ${n}` : 'To fix'),
+  tabChecks: (n: number) => `Checks ${n}`,
+  nothingToFix: 'Nothing to fix. Every check passes or only gives a note.',
+  fromChecks: (n: number) => `(from ${n} checks)`,
+  /** The Checks table. */
+  checksCaption: 'All checks',
+  colStatus: 'Status',
+  colArea: 'Area',
+  colItem: 'Machine or item',
+  colIssue: 'Issue',
+  seeIssue: 'See issue',
+  checksNote: 'Every check that ran, with its result. A failed check can feed one issue on the To fix tab.',
+  pass: 'pass',
+  warn: 'warning',
+  fail: 'failed',
   runAgain: 'Run checks again',
   runFirst: 'Run checks',
   checking: 'Checking',
@@ -38,18 +51,12 @@ export const DOCTOR_WORDS = {
   guide: 'Open the guide',
   viewer: 'Admins only.',
   confirmCancel: 'Cancel',
-  lastCheck: 'Last full check',
-  more: 'More',
-  webhookAddress: 'Webhook address',
-  webhookMode: 'Events',
-  webhookOn: 'webhooks on, polling every 15 s as a fallback',
-  webhookOff: 'webhooks off, polling every 15 s',
-  webhookFailing: 'webhooks failing, polling every 15 s until they answer',
-  notSet: 'not set',
   leftoverDone: (n: number) => `The ${n} leftovers are handled.`,
   /** The count words of the page header's title line. */
   toFixCount: 'to fix',
-  passCount: 'pass',
+  checksCount: 'checks',
+  failingCount: 'failing',
+  warningCount: 'warnings',
   /** Messages the page shows above the table. */
   runError: (reason: string) => `Could not run the checks. ${reason} Try again.`,
   runFailed:

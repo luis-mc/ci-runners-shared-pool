@@ -243,13 +243,180 @@ function apiImages(): Schemas['Image'][] {
 
 // --------------------------------------------------------------------------------------------------- doctor
 
-function apiFindings(): Schemas['DoctorFinding'][] {
+/** LOOK406: fixes the demo has run (a finding id here passes again) and how many times each was tried. */
+const resolvedFindings = new Set<string>();
+const fixTries = new Map<string, number>();
+const fixJobs = new Map<string, { findingId: string; action: string; at: number; ok: boolean; message: string }>();
+/** How long a demo fix shows as running. */
+const FIX_RUN_MS = 3500;
+
+type Finding = Schemas['DoctorFinding'];
+
+function finding(f: {
+  check: string;
+  kind: string;
+  id: string;
+  name: string;
+  severity: Finding['severity'];
+  title: string;
+  detail: string;
+  link?: string;
+  admin?: boolean;
+  command?: string;
+  action?: { id: NonNullable<Finding['action']>['id']; label: string };
+  findingId?: string;
+}): Finding {
+  return exact<Finding>({
+    check: f.check,
+    subject: { kind: f.kind, id: f.id, name: f.name },
+    severity: f.severity,
+    title: f.title,
+    detail: f.detail,
+    fix: {
+      text: f.detail,
+      ...(f.command ? { command: f.command } : {}),
+      ...(f.link ? { link: f.link } : {}),
+      ...(f.admin !== undefined ? { admin: f.admin } : {}),
+      target: f.name,
+    },
+    needs_admin: Boolean(f.admin),
+    finding_id: f.findingId ?? f.check,
+    items: undefined,
+    action: f.action,
+    manual: undefined,
+    capacity_hint: undefined,
+    milestone: 1,
+    checked_at: isoOf(t()),
+  });
+}
+
+/**
+ * The issues the demo world shows by default (LOOK406, owner 16 Dec: the prototype shows Doctor with real issues so the UX
+ * covers every kind). Each one stays until its fix is run in the demo; `?show=clean` turns them all off.
+ */
+function seededFindings(): Finding[] {
+  const ma = MACHINES[0];
+  const mb = MACHINES.find((m) => m.os === 'macos');
+  const ml = MACHINES.find((m) => m.os === 'linux');
+  const repo = REPOS[0];
+  const ru = ma?.runners[1];
+  if (!ma || !mb || !ml || !repo || !ru) return [];
+  const short = repo.replace(/^[^/]+\//, '');
+  const page = (id: string) => `/pool/machines/${id}`;
+  return [
+    // A fail with a one-click fix (machine).
+    finding({
+      check: `hb-${ml.id}`,
+      kind: 'machine',
+      id: ml.id,
+      name: ml.name,
+      severity: 'fail',
+      title: `${ml.name} is draining and takes no new jobs`,
+      detail: 'A person paused it 2 h ago and did not resume it. Jobs for its labels wait on other machines.',
+      link: page(ml.id),
+      action: { id: 'resume_machine', label: 'Resume' },
+    }),
+    // A fail whose fix asks first (machine); the first try fails with a reason, the second works.
+    finding({
+      check: `disk-${ma.id}`,
+      kind: 'machine',
+      id: ma.id,
+      name: ma.name,
+      severity: 'fail',
+      title: `${ma.name} has 4 GB free on D:`,
+      detail: 'Docker images and the build cache fill the work drive; jobs fail when it is full.',
+      link: page(ma.id),
+      admin: true,
+      action: { id: 'clean_disk', label: 'Clean up' },
+    }),
+    // A fail an admin must do outside crsp, with a link out (GitHub App permission).
+    finding({
+      check: 'app-perm',
+      kind: 'GitHub and webhook',
+      id: 'app-perm',
+      name: 'GitHub App luis-mc/crsp',
+      severity: 'fail',
+      title: 'GitHub App cannot write workflow files on 2 repositories',
+      detail: 'An owner of the repositories has to accept the new permission on GitHub; crsp cannot do it.',
+      link: '/pool/configuration/github',
+      admin: true,
+    }),
+    // A warning on a machine.
+    finding({
+      check: `ver-${mb.id}`,
+      kind: 'machine',
+      id: mb.id,
+      name: mb.name,
+      severity: 'warn',
+      title: `${mb.name} runs agent v0.1.26, two versions behind`,
+      detail: 'It still works. Update it from Settings > Updates when no job runs on it.',
+      link: page(mb.id),
+    }),
+    // One issue from three failed checks (repository).
+    ...(['labels', 'vars', 'webhook'] as const).map((k) =>
+      finding({
+        check: `${k}-${short}`,
+        kind: 'repository',
+        id: repo,
+        name: short,
+        severity: 'fail',
+        title:
+          k === 'labels'
+            ? `${short}: a runs-on line has no runner`
+            : k === 'vars'
+              ? `${short}: repository variable CRSP_RUNS_ON_WINDOWS is missing`
+              : `${short}: no event seen for 3 h`,
+        detail:
+          'The repository was moved to the pool by hand and some of its setup was left out; its jobs may wait without a runner.',
+        link: `/pool/repositories/${repo}`,
+        findingId: `repo-${short}`,
+      }),
+    ),
+    // A runner.
+    finding({
+      check: 'listener',
+      kind: 'runner',
+      id: ru.name,
+      name: ru.name,
+      severity: 'fail',
+      title: `Runner ${ru.name} does not answer`,
+      detail: 'Its listener has not answered for 9 min. Restart the agent on its machine.',
+      link: `/pool/runners/${ru.name}`,
+      action: { id: 'restart_agent', label: 'Restart agent' },
+    }),
+    // The pool.
+    finding({
+      check: 'pool-queue',
+      kind: 'pool',
+      id: 'pool',
+      name: 'Pool',
+      severity: 'warn',
+      title: 'macOS jobs waited 9 min on average today',
+      detail: 'One Mac runs them. Add a Mac machine, or allow a second VM on the Mac mini.',
+      link: '/pool/machines/add',
+    }),
+  ];
+}
+
+function apiFindings(): Finding[] {
   const checks = [
     ...serverChecks().filter((c) => c.id !== 'webhook'),
     webhookCheck(demoOn('webhook')),
   ];
-  return checks.map((c) =>
-    exact<Schemas['DoctorFinding']>({
+  // LOOK406: one issue can come from several failed checks. While the webhook fails, the public-address check fails
+  // with it, and both carry the issue id `webhook` (the server's `finding_id`), so the To fix tab shows one issue.
+  const hookDown = demoOn('webhook');
+  const base = checks.map((c0) => {
+    const linked = hookDown && c0.id === 'public-addr';
+    const c = linked
+      ? {
+          ...c0,
+          ok: false,
+          detail:
+            'GitHub got no answer from this address on its last 2 deliveries, so crsp cannot rely on the webhook.',
+        }
+      : c0;
+    return exact<Finding>({
       check: c.id,
       subject: { kind: c.group, id: c.target ?? c.id, name: c.target ?? c.group },
       severity: c.ok ? 'ok' : 'fail',
@@ -262,15 +429,28 @@ function apiFindings(): Schemas['DoctorFinding'][] {
         ...(c.target ? { target: c.target } : {}),
       },
       needs_admin: Boolean(c.admin),
-      finding_id: c.id,
+      finding_id: linked ? 'webhook' : c.id,
       items: undefined,
       action: undefined,
       manual: undefined,
       capacity_hint: undefined,
       milestone: 1,
       checked_at: isoOf(t()),
-    }),
-  );
+    });
+  });
+  if (demoOn('clean')) return base;
+  // A seeded check replaces the passing one of the same id, or is added when there is none.
+  const out = [...base];
+  for (const s of seededFindings()) {
+    const i = out.findIndex((f) => f.check === s.check);
+    const done = resolvedFindings.has(s.finding_id ?? s.check);
+    const next: Finding = done
+      ? exact<Finding>({ ...s, severity: 'ok', detail: 'Fixed just now.', action: undefined })
+      : s;
+    if (i >= 0) out[i] = next;
+    else out.push(next);
+  }
+  return out;
 }
 
 // --------------------------------------------------------------------------------------------------- install
@@ -284,7 +464,7 @@ let queueNow_: { order: string[]; fair_share: boolean; no_runner_wait_minutes: n
 export function installServices(mock: Mock): void {
   mock
     .on('GET', '/api/v1/me', () => ({
-      user: user('luis-mc', 'owner', 'now'),
+      user: user('luis-mc', demoOn('viewer') ? 'viewer' : 'owner', 'now'),
       csrf: 'proto-csrf',
       github_signin: { state: 'active', expires_at: isoOf(t() + 8 * 3600) },
     }))
@@ -431,6 +611,47 @@ export function installServices(mock: Mock): void {
       items: apiFindings(),
       last_run_at: isoOf(t() - 30),
     }))
+    .on(
+      'POST',
+      '/api/v1/doctor/fixes',
+      (c: { body?: { finding_id?: string; action_id?: string; confirm?: boolean } }) => {
+        const fid = c.body?.finding_id ?? '';
+        const action = c.body?.action_id ?? '';
+        const tries = (fixTries.get(fid) ?? 0) + 1;
+        fixTries.set(fid, tries);
+        // The disk clean-up fails on its first try (a build holds the cache) and works on the second.
+        const ok = !(action === 'clean_disk' && tries === 1);
+        const id = `fix-${fid}-${tries}`;
+        fixJobs.set(id, {
+          findingId: fid,
+          action,
+          at: Date.now(),
+          ok,
+          message: ok
+            ? 'Done.'
+            : 'D: could not be cleaned: a build is using the cache. Try again when the machine is idle.',
+        });
+        return {
+          id,
+          state: 'running' as const,
+          progress: { done: 0, total: 1 },
+          message: '',
+        };
+      },
+    )
+    .on('GET', '/api/v1/doctor/fixes/:fixId', (_c: unknown, p: Record<string, string>) => {
+      const j = fixJobs.get(p.fixId ?? '');
+      if (!j)
+        return { id: p.fixId ?? '', state: 'failed' as const, progress: { done: 0, total: 1 }, message: 'Unknown fix.' };
+      const over = Date.now() - j.at >= FIX_RUN_MS;
+      if (over && j.ok) resolvedFindings.add(j.findingId);
+      return {
+        id: p.fixId ?? '',
+        state: over ? (j.ok ? ('done' as const) : ('failed' as const)) : ('running' as const),
+        progress: { done: over ? 1 : 0, total: 1 },
+        message: over ? j.message : '',
+      };
+    })
     .on('POST', '/api/v1/doctor/runs', () => {
       const findings = apiFindings();
       const counts: Record<string, number> = {};

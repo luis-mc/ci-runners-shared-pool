@@ -5,27 +5,46 @@ import type { Schemas } from '../../api/api';
 type Severity = Schemas['Severity'];
 type Finding = Schemas['DoctorFinding'];
 
-export const AREAS: [string, string][] = [
-  ['machine', 'Machines'],
-  ['backend', 'Backends'],
-  ['runner', 'Runners'],
-  ['github', 'GitHub registration'],
-  ['repo', 'Repository variables'],
-  ['workflow', 'Workflow labels'],
-  ['controller', 'Controller'],
-];
+/** LOOK406: the areas of the Checks tab, in screen order. */
+export const AREA_NAMES = [
+  'Pool',
+  'GitHub and webhook',
+  'Repositories',
+  'Machines',
+  'Runners',
+  'Images and caches',
+] as const;
 
-export function areaOf(check: string): string {
-  const prefix = check.split('.')[0] ?? check;
-  return (
-    AREAS.find(([p]) => p === prefix)?.[1] ??
-    prefix.charAt(0).toUpperCase() + prefix.slice(1)
-  );
+/** A server check id starts with its area word; this maps that word to one of the areas. */
+const PREFIX_AREA: Record<string, (typeof AREA_NAMES)[number]> = {
+  pool: 'Pool',
+  controller: 'Pool',
+  github: 'GitHub and webhook',
+  webhook: 'GitHub and webhook',
+  repo: 'Repositories',
+  repository: 'Repositories',
+  workflow: 'Repositories',
+  machine: 'Machines',
+  backend: 'Machines',
+  runner: 'Runners',
+  image: 'Images and caches',
+  cache: 'Images and caches',
+};
+
+/** The area of a check: the area the finding names (its subject kind) when that is one of ours, else the area word the
+ * check id starts with; never a name made of the check and its machine (LOOK406). */
+export function areaOf(f: { check: string; subject?: { kind?: string } | undefined }): string {
+  const kind = f.subject?.kind;
+  const named = AREA_NAMES.find((n) => n === kind);
+  if (named) return named;
+  const prefix = (f.check.split('.')[0] ?? f.check).toLowerCase();
+  const byKind = kind ? PREFIX_AREA[kind.toLowerCase()] : undefined;
+  return PREFIX_AREA[prefix] ?? byKind ?? 'Pool';
 }
 
-/** Sorts area names in screen order; unknown areas last, by name. */
+/** Sorts area names in screen order. */
 export function areaOrder(a: string, b: string): number {
-  const order = AREAS.map(([, name]) => name);
+  const order: readonly string[] = AREA_NAMES;
   const x = order.indexOf(a);
   const y = order.indexOf(b);
   return (x < 0 ? 99 : x) - (y < 0 ? 99 : y) || a.localeCompare(b);

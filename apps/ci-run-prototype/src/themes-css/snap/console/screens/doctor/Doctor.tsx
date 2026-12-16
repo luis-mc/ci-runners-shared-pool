@@ -1,26 +1,26 @@
 // Doctor (CRSP745, port of the prototype's LOOK214 Doctor; owner 07 Dec: "lack of focus on fixing stuff"): built around
-// fixing. The title line carries the counts and the live mark; the To fix table has one row a problem with its Fix
-// button on the row (`ProblemTable`, the one problem list); Fix all in the action bar runs the safe fixes; the passing
-// checks are one folded table per area with Run checks again; More keeps the last check and the webhook. The busy state
-// of a fix and of a run is the server's, not a timer (UX-13, UX-19). Fixing is for admins; a viewer sees why.
+// fixing. LOOK406 (owner 16 Dec): two tabs, To fix (the issues: `ProblemTable`, one row an issue with its Fix button; Fix
+// all in the action bar) and Checks (every check that ran, one table with its status; a failed check names the issue it
+// feeds). The tab is in the address (`?tab=checks`; none is To fix). Run checks again stays on both tabs. No More section,
+// no suggestions link. The busy state of a fix and of a run is the server's, not a timer (UX-13, UX-19). Fixing is for
+// admins; a viewer sees why.
 import {
   ActionBar,
   Button,
-  Disclosure,
-  FactGrid,
   Message,
-  MoreSection,
   Page,
   PageHeader,
   Pane,
   Status,
   Table,
+  Tabs,
   Text,
   TextLink,
   formatTime,
   type Column,
 } from '@snap/ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad } from '../../api/hooks';
 import { useSession } from '../../auth/session';
@@ -33,6 +33,7 @@ import { asksFirst, canFix, useFixes, type Finding } from './fixClient';
 import { LeftoverPane, useLeftovers } from './Leftovers';
 import { checkScope } from './ManualFold';
 import { ProblemTable, type ProblemActions } from './ProblemTable';
+import { doctorProblemPath } from './problems';
 import { openTarget } from './serverLinks';
 
 type Run = Schemas['DoctorRun'];
@@ -42,72 +43,58 @@ export { areaOf, severityStatus, openTarget };
 /** How often a running run is asked again when no live event came. */
 export const POLL_MS = 3000;
 
-/** The prototype's suggestions page, in Analytics. */
-export const SUGGESTIONS_PATH = '/analytics/suggestions';
-
 const clockOf = (iso: string | undefined): string =>
   iso ? formatTime(Date.parse(iso)) : '';
 
-const CHECK_COLUMNS: Column<Finding>[] = [
+const RANK: Record<string, number> = { fail: 0, warn: 1, info: 2, skip: 3, ok: 4 };
+const keyOf = (f: Finding): string => f.finding_id ?? `${f.check}:${f.subject.id}`;
+
+/** One check as a row of the Checks table. */
+interface CheckRow {
+  f: Finding;
+  area: string;
+  what: string;
+  item: string;
+  /** The id of the issue this check feeds, when it failed. */
+  issue?: string | undefined;
+}
+
+const checkRow = (f: Finding): CheckRow => {
+  const area = areaOf(f);
+  const name = f.fix.target ?? f.subject.name;
+  const item = name === area || name === f.subject.kind ? '-' : name;
+  const what = item !== '-' && f.title.startsWith(`${item}: `) ? f.title.slice(item.length + 2) : f.title;
+  return { f, area, what, item, issue: isProblem(f) ? keyOf(f) : undefined };
+};
+
+const checkColumns: Column<CheckRow>[] = [
   {
     id: 'state',
-    header: W.severity,
-    cell: (c) => {
-      const s = severityStatus(c.severity);
-      return (
-        <Status kind={s.kind} word={c.severity === 'ok' ? 'pass' : s.word} iconOnly />
-      );
+    header: W.colStatus,
+    cell: (r) => {
+      const s = severityStatus(r.f.severity);
+      const word = r.f.severity === 'ok' ? W.pass : r.f.severity === 'warn' ? W.warn : r.f.severity === 'fail' ? W.fail : s.word;
+      return <Status kind={s.kind} word={word} />;
     },
+    sort: (r) => RANK[r.f.severity] ?? 9,
   },
-  { id: 'name', header: W.check, grow: 3, cell: (c) => c.title },
+  { id: 'area', header: W.colArea, cell: (r) => r.area, sort: (r) => r.area },
+  { id: 'what', header: W.check, grow: 3, cell: (r) => r.what, sort: (r) => r.what },
+  { id: 'item', header: W.colItem, grow: 2, cell: (r) => r.item, sort: (r) => r.item },
   {
     id: 'fact',
     header: W.fact,
     grow: 3,
-    cell: (c) => c.detail ?? c.subject.name,
+    cell: (r) => r.f.detail ?? r.f.subject.name,
     secondary: true,
   },
+  {
+    id: 'issue',
+    header: W.colIssue,
+    cell: (r) =>
+      r.issue ? <TextLink to={doctorProblemPath(r.issue)}>{W.seeIssue}</TextLink> : '',
+  },
 ];
-
-function webhookMode(state: Schemas['AppWebhook']['state'] | undefined): string {
-  if (state === 'on') return W.webhookOn;
-  if (state === 'failing') return W.webhookFailing;
-  return W.webhookOff;
-}
-
-/** The webhook facts of More: read only by an admin (the address is an admin's setting). */
-function WebhookFacts({ lastCheck }: { lastCheck: string }) {
-  const client = useClient();
-  const { result } = useLoad(() => unwrap(client.GET('/api/v1/app/webhook')), []);
-  const hook = result.state === 'ready' ? result.data : undefined;
-  return (
-    <FactGrid
-      dense
-      items={[
-        { name: W.lastCheck, value: lastCheck },
-        {
-          name: W.webhookAddress,
-          value: hook?.address ? <code>{hook.address}</code> : W.notSet,
-        },
-        { name: W.webhookMode, value: webhookMode(hook?.state) },
-      ]}
-    />
-  );
-}
-
-/** "N suggestions could save M min a week", from Analytics; nothing while there are none. */
-function SuggestionsLine() {
-  const client = useClient();
-  const { result } = useLoad(() => unwrap(client.GET('/api/v1/insights/summary')), []);
-  if (result.state !== 'ready' || result.data.open <= 0) return null;
-  return (
-    <Text tone="muted">
-      <TextLink to={SUGGESTIONS_PATH}>
-        {W.suggestionsLine(result.data.open, result.data.minutes_saved_week)}
-      </TextLink>
-    </Text>
-  );
-}
 
 export function DoctorScreen() {
   const client = useClient();
@@ -127,6 +114,8 @@ export function DoctorScreen() {
     return r;
   });
   const fixes = useFixes(reload);
+  const [query, setQuery] = useSearchParams();
+  const tab = query.get('tab') === 'checks' ? 'checks' : 'issues';
   const running = run?.state === 'running';
   const data = result.state === 'ready' ? result.data : undefined;
   const items = data?.items ?? [];
@@ -178,8 +167,14 @@ export function DoctorScreen() {
 
   const checking = running || start.busy;
   const noRun = data !== undefined && !data.last_run_at && items.length === 0;
-  const problems = items.filter(isProblem);
-  const pass = items.filter((f) => !isProblem(f));
+  // One issue can come from several failed checks: they share the server's finding id; the first of them (the check named
+  // like the issue when there is one) draws the issue's row.
+  const failed = items.filter(isProblem);
+  const from: Record<string, number> = {};
+  for (const f of failed) from[keyOf(f)] = (from[keyOf(f)] ?? 0) + 1;
+  const problems = [...new Map(failed.map((f) => [keyOf(f), f] as const)).values()].map(
+    (f) => failed.find((g) => keyOf(g) === keyOf(f) && g.check === keyOf(f)) ?? f,
+  );
   const safe = problems.filter(
     (f) => canFix(f) && !asksFirst(f) && fixes.states[findingKey(f)]?.phase !== 'running',
   );
@@ -187,7 +182,16 @@ export function DoctorScreen() {
     (s) => s.phase === 'running',
   ).length;
   const at = clockOf(data?.last_run_at);
-  const areas = [...new Set(pass.map((f) => areaOf(f.check)))].sort(areaOrder);
+  const rows = items
+    .map(checkRow)
+    .sort(
+      (x, y) =>
+        (RANK[x.f.severity] ?? 9) - (RANK[y.f.severity] ?? 9) ||
+        areaOrder(x.area, y.area) ||
+        x.what.localeCompare(y.what),
+    );
+  const failing = items.filter((f) => f.severity === 'fail').length;
+  const warnings = items.filter((f) => f.severity === 'warn').length;
 
   // Fix all is the action bar's primary while two or more safe fixes wait or fixes run.
   const fixBar = safe.length >= 2 || busyFixes > 0 || fixes.all.running;
@@ -208,18 +212,21 @@ export function DoctorScreen() {
     <Page>
       <PageHeader
         title={W.title}
+        action={fixBar && !noRun ? runButton(W.runAgain) : undefined}
         lead={noRun ? W.noRun : undefined}
         facts={
           data && !noRun
             ? [
-                { count: problems.length, word: W.toFixCount, tone: 'danger' },
-                { count: pass.length, word: W.passCount },
+                { count: problems.length, word: W.toFixCount, tone: problems.length > 0 ? 'danger' : undefined },
+                { count: items.length, word: W.checksCount },
+                { count: failing, word: W.failingCount, tone: failing > 0 ? 'danger' : undefined },
+                ...(warnings > 0 ? [{ count: warnings, word: W.warningCount }] : []),
               ]
             : undefined
         }
         live={
           data && !noRun && at
-            ? { at, text: `${W.status(problems.length, pass.length)} · ${at}` }
+            ? { at, text: `${W.status(problems.length, items.length)} · ${at}` }
             : undefined
         }
       />
@@ -240,53 +247,61 @@ export function DoctorScreen() {
             {lo.phase === 'gone' && lo.error === undefined ? (
               <Message tone="done">{W.leftoverDone(lo.total)}</Message>
             ) : null}
-            {noRun || problems.length === 0 ? null : (
-              <Pane title={W.toFix} count={problems.length} tone="problem">
-                <ProblemTable findings={items} caption={W.toFix} act={act} />
-              </Pane>
-            )}
-            {lo.phase !== 'idle' ? (
-              <LeftoverPane
-                lo={lo}
-                findings={items}
-                admin={admin}
-                viewerReason={W.viewer}
-              />
-            ) : null}
             {noRun ? null : (
-              <Pane
-                title={W.passing}
-                count={pass.length}
-                actions={fixBar ? runButton(W.runAgain) : undefined}
-              >
-                {areas.map((g) => {
-                  const mine = pass.filter((f) => areaOf(f.check) === g);
-                  return (
-                    <Disclosure key={g} summary={W.groupPass(g, mine.length)}>
-                      <Table<Finding>
-                        caption={g}
-                        columns={CHECK_COLUMNS}
-                        rows={mine}
-                        rowKey={(f) => `${f.check}:${f.subject.id}`}
-                        compact
-                        oneLine
-                      />
-                    </Disclosure>
-                  );
-                })}
-                <SuggestionsLine />
-              </Pane>
+              <Tabs
+                label={W.tabLabel}
+                tabs={[
+                  {
+                    id: 'issues',
+                    label: W.tabToFix(problems.length),
+                    tone: problems.length > 0 ? 'problem' : undefined,
+                  },
+                  { id: 'checks', label: W.tabChecks(items.length) },
+                ]}
+                current={tab}
+                onChange={(next) =>
+                  setQuery((q) => {
+                    const n = new URLSearchParams(q);
+                    if (next === 'issues') n.delete('tab');
+                    else n.set('tab', next);
+                    return n;
+                  })
+                }
+              />
+            )}
+            {noRun || tab !== 'issues' ? null : (
+              <>
+                {problems.length === 0 ? (
+                  <Text tone="muted">{W.nothingToFix}</Text>
+                ) : (
+                  <ProblemTable findings={problems} caption={W.toFix} act={act} from={from} />
+                )}
+                {lo.phase !== 'idle' ? (
+                  <LeftoverPane
+                    lo={lo}
+                    findings={items}
+                    admin={admin}
+                    viewerReason={W.viewer}
+                  />
+                ) : null}
+              </>
+            )}
+            {noRun || tab !== 'checks' ? null : (
+              <>
+                <Text tone="muted">{W.checksNote}</Text>
+                <Table<CheckRow>
+                  caption={W.checksCaption}
+                  columns={checkColumns}
+                  rows={rows}
+                  rowKey={(r) => `${r.f.check}:${r.f.subject.id}`}
+                  compact
+                  oneLine
+                />
+              </>
             )}
           </>
         )}
       </Load>
-      <MoreSection title={W.more}>
-        {admin ? (
-          <WebhookFacts lastCheck={at || W.notSet} />
-        ) : (
-          <FactGrid dense items={[{ name: W.lastCheck, value: at || W.notSet }]} />
-        )}
-      </MoreSection>
       {fixBar ? (
         <ActionBar
           label={W.title}

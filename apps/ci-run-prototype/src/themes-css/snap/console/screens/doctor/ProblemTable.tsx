@@ -118,10 +118,13 @@ export function ProblemTable({
   caption,
   act,
   repo,
+  from,
 }: {
   findings: readonly Finding[];
   caption: string;
   act: ProblemActions;
+  /** LOOK406: how many failed checks an issue comes from, by issue id; the row says so when it is more than one. */
+  from?: Readonly<Record<string, number>> | undefined;
   /** Drawn on a repository page: a problem a machine causes names that machine. */
   repo?: string | undefined;
 }) {
@@ -265,6 +268,7 @@ export function ProblemTable({
         <span id={problemAnchor(p.id)}>
           <Status kind={p.kind} word={p.word} iconOnly />{' '}
           {p.to ? <TextLink to={p.to}>{p.obj}</TextLink> : p.obj} {p.what}
+          {(from?.[p.id] ?? 0) > 1 ? ` ${W.fromChecks(from?.[p.id] ?? 0)}` : ''}
         </span>
       ),
       sort: (p) => (p.kind === 'failed' ? 0 : 1),
