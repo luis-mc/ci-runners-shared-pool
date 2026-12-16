@@ -3583,3 +3583,13 @@ One rule for a setting row. A row shows "{Scope}: {value}" and "Use the default"
 | Row that follows a parent | "{Pool default}: {value}" and "Use the default" (unchanged, LOOK211). |
 | Pool > Configuration > Pool | Pool name, Public repositories (switch, no line), Job timeout ("crsp's default is 30 minutes"), Queue order ("crsp's default is Fair share"). |
 | Pool > Configuration, Kept runners and warm pool | Frame open, no summary line: Start a kept runner clean after, Or after, Warm Windows runners, Warm macOS runners. |
+
+## Job timeout and warm runners, LOOK403 (owner D733, D734)
+
+The Pool page says what crsp does when a job passes its timeout, and carries the one switch that decides it. Warm runners are dropped: crsp keeps no pre-started runners to set.
+
+| Where | Words |
+| --- | --- |
+| Job timeout, switch off (crsp's default) | Line "crsp reports a job that runs longer; it does not stop it." and the switch "Stop the job at this time". |
+| Job timeout, switch on | Line "crsp stops a job that runs longer." The switch is the same value as the timers setting `enforce`. |
+| Kept runners frame | Title "Kept runners" (was "Kept runners and warm pool"). Rows: Start a kept runner clean after, Or after. The Warm Windows runners and Warm macOS runners rows are gone, with their help text. |

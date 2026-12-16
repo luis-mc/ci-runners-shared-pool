@@ -94,7 +94,6 @@ export interface PoolReview {
 export interface KeptRunnerSettings {
   recycle_jobs: number;
   recycle_days: number;
-  warm: Record<'windows' | 'macos', number>;
 }
 
 /** The prototype field a waiting job carries next to `wait_reason`: the one ranked reason of RES23 Q13. */

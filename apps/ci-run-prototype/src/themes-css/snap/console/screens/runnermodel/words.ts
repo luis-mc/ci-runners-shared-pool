@@ -293,13 +293,14 @@ export const MODEL_WORDS = {
     'Public repository: every Linux job runs in a fresh container, and Windows and macOS jobs never use kept runners. They wait or run on GitHub-hosted.',
 
   // Pool configuration (D94, D95)
-  advancedTitle: 'Kept runners and warm pool',
+  advancedTitle: 'Kept runners',
   recycleJobs: 'Start a kept runner clean after',
   recycleJobsHelp: 'crsp drains it, then registers it again from clean.',
   recycleDays: 'Or after',
-  warm: (os: System) => `Warm ${SYSTEM_WORD[os]} runners`,
-  warmHelp:
-    'Runners started before a job asks, so it starts at once. Each holds its size while it waits. Linux needs none: a container starts in seconds.',
+  // LOOK403 (D733): Job timeout on the Pool page says what crsp does at the time.
+  timeoutReports: 'crsp reports a job that runs longer; it does not stop it.',
+  timeoutStops: 'crsp stops a job that runs longer.',
+  timeoutSwitch: 'Stop the job at this time',
 } as const;
 
 /** Q13 (RES23): one plain reason why a job waits, ranked, each with one action. */

@@ -16,6 +16,9 @@ import { stepNow, type Build } from '../../../services217data';
 import { SETTING_DEFS, renamePool, saveSetting, type AuditEntry } from '../../../store';
 import type { Mock } from '../fixtures';
 import { exact, repoId, type Schemas } from './build';
+
+/** The timers' `enforce` switch (crsp default: off, timers only report). */
+let enforceTimers_ = false;
 import { isoOf, protoClock } from './clock';
 import { registryState, servicesState, storeState } from './stores';
 
@@ -375,14 +378,19 @@ export function installServices(mock: Mock): void {
       timeout_minutes: 360,
       queued_minutes: 1440,
       startup_minutes: 10,
-      enforce: true,
+      enforce: enforceTimers_,
       grace_seconds: 60,
       extend_minutes: 30,
     }))
-    .on('PUT', '/api/v1/timer-settings', (c: { body?: { job_minutes?: number } }) => {
+    .on('PUT', '/api/v1/timer-settings', (c: { body?: { job_minutes?: number; enforce?: boolean } }) => {
       if (typeof c.body?.job_minutes === 'number')
         saveSetting('timeout', String(c.body.job_minutes));
-      return { job_minutes: Number(storeState().settings.timeout ?? 360) };
+      if (typeof c.body?.enforce === 'boolean')
+        enforceTimers_ = c.body.enforce;
+      return {
+        job_minutes: Number(storeState().settings.timeout ?? 360),
+        enforce: enforceTimers_,
+      };
     })
     .on('GET', '/api/v1/settings/queue', () => queueNow_)
     .on('PUT', '/api/v1/settings/queue', (c: { body?: Record<string, unknown> }) => {

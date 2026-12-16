@@ -1,6 +1,5 @@
 // LOOK368 (D94, D95): Pool configuration's values of the runner model, open like every frame (LOOK402, D732: frames never fold): start a kept runner
-// clean after 100 jobs or 7 days (a drain and a register again from clean), and the warm pool per kept system (0 by
-// default; Linux needs none). Plain fields with a quiet reset line when a value differs from crsp's default (LOOK402); a number saves on its own,
+// clean after 100 jobs or 7 days (a drain and a register again from clean) (LOOK403, D734: no pre-started runners). Plain fields with a quiet reset line when a value differs from crsp's default (LOOK402); a number saves on its own,
 // as the Pool pane's numbers do.
 import { Message, NumberField, Pane, SettingRow, SettingRows } from '@snap/ui';
 import { useClient } from '../../api/api';
@@ -13,7 +12,6 @@ const PATH = '/api/v1/settings/kept-runners';
 export const KEPT_DEFAULTS: KeptRunnerSettings = {
   recycle_jobs: 100,
   recycle_days: 7,
-  warm: { windows: 0, macos: 0 },
 };
 
 export function KeptRunnersPane() {
@@ -67,26 +65,6 @@ export function KeptRunnersPane() {
             />
           }
         />
-        {(['windows', 'macos'] as const).map((os) => (
-          <SettingRow
-            key={os}
-            name={MODEL_WORDS.warm(os)}
-            defaultText="0"
-            same={v.warm[os] === 0}
-            locked={locked}
-            onUseDefault={() => void save.run({ warm: { ...v.warm, [os]: 0 } })}
-            control={
-              <NumberField
-                label={MODEL_WORDS.warm(os)}
-                help={os === 'windows' ? MODEL_WORDS.warmHelp : undefined}
-                value={v.warm[os]}
-                min={0}
-                max={os === 'macos' ? 2 : 8}
-                onChange={(n) => void save.run({ warm: { ...v.warm, [os]: n } })}
-              />
-            }
-          />
-        ))}
       </SettingRows>
       {save.error ? <Message tone="problem">{`Could not save. ${save.error}`}</Message> : null}
     </Pane>

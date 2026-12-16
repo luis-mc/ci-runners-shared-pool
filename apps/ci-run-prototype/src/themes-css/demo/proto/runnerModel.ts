@@ -6,7 +6,7 @@
 //   GET  /api/v1/machines/{id}/jobs-model          systems, CI budget and basis, what runs now by system, the limits at once and the waiting jobs, capacity used/free
 //   PUT  /api/v1/machines/{id}/linux-containers    D91 answer { on }
 //   GET  /api/v1/repositories/{id}/pool-review     D90 Review lines; PUT .../pool-review/choices keeps the ticks
-//   GET  /api/v1/settings/kept-runners, PUT        D94 warm pool, D95 recycle
+//   GET  /api/v1/settings/kept-runners, PUT        D95 recycle
 //   GET  /api/v1/join-codes/review-linux|review-windows|review-wsl|review-macos   a joined machine, so Add a machine opens on Done
 //   repository-plans (POST, apply, GET, stop)       Turn on with the Review's ticks as steps
 //   GET  /api/v1/jobs/{id}                          adds `wait_model` (Q13); review switch `?wait=no_system|no_label|
@@ -407,7 +407,7 @@ function needsOf(id: number, scan: boolean) {
 }
 
 /** D94, D95: the pool's kept-runner values. */
-const kept_ = { recycle_jobs: 100, recycle_days: 7, warm: { windows: 0, macos: 0 } };
+const kept_ = { recycle_jobs: 100, recycle_days: 7 };
 
 // Repository plans: Turn on with the Review's ticks as steps, each done after about a second.
 type Step = Schemas['PlanStep'];

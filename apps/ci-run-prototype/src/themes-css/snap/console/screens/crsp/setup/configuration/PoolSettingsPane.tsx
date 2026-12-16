@@ -25,6 +25,7 @@ import {
 import { queueBodyOf, queueChoiceOf } from '../../../settings/SettingFields';
 import { withQuery } from '../../common/paths';
 import { GITHUB_PATH } from '../../common/links';
+import { MODEL_WORDS } from '../../../runnermodel/words';
 
 type Queue = Schemas['QueueSettings'];
 
@@ -104,6 +105,12 @@ export function PoolSettingsPane({ onName }: { onName?: (to: string | undefined)
     await unwrap(client.PUT('/api/v1/timer-settings', { body: { job_minutes: n } }));
     timer.reload();
   });
+  const enforce =
+    timer.result.state === 'ready' ? timer.result.data.enforce === true : undefined;
+  const saveEnforce = useCommand(async (on: boolean) => {
+    await unwrap(client.PUT('/api/v1/timer-settings', { body: { enforce: on } }));
+    timer.reload();
+  });
   const minutes = useInPlace(
     jobMinutes ?? POOL_DEFAULTS.jobMinutes,
     (n) => void saveMinutes.run(n),
@@ -121,7 +128,7 @@ export function PoolSettingsPane({ onName }: { onName?: (to: string | undefined)
   });
 
   const publicOn = pub.setting?.enabled;
-  const error = saveMinutes.error ?? saveQueue.error ?? sw.error;
+  const error = saveMinutes.error ?? saveEnforce.error ?? saveQueue.error ?? sw.error;
   return (
     <Pane title="Pool" count={4}>
       <SettingRows>
@@ -168,20 +175,33 @@ export function PoolSettingsPane({ onName }: { onName?: (to: string | undefined)
           locked={viewer}
           onUseDefault={() => void saveMinutes.run(POOL_DEFAULTS.jobMinutes)}
           control={
-            <NumberField
-              label="Job timeout"
-              value={minutes.value}
-              unit="min"
-              min={JOB_MINUTES.min}
-              max={JOB_MINUTES.max}
-              changed={minutes.changed}
-              error={
-                minutes.bad
-                  ? `Use a value from ${JOB_MINUTES.min} to ${JOB_MINUTES.max} min.`
-                  : undefined
-              }
-              onChange={minutes.set}
-            />
+            <>
+              <NumberField
+                label="Job timeout"
+                value={minutes.value}
+                unit="min"
+                min={JOB_MINUTES.min}
+                max={JOB_MINUTES.max}
+                changed={minutes.changed}
+                error={
+                  minutes.bad
+                    ? `Use a value from ${JOB_MINUTES.min} to ${JOB_MINUTES.max} min.`
+                    : undefined
+                }
+                onChange={minutes.set}
+              />
+              {/* LOOK403 (D733): what crsp does at the time, and the switch that makes it stop the job. */}
+              <p className="ds-setting-row__note">
+                {enforce ? MODEL_WORDS.timeoutStops : MODEL_WORDS.timeoutReports}
+              </p>
+              <Switch
+                label={MODEL_WORDS.timeoutSwitch}
+                on={enforce === true}
+                busy={saveEnforce.busy || enforce === undefined}
+                disabledReason={viewer}
+                onChange={(on) => void saveEnforce.run(on)}
+              />
+            </>
           }
         />
         <SettingRow

@@ -6532,6 +6532,11 @@ a.ds-stat:focus-visible {
 .ds-setting-row__main {
   min-inline-size: 0;
 }
+.ds-setting-row__note {
+  margin: var(--ds-space-1) 0;
+  font-size: var(--ds-size-1);
+  color: var(--ds-color-text-muted);
+}
 .ds-setting-row__aside {
   display: grid;
   justify-items: end;

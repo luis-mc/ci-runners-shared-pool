@@ -2,8 +2,8 @@
 // runner model (RES24 plan, D87 to D89, D94, D650) only these places exist:
 //   Linux jobs run in a fresh container: Docker, Podman or nerdctl (Windows: Docker in WSL 2); a machine with no container
 //     engine keeps a Linux runner on the machine itself.
-//   Windows jobs run on a kept runner on the machine itself, or in a Hyper-V VM (one kept warm, D94).
-//   macOS jobs run on a kept runner on the machine itself, or in a Tart VM (one kept warm, D94).
+//   Windows jobs run on a kept runner on the machine itself, or in a Hyper-V VM.
+//   macOS jobs run on a kept runner on the machine itself, or in a Tart VM.
 // A machine shows only what its own system can have; a group the system cannot run is not shown. KVM and Firecracker are not
 // places jobs run under this model (Linux jobs are containers, D87), so they are not choices here. One shared choice row per
 // place, with its version or the plain reason it cannot be used.
