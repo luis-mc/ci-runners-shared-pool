@@ -28,12 +28,10 @@ body {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-@media (prefers-reduced-motion: reduce) {
-  * {
+:root[data-motion='off'] * {
     animation-duration: var(--ds-duration-reduced) !important;
     transition-duration: var(--ds-duration-reduced) !important;
   }
-}
 /* Links (UX-85): no anchor ever shows the browser's blue or purple. The base rule has no specificity (`:where`), so a
    class below always wins; a link with no class is still a themed link in every state. */
 :where(a),
@@ -2001,11 +1999,9 @@ legend > .ds-field__changed {
     opacity: 0;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .ds-caret {
+:root[data-motion='off'] .ds-caret {
     animation: none;
   }
-}
 .ds-input--area {
   padding-block: var(--ds-space-2);
   resize: vertical;
@@ -7873,18 +7869,16 @@ a.ds-row-timeline__line {
     z-index: auto;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  /* UX-106: every loop and slide of these parts stops when the user asks for less motion. */
-  .ds-live__dot,
-  .ds-stepboard__card,
-  .ds-pooltree__token {
+/* UX-106: every loop and slide of these parts stops when the user asks for less motion. */
+:root[data-motion='off'] .ds-live__dot,
+:root[data-motion='off'] .ds-stepboard__card,
+:root[data-motion='off'] .ds-pooltree__token {
     animation: none;
     transition: none;
   }
-  .ds-pooltree__token {
+:root[data-motion='off'] .ds-pooltree__token {
     display: none;
   }
-}
 @media (forced-colors: active) {
   .ds-stepboard__card,
   .ds-detail {
@@ -8588,11 +8582,9 @@ body:has(.ds-tabbar) {
     opacity: 0.35;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .ds-spark[data-live] .ds-spark__live {
+:root:not([data-motion='off']) .ds-spark[data-live] .ds-spark__live {
     animation: ds-spark-live 1.2s ease-in-out infinite;
   }
-}
 /* Action bar, dock foot: across the whole window, directly above the layout's status line (--ds-foot-height). */
 .ds-action-bar[data-dock='foot'] {
   inset-block-end: var(--ds-foot-height, var(--ds-keyhints-height, 0px));
@@ -9984,23 +9976,21 @@ button.ds-stepboard__more {
   background-size: var(--ds-running-tile) var(--ds-running-tile);
   animation: ds-running-stripe-x 1s linear infinite;
 }
-@media (prefers-reduced-motion: reduce) {
-  .ds-row-timeline__job[data-status='running'] .ds-row-timeline__bar,
-  .ds-row-timeline__runtrack[data-status='running'] .ds-row-timeline__runbar,
-  .ds-waterfall__row[data-status='running'] .ds-waterfall__bar,
-  .ds-state-strip__part[data-status='running'],
-  .ds-timeline__item[data-state='running'],
-  .ds-timeline__swatch[data-state='running'],
-  .ds-state-swatch[data-status='running'] .ds-state-swatch__mark,
-  .ds-jobslist__row[data-status='running']::before,
-  .ds-runflow__node[data-status='running']::before,
-  .ds-runflow__group[data-status='running']::before,
-  .ds-jobgraph__node[data-status='running']::before,
-  .ds-state-board__card[data-status='running']::before,
-  .ds-status[data-status='running']::after {
+:root[data-motion='off'] .ds-row-timeline__job[data-status='running'] .ds-row-timeline__bar,
+:root[data-motion='off'] .ds-row-timeline__runtrack[data-status='running'] .ds-row-timeline__runbar,
+:root[data-motion='off'] .ds-waterfall__row[data-status='running'] .ds-waterfall__bar,
+:root[data-motion='off'] .ds-state-strip__part[data-status='running'],
+:root[data-motion='off'] .ds-timeline__item[data-state='running'],
+:root[data-motion='off'] .ds-timeline__swatch[data-state='running'],
+:root[data-motion='off'] .ds-state-swatch[data-status='running'] .ds-state-swatch__mark,
+:root[data-motion='off'] .ds-jobslist__row[data-status='running']::before,
+:root[data-motion='off'] .ds-runflow__node[data-status='running']::before,
+:root[data-motion='off'] .ds-runflow__group[data-status='running']::before,
+:root[data-motion='off'] .ds-jobgraph__node[data-status='running']::before,
+:root[data-motion='off'] .ds-state-board__card[data-status='running']::before,
+:root[data-motion='off'] .ds-status[data-status='running']::after {
     animation: none;
   }
-}
 
 /* LOOK309 (D539, UX-58, UX-60): in a single-colour look where failed cannot be told from done or waiting by colour (its hue is within
    40 degrees of theirs), failed is told by a cross-hatch and a thicker edge: --ds-color-problem-alt is set there only (like

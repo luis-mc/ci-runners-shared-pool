@@ -3702,6 +3702,10 @@ Owner decisions 16 Dec (D746 to D749). Prototype only.
 | Image tab | Box "What the image holds" with the lead "crsp detects these from the repository. When a job fails for a missing tool, crsp adds the package and reruns the job once by itself." Columns Layer, Adds, Why (for example "Rust toolchain" / "rust-toolchain.toml", "Node 24" / ".nvmrc", "libssl-dev" / "added after build failed 16 Dec, rerun passed"). Box "History" (only when it has lines; columns When, What happened): "Added libssl-dev after build failed; rerun passed." The Overview line: "{n} layers, detected from the repository. Read only." |
 | Doctor | A heal that failed: "crsp could not find the package for 'xyz: command not found' in build", button "Open the job log". Job slots advice: "its job limit held jobs back while slots were free", button "Review the change" (opens the Policy tab). |
 
+## Motion setting (LOOK415, D793)
+
+Settings > You > Look > Display has **Motion** with three choices: **On** (the default; motion plays whatever the system says), **Off** (no motion anywhere), **Follow system** (the browser's reduced-motion setting decides). The choice is kept in this browser. When the Radar is still because Motion is off (or Follow system and the system asks for less), its Trails, Progress rings, Sweep and Pulse switches show unticked and one line says: "Motion is off (Settings > You) · Turn on". Turn on sets Motion to On.
+
 ## Machine page, one share and no Save (LOOK413)
 
 The Overview of one machine in Setup (owner D768 to D771; prototype). One source in the code (`MACHINE_ONE_WORDS` in `screens/runnermodel/words.ts`). The old Budget, Settings, Disks and Actions tabs, the Save bar, the keypad dialog and the `[wsl2]` snippet are gone.
@@ -3719,3 +3723,4 @@ The Overview of one machine in Setup (owner D768 to D771; prototype). One source
 | Found on this machine (read only) | WSL 2 · Docker · Podman · nerdctl · Tart · Windows jobs / macOS jobs / Linux jobs · "Version {v}" · Not installed · "{Version v, }installed, not used" · "Hyper-V off · crsp turns it on when Windows VM jobs start (one restart)" · "Run on persistent runners on this machine, cleaned between jobs" |
 | Advanced (fold) | Advanced · "Override what crsp works out, and the few settings that rarely change" · "crsp works these out. Change one only when it is wrong for this machine." · columns Setting · Now · Change · rows CPUs for jobs, Memory for jobs, Time to finish running jobs, Wait for the job-started hook, CPU cap while someone uses the PC, Free disk to keep · row menu Change with "Follow the share" |
 | Events lines | "crsp set the WSL memory cap on {machine} to {n} GB (.wslconfig saved with a backup). WSL restarts when no Linux job runs." · "Cleaned {n} GB of old images on {machine}, because free space was low." · "{who} set the share of {machine} for CI to {n}% ({n} of {n} CPUs, {n} of {n} GB)" |
+
