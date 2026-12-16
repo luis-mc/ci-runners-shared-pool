@@ -192,9 +192,8 @@ jobs:
                python3 scripts/delivery/pass_records.py to-result --shard "$shard" --out "lane-$shard.json"; then
               hit=true
               # OPS129: a lane carried by a record is a green result with its hash, shown in the run summary.
-              key=$(python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); print(r["key"], r["record_branch"], r["record_sha"][:12])' "lane-$shard.json")
-              set -- $key
-              echo "- lane \`$shard\`: carried green from a pass record, inputs hash \`$1\` (built on $2 at $3); the lane did not run" >> "$GITHUB_STEP_SUMMARY"
+              read -r hash rec_branch rec_sha < <(python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); print(r["key"], r["record_branch"], r["record_sha"][:12])' "lane-$shard.json")
+              echo "- lane \`$shard\`: carried green from a pass record, inputs hash \`$hash\` (built on $rec_branch at $rec_sha); the lane did not run" >> "$GITHUB_STEP_SUMMARY"
             fi
             echo "$shard=$hit" >> "$GITHUB_OUTPUT"
           done
