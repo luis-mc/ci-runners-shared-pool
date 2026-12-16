@@ -3634,3 +3634,21 @@ Owner D735 to D745 (16 Dec). Prototype only. Setup > Pool configuration tabs: Po
 | Doctor issue | "2 macOS jobs failed: no machine offers macOS"; fix link Open Where jobs run. |
 | Tabs part | A tab may be disabled with a reason (title and hidden text, dimmed, cannot open). |
 
+## Doctor: App permission fix, OPS124
+
+Owner finding 16 Dec: the Fix of "The App needs the new Actions permission" opened the installation page, which has nothing to press. The fix is two places on GitHub. Prototype first; the real console draws the same dialog.
+
+| Part | Text |
+| --- | --- |
+| Fix | The Fix button of the row (check `github.app.permissions`, title "The App needs the new Actions permission on OWNER") opens one dialog, "Give the App the Actions permission". Viewer: Fix is disabled with "Admins only." |
+| Lead | "crsp needs the Actions permission, Read and write, on its GitHub App for OWNER, to cancel and re-run jobs. GitHub asks for it in two places. Do step 1, then step 2, then check again. Nothing is lost if you stop in between." |
+| Step 1 | "1. Change the App's permission". "On the App page open Permissions & events. Under Repository permissions find Actions and choose Read and write. Press Save changes at the bottom." Button "Open the App's permissions" (new tab) to the App's permissions page: `/settings/apps/SLUG/permissions`, or `/organizations/ORG/settings/apps/SLUG/permissions` for an organization App. |
+| Step 2 | "2. Accept it on the installation". "The installation page shows a banner from GitHub: "Review request" with the App's new permission. Press Review request, then Accept new permissions." Button "Open the installation" (new tab) to `/settings/installations/ID`, or `/organizations/ORG/settings/installations/ID`. |
+| Step 3 | "3. Check again" and the dialog's one primary button "I did this, check again" (busy: "Checking"). It runs this one check, then reads the grant. After a check each step shows done or open. |
+| Still open, step 1 | "GitHub still shows the App without Actions: Read and write. Step 1 is not done: on the App's permissions page choose Read and write for Actions and press Save changes." |
+| Still open, step 2 | "The App now asks for Actions, but the installation has not accepted it. Step 2 is not done: on the installation page press Review request, then Accept new permissions." |
+| Passed | "The App has the Actions permission. The issue is gone." The primary button goes; Close stays. |
+| Check failed | "Could not check GitHub. REASON Try again." |
+| Parts | The shared Dialog, Facts, Stack, Text, Message, Status and ExternalButton. The two page addresses come from the controller (`GET /github/grant`, steps `ask` and `accept`), never typed in the page. |
+| Demo | The first check says step 1 is open, the second says step 2 is open, the third passes and the issue is gone. |
+

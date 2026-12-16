@@ -83,4 +83,28 @@ export const DOCTOR_WORDS = {
   startDoes:
     'Gives the account the right to log on as a service again and starts the service.',
   removing: 'Removing',
+  /** OPS124: the guided fix of "The App needs the new Actions permission". */
+  permTitle: 'Give the App the Actions permission',
+  permLead: (owner: string) =>
+    `crsp needs the Actions permission, Read and write, on its GitHub App for ${owner}, to cancel and re-run jobs. GitHub asks for it in two places. Do step 1, then step 2, then check again. Nothing is lost if you stop in between.`,
+  permStep1: "1. Change the App's permission",
+  permStep1Text:
+    'On the App page open Permissions & events. Under Repository permissions find Actions and choose Read and write. Press Save changes at the bottom.',
+  permStep1Button: "Open the App's permissions",
+  permStep2: '2. Accept it on the installation',
+  permStep2Text:
+    'The installation page shows a banner from GitHub: "Review request" with the App\'s new permission. Press Review request, then Accept new permissions.',
+  permStep2Button: 'Open the installation',
+  permStep3: '3. Check again',
+  permStep3Text: 'crsp asks GitHub once more and tells you which step it still sees open.',
+  permNewTab: 'Opens GitHub in a new tab.',
+  permClose: 'Close',
+  permDone: 'done',
+  permMissing: 'open',
+  permNotChanged:
+    "GitHub still shows the App without Actions: Read and write. Step 1 is not done: on the App's permissions page choose Read and write for Actions and press Save changes.",
+  permNotAccepted:
+    'The App now asks for Actions, but the installation has not accepted it. Step 2 is not done: on the installation page press Review request, then Accept new permissions.',
+  permPassed: 'The App has the Actions permission. The issue is gone.',
+  permCheckFailed: (why: string) => `Could not check GitHub. ${why} Try again.`,
 } as const;

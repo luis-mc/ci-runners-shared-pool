@@ -27,6 +27,7 @@ import { MACHINE_ADD_PATH, MACHINES_PATH } from '../crsp/common/paths';
 import { readyAddress } from '../dependencies/ReadyDoor';
 import { DOCTOR_WORDS as W } from './doctorWords';
 import { FIX_WORDS, asksFirst, canFix, type Finding, type useFixes } from './fixClient';
+import { AppPermissionFix, isAppActionsFinding } from './AppPermissionFix';
 import { manualContent } from './ManualFold';
 import { doesSentence, problemAnchor, problemsOf, type Problem } from './problems';
 import { consoleAddress } from './serverLinks';
@@ -134,6 +135,7 @@ export function ProblemTable({
   const nav = useNavigate();
   const { hash } = useLocation();
   const [asking, setAsking] = useState<Asking | null>(null);
+  const [permFix, setPermFix] = useState<Finding | null>(null);
   const [busy, setBusy] = useState<Record<string, boolean>>({});
   const [failed, setFailed] = useState<Record<string, string>>({});
   const problems = problemsOf(findings);
@@ -208,6 +210,8 @@ export function ProblemTable({
         ...off,
       };
     }
+    if (isAppActionsFinding(f))
+      return { label: W.fix, onPress: () => setPermFix(f), ...off };
     if (isRegistration(f)) {
       const name = f.action?.args?.name ?? f.subject.name;
       const record = id === 'remove_runner_record';
@@ -310,6 +314,13 @@ export function ProblemTable({
         }}
         action={{ label: W.fix, name: (p) => `${p.obj} ${p.what}`, press, wide: true }}
       />
+      {permFix ? (
+        <AppPermissionFix
+          f={permFix}
+          onClose={() => setPermFix(null)}
+          onCheck={(x) => act.check(x).finally(act.changed)}
+        />
+      ) : null}
       {asking ? (
         <Dialog
           title={asking.button}

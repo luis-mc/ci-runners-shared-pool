@@ -248,6 +248,16 @@ function apiImages(): Schemas['Image'][] {
 const resolvedFindings = new Set<string>();
 const fixTries = new Map<string, number>();
 const fixJobs = new Map<string, { findingId: string; action: string; at: number; ok: boolean; message: string }>();
+/**
+ * OPS124: how often the one check `github.app.permissions` was run on its own ("I did this, check again"). The demo plays
+ * GitHub: after the first check the App page still lacks Actions (step 1 open), after the second the App asks for it but
+ * the installation has not accepted it (step 2 open), from the third both are done and the issue is gone.
+ */
+let appPermChecks = 0;
+const DEMO_INSTALLATION_ID = 4455667;
+const DEMO_APP_SLUG = 'crsp-home';
+const appPermAsked = () => appPermChecks >= 2;
+const appPermAccepted = () => appPermChecks >= 3;
 /** How long a demo fix shows as running. */
 const FIX_RUN_MS = 3500;
 
@@ -330,15 +340,15 @@ function seededFindings(): Finding[] {
       admin: true,
       action: { id: 'clean_disk', label: 'Clean up' },
     }),
-    // A fail an admin must do outside crsp, with a link out (GitHub App permission).
+    // OPS124: the App has no Actions write yet. Its Fix is the guided two-place fix (App permissions, then the installation).
     finding({
-      check: 'app-perm',
-      kind: 'GitHub and webhook',
-      id: 'app-perm',
-      name: 'GitHub App luis-mc/crsp',
+      check: 'github.app.permissions',
+      kind: 'installation',
+      id: String(DEMO_INSTALLATION_ID),
+      name: 'luis-mc',
       severity: 'fail',
-      title: 'GitHub App cannot write workflow files on 2 repositories',
-      detail: 'An owner of the repositories has to accept the new permission on GitHub; crsp cannot do it.',
+      title: 'The App needs the new Actions permission on luis-mc',
+      detail: 'Cancel and re-run need Actions at write level. Missing: actions (needs write, has read).',
       link: '/pool/configuration/github',
       admin: true,
     }),
@@ -459,6 +469,7 @@ function apiFindings(): Finding[] {
     const i = out.findIndex((f) => f.check === s.check);
     const done =
       resolvedFindings.has(s.finding_id ?? s.check) ||
+      (s.check === 'github.app.permissions' && appPermAccepted()) ||
       (s.check === 'pool-missing-system' && !missingSystemFails());
     const next: Finding = done
       ? exact<Finding>({
@@ -611,7 +622,7 @@ export function installServices(mock: Mock): void {
     .on('GET', '/api/v1/github/installations', () => ({
       items: [
         {
-          id: 1,
+          id: DEMO_INSTALLATION_ID,
           account_login: 'luis-mc',
           account_type: 'User',
           suspended: false,
@@ -674,7 +685,38 @@ export function installServices(mock: Mock): void {
         message: over ? j.message : '',
       };
     })
-    .on('POST', '/api/v1/doctor/runs', () => {
+    .on('GET', '/api/v1/github/grant', () => {
+      const web = 'https://github.com';
+      const askDone = appPermAsked();
+      const acceptDone = appPermAccepted();
+      return {
+        ready: acceptDone,
+        ...(acceptDone ? {} : { next: askDone ? ('accept' as const) : ('ask' as const) }),
+        missing: acceptDone ? [] : ['actions'],
+        installation_id: DEMO_INSTALLATION_ID,
+        steps: [
+          { id: 'install' as const, done: true, permissions: [] },
+          {
+            id: 'ask' as const,
+            done: askDone,
+            permissions: askDone ? [] : ['actions'],
+            url: `${web}/settings/apps/${DEMO_APP_SLUG}/permissions`,
+          },
+          {
+            id: 'accept' as const,
+            done: acceptDone,
+            permissions: acceptDone ? [] : ['actions'],
+            url: `${web}/settings/installations/${DEMO_INSTALLATION_ID}`,
+          },
+        ],
+      } satisfies Schemas['GithubGrant'];
+    })
+    .on('POST', '/api/v1/doctor/runs', async (c: { body?: { scope?: { checks?: string[] } } }) => {
+      if (c.body?.scope?.checks?.includes('github.app.permissions')) {
+        // The demo asks GitHub: a short wait, so the busy state shows.
+        await new Promise((r) => setTimeout(r, 1200));
+        appPermChecks += 1;
+      }
       const findings = apiFindings();
       const counts: Record<string, number> = {};
       for (const f of findings) counts[f.severity] = (counts[f.severity] ?? 0) + 1;
