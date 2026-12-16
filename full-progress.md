@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 13:09 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 13:11 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -18,12 +18,12 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-169
-  R169 fix :done, r169p0, 2026-12-16T12:13, 2026-12-16T12:45
-  R169 join :done, r169p1, 2026-12-16T12:45, 2026-12-16T12:50
-  R169 ci2 :active, r169p2, 2026-12-16T12:50, 2026-12-16T13:25
-  R169 merge :r169p3, 2026-12-16T13:25, 2026-12-16T13:30
-  R169 install :r169p4, 2026-12-16T13:30, 2026-12-16T13:50
-  R169 Live :milestone, r169m, 2026-12-16T13:50, 0m
+  R169 fix :r169p0, 2026-12-16T13:14, 2026-12-16T13:40
+  R169 join :r169p1, 2026-12-16T13:40, 2026-12-16T14:05
+  R169 ci2 :r169p2, 2026-12-16T14:05, 2026-12-16T14:40
+  R169 merge :r169p3, 2026-12-16T14:40, 2026-12-16T14:45
+  R169 install :r169p4, 2026-12-16T14:45, 2026-12-16T15:00
+  R169 Live :milestone, r169m, 2026-12-16T15:00, 0m
   section RELEASE-170
   R170 agents :active, r170p0, 2026-12-16T12:14, 2026-12-16T13:45
   R170 ci :r170p1, 2026-12-16T13:50, 2026-12-16T14:25
@@ -39,9 +39,9 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~13:50**</sub> | <sub>own run (not opened yet)</sub> | <sub>radio-edge fix (cloud ~30 min), rejoin, CI ~35 min, tag+install</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~15:00**</sub> | <sub>own run (not opened yet)</sub> | <sub>spec-date fix (cloud ~25 min), local join ~25 min, CI ~35 min, install</sub> |
 
-**RELEASE-169 CI as of 13:09 UTC** · CI 3 workflows: 3 passed
+**RELEASE-169 CI as of 13:11 UTC** · CI 3 workflows: 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -51,11 +51,11 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Fix</sub> | <sub>12:13</sub> | <sub>12:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>12:45</sub> | <sub>12:50</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci2</sub> | <sub>12:50</sub> | <sub>13:25</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>13:25</sub> | <sub>13:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>13:30</sub> | <sub>13:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>13:14</sub> | <sub>13:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>13:40</sub> | <sub>14:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci2</sub> | <sub>14:05</sub> | <sub>14:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>14:40</sub> | <sub>14:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>14:45</sub> | <sub>15:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -72,7 +72,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~14:50**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud fix ~90 min, then release CI ~35 min, tag+install</sub> |
 
-**RELEASE-170 CI as of 13:09 UTC** · CI 6 workflows: 6 passed
+**RELEASE-170 CI as of 13:11 UTC** · CI 6 workflows: 6 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
