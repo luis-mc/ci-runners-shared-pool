@@ -10,6 +10,8 @@ export interface PageTab {
   /** The tab's own address (no query: the filters of a tab stay with it). */
   to: string;
   tone?: 'problem' | undefined;
+  /** LOOK407 (D743): the reason the tab is off now; the tab is shown disabled with it. */
+  disabled?: string | undefined;
 }
 
 /** The label of every Issues tab (Repositories, Machines, Runners): the word, and its count only when there is one (owner 14 Dec, LOOK375: no "Issues 0"). */
@@ -28,7 +30,7 @@ export function PageTabs({ label, tabs }: { label: string; tabs: readonly PageTa
   return (
     <Tabs
       label={label}
-      tabs={tabs.map(({ id, label: l, tone }) => ({ id, label: l, tone }))}
+      tabs={tabs.map(({ id, label: l, tone, disabled }) => ({ id, label: l, tone, disabled }))}
       current={current}
       onChange={(id) => {
         const to = tabs.find((t) => t.id === id)?.to;

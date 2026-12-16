@@ -40,7 +40,11 @@ export const RUNNERS_ISSUES_PATH = '/pool/runners/issues';
 export const GITHUB_PATH = '/pool/configuration/github';
 export const IMAGES_PATH = '/pool/configuration/images';
 export const REGISTRY_PATH = '/pool/configuration/registry';
+/** LOOK407 (D735, D743): the old Cloud connectors address answers with the Where jobs run tab; GitHub-hosted runners and AWS have their own tabs. */
 export const CLOUD_PATH = '/pool/configuration/cloud';
+export const WHERE_PATH = '/pool/configuration/where';
+export const HOSTED_PATH = '/pool/configuration/hosted';
+export const AWS_PATH = '/pool/configuration/aws';
 /** The first-run page and the compact update page keep their addresses. */
 export const FIRST_RUN_PATH = '/setup';
 export const UPDATES_PATH = '/settings/updates';

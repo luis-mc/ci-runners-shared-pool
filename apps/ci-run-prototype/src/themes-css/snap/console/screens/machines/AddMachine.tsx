@@ -155,7 +155,7 @@ const TTL_MINUTES = 15;
 export const CLOUD_WORDS = {
   lead: 'crsp starts an EC2 instance in your AWS account. It joins the pool like any machine and keeps its caches between jobs. It runs, and AWS bills it by the hour, until you stop it.',
   paneTitle: 'Cloud machine',
-  notConnected: 'AWS is not connected. Connect it once, then add cloud machines here.',
+  notConnected: 'AWS is not connected. Connect it once in Setup > Pool > AWS (turn AWS on in Where jobs run first), then add cloud machines here.',
   region: 'Region',
   regionHelp: 'Where the instance starts.',
   image: 'Image',
@@ -1193,7 +1193,7 @@ export function AddMachineWizard({ onDone }: Props) {
   // The Config step (a cloud machine only): check its values, then Review.
   const fromConfig = async () => {
     const problems: string[] = [];
-    if (!catalog?.connected) problems.push('Connect AWS first, in Setup > Pool > Cloud connectors.');
+    if (!catalog?.connected) problems.push('Connect AWS first, in Setup > Pool > AWS.');
     if (!Number.isInteger(count) || count < 1 || count > 10)
       problems.push('Enter a count from 1 to 10.');
     setErrors(problems);
@@ -1556,7 +1556,7 @@ export function AddMachineWizard({ onDone }: Props) {
                 <Message
                   tone="needs-you"
                   action={
-                    <LinkButton to="/pool/configuration/cloud">Open Cloud connectors</LinkButton>
+                    <LinkButton to="/pool/configuration/aws">Open AWS</LinkButton>
                   }
                 >
                   {CLOUD_WORDS.notConnected}

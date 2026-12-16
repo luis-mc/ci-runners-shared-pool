@@ -20,6 +20,7 @@ import { exact, repoId, type Schemas } from './build';
 /** The timers' `enforce` switch (crsp default: off, timers only report). */
 let enforceTimers_ = false;
 import { isoOf, protoClock } from './clock';
+import { missingSystemFails } from './places';
 import { registryState, servicesState, storeState } from './stores';
 
 const GIB = 1024 ** 3;
@@ -384,6 +385,19 @@ function seededFindings(): Finding[] {
       link: `/pool/runners/${ru.name}`,
       action: { id: 'restart_agent', label: 'Restart agent' },
     }),
+    // LOOK407 (D739): the pool does not send macOS jobs elsewhere, so they fail. The fix is the switch in Where jobs run.
+    finding({
+      check: 'pool-missing-system',
+      kind: 'pool',
+      id: 'pool',
+      name: 'Pool',
+      severity: 'fail',
+      title: '2 macOS jobs failed: no machine offers macOS',
+      detail:
+        'No machine in the pool offers macOS, and the pool is set to not send those jobs to other places, so they fail. In Where jobs run, choose "Send them to the places at once", or add a Mac machine.',
+      link: '/pool/configuration/where',
+      admin: true,
+    }),
     // The pool.
     finding({
       check: 'pool-queue',
@@ -443,9 +457,17 @@ function apiFindings(): Finding[] {
   const out = [...base];
   for (const s of seededFindings()) {
     const i = out.findIndex((f) => f.check === s.check);
-    const done = resolvedFindings.has(s.finding_id ?? s.check);
+    const done =
+      resolvedFindings.has(s.finding_id ?? s.check) ||
+      (s.check === 'pool-missing-system' && !missingSystemFails());
     const next: Finding = done
-      ? exact<Finding>({ ...s, severity: 'ok', detail: 'Fixed just now.', action: undefined })
+      ? exact<Finding>({
+          ...s,
+          severity: 'ok',
+          title: s.check === 'pool-missing-system' ? 'Jobs for a system no machine offers' : s.title,
+          detail: s.check === 'pool-missing-system' ? 'The pool sends them to the places in Where jobs run.' : 'Fixed just now.',
+          action: undefined,
+        })
       : s;
     if (i >= 0) out[i] = next;
     else out.push(next);

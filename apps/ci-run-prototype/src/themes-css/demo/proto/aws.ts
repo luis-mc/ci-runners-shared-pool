@@ -8,7 +8,7 @@
 // Paths:
 //   GET    /api/v1/aws/catalog                 regions, OS images, instance types with their hourly price
 //   GET    /api/v1/aws/overflow                connection, settings, month spend, the live overflow instances
-//   PUT    /api/v1/aws/overflow                settings (region, types per size, most at once, monthly cap, priority)
+//   PUT    /api/v1/aws/overflow                settings (region, types per size, most at once); LOOK407: the money limit and the order are the place's, in /api/v1/places
 //   POST   /api/v1/aws/overflow/connect        { role_arn }   DELETE the same path disconnects
 //   POST   /api/v1/aws/machines                { region, image, type, count } starts the cloud machine
 //   GET    /api/v1/aws/machines/:id            launch progress; DELETE stops and terminates it
@@ -101,15 +101,11 @@ interface Settings {
   region: string;
   types: { small: string; medium: string; large: string };
   max_instances: number;
-  monthly_cap_usd: number;
-  priority: 'before_hosted' | 'after_hosted';
 }
 let settings: Settings = {
   region: 'eu-west-1',
   types: { small: 'c7i.large', medium: 'c7i.xlarge', large: 'c7i.2xlarge' },
   max_instances: 4,
-  monthly_cap_usd: 40,
-  priority: 'before_hosted',
 };
 let roleArn: string | undefined;
 let connectedAt = 0;

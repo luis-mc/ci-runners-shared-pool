@@ -96,7 +96,7 @@ export const NEXT_STEP: Record<NeedAction, (n: RepositoryNeed) => string> = {
   fix_variables: () => 'Fix the labels and variables',
   fix_runner: () => 'Open Runners',
   change_workflow: () => 'Open Switch to crsp runners',
-  hosted_fallback: () => 'Open Hosted fallback',
+  hosted_fallback: () => 'Open Where jobs run',
   set_variable: (n) => `Set ${n.fix?.variable ?? n.variable ?? 'the variable'}`,
   add_layer: (n) => LAYER_WORDS.add(n.layer?.id ?? 'the'),
   rebuild_for_layer: (n) => LAYER_WORDS.rebuild(n.layer?.id ?? 'the'),
@@ -246,7 +246,7 @@ export function NextAction({
       );
     case 'hosted_fallback':
       return (
-        <LinkButton to={`/pool/repositories/${r.fullName}#hosted-fallback`}>
+        <LinkButton to="/pool/configuration/where">
           {word}
         </LinkButton>
       );

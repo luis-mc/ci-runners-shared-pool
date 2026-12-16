@@ -38,15 +38,8 @@ import {
   type KindSelection,
 } from './runnerKinds';
 import {
-  FALLBACK_COST_ITEMS,
   WhereJobsGo,
-  hostedBody,
-  hostedChanged,
-  hostedMistakes,
-  hostedStart,
   routingWhy,
-  turnsFallbackOn,
-  type HostedState,
 } from './fallback';
 import { InstallAppButton } from './InstallApp';
 import { idsOf } from './planSummary';
@@ -151,14 +144,6 @@ export function variableStatus(
     : r.needs_status === 'needs_fix' || r.needs_status === 'needs_runner';
   if (waits) return { kind: 'info', word: 'saved' };
   return { kind: 'ok', word: 'variables ok' };
-}
-
-/** The label the repository's jobs use on GitHub-hosted runners while no machine can take them (R5.42), or none. */
-export function fallbackLabel(r: Pick<Repository, 'policy' | 'pool_on'>): string {
-  if (!r.pool_on || !r.policy.hosted_fallback) return '—';
-  const labels = r.policy.hosted_labels ?? {};
-  const set = Object.values(labels).filter((x) => x);
-  return set.length > 0 ? set.join(', ') : 'default hosted labels';
 }
 
 /** The "GitHub App" pane (LOOK64): the App, whether its webhooks deliver, and the owners whose repositories it sees. */
@@ -604,7 +589,6 @@ function RepositoryBody({
   // LOOK368 (D87): Linux jobs run in a fresh container each time; a private repository may keep caches between jobs.
   const savedCaches = (p as { linux_keep_caches?: boolean }).linux_keep_caches ?? false;
   const [caches, setCaches] = useState(savedCaches);
-  const [hosted, setHosted] = useState<HostedState>(() => hostedStart(r));
   const startPackages = (p.extra_packages ?? []).join('\n');
   const [packages, setPackages] = useState(startPackages);
   const [errors, setErrors] = useState<string[]>([]);
@@ -638,7 +622,6 @@ function RepositoryBody({
     jobDb: jobDb !== (p.job_database ?? false),
     kinds: kinds !== kindSelection(p),
     caches: caches !== savedCaches,
-    hosted: hostedChanged(hosted, hostedStart(r)),
     packages: packages !== startPackages,
   };
   const policyChanged =
@@ -649,8 +632,7 @@ function RepositoryBody({
     diff.forks ||
     diff.jobDb ||
     diff.kinds ||
-    diff.caches ||
-    diff.hosted;
+    diff.caches;
   // The Policy tab counts its own fields; the Image tab counts the packages (and the profile it holds itself).
   const changeCount = Object.entries(diff).filter(([k, v]) => v && k !== 'packages').length;
   /** Cancel: the form goes back to what is saved. */
@@ -663,26 +645,22 @@ function RepositoryBody({
     setJobDb(p.job_database ?? false);
     setKinds(kindSelection(p));
     setCaches(savedCaches);
-    setHosted(hostedStart(r));
     setErrors([]);
     setSaved(undefined);
   };
   const forkRisk = forks && !p.allow_fork_pull_requests;
-  const costRisk = turnsFallbackOn(r, hosted);
   // A public repository on Any runner lets its jobs reach a persistent runner (github-integration R5.60).
   const anyRisk = diff.kinds && r.visibility === 'public' && kinds === 'any_runner';
 
-  /** One request for the policy and the hosted fallback: only what changed. */
-  const send = async (confirm: { fork?: boolean; cost?: boolean }) => {
+  /** One request for the policy: only what changed. */
+  const send = async (confirm: { fork?: boolean }) => {
     if (policyChanged)
       await unwrap(
         client.PATCH('/api/v1/repositories/{repositoryId}/policy', {
           params: { path: { repositoryId: r.id } },
           body: {
             ...body,
-            ...hostedBody(hosted),
             ...(confirm.fork ? { confirm_fork_risk: true } : {}),
-            ...(confirm.cost ? { confirm_fallback_cost: true } : {}),
           },
         }),
       );
@@ -702,7 +680,7 @@ function RepositoryBody({
     onChanged();
   };
   const riskQ = useQuestion(
-    () => send({ fork: forkRisk, cost: costRisk }),
+    () => send({ fork: forkRisk }),
     () => undefined,
   );
   const save = useCommand(async () => {
@@ -710,10 +688,9 @@ function RepositoryBody({
     const problems: string[] = [];
     if (max < 1) problems.push('Maximum parallel jobs must be at least 1.');
     if (split(labels).length === 0) problems.push('Add at least one label.');
-    problems.push(...hostedMistakes(hosted));
     setErrors(problems);
     if (problems.length) return;
-    if (forkRisk || costRisk || anyRisk) {
+    if (forkRisk || anyRisk) {
       riskQ.ask([
         ...(anyRisk ? [ANY_RUNNER_WARNING] : []),
         ...(forkRisk
@@ -721,21 +698,18 @@ function RepositoryBody({
               'Jobs from public forks run on your machines with your repository variables in reach.',
             ]
           : []),
-        ...(costRisk ? FALLBACK_COST_ITEMS(r.full_name) : []),
       ]);
       return;
     }
     await send({});
   });
-  const risks = [forkRisk, costRisk, anyRisk].filter(Boolean).length;
+  const risks = [forkRisk, anyRisk].filter(Boolean).length;
   const riskTitle =
     risks > 1
       ? 'Save these changes?'
       : anyRisk
         ? 'Let public jobs use persistent runners?'
-        : costRisk
-          ? 'Run on GitHub-hosted runners?'
-          : 'Allow jobs from public forks?';
+        : 'Allow jobs from public forks?';
 
   const offQ = useQuestion(async () => {
     const plan = await applyChanges(client, [
@@ -900,9 +874,6 @@ function RepositoryBody({
     setJobDb,
     caches,
     setCaches,
-    hosted,
-    hostedSaved: hostedStart(r),
-    setHosted,
     diff,
     locked: admin ? undefined : session.whyNot('admin'),
   };
@@ -926,7 +897,7 @@ function RepositoryBody({
     <>
       <Ask
         title={riskTitle}
-        action={risks > 1 ? 'Save' : costRisk ? 'Turn on' : 'Allow'}
+        action={risks > 1 ? 'Save' : 'Allow'}
         busyLabel="Saving"
         q={riskQ.question}
         busy={riskQ.busy}

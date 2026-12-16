@@ -10,6 +10,7 @@ import { installRemoval } from './removal';
 import { installRunnerFit } from './runnerFit';
 import { installRunnerModel } from './runnerModel';
 import { installAws } from './aws';
+import { installPlaces } from './places';
 import { installScan } from './scan';
 import { installJoin } from './join';
 import { installUptime } from './uptime';
@@ -29,6 +30,7 @@ export function installProtoApi(mock: Mock): void {
   installRunnerFit(mock);
   installRunnerModel(mock);
   installAws(mock);
+  installPlaces(mock);
   installScan(mock);
   installJoin(mock);
   installRunnerPlans(mock);

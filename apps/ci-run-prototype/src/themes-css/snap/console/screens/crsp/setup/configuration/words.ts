@@ -6,5 +6,9 @@ export const POOL_WORDS = {
   tabPool: 'Pool',
   tabGithub: 'GitHub App',
   tabImages: 'Images',
-  tabCloud: 'Cloud connectors',
+  tabWhere: 'Where jobs run',
+  tabHosted: 'GitHub-hosted runners',
+  tabAws: 'AWS',
+  // LOOK407 (D743): a place's tab is open only while that place is on in Where jobs run.
+  tabOffWhy: (place: string) => `Turn on ${place} in Where jobs run to set it up.`,
 } as const;

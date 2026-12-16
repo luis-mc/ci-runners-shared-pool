@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import type { Schemas } from '../../../../api/api';
 import { WAITS, waitId, waitSentence } from '../../../jobs/jobWords';
 import { waitAction } from '../../../jobs/WhyItWaits';
+import { WHERE_PATH } from '../../common/paths';
 import { RUN_WORDS } from '../../common/runPageWords';
 import type { WithModelWait } from '../../../runnermodel/api';
 import { MODEL_WORDS, modelWait, type ModelWait } from '../../../runnermodel/words';
@@ -19,7 +20,7 @@ function modelTarget(w: ModelWait, job: JobDetail): string | undefined {
   switch (w.id) {
     case 'no_system':
     case 'public_kept':
-      return `${repo}#hosted-fallback`;
+      return WHERE_PATH;
     case 'no_label':
       return `${repo}#runs-on-pr`;
     case 'too_large':
@@ -59,7 +60,7 @@ export function WaitingNote({ job }: { job: JobDetail }) {
         {/* LOOK372 (D649): a job larger than every CI budget also has the GitHub-hosted way out. */}
         {w.fallback ? (
           <>
-            <Button onPress={() => void navigate(`/pool/repositories/${job.repository}#hosted-fallback`)}>
+            <Button onPress={() => void navigate(WHERE_PATH)}>
               {w.fallback}
             </Button>{' '}
           </>

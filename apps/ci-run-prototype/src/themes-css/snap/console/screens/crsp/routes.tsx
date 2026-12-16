@@ -258,6 +258,6 @@ export const crspRoutes = (
     <Route path="pool/configuration/registry/mirror" element={<ImagesRedirect tab="mirror" />} />
     <Route path="pool/configuration/registry/:id" element={<RegistryImagePage />} />
     <Route path="pool/configuration/registry/:id/replace" element={<RegistryReplacePage />} />
-    {/* Cloud overflow: the Cloud connectors tab, `pool/configuration/cloud`, is wired in `screens/settings/routes.tsx` with `settings/cloud` (LOOK190). */}
+    {/* LOOK407: the Where jobs run, GitHub-hosted runners and AWS tabs, and the old `pool/configuration/cloud` address, are wired in `screens/settings/routes.tsx` with `settings/cloud`. */}
   </Route>
 );

@@ -1,23 +1,13 @@
 // CRSP734, CRSP767 (prototype `pool11.PoolConfigScreen`): Setup > Pool configuration. The Pool pane first (name, public
-// repositories, job timeout, queue order, each with its default), then the Mode choice (LOOK337: no My machines pane, owner). Only
-// "Only my machines" works: the other three modes are really not built, so each says "Not built yet" and nothing else
-// does (the AWS and GitHub-hosted panes of the prototype are left out, as is the priority order that only a mix needs). The page has nothing to save while
-// the one mode is the only one, so Save is off and says why, except for a changed pool name: then Save starts the
+// repositories, job timeout, queue order, each with its default). LOOK407 (owner D742): the Mode frame (Only my machines, Only
+// AWS, Only GitHub, Mix) is gone; where jobs run is the Where jobs run tab. Save is off except for a changed pool name: then Save starts the
 // rename (LOOK324; the Pool name row has no button of its own). LOOK325: no More section (owner). LOOK329: the page is
 // the first tab (Pool) of the Pool configuration tab row; the shared services are the other tabs (PoolServiceFrame).
-import {
-  ActionBar,
-  Button,
-  ChoiceField,
-  Page,
-  Pane,
-} from '@snap/ui';
+import { ActionBar, Button, Page } from '@snap/ui';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { withQuery } from '../../common/paths';
 import { GITHUB_PATH } from '../../common/links';
-import { WORDS } from '../../common/words';
-import { POOL_MODES } from './poolModes';
 import { PoolHead } from './PoolServiceFrame';
 import { PoolSettingsPane } from './PoolSettingsPane';
 import { KeptRunnersPane } from '../../../runnermodel/KeptRunnersPane';
@@ -31,19 +21,6 @@ export function PoolConfigurationPage() {
       <PoolSettingsPane onName={setNewName} />
       {/* LOOK368 (D94, D95): the runner model's advanced values, folded. */}
       <KeptRunnersPane />
-      <Pane title="Mode" count={POOL_MODES.length}>
-        <ChoiceField
-          label="Where jobs run"
-          value="mine"
-          onChange={() => undefined}
-          choices={POOL_MODES.map((m) => ({
-            value: m.value,
-            label: m.label,
-            description: m.description,
-            ...(m.value === 'mine' ? {} : { disabledReason: WORDS.notBuilt }),
-          }))}
-        />
-      </Pane>
       <ActionBar
         label="Pool"
         status={newName ? `Pool name: ${newName}` : ''}

@@ -1,6 +1,5 @@
 // LOOK397 (owner D726): the Policy tab of a repository page. Every setting is a shared setting row: the field with one line of
-// when to change it, the default on the right, and Use the default when the value is not the default. The hosted fallback is
-// the last frame. The form state lives in the page body (Repositories.tsx), so switching a tab loses nothing; the tab's own
+// when to change it, the default on the right, and Use the default when the value is not the default. The last frame points to the pool's Where jobs run tab. The form state lives in the page body (Repositories.tsx), so switching a tab loses nothing; the tab's own
 // Save bar is drawn by the page.
 import {
   CheckRow,
@@ -14,13 +13,13 @@ import {
   SettingRows,
   Stack,
   TextField,
+  TextLink,
 } from '@snap/ui';
 import { REPO_WORDS as W } from '../crsp/setup/repositories/repoWords';
-import { MACHINES_PATH } from '../crsp/common/paths';
+import { MACHINES_PATH, WHERE_PATH } from '../crsp/common/paths';
 import { RUNNER_WORDS } from '../crsp/setup/runners/words';
 import { MODEL_WORDS } from '../runnermodel/words';
 import { NO_CAPACITY } from './runnerKinds';
-import type { HostedState } from './fallback';
 import type { Repository } from './plans';
 
 /** What a repository starts with: the values of the policy a new repository gets. */
@@ -32,9 +31,6 @@ export const POLICY_DEFAULTS = {
   forks: false,
   jobDb: false,
   caches: false,
-  hostedMode: 'wait' as HostedState['mode'],
-  cap: 0,
-  hostedLabel: '',
 } as const;
 
 /** The policy form as the page body holds it. */
@@ -53,18 +49,14 @@ export interface PolicyForm {
   setJobDb: (v: boolean) => void;
   caches: boolean;
   setCaches: (v: boolean) => void;
-  hosted: HostedState;
-  /** The hosted fallback as saved, to mark the fields that changed. */
-  hostedSaved: HostedState;
-  setHosted: (v: HostedState) => void;
   /** Which fields differ from what is saved. */
-  diff: Record<'labels' | 'groups' | 'max' | 'priority' | 'forks' | 'jobDb' | 'caches' | 'hosted', boolean>;
+  diff: Record<'labels' | 'groups' | 'max' | 'priority' | 'forks' | 'jobDb' | 'caches', boolean>;
   /** Why a viewer cannot change anything (UX-38). */
   locked: string | undefined;
 }
 
 /** The names of the settings whose value is not the default, as the Overview counts them. */
-export function changedFromDefault(f: Pick<PolicyForm, 'labels' | 'groups' | 'max' | 'priority' | 'forks' | 'jobDb' | 'caches' | 'hosted'>): string[] {
+export function changedFromDefault(f: Pick<PolicyForm, 'labels' | 'groups' | 'max' | 'priority' | 'forks' | 'jobDb' | 'caches'>): string[] {
   const out: string[] = [];
   const D = POLICY_DEFAULTS;
   if (f.labels.trim() !== D.labels) out.push('Labels');
@@ -74,13 +66,8 @@ export function changedFromDefault(f: Pick<PolicyForm, 'labels' | 'groups' | 'ma
   if (f.forks !== D.forks) out.push('Run jobs from public forks');
   if (f.jobDb !== D.jobDb) out.push('A database for each job');
   if (f.caches !== D.caches) out.push('Keep caches between jobs');
-  if (f.hosted.mode !== D.hostedMode) out.push('When no crsp machine can take the jobs');
-  else if (f.hosted.mode === 'hosted' && f.hosted.cap !== D.cap) out.push('Monthly cap of hosted minutes');
   return out;
 }
-
-const OS = ['linux', 'windows', 'macos'] as const;
-const OS_NAME = { linux: 'Linux', windows: 'Windows', macos: 'macOS' } as const;
 
 export function PolicyTab({ r, f }: { r: Repository; f: PolicyForm }) {
   const D = POLICY_DEFAULTS;
@@ -253,85 +240,11 @@ export function PolicyTab({ r, f }: { r: Repository; f: PolicyForm }) {
         {r.visibility === 'public' ? <Message tone="note">{MODEL_WORDS.publicNoKeep}</Message> : null}
       </Pane>
 
+      {/* LOOK407 (owner D737): no setting here; every repository follows the pool's Where jobs run tab. */}
       <Pane title={W.policyHosted} id="hosted-fallback">
-        <SettingRows>
-          <SettingRow
-            follows
-            name="When no crsp machine can take these jobs"
-            scope={W.defaultScope}
-            defaultText={W.waitDefault}
-            same={f.hosted.mode === D.hostedMode}
-            locked={f.locked}
-            onUseDefault={() => f.setHosted({ ...f.hosted, mode: D.hostedMode })}
-            control={
-              <ChoiceField
-                label="When no crsp machine can take these jobs"
-                help={W.hostedHelp}
-                value={f.hosted.mode}
-                changed={f.hosted.mode !== f.hostedSaved.mode}
-                onChange={(v) => f.setHosted({ ...f.hosted, mode: v === 'hosted' ? 'hosted' : 'wait' })}
-                choices={[
-                  { value: 'wait', label: 'Wait for a crsp machine' },
-                  { value: 'hosted', label: 'Run on GitHub-hosted runners' },
-                ]}
-              />
-            }
-          />
-          {f.hosted.mode === 'hosted' ? (
-            <>
-              <SettingRow
-                follows
-                name="Monthly cap of hosted minutes"
-                scope={W.defaultScope}
-                defaultText={W.noCap}
-                same={f.hosted.cap === D.cap}
-                locked={f.locked}
-                onUseDefault={() => f.setHosted({ ...f.hosted, cap: D.cap })}
-                control={
-                  <NumberField
-                    label="Monthly cap of hosted minutes"
-                    help={W.capHelp}
-                    value={f.hosted.cap}
-                    changed={f.hosted.cap !== f.hostedSaved.cap}
-                    min={0}
-                    onChange={(v) => f.setHosted({ ...f.hosted, cap: v })}
-                  />
-                }
-              />
-              {OS.map((os) => (
-                <SettingRow
-                  follows
-                  key={os}
-                  name={`Hosted label for ${OS_NAME[os]}`}
-                  scope={W.defaultScope}
-                  defaultText={W.hostedLabelDefault(os === 'linux' ? 'ubuntu' : os)}
-                  same={f.hosted.labels[os] === D.hostedLabel}
-                  locked={f.locked}
-                  onUseDefault={() =>
-                    f.setHosted({ ...f.hosted, labels: { ...f.hosted.labels, [os]: D.hostedLabel } })
-                  }
-                  control={
-                    <TextField
-                      label={`Hosted label for ${OS_NAME[os]}`}
-                      optional
-                      value={f.hosted.labels[os]}
-                      changed={f.hosted.labels[os] !== f.hostedSaved.labels[os]}
-                      onChange={(v) =>
-                        f.setHosted({ ...f.hosted, labels: { ...f.hosted.labels, [os]: v } })
-                      }
-                      help="Blank uses the default."
-                    />
-                  }
-                />
-              ))}
-            </>
-          ) : null}
-        </SettingRows>
-        {f.hosted.mode === 'hosted' ? (
-          <Message tone="needs-you">
-            GitHub may bill these minutes for a private repository. crsp switches back as soon as a machine is up.
-          </Message>
-        ) : null}
+        <Message tone="note">
+          {W.policyHostedPool} <TextLink to={WHERE_PATH}>{W.policyHostedLink}</TextLink>
+        </Message>
       </Pane>
     </Stack>
   );

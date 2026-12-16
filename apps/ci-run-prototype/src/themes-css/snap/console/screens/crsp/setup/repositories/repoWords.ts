@@ -84,7 +84,7 @@ export const REPO_WORDS = {
   rolloutGuardrails: 'Guardrails to pass before Live',
   stepNeeds: 'Finish the steps above first.',
   // Jobs.
-  howTitle: 'Where jobs run',
+  howTitle: 'How jobs run',
   sizesTitle: 'Job sizes',
   sizesLead:
     'crsp sizes each job by itself. Pick a size to override it; Automatic goes back to the size crsp finds.',
@@ -113,7 +113,10 @@ export const REPO_WORDS = {
   policyRouting: 'Which jobs and how many',
   policySafety: 'Safety',
   policyPerJob: 'For each job',
-  policyHosted: 'Hosted fallback',
+  policyHosted: 'When no crsp machine can take these jobs',
+  policyHostedPool:
+    'Every repository follows the pool. Where jobs go, when, and how much money each place may spend is set once for all repositories.',
+  policyHostedLink: 'Open Where jobs run',
   defaultScope: 'Default',
   labelsHelp: 'Change it only if your workflows ask for other labels. Separate labels with commas.',
   groupsHelp: 'Fill it in when an organization runner group must hold the runners.',
@@ -122,14 +125,9 @@ export const REPO_WORDS = {
   forksHelp: 'Leave it off unless you trust the people who open pull requests from forks.',
   dbHelp: 'Turn it on only if the tests need their own database. It is removed when the job ends.',
   cachesHelp: 'Turn it on to keep tools and build output between jobs. Only this repository uses that container.',
-  hostedHelp: 'Waiting costs nothing. Choose GitHub-hosted only if a job must never wait.',
-  capHelp: '0 means no cap. Once the cap is reached this month, jobs wait again.',
   none: 'none',
   off: 'Off',
   on: 'On',
-  noCap: '0 (no cap)',
-  waitDefault: 'Wait for a crsp machine',
-  hostedLabelDefault: (os: string) => `${os}-latest`,
 } as const;
 
 /** The address of one tab of a repository's page: `?tab=` names it, Overview has none. */

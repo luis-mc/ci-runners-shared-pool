@@ -3,6 +3,8 @@
 // list shows its value. Every word is in content.md "Settings rows words". There is no Update channel row.
 import { useSyncExternalStore, type ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
+import { WHERE_PATH } from '../crsp/common/paths';
+import { PLACE_NAME, placeOf, placesGet } from '../crsp/setup/configuration/placesApi';
 import { getTheme, subscribeTheme } from '../../../../themeRoot';
 import { unwrap, useClient } from '../../api/api';
 import { useLifecycle } from '../../api/lifecycle';
@@ -96,7 +98,7 @@ export interface SettingRow {
   fallback: string;
   /** The form of the page; `reload` re-reads the list values after a save. */
   form: (reload: () => void) => ReactNode;
-  /** Where the row opens when it is not `/settings/<key>`: Cloud overflow lives in the Cloud connectors tab of Pool configuration. */
+  /** Where the row opens when it is not `/settings/<key>`: Where jobs run lives in its own tab of Pool configuration. */
   to?: string;
   /** Every choice saves at once (Look): the page shows no Save bar and no Change it frame (CRSP658). */
   savesAtOnce?: boolean;
@@ -243,14 +245,14 @@ export const SETTING_ROWS: readonly SettingRow[] = [
     key: 'cloud',
     anchor: 'overflow',
     group: 'Jobs',
-    name: 'Cloud overflow',
-    why: 'When a job waits very long, crsp can let GitHub-hosted runners take it (this costs money per minute). Off keeps every job on your machines.',
-    effect: 'Jobs that wait longer than this go to GitHub-hosted runners.',
+    name: 'Where jobs run',
+    why: 'Your machines first, for $0. When they cannot take a job, the next place in the list that is on and has money left: GitHub-hosted runners, AWS, other runners.',
+    effect: 'Which places may take a job, in what order, and how much money each may spend a month.',
     aside: 'Open',
     fallback: 'Off, never',
-    to: '/pool/configuration/cloud',
-    // LOOK399 (D728): the setting lives only in Setup, Pool configuration, Cloud connectors; this page just goes there.
-    form: () => <Navigate to="/pool/configuration/cloud" replace />,
+    to: WHERE_PATH,
+    // LOOK399 (D728), LOOK407: the setting lives only in Setup, Pool configuration, Where jobs run; this page just goes there.
+    form: () => <Navigate to={WHERE_PATH} replace />,
   },
   {
     key: 'scan-network',
@@ -411,6 +413,7 @@ export function useSettingValues(): { values: Values; reload: () => void } {
       webhook,
       setup,
       scanSetting,
+      places,
     ] = await Promise.allSettled([
       unwrap(client.GET('/api/v1/settings/pool')),
       unwrap(client.GET('/api/v1/settings/queue')),
@@ -430,6 +433,7 @@ export function useSettingValues(): { values: Values; reload: () => void } {
       unwrap(client.GET('/api/v1/app/webhook')),
       unwrap(client.GET('/api/v1/setup')),
       scanSettingGet(client),
+      placesGet(client),
     ]);
     const v: Values = {};
     const ok = <T,>(r: PromiseSettledResult<T>) =>
@@ -488,11 +492,11 @@ export function useSettingValues(): { values: Values; reload: () => void } {
     const ch = ok(channels);
     if (ch)
       v['notices'] = noticesLine(ch.items.filter((c) => c.enabled).map((c) => c.kind));
-    if (s && s.overflow_after_minutes !== undefined)
-      v['cloud'] =
-        s.overflow_after_minutes > 0
-          ? `After ${s.overflow_after_minutes} minutes of waiting`
-          : 'Off, never';
+    const pl = ok(places);
+    if (pl) {
+      const on = pl.order.map((id) => placeOf(pl, id)).filter((x) => x.enabled).map((x) => PLACE_NAME[x.id]);
+      v['cloud'] = on.length ? `Your machines, then ${on.join(', ')}` : 'Your machines only';
+    }
     const l = ok(listen);
     if (l) {
       v['port'] = `Console ${portOf(l.running)}, agents ${AGENT_PORT}`;

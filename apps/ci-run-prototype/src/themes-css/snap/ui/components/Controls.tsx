@@ -459,7 +459,13 @@ export function Tabs({
   label: string;
   /** `tone: 'problem'` (LOOK216): a tab that holds problems (Issues with a count above 0) shows the problem sign and
    * colour, so it reads as a problem by sign and word, not colour alone (UX-58). */
-  tabs: readonly { id: string; label: string; tone?: 'problem' | undefined }[];
+  tabs: readonly {
+    id: string;
+    label: string;
+    tone?: 'problem' | undefined;
+    /** LOOK407 (D743): a tab that is not available now. The reason shows on hover and is read by a screen reader; the tab cannot be opened. */
+    disabled?: string | undefined;
+  }[];
   current: string;
   onChange: (id: string) => void;
   /** The row is the area's sections: a frame that has a place for it (`FrameExtras.sectionSlot`) draws it there. */
@@ -511,9 +517,14 @@ export function Tabs({
           type="button"
           className="ds-tab"
           data-tone={t.tone}
+          data-disabled={t.disabled ? '' : undefined}
+          aria-disabled={t.disabled ? true : undefined}
+          title={t.disabled}
           aria-selected={current === t.id}
           tabIndex={current === t.id ? 0 : -1}
-          onClick={() => onChange(t.id)}
+          onClick={() => {
+            if (!t.disabled) onChange(t.id);
+          }}
         >
           {t.tone === 'problem' ? (
             <span className="ds-tab__sign" aria-hidden="true">
@@ -521,6 +532,7 @@ export function Tabs({
             </span>
           ) : null}
           {t.label}
+          {t.disabled ? <span className="ds-visually-hidden">{` (${t.disabled})`}</span> : null}
         </button>
       ))}
     </div>

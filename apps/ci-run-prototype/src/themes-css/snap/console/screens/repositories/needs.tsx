@@ -63,7 +63,7 @@ const WHY_STEP: Record<NeedsWhy['action'], string> = {
   fix_variables: 'Fix the labels and variables',
   fix_runner: 'Open Runners',
   change_workflow: 'Open Switch to crsp runners',
-  hosted_fallback: 'Open Hosted fallback',
+  hosted_fallback: 'Open Where jobs run',
   set_variable: 'Open what this repository needs',
   add_layer: 'Open what this repository needs',
   rebuild_for_layer: 'Open what this repository needs',

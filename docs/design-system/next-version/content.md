@@ -3607,3 +3607,30 @@ The Doctor page has two tabs, like the machine and repository pages. The tab is 
 | Title line | "N to fix · M checks · K failing · L warnings" (failing and warnings only when above 0). |
 | Issue made of several checks | The issue row ends "(from N checks)" when N is more than 1. |
 | Run checks again | Stays reachable on both tabs (page action beside the title, or the action bar). |
+
+## Where jobs run, LOOK407
+
+Owner D735 to D745 (16 Dec). Prototype only. Setup > Pool configuration tabs: Pool, GitHub App, Images, Where jobs run, GitHub-hosted runners, AWS. "Cloud connectors", "Cloud overflow", "Hosted fallback" and the Mode frame are gone; a repository has no setting for this (every repository follows the pool).
+
+| Where | Words |
+|---|---|
+| Tab names | Where jobs run · GitHub-hosted runners · AWS. GitHub-hosted runners and AWS are open only while that place is on in Where jobs run; off, the tab is dimmed and its hover and hidden text say "Turn on {place} in Where jobs run to set it up." |
+| Rule (lead) | Your machines first, for $0. When they can't take a job, the next place in the list that is on and has money left. |
+| Pane | When jobs leave your machines |
+| Trigger 1 | Send jobs on when no machine for their system has been up; field "Minutes with no machine up"; default "On, after 3 minutes" |
+| Trigger 2 | Send a job on when it has waited while machines are busy; field "Minutes waited"; help "It takes effect for the next jobs of the repository; a job already queued for your machines stays there."; default "On, after 10 minutes" |
+| Missing system | A system no machine in the pool offers, for example macOS. Choices: "Don't run: those jobs fail" (default; "The job fails at once with a plain reason, and Doctor shows an issue that points here.") and "Send them to the places at once". |
+| Places pane | Places, in order. Lead: "Your machines are always first. Move the others to change the order. crsp warns at 75 and 90 percent of a limit, and skips a place that has reached its limit." Columns: #, Place (On/Off switch and name), Runs, Money this month (bar: "$15.30 of $20.00 (77%)" or "$x, no limit"), Move (up, down), row action Change / Set up. Rows: Your machines (always first, "$0, always"), GitHub-hosted runners, AWS, Other runners by label. |
+| Other runners by label | Frame shown while on: Label, Price per minute (USD), Most money a month, Runs Linux / Windows / macOS. |
+| Money limit | Most money a month. In dollars. 0 means no limit. At the limit crsp skips this place and tries the next one, then waits. Set in each place's own tab (Other runners: its frame). |
+| Where jobs go now | Table: Repository, Jobs go to, Why. Empty: Every job runs on your machines now. Failure row: "Not run, the jobs fail"; why "No machine offers macOS, and the pool is set to not send those jobs away. Change it above, or add a Mac machine." |
+| Save | One bar "Where jobs run": Cancel, Save; "Where jobs run saved." |
+| GitHub-hosted runners tab | Money this month, Most money a month (default $20.00), Systems it runs (default Linux, Windows), Runner labels (Label for Linux / Windows / macOS, empty = ubuntu-latest, windows-latest, macos-latest). Saved: "GitHub-hosted runners saved." Off by address: "GitHub-hosted runners are off. Turn them on in Where jobs run to set them up." + Open Where jobs run. |
+| AWS tab | Connect, Limits (region, machine per size, most machines at once, Most money a month), AWS machines now. No order field. Off by address: "AWS is off. Turn it on in Where jobs run to set it up." |
+| Repository Policy | Frame "When no crsp machine can take these jobs": "Every repository follows the pool. Where jobs go, when, and how much money each place may spend is set once for all repositories." + link "Open Where jobs run". |
+| Machine page | Section "How jobs run" (was "Where jobs run"); the repository Jobs tab frame too. |
+| Settings home | Row "Where jobs run" (Network and jobs tab) opens the tab; value "Your machines, then GitHub-hosted runners". |
+| Job wait note | No machine runs {system}: "No machine in the pool offers {system}, and the pool is set to not send those jobs to other places, so the job fails. Add a {system} machine, or change that in Where jobs run." Button: Open Where jobs run. |
+| Doctor issue | "2 macOS jobs failed: no machine offers macOS"; fix link Open Where jobs run. |
+| Tabs part | A tab may be disabled with a reason (title and hidden text, dimmed, cannot open). |
+

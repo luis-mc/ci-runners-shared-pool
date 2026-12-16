@@ -23,8 +23,6 @@ export interface AwsOverflowSettings {
   region: string;
   types: Record<OverflowSize, string>;
   max_instances: number;
-  monthly_cap_usd: number;
-  priority: 'before_hosted' | 'after_hosted';
 }
 export interface AwsInstance {
   id: string;

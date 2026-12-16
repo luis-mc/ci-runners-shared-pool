@@ -172,7 +172,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
       ]),
       h('cost', 'What it costs'),
       p(
-        'A job on your hardware costs $0 a minute. Only Cloud overflow, if you turn it on, sends a job to GitHub-hosted runners that cost money.',
+        'A job on your hardware costs $0 a minute. Only the places you turn on in Where jobs run, such as GitHub-hosted runners, take a job for money, and each has a monthly limit.',
       ),
       go({ to: OVERVIEW_PATH, label: 'Open the CRSP page' }),
     ],
@@ -391,16 +391,16 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
     section: 'concepts',
     title: 'AWS machines: pay per job, or always on',
     intro: 'Two ways to use AWS. Both run in your own AWS account.',
-    keywords: 'aws ec2 cloud overflow instance cost hour cache cloud machine per job',
+    keywords: 'aws ec2 where jobs run instance cost hour cache cloud machine per job',
     blocks: [
-      h('overflow', 'AWS overflow: pay per job'),
+      h('overflow', 'AWS as a place: pay per job'),
       p('crsp starts one machine for one waiting job and ends it when the job ends.'),
       list([
         <>{b('Cost')}: only the minutes a job ran. Nothing runs, and nothing is billed, while no job waits.</>,
         <>{b('Caches')}: none are kept. Every job starts on a clean machine.</>,
         <>{b('Best for')}: a few jobs now and then, when your own machines are full or off.</>,
       ]),
-      go({ to: '/pool/configuration/cloud', label: 'Open Cloud connectors' }),
+      go({ to: '/pool/configuration/where', label: 'Open Where jobs run' }),
       h('cloud-machine', 'Cloud machine: always on'),
       p('crsp starts an instance that joins the pool like any machine and stays until you stop it.'),
       list([

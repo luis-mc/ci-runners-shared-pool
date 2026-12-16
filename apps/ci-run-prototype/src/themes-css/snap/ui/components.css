@@ -2588,6 +2588,13 @@ legend > .ds-field__changed {
     );
   }
 }
+/* LOOK407 (D743): a tab that is not available now is dimmed and says why (title and hidden text); it cannot be opened. */
+.ds-tab[data-disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  text-decoration: line-through;
+  text-decoration-color: var(--ds-color-muted, currentColor);
+}
 /* LOOK216: a tab that holds problems: the problem sign and colour (the count is in its label). */
 .ds-tab[data-tone='problem'] {
   color: var(--ds-color-problem);

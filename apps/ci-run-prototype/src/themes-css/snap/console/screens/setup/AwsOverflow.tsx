@@ -1,15 +1,16 @@
-// Setup > Pool > Cloud connectors: AWS overflow, one machine for each waiting job (LOOK380, owner decision D669; spec
-// docs/features/aws-overflow). The first of two ways AWS machines could work, drawn so the owner can pick one. The other
-// is Add a machine > Cloud machine (AWS), a machine that stays. Shared parts only (UX-2, UX-22, UX-71); the words are in
-// design system `next-version/content.md` (AWS overflow words).
+// Setup > Pool > AWS: one machine for each waiting job (LOOK380, owner decision D669; spec docs/features/aws-overflow). LOOK407
+// (D743): its own tab of Pool configuration, open only while AWS is on in Where jobs run; the order is set there once and the
+// money limit of the place is the one field here (D738). The other way, a machine that stays, is Add a machine > Cloud machine
+// (AWS), which links to this tab. Shared parts only (UX-2, UX-22, UX-71); the words are in
+// design system `next-version/content.md` (AWS overflow words, Where jobs run LOOK407).
 import {
   ActionBar,
   Button,
-  ChoiceField,
   CodeBlock,
   Empty,
   Facts,
   FieldGrid,
+  LinkButton,
   Message,
   NumberField,
   Pane,
@@ -28,6 +29,8 @@ import { useClient } from '../../api/api';
 import { useCommand, useLoad } from '../../api/hooks';
 import { useSession } from '../../auth/session';
 import { Ask, Load } from '../common';
+import { WHERE_PATH } from '../crsp/common/paths';
+import { placeOf, placesGet, placesPut, usePlaces } from '../crsp/setup/configuration/placesApi';
 import {
   awsDelete,
   awsGet,
@@ -42,8 +45,8 @@ import {
 } from './awsApi';
 
 export const AWS_OVERFLOW_WORDS = {
-  title: 'AWS overflow',
-  lead: 'When no crsp machine can take a job, crsp starts one AWS machine for that job. The machine takes the job, then it is ended: nothing is kept and nothing runs while there is no job. You pay AWS for the minutes it ran.',
+  title: 'AWS',
+  lead: 'When a job leaves your machines and AWS is the next place, crsp starts one AWS machine for that job. The machine takes the job, then it is ended: nothing is kept and nothing runs while there is no job. You pay AWS for the minutes it ran.',
   stepsLabel: 'How to connect AWS',
   steps: [
     'In AWS, open IAM and create a role that trusts crsp. Use the external ID below.',
@@ -62,16 +65,14 @@ export const AWS_OVERFLOW_WORDS = {
   typeOf: (size: string) => `Machine for ${size} jobs`,
   typeHelp: 'The instance type that runs a job of this size.',
   maxAtOnce: 'Most machines at once',
-  maxHelp: 'When this many are running, a job waits for the next target.',
+  maxHelp: 'When this many are running, a job goes to the next place.',
   monthlyCap: 'Most money a month',
-  capHelp: 'In dollars. crsp starts no new machine once the month has spent this much.',
-  priority: 'Order against GitHub-hosted',
-  priorityHelp: 'Which target a waiting job tries first.',
-  before: 'Try AWS first, then GitHub-hosted',
-  after: 'Try GitHub-hosted first, then AWS',
-  nowTitle: 'Overflow machines now',
-  empty: 'No overflow machine is running.',
-  emptyHelp: 'A machine appears here when a job waits and no crsp machine can take it.',
+  capHelp: 'In dollars. 0 means no limit. At the limit crsp starts no new machine and tries the next place, then waits. It warns at 75 and 90 percent.',
+  nowTitle: 'AWS machines now',
+  empty: 'No AWS machine is running.',
+  emptyHelp: 'A machine appears here when a job leaves your machines and AWS takes it.',
+  off: 'AWS is off. Turn it on in Where jobs run to set it up.',
+  offLink: 'Open Where jobs run',
   kept: 'Each one is a virtual machine for one job. Nothing is kept between jobs.',
 } as const;
 
@@ -139,8 +140,8 @@ function Connection({ data, onChanged }: { data: AwsOverflow; onChanged: () => v
             asking
               ? {
                   items: [
-                    'crsp ends every overflow machine it started and forgets the role.',
-                    'Jobs then go to the next target. The role stays in your AWS account until you delete it there.',
+                    'crsp ends every AWS machine it started for jobs and forgets the role.',
+                    'Jobs then go to the next place. The role stays in your AWS account until you delete it there.',
                   ],
                   waitsFor: [],
                 }
@@ -184,22 +185,27 @@ function Connection({ data, onChanged }: { data: AwsOverflow; onChanged: () => v
 
 function Limits({
   saved,
+  savedCap,
   catalog,
   onSaved,
 }: {
   saved: AwsOverflowSettings;
+  /** The money limit of the AWS place, in dollars a month (the place's, set here; D738). */
+  savedCap: number;
   catalog: AwsCatalog;
   onSaved: () => void;
 }) {
   const client = useClient();
   const session = useSession();
   const [draft, setDraft] = useState<AwsOverflowSettings>(saved);
+  const [cap, setCap] = useState(savedCap);
   const [done, setDone] = useState(false);
-  const pending = JSON.stringify(draft) !== JSON.stringify(saved);
+  const pending = JSON.stringify(draft) !== JSON.stringify(saved) || cap !== savedCap;
   const blocked = session.can('owner') ? undefined : session.whyNot('owner');
   const save = useCommand(async () => {
     setDone(false);
     await awsPut(client, '/api/v1/aws/overflow', draft);
+    await placesPut(client, { places: { aws: { limit_usd: cap } } });
     setDone(true);
     onSaved();
   });
@@ -239,29 +245,16 @@ function Limits({
         <NumberField
           label={AWS_OVERFLOW_WORDS.monthlyCap}
           help={AWS_OVERFLOW_WORDS.capHelp}
-          value={draft.monthly_cap_usd}
-          changed={changed('monthly_cap_usd')}
+          value={cap}
+          changed={cap !== savedCap}
           unit=" USD"
           min={0}
           max={100000}
           decimals={2}
-          onChange={(v) => setDraft({ ...draft, monthly_cap_usd: v })}
+          onChange={setCap}
         />
       </FieldGrid>
-      <ChoiceField
-        label={AWS_OVERFLOW_WORDS.priority}
-        help={AWS_OVERFLOW_WORDS.priorityHelp}
-        value={draft.priority}
-        changed={changed('priority')}
-        choices={[
-          { value: 'before_hosted', label: AWS_OVERFLOW_WORDS.before },
-          { value: 'after_hosted', label: AWS_OVERFLOW_WORDS.after },
-        ]}
-        onChange={(v) =>
-          setDraft({ ...draft, priority: v === 'after_hosted' ? 'after_hosted' : 'before_hosted' })
-        }
-      />
-      {done && !pending ? <Message tone="done">AWS overflow saved.</Message> : null}
+      {done && !pending ? <Message tone="done">AWS saved.</Message> : null}
       {save.error ? <Message tone="problem">Could not save. {save.error}</Message> : null}
       <ActionBar
         label={AWS_OVERFLOW_WORDS.title}
@@ -272,6 +265,7 @@ function Limits({
             disabled={!pending || save.busy}
             onPress={() => {
               setDraft(saved);
+              setCap(savedCap);
               setDone(false);
               save.clear();
             }}
@@ -299,10 +293,12 @@ function Limits({
 
 export function AwsOverflowSection() {
   const client = useClient();
+  const places = usePlaces();
   const { result, reload } = useLoad(
     async () => ({
       data: await awsGet<AwsOverflow>(client, '/api/v1/aws/overflow'),
       catalog: await awsGet<AwsCatalog>(client, '/api/v1/aws/catalog'),
+      places: await placesGet(client),
     }),
     [client],
   );
@@ -311,43 +307,55 @@ export function AwsOverflowSection() {
     const t = setInterval(reload, 4000);
     return () => clearInterval(t);
   }, [reload]);
+  // The place is off (the address was opened by hand): the tab says so and points to the switch (D743).
+  if (places && !placeOf(places, 'aws').enabled)
+    return (
+      <Message tone="note" action={<LinkButton to={WHERE_PATH}>{AWS_OVERFLOW_WORDS.offLink}</LinkButton>}>
+        {AWS_OVERFLOW_WORDS.off}
+      </Message>
+    );
   return (
-    <Pane title={AWS_OVERFLOW_WORDS.title} level={3}>
-      <Stack>
-        <Text tone="muted">{AWS_OVERFLOW_WORDS.lead}</Text>
-        <Load result={result} what="AWS overflow" reload={reload}>
-          {({ data, catalog }) => (
-            <Stack>
+    <Stack>
+      <Text tone="muted">{AWS_OVERFLOW_WORDS.lead}</Text>
+      <Load result={result} what="AWS" reload={reload}>
+        {({ data, catalog, places: p }) => (
+          <Stack>
+            <Pane title={AWS_OVERFLOW_WORDS.title}>
               <Connection data={data} onChanged={reload} />
-              {data.connected ? (
-                <>
-                  <Pane title={AWS_OVERFLOW_WORDS.settingsTitle} level={3}>
-                    <Limits saved={data.settings} catalog={catalog} onSaved={reload} />
-                  </Pane>
-                  <Pane title={AWS_OVERFLOW_WORDS.nowTitle} level={3}>
-                    {data.instances.length === 0 ? (
-                      <Stack>
-                        <Empty title={AWS_OVERFLOW_WORDS.empty} />
-                        <Text tone="muted">{AWS_OVERFLOW_WORDS.emptyHelp}</Text>
-                      </Stack>
-                    ) : (
-                      <Stack>
-                        <Table
-                          caption={AWS_OVERFLOW_WORDS.nowTitle}
-                          columns={columns}
-                          rows={data.instances}
-                          rowKey={(i) => i.id}
-                        />
-                        <Text tone="muted">{AWS_OVERFLOW_WORDS.kept}</Text>
-                      </Stack>
-                    )}
-                  </Pane>
-                </>
-              ) : null}
-            </Stack>
-          )}
-        </Load>
-      </Stack>
-    </Pane>
+            </Pane>
+            {data.connected ? (
+              <>
+                <Pane title={AWS_OVERFLOW_WORDS.settingsTitle}>
+                  <Limits
+                    saved={data.settings}
+                    savedCap={placeOf(p, 'aws').limit_usd}
+                    catalog={catalog}
+                    onSaved={reload}
+                  />
+                </Pane>
+                <Pane title={AWS_OVERFLOW_WORDS.nowTitle}>
+                  {data.instances.length === 0 ? (
+                    <Stack>
+                      <Empty title={AWS_OVERFLOW_WORDS.empty} />
+                      <Text tone="muted">{AWS_OVERFLOW_WORDS.emptyHelp}</Text>
+                    </Stack>
+                  ) : (
+                    <Stack>
+                      <Table
+                        caption={AWS_OVERFLOW_WORDS.nowTitle}
+                        columns={columns}
+                        rows={data.instances}
+                        rowKey={(i) => i.id}
+                      />
+                      <Text tone="muted">{AWS_OVERFLOW_WORDS.kept}</Text>
+                    </Stack>
+                  )}
+                </Pane>
+              </>
+            ) : null}
+          </Stack>
+        )}
+      </Load>
+    </Stack>
   );
 }

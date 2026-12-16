@@ -192,7 +192,7 @@ export const MODEL_WORDS = {
   publicKept: (n: number, os: System) =>
     `${jobsWord(n)} on ${SYSTEM_WORD[os]}: a public repository never uses kept runners. ${n === 1 ? 'It waits' : 'They wait'}.`,
   hostedInstead: (n: number) =>
-    n === 1 ? 'Run it on GitHub-hosted instead' : 'Run them on GitHub-hosted instead',
+    n === 1 ? 'Open Where jobs run for this job' : 'Open Where jobs run for these jobs',
   hostedHelp: 'GitHub bills these minutes to the repository owner.',
   hostedLabel: (n: number, label: string) =>
     `${jobsWord(n)} name ${label}: they still run on GitHub.`,
@@ -323,8 +323,8 @@ export function modelWait(w: ModelWait): {
     case 'no_system':
       return {
         word: `No machine runs ${SYSTEM_WORD[w.system]}`,
-        sentence: `No machine in the pool runs ${SYSTEM_WORD[w.system]} jobs. The job waits until one does, or runs on GitHub-hosted.`,
-        next: 'Run it on GitHub-hosted',
+        sentence: `No machine in the pool offers ${SYSTEM_WORD[w.system]}, and the pool is set to not send those jobs to other places, so the job fails. Add a ${SYSTEM_WORD[w.system]} machine, or change that in Where jobs run.`,
+        next: 'Open Where jobs run',
       };
     case 'no_label':
       return {
@@ -335,9 +335,9 @@ export function modelWait(w: ModelWait): {
     case 'too_large':
       return {
         word: `Size ${SIZE_SHORT[w.size]} does not fit`,
-        sentence: `Size ${SIZE_SHORT[w.size]} (${SIZE_NEED[w.size].cpus} CPUs, ${SIZE_NEED[w.size].gb} GB) does not fit any machine's CI budget: the largest takes ${SIZE_SHORT[w.largest]}. Raise a machine's budget or add a bigger machine, or run it on GitHub-hosted.`,
+        sentence: `Size ${SIZE_SHORT[w.size]} (${SIZE_NEED[w.size].cpus} CPUs, ${SIZE_NEED[w.size].gb} GB) does not fit any machine's CI budget: the largest takes ${SIZE_SHORT[w.largest]}. Raise a machine's budget or add a bigger machine, or let a place in Where jobs run take it.`,
         next: 'Open Machines',
-        fallback: 'Run it on GitHub-hosted',
+        fallback: 'Open Where jobs run',
       };
     case 'busy':
       return {
@@ -354,18 +354,18 @@ export function modelWait(w: ModelWait): {
     case 'public_kept':
       return {
         word: 'Public repository',
-        sentence: `A public repository never uses kept runners, so its ${SYSTEM_WORD[w.system]} jobs wait.`,
-        next: 'Run it on GitHub-hosted',
+        sentence: `A public repository never uses kept runners, so its ${SYSTEM_WORD[w.system]} jobs wait. A place in Where jobs run can take them.`,
+        next: 'Open Where jobs run',
       };
   }
 }
 
 /**
- * LOOK388 (owner D689): where a machine's jobs run, by job system. They go in content.md, "Where jobs run".
+ * LOOK388 (owner D689): where a machine's jobs run, by job system. They go in content.md, "Where jobs run (LOOK388)"; LOOK407 (D745) renamed the section "How jobs run" so the words "Where jobs run" name only the pool tab.
  * KVM and Firecracker are not here: under the runner model Linux jobs run in fresh containers (D87), so they are no place jobs run.
  */
 export const BACKEND_WORDS = {
-  section: 'Where jobs run',
+  section: 'How jobs run',
   linuxTitle: 'Linux jobs run in',
   windowsTitle: 'Windows jobs run on',
   macosTitle: 'macOS jobs run on',
