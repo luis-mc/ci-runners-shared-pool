@@ -41,6 +41,7 @@ import { SignInLengthSettings } from './SignInLength';
 import { TrayLinksSettings } from './TrayLinks';
 import { WebhooksSettings } from './Webhooks';
 import { later } from '../lazy';
+import type { SettingGroup } from './settingTabs';
 
 const UpdatesSettings = later(
   () => import('./UpdatesLifecycle').then((m) => m.UpdatesSettings),
@@ -63,26 +64,7 @@ function AgentInstallersBody() {
   );
 }
 
-export type SettingGroup =
-  | 'You'
-  | 'People and access'
-  | 'Updates'
-  | 'Notices'
-  | 'GitHub'
-  | 'Data and history'
-  | 'Network'
-  | 'Jobs';
-/** LOOK399 (D727): topic groups, in this order. */
-export const GROUPS: readonly SettingGroup[] = [
-  'You',
-  'People and access',
-  'Updates',
-  'Notices',
-  'GitHub',
-  'Data and history',
-  'Network',
-  'Jobs',
-];
+export { GROUPS, type SettingGroup } from './settingTabs';
 /** The rows of each group, in the order the list shows them. */
 const GROUP_ORDER: Record<SettingGroup, readonly string[]> = {
   You: ['look', 'sign-in'],

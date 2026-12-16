@@ -4,7 +4,12 @@
 // setting by hand where the console can do it. Every address below is a console route that exists today.
 import type { ReactNode } from 'react';
 import { TextLink } from '@snap/ui';
-import type { SettingGroup } from '../settings/settingRows';
+import {
+  SETTING_TABS,
+  SETTING_TAB_WORDS,
+  TAB_GROUPS,
+  type SettingGroup,
+} from '../settings/settingTabs';
 import { JOBS_HISTORY, JOBS_TIMELINE, MACHINES_PATH } from '../crsp/common/paths';
 import {
   ADD_MACHINE,
@@ -112,24 +117,18 @@ const RUNS_ON = 'runs-on: [self-hosted, crsp-pool, linux, x64]';
 // ---------------------------------------------------------------------------------------------------------------
 // Settings: one line each, from the console's own list of settings (drawn by `HelpSettingsList`, which loads with Settings).
 
-const SETTING_GROUPS: readonly SettingGroup[] = [
-  'You',
-  'People and access',
-  'Updates',
-  'Notices',
-  'GitHub',
-  'Data and history',
-  'Network',
-  'Jobs',
-];
-
 const settingsBlocks = (): Block[] => {
   const out: Block[] = [
-    p('Each setting has its own page. Press its name to change it there.'),
+    p(
+      'Settings has five tabs. Each setting has its own page. Press its name to change it there.',
+    ),
   ];
-  for (const group of SETTING_GROUPS) {
-    out.push(h(`settings-${group.toLowerCase().replace(/ /g, '-')}`, group));
-    out.push({ k: 'settings', group });
+  for (const tab of SETTING_TABS) {
+    out.push(h(`settings-${tab}`, SETTING_TAB_WORDS[tab]));
+    for (const group of TAB_GROUPS[tab]) {
+      out.push(p(b(group)));
+      out.push({ k: 'settings', group });
+    }
   }
   return out;
 };

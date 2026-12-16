@@ -3554,3 +3554,21 @@ Settings home has eight frames, in this order, each titled with its count: You (
 | Jobs | Panes: Where jobs run; Job sizes ("crsp sizes each job by itself. Pick a size to override it; Automatic goes back to the size crsp finds."), one Size choice (Automatic, Light, Normal, Heavy) with a quiet line "{Size}, CPU {n}, memory {n}. {Set here. / Measured from past runs. / Guessed from the workflow file. / The default.}"; Copy line; "The cost table is the guess crsp starts from." Open the cost table; Job slots. |
 | Image | Image profile (Default: Let crsp decide) with the services note only when it starts some; Extra packages (Default: none); one Save bar. |
 | Policy | Panes: Which jobs and how many; Safety; For each job; Hosted fallback. Every setting shows "Default: {value}", one line of when to change it, and Use the default when it differs. |
+
+## Settings home tabs, LOOK400 (owner D729)
+
+Settings home is five tabs, like the machine page, the repository page and Settings > Look. The tab is in the address (`?tab=`); You is the page without it, so every old link to /settings still works. Each tab shows its groups as frames stacked in one column, each titled with its row count, with no gaps. The "Last change ... Open the audit log" line stays under the frames on every tab. A setting's page has the frame's trail "Settings > {setting}"; Settings goes back to the tab that holds the setting.
+
+| Tab (label shows its row count) | Frames |
+| --- | --- |
+| You | You (Look, Stay signed in) |
+| Access | People and access (Users, Sign-in address, CLI tokens, Tray links); GitHub (GitHub App key, Webhooks) |
+| Updates and notices | Updates (Update window, Agent installers); Notices (Notices) |
+| Data | Data and history (Keep job history, Log retention, Backups, Config export, Audit log) |
+| Network and jobs | Network (Network ports, Scan the local network, Metrics); Jobs (Defaults for new machines, Cloud overflow) |
+
+| Where | Words |
+| --- | --- |
+| Tab row label | "Settings sections" |
+| Tab labels | "You 2", "Access 6", "Updates and notices 3", "Data 5", "Network and jobs 5" |
+| Help, Settings topic | Intro "Settings has five tabs. Each setting has its own page. Press its name to change it there." One heading per tab; under it each group's name in bold and its settings, one line each. |
