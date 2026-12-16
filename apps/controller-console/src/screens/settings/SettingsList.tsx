@@ -91,7 +91,6 @@ export function SettingsListPage() {
         label={T.label}
         tabs={SETTING_TABS.map((t) => ({ id: t, label: `${T[t]} ${count(t)}` }))}
         current={tab}
-        scroll
         onChange={(next) =>
           setQuery(
             (q) => {
