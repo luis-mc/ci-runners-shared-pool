@@ -639,6 +639,22 @@ jobs:
     uses: ./.github/workflows/build.yml
     with:
       version: ${{ github.sha }}
+      # OPS129: the base image and the e2e shards download only the Linux binaries (amd64, arm64) and `needs:` waits
+      # for the end of the whole called workflow, so `build` is the web console and the Linux targets and the
+      # windows and macOS targets build in `build-other`. A release run no longer waits for the macOS builds.
+      targets: linux
+
+  # OPS129: the other four targets (a compile check; nothing in this workflow downloads them). Same `if:` as
+  # `build`, so the carry plan treats the two as one: carry-ok counts `build-other` as part of `build`.
+  build-other:
+    name: build (windows, macOS)
+    needs: [decide, carry]
+    if: ${{ always() && needs.decide.outputs.skip != 'true' && needs.decide.outputs.build != 'false' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) && fromJSON(needs.carry.outputs.plan || '{}')['run_build'] != 'false' }}
+    uses: ./.github/workflows/build.yml
+    with:
+      version: ${{ github.sha }}
+      targets: other
+      web-artifact: web-embed-other
 
   # LOOK245 (OPT-1, D451): the steps are in image-build.yml and the job is called twice. `needs:` waits for the end
   # of a needed job whatever the `if:` says, so a release pull request (which must not wait for lint and types)
@@ -791,6 +807,7 @@ jobs:
         web-tests,
         test-os,
         build,
+        build-other,
         image,
         image-release,
         e2e-shards,
@@ -821,7 +838,9 @@ jobs:
           # the two runs. The one that applies is checked under the plan's name, so a carried skip still matches.
           NEEDS=$(echo "$NEEDS_RAW" | jq -c --arg rel "$RELEASE" '
             (if $rel == "true" then .image = ."image-release" | ."e2e-shards" = ."e2e-shards-release" else . end)
-            | del(."image-release", ."e2e-shards-release")')
+            # OPS129: `build-other` is the rest of `build`; a failure there is a failure of `build`, a skip follows it.
+            | (if (."build-other".result // "success") | IN("success","skipped") then . else .build = ."build-other" end)
+            | del(."image-release", ."e2e-shards-release") | del(."build-other")')
           ignore="decide,carry,lane-records"
           # CRSP376: a lane skipped because main holds a pass record with the same inputs is proven, not missing.
           if [ "$RECORD_IMAGE" = "true" ]; then ignore="$ignore,image"; fi
@@ -853,6 +872,7 @@ jobs:
         test-os,
         lifecycle,
         build,
+        build-other,
         image,
         image-release,
         e2e-shards,
