@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 15:26 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 15:27 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**7**</sub> | <sub>**186**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**14**</sub> |
+| <sub>**0**</sub> | <sub>**8**</sub> | <sub>**186**</sub> | <sub>**1**</sub> | <sub>**1**</sub> | <sub>**14**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -39,7 +39,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~15:55**</sub> | <sub>own run (not opened yet)</sub> | <sub>v0.1.104 release build ~20 min, then install from Settings > Updates</sub> |
 
-**RELEASE-169 CI as of 15:26 UTC** · CI 7 workflows: 6 passed, 1 cancelled
+**RELEASE-169 CI as of 15:27 UTC** · CI 7 workflows: 6 passed, 1 cancelled
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -89,7 +89,7 @@ gantt
 
 </details>
 
-## Running outside a release (3)
+## Running outside a release (4)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -98,6 +98,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`LOOK403`</sub> | <sub>Job timeout row says it reports, with a Stop the job switch</sub> | <sub>16 Dec ~16:30</sub> | <sub>local agent from 15:25: 2 panes + grep warm + walk ~60 min</sub> |
 | <sub>`LOOK405`</sub> | <sub>Research: where jobs run (Mode) and cloud overflow as one feature and setup</sub> | <sub>16 Dec ~16:45</sub> | <sub>Opus research from 15:40: web + prototype read + write-up ~60 min</sub> |
+| <sub>`LOOK406`</sub> | <sub>Prototype: Doctor without the More fold and the suggestions link</sub> | <sub>16 Dec ~17:00</sub> | <sub>local agent from 15:50: tabs + one checks table + area fix + walk ~70 min</sub> |
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>16 Dec ~18:00</sub> | <sub>after v0.1.104 install ~15:50 + Windows runner, then CI runs + fix loops ~2 h</sub> |
 
 </details>
@@ -113,14 +114,13 @@ gantt
 
 </details>
 
-## To do (2)
+## To do (1)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`LOOK406`</sub> | <sub>Prototype: Doctor without the More fold and the suggestions link</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS124`</sub> | <sub>Doctor's Actions-permission fix leads to the right GitHub page</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
