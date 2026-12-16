@@ -4896,3 +4896,24 @@ The words of the runner model (runners R5.219 to R5.223, scheduling R5.112 to R5
 | No room now: all job slots are busy; {n} jobs ahead. | Wait reason `no_room`. No action. |
 | Waiting for a warm {system} VM to start. | Wait reason `warming`. No action. |
 | Waiting | The column of the Jobs queue that shows the one wait reason (web-console R5.205). |
+
+## Settings home tabs, LOOK401 (owner D727, D728, D729)
+
+Settings home is five tabs, like the machine page, the repository page and Settings > Look. The tab is in the address (`?tab=`); You is the page without it, so every old link to /settings still works. Each tab shows its groups as frames stacked in one column, each titled with its row count. The "Last change ... Open the audit log" line stays under the frames on every tab. A setting's page has the frame's trail "Settings > {setting}"; Settings goes back to the tab that holds the setting.
+
+| Tab (label shows its row count) | Frames |
+| --- | --- |
+| You | You (Look, Stay signed in) |
+| Access | People and access (Users, Sign-in address, CLI tokens, Tray links); GitHub (GitHub App key, Webhooks) |
+| Updates and notices | Updates (Update window, Agent installers); Notices (Notices) |
+| Data | Data and history (Keep job history, Log retention, Backups, Config export, Audit log) |
+| Network and jobs | Network (Network ports, Metrics; Scan the local network when the console has it); Jobs (Defaults for new machines, Cloud overflow) |
+
+| Where | Words |
+| --- | --- |
+| Tab row label | "Settings sections" |
+| Tab labels | "You 2", "Access 6", "Updates and notices 3", "Data 5", "Network and jobs 4" |
+| Defaults for new machines | The Budgets row is renamed. Row value: "Job slots {n}, longest wait {n} min; each machine's Budget tab can change it". Page lead: "Used when a machine is added: how many jobs run at once and the longest a job waits for a slot. Each machine's Budget tab overrides it." After Save: "Applies to machines added after you save; a machine keeps its own on its Budget tab." Pane title "Defaults for new machines"; its line: "crsp uses these when a machine is added. Each machine's Budget tab overrides them for that machine. A machine that already joined keeps its own, so no runner restarts and no running job is waited for." |
+| Cloud overflow | An Open row: it opens Pool > Configuration > Cloud. The old /settings/cloud address goes there. |
+| Stay signed in | "1 hour", "2 hours" (singular for one). |
+| Help, Settings topic | Intro "Settings has five tabs. Each setting has its own page. Press its name to change it there." One heading per tab; under it each group's name in bold and its settings, one line each. |

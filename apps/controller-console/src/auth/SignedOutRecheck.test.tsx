@@ -36,7 +36,7 @@ describe('A 401 from a data call (LOOK232)', () => {
               github_signin: { state: 'active' },
             },
       );
-    renderApp(a, '/settings');
+    renderApp(a, '/settings?tab=data'); // LOOK401 (D727): the Audit log row is on the Data tab
     await screen.findByRole('button', { name: /Audit log/ });
     over = true;
     fireEvent.click(screen.getByRole('button', { name: /Audit log/ }));
