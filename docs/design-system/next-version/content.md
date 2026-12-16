@@ -3680,10 +3680,24 @@ Owner decisions 16 Dec (D746 to D749). Prototype only.
 | One issue per cause | Every issues list (Doctor To fix, Setup > Repositories, Machines and Runners Issues, an element page) draws one row for the failed checks that share one cause, named by the cause: "moobable: setup is incomplete (CRSP_RUNS_ON_WINDOWS missing)". The row ends "(from 3 checks)" when it is more than one check. Its count is the count of issues. |
 | Checks inside an issue | The row's Details lists the checks of the issue by name, each with its own result: "Repository variable CRSP_RUNS_ON_WINDOWS set: missing". The Why is said once. |
 | Buttons | Setup incomplete: "Finish setup" (busy "Finishing setup"). No machine offers macOS: "Choose where macOS jobs run" (opens Pool configuration > Where jobs run). Agent two versions behind: "Update agent" (busy "Updating"). Jobs wait for a Mac: "Add a Mac machine" (opens Add a machine). |
-| Doctor tab | "To fix 6": the red issues only, as in the title line (D756); the warnings stay listed below the red rows on the same tab. |
-| Doctor title line | "6 to fix · 2 warnings · 75 checks". |
-| Checks tab line | "8 failed · 2 warnings · 65 passed", over the table: the counts of checks. |
+| Doctor tab | "To fix 7": the red issues only, as in the title line (D756); the warnings stay listed below the red rows on the same tab. |
+| Doctor title line | "7 to fix · 3 warnings · 77 checks". |
+| Checks tab line | "9 failed · 3 warnings · 65 passed", over the table: the counts of checks. |
 | Checks table | Column "What it checks" names the check ("macOS jobs have a machine", "Repository variable CRSP_RUNS_ON_WINDOWS set"). Column "Result" (was "Now") is that check's own short result ("2 jobs failed", "missing", "answers in 63 ms"). The cause and the advice are only on the issue. Note: "Every check that ran, with its own result. Several failed checks can be one issue on the To fix tab; See issue opens it." |
 | See issue | Opens Doctor on To fix with that issue's row open and in view. |
 | Runners list | A "Kind" column in place of the "For Keep caches" tag beside the name: "Fresh" (made new for each job), "Persistent" (a runner that keeps its state between jobs, such as a Windows host runner) and "Persistent (keeps caches)" (only the Linux runners crsp places for Keep caches, read only) (D757). |
 
+
+## Repository page: Setup steps, Jobs, Image (LOOK411, D758 to D766)
+
+| Where | Words |
+| --- | --- |
+| Setup steps, all done | First line: "Set up. Nothing to do." |
+| A done step | One line, with its tip and a small "Show" link: "Pool on", "{n} jobs, all have a runner" ("1 job, it has a runner"), "runs-on reaches crsp". The scan line also has "See jobs". "Show" opens the detail: "The pool is on for this repository.", "Every job has a runner.", "Every runs-on line already reaches crsp. Nothing to change." |
+| A step that needs the person | A box titled "2. Check what the jobs need" with its status word (now / later), one sentence, the "?" tip and its button. The box holds a table only of the jobs that have no runner, titled "Jobs without a runner". A later step is one line: "{step}. Finish the steps above first." |
+| The "?" tip | The shared tip part. Pool: "crsp registers its runners with this repository and sets its runner variables. Press Turn on; a review shows every change before it is made." Scan: "crsp reads the workflow files and lists the runner each job asks for. Press Scan again after you change a workflow. Fix each row that is not ready: its next step is a button." Switch: "crsp opens one pull request that changes each routed runs-on line to its own runner label. Review and merge it on GitHub; crsp never merges." |
+| Removed | The intro line ("Do the steps in order..."), the grey "crsp does X" lines, step 4 "Roll out step by step" and all its words (Observe, Shadow, Canary, Live, "Go to Observe", "Rollout is optional"), the "How jobs run" and "Job slots" boxes, the "Copy line" button, the segmented size buttons, the image profile picker, the Extra packages box, its note and Cancel / Save. |
+| Jobs tab | Box "What the jobs need" (the needs table, with Scan again), then box "Job sizes". |
+| Job sizes | Read only. Line: "{Size} · CPU {n}, memory {n} · {why}"; why is "set here", "measured from past runs", "guessed from the workflow file", "guessed from the workflow file, low confidence" or "the default"; a file size adds " · also in .crsp.yml: {Size}". Row menu button "Change size" with Automatic, Light, Normal, Heavy (the one in force reads "(now)"). Lead: "crsp sizes each job by itself. Change a size from the menu on its row only when crsp is wrong; Automatic goes back to the size crsp finds." |
+| Image tab | Box "What the image holds" with the lead "crsp detects these from the repository. When a job fails for a missing tool, crsp adds the package and reruns the job once by itself." Columns Layer, Adds, Why (for example "Rust toolchain" / "rust-toolchain.toml", "Node 24" / ".nvmrc", "libssl-dev" / "added after build failed 16 Dec, rerun passed"). Box "History" (only when it has lines; columns When, What happened): "Added libssl-dev after build failed; rerun passed." The Overview line: "{n} layers, detected from the repository. Read only." |
+| Doctor | A heal that failed: "crsp could not find the package for 'xyz: command not found' in build", button "Open the job log". Job slots advice: "its job limit held jobs back while slots were free", button "Review the change" (opens the Policy tab). |

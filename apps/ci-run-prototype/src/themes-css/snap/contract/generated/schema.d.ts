@@ -970,6 +970,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/repositories/{repositoryId}/image-layers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What the pool image of a repository holds (LOOK411, D765)
+         * @description One row per layer: what it adds and why, with its source. `history` holds the quiet lines of heals (D766).
+         */
+        get: operations["getRepositoryImageLayers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/repositories/{repositoryId}/image-profile": {
         parameters: {
             query?: never;
@@ -7549,6 +7569,19 @@ export interface components {
         ImageProfileList: {
             items: components["schemas"]["ImageProfile"][];
         };
+        RepositoryImageLayers: {
+            repository: string;
+            layers: {
+                name: string;
+                adds: string;
+                why: string;
+                source: "pool" | "detected" | "healed";
+            }[];
+            history: {
+                at: string;
+                text: string;
+            }[];
+        };
         RepositoryImageProfile: {
             /** @description The profile id the owner picked; empty when none is picked. */
             chosen: string;
@@ -13461,6 +13494,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ImageProfileList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getRepositoryImageLayers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric GitHub repository id. */
+                repositoryId: components["parameters"]["RepositoryId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The layers of the image and the history of heals. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepositoryImageLayers"];
                 };
             };
             default: components["responses"]["Error"];

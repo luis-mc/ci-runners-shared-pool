@@ -29,7 +29,7 @@ const narrow = async (p, name) => {
   await p.setViewportSize({ width: 1300, height: 1100 }); await W(p, 700);
   return t;
 };
-const ROWS = ['Resume', 'Clean up', 'Fix', 'Update agent', 'Finish setup', 'Restart agent', 'Choose where macOS jobs run', 'Add a Mac machine'];
+const ROWS = ['Resume', 'Clean up', 'Fix', 'Update agent', 'Finish setup', 'Restart agent', 'Choose where macOS jobs run', 'Add a Mac machine', 'Open the job log', 'Review the change'];
 
 for (const width of [1300]) {
   const tag = width === 1300 ? '' : '-360';
@@ -38,21 +38,21 @@ for (const width of [1300]) {
   // D750, D752: Doctor header and one issue for moobable
   await goDoctor(p);
   let t = flat(await main(p));
-  ok(/6 to fix · 2 warnings · 75 checks/.test(t), 'header reads "6 to fix · 2 warnings · 75 checks"');
+  ok(/7 to fix · 3 warnings · 77 checks/.test(t), 'header reads "7 to fix · 3 warnings · 77 checks"');
   ok(!/failing/.test(t), 'no "failing" count in the header');
-  ok(await p.getByRole('tab', { name: /^To fix 6$|^To fix 6\b/ }).count() === 1, 'tab To fix 6 (red issues only; the 2 warnings are listed below)');
+  ok(await p.getByRole('tab', { name: /^To fix 7$|^To fix 7\b/ }).count() === 1, 'tab To fix 7 (red issues only; the 3 warnings are listed below)');
   ok(/moobable setup is incomplete \(CRSP_RUNS_ON_WINDOWS missing\) \(from 3 checks\)/.test(t), 'moobable is one issue named by its cause, "(from 3 checks)"');
   ok(!/no event seen for 3 h/.test(t), 'the symptom "no event seen for 3 h" is not the issue title');
   ok((t.match(/moobable setup is incomplete/g) ?? []).length === 1, 'moobable appears as one issue row');
   // D751: a button on every row
   for (const name of ROWS) ok(await p.getByRole('button', { name: new RegExp('^' + name) }).count() >= 1, `button on a row: ${name}`);
   const rowCount = await p.locator('main [id^="problem-"]').count();
-  ok(rowCount === 8, `8 issue rows (${rowCount})`);
+  ok(rowCount === 10, `10 issue rows (${rowCount})`);
   const buttons = await p.locator('main [id^="problem-"]').evaluateAll((els) => els.map((el) => {
     const tr = el.closest('tr') ?? el.closest('[role=row]') ?? el.parentElement;
     return tr ? tr.querySelectorAll('button:not([aria-expanded])').length : 0;
   }));
-  ok(buttons.length === 8 && buttons.every((n) => n >= 1), 'every issue row has an action button: ' + buttons.join(','));
+  ok(buttons.length === 10 && buttons.every((n) => n >= 1), 'every issue row has an action button: ' + buttons.join(','));
   // the row's details list the 3 checks
   await p.locator('[id="problem-repo-moobable"]').click(); await W(p, 600);
   t = flat(await main(p));
@@ -61,12 +61,12 @@ for (const width of [1300]) {
   ok((t.match(/The repository was moved to the pool by hand/g) ?? []).length === 1, 'the Why is said once');
   await p.screenshot({ path: 'look410-doctor.png', fullPage: true });
   ok(await noOverflow(p), 'Doctor To fix: no overflow at 1300');
-  { const n = await narrow(p, 'doctor'); ok(/6 to fix · 2 warnings · 75 checks/.test(n) && /Finish setup/.test(n) && /Add a Mac machine/.test(n), '360: header and the buttons are there'); }
+  { const n = await narrow(p, 'doctor'); ok(/7 to fix · 3 warnings · 77 checks/.test(n) && /Finish setup/.test(n) && /Add a Mac machine/.test(n), '360: header and the buttons are there'); }
   // D753: Checks tab
   await p.getByRole('tab', { name: /^Checks/ }).click(); await W(p, 900);
   t = flat(await main(p));
   ok(/What it checks/.test(t) && /Result/.test(t) && !/\bNow\b/.test(t), 'Checks columns: What it checks, Result; no Now');
-  ok(/8 failed · 2 warnings · 65 passed/.test(t), 'Checks tab has its own counts "8 failed · 2 warnings · 65 passed"');
+  ok(/9 failed · 3 warnings · 65 passed/.test(t), 'Checks tab has its own counts "9 failed · 3 warnings · 65 passed"');
   ok(/macOS jobs have a machine/.test(t) && /2 jobs failed/.test(t), 'a check is named "macOS jobs have a machine", result "2 jobs failed"');
   ok(/Repository variable CRSP_RUNS_ON_WINDOWS set/.test(t) && /answers in 63 ms/.test(t), 'check named for the variable; a passed row keeps its value "answers in 63 ms"');
   ok(!/no machine offers macOS/.test(t) && !/The repository was moved to the pool by hand/.test(t), 'no cause or advice text repeated on the check rows');
@@ -87,11 +87,11 @@ for (const width of [1300]) {
   // D750: Setup > Repositories > Issues
   await goSetup(p, 'Repositories');
   const itab = p.getByRole('tablist', { name: 'Repositories sections' }).getByRole('tab', { name: /^Issues/ });
-  ok(/Issues 1$/.test((await itab.innerText()).trim()), 'Repositories Issues tab count is 1: ' + (await itab.innerText()).trim());
+  ok(/Issues 3$/.test((await itab.innerText()).trim()), 'Repositories Issues tab count is 3 (moobable, padevia heal, padevia slots): ' + (await itab.innerText()).trim());
   await itab.click(); await W(p, 1200);
   t = flat(await main(p));
   ok((t.match(/moobable setup is incomplete/g) ?? []).length === 1 && /from 3 checks/.test(t), 'Repositories > Issues shows moobable once, "(from 3 checks)"');
-  ok(await p.locator('main [id^="problem-"]').count() === 1, 'one issue row on Repositories > Issues');
+  ok(await p.locator('main [id^="problem-"]').count() === 3, 'three issue rows on Repositories > Issues');
   await p.screenshot({ path: 'look410-repo-issues.png', fullPage: true });
   ok(await noOverflow(p), 'Repositories Issues: no overflow at 1300');
   { const n = await narrow(p, 'repo-issues'); ok(/setup is incomplete/.test(n) && /Finish setup/.test(n), '360: one moobable issue with its button'); }
@@ -124,21 +124,21 @@ console.log('--- buttons and fixes at 1300');
   ok(await p.getByRole('button', { name: /Updating/ }).count() >= 1, 'Update agent shows its busy state');
   await W(p, 5500);
   let t = flat(await main(p));
-  ok(await p.getByRole('button', { name: /^Update agent/ }).count() === 0 && /6 to fix · 1 warning · 75 checks/.test(t), 'Update agent done: the warning is gone, "6 to fix · 1 warning"');
+  ok(await p.getByRole('button', { name: /^Update agent/ }).count() === 0 && /7 to fix · 2 warnings · 77 checks/.test(t), 'Update agent done: the warning is gone, "7 to fix · 2 warnings"');
   // Finish setup
   await p.getByRole('button', { name: /^Finish setup/ }).click(); await W(p, 700);
   ok(await p.getByRole('button', { name: /Finishing setup/ }).count() >= 1, 'Finish setup shows its busy state');
   await W(p, 5500);
   t = flat(await main(p));
-  ok(!/moobable setup is incomplete/.test(t) && /5 to fix · 1 warning · 75 checks/.test(t), 'Finish setup done: the issue is gone, "5 to fix · 1 warning"');
+  ok(!/moobable setup is incomplete/.test(t) && /6 to fix · 2 warnings · 77 checks/.test(t), 'Finish setup done: the issue is gone, "6 to fix · 2 warnings"');
   await p.getByRole('tab', { name: /^Checks/ }).click(); await W(p, 900);
   const moob = await p.locator('tr', { hasText: 'moobable' }).evaluateAll((trs) => trs.map((r) => r.innerText.replace(/\s+/g, ' ')));
   ok(moob.length >= 3 && moob.every((x) => /pass/i.test(x)), 'moobable\'s 3 checks pass now');
   t = flat(await main(p));
-  ok(/\b5 failed · 1 warning · 69 passed\b/.test(t), 'Checks tab counts follow: ' + (t.match(/\d+ failed · \d+ warnings? · \d+ passed/) ?? [''])[0]);
+  ok(/\b6 failed · 2 warnings · 69 passed\b/.test(t), 'Checks tab counts follow: ' + (t.match(/\d+ failed · \d+ warnings? · \d+ passed/) ?? [''])[0]);
   await goSetup(p, 'Repositories');
   const itab = p.getByRole('tablist', { name: 'Repositories sections' }).getByRole('tab', { name: /^Issues/ });
-  ok(/Issues$/.test((await itab.innerText()).trim()), 'Repositories Issues tab has no count after the fix');
+  ok(/Issues 2$/.test((await itab.innerText()).trim()), 'Repositories Issues tab counts the 2 padevia issues after the fix');
   await p.close();
 }
 clearTimeout(dog);

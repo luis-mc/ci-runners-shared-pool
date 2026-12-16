@@ -294,7 +294,10 @@ export function NeedsCheck({
   title,
   hideSwitch = false,
   bare = false,
+  onlyOpen = false,
 }: {
+  /** LOOK411 (D759): list only the jobs that have no runner; with none, the table is not drawn. */
+  onlyOpen?: boolean | undefined;
   /** LOOK397: drawn inside a step of the repository page, which has its own frame, title and `needs` anchor. */
   bare?: boolean | undefined;
   repositoryId: number;
@@ -514,6 +517,7 @@ export function NeedsCheck({
           {() => {
             if (!data) return null;
             const rows = data.items.map(checkRow);
+            const shown = onlyOpen ? data.items.filter(openFix) : data.items;
             const allReady =
               rows.length > 0 && rows.every((x) => x === 'ready') && runs.left === 0;
             const open = data.items.filter(openFix);
@@ -596,11 +600,11 @@ export function NeedsCheck({
                     {data.items.length === 0 && data.status !== 'not_scanned' ? (
                       <Text>No job in the workflow files asks for a runner.</Text>
                     ) : null}
-                    {data.items.length > 0 ? (
+                    {shown.length > 0 ? (
                       <Table
-                        caption={`What ${data.full_name} needs`}
+                        caption={onlyOpen ? `Jobs of ${data.full_name} without a runner` : `What ${data.full_name} needs`}
                         columns={cols}
-                        rows={data.items}
+                        rows={shown}
                         rowKey={(n) => n.id}
                       />
                     ) : null}
@@ -651,9 +655,12 @@ export function NeedsPane({
   onNeeds,
   title,
   bare,
+  onlyOpen,
 }: {
   title?: string | undefined;
   bare?: boolean | undefined;
+  /** LOOK411 (D759): only the jobs that have no runner. */
+  onlyOpen?: boolean | undefined;
   repositoryId: number;
   fullName: string;
   /** The needs changed (a scan ran): the page may read the repository again. */
@@ -668,6 +675,7 @@ export function NeedsPane({
       title={title}
       hideSwitch
       bare={bare}
+      onlyOpen={onlyOpen ?? false}
       onNeeds={onNeeds}
       onChanged={onScanned}
     />

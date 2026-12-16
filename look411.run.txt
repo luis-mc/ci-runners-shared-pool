@@ -1,0 +1,51 @@
+--- ci-runners-shared-pool (every step done)
+PASS Overview: no rollout words
+PASS Overview: 3 steps, all done (All 3 steps are done.)
+PASS D758: first line reads "Set up. Nothing to do."
+PASS D758: one line per done step: Pool on / 2 jobs, all have a runner / runs-on reaches crsp
+PASS D761: the intro line is gone
+PASS D761: no grey "crsp does X" lines in view
+PASS D760: Setup steps has no rollout step, Observe, Shadow, Canary
+PASS D759: no needs table in a done step
+PASS D758: each done step has a Show link
+PASS D761: a "?" tip on every step line (3)
+PASS D761: the "?" opens the why of the step
+PASS D758: Show opens the detail of the step
+PASS steps-done: no overflow at 360
+--- Jobs tab
+PASS D759: See jobs opens the Jobs tab
+PASS D759: the needs table is on the Jobs tab
+PASS D763: no How jobs run, no Job slots box
+PASS D762: no Copy line button
+PASS D762: no segmented size buttons
+PASS Job sizes box is there
+PASS D762: a job reads "Heavy · CPU 4, memory 8 · <why>"
+PASS D762: "Normal · CPU 2, memory 4 · measured from past runs"
+PASS D762: "guessed from the workflow file" is shown
+PASS D762: a Change size row menu on each job (5)
+PASS D762: the menu offers Automatic, Light, Normal, Heavy (Automatic (now), Light, Normal, Heavy)
+PASS D762: after the menu, the job reads "set here"
+PASS D762: Automatic goes back to the size crsp finds
+PASS jobs: no overflow at 360
+--- Image tab
+PASS D765: no profile picker, no Extra packages box, no Cancel/Save
+PASS D765: no Save or Cancel button
+PASS D765: a row per layer with why: Rust toolchain · rust-toolchain.toml, Node 24 · .nvmrc
+PASS D765: "libssl-dev · added after build failed 16 Dec, rerun passed"
+PASS D766: the heal is one quiet line in the history
+PASS image: no overflow at 360
+--- padevia (a step that needs action, a job with no runner)
+PASS padevia: not "Set up"
+PASS padevia: the scan step is a box
+PASS D759: the in-step table lists the job with no runner (Sign installer)
+PASS D759: the in-step table lists only the jobs with no runner
+PASS padevia: See jobs link on the step
+PASS padevia: no rollout words
+PASS steps-open: no overflow at 360
+PASS padevia Jobs tab: the full table lists every job
+PASS padevia Jobs tab: and the job with no runner
+--- Doctor
+PASS D766: a failed heal is a Doctor issue
+PASS D763: the slot advice is a Doctor issue
+PASS D766: the button opens the job log (/runs/46929866464/jobs/1002?layout=terminal&scheme=tokyo-night&crt=off)
+fails 0

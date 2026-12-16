@@ -1,170 +1,73 @@
-// LOOK397 (owner D726): the Image tab of a repository page: the image profile and the extra packages, one Save bar for both.
-// The profile row says what the picked profile adds in the choice itself; the services it starts are one note, drawn only
-// when there are some (the old pane said "Adds nothing." and "Starts no services." twice and kept a disabled button).
-import {
-  ChoiceField,
-  EditBar,
-  Message,
-  Pane,
-  SettingRow,
-  SettingRows,
-  Stack,
-  TextAreaField,
-} from '@snap/ui';
-import { useEffect, useState } from 'react';
-import { unwrap, useClient } from '../../api/api';
-import { useCommand, useLoad } from '../../api/hooks';
-import { useSession } from '../../auth/session';
+// LOOK411 (owner D765, D766): the Image tab of a repository page is read only. One table says what the pool image holds, one row
+// per layer: what it adds and why it is there, with its source (a file crsp read, or a heal after a failed job). The person
+// picks nothing: crsp detects the layers from the repository and, when a job still fails for a missing tool, adds the package
+// and reruns the job once by itself. That heal is quiet: it is one line in the history under the table. A heal that fails is
+// a Doctor issue, not a line here.
+import { Pane, Stack, Table, Text, type Column } from '@snap/ui';
+import { unwrap, useClient, type Schemas } from '../../api/api';
+import { useLoad } from '../../api/hooks';
 import { Load } from '../common';
 import { REPO_WORDS as W } from '../crsp/setup/repositories/repoWords';
-import { DECIDE, profileChoices, servicesLine } from './ImageProfile';
-import type { RepositoryParts } from './Repositories';
 
-/** The profile as the page's summary line reads it: its title, or Base when crsp decides. */
-export function useImageProfileTitle(repositoryId: number, refresh: unknown): string | undefined {
+type Layers = Schemas['RepositoryImageLayers'];
+type Layer = Layers['layers'][number];
+type Line = Layers['history'][number];
+
+function useLayers(repositoryId: number) {
   const client = useClient();
-  const { result } = useLoad(
+  return useLoad(
     () =>
       unwrap(
-        client.GET('/api/v1/repositories/{repositoryId}/image-profile', {
+        client.GET('/api/v1/repositories/{repositoryId}/image-layers', {
           params: { path: { repositoryId } },
         }),
       ),
     [client, repositoryId],
-    [refresh],
   );
-  if (result.state !== 'ready') return undefined;
-  const c = result.data;
-  return (c.choices.find((p) => p.id === c.chosen) ?? c.profile).title;
 }
 
-export function ImageTab({
-  repositoryId,
-  packages,
-  onSaved,
-}: {
-  repositoryId: number;
-  packages: RepositoryParts['packages'];
-  onSaved: () => void;
-}) {
-  const client = useClient();
-  const session = useSession();
-  const { result, reload } = useLoad(
-    () =>
-      unwrap(
-        client.GET('/api/v1/repositories/{repositoryId}/image-profile', {
-          params: { path: { repositoryId } },
-        }),
-      ),
-    [client, repositoryId],
-  );
-  const [value, setValue] = useState<string | undefined>(undefined);
-  const [saved, setSaved] = useState('');
-  const chosen = result.state === 'ready' ? result.data.chosen : undefined;
-  useEffect(() => setValue(chosen), [chosen]);
-  const why = session.whyNot('admin');
-  const profileChanged = chosen !== undefined && value !== undefined && value !== chosen;
-  const save = useCommand(async () => {
-    setSaved('');
-    if (profileChanged)
-      await unwrap(
-        client.PUT('/api/v1/repositories/{repositoryId}/image-profile', {
-          params: { path: { repositoryId } },
-          body: { profile_id: value },
-        }),
-      );
-    if (packages.changed) await packages.save();
-    setSaved(profileChanged ? W.profileSaved : 'Saved.');
-    reload();
-    onSaved();
-  });
-  const cancel = () => {
-    setValue(chosen);
-    packages.reset();
-    setSaved('');
-  };
+/** How many layers the image holds, for the Overview line; undefined while it is read. */
+export function useImageLayerCount(repositoryId: number): number | undefined {
+  const { result } = useLayers(repositoryId);
+  return result.state === 'ready' ? result.data.layers.length : undefined;
+}
+
+const columns: Column<Layer>[] = [
+  { id: 'layer', header: W.layerColumn, cell: (l) => l.name, kind: 'grow', grow: 2, sort: (l) => l.name },
+  { id: 'adds', header: W.addsColumn, cell: (l) => l.adds, kind: 'grow', grow: 3, line: 2 },
+  { id: 'why', header: W.whyColumn, cell: (l) => l.why, kind: 'grow', grow: 3, line: 2 },
+];
+
+const historyColumns: Column<Line>[] = [
+  { id: 'at', header: W.historyWhen, cell: (l) => new Date(l.at).toLocaleString(), kind: 'fit' },
+  { id: 'text', header: W.historyWhat, cell: (l) => l.text, kind: 'grow' },
+];
+
+export function ImageTab({ repositoryId }: { repositoryId: number }) {
+  const { result, reload } = useLayers(repositoryId);
   return (
-    <Stack>
-      <Load result={result} what="the image profile" reload={reload}>
-        {(c) => {
-          const shown = c.choices.find((p) => p.id === value) ?? c.profile;
-          const services = servicesLine(value === DECIDE ? c.profile : shown);
-          return (
-            <Pane title={W.profileTitle}>
-              <Stack>
-                <SettingRows>
-                  <SettingRow
-                    follows
-                    name={W.profileTitle}
-                    scope={W.defaultScope}
-                    defaultText={W.profileDefault}
-                    same={(value ?? c.chosen) === DECIDE}
-                    locked={why}
-                    onUseDefault={() => setValue(DECIDE)}
-                    control={
-                      <ChoiceField
-                        label={W.profileTitle}
-                        help={W.profileLead}
-                        value={value ?? c.chosen}
-                        changed={profileChanged}
-                        onChange={(v) => {
-                          setSaved('');
-                          setValue(v);
-                        }}
-                        choices={profileChoices(c)}
-                      />
-                    }
-                  />
-                </SettingRows>
-                {services === 'Starts no services.' ? null : <Message tone="note">{services}</Message>}
-              </Stack>
-            </Pane>
-          );
-        }}
-      </Load>
-      <Pane title={W.packagesTitle}>
+    <Load result={result} what="the image layers" reload={reload}>
+      {(d) => (
         <Stack>
-          <SettingRows>
-            <SettingRow
-              follows
-              name={W.packagesTitle}
-              scope={W.defaultScope}
-              defaultText={W.none}
-              same={packages.text.trim() === ''}
-              locked={why}
-              onUseDefault={() => packages.set('')}
-              control={
-                <TextAreaField
-                  label={W.packagesTitle}
-                  help="Distribution packages added to the pool image, one name per line. Add one only when a job fails for lack of it."
-                  value={packages.text}
-                  changed={packages.changed}
-                  onChange={packages.set}
-                  rows={6}
-                  width="full"
-                  mono
-                  optional
-                  error={packages.error}
-                />
-              }
-            />
-          </SettingRows>
-          <Message tone="note">
-            A changed list builds a new image aside. Running jobs keep the old image until they end.
-          </Message>
+          <Pane title={W.imageTitle} count={d.layers.length}>
+            <Stack>
+              <Text>{W.imageLead}</Text>
+              <Table caption={W.imageTitle} columns={columns} rows={d.layers} rowKey={(l) => l.name} fold="lines" />
+            </Stack>
+          </Pane>
+          {d.history.length > 0 ? (
+            <Pane title={W.historyTitle}>
+              <Table
+                caption={W.historyTitle}
+                columns={historyColumns}
+                rows={d.history}
+                rowKey={(l) => `${l.at}${l.text}`}
+                fold="lines"
+              />
+            </Pane>
+          ) : null}
         </Stack>
-      </Pane>
-      {saved ? <Message tone="done">{saved}</Message> : null}
-      {save.error ? <Message tone="problem">Could not save. {save.error}</Message> : null}
-      <EditBar
-        changes={(profileChanged ? 1 : 0) + (packages.changed ? 1 : 0)}
-        submit={false}
-        onSave={() => void save.run()}
-        onCancel={cancel}
-        busy={save.busy}
-        blocked={Boolean(why) || Boolean(packages.error)}
-        why={why ?? packages.error}
-      />
-    </Stack>
+      )}
+    </Load>
   );
 }

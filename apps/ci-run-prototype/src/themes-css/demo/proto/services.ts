@@ -411,6 +411,35 @@ function seededFindings(): Finding[] {
         result: k === 'labels' ? '1 line has no runner' : k === 'vars' ? 'missing' : 'none for 3 h',
       }),
     ),
+    // LOOK411 (D766): crsp could not heal a failed job by itself: no package was found for the missing command. The button opens the job log.
+    finding({
+      check: 'image-heal-padevia',
+      kind: 'repository',
+      id: 'luis-mc/padevia',
+      name: 'padevia',
+      severity: 'fail',
+      title: "crsp could not find the package for 'xyz: command not found' in build",
+      detail:
+        "The build job of padevia failed with 'xyz: command not found'. crsp found no package that holds it, so it did not rebuild the image or rerun the job. Read the log, then add the tool to the workflow.",
+      link: '/jobs/1002',
+      button: 'Open the job log',
+      checkName: 'A failed job heals by itself',
+      result: 'no package found for xyz',
+    }),
+    // LOOK411 (D763): the job slots advice is a Doctor issue now, not a box on the repository page.
+    finding({
+      check: 'slots-padevia',
+      kind: 'repository',
+      id: 'luis-mc/padevia',
+      name: 'padevia',
+      severity: 'warn',
+      title: "padevia: its job limit held jobs back while slots were free",
+      detail: 'About 14 min a week (estimate). Raise the limit of this repository in its Policy.',
+      link: '/pool/repositories/luis-mc/padevia?tab=policy',
+      button: 'Review the change',
+      checkName: 'The job limit holds no jobs back',
+      result: 'held jobs 14 min a week',
+    }),
     // A runner.
     finding({
       check: 'listener',

@@ -68,6 +68,7 @@ export * from './components/SearchList';
 export * from './themes';
 export * from './layouts';
 export * from './components/Rows';
+export * from './components/RowMenu';
 export * from './components/ShortText';
 export * from './components/RowAction';
 export * from './components/Waterfall';

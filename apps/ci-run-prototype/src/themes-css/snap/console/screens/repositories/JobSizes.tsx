@@ -1,18 +1,17 @@
-// Job sizes of one repository (scheduling R5.80 to R5.88): how big crsp thinks each job is, where the size came
-// from, the two override values side by side (R5.87), and the cost table the guesses use (read-only).
+// Job sizes of one repository (scheduling R5.80 to R5.88): how big crsp thinks each job is and where the size came from,
+// read only (LOOK411, D762); the rare override is a row menu. The cost table the guesses use is a link.
 // Design system CORE-1 to CORE-7, UX-25, UX-26, UX-27, UX-37, UX-72; one pane, shared parts only.
 import {
-  Segmented,
   Empty,
   Message,
   Pane,
+  RowMenu,
   Stack,
   Table,
   Text,
   TextLink,
   type Column,
 } from '@snap/ui';
-import { useState } from 'react';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad } from '../../api/hooks';
 import { useSession } from '../../auth/session';
@@ -53,8 +52,6 @@ export function JobSizesPane({ fullName }: { fullName: string }) {
       ),
     [fullName],
   );
-  const [copied, setCopied] = useState<string | undefined>(undefined);
-  const [copyError, setCopyError] = useState(false);
   const save = useCommand(async (job: string, value: string) => {
     if (value === '')
       await unwrap(
@@ -70,16 +67,8 @@ export function JobSizesPane({ fullName }: { fullName: string }) {
       );
     reload();
   });
-  const copy = (r: Row) => {
-    setCopied(undefined);
-    setCopyError(false);
-    void navigator.clipboard
-      ?.writeText(r.copy_line)
-      .then(() => setCopied(r.job))
-      .catch(() => setCopyError(true));
-  };
 
-  // LOOK397 (owner D726): one Size choice per job, with where the size came from as one quiet line under it.
+  // LOOK411 (D762): read only. Each job shows its size and why; an override is rare and goes through the row menu.
   const columns: Column<Row>[] = [
     { id: 'job', header: W.jobColumn, cell: (r) => r.job, sort: (r) => r.job, kind: 'grow' },
     {
@@ -87,28 +76,34 @@ export function JobSizesPane({ fullName }: { fullName: string }) {
       header: W.sizeColumn,
       kind: 'grow',
       grow: 3,
-      cell: (r) => (
-        <Stack gap="tight">
-          {admin ? (
-            <Segmented
-              label={`Size of ${r.job}`}
-              allLabel={W.sizeAuto}
-              options={[
-                { value: 'light', label: 'Light' },
-                { value: 'normal', label: 'Normal' },
-                { value: 'heavy', label: 'Heavy' },
-              ]}
-              value={r.override_console as Size | ''}
-              onChange={(v) => void save.run(r.job, v)}
-            />
-          ) : (
-            <Text>{sizeWord(r.class)}</Text>
-          )}
-          <Text tone="muted">{sourceLine(r)}</Text>
-        </Stack>
-      ),
+      cell: (r) => sourceLine(r),
       sort: (r) => r.class,
     },
+    ...(admin
+      ? [
+          {
+            id: 'change',
+            header: W.sizeChange,
+            kind: 'fit' as const,
+            cell: (r: Row) => (
+              <RowMenu
+                label={W.sizeChange}
+                name={r.job}
+                busy={save.busy}
+                items={[
+                  { value: '', label: W.sizeAuto, current: r.override_console === '' },
+                  ...(['light', 'normal', 'heavy'] as const).map((v) => ({
+                    value: v,
+                    label: SIZE_WORDS[v],
+                    current: r.override_console === v,
+                  })),
+                ]}
+                onPick={(v) => void save.run(r.job, v)}
+              />
+            ),
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -134,21 +129,8 @@ export function JobSizesPane({ fullName }: { fullName: string }) {
                 columns={columns}
                 rows={l.items}
                 rowKey={(r) => r.job}
-                action={{
-                  label: 'Copy line',
-                  name: (r) => `${r.job} to .crsp.yml`,
-                  press: (r) => ({ onPress: () => copy(r) }),
-                }}
               />
             )}
-            {copied ? (
-              <Message tone="done">{`Copied the line for ${copied}. Paste it into .crsp.yml.`}</Message>
-            ) : null}
-            {copyError ? (
-              <Message tone="problem">
-                Could not copy. Select the line and copy it yourself.
-              </Message>
-            ) : null}
             <Text tone="muted">
               {W.costLead} <TextLink to="/pool/configuration/sizes#cost-table">{W.costLink}</TextLink>
             </Text>
@@ -171,7 +153,7 @@ function sourceLine(r: Row): string {
             ? W.sourceScanLow
             : W.sourceScan
           : W.sourceDefault;
-  const file = r.override_file ? ` ${W.alsoInFile(sizeWord(r.override_file))}` : '';
-  const note = r.reset_note ? ` ${r.reset_note}` : '';
+  const file = r.override_file ? ` · ${W.alsoInFile(sizeWord(r.override_file))}` : '';
+  const note = r.reset_note ? ` · ${r.reset_note}` : '';
   return `${W.sizeNow(sizeWord(r.class), r.weight.cpu, r.weight.memory, source)}${file}${note}`;
 }

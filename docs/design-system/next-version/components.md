@@ -1374,3 +1374,5 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Source:** `packages/ui/src/components/GroupedTable.tsx`, `packages/ui/src/components.css` (`.ds-table[data-grouped]`); prototype `apps/ci-run-prototype/src/runjobs220.tsx` (`RunJobsTable`, `JobsByRun`).
 - **Rules:** CORE-1, CORE-3, CORE-5, UX-16, UX-25, UX-49, UX-57, UX-58, UX-72.
 - **Guard:** `packages/ui/src/components/GroupedTable.test.tsx` and the browser check at 360, 393 and 1300 px (no sideways scroll, no overlapping cells, one link a row).
+
+- **Row menu (LOOK411, `RowMenu`):** one button at the end of a table row that opens a short list of choices for that row (Change size: Automatic, Light, Normal, Heavy). The page passes `label`, `name` (the row), `items` (`value`, `label`, `current`) and `onPick`. The choice in force reads "(now)" and pressing it changes nothing. A press outside or Escape closes it (the shared popover dismiss). Use it for a rare per-row choice; a common action is a row button.

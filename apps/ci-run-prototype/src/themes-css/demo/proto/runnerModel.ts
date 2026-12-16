@@ -336,8 +336,58 @@ function reviewOf(id: number) {
 
 /** LOOK397: the repositories whose Switch to crsp runners pull request was opened in this tab. */
 const switched = new Set<number>();
-/** LOOK397: the rollout step each repository was moved to in this tab. */
-const trialModes = new Map<number, 'off' | 'observe' | 'shadow' | 'canary' | 'live'>();
+/** LOOK411 (D762): the sizes a person set by hand from the row menu of Job sizes, per repository and job, kept for this tab. */
+const sizeOverrides = new Map<string, 'light' | 'normal' | 'heavy'>();
+const SIZE_WEIGHT = { light: { cpu: 1, memory: 2 }, normal: { cpu: 2, memory: 4 }, heavy: { cpu: 4, memory: 8 } } as const;
+/** The jobs crsp sizes for a repository: where each size came from (D762). */
+const JOB_SIZES: readonly [string, 'light' | 'normal' | 'heavy', 'measured' | 'scan' | 'default', string][] = [
+  ['build', 'normal', 'measured', ''],
+  ['test', 'normal', 'measured', ''],
+  ['integration-tests-with-a-long-name', 'heavy', 'scan', ''],
+  ['lint', 'light', 'measured', 'light'],
+  ['e2e', 'heavy', 'scan', ''],
+];
+function jobSizesOf(full: string) {
+  return {
+    repository: full,
+    file_error: '',
+    items: JOB_SIZES.map(([job, cls0, source0, file]) => {
+      const over = sizeOverrides.get(`${full}|${job}`);
+      const cls = over ?? cls0;
+      return {
+        repository: full,
+        job,
+        class: cls,
+        source: over ? 'override' : source0,
+        weight: SIZE_WEIGHT[cls],
+        confidence: !over && source0 === 'scan' ? 'low' : undefined,
+        reasons: [],
+        services: [],
+        override_console: over ?? '',
+        override_file: file,
+        reset_note: '',
+        copy_line: `${job}: ${cls}`,
+      };
+    }),
+    cost_table: [{ kind: 'framework', key: 'playwright', class: 'heavy', cpu: 4, gib: 8, assumption: true }],
+  };
+}
+/** LOOK411 (D765, D766): what the pool image of a repository holds, one row per layer with why it is there, and the quiet history. */
+function imageLayersOf(full: string) {
+  const short = full.replace(/^[^/]+\//, '');
+  const base = { name: 'Base image', adds: 'Ubuntu 24.04 and the usual build tools', why: 'The pool base image', source: 'pool' };
+  const node = { name: 'Node 24', adds: 'node, npm, corepack', why: '.nvmrc', source: 'detected' };
+  const rust = { name: 'Rust toolchain', adds: 'rustc, cargo, clippy', why: 'rust-toolchain.toml', source: 'detected' };
+  const go = { name: 'Go 1.24', adds: 'go toolchain', why: 'go.mod', source: 'detected' };
+  const docker = { name: 'Docker CLI', adds: 'docker, compose', why: 'Dockerfile', source: 'detected' };
+  const ssl = { name: 'libssl-dev', adds: 'OpenSSL headers', why: 'added after build failed 16 Dec, rerun passed', source: 'healed' };
+  const layers = short === 'ci-runners-shared-pool' ? [base, go, node, rust, ssl, docker] : short === 'moobable' ? [base, node, rust] : [base, node];
+  const history =
+    short === 'ci-runners-shared-pool'
+      ? [{ at: isoOf(protoClock.t - 3 * 3600), text: 'Added libssl-dev after build failed; rerun passed.' }]
+      : [];
+  return { repository: full, layers, history };
+}
 
 /**
  * LOOK397: what the workflow files of a repository need, as the pool read them. A repository that is off the pool has not been
@@ -730,24 +780,18 @@ export function installRunnerModel(mock: Mock): void {
         ],
       };
     })
-    // LOOK388: the repository page's Rollout reads the trial; the demo pool has no trial running until one is moved (LOOK397: the
-    // move is kept for this tab, so the Overview and the Setup steps agree on the step).
-    .on('GET', '/api/v1/repositories/:id/trial', (_c: unknown, p: P) => {
-      const side = { runs: 0, succeeded: 0, avg_wait_sec: 0, avg_run_sec: 0 };
-      return {
-        repository: repoOfId(Number(p.id)) ?? 'octo/app',
-        mode: trialModes.get(Number(p.id)) ?? ('off' as const),
-        variables: [],
-        total: 0,
-        hosted: side,
-        crsp: side,
-        jobs: [],
-      };
+    // LOOK411 (D762): Job sizes is read only; the row menu overrides a size (PUT) or goes back to Automatic (DELETE).
+    .on('GET', '/api/v1/job-sizes', (c: { query: URLSearchParams }) => jobSizesOf(c.query.get('repository') ?? 'luis-mc/moobable'))
+    .on('PUT', '/api/v1/job-sizes', (c: { body?: { repository?: string; pattern?: string; class?: 'light' | 'normal' | 'heavy' } }) => {
+      if (c.body?.repository && c.body.pattern && c.body.class) sizeOverrides.set(`${c.body.repository}|${c.body.pattern}`, c.body.class);
+      return jobSizesOf(c.body?.repository ?? 'luis-mc/moobable');
     })
-    .on('PUT', '/api/v1/repositories/:id/trial', (c: { body?: { mode?: string } }, p: P) => {
-      trialModes.set(Number(p.id), (c.body?.mode ?? 'off') as 'off');
-      return { repository: repoOfId(Number(p.id)) ?? 'octo/app', mode: c.body?.mode ?? 'off' };
+    .on('DELETE', '/api/v1/job-sizes', (c: { query: URLSearchParams }) => {
+      sizeOverrides.delete(`${c.query.get('repository')}|${c.query.get('pattern')}`);
+      return jobSizesOf(c.query.get('repository') ?? 'luis-mc/moobable');
     })
+    // LOOK411 (D765, D766): the Image tab is read only: the layers the image holds and why, and the quiet history of heals.
+    .on('GET', '/api/v1/repositories/:id/image-layers', (_c: unknown, p: P) => imageLayersOf(repoOfId(Number(p.id)) ?? 'luis-mc/moobable'))
     .on('GET', '/api/v1/repositories/:id', (_c: unknown, p: P) => {
       const full = repoOfId(Number(p.id));
       return full ? apiRepository(full) : repository();

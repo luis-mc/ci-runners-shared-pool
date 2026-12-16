@@ -21,16 +21,12 @@ export const REPO_WORDS = {
   factsTitle: 'Facts',
   stepsTopic: (done: number, total: number, next: string | undefined) =>
     next ? `${done} of ${total} steps done. Next: ${next}.` : `All ${total} steps are done.`,
-  stepsOptional: ' Rollout is optional.',
   jobsTopic: (jobs: number, set: number) =>
     jobs === 0
       ? 'No job is known yet. crsp learns them from the workflow files.'
       : `${jobs} ${jobs === 1 ? 'job' : 'jobs'} sized by crsp; ${set === 0 ? 'none' : set} set by hand.`,
-  imageReading: 'Reading the image profile.',
-  imageTopic: (profile: string, packages: number) =>
-    packages === 0
-      ? `${profile} profile, no extra packages.`
-      : `${profile} profile, ${packages} extra ${packages === 1 ? 'package' : 'packages'}.`,
+  imageReading: 'Reading the image.',
+  imageTopic: (layers: number) => `${layers} ${layers === 1 ? 'layer' : 'layers'}, detected from the repository. Read only.`,
   policyAllDefault: 'Every setting is at its default.',
   policyChanged: (names: string[]) =>
     `${names.length} ${names.length === 1 ? 'setting differs' : 'settings differ'} from the default: ${names.join(', ')}.`,
@@ -44,71 +40,67 @@ export const REPO_WORDS = {
       ? '1 job cannot start on crsp yet: it waits for a runner.'
       : `${n} jobs cannot start on crsp yet: they wait for a runner.`,
   switchNow: 'Some workflows still send their jobs to GitHub.',
-  trialNow: (step: string) => `crsp is trying this repository. Rollout step: ${step}.`,
   runsNow: (systems: string) => `crsp runs this repository's ${systems} jobs.`,
   runsNowAny: "crsp runs this repository's jobs.",
-  // Setup steps.
-  stepsLead:
-    'Do the steps in order. A step says what crsp does and what you do. A finished step stays here with its result.',
+  // Setup steps (LOOK411): a done step is one line, only a step that needs the person is a box.
+  allSet: 'Set up. Nothing to do.',
+  show: 'Show',
+  seeJobs: 'See jobs',
+  tipLabel: '?',
   stateDone: 'done',
   stateNow: 'now',
   stateLater: 'later',
-  stateOptional: 'optional',
+  poolDoneLine: 'Pool on',
+  scanDoneLine: (jobs: number) =>
+    jobs === 1 ? '1 job, it has a runner' : jobs === 0 ? 'No job asks for a runner' : `${jobs} jobs, all have a runner`,
+  switchDoneLine: 'runs-on reaches crsp',
+  poolTip: 'crsp registers its runners with this repository and sets its runner variables. Press Turn on; a review shows every change before it is made.',
+  scanTip:
+    'crsp reads the workflow files and lists the runner each job asks for. Press Scan again after you change a workflow. Fix each row that is not ready: its next step is a button.',
+  switchTip:
+    'crsp opens one pull request that changes each routed runs-on line to its own runner label. Review and merge it on GitHub; crsp never merges.',
   poolTitle: 'Turn on the pool',
-  poolWhat: 'crsp registers its runners with this repository and sets its runner variables.',
-  poolYou: 'Press Turn on. A review shows every change before it is made.',
   poolDone: 'The pool is on for this repository.',
   poolNow: 'The pool is off for this repository.',
   scanTitle: 'Check what the jobs need',
-  scanWhat: 'crsp reads the workflow files and lists the runner each job asks for.',
-  scanYou:
-    'Press Scan again after you change a workflow. Fix each row that is not ready: its next step is a button.',
   scanDone: 'Every job has a runner.',
   scanNever: 'Not read yet. Press Scan again below.',
   scanOpen: (n: number) =>
     n === 1 ? '1 job waits for a runner. Its next step is in the row.' : `${n} jobs wait for runners. Each next step is in its row.`,
-  scanPaneTitle: 'What the scan found',
+  scanPaneTitle: 'Jobs without a runner',
+  needsTitle: 'What the jobs need',
   switchTitle: 'Switch to crsp runners',
-  switchWhat: 'crsp opens one pull request that changes each routed runs-on line to its own runner label.',
-  switchYou: 'Open the pull request, then review and merge it on GitHub. crsp never merges.',
   switchDone: 'Every runs-on line already reaches crsp. Nothing to change.',
   switchChecks: 'Workflow file checks to fix',
   switchChecksLead: 'These checks of the workflow files fail. Fix them before you merge the pull request.',
-  rolloutTitle: 'Roll out step by step',
-  rolloutWhat: 'You move the repository one step at a time: Observe, Shadow, Canary, Live. Each move asks first.',
-  rolloutYou: 'This step is optional. Press Go to Observe to try it, or leave it at No trial.',
-  rolloutYouNow: 'Go on to the next step when it looks right, or go back.',
-  rolloutNone: 'No rollout is under way. Jobs go where the workflows send them.',
-  rolloutNow: 'A rollout is under way.',
-  rolloutDone: 'Every job of this repository runs on the pool.',
-  rolloutGuardrails: 'Guardrails to pass before Live',
   stepNeeds: 'Finish the steps above first.',
   // Jobs.
-  howTitle: 'How jobs run',
   sizesTitle: 'Job sizes',
   sizesLead:
-    'crsp sizes each job by itself. Pick a size to override it; Automatic goes back to the size crsp finds.',
+    'crsp sizes each job by itself. Change a size from the menu on its row only when crsp is wrong; Automatic goes back to the size crsp finds.',
+  sizeChange: 'Change size',
   sizeAuto: 'Automatic',
   sizeColumn: 'Size',
   jobColumn: 'Job',
   sizeNow: (size: string, cpu: number, mem: number, source: string) =>
-    `${size}, CPU ${cpu}, memory ${mem}. ${source}`,
-  sourceOverride: 'Set here.',
-  sourceMeasured: 'Measured from past runs.',
-  sourceScan: 'Guessed from the workflow file.',
-  sourceScanLow: 'Guessed from the workflow file, low confidence.',
-  sourceDefault: 'The default.',
-  alsoInFile: (size: string) => `Also in .crsp.yml: ${size}.`,
-  slotsTitle: 'Job slots',
+    `${size} · CPU ${cpu}, memory ${mem} · ${source}`,
+  sourceOverride: 'set here',
+  sourceMeasured: 'measured from past runs',
+  sourceScan: 'guessed from the workflow file',
+  sourceScanLow: 'guessed from the workflow file, low confidence',
+  sourceDefault: 'the default',
+  alsoInFile: (size: string) => `also in .crsp.yml: ${size}`,
   costLink: 'Open the cost table',
   costLead: 'The cost table is the guess crsp starts from.',
-  // Image.
-  profileTitle: 'Image profile',
-  profileLead: 'The tools the pool image of this repository starts with.',
-  profileDefault: 'Let crsp decide',
-  profileNotice: (services: string) => services,
-  packagesTitle: 'Extra packages',
-  profileSaved: 'Image profile saved. The pool image builds again with its layers.',
+  // Image (LOOK411, D765): read only, one row per layer.
+  imageTitle: 'What the image holds',
+  imageLead: 'crsp detects these from the repository. When a job fails for a missing tool, crsp adds the package and reruns the job once by itself.',
+  layerColumn: 'Layer',
+  addsColumn: 'Adds',
+  whyColumn: 'Why',
+  historyTitle: 'History',
+  historyWhen: 'When',
+  historyWhat: 'What happened',
   // Policy.
   policyRouting: 'Which jobs and how many',
   policySafety: 'Safety',

@@ -3,11 +3,12 @@
 // #runs-on-pr open Setup steps, #hosted-fallback opens Policy). The form state lives in the page body, so a tab switch loses
 // nothing.
 //   Overview:    one plain sentence of the state, the one next step as a button, one line per topic, the facts, its runs.
-//   Setup steps: turn on the pool, check what the jobs need, switch the workflows, roll out: one guided list in order.
-//   Jobs:        where jobs run, the job sizes, the job slots advice and the cost table.
-//   Image:       the image profile and the extra packages, one Save bar.     Policy: every setting with its default.
+//   Setup steps: turn on the pool, check what the jobs need, switch the workflows: a done step is one line (LOOK411, D758).
+//   Jobs:        what the jobs need (the needs table) and the job sizes, read only.
+//   Image:       what the image holds, one row per layer, read only (D765).     Policy: every setting with its default.
 import {
   Cluster,
+  Disclosure,
   FactGrid,
   LinkButton,
   Message,
@@ -15,6 +16,7 @@ import {
   Stack,
   Status,
   Tabs,
+  TermHelp,
   Text,
   TextLink,
   type StatusKind,
@@ -24,15 +26,13 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import { unwrap, useClient } from '../../../../api/api';
 import { useLoad } from '../../../../api/hooks';
 import { ElementProblems, onRepository } from '../../../doctor/ElementProblems';
-import { GuardrailsPane, JobSlotsPane, CiChecksPane } from '../../../insights/RepositoryPanes';
-import { ImageTab, useImageProfileTitle } from '../../../repositories/ImageTab';
+import { CiChecksPane } from '../../../insights/RepositoryPanes';
+import { ImageTab, useImageLayerCount } from '../../../repositories/ImageTab';
 import { JobSizesPane } from '../../../repositories/JobSizes';
 import { NeedsPane, switchParts } from '../../../repositories/check';
 import { PolicyTab, changedFromDefault } from '../../../repositories/PolicyTab';
 import type { RepositoryParts } from '../../../repositories/Repositories';
-import { RolloutPane } from '../../../repositories/Rollout';
 import { RunsOnPrPane } from '../../../repositories/RunsOnPr';
-import { HOW_LINE, MODEL_WORDS } from '../../../runnermodel/words';
 import { repoRunsPath } from '../../common/links';
 import { REPO_TABS, REPO_TAB_WORDS as T, REPO_WORDS as W, repoTabPath, type RepoTab } from './repoWords';
 import {
@@ -42,7 +42,6 @@ import {
   overviewOf,
   scanned,
   stepsOf,
-  type Mode,
   type RepoRead,
   type Step,
 } from './repoSteps';
@@ -53,26 +52,17 @@ function useRepoTab(): RepoTab {
   const { hash } = useLocation();
   const asked = REPO_TABS.find((t) => t === query.get('tab'));
   if (asked) return asked;
-  if (hash === '#needs' || hash === '#runs-on-pr' || hash === '#rollout') return 'steps';
+  if (hash === '#runs-on-pr') return 'steps';
+  if (hash === '#needs') return 'jobs';
   if (hash === '#hosted-fallback') return 'policy';
   return 'overview';
 }
 
-/** What the page reads besides the repository and its needs: the rollout step and whether a workflow line still needs the switch. */
+/** What the page reads besides the repository and its needs: whether a workflow line still needs the switch. */
 function useRepoRead(p: RepositoryParts): { read: RepoRead; refresh: () => void } {
   const client = useClient();
   const [tick, setTick] = useState(0);
   const { r } = p;
-  const trial = useLoad(
-    () =>
-      unwrap(
-        client.GET('/api/v1/repositories/{repositoryId}/trial', {
-          params: { path: { repositoryId: r.id } },
-        }),
-      ),
-    [r.id],
-    [tick, r],
-  );
   const offer = useLoad(
     async () => {
       if (!r.pool_on) return false;
@@ -90,9 +80,8 @@ function useRepoRead(p: RepositoryParts): { read: RepoRead; refresh: () => void 
     [r.id, r.pool_on],
     [tick, r],
   );
-  const mode: Mode | undefined = trial.result.state === 'ready' ? trial.result.data.mode : undefined;
   const switchOffer = offer.result.state === 'ready' ? offer.result.data : undefined;
-  return { read: { r, needs: p.needs, switchOffer, mode }, refresh: () => setTick((t) => t + 1) };
+  return { read: { r, needs: p.needs, switchOffer }, refresh: () => setTick((t) => t + 1) };
 }
 
 const TONE: Record<StatusKind, 'done' | 'note' | 'needs-you' | 'problem'> = {
@@ -130,7 +119,7 @@ export function RepositoryTabs({ p }: { p: RepositoryParts }) {
       {tab === 'overview' ? <Overview p={p} read={read} /> : null}
       {tab === 'steps' ? <SetupSteps p={p} read={read} refresh={refresh} /> : null}
       {tab === 'jobs' ? <JobsTab p={p} /> : null}
-      {tab === 'image' ? <ImageTab repositoryId={p.r.id} packages={p.packages} onSaved={p.reload} /> : null}
+      {tab === 'image' ? <ImageTab repositoryId={p.r.id} /> : null}
       {tab === 'policy' ? (
         <Stack>
           <PolicyTab r={p.r} f={p.form} />
@@ -149,16 +138,14 @@ function Overview({ p, read }: { p: RepositoryParts; read: RepoRead }) {
   const next = o.next;
   const done = steps.filter((s) => s.state === 'done').length;
   const left = steps.find((s) => s.state === 'now' || s.state === 'later');
-  const optional = steps.find((s) => s.id === 'rollout')?.state === 'optional';
   const sized = useJobSizeCounts(r.full_name);
-  const profile = useImageProfileTitle(r.id, r);
-  const packages = (p.packages.text.match(/\S+/g) ?? []).length;
+  const layers = useImageLayerCount(r.id);
   const changed = changedFromDefault(p.form);
   const action: ReactNode = next ? (
     next.id === 'pool' ? (
-      p.turnOn(nextLabel(next, read.mode))
+      p.turnOn(nextLabel(next))
     ) : (
-      <LinkButton to={repoTabPath(r.full_name, 'steps')}>{nextLabel(next, read.mode)}</LinkButton>
+      <LinkButton to={repoTabPath(r.full_name, 'steps')}>{nextLabel(next)}</LinkButton>
     )
   ) : undefined;
   const topic = (name: string, tab: RepoTab, text: string) => ({
@@ -179,7 +166,7 @@ function Overview({ p, read }: { p: RepositoryParts; read: RepoRead }) {
             {o.sentence}
             {o.line ? ` ${o.line}` : ''}
           </Message>
-          <Text tone="muted">{next ? W.nextStep(nextLabel(next, read.mode)) : W.allDone}</Text>
+          <Text tone="muted">{next ? W.nextStep(nextLabel(next)) : W.allDone}</Text>
         </Stack>
       </Pane>
       <Pane title={W.topicsTitle}>
@@ -188,10 +175,10 @@ function Overview({ p, read }: { p: RepositoryParts; read: RepoRead }) {
             topic(
               T.steps,
               'steps',
-              W.stepsTopic(done, steps.length, left?.title) + (optional ? W.stepsOptional : ''),
+              W.stepsTopic(done, steps.length, left?.title),
             ),
             topic(T.jobs, 'jobs', W.jobsTopic(sized.jobs, sized.set)),
-            topic(T.image, 'image', profile ? W.imageTopic(profile, packages) : W.imageReading),
+            topic(T.image, 'image', layers !== undefined ? W.imageTopic(layers) : W.imageReading),
             topic(T.policy, 'policy', changed.length === 0 ? W.policyAllDefault : W.policyChanged(changed)),
           ]}
         />
@@ -221,48 +208,56 @@ function useJobSizeCounts(fullName: string): { jobs: number; set: number } {
   return { jobs: items.length, set: items.filter((j) => j.override_console !== '').length };
 }
 
+/** The "?" beside a step: why the step is there and what the person does, in the shared tip part (D761). */
+function StepTip({ s }: { s: Step }) {
+  const tip = { pool: W.poolTip, scan: W.scanTip, switch: W.switchTip }[s.id];
+  return (
+    <TermHelp term={s.title} answer={tip} to="/help">
+      {W.tipLabel}
+    </TermHelp>
+  );
+}
+
 function SetupSteps({ p, read, refresh }: { p: RepositoryParts; read: RepoRead; refresh: () => void }) {
   const { r } = p;
   const steps = stepsOf(read);
   const needs = p.needs;
   const open = openNeeds(needs).length;
+  const jobCount = (needs?.items ?? []).reduce((n, x) => n + x.jobs.length, 0);
   const asksSwitch = (needs?.items ?? []).some((n) => n.action === 'change_workflow');
+  const jobsPath = repoTabPath(r.full_name, 'jobs');
   const sentence = (s: Step): string => {
-    if (s.state === 'later' && !(s.id === 'switch' && asksSwitch)) return W.stepNeeds;
     switch (s.id) {
       case 'pool':
-        return s.state === 'done' ? W.poolDone : W.poolNow;
+        return W.poolNow;
       case 'scan':
-        return s.state === 'done'
-          ? W.scanDone
-          : !scanned(needs)
-            ? W.scanNever
-            : W.scanOpen(open);
+        return !scanned(needs) ? W.scanNever : W.scanOpen(open);
       case 'switch':
-        return s.state === 'done' ? W.switchDone : W.switchNow;
-      case 'rollout':
-        return s.state === 'done' ? W.rolloutDone : s.state === 'now' ? W.rolloutNow : W.rolloutNone;
+        return W.switchNow;
     }
   };
-  const what: Record<Step['id'], string> = {
-    pool: W.poolWhat,
-    scan: W.scanWhat,
-    switch: W.switchWhat,
-    rollout: W.rolloutWhat,
-  };
-  const you = (s: Step): string =>
-    s.id === 'pool' ? W.poolYou : s.id === 'scan' ? W.scanYou : s.id === 'switch' ? W.switchYou : s.state === 'now' ? W.rolloutYouNow : W.rolloutYou;
-  const anchor: Record<Step['id'], string> = { pool: 'pool', scan: 'needs', switch: 'runs-on-pr', rollout: 'rollout' };
+  const doneLine = (s: Step): string =>
+    s.id === 'pool' ? W.poolDoneLine : s.id === 'scan' ? W.scanDoneLine(jobCount) : W.switchDoneLine;
+  const doneDetail = (s: Step): string =>
+    s.id === 'pool' ? W.poolDone : s.id === 'scan' ? W.scanDone : W.switchDone;
+  const anchor: Record<Step['id'], string> = { pool: 'pool', scan: 'needs', switch: 'runs-on-pr' };
   const body = (s: Step): ReactNode => {
     switch (s.id) {
       case 'pool':
-        return s.state === 'now' ? p.turnOn(W.poolTitle) : null;
+        return p.turnOn(W.poolTitle);
       case 'scan':
         return r.pool_on ? (
-          <NeedsPane repositoryId={r.id} fullName={r.full_name} onScanned={p.reload} title={W.scanPaneTitle} bare />
+          <NeedsPane
+            repositoryId={r.id}
+            fullName={r.full_name}
+            onScanned={p.reload}
+            title={W.scanPaneTitle}
+            bare
+            onlyOpen
+          />
         ) : null;
       case 'switch':
-        return s.state === 'done' || (s.state === 'later' && !asksSwitch) ? null : (
+        return (
           <Stack>
             <RunsOnPrPane
               repositoryId={r.id}
@@ -277,28 +272,44 @@ function SetupSteps({ p, read, refresh }: { p: RepositoryParts; read: RepoRead; 
             <CiChecksPane repositoryId={r.id} onlyFailing={{ title: W.switchChecks, lead: W.switchChecksLead }} />
           </Stack>
         );
-      case 'rollout':
-        return s.state === 'later' ? null : (
-          <Stack>
-            <RolloutPane repositoryId={r.id} fullName={r.full_name} poolOn={r.pool_on} bare onChanged={refresh} />
-            <GuardrailsPane fullName={r.full_name} hideEmpty title={W.rolloutGuardrails} />
-          </Stack>
-        );
     }
   };
+  const allDone = steps.every((s) => s.state === 'done');
   return (
     <Stack>
-      <Text>{W.stepsLead}</Text>
+      {allDone ? <Text>{W.allSet}</Text> : null}
       {steps.map((s, i) => {
         const st = STEP_STATUS[s.state];
+        if (s.state === 'done')
+          return (
+            <Stack key={s.id} gap="tight">
+              <Cluster>
+                <Status kind={st.kind} word={doneLine(s)} />
+                <StepTip s={s} />
+                {s.id === 'scan' ? <TextLink to={jobsPath}>{W.seeJobs}</TextLink> : null}
+              </Cluster>
+              <Disclosure summary={W.show}>
+                <Text>{doneDetail(s)}</Text>
+              </Disclosure>
+            </Stack>
+          );
+        if (s.state === 'later' && !(s.id === 'switch' && asksSwitch))
+          return (
+            <Cluster key={s.id}>
+              <Status kind={st.kind} word={st.word} />
+              <Text>{`${s.title}. ${W.stepNeeds}`}</Text>
+              <StepTip s={s} />
+            </Cluster>
+          );
         return (
           <Pane key={s.id} title={`${i + 1}. ${s.title}`} id={anchor[s.id]}>
             <Stack>
               <Cluster>
                 <Status kind={st.kind} word={st.word} />
                 <Text>{sentence(s)}</Text>
+                <StepTip s={s} />
+                {s.id === 'scan' ? <TextLink to={jobsPath}>{W.seeJobs}</TextLink> : null}
               </Cluster>
-              <Text tone="muted">{s.state === 'done' ? what[s.id] : `${what[s.id]} ${you(s)}`}</Text>
               {body(s)}
             </Stack>
           </Pane>
@@ -312,15 +323,10 @@ function JobsTab({ p }: { p: RepositoryParts }) {
   const { r } = p;
   return (
     <Stack>
-      <Pane title={W.howTitle}>
-        <Stack>
-          <Text>{p.form.caches && r.visibility !== 'public' ? MODEL_WORDS.keepCachesOn : HOW_LINE.linux}</Text>
-          <Text>{HOW_LINE.windows}</Text>
-          <Text>{HOW_LINE.macos}</Text>
-        </Stack>
-      </Pane>
+      {r.pool_on ? (
+        <NeedsPane repositoryId={r.id} fullName={r.full_name} onScanned={p.reload} title={W.needsTitle} />
+      ) : null}
       <JobSizesPane fullName={r.full_name} />
-      <JobSlotsPane repositoryId={r.id} />
     </Stack>
   );
 }
