@@ -291,6 +291,13 @@ body {
 .ds-action-bar > :first-child {
   margin-inline-start: auto;
 }
+/* LOOK409: a disabled button's reason sits to the LEFT of the button in the bar, so the button keeps its place
+   at the right edge whether it is enabled or not (owner, 16 Dec). The phone layout stacks them as before. */
+@media (min-width: 600px) {
+  .ds-action-bar .ds-button-wrap {
+    flex-direction: row-reverse;
+  }
+}
 /* A screen with a bar fills the window, and the bar sits at its foot even when the page is short: the
    main column grows, and the bar (drawn in its slot right after the main column) sits under it. The bar is a
    child of the frame, not of the main column, so it sticks against the whole frame: a sticky box never leaves its
