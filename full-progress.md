@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 21:53 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 22:02 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**3**</sub> | <sub>**187**</sub> | <sub>**2**</sub> | <sub>**2**</sub> | <sub>**27**</sub> |
+| <sub>**1**</sub> | <sub>**3**</sub> | <sub>**187**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**27**</sub> |
 
 ![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
 
@@ -34,7 +34,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~22:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>LOOK401 fix 2 from 20:43 ~60 min, rejoin +OPS126, CI ~35, install</sub> |
 
-**RELEASE-171 CI as of 21:53 UTC** · CI 4 workflows: 1 failed, 3 passed
+**RELEASE-171 CI as of 22:02 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -52,7 +52,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`OPS129`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Release CI speed-ups: cache, Linux-only needs, shard weights, image skip</sub> | <sub>16 Dec ~22:45</sub> | <sub>CI 3 workflows: 1 queued, 2 passed</sub> |
+| <sub>`OPS129`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Release CI speed-ups: cache, Linux-only needs, shard weights, image skip</sub> | <sub>16 Dec ~22:45</sub> | <sub>CI 3 workflows: 1 running, 2 passed</sub> |
 | <sub>`OPS131`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Release e2e flake fixes: settled scroll, one ready signal</sub> | <sub>16 Dec ~22:30</sub> | <sub>—</sub> |
 | <sub>`LOOK401`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Console: Settings home as five tabs of topic groups (port of LOOK399, LOOK400)</sub> | <sub>16 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`OPS125`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Drop warm runners: no extra ready runner, no warm rows</sub> | <sub>16 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
@@ -85,7 +85,7 @@ gantt
 
 </details>
 
-## To do (2)
+## To do (3)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -94,6 +94,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`OPS132`</sub> | <sub>Public repos on the pool: approved writers, own branches (design B)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS134`</sub> | <sub>Go tests agent and mirror fail on Windows when run in full</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`OPS135`</sub> | <sub>Windows job VMs: fresh Hyper-V VM per job, per-repo cache disk</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
 
@@ -291,7 +292,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (46)
+## Shipped in the last 48 hours (45)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -343,11 +344,10 @@ gantt
 | <sub>`RES24`</sub> | <sub>Runner model spec plan from RES23 decisions</sub> | <sub>—</sub> | <sub>14 Dec 23:55</sub> |
 | <sub>`LOOK384`</sub> | <sub>Add runners: no Linux dead end</sub> | <sub>—</sub> | <sub>14 Dec 23:53</sub> |
 | <sub>`LOOK383`</sub> | <sub>Prototype: Add machine/runners step order (where, system, join)</sub> | <sub>—</sub> | <sub>14 Dec 22:09</sub> |
-| <sub>`LOOK382`</sub> | <sub>Prototype: AWS Cloud machine uses System pick + Config step</sub> | <sub>—</sub> | <sub>14 Dec 21:54</sub> |
 
 </details>
 
-## All tasks by feature (1481)
+## All tasks by feature (1482)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -356,7 +356,7 @@ gantt
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>659</sub> | <sub>848</sub> | <sub>84%</sub> |
 | <sub>look</sub> | <sub>1</sub> | <sub>53</sub> | <sub>345</sub> | <sub>409</sub> | <sub>86%</sub> |
-| <sub>operations</sub> | <sub>6</sub> | <sub>3</sub> | <sub>119</sub> | <sub>134</sub> | <sub>93%</sub> |
+| <sub>operations</sub> | <sub>7</sub> | <sub>3</sub> | <sub>119</sub> | <sub>135</sub> | <sub>92%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
