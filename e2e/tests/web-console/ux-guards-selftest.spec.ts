@@ -1,7 +1,13 @@
 // LOOK35: the guards guard themselves. Each new measure of ux-guards.ts runs on a small page that breaks its rule (it
 // must report) and on one that keeps it (it must report nothing), so a measure that goes blind turns this red.
 import { expect, test, type Page } from '@playwright/test';
-import { measure, stickyWalk, stickyWalkAfterChange, type Measure } from './ux-guards';
+import {
+  measure,
+  openRoute,
+  stickyWalk,
+  stickyWalkAfterChange,
+  type Measure,
+} from './ux-guards';
 
 const BASE = `<style>
   body { margin: 0; font: 16px/20px sans-serif; }
@@ -272,3 +278,21 @@ test('stickyWalkAfterChange changes a field and walks the bar that appears', asy
   );
   expect((await stickyWalkAfterChange(page)).join('\n')).toContain('Save bar');
 });
+
+// OPS131 (F5): the page-ready signal the shared settle() waits for (web-console R6.16).
+for (const url of ['/pool/jobs', '/pool/machines']) {
+  test(`${url}: data-page-ready is true when the data is drawn, and false while a load never answers`, async ({
+    page,
+  }) => {
+    const ready = page.locator('html[data-page-ready]');
+    await openRoute(page, { url, signedOut: false }, { state: 'data' });
+    await expect(ready).toHaveAttribute('data-page-ready', 'true');
+    expect(await page.locator('[data-state="loading"]').count()).toBe(0);
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+    await openRoute(page, { url, signedOut: false }, { state: 'loading' });
+    await expect(ready).toHaveAttribute('data-page-ready', 'false');
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+    await openRoute(page, { url, signedOut: false }, { state: 'failed' });
+    await expect(ready).toHaveAttribute('data-page-ready', 'true');
+  });
+}
