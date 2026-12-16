@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 16 Dec 2026, 15:54 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 16 Dec 2026, 15:58 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**5**</sub> | <sub>**186**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**17**</sub> |
+| <sub>**0**</sub> | <sub>**6**</sub> | <sub>**186**</sub> | <sub>**1**</sub> | <sub>**1**</sub> | <sub>**17**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -19,7 +19,7 @@ gantt
   axisFormat %H:%M
   section RELEASE-169
   R169 merge :done, r169p0, 2026-12-16T15:17, 2026-12-16T15:23
-  R169 install :active, r169p1, 2026-12-16T15:23, 2026-12-16T15:55
+  R169 install :done, r169p1, 2026-12-16T15:23, 2026-12-16T15:55
   R169 Live :milestone, r169m, 2026-12-16T15:55, 0m
   section RELEASE-171
   R171 agents :active, r171p0, 2026-12-16T14:25, 2026-12-16T17:15
@@ -39,7 +39,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**16 Dec ~15:55**</sub> | <sub>own run (not opened yet)</sub> | <sub>v0.1.104 release build ~20 min, then install from Settings > Updates</sub> |
 
-**RELEASE-169 CI as of 15:54 UTC** · CI 7 workflows: 6 passed, 1 cancelled
+**RELEASE-169 CI as of 15:58 UTC** · CI 7 workflows: 6 passed, 1 cancelled
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -54,7 +54,7 @@ gantt
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Merge</sub> | <sub>15:17</sub> | <sub>15:23</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>15:23</sub> | <sub>15:55</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>15:23</sub> | <sub>15:55</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -89,13 +89,14 @@ gantt
 
 </details>
 
-## Running outside a release (1)
+## Running outside a release (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
+| <sub>`LOOK407`</sub> | <sub>Prototype: one 'Where jobs run' tab (places in order, money per place)</sub> | <sub>16 Dec ~18:15</sub> | <sub>local agent from 16:40: 3 tabs, Mode and repo setting out, walk ~90 min</sub> |
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>16 Dec ~18:00</sub> | <sub>after v0.1.104 install ~15:50 + Windows runner, then CI runs + fix loops ~2 h</sub> |
 
 </details>
@@ -111,14 +112,13 @@ gantt
 
 </details>
 
-## To do (2)
+## To do (1)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`LOOK407`</sub> | <sub>Prototype: one 'Where jobs run' tab (places in order, money per place)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS124`</sub> | <sub>Doctor's Actions-permission fix leads to the right GitHub page</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
