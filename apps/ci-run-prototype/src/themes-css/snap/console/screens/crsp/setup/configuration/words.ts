@@ -13,4 +13,8 @@ export const POOL_WORDS = {
   tabOffWhy: (place: string) => `Turn on ${place} in Where jobs run to set it up.`,
   // LOOK408 (D746): the AWS tab is open while an account is connected, even with AWS off as a place.
   tabAwsOffWhy: 'Connect an AWS account, or turn on AWS in Where jobs run, to set it up.',
+  // LOOK416 (D772, D775, D782, D791)
+  renameItem: 'Rename the pool',
+  automatic:
+    'crsp sets the timeout of each job, the order of the queue and the clean-up of each runner by itself, and shows its reason where it matters.',
 } as const;

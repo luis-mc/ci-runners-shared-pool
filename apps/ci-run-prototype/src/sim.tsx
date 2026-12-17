@@ -10,6 +10,12 @@ import { DEMO_T } from './demo';
 /** Named moments of the timeline; `jump(t)` or `?preset=<id>` goes there. Documented for the other pages. */
 export const PRESETS = [
   {
+    id: 'firstrun',
+    label: 'First run',
+    t: 255,
+    note: 'A fresh install (LOOK416): no GitHub App, no machine, every repository off. The checklist leads to a full pool',
+  },
+  {
     id: 'running',
     label: 'Running',
     t: 40,

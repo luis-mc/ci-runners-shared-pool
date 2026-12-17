@@ -35,7 +35,8 @@ import { Ask } from '../common';
 import { AddMachineWizard } from '../machines/AddMachine';
 import { ReadyDoor, needsEngine } from '../dependencies/ReadyDoor';
 import { TurnOnPoolWizard } from '../repositories/TurnOnPool';
-import { PoolNameWizard } from './PoolName';
+import { FirstRunConsents, ThisPcLine } from './FirstRunConsents';
+import { FIRST_RUN_WORDS as FR } from './firstRunWords';
 import { POOL_PATH, REPOSITORIES_PATH } from '../crsp/common/paths';
 
 type SetupState = Schemas['SetupState'];
@@ -89,7 +90,7 @@ async function withPoolOn(
 
 /** The first-run steps, as the page lists them. */
 export type FirstRunStep = {
-  id: 'connect' | 'name' | 'machine' | 'repo';
+  id: 'connect' | 'pc' | 'machine' | 'repo';
   title: string;
   done: boolean;
 };
@@ -97,7 +98,7 @@ export type FirstRunStep = {
 /** About how long each first-run step takes, said in the header line (CRSP497 D). */
 const MINUTES: Record<FirstRunStep['id'], number> = {
   connect: 2,
-  name: 1,
+  pc: 1,
   machine: 5,
   repo: 2,
 };
@@ -117,8 +118,8 @@ export function journeyLine(order: readonly FirstRunStep[]): string {
 
 /** What a finished step left, in one line (CRSP497 D): never "<step> is done". */
 export const DONE_LINE: Record<FirstRunStep['id'], string> = {
-  connect: 'GitHub is connected.',
-  name: 'The pool has its name.',
+  connect: FR.connectDone,
+  pc: 'This PC is in the pool.',
   machine: 'A machine is in the pool.',
   repo: 'The pool is on for a repository.',
 };
@@ -145,9 +146,12 @@ const MAX_KEY_FILE = 16384;
 export function ConnectGithubWizard({
   state,
   onDone,
+  signedIn = false,
 }: {
   state?: SetupState | undefined;
   onDone: () => void;
+  /** The person is signed in already: Done goes on, with no second trip to GitHub (LOOK416). */
+  signedIn?: boolean;
 }) {
   const client = useClient();
   const [params, setParams] = useSearchParams();
@@ -295,10 +299,13 @@ export function ConnectGithubWizard({
         '',
         `${window.location.pathname}?${next.toString()}`,
       );
-      postForm(form.post_url, {
-        manifest: JSON.stringify(form.manifest),
-        state: form.state,
-      });
+      // A same-origin post_url is the review prototype's own page standing for GitHub's: follow it, there is nothing to post.
+      if (form.post_url.startsWith('/')) window.location.assign(form.post_url);
+      else
+        postForm(form.post_url, {
+          manifest: JSON.stringify(form.manifest),
+          state: form.state,
+        });
     } catch (e) {
       setProblem(e instanceof Error ? e.message : 'Could not start.');
       setStep(4);
@@ -528,6 +535,7 @@ export function ConnectGithubWizard({
           <Message tone="done">
             {made ? 'The GitHub App is connected.' : 'The GitHub App is created.'}
           </Message>
+          <Text tone="muted">{FR.connectDone}</Text>
           <Facts
             items={[
               { name: 'App', value: app?.slug ?? 'created' },
@@ -581,10 +589,10 @@ export function ConnectGithubWizard({
       onStartAgain={startAgain}
       onTryAgain={startAgain}
       donePrimary={{
-        label: 'Sign in with GitHub',
+        label: signedIn ? FR.goOn : 'Sign in with GitHub',
         onPress: () => {
           onDone();
-          window.location.assign(signInUrl('/setup?wizard=1'));
+          if (!signedIn) window.location.assign(signInUrl('/setup?wizard=1'));
         },
       }}
     >
@@ -693,27 +701,15 @@ function Checklist({
       </Section>
     );
   const s = setupSteps(state);
-  // The pool takes its name once GitHub is connected and before the first machine: crsp-home is prefilled. A pool
-  // that has a machine already, or a name chosen, has no such step (runners R5.178).
-  const naming = useLoad(
-    () =>
-      signedIn ? unwrap(client.GET('/api/v1/pool/name')) : Promise.resolve(undefined),
-    [signedIn],
-  );
-  const named =
-    s.first_machine === 'done' ||
-    naming.result.state !== 'ready' ||
-    naming.result.data === undefined ||
-    naming.result.data.source !== 'default';
+  // LOOK416 (D791, D802): no "Name the pool" step (the pool is crsp-home; Rename is in the Pool tab). The checklist has four steps:
+  // Connect GitHub, This PC (its consent is asked under Connect GitHub and it joins at once), Add machines, Turn on repositories.
   const order: FirstRunStep[] = [
     { id: 'connect', title: 'Connect GitHub', done: s.connect_github === 'done' },
-    ...(s.connect_github === 'done' && signedIn && !named
-      ? [{ id: 'name' as const, title: 'Name the pool', done: false }]
-      : []),
-    { id: 'machine', title: 'Add the first machine', done: s.first_machine === 'done' },
+    { id: 'pc', title: 'This PC', done: s.connect_github === 'done' },
+    { id: 'machine', title: 'Add machines', done: s.first_machine === 'done' },
     {
       id: 'repo',
-      title: 'Turn on the first repository',
+      title: 'Turn on repositories',
       done: s.first_repository === 'done',
     },
   ];
@@ -725,7 +721,12 @@ function Checklist({
       {order.map((o, i) => (
         <Section key={o.id} title={o.title}>
           {o.id === 'connect' && (i === current || (o.done && !signedIn)) ? (
-            <ConnectGithubWizard state={state} onDone={reload} />
+            <Stack>
+              {o.done ? null : <FirstRunConsents />}
+              <ConnectGithubWizard state={state} onDone={reload} signedIn={signedIn} />
+            </Stack>
+          ) : o.id === 'pc' && o.done ? (
+            <ThisPcLine to={POOL_PATH} />
           ) : o.id === 'machine' && o.done && signedIn ? (
             <FirstMachineDone />
           ) : o.done && i !== current ? (
@@ -735,7 +736,7 @@ function Checklist({
               This waits for {order[i - 1]?.title ?? 'the step before'}.
             </Text>
           ) : o.id === 'connect' ? (
-            <ConnectGithubWizard state={state} onDone={reload} />
+            <ConnectGithubWizard state={state} onDone={reload} signedIn={signedIn} />
           ) : !signedIn ? (
             <Stack>
               <Text>Sign in with GitHub to go on.</Text>
@@ -745,16 +746,14 @@ function Checklist({
                 Sign in with GitHub
               </Button>
             </Stack>
-          ) : o.id === 'name' ? (
-            <PoolNameWizard
-              mode="first"
-              onDone={() => {
-                naming.reload();
-                reload();
-              }}
-            />
           ) : o.id === 'machine' ? (
-            <AddMachineWizard onDone={reload} />
+            <Stack>
+              <Text tone="muted">{FR.machinesLead}</Text>
+              <AddMachineWizard onDone={reload} />
+              <Button onPress={() => void machinesDone(client).then(reload)}>
+                {FR.machinesDone}
+              </Button>
+            </Stack>
           ) : (
             <TurnOnPoolWizard onDone={reload} />
           )}
@@ -872,6 +871,11 @@ export function FirstMachineDone() {
     </Stack>
   );
 }
+
+/** "That is all my computers" (LOOK416): the first-run step Add machines is done with this PC alone. Not in the contract yet. */
+const machinesDone = async (client: ReturnType<typeof useClient>): Promise<void> => {
+  await (client as unknown as { POST: (p: string) => Promise<unknown> }).POST('/api/v1/setup/machines-done');
+};
 
 /** The first-run parameters of /setup: the setup link's code, GitHub's way back (step, app, error) and the wizard link. */
 const FIRST_RUN_PARAMS = ['code', 'step', 'app', 'app_url', 'error', 'wizard'] as const;

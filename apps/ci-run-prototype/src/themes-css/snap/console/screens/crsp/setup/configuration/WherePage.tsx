@@ -1,3 +1,5 @@
+// LOOK416 (owner D773, D774, D783, D788): no 'When jobs leave your machines' minutes (crsp decides the timing), no arrows (cheapest first,
+// by itself), GitHub-hosted is off until turned on.
 // LOOK407 (owner D735 to D745, 16 Dec; study LOOK405 option A): Setup > Pool configuration > Where jobs run. One tab, one rule, one
 // Save. The rule said once: your machines first, for $0; when they cannot take a job, the next place in the list that is on and
 // has money left. Above it, when a job leaves your machines (two triggers, each with its own switch and minutes) and what the
@@ -121,15 +123,6 @@ function WhereForm({
     setDone(false);
     setDraft({ ...draft, ...patch });
   };
-  const move = (id: PlaceId, by: -1 | 1) => {
-    const i = draft.order.indexOf(id);
-    const j = i + by;
-    if (j < 0 || j >= draft.order.length) return;
-    const next = [...draft.order];
-    next.splice(i, 1);
-    next.splice(j, 0, id);
-    set({ order: next });
-  };
   const save = useCommand(async () => {
     const label = draft.other.label.trim();
     const problems: string[] = [];
@@ -166,7 +159,7 @@ function WhereForm({
 
   const rows: Row[] = [{ kind: 'machines' }, ...draft.order.map((id): Row => ({ kind: 'place', id }))];
   const columns: Column<Row>[] = [
-    { id: 'n', header: '#', cell: (r) => (r.kind === 'machines' ? 1 : draft.order.indexOf(r.id) + 2), line: 1 },
+    { id: 'n', header: W.colOrder, cell: (r) => (r.kind === 'machines' ? 1 : draft.order.indexOf(r.id) + 2), line: 1 },
     {
       id: 'place',
       header: W.colPlace,
@@ -213,32 +206,6 @@ function WhereForm({
         );
       },
     },
-    {
-      id: 'move',
-      header: W.colMove,
-      line: 3,
-      cell: (r) =>
-        r.kind === 'machines' ? (
-          <Text tone="muted">{W.alwaysFirst}</Text>
-        ) : (
-          <Cluster>
-              <Button
-                title={W.moveUp(PLACE_NAME[r.id])}
-                disabled={Boolean(blocked) || draft.order.indexOf(r.id) === 0}
-                onPress={() => move(r.id, -1)}
-              >
-                ↑
-              </Button>
-              <Button
-                title={W.moveDown(PLACE_NAME[r.id])}
-                disabled={Boolean(blocked) || draft.order.indexOf(r.id) === draft.order.length - 1}
-                onPress={() => move(r.id, 1)}
-              >
-                ↓
-              </Button>
-          </Cluster>
-        ),
-    },
   ];
   /** The link of a row to its own tab: only a place that is on and saved on opens it (D743). */
   const open = (r: Row) => {
@@ -250,73 +217,13 @@ function WhereForm({
     };
   };
 
-  const t = draft.triggers;
   const d = PLACES_DEFAULTS;
-  const noMachineSame = same(t.no_machine, d.noMachine);
-  const waitedSame = same(t.waited, d.waited);
   const o = draft.other;
   return (
     <Stack>
       <Text tone="muted">{W.lead}</Text>
-      <Pane title={W.leaveTitle}>
+      <Pane title={W.missingTitle}>
         <SettingRows>
-          <SettingRow
-            name={W.noMachineCheck}
-            defaultText={W.noMachineDefault}
-            same={noMachineSame}
-            locked={blocked}
-            onUseDefault={() => set({ triggers: { ...t, no_machine: { ...d.noMachine } } })}
-            control={
-              <Stack>
-                <CheckRow
-                  label={W.noMachineCheck}
-                  checked={t.no_machine.on}
-                  changed={t.no_machine.on !== start.triggers.no_machine.on}
-                  disabledReason={blocked}
-                  onChange={(on) => set({ triggers: { ...t, no_machine: { ...t.no_machine, on } } })}
-                />
-                <NumberField
-                  label={W.noMachineMinutes}
-                  value={t.no_machine.minutes}
-                  unit="min"
-                  min={1}
-                  max={240}
-                  disabled={!t.no_machine.on || Boolean(blocked)}
-                  changed={t.no_machine.minutes !== start.triggers.no_machine.minutes}
-                  onChange={(minutes) => set({ triggers: { ...t, no_machine: { ...t.no_machine, minutes } } })}
-                />
-              </Stack>
-            }
-          />
-          <SettingRow
-            name={W.waitedCheck}
-            defaultText={W.waitedDefault}
-            same={waitedSame}
-            locked={blocked}
-            onUseDefault={() => set({ triggers: { ...t, waited: { ...d.waited } } })}
-            control={
-              <Stack>
-                <CheckRow
-                  label={W.waitedCheck}
-                  checked={t.waited.on}
-                  changed={t.waited.on !== start.triggers.waited.on}
-                  disabledReason={blocked}
-                  onChange={(on) => set({ triggers: { ...t, waited: { ...t.waited, on } } })}
-                />
-                <NumberField
-                  label={W.waitedMinutes}
-                  help={W.waitedHelp}
-                  value={t.waited.minutes}
-                  unit="min"
-                  min={1}
-                  max={240}
-                  disabled={!t.waited.on || Boolean(blocked)}
-                  changed={t.waited.minutes !== start.triggers.waited.minutes}
-                  onChange={(minutes) => set({ triggers: { ...t, waited: { ...t.waited, minutes } } })}
-                />
-              </Stack>
-            }
-          />
           <SettingRow
             name={W.missingLabel}
             defaultText={W.missingDefault}
@@ -342,6 +249,7 @@ function WhereForm({
       <Pane title={W.placesTitle} count={rows.length}>
         <Stack>
           <Text tone="muted">{W.placesLead}</Text>
+          {!draft.enabled.hosted ? <Text tone="muted">{W.hostedOff}</Text> : null}
           <Table
             caption={W.placesCaption}
             columns={columns}

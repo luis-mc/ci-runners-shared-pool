@@ -1,6 +1,7 @@
 // LOOK240: a copy of main's e2e/tests/web-console/fixtures.ts (the console's mocked controller API). The Playwright
 // route install is replaced by an in-browser shim (`install()` patches fetch and EventSource), so the Themes as CSS
 // section shows the console on the same demo data with no backend. The data and the handlers are main's.
+import { setupAnswer } from './proto/firstrun';
 import { registryApi } from './registry-fixtures';
 
 /** LOOK88: the layout the guards start with (E2E_LAYOUT) and the look name a saved record of that layout holds. */
@@ -651,16 +652,8 @@ function signedInBase(user: unknown): Mock {
         running_jobs: [],
         drain_timeout_minutes: 60,
       })
-      .on('GET', '/api/v1/setup', {
-        has_app: true,
-        has_owner: true,
-        setup_link_redeemed: true,
-        steps: {
-          connect_github: 'done',
-          first_machine: 'done',
-          first_repository: 'done',
-        },
-      })
+      // LOOK416: a fresh install (the First run moment) answers by what this tab has done; every other world has all three done.
+      .on('GET', '/api/v1/setup', () => setupAnswer())
       // CRSP636: the audit log page (LOOK131) is a list of sentences, so a screen that opens it has one change to show.
       .on('GET', '/api/v1/audit', {
         items: [

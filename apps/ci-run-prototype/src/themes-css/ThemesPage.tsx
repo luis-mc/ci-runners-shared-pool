@@ -5,6 +5,7 @@
 import { useSyncExternalStore, type ReactNode } from 'react';
 import { Button, SelectField, Tabs } from '@snap/ui';
 import { PRESETS, useSim } from '../sim';
+import { firstRunOn, restartFirstRun, setFirstRun } from './demo/proto/world';
 import {
   DEFAULT_SCHEME,
   THEME_LAYOUTS,
@@ -40,6 +41,13 @@ export function installRealPaths(): void {
     here.searchParams.delete('page');
     window.history.replaceState(window.history.state, '', here);
   }
+  // LOOK416 (F1): a fresh install opens on its checklist, not on the overview of a pool that is not there yet.
+  if (here.searchParams.get('preset') === 'firstrun' && here.pathname === '/' && firstRunOn()) {
+    const to = new URL('/setup', here.origin);
+    here.searchParams.forEach((v, k) => to.searchParams.set(k, v));
+    to.searchParams.set('wizard', '1');
+    window.history.replaceState(window.history.state, '', to);
+  }
   const carry = (url: string | URL | null | undefined): string | URL | null | undefined => {
     if (url === null || url === undefined) return url;
     const u = new URL(String(url), window.location.href);
@@ -68,7 +76,10 @@ const SECTIONS = [
 /** The clock of the simulated pool, in the Review chrome: it is not part of the product screen. */
 function SimBar() {
   const { t, paused, setPaused, restart, jump } = useSim();
-  const here = [...PRESETS].reverse().find((p) => t >= p.t - 12 && t <= p.t + 40);
+  const first = firstRunOn();
+  const here = first
+    ? PRESETS.find((p) => p.id === 'firstrun')
+    : [...PRESETS].reverse().find((p) => p.id !== 'firstrun' && t >= p.t - 12 && t <= p.t + 40);
   return (
     <div className="tc-sim" data-tc-sim>
       <Button kind="default" onPress={() => setPaused(!paused)}>
@@ -90,6 +101,26 @@ function SimBar() {
         onChange={(v) => {
           const p = PRESETS.find((x) => x.id === v);
           if (!p) return;
+          // LOOK416: First run starts a fresh install in this tab; any other moment is the full demo pool, so a first run in
+          // progress is put away. Both reload, because the pool's machines are read once at load.
+          if (p.id === 'firstrun' || firstRunOn()) {
+            const to = new URL(window.location.href);
+            to.searchParams.set('preset', p.id);
+            const prob = (p as { problem?: string }).problem;
+            if (prob) to.searchParams.set('problem', prob);
+            else to.searchParams.delete('problem');
+            to.searchParams.delete('t');
+            if (p.id === 'firstrun') {
+              restartFirstRun();
+              to.pathname = '/setup';
+              to.searchParams.set('wizard', '1');
+            } else {
+              setFirstRun({ done: true });
+              to.pathname = '/';
+            }
+            window.location.assign(to);
+            return;
+          }
           const u = new URL(window.location.href);
           u.searchParams.set('preset', p.id);
           const problem = (p as { problem?: string }).problem;

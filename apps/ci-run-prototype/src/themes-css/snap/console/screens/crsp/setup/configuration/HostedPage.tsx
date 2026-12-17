@@ -27,8 +27,8 @@ import { WHERE_PATH } from '../../common/paths';
 import { PLACE_NAME, SYSTEMS, SYSTEM_NAME, money, placeOf, placesGet, placesPut, type PlaceSystem, type PlacesAnswer } from './placesApi';
 import { HOSTED_WORDS as W, WHERE_WORDS } from './whereWords';
 
-/** What a new GitHub-hosted place starts with. */
-const DEFAULT_LIMIT = 20;
+/** What a new GitHub-hosted place starts with (LOOK416, D788: off, and no $20 limit chosen for you). */
+const DEFAULT_LIMIT = 0;
 const DEFAULT_SYSTEMS: readonly PlaceSystem[] = ['linux', 'windows'];
 const LABEL_OS: Record<PlaceSystem, string> = { linux: 'ubuntu', windows: 'windows', macos: 'macos' };
 
@@ -92,7 +92,7 @@ function HostedForm({ saved, reload }: { saved: PlacesAnswer; reload: () => void
           <SettingRows>
             <SettingRow
               name={WHERE_WORDS.limitLabel}
-              defaultText={money(DEFAULT_LIMIT)}
+              defaultText={W.limitDefault}
               same={draft.limit === DEFAULT_LIMIT}
               locked={blocked}
               onUseDefault={() => set({ limit: DEFAULT_LIMIT })}
@@ -111,6 +111,7 @@ function HostedForm({ saved, reload }: { saved: PlacesAnswer; reload: () => void
               }
             />
           </SettingRows>
+          {draft.limit === 0 ? <Message tone="note">{W.limitNeeded}</Message> : null}
           <Text tone="muted">{W.rates}</Text>
         </Stack>
       </Pane>

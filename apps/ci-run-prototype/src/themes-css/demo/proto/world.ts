@@ -2,7 +2,8 @@
 // `data.ts`). LOOK368 had a second, small pool behind `?world=res23`, kept in the tab; it showed two machines on the
 // Machines list while the machine pages and other pages knew five, so it is gone. What stays here is what the Review's
 // Apply keeps for this tab (persistent runners added, repositories turned on, the settings written).
-import { MACHINES } from '../../../fleet';
+import { MACHINES, type MachineDef } from '../../../fleet';
+import { THIS_PC, addThisPcDemo } from './added';
 
 /** A kept Windows runner added by the Review's Apply (D90), kept for this tab. */
 const ADDED = 'crsp-proto-kept-added';
@@ -58,6 +59,14 @@ export function turnedOn(id: number): boolean {
     return false;
   }
 }
+/** Any repository was turned on in this tab. */
+export function anyTurnedOn(): boolean {
+  try {
+    return (JSON.parse(window.sessionStorage.getItem(ON) ?? '[]') as number[]).length > 0;
+  } catch {
+    return false;
+  }
+}
 export function turnOn(id: number): void {
   try {
     const now = JSON.parse(window.sessionStorage.getItem(ON) ?? '[]') as number[];
@@ -105,5 +114,92 @@ export function savePolicy(id: number, patch: Record<string, unknown>): void {
     window.sessionStorage.setItem(POLICY, JSON.stringify(all));
   } catch {
     // A tab without storage keeps nothing; the page reads the sample values.
+  }
+}
+
+/**
+ * LOOK416 (F1, D802): the First run moment. A fresh install has no GitHub App, no machine in the pool and every repository off.
+ * The store is kept in this tab (sessionStorage); `?preset=firstrun` starts it once, a reload goes on where it was, and the Review's
+ * moment select starts it again (`restartFirstRun`). While it runs the fleet array holds no machine; the controller's PC joins
+ * when GitHub is connected and the first consent is on, and the other fleet machines come back when the pool is on for a repository,
+ * so the run ends on the full demo pool.
+ */
+const FIRST = 'crsp-proto-firstrun';
+export interface FirstRunState {
+  /** The App is made (the demo does it when the form goes to GitHub). */
+  github: boolean;
+  /** Consent 1 (D802): this PC joins the pool at first run. On by default. */
+  usePc: boolean;
+  /** Consent 2 (F5): crsp looks for other computers on the network. On by default. */
+  scan: boolean;
+  /** The person said "that is all my computers" in Add machines. */
+  skippedMachines: boolean;
+  /** The first repository is on: the rest of the demo pool is there (the run ends on a full pool). */
+  done: boolean;
+}
+const FRESH: FirstRunState = { github: false, usePc: true, scan: true, skippedMachines: false, done: false };
+
+export function firstRun(): FirstRunState | undefined {
+  try {
+    let raw = window.sessionStorage.getItem(FIRST);
+    // `?preset=firstrun` starts a fresh install once in this tab; a reload goes on where it was.
+    if (!raw && new URL(window.location.href).searchParams.get('preset') === 'firstrun') {
+      restartFirstRun();
+      raw = window.sessionStorage.getItem(FIRST);
+    }
+    return raw ? ({ ...FRESH, ...(JSON.parse(raw) as Partial<FirstRunState>) }) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+/** True while a fresh install is being set up. */
+export const firstRunOn = (): boolean => firstRun() !== undefined && firstRun()?.done !== true;
+export function setFirstRun(patch: Partial<FirstRunState>): FirstRunState | undefined {
+  const now = firstRun();
+  if (!now) return undefined;
+  const next = { ...now, ...patch };
+  try {
+    window.sessionStorage.setItem(FIRST, JSON.stringify(next));
+  } catch {
+    // A tab without storage keeps nothing.
+  }
+  return next;
+}
+/** Clears everything this tab kept of the demo world, then starts a fresh install. */
+export function restartFirstRun(): void {
+  try {
+    for (const k of Object.keys(window.sessionStorage))
+      if (k.startsWith('crsp-proto-')) window.sessionStorage.removeItem(k);
+    window.sessionStorage.setItem(FIRST, JSON.stringify(FRESH));
+    window.sessionStorage.setItem('crsp-proto-scan', 'on');
+  } catch {
+    // A tab without storage keeps nothing.
+  }
+}
+
+/** The machines of the full demo pool, kept while the first run empties the fleet. */
+const stash: MachineDef[] = [...MACHINES];
+const fleet = (): MachineDef[] => MACHINES as MachineDef[];
+
+/** The controller's own PC is in the pool: the same call as Add a machine's "this PC" row (LOOK417, D802). */
+export function thisPcJoin(): void {
+  if (fleet().some((m) => m.name === THIS_PC.name)) return;
+  addThisPcDemo();
+}
+/** The first repository is on: the rest of the demo pool is there (the run ends on a full pool). */
+export function restorePool(): void {
+  setFirstRun({ done: true });
+  for (const m of stash) if (!fleet().some((x) => x.id === m.id)) fleet().push(m);
+}
+
+/** Called once the whole demo is loaded (the modules read the full fleet while they load): a fresh install has no machine in the pool yet. */
+export function applyFirstRunFleet(): void {
+  try {
+    if (firstRun() && !firstRun()?.done) {
+      fleet().length = 0;
+      if (firstRun()?.github && firstRun()?.usePc) thisPcJoin();
+    }
+  } catch {
+    // Without storage the demo stays the full pool.
   }
 }

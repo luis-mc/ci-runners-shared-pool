@@ -3,44 +3,21 @@
 // Retention, Scans and Settings and the builds' Builds, Profiles and Caches are its tabs, each its own address
 // (`?tab=`). The old Image registry screen is folded in: its addresses open the matching tab (routes.tsx). The page
 // passes data; the shared parts draw it.
-import { ActionBar, Button, Message, Tabs, Text } from '@snap/ui';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { ActionBar, Button, Message } from '@snap/ui';
+import { useNavigate } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useLoad } from '../../api/hooks';
 import { useSession } from '../../auth/session';
 import { useVersion } from '../../live/LiveProvider';
 import { registryNext } from '../registry/words';
-import { IMAGE_TABS, IMAGE_TAB_LABEL, type ImageTab } from './imagesWords';
 import { imageTitle } from './labels';
 import { useRebuilds } from './rebuild';
-import { BuildsTab } from './tabs/BuildsTab';
-import { CachesTab } from './tabs/CachesTab';
 import { ImagesTab } from './tabs/ImagesTab';
-import { MirrorTab } from './tabs/MirrorTab';
-import { ProfilesTab } from './tabs/ProfilesTab';
-import { RetentionTab } from './tabs/RetentionTab';
-import { ScansTab } from './tabs/ScansTab';
-import { SettingsTab } from './tabs/SettingsTab';
 
 type Image = Schemas['Image'];
 
-/** The tab in the address; an unknown or missing one is the first tab. */
-function useTab(): [ImageTab, (id: string) => void] {
-  const [q, setQ] = useSearchParams();
-  const asked = q.get('tab');
-  const tab = IMAGE_TABS.find((x) => x === asked) ?? 'images';
-  return [tab, (id) => setQ(id === 'images' ? {} : { tab: id }, { replace: true })];
-}
-
-/** The tabs whose own form has the screen's one action bar (UX-71): the next step is a message button there. */
-const OWN_BAR: ReadonlySet<ImageTab> = new Set(['profiles', 'mirror', 'retention']);
-
-/** Up to date: built and not waiting for a rebuild (the word of `imageState`). */
-const upToDate = (i: Image): boolean => i.state === 'ready' && !i.needs_rebuild;
-
 export function ImagesPage() {
   const client = useClient();
-  const [tab, setTab] = useTab();
   const imagesV = useVersion('images');
   const machinesV = useVersion('machines');
   const registryV = useVersion('registry');
@@ -66,7 +43,6 @@ export function ImagesPage() {
   );
   const nameOf = (id: string) => names.get(id) ?? id;
   const failed = images.filter((i) => i.state === 'failed');
-  const ok = images.filter(upToDate).length;
   const next =
     overview.result.state === 'ready'
       ? registryNext(overview.result.data.recommendations)
@@ -75,35 +51,15 @@ export function ImagesPage() {
     machines.reload();
     overview.reload();
   };
-  // LOOK329, LOOK327: the page draws its body; the frame of the tabs gives the title. No live line: Setup says what is
-  // set up (how many images are up to date), not what builds now.
+  // LOOK416 (D784): one page, one table. The sub-tabs (Builds, Profiles, Caches, Mirror, Retention, Scans, Settings) are gone;
+  // their facts are row details, Clean up and Wipe are in the row menus, and the count in the line is the table's own.
   return (
     <>
-      {machines.result.state === 'ready' ? (
-        <Text tone="muted">
-          {`${ok} of ${images.length} images up to date${failed.length > 0 ? `, ${failed.length} failed` : ''}.`}
-        </Text>
-      ) : null}
       {failed.length > 0 ? (
         <FailedImages images={failed} nameOf={nameOf} onChanged={reload} />
       ) : null}
-      {next ? <NextStep next={next} bar={!OWN_BAR.has(tab)} /> : null}
-      <Tabs
-        label="Images tabs"
-        tabs={IMAGE_TABS.map((id) => ({ id, label: IMAGE_TAB_LABEL[id] }))}
-        current={tab}
-        onChange={setTab}
-      />
-      {tab === 'images' ? <ImagesTab /> : null}
-      {tab === 'builds' ? (
-        <BuildsTab images={images} nameOf={nameOf} onChanged={reload} />
-      ) : null}
-      {tab === 'profiles' ? <ProfilesTab /> : null}
-      {tab === 'caches' ? <CachesTab nameOf={nameOf} /> : null}
-      {tab === 'mirror' ? <MirrorTab /> : null}
-      {tab === 'retention' ? <RetentionTab /> : null}
-      {tab === 'scans' ? <ScansTab /> : null}
-      {tab === 'settings' ? <SettingsTab /> : null}
+      {next ? <NextStep next={next} bar /> : null}
+      <ImagesTab />
     </>
   );
 }

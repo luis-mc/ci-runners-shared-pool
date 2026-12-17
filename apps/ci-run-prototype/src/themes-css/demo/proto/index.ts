@@ -11,6 +11,8 @@ import { installRunnerFit } from './runnerFit';
 import { installRunnerModel } from './runnerModel';
 import { installAws } from './aws';
 import { installPlaces } from './places';
+import { installFirstRun } from './firstrun';
+import { applyFirstRunFleet } from './world';
 import { installScan } from './scan';
 import { installJoin } from './join';
 import { installUptime } from './uptime';
@@ -32,6 +34,7 @@ export function installProtoApi(mock: Mock): void {
   installRunnerModel(mock);
   installAws(mock);
   installPlaces(mock);
+  installFirstRun(mock);
   installScan(mock);
   installJoin(mock);
   installRunnerPlans(mock);
@@ -41,6 +44,8 @@ export function installProtoApi(mock: Mock): void {
   installProfiles(mock);
   // LOOK388: last, so `/api/v1/jobs/stats` is not read as the job "stats" of `/api/v1/jobs/:id` (the last handler added wins).
   installAnalytics(mock);
+  // LOOK416: after every module read the full fleet, a fresh install (First run) empties it.
+  applyFirstRunFleet();
   mock.protoMode = false;
   startEvents(mock);
   const w = window as unknown as { __demo?: Record<string, unknown> };

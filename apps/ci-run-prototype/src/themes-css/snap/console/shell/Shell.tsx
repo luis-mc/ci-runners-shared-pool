@@ -388,6 +388,8 @@ function TopLive() {
 export function AppShell({ children }: { children?: ReactNode }) {
   // The window comes from the chosen layout (CRSP467); Terminal until another is chosen.
   const { Frame, numberKeys } = useLayout();
+  // LOOK416 (F17): a phone has no keys, so the key-hint bar is not drawn below 601 px (a touch screen already hides it by its media query).
+  const phone = useNarrow();
   // The doctor runs by itself when runners that were ready are not (CRSP665); the header no longer says it.
   useAutoDoctor(usePoolReady());
   // LOOK316: the Pool filters are kept while the person is in Pool; any other page clears them.
@@ -612,7 +614,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
           banner={<BannerSlot>{banners.length ? banners : undefined}</BannerSlot>}
           attention={attentionOf(machineItems, queued ?? [])}
           strip={<ActivityStrip jobs={jobs} />}
-          hints={<KeyHints items={KEY_HINTS} />}
+          hints={phone ? undefined : <KeyHints items={KEY_HINTS} />}
           areas={areas}
           asOf={<DataAsOf />}
           // CRSP759: no command line under the menu, as in the review build (LOOK222, D363); Ctrl+K opens Commands.

@@ -1,0 +1,194 @@
+// LOOK416 (owner D772 to D775, D782 to D784, D788 to D791, D802; findings F1, F2, F5, F11, F17 of LOOK414): the First run moment and the pool settings.
+// First run: a fresh install opens on a four-step checklist (Connect GitHub, This PC, Add machines, Turn on repositories), two consents
+// (this PC, scan the network) both on, no "Name the pool" step, the GitHub trip walked by clicks, this PC in the pool after it, the end
+// on a full pool. Pool settings: Pool (name read-only, no timeout, queue order or clean-up), Where jobs run (no minutes, no arrows,
+// GitHub-hosted off), GitHub-hosted (no $20, published prices), Images (no sub-tabs, one count). 393 px: no key-hint bar, the live mark
+// is not over the logo. Every page at 1300 and 393 px, no overflow. Every page is reached by clicks (First run by its moment).
+import { chromium } from './node_modules/.pnpm/playwright@1.65.1/node_modules/playwright/index.mjs';
+const b = await chromium.launch();
+const dog = setTimeout(() => { process.stderr.write('WATCHDOG\n'); process.exit(3); }, 420000);
+let fails = 0;
+const ok = (c, m) => { if (!c) fails++; console.log(c ? 'PASS' : 'FAIL', m); };
+const BASE = 'http://127.0.0.1:5291';
+const HOME = BASE + '/?scheme=tokyo-night&crt=off';
+const FIRST = BASE + '/?preset=firstrun&scheme=tokyo-night&crt=off';
+const W = (p, n = 900) => p.waitForTimeout(n);
+const open = async (url, width) => {
+  const p = await b.newPage({ viewport: { width, height: width > 500 ? 1100 : 900 } });
+  p.on('pageerror', (e) => { fails++; console.log('ERR', e.message); });
+  await p.goto(url, { waitUntil: 'networkidle' }); await W(p, 1200);
+  return p;
+};
+const main = async (p) => (await p.evaluate(() => (document.querySelector('main') ?? document.body).innerText)).replace(/\s+/g, ' ');
+const noOverflow = (p) => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
+let clicks = 0;
+const click = async (p, loc, n = 1100) => { await loc.click(); clicks++; await W(p, n); };
+
+for (const width of [1300, 393]) {
+  console.log('--- first run at', width);
+  const p = await open(FIRST, width);
+  clicks = 0;
+  const t0 = Date.now();
+  ok(/\/setup/.test(p.url()), 'F1: the First run moment opens on the checklist: ' + p.url().split('5291').pop().split('?')[0]);
+  let t = await main(p);
+  const titles = await p.evaluate(() => [...document.querySelectorAll('main h2, main legend, main h3')].map((h) => h.textContent.trim()));
+  const order = ['Connect GitHub', 'This PC', 'Add machines', 'Turn on repositories'];
+  ok(order.every((s, i) => t.indexOf(s) > -1 && (i === 0 || t.indexOf(s) > t.indexOf(order[i - 1]))), 'F1: the four steps in order: ' + order.join(', '));
+  ok(/Step 1 of 4/.test(t), 'F1: the journey line says Step 1 of 4');
+  ok(!/Name the pool/.test(t), 'D791: no "Name the pool" step');
+  const switches = p.getByRole('switch');
+  ok(await switches.count() === 2, 'D802/F5: two consents, no more: ' + await switches.count());
+  const on = await switches.evaluateAll((els) => els.map((e) => e.getAttribute('aria-checked') ?? String(e.checked)));
+  ok(on.every((v) => v === 'true'), 'D802: both consents are on by default: ' + on.join(','));
+  ok(/Use this PC for CI too/.test(t) && /Look for other computers on my network/.test(t), 'D802/F5: the two consents are named');
+  ok(await noOverflow(p), `first run: no overflow at ${width}`);
+  await p.screenshot({ path: `look416-firstrun-${width}.png`, fullPage: true });
+  // the GitHub trip, by clicks
+  await click(p, p.getByRole('button', { name: 'Next', exact: true }));
+  t = await main(p);
+  ok(/Review/.test(t) && /crsp-home/.test(t), 'F1: Connect GitHub reaches its Review step');
+  await click(p, p.getByRole('button', { name: 'Create the App', exact: true }), 2500);
+  t = await main(p);
+  ok(/GitHub is connected\. Pick the repositories crsp may see on GitHub.s page\. All is fine/.test(t), 'F1/F18: the App is made; the line says to pick repositories on GitHub\'s page, all is fine');
+  ok(await p.getByRole('button', { name: 'Go on', exact: true }).count() === 0 && !/Sign in with GitHub/.test(t), 'F1: no second sign-in trip: the session is signed in');
+  ok(/This PC, Mini-PC \(this PC\), is in the pool/.test(t), 'F2: after Connect GitHub this PC is in the pool: ' + (t.match(/This PC, [^.]*\./) ?? [''])[0]);
+  ok(/Step 3 of 4/.test(t), 'F1: the journey is at step 3, Add machines');
+  ok(/That is all my computers/.test(t), 'F1: Add machines can be finished with this PC alone');
+  await p.screenshot({ path: `look416-added-${width}.png`, fullPage: true });
+  await click(p, p.getByRole('button', { name: 'That is all my computers', exact: true }), 1800);
+  t = await main(p);
+  ok(/Step 4 of 4/.test(t) && /Turn on repositories/.test(t), 'F1: the journey is at step 4, Turn on repositories');
+  console.log('  first run so far: ' + clicks + ' clicks, ' + Math.round((Date.now() - t0) / 1000) + ' s of walking');
+  ok(await noOverflow(p), `first run, step 4: no overflow at ${width}`);
+  await p.screenshot({ path: `look416-turnon-${width}.png`, fullPage: true });
+  if (width === 1300) {
+    // the end: tick all, Turn on, then the overview of a full pool
+    await click(p, p.getByRole('button', { name: /^Select all/ }), 500);
+    await click(p, p.getByRole('button', { name: 'Next', exact: true }), 1800);
+    await click(p, p.getByRole('button', { name: /^Turn on \d+ repositor/ }), 1000);
+    await p.getByRole('button', { name: 'Open the overview', exact: true }).waitFor({ timeout: 120000 }).catch((e) => console.log('  WAITERR', String(e).slice(0, 200)));
+    t = await main(p);
+    ok(/All 4 steps are done|Your pool is ready/.test(t) || /Step 4 of 4/.test(t) === false, 'F1: after Turn on the checklist is done');
+    const over = p.getByRole('button', { name: 'Open the overview', exact: true });
+    ok(await over.count() === 1, 'F1: the end offers "Open the overview"');
+    await click(p, over, 2000);
+    const home = await main(p);
+    const machines = await p.evaluate(async () => (await (await fetch('/api/v1/machines')).json()).items.length);
+    ok(machines >= 5, 'F1: the run ends on the full pool: ' + machines + ' machines');
+    ok(!/Set up the pool/.test(home), 'F1: the overview opens, not the checklist');
+    console.log('  first run, to a full pool: ' + clicks + ' clicks, ' + Math.round((Date.now() - t0) / 1000) + ' s of walking (no GitHub or machine trips counted)');
+  }
+  await p.close();
+}
+
+console.log('--- the demo world is still there as another moment');
+{
+  const p = await open(HOME, 1300);
+  const t = await main(p);
+  ok(!/Set up the pool/.test(t) && await p.getByRole('link', { name: /^Setup/ }).count() >= 1, 'the plain address is the full demo world, not the first run');
+  const opts = await p.getByLabel('Moment').locator('option').allInnerTexts();
+  ok(opts.includes('First run') && opts.includes('Running') && opts.indexOf('First run') === 1, 'the moment list has First run and the full-world moments: ' + opts.slice(0, 4).join(', '));
+  await p.close();
+}
+
+for (const width of [1300, 393]) {
+  console.log('--- pool settings at', width);
+  const p = await open(HOME, width);
+  // reached by clicks at the wide size (the narrow header folds the menu), then made narrow
+  await p.setViewportSize({ width: 1300, height: 1100 }); await W(p, 400);
+  await p.getByRole('link', { name: /^Setup/ }).first().click(); await W(p, 900);
+  await p.getByRole('tab', { name: 'Pool', exact: true }).first().click(); await W(p, 1200);
+  if (width !== 1300) { await p.setViewportSize({ width, height: 900 }); await W(p, 700); }
+  let t = await main(p);
+  ok(/crsp-home/.test(t), 'D791: the pool name is shown');
+  ok(await p.locator('main input[type=text], main input:not([type])').count() === 0, 'D791: the pool name is not a field');
+  ok(await p.getByRole('button', { name: /^Rename/ }).count() === 1, 'D791: Rename is a menu button');
+  ok(!/Job timeout|Queue order|Time to finish|Savings|Recycle|clean after|Clean after|Pre-started/i.test(t), 'D772/D775/D782: no Job timeout, Queue order or clean-up fields');
+  ok(await p.locator('main input[type=number], main [role=spinbutton], main select').count() === 0, 'D772/D775/D782: nothing to fill in on the Pool tab (no number field, no choice list)');
+  ok(/Public repositories/.test(t), 'the Public repositories switch stays');
+  ok(await p.getByRole('button', { name: /^(Save|Cancel)$/ }).count() === 0, 'Pool: no Save bar');
+  ok(await noOverflow(p), `Pool: no overflow at ${width}`);
+  await p.screenshot({ path: `look416-pool-${width}.png`, fullPage: true });
+  await p.getByRole('button', { name: /^Rename/ }).click(); await W(p, 600);
+  if (await p.getByRole('button', { name: 'Rename the pool', exact: true }).count() === 0) console.log('  DEBUG buttons:', (await p.getByRole('button').allInnerTexts()).join(' | '), p.url());
+  await p.getByRole('button', { name: 'Rename the pool', exact: true }).click(); await W(p, 1200);
+  ok(/\/pool\/configuration\/github\/rename/.test(p.url()), 'D791: Rename the pool opens the rename page: ' + p.url().split('5291').pop().split('?')[0]);
+  await p.goBack(); await W(p, 1200);
+  // Where jobs run
+  await p.getByRole('tab', { name: 'Where jobs run', exact: true }).first().click(); await W(p, 1200);
+  t = await main(p);
+  ok(!/When jobs leave your machines|Minutes with no machine|Minutes waited|has been up|Send a job on when/.test(t), 'D773: no "when jobs leave" switches or minutes');
+  ok(await p.locator('main input[type=number]').count() === 0 && await p.locator('main [role=spinbutton]').count() === 0, 'D773: no minutes field');
+  ok(await p.getByRole('button', { name: /^Move / }).count() === 0 && !/Move up|Move down/.test(t) && !/[↑↓]/.test(t), 'D774: no up or down arrows');
+  ok(/cheapest/i.test(t), 'D774: the order is said to be cheapest first, by crsp');
+  const hostedRow = await p.getByRole('row').filter({ hasText: 'GitHub-hosted runners' }).first().innerText();
+  ok(/Off/.test(hostedRow) && !/\$\d/.test(hostedRow.replace(/\$0/g, '')), 'D788: GitHub-hosted is off with no money: ' + hostedRow.replace(/\s+/g, ' '));
+  ok(await p.getByRole('switch', { name: 'GitHub-hosted runners' }).count() === 1 && !(await p.getByRole('switch', { name: 'GitHub-hosted runners' }).isChecked()), 'D788: its switch is off');
+  ok(!/\$15\.30|\$20/.test(t), 'D788: no $15.30 and no $20');
+  ok(await noOverflow(p), `Where jobs run: no overflow at ${width}`);
+  await p.screenshot({ path: `look416-where-${width}.png`, fullPage: true });
+  // the GitHub-hosted tab is shut while it is off
+  const hostedTab = p.getByRole('tab', { name: /^GitHub-hosted runners/ }).first();
+  ok(await hostedTab.isDisabled().catch(() => true) || (await hostedTab.getAttribute('aria-disabled')) === 'true', 'D788: the GitHub-hosted tab is shut while the place is off');
+  // turn it on, save, open its tab
+  if (width === 1300) {
+    await p.getByRole('switch', { name: 'GitHub-hosted runners' }).click(); await W(p, 500);
+    await p.getByRole('button', { name: 'Save', exact: true }).click(); await W(p, 1400);
+    await p.getByRole('tab', { name: 'GitHub-hosted runners', exact: true }).first().click(); await W(p, 1800);
+    t = await main(p);
+    if (!/published prices/.test(t)) console.log('  DEBUG', p.url(), t.slice(0, 600));
+    ok(!/\$20|Savings rates/.test(t), 'D788/D790: no $20 default, no "Savings rates"');
+    ok(/None set/.test(t) || /No money limit is set/.test(t), 'D788: the money limit is not chosen for you');
+    ok(/published prices/.test(t), "D790: prices are GitHub's published prices");
+    ok(/Linux/.test(t) && /Windows/.test(t) && /macOS/.test(t), 'D789: the per-system ticks stay (Linux, Windows, macOS)');
+    ok(await p.getByRole('checkbox').count() >= 3, 'D789: the ticks are check boxes');
+    await p.screenshot({ path: 'look416-hosted-1300.png', fullPage: true });
+  } else {
+    ok(await noOverflow(p), 'Where jobs run (after): no overflow');
+  }
+  // Images
+  await p.getByRole('tab', { name: 'Images', exact: true }).first().click(); await W(p, 1500);
+  t = await main(p);
+  ok(await p.getByRole('tablist', { name: 'Images tabs' }).count() === 0, 'D784: no sub-tab row on Images');
+  ok(!/\b(Builds|Profiles|Caches|Mirror|Retention|Scans)\b.*\b(Builds|Profiles|Caches|Mirror|Retention|Scans)\b/.test(await p.evaluate(() => [...document.querySelectorAll('[role=tab]')].map((e) => e.textContent).join(' '))), 'D784: Builds, Profiles, Caches, Mirror, Retention, Scans, Settings are not tabs');
+  const m = t.match(/(\d+) of (\d+) images up to date/);
+  const rows = await p.locator('main table tbody tr').count();
+  const paneCount = await p.evaluate(() => { const h = [...document.querySelectorAll('main h2')].find((e) => /Images in the registry/.test(e.textContent)); return Number((h?.parentElement?.textContent.match(/(\d+)\s*$/) ?? h?.textContent.match(/(\d+)/) ?? [])[1] ?? NaN); });
+  ok(m && Number(m[2]) === rows, `D784/F11: the header count (${m?.[0]}) matches the table (${rows} rows)`);
+  ok(Number.isNaN(paneCount) || paneCount === rows, `D784: the pane count (${paneCount}) matches the table (${rows} rows)`);
+  ok(/crsp keeps images and caches in [\d.]+ GB of the controller's disk and removes the least used first/.test(t), 'D784: one line about the automatic share');
+  ok(!/Clean up now|Budget|Retention|Unused for \d+ days/.test(t), 'D784: no budget or retention fields');
+  ok(await p.getByRole('button', { name: /^More/ }).count() === rows, 'D784: Clean up and Wipe are in a row menu on each row');
+  await p.getByRole('button', { name: /^More/ }).first().click(); await W(p, 400);
+  ok(await p.getByRole('button', { name: 'Clean up unused images', exact: true }).count() === 1 && await p.getByRole('button', { name: 'Wipe this image', exact: true }).count() === 1, 'D784: the row menu has Clean up and Wipe');
+  ok(await noOverflow(p), `Images: no overflow at ${width}`);
+  await p.screenshot({ path: `look416-images-${width}.png`, fullPage: true });
+  await p.close();
+}
+
+console.log('--- 393 px shell (F17)');
+for (const layout of ['radar', 'bulletin', 'pixel', 'current']) {
+  const p = await open(`${BASE}/?layout=${layout}&scheme=tokyo-night&crt=off`, 393);
+  const r = await p.evaluate(() => {
+    const kh = document.querySelector('.ds-keyhints');
+    const chip = document.querySelector('.ds-header__live-chip')?.getBoundingClientRect();
+    const cmd = document.querySelector('.ds-header__commands')?.getBoundingClientRect();
+    const ver = document.querySelector('.ds-header__login > .ds-link')?.getBoundingClientRect();
+    const hit = (a, c) => a && c && a.left < c.right && a.right > c.left && a.top < c.bottom && a.bottom > c.top;
+    return { kh: kh ? getComputedStyle(kh).display : 'none', chip: !!chip, overCmd: hit(chip, cmd), overVer: hit(chip, ver), under: chip && cmd ? chip.top >= cmd.bottom - 1 || chip.left >= cmd.right - 1 : true, wide: document.documentElement.scrollWidth <= innerWidth + 1 };
+  });
+  ok(r.kh === 'none', `F17 (${layout}): the key-hint bar is not drawn at 393 px`);
+  ok(r.chip && !r.overCmd && !r.overVer, `F17 (${layout}): the live mark is not over Commands or the version`);
+  if (['radar', 'bulletin', 'pixel'].includes(layout)) ok(r.under, `F17 (${layout}): the live mark has its own line under the logo's row, not over the logo`);
+  ok(r.wide, `F17 (${layout}): no overflow at 393 px`);
+  await p.screenshot({ path: `look416-shell-${layout}-393.png`, clip: { x: 0, y: 440, width: 393, height: 260 } });
+  await p.close();
+}
+{
+  const p = await open(HOME, 1300);
+  ok(await p.locator('.ds-keyhints').count() >= 1, 'F17: the key-hint bar is still drawn at 1300 px');
+  await p.close();
+}
+clearTimeout(dog);
+console.log(fails ? 'FAILS ' + fails : 'ALL PASS');
+await b.close();

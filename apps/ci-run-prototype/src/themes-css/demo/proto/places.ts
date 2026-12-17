@@ -3,7 +3,7 @@
 //   GET /api/v1/places    the rule, the places in order, the money used this month, where jobs go now
 //   PUT /api/v1/places    any of: triggers, missing_system, order, places (by id), hosted_labels
 // Places: your machines (fixed first, not listed here), GitHub-hosted runners, AWS, other runners by label. The demo world has
-// AWS off and GitHub-hosted on with $20 a month and some spend, so every state of the tab shows.
+// AWS off and GitHub-hosted off, $0 (D788), so every state of the tab shows.
 import { MACHINES } from '../../../fleet';
 import type { Mock } from '../fixtures';
 
@@ -40,11 +40,11 @@ const fresh = (): State => ({
   places: {
     hosted: {
       id: 'hosted',
-      enabled: true,
+      enabled: false,
       systems: ['linux', 'windows'],
-      limit_usd: 20,
-      spent_usd: 15.3,
-      spent_minutes: 412,
+      limit_usd: 0,
+      spent_usd: 0,
+      spent_minutes: 0,
       label: '',
       price_usd_per_minute: 0,
     },

@@ -3724,6 +3724,7 @@ The Overview of one machine in Setup (owner D768 to D771; prototype). One source
 | Advanced (fold) | Advanced · "Override what crsp works out, and the few settings that rarely change" · "crsp works these out. Change one only when it is wrong for this machine." · columns Setting · Now · Change · rows CPUs for jobs, Memory for jobs, Time to finish running jobs, Wait for the job-started hook, CPU cap while someone uses the PC, Free disk to keep · row menu Change with "Follow the share" |
 | Events lines | "crsp set the WSL memory cap on {machine} to {n} GB (.wslconfig saved with a backup). WSL restarts when no Linux job runs." · "Cleaned {n} GB of old images on {machine}, because free space was low." · "{who} set the share of {machine} for CI to {n}% ({n} of {n} CPUs, {n} of {n} GB)" |
 
+
 ## Add a machine, one list and facts only (LOOK417, owner D780, D781, D801)
 
 | Where | Words |
@@ -3738,6 +3739,21 @@ The Overview of one machine in Setup (owner D768 to D771; prototype). One source
 | Get ready, Proxmox container | item "Docker can run in this container" · "Turn on Nesting and keyctl for this container in Proxmox (Options > Features), then press Check again." · button Check again |
 | Get ready, Proxmox VM | item "Windows can run virtual machines here" · "Set the VM's processor type to host in Proxmox (Hardware > Processors), restart the VM, then press Check again." · button Check again |
 | Done | Name · System · CPU · Memory · Set by crsp · Runs · "Share for CI": "{n} CPUs and {n} GB. An estimate until 24 hours of use. You change the share on the machine page." |
+
+## First run and Pool settings, LOOK416
+
+| Where | Words |
+|---|---|
+| Moment | "First run" |
+| Setup checklist (four steps) | "Connect GitHub" · "This PC" · "Add machines" · "Turn on repositories" |
+| First-run consents (one box, both on) | title "Before you connect" · "Use this PC for CI too" · "crsp uses part of this PC for CI. You can change the share on its page." · "Look for other computers on my network" · "crsp only looks. Nothing is installed on a computer until you pick it." |
+| This PC step | "This PC, {name}, is in the pool. Change its share on its page." · "Open this PC" · "This PC is not in the pool. You chose that. Add it when you want." · "Use this PC for CI" · "Joining" · "Reading this PC" |
+| Connect GitHub, done | "GitHub is connected. Pick the repositories crsp may see on GitHub's page. All is fine; you turn each one on here." · button "Go on" when already signed in |
+| Add machines | "Pick the other computers you want in the pool. You can add more any time in Setup." · "That is all my computers" |
+| Pool tab | row "Pool name" (read-only) with the button "Rename" and its menu item "Rename the pool" · "crsp sets the timeout of each job, the order of the queue and the clean-up of each runner by itself, and shows its reason where it matters." |
+| Where jobs run | lead "Your machines first, for $0. When they can't take a job, crsp sends it on by itself to the cheapest place that is on and has money left." · pane "A system no machine offers" · "Your machines are always first, then the cheapest place. crsp warns at 75 and 90 percent of a limit, and skips a place that has reached its limit." · "GitHub-hosted runners are off, and no money is spent there. Turn them on to let jobs that your machines cannot take run on GitHub; set the money limit on its tab." |
+| GitHub-hosted runners | "None set" (default of the limit) · "No money limit is set. Set one, so GitHub-hosted minutes never cost more than you chose." · "Prices are GitHub's published prices for the system of the job, at the standard size." |
+| Images | "{n} of {m} images up to date. crsp keeps images and caches in {size} of the controller's disk and removes the least used first." · column "More" with the items "Clean up unused images" and "Wipe this image" · "Cleaning up the images nobody uses." |
 
 ### Turn on, one story (LOOK418)
 
