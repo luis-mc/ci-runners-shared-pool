@@ -10956,20 +10956,3 @@ button.ds-jobslist__row:hover {
   display: contents;
 }
 /* END LOOK350 */
-
-/* LOOK416 (F17), phone: in a layout whose top bar draws the logo in its first column (Bulletin, Pixel, Radar), the live mark has its own line
-   under the version and Commands, to the right of the logo's column, never over it. */
-@media (max-width: 599px) {
-  :root:root:root:is(
-      [data-layout='bulletin'],
-      [data-layout='pixel'],
-      [data-layout='radar']
-    )
-    .ds-header
-    .ds-header__frame
-    > .ds-header__group
-    > .ds-header__state:has(.ds-header__live-chip) {
-    grid-row: 6;
-    grid-column: 4 / 7;
-  }
-}
