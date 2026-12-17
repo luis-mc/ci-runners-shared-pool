@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 17 Dec 2026, 02:33 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 17 Dec 2026, 02:43 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -41,13 +41,14 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~03:15**</sub> | <sub>own run (not opened yet)</sub> | <sub>default ETA, other: 30 min</sub> |
 
-**RELEASE-172 CI as of 02:33 UTC** · CI 4 workflows: 1 running, 3 passed
+**RELEASE-172 CI as of 02:43 UTC** · CI 5 workflows: 5 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>02:19 UTC</sub> | <sub>elapsed 13m 12s</sub> | <sub>[CI run 49958338748 · pull request on OPS136-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49958338748 "CI run 49958338748 · pull request on OPS136-integration")</sub> |
+| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>02:19 UTC</sub> | <sub>in 17m 17s</sub> | <sub>[CI run 49958338748 · pull request on OPS136-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49958338748 "CI run 49958338748 · pull request on OPS136-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>02:19 UTC</sub> | <sub>in 1m 18s</sub> | <sub>[dev-standards run 49958338429 · pull request on OPS136-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49958338429 "dev-standards run 49958338429 · pull request on OPS136-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>02:19 UTC</sub> | <sub>in 1m 23s</sub> | <sub>[Package run 49958338430 · pull request on OPS136-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49958338430 "Package run 49958338430 · pull request on OPS136-integration")</sub> |
+| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>02:42 UTC</sub> | <sub>in 29s</sub> | <sub>[Train cleanup run 49961521081 · pull request on OPS136-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49961521081 "Train cleanup run 49961521081 · pull request on OPS136-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>02:19 UTC</sub> | <sub>in 1m 06s</sub> | <sub>[website run 49958338422 · pull request on OPS136-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49958338422 "website run 49958338422 · pull request on OPS136-integration")</sub> |
 
 | Phase | Start | End | State |
@@ -61,10 +62,10 @@ gantt
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`OPS131`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Release e2e flake fixes: settled scroll, one ready signal</sub> | <sub>17 Dec ~03:00</sub> | <sub>CI 3 workflows: 3 passed</sub> |
-| <sub>`OPS129`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Release CI speed-ups: cache, Linux-only needs, shard weights, image skip</sub> | <sub>17 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
-| <sub>`OPS134`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Go tests agent and mirror fail on Windows when run in full</sub> | <sub>17 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
-| <sub>`OPS137`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Pre-push generated-docs check: no false stale on Windows CRLF builds</sub> | <sub>17 Dec</sub> | <sub>CI 2 workflows: 2 passed</sub> |
-| <sub>`OPS140`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Verify cli and dependency-setup specs after RELEASE-171 code</sub> | <sub>17 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`OPS129`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Release CI speed-ups: cache, Linux-only needs, shard weights, image skip</sub> | <sub>17 Dec</sub> | <sub>CI 5 workflows: 5 passed</sub> |
+| <sub>`OPS134`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Go tests agent and mirror fail on Windows when run in full</sub> | <sub>17 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
+| <sub>`OPS137`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Pre-push generated-docs check: no false stale on Windows CRLF builds</sub> | <sub>17 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`OPS140`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Verify cli and dependency-setup specs after RELEASE-171 code</sub> | <sub>17 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 
 </details>
 
