@@ -1,13 +1,13 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 17 Dec 2026, 01:50 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 17 Dec 2026, 01:52 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**11**</sub> | <sub>**4**</sub> | <sub>**187**</sub> | <sub>**2**</sub> | <sub>**2**</sub> | <sub>**22**</sub> |
+| <sub>**11**</sub> | <sub>**3**</sub> | <sub>**188**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**22**</sub> |
 
 ![Needs you](https://img.shields.io/badge/11%20need%20you-cf222e?style=flat-square) `LOOK411` Repository page: setup steps as lines, no rollout, read-only job sizes; `LOOK413` Machine page: CI share slider, auto WSL cap, autosave, 3 tabs; `LOOK415` Motion setting (On default) + Terminal active tab padding; `LOOK416` Fresh-install start in the prototype (LOOK414 F1) + repair stale walks; `LOOK417` LOOK414 round 2 A: Add a machine (Proxmox, Mac hint, This PC, review facts); `LOOK418` LOOK414 round 2 C: repositories, Turn on, first job; `LOOK419` D781 leftovers on Runners tab + repair walks 389/390/391/408/410; `LOOK420` LOOK414 round 3 A: first run keeps Add machines open, own world, Done in step 4; `LOOK421` LOOK414 round 3 B: Add a machine fixes + shared Wizard at 393 px; `LOOK422` LOOK414 round 3 C: Turn on plan uses pool machines, lean Review, merge button; `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
 
-## Releases in flight (1)
+## Releases in flight (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -24,6 +24,12 @@ gantt
   R172 merge :r172p3, 2026-12-17T02:50, 2026-12-17T02:55
   R172 install :r172p4, 2026-12-17T02:55, 2026-12-17T03:10
   R172 Live :milestone, r172m, 2026-12-17T03:10, 0m
+  section RELEASE-173
+  R173 join :r173p0, 2026-12-17T03:00, 2026-12-17T03:20
+  R173 ci :r173p1, 2026-12-17T03:20, 2026-12-17T03:55
+  R173 merge :r173p2, 2026-12-17T03:55, 2026-12-17T04:00
+  R173 install :r173p3, 2026-12-17T04:00, 2026-12-17T04:15
+  R173 Live :milestone, r173m, 2026-12-17T04:15, 0m
 ```
 
 ### RELEASE-172 — Windows Go tests, faster release CI (OPS134, OPS129)
@@ -35,7 +41,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~03:10**</sub> | <sub>own run (not opened yet)</sub> | <sub>default ETA, other: 30 min</sub> |
 
-**RELEASE-172 CI as of 01:50 UTC** · CI 4 workflows: 1 failed, 3 passed
+**RELEASE-172 CI as of 01:52 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -55,10 +61,31 @@ gantt
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`OPS131`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Release e2e flake fixes: settled scroll, one ready signal</sub> | <sub>17 Dec ~03:00</sub> | <sub>CI 3 workflows: 3 passed</sub> |
-| <sub>`OPS138`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>macOS pkg smoke: wait for launchd unload after uninstall</sub> | <sub>17 Dec ~01:50</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`OPS129`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Release CI speed-ups: cache, Linux-only needs, shard weights, image skip</sub> | <sub>17 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`OPS134`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Go tests agent and mirror fail on Windows when run in full</sub> | <sub>17 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`OPS137`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Pre-push generated-docs check: no false stale on Windows CRLF builds</sub> | <sub>17 Dec</sub> | <sub>CI 2 workflows: 2 passed</sub> |
+
+</details>
+
+### RELEASE-173 — macOS uninstall wait, release e2e flake fixes (OPS138, OPS131)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**17 Dec ~04:15**</sub> | <sub>own run (not opened yet)</sub> | <sub>default ETA, other: 30 min</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Join</sub> | <sub>03:00</sub> | <sub>03:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>03:20</sub> | <sub>03:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>03:55</sub> | <sub>04:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>04:00</sub> | <sub>04:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`OPS138`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>macOS pkg smoke: wait for launchd unload after uninstall</sub> | <sub>17 Dec</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 
 </details>
 
@@ -369,7 +396,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1497)
+## All tasks by feature (1498)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -378,7 +405,7 @@ gantt
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>659</sub> | <sub>848</sub> | <sub>84%</sub> |
 | <sub>look</sub> | <sub>11</sub> | <sub>52</sub> | <sub>348</sub> | <sub>421</sub> | <sub>85%</sub> |
-| <sub>operations</sub> | <sub>7</sub> | <sub>4</sub> | <sub>121</sub> | <sub>138</sub> | <sub>92%</sub> |
+| <sub>operations</sub> | <sub>7</sub> | <sub>5</sub> | <sub>121</sub> | <sub>139</sub> | <sub>91%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
