@@ -107,7 +107,7 @@ function useRepoTab(): RepoTab {
 }
 
 /** What the page reads besides the repository and its needs: whether a workflow line still needs the switch. */
-function useRepoRead(p: RepositoryParts): { read: RepoRead; refresh: () => void } {
+function useRepoRead(p: RepositoryParts): { read: RepoRead } {
   const client = useClient();
   const [tick, setTick] = useState(0);
   const { r } = p;
@@ -161,7 +161,6 @@ function useRepoRead(p: RepositoryParts): { read: RepoRead; refresh: () => void 
   const { issuesOf } = useRepoIssues();
   return {
     read: { r, needs: p.needs, switchOffer, issues: issuesOf(r.full_name), pr },
-    refresh: () => setTick((t) => t + 1),
   };
 }
 
@@ -178,7 +177,7 @@ export function RepositoryTabs({ c }: { c: ConsoleParts }) {
   const p = partsOf(c, useRepositoryNeeds(c.r.id));
   const tab = useRepoTab();
   const [, setQuery] = useSearchParams();
-  const { read, refresh } = useRepoRead(p);
+  const { read } = useRepoRead(p);
   return (
     <>
       {p.header}
@@ -199,7 +198,7 @@ export function RepositoryTabs({ c }: { c: ConsoleParts }) {
         }
       />
       {tab === 'overview' ? <Overview p={p} read={read} /> : null}
-      {tab === 'steps' ? <SetupSteps p={p} read={read} refresh={refresh} /> : null}
+      {tab === 'steps' ? <SetupSteps p={p} read={read} /> : null}
       {tab === 'jobs' ? <JobsTab p={p} /> : null}
       {tab === 'image' ? <ImageTab repositoryId={p.r.id} /> : null}
       {tab === 'policy' ? (
@@ -326,15 +325,7 @@ function StepTip({ s }: { s: Step }) {
   );
 }
 
-function SetupSteps({
-  p,
-  read,
-  refresh,
-}: {
-  p: RepositoryParts;
-  read: RepoRead;
-  refresh: () => void;
-}) {
+function SetupSteps({ p, read }: { p: RepositoryParts; read: RepoRead }) {
   const { r } = p;
   const steps = stepsOf(read);
   const needs = p.needs;
