@@ -9,6 +9,7 @@ import { startEvents } from './events';
 import { installRemoval } from './removal';
 import { installRunnerFit } from './runnerFit';
 import { installRunnerModel } from './runnerModel';
+import './firstJobRun';
 import { installAws } from './aws';
 import { installPlaces } from './places';
 import { installFirstRun } from './firstrun';

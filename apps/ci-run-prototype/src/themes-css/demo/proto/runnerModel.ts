@@ -929,7 +929,7 @@ export function installRunnerModel(mock: Mock): void {
     }))
     // LOOK418 (D800): "Run a test job now": one small job per repository, read again until it has passed.
     .on('POST', '/api/v1/test-jobs', (c: { body?: { repository_ids?: number[] } }) => {
-      startTestJobs(c.body?.repository_ids ?? [], testMachineOf);
+      startTestJobs(c.body?.repository_ids ?? [], testMachineOf, protoClock.t);
       return { items: testJobsOf(c.body?.repository_ids ?? []) };
     })
     .on('GET', '/api/v1/test-jobs', (c: { query: URLSearchParams }) => {

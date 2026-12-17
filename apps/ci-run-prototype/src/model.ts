@@ -43,15 +43,32 @@ const JOB_BY_ID = new Map(JOB_RECS.map((j) => [j.id, j]));
 const RUN_BY_LEGACY = new Map(RUN_RECS.filter((r) => r.legacyId).map((r) => [r.legacyId as string, r]));
 const JOB_BY_LEGACY = new Map(JOB_RECS.filter((j) => j.legacyId).map((j) => [j.legacyId as string, j]));
 
+/**
+ * LOOK448, LOOK449: a run and its one job made while the prototype runs (the first job and the merged pull request's run of Turn on). They are
+ * found by their page ids like any record, so /runs/<id> and /runs/<id>/jobs/<id> open. The lists above are not changed: the demo layer lists
+ * these runs itself.
+ */
+export function addRuntimeRecords(run: RunDef, job: JobDef): void {
+  RUN_BY_ID.set(run.id, run);
+  JOB_BY_ID.set(job.id, job);
+}
+let missing: ((id: number) => void) | undefined;
+/** The demo layer says how to make a record the static data does not hold (called once for an id that is not found). */
+export const onMissingRecord = (fn: (id: number) => void): void => {
+  missing = fn;
+};
+
 /** A run record by its page id (number or text) or an old list id. */
 export function runRec(key: number | string | null | undefined): RunDef | undefined {
   if (key === null || key === undefined || key === '') return undefined;
+  if (!RUN_BY_ID.has(Number(key))) missing?.(Number(key));
   return RUN_BY_ID.get(Number(key)) ?? RUN_BY_LEGACY.get(String(key));
 }
 
 /** A job record by its page id (number or text) or an old list id. */
 export function jobRec(key: number | string | null | undefined): JobDef | undefined {
   if (key === null || key === undefined || key === '') return undefined;
+  if (!JOB_BY_ID.has(Number(key))) missing?.(Number(key));
   return JOB_BY_ID.get(Number(key)) ?? JOB_BY_LEGACY.get(String(key));
 }
 
