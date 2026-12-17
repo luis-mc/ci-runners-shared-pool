@@ -124,9 +124,9 @@ export const MODEL_WORDS = {
   noKeptYet: (os: System) =>
     `No persistent ${SYSTEM_WORD[os]} runner yet: one is added when a repository needs it.`,
   keptCount: (n: number, size: SizeName) =>
-    `${plural(n, `persistent runner`)}, largest job ${upTo(size)}`,
+    `Largest job ${upTo(size)}`,
   recycleLine: (jobs: number, days: number) =>
-    `Persistent runners start clean again after ${jobsWord(jobs)} or ${plural(days, 'day')}.`,
+    `They start clean again after ${jobsWord(jobs)} or ${plural(days, 'day')}.`,
 
   // Machines list (LOOK372, D651): what each machine runs, one short line per system, and its CI budget (D646).
   colJobsRun: 'Jobs it runs',
@@ -470,7 +470,9 @@ export const MACHINE_TAB_WORDS = {
   label: 'Machine sections',
   overview: 'Overview',
   runners: 'Runners',
-  events: 'Events',
+  settings: 'Settings',
+  about: 'About',
+  activity: 'Activity',
   /** LOOK455 (D694): Issues is the last tab of the machine page; its label is `issuesLabel` and the line of the Overview is gone. */
   issues: 'Issues',
   issuesEmpty: (name: string) => `${name} has no setup issue.`,
@@ -497,7 +499,8 @@ export const MACHINE_ONE_WORDS = {
   remove: 'Remove from pool',
   // The share (D768)
   shareTitle: 'Share of this PC for CI',
-  shareLabel: 'Share of this PC for CI',
+  // LOOK454: the frame says "Share of this PC for CI"; the slider says the short word.
+  shareLabel: 'Share',
   shareHelp: 'crsp works out the CPUs, the memory and the jobs at once from this share and the sizes of your jobs.',
   shareValue: (n: number) => `${n}%`,
   jobsPhrase: (parts: readonly { n: number; os: string }[]) => {
@@ -515,7 +518,7 @@ export const MACHINE_ONE_WORDS = {
   savedShare: (n: number) => `Share of this PC: ${n}%`,
   // When it takes jobs (D771)
   workTitle: 'When it takes jobs',
-  workLabel: 'This machine',
+  workLabel: 'Mode',
   take: 'Take jobs',
   pause: 'Pause until…',
   battery: 'Pause on battery',
