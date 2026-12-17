@@ -28,7 +28,7 @@ const SETS: Record<string, [Backend, boolean][]> = {
   // Mac mini: kept macOS runners on the machine itself, and Tart VMs.
   macmini: [kept(), ok('tart', '2.20')],
   // Linux server: Docker runs the Linux jobs; Podman is installed but not turned on; nerdctl is not installed.
-  linuxsrv: [ok('docker', '27.1'), ok('podman', '5.2', false), no('nerdctl', 'nerdctl is not installed.')],
+  linuxsrv: [ok('docker', '27.1'), ok('podman', '5.2', false), no('nerdctl', 'nerdctl is not installed.'), ok('kvm', '/dev/kvm', false)],
   // Windows build box: native kept Windows runners; no WSL 2 or Docker, so no Linux jobs here.
   winbuild: [
     no('wsl2', 'WSL 2 is not installed.'),
@@ -36,6 +36,16 @@ const SETS: Record<string, [Backend, boolean][]> = {
     kept(),
     ok('hyperv', '10.0', false),
   ],
+  // LOOK461 (D822): Windows 11 with WSL 2 installed but not ready (virtualization is off), so no Linux containers yet.
+  studiopc: [
+    no('wsl2', 'WSL 2 is installed but not ready: virtualization is off in the BIOS.', true),
+    no('docker', 'Docker needs WSL 2 to be ready.'),
+    kept(),
+  ],
+  // LOOK461 (D822): Linux with Docker and KVM: Linux containers per job and Windows virtual machines.
+  kvmhost: [ok('docker', '27.1.1'), ok('kvm', '/dev/kvm'), no('podman', 'Podman is not installed.')],
+  // LOOK461 (D822): a Mac with Tart and Docker (colima): macOS VMs, one host runner and Linux containers.
+  macstudio: [kept(), ok('tart', '2.20'), ok('docker', '27.1.1 (colima)')],
   // Raspberry Pi 5: arm64 Linux with no container engine turned on, so it keeps a Linux runner on the machine itself.
   rpi5: [no('docker', 'Docker is not installed.'), ok('podman', '5.4', false), kept()],
 };

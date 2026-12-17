@@ -22,6 +22,8 @@ await shot(which + '-scan');
 const pick = async (name) => { await p.getByRole('row', { name: new RegExp(name) }).getByRole('button', { name: /^Pick/ }).click(); await p.waitForTimeout(300); };
 const next = async (re = /^Next/) => { await p.getByRole('button', { name: re }).click(); await p.waitForTimeout(800); };
 const wait = async (re, ms = 30000) => { await p.getByText(re).first().waitFor({ timeout: ms }); };
+// LOOK461 (D821): the Runners step sits between Check and Done: nothing is made until Make these runners is pressed.
+const approveRunners = async () => { const mk = p.getByRole('button', { name: 'Make these runners' }); if (await mk.count()) { await mk.first().click(); await wait(/passed its check/, 60000); } };
 
 if (which === 'a') {
   await pick('old-laptop');
@@ -35,7 +37,7 @@ if (which === 'a') {
   console.log('JOINING:', await txt(500));
   await wait(/A tiny job ran/, 60000); await p.waitForTimeout(800);
   console.log('CHECK:', await txt(1000)); await shot('a-check');
-  await wait(/passed its check/, 40000); await p.waitForTimeout(500);
+  await wait(/Make these runners|passed its check/, 40000); await approveRunners(); await p.waitForTimeout(500);
   console.log('DONE:', await txt(900)); await shot('a-done');
 }
 if (which === 'b') {
@@ -58,7 +60,7 @@ if (which === 'b') {
   console.log('RESTART?:', await txt(900)); await shot('b-restart');
   await p.getByRole('button', { name: 'Restart now' }).first().click(); await p.waitForTimeout(1500);
   console.log('RESTARTING:', await txt(500)); await shot('b-restarting');
-  await wait(/passed its check/, 90000);
+  await wait(/Make these runners|passed its check/, 90000); await approveRunners();
   console.log('DONE:', await txt(700)); await shot('done-b');
 }
 if (which === 'c') {
@@ -104,7 +106,7 @@ if (which === 'f') {
   await wait(/did not pass/, 60000); await p.waitForTimeout(500);
   console.log('FAIL:', await txt(1000)); await shot('f-fail');
   await next(/Check again/);
-  await wait(/passed its check/, 40000);
+  await wait(/Make these runners|passed its check/, 40000); await approveRunners();
   console.log('DONE:', await txt(400));
 }
 console.log('errors', errs);

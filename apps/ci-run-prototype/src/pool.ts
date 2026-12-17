@@ -1,7 +1,7 @@
 // LOOK120: the simulated pool at one second of the clock, in two shapes. `SimPool` is plain (machines, slots, jobs)
 // for a visual that draws from scratch; `OverviewScreenData` is the shape the console hands a layout's own Overview and
 // Pool templates, so a layout's own board, rack, map or tree draws from it unchanged. Both come from `data.ts` only.
-// LOOK121: the pool has five machines (`SimPool.machines`, the first is GameRoomPC) and about 45 jobs along the timeline.
+// LOOK121: the pool has eight machines (`SimPool.machines`, the first is GameRoomPC) and about 45 jobs along the timeline.
 // A cancelled job is left out of `SimPool.jobs` (the visuals have no cancelled state); the Run and Job screens show it.
 import type {
   OverviewCardData,

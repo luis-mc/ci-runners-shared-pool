@@ -156,6 +156,9 @@ const addOne = async (p, name, mode) => {
   await click(p.getByRole('row', { name: new RegExp(name.replace(/[()]/g, '\\$&')) }).getByRole('button', { name: /^Pick/ }), p);
   for (let k = 0; k < 8; k++) {
     const t = await mainText(p);
+    // LOOK461 (D821): the Runners step sits between Check and Done: press Make these runners.
+    const mk = p.getByRole('button', { name: 'Make these runners', exact: true });
+    if (await mk.count() && await mk.first().isEnabled()) { await click(mk.first(), p); continue; }
     if (/passed its check|joined the pool/.test(t) && !/Check again|Restart now/.test(t)) break;
     const pw = p.getByLabel(/^Password of/);
     if (await pw.count() && !(await pw.first().inputValue())) await pw.first().fill('secret');

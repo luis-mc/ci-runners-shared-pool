@@ -85,9 +85,6 @@ export function setupAdded(name: string, os: OsName, o: { containers: boolean; d
   else addedInstalled.delete(id);
   if (os === 'linux' && !o.containers) addedKept.add(id);
   else addedKept.delete(id);
-  if (os === 'linux' && !o.containers) {
-    (def as { runners: MachineDef['runners'] }).runners = [
-      { name: `${id}-host-1-r1298241001`, machineId: id, slot: 1, backend: 'host', labels: ['linux', 'x64'], note: 'systemd service; workspace wiped before each job' },
-    ];
-  }
+  // LOOK461 (D821): no runner is made here. A Linux machine that answered No keeps one runner of its own; crsp suggests it on the
+  // machine's Runners tab (the proposal) and makes it when the person approves it.
 }

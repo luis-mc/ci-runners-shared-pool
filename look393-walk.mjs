@@ -31,7 +31,7 @@ ok(!/Kept runners|Persistent runners|Largest job/.test(await txt(3000)), 'D780/D
 await next(/Make the link/); await p.waitForTimeout(1500);
 await wait(/Restart now/, 40000); await p.waitForTimeout(500);
 await click(p.getByRole('button', { name: 'Restart now' }).first());
-await wait(/passed its check/, 90000); await p.waitForTimeout(1500);
+await wait(/Make these runners|passed its check/, 90000); { const mk = p.getByRole('button', { name: 'Make these runners' }); if (await mk.count()) { await mk.first().click(); await wait(/passed its check/, 60000); } } // LOOK461 (D821): the Runners step await p.waitForTimeout(1500);
 const done = await txt(2500);
 console.log('DONE:', done);
 await shot('a-done');
@@ -74,9 +74,10 @@ await goSetup('Machines'); await p.waitForTimeout(800);
 await click(p.getByRole('link', { name: 'Linux server', exact: true }).first());
 await tab(/^Runners/); await p.waitForTimeout(800);
 t = await txt(3000); console.log('LINUX:', t.slice(0, 1600)); await shot('e-linux');
-ok(/Linux jobs run in a fresh container each time, up to \d+ at once\./.test(t), 'Linux line: fresh container each time');
+// LOOK461 (D821): the page now shows the proposal table, not the old Linux line.
+ok(/Runners crsp suggests/.test(t) && /Container per job \(Docker\)/.test(t) && /Ephemeral/.test(t) && /Up to \d+ at once/.test(t), 'Linux line: the proposal shows containers per job, Ephemeral, up to N at once');
 // LOOK417 (repair): the words changed with LOOK394/LOOK395: the row says Persistent (keeps caches) and the page says crsp placed it itself (was "For Keep caches").
-ok(/Persistent \(keeps caches\)/.test(t) && /crsp placed it itself/.test(t), 'Keep caches runner row shown, placed by crsp');
+ok(/Persistent/.test(t) && /keeps its caches|keeps caches between jobs/.test(t) && !/crsp placed it itself/.test(t), 'LOOK461 (D821): the persistent Linux row is suggested with its reason, not placed by crsp');
 ok(!/Runners to add/.test(t) && !(await p.getByRole('button', { name: /^Add \d+ kept/ }).count()), 'no Add form on a Linux machine');
 ok(!(await p.getByRole('row', { name: /cache-7/ }).getByRole('button').count()), 'the Keep caches row has no buttons');
 console.log('errors', errs);

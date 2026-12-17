@@ -28,11 +28,15 @@ const allow = async (p) => { const a = p.getByRole('button', { name: 'Allow scan
 const rowOf = (p, name) => p.getByRole('row', { name: new RegExp(name) });
 const waitRow = async (p, name) => { await rowOf(p, name).first().waitFor({ timeout: 20000 }); await W(p, 300); };
 // With `?check=fail` the first real job fails once as well: press Check again once more, then wait for the pass.
+// LOOK461 (D821): the Runners step sits between Check and Done: nothing is made until Make these runners is pressed.
+const makeRunners = async (p) => { const mk = p.getByRole('button', { name: 'Make these runners' }); if (await mk.count() && await mk.first().isEnabled()) { p.clicks = (p.clicks ?? 0) + 1; await mk.first().click(); await W(p, 800); return true; } return false; };
+const passed = async (p, ms) => { const end = Date.now() + ms; while (Date.now() < end) { if (/passed its check/.test(await main(p))) return; await makeRunners(p); await W(p, 500); } throw new Error('no Done'); };
 const passCheck = async (p, ms) => {
   const end = Date.now() + ms;
   while (Date.now() < end) {
     const t = await main(p);
     if (/passed its check/.test(t)) return;
+    if (await makeRunners(p)) continue;
     const b = p.getByRole('button', { name: 'Check again' });
     if (/The check did not pass/.test(t) && await b.count()) await p.click(b.first(), 'Check again (the job)');
     await W(p, 800);
@@ -54,7 +58,7 @@ const wizardOrder = (p) => p.evaluate(() => {
   const r = steps.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + 12);
   return { ok: df(steps, body) && df(body, bar), covered: !hit || !steps.contains(hit), stepsShown: r.height > 0 };
 });
-const STEPS = /Find|Sign in|Open on that computer|Joining|Get ready|Check|Done/g;
+const STEPS = /Find|Sign in|Open on that computer|Joining|Get ready|Check|Runners|Done/g;
 
 for (const width of [1300, 393]) {
   console.log('=== width', width);
@@ -96,14 +100,14 @@ for (const width of [1300, 393]) {
     await p.screenshot({ path: `look417-find-${width}.png`, fullPage: true });
     const row = async () => (await main(p)).match(/Find .*?Done/)?.[0] ?? '';
     const before = await row();
-    ok((before.match(STEPS) ?? []).length === 6, 'F5: six steps Find, Sign in or Open, Joining, Get ready, Check, Done: ' + before);
+    ok((before.match(STEPS) ?? []).length === 7, 'F5/D821: seven steps Find, Sign in or Open, Joining, Get ready, Check, Runners, Done: ' + before);
     await p.click(rowOf(p, 'docker-lxc').getByRole('button', { name: /^Pick/ }), 'Pick docker-lxc'); await W(p, 800);
     const t2 = await main(p);
     const after = await row();
-    ok((after.match(STEPS) ?? []).length === 6, 'F5: the step row keeps six steps after a pick: ' + after);
+    ok((after.match(STEPS) ?? []).length === 7, 'F5/D821: the step row keeps seven steps after a pick: ' + after);
     ok(!/Review/.test(t2), 'F5: no Review step');
     ok(!/fresh containers\?|Persistent runners|Largest job|None for now|Medium/.test(t2), 'D780/D781: no container question, no runner count, no Largest job, no Medium warning on the sign-in step');
-    ok(/Runs Linux jobs in fresh containers/.test(t2), 'D780: "Runs" is a fact: ' + (t2.match(/Runs[^.]{0,60}/) ?? [''])[0]);
+    ok(/Runs Linux jobs in (fresh )?containers/.test(t2), 'D780: "Runs" is a fact: ' + (t2.match(/Runs[^.]{0,60}/) ?? [''])[0]);
     ok(/What crsp does with admin rights/.test(t2), 'D780: what crsp does with admin rights is on the sign-in step');
     ok(/usually root/.test(t2), 'F4: the user help says a Proxmox container is usually root');
     ok(await p.getByRole('textbox', { name: /^User/ }).inputValue() === 'root', 'F4: the user is filled in with root');
@@ -130,7 +134,7 @@ for (const width of [1300, 393]) {
     ok(/Mini-PC \(this PC\)/.test(t) && /Windows/.test(t), 'F3: Done shows this PC (Windows), not another machine');
     ok(!/Linux server|EPYC|128 GB/.test(t), 'F3: no data of another machine');
     ok(!/measured|7 days/i.test(t) && /estimate until 24 hours of use/i.test(t), 'F3: an estimate until 24 hours of use, no "measured, 7 days"');
-    ok(/Runs Windows jobs; Linux jobs in fresh containers \(WSL 2\)/.test(t), 'D780: Done says what it runs');
+    ok(/Runs Windows jobs; Linux jobs in (fresh )?containers \(WSL 2\)/.test(t), 'D780: Done says what it runs');
     ok(!/No container engine answers/.test(t), 'F3: no false "no container engine" door on this PC');
     ok(!/Set up by crsp.*installed by crsp/.test(t), 'N10: no "installed by crsp" tail');
     ok(await noOverflow(p), `this PC done: no overflow at ${width}`);
@@ -163,7 +167,7 @@ for (const width of [1300, 393]) {
     await passCheck(p, 90000); await W(p, 600);
     t = await main(p);
     ok(/docker-lxc joined the pool and passed its check/.test(t), 'LXC: Done after Check again');
-    ok(/Runs Linux jobs in fresh containers/.test(t) && !/measured/i.test(t), 'LXC: Done facts');
+    ok(/Runs Linux jobs in (fresh )?containers/.test(t) && !/measured/i.test(t), 'LXC: Done facts');
     // R3-7: the share is the CI budget of Setup > Machines (one source), and the guest says it shares its host's cores
     const shareDone = (t.match(/Share for CI (\d+ of \d+ CPUs, \d+ of \d+ GB)/) ?? [])[1];
     ok(Boolean(shareDone) && !/Share for CI \d+ CPUs and/.test(t), 'R3-7: Done reads the share as the CI budget, "' + shareDone + '" (was: the whole machine, "4 CPUs and 8 GB")');
@@ -177,7 +181,7 @@ for (const width of [1300, 393]) {
     ok(await noOverflow(p), `lxc done: no overflow at ${width}`);
     await p.screenshot({ path: `look417-lxc-done-${width}.png`, fullPage: true });
     console.log(`CLICKS LXC (${width}): ${p.clicks}`);
-    ok(p.clicks <= 5, `SSH Linux (Proxmox LXC, check=fail): ${p.clicks} clicks (Allow scanning once, Pick, Connect and install, Check again)`);
+    ok(p.clicks <= 6, `SSH Linux (Proxmox LXC, check=fail): ${p.clicks} clicks (Allow scanning once, Pick, Connect and install, Check again, Make these runners (D821); was 5)`);
     await p.close();
   }
 
@@ -202,13 +206,13 @@ for (const width of [1300, 393]) {
     await passCheck(p, 120000); await W(p, 600);
     t = await main(p);
     ok(/win-vm joined the pool and passed its check/.test(t), 'VM: Done after the restart with no further click');
-    ok(/Runs Windows jobs; Linux jobs in fresh containers \(WSL 2\)/.test(t) && !/measured/i.test(t), 'VM: Done facts');
+    ok(/Runs Windows jobs; Linux jobs in (fresh )?containers \(WSL 2\)/.test(t) && !/measured/i.test(t), 'VM: Done facts');
     ok(/Set up by crsp WSL 2, Docker Engine 27\.x Checked/.test(t) && !/Proxmox VM needs|installed by crsp/.test(t), 'N10: Done says "Set up by crsp: WSL 2, Docker Engine 27.x" and nothing glued to it: ' + (t.match(/Set up by crsp.{0,90}/) ?? [''])[0]);
     ok(/Checked processor type host/.test(t), 'N10: the processor check reads "Checked: processor type host"');
     ok(await noOverflow(p), `vm done: no overflow at ${width}`);
     await p.screenshot({ path: `look417-vm-done-${width}.png`, fullPage: true });
     console.log(`CLICKS VM (${width}): ${p.clicks}`);
-    ok(p.clicks <= 6, `Windows VM by link: ${p.clicks} clicks (Allow scanning once, Pick, Make the link, Check again, Restart now)`);
+    ok(p.clicks <= 7, `Windows VM by link: ${p.clicks} clicks (Allow scanning once, Pick, Make the link, Check again, Restart now, Make these runners (D821); was 6)`);
     await p.close();
   }
 
@@ -221,10 +225,10 @@ for (const width of [1300, 393]) {
     await p.click(rowOf(p, 'docker-lxc').getByRole('button', { name: /^Pick/ }), 'Pick docker-lxc');
     await p.getByLabel(/^Password of/).fill('secret');
     await p.click(p.getByRole('button', { name: 'Connect and install' }), 'Connect and install');
-    await waitText(p, /passed its check/, 90000); await W(p, 400);
+    await passed(p, 90000); await W(p, 400);
     const t = await main(p);
     ok(/docker-lxc joined the pool and passed its check/.test(t) && !/Turn on Nesting and keyctl/.test(t) && await p.getByRole('button', { name: 'Check again' }).count() === 0, 'R4-6: docker-lxc passes its first check, no Check again');
-    ok(p.clicks <= 3, `R4-6: LXC plain: ${p.clicks} clicks (Allow scanning once, Pick, Connect and install; was 4 with Check again)`);
+    ok(p.clicks <= 4, `R4-6: LXC plain: ${p.clicks} clicks (Allow scanning once, Pick, Connect and install, Make these runners (D821); was 3)`);
     await p.close();
     const q = await open(width);
     await allow(q);
@@ -235,8 +239,8 @@ for (const width of [1300, 393]) {
     const tv = await main(q);
     ok(!/processor type to host/.test(tv) && await q.getByRole('button', { name: 'Check again' }).count() === 0, 'R4-6: win-vm does not stop at the processor type: the first check passes');
     await q.click(q.getByRole('button', { name: 'Restart now' }).first(), 'Restart now');
-    await waitText(q, /passed its check/, 120000);
-    ok(q.clicks <= 5, `R4-6: VM plain: ${q.clicks} clicks (Allow scanning once, Pick, Make the link, Restart now; was 6 with Check again)`);
+    await passed(q, 120000);
+    ok(q.clicks <= 6, `R4-6: VM plain: ${q.clicks} clicks (Allow scanning once, Pick, Make the link, Restart now, Make these runners (D821); was 5)`);
     await q.close();
   }
 
@@ -253,7 +257,7 @@ for (const width of [1300, 393]) {
     await p.getByRole('textbox', { name: /^User/ }).fill('admin');
     await p.getByLabel(/^Password of/).fill('secret');
     await p.click(p.getByRole('button', { name: 'Connect and install' }), 'Connect and install');
-    await waitText(p, /passed its check/, 90000); await W(p, 600);
+    await passed(p, 90000); await W(p, 600);
     const t = await main(p);
     ok(/Studio MacBook joined the pool and passed its check/.test(t), 'Mac: Done by itself after Connect');
     ok(/Runs macOS jobs in Tart VMs/.test(t) && /Apple M2/.test(t) && !/measured/i.test(t), 'Mac: Done facts');
@@ -265,7 +269,7 @@ for (const width of [1300, 393]) {
     ok(await noOverflow(p), `mac done: no overflow at ${width}`);
     await p.screenshot({ path: `look417-mac-done-${width}.png`, fullPage: true });
     console.log(`CLICKS Mac (${width}): ${p.clicks}`);
-    ok(p.clicks <= 4, `SSH Mac: ${p.clicks} clicks (Allow scanning once, Pick, Connect and install)`);
+    ok(p.clicks <= 5, `SSH Mac: ${p.clicks} clicks (Allow scanning once, Pick, Connect and install, Make these runners (D821); was 4)`);
     await p.close();
   }
 
@@ -287,7 +291,7 @@ for (const width of [1300, 393]) {
     ok(await p.getByRole('textbox', { name: /^Key file/ }).count() === 1 && !/Root sign-in with a password is off/.test(await main(p)), 'N12: Use a key file switches to the key field and clears the note');
     await p.getByRole('textbox', { name: /^Key file/ }).fill('-----BEGIN KEY-----');
     await p.click(p.getByRole('button', { name: 'Connect and install' }), 'Connect and install (key)');
-    await waitText(p, /Turn on Nesting and keyctl|passed its check/, 60000);
+    await waitText(p, /Turn on Nesting and keyctl|Make these runners|passed its check/, 60000);
     ok(true, 'N12: the key file signs in');
     console.log(`CLICKS root refused, key (${width}): ${p.clicks}`);
     await p.close();

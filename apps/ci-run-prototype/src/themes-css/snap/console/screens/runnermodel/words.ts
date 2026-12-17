@@ -595,18 +595,67 @@ export const KEPT_WORDS = {
   linuxFreshPlain: 'Linux jobs run in a fresh container each time.',
   linuxKept: 'Repositories that keep caches use the runner below for their Linux jobs. crsp placed it itself.',
   linuxNoDocker: 'Linux jobs on this machine run on the runners below, which crsp placed itself.',
-  /** D781: a Windows or macOS machine. */
-  placedLine: 'crsp placed these runners itself and sizes them from what the machine can do.',
   /** LOOK410 (D754): the Kind column of the runners list, in place of a tag beside the name. */
   kindHeader: 'Kind',
   kindFresh: 'Ephemeral',
   kindPersistent: 'Persistent (keeps caches)',
   kindPersistentPlain: 'Persistent',
-  noRunnersYet: 'No runner yet. crsp places one itself when a repository needs it.',
+  noRunnersYet: 'No runner is made on this machine yet.',
   resizing: (size: string) =>
     `Draining, then recycled with largest job ${size}; a running job finishes first`,
   // Links that still point at the old Add runners address (D715)
   noMachineFor: (system: string) => `No machine runs ${system} jobs yet. Add one, and its runners come with it.`,
   addMachineFor: (system: string) => `Add a machine for ${system} jobs`,
   placingTitle: 'Finding the machine',
+} as const;
+
+/**
+ * LOOK461 (owner D821, D822): crsp SUGGESTS the runners of a machine and the person looks, changes and approves; nothing is made before
+ * that. The words of the machine's Runners tab and of the Add a machine step "Runners". They go in content.md, "Runner proposal words, LOOK461".
+ */
+export const PROPOSAL_WORDS = {
+  title: 'Runners crsp suggests',
+  stepName: 'Runners',
+  caption: (machine: string) => `Runners crsp suggests for ${machine}`,
+  leadPending: (machine: string) =>
+    `crsp looked at ${machine} and suggests these runners. Nothing is made until you press Make these runners.`,
+  leadMade: 'These are the runners made on this machine. Change a count or a size, then press Make these runners. Nothing changes before that.',
+  leadStep:
+    'crsp suggests these runners for the machine, from what it found. Change what you want, then make them. Nothing is made before you press Make these runners.',
+  colSystem: 'System',
+  colKind: 'Kind',
+  colHow: 'How it runs',
+  colCount: 'How many',
+  colSize: 'Size per job',
+  colWhy: 'Why',
+  off: 'Off',
+  upTo: (n: number) => `Up to ${n} at once`,
+  count: (n: number) => String(n),
+  notOffered: 'Not offered',
+  countLabel: (system: string, how: string) => `How many, ${system}, ${how}`,
+  sizeLabel: (system: string, how: string) => `Size per job, ${system}, ${how}`,
+  sizeOption: (name: string, cpus: number, gb: number) => `${name}: ${cpus} CPUs, ${gb} GB`,
+  sizeTooBig: (cpus: number, gb: number) => `The share holds ${cpus} CPUs and ${gb} GB, fewer than this size needs.`,
+  roomLeft: (used: { cpus: number; gb: number }, share: { cpus: number; gb: number }) =>
+    `If every runner here ran a job at once, they would use ${used.cpus} of the ${share.cpus} CPUs and ${used.gb} of the ${share.gb} GB of your share.`,
+  roomOver: (need: { cpus: number; gb: number }, share: { cpus: number; gb: number }) =>
+    `If every runner here ran a job at once, they would need ${need.cpus} CPUs and ${need.gb} GB, more than your share holds (${share.cpus} CPUs, ${share.gb} GB). Jobs that do not fit wait for room.`,
+  make: 'Make these runners',
+  makeBusy: (i: number, n: number) => `Making runner ${i} of ${n}`,
+  makeChanges: 'Making the changes',
+  back: 'Back to the suggestion',
+  backSame: 'The numbers are the suggestion already.',
+  nothingChanged: 'Nothing has changed since the runners were made.',
+  chooseOne: 'Choose at least one runner.',
+  differenceTitle: 'crsp suggests a change',
+  makeIt: 'Make it',
+  makeItBusy: 'Making it',
+  keepAsIs: 'Keep as is',
+  keepBusy: 'Keeping',
+  madeLine: (n: number, machine: string) => `${n} ${n === 1 ? 'runner' : 'runners'} made on ${machine}.`,
+  stepGuide: 'Look at the runners crsp suggests for this machine, change what you want, then make them. Nothing is made before that.',
+  stepWait: (machine: string) => `${machine} waits for you to make its runners.`,
+  doneMade: 'Runners made',
+  doneNone: 'No runner was made. Make them later on the machine\'s Runners tab.',
+  loadFailed: 'the suggested runners',
 } as const;

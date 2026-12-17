@@ -1,8 +1,8 @@
-// LOOK121: the machines and runners of the demo pool. Five machines with different systems; times are simulated
+// LOOK121: the machines and runners of the demo pool. Eight machines with different systems (LOOK461 added three: every mix of Windows, Linux and macOS); times are simulated
 // seconds (t = 0 is 07:53:32). A machine may be offline or draining in a time window. `data.ts` re-exports all of
 // this, so other pages import from './data'.
 
-export type Backend = 'container' | 'tart-vm' | 'host' | 'native';
+export type Backend = 'container' | 'tart-vm' | 'host' | 'native' | 'kvm-vm';
 export type MachineState = 'online' | 'draining' | 'offline';
 
 export interface RunnerDef {
@@ -12,6 +12,8 @@ export interface RunnerDef {
   /** 1-based; a job holds the slot that its runner owns. */
   slot: number;
   backend: Backend;
+  /** The system the runner runs jobs for, when it is not the machine's own (a Windows VM on a Linux host, LOOK461). */
+  os?: 'windows' | 'macos' | 'linux';
   /** What the runner offers, without `self-hosted`. */
   labels: readonly string[];
   /** One line on how crsp prepares it for each job. */
@@ -260,6 +262,83 @@ export const MACHINES: readonly MachineDef[] = [
     windows: [
       { from: 450, to: 780, state: 'offline', why: 'no heartbeat, probably unplugged' },
     ],
+  },
+  // LOOK461 (D822): the other mixes of systems, so every case of the runner proposal shows in the one demo world.
+  // Windows with WSL 2 installed but not ready: only Windows runners; the Linux line waits for WSL.
+  {
+    id: 'studiopc',
+    name: 'Studio PC',
+    os: 'windows',
+    osLabel: 'Windows 11 Pro',
+    arch: 'amd64',
+    host: 'Windows 11, x64, native Windows runners (WSL 2 not ready)',
+    hardware: 'Ryzen 7 5800X, 8 cores',
+    cores: 8,
+    memoryGb: 32,
+    slots: 2,
+    memoryBudget: 85,
+    cpuBudget: 60,
+    backendText: 'Native Windows services',
+    labels: ['windows', 'x64'],
+    runners: [1, 2].map((n) =>
+      rn('studiopc', 'native', n, 1298240500 + n, 'native', ['windows', 'x64'], 'Windows service; D:\\work wiped before each job'),
+    ),
+    base: { memory: 24, cpu: 5 },
+    perJob: { memory: 20, cpu: 15 },
+    phase: 2.7,
+    windows: [],
+  },
+  // Linux with KVM: Linux containers per job and Windows virtual machines (one per job).
+  {
+    id: 'kvmhost',
+    name: 'KVM host',
+    os: 'linux',
+    osLabel: 'Ubuntu 24.04 LTS',
+    arch: 'amd64',
+    host: 'Ubuntu 24.04, x64, Docker containers and Windows VMs on KVM',
+    hardware: 'Ryzen 9 5950X, 16 cores',
+    cores: 16,
+    memoryGb: 64,
+    slots: 4,
+    memoryBudget: 85,
+    cpuBudget: 60,
+    backendText: 'Docker containers and KVM virtual machines',
+    labels: ['linux', 'x64'],
+    runners: [
+      ...[1, 2, 3, 4].map((n) =>
+        rn('kvmhost', 'docker', n, 1298240600 + n, 'container', ['linux', 'x64'], 'Docker container, cleaned before each job'),
+      ),
+      ...[5, 6].map((n) => ({
+        ...rn('kvmhost', 'vm', n, 1298240600 + n, 'kvm-vm', ['windows', 'x64', 'kvm'], 'Windows VM on KVM, made from the image for each job and deleted after it'),
+        os: 'windows' as const,
+      })),
+    ],
+    base: { memory: 14, cpu: 5 },
+    perJob: { memory: 12, cpu: 10 },
+    phase: 3.1,
+    windows: [],
+  },
+  // macOS with Docker (colima) for Linux containers. It has just joined: crsp suggests its runners and waits for the person.
+  {
+    id: 'macstudio',
+    name: 'Mac Studio',
+    os: 'macos',
+    osLabel: 'macOS 15 Sequoia',
+    arch: 'arm64',
+    host: 'macOS 15, Apple silicon, Tart VMs, one host runner and Linux containers',
+    hardware: 'Mac Studio M2 Ultra, 24 cores',
+    cores: 24,
+    memoryGb: 64,
+    slots: 2,
+    memoryBudget: 85,
+    cpuBudget: 60,
+    backendText: 'Tart VMs and Docker (colima)',
+    labels: ['macos', 'arm64'],
+    runners: [],
+    base: { memory: 20, cpu: 4 },
+    perJob: { memory: 15, cpu: 8 },
+    phase: 0.7,
+    windows: [],
   },
 ];
 

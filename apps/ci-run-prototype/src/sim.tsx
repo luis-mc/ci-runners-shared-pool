@@ -31,7 +31,7 @@ export const PRESETS = [
     id: 'idle',
     label: 'Idle',
     t: 255,
-    note: 'Nothing runs or waits; five machines ready',
+    note: 'Nothing runs or waits; eight machines ready',
   },
   {
     id: 'quiet',
