@@ -65,7 +65,7 @@ for (const [w, h] of [[1300, 900], [393, 850]]) {
   const repoLink = p.locator('a[href*="/pool/repositories/luis-mc/"]').first();
   await click(p, repoLink, 1500);
   const rt = await tabs(p);
-  ok(sameTabs(rt, ['Overview', 'Jobs', 'Settings', 'About', 'Activity', 'Issues']), `repository tabs in order: ${rt.join(' · ')}`);
+  ok(sameTabs(rt, ['Overview', 'Jobs', 'Settings', 'About', 'Issues']), `repository tabs in order: ${rt.join(' · ')}`);
   ok(rt[rt.length - 1] === 'Issues', 'repository: Issues is last');
   const repoUrl = new URL(p.url()).pathname;
   for (const tab of rt) { await click(p, p.getByRole('tablist', { name: /^(Machine|Repository|Runner) sections$/ }).getByRole('tab', { name: new RegExp('^[^A-Za-z]*' + tab) }), 900); const tx = await main(p); ok(!BAD_KEPT.test(tx) && !BAD_FRESH.test(tx), `repository ${tab}: no kept, no fresh as a type`); }

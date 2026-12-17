@@ -37,7 +37,6 @@ import { NeedsPane, switchParts } from '../../../repositories/check';
 import { PolicyTab, changedFromDefault } from '../../../repositories/PolicyTab';
 import type { RepositoryParts } from '../../../repositories/Repositories';
 import { RunsOnPrPane } from '../../../repositories/RunsOnPr';
-import { repoRunsPath } from '../../common/links';
 import { issuesLabel } from '../../common/pageTabs';
 import { useRepoIssues } from './repoIssues';
 import { REPO_TABS, REPO_TAB_WORDS as T, REPO_WORDS as W, repoTabPath, type RepoTab } from './repoWords';
@@ -53,7 +52,7 @@ import {
   type SwitchPrInfo,
 } from './repoSteps';
 
-const LEGACY_TAB: Record<string, RepoTab> = { steps: 'overview', image: 'settings', policy: 'settings' };
+const LEGACY_TAB: Record<string, RepoTab> = { steps: 'overview', image: 'settings', policy: 'settings', activity: 'overview' };
 
 /** The tab the address names; the old anchors open the tab that holds them. */
 function useRepoTab(): RepoTab {
@@ -168,14 +167,6 @@ export function RepositoryTabs({ p }: { p: RepositoryParts }) {
       {tab === 'about' ? (
         <Pane title={W.factsTitle}>
           <FactGrid dense items={p.facts} />
-        </Pane>
-      ) : null}
-      {tab === 'activity' ? (
-        <Pane title="Its runs">
-          <Text>
-            <TextLink to={repoRunsPath(p.r.full_name)}>Runs now</TextLink> and{' '}
-            <TextLink to={repoRunsPath(p.r.full_name, true)}>finished runs</TextLink> of {p.r.name}.
-          </Text>
         </Pane>
       ) : null}
       {tab === 'issues' ? (
