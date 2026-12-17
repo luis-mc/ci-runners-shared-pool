@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 17 Dec 2026, 19:03 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
+**CI Runners Shared Pool** · last update 17 Dec 2026, 19:10 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -21,12 +21,12 @@ gantt
   R175 join :done, r175p0, 2026-12-17T14:05, 2026-12-17T14:35
   R175 ci :done, r175p1, 2026-12-17T14:35, 2026-12-17T14:55
   R175 merge :done, r175p2, 2026-12-17T14:57, 2026-12-17T14:58
-  R175 fix :active, r175p3, 2026-12-17T14:58, 2026-12-17T19:05
-  R175 join2 :r175p4, 2026-12-17T19:05, 2026-12-17T19:20
-  R175 ci2 :r175p5, 2026-12-17T19:20, 2026-12-17T20:10
-  R175 merge2 :r175p6, 2026-12-17T20:10, 2026-12-17T20:15
-  R175 install :r175p7, 2026-12-17T20:15, 2026-12-17T20:30
-  R175 Live :milestone, r175m, 2026-12-17T20:30, 0m
+  R175 fix :active, r175p3, 2026-12-17T14:58, 2026-12-17T19:35
+  R175 join2 :r175p4, 2026-12-17T19:35, 2026-12-17T19:50
+  R175 ci2 :r175p5, 2026-12-17T19:50, 2026-12-17T20:40
+  R175 merge2 :r175p6, 2026-12-17T20:40, 2026-12-17T20:45
+  R175 install :r175p7, 2026-12-17T20:45, 2026-12-17T21:00
+  R175 Live :milestone, r175m, 2026-12-17T21:00, 0m
 ```
 
 ### RELEASE-175 — console port wave 1 (contract, UI parts, pages, backend)
@@ -36,9 +36,9 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~20:30**</sub> | <sub>[PR #1080](https://github.com/luis-mc/ci-runners-shared-pool/pull/1080)</sub> | <sub>LOOK462 gate ends ~19:05, join 15 min, full CI ~45 min, merge+tag+install 20 min</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~21:00**</sub> | <sub>[PR #1080](https://github.com/luis-mc/ci-runners-shared-pool/pull/1080)</sub> | <sub>LOOK462 push ~19:35, join 15 min, full CI ~50 min, merge+tag+install 20 min</sub> |
 
-**RELEASE-175 CI as of 19:03 UTC** · CI 9 workflows: 1 failed, 7 passed, 1 cancelled
+**RELEASE-175 CI as of 19:10 UTC** · CI 9 workflows: 1 failed, 7 passed, 1 cancelled
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -57,11 +57,11 @@ gantt
 | <sub>Join</sub> | <sub>14:05</sub> | <sub>14:35</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>14:35</sub> | <sub>14:55</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>14:57</sub> | <sub>14:58</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Fix</sub> | <sub>14:58</sub> | <sub>19:05</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Join2</sub> | <sub>19:05</sub> | <sub>19:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Ci2</sub> | <sub>19:20</sub> | <sub>20:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge2</sub> | <sub>20:10</sub> | <sub>20:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>20:15</sub> | <sub>20:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>14:58</sub> | <sub>19:35</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Join2</sub> | <sub>19:35</sub> | <sub>19:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci2</sub> | <sub>19:50</sub> | <sub>20:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge2</sub> | <sub>20:40</sub> | <sub>20:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>20:45</sub> | <sub>21:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
