@@ -4915,3 +4915,8 @@ Settings home is five tabs, like the machine page, the repository page and Setti
 | Cloud overflow | An Open row: it opens Pool > Configuration > Cloud. The old /settings/cloud address goes there. |
 | Stay signed in | "1 hour", "2 hours" (singular for one). |
 | Help, Settings topic | Intro "Settings has five tabs. Each setting has its own page. Press its name to change it there." One heading per tab; under it each group's name in bold and its settings, one line each. |
+
+
+## Pool settings, LOOK428
+
+Page title *Pool*; tab row *Pool sections*; tabs *Pool*, *GitHub App*, *Images*, *Where jobs run*, *GitHub-hosted runners*, *Cloud connectors*. Pool pane: *Rename* (row menu), *Rename the pool*. Line under the pane: *crsp sets the timeout of each job, the order of the queue and the clean-up of each runner by itself, and shows its reason where it matters.* Where jobs run and GitHub-hosted runners: the words of `whereWords.ts` (lead *Your machines first, for $0. When they can't take a job, crsp sends it on by itself to the cheapest place that is on and has money left.*; *Places, in order*; *Always first*; *Most money a month*; *GitHub-hosted runners are off, and no money is spent there...*). Images: *N of M images up to date. crsp keeps images and caches in X of the controller's disk and removes the least used first.*; row menu *More*: *Clean up unused images*, *Wipe this image*.
