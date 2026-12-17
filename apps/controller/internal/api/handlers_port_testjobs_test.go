@@ -28,7 +28,7 @@ func (f *fakeTestGH) LatestTestRun(context.Context, int64, string, string, time.
 	return *f.run, true, nil
 }
 
-func TestTestJobsUnwiredAnswer501(t *testing.T) { // LOOK434
+func TestPortTestjobsOperationsAnswer501(t *testing.T) { // LOOK434
 	SetTestJobs(nil)
 	checkPortStubs(t, []portStub{
 		{"startTestJobs", "POST", "/api/v1/test-jobs", "admin"},

@@ -49,7 +49,7 @@ func switchPR(t *testing.T, h *harness, owner cookies) map[string]any {
 	return out
 }
 
-func TestSwitchPRsUnwiredAnswer501(t *testing.T) { // LOOK434
+func TestPortSwitchprsOperationsAnswer501(t *testing.T) { // LOOK434
 	SetSwitchPRs(nil)
 	checkPortStubs(t, []portStub{
 		{"getRepositorySwitchPr", "GET", "/api/v1/repositories/{repositoryId}/switch-pr", "user"},
