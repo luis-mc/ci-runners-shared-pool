@@ -1,6 +1,7 @@
-# LOOK462: change of base (17 Dec 15:05)
+# LOOK462: push plan (17 Dec 16:20)
 
-PR #1079 (LOOK437-integration, head 6275859e) was merged into main at 14:57 by a tool, with CI red. LOOK437-integration is gone. main = 3ac08112 has the same tree as 6275859e.
-- Keep your branch and draft PR #1080 (base main). Before you push your fixes, `git fetch origin main && git merge origin/main` (same content; should be clean).
-- Your fixes now fix main forward. Everything else in your brief stands (gate with `--base-ref origin/main --no-publish`).
-- Also include this generated-docs fix: run `python3 <docs scripts>/design_system.py visuals` (from .dev-standards-tools) so docs/design-system/next-version/review-visuals/index.html is current; dev-standards "Docs check (strict)" warned DS4 on it.
+#1079 and your old draft #1080 were merged/closed at 14:57 by a tool; that is known. Your fixes are good; finish like this:
+1. Keep your local commit. When your e2e gate run ends PASS: `git fetch origin main && git merge origin/main` (main = 3ac08112 = same tree as 6275859e, so it should be clean).
+2. Push your branch as `LOOK462-r175-ci-fix` (recreate it on origin) and open a NEW draft PR to main titled 'LOOK462: RELEASE-175 CI fix'. Body: status, fixes, the D693 changed-tests list (test, decision, old -> new).
+3. Do not open a ready PR and do not merge: the orchestrator joins your branch into LOOK462-integration (which already carries LOOK429) and opens the one ready PR.
+If the gate shows a real failure, fix it first; if unexplained, write it in the PR body and stop.
