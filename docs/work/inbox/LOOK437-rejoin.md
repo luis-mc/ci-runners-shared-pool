@@ -1,13 +1,12 @@
-# LOOK437 rejoin: answer from the orchestrator (17 Dec 12:45)
+# LOOK437 rejoin: answer from the orchestrator (17 Dec 13:15) - PHASE 1b then PHASE 2 in the same run
 
-Your last run (10:43) asked whether to fix the 3 failing e2e tests. Answer: yes, under D693, ONCE, on the LOOK439 task branch. Then redo the merges. Your old container is gone; start over.
+Good work on 6f98bfca. The 403 is only the PUBLISH of the gate result; the e2e-push guard does not need it. `scripts/delivery/e2e_push_check.py` reads the LOCAL `.delivery/gate-result.json`: it must be for exactly the pushed commit, and its e2e record must show every changed spec ran and passed (the push diff is from the remote's OLD head, so it lists the 4 specs that came with the fast-forward).
 
-1. `git checkout -B LOOK439-port-addmachine-firstrun origin/LOOK439-port-addmachine-firstrun`.
-   Update the 3 stale tests in `e2e/tests/web-console/flows-machines.spec.ts` to the new behaviour:
-   - line 14 `Add a machine: Review, Joining with a one-time code, then Done with the machine` (LOOK439, D811/D794 wizard)
-   - line 63 `Add a machine: Stop withdraws the code and the wizard still ends at Done` (same)
-   - line 147 `Runners show their isolation in words` (D748/D757: "Persistent"/"Ephemeral")
-   Change only what the decision changed; never skip, weaken or quarantine. Add to PR #1075 body under "Changed tests": test, decision, old -> new.
-   Run the spec in the FOREGROUND (`branch_gate.py --e2e-only` with a timeout), then the branch gate, push. Do NOT touch the machines auth_test race (report it only).
-2. Write `LOOK439 FIXED <sha>` as the first line of your report and STOP. The orchestrator joins LOOK439 into LOOK437-integration with join.py and re-fires you.
-3. On the re-fire (this file will then say `PHASE 2`): merge origin/LOOK437-integration into LOOK428, LOOK432, LOOK441 as before, gate in the foreground, push each, mark READY.
+PHASE 1b (LOOK439):
+1. Recreate the branch if the container is new: `git checkout -B LOOK439-port-addmachine-firstrun origin/LOOK437-integration` and re-apply your flows-machines.spec.ts fix (same content as 6f98bfca), commit.
+2. Run in the FOREGROUND: `timeout 590 python3 scripts/delivery/branch_gate.py --base-ref origin/LOOK439-port-addmachine-firstrun --no-publish`. With that base its e2e selection covers all 4 changed specs (flows-machines, runners-images-doctor, runners-table-layout, ux-caret). If it still selects fewer, add `--full`. Never --e2e-only (that one wants to publish). The auth_test race: rerun the gate once if only that test fails.
+3. Push normally (no --no-verify). Edit PR #1075 body: status READY, plus "Changed tests (D693)" with the 3 tests: test, decision, old -> new.
+
+PHASE 2 (same run, do not stop between): the LOOK439 branch now equals integration + the fix, so merge `origin/LOOK439-port-addmachine-firstrun` (NOT integration) into LOOK428-port-pool-settings, LOOK432-port-netscan, LOOK441-port-turnon, one by one, resolving conflicts exactly as your 10:43 run did (and the LOOK441 rules in your first prompt). For each: gate in the FOREGROUND with `--base-ref origin/<that task branch>` and `--no-publish`, push, set its PR body status READY or NOT READY with the reason. The orchestrator joins all four into LOOK437-integration with join.py.
+
+Report: one line per branch: head sha, gate result, pushed yes/no.
