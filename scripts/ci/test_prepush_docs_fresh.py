@@ -88,3 +88,43 @@ def test_fail_open_when_checkout_fails(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(m, "ensure_tools", boom)
     assert m.run(root, head, base) == 0
     assert "WARNING" in capsys.readouterr().err
+
+
+def _build_repo_with_tool(tmp_path, build_body):
+    """Real repo with a committed LF docs/llms.txt and a fake docs_index.py that runs build_body."""
+    root = tmp_path / "w"
+    (root / "docs").mkdir(parents=True)
+    (root / "docs" / "llms.txt").write_bytes(b"one\ntwo\n")
+    for a in (["init", "-q"], ["config", "user.email", "t@t"], ["config", "user.name", "t"],
+              ["config", "core.autocrlf", "false"], ["add", "."], ["commit", "-qm", "one"]):
+        _git(root, *a)
+    head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+    tools = tmp_path / "tools"
+    script = tools / m.INDEX_SCRIPT
+    script.parent.mkdir(parents=True)
+    script.write_text(
+        "import sys, pathlib\nroot = pathlib.Path(sys.argv[sys.argv.index('--root') + 1])\n" + build_body
+    )
+    return root, head, tools
+
+
+def test_crlf_only_difference_is_not_stale(tmp_path):
+    # Windows: the build writes CRLF while the committed blob is LF (git status says M, content is equal).
+    root, head, tools = _build_repo_with_tool(
+        tmp_path, "(root / 'docs' / 'llms.txt').write_bytes(b'one\\r\\ntwo\\r\\n')\n"
+    )
+    assert m.stale_files(str(root), head, tools) == []
+
+
+def test_real_difference_with_crlf_is_still_stale(tmp_path):
+    root, head, tools = _build_repo_with_tool(
+        tmp_path, "(root / 'docs' / 'llms.txt').write_bytes(b'one\\r\\nTHREE\\r\\n')\n"
+    )
+    assert m.stale_files(str(root), head, tools) == ["docs/llms.txt"]
+
+
+def test_new_generated_file_is_stale(tmp_path):
+    root, head, tools = _build_repo_with_tool(
+        tmp_path, "(root / 'docs' / 'docs-map.json').write_bytes(b'{}\\r\\n')\n"
+    )
+    assert m.stale_files(str(root), head, tools) == ["docs/docs-map.json"]

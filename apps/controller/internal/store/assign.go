@@ -12,7 +12,7 @@ import (
 )
 
 // Assign is the database side of assign.Store (migration 00038, OPS80): the
-// lease of each job, the warm runners and the busy label sets. The job id is
+// lease of each job and the busy label sets. The job id is
 // the primary key, so Claim and Begin are single statements that two callers
 // can never both win.
 func (s *Store) Assign() *AssignStore { return &AssignStore{s} }
@@ -149,45 +149,6 @@ func (a *AssignStore) ByRunner(ctx context.Context, name string) (assign.Lease, 
 		return assign.Lease{}, false, nil
 	}
 	return l, err == nil, err
-}
-
-// ListWarm implements assign.Store.
-func (a *AssignStore) ListWarm(ctx context.Context) ([]assign.Warm, error) {
-	rows, err := a.s.db.QueryContext(ctx, `SELECT id, machine_id, label_key, repository, os, labels, runner_name, runner_record,
-		github_runner, cpus, mem_gib, started_at FROM assign_warm ORDER BY started_at, id`)
-	if err != nil {
-		return nil, err
-	}
-	defer func() { _ = rows.Close() }()
-	var out []assign.Warm
-	for rows.Next() {
-		var w assign.Warm
-		var labels, started string
-		if err := rows.Scan(&w.ID, &w.MachineID, &w.LabelKey, &w.Repository, &w.OS, &labels, &w.RunnerName, &w.RunnerRecord,
-			&w.GitHubRunner, &w.Req.CPUs, &w.Req.MemoryGiB, &started); err != nil {
-			return nil, err
-		}
-		_ = json.Unmarshal([]byte(labels), &w.Labels)
-		w.StartedAt = parseTS(started)
-		out = append(out, w)
-	}
-	return out, rows.Err()
-}
-
-// PutWarm implements assign.Store.
-func (a *AssignStore) PutWarm(ctx context.Context, w assign.Warm) error {
-	labels, _ := json.Marshal(w.Labels)
-	_, err := a.s.db.ExecContext(ctx, `INSERT OR REPLACE INTO assign_warm (id, machine_id, label_key, repository, os, labels, runner_name,
-		runner_record, github_runner, cpus, mem_gib, started_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
-		w.ID, w.MachineID, w.LabelKey, w.Repository, w.OS, string(labels), w.RunnerName, w.RunnerRecord, w.GitHubRunner,
-		max(w.Req.CPUs, 1), max(w.Req.MemoryGiB, 1), ts(w.StartedAt))
-	return err
-}
-
-// DeleteWarm implements assign.Store.
-func (a *AssignStore) DeleteWarm(ctx context.Context, id string) error {
-	_, err := a.s.db.ExecContext(ctx, `DELETE FROM assign_warm WHERE id = ?`, id)
-	return err
 }
 
 // TouchSet implements assign.Store.

@@ -71,6 +71,7 @@ export default defineConfig({
       },
     ],
   ],
+  // Each `playwright test` call of CI passes its own --output folder under this one, so a later call never empties an earlier one.
   outputDir: 'test-results/artifacts',
   // 11.3: a flaky spec is quarantined and fixed, never retried until green.
   // Retries stay 0 for the gating specs; do not raise this to make CI pass.
@@ -80,6 +81,9 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   use: {
     baseURL: `http://127.0.0.1:${port}`,
+    // OPS129 part 2: a failed test keeps its trace and screenshot (CI uploads them); a passed one keeps none.
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
     // A mirror holds `v: 2` (LOOK265, D461): an older one is dropped. The specs and guards were written for the Terminal
     // layout (`current`), so every page starts with it mirrored, as a visit leaves it; a spec that saves a
     // look of its own (the preferences record) still wins once it loads.

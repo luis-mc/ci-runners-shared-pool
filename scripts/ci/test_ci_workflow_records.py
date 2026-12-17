@@ -219,3 +219,37 @@ class GateSteps(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+BUILD_YML = (ROOT / ".github" / "workflows" / "build.yml").read_text(encoding="utf-8")
+
+
+class ReleaseWaitsForLinuxBuildsOnly(unittest.TestCase):
+    """OPS129: `build` is the web console and the Linux targets; the rest builds in `build-other`."""
+
+    def test_build_is_linux_only_and_build_other_has_the_rest(self):
+        self.assertIn("targets: linux", job(CI, "build"))
+        other = job(CI, "build-other")
+        self.assertIn("targets: other", other)
+        self.assertIn("web-artifact: web-embed-other", other)
+
+    def test_the_release_twins_do_not_name_build_other(self):
+        for name in ("image-release", "e2e-shards-release"):
+            self.assertNotIn("build-other", job(CI, name))
+
+    def test_build_other_failure_fails_carry_ok(self):
+        body = job(CI, "carry-ok")
+        self.assertIn("build-other", body)
+        self.assertIn('.build = ."build-other"', body)
+
+    def test_the_matrix_rows_cover_all_six_targets_once(self):
+        m = re.search(r"include: \$\{\{ fromJSON\((.*)\) \}\}", BUILD_YML)
+        self.assertTrue(m)
+        rows = re.findall(r"'(\[.*?\])'", m.group(1))
+        self.assertEqual(len(rows), 3)
+        import json
+        linux, other, everything = (json.loads(r) for r in rows)
+        key = lambda rs: sorted(f"{r['goos']}-{r['goarch']}" for r in rs)
+        self.assertEqual(key(linux), ["linux-amd64", "linux-arm64"])
+        self.assertEqual(sorted(key(linux) + key(other)), key(everything))
+        self.assertEqual(len(everything), 6)

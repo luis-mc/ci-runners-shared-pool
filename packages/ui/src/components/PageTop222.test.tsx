@@ -11,6 +11,11 @@ const LIVE = {
 };
 
 describe('PageHeader: compact page top', () => {
+  it('draws the subtitle (D755) as one line under the title', () => {
+    const { container } = render(<PageHeader title="app" subtitle="octo" />);
+    expect(container.querySelector('h1')?.textContent).toBe('app');
+    expect(container.querySelector('.ds-page-header__sub')?.textContent).toBe('octo');
+  });
   it('puts the title, the count facts and the live dot on one title line', () => {
     const { container } = render(
       <PageHeader

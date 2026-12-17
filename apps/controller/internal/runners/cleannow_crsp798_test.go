@@ -131,3 +131,21 @@ func TestCleanNowTimeoutNamesAStuckPool(t *testing.T) {
 		t.Errorf("reason = %q", got)
 	}
 }
+
+// OPS126: a Clean up now is pushed to the agent when it is asked, for the runner
+// and each registration it waits for. Before, it left only as the answer to a
+// report that listed the runner, and a stopped pool container lists none, so the
+// ask ran out its three minutes.
+func TestCleanNowIsPushedToTheAgentWhenAsked(t *testing.T) {
+	ctx := context.Background()
+	r := newRig(kindMachine("linux", "", true))
+	rec := addPersistent(t, r)
+	var pushed []string
+	r.svc.PushCleanNow = func(machineID, name string) { pushed = append(pushed, machineID+"|"+name) }
+	if _, err := r.svc.RequestCleanNow(ctx, rec.ID, "luis"); err != nil {
+		t.Fatal(err)
+	}
+	if len(pushed) != 1 || pushed[0] != "m1|"+rec.Name {
+		t.Fatalf("pushed %v", pushed)
+	}
+}

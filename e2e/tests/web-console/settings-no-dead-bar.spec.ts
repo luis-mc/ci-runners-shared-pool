@@ -45,6 +45,8 @@ test('Cloud overflow row opens Setup, and the list ends with the last person cha
   await expect(
     page.getByText('Last change: luis-mc set Job timeout from 360 to 120 minutes.'),
   ).toBeVisible();
+  // LOOK401 (D727): Cloud overflow is in Jobs, on the Network and jobs tab.
+  await page.goto('/settings?tab=network');
   await page.getByRole('button', { name: /^Cloud overflow/ }).click();
   await expect(page).toHaveURL(/\/pool\/configuration\/cloud$/);
 });

@@ -26,10 +26,6 @@ type Engine struct {
 	// unclean gives the reason a runner is unclean after a failed clean-up, or
 	// "" (runners R5.91). Nil means every runner is clean.
 	unclean func(machineID, runnerName string) string
-	// warm lists the warm runners of a machine and warmRelease drains some of
-	// them when a real job needs the budget (scheduling R5.66). Both nil: no warm pool.
-	warm        func(machineID string) []WarmRunner
-	warmRelease func(machineID string, names []string)
 	// runnerClass, forecastEnd and zone feed admission (scheduling R5.90 to R5.94).
 	runnerClass func(machineID, runnerName string) string
 	forecastEnd func(machineID string, job slots.Job, start time.Time) (time.Time, bool)

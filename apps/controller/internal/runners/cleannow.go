@@ -79,6 +79,13 @@ func (s *Service) RequestCleanNow(ctx context.Context, runnerID, actor string) (
 	ask.timer = time.AfterFunc(limit+time.Second, func() { s.expireCleanNow(context.Background(), ask) })
 	s.hygMu.Unlock()
 	s.cleanNote(ctx, actor, r, fmt.Sprintf("clean-up started: the agent has %s to answer", limit))
+	// The agent is told now, not with the answer to its next report: a stopped
+	// pool container lists no runner, so no report would carry the ask (OPS126).
+	if s.PushCleanNow != nil {
+		for _, m := range ms {
+			s.PushCleanNow(m.MachineID, m.Name)
+		}
+	}
 	return s.GetView(ctx, r.ID)
 }
 

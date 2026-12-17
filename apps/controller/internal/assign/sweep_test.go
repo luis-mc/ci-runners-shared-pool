@@ -140,102 +140,30 @@ func TestReservedJobHoldsBackLaterJobs(t *testing.T) {
 	}
 }
 
-func TestWarmRunnerLifecycle(t *testing.T) {
+// OPS125 (D734): no warm runners. A queued job starts exactly its own runner,
+// and no spare one is made or kept after the job ends.
+func TestQueuedJobStartsOnlyItsOwnRunner(t *testing.T) {
 	r := newRig(t, m1(4, 8))
 	r.env.req["e2e"] = admit.Req{CPUs: 2, MemoryGiB: 2}
-	// A job of the set ran: the set is busy.
 	must(t, r.c.Queued(ctx, job(1, "e2e")))
+	if len(r.rn.started) != 1 || r.lease(1).State != Starting || r.lease(1).RunnerName == "" {
+		t.Fatalf("one runner for the one job: %d started, %+v", len(r.rn.started), r.lease(1))
+	}
 	j := job(1, "e2e")
 	j.RunnerName = r.lease(1).RunnerName
 	must(t, r.c.InProgress(ctx, j))
 	j.Status = "completed"
 	must(t, r.c.Completed(ctx, j))
-	ws, _ := r.st.ListWarm(ctx)
-	if len(ws) != 1 || ws[0].Req.CPUs != 2 {
-		t.Fatalf("one ready runner for the busy set: %+v", ws)
-	}
-	// It is used by the next job of its set, and replaced after.
-	n := len(r.rn.started)
-	must(t, r.c.Queued(ctx, job(2, "e2e")))
-	if len(r.rn.started) != n+1 {
-		t.Fatalf("job 2 used the warm runner, the replacement is new: %d -> %d", n, len(r.rn.started))
-	}
-	if r.lease(2).RunnerName != ws[0].RunnerName {
-		t.Fatalf("job 2 must hold the warm runner: %+v", r.lease(2))
-	}
-	nw, _ := r.st.ListWarm(ctx)
-	if len(nw) != 1 || nw[0].ID == ws[0].ID {
-		t.Fatalf("replacement: %+v", nw)
-	}
-}
-
-func TestWarmRunnerReleasedFirstForARealJob(t *testing.T) {
-	r := newRig(t, m1(4, 8))
-	r.env.req["e2e"] = admit.Req{CPUs: 2, MemoryGiB: 2}
-	r.env.req["lint"] = admit.Req{CPUs: 4, MemoryGiB: 2}
-	must(t, r.c.Queued(ctx, job(1, "e2e")))
-	j := job(1, "e2e")
-	j.RunnerName = r.lease(1).RunnerName
-	must(t, r.c.InProgress(ctx, j))
-	j.Status = "completed"
-	must(t, r.c.Completed(ctx, j))
-	ws, _ := r.st.ListWarm(ctx)
-	if len(ws) != 1 {
-		t.Fatal("warm runner expected")
-	}
-	must(t, r.c.Queued(ctx, job(3, "lint", "self-hosted", "linux", "x64", "crsp-lint-0002")))
-	if r.lease(3).State != Starting {
-		t.Fatalf("the real job must start: %+v", r.lease(3))
-	}
-	if len(r.rn.removed) != 1 {
-		t.Fatalf("the warm runner is released: %v", r.rn.removed)
-	}
-}
-
-func TestWarmRunnerNeverMadeWhileAJobWaits(t *testing.T) {
-	r := newRig(t, m1(4, 8))
-	r.env.req["e2e"] = admit.Req{CPUs: 4, MemoryGiB: 2}
-	must(t, r.c.Queued(ctx, job(1, "e2e")))
-	must(t, r.c.Queued(ctx, job(2, "e2e")))
-	j := job(1, "e2e")
-	j.RunnerName = r.lease(1).RunnerName
-	must(t, r.c.InProgress(ctx, j))
-	ws, _ := r.st.ListWarm(ctx)
-	if len(ws) != 0 {
-		t.Fatalf("a waiting job keeps the room: %+v", ws)
-	}
-}
-
-func TestIdleSetLosesItsWarmRunnerAfterAnHour(t *testing.T) {
-	r := newRig(t, m1(4, 8))
-	must(t, r.c.Queued(ctx, job(1, "e2e")))
-	j := job(1, "e2e")
-	j.RunnerName = r.lease(1).RunnerName
-	must(t, r.c.InProgress(ctx, j))
-	j.Status = "completed"
-	must(t, r.c.Completed(ctx, j))
+	must(t, r.c.Sweep(ctx))
 	r.clk.advance(BusyWindow + time.Second)
 	must(t, r.c.Sweep(ctx))
-	ws, _ := r.st.ListWarm(ctx)
-	if len(ws) != 0 {
-		t.Fatalf("warm: %+v", ws)
+	if len(r.rn.started) != 1 {
+		t.Fatalf("no extra runner is kept after the job: %d started", len(r.rn.started))
 	}
-}
-
-func TestWarmRunnerThatTookAJobBecomesItsLease(t *testing.T) {
-	r := newRig(t, m1(4, 8))
-	must(t, r.c.Queued(ctx, job(1, "e2e")))
-	j := job(1, "e2e")
-	j.RunnerName = r.lease(1).RunnerName
-	must(t, r.c.InProgress(ctx, j))
-	j.Status = "completed"
-	must(t, r.c.Completed(ctx, j))
-	ws, _ := r.st.ListWarm(ctx)
-	j2 := job(5, "e2e")
-	j2.Status, j2.RunnerName = "in_progress", ws[0].RunnerName
-	must(t, r.c.InProgress(ctx, j2))
-	if l := r.lease(5); l.State != Running || l.RunnerRecord != ws[0].RunnerRecord {
-		t.Fatalf("lease: %+v", l)
+	// The next job of the same set waits for its own new runner.
+	must(t, r.c.Queued(ctx, job(2, "e2e")))
+	if len(r.rn.started) != 2 || r.lease(2).RunnerName == r.lease(1).RunnerName {
+		t.Fatalf("job 2 gets its own runner: %d started, %+v", len(r.rn.started), r.lease(2))
 	}
 }
 

@@ -457,7 +457,11 @@ type link struct {
 	out    func(*agentv1.SessionRequest) error
 	facts  *agentv1.Facts
 	factMu sync.Mutex
-	bg     sync.WaitGroup // the goroutines of one session
+	// reportMu orders machine reports: one is built and sent before the next is built, so a report
+	// that took long to build (a service heal, a Docker disk read) never lands after a newer one
+	// and replaces it with what the machine said before.
+	reportMu sync.Mutex
+	bg       sync.WaitGroup // the goroutines of one session
 
 	drainMu sync.Mutex
 	drainID string // command id of the drain in progress; empty when none
