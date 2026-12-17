@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"regexp"
 	"sort"
 	"strings"
@@ -82,6 +83,25 @@ func stubbedOperations(t *testing.T) map[string]bool {
 	out := map[string]bool{}
 	for _, m := range regexp.MustCompile(`func \(s \*server\) (\w+)\(`).FindAllStringSubmatch(string(b), -1) {
 		out[strings.ToLower(m[1][:1])+m[1][1:]] = true
+	}
+	// LOOK438: the console port stubs live in handlers_port_<area>.go, one file per wave-1 task. Only a method whose
+	// whole body is the 501 answer counts as not built, so a handler a task builds in that file is checked again.
+	files, err := filepath.Glob("../../internal/api/handlers_port_*.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	portStub := regexp.MustCompile(`func \(s \*server\) (\w+)\([^\n]*\) \{\n\treturn gen\.\w+defaultJSONResponse\{StatusCode: http\.StatusNotImplemented, Body: notImplemented\(\)\}, nil\n\}`)
+	for _, f := range files {
+		if strings.HasSuffix(f, "_test.go") {
+			continue
+		}
+		pb, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, m := range portStub.FindAllStringSubmatch(string(pb), -1) {
+			out[strings.ToLower(m[1][:1])+m[1][1:]] = true
+		}
 	}
 	return out
 }
