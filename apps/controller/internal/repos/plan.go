@@ -130,6 +130,7 @@ func (s *Service) planOn(ctx context.Context, r Repository) ([]Step, error) {
 				Text: "Write variable " + name + " of " + r.FullName + " = " + val})
 		}
 	}
+	steps = append(steps, s.turnOnSteps(ctx, r)...) // LOOK433: crsp sets up the runners of Turn on itself (D781)
 	steps = append(steps, syncStep(r), checkStep(r))
 	return steps, nil
 }
@@ -481,6 +482,10 @@ func (s *Service) runStep(ctx context.Context, p auth.Principal, r Repository, s
 		s.cfg.Audit.Audit(ctx, p, "variable.written", "repository", r.FullName, st.Target+" = "+st.Value)
 		// CRSP229: the name an older version wrote for it goes once it is written.
 		if _, err := s.migrateLegacy(ctx, p, r, func(n string) bool { return n == st.Target }); err != nil {
+			return err
+		}
+	case ActAddRunner:
+		if err := s.runTurnOnStep(ctx, p.Login, st); err != nil {
 			return err
 		}
 	case ActDeleteVariable:
