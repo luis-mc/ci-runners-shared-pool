@@ -113,3 +113,52 @@ export function testJobsOf(ids?: readonly number[]): TestJob[] {
       } satisfies TestJob;
     });
 }
+
+/** LOOK424 (R3-5): a merged pull request starts the repository's own workflow on the pool; the demo shows that run this long after the merge. */
+export const MERGED_RUN_MS = 15_000;
+
+export interface FinishedRun {
+  id: number;
+  repository_id: number;
+  title: string;
+  trigger: 'workflow_dispatch' | 'push';
+  /** Seconds since the run ended, and how long it took. */
+  endedAgo: number;
+  seconds: number;
+  machine: string;
+}
+
+/**
+ * LOOK424 (R3-5): the runs the first job leaves behind, so the overview and the Repositories list count them: each test job that has passed,
+ * and the run a merged pull request of Turn on starts on the pool.
+ */
+export function finishedTestRuns(): FinishedRun[] {
+  const out: FinishedRun[] = [];
+  for (const j of testJobsOf()) {
+    if (j.state !== 'passed') continue;
+    out.push({
+      id: j.job_id,
+      repository_id: j.repository_id,
+      title: 'crsp test job',
+      trigger: 'workflow_dispatch',
+      endedAgo: Math.max(0, j.seconds - Math.round(RUNNING_MS / 1000)),
+      seconds: Math.round((RUNNING_MS - QUEUED_MS) / 1000),
+      machine: j.machine,
+    });
+  }
+  const now = Date.now();
+  for (const [id, hit] of Object.entries(read<Prs>(PRS))) {
+    const mergedAt = hit.merged ?? (now - hit.opened >= MERGE_AFTER_MS ? hit.opened + MERGE_AFTER_MS : undefined);
+    if (mergedAt === undefined || now - mergedAt < MERGED_RUN_MS) continue;
+    out.push({
+      id: 80_000 + hit.number,
+      repository_id: Number(id),
+      title: `Merge pull request #${hit.number} from crsp/switch-to-crsp-runners`,
+      trigger: 'push',
+      endedAgo: Math.round((now - mergedAt - MERGED_RUN_MS) / 1000),
+      seconds: 8,
+      machine: '',
+    });
+  }
+  return out;
+}

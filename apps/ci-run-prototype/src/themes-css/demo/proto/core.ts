@@ -31,7 +31,7 @@ import {
 import { isRemoved, removalSummary } from './removal';
 import { EXTRA_REPOS } from './build';
 import { PERSONA_FULL } from './personaRepos';
-import { apiRepository, repositoryActivity } from './repos';
+import { apiRepository, repositoryActivity, testRunSummaries } from './repos';
 import { firstRunWorld, runnerInWorld } from './world';
 
 type Q = URLSearchParams;
@@ -116,8 +116,8 @@ function listRuns(q: Q): Schemas['RunSummary'][] {
     ? repoOfId(Number(q.get('repository_id')))
     : undefined;
   const text = (q.get('q') ?? '').toLowerCase();
-  const rows = runsNow(T())
-    .map(apiRunSummary)
+  // LOOK424 (R3-5): the runs of the first job (test jobs, runs of merged pull requests) count as runs, in the First run world too.
+  const rows = [...(firstRunWorld() ? [] : runsNow(T()).map(apiRunSummary)), ...testRunSummaries()]
     .filter(
       (r) =>
         (!q.get('state') || r.state === q.get('state')) &&
@@ -378,7 +378,7 @@ export function installCore(mock: Mock): void {
         : { status: 404, error: { code: 'not_found', message: 'No such runner' } };
     })
     .on('GET', '/api/v1/runs', (c: { query: Q }) => ({
-      ...pageOf(firstRunWorld() ? [] : listRuns(c.query), c.query),
+      ...pageOf(listRuns(c.query), c.query),
       stale,
     }))
     // LOOK312: the checks of one commit (the 'all checks of <sha>' link): every demo run on that commit, one row per job.

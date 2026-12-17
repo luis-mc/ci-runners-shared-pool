@@ -66,8 +66,9 @@ const turnOn = async (width, name, pub) => {
   await click(p.getByRole('button', { name: /^Turn on \d+ repositor/ }).or(p.getByRole('button', { name: /^Turn on$/ })), p);
   for (let i = 0; i < 40; i++) { await W(p, 1000); if (await p.getByRole('button', { name: 'Run a test job now' }).count()) break; }
   t = await txt(p);
-  ok(await p.getByRole('button', { name: 'Run a test job now' }).count() === 1, `${name}: Done has Run a test job now`);
-  ok(await p.getByRole('button', { name: 'Merge them for me' }).count() === 1, `${name}: Done has "Merge them for me" (D805)`);
+  // LOOK424 (R3-10): the button is in its pane and again as the main button of the sticky bar, so two of each: was 1 (pane only)
+  ok(await p.getByRole('button', { name: 'Run a test job now' }).count() >= 1, `${name}: Done has Run a test job now`);
+  ok(await p.getByRole('button', { name: 'Merge them for me' }).count() >= 1, `${name}: Done has "Merge them for me" (D805)`);
   ok(/After (it is|they are) merged, \d+ jobs? runs? on the pool/.test(t) && !/\d+ jobs? runs? on the pool now/.test(t), `${name}: before the merge Done says what runs after it, never "runs on the pool now" (N6, F9)`);
   ok(/Open on GitHub/.test(t), `${name}: Done has "Open on GitHub" for the open pull request`);
   ok(!/Open the pool queue|Pool, Queue/.test(t), `${name}: no link to a Queue that does not exist`);
@@ -168,6 +169,12 @@ const addOne = async (p, name, mode) => {
   }
 };
 // The rows of "Where the jobs run": system, repository, jobs, runs-on text, state, as the table shows them.
+// The main (primary) button of the wizard's sticky action bar: the last button of the bar.
+const barMain = (p) => p.evaluate(() => {
+  const bar = document.querySelector('[aria-label$=" actions"]');
+  const bs = bar ? [...bar.querySelectorAll('button')].map((b) => b.innerText.trim()).filter(Boolean) : [];
+  return bs[bs.length - 1] ?? '';
+});
 const jobRows = (p) => p.evaluate(() => {
   const tbl = [...document.querySelectorAll('main table')].find((t) => /Jobs by system/.test(t.querySelector('caption')?.textContent ?? ''));
   return tbl ? [...tbl.querySelectorAll('tbody tr')].map((r) => [...r.querySelectorAll('td')].map((c) => c.innerText.replace(/[^\x20-\x7e]/g, ' ').replace(/\s+/g, ' ').trim())) : [];
@@ -234,6 +241,14 @@ const fiveRepos = async (world, width) => {
     ok(linuxRow && machines.some((m) => (linuxRow ?? []).join(' ').includes(m.name)), `${tag}: N3 Linux jobs are on a machine of the pool: ${(linuxRow ?? [])[1]}`);
     ok(!hasMac || (macRows.length === 2 && macRows.every((r) => /macOS, \d+ jobs?: a runner on Mac mini/.test(r[1]))), `${tag}: N3 macOS is placed when a Mac is in the pool`);
   }
+  // R3-6: the emulator job is placed only on a machine with KVM; with none, one row says how to get it
+  const mobile = (rows.find((r) => r[0] === 'mobile-apps') ?? []).join(' ');
+  const allMachines = await p.evaluate(async () => (await (await fetch('/api/v1/machines')).json()).items.map((m) => ({ id: m.id, name: m.name })));
+  const kvmHost = allMachines.find((m) => m.id === 'linuxsrv' || m.id === 'added-win-vm');
+  if (kvmHost) ok(new RegExp(`with KVM for each job, on ${kvmHost.name}`).test(mobile), `${tag}: R3-6 the emulator job is on ${kvmHost.name}, which has KVM: ${mobile.slice(0, 200)}`);
+  else ok(/needs KVM, and no machine has it: turn on \/dev\/kvm for docker-lxc/.test(mobile) && !/with KVM/.test(mobile), `${tag}: R3-6 no machine has KVM: one row with the fix: ${mobile.slice(0, 220)}`);
+  ok(!/with KVM for each job, on docker-lxc/.test(mobile), `${tag}: R3-6 the emulator job is never on docker-lxc (was: all 4 mobile-apps Linux jobs on docker-lxc)`);
+  ok(!/more than any machine here has/.test(review), `${tag}: R3-8 "more than any <system> machine here has"`);
   if (world === 'first') {
     const big = rows.find((r) => r[0] === 'build-server' && /stays on GitHub \(size large/.test(r[1] ?? ''));
     ok(big && /Add a bigger machine/.test(big.join(' ')), `${tag}: build-server's large jobs no machine holds stay on GitHub with an "Add a bigger machine" link (D788: not GitHub-hosted): ${(big ?? []).join(' | ')}`);
@@ -244,7 +259,20 @@ const fiveRepos = async (world, width) => {
   for (let i = 0; i < 60; i++) { await W(p, 1000); if (await p.getByRole('button', { name: 'Merge them for me' }).count() || await p.getByRole('button', { name: 'Run a test job now' }).count()) break; }
   await W(p, 1500);
   let t = await mainText(p);
-  ok(await p.getByRole('button', { name: 'Merge them for me' }).count() === 1, `${tag}: D805 Done has "Merge them for me"`);
+  ok(await p.getByRole('button', { name: 'Merge them for me' }).count() >= 1, `${tag}: D805 Done has "Merge them for me" (R3-10: also the sticky bar's main button, so 2 where it was 1)`);
+  // R3-10: Pull requests and First job come before the job table; the sticky bar's main button is the next undone action
+  const pos = [t.indexOf('Pull requests'), t.indexOf('First job'), t.indexOf('Where the jobs run')];
+  if (pos[0] < 0) console.log('  DONE TEXT:', t.slice(0, 600));
+  ok(pos[0] >= 0 && pos[0] < pos[1] && pos[1] < pos[2], `${tag}: R3-10 Done order is Pull requests, First job, Where the jobs run: ${pos.join(' < ')} (was: Where the jobs run, Pull requests, First job)`);
+  ok(await barMain(p) === 'Merge them for me', `${tag}: R3-10 the sticky bar's main button is "Merge them for me": "${await barMain(p)}" (was: Open the overview)`);
+  await p.evaluate(() => window.scrollTo(0, 0)); await W(p, 300);
+  // The distance is read from the top of the step content (the shell and the prototype panel above are not the page's own).
+  const mergeBox = await p.getByRole('button', { name: 'Merge them for me' }).first().boundingBox();
+  const mainTop = await p.evaluate(() => document.querySelector('main')?.getBoundingClientRect().top ?? 0);
+  const fromTop = Math.round((mergeBox?.y ?? 99999) - mainTop);
+  ok(fromTop < (width < 500 ? 650 : 700), `${tag}: R3-10 "Merge them for me" is in the first screen of Done at ${width} px (${fromTop} px below the top of the page; was about 1.5 screens down at 393)`);
+  ok(!/waits for its runner|until the runner on/.test(t) && !/starts when .* is ready/.test(t), `${tag}: R3-4 no row waits for a runner when every machine is Ready`);
+  ok(!/\$ Save the setting/.test(t), `${tag}: R3-8 no command log line on Done`);
   ok(/After they are merged, \d+ jobs? run on the pool/.test(t) && !/\d+ jobs? runs? on the pool now/.test(t), `${tag}: N6 before the merge: what runs after it, not "on the pool now"`);
   ok((t.match(/Open on GitHub/g) ?? []).length === 5, `${tag}: five open pull requests, each with "Open on GitHub": ${(t.match(/Open on GitHub/g) ?? []).length}`);
   ok((t.match(/Where the jobs run/g) ?? []).length === 1 && (t.match(/Pull requests/g) ?? []).length <= 2, `${tag}: N8 one title per block`);
@@ -258,6 +286,8 @@ const fiveRepos = async (world, width) => {
   ok(/Needs a review on GitHub/.test(t) && (t.match(/Open on GitHub/g) ?? []).length === 1, `${tag}: D805 build-server needs a review: it falls back to "Open on GitHub": ${(t.match(/Open on GitHub/g) ?? []).length}`);
   ok(await p.getByRole('button', { name: 'Merge them for me' }).count() === 0, `${tag}: D805 the button is gone when nothing is left to merge`);
   ok(/\d+ jobs? runs? on the pool now/.test(t), `${tag}: N6 after the merge: "runs on the pool now"`);
+  ok(await barMain(p) === 'Run a test job now', `${tag}: R3-10 after the merge the sticky bar's main button is "Run a test job now": "${await barMain(p)}"`);
+  ok(/so you see it work before the pull request is merged\./.test(t) && !/before the pull requests are merged/.test(t), `${tag}: R3-8 after the merge only build-server's pull request is open: the First job lead says "the pull request" (was: "the pull requests are merged")`);
   await p.screenshot({ path: `look422-merged-${world}-${width}.png`, fullPage: true });
   // N3: the test job runs on the machine the plan picked
   await click(p.getByRole('button', { name: 'Run a test job now' }), p);
@@ -275,15 +305,32 @@ const fiveRepos = async (world, width) => {
   const bad = jobTbl.filter((r) => { const planned = plannedOf(r[0]); return !planned || !r.join(' ').includes('On ' + planned); });
   ok(jobTbl.length === 5 && bad.length === 0, `${tag}: N3 each test job runs on the machine its plan picked (${jobTbl.length} jobs, ${bad.length} elsewhere)`);
   ok(jobTbl.every((r) => /Passed/.test(r.join(' '))), `${tag}: the five test jobs passed`);
+  const lastBar = await barMain(p);
+  ok(/^(Open the overview|Open Repositories|Back to the repositor(y|ies))$/.test(lastBar), `${tag}: R3-10 once merged and tested the main button is the way out: "${lastBar}"`);
+  // R3-4: runners of the Ready machines exist and are shown
+  const runners = await p.evaluate(async () => (await (await fetch('/api/v1/runners')).json()).items.map((r) => `${r.machine_name}|${r.os}`));
+  const macName = machines.find((m) => /Mac/.test(m.name))?.name;
+  ok(!macName || runners.includes(`${macName}|macos`), `${tag}: R3-4 ${macName} has its runner: ${runners.filter((r) => /macos/.test(r)).join(', ')}`);
+  if (world === 'first') ok(runners.some((r) => /Mini-PC.*windows/.test(r)), `${tag}: R3-4 This PC has the Windows runner: ${runners.filter((r) => /windows/.test(r)).join(', ')}`);
   ok(await noOverflow(p), `${tag}: first job no overflow`);
   await p.screenshot({ path: `look422-firstjob-${world}-${width}.png`, fullPage: true });
+  if (world === 'first') {
+    // R3-5: test jobs and merged-PR runs are runs: the overview counts them (was: "Passed, last 24 h: no run yet")
+    await click(p.getByRole('button', { name: 'Open the overview', exact: true }).last(), p); await W(p, 2500);
+    const ov = await mainText(p);
+    const meter = await p.evaluate(() => [...document.querySelectorAll('[aria-label*="runs passed in the last 24 hours"]')].map((e) => e.getAttribute('aria-label')).join(' | '));
+    const m = /(\d+) of (\d+) runs passed/.exec(meter);
+    ok(m && Number(m[1]) >= 5 && m[1] === m[2], `${tag}: R3-5 the overview counts the test jobs and the merged runs as passed runs: "${meter}" (was: "no run yet")`);
+    ok(!/No run in the last 24 hours/.test(ov), `${tag}: R3-5 the overview no longer says "No run in the last 24 hours"`);
+    ok(/Runners/.test(ov) && !/\bRunners\b[^.]{0,40}\b0\b/.test(ov), `${tag}: R3-4 the Runners card counts the runners`);
+    await p.screenshot({ path: `look424-overview-${world}-${width}.png`, fullPage: true });
+  }
   console.log(`  clicks ${clicks}`);
   await p.close();
 };
-await fiveRepos('full', 1300);
-await fiveRepos('full', 393);
-await fiveRepos('first', 1300);
-await fiveRepos('first', 393);
+// RUN=full-1300,first-393 runs only those (a debugging aid); no RUN runs all four.
+for (const [w, width] of [['full', 1300], ['full', 393], ['first', 1300], ['first', 393]])
+  if (!process.env.RUN || process.env.RUN.split(',').includes(`${w}-${width}`)) await fiveRepos(w, width);
 
 console.log(fails ? `FAILED ${fails}` : 'ALL PASS');
 clearTimeout(dog);

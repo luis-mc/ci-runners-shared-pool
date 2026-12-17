@@ -39,6 +39,8 @@ import { PERSONA_REPOS, RUNS_ON_LINES, SECRETS, personaOf } from './personaRepos
 import { mergeSwitchPrs, openSwitchPr, startTestJobs, switchPrOf, testJobsOf } from './firstJob';
 import { sizeOfRunner } from './runnerState';
 import { limitOf, setLimits } from './runnerLimits';
+import { isReadyMachine } from './machineState';
+import { planRunner, syncPlannedRunners } from './plannedRunners';
 
 type Q = URLSearchParams;
 type P = Record<string, string>;
@@ -61,6 +63,8 @@ export function budgetOf(m: MachineDef): { cpus: number; gb: number } {
   };
 }
 /** A PC a person also works at: its CI budget is a share of it. Any other machine only runs CI jobs. */
+/** Whether the machine has /dev/kvm (LOOK424, R3-6). */
+const hasKvm = (m: MachineDef) => HAS_KVM.has(m.id);
 const isDesktop = (m: MachineDef) => m.id === 'gameroompc' || m.name === THIS_PC.name;
 /**
  * LOOK422 (N3): whether one job of this size runs on the machine. A machine that only runs CI lends all it has to one job, so a 4 CPU
@@ -286,9 +290,14 @@ function reviewOf(id: number) {
     if (hosts.length === 0)
       items.push({ id: 'linux', kind: 'linux', jobs: sum(needs.linux), sizes: [], up_to: 0 });
     else {
+      // LOOK424 (R3-6): the jobs that ask for KVM (the Android emulator) are placed apart, only on a machine that has /dev/kvm.
+      const kvmJobs = (personaOf(full)?.jobs ?? []).filter((j) => j.os === 'linux' && (j.labels ?? []).includes('kvm'));
+      const plain: Partial<Record<SizeName, number>> = { ...needs.linux };
+      for (const j of kvmJobs) plain[j.size] = Math.max(0, (plain[j.size] ?? 0) - 1);
+      const kvmHosts = hosts.filter(hasKvm);
       const by = new Map<string, Partial<Record<SizeName, number>>>();
       for (const size of SIZE_ORDER) {
-        const jobs = needs.linux[size];
+        const jobs = plain[size];
         if (!jobs) continue;
         const m = placeOf(hosts, size);
         if (m) by.set(m.id, { ...(by.get(m.id) ?? {}), [size]: jobs });
@@ -304,9 +313,27 @@ function reviewOf(id: number) {
           sizes: (Object.entries(sizes) as [SizeName, number][]).map(([size, n]) => ({ size, jobs: n })),
           machine: { id: m.id, name: m.name },
           up_to: m.slots,
+          ...(isReadyMachine(m.id) ? {} : { ready: false }),
         };
       });
       items.unshift(...placed);
+      for (const size of SIZE_ORDER) {
+        const k = kvmJobs.filter((j) => j.size === size).length;
+        if (k === 0) continue;
+        const m = placeOf(kvmHosts, size);
+        if (m)
+          items.push({
+            id: `linux:kvm:${m.id}`,
+            kind: 'linux',
+            jobs: k,
+            sizes: [{ size, jobs: k }],
+            machine: { id: m.id, name: m.name },
+            up_to: m.slots,
+            kvm: true,
+            ...(isReadyMachine(m.id) ? {} : { ready: false }),
+          });
+        else items.push({ id: `linux:kvm`, kind: 'needs_kvm', jobs: k, ...(placeOf(hosts, size) ? { machine: placeOf(hosts, size)!.name } : {}) });
+      }
     }
   }
   for (const os of ['windows', 'macos'] as const) {
@@ -321,7 +348,16 @@ function reviewOf(id: number) {
       if (jobs === 0) continue;
       const largest = [...SIZE_ORDER].reverse().find((s) => keep[s]) ?? 'medium';
       const host = placeOf(fit, largest) ?? fit[0]!;
-      items.push({ id: os, kind: 'kept_ready', jobs, os, machine: host.name, machine_id: host.id, new: keptCount(host) === 0 });
+      items.push({
+        id: os,
+        kind: 'kept_ready',
+        jobs,
+        os,
+        machine: host.name,
+        machine_id: host.id,
+        new: keptCount(host) === 0,
+        ...(isReadyMachine(host.id) ? {} : { ready: false }),
+      });
     }
   }
   if (needs.hosted)
@@ -491,7 +527,9 @@ function needsOf(id: number, scan: boolean) {
  * LOOK418 (F14, F15): what the workflow files of a persona repository need, one row per system, size and label set. A job that asks for
  * the label kvm (the Android emulator) is served only by a machine that has /dev/kvm: the Linux server. With no such machine the row says so.
  */
-const HAS_KVM = new Set(['linuxsrv']);
+// LOOK424 (R3-6): the machines that have /dev/kvm: the Linux server, and the Proxmox VM win-vm once Get ready set its processor type to host
+// (WSL 2 then runs with nested virtualization). A Proxmox container (docker-lxc) has none unless the person turns it on.
+const HAS_KVM = new Set(['linuxsrv', 'added-win-vm']);
 function personaNeeds(id: number, persona: NonNullable<ReturnType<typeof personaOf>>, scannedAt: string) {
   const groups = new Map<string, typeof persona.jobs>();
   for (const j of persona.jobs) {
@@ -547,10 +585,12 @@ const SYS = { linux: 'Linux', windows: 'Windows', macos: 'macOS' } as const;
 /** LOOK422 (N3): the machine the plan picked for a repository's jobs: the one of its Linux jobs, else of its first system, else the pool's first. */
 function testMachineOf(id: number): string {
   const items = reviewOf(id)?.items ?? [];
-  const linux = items.find((it) => it.kind === 'linux' && 'machine' in it && it.machine) as { machine: { name: string } } | undefined;
-  if (linux) return linux.machine.name;
-  const kept = items.find((it) => it.kind === 'kept_ready') as { machine: string } | undefined;
-  return kept?.machine ?? MACHINES[0]?.name ?? 'the pool';
+  // LOOK424 (D807): the test job runs on a Ready machine: the one the plan picked when it is Ready, else the first Ready machine that runs Linux containers.
+  const readyHosts = MACHINES.filter((m) => isReadyMachine(m.id) && systemsOf(m).out.some((s) => s.os === 'linux' && s.how === 'container'));
+  const planned = items.find((it) => it.kind === 'linux' && 'machine' in it && it.machine && it.ready !== false && !it.kvm) as { machine: { name: string } } | undefined;
+  if (planned) return planned.machine.name;
+  const kept = items.find((it) => it.kind === 'kept_ready' && it.ready !== false) as { machine: string } | undefined;
+  return readyHosts[0]?.name ?? kept?.machine ?? MACHINES[0]?.name ?? 'the pool';
 }
 
 function planSteps(repos: number[]): Step[] {
@@ -591,6 +631,7 @@ function planSteps(repos: number[]): Step[] {
 }
 
 function planNow(id: string) {
+  syncPlannedRunners();
   const rec = plans.get(id);
   if (!rec) return undefined;
   const { plan, started } = rec;
@@ -612,7 +653,11 @@ function planNow(id: string) {
         saveVar(s.repository_id, v[1]!, v[2]!);
       if (s.action === 'add_runner') {
         const m = MACHINES.find((x) => s.text.includes(`on ${x.name},`));
-        if (m) addKept(m.id);
+        if (m) {
+          addKept(m.id);
+          // LOOK424 (R3-4, D807): the runner is made on a Ready machine now, and on a joining one the moment it is Ready.
+          planRunner(m.id);
+        }
       }
     }
     rec.plan = next;

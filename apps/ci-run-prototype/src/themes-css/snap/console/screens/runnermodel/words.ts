@@ -234,14 +234,21 @@ export const MODEL_WORDS = {
   colRunsOn: 'Runs on',
   colState: 'State',
   // LOOK418 (F12): no "(4 medium)", no "up to 6 at once": the jobs column says how many, the machine is named.
-  whereLinux: (machine: string, _sizes: string, _upTo: number) => `A fresh container for each job, on ${machine}`,
+  whereLinux: (machine: string, _sizes: string, _upTo: number, ready = true) =>
+    `A fresh container for each job, on ${machine}${ready ? '' : ` (starts when ${machine} is ready)`}`,
+  // LOOK424 (R3-6): a job that needs KVM goes only to a machine that has it; with none, one row says how to get it.
+  whereLinuxKvm: (machine: string, ready = true) =>
+    `A fresh container with KVM for each job, on ${machine}${ready ? '' : ` (starts when ${machine} is ready)`}`,
+  whereNeedsKvm: (machine?: string) =>
+    `Stays on GitHub (needs KVM, and no machine has it: turn on /dev/kvm for ${machine ?? 'a Linux machine'} in Proxmox, or add a machine that has it)`,
   whereLinuxNone: 'Stays on GitHub (no machine with Docker runs Linux jobs yet)',
-  whereKept: (machine: string) => `A runner on ${machine}`,
-  whereKeptNew: (machine: string, _size?: SizeName) => `A runner on ${machine}, set up and sized by crsp`,
+  whereKept: (machine: string, ready = true) => `A runner on ${machine}${ready ? '' : ` (starts when ${machine} is ready)`}`,
+  whereKeptNew: (machine: string, ready = true) =>
+    ready ? `A runner on ${machine}, set up and sized by crsp` : `A runner on ${machine}, set up when ${machine} is ready`,
   whereNoMachine: (os: System) => `Stays on GitHub (no machine runs ${SYSTEM_WORD[os]} yet)`,
   wherePublic: 'Stays on GitHub (a public repository never uses persistent runners)',
-  whereTooBig: (size: SizeName) =>
-    `Stays on GitHub (size ${SIZE_SHORT[size]} needs ${SIZE_NEED[size].cpus} CPUs and ${SIZE_NEED[size].gb} GB, more than any machine here has)`,
+  whereTooBig: (size: SizeName, os: System = 'linux') =>
+    `Stays on GitHub (size ${SIZE_SHORT[size]} needs ${SIZE_NEED[size].cpus} CPUs and ${SIZE_NEED[size].gb} GB, more than any ${SYSTEM_WORD[os]} machine here has)`,
   addFor: (os: System) => (os === 'macos' ? 'Add a Mac' : os === 'windows' ? 'Add a Windows machine' : 'Add a Linux machine'),
   addBigger: 'Add a bigger machine',
   state: {
@@ -251,6 +258,7 @@ export const MODEL_WORDS = {
     after: 'runs after the merge',
     runs: 'runs on the pool',
     waitsRunner: 'waits for its runner',
+    startsWhenReady: 'starts when its machine is ready',
     notSaved: 'setting not saved',
   } as const,
   notTakenTitle: 'Not moved to the pool',
@@ -263,10 +271,14 @@ export const MODEL_WORDS = {
   doneNow: (n: number) => `${n === 1 ? '1 job runs' : `${n} jobs run`} on the pool now.`,
   doneAfter: (n: number, prs: number) =>
     `${prs === 1 ? '1 pull request is' : `${prs} pull requests are`} open. After ${prs === 1 ? 'it is' : 'they are'} merged, ${n === 1 ? '1 job runs' : `${n} jobs run`} on the pool.`,
-  doneWaitRunner: (n: number, os: System, machine: string) =>
-    `${jobsWord(n)} on ${SYSTEM_WORD[os]} ${n === 1 ? 'waits' : 'wait'} until the runner on ${machine} is online.`,
+  // LOOK424 (R3-8, D807): one sentence for each machine that is not ready, with its job total.
+  doneWaitMachine: (n: number, machine: string) =>
+    `${jobsWord(n)} ${n === 1 ? 'starts' : 'start'} when ${machine} is ready.`,
   doneStay: (n: number) =>
-    `${n === 1 ? '1 job keeps' : `${n} jobs keep`} its runs-on line and ${n === 1 ? 'stays' : 'stay'} on GitHub: no machine can take ${n === 1 ? 'it' : 'them'} yet.`,
+    `${n === 1 ? '1 job keeps its runs-on line and stays' : `${n} jobs keep their runs-on lines and stay`} on GitHub: no machine can take ${n === 1 ? 'it' : 'them'} yet.`,
+  // LOOK424 (R3-8): the machine that has no job now is the spare.
+  doneSpare: (machines: readonly string[]) =>
+    `${machines.join(', ')} ${machines.length === 1 ? 'has' : 'have'} no job now: crsp uses ${machines.length === 1 ? 'it' : 'them'} when the others are busy.`,
   doneNotSaved: (repo: string) =>
     `The setting of ${repo} is not saved yet: its jobs still run where they ran. Run Turn on again to save it.`,
   // LOOK418 (D779, D798, D799, D800), LOOK422 (D805): the Review's pull requests, public and secrets panes; the Done's pull request table and first job.
@@ -297,7 +309,11 @@ export const MODEL_WORDS = {
     parts.map((p) => `${p.system}, ${p.jobs === 1 ? '1 job' : `${p.jobs} jobs`}: ${p.where.charAt(0).toLowerCase()}${p.where.slice(1)}`).join('; '),
   firstJobTitle: 'First job',
   firstJobCaption: 'Test jobs',
-  firstJobLead: 'A small job of crsp\'s own runs on the pool now, so you see it work before the pull requests are merged.',
+  // LOOK424 (R3-8): the tense follows the pull requests: while one is open it says so, once all are merged it says nothing about them.
+  firstJobLead: (prsOpen: number) =>
+    prsOpen === 0
+      ? "A small job of crsp's own runs on the pool now, so you see it work."
+      : `A small job of crsp's own runs on the pool now, so you see it work before ${prsOpen === 1 ? 'the pull request is' : 'the pull requests are'} merged.`,
   runTestJob: 'Run a test job now',
   runningTestJob: 'Starting the test job',
   colMachine: 'Machine',

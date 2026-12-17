@@ -3794,3 +3794,14 @@ The tab lists the runners of the machine and nothing else. Windows and macOS: "c
 - Done, Set up by crsp: the names of what crsp installed, joined by a comma ("WSL 2, Docker Engine 27.x"). A Proxmox setting that crsp only checks is its own fact: "Checked: processor type host" (a VM) or "Checked: Nesting and keyctl are on" (a container).
 - Sign in refused for root with a password (a Proxmox container): the problem line "Root sign-in with a password is off in this container." with the buttons "Use a key file" (switches to Key file) and "Open a link on it" (switches to the link way).
 - The System column of a machine whose Linux containers run in WSL 2: "Windows, Linux containers".
+
+## Turn on, Done and the first job, LOOK424 words
+- A machine still joining: its rows read "starts when its machine is ready" in the table, and Done says one sentence for each machine: "2 jobs start when Mac mini (new) is ready." When the machine is Ready its runner is made and the rows turn to "runs after the merge" or "runs on the pool"; the page reads the table again by itself.
+- A runner of a Ready machine shows at once in Setup > Machines and on the Runners card; crsp sets it up and sizes it, nobody adds it.
+- A job that needs KVM (the Android emulator) is placed only on a machine that has it: "A fresh container with KVM for each job, on win-vm". When no machine has it, one row: "Stays on GitHub (needs KVM, and no machine has it: turn on /dev/kvm for docker-lxc in Proxmox, or add a machine that has it)".
+- "more than any Linux machine here has" (the system's own word, not "any machine").
+- "N jobs keep their runs-on lines and stay on GitHub: no machine can take them yet." (one job: "1 job keeps its runs-on line and stays").
+- The machine with no job now: "Mini-PC (this PC) has no job now: crsp uses it when the others are busy."
+- First job lead, before the merge: "A small job of crsp's own runs on the pool now, so you see it work before the pull requests are merged." After the merge: "A small job of crsp's own runs on the pool now, so you see it work."
+- Done order: the sentence, Pull requests (with "Merge them for me"), First job (with "Run a test job now"), then "Where the jobs run". The wizard's main button is the next action not done yet: "Merge them for me", then "Run a test job now", then "Open the overview"; "Open the overview" stays beside it until the last. No Back on Done in the first run.
+- Test jobs that passed and the run a merged pull request starts count as runs: the overview's "Passed, last 24 h" shows them and the Runs list has them.

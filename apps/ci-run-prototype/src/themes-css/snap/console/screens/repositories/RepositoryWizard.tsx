@@ -56,7 +56,7 @@ import {
 import { useGitHubRefresh } from './useGitHubRefresh';
 import { RepositoryCheck, leftWords, type NeedsReport } from './check';
 import { WhatNow, type Waiting } from './WhatNow';
-import { PoolOnDone, PoolOnReview, keptToAdd } from '../runnermodel/PoolOnReview';
+import { PoolOnDone, PoolOnReview, keptToAdd, type DoneNext } from '../runnermodel/PoolOnReview';
 import { MODEL_WORDS } from '../runnermodel/words';
 import {
   APPLY,
@@ -115,6 +115,8 @@ export function RepositoryWizard({
   onLeave?: (() => void) | undefined;
 }) {
   const client = useClient();
+  // LOOK424 (R3-10): the next action of Done not done yet (Merge them for me, Run a test job now); the sticky bar's main button presses it.
+  const [doneNext, setDoneNext] = useState<DoneNext | undefined>(undefined);
   const navigate = useNavigate();
   const live = useLiveState();
   const [params, setParams] = useSearchParams();
@@ -761,7 +763,7 @@ export function RepositoryWizard({
     body =
       isDone && dir === 'on' && doneRepos.length > 0 && failedRepos.length === 0 ? (
         // LOOK370 (owner): one true status per repository and system, read again after Apply; no second list.
-        <PoolOnDone ids={doneRepos.map((x) => x.r.id)} />
+        <PoolOnDone ids={doneRepos.map((x) => x.r.id)} onNext={setDoneNext} />
       ) : (
       <Stack>
         <Pane title="Result">
@@ -859,7 +861,8 @@ export function RepositoryWizard({
       firstStep={0}
       phase={phase}
       reading="Reading the repositories"
-      live={log.events}
+      // LOOK424 (R3-8): Done of Turn on says what happened in its own words; the command log is for the step that runs.
+      live={dir === 'on' && (phase === 'done' || phase === 'done-after-reload') ? [] : log.events}
       liveOpen={false}
       guide={
         phase === 'loading'
@@ -915,20 +918,16 @@ export function RepositoryWizard({
       onStartAgain={pick ? startAgain : leave}
       onTryAgain={() => (named.length > 0 ? void makePlan(named) : startAgain())}
       {...(onLeave
-        ? { donePrimary: { label: 'Open the overview', onPress: onLeave } }
+        ? { donePrimary: doneNext ?? { label: 'Open the overview', onPress: onLeave }, noBack: phase === 'done' || phase === 'done-after-reload', ...(doneNext ? { doneSecondary: { label: 'Open the overview', onPress: onLeave } } : {}) }
         : onDone
         ? {}
-        : {
-            donePrimary: pick
-              ? {
-                  label: 'Open Repositories',
-                  onPress: () => void navigate('/pool/repositories'),
-                }
-              : {
-                  label: returnTo ? 'Back to the repository' : 'Back to the repositories',
-                  onPress: leave,
-                },
-          })}
+        : (() => {
+            const end = pick
+              ? { label: 'Open Repositories', onPress: () => void navigate('/pool/repositories') }
+              : { label: returnTo ? 'Back to the repository' : 'Back to the repositories', onPress: leave };
+            // LOOK424 (R3-10): the next action not done yet is the main button; the way out stays beside it.
+            return doneNext ? { donePrimary: doneNext, doneSecondary: end } : { donePrimary: end };
+          })())}
     >
       {body}
     </Wizard>

@@ -9,11 +9,11 @@ import {
   runningJobsOf,
 } from '../../../model';
 import { demoOn } from '../../../demo';
-import { PUBLIC_REPOS, exact, ownerOf, repoId, shortName, type Schemas } from './build';
+import { PUBLIC_REPOS, exact, ownerOf, repoId, repoOfId, shortName, type Schemas } from './build';
 import { isoOf, protoClock } from './clock';
 import { firstRunOn, firstRunWorld, publicOn, savedPolicy, savedVars, turnedOn } from './world';
 import { NEVER_ON } from './personaRepos';
-import { testJobsOf } from './firstJob';
+import { finishedTestRuns, testJobsOf } from './firstJob';
 
 export function apiRepository(full: string): Schemas['Repository'] {
   const isPublic = PUBLIC_REPOS.includes(shortName(full));
@@ -132,6 +132,7 @@ export function repositoryActivity(t: number): Schemas['RepositoryActivityList']
   for (const j of testJobsOf()) {
     const repo = [...REPOS, ...NEVER_ON].find((r) => repoId(r) === j.repository_id);
     if (!repo || items.some((x) => x.repository === repo) || !turnedOn(j.repository_id)) continue;
+    const done = finishedTestRuns().filter((x) => x.repository_id === j.repository_id);
     const running = j.state === 'running';
     const queued = j.state === 'queued';
     items.push(
@@ -143,13 +144,10 @@ export function repositoryActivity(t: number): Schemas['RepositoryActivityList']
         runs_waiting: queued ? 1 : 0,
         jobs_running: running ? 1 : 0,
         jobs_waiting: queued ? 1 : 0,
-        jobs_finished: j.state === 'passed' ? 1 : 0,
+        jobs_finished: done.length,
         jobs_failed: 0,
-        last_runs:
-          j.state === 'passed'
-            ? [{ run_id: j.job_id, attempt: 1, result: 'success', created_at: isoOf(protoClock.t - j.seconds) }]
-            : [],
-        pass_rate: j.state === 'passed' ? 1 : undefined,
+        last_runs: done.map((x) => ({ run_id: x.id, attempt: 1, result: 'success' as const, created_at: isoOf(protoClock.t - x.endedAgo - x.seconds) })),
+        pass_rate: done.length > 0 ? 1 : undefined,
       }),
     );
   }
@@ -160,4 +158,49 @@ export function repositoryActivity(t: number): Schemas['RepositoryActivityList']
     truncated: false,
     generated_at: isoOf(t),
   };
+}
+
+/**
+ * LOOK424 (R3-5): the runs of the first job as run summaries: each passed test job and each run a merged pull request of Turn on started.
+ * They are runs like any other, so the overview's "Passed, last 24 h" counts them and the Runs list shows them.
+ */
+export function testRunSummaries(): Schemas['RunSummary'][] {
+  return finishedTestRuns().flatMap((r, i) => {
+    const repo = repoOfId(r.repository_id);
+    if (!repo || !turnedOn(r.repository_id)) return [];
+    const end = protoClock.t - r.endedAgo;
+    const start = end - r.seconds;
+    return [
+      exact<Schemas['RunSummary']>({
+        workflow_name: r.trigger === 'workflow_dispatch' ? 'crsp test job' : 'CI',
+        run_number: 1 + i,
+        title: r.title,
+        actor: r.trigger === 'workflow_dispatch' ? 'crsp' : 'luis-mc',
+        id: r.id,
+        attempt: 1,
+        attempts: [1],
+        repository: repo,
+        repository_id: r.repository_id,
+        workflow: r.trigger === 'workflow_dispatch' ? '.github/workflows/crsp-test.yml' : '.github/workflows/ci.yml',
+        branch: 'main',
+        head_sha: '0000000000000000000000000000000000c5f424',
+        pull_request: undefined,
+        trigger: r.trigger,
+        html_url: `https://github.com/${repo}/actions/runs/${r.id}`,
+        state: 'done',
+        result: 'success',
+        created_at: isoOf(start),
+        completed_at: isoOf(end),
+        jobs_total: 1,
+        jobs_done: 1,
+        jobs_failed: 0,
+        jobs_passed: 1,
+        jobs_cancelled: 0,
+        jobs_skipped: 0,
+        started_at: isoOf(start),
+        overall_state: 'done',
+        total_seconds: r.seconds,
+      }),
+    ];
+  });
 }

@@ -59,6 +59,10 @@ export type ReviewItem =
       sizes: { size: SizeName; jobs: number }[];
       machine?: { id: string; name: string };
       up_to: number;
+      /** LOOK424 (D807): the machine is still joining: these jobs start when it is Ready. Absent: it is Ready. */
+      ready?: boolean;
+      /** LOOK424 (R3-6): the jobs that ask for KVM (the Android emulator): placed only on a machine that has it. */
+      kvm?: boolean;
     }
   | {
       /** LOOK422 (D781): the machine the plan picked for the system's jobs; `new` when crsp sets its runner up at Turn on. */
@@ -69,6 +73,15 @@ export type ReviewItem =
       machine: string;
       machine_id?: string;
       new?: boolean;
+      /** LOOK424 (D807): the machine is still joining: its runner is made when it is Ready. Absent: it is Ready. */
+      ready?: boolean;
+    }
+  | {
+      /** LOOK424 (R3-6): jobs that need KVM and no machine of the pool has it; `machine` is the one to turn it on for. */
+      id: string;
+      kind: 'needs_kvm';
+      jobs: number;
+      machine?: string;
     }
   | { id: string; kind: 'no_machine' | 'public_kept'; jobs: number; os: System }
   | {
