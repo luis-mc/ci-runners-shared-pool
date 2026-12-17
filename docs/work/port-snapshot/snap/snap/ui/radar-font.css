@@ -1,0 +1,5 @@
+/*
+ * The Radar layout's own type face (CRSP508), its own export so only the console loads it: the website bundles
+ * ui.css and ships its own JetBrains Mono. The @import is inlined at build, so no Radar module joins the first chunk.
+ */
+@import './layouts/radar/font.css';

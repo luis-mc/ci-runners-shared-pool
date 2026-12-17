@@ -1,0 +1,69 @@
+/* PickerSheet and TimeSheet (UX-100). Design tokens only. The sheet itself is the one overlay (Dialog, size keypad). */
+.ds-picker-sheet__value {
+  display: block;
+  padding: var(--ds-space-3);
+  text-align: center;
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-size-6);
+  font-weight: var(--ds-weight-bold);
+  font-variant-numeric: tabular-nums;
+  background: var(--ds-color-surface);
+  border: var(--ds-border-medium) solid var(--ds-color-border);
+  border-radius: var(--ds-radius-1);
+}
+.ds-time-sheet {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ds-space-3);
+}
+.ds-time-sheet__col {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: var(--ds-space-1);
+  min-inline-size: 0;
+}
+.ds-time-sheet__name {
+  text-align: center;
+  font-size: var(--ds-size-2);
+  color: var(--ds-color-text-muted);
+}
+.ds-time-sheet__arrow {
+  inline-size: 100%;
+  min-block-size: var(--ds-target-min);
+}
+.ds-time-sheet__list {
+  display: grid;
+  align-content: start;
+  gap: var(--ds-space-1);
+  max-block-size: calc(var(--ds-target-min) * 4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--ds-space-1);
+  border: var(--ds-border-thin) solid var(--ds-color-border);
+  border-radius: var(--ds-radius-1);
+}
+.ds-time-sheet__option {
+  min-block-size: var(--ds-target-min);
+  font: inherit;
+  font-family: var(--ds-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ds-color-text);
+  background: var(--ds-color-surface);
+  border: var(--ds-border-thin) solid transparent;
+  border-radius: var(--ds-radius-1);
+  cursor: pointer;
+}
+.ds-time-sheet__option[aria-selected='true'] {
+  background: var(--ds-color-primary);
+  color: var(--ds-color-on-primary);
+  font-weight: var(--ds-weight-bold);
+}
+.ds-time-sheet__option:focus-visible {
+  outline: var(--ds-focus-width) solid var(--ds-color-focus);
+  outline-offset: var(--ds-focus-offset);
+}
+/* The sheet trigger: the value as a button next to the setting's name. */
+.ds-picker-sheet__trigger {
+  font-family: var(--ds-font-mono);
+  font-variant-numeric: tabular-nums;
+}

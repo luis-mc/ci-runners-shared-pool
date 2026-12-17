@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRSP411 time picker</title>
+<style>
+:root { --bg:#fff; --fg:#1a1a1a; --mut:#555; --line:#ccc; }
+@media (prefers-color-scheme: dark) { :root { --bg:#111; --fg:#eee; --mut:#aaa; --line:#444; } }
+body { background:var(--bg); color:var(--fg); font:16px/1.5 system-ui,sans-serif; margin:0; padding:16px; max-width:1300px; }
+h1,h2 { font-weight:600 } h2 { margin-top:32px }
+p { color:var(--mut); max-width:70ch }
+.pair { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:16px }
+figure { margin:0; border:1px solid var(--line); padding:8px; overflow:auto }
+figcaption { font-size:14px; color:var(--mut); margin-top:4px }
+img { max-width:100%; height:auto; display:block }
+</style>
+</head>
+<body>
+<h1>CRSP411: the update window time picker</h1>
+<p>Settings, Updates, From and Until, as before (left) and after (right), at 360, 393 and 1300 px, in the 12 themes (dark). After: one line per end (name, then a box with HH:MM and the - and + keys), the box the height and border of a text field, the focused segment in reverse video, no native time input.</p>
+<h2>Phosphor</h2>
+<div class="pair"><figure><img src="phosphor-360-before.png" alt="Phosphor, 360 px, before"><figcaption>Phosphor, 360 px, before</figcaption></figure><figure><img src="phosphor-360-after.png" alt="Phosphor, 360 px, after"><figcaption>Phosphor, 360 px, after</figcaption></figure></div>
+<div class="pair"><figure><img src="phosphor-393-before.png" alt="Phosphor, 393 px, before"><figcaption>Phosphor, 393 px, before</figcaption></figure><figure><img src="phosphor-393-after.png" alt="Phosphor, 393 px, after"><figcaption>Phosphor, 393 px, after</figcaption></figure></div>
+<div class="pair"><figure><img src="phosphor-1300-before.png" alt="Phosphor, 1300 px, before"><figcaption>Phosphor, 1300 px, before</figcaption></figure><figure><img src="phosphor-1300-after.png" alt="Phosphor, 1300 px, after"><figcaption>Phosphor, 1300 px, after</figcaption></figure></div>
+<h2>Tokyo Night</h2>
+<div class="pair"><figure><img src="tokyo-night-360-before.png" alt="Tokyo Night, 360 px, before"><figcaption>Tokyo Night, 360 px, before</figcaption></figure><figure><img src="tokyo-night-360-after.png" alt="Tokyo Night, 360 px, after"><figcaption>Tokyo Night, 360 px, after</figcaption></figure></div>
+<div class="pair"><figure><img src="tokyo-night-393-before.png" alt="Tokyo Night, 393 px, before"><figcaption>Tokyo Night, 393 px, before</figcaption></figure><figure><img src="tokyo-night-393-after.png" alt="Tokyo Night, 393 px, after"><figcaption>Tokyo Night, 393 px, after</figcaption></figure></div>
+<div class="pair"><figure><img src="tokyo-night-1300-before.png" alt="Tokyo Night, 1300 px, before"><figcaption>Tokyo Night, 1300 px, before</figcaption></figure><figure><img src="tokyo-night-1300-after.png" alt="Tokyo Night, 1300 px, after"><figcaption>Tokyo Night, 1300 px, after</figcaption></figure></div>
+<h2>Catppuccin</h2>
+<div class="pair"><figure><img src="catppuccin-360-before.png" alt="Catppuccin, 360 px, before"><figcaption>Catppuccin, 360 px, before</figcaption></figure><figure><img src="catppuccin-360-after.png" alt="Catppuccin, 360 px, after"><figcaption>Catppuccin, 360 px, after</figcaption></figure></div>
+<div class="pair"><figure><img src="catppuccin-393-before.png" alt="Catppuccin, 393 px, before"><figcaption>Catppuccin, 393 px, before</figcaption></figure><figure><img src="catppuccin-393-after.png" alt="Catppuccin, 393 px, after"><figcaption>Catppuccin, 393 px, after</figcaption></figure></div>
+<div class="pair"><figure><img src="catppuccin-1300-before.png" alt="Catppuccin, 1300 px, before"><figcaption>Catppuccin, 1300 px, before</figcaption></figure><figure><img src="catppuccin-1300-after.png" alt="Catppuccin, 1300 px, after"><figcaption>Catppuccin, 1300 px, after</figcaption></figure></div>
+<h2>Gruvbox</h2>
+<div class="pair"><figure><img src="gruvbox-360-before.png" alt="Gruvbox, 360 px, before"><figcaption>Gruvbox, 360 px, before</figcaption></figure><figure><img src="gruvbox-360-after.png" alt="Gruvbox, 360 px, after"><figcaption>Gruvbox, 360 px, after</figcaption></figure></div>
+<div class="pair"><figure><img src="gruvbox-393-before.png" alt="Gruvbox, 393 px, before"><figcaption>Gruvbox, 393 px, before</figcaption></figure><figure><img src="gruvbox-393-after.png" alt="Gruvbox, 393 px, after"><figcaption>Gruvbox, 393 px, after</figcaption></figure></div>
+<div class="pair"><figure><img src="gruvbox-1300-before.png" alt="Gruvbox, 1300 px, before"><figcaption>Gruvbox, 1300 px, before</figcaption></figure><figure><img src="gruvbox-1300-after.png" alt="Gruvbox, 1300 px, after"><figcaption>Gruvbox, 1300 px, after</figcaption></figure></div>
+<h2>Solarized</h2>
+<div class="pair"><figure><img src="solarized-360-before.png" alt="Solarized, 360 px, before"><figcaption>Solarized, 360 px, before</figcaption></figure><figure><img src="solarized-360-after.png" alt="Solarized, 360 px, after"><figcaption>Solarized, 360 px, after</figcaption></figure></div>
+<div class="pair"><figure><img src="solarized-393-before.png" alt="Solarized, 393 px, before"><figcaption>Solarized, 393 px, before</figcaption></figure><figure><img src="solarized-393-after.png" alt="Solarized, 393 px, after"><figcaption>Solarized, 393 px, after</figcaption></figure></div>
+<div class="pair"><figure><img src="solarized-1300-before.png" alt="Solarized, 1300 px, before"><figcaption>Solarized, 1300 px, before</figcaption></figure><figure><img src="solarized-1300-after.png" alt="Solarized, 1300 px, after"><figcaption>Solarized, 1300 px, after</figcaption></figure></div>
+<h2>Nord</h2>
+<div class="pair"><figure><img src="nord-360-before.png" alt="Nord, 360 px, before"><figcaption>Nord, 360 px, before</figcaption></figure><figure><img src="nord-360-after.png" alt="Nord, 360 px, after"><figcaption>Nord, 360 px, after</figcaption></figure></div>
+<div class="pair"><figure><img src="nord-393-before.png" alt="Nord, 393 px, before"><figcaption>Nord, 393 px, before</figcaption></figure><figure><img src="nord-393-after.png" alt="Nord, 393 px, after"><figcaption>Nord, 393 px, after</figcaption></figure></div>
+<div class="pair"><figure><img src="nord-1300-before.png" alt="Nord, 1300 px, before"><figcaption>Nord, 1300 px, before</figcaption></figure><figure><img src="nord-1300-after.png" alt="Nord, 1300 px, after"><figcaption>Nord, 1300 px, after</figcaption></figure></div>
+<h2>Terminal Green</h2>
+<div class="pair"><figure><img src="terminal-360-before.png" alt="Terminal Green, 360 px, before"><figcaption>Terminal Green, 360 px, before</figcaption></figure><figure><img src="terminal-360-after.png" alt="Terminal Green, 360 px, after"><figcaption>Terminal Green, 360 px, after</figcaption></figure></div>
+<div class="pair"><figure><img src="terminal-393-before.png" alt="Terminal Green, 393 px, before"><figcaption>Terminal Green, 393 px, before</figcaption></figure><figure><img src="terminal-393-after.png" alt="Terminal Green, 393 px, after"><figcaption>Terminal Green, 393 px, after</figcaption></figure></div>
+<div class="pair"><figure><img src="terminal-1300-before.png" alt="Terminal Green, 1300 px, before"><figcaption>Terminal Green, 1300 px, before</figcaption></figure><figure><img src="terminal-1300-after.png" alt="Terminal Green, 1300 px, after"><figcaption>Terminal Green, 1300 px, after</figcaption></figure></div>
+<h2>Terminal Amber</h2>
+<div class="pair"><figure><img src="terminal-amber-360-before.png" alt="Terminal Amber, 360 px, before"><figcaption>Terminal Amber, 360 px, before</figcaption></figure><figure><img src="terminal-amber-360-after.png" alt="Terminal Amber, 360 px, after"><figcaption>Terminal Amber, 360 px, after</figcaption></figure></div>
+<div class="pair"><figure><img src="terminal-amber-393-before.png" alt="Terminal Amber, 393 px, before"><figcaption>Terminal Amber, 393 px, before</figcaption></figure><figure><img src="terminal-amber-393-after.png" alt="Terminal Amber, 393 px, after"><figcaption>Terminal Amber, 393 px, after</figcaption></figure></div>
+<div class="pair"><figure><img src="terminal-amber-1300-before.png" alt="Terminal Amber, 1300 px, before"><figcaption>Terminal Amber, 1300 px, before</figcaption></figure><figure><img src="terminal-amber-1300-after.png" alt="Terminal Amber, 1300 px, after"><figcaption>Terminal Amber, 1300 px, after</figcaption></figure></div>
+<h2>Terminal Ice</h2>
+<div class="pair"><figure><img src="terminal-ice-360-before.png" alt="Terminal Ice, 360 px, before"><figcaption>Terminal Ice, 360 px, before</figcaption></figure><figure><img src="terminal-ice-360-after.png" alt="Terminal Ice, 360 px, after"><figcaption>Terminal Ice, 360 px, after</figcaption></figure></div>
+<div class="pair"><figure><img src="terminal-ice-393-before.png" alt="Terminal Ice, 393 px, before"><figcaption>Terminal Ice, 393 px, before</figcaption></figure><figure><img src="terminal-ice-393-after.png" alt="Terminal Ice, 393 px, after"><figcaption>Terminal Ice, 393 px, after</figcaption></figure></div>
+<div class="pair"><figure><img src="terminal-ice-1300-before.png" alt="Terminal Ice, 1300 px, before"><figcaption>Terminal Ice, 1300 px, before</figcaption></figure><figure><img src="terminal-ice-1300-after.png" alt="Terminal Ice, 1300 px, after"><figcaption>Terminal Ice, 1300 px, after</figcaption></figure></div>
+<h2>Terminal btop</h2>
+<div class="pair"><figure><img src="terminal-btop-360-before.png" alt="Terminal btop, 360 px, before"><figcaption>Terminal btop, 360 px, before</figcaption></figure><figure><img src="terminal-btop-360-after.png" alt="Terminal btop, 360 px, after"><figcaption>Terminal btop, 360 px, after</figcaption></figure></div>
+<div class="pair"><figure><img src="terminal-btop-393-before.png" alt="Terminal btop, 393 px, before"><figcaption>Terminal btop, 393 px, before</figcaption></figure><figure><img src="terminal-btop-393-after.png" alt="Terminal btop, 393 px, after"><figcaption>Terminal btop, 393 px, after</figcaption></figure></div>
+<div class="pair"><figure><img src="terminal-btop-1300-before.png" alt="Terminal btop, 1300 px, before"><figcaption>Terminal btop, 1300 px, before</figcaption></figure><figure><img src="terminal-btop-1300-after.png" alt="Terminal btop, 1300 px, after"><figcaption>Terminal btop, 1300 px, after</figcaption></figure></div>
+<h2>Terminal Dracula</h2>
+<div class="pair"><figure><img src="terminal-dracula-360-before.png" alt="Terminal Dracula, 360 px, before"><figcaption>Terminal Dracula, 360 px, before</figcaption></figure><figure><img src="terminal-dracula-360-after.png" alt="Terminal Dracula, 360 px, after"><figcaption>Terminal Dracula, 360 px, after</figcaption></figure></div>
+<div class="pair"><figure><img src="terminal-dracula-393-before.png" alt="Terminal Dracula, 393 px, before"><figcaption>Terminal Dracula, 393 px, before</figcaption></figure><figure><img src="terminal-dracula-393-after.png" alt="Terminal Dracula, 393 px, after"><figcaption>Terminal Dracula, 393 px, after</figcaption></figure></div>
+<div class="pair"><figure><img src="terminal-dracula-1300-before.png" alt="Terminal Dracula, 1300 px, before"><figcaption>Terminal Dracula, 1300 px, before</figcaption></figure><figure><img src="terminal-dracula-1300-after.png" alt="Terminal Dracula, 1300 px, after"><figcaption>Terminal Dracula, 1300 px, after</figcaption></figure></div>
+<h2>Terminal Mocha</h2>
+<div class="pair"><figure><img src="terminal-mocha-360-before.png" alt="Terminal Mocha, 360 px, before"><figcaption>Terminal Mocha, 360 px, before</figcaption></figure><figure><img src="terminal-mocha-360-after.png" alt="Terminal Mocha, 360 px, after"><figcaption>Terminal Mocha, 360 px, after</figcaption></figure></div>
+<div class="pair"><figure><img src="terminal-mocha-393-before.png" alt="Terminal Mocha, 393 px, before"><figcaption>Terminal Mocha, 393 px, before</figcaption></figure><figure><img src="terminal-mocha-393-after.png" alt="Terminal Mocha, 393 px, after"><figcaption>Terminal Mocha, 393 px, after</figcaption></figure></div>
+<div class="pair"><figure><img src="terminal-mocha-1300-before.png" alt="Terminal Mocha, 1300 px, before"><figcaption>Terminal Mocha, 1300 px, before</figcaption></figure><figure><img src="terminal-mocha-1300-after.png" alt="Terminal Mocha, 1300 px, after"><figcaption>Terminal Mocha, 1300 px, after</figcaption></figure></div>
+</body>
+</html>

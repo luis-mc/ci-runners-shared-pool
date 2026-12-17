@@ -1,0 +1,42 @@
+// The one next action of a waiting job (port LOOK179): `waitAction` gives the button the Waiting banner of the job view
+// carries (it never starts work, so it is never busy: it opens a page, GitHub, or says there is nothing to do).
+import type { Schemas } from '../../api/api';
+import { WAITS, waitId, waitsOnly } from './jobWords';
+
+type JobDetail = Schemas['JobDetail'];
+
+/** The one next action of a waiting job, as data: the page draws it as its one primary button (UX-71). */
+export interface MainAction {
+  label: string;
+  press: () => void;
+}
+
+/** GitHub, a page of the console, or a notice that nothing is needed. */
+export function waitAction(
+  job: JobDetail,
+  githubUrl: string | undefined,
+  said: (line: string) => void,
+  go: (to: string) => void,
+): MainAction {
+  const id = waitId(job.wait_reason);
+  const w = WAITS[id];
+  if (w.external && githubUrl)
+    return {
+      label: w.next,
+      press: () => {
+        window.open(githubUrl, '_blank', 'noopener,noreferrer');
+        said(w.done);
+      },
+    };
+  if (waitsOnly(id)) return { label: w.next, press: () => said(w.done) };
+  const blocking = job.wait_detail?.blocking_run_id;
+  const to =
+    id === 'concurrency' && blocking
+      ? `/runs/${blocking}`
+      : id === 'no_runner'
+        ? '/pool/runners'
+        : id === 'drained' && job.machine_id
+          ? `/pool/machines/${job.machine_id}`
+          : `/runs/${job.run_id}?attempt=${job.run_attempt}`;
+  return { label: w.next, press: () => go(to) };
+}

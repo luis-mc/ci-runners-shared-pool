@@ -1,0 +1,218 @@
+/*
+ * Radar sections, machine cards and jobs over time (CRSP508 wave 3, D162: the review prototype's `c14-sec`, `c14-card`
+ * and `c14-chart`, ported). Sizes are the prototype's pixels times `--rdr-px`, one pixel of the type scale, so the
+ * Text size choice moves them (UX-111). Colours from the theme tokens. Every rule sits under `layout-radar`.
+ */
+:root.layout-radar {
+  --rdr-gap: calc(var(--rdr-px) * 16);
+}
+
+/* a section: a tonal surface, a hairline on top, the title after a short accent bar */
+:root .rdr-sec {
+  display: grid;
+  gap: calc(var(--rdr-px) * 8);
+  align-content: start;
+  min-width: 0;
+  padding: var(--rdr-gap);
+  background: var(--ds-color-surface);
+  border-top: 2px solid var(--ds-color-divider);
+  font-size: calc(var(--rdr-px) * 14);
+  line-height: 1.5;
+}
+:root .rdr-sec__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: calc(var(--rdr-px) * 4) var(--rdr-gap);
+}
+:root .rdr-sec h2 {
+  margin: 0;
+  font-size: calc(var(--rdr-px) * 16);
+  font-weight: var(--ds-weight-bold);
+}
+:root .rdr-sec h2::before {
+  content: '▍';
+  color: var(--ds-color-primary);
+  margin-right: calc(var(--rdr-px) * 8);
+}
+:root .rdr-sec h3 {
+  margin: 0;
+  font-size: calc(var(--rdr-px) * 14);
+  font-weight: var(--ds-weight-bold);
+}
+:root .rdr-sec p {
+  margin: 0;
+}
+:root .rdr-count {
+  display: inline-block;
+  min-width: 2ch;
+  margin-left: calc(var(--rdr-px) * 8);
+  padding: 0 calc(var(--rdr-px) * 6);
+  font-size: calc(var(--rdr-px) * 12);
+  font-weight: var(--ds-weight-bold);
+  text-align: center;
+  color: var(--ds-color-text);
+  border: 1px solid var(--ds-color-border);
+  border-radius: 2px;
+}
+:root .rdr-cli {
+  display: inline-block;
+  font-size: calc(var(--rdr-px) * 13);
+  color: var(--ds-color-done);
+  overflow-wrap: anywhere;
+}
+:root .rdr-cli [aria-hidden] {
+  color: var(--ds-color-primary);
+}
+:root .rdr-hint {
+  margin: calc(var(--rdr-px) * 4) 0 calc(var(--rdr-px) * 8);
+  max-width: 78ch;
+  color: var(--ds-color-text-muted);
+}
+:root .rdr-status {
+  color: var(--t, var(--ds-color-text));
+  font-weight: var(--ds-weight-bold);
+  white-space: nowrap;
+}
+:root .rdr-status[data-tone='warn'] {
+  --t: var(--ds-color-needs-you);
+}
+
+/* the machine cards: as many as fit at 300 px, three on a wide page */
+:root .rdr-cards {
+  display: grid;
+  gap: var(--rdr-gap);
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, calc(var(--rdr-px) * 300)), 1fr)
+  );
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root .rdr-card {
+  display: grid;
+  gap: calc(var(--rdr-px) * 6);
+  align-content: start;
+  min-width: 0;
+  padding: calc(var(--rdr-px) * 12);
+  border: 1px solid var(--ds-color-divider);
+  background: color-mix(in srgb, var(--ds-color-page) 55%, var(--ds-color-surface));
+}
+:root .rdr-card h3 a,
+:root .rdr-card__open {
+  color: var(--ds-color-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+:root .rdr-cells {
+  letter-spacing: 0.12em;
+  color: var(--ds-color-note);
+}
+:root .rdr-meter {
+  display: grid;
+  grid-template-columns: 7ch auto 1fr;
+  gap: calc(var(--rdr-px) * 8);
+  align-items: baseline;
+  font-size: calc(var(--rdr-px) * 13);
+}
+:root .rdr-meter code {
+  font-family: inherit;
+  color: var(--ds-color-done);
+  letter-spacing: -0.04em;
+}
+:root .rdr-meter[data-over='true'] code {
+  color: var(--ds-color-problem);
+}
+:root .rdr-meter__label {
+  color: var(--ds-color-text-muted);
+}
+
+/* jobs over time: square tracks, thin bars placed by time */
+:root .rdr-chart {
+  display: grid;
+  gap: calc(var(--rdr-px) * 12);
+  padding-top: calc(var(--rdr-px) * 20);
+}
+:root .rdr-chart__axis {
+  position: relative;
+  height: calc(var(--rdr-px) * 20);
+  margin-left: calc(var(--rdr-px) * 80);
+  font-size: calc(var(--rdr-px) * 11);
+  color: var(--ds-color-text-muted);
+}
+:root .rdr-chart__axis span {
+  position: absolute;
+  left: calc(var(--at) * 1%);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+:root .rdr-chart__axis .rdr-chart__now {
+  color: var(--ds-color-primary);
+  font-weight: var(--ds-weight-bold);
+}
+:root .rdr-chart__machine h3 {
+  margin-bottom: calc(var(--rdr-px) * 4);
+  font-size: calc(var(--rdr-px) * 13);
+}
+:root .rdr-chart__row {
+  display: grid;
+  grid-template-columns: calc(var(--rdr-px) * 72) 1fr;
+  gap: calc(var(--rdr-px) * 8);
+  align-items: center;
+  min-height: calc(var(--rdr-px) * 26);
+  font-size: calc(var(--rdr-px) * 11);
+}
+:root .rdr-chart__label {
+  color: var(--ds-color-text-muted);
+}
+:root .rdr-chart__track {
+  position: relative;
+  height: calc(var(--rdr-px) * 22);
+  background: color-mix(in srgb, var(--ds-color-border) 14%, transparent);
+  overflow: hidden;
+}
+:root .rdr-span {
+  position: absolute;
+  top: calc(var(--rdr-px) * 2);
+  bottom: calc(var(--rdr-px) * 2);
+  left: calc(var(--from) * 1%);
+  width: calc(var(--len) * 1%);
+  min-width: calc(var(--rdr-px) * 14);
+  padding: 0 calc(var(--rdr-px) * 3);
+  overflow: hidden;
+  white-space: nowrap;
+  line-height: calc(var(--rdr-px) * 18);
+  color: var(--ds-color-text);
+  border: 1px solid var(--ds-color-border);
+  background: var(--ds-color-surface);
+}
+:root .rdr-span[data-kind='running'] {
+  border-color: var(--ds-color-note);
+  background: color-mix(in srgb, var(--ds-color-note) 22%, var(--ds-color-surface));
+}
+:root .rdr-span[data-state='failed'],
+:root .rdr-span[data-state='no_runner_fits'] {
+  border-color: var(--ds-color-problem);
+}
+:root .rdr-span[data-kind='forecast'] {
+  border-style: dashed;
+}
+:root .rdr-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--rdr-px) * 4) var(--rdr-gap);
+  font-size: calc(var(--rdr-px) * 12);
+}
+:root .rdr-timeline .ds-disclosure > summary {
+  cursor: pointer;
+  color: var(--ds-color-primary);
+}
+@media (max-width: 699px) {
+  :root .rdr-chart__axis {
+    margin-left: calc(var(--rdr-px) * 64);
+  }
+  :root .rdr-chart__row {
+    grid-template-columns: calc(var(--rdr-px) * 56) 1fr;
+  }
+}

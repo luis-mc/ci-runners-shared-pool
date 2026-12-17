@@ -1,0 +1,137 @@
+// CRSP735, LOOK334 (owner D560-D563): Setup > Machines > one machine, no More section and no folded pane.
+// LOOK413 (owner D768 to D771) simplifies it: three tabs, Overview, Runners and Events, and nothing to Save.
+//   Overview: the state and the runners line, how much of the CI budget is in use now, ONE slider for the share of this PC (the CPUs, the
+//             memory and the jobs at once follow from it), ONE pause control, the jobs it runs, the disks as one row each, what crsp found on
+//             the machine (read only), the short facts, the uptime, and Advanced (the few settings crsp works out itself, with a row menu).
+//             One line "1 issue · Open in Doctor" when there are issues.
+//   Runners:  the persistent runners with Add runners, or why there are none.
+//   Events:   what was recorded for the machine, among it every change made on this page and what crsp did by itself.
+// The machine's actions (Restart the agent, Remove from the pool) are one menu on the title row. Every change saves at once and says
+// "Saved · Undo" (D770). The tab is in the address (`?tab=`, Overview when it is missing); the old tab names (budget, settings, disks,
+// actions, issues) land on the place that took over (`OLD_MACHINE_TABS`).
+import { Tabs, Text, TextLink } from '@snap/ui';
+import { useState, type ReactNode } from 'react';
+import { Navigate, useParams, useSearchParams } from 'react-router-dom';
+import { MachineDetail, type MachineParts } from '../../../machines/Machines';
+import { usePageCrumbs } from '../../common/crumbs';
+import { MACHINES_PATH, REPOSITORIES_PATH } from '../../common/links';
+import { MACHINE_TABS, OLD_MACHINE_TABS, machineSpotPath, type MachineTab } from '../../common/paths';
+import { MachineHead } from '../../../pool/machine/MachineHead';
+import { BudgetNowPane, MachineJobsPane, MachineNowPane, useJobsModel } from '../../../runnermodel/MachineJobsPane';
+import { machineStateOf } from '../../../pool/machine/MachineFacts';
+import { MODEL_WORDS, MACHINE_TAB_WORDS as W } from '../../../runnermodel/words';
+import { MachineShortFacts, useMachineOwn } from '../../common/machinePanes';
+import { useMachineIssues } from './MachineIssues';
+import { MachineEvents } from './MachineEvents';
+import { MachineShare } from './MachineShare';
+import { MachineWork } from './MachineWork';
+import { MachineDiskRow } from './MachineDiskRow';
+import { MachineFound } from './MachineFound';
+import { MachineAdvanced } from './MachineAdvanced';
+import { MachineMenu } from './MachineMenu';
+
+const TAB_LABEL: Record<MachineTab, string> = {
+  overview: W.overview,
+  runners: W.runners,
+  events: W.events,
+};
+
+export function MachinePage() {
+  const { id = '' } = useParams();
+  const [query] = useSearchParams();
+  // An old link (`?tab=budget`) lands on the place that took over.
+  const old = OLD_MACHINE_TABS[query.get('tab') ?? ''];
+  if (old?.to) return <Navigate to={old.to} replace />;
+  if (old) return <Navigate to={old.spot ? machineSpotPath(id, old.spot) : `${MACHINES_PATH}/${id}`} replace />;
+  return (
+    <MachineDetail
+      compose={(p) => (
+        <MachineTrail name={p.m.name}>
+          <MachineTabs id={id} p={p} />
+        </MachineTrail>
+      )}
+    />
+  );
+}
+
+function MachineTabs({ id, p }: { id: string; p: MachineParts }) {
+  const [query, setQuery] = useSearchParams();
+  const tab: MachineTab = MACHINE_TABS.find((t) => t === query.get('tab')) ?? 'overview';
+  // The jobs model is read again after a save that moves it (the share), so every pane that shows it follows.
+  const [rev, setRev] = useState(0);
+  const model = useJobsModel(id, rev);
+  const modelNow = model.result.state === 'ready' ? model.result.data : undefined;
+  const changed = () => {
+    setRev((n) => n + 1);
+    p.reload();
+  };
+  const { own, h } = useMachineOwn(p.m);
+  const keptRunners = own.filter((r) => r.isolation === 'persistent' || r.keeps_state);
+  const nowLines = {
+    state: machineStateOf(p.m),
+    runners:
+      keptRunners.length > 0
+        ? MODEL_WORDS.nowRunnersLine(keptRunners.length, keptRunners.filter((r) => r.state === 'busy').length)
+        : MODEL_WORDS.nowRunnersNone,
+  };
+  const found = useMachineIssues(
+    p.m,
+    own.map((r) => r.name),
+  );
+  const issues = found.issues;
+  return (
+    <>
+      <MachineHead m={p.m} switcher={false} action={<MachineMenu m={p.m} />} />
+      <Tabs
+        label={W.label}
+        tabs={MACHINE_TABS.map((t) => ({ id: t, label: TAB_LABEL[t] }))}
+        current={tab}
+        onChange={(next) =>
+          setQuery(
+            (q) => {
+              const n = new URLSearchParams(q);
+              if (next === 'overview') n.delete('tab');
+              else n.set('tab', next);
+              return n;
+            },
+            { replace: true },
+          )
+        }
+      />
+      {tab === 'overview' ? (
+        <>
+          {p.notices}
+          {p.recovery}
+          {issues.count > 0 ? (
+            <Text>
+              <TextLink to="/doctor">{W.issueLink(issues.count)}</TextLink>
+            </Text>
+          ) : null}
+          <MachineNowPane machineId={id} lines={nowLines} />
+          <BudgetNowPane machineId={id} rev={rev} />
+          <MachineShare m={p.m} model={modelNow} onChanged={changed} />
+          <MachineWork m={p.m} onChanged={changed} />
+          <MachineJobsPane machineId={id} rev={rev} />
+          <MachineDiskRow health={h} os={p.m.os} />
+          <MachineFound m={p.m} />
+          <MachineShortFacts m={p.m} />
+          {p.uptime}
+          <MachineAdvanced m={p.m} model={modelNow} onChanged={changed} />
+        </>
+      ) : null}
+      {/* LOOK393 (D712): runners are made here: the list, Change size and Remove on a row, the Add form; Linux: a line, no form. */}
+      {tab === 'runners' ? p.runners : null}
+      {tab === 'events' ? <MachineEvents machineId={p.m.id} name={p.m.name} /> : null}
+    </>
+  );
+}
+
+function MachineTrail({ name, children }: { name: string; children: ReactNode }) {
+  usePageCrumbs([
+    { label: 'Setup', to: REPOSITORIES_PATH },
+    { label: 'Machines', to: MACHINES_PATH },
+    { label: name },
+  ]);
+  return <>{children}</>;
+}
+
