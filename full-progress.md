@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 17 Dec 2026, 02:43 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 17 Dec 2026, 02:44 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**11**</sub> | <sub>**5**</sub> | <sub>**189**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**22**</sub> |
+| <sub>**11**</sub> | <sub>**6**</sub> | <sub>**189**</sub> | <sub>**2**</sub> | <sub>**2**</sub> | <sub>**22**</sub> |
 
 ![Needs you](https://img.shields.io/badge/11%20need%20you-cf222e?style=flat-square) `LOOK411` Repository page: setup steps as lines, no rollout, read-only job sizes; `LOOK413` Machine page: CI share slider, auto WSL cap, autosave, 3 tabs; `LOOK415` Motion setting (On default) + Terminal active tab padding; `LOOK416` Fresh-install start in the prototype (LOOK414 F1) + repair stale walks; `LOOK417` LOOK414 round 2 A: Add a machine (Proxmox, Mac hint, This PC, review facts); `LOOK418` LOOK414 round 2 C: repositories, Turn on, first job; `LOOK419` D781 leftovers on Runners tab + repair walks 389/390/391/408/410; `LOOK420` LOOK414 round 3 A: first run keeps Add machines open, own world, Done in step 4; `LOOK421` LOOK414 round 3 B: Add a machine fixes + shared Wizard at 393 px; `LOOK422` LOOK414 round 3 C: Turn on plan uses pool machines, lean Review, merge button; `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
 
@@ -18,18 +18,15 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-172
-  R172 join :done, r172p0, 2026-12-17T01:25, 2026-12-17T01:46
-  R172 fix :done, r172p1, 2026-12-17T01:58, 2026-12-17T02:20
-  R172 ci :active, r172p2, 2026-12-17T02:20, 2026-12-17T02:55
-  R172 merge :r172p3, 2026-12-17T02:55, 2026-12-17T03:00
-  R172 install :r172p4, 2026-12-17T03:00, 2026-12-17T03:15
-  R172 Live :milestone, r172m, 2026-12-17T03:15, 0m
+  R172 merge :active, r172p0, 2026-12-17T02:43, 2026-12-17T02:46
+  R172 install :r172p1, 2026-12-17T02:46, 2026-12-17T03:05
+  R172 Live :milestone, r172m, 2026-12-17T03:05, 0m
   section RELEASE-173
-  R173 join :r173p0, 2026-12-17T03:00, 2026-12-17T03:20
-  R173 ci :r173p1, 2026-12-17T03:20, 2026-12-17T03:55
-  R173 merge :r173p2, 2026-12-17T03:55, 2026-12-17T04:00
-  R173 install :r173p3, 2026-12-17T04:00, 2026-12-17T04:15
-  R173 Live :milestone, r173m, 2026-12-17T04:15, 0m
+  R173 join :r173p0, 2026-12-17T02:50, 2026-12-17T03:10
+  R173 ci :r173p1, 2026-12-17T03:10, 2026-12-17T03:45
+  R173 merge :r173p2, 2026-12-17T03:45, 2026-12-17T03:50
+  R173 install :r173p3, 2026-12-17T03:50, 2026-12-17T04:05
+  R173 Live :milestone, r173m, 2026-12-17T04:05, 0m
 ```
 
 ### RELEASE-172 — Windows Go tests, faster release CI (OPS134, OPS129)
@@ -39,9 +36,9 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~03:15**</sub> | <sub>own run (not opened yet)</sub> | <sub>default ETA, other: 30 min</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~03:05**</sub> | <sub>own run (not opened yet)</sub> | <sub>default ETA, other: 30 min</sub> |
 
-**RELEASE-172 CI as of 02:43 UTC** · CI 5 workflows: 5 passed
+**RELEASE-172 CI as of 02:44 UTC** · CI 5 workflows: 5 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -53,11 +50,8 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Join</sub> | <sub>01:25</sub> | <sub>01:46</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Fix</sub> | <sub>01:58</sub> | <sub>02:20</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>02:20</sub> | <sub>02:55</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>02:55</sub> | <sub>03:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>03:00</sub> | <sub>03:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>02:43</sub> | <sub>02:46</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>02:46</sub> | <sub>03:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -76,14 +70,14 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**17 Dec ~04:15**</sub> | <sub>own run (not opened yet)</sub> | <sub>default ETA, other: 30 min</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~04:05**</sub> | <sub>own run (not opened yet)</sub> | <sub>default ETA, other: 30 min</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Join</sub> | <sub>03:00</sub> | <sub>03:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>03:20</sub> | <sub>03:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>03:55</sub> | <sub>04:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>04:00</sub> | <sub>04:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>02:50</sub> | <sub>03:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>03:10</sub> | <sub>03:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>03:45</sub> | <sub>03:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>03:50</sub> | <sub>04:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
