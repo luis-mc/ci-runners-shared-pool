@@ -834,7 +834,7 @@ The words of the first-run fixes (web-console 4.1 and 4.3, CRSP124). The console
 
 | Word | Where and meaning |
 |---|---|
-| First run is not finished. Next: {step}. | The banner. {step} is connect GitHub, add the first machine or turn on the first repository. The action is Open the setup page. |
+| First run: step {n} of 3, {what}. | The guide bar (LOOK446, D812). Replaces "First run is not finished. Next: {step}." See "First run checklist and guide bar, LOOK446". |
 | Add a repository | The button that opens GitHub's install page for the App in a new tab (Repositories, Turn on the pool). Busy word: Opening GitHub. |
 | Install the App on an organization | The same button in Add runners, when the App is on no organization. |
 | GitHub is open in a new tab. Pick the account and the repositories there, then come back to this tab. The list refreshes by itself. | Note under the install button after it opened GitHub. |
@@ -3614,7 +3614,7 @@ Owner D735 to D745 (16 Dec). Prototype only. Setup > Pool configuration tabs: Po
 
 | Where | Words |
 |---|---|
-| Tab names | Where jobs run · GitHub-hosted runners · AWS. GitHub-hosted runners and AWS are open only while that place is on in Where jobs run; off, the tab is dimmed and its hover and hidden text say "Turn on {place} in Where jobs run to set it up." |
+| Tab names | Where jobs run · GitHub-hosted runners · AWS. GitHub-hosted runners and AWS are normal tabs whatever the place's state (LOOK447, #415, #416): no tab is dimmed or struck through. A place that is off starts its page with a Note and the button "Open Where jobs run". |
 | Rule (lead) | Your machines first, for $0. When they can't take a job, the next place in the list that is on and has money left. |
 | Pane | When jobs leave your machines |
 | Trigger 1 | Send jobs on when no machine for their system has been up; field "Minutes with no machine up"; default "On, after 3 minutes" |
@@ -3625,8 +3625,8 @@ Owner D735 to D745 (16 Dec). Prototype only. Setup > Pool configuration tabs: Po
 | Money limit | Most money a month. In dollars. 0 means no limit. At the limit crsp skips this place and tries the next one, then waits. Set in each place's own tab (Other runners: its frame). |
 | Where jobs go now | Table: Repository, Jobs go to, Why. Empty: Every job runs on your machines now. Failure row: "Not run, the jobs fail"; why "No machine offers macOS, and the pool is set to not send those jobs away. Change it above, or add a Mac machine." |
 | Save | One bar "Where jobs run": Cancel, Save; "Where jobs run saved." |
-| GitHub-hosted runners tab | Money this month, Most money a month (default $20.00), Systems it runs (default Linux, Windows), Runner labels (Label for Linux / Windows / macOS, empty = ubuntu-latest, windows-latest, macos-latest). Saved: "GitHub-hosted runners saved." Off by address: "GitHub-hosted runners are off. Turn them on in Where jobs run to set them up." + Open Where jobs run. |
-| AWS tab | Connect, Limits (region, machine per size, most machines at once, Most money a month), AWS machines now. No order field. Off by address: "AWS is off. Turn it on in Where jobs run to set it up." |
+| GitHub-hosted runners tab | Money this month, Most money a month (default $20.00), Systems it runs (default Linux, Windows), Runner labels (Label for Linux / Windows / macOS, empty = ubuntu-latest, windows-latest, macos-latest). Saved: "GitHub-hosted runners saved." Off: the page starts with the Note "GitHub-hosted runners are off in Where jobs run, so no job goes to them." + Open Where jobs run (LOOK447). |
+| AWS tab | Connect, Limits (region, machine per size, most machines at once, Most money a month), AWS machines now. No order field. Off: the page starts with the Note "AWS is off in Where jobs run, so no job goes to it. The account stays connected." (no account: "AWS is off and no account is connected. ...") + Open Where jobs run. |
 | Repository Policy | Frame "When no crsp machine can take these jobs": "Every repository follows the pool. Where jobs go, when, and how much money each place may spend is set once for all repositories." + link "Open Where jobs run". |
 | Machine page | Section "How jobs run" (was "Where jobs run"); the repository Jobs tab frame too. |
 | Settings home | Row "Where jobs run" (Network and jobs tab) opens the tab; value "Your machines, then GitHub-hosted runners". |
@@ -3745,11 +3745,11 @@ The Overview of one machine in Setup (owner D768 to D771; prototype). One source
 | Where | Words |
 |---|---|
 | Moment | "First run" |
-| Setup checklist (four steps) | "Connect GitHub" · "This PC" · "Add machines" · "Turn on repositories" |
+| Setup checklist (three lines, LOOK446) | "Connect GitHub" · "Add machines" · "Turn on a repository" (was four steps with "This PC") |
 | First-run consents (one box, both on) | title "Before you connect" · "Use this PC for CI too" · "crsp uses part of this PC for CI. You can change the share on its page." · "Look for other computers on my network" · "crsp only looks. Nothing is installed on a computer until you pick it." |
-| This PC step | "This PC, {name}, is in the pool. Change its share on its page." · "Open this PC" · "This PC is not in the pool. You chose that. Add it when you want." · "Use this PC for CI" · "Joining" · "Reading this PC" |
+| This PC | Not a step (LOOK446, D814): it is the Ready row of the machines list. |
 | Connect GitHub, done | "GitHub is connected. Pick the repositories crsp may see on GitHub's page. All is fine; you turn each one on here." · button "Go on" when already signed in |
-| Add machines | "Pick the other computers you want in the pool. You can add more any time in Setup." · "That is all my computers" |
+| Add machines | see "First run checklist and guide bar, LOOK446" |
 | Pool tab | row "Pool name" (read-only) with the button "Rename" and its menu item "Rename the pool" · "crsp sets the timeout of each job, the order of the queue and the clean-up of each runner by itself, and shows its reason where it matters." |
 | Where jobs run | lead "Your machines first, for $0. When they can't take a job, crsp sends it on by itself to the cheapest place that is on and has money left." · pane "A system no machine offers" · "Your machines are always first, then the cheapest place. crsp warns at 75 and 90 percent of a limit, and skips a place that has reached its limit." · "GitHub-hosted runners are off, and no money is spent there. Turn them on to let jobs that your machines cannot take run on GitHub; set the money limit on its tab." |
 | GitHub-hosted runners | "None set" (default of the limit) · "No money limit is set. Set one, so GitHub-hosted minutes never cost more than you chose." · "Prices are GitHub's published prices for the system of the job, at the standard size." |
@@ -3830,3 +3830,18 @@ The tab lists the runners of the machine and nothing else. Windows and macOS: "c
 - Add machines, a machine's row while its link waits: "Open <link> on <machine> now. Its setup takes about 5 minutes and goes on by itself. You can add the others and turn on repositories meanwhile." Its Next step button: "Copy link".
 - First run, step 2 after Turn on while machines are not Ready: "2 machines need you." / "1 machine needs you." / "1 machine is still joining." (both parts together when both apply), then the line "In the pool: ..." naming only the Ready machines. When every machine is Ready the step reads the done line, "In the pool: ...".
 - "That is all my computers" is gone: Turn on repositories opens from the first Ready machine and closes the step. Once a machine is handed to the table, Add a machine folds into the table: the step shows the table and "Add another machine".
+
+## First run checklist and guide bar, LOOK446
+
+Owner #414; D812 (checklist and guide bar), D813 (GitHub's way back lands on Pool > Machines with Add a machine open), D814 (This PC is not a step). Replaces the journey line, the embedded Add a machine and Turn on wizards, the "This PC" line and "That is all my computers" of LOOK416 to LOOK425.
+
+| Where | Words |
+|---|---|
+| Checklist, line | "Connect GitHub" · "Add machines" · "Turn on a repository" |
+| Checklist, which step | "Step {n} of 3: {line}." · all done: "All 3 steps are done. Your pool is ready." |
+| Checklist, locked line | "This waits for {the line before}." |
+| Add machines, current | "Add the computers that run your jobs. This PC is in the list already, if you chose that." · primary "Add a machine" (opens Setup > Machines > Add a machine) · button "I only use this PC" (busy: "Saving") |
+| Add machines, done | "A machine is in the pool." Done once one machine besides This PC is Ready, or after "I only use this PC". |
+| Turn on a repository, current | "Pick the repository whose jobs crsp runs." · primary "Turn on a repository" (opens Setup > Repositories > Turn on). Opens once one machine is Ready (D807). |
+| Not signed in | "Sign in with GitHub to go on." · "Sign in with GitHub" |
+| Guide bar | "First run: step {n} of 3, {what}." · {what} = "connect GitHub", "add a machine", "turn on a repository", "turn on a repository, when a machine is Ready" · one button named for the page, none when the person is on that page, none while it waits for a Ready machine · link "Open the checklist". Not shown on /setup; gone when the first repository is on. |

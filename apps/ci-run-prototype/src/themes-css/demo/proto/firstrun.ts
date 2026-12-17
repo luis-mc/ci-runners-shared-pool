@@ -2,7 +2,7 @@
 // the consents through an untyped view of the client (as places.ts and aws.ts are reached).
 //   GET|PUT /api/v1/setup/consents        { use_this_pc, scan_network, this_pc_joined }: the two first-run consents, both on
 //   POST    /api/v1/setup/github-app/name-check, /api/v1/setup/github-app   the App is made when the form goes to GitHub
-//   POST    /api/v1/setup/machines-done   "that is all my computers"
+//   POST    /api/v1/setup/machines-done   "I only use this PC" (LOOK446, D814)
 //   GET     /api/v1/setup                 (fixtures.ts) steps by what this tab has done
 // LOOK420 (N4, D806): the First run moment is its own world: This PC, the machines the person adds and the persona's five repositories, with
 // no run or job of the demo pool. Its lists are cut where they are built (core.ts, repos.ts) by `firstRunWorld()`; every other moment keeps the
@@ -11,7 +11,12 @@
 import type { Mock } from '../fixtures';
 import { MACHINES } from '../../../fleet';
 import { THIS_PC } from './added';
+import { addedMachineStates } from './machineState';
 import { anyTurnedOn, endFirstRun, firstRun, setFirstRun, thisPcJoin } from './world';
+
+/** A machine besides This PC is Ready (the machines this tab added report their state; the rest of the fleet is Ready). */
+const otherReady = (): boolean =>
+  MACHINES.some((m) => m.name !== THIS_PC.name && (addedMachineStates().find((a) => a.id === m.id)?.state ?? 'ready') === 'ready');
 
 /** The answer of GET /api/v1/setup: the steps of a fresh install, or all done in the full pool. */
 export function setupAnswer(): unknown {
@@ -40,9 +45,9 @@ export function setupAnswer(): unknown {
       : {}),
     steps: {
       connect_github: fr.github ? 'done' : 'todo',
-      // LOOK420 (N1, D804): Add machines stays open until "That is all my computers"; a machine that joins does not close it.
-      // LOOK423 (D807): Turn on opens before the last machine has joined; once a repository is on, the step is over and the machines still joining go on in the background.
-      first_machine: fr.github && (fr.skippedMachines || repoOn) ? 'done' : 'todo',
+      // LOOK446 (D814): Add machines is done once one machine besides This PC is Ready, or when the person says they only use This PC.
+      // LOOK423 (D807): once a repository is on, the step is over whatever the machines do.
+      first_machine: fr.github && (fr.onlyPc || otherReady() || repoOn) ? 'done' : 'todo',
       first_repository: fr.github && repoOn ? 'done' : 'todo',
     },
   };
@@ -95,7 +100,7 @@ export function installFirstRun(mock: Mock): void {
       };
     })
     .on('POST', '/api/v1/setup/machines-done', () => {
-      setFirstRun({ skippedMachines: true });
+      setFirstRun({ onlyPc: true });
       return {};
     });
 }

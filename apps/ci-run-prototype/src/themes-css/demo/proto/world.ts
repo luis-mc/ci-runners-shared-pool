@@ -133,12 +133,12 @@ export interface FirstRunState {
   usePc: boolean;
   /** Consent 2 (F5): crsp looks for other computers on the network. On by default. */
   scan: boolean;
-  /** The person said "that is all my computers" in Add machines. */
-  skippedMachines: boolean;
+  /** LOOK446 (D814): the person said "I only use this PC" on the checklist: Add machines is done with This PC alone. */
+  onlyPc: boolean;
   /** The first repository is on: the run is over, and its own world stays. */
   done: boolean;
 }
-const FRESH: FirstRunState = { github: false, usePc: true, scan: true, skippedMachines: false, done: false };
+const FRESH: FirstRunState = { github: false, usePc: true, scan: true, onlyPc: false, done: false };
 
 export function firstRun(): FirstRunState | undefined {
   try {
