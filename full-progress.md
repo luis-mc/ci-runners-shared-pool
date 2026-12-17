@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 17 Dec 2026, 18:03 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
+**CI Runners Shared Pool** · last update 17 Dec 2026, 18:13 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -25,7 +25,7 @@ gantt
   R175 join2 :done, r175p4, 2026-12-17T16:45, 2026-12-17T17:00
   R175 ci2 :done, r175p5, 2026-12-17T17:00, 2026-12-17T17:45
   R175 merge2 :done, r175p6, 2026-12-17T17:45, 2026-12-17T17:50
-  R175 install :active, r175p7, 2026-12-17T17:50, 2026-12-17T18:05
+  R175 install :done, r175p7, 2026-12-17T17:50, 2026-12-17T18:05
   R175 Live :milestone, r175m, 2026-12-17T18:05, 0m
 ```
 
@@ -38,7 +38,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~18:05**</sub> | <sub>[PR #1080](https://github.com/luis-mc/ci-runners-shared-pool/pull/1080)</sub> | <sub>default ETA, other: 30 min</sub> |
 
-**RELEASE-175 CI as of 18:03 UTC** · CI 9 workflows: 1 failed, 7 passed, 1 cancelled
+**RELEASE-175 CI as of 18:13 UTC** · CI 9 workflows: 1 failed, 7 passed, 1 cancelled
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -61,7 +61,7 @@ gantt
 | <sub>Join2</sub> | <sub>16:45</sub> | <sub>17:00</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Ci2</sub> | <sub>17:00</sub> | <sub>17:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Merge2</sub> | <sub>17:45</sub> | <sub>17:50</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>17:50</sub> | <sub>18:05</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>17:50</sub> | <sub>18:05</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
