@@ -10,6 +10,7 @@ import { ClockProvider } from '@crsp/ui';
 import { Outlet, Route } from 'react-router-dom';
 import { later, onDemand } from '../lazy';
 import { OldAddress } from './common/OldAddress';
+import { ImagesRedirect } from '../images/ImagesRedirect';
 import { PoolServiceFrame } from './setup/configuration/PoolServiceFrame';
 import { WIZARD_NAME } from '../repositories/wizardName';
 
@@ -121,6 +122,14 @@ const ImageDetail = later(
 const ImagesPage = onDemand(() => loadWizards().then((m) => m.ImagesPage), {
   loading: 'Loading',
 });
+const WherePage = onDemand(
+  () => import('./setup/configuration/WherePage').then((m) => m.WherePage),
+  { loading: 'Loading' },
+);
+const HostedPage = onDemand(
+  () => import('./setup/configuration/HostedPage').then((m) => m.HostedPage),
+  { loading: 'Loading' },
+);
 const GithubPage = onDemand(() => loadWizards().then((m) => m.GithubPage), {
   loading: 'Loading',
 });
@@ -248,7 +257,34 @@ export const crspRoutes = (
         </PoolServiceFrame>
       }
     />
+    {/* LOOK428 (LOOK407, D743): Where jobs run and GitHub-hosted runners are tabs of Pool configuration. */}
+    <Route
+      path="pool/configuration/where"
+      element={
+        <PoolServiceFrame>
+          <WherePage />
+        </PoolServiceFrame>
+      }
+    />
+    <Route
+      path="pool/configuration/hosted"
+      element={
+        <PoolServiceFrame>
+          <HostedPage />
+        </PoolServiceFrame>
+      }
+    />
     <Route path="pool/configuration/images/:imageId" element={<ImageDetail />} />
+    {/* LOOK428 (D784): the old Image registry addresses open the one Images page. */}
+    <Route path="pool/configuration/registry" element={<ImagesRedirect tab="images" />} />
+    <Route
+      path="pool/configuration/registry/budgets"
+      element={<ImagesRedirect tab="retention" />}
+    />
+    <Route
+      path="pool/configuration/registry/mirror"
+      element={<ImagesRedirect tab="mirror" />}
+    />
     <Route path="pool/configuration/registry/:id" element={<RegistryImagePage />} />
     <Route
       path="pool/configuration/registry/:id/replace"

@@ -54,10 +54,17 @@ describe('GitHub App tab', () => {
   it('is one tab of Pool configuration with open panes and no second tab row', async () => {
     await open();
     expect(
-      within(screen.getByRole('tablist', { name: 'Pool configuration sections' }))
+      within(screen.getByRole('tablist', { name: 'Pool sections' }))
         .getAllByRole('tab')
         .map((t) => t.textContent),
-    ).toEqual(['Pool', 'GitHub App', 'Images', 'Cloud connectors']);
+    ).toEqual([
+      'Pool',
+      'GitHub App',
+      'Images',
+      'Where jobs run',
+      'GitHub-hosted runners',
+      'Cloud connectors',
+    ]);
     expect(screen.queryByRole('tablist', { name: 'GitHub App sections' })).toBeNull();
   });
 

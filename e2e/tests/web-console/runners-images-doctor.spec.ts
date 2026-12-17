@@ -42,10 +42,10 @@ const STATES: {
     primaries: 1,
   },
   {
-    // CRSP768 (D346): one Images page at /pool/configuration/images, h1 'Pool configuration'; the machine images are on Builds.
+    // CRSP768 (D346): one Images page at /pool/configuration/images, h1 'Pool'; the machine images are on Builds.
     name: 'images empty',
     path: '/pool/configuration/images?tab=builds',
-    h1: 'Pool configuration',
+    h1: 'Pool',
     pane: 'Image of each machine',
     empty: ['/api/v1/images', { items: [] }],
     primaries: 1,
@@ -54,7 +54,7 @@ const STATES: {
     // CRSP768: Caches is the fourth tab of the Images page.
     name: 'caches empty',
     path: '/pool/configuration/images?tab=caches',
-    h1: 'Pool configuration',
+    h1: 'Pool',
     pane: 'Caches of each machine',
     empty: ['/api/v1/caches', { items: [] }],
     primaries: 1,
@@ -69,7 +69,7 @@ const STATES: {
   {
     name: 'images failed',
     path: '/pool/configuration/images?tab=builds',
-    h1: 'Pool configuration',
+    h1: 'Pool',
     failed: '/api/v1/images',
     primaries: 1,
   },

@@ -74,43 +74,25 @@ const api = (images: Schemas['Image'][], caches: Schemas['Cache'][] = []) =>
     });
 
 describe('Images page', () => {
-  it('has the eight tabs of the prototype, Images first, and the count of images up to date', async () => {
+  // LOOK428 (D784, LOOK416): was "has the eight tabs of the prototype" and "gives each tab its own address". The sub-tab row is
+  // gone: one page, one table, one count. An address that still names a tab opens that body alone.
+  it('is one page with no sub-tab row and one count of images up to date (D784)', async () => {
     renderApp(
       api([image(), image({ id: 'i2', needs_rebuild: true })]),
       '/pool/configuration/images',
     );
-    await screen.findByRole('heading', { name: 'Pool configuration', level: 1 });
-    const row = await screen.findByRole('tablist', { name: 'Images tabs' });
-    const tabs = within(row).getAllByRole('tab');
-    expect(tabs.map((t) => t.textContent)).toEqual([
-      'Images',
-      'Builds',
-      'Profiles',
-      'Caches',
-      'Mirror',
-      'Retention',
-      'Scans',
-      'Settings',
-    ]);
-    expect(tabs[0]?.getAttribute('aria-selected')).toBe('true');
-    expect(await screen.findByText(/of 2 images up to date/)).toBeTruthy();
+    await screen.findByRole('heading', { name: 'Pool', level: 1 });
+    expect(await screen.findByText(/images up to date/)).toBeTruthy();
+    expect(screen.queryByRole('tablist', { name: 'Images tabs' })).toBeNull();
     expect(screen.queryByText('Image registry')).toBeNull();
   });
 
-  it('gives each tab its own address', async () => {
-    renderApp(api([image()]), '/pool/configuration/images?tab=scans');
-    expect(
-      (await screen.findByRole('tab', { name: 'Scans' })).getAttribute('aria-selected'),
-    ).toBe('true');
-    fireEvent.click(screen.getByRole('tab', { name: 'Profiles' }));
-    expect(
-      (await screen.findByRole('tab', { name: 'Profiles' })).getAttribute(
-        'aria-selected',
-      ),
-    ).toBe('true');
+  it('opens the body of a tab that an address still names, without a tab row', async () => {
+    renderApp(api([image()]), '/pool/configuration/images?tab=profiles');
     expect(
       await screen.findByRole('heading', { name: /Image profile per repository/ }),
     ).toBeTruthy();
+    expect(screen.queryByRole('tablist', { name: 'Images tabs' })).toBeNull();
   });
 
   it('lists every repository on Profiles with its profile against the default (LOOK236)', async () => {

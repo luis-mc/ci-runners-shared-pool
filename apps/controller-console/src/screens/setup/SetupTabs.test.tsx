@@ -71,13 +71,20 @@ describe('the four Setup tabs', () => {
     // LOOK337, LOOK325, LOOK329: the Pool tab is the first of four tabs; the machines are on the Machines tab.
     renderApp(api(), '/pool/configuration');
     const tabs = await screen.findByRole('tablist', {
-      name: 'Pool configuration sections',
+      name: 'Pool sections',
     });
     expect(
       within(tabs)
         .getAllByRole('tab')
         .map((t) => t.textContent),
-    ).toEqual(['Pool', 'GitHub App', 'Images', 'Cloud connectors']);
+    ).toEqual([
+      'Pool',
+      'GitHub App',
+      'Images',
+      'Where jobs run',
+      'GitHub-hosted runners',
+      'Cloud connectors',
+    ]);
     expect(screen.queryByText('My machines')).toBeNull();
     expect(screen.queryByRole('region', { name: 'More' })).toBeNull();
   });
@@ -106,7 +113,7 @@ describe('the four Setup tabs', () => {
     ).toBeGreaterThan(0);
     expect(
       screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent),
-    ).toEqual(['Pool configuration']);
+    ).toEqual(['Pool']);
   });
 
   it('keeps the pool name and the way to rename it on the Pool tab only', async () => {

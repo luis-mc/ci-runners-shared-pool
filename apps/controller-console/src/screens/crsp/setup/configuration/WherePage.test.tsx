@@ -1,0 +1,120 @@
+// LOOK428 (LOOK407, LOOK416: D773, D774, D788, D790): Where jobs run and GitHub-hosted runners, kept in the controller's own
+// `overflow_targets`. GitHub-hosted is off until turned on; no minutes, no arrows; money is the published price table's business.
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { renderApp, signedIn } from '../../../../testing/mock';
+import { placesFrom } from './placesApi';
+
+afterEach(cleanup);
+
+const hosted = (over: object = {}) => ({
+  kind: 'github_hosted',
+  enabled: true,
+  systems: ['linux', 'windows'],
+  budget_usd: 20,
+  ...over,
+});
+const api = (settings: Record<string, unknown>) =>
+  signedIn()
+    .on('GET', '/api/v1/settings', settings)
+    .on('GET', '/api/v1/machines', { items: [] })
+    .on('PATCH', '/api/v1/settings', (c) => c.body);
+
+describe('places from settings', () => {
+  it('is off with Linux and Windows when no target exists (D788)', () => {
+    const a = placesFrom({}, { count: 0, slots: 0 });
+    const h = a.places.find((p) => p.id === 'hosted');
+    expect(h?.enabled).toBe(false);
+    expect(h?.systems).toEqual(['linux', 'windows']);
+    expect(h?.limit_usd).toBe(0);
+  });
+  it('reads the limit and the money used this month of the target', () => {
+    const a = placesFrom(
+      {
+        overflow_targets: [hosted()],
+        overflow_usage: [{ kind: 'github_hosted', used_minutes: 100, used_usd: 0.6 }],
+      } as never,
+      { count: 2, slots: 6 },
+    );
+    const h = a.places.find((p) => p.id === 'hosted');
+    expect(h).toMatchObject({
+      enabled: true,
+      limit_usd: 20,
+      spent_usd: 0.6,
+      spent_minutes: 100,
+    });
+    expect(a.machines).toEqual({ count: 2, slots: 6 });
+  });
+});
+
+describe('Where jobs run', () => {
+  it('lists your machines first and GitHub-hosted runners off, with no minutes and no arrows', async () => {
+    renderApp(api({}), '/pool/configuration/where');
+    expect(await screen.findByText('Your machines')).toBeTruthy();
+    expect(screen.getByText(/Your machines first, for \$0/)).toBeTruthy();
+    expect(
+      screen.getByRole('switch', { name: 'GitHub-hosted runners' }).textContent,
+    ).toMatch(/Off/);
+    expect(screen.queryByRole('button', { name: /^Move/ })).toBeNull();
+    expect(screen.queryByText(/minutes/i)).toBeNull();
+  });
+
+  it('turns GitHub-hosted runners on and saves the target in the settings', async () => {
+    const a = api({});
+    renderApp(a, '/pool/configuration/where');
+    fireEvent.click(await screen.findByRole('switch', { name: 'GitHub-hosted runners' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(a.count('PATCH', '/api/v1/settings')).toBe(1));
+    expect(a.calls.find((c) => c.method === 'PATCH')?.body).toEqual({
+      overflow_targets: [{ kind: 'github_hosted', enabled: true }],
+    });
+  });
+
+  it('keeps the other targets as they were when it saves', async () => {
+    const aws = {
+      kind: 'aws_ec2',
+      enabled: true,
+      label: 'aws-big',
+      price_usd_per_minute: 0.01,
+    };
+    const a = api({ overflow_targets: [hosted({ enabled: false }), aws] });
+    renderApp(a, '/pool/configuration/where');
+    fireEvent.click(await screen.findByRole('switch', { name: 'GitHub-hosted runners' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(a.count('PATCH', '/api/v1/settings')).toBe(1));
+    const body = a.calls.find((c) => c.method === 'PATCH')?.body as {
+      overflow_targets: object[];
+    };
+    expect(body.overflow_targets).toEqual([hosted({ enabled: true }), aws]);
+  });
+});
+
+describe('GitHub-hosted runners', () => {
+  it('says it is off and points to Where jobs run while the place is off', async () => {
+    renderApp(api({}), '/pool/configuration/hosted');
+    expect(await screen.findByText(/GitHub-hosted runners are off/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Open Where jobs run' })).toBeTruthy();
+  });
+
+  it('shows the money limit and the systems, and no $20 chosen for you, and no label fields', async () => {
+    renderApp(
+      api({ overflow_targets: [hosted({ budget_usd: 0 })] }),
+      '/pool/configuration/hosted',
+    );
+    expect(await screen.findByText('Money this month')).toBeTruthy();
+    expect(screen.getByText(/No money limit is set/)).toBeTruthy();
+    expect(screen.getByText(/published prices/)).toBeTruthy();
+    expect(screen.queryByText('Runner labels')).toBeNull();
+  });
+
+  it('saves the ticked systems into the target and keeps its limit', async () => {
+    const a = api({ overflow_targets: [hosted()] });
+    renderApp(a, '/pool/configuration/hosted');
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'Windows' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(a.count('PATCH', '/api/v1/settings')).toBe(1));
+    expect(a.calls.find((c) => c.method === 'PATCH')?.body).toEqual({
+      overflow_targets: [hosted({ systems: ['linux'] })],
+    });
+  });
+});
