@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 17 Dec 2026, 15:53 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 17 Dec 2026, 16:02 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -21,8 +21,8 @@ gantt
   R175 join :done, r175p0, 2026-12-17T14:05, 2026-12-17T14:35
   R175 ci :done, r175p1, 2026-12-17T14:35, 2026-12-17T14:55
   R175 merge :done, r175p2, 2026-12-17T14:57, 2026-12-17T14:58
-  R175 fix :active, r175p3, 2026-12-17T14:58, 2026-12-17T15:55
-  R175 ci2 :r175p4, 2026-12-17T15:55, 2026-12-17T16:40
+  R175 fix :done, r175p3, 2026-12-17T14:58, 2026-12-17T15:55
+  R175 ci2 :active, r175p4, 2026-12-17T15:55, 2026-12-17T16:40
   R175 merge2 :r175p5, 2026-12-17T16:40, 2026-12-17T16:45
   R175 install :r175p6, 2026-12-17T16:45, 2026-12-17T17:05
   R175 Live :milestone, r175m, 2026-12-17T17:05, 0m
@@ -37,7 +37,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~17:05**</sub> | <sub>[PR #1080](https://github.com/luis-mc/ci-runners-shared-pool/pull/1080)</sub> | <sub>default ETA, other: 30 min</sub> |
 
-**RELEASE-175 CI as of 15:53 UTC** · CI 9 workflows: 1 failed, 7 passed, 1 cancelled
+**RELEASE-175 CI as of 16:02 UTC** · CI 9 workflows: 1 failed, 7 passed, 1 cancelled
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -56,8 +56,8 @@ gantt
 | <sub>Join</sub> | <sub>14:05</sub> | <sub>14:35</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>14:35</sub> | <sub>14:55</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>14:57</sub> | <sub>14:58</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Fix</sub> | <sub>14:58</sub> | <sub>15:55</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci2</sub> | <sub>15:55</sub> | <sub>16:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>14:58</sub> | <sub>15:55</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci2</sub> | <sub>15:55</sub> | <sub>16:40</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Merge2</sub> | <sub>16:40</sub> | <sub>16:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Install</sub> | <sub>16:45</sub> | <sub>17:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
