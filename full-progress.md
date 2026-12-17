@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 17 Dec 2026, 08:43 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 17 Dec 2026, 08:53 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -315,7 +315,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (53)
+## Shipped in the last 48 hours (52)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -374,7 +374,6 @@ gantt
 | <sub>`LOOK391`</sub> | <sub>Add a machine: scan rows and Sign in form</sub> | <sub>—</sub> | <sub>15 Dec 10:16</sub> |
 | <sub>`LOOK392`</sub> | <sub>Add runners wizard: machine given, Linux dead end, stuck Next</sub> | <sub>—</sub> | <sub>15 Dec 10:06</sub> |
 | <sub>`LOOK390`</sub> | <sub>Prototype: Add a machine fully from the controller (RES25 decisions)</sub> | <sub>—</sub> | <sub>15 Dec 09:25</sub> |
-| <sub>`RES25`</sub> | <sub>Research: automate Add a machine from a found IP and system</sub> | <sub>—</sub> | <sub>15 Dec 08:48</sub> |
 
 </details>
 
