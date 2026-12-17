@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 17 Dec 2026, 18:45 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
+**CI Runners Shared Pool** · last update 17 Dec 2026, 18:51 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -38,7 +38,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~20:30**</sub> | <sub>[PR #1080](https://github.com/luis-mc/ci-runners-shared-pool/pull/1080)</sub> | <sub>LOOK462 gate ends ~19:05, join 15 min, full CI ~45 min, merge+tag+install 20 min</sub> |
 
-**RELEASE-175 CI as of 18:45 UTC** · CI 9 workflows: 1 failed, 7 passed, 1 cancelled
+**RELEASE-175 CI as of 18:51 UTC** · CI 9 workflows: 1 failed, 7 passed, 1 cancelled
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -132,7 +132,7 @@ gantt
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`LOOK463`</sub> | <sub>Machine runners: auto ephemeral sizes, capacity simulation, review fixes</sub> | <sub>17 Dec ~19:45</sub> | <sub>local agent ~60 min, waits up to 10 min for CPU (85% now)</sub> |
+| <sub>`LOOK463`</sub> | <sub>Machine runners: auto ephemeral sizes, capacity simulation, review fixes</sub> | <sub>17 Dec ~20:30</sub> | <sub>local agent; scope grew from 11 to 26 items (D823-D825), ~45 min more</sub> |
 
 </details>
 
