@@ -129,7 +129,7 @@ describe('motion tokens of the Radar (LOOK315, LOOK319, LOOK320)', () => {
     css.indexOf(':root {'),
     css.indexOf('}', css.indexOf(':root {')),
   );
-  const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+  const reduced = css.slice(css.indexOf(":root[data-motion='off'] {"));
   const value = (name: string): string | undefined =>
     new RegExp(`--ds-${name}:\\s*([^;]+);`).exec(root)?.[1]?.trim();
 
