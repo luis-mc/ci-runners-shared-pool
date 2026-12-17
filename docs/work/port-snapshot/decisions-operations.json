@@ -6215,6 +6215,47 @@
       ],
       "chosen": "Not now (Recommended)",
       "owner_words": "Not now (Recommended)"
+    },
+    {
+      "id": "D278",
+      "task": "OPS131",
+      "status": "decided",
+      "asked": "2026-12-17",
+      "decided": "2026-12-17",
+      "question": "The OPS131 page-ready test opens /pool/jobs, which D550/D551 removed, so oldPaths.test.ts fails. Which routes should it use?",
+      "options": [
+        {
+          "label": "Use /jobs and /pool/machines (new addresses, CRSP731)",
+          "summary": "Same two list pages at their current addresses; the guard stays as it is."
+        },
+        {
+          "label": "Use /pool/history and /pool/radar",
+          "summary": "Other live Pool pages; tests different screens than the flake fix aimed at."
+        }
+      ],
+      "chosen": "Use /jobs and /pool/machines (new addresses, CRSP731)",
+      "owner_words": "Taken by D797 (recommended option while owner asleep); owner reviews in the morning"
+    },
+    {
+      "id": "D279",
+      "task": "OPS131",
+      "status": "decided",
+      "asked": "2026-12-17",
+      "decided": "2026-12-17",
+      "replaces": "D278",
+      "question": "D278 picked /jobs for the OPS131 page-ready test, but oldPaths.test.ts rejects /jobs too. Which routes should the test use?",
+      "options": [
+        {
+          "label": "Use /pool/history and /pool/machines",
+          "summary": "Current list pages with data and loading states; the guard allows both."
+        },
+        {
+          "label": "Use /pool/radar and /pool/machines",
+          "summary": "Another live Pool page, but not a list page like the one the flake fix aimed at."
+        }
+      ],
+      "chosen": "Use /pool/history and /pool/machines",
+      "owner_words": "Taken by D797 (recommended option while owner asleep); owner reviews in the morning"
     }
   ]
 }

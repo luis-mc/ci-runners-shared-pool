@@ -55,6 +55,8 @@ interface Line {
   machine?: string | undefined;
   /** LOOK424 (D807): the machine is still joining: the jobs start when it is Ready. */
   joining?: boolean | undefined;
+  /** LOOK426 (D808): the jobs run on `machine` meanwhile; this is the machine they are planned for (they move there when it is Ready). */
+  plannedMachine?: string | undefined;
   onPool: boolean;
   /** Done: the pull request is not merged yet, so the jobs run on the pool after the merge. */
   after?: boolean;
@@ -79,12 +81,15 @@ function linesOf(
         case 'linux':
           l = it.machine
             ? {
-                where: it.kvm ? W.whereLinuxKvm(it.machine.name, it.ready !== false) : W.whereLinux(it.machine.name, '', it.up_to, it.ready !== false),
+                where: it.kvm
+                  ? W.whereLinuxKvm(it.machine.name, it.ready !== false, it.interim?.name)
+                  : W.whereLinux(it.machine.name, '', it.up_to, it.ready !== false, it.interim?.name),
                 kind: 'ok',
                 word: W.state.ready,
                 onPool: true,
-                machine: it.machine.name,
-                joining: it.ready === false,
+                machine: it.interim?.name ?? it.machine.name,
+                joining: it.ready === false && !it.interim,
+                plannedMachine: it.interim ? it.machine.name : undefined,
               }
             : { where: W.whereLinuxNone, ...stays, link: { to: '/pool/machines/add?os=linux', label: W.addFor('linux') } };
           break;
@@ -500,6 +505,13 @@ export function PoolOnDone({ ids, onNext }: { ids: readonly number[]; onNext?: (
         for (const l of lines)
           if ((l.word === W.state.startsWhenReady || l.word === W.state.waitsRunner) && l.machine)
             forMachine.set(l.machine, (forMachine.get(l.machine) ?? 0) + l.jobs);
+        // LOOK426 (D808): what a Ready machine runs meanwhile for a machine that is still joining, one sentence for each pair.
+        const meanwhile = new Map<string, { n: number; machine: string; planned: string }>();
+        for (const l of lines)
+          if (l.plannedMachine && l.machine) {
+            const k = `${l.machine}|${l.plannedMachine}`;
+            meanwhile.set(k, { machine: l.machine, planned: l.plannedMachine, n: (meanwhile.get(k)?.n ?? 0) + l.jobs });
+          }
         const stay = lines.filter((l) => l.word === W.state.stays || l.word === W.state.waits).reduce((n, l) => n + l.jobs, 0);
         const notSaved = reviews.filter((r) => !saved.has(r.repository_id));
         // The machines that are online and have no job now: the spare ones.
@@ -548,14 +560,15 @@ export function PoolOnDone({ ids, onNext }: { ids: readonly number[]; onNext?: (
         return (
           <Stack>
             <Message
-              tone={forMachine.size + stay + notSaved.length + open.length + issues.length > 0 ? 'note' : 'done'}
-              action={forMachine.size > 0 ? <LinkButton to="/pool/runners">{W.openRunners}</LinkButton> : undefined}
+              tone={forMachine.size + meanwhile.size + stay + notSaved.length + open.length + issues.length > 0 ? 'note' : 'done'}
+              action={forMachine.size + meanwhile.size > 0 ? <LinkButton to="/pool/runners">{W.openRunners}</LinkButton> : undefined}
             >
               {[
                 W.doneOn(ids.length),
                 ...(now > 0 ? [W.doneNow(now)] : []),
                 ...(after > 0 ? [W.doneAfter(after, open.length)] : []),
                 ...[...forMachine].map(([machine, n]) => W.doneWaitMachine(n, machine)),
+                ...[...meanwhile.values()].map((x) => W.doneMeanwhile(x.n, x.machine, x.planned)),
                 ...(stay > 0 ? [W.doneStay(stay)] : []),
                 ...notSaved.map((r) => W.doneNotSaved(short(r.full_name))),
                 ...(spare.length > 0 ? [W.doneSpare(spare)] : []),

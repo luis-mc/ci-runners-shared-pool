@@ -61,6 +61,8 @@ export type ReviewItem =
       up_to: number;
       /** LOOK424 (D807): the machine is still joining: these jobs start when it is Ready. Absent: it is Ready. */
       ready?: boolean;
+      /** LOOK426 (D808): while `machine` is joining, these jobs run on this Ready machine that can take them; they move when it is Ready. */
+      interim?: { id: string; name: string };
       /** LOOK424 (R3-6): the jobs that ask for KVM (the Android emulator): placed only on a machine that has it. */
       kvm?: boolean;
     }

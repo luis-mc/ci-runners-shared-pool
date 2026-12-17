@@ -3815,3 +3815,18 @@ The tab lists the runners of the machine and nothing else. Windows and macOS: "c
 - Proxmox guests in the Find list name their setting before Pick: "Proxmox container. SSH is open. In Proxmox: Options > Features, Nesting and keyctl." and "Proxmox VM. No remote sign-in: open a link on that computer. In Proxmox: Hardware > Processors, type host, then restart the VM." With two or more guests found, one line above the table: "Set these in Proxmox first, in one visit. Each guest below says its setting."
 - Done's "Share for CI" reads the same words and numbers as the CI budget column of Setup > Machines ("2 of 4 CPUs, 7 of 8 GB. An estimate until 24 hours of use"). A Mac runs 2 Tart VMs at a time, so its slots read 2. Two guests on one Proxmox host say so in their CPU fact: "Intel N100, 4 cores, shared with win-vm on pve".
 - A Mac's sign-in line reads "Over SSH on 192.168.1.33" until the user is typed, then "Over SSH as admin on 192.168.1.33".
+
+## LOOK426 (R4-2, R4-5; D808, D781)
+
+- Turn on, a Linux row whose planned machine is still joining: "A fresh container for each job, on docker-lxc (on Mini-PC (this PC) until docker-lxc is ready)". Once the planned machine is Ready the row reads "A fresh container for each job, on docker-lxc".
+- Done, one sentence for each machine that runs another's jobs meanwhile: "Mini-PC (this PC) runs 17 jobs until docker-lxc is ready, then they move there." (1 job: "runs 1 job ... then it moves there".) A machine that runs jobs meanwhile is not named as the spare.
+- A KVM job is never placed on a machine without KVM: with no Ready KVM machine its row keeps "starts when <machine> is ready", or "Stays on GitHub (needs KVM ...)" when no machine has it.
+- Machines list, "Jobs it runs": "macOS: 2 fresh Tart VMs" (a Mac), "Windows: spare, takes jobs when the others are busy" (a Windows machine with no runner yet).
+- Machines list, "CI budget" of a guest on a shared host: "2 of 4 CPUs, 7 of 8 GB; shares pve's 4 cores with win-vm".
+
+
+### LOOK425 words (first run and Add a machine, round 4 polish A)
+
+- Add machines, a machine's row while its link waits: "Open <link> on <machine> now. Its setup takes about 5 minutes and goes on by itself. You can add the others and turn on repositories meanwhile." Its Next step button: "Copy link".
+- First run, step 2 after Turn on while machines are not Ready: "2 machines need you." / "1 machine needs you." / "1 machine is still joining." (both parts together when both apply), then the line "In the pool: ..." naming only the Ready machines. When every machine is Ready the step reads the done line, "In the pool: ...".
+- "That is all my computers" is gone: Turn on repositories opens from the first Ready machine and closes the step. Once a machine is handed to the table, Add a machine folds into the table: the step shows the table and "Add another machine".

@@ -26,7 +26,7 @@ import { JOIN_WORDS as W } from './joinWords';
 
 export type JoinState = 'joining' | 'needs_you' | 'ready';
 /** The one next action of a machine that needs the person. */
-export type JoinNeed = 'check_again' | 'restart_now' | 'try_again';
+export type JoinNeed = 'check_again' | 'restart_now' | 'try_again' | 'copy_link';
 
 export interface JoinRow {
   id: string;
@@ -94,7 +94,7 @@ const infoOf = (r: Rec): ParkedInfo => {
   if (r.problem) return { detail: r.problem };
   if (r.stage === 'join')
     return r.link && r.link.state !== 'joined' && Date.parse(r.link.expires_at) > Date.now()
-      ? { detail: W.rowOpenLink(r.name, r.link.url), link: r.link.url }
+      ? { detail: W.rowOpenLink(r.name, r.link.url), link: r.link.url, need: 'copy_link' }
       : { detail: W.rowJoining(r.name) };
   if (r.stage === 'setup' && r.setup) {
     const s = r.setup;
@@ -226,12 +226,24 @@ export function park(client: ApiClient, h: Handover): void {
   emit();
 }
 
+/** Puts a text on the clipboard; a browser that refuses leaves the link in the row to select by hand. */
+export async function copyText(text: string): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    // The link stays in the row's words.
+  }
+}
+
 /** The row's own next action. */
 export async function parkedAct(client: ApiClient, name: string, need: JoinNeed): Promise<void> {
   const r = recs.get(name);
   if (!r) return;
   try {
-    if (need === 'restart_now' && r.setup) {
+    if (need === 'copy_link') {
+      // LOOK425 (R4-7): the link of a machine that has not opened it yet goes to the clipboard.
+      if (r.link) await copyText(r.link.url);
+    } else if (need === 'restart_now' && r.setup) {
       r.resuming = true;
       r.setup = await setupAct(client, r.setup.id, 'restart');
     } else if (need === 'try_again' && r.setup) {

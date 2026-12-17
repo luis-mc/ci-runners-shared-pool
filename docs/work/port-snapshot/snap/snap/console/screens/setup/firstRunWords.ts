@@ -12,12 +12,19 @@ export const FIRST_RUN_WORDS = {
   pcNot: 'This PC is not in the pool. You chose that. Add it when you want.',
   pcUse: 'Use this PC for CI',
   pcJoining: 'Joining',
-  machinesDone: 'That is all my computers',
   machinesLead: 'Pick the other computers you want in the pool. Each one goes on joining while you add the next. You can add more any time in Setup > Machines.',
   machinesIn: (host: string, others: readonly string[]) =>
     others.length === 0
       ? `This PC, ${host}, is in the pool.`
       : `In the pool: This PC, ${host}, and ${others.join(', ')}.`,
+  // LOOK425 (R4-3): the step reads this until every machine of the table is Ready.
+  machinesPending: (needYou: number, joining: number) =>
+    [
+      needYou > 0 ? `${needYou} ${needYou === 1 ? 'machine needs' : 'machines need'} you.` : '',
+      joining > 0 ? `${joining} ${joining === 1 ? 'machine is' : 'machines are'} still joining.` : '',
+    ]
+      .filter(Boolean)
+      .join(' '),
   machinesLater: 'You can add more machines later, in Setup > Machines.',
   repoDone: 'The pool is on for the repositories you picked.',
   allDone: (n: number) => `All ${n} steps are done. Your pool is ready.`,

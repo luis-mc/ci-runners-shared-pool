@@ -76,6 +76,16 @@ const fits = (m: MachineDef, size: SizeName) =>
 /** The machine the plan picks for a size: a machine that only runs CI first, a desktop PC after it; the first of them that holds the size. */
 const placeOf = (list: readonly MachineDef[], size: SizeName): MachineDef | undefined =>
   [...list].sort((a, b) => Number(isDesktop(a)) - Number(isDesktop(b))).find((m) => fits(m, size));
+/**
+ * LOOK426 (D808, R4-2): while the machine a job is planned for is still joining, the job runs meanwhile on a Ready machine of the list that
+ * can take every size of it (a KVM job only on a KVM machine). It moves to the planned machine by itself once that machine is Ready.
+ */
+const interimOf = (list: readonly MachineDef[], planned: MachineDef, sizes: readonly SizeName[], kvm: boolean): MachineDef | undefined =>
+  isReadyMachine(planned.id)
+    ? undefined
+    : [...list]
+        .filter((m) => m.id !== planned.id && isReadyMachine(m.id) && (!kvm || hasKvm(m)) && sizes.every((z) => fits(m, z)))
+        .sort((a, b) => Number(isDesktop(a)) - Number(isDesktop(b)))[0];
 /** The largest machine budget of a list, for the "too large" line (D649). */
 function largestOf(list: readonly MachineDef[]) {
   const best = [...list].sort((a, b) => budgetOf(b).cpus - budgetOf(a).cpus)[0];
@@ -306,6 +316,7 @@ function reviewOf(id: number) {
       }
       const placed = [...by.entries()].map(([machineId, sizes]) => {
         const m = hosts.find((x) => x.id === machineId)!;
+        const interim = interimOf(hosts, m, Object.keys(sizes) as SizeName[], false);
         return {
           id: `linux:${m.id}`,
           kind: 'linux',
@@ -314,6 +325,7 @@ function reviewOf(id: number) {
           machine: { id: m.id, name: m.name },
           up_to: m.slots,
           ...(isReadyMachine(m.id) ? {} : { ready: false }),
+          ...(interim ? { interim: { id: interim.id, name: interim.name } } : {}),
         };
       });
       items.unshift(...placed);
@@ -321,6 +333,7 @@ function reviewOf(id: number) {
         const k = kvmJobs.filter((j) => j.size === size).length;
         if (k === 0) continue;
         const m = placeOf(kvmHosts, size);
+        const interimKvm = m ? interimOf(kvmHosts, m, [size], true) : undefined;
         if (m)
           items.push({
             id: `linux:kvm:${m.id}`,
@@ -331,6 +344,7 @@ function reviewOf(id: number) {
             up_to: m.slots,
             kvm: true,
             ...(isReadyMachine(m.id) ? {} : { ready: false }),
+            ...(interimKvm ? { interim: { id: interimKvm.id, name: interimKvm.name } } : {}),
           });
         else items.push({ id: `linux:kvm`, kind: 'needs_kvm', jobs: k, ...(placeOf(hosts, size) ? { machine: placeOf(hosts, size)!.name } : {}) });
       }
@@ -589,6 +603,9 @@ function testMachineOf(id: number): string {
   const readyHosts = MACHINES.filter((m) => isReadyMachine(m.id) && systemsOf(m).out.some((s) => s.os === 'linux' && s.how === 'container'));
   const planned = items.find((it) => it.kind === 'linux' && 'machine' in it && it.machine && it.ready !== false && !it.kvm) as { machine: { name: string } } | undefined;
   if (planned) return planned.machine.name;
+  // LOOK426 (D808): the plan's own interim machine for its Linux jobs runs the test job too.
+  const interim = items.find((it) => it.kind === 'linux' && 'interim' in it && it.interim && !it.kvm) as { interim: { name: string } } | undefined;
+  if (interim) return interim.interim.name;
   const kept = items.find((it) => it.kind === 'kept_ready' && it.ready !== false) as { machine: string } | undefined;
   return readyHosts[0]?.name ?? kept?.machine ?? MACHINES[0]?.name ?? 'the pool';
 }

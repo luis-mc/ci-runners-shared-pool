@@ -133,7 +133,11 @@ export const MODEL_WORDS = {
   colBudget: 'CI budget',
   listFresh: (os: System) => `${SYSTEM_WORD[os]}: fresh containers`,
   listKept: (os: System, n: number) => `${SYSTEM_WORD[os]}: ${plural(n, 'persistent runner')}`,
-  listNoKept: (os: System) => `${SYSTEM_WORD[os]}: no persistent runner yet`,
+  // LOOK426 (R4-5): a Mac runs its jobs in fresh Tart VMs (as Runners and Done say); a Windows machine with no runner yet is the spare.
+  listFreshVms: (os: System, n: number) => `${SYSTEM_WORD[os]}: ${plural(n, 'fresh Tart VM')}`,
+  listNoKept: (os: System) => `${SYSTEM_WORD[os]}: spare, takes jobs when the others are busy`,
+  // LOOK426 (R4-5): a guest's CI budget names the host whose cores it shares.
+  budgetShares: (host: string, cores: number, others: string) => `shares ${host}'s ${cores} cores with ${others}`,
 
   // Add a machine (D91)
   containersQuestion: 'Run Linux jobs in fresh containers on this machine?',
@@ -234,11 +238,12 @@ export const MODEL_WORDS = {
   colRunsOn: 'Runs on',
   colState: 'State',
   // LOOK418 (F12): no "(4 medium)", no "up to 6 at once": the jobs column says how many, the machine is named.
-  whereLinux: (machine: string, _sizes: string, _upTo: number, ready = true) =>
-    `A fresh container for each job, on ${machine}${ready ? '' : ` (starts when ${machine} is ready)`}`,
+  // LOOK426 (D808, R4-2): while the planned machine joins, the jobs run meanwhile on a Ready machine that can take them.
+  whereLinux: (machine: string, _sizes: string, _upTo: number, ready = true, meanwhile?: string) =>
+    `A fresh container for each job, on ${machine}${ready ? '' : meanwhile ? ` (on ${meanwhile} until ${machine} is ready)` : ` (starts when ${machine} is ready)`}`,
   // LOOK424 (R3-6): a job that needs KVM goes only to a machine that has it; with none, one row says how to get it.
-  whereLinuxKvm: (machine: string, ready = true) =>
-    `A fresh container with KVM for each job, on ${machine}${ready ? '' : ` (starts when ${machine} is ready)`}`,
+  whereLinuxKvm: (machine: string, ready = true, meanwhile?: string) =>
+    `A fresh container with KVM for each job, on ${machine}${ready ? '' : meanwhile ? ` (on ${meanwhile} until ${machine} is ready)` : ` (starts when ${machine} is ready)`}`,
   whereNeedsKvm: (machine?: string) =>
     `Stays on GitHub (needs KVM, and no machine has it: turn on /dev/kvm for ${machine ?? 'a Linux machine'} in Proxmox, or add a machine that has it)`,
   whereLinuxNone: 'Stays on GitHub (no machine with Docker runs Linux jobs yet)',
@@ -276,6 +281,9 @@ export const MODEL_WORDS = {
     `${jobsWord(n)} ${n === 1 ? 'starts' : 'start'} when ${machine} is ready.`,
   doneStay: (n: number) =>
     `${n === 1 ? '1 job keeps its runs-on line and stays' : `${n} jobs keep their runs-on lines and stay`} on GitHub: no machine can take ${n === 1 ? 'it' : 'them'} yet.`,
+  // LOOK426 (D808): what a machine does now for the jobs of a machine that is still joining; they move when it is ready.
+  doneMeanwhile: (n: number, machine: string, planned: string) =>
+    `${machine} runs ${jobsWord(n)} until ${planned} is ready, then ${n === 1 ? 'it moves' : 'they move'} there.`,
   // LOOK424 (R3-8): the machine that has no job now is the spare.
   doneSpare: (machines: readonly string[]) =>
     `${machines.join(', ')} ${machines.length === 1 ? 'has' : 'have'} no job now: crsp uses ${machines.length === 1 ? 'it' : 'them'} when the others are busy.`,
