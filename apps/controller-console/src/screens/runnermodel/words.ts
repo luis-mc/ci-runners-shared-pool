@@ -295,6 +295,10 @@ export const MODEL_WORDS = {
   prLead:
     'Each changes only the runs-on lines to crsp labels. The jobs above run on the pool once the pull requests are merged.',
   prLine: (lines: number) => `Changes ${lines} runs-on ${lines === 1 ? 'line' : 'lines'} to crsp's labels`,
+  // The Review folds its detail (under 3 screens at 393 px): one line each, the table opens from it.
+  prFold: (n: number, lines: number) =>
+    `${n === 1 ? '1 pull request' : `${n} pull requests`} change ${lines} runs-on ${lines === 1 ? 'line' : 'lines'}: see each`,
+  needsFold: (n: number) => `${n === 1 ? '1 repository has' : `${n} repositories have`} needs: see each`,
   prOpened: 'Open',
   prMerged: 'Merged',
   prNeedsReview: 'Needs a review on GitHub',

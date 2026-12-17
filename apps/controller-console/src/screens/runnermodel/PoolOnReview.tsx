@@ -10,6 +10,7 @@
 import {
   Button,
   Cluster,
+  Disclosure,
   ExternalButton,
   LinkButton,
   Message,
@@ -253,14 +254,18 @@ function ReviewNotes({ reviews }: { reviews: readonly PoolReview[] }) {
     <>
       {facts.length > 0 ? (
         <Pane title={W.needsTitle}>
-          <Table caption={W.needsCaption} columns={needCols} rows={facts} rowKey={(r) => String(r.repository_id)} fold="lines" />
+          <Disclosure summary={W.needsFold(facts.length)}>
+            <Table caption={W.needsCaption} columns={needCols} rows={facts} rowKey={(r) => String(r.repository_id)} fold="lines" />
+          </Disclosure>
         </Pane>
       ) : null}
       {prs.length > 0 ? (
         <Pane title={W.prTitle}>
           <Stack>
             <Text tone="muted">{W.prLead}</Text>
-            <Table caption={W.prCaption} columns={prCols} rows={prs} rowKey={(r) => String(r.repository_id)} fold="lines" />
+            <Disclosure summary={W.prFold(prs.length, prs.reduce((n, r) => n + (r.pull_request?.lines ?? 0), 0))}>
+              <Table caption={W.prCaption} columns={prCols} rows={prs} rowKey={(r) => String(r.repository_id)} fold="lines" />
+            </Disclosure>
           </Stack>
         </Pane>
       ) : null}

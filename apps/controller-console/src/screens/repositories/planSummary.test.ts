@@ -50,11 +50,11 @@ function onPlan(states: Partial<Record<number, Step['state'][]>> = {}, vars = 4)
 }
 
 describe('plain summary (CRSP497 A)', () => {
-  it('counts repositories and the settings saved in each, and says what it does not touch', () => {
+  it('counts repositories and the settings saved in each, and says the pull request it opens (D779)', () => {
     expect(planSummary(onPlan(), REPOS, 'on')).toEqual([
       'crsp will turn the pool on for 4 repositories.',
       'In each repository it saves 4 settings (repository variables) that tell its jobs to run on your pool.',
-      'It does not change your code or workflows.',
+      'It opens one pull request per repository that changes only its runs-on lines to crsp labels. The jobs run on the pool once the pull requests are merged.',
       'You can turn the pool off again from Pool setup.',
     ]);
   });

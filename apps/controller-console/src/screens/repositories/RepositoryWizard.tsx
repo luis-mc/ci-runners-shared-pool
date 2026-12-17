@@ -886,7 +886,7 @@ export function RepositoryWizard({
           : undefined
       }
       // Done says each repository's outcome in its own body; the progress rows would repeat it.
-      progressList={step === APPLY && plan ? rows : undefined}
+      progressList={(step === APPLY || (step === DONE && dir !== 'on')) && plan ? rows : undefined}
       canStop={phase === 'running' && Boolean(plan)}
       stopping={stopping}
       onStop={() => void stop()}

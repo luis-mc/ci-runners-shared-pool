@@ -13,6 +13,7 @@ import {
   type MockApi,
 } from '../../testing/mock';
 import type { Schemas } from '../../api/api';
+import { mockPoolOn } from './poolReviewMock';
 import {
   PLAN_FRESH_MINUTES,
   applyLine,
@@ -140,10 +141,13 @@ const offSteps = (state: Step['state']): Step[] => [
   ),
 ];
 
-/** Turn on of octo/app with a stale CI_RUNS_ON; `fixed` says whether the fix ran. */
+/**
+ * Octo/app with a stale CI_RUNS_ON; `fixed` says whether the fix ran. Turn on reads the pool-review, the pull request and the
+ * test jobs (D651, D779, D800); Repair keeps the needs, so both are mocked.
+ */
 function onWorld(): MockApi & { fixed: () => boolean } {
   let current = needsOf([staleNeed]);
-  const api = signedIn()
+  const api = mockPoolOn(signedIn())
     .on('GET', '/api/v1/github/repositories', {
       items: [repository({ pool_on: false })],
       stale: { stale: false },
@@ -175,21 +179,20 @@ const stepNames = () =>
     .map((b) => b.textContent?.replace(/^\S+\s/, ''));
 
 describe('Turn on: Pick, Review, Apply, Done', () => {
-  it('Review scans first, shows the fix as a button, and writes nothing', async () => {
+  it('Review reads the pool-review of each repository, offers no fix and writes nothing (D651, D781)', async () => {
     const api = onWorld();
     renderApp(api, '/pool/repositories/change?to=on&repo=7');
-    await screen.findByRole('heading', { name: 'What the pool will do' });
+    await screen.findByRole('heading', { name: 'Where the jobs run' });
     expect(stepNames()).toEqual(['Pick', 'Review', 'Apply', 'Done']);
-    const table = await screen.findByRole('table', { name: 'What octo/app needs' });
-    expect(within(table).getByText('Fixable')).toBeTruthy();
-    expect(within(table).getByRole('button', { name: 'Set CI_RUNS_ON' })).toBeTruthy();
-    expect(
-      await screen.findByText(
-        /^1 fix is left: Set CI_RUNS_ON in octo\/app\. Fix it here before you turn the pool on/,
-      ),
-    ).toBeTruthy();
+    const table = await screen.findByRole('table', { name: 'Jobs by system' });
+    expect(within(table).getByText('app')).toBeTruthy();
+    expect(within(table).getByText(/a fresh container for each job, on build-1/)).toBeTruthy();
+    // No Needs table, no fix button, no scan: the one Review of every repository replaced them.
+    expect(screen.queryByRole('table', { name: 'What octo/app needs' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Set CI_RUNS_ON' })).toBeNull();
     expect(screen.getByText('Nothing has changed yet.')).toBeTruthy();
-    expect(api.count('POST', '/api/v1/repositories/7/needs/scan')).toBe(1);
+    expect(api.count('GET', '/api/v1/repositories/7/pool-review')).toBeGreaterThan(0);
+    expect(api.count('POST', '/api/v1/repositories/7/needs/scan')).toBe(0);
     expect(api.count('POST', '/api/v1/repository-plans/p1/apply')).toBe(0);
     // Later steps cannot be pressed.
     for (const name of ['Apply', 'Done'])
@@ -198,18 +201,58 @@ describe('Turn on: Pick, Review, Apply, Done', () => {
           name: new RegExp(name),
         }).disabled,
       ).toBe(true);
-    // The details say each step in words, never the value a variable gets.
+    // The details fold of the plan is part of the Review of Repair (below); Turn on's Review is the one table of where the jobs run.
+    expect(screen.queryByText('Show the details')).toBeNull();
+  });
+
+  it('Repair: Review scans first, shows the fix as a button, and writes nothing', async () => {
+    const api = onWorld();
+    renderApp(api, '/pool/repositories/change?to=repair&repo=7');
+    await screen.findByRole('heading', { name: 'What the pool will do' });
+    expect(stepNames()).toEqual(['Pick', 'Review', 'Apply', 'Done']);
+    const table = await screen.findByRole('table', { name: 'What octo/app needs' });
+    expect(within(table).getByText('Fixable')).toBeTruthy();
+    expect(within(table).getByRole('button', { name: 'Set CI_RUNS_ON' })).toBeTruthy();
+    expect(
+      await screen.findByText(
+        /^1 fix is left: Set CI_RUNS_ON in octo\/app\. Fix it here before you repair/,
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText('Nothing has changed yet.')).toBeTruthy();
+    expect(api.count('POST', '/api/v1/repositories/7/needs/scan')).toBe(1);
+    expect(api.count('POST', '/api/v1/repository-plans/p1/apply')).toBe(0);
+    for (const name of ['Apply', 'Done'])
+      expect(
+        within(stepsBar()).getByRole<HTMLButtonElement>('button', {
+          name: new RegExp(name),
+        }).disabled,
+      ).toBe(true);
     fireEvent.click(screen.getByText('Show the details'));
     expect(screen.getByText('Save CRSP_RUNS_ON_LINUX')).toBeTruthy();
     expect(screen.queryByText(/\["self-hosted"/)).toBeNull();
   });
 
-  it('a stale variable cannot reach a green Done before it is fixed', async () => {
+  it('Turn on: Done is the one sentence of the pool, with the pull request and the first job (D779, D800)', async () => {
     const api = onWorld();
     renderApp(api, '/pool/repositories/change?to=on&repo=7');
-    await screen.findByRole('table', { name: 'What octo/app needs' });
     const go = await screen.findByRole<HTMLButtonElement>('button', {
       name: /^Turn on 1 repository/,
+    });
+    await waitFor(() => expect(go.disabled).toBe(false));
+    fireEvent.click(go);
+    expect(await screen.findByText(/^The pool is on for 1 repository\./)).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /^Pull requests/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'First job' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'What now?' })).toBeNull();
+    expect(api.count('POST', '/api/v1/repository-plans/p1/apply')).toBe(1);
+  });
+
+  it('Repair: a stale variable cannot reach a green Done before it is fixed', async () => {
+    const api = onWorld();
+    renderApp(api, '/pool/repositories/change?to=repair&repo=7');
+    await screen.findByRole('table', { name: 'What octo/app needs' });
+    const go = await screen.findByRole<HTMLButtonElement>('button', {
+      name: /^Repair 1 repository/,
     });
     await waitFor(() => expect(go.disabled).toBe(false));
     fireEvent.click(go);
@@ -226,14 +269,14 @@ describe('Turn on: Pick, Review, Apply, Done', () => {
     expect(api.fixed()).toBe(true);
   });
 
-  it('fixed at Review, Done is green at once', async () => {
+  it('Repair: fixed at Review, Done is green at once', async () => {
     const api = onWorld();
-    renderApp(api, '/pool/repositories/change?to=on&repo=7');
+    renderApp(api, '/pool/repositories/change?to=repair&repo=7');
     const table = await screen.findByRole('table', { name: 'What octo/app needs' });
     fireEvent.click(within(table).getByRole('button', { name: 'Set CI_RUNS_ON' }));
     expect(await within(table).findByText('Ready')).toBeTruthy();
     const go = screen.getByRole<HTMLButtonElement>('button', {
-      name: /^Turn on 1 repository/,
+      name: /^Repair 1 repository/,
     });
     await waitFor(() => expect(go.disabled).toBe(false));
     fireEvent.click(go);
@@ -453,7 +496,10 @@ describe('wizard states', () => {
     expect(screen.getByText('Tick the repositories to turn on.')).toBeTruthy();
   });
 
-  it('paused: lost touch while the plan runs, Continue reads it again', async () => {
+  it.each([
+    ['on', /^The pool is on for 1 repository\./],
+    ['repair', /run on the pool now|cannot run yet/],
+  ] as const)('paused (%s): lost touch while the plan runs, Continue reads it again', async (to, done) => {
     let fail = true;
     const api = onWorld().on('GET', '/api/v1/repository-plans/:id', () => {
       if (fail) {
@@ -462,11 +508,11 @@ describe('wizard states', () => {
       }
       return Promise.reject(new TypeError('network'));
     });
-    renderApp(api, '/pool/repositories/change?to=on&repo=7&plan=p1');
+    renderApp(api, `/pool/repositories/change?to=${to}&repo=7&plan=p1`);
     expect(await screen.findByText(/^Paused: crsp lost touch/)).toBeTruthy();
     api.on('GET', '/api/v1/repository-plans/:id', () => planOf('done'));
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
-    expect(await screen.findByText(/run on the pool now|cannot run yet/)).toBeTruthy();
+    expect(await screen.findByText(done)).toBeTruthy();
   });
 
   it('stopped and failed say what was done and what is left, in full sentences', async () => {
@@ -493,9 +539,17 @@ describe('wizard states', () => {
     ).toBeTruthy();
   });
 
-  it('done after reload reads the outcome and the needs again', async () => {
+  it('Turn on: done after reload reads the outcome again and says the one sentence of the pool (D779)', async () => {
     const api = onWorld();
     renderApp(api, '/pool/repositories/change?to=on&repo=7&plan=p1');
+    expect(await screen.findByText(/^The pool is on for 1 repository\./)).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'What now?' })).toBeNull();
+    expect(api.count('POST', '/api/v1/repository-plans/p1/apply')).toBe(0);
+  });
+
+  it('Repair: done after reload reads the outcome and the needs again', async () => {
+    const api = onWorld();
+    renderApp(api, '/pool/repositories/change?to=repair&repo=7&plan=p1');
     expect(
       await screen.findByText(
         'The pool is on for octo/app, but its jobs cannot run yet. 1 fix is left: press its button below.',
