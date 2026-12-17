@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 17 Dec 2026, 00:02 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 17 Dec 2026, 00:03 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -18,7 +18,7 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-171
-  R171 fix :r171p0, 2026-12-17T00:03, 2026-12-17T00:35
+  R171 fix :active, r171p0, 2026-12-17T00:03, 2026-12-17T00:35
   R171 ci :r171p1, 2026-12-17T00:35, 2026-12-17T01:10
   R171 merge :r171p2, 2026-12-17T01:10, 2026-12-17T01:15
   R171 install :r171p3, 2026-12-17T01:15, 2026-12-17T01:30
@@ -41,7 +41,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~01:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>LOOK401 fix 2 from 20:43 ~60 min, rejoin +OPS126, CI ~35, install</sub> |
 
-**RELEASE-171 CI as of 00:02 UTC** · CI 6 workflows: 2 failed, 4 passed
+**RELEASE-171 CI as of 00:03 UTC** · CI 6 workflows: 2 failed, 4 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -54,7 +54,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Fix</sub> | <sub>00:03</sub> | <sub>00:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>00:03</sub> | <sub>00:35</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>00:35</sub> | <sub>01:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>01:10</sub> | <sub>01:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Install</sub> | <sub>01:15</sub> | <sub>01:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
