@@ -25,6 +25,18 @@ if [ "$(id -u)" != 0 ]; then
 fi
 
 launchctl bootout "system/$LABEL" >/dev/null 2>&1 || true
+# bootout can return before launchd has finished unloading the service (it
+# drains for a few seconds). Wait until it is gone, so a script that runs
+# uninstall and then install does not race the unload (OPS138).
+i=0
+while launchctl print "system/$LABEL" >/dev/null 2>&1; do
+  if [ "$i" -ge 60 ]; then
+    echo "crsp-uninstall: service $LABEL is still loaded 60 s after bootout; check: sudo launchctl print system/$LABEL" >&2
+    exit 1
+  fi
+  sleep 1
+  i=$((i + 1))
+done
 for uid in $(ps -axo uid=,comm= | awk '$2 ~ /crsp$/ {print $1}' | sort -u); do
   if [ "$uid" != 0 ]; then launchctl bootout "gui/$uid/$TRAY" >/dev/null 2>&1 || true; fi
 done
