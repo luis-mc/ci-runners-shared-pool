@@ -20,7 +20,7 @@ type TurnOnRunner struct {
 // TurnOnPlacer is the placement of Turn on: the machines a repository's plan sets up runners on, and the record that
 // makes them when the machine is Ready. The wiring gives it over the Review of the machines API.
 type TurnOnPlacer interface {
-	NewRunners(ctx context.Context, repoID int64) ([]TurnOnRunner, error)
+	NewRunners(ctx context.Context, r Repository) ([]TurnOnRunner, error)
 	PlanRunners(ctx context.Context, machineID, by string) error
 }
 
@@ -55,7 +55,7 @@ func (s *Service) turnOnSteps(ctx context.Context, r Repository) []Step {
 	if p == nil {
 		return nil
 	}
-	rs, err := p.NewRunners(ctx, r.ID)
+	rs, err := p.NewRunners(ctx, r)
 	if err != nil {
 		return nil
 	}

@@ -10,7 +10,7 @@ type fakePlacer struct {
 	planned []string
 }
 
-func (f *fakePlacer) NewRunners(context.Context, int64) ([]TurnOnRunner, error) { return f.new, nil }
+func (f *fakePlacer) NewRunners(context.Context, Repository) ([]TurnOnRunner, error) { return f.new, nil }
 func (f *fakePlacer) PlanRunners(_ context.Context, id, _ string) error {
 	f.planned = append(f.planned, id)
 	return nil

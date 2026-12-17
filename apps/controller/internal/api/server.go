@@ -24,6 +24,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/ownaddr"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/profiles"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/regcreds"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/scheduler"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/scheduler/slots"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/settings"
@@ -168,6 +169,9 @@ type Options struct {
 	Debug DebugService
 	// Metrics serves the metrics export settings (handlers_metrics.go, observability R5.40). Nil answers 501.
 	Metrics MetricsService
+	// TurnOn keeps the Review choices, the planned runners and the runner model settings of Turn on
+	// (handlers_port_poolreview.go, handlers_port_runnermodel.go, LOOK433). Nil answers 501.
+	TurnOn *runners.TurnOnState
 	// Authn says who a request acts as. Nil uses the GitHub area's sessions and
 	// CLI tokens; with neither, every operation that needs a role answers 401.
 	// A test passes a fixed principal.
@@ -201,7 +205,9 @@ func Register(mux *http.ServeMux, opts Options) {
 	gate := newAuthz(authn, opts.GitHub != nil, opts.Logger)
 	gate.own = opts.Own
 	strictMW := []gen.StrictMiddlewareFunc{gate.middleware()}
-	strict := gen.NewStrictHandlerWithOptions(&server{opts: opts, authn: authn}, strictMW, gen.StrictHTTPServerOptions{
+	srv := &server{opts: opts, authn: authn}
+	srv.wireTurnOn() // LOOK433: the repositories service plans the runners of Turn on
+	strict := gen.NewStrictHandlerWithOptions(srv, strictMW, gen.StrictHTTPServerOptions{
 		RequestErrorHandlerFunc: func(w http.ResponseWriter, _ *http.Request, err error) {
 			opts.Logger.Debug("bad request", "err", err)
 			WriteError(w, http.StatusBadRequest, CodeBadRequest, "the request is not valid")
