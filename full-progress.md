@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 17 Dec 2026, 15:03 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 17 Dec 2026, 15:05 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -20,12 +20,12 @@ gantt
   section RELEASE-175
   R175 join :done, r175p0, 2026-12-17T14:05, 2026-12-17T14:35
   R175 ci :done, r175p1, 2026-12-17T14:35, 2026-12-17T14:50
-  R175 fix :active, r175p2, 2026-12-17T14:52, 2026-12-17T15:55
-  R175 join2 :r175p3, 2026-12-17T15:55, 2026-12-17T16:00
-  R175 ci2 :r175p4, 2026-12-17T16:00, 2026-12-17T16:45
-  R175 merge :r175p5, 2026-12-17T16:45, 2026-12-17T16:50
-  R175 install :r175p6, 2026-12-17T16:50, 2026-12-17T17:05
-  R175 Live :milestone, r175m, 2026-12-17T17:05, 0m
+  R175 merge :done, r175p2, 2026-12-17T14:57, 2026-12-17T14:58
+  R175 fix :r175p3, 2026-12-18T14:52, 2026-12-18T15:55
+  R175 ci2 :r175p4, 2026-12-18T15:55, 2026-12-18T16:40
+  R175 merge2 :r175p5, 2026-12-18T16:40, 2026-12-18T16:45
+  R175 install :r175p6, 2026-12-18T16:45, 2026-12-18T17:05
+  R175 Live :milestone, r175m, 2026-12-18T17:05, 0m
 ```
 
 ### RELEASE-175 — console port wave 1 (contract, UI parts, pages, backend)
@@ -35,9 +35,9 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~17:05**</sub> | <sub>own run (not opened yet)</sub> | <sub>default ETA, other: 30 min</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**18 Dec ~17:05**</sub> | <sub>own run (not opened yet)</sub> | <sub>default ETA, other: 30 min</sub> |
 
-**RELEASE-175 CI as of 15:03 UTC** · CI 8 workflows: 2 failed, 6 passed
+**RELEASE-175 CI as of 15:05 UTC** · CI 8 workflows: 2 failed, 6 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -54,11 +54,11 @@ gantt
 |:--|:-:|:-:|:--|
 | <sub>Join</sub> | <sub>14:05</sub> | <sub>14:35</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>14:35</sub> | <sub>14:50</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Fix</sub> | <sub>14:52</sub> | <sub>15:55</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Join2</sub> | <sub>15:55</sub> | <sub>16:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Ci2</sub> | <sub>16:00</sub> | <sub>16:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>16:45</sub> | <sub>16:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>16:50</sub> | <sub>17:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>14:57</sub> | <sub>14:58</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>14:52</sub> | <sub>15:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci2</sub> | <sub>15:55</sub> | <sub>16:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge2</sub> | <sub>16:40</sub> | <sub>16:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>16:45</sub> | <sub>17:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
