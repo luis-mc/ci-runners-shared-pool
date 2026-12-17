@@ -331,17 +331,66 @@ export async function headingShown(page: Page): Promise<void> {
   await page.getByRole('heading', { level: 1 }).first().waitFor({ state: 'visible' });
 }
 
+/**
+ * OPS131 (F5): waits for the page's own ready signal, `<html data-page-ready>` (apps/controller-console/src/api/pageReady.ts):
+ * "true" once every first load has ended and no loading part is on the page. No network wait, no counting of frames.
+ * A page in its loading state (`loading`, a data call that never answers) is at rest once it is drawn with its one
+ * heading: the signal is there and the first level heading is shown.
+ */
+export async function pageReady(page: Page, loading = false): Promise<void> {
+  if (loading) {
+    await page.locator('html[data-page-ready]').waitFor({ state: 'attached' });
+    await headingShown(page);
+  } else
+    await page.locator('html[data-page-ready="true"]').waitFor({ state: 'attached' });
+}
+
 export async function settle(page: Page, mode: Mode, loading = false): Promise<void> {
   await page.locator('main').first().waitFor();
-  if (loading)
-    await frames(page); // never answered: the loading state is at rest once drawn
-  else await page.waitForLoadState('networkidle');
+  await pageReady(page, loading);
   await page.evaluate(
     (m) => document.documentElement.setAttribute('data-theme', m),
     mode,
   );
   await frames(page);
 }
+
+/**
+ * OPS131 (F2), the shape of CRSP795: a scroll and the measure that depends on it happen in ONE page call. The helper
+ * scrolls to a fraction of the page, then waits inside the page until the scroll position and the page height have not
+ * changed for two drawn frames (a late row, image or font moves the end of the page and the browser clamps the
+ * scroll), so what the same call measures next is the page at that place. `installScrollSettled` puts it on the page
+ * once; `window.__crspScrollSettled(fraction)` is awaited at the top of the measuring `evaluate`.
+ */
+const SCROLL_SETTLED = `(() => {
+  window.__crspScrollSettled = async (fraction) => {
+    const root = document.documentElement;
+    const target = () => Math.max(0, Math.round((root.scrollHeight - window.innerHeight) * fraction));
+    const frame = () => new Promise((done) => requestAnimationFrame(() => done()));
+    let still = 0;
+    let last = '';
+    window.scrollTo(0, target());
+    while (still < 2) {
+      await frame();
+      const now = window.scrollY + ',' + root.scrollHeight + ',' + window.innerHeight;
+      if (window.scrollY === target() && now === last) still += 1;
+      else {
+        still = 0;
+        window.scrollTo(0, target());
+      }
+      last = now;
+    }
+  };
+})()`;
+
+export async function installScrollSettled(page: Page): Promise<void> {
+  await page.evaluate(SCROLL_SETTLED);
+}
+
+/** The window as the measuring `evaluate` sees it after `installScrollSettled`. */
+export type ScrollWindow = Window & {
+  __crspScrollSettled: (fraction: number) => Promise<void>;
+};
 
 /**
  * D430 (CRSP753), UX-93: a part may declare an invisible hit box (an absolute ::before or ::after that takes presses)
@@ -689,12 +738,11 @@ export async function stickyWalk(page: Page): Promise<string[]> {
     has: document.querySelector('.ds-action-bar') !== null,
   }));
   if (!info.has || info.max < 40) return out;
+  await installScrollSettled(page);
   for (const frac of [0, 0.5, 0.97, 1]) {
-    const bars = await page.evaluate((f) => {
-      window.scrollTo(
-        0,
-        Math.round((document.documentElement.scrollHeight - window.innerHeight) * f),
-      );
+    // OPS131 (F2): scroll, wait for the scroll to stop and measure in this one call.
+    const bars = await page.evaluate(async (f) => {
+      await (window as unknown as ScrollWindow).__crspScrollSettled(f);
       return Array.from(document.querySelectorAll('.ds-action-bar')).map((bar) => {
         const r = bar.getBoundingClientRect();
         return {
@@ -729,8 +777,8 @@ export async function stickyWalk(page: Page): Promise<string[]> {
           `${b.name} (position ${b.position}, bottom offset ${b.inset}) is at ${Math.round(b.top)}..${Math.round(b.bottom)} in a ${b.window} px window at ${Math.round(frac * 100)}% of a ${b.page} px page`,
         );
   }
-  const covered = await page.evaluate(() => {
-    window.scrollTo(0, document.documentElement.scrollHeight);
+  const covered = await page.evaluate(async () => {
+    await (window as unknown as ScrollWindow).__crspScrollSettled(1);
     const bars = Array.from(document.querySelectorAll('.ds-action-bar, .ds-keyhints'))
       .map((b) => b.getBoundingClientRect())
       .filter((r) => r.height > 0 && r.top < window.innerHeight);
