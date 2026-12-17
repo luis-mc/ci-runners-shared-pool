@@ -35,7 +35,10 @@ export function RowMenu({
   reason?: string | undefined;
 }) {
   const [open, setOpen] = useState(false);
-  const { buttonRef, panelRef } = usePopoverDismiss<HTMLSpanElement, HTMLDivElement>(open, () => setOpen(false));
+  const { buttonRef, panelRef } = usePopoverDismiss<HTMLSpanElement, HTMLDivElement>(
+    open,
+    () => setOpen(false),
+  );
   return (
     <div className="ds-usermenu">
       <span ref={buttonRef}>
@@ -52,7 +55,12 @@ export function RowMenu({
         </Button>
       </span>
       {open ? (
-        <div ref={panelRef} className="ds-popover" role="group" aria-label={`${label}: ${name}`}>
+        <div
+          ref={panelRef}
+          className="ds-popover"
+          role="group"
+          aria-label={`${label}: ${name}`}
+        >
           {items.map((it) => (
             <Button
               key={it.value}
