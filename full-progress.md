@@ -1,11 +1,11 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 17 Dec 2026, 09:42 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 17 Dec 2026, 09:43 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**19**</sub> | <sub>**3**</sub> | <sub>**195**</sub> | <sub>**3**</sub> | <sub>**6**</sub> | <sub>**31**</sub> |
+| <sub>**21**</sub> | <sub>**1**</sub> | <sub>**195**</sub> | <sub>**3**</sub> | <sub>**6**</sub> | <sub>**31**</sub> |
 
-![Needs you](https://img.shields.io/badge/19%20need%20you-cf222e?style=flat-square) `LOOK411` Repository page: setup steps as lines, no rollout, read-only job sizes; `LOOK413` Machine page: CI share slider, auto WSL cap, autosave, 3 tabs; `LOOK415` Motion setting (On default) + Terminal active tab padding; `LOOK416` Fresh-install start in the prototype (LOOK414 F1) + repair stale walks; `LOOK417` LOOK414 round 2 A: Add a machine (Proxmox, Mac hint, This PC, review facts); `LOOK418` LOOK414 round 2 C: repositories, Turn on, first job; `LOOK419` D781 leftovers on Runners tab + repair walks 389/390/391/408/410; `LOOK420` LOOK414 round 3 A: first run keeps Add machines open, own world, Done in step 4; `LOOK421` LOOK414 round 3 B: Add a machine fixes + shared Wizard at 393 px; `LOOK422` LOOK414 round 3 C: Turn on plan uses pool machines, lean Review, merge button; `LOOK423` First run R4: background joins, machine table, Turn on after one Ready; `LOOK424` Turn on R4: runners on Ready machines, test jobs as runs, KVM placement; `LOOK425` Polish A: win-vm Copy link, honest step 2, one wizard open, labels (R4.8); `LOOK426` Polish B: interim placement on a Ready machine (D808), machine list words (R4.8); `LOOK446` Prototype: First run as checklist + guide bar over real pages (#414); `LOOK447` Prototype: AWS tab shows off like GitHub-hosted when AWS is Off (#415); `LOOK448` Prototype: First job 'Open in Pool' opens that job, not the repo list (#417); `LOOK449` Prototype: runs made in first run open as 'No such run' (recording 07:41); `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
+![Needs you](https://img.shields.io/badge/21%20need%20you-cf222e?style=flat-square) `LOOK411` Repository page: setup steps as lines, no rollout, read-only job sizes; `LOOK413` Machine page: CI share slider, auto WSL cap, autosave, 3 tabs; `LOOK415` Motion setting (On default) + Terminal active tab padding; `LOOK416` Fresh-install start in the prototype (LOOK414 F1) + repair stale walks; `LOOK417` LOOK414 round 2 A: Add a machine (Proxmox, Mac hint, This PC, review facts); `LOOK418` LOOK414 round 2 C: repositories, Turn on, first job; `LOOK419` D781 leftovers on Runners tab + repair walks 389/390/391/408/410; `LOOK420` LOOK414 round 3 A: first run keeps Add machines open, own world, Done in step 4; `LOOK421` LOOK414 round 3 B: Add a machine fixes + shared Wizard at 393 px; `LOOK422` LOOK414 round 3 C: Turn on plan uses pool machines, lean Review, merge button; `LOOK423` First run R4: background joins, machine table, Turn on after one Ready; `LOOK424` Turn on R4: runners on Ready machines, test jobs as runs, KVM placement; `LOOK425` Polish A: win-vm Copy link, honest step 2, one wizard open, labels (R4.8); `LOOK426` Polish B: interim placement on a Ready machine (D808), machine list words (R4.8); `LOOK429` Port T3: repository page; `LOOK430` Port T4: machine page and list, .wslconfig by the agent; `LOOK446` Prototype: First run as checklist + guide bar over real pages (#414); `LOOK447` Prototype: AWS tab shows off like GitHub-hosted when AWS is Off (#415); `LOOK448` Prototype: First job 'Open in Pool' opens that job, not the repo list (#417); `LOOK449` Prototype: runs made in first run open as 'No such run' (recording 07:41); `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
 
 ## Releases in flight (1)
 
@@ -43,9 +43,9 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`LOOK429`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port T3: repository page</sub> | <sub>17 Dec ~08:00</sub> | <sub>—</sub> |
-| <sub>`LOOK430`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port T4: machine page and list, .wslconfig by the agent</sub> | <sub>17 Dec ~08:00</sub> | <sub>—</sub> |
 | <sub>`LOOK440`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Port T12: First run UI</sub> | <sub>18 Dec ~12:00</sub> | <sub>—</sub> |
+| <sub>`LOOK429`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Port T3: repository page</sub> | <sub>17 Dec ~08:00</sub> | <sub>—</sub> |
+| <sub>`LOOK430`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Port T4: machine page and list, .wslconfig by the agent</sub> | <sub>17 Dec ~08:00</sub> | <sub>—</sub> |
 | <sub>`LOOK427`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T1: shared UI parts, shell, Doctor, Runners</sub> | <sub>17 Dec</sub> | <sub>CI 7 workflows: 7 passed</sub> |
 | <sub>`LOOK428`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T2: pool settings</sub> | <sub>17 Dec</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`LOOK431`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T5: backend background joins and machine state</sub> | <sub>17 Dec</sub> | <sub>CI 6 workflows: 6 passed</sub> |
@@ -99,7 +99,7 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`CRSP280`</sub> | <sub>Row L: code signing (deferred)</sub> | <sub>31 Jan</sub> | <sub>deferred by owner to 31 Jan</sub> |
-| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>17 Dec ~08:00</sub> | <sub>waits on RELEASE-171 Live ~22:45 (stuck runner fix), then sweep ~60 min</sub> |
+| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>17 Dec ~12:00</sub> | <sub>waits on RELEASE-171 Live ~22:45 (stuck runner fix), then sweep ~60 min</sub> |
 
 </details>
 
