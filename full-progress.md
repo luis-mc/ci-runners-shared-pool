@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 17 Dec 2026, 06:29 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 17 Dec 2026, 06:30 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -19,8 +19,8 @@ gantt
   axisFormat %H:%M
   section RELEASE-174
   R174 agents :done, r174p0, 2026-12-17T04:05, 2026-12-17T04:46
-  R174 fix :active, r174p1, 2026-12-17T05:52, 2026-12-17T06:30
-  R174 ci :r174p2, 2026-12-17T06:30, 2026-12-17T07:10
+  R174 fix :done, r174p1, 2026-12-17T05:52, 2026-12-17T06:30
+  R174 ci :active, r174p2, 2026-12-17T06:30, 2026-12-17T07:10
   R174 merge :r174p3, 2026-12-17T07:10, 2026-12-17T07:15
   R174 install :r174p4, 2026-12-17T07:15, 2026-12-17T07:30
   R174 Live :milestone, r174m, 2026-12-17T07:30, 0m
@@ -42,11 +42,19 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~07:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>default ETA, other: 30 min</sub> |
 
+**RELEASE-174 CI as of 06:30 UTC** · CI 3 workflows: 3 running
+
+| CI workflow | State | Started | Time | Run |
+|:--|:--|:-:|--:|:-:|
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>06:30 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[CI run 49992543593 · workflow dispatch on OPS141-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49992543593 "CI run 49992543593 · workflow dispatch on OPS141-integration")</sub> |
+| <sub>dev-standards</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>06:30 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[dev-standards run 49992539627 · pull request on OPS141-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49992539627 "dev-standards run 49992539627 · pull request on OPS141-integration")</sub> |
+| <sub>website</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>06:30 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[website run 49992539445 · pull request on OPS141-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49992539445 "website run 49992539445 · pull request on OPS141-integration")</sub> |
+
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Agents</sub> | <sub>04:05</sub> | <sub>04:46</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Fix</sub> | <sub>05:52</sub> | <sub>06:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>06:30</sub> | <sub>07:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>05:52</sub> | <sub>06:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>06:30</sub> | <sub>07:10</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>07:10</sub> | <sub>07:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Install</sub> | <sub>07:15</sub> | <sub>07:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
@@ -81,7 +89,7 @@ gantt
 | <sub>`LOOK430`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port T4: machine page and list, .wslconfig by the agent</sub> | <sub>17 Dec ~06:25</sub> | <sub>—</sub> |
 | <sub>`LOOK431`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port T5: backend background joins and machine state</sub> | <sub>17 Dec ~06:25</sub> | <sub>—</sub> |
 | <sub>`LOOK432`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port T6: backend network scan, Proxmox and KVM checks</sub> | <sub>17 Dec ~06:25</sub> | <sub>CI 6 workflows: 6 passed</sub> |
-| <sub>`LOOK433`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port T7: backend Turn on plan, runners on Ready, interim placement (D808)</sub> | <sub>17 Dec ~06:25</sub> | <sub>CI 6 workflows: 6 passed</sub> |
+| <sub>`LOOK433`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port T7: backend Turn on plan, runners on Ready, interim placement (D808)</sub> | <sub>17 Dec ~06:25</sub> | <sub>CI 6 workflows: 1 running, 5 passed</sub> |
 | <sub>`LOOK434`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port T8: backend PR merge with fallback, real test job as a run</sub> | <sub>17 Dec ~06:25</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`LOOK435`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port T9: backend public repos, forks to hosted, needs layers</sub> | <sub>17 Dec ~06:25</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`LOOK436`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port T10: backend database and caches per job</sub> | <sub>17 Dec ~06:25</sub> | <sub>CI 6 workflows: 6 passed</sub> |
