@@ -71,6 +71,9 @@ func mapMachinesError(log func(string, ...any), err error) (int, gen.ErrorEnvelo
 	env := func(code, msg string) gen.ErrorEnvelope {
 		return gen.ErrorEnvelope{Error: gen.ErrorBody{Code: code, Message: msg}}
 	}
+	if status, e, ok := joinRefusal(err); ok {
+		return status, e
+	}
 	var nc *machines.NeedsConfirmationError
 	switch {
 	case errors.As(err, &nc):
@@ -219,6 +222,7 @@ func machineToAPI(v machines.View, now time.Time) gen.Machine {
 		IsController: m.IsController, Settings: settingsToAPI(v.Settings), SlotsUsed: v.SlotsUsed, LastSeenAt: m.LastSeen,
 		Backends: []gen.BackendSupport{},
 	}
+	joinStateToAPI(v, &out)
 	if !m.JoinedAt.IsZero() {
 		out.JoinedAt = machinesPtr(m.JoinedAt)
 	}
