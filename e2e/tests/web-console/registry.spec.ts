@@ -1,7 +1,7 @@
 // REG5 (registry R5.37 to R5.40): the Registry screens of the console, read from the mocked registry API. The
 // checks of the RES20 review build (D18, UX-4, UX-62) run here against the real routes, and every screen passes the
-// DOM layout and axe checks at 360, 393 and 1300 px. CRSP768 (D346): the registry is the Images page's tabs; the old
-// addresses open the matching tab.
+// DOM layout and axe checks at 360, 393 and 1300 px. CRSP768 (D346): the registry is the Images page; LOOK428 (D784) took its
+// sub-tab row away, and an address that names a tab opens that body alone.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { expectDomLayout } from '../../../scripts/design/dom-layout';
@@ -16,18 +16,18 @@ const SCREENS: { name: string; path: string; h1: string }[] = [
   {
     name: 'registry address',
     path: '/pool/configuration/images',
-    h1: 'Pool configuration',
+    h1: 'Pool',
   },
   { name: 'image page', path: '/pool/configuration/registry/img_docsv4', h1: 'Node web' },
   {
     name: 'retention tab',
     path: '/pool/configuration/images?tab=retention',
-    h1: 'Pool configuration',
+    h1: 'Pool',
   },
   {
     name: 'mirror tab',
     path: '/pool/configuration/images?tab=mirror',
-    h1: 'Pool configuration',
+    h1: 'Pool',
   },
   {
     name: 'replace, compare',
@@ -81,8 +81,8 @@ test('the registry tab has one primary: the newer image', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Review the newer image' })).toHaveCount(
     1,
   );
-  await page.getByRole('tab', { name: 'Retention' }).click();
-  await expect(page).toHaveURL(/tab=retention/);
+  // LOOK428 (D784): there is no tab row; an address that names Retention opens its body alone.
+  await page.goto('/pool/configuration/images?tab=retention');
   await expect(page.getByRole('heading', { name: 'Recommendations' })).toBeVisible();
 });
 
@@ -117,9 +117,7 @@ test('the registry deletes an unused image after a yes and goes back to the Imag
   const card = page.getByRole('dialog');
   await expect(card.getByText(/3\.9 GB freed/)).toBeVisible();
   await card.getByRole('button', { name: 'Delete', exact: true }).click();
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Pool configuration' }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Pool' })).toBeVisible();
   expect(
     mock.calls.filter((c) => c.method === 'DELETE' && c.query.get('confirm') === 'true'),
   ).toHaveLength(1);

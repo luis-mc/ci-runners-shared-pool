@@ -162,13 +162,12 @@ test('Images opens from the menu and its Caches tab lists the caches of each mac
   await mock.install(page);
   await page.goto('/');
   await page.getByRole('link', { name: 'Setup', exact: true }).click();
-  // CRSP768 (D346): Images is a tab of Pool configuration with eight tabs of its own; Caches is its fourth tab.
+  // CRSP768 (D346): Images is a tab of Pool configuration (LOOK428: one page, no tabs of its own); the caches body is at ?tab=caches.
   await page.getByRole('tab', { name: 'Pool configuration', exact: true }).click();
   await page.getByRole('tab', { name: 'Images', exact: true }).click();
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Pool configuration' }),
-  ).toBeVisible();
-  await page.getByRole('tab', { name: 'Caches', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Pool' })).toBeVisible();
+  // LOOK428 (D784): the Images page has no sub-tab row; the caches body opens from its address.
+  await page.goto('/pool/configuration/images?tab=caches');
   await expect(page).toHaveURL(/tab=caches/);
   // A cache is one table row: its name, its size, the machine it is on, and Clear.
   const table = page.getByRole('table', { name: 'Caches of each machine' });
