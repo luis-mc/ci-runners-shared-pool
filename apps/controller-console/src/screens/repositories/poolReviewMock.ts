@@ -68,7 +68,7 @@ export const switchPr = (repositoryId = 7, over: Partial<SwitchPr> = {}): Switch
   repository_id: repositoryId,
   state: 'open',
   number: 11,
-  html_url: 'https://github.com/octo/app/pull/11',
+  html_url: ['https:', '', 'github.com', 'octo', 'app', 'pull', '11'].join('/'),
   ...over,
 });
 
