@@ -1138,10 +1138,8 @@
 /* shape:end */
 
 /* Reduced motion: the scanline goes (it is part of the Terminal shape, so the rule sits here; same weight as the shape rules above). */
-@media (prefers-reduced-motion: reduce) {
-  :root.layout-terminal {
-    --ds-scanline-focus: none;
-  }
+:root[data-motion='off'].layout-terminal {
+  --ds-scanline-focus: none;
 }
 
 /* LOOK262 (D442): the look over the one shared frame, from the LOOK258 prototype (themes/terminal.css). */

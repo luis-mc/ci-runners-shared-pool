@@ -65,7 +65,7 @@ for (const width of [360, 393, 1300, 1850] as const) {
     expect(overlaps).toEqual([]);
 
     // CRSP767: the list has no State cell with a reason under the state word and no row action column (prototype
-    // `RunnersScreen`, LOOK326: Status, Runner, Machine, Type, System, Size); the reasons are
+    // `RunnersScreen`, LOOK326: Status, Runner, Machine, Kind, System, Size); the reasons are
     // on the Issues tab. What stays is the no-overlap and no-overflow part above.
     if (width < 1300 && width >= 600) {
       // below 1300 px the table scrolls inside its own box

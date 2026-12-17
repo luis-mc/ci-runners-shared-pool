@@ -62,13 +62,11 @@
 }
 
 /* Reduced motion (UX-106): Radar has no motion of its own in the frame; the shared parts' transitions go too. */
-@media (prefers-reduced-motion: reduce) {
-  .layout-radar *,
-  .layout-radar *::before,
-  .layout-radar *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+:root[data-motion='off'] .layout-radar *,
+:root[data-motion='off'] .layout-radar *::before,
+:root[data-motion='off'] .layout-radar *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }

@@ -22,6 +22,6 @@ describe('frame.css', () => {
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
     expect(css).not.toMatch(/\b(rgb|rgba|hsl)\(/);
     expect(css).not.toMatch(/font-size:\s*\d+px/);
-    expect(css).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(css).toContain(":root[data-motion='off']");
   });
 });

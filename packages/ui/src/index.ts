@@ -95,6 +95,15 @@ export * from './components/Marketing';
 
 /* CRSP471: Live mark (99), Step board (97), Pool tree (98), Detail pane (104). */
 export * from './components/Live';
+/* LOOK415 (D793): the Motion setting. */
+export {
+  MOTION_CHOICES,
+  DEFAULT_MOTION,
+  getMotion,
+  setMotion,
+  useMotionChoice,
+  type MotionChoice,
+} from './motion';
 export * from './components/DetailPane';
 export * from './components/StepBoard.model';
 export * from './components/StepBoard';

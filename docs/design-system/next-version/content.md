@@ -4915,3 +4915,11 @@ Settings home is five tabs, like the machine page, the repository page and Setti
 | Cloud overflow | An Open row: it opens Pool > Configuration > Cloud. The old /settings/cloud address goes there. |
 | Stay signed in | "1 hour", "2 hours" (singular for one). |
 | Help, Settings topic | Intro "Settings has five tabs. Each setting has its own page. Press its name to change it there." One heading per tab; under it each group's name in bold and its settings, one line each. |
+
+## Doctor, Runners and Look words (LOOK427, port of LOOK410 and LOOK415)
+
+| Where | Words |
+|---|---|
+| Doctor, count of issues (D756) | "N to fix" counts the red issues only; the warnings follow as "1 warning" or "N warnings" on the title line and in the live sentence ("2 to fix, 1 warning, 5 pass"); the To fix pane count is the red count |
+| Runners list, Kind column (D754, D757) | Header Kind; values Fresh, Persistent, Persistent (keeps caches) (only a Linux runner placed for Keep caches); the isolation word is the hover text |
+| Look, Display, Motion (D793) | Row label Motion; choices On, Off, Follow system; On is the default |

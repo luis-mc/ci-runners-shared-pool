@@ -205,6 +205,9 @@ export function DoctorScreen() {
   const noRun = data !== undefined && !data.last_run_at && items.length === 0;
   const problems = items.filter(isProblem);
   const pass = items.filter((f) => !isProblem(f));
+  // D756: "to fix" counts the red issues; the warnings are listed below them and counted on their own.
+  const toFix = problems.filter((f) => f.severity === 'fail').length;
+  const warnings = problems.length - toFix;
   const safe = problems.filter(
     (f) => canFix(f) && !asksFirst(f) && fixes.states[findingKey(f)]?.phase !== 'running',
   );
@@ -237,14 +240,21 @@ export function DoctorScreen() {
         facts={
           data && !noRun
             ? [
-                { count: problems.length, word: W.toFixCount, tone: 'danger' },
+                {
+                  count: toFix,
+                  word: W.toFixCount,
+                  tone: toFix > 0 ? 'danger' : undefined,
+                },
+                ...(warnings > 0
+                  ? [{ count: warnings, word: W.warningCount(warnings) }]
+                  : []),
                 { count: pass.length, word: W.passCount },
               ]
             : undefined
         }
         live={
           data && !noRun && at
-            ? { at, text: `${W.status(problems.length, pass.length)} · ${at}` }
+            ? { at, text: `${W.status(toFix, pass.length, warnings)} · ${at}` }
             : undefined
         }
       />
@@ -266,7 +276,7 @@ export function DoctorScreen() {
               <Message tone="done">{W.leftoverDone(lo.total)}</Message>
             ) : null}
             {noRun || problems.length === 0 ? null : (
-              <Pane title={W.toFix} count={problems.length} tone="problem">
+              <Pane title={W.toFix} count={toFix} tone="problem">
                 <ProblemTable findings={items} caption={W.toFix} act={act} />
               </Pane>
             )}

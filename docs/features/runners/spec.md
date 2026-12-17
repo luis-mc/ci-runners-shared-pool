@@ -17,7 +17,7 @@ code:
   - apps/controller/internal/regcreds/**
   - apps/controller/internal/toolstore/**
 design_system: [CORE-1, CORE-3, CORE-5, UX-4, UX-5, UX-6, UX-9, UX-13, UX-19, UX-25, UX-29, UX-30, UX-38, UX-53, UX-58, UX-61, UX-62]
-last_verified: 2026-12-16
+last_verified: 2026-12-17
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -103,6 +103,7 @@ stateDiagram-v2
 No mocks yet. The Runners screen and the Create runner wizard follow design system v1.
 
 - Runners list: one row per runner with machine, **Type** (persistent or ephemeral), **Isolation** (container or on the machine; R5.151), labels, state, current job and age. Rows compare more than three facts, so it is a table (design system UX-25). Age keeps ageing (UX-53).
+- **Kind (LOOK410, D754, D757):** the list's Type column is the **Kind** column and says what the runner is: **Fresh** for a runner made for each job, **Persistent** for every runner that keeps its state, and **Persistent (keeps caches)** only for a Linux runner crsp placed for Keep caches (D717). The isolation word (`container`, `VM`, `microVM`, `persistent`) is the tag's hover text (UX-61). Test: `apps/controller-console/src/screens/runners/Runners.test.tsx`.
 - Type and Isolation: every row and detail names both, in two columns: Type says persistent or ephemeral, Isolation says where the runner runs. A persistent runner says it keeps state between jobs (design system UX-61). The Setup Runners tab and the Runners-on-a-machine table of the Pool machine card use the same two columns from the shared table part (CORE-1, CORE-2, CORE-3, CORE-4, CORE-7; UX-25, UX-72). Tests: `apps/controller-console/src/screens/runners/Runners.test.tsx`, `apps/controller-console/src/screens/crsp/setup/machines/MachinePage.test.tsx`.
 - State: each state is a word, a glyph and a colour (design system UX-58), read from one source (UX-19).
 - Selection on the Runners list: Select all N and Clear are in the filter row; `N selected`, `Delete N runners` and the one primary `Add runners` are in the foot action bar (R5.182; UX-12, UX-71).

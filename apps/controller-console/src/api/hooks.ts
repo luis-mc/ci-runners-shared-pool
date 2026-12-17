@@ -2,6 +2,7 @@
 // screen (UX-35): it never flips back to loading and never moves focus.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError, errorText } from './api';
+import { usePageBusy } from './pageReady';
 
 export type Loaded<T> =
   | { state: 'loading' }
@@ -65,6 +66,7 @@ export function useLoad<T>(
 ): { result: Loaded<T>; reload: () => void } {
   const [result, setResult] = useState<Loaded<T>>({ state: 'loading' });
   const [tick, setTick] = useState(0);
+  usePageBusy(result.state === 'loading'); // OPS131: the page is not ready until its first load has ended
   const last = useRef<{ data: T; loadedAt: number } | undefined>(undefined);
   const loadRef = useRef(load);
   loadRef.current = load;

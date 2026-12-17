@@ -170,7 +170,7 @@ describe('the CRT layer (LOOK359, LOOK284)', () => {
   });
 
   it('stills the flicker, the band and the cursor blink under reduced motion', () => {
-    const block = crt.slice(crt.indexOf('@media (prefers-reduced-motion: reduce)'));
+    const block = crt.slice(crt.indexOf(":root[data-motion='off']"));
     expect(block).toContain('animation: none');
     expect(block).toContain('::after');
     expect(block).toContain('.ds-view-frame__crt');
