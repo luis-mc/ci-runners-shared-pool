@@ -374,7 +374,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
         'A large Linux job',
         'runs-on: [self-hosted, crsp-pool, linux, x64, size-large]',
       ),
-      go({ to: SIZES_PATH, label: 'Open Size and backends' }),
+      go({ to: SIZES_PATH, label: 'Open Job sizes' }),
       h('types', 'Ephemeral containers and persistent runners'),
       p(
         'A fresh container does one job and is gone. Nothing from the job stays. Every Linux job runs this way.',

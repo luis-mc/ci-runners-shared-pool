@@ -115,7 +115,7 @@ export const DEMO_PRESETS: readonly DemoPreset[] = [
     id: 'setup-sizes',
     t: 290,
     flags: [],
-    note: 'Setup > Pool configuration > Sizes and backends',
+    note: 'Setup > Pool > Job sizes',
     open: '/pool/configuration/sizes',
   },
   {

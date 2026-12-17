@@ -1532,9 +1532,7 @@ Run insights is a tab of Jobs, placed before Charts. Estimates always say *estim
 | Job page, fact | Runs on: "crsp runner {runner} on {machine}", "Another runner: {name} (group {group}; labels {labels})", "GitHub-hosted runner ({label})", "not known yet" |
 | Run page, pane | Savings |
 | Run page, notes | This run was superseded; This commit ran twice; This code was tested again; This run went on after its first failure |
-| Size and backends, section | Demand; columns Labels, Slots, Busy, Jobs an hour, Wait, middle, Wait, slow end |
-| Size and backends, estimate | {labels}: with {n} more slot(s) the p95 wait would be about {x} (now {y}). An estimate from the last 7 days. |
-| Size and backends, queue grows | The queue grows: at least {n} more slots are needed. |
+| Demand section (Sizes and backends page, gone in LOOK460) | Removed with the page: Demand; columns Labels, Slots, Busy, Jobs an hour, Wait, middle, Wait, slow end; the estimate and queue-grows lines. |
 | Repository page, panes | CI checks, Guardrails, Job slots |
 | Repository page, CI checks | ✓ pass, ✕ fix, – skipped; columns Status, Rule, Job, Line, Fix; "Checked {time}." |
 | Repository page, Job slots | No advice: the limit of this repository did not hold jobs back while slots were free. |
@@ -1653,7 +1651,7 @@ The words of the Help page and of the ? beside a term (LOOK44, owner pick I of 2
 | What are labels? | Card 3. Answer: Words on a job and on a runner. A job goes to a runner that has all of its labels. Link: Open Pool > Overview. |
 | What does Run elsewhere mean? | Card 4. Answer: Another runner runs the job, not your pool. Link: Open Analytics > Run elsewhere. |
 | Why is my job waiting? | Card 5. Answer: Open Why waiting on its row. Queue Analysis ranks every waiting job. Link: Open Pool > Queue Analysis. |
-| How big is a slot? | Card 6. Answer: The pool is what is left after the load budget. Link: Open Setup > Size and backends. |
+| How big is a slot? | Card 6. Answer: The pool is what is left after the load budget. Link: Open Setup > Pool > Job sizes. |
 | Where do I see what runs now? | Card 7. Answer: The picture of running and queued jobs. Link: Open Pool > Live. |
 | Something is wrong | Card 8. Answer: Doctor lists what needs you and checks the pool. Link: Open Doctor. |
 | How do I make it faster? | Card 9. Answer: Suggestions are ranked by the time they save. Link: Open Analytics > Suggestions. |
@@ -1676,7 +1674,7 @@ The ten guide sections of the Help side menu, written from how the scheduler rea
 
 | Section | Words |
 |---|---|
-| Pool and load budget | Lead: The pool is the memory and CPUs crsp may use for jobs on a machine. The load budget is the most the whole machine may use. Point 1: The default budget is 85% of memory and 60% of CPU, for everything on the machine, not only jobs. Point 2: You set the pool size on Size and backends. A size that does not fit the budget is refused, and the page names the sizes that do. Point 3: Over the budget, a new job waits until the load is under it. Jobs that already run are never stopped for it. Point 4: When crsp cannot measure the load, a new job waits until it can. Point 5: A machine over its budget while jobs run shows a warning. It clears after a minute under the budget. Link: Open Setup > Size and backends. |
+| Pool and load budget | Lead: The pool is the memory and CPUs crsp may use for jobs on a machine. The load budget is the most the whole machine may use. Point 1: The default budget is 85% of memory and 60% of CPU, for everything on the machine, not only jobs. Point 2: You set the pool size on Size and backends. A size that does not fit the budget is refused, and the page names the sizes that do. Point 3: Over the budget, a new job waits until the load is under it. Jobs that already run are never stopped for it. Point 4: When crsp cannot measure the load, a new job waits until it can. Point 5: A machine over its budget while jobs run shows a warning. It clears after a minute under the budget. Link: Open Setup > Pool > Job sizes. |
 | Runner types | Lead: A runner is persistent or ephemeral. That is its type. Linux, Windows or macOS is its system, not its type. Point 1: Persistent keeps its tools, caches and folder between jobs. It runs on the machine itself, as a service. Point 2: Ephemeral is a fresh container or VM for one job. crsp removes it when the job ends. Point 3: You choose the type when you add a runner. The list shows only the machines that can run that system and type. Point 4: A persistent runner on the machine itself is gated: see Gating. Link: Open Setup > Runners. |
 | Size classes | Lead: A runner has a size class: small, medium, large or xl. The class is the biggest job that runner takes. Point 1: Each class has CPUs and GiB of memory. The Standard preset is small 2 CPUs and 4 GiB, medium 4 and 8, large 8 and 16, xl 16 and 32. Point 2: The classes grow from small to xl, in CPUs and in memory. Point 3: A job that needs more than the class of a runner does not go to that runner. |
 | Admission and passing | Lead: A job is admitted when its CPU and memory fit the free pool and the class ceiling. Lighter jobs may pass a big one that does not fit yet. Point 1: Check 1: class ceiling. Check 2: free CPU. Check 3: free memory. Point 2: A big job can be passed up to 3 times, or for 10 min. Point 3: Then it is reserved (see Reservation). Link: See it live in Pool > Live. |
@@ -1858,8 +1856,7 @@ The top menu, in this order: Overview, Setup, Pool, Doctor, Analytics, Settings,
 | Machines, columns | Machine, System, Pool, Load budget, State |
 | Machines, Pool cell and Load budget cell | {cpu} CPU / {gib} GiB, or not set; {n}% memory, {n}% CPU |
 | Machines, pool size card | Title {name}: pool size. Bars: CPU in the pool ({n} of {total} CPU), Memory in the pool ({n} of {total} GiB). Link: Change the pool size |
-| Size and backends, panes | Size classes (columns Class, CPU, Memory; line Preset: {preset}.), Backends (columns Backend, Allowed, Version), Machines, Demand |
-| Backends, Allowed cell | allowed, allowed on {n} of {m}, off |
+| Job sizes, panes (LOOK460) | Size classes (columns Class, CPU, Memory, Good for; line Preset: {preset}.) and Cost table, both open. Backends, Machines and Demand are gone from this page. |
 | Pool setup, columns | Repository, Pool, Runner type, Fallback label, Jobs now |
 | Pool setup, Pool cell | pool on, pool off, left the installation |
 | Pool setup, Jobs now cell | {n} jobs (running and queued) |
@@ -2663,8 +2660,8 @@ The words of the Needs step of Turn on the pool (between Turning on and Done), o
 | What now?, a repository that waits for a fix (CRSP512) | {repository} waits for a fix before its jobs can start. A push now gives a run that never starts.; {repository} waits for {n} fixes before ... |
 | State pane, a variable a need names (CRSP512) | {variable}: wrong; ok. Variables: wrong variable when one of them is wrong |
 | Switch to crsp runners, when a need asks for it (Needs you) (CRSP512) | The workflows of this repository name runner labels in runs-on, so the pool cannot send their jobs to your runners. Switch to crsp runners to change those lines. |
-| Cost table link on a repository's page (CRSP512) | Open the cost table (it opens Size and backends) |
-| Cost table on Size and backends, load failure noun (CRSP512) | the cost table |
+| Cost table link on a repository's page (CRSP512) | Open the cost table (it opens the Job sizes tab of Pool, LOOK460) |
+| Cost table on Job sizes, load failure noun (CRSP512, LOOK460) | the cost table |
 | Repository insight panes without a service (CRSP512; no Try again) | CI checks are not collected by this controller yet.; Guardrails are not collected by this controller yet.; Job slot advice is not made by this controller yet. |
 ## Turn on and Turn off words (CRSP514)
 
@@ -2770,7 +2767,7 @@ The words of a Needs row whose jobs need a pool layer the pool lacks (the browse
 | Progress, the launch check | Checking that a browser starts. |
 | Done, the row turns Ready | {Layer} layer is on and a browser started. |
 | Rebuild started | The image rebuild started. The row turns Ready when the runners use the new image. |
-| Check failed (Needs you) | {Layer} layer is in place, but the launch check failed: {why}. Press Try again, or rebuild the image from Setup, Size and backends. |
+| Check failed (Needs you) | {Layer} layer is in place, but the launch check failed: {why}. Press Try again, or rebuild the image from Setup, Pool, Images. |
 | Refused | Could not add {layer} layer. {why} |
 | Automatic mode, the image builds (IMG8) | Building image with {layer} layer: the pool switches to it when it is idle. No job is stopped. |
 | Automatic mode, switching (IMG8) | Switching when idle: the pool moves to the new image when no job runs. |
@@ -3000,7 +2997,7 @@ Setup stays one main section and draws three tabs with the shared tab row: Repos
 | Repositories / Pool / Shared services | The three tabs of Setup. |
 | Pool | The title of the Pool tab: "{n} machines, {n} runners, {n} slots." and how many machines need you. |
 | Runners and slots | The pane of the Pool tab that says, for each machine, its runners and how many of its slots are busy. |
-| Sizes | The pane of the Pool tab that links to Sizes and backends (runner sizes small to xl, and the backends). |
+| Sizes | The pane of the Pool tab that links to Job sizes (runner sizes small to xl). |
 | Add runners | The open pane (never folded) to add runners to a machine; its first field, Machine, picks the machine. |
 | Add a machine | The one primary of the Pool tab. |
 | Shared services | The title of the Shared services tab: what every machine and repository uses. |
@@ -3610,7 +3607,7 @@ The Doctor page has two tabs, like the machine and repository pages. The tab is 
 
 ## Where jobs run, LOOK407
 
-Owner D735 to D745 (16 Dec). Prototype only. Setup > Pool configuration tabs: Pool, GitHub App, Images, Where jobs run, GitHub-hosted runners, AWS. "Cloud connectors", "Cloud overflow", "Hosted fallback" and the Mode frame are gone; a repository has no setting for this (every repository follows the pool).
+Owner D735 to D745 (16 Dec). Prototype only. Setup > Pool configuration tabs: Pool, GitHub App, Images, Job sizes (LOOK460), Where jobs run, GitHub-hosted runners, AWS. "Cloud connectors", "Cloud overflow", "Hosted fallback" and the Mode frame are gone; a repository has no setting for this (every repository follows the pool).
 
 | Where | Words |
 |---|---|
@@ -3845,3 +3842,17 @@ Owner #414; D812 (checklist and guide bar), D813 (GitHub's way back lands on Poo
 | Turn on a repository, current | "Pick the repository whose jobs crsp runs." · primary "Turn on a repository" (opens Setup > Repositories > Turn on). Opens once one machine is Ready (D807). |
 | Not signed in | "Sign in with GitHub to go on." · "Sign in with GitHub" |
 | Guide bar | "First run: step {n} of 3, {what}." · {what} = "connect GitHub", "add a machine", "turn on a repository", "turn on a repository, when a machine is Ready" · one button named for the page, none when the person is on that page, none while it waits for a Ready machine · link "Open the checklist". Not shown on /setup; gone when the first repository is on. |
+
+## Job sizes tab, LOOK460
+
+Owner D819 (17 Dec), study #431, #432. Prototype only. Setup > Pool gets one more tab, "Job sizes", at /pool/configuration/sizes (the old "Sizes and backends" address lands on it). It holds only Size classes and the Cost table, both open (D818: settings pages never fold). The Backends and Machines parts are gone: the Machines list and each machine's About tab say the same. The page title stays "Pool"; no word "Sizes and backends" remains.
+
+| Where | Words |
+|---|---|
+| Tab names | Pool · GitHub App · Images · Job sizes · Where jobs run · GitHub-hosted runners · AWS |
+| Tab | Job sizes |
+| Size classes, section | Size classes (columns Class, CPU, Memory, Good for); line "Preset: {preset}. Add the label to runs-on, for example size-large." |
+| Cost table, pane | Cost table, with the Note "Every row is an assumption until measured sizes replace it." Columns Kind, Name, Size, CPU units, Memory (GiB), Basis. |
+| Link on a repository's Jobs tab | Open the cost table (opens the Job sizes tab) |
+| Help link | Open Job sizes |
+| Next step of a size suggestion | Open Setup > Pool > Job sizes. |

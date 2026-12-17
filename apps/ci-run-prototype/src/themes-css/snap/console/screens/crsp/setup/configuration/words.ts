@@ -6,6 +6,7 @@ export const POOL_WORDS = {
   tabPool: 'Pool',
   tabGithub: 'GitHub App',
   tabImages: 'Images',
+  tabSizes: 'Job sizes',
   tabWhere: 'Where jobs run',
   tabHosted: 'GitHub-hosted runners',
   tabAws: 'AWS',

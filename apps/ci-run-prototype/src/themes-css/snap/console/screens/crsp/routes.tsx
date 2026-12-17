@@ -78,7 +78,7 @@ const PoolConfigurationPage = later(
 const SizesPage = later(
   () => import('./setup/configuration/SizesPage').then((m) => m.SizesPage),
   {
-    heading: 'Sizes',
+    heading: 'Pool',
   },
 );
 const MachinesPage = later(

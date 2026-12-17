@@ -50,15 +50,6 @@ export const useDigests = (): Hook<S['InsightDigestList']> => {
   return useLoad(() => unwrap(client.GET('/api/v1/insights/digests')), []);
 };
 
-export const usePoolSizing = (days: 7 | 14 | 30): Hook<S['PoolSizing']> => {
-  const client = useClient();
-  return useLoad(
-    () =>
-      unwrap(client.GET('/api/v1/insights/pool-sizing', { params: { query: { days } } })),
-    [days],
-  );
-};
-
 export const useTests = (view: string): Hook<S['TestInsightList']> => {
   const client = useClient();
   return useLoad(

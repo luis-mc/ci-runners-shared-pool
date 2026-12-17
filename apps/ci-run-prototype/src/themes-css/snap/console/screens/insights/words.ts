@@ -1,6 +1,6 @@
 // The words of the insights screens (design system content.md, "Run insights words"). One place, so a table, a
 // fact and a chart say the same thing.
-import { formatDateTime, formatDuration } from '@snap/ui';
+import { formatDateTime } from '@snap/ui';
 import type { Schemas } from '../../api/api';
 
 export type Finding = Schemas['InsightFinding'];
@@ -66,9 +66,6 @@ export function ranked(items: readonly Finding[]): Finding[] {
       Date.parse(a.first_seen) - Date.parse(b.first_seen),
   );
 }
-
-export const secondsWords = (s: number | undefined): string =>
-  s === undefined ? 'not known' : formatDuration(s);
 
 export const GUARDRAIL_WORDS: Record<
   Schemas['GuardrailState']['state'],

@@ -16,6 +16,7 @@ import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad } from '../../api/hooks';
 import { useSession } from '../../auth/session';
 import { Load } from '../common';
+import { SIZES_PATH } from '../crsp/common/paths';
 import { REPO_WORDS as W } from '../crsp/setup/repositories/repoWords';
 
 type Row = Schemas['JobSizeRow'];
@@ -132,7 +133,7 @@ export function JobSizesPane({ fullName }: { fullName: string }) {
               />
             )}
             <Text tone="muted">
-              {W.costLead} <TextLink to="/pool/configuration/sizes#cost-table">{W.costLink}</TextLink>
+              {W.costLead} <TextLink to={`${SIZES_PATH}#cost-table`}>{W.costLink}</TextLink>
             </Text>
           </Stack>
         </Pane>

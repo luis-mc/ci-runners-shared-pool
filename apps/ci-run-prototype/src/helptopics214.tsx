@@ -379,7 +379,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
         'A large Linux job',
         'runs-on: [self-hosted, crsp-pool, linux, x64, size-large]',
       ),
-      go({ to: SIZES_PATH, label: 'Open Size and backends' }),
+      go({ to: SIZES_PATH, label: 'Open Job sizes' }),
       h('types', 'Persistent and ephemeral'),
       p(
         'An ephemeral runner does one job and is gone. Nothing from the job stays. Docker and Tart runners are ephemeral.',

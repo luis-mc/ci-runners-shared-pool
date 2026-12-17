@@ -14,7 +14,7 @@ await p.getByRole('tab', { name: 'Pool', exact: true }).first().click(); await p
 let t = await main();
 console.log('URL', p.url());
 // 1. Pool tab: the tab row and no Mode frame
-for (const n of ['Pool', 'GitHub App', 'Images', 'Where jobs run', 'GitHub-hosted runners', 'AWS']) ok(await tab(n).count() === 1, `tab ${n}`);
+for (const n of ['Pool', 'GitHub App', 'Images', 'Job sizes', 'Where jobs run', 'GitHub-hosted runners', 'AWS']) ok(await tab(n).count() === 1, `tab ${n}`);
 ok(await tab('Cloud connectors').count() === 0, 'no Cloud connectors tab');
 ok(!/\bMode\b/.test(t) && !/Only my machines|Only AWS|Only GitHub runners|Mix with priority/.test(t), 'Pool tab: no Mode frame');
 // LOOK408 (D746): the demo account is connected, so the AWS tab is open while AWS is off as a place.
