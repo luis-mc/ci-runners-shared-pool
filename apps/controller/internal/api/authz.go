@@ -94,6 +94,16 @@ var otherAreaAuth = map[string]string{
 	"startDoctorFix": authAdmin, "getDoctorFix": authUser, "removeDoctorLeftovers": authAdmin, "pauseRunner": authAdmin, "resumeRunner": authAdmin, "drainRunner": authAdmin,
 	"rerunJob": authAdmin, "cancelRun": authAdmin,
 
+	// Console port contract (LOOK438, port T0): the stubs' roles; the wave-1 tasks keep them.
+	"getNetworkScanSetting": authUser, "putNetworkScanSetting": authAdmin, "startNetworkScan": authAdmin, "getNetworkScan": authUser, "stopNetworkScan": authAdmin, "probeNetworkAddress": authAdmin, "listIgnoredFoundMachines": authUser, "ignoreFoundMachine": authAdmin, "unignoreFoundMachine": authAdmin, // T6 netscan
+	"getJoinPlan": authAdmin, "createJoinLink": authAdmin, "getJoinLink": authAdmin, "getJoinPage": authPublic, // T5 joins
+	"createMachineSetup": authAdmin, "getMachineSetup": authUser, "actOnMachineSetup": authAdmin, "createMachineCheck": authAdmin, "getMachineCheck": authUser, "retryMachineCheck": authAdmin, // T5 machinesetup
+	"getSetupConsents": authUser, "putSetupConsents": authAdmin, "finishSetupMachines": authAdmin, // T5 firstrun
+	"startTestJobs": authAdmin, "listTestJobs": authUser, // T8 testjobs
+	"getRepositorySwitchPr": authUser, "mergeSwitchPrs": authAdmin, // T8 switchprs
+	"getRepositoryPoolReview": authUser, "putRepositoryPoolReviewChoices": authAdmin, // T7 poolreview
+	"getKeptRunnerSettings": authUser, "putKeptRunnerSettings": authAdmin, "setMachineLinuxContainers": authAdmin, // T7 runnermodel
+
 	"restoreBackup": authOwner, "removeCrsp": authOwner, "runMachineCommand": authOwner, "removeRunnerLeftovers": authAdmin, "removeRegistration": authAdmin, "startDockerCompact": authAdmin, "updateSettings": authOwner,
 }
 
