@@ -258,7 +258,7 @@ export function RepositoryDetail({
     <Page>
       {result.state === 'loading' ||
       (result.state === 'failed' && result.data === undefined) ? (
-        <PageHeader title={`${owner}/${name}`} />
+        <PageHeader title={name} subtitle={owner} />
       ) : null}
       <Load result={result} what="the repository" reload={reload}>
         {(r) => <RepositoryBody r={r} onChanged={reload} compose={compose} />}
@@ -538,7 +538,8 @@ function RepositoryBody({
   const head = (
     <>
       <PageHeader
-        title={r.full_name}
+        title={r.name}
+        subtitle={r.full_name.split('/')[0] ?? ''}
         lead={`${r.visibility} repository`}
         action={poolButton}
       />

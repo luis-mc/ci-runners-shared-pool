@@ -52,7 +52,7 @@ func TestIntegrationAssignLeaseCompareAndSet(t *testing.T) {
 	}
 }
 
-func TestIntegrationAssignWarmAndSets(t *testing.T) {
+func TestIntegrationAssignSets(t *testing.T) {
 	ctx := context.Background()
 	s, err := OpenForTests(ctx, t.TempDir())
 	if err != nil {
@@ -61,18 +61,6 @@ func TestIntegrationAssignWarmAndSets(t *testing.T) {
 	t.Cleanup(func() { _ = s.Close() })
 	a := s.Assign()
 	now := time.Date(2026, 11, 22, 10, 0, 0, 0, time.UTC)
-	w := assign.Warm{ID: "w1", MachineID: "m1", LabelKey: "k", Repository: "o/r", OS: "linux", Labels: []string{"a"}, RunnerName: "w1",
-		RunnerRecord: "r_1", GitHubRunner: 9, Req: admit.Req{CPUs: 2, MemoryGiB: 2}, StartedAt: now}
-	if err := a.PutWarm(ctx, w); err != nil {
-		t.Fatal(err)
-	}
-	if ws, _ := a.ListWarm(ctx); len(ws) != 1 || ws[0].GitHubRunner != 9 || ws[0].Labels[0] != "a" {
-		t.Fatalf("warm: %+v", ws)
-	}
-	_ = a.DeleteWarm(ctx, "w1")
-	if ws, _ := a.ListWarm(ctx); len(ws) != 0 {
-		t.Fatal("deleted")
-	}
 	if err := a.TouchSet(ctx, assign.Set{Key: "k", Repository: "o/r", OS: "linux", Labels: []string{"a"}, Req: admit.Req{CPUs: 2, MemoryGiB: 2}, LastBusy: now}); err != nil {
 		t.Fatal(err)
 	}

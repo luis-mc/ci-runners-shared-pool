@@ -499,6 +499,13 @@ func (b *Backend) SyncWanted(ctx context.Context, names []string) error {
 	return b.step(ctx, "pool manifest", []string{"exec", "-i", PersistentPool, "sh", StateDir + "/bin/manifest.sh"}, strings.Join(clean, "\n")+"\n")
 }
 
+// deregisterScript runs config.sh remove in the runner's state folder ($1/$2)
+// with the remove token read from stdin. A state folder that is gone has
+// nothing to deregister with: it says so and ends 0, and the controller deletes
+// the registration on GitHub with its own access (OPS126).
+const deregisterScript = `IFS= read -r ACTIONS_RUNNER_INPUT_TOKEN && export ACTIONS_RUNNER_INPUT_TOKEN && ` +
+	`if [ ! -d "$1/$2" ]; then echo "runner state is gone: $1/$2" >&2; exit 0; fi && cd "$1/$2" && ./config.sh remove`
+
 // Deregister removes the runner from GitHub with a remove token (runners R5.19).
 func (b *Backend) Deregister(ctx context.Context, h backend.Handle, removeToken string) error {
 	pool, name, ok := splitRef(h.Ref)
@@ -525,7 +532,7 @@ func (b *Backend) Deregister(ctx context.Context, h backend.Handle, removeToken 
 		return err
 	}
 	err = b.step(ctx, "deregister", []string{"exec", "-i", PersistentPool, "sh", "-c",
-		`IFS= read -r ACTIONS_RUNNER_INPUT_TOKEN && export ACTIONS_RUNNER_INPUT_TOKEN && cd "$1/$2" && ./config.sh remove`, "sh", StateDir, name}, removeToken+"\n")
+		deregisterScript, "sh", StateDir, name}, removeToken+"\n")
 	if err != nil && notRunning(err.Error()) {
 		return nil
 	}
@@ -661,6 +668,36 @@ func (b *Backend) ApplyHygiene(ctx context.Context, name string, keep, clear boo
 			"sh", StateDir, name, strings.TrimSpace(hygiene.SettingsText(keep)), DepsDir}
 	}
 	return b.step(ctx, "hygiene", args, "")
+}
+
+// ErrRunnerBusy is what CleanRunner answers when the runner of the pool
+// container has a job: the clean-up ends processes and removes files, so it
+// never runs under a job.
+var ErrRunnerBusy = errors.New("a job still runs on this runner")
+
+// CleanRunner runs the clean-up of one persistent runner inside the pool
+// container (clean.sh, the step the job-completed hook runs) and so rewrites
+// the runner's clean-up result (crsp-clean.json). A clean-up that leaves
+// something in place is not an error here: the new result says so and the
+// caller reads it. A runner with a job (its busy file) is refused with
+// ErrRunnerBusy (OPS123). The caller has checked the runner is idle for the
+// controller too.
+func (b *Backend) CleanRunner(ctx context.Context, name string) error {
+	if !safeName.MatchString(name) {
+		return fmt.Errorf("runner name %q cannot be used in a container", name)
+	}
+	script := `[ -e "$1/busy/$2" ] && exit 3; CRSP_RUNNER_DIR="$1/$2" sh "$1/bin/clean.sh" job-completed >/dev/null 2>&1; exit 0`
+	res, err := b.run(ctx, "exec", PersistentPool, "sh", "-c", script, "sh", StateDir, name)
+	if err != nil {
+		return err
+	}
+	switch res.ExitCode {
+	case 0:
+		return nil
+	case 3:
+		return ErrRunnerBusy
+	}
+	return fmt.Errorf("clean up: %s", b.redact(strings.TrimSpace(res.Stderr)))
 }
 
 // PreparePool makes what a runner choice needs before the first runner starts

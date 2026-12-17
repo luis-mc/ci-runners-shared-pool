@@ -9,6 +9,11 @@ import { useSession } from '../../auth/session';
 import { Load } from '../common';
 import { useTabPart } from './SettingHost';
 
+/** "1 hour", "2 hours" (LOOK399). */
+const hoursWord = (minutes: number) => {
+  const h = Math.round((minutes / 60) * 100) / 100;
+  return `${h} ${h === 1 ? 'hour' : 'hours'}`;
+};
 const STAY = [
   { value: '4', label: '4 hours' },
   { value: '12', label: '12 hours' },
@@ -18,7 +23,7 @@ const STAY = [
 
 /** Two values set apart earlier (the older two-field form) are shown as what they were, until one choice replaces them. */
 const otherLabel = (s: Schemas['SignInSettings']) =>
-  `Another length, ${Math.round((s.idle_minutes / 60) * 100) / 100} hours of no use, ${Math.round((s.max_age_minutes / 60) * 100) / 100} hours at most`;
+  `Another length, ${hoursWord(s.idle_minutes)} of no use, ${hoursWord(s.max_age_minutes)} at most`;
 
 export function SignInLengthSettings() {
   const client = useClient();

@@ -88,6 +88,8 @@ func buildMachineReportWith(ctx context.Context, sys Sys, facts *agentv1.Facts, 
 
 // reportMachine builds and sends one MachineReport.
 func (l *link) reportMachine(ctx context.Context, commandID string) {
+	l.reportMu.Lock()
+	defer l.reportMu.Unlock()
 	l.factMu.Lock()
 	f := l.facts
 	l.factMu.Unlock()

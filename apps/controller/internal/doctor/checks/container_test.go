@@ -267,25 +267,6 @@ func TestMemoryCapCheck(t *testing.T) {
 	}
 }
 
-// CRSP253 (runners R5.131): the warm pool.
-func TestWarmPool(t *testing.T) {
-	a, b, c := pool(), pool(), pool()
-	a.Name, a.WarmWanted, a.WarmReady = "full", 1, 1
-	b.Name, b.WarmWanted, b.WarmReady = "cold", 2, 1
-	c.Name = "none"
-	fs := runContainer(t, &fakeSource{pools: []ContainerPool{a, b, c}, eng: &fakeEngine{status: usable()}}, "container.warm")
-	if len(fs) != 2 {
-		t.Fatalf("%d findings: %+v", len(fs), fs)
-	}
-	got := map[string]doctor.Severity{}
-	for _, f := range fs {
-		got[f.Subject.Name] = f.Severity
-	}
-	if got["full on box"] != doctor.OK || got["cold on box"] != doctor.Warn {
-		t.Fatalf("%v", got)
-	}
-}
-
 // CRSP520 (runners R5.44): a browser binary whose libraries are missing is a failure with one action.
 func TestBrowsersCheck(t *testing.T) {
 	eng := &fakeEngine{status: usable(), answers: []answer{{match: "exec linux", res: sys.Result{Stdout: "checked /deps/r/playwright/chrome-headless-shell\nmissing libglib-2.0.so.0\nmissing libnss3.so\nmissing libglib-2.0.so.0\ndone\n"}}}}

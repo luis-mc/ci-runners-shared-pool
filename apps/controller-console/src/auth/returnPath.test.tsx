@@ -35,7 +35,7 @@ describe('Return path across sign-in (CRSP704)', () => {
     cleanup();
     // The address /sign-in is typed again: no router state, no return_to; the kept path is used once signed in.
     renderApp(signedIn(), '/sign-in');
-    expect(await screen.findByRole('button', { name: /Audit log/ })).toBeTruthy(); // the Settings page
+    expect(await screen.findByRole('button', { name: /^Look/ })).toBeTruthy(); // the Settings page (LOOK401: its first tab, You)
     await waitFor(() => expect(rememberedReturnPath()).toBeUndefined());
   });
 });

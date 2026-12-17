@@ -9,7 +9,7 @@ owner: owner
 type: reference
 code: ["apps/controller/internal/agent/backends.go", "apps/controller/internal/agent/engine.go", "apps/controller/internal/doctor/checks/engine.go", "apps/controller/internal/backend/container/**", "apps/controller/internal/machines/**", "apps/controller-console/src/screens/runners/**", "apps/controller-console/src/screens/setup/**", "apps/controller-console/src/screens/dependencies/**", "apps/controller/internal/depstore/**", "apps/controller/internal/depsetup/**"]
 design_system: [CORE-1, CORE-3, CORE-4, CORE-5, CORE-6, UX-5, UX-6, UX-9, UX-13, UX-26, UX-29, UX-30, UX-38, UX-42, UX-54, UX-62, "components 4, 16, 18, 19, 26, 39, 48"]
-last_verified: 2026-12-15
+last_verified: 2026-12-17
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -269,7 +269,7 @@ Open. Each has a recommended default; the owner answers.
 
 **Built in CRSP265 (step one, all systems).** On top of CRSP248, for Windows, Linux and macOS.
 
-- DEP9 prepare is real: after Verify, `container.Backend.PreparePool` makes the base image `crsp-pool:<key>` through the existing local, registry, build path and, for a persistent Linux runner on a Windows or macOS machine, the persistent pool container `crsp-persistent-pool` with its two volumes. It registers no runner, builds nothing that is there and never re-creates a pool container. A machine without the container backend says the image is made at the first runner, as before. Wired by `Config.PreparePool` (agent) and `agentPreparePool` (`apps/controller/cmd/crsp`).
+- DEP9 prepare is real: after Verify, `container.Backend.PreparePool` makes the base image `crsp-pool:<key>` through the existing local, registry, build path and, for a persistent Linux runner on a Windows or macOS machine, the persistent pool container `crsp-persistent-pool` with its two volumes. It registers no runner, builds nothing that is there and never re-creates a pool container. A machine without the container backend says the image is made at the first runner, as before. The container backend can also clean one persistent runner inside the pool container (`CleanRunner`, the runner's `clean.sh`), and refuses while a job runs on it (`ErrRunnerBusy`); Clean up now and the automatic clean-up of a not-clean runner use it (runners R5.91, OPS123); when the pool container is stopped or gone, Clean up now starts it again, made from its image with the two volumes when it is gone (`StartPersistentPool`, OPS126). A runner whose state folder in the pool container is gone no longer fails its removal: `Deregister` says so and ends clean, and the controller deletes the registration on GitHub itself (OPS126). Wired by `Config.PreparePool` (agent) and `agentPreparePool` (`apps/controller/cmd/crsp`).
 - DEP1, DEP2, DEP3 on Linux: Fedora and the Red Hat family are installed through Docker's rpm repository (undo kinds `rpm-repo-file`, `rpm-package`); the offer for every Linux family shows the same facts and, for families crsp does not install, the manual steps.
 - DEP1, DEP2, DEP3 on macOS: Docker Desktop through the Homebrew cask, with the licence tick; a stopped Docker Desktop is opened (no install, no tick); Verify waits up to 4 minutes for the engine and then says the person may need to approve one system prompt (undo kind `brew-cask`). A stopped Docker in the crsp WSL distro on Windows is started the same way (no install).
 - DEP14 on every system: the doctor text of `machine.engine` names Docker Desktop on a Mac (it showed a Linux `systemctl` line before) and links `?setup=deps` for all three systems.

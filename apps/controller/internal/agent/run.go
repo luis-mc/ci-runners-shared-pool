@@ -168,6 +168,9 @@ type Config struct {
 	DrainPollEvery time.Duration // 2 s
 	// CleanNowLimit is how long one Clean up now may take; zero is DefaultCleanNowLimit (CRSP798).
 	CleanNowLimit time.Duration
+	// AutoCleanEvery is how often the automatic clean-up of a runner that stays
+	// not clean is tried; zero is two minutes (OPS123).
+	AutoCleanEvery time.Duration
 	// CleanRunner runs the job clean-up of the runner in folder (Clean up now,
 	// CRSP717); nil is the real one (hooks.Cleaner in agent mode).
 	CleanRunner func(folder string) hooks.CleanResult
@@ -454,7 +457,11 @@ type link struct {
 	out    func(*agentv1.SessionRequest) error
 	facts  *agentv1.Facts
 	factMu sync.Mutex
-	bg     sync.WaitGroup // the goroutines of one session
+	// reportMu orders machine reports: one is built and sent before the next is built, so a report
+	// that took long to build (a service heal, a Docker disk read) never lands after a newer one
+	// and replaces it with what the machine said before.
+	reportMu sync.Mutex
+	bg       sync.WaitGroup // the goroutines of one session
 
 	drainMu sync.Mutex
 	drainID string // command id of the drain in progress; empty when none

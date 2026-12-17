@@ -580,7 +580,11 @@ The words of the Add a machine wizard (machines R5.3a, R5.4a), the runner states
 | Review facts | System, How it joins (A copied command / Over SSH as {user} on {host} / A downloaded installer), Join code (Lasts 15 minutes and works once) |
 | Review lines | crsp signs in once with your key, runs the install command and signs out. The key is not stored. / Next you get one command with the join code in it. Run it on the machine. / Next you get an installer file for this system with the join code in it. Open it on the machine, then delete the file. |
 | No command | The controller gave no command for this system (CRSP818). The line is the controller's reason in plain words, or: The controller could not make a command for this system. Then: Go back and pick Installer file or Over SSH. The primary Get the command is off and shows the reason. The controller's reasons: This controller build has no agent installers, so it cannot give a command for a PC without crsp. Use the installer file or Over SSH. / The installer for {Windows, Linux or macOS} could not be found. Check that the controller can reach the release, or use the installer file or Over SSH. / The installer information for {system} is not valid, so no command is given. Use the installer file or Over SSH. / This controller has no certificate fingerprint to pin the installer download to. Use the installer file or Over SSH. |
-| Join command | Run this command on the machine now. The code shows once. / crsp ran the install command over SSH. Waiting for the agent. |
+| Sign in over SSH (LOOK379, D668) | The pane that holds the SSH fields. Host (help: A name or an IP address the controller can reach, for example build-box.lan or 192.168.1.20.), User (help: An account on the machine that may use sudo without a password. On Windows: An administrator account on the machine.), SSH port (help: 22 unless the machine's SSH server uses another port.), SSH key file (help: Paste the content of the PRIVATE key file, for example ~/.ssh/id_ed25519. It starts with the line BEGIN OPENSSH PRIVATE KEY. The matching public key must be in that user's authorized_keys file. crsp uses the key once for this join and never keeps it. There is no password option.) |
+| Joining: the command (LOOK379, D668) | Steps. Linux and macOS: On the machine, open a terminal as a user that may use sudo. / Paste the command below and press Enter. It asks for the sudo password. The code in it shows once. / Wait. The agent installs and connects, and this page moves on by itself. Windows: On the machine, open PowerShell as administrator: right-click PowerShell and choose Run as administrator. / Paste the command below and press Enter. The code in it shows once. / the same last step. When the controller gave no command: the controller's reason in plain words, then Go back and pick Installer file or Over SSH. |
+| Joining: the installer (LOOK379, D668) | Steps. Find the file {name}. This page saved it when you pressed Download the installer. / Copy it to the machine, for example with a USB drive, a file share or scp. / Windows: On the machine, double-click it and accept the administrator prompt. macOS: On the machine, open it. If it does not open, run it with sh in Terminal. Linux: On the machine, open a terminal and run it with sh. It asks for sudo. / The join code inside works once and lasts 15 minutes. Delete the file after you use it. This page moves on by itself. |
+| Done: the machine first (LOOK379, D668) | Under the Done banner: Name, System (Linux, macOS or Windows, then the architecture), CPU, Memory, Backends found, as plain facts in the body text size. Then what needs a decision. |
+| Join command | crsp ran the install command over SSH. Waiting for the agent. |
 | Installer saved | The installer is saved as {file name}. It holds a one-time join code, valid 15 minutes. Delete the file after you use it. Then, per system: Windows: On the machine, double-click it and accept the administrator prompt. Waiting for the agent. / macOS: On the machine, open it. If it does not open, run it with sh in Terminal. Waiting for the agent. / Linux: On the machine, run it with sh. It asks for sudo. Waiting for the agent. |
 | Installer wait | Making the installer (the wait text while the file is made) |
 | Installer failure | Could not make the installer. {reason} |
@@ -4878,7 +4882,6 @@ The words of the runner model (runners R5.219 to R5.223, scheduling R5.112 to R5
 | Weight | The repository field (1 to 10, default 1). Help: A repository of weight 2 gets two turns for each turn of a repository of weight 1. |
 | Recycle kept runners after | The machine Settings row, with the fields jobs (0 to 10 000) and days (0 to 90). Help: 0 turns that limit off. A runner is drained and registered again from clean; a running job is never cut. |
 | Recycles after {n} more jobs or on {date} | The runner page line of a kept runner. |
-| Warm runners per system | The machine Settings row (scheduling R5.66). Help: Ready runners kept waiting for the next job. |
 | This job asks for {size}; no {system} machine can hold it. | The too-large line (scheduling R5.114, web-console R5.203). Actions: Open Machines, Run on GitHub-hosted. |
 | Run {size} {system} jobs on GitHub-hosted? | The question card of Run on GitHub-hosted for a size. Line: GitHub may bill the minutes these jobs use. |
 | Add 1 kept {system} runner on {machine} | A proposal row at the Review of Turn on the pool (component 151; {n} kept runners for more). |
@@ -4894,5 +4897,25 @@ The words of the runner model (runners R5.219 to R5.223, scheduling R5.112 to R5
 | No runner carries the labels {labels}. | Wait reason `no_runner`. Action: Add runners. |
 | The CI budget of {machine} is in use: the job needs {cpus} CPUs and {gb} GB; {free_cpus} CPUs and {free_gb} GB are free. | Wait reason `budget_used`. Action: Open {machine}. |
 | No room now: all job slots are busy; {n} jobs ahead. | Wait reason `no_room`. No action. |
-| Waiting for a warm {system} VM to start. | Wait reason `warming`. No action. |
 | Waiting | The column of the Jobs queue that shows the one wait reason (web-console R5.205). |
+
+## Settings home tabs, LOOK401 (owner D727, D728, D729)
+
+Settings home is five tabs, like the machine page, the repository page and Settings > Look. The tab is in the address (`?tab=`); You is the page without it, so every old link to /settings still works. Each tab shows its groups as frames stacked in one column, each titled with its row count. The "Last change ... Open the audit log" line stays under the frames on every tab. A setting's page has the frame's trail "Settings > {setting}"; Settings goes back to the tab that holds the setting.
+
+| Tab (label shows its row count) | Frames |
+| --- | --- |
+| You | You (Look, Stay signed in) |
+| Access | People and access (Users, Sign-in address, CLI tokens, Tray links); GitHub (GitHub App key, Webhooks) |
+| Updates and notices | Updates (Update window, Agent installers); Notices (Notices) |
+| Data | Data and history (Keep job history, Log retention, Backups, Config export, Audit log) |
+| Network and jobs | Network (Network ports, Metrics; Scan the local network when the console has it); Jobs (Defaults for new machines, Cloud overflow) |
+
+| Where | Words |
+| --- | --- |
+| Tab row label | "Settings sections" |
+| Tab labels | "You 2", "Access 6", "Updates and notices 3", "Data 5", "Network and jobs 4" |
+| Defaults for new machines | The Budgets row is renamed. Row value: "Job slots {n}, longest wait {n} min; each machine's Budget tab can change it". Page lead: "Used when a machine is added: how many jobs run at once and the longest a job waits for a slot. Each machine's Budget tab overrides it." After Save: "Applies to machines added after you save; a machine keeps its own on its Budget tab." Pane title "Defaults for new machines"; its line: "crsp uses these when a machine is added. Each machine's Budget tab overrides them for that machine. A machine that already joined keeps its own, so no runner restarts and no running job is waited for." |
+| Cloud overflow | An Open row: it opens Pool > Configuration > Cloud. The old /settings/cloud address goes there. |
+| Stay signed in | "1 hour", "2 hours" (singular for one). |
+| Help, Settings topic | Intro "Settings has five tabs. Each setting has its own page. Press its name to change it there." One heading per tab; under it each group's name in bold and its settings, one line each. |
