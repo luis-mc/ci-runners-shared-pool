@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 17 Dec 2026, 14:13 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 17 Dec 2026, 14:23 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -55,7 +55,7 @@ gantt
 | <sub>`LOOK429`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T3: repository page</sub> | <sub>17 Dec</sub> | <sub>CI 7 workflows: 7 passed</sub> |
 | <sub>`LOOK431`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T5: backend background joins and machine state</sub> | <sub>17 Dec</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`LOOK432`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T6: backend network scan, Proxmox and KVM checks</sub> | <sub>17 Dec</sub> | <sub>CI 7 workflows: 7 passed</sub> |
-| <sub>`LOOK433`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T7: backend Turn on plan, runners on Ready, interim placement (D808)</sub> | <sub>17 Dec</sub> | <sub>CI 3 workflows: 3 passed · CI stale: as of 13:53 UTC, 20 min old</sub> |
+| <sub>`LOOK433`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T7: backend Turn on plan, runners on Ready, interim placement (D808)</sub> | <sub>17 Dec</sub> | <sub>CI 3 workflows: 3 passed · CI stale: as of 13:53 UTC, 30 min old</sub> |
 | <sub>`LOOK434`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T8: backend PR merge with fallback, real test job as a run</sub> | <sub>17 Dec</sub> | <sub>CI 2 workflows: 2 passed · CI stale: as of 12:58 UTC, 1 h old</sub> |
 | <sub>`LOOK435`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T9: backend public repos, forks to hosted, needs layers</sub> | <sub>17 Dec</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`LOOK436`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T10: backend database and caches per job</sub> | <sub>17 Dec</sub> | <sub>CI 6 workflows: 6 passed</sub> |
@@ -338,7 +338,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (50)
+## Shipped in the last 48 hours (45)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -390,11 +390,6 @@ gantt
 | <sub>`LOOK361`</sub> | <sub>Console: compact Look section (Graphs, Text size, Mode, CRT) per LOOK360</sub> | <sub>LOOK371</sub> | <sub>15 Dec 22:19</sub> |
 | <sub>`LOOK371`</sub> | <sub>Release: LOOK359 fix with LOOK361 (80s Terminal, compact Look)</sub> | <sub>RELEASE-166</sub> | <sub>15 Dec 22:19</sub> |
 | <sub>`LOOK394`</sub> | <sub>Prototype: shared CI budget per machine (D718, D720, D721)</sub> | <sub>—</sub> | <sub>15 Dec 17:43</sub> |
-| <sub>`LOOK393`</sub> | <sub>Runners from the machine: prototype D712-D717</sub> | <sub>—</sub> | <sub>15 Dec 14:18</sub> |
-| <sub>`CRSP822`</sub> | <sub>AGENTS.md: tests follow decisions (D693)</sub> | <sub>CRSP821</sub> | <sub>15 Dec 14:17</sub> |
-| <sub>`LOOK386`</sub> | <sub>Remove the controller's PC; agent installers only when missing</sub> | <sub>CRSP821</sub> | <sub>15 Dec 14:17</sub> |
-| <sub>`CRSP820`</sub> | <sub>Runner model spec (RES24 P1)</sub> | <sub>CRSP821</sub> | <sub>15 Dec 14:16</sub> |
-| <sub>`CRSP821`</sub> | <sub>RELEASE-168: runner model spec (CRSP820)</sub> | <sub>RELEASE-168</sub> | <sub>15 Dec 14:16</sub> |
 
 </details>
 
