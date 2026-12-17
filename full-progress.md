@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 17 Dec 2026, 01:29 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 17 Dec 2026, 01:32 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**8**</sub> | <sub>**7**</sub> | <sub>**190**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**18**</sub> |
+| <sub>**8**</sub> | <sub>**6**</sub> | <sub>**190**</sub> | <sub>**4**</sub> | <sub>**2**</sub> | <sub>**18**</sub> |
 
 ![Needs you](https://img.shields.io/badge/8%20need%20you-cf222e?style=flat-square) `LOOK411` Repository page: setup steps as lines, no rollout, read-only job sizes; `LOOK413` Machine page: CI share slider, auto WSL cap, autosave, 3 tabs; `LOOK415` Motion setting (On default) + Terminal active tab padding; `LOOK416` Fresh-install start in the prototype (LOOK414 F1) + repair stale walks; `LOOK417` LOOK414 round 2 A: Add a machine (Proxmox, Mac hint, This PC, review facts); `LOOK418` LOOK414 round 2 C: repositories, Turn on, first job; `LOOK419` D781 leftovers on Runners tab + repair walks 389/390/391/408/410; `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
 
@@ -38,7 +38,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~01:55**</sub> | <sub>own run (not opened yet)</sub> | <sub>LOOK401 fix 2 from 20:43 ~60 min, rejoin +OPS126, CI ~35, install</sub> |
 
-**RELEASE-171 CI as of 01:29 UTC** · CI 7 workflows: 7 passed
+**RELEASE-171 CI as of 01:32 UTC** · CI 7 workflows: 7 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -71,6 +71,15 @@ gantt
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~02:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>default ETA, other: 30 min</sub> |
+
+**RELEASE-172 CI as of 01:32 UTC** · CI 4 workflows: 1 failed, 1 running, 2 passed
+
+| CI workflow | State | Started | Time | Run |
+|:--|:--|:-:|--:|:-:|
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>01:29 UTC</sub> | <sub>elapsed 2m 08s</sub> | <sub>[CI run 49951087740 · pull request on OPS136-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49951087740 "CI run 49951087740 · pull request on OPS136-integration")</sub> |
+| <sub>dev-standards</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>01:29 UTC</sub> | <sub>in 25s</sub> | <sub>[dev-standards run 49951087400 · pull request on OPS136-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49951087400 "dev-standards run 49951087400 · pull request on OPS136-integration")</sub> |
+| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>01:29 UTC</sub> | <sub>in 1m 30s</sub> | <sub>[Package run 49951087415 · pull request on OPS136-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49951087415 "Package run 49951087415 · pull request on OPS136-integration")</sub> |
+| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>01:29 UTC</sub> | <sub>in 1m 07s</sub> | <sub>[website run 49951087479 · pull request on OPS136-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49951087479 "website run 49951087479 · pull request on OPS136-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
@@ -109,7 +118,7 @@ gantt
 
 </details>
 
-## Running outside a release (3)
+## Running outside a release (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -118,11 +127,10 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`LOOK414`</sub> | <sub>Fresh-user journey under 10 min: test, fix, repeat in the prototype</sub> | <sub>17 Dec ~02:30</sub> | <sub>default ETA, other: 30 min</sub> |
 | <sub>`LOOK421`</sub> | <sub>LOOK414 round 3 B: Add a machine fixes + shared Wizard at 393 px</sub> | <sub>17 Dec ~01:10</sub> | <sub>default ETA, other: 30 min</sub> |
-| <sub>`LOOK422`</sub> | <sub>LOOK414 round 3 C: Turn on plan uses pool machines, lean Review, merge button</sub> | <sub>17 Dec ~01:10</sub> | <sub>default ETA, other: 30 min</sub> |
 
 </details>
 
-## Waiting and on hold (3)
+## Waiting and on hold (4)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -131,6 +139,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`CRSP280`</sub> | <sub>Row L: code signing (deferred)</sub> | <sub>31 Jan</sub> | <sub>deferred by owner to 31 Jan</sub> |
 | <sub>`LOOK420`</sub> | <sub>LOOK414 round 3 A: first run keeps Add machines open, own world, Done in step 4</sub> | <sub>17 Dec ~02:30</sub> | <sub>default ETA, other: 30 min</sub> |
+| <sub>`LOOK422`</sub> | <sub>LOOK414 round 3 C: Turn on plan uses pool machines, lean Review, merge button</sub> | <sub>17 Dec ~02:30</sub> | <sub>default ETA, other: 30 min</sub> |
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>17 Dec ~03:30</sub> | <sub>waits on RELEASE-171 Live ~22:45 (stuck runner fix), then sweep ~60 min</sub> |
 
 </details>
