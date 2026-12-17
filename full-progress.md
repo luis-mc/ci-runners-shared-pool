@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 17 Dec 2026, 03:23 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 17 Dec 2026, 03:33 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -34,14 +34,15 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~04:10**</sub> | <sub>own run (not opened yet)</sub> | <sub>default ETA, other: 30 min</sub> |
 
-**RELEASE-173 CI as of 03:23 UTC** · CI 6 workflows: 2 running, 4 passed
+**RELEASE-173 CI as of 03:33 UTC** · CI 7 workflows: 7 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>03:14 UTC</sub> | <sub>elapsed 8m 26s</sub> | <sub>[CI run 49965949006 · pull request on OPS139-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49965949006 "CI run 49965949006 · pull request on OPS139-integration")</sub> |
+| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>03:14 UTC</sub> | <sub>in 16m 54s</sub> | <sub>[CI run 49965949006 · pull request on OPS139-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49965949006 "CI run 49965949006 · pull request on OPS139-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>03:14 UTC</sub> | <sub>in 54s</sub> | <sub>[dev-standards run 49965948754 · pull request on OPS139-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49965948754 "dev-standards run 49965948754 · pull request on OPS139-integration")</sub> |
-| <sub>Installer</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>03:14 UTC</sub> | <sub>elapsed 8m 26s</sub> | <sub>[Installer run 49965948830 · pull request on OPS139-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49965948830 "Installer run 49965948830 · pull request on OPS139-integration")</sub> |
+| <sub>Installer</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>03:14 UTC</sub> | <sub>in 9m 12s</sub> | <sub>[Installer run 49965948830 · pull request on OPS139-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49965948830 "Installer run 49965948830 · pull request on OPS139-integration")</sub> |
 | <sub>Installer packages</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>03:14 UTC</sub> | <sub>in 4m 57s</sub> | <sub>[Installer packages run 49965948804 · pull request on OPS139-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49965948804 "Installer packages run 49965948804 · pull request on OPS139-integration")</sub> |
+| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>03:32 UTC</sub> | <sub>in 25s</sub> | <sub>[Train cleanup run 49968539038 · pull request on OPS139-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49968539038 "Train cleanup run 49968539038 · pull request on OPS139-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>03:14 UTC</sub> | <sub>in 1m 23s</sub> | <sub>[website run 49965948823 · pull request on OPS139-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49965948823 "website run 49965948823 · pull request on OPS139-integration")</sub> |
 | <sub>Windows MSI (Linux check)</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>03:14 UTC</sub> | <sub>in 17s</sub> | <sub>[Windows MSI (Linux check) run 49965948731 · pull request on OPS139-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49965948731 "Windows MSI (Linux check) run 49965948731 · pull request on OPS139-integration")</sub> |
 
@@ -54,7 +55,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`OPS138`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>macOS pkg smoke: wait for launchd unload after uninstall</sub> | <sub>17 Dec</sub> | <sub>CI 6 workflows: 6 passed</sub> |
+| <sub>`OPS138`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>macOS pkg smoke: wait for launchd unload after uninstall</sub> | <sub>17 Dec</sub> | <sub>CI 7 workflows: 7 passed</sub> |
 
 </details>
 
