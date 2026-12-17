@@ -191,8 +191,9 @@ class Workflows(unittest.TestCase):
         self.assertNotIn("arches", job(CI, "lifecycle"))
         self.assertIn("""default: '["x64","arm64"]'""", LIFECYCLE)
         self.assertIn("arch: ${{ fromJSON(inputs.arches", LIFECYCLE)
-        self.assertIn("{ arch: x64, runner: windows-latest }", LIFECYCLE)
-        self.assertIn("{ arch: arm64, runner: windows-11-arm }", LIFECYCLE)
+        # an `include:` entry whose arch is not in the list adds a lane of its own, so the runner is an expression
+        self.assertNotIn("include:", LIFECYCLE)
+        self.assertIn("runs-on: ${{ matrix.arch == 'arm64' && 'windows-11-arm' || 'windows-latest' }}", LIFECYCLE)
 
     def test_every_playwright_call_has_its_own_output_folder(self):
         calls = [l for l in SHARDS.splitlines() if "pnpm exec playwright test" in l and not l.lstrip().startswith("#")]

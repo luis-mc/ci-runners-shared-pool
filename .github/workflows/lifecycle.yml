@@ -82,15 +82,13 @@ jobs:
     name: windows ${{ matrix.arch }}
     needs: records
     if: ${{ always() && needs.records.outputs.hit != 'true' }}
-    runs-on: ${{ matrix.runner }}
+    # OPS129: the runner is an expression, not a matrix extra: an extra entry whose arch is not in the list adds a lane of its own.
+    runs-on: ${{ matrix.arch == 'arm64' && 'windows-11-arm' || 'windows-latest' }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         arch: ${{ fromJSON(inputs.arches || '["x64","arm64"]') }}
-        include:
-          - { arch: x64, runner: windows-latest }
-          - { arch: arm64, runner: windows-11-arm }
     defaults:
       run:
         shell: pwsh
