@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 17 Dec 2026, 08:13 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 17 Dec 2026, 08:23 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -49,7 +49,7 @@ gantt
 | <sub>`LOOK430`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port T4: machine page and list, .wslconfig by the agent</sub> | <sub>17 Dec ~08:00</sub> | <sub>—</sub> |
 | <sub>`LOOK439`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port T11: Add a machine UI</sub> | <sub>17 Dec ~08:30</sub> | <sub>—</sub> |
 | <sub>`LOOK440`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port T12: First run UI</sub> | <sub>17 Dec ~08:30</sub> | <sub>—</sub> |
-| <sub>`LOOK441`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port T13: Turn on, Review and Done UI</sub> | <sub>17 Dec ~08:30</sub> | <sub>—</sub> |
+| <sub>`LOOK441`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port T13: Turn on, Review and Done UI</sub> | <sub>17 Dec ~08:30</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`LOOK427`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T1: shared UI parts, shell, Doctor, Runners</sub> | <sub>17 Dec</sub> | <sub>CI 7 workflows: 7 passed</sub> |
 | <sub>`LOOK428`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T2: pool settings</sub> | <sub>17 Dec</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`LOOK431`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T5: backend background joins and machine state</sub> | <sub>17 Dec</sub> | <sub>CI 6 workflows: 6 passed</sub> |
