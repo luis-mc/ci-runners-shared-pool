@@ -179,3 +179,30 @@ describe('Rename the pool', () => {
     expect(await screen.findByText(/CRSP_POOL_NAME, which wins/)).toBeTruthy();
   });
 });
+
+describe('First setup', () => {
+  it('asks for the pool name with crsp-home filled in, between Connect GitHub and the first machine', async () => {
+    const api = signedIn()
+      .on('GET', '/api/v1/setup', {
+        has_app: true,
+        has_owner: true,
+        setup_link_redeemed: true,
+        steps: {
+          connect_github: 'done',
+          first_machine: 'todo',
+          first_repository: 'todo',
+        },
+      })
+      .on('GET', '/api/v1/pool/name', info())
+      .on('PUT', '/api/v1/pool/name', info({ source: 'stored' }));
+    renderApp(api, '/setup?wizard=1');
+    const field = await screen.findByLabelText('Pool name');
+    expect((field as HTMLInputElement).value).toBe('crsp-home');
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Name the pool' }));
+    await waitFor(() => expect(api.count('PUT', '/api/v1/pool/name')).toBe(1));
+    expect(
+      (api.calls.find((c) => c.method === 'PUT')?.body as { name: string }).name,
+    ).toBe('crsp-home');
+  });
+});

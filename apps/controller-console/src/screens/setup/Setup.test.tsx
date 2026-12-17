@@ -42,8 +42,7 @@ describe('Setup page', () => {
     ).toBe('one-time');
     // The later wizards are greyed until this one is done (UX-5).
     expect(screen.getByText('This waits for Connect GitHub.')).toBeTruthy();
-    // LOOK439 (D802, D791): the first run has four steps, Add machines is the third and Turn on repositories the fourth.
-    expect(screen.getByText('This waits for Add machines.')).toBeTruthy();
+    expect(screen.getByText('This waits for Add the first machine.')).toBeTruthy();
     expect(screen.queryByRole('group', { name: 'Add a machine' })).toBeNull();
   });
 
@@ -121,15 +120,14 @@ describe('Setup page', () => {
     renderApp(api, '/setup?wizard=1');
     expect(await screen.findByRole('group', { name: 'Add a machine' })).toBeTruthy();
     // CRSP497 D: a finished step is one line with its result, and the header says where the person is.
-    // LOOK439 (D802, R4.8): the line says what GitHub's page offers next; the step count leaves This PC out, and the wait names Add machines.
-    expect(screen.getByText(/^GitHub is connected\./)).toBeTruthy();
+    expect(screen.getByText('GitHub is connected.')).toBeTruthy();
     expect(screen.queryByText(/is done\./)).toBeNull();
     expect(
       screen.getByText(
-        'Step 2 of 3: Add machines. It takes about 5 minutes. Next: Turn on repositories.',
+        'Step 2 of 3: Add the first machine. It takes about 5 minutes. Next: Turn on the first repository.',
       ),
     ).toBeTruthy();
-    expect(screen.getByText('This waits for Add machines.')).toBeTruthy();
+    expect(screen.getByText('This waits for Add the first machine.')).toBeTruthy();
   });
 
   it('reviews the account step before it goes to GitHub, and says nothing has changed', async () => {
@@ -250,7 +248,7 @@ describe('Setup page when every step is done (UX-6)', () => {
       .on('GET', '/api/v1/machines', { items: [machine()] })
       .on('GET', '/api/v1/github/repositories', { items: [], stale: { stale: false } });
     renderApp(api, '/setup?wizard=1');
-    await screen.findByText('Turn on repositories');
+    await screen.findByText('Turn on the first repository');
     expect(screen.queryByRole('button', { name: 'Open the overview' })).toBeNull();
   });
 
@@ -322,7 +320,7 @@ describe('First run banner (R5.15)', () => {
       expect(screen.queryByRole('group', { name: 'Add a machine' })).toBeNull();
       expect(screen.queryByRole('button', { name: 'Add another machine' })).toBeNull();
       expect(
-        screen.getByText('You can add more machines later, in Setup > Machines.'),
+        screen.getByText('You can add more machines later, in Setup, Pool.'),
       ).toBeTruthy();
       // The next step is the one in view: Turn on the first repository.
       expect(await screen.findByRole('group', { name: 'Turn on the pool' })).toBeTruthy();

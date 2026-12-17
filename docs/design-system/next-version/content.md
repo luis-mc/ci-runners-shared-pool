@@ -4996,44 +4996,6 @@ One source in the code (`JOIN_WORDS` in `screens/machines/joinWords.ts`; the sca
 | Get ready, Proxmox VM | item "Windows can run virtual machines here" · "Set the VM's processor type to host in Proxmox (Hardware > Processors), restart the VM, then press Check again." · button Check again |
 | Done | Name · System · CPU · Memory · Set by crsp · Runs · "Share for CI": "{n} CPUs and {n} GB. An estimate until 24 hours of use. You change the share on the machine page." |
 
-## First run and Pool settings, LOOK416
-
-| Where | Words |
-|---|---|
-| Moment | "First run" |
-| Setup checklist (four steps) | "Connect GitHub" · "This PC" · "Add machines" · "Turn on repositories" |
-| First-run consents (one box, both on) | title "Before you connect" · "Use this PC for CI too" · "crsp uses part of this PC for CI. You can change the share on its page." · "Look for other computers on my network" · "crsp only looks. Nothing is installed on a computer until you pick it." |
-| This PC step | "This PC, {name}, is in the pool. Change its share on its page." · "Open this PC" · "This PC is not in the pool. You chose that. Add it when you want." · "Use this PC for CI" · "Joining" · "Reading this PC" |
-| Connect GitHub, done | "GitHub is connected. Pick the repositories crsp may see on GitHub's page. All is fine; you turn each one on here." · button "Go on" when already signed in |
-| Add machines | "Pick the other computers you want in the pool. You can add more any time in Setup." · "That is all my computers" |
-| Pool tab | row "Pool name" (read-only) with the button "Rename" and its menu item "Rename the pool" · "crsp sets the timeout of each job, the order of the queue and the clean-up of each runner by itself, and shows its reason where it matters." |
-| Where jobs run | lead "Your machines first, for $0. When they can't take a job, crsp sends it on by itself to the cheapest place that is on and has money left." · pane "A system no machine offers" · "Your machines are always first, then the cheapest place. crsp warns at 75 and 90 percent of a limit, and skips a place that has reached its limit." · "GitHub-hosted runners are off, and no money is spent there. Turn them on to let jobs that your machines cannot take run on GitHub; set the money limit on its tab." |
-| GitHub-hosted runners | "None set" (default of the limit) · "No money limit is set. Set one, so GitHub-hosted minutes never cost more than you chose." · "Prices are GitHub's published prices for the system of the job, at the standard size." |
-| Images | "{n} of {m} images up to date. crsp keeps images and caches in {size} of the controller's disk and removes the least used first." · column "More" with the items "Clean up unused images" and "Wipe this image" · "Cleaning up the images nobody uses." |
-
-### Turn on, one story (LOOK418)
-
-| Where | Words |
-|---|---|
-| Review, Pull requests | pane "Pull requests" · "Turn on opens one pull request per repository. It changes only the runs-on lines to crsp labels. You merge it on GitHub; crsp never merges." · row "{repo}: Changes {n} runs-on lines to crsp's labels" |
-| Review, Public repositories | pane "Public repositories" · "This repository is public. crsp changes one organization setting so the runner group of the pool can serve public repositories. Pull requests from forks run on GitHub-hosted runners, never on your machines." |
-| Review, Secrets | pane "Secrets" · "{repo} uses {names}. They stay in GitHub: each job gets them when it starts, in its own fresh container or VM, and they are gone when it ends. crsp never reads or stores them." (no line for a repository that reads none) |
-| Review, jobs | "A fresh container for each job, on {machine}" (no sizes, no "up to n at once") · pane "What these jobs need" for a Mac with Xcode, the Android SDK, KVM and signing |
-| Done, Pull requests | columns Repository, Pull request, State · "Opened: merge it on GitHub" · "Merged" · "Open on GitHub" |
-| Done, First job | pane "First job" · "Run a small test job on the pool now, to see it work. Nothing else is needed." · button "Run a test job now" (busy: "Starting the test job") · states Queued, Running, Passed · "On {machine}" · "Waiting for a machine" · "Open in Pool" |
-| Repository, one sentence | "1 thing needs you: {what}." / "{n} things need you: {what} and {n-1} more." · button Fix · "Pull request #{n} is open: merge it on GitHub so its jobs reach crsp." · "Pull request #{n} merged" |
-| Policy tab | pane "How jobs run" (facts) · "Fair share" rows with the row menu Override and the items "Override parallel jobs" and "Override priority" · "Pull requests from forks run on GitHub-hosted runners, never on your machines." · "Secrets stay in GitHub. Each job receives them when it starts, and they are gone when it ends." |
-
-## First run, its own world and its open steps (LOOK420, D804, D806)
-
-- Add machines stays open after each machine. Its one closing button is "That is all my computers". Lead: "Pick the other computers you want in the pool, one after the other. You can add more any time in Setup > Machines."
-- Done line of Add machines: "In the pool: This PC, {host}, and {other machines}." (only "This PC, {host}, is in the pool." when it is alone), then "You can add more machines later, in Setup > Machines."
-- The journey line counts the steps that need the person (3: Connect GitHub, Add machines, Turn on repositories). This PC is a line, not a step. "Step 2 of 3: Add machines. It takes about 5 minutes. Next: Turn on repositories." At the end: "All 3 steps are done. Your pool is ready."
-- The box "Before you connect" shows no count badge.
-- Turn on's Done step (pull requests, "Run a test job now") stays on the first-run page inside the last step. Its one button is "Open the overview". After a reload of the page the step reads: "The pool is on for the repositories you picked."
-- The First run moment has its own world (D806): This PC, the machines the person adds, and the five persona repositories. No run or job of the demo pool is in it. The other moments keep the full demo world.
-- The virtual Windows machine's signed-in user in the demo is "Luis", not "Anna".
-
 ## Add a machine, LOOK421 words
 - Done, Set up by crsp: the names of what crsp installed, joined by a comma ("WSL 2, Docker Engine 27.x"). A Proxmox setting that crsp only checks is its own fact: "Checked: processor type host" (a VM) or "Checked: Nesting and keyctl are on" (a container).
 - Sign in refused for root with a password (a Proxmox container): the problem line "Root sign-in with a password is off in this container." with the buttons "Use a key file" (switches to Key file) and "Open a link on it" (switches to the link way).
@@ -5064,15 +5026,11 @@ One source in the code (`JOIN_WORDS` in `screens/machines/joinWords.ts`; the sca
 - First run, step 2 after Turn on while machines are not Ready: "2 machines need you." / "1 machine needs you." / "1 machine is still joining." (both parts together when both apply), then the line "In the pool: ..." naming only the Ready machines. When every machine is Ready the step reads the done line, "In the pool: ...".
 - "That is all my computers" is gone: Turn on repositories opens from the first Ready machine and closes the step. Once a machine is handed to the table, Add a machine folds into the table: the step shows the table and "Add another machine".
 
-## Add a machine and First run, port words (LOOK439, LOOK440)
+## Add a machine, port words (LOOK439)
 
 | Where | Words |
 | --- | --- |
 | Machines in the pool, win-vm row | "Open <link> on <name> now. Its setup takes about 5 minutes and goes on by itself. You can add the others and turn on repositories meanwhile." Its next step is the button "Copy link". |
 | Machines in the pool, lead | "Machines go on joining while you add the next one. A machine that needs you has its button in its row." |
 | Add a machine, after a hand-off | The wizard folds into the table. One button, "Add another machine", opens the next wizard; only one wizard is open at a time. |
-| First run, Add machines step, until every machine is Ready | "{n} machine needs you." / "{n} machines need you." and "{n} machine is still joining." / "{n} machines are still joining." |
-| First run, Turn on repositories | Opens once one machine is Ready (D807); it does not wait for the others. |
-| First run, Connect GitHub when the person is signed in | The step's button reads "Go on". |
-| Removed | "That is all my computers"; "Name the pool" at first run (D791). |
 | Add a machine, step name | The step after Get ready is named "Verify", not "Check": Check is a retired word, as in the Turn on wizard. |
