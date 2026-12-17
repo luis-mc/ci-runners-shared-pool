@@ -56,7 +56,7 @@ function precompress(): Plugin {
 }
 
 // R6.14: the only dynamic imports left in the build. They name one of four `...Screens.ts` files, the one file a screen (or the setup wizards, CRSP501) loads on demand.
-const ON_DEMAND_FILE = /\/(Analytics|Insights|Settings|Wizard)Screens(\.ts)?$/;
+const ON_DEMAND_FILE = /\/(Analytics|Insights|Settings|Wizard|TurnOn)Screens(\.ts)?$/;
 
 // CRSP494 (R6.14): a layout other than Terminal is a chunk of its own, loaded by the layout registry from the layout's
 // folder (`import('./<slug>/index')` in `packages/ui/src/layouts/registry.ts`); every other dynamic import is inlined.

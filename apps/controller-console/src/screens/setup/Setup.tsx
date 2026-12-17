@@ -34,7 +34,7 @@ import { withFirstRepository } from '../../shell/Shell';
 import { Ask } from '../common';
 import { AddMachineWizard } from '../machines/AddMachine';
 import { ReadyDoor, needsEngine } from '../dependencies/ReadyDoor';
-import { TurnOnPoolWizard } from '../repositories/TurnOnPool';
+import { later } from '../lazy';
 import { PoolNameWizard } from './PoolName';
 import { POOL_PATH, REPOSITORIES_PATH } from '../crsp/common/paths';
 
@@ -124,6 +124,12 @@ export const DONE_LINE: Record<FirstRunStep['id'], string> = {
 };
 
 /** Every first-run step is done. */
+// D811: Turn on the pool is the TurnOnScreens chunk; the setup step fetches it when it shows.
+const TurnOnPoolWizard = later(
+  () => import('../repositories/TurnOnScreens').then((m) => m.TurnOnPoolWizard),
+  { loading: 'Loading' },
+);
+
 export function allDone(s: SetupState): boolean {
   const steps = setupSteps(s);
   return (
