@@ -11,7 +11,6 @@ export const JOIN_WORDS = {
   stepCheck: 'Check',
   guideSignIn: 'Sign in once so crsp can install its agent. Nothing is installed yet.',
   guideOpen: 'This machine has no remote sign-in. You open a short link on it. Nothing is installed yet.',
-  guideReview: 'Check what crsp will do on the machine, then go on.',
   guideLink: 'crsp waits for the link to be opened on the machine and for its agent to join.',
   guideReady: 'crsp sets up what the runners need on the machine. It never restarts the machine by itself.',
   guideCheck: 'crsp proves the machine works: a self-test, then one real job from GitHub.',
@@ -64,12 +63,8 @@ export const JOIN_WORDS = {
   // Review
   reviewMachine: 'Machine',
   reviewSystem: 'System',
-  reviewInstaller: 'Installer',
-  installerValue: (system: string, arch: string, version: string) => `crsp agent ${version} for ${system} ${arch}`,
   reviewHow: 'How it joins',
-  reviewRunners: 'Runner types',
   reviewActions: 'What crsp does with admin rights',
-  reviewController: 'Controller fingerprint',
   // LOOK423 (R3-8): no "as <user>" while the user is not typed yet.
   howSsh: (user: string, host: string) => (user.trim() ? `Over SSH as ${user.trim()} on ${host}` : `Over SSH on ${host}`),
   howLink: 'A short link you open on the machine',
@@ -103,22 +98,7 @@ export const JOIN_WORDS = {
   fingerprint: 'Controller fingerprint',
   fingerprintHelp: 'The installer checks this fingerprint. The same short form shows on the page you open on the machine, so you can compare them.',
   makingLink: 'Making the link.',
-  fingerprintShort: (f: string) => f,
-
   // The page the link opens
-  pageTitle: (name: string, controller: string) => `Add ${name} to the ${controller} pool`,
-  pageLead: 'This page needs no sign-in. It gives you the installer for this computer.',
-  pageDetected: (system: string) => `This computer looks like ${system}.`,
-  pageDownload: (file: string) => `Download ${file}`,
-  pageDownloaded: (file: string) => `${file} is saved. Run it and approve the administrator prompt once. The controller page moves on by itself.`,
-  pageOther: 'Another system',
-  pageOtherHelp: 'If the page read this computer wrongly, pick the right installer.',
-  pageCert: 'Your browser may warn that this address has no trusted certificate. That is expected here: it is the controller on your own network. Go on once.',
-  pageCheck: (fp: string) => `The installer checks the controller's fingerprint ${fp}. It is the same one the wizard shows.`,
-  pageExpired: 'This link has expired. Make a new one in Add a machine on the controller.',
-  pageGone: 'This link is not known to the controller.',
-  pageWhat: 'What the installer does',
-
   // Done (LOOK391): what is set up by Get ready, and the one next step per system.
   doneSetBy: 'Set up by crsp',
   doneInstalled: (what: string) => what,
@@ -136,9 +116,6 @@ export const JOIN_WORDS = {
   // LOOK423 (R3-7): the same words and numbers as the CI budget column of Setup > Machines (one source: budgetText).
   doneShareValue: (budget: string) => `${budget}. An estimate until 24 hours of use`,
   doneShareHelp: 'You change the share on the machine page.',
-  doneLinuxFresh: (name: string) =>
-    `Linux jobs can run on ${name} now: each starts in a fresh container. There is nothing else to set up.`,
-  doneLinuxKept: (name: string) => `1 Linux runner is ready on ${name}.`,
   openMachine: 'Open the machine',
   addAnother: 'Add another machine',
 
@@ -151,7 +128,6 @@ export const JOIN_WORDS = {
   stateJoining: 'Joining',
   stateNeedsYou: 'Needs you',
   stateReady: 'Ready',
-  rowThisPc: 'In the pool',
   rowReady: (name: string) => `${name} is in the pool and passed its check.`,
   rowJoining: (name: string) => `${name} is joining the pool.`,
   // LOOK425 (R4-1): while a link waits, the row says to open it now: the VM's own setup is the long part and goes on by itself.
@@ -159,15 +135,12 @@ export const JOIN_WORDS = {
     `Open ${url} on ${name} now. Its setup takes about 5 minutes and goes on by itself. You can add the others and turn on repositories meanwhile.`,
   copyLink: 'Copy link',
   rowSetupFailed: 'The setup stopped.',
-  rowLinkExpired: (name: string) => `The link ran out before ${name} joined. Add it again.`,
-  rowCodeExpired: (name: string) => `The join code ran out before ${name} joined. Add it again.`,
   tableLead: 'Machines go on joining while you add the next one. A machine that needs you has its button in its row.',
   rowAction: 'Next step',
 
   // Get ready (D706)
   readyLead: (name: string) => `${name} needs a little setup before its runners can work.`,
   readyNone: (name: string) => `Nothing to set up on ${name}. Everything its runners need is there.`,
-  readyTable: 'What the runners need',
   need: 'Needs',
   state: { ready: 'Ready', missing: 'Missing', installing: 'Installing', needs_restart: 'Needs a restart', failed: 'Failed' },
   // LOOK391: what each item installs, its steps with the time they took, the output, and a failure that names its step.
@@ -180,19 +153,14 @@ export const JOIN_WORDS = {
   timeLine: (elapsed: number) => `${elapsed} s so far.`,
   itemFailed: (step: string, reason: string) => `Stopped at "${step}". ${reason}`,
   tryAgain: 'Try again',
-  tryAgainBusy: 'Trying again',
   showOutput: 'Show the output',
   outputLabel: 'The last lines of the install output',
   readyNothing: (name: string) => `Nothing needs installing on ${name}. Everything its jobs need is there.`,
   // LOOK391 (D711): the container question is asked on Review, before anything is installed.
-  dockerToo: 'Install Docker too, for jobs that use containers',
-  dockerTooHelp: 'Docker is optional when Linux jobs keep a runner on the machine. It stays off unless a job asks for it.',
   actionDocker: (os: OsName) =>
     os === 'windows'
       ? 'Install WSL 2 and Docker Engine in it, if they are not there. Get ready does this after the join.'
       : 'Install Docker Engine from download.docker.com, if it is not there. Get ready does this after the join.',
-  runnersKept: 'A Linux runner on the machine',
-  runnersNone: 'Windows jobs only',
   install: 'Install for me',
   installBusy: 'Installing…',
   notNow: 'Not now',
@@ -210,9 +178,6 @@ export const JOIN_WORDS = {
   // Check (D707)
   checkLead: 'crsp ran a short self-test on the machine. Then GitHub runs one real job on it.',
   checkRunning: (name: string) => `Checking ${name}`,
-  checkAgent: 'The agent is connected',
-  checkRunner: 'A runner is registered with GitHub',
-  checkTiny: 'A tiny job ran on the machine',
   checkReal: 'A real GitHub job ran on the machine',
   checkJobLink: 'Open the job',
   checkJobWhy: (repo: string) => `crsp ran its check workflow in ${repo}. The job goes to the new machine only.`,
@@ -220,15 +185,8 @@ export const JOIN_WORDS = {
   checkAgain: 'Check again',
   // LOOK423 (R3-9): names for controls that had none.
   otherWaysName: 'Other ways to join',
-  portName: 'SSH port',
   // LOOK417 (D801): the one Proxmox setting a guest needs, and the check that finds it missing.
-  proxContainerItem: 'Docker can run in this container',
-  proxContainerFix: 'Turn on Nesting and keyctl for this container in Proxmox (Options > Features), then press Check again.',
-  proxVmItem: 'Windows can run virtual machines here',
-  proxVmFix: "Set the VM's processor type to host in Proxmox (Hardware > Processors), restart the VM, then press Check again.",
   checkAgainBusy: 'Checking',
-  checkPassed: 'The self-test and the GitHub job both passed.',
-
   // Done
   doneChecked: (name: string) => `${name} joined the pool and passed its check.`,
 } as const;

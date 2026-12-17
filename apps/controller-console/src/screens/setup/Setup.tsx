@@ -703,7 +703,6 @@ function Checklist({
   holding: boolean;
   onHold: (on: boolean) => void;
 }) {
-  const client = useClient();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   // LOOK423 (R3-2, D807): Turn on opens as soon as one machine is Ready (This PC counts from step 1); the others go on joining in the background.

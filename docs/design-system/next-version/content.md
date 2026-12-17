@@ -4915,3 +4915,163 @@ Settings home is five tabs, like the machine page, the repository page and Setti
 | Cloud overflow | An Open row: it opens Pool > Configuration > Cloud. The old /settings/cloud address goes there. |
 | Stay signed in | "1 hour", "2 hours" (singular for one). |
 | Help, Settings topic | Intro "Settings has five tabs. Each setting has its own page. Press its name to change it there." One heading per tab; under it each group's name in bold and its settings, one line each. |
+
+## Add a machine scanning words (LOOK389)
+
+One source in the code (`SCAN_WORDS` in `screens/machines/scanWords.ts`).
+
+| Where | Words |
+|---|---|
+| Step name | Scanning (after Where, Local machine only) |
+| Guide | crsp looks for computers on your network that it can run on. Nothing is installed yet. |
+| Permission line (Needs you) | crsp may scan your network for machines to add. It does not until you allow it. Buttons: Allow scanning (busy: Saving) · Open the setting |
+| Firewall line (Needs you, only when the controller says so) | Windows may block the scan. In Windows Security, allow crsp through the firewall and turn on network discovery, then press Rescan. Button: Rescan |
+| Progress | Scanning your network: {done} of {total} addresses, {n} machines found (1 machine found) · Done: Scanned {total} addresses, {n} machines found. |
+| Table | Caption Machines found on your network. Columns Name · Address · System ({system} {arch}) · How it can join. Row buttons Pick (then Picked) and Ignore, side by side; a machine already in the pool has no button: Already in the pool as plain text |
+| How it can join | SSH is open · Windows remote access is open (crsp does not use it) · No remote sign-in: open a link on that computer |
+| Skipped | {n} other devices were skipped. They are phones, printers, TVs and the like, and crsp cannot run on them. (1 other device was skipped. It is a phone, printer, TV or the like, and crsp cannot run on it.) |
+| Empty | No machine on your network can run crsp yet. Check that the machine is on and on this network, then press Rescan. |
+| Other ways | Or add it another way: Not listed? Open a link on that computer (You name the machine and pick its system. Then you open a short link on it.) · This PC (The PC the controller runs on joins by itself.) |
+| Next, locked | Pick a machine from the list, or one of the other choices. |
+| Failed | Could not scan the network. {reason} |
+| Setting (Settings, System) | Name Scan the local network. Why: Lets the controller look for computers on your network when you add a machine. When you choose: Add a machine lists the compatible machines it finds. Nothing is installed by a scan. Check: Scan the local network for machines to add (help: The controller sends a short question to each address on your network and lists the computers crsp can run on. Off until you allow it.) Value in the list: On · Off, not allowed yet |
+
+## Add a machine join words (LOOK390)
+
+One source in the code (`JOIN_WORDS` in `screens/machines/joinWords.ts`; the scan words added here are in `SCAN_WORDS`).
+
+| Where | Words |
+|---|---|
+| Steps (Local machine, not This PC) | Where · Scanning · Sign in (SSH) or Open on that computer (no remote sign-in) · Review · Joining · Get ready · Check · Done. This PC: Where · Scanning · Joining · Done. Cloud machine unchanged |
+| Scan source line | Scanned by the controller · Scanned by {machine} on {network} |
+| No pool machine on the network | No pool machine is on {network} yet, and the controller cannot see it. Type an address, or open a link on that computer. (Only Type an address and Open on that computer are offered.) |
+| Range (folded: Scan another range) | Label Range to scan. Help: A private range such as 192.168.2.0/24. Private means 10.0.0.0/8, 172.16.0.0/12 or 192.168.0.0/16. At most 1,024 addresses. Button Scan this range (busy: Scanning) |
+| Range refused | {range} is not a private range. crsp scans only 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16, never the internet. · {range} has {n} addresses. crsp scans at most 1,024 at a time, so use /22 or a smaller range. · Write the range like 192.168.2.0/24: an address, a slash and a size. · Type a range first. |
+| Type an address | Choice Type an address (One machine, by its address. crsp looks at that address only.), field Address, button Look at this address (busy: Looking). Refused: {a} is not a private address. crsp looks only at 10.x.x.x, 172.16.x.x to 172.31.x.x and 192.168.x.x. · Nothing answered at {a}. Check the address and that the machine is on. · Write the address like 192.168.1.40: four numbers with dots. Next, locked: Look at the address first, then pick the machine it finds. |
+| Ignore | Row button Ignore. Fold: {n} ignored, table Machines you ignored, row button Undo |
+| Settings, Scan the local network | Ignored machines: table Name, Address, System, row button Remove; help Add a machine does not list these. Remove one to see it again.; none: No machine is ignored. Add a machine lists every machine it finds. |
+| Sign in guide | Sign in once so crsp can install its agent. Nothing is installed yet. |
+| Sign in fields (LOOK391) | Pane Sign in over SSH. Sign in with: User and password / Key file first; then User (An account on the machine that may use sudo (an administrator on Windows).) and Password of {user} (Password of this user while no user is typed; Kept in memory for this join only, used for sudo too, never stored.) side by side, or User then Key file (Paste the content of the private key file. crsp uses it once for this join and never keeps it.); Sudo asks for a different password under the password, then Sudo password (Only for this join. Never stored or logged.); then Host (The address of the machine. It is filled in from the scan.) and SSH port (22 unless the machine uses another port.) in one row. The user field has autocomplete username and the password field current-password. |
+| Host key (LOOK391, no dialog) | Review shows crsp checked that this is the same computer it found (host key unchanged). A changed key stops Review with a problem: {name} answers with a different host key than when it was found. It may be another computer, or it was reinstalled. Nothing was sent to it. The one primary is Rescan (busy: Scanning). The password is never sent. |
+| Open guide | This machine has no remote sign-in. You open a short link on it. Nothing is installed yet. |
+| Open step | Open a short link on {name}. The page there gives you the installer; you run it and approve the administrator prompt once. Fields Machine name (The name the machine will have in the pool. The page on it shows this name.) and System, only for a machine that is not listed. Fold Other ways: Sign in over SSH (when SSH is open) · Open on that computer · Copy a command · Installer file |
+| Review | Facts Machine · System · Installer (crsp agent {version} for {system} {arch}) · How it joins · Runner types · Controller fingerprint; pane What crsp does with admin rights (one line each); Nothing stays on {name} but the crsp agent. Then Nothing has changed yet. Primary: Connect and install · Make the link · Get the command · Download the installer |
+| Open, waiting | Guide: crsp waits for the link to be opened on the machine and for its agent to join. Four numbered steps (open the link, download and run the installer, approve the administrator prompt once, wait). Pane Link to open on the machine (the link, Copy; the prototype adds Preview the page on that computer), pane QR code, facts Waiting for the machine · Link works for (time) · Controller fingerprint (SHA256 A4F2 91CC 07BE) and: The installer checks this fingerprint. The same short form shows on the page you open on the machine, so you can compare them. |
+| The page the link opens (/add/{code}) | Title Add {name} to the {controller} pool. This page needs no sign-in. It gives you the installer for this computer. This computer looks like {system}. Pane What the installer does (Installer, Size, Controller fingerprint), The installer checks the controller's fingerprint {fp}. It is the same one the wizard shows. Button Download {file}. After: {file} is saved. Run it and approve the administrator prompt once. The controller page moves on by itself. Another system (If the page read this computer wrongly, pick the right installer.) The certificate note: Your browser may warn that this address has no trusted certificate. That is expected here: it is the controller on your own network. Go on once. Expired: This link has expired. Make a new one in Add a machine on the controller. |
+| Get ready guide | crsp sets up what the runners need on the machine. It never restarts the machine by itself. |
+| Get ready | {name} needs a little setup before its runners can work. Table of what the runners need, each Ready · Missing · Installing · Needs a restart. Primary Install for me (busy: Installing); button Not now. Nothing to set up: Nothing to set up on {name}. Everything its runners need is there. Not now: Not set up. {name} joined the pool, but its runners may not work until the setup is done. |
+| Restart | {name} must restart to finish. crsp never restarts it by itself. {who} is signed in on it. A restart closes what they have open. Primary Restart now (busy: Restarting); button Later. Restarting: Restarting {name}. This page goes on by itself when it is back. Later: Restart {name} when it suits you. Its Linux containers work only after that. Primary Finish |
+| Check guide | crsp proves the machine works: a self-test, then one real job from GitHub. |
+| Check | crsp ran a short self-test on the machine. Then GitHub runs one real job on it. Rows The agent is connected · A runner is registered with GitHub · A tiny job ran on the machine · A real GitHub job ran on the machine. crsp ran its check workflow in {repository}. The job goes to the new machine only. Button Open the job. Failed: The check did not pass. {reason} Primary Check again (busy: Checking) |
+| Done | {name} joined the pool and passed its check. Stopped after the join: Stopped. The machine joined the pool. Its setup was left as it is. |
+| Add runners, LOOK392 | The machine is shown as a fact with Change on the later steps. Linux-only machine: Linux jobs need no runners here: each job starts in a fresh container. Nothing to add. Link Open the machine (in the pick: Open {name}). Next disabled: Pick a machine that runs Windows or macOS. No room: No room for a {size} runner on {name}. Choose a smaller size, or make room on the machine. At the smallest size: No room for another runner on {name}. Make room on the machine first: remove a runner or give the pool a larger budget. |
+
+## Add a machine words, LOOK391
+
+| Where | Words |
+|---|---|
+| Review, container question (D711) | Run Linux jobs in fresh containers on this machine? Yes, a fresh container for each job (recommended) · No, keep a Linux runner on the machine (Windows: No, this machine runs only Windows jobs). With No on Linux: Install Docker too, for jobs that use containers (on by default). The admin-rights list follows the answer: Install Docker Engine from download.docker.com, if it is not there. Get ready does this after the join. (Windows: Install WSL 2 and Docker Engine in it, if they are not there. Get ready does this after the join.) The Runner types row says A Linux runner on the machine with No. |
+| Get ready, per item | Pane titled with the item (Docker engine, WSL 2, Docker in WSL 2, Linux runner). Line: {what and from where}. Version {version}. Steps with Done, {n} s · Running, {n} s ({done} of {total} MB) · Waiting · Failed after {n} s. Docker on Linux: Add Docker's package source · Download · Install the packages · Start the service · Let the runner user use Docker · Test: run a small container. WSL 2: Turn on WSL · Install the Linux kernel update. Docker in WSL 2: Install Docker Engine in WSL 2 · Test: run a small container. Linux runner: Register the Linux runner. |
+| Get ready, progress | The bar is the steps done of all the steps, the download by its bytes, never full before the end. {n} s so far, about {m} min left. Fold Show the output (the last lines of the install output, monospace, scrolls inside its box). Primary Install for me (busy: Installing…). |
+| Get ready, failure | Stopped at "{step}". {reason in plain words} Button Try again (also the primary). |
+| Get ready, nothing to install | Nothing needs installing on {name}. Everything its jobs need is there. |
+| Busy button | A busy button is locked and its glyph is ◐, not a play arrow. |
+| Done, the machine | The facts are the machine just added: Name, System, CPU, Memory, Set up by crsp ({what}, installed by crsp), Backends found. Done never raises a software or job-system message. |
+| Done, Linux | Fresh containers: Linux jobs can run on {name} now: each starts in a fresh container. There is nothing else to set up. Kept runner: 1 Linux runner is ready on {name}. Buttons: Open the machine (primary), Add another machine. |
+| Done, Windows or macOS | Buttons: Set up runners (opens Add runners with this machine chosen), Open the machine. |
+| Machine page, more than one job system | crsp uses {name} for these jobs. It is the one Get ready set up. |
+
+## Add a machine, one list and facts only (LOOK417, owner D780, D781, D801)
+
+| Where | Words |
+|---|---|
+| Steps (always six for a machine on the network) | Find · Sign in (or Open on that computer) · Joining · Get ready · Check · Done. An AWS machine: Find · System · Config · Review · Joining · Done. |
+| Find, lead | "Pick the machine to add. crsp looks for computers on your network that it can run on. Nothing is installed yet." · table "Machines you can add" with This PC first (only while it is not in the pool) and AWS machine last |
+| Find, rows | This PC: "This computer" · "Joins by itself, no sign-in needed" · button "Add this PC" · AWS machine: "Your AWS account" · "crsp starts an EC2 instance for you" · "Linux or Windows" |
+| Find, Proxmox | Host: "Proxmox host: crsp runs in its containers or VMs, not on the host" · container: "Proxmox container. SSH is open" · VM: "Proxmox VM. No remote sign-in: open a link on that computer" |
+| Find, Mac with Remote Login off | "Turn on Remote Login in System Settings > General > Sharing. Then press Rescan, or open a link on it" |
+| Sign in, facts under the fields | Machine · System · Runs · How it joins · "What crsp does with admin rights" (list) · "Nothing stays on {machine} but the crsp agent." Runs: "Windows jobs; Linux jobs in fresh containers (WSL 2)" · "macOS jobs in Tart VMs, 2 at a time" · "Linux jobs in fresh containers" |
+| Sign in, user help on a Proxmox container | "An account on the machine that may use sudo. On a Proxmox container this is usually root." |
+| Get ready, Proxmox container | item "Docker can run in this container" · "Turn on Nesting and keyctl for this container in Proxmox (Options > Features), then press Check again." · button Check again |
+| Get ready, Proxmox VM | item "Windows can run virtual machines here" · "Set the VM's processor type to host in Proxmox (Hardware > Processors), restart the VM, then press Check again." · button Check again |
+| Done | Name · System · CPU · Memory · Set by crsp · Runs · "Share for CI": "{n} CPUs and {n} GB. An estimate until 24 hours of use. You change the share on the machine page." |
+
+## First run and Pool settings, LOOK416
+
+| Where | Words |
+|---|---|
+| Moment | "First run" |
+| Setup checklist (four steps) | "Connect GitHub" · "This PC" · "Add machines" · "Turn on repositories" |
+| First-run consents (one box, both on) | title "Before you connect" · "Use this PC for CI too" · "crsp uses part of this PC for CI. You can change the share on its page." · "Look for other computers on my network" · "crsp only looks. Nothing is installed on a computer until you pick it." |
+| This PC step | "This PC, {name}, is in the pool. Change its share on its page." · "Open this PC" · "This PC is not in the pool. You chose that. Add it when you want." · "Use this PC for CI" · "Joining" · "Reading this PC" |
+| Connect GitHub, done | "GitHub is connected. Pick the repositories crsp may see on GitHub's page. All is fine; you turn each one on here." · button "Go on" when already signed in |
+| Add machines | "Pick the other computers you want in the pool. You can add more any time in Setup." · "That is all my computers" |
+| Pool tab | row "Pool name" (read-only) with the button "Rename" and its menu item "Rename the pool" · "crsp sets the timeout of each job, the order of the queue and the clean-up of each runner by itself, and shows its reason where it matters." |
+| Where jobs run | lead "Your machines first, for $0. When they can't take a job, crsp sends it on by itself to the cheapest place that is on and has money left." · pane "A system no machine offers" · "Your machines are always first, then the cheapest place. crsp warns at 75 and 90 percent of a limit, and skips a place that has reached its limit." · "GitHub-hosted runners are off, and no money is spent there. Turn them on to let jobs that your machines cannot take run on GitHub; set the money limit on its tab." |
+| GitHub-hosted runners | "None set" (default of the limit) · "No money limit is set. Set one, so GitHub-hosted minutes never cost more than you chose." · "Prices are GitHub's published prices for the system of the job, at the standard size." |
+| Images | "{n} of {m} images up to date. crsp keeps images and caches in {size} of the controller's disk and removes the least used first." · column "More" with the items "Clean up unused images" and "Wipe this image" · "Cleaning up the images nobody uses." |
+
+### Turn on, one story (LOOK418)
+
+| Where | Words |
+|---|---|
+| Review, Pull requests | pane "Pull requests" · "Turn on opens one pull request per repository. It changes only the runs-on lines to crsp labels. You merge it on GitHub; crsp never merges." · row "{repo}: Changes {n} runs-on lines to crsp's labels" |
+| Review, Public repositories | pane "Public repositories" · "This repository is public. crsp changes one organization setting so the runner group of the pool can serve public repositories. Pull requests from forks run on GitHub-hosted runners, never on your machines." |
+| Review, Secrets | pane "Secrets" · "{repo} uses {names}. They stay in GitHub: each job gets them when it starts, in its own fresh container or VM, and they are gone when it ends. crsp never reads or stores them." (no line for a repository that reads none) |
+| Review, jobs | "A fresh container for each job, on {machine}" (no sizes, no "up to n at once") · pane "What these jobs need" for a Mac with Xcode, the Android SDK, KVM and signing |
+| Done, Pull requests | columns Repository, Pull request, State · "Opened: merge it on GitHub" · "Merged" · "Open on GitHub" |
+| Done, First job | pane "First job" · "Run a small test job on the pool now, to see it work. Nothing else is needed." · button "Run a test job now" (busy: "Starting the test job") · states Queued, Running, Passed · "On {machine}" · "Waiting for a machine" · "Open in Pool" |
+| Repository, one sentence | "1 thing needs you: {what}." / "{n} things need you: {what} and {n-1} more." · button Fix · "Pull request #{n} is open: merge it on GitHub so its jobs reach crsp." · "Pull request #{n} merged" |
+| Policy tab | pane "How jobs run" (facts) · "Fair share" rows with the row menu Override and the items "Override parallel jobs" and "Override priority" · "Pull requests from forks run on GitHub-hosted runners, never on your machines." · "Secrets stay in GitHub. Each job receives them when it starts, and they are gone when it ends." |
+
+## First run, its own world and its open steps (LOOK420, D804, D806)
+
+- Add machines stays open after each machine. Its one closing button is "That is all my computers". Lead: "Pick the other computers you want in the pool, one after the other. You can add more any time in Setup > Machines."
+- Done line of Add machines: "In the pool: This PC, {host}, and {other machines}." (only "This PC, {host}, is in the pool." when it is alone), then "You can add more machines later, in Setup > Machines."
+- The journey line counts the steps that need the person (3: Connect GitHub, Add machines, Turn on repositories). This PC is a line, not a step. "Step 2 of 3: Add machines. It takes about 5 minutes. Next: Turn on repositories." At the end: "All 3 steps are done. Your pool is ready."
+- The box "Before you connect" shows no count badge.
+- Turn on's Done step (pull requests, "Run a test job now") stays on the first-run page inside the last step. Its one button is "Open the overview". After a reload of the page the step reads: "The pool is on for the repositories you picked."
+- The First run moment has its own world (D806): This PC, the machines the person adds, and the five persona repositories. No run or job of the demo pool is in it. The other moments keep the full demo world.
+- The virtual Windows machine's signed-in user in the demo is "Luis", not "Anna".
+
+## Add a machine, LOOK421 words
+- Done, Set up by crsp: the names of what crsp installed, joined by a comma ("WSL 2, Docker Engine 27.x"). A Proxmox setting that crsp only checks is its own fact: "Checked: processor type host" (a VM) or "Checked: Nesting and keyctl are on" (a container).
+- Sign in refused for root with a password (a Proxmox container): the problem line "Root sign-in with a password is off in this container." with the buttons "Use a key file" (switches to Key file) and "Open a link on it" (switches to the link way).
+- The System column of a machine whose Linux containers run in WSL 2: "Windows, Linux containers".
+
+## First run and Add a machine in the background, LOOK423 words
+- Add machines in first run: the lead reads "Pick the other computers you want in the pool. Each one goes on joining while you add the next. You can add more any time in Setup > Machines." Above the wizard a table "Machines in the pool" lists every machine of the pool with the columns Machine, State and What is happening, and the line "Machines go on joining while you add the next one. A machine that needs you has its button in its row."
+- State words: "Joining", "Needs you", "Ready". What is happening: "{machine} is joining the pool.", "Open {link} on {machine}.", "Installing on {machine}", "Restarting {machine}. This page goes on by itself when it is back.", "Checking {machine}", "{machine} is in the pool and passed its check.", "The link ran out before {machine} joined. Add it again.", "The join code ran out before {machine} joined. Add it again."
+- A row that needs the person has its own button, the same words as the wizard: "Check again" (a Proxmox setting or a check that did not pass), "Restart now" ("{machine} must restart to finish. crsp never restarts it by itself."), "Try again" (an install that stopped). "Add another machine" is always there from the Joining step on, not only on a Done.
+- No estimate of the time left until it is measured: the Joining step shows "Join code: Works once, for 15 minutes" and the link step "Link works for: 15 minutes, once"; the wizard's progress line has no "about N min left"; the setup line reads "{n} s so far."
+- Turn on repositories opens as soon as one machine is Ready (This PC counts from step 1, D807). "That is all my computers" stays and closes Add machines; it no longer gates Turn on. Once a repository is on, the machines still joining stay in the first-run step as the same table.
+- Proxmox guests in the Find list name their setting before Pick: "Proxmox container. SSH is open. In Proxmox: Options > Features, Nesting and keyctl." and "Proxmox VM. No remote sign-in: open a link on that computer. In Proxmox: Hardware > Processors, type host, then restart the VM." With two or more guests found, one line above the table: "Set these in Proxmox first, in one visit. Each guest below says its setting."
+- Done's "Share for CI" reads the same words and numbers as the CI budget column of Setup > Machines ("2 of 4 CPUs, 7 of 8 GB. An estimate until 24 hours of use"). A Mac runs 2 Tart VMs at a time, so its slots read 2. Two guests on one Proxmox host say so in their CPU fact: "Intel N100, 4 cores, shared with win-vm on pve".
+- A Mac's sign-in line reads "Over SSH on 192.168.1.33" until the user is typed, then "Over SSH as admin on 192.168.1.33".
+
+## LOOK426 (R4-2, R4-5; D808, D781)
+
+- Turn on, a Linux row whose planned machine is still joining: "A fresh container for each job, on docker-lxc (on Mini-PC (this PC) until docker-lxc is ready)". Once the planned machine is Ready the row reads "A fresh container for each job, on docker-lxc".
+- Done, one sentence for each machine that runs another's jobs meanwhile: "Mini-PC (this PC) runs 17 jobs until docker-lxc is ready, then they move there." (1 job: "runs 1 job ... then it moves there".) A machine that runs jobs meanwhile is not named as the spare.
+- A KVM job is never placed on a machine without KVM: with no Ready KVM machine its row keeps "starts when <machine> is ready", or "Stays on GitHub (needs KVM ...)" when no machine has it.
+- Machines list, "Jobs it runs": "macOS: 2 fresh Tart VMs" (a Mac), "Windows: spare, takes jobs when the others are busy" (a Windows machine with no runner yet).
+- Machines list, "CI budget" of a guest on a shared host: "2 of 4 CPUs, 7 of 8 GB; shares pve's 4 cores with win-vm".
+
+
+### LOOK425 words (first run and Add a machine, round 4 polish A)
+
+- Add machines, a machine's row while its link waits: "Open <link> on <machine> now. Its setup takes about 5 minutes and goes on by itself. You can add the others and turn on repositories meanwhile." Its Next step button: "Copy link".
+- First run, step 2 after Turn on while machines are not Ready: "2 machines need you." / "1 machine needs you." / "1 machine is still joining." (both parts together when both apply), then the line "In the pool: ..." naming only the Ready machines. When every machine is Ready the step reads the done line, "In the pool: ...".
+- "That is all my computers" is gone: Turn on repositories opens from the first Ready machine and closes the step. Once a machine is handed to the table, Add a machine folds into the table: the step shows the table and "Add another machine".
+
+## Add a machine and First run, port words (LOOK439, LOOK440)
+
+| Where | Words |
+| --- | --- |
+| Machines in the pool, win-vm row | "Open <link> on <name> now. Its setup takes about 5 minutes and goes on by itself. You can add the others and turn on repositories meanwhile." Its next step is the button "Copy link". |
+| Machines in the pool, lead | "Machines go on joining while you add the next one. A machine that needs you has its button in its row." |
+| Add a machine, after a hand-off | The wizard folds into the table. One button, "Add another machine", opens the next wizard; only one wizard is open at a time. |
+| First run, Add machines step, until every machine is Ready | "{n} machine needs you." / "{n} machines need you." and "{n} machine is still joining." / "{n} machines are still joining." |
+| First run, Turn on repositories | Opens once one machine is Ready (D807); it does not wait for the others. |
+| First run, Connect GitHub when the person is signed in | The step's button reads "Go on". |
+| Removed | "That is all my computers"; "Name the pool" at first run (D791). |

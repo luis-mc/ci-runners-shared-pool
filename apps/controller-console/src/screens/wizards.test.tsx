@@ -1,7 +1,7 @@
 // UX-5, UX-30, UX-54, R5.19: every wizard (Connect GitHub, Add a machine, Turn on the pool, Add runners) is driven
 // through the ten states of the wizard harness. The page passes data only; the shared wizard owns the step bar,
 // the locks, Stop, busy and Done. The harness reads each state from the DOM and judges it.
-import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   judgeAll,
@@ -31,6 +31,7 @@ afterEach(cleanup);
 beforeEach(() => {
   TIMING.joinPollMs = 10;
   TIMING.planPollMs = 10;
+  TIMING.dependencyPollMs = 10;
 });
 
 const never = () => new Promise<Response>(() => undefined);
@@ -101,28 +102,69 @@ const joinCode = (state: string, extra: object = {}) => ({
   ...extra,
 });
 
+const linkOf = (progress: string, extra: object = {}) => ({
+  id: 'l1',
+  code: 'C1',
+  url: 'http://controller.test/add/C1',
+  name: 'win-vm',
+  os: 'windows',
+  expires_at: '2099-11-14T10:15:00Z',
+  fingerprint: 'ab',
+  state: progress === 'waiting' ? 'waiting' : 'joined',
+  progress,
+  ...extra,
+});
+
+const setupOf = (phase: string) => ({
+  id: 'su1',
+  machine_id: 'm1',
+  machine_name: 'win-vm',
+  phase,
+  items: [],
+});
+const checkOf = (state: string) => ({
+  id: 'ck1',
+  machine_id: 'm1',
+  state,
+  rows: [],
+  job: { repo: 'octo/app', workflow: 'check.yml', to: 'win-vm' },
+});
+
+// LOOK439 (D696, D791): Add a machine finds the machine by a scan, then joins it by a link; the machine is a row of the scan.
 function machineApi(): MockApi {
+  const found = {
+    id: 'w1',
+    name: 'win-vm',
+    address: '192.168.1.30',
+    os: 'windows',
+    arch: 'x64',
+    join: 'none',
+  };
+  const scan = {
+    id: 's1',
+    state: 'done',
+    network: '192.168.1.0/24',
+    scanned: 254,
+    total: 254,
+    found: [found],
+    skipped: 0,
+    source: { kind: 'controller' },
+  };
   return signedIn()
     .on('GET', '/api/v1/machines', { items: [] })
     .on('GET', '/api/v1/machines/:id', machine())
-    .on('GET', '/api/v1/install-command', {
-      controller_address: 'https://controller:8460',
-      agent_port: 8461,
-      cert_sha256: 'ab',
-      items: [
-        { os: 'linux', command: 'curl -fsSL https://controller:8460/install | sh' },
-      ],
+    .on('GET', '/api/v1/settings/network-scan', { enabled: true })
+    .on('POST', '/api/v1/network-scan', scan)
+    .on('GET', '/api/v1/network-scan/:id', scan)
+    .on('GET', '/api/v1/network-scan/ignored', { items: [] })
+    .on('GET', '/api/v1/join-plan', {
+      installer: { system: 'windows', arch: 'x64', version: '1.0.0', file: 'crsp-agent' },
+      actions: ['Install the agent'],
+      runner_types: ['windows'],
+      controller: { name: 'ctl', address: 'c:8461', fingerprint: 'ab' },
     })
-    .on('POST', '/api/v1/join-codes', {
-      code: 'ABCD-1234',
-      join_code: joinCode('waiting'),
-      commands: {
-        controller_address: 'x',
-        agent_port: 1,
-        cert_sha256: 'x',
-        items: [{ os: 'linux', command: 'curl ... --code ABCD-1234' }],
-      },
-    })
+    .on('POST', '/api/v1/join-links', linkOf('waiting'))
+    .on('GET', '/api/v1/join-links/:id', linkOf('waiting'))
     .on('DELETE', '/api/v1/join-codes/:id', undefined);
 }
 
@@ -147,7 +189,7 @@ async function primaryReady(name: string): Promise<void> {
 }
 
 const STORED =
-  /Start again|Try again|Continue|Open Runners|Back to Turn on the pool|Open Repositories|Open Machines|Back to Pool|Sign in with GitHub/;
+  /Start again|Try again|Continue|Open the machine|Open Runners|Back to Turn on the pool|Open Repositories|Open Machines|Back to Pool|Sign in with GitHub/;
 
 const machineDriver: WizardDriver = {
   id: 'add-machine',
@@ -155,7 +197,15 @@ const machineDriver: WizardDriver = {
     const api = machineApi();
     let path = '/pool/machines/add';
     if (state === 'loading') api.on('GET', '/api/v1/machines', never);
-    if (state === 'planning') api.on('GET', '/api/v1/install-command', never);
+    if (state === 'planning') api.on('GET', '/api/v1/join-plan', never);
+    if (state === 'done') {
+      api
+        .on('GET', '/api/v1/join-links/:id', linkOf('ready', { machine_id: 'm1' }))
+        .on('POST', '/api/v1/machine-setups', setupOf('ready'))
+        .on('GET', '/api/v1/machine-setups/:id', setupOf('ready'))
+        .on('POST', '/api/v1/machine-checks', checkOf('running'))
+        .on('GET', '/api/v1/machine-checks/:id', checkOf('passed'));
+    }
     if (['paused', 'stopped', 'failed', 'done-after-reload'].includes(state)) {
       path += '?join=j1';
       const stored = {
@@ -195,18 +245,22 @@ const machineDriver: WizardDriver = {
       await screen.findByRole('button', { name: STORED });
       return snap();
     }
-    await screen.findByRole('radio', { name: 'Linux' });
+    await screen.findByText('win-vm');
     if (state === 'first-run') return snap();
-    await press('Next');
+    fireEvent.click(
+      within(screen.getByText('win-vm').closest('tr') as HTMLElement).getByRole('button', {
+        name: 'Pick',
+      }),
+    );
     if (state === 'planning') return snap();
-    await screen.findByText(/Nothing has changed yet/);
+    await screen.findByRole('button', { name: 'Make the link' });
     if (state === 'ready-to-review') return snap();
-    await press('Get the command');
+    await press('Make the link');
     if (state === 'running') {
-      await screen.findByText(/Paste the command below and press Enter/);
+      await screen.findByText(/Waiting for win-vm to open the link/);
       return snap();
     }
-    await screen.findByText('The machine joined the pool.');
+    await screen.findByRole('button', { name: 'Open the machine' });
     return snap();
   },
 };
@@ -902,16 +956,21 @@ describe('wizard harness (UX-5, UX-30, UX-54, R5.19)', () => {
     expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
   });
 
-  it('Stop withdraws the join code and the wizard still ends at Done (R5.17)', async () => {
+  // LOOK439 (D696, D791): the join is a link made from a found machine; the contract has no route to withdraw a link, so Stop ends the wait.
+  it('Stop ends the wait for the link and the wizard still ends at Done (R5.17)', async () => {
     const api = machineApi();
     renderApp(api, '/pool/machines/add');
-    await screen.findByRole('radio', { name: 'Linux' });
-    await press('Next');
-    await press('Get the command');
-    await screen.findByText(/Paste the command below and press Enter/);
+    await screen.findByText('win-vm');
+    fireEvent.click(
+      within(screen.getByText('win-vm').closest('tr') as HTMLElement).getByRole('button', {
+        name: 'Pick',
+      }),
+    );
+    await press('Make the link');
+    await screen.findByText(/Waiting for win-vm to open the link/);
     fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
-    await screen.findByText(/Stopped\. The join code is withdrawn/);
-    expect(api.count('DELETE', '/api/v1/join-codes/j1')).toBe(1);
+    await screen.findByText(/Stopped/);
+    expect(api.count('DELETE', '/api/v1/join-codes/j1')).toBe(0);
     expect(screen.getByRole('button', { name: 'Start again' })).toBeTruthy();
   });
 

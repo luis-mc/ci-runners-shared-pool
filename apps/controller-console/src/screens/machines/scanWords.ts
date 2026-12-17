@@ -23,21 +23,14 @@ export const SCAN_WORDS = {
   manual: 'Not listed? Open a link on that computer',
   manualHelp: 'You name the machine and pick its system. Then you open a short link on it.',
   thisPc: 'This PC',
-  thisPcHelp: 'The PC the controller runs on joins by itself.',
   // LOOK417 (F5): This PC is a row of the list, not a second question.
   thisPcAddress: 'This computer',
-  thisPcJoin: 'Joins by itself, no sign-in needed',
   addThisPc: 'Add this PC',
   // LOOK417 (D801, F7): what the scan says about a Proxmox host or guest, and a Mac with Remote Login off.
-  proxmoxHost: 'Proxmox host: crsp runs in its containers or VMs, not on the host',
   proxmoxHostPick: 'Not on the host',
   proxmoxContainer: 'Proxmox container. SSH is open',
-  proxmoxVm: 'Proxmox VM. No remote sign-in: open a link on that computer',
   // LOOK423 (R3-3): the one Proxmox setting each guest needs, named before Pick so it is set in one visit to Proxmox.
-  proxmoxContainerSetting: 'In Proxmox: Options > Features, Nesting and keyctl.',
-  proxmoxVmSetting: 'In Proxmox: Hardware > Processors, type host, then restart the VM.',
   proxmoxFirst: 'Set these in Proxmox first, in one visit. Each guest below says its setting.',
-  macRemoteLogin: 'Turn on Remote Login in System Settings > General > Sharing. Then press Rescan, or open a link on it',
   lookFirst: 'Look at the address first, then pick the machine it finds.',
   pickFirst: 'Pick a machine from the list, or one of the other choices.',
   failed: 'Could not scan the network.',
@@ -70,14 +63,6 @@ export const SCAN_WORDS = {
                 : f.join === 'this-pc'
                   ? 'Joins by itself, no sign-in needed'
                   : 'No remote sign-in: open a link on that computer',
-  settingName: 'Scan the local network',
-  settingWhy: 'Lets the controller look for computers on your network when you add a machine.',
-  settingEffect: 'Add a machine lists the compatible machines it finds. Nothing is installed by a scan.',
-  settingCheck: 'Scan the local network for machines to add',
-  settingCheckHelp:
-    'The controller sends a short question to each address on your network and lists the computers crsp can run on. Off until you allow it.',
-  settingOn: 'On',
-  settingOff: 'Off, not allowed yet',
   // LOOK390 (D701, D702, D703, D709)
   sourceController: 'Scanned by the controller',
   sourceMachine: (name: string, network: string) => `Scanned by ${name} on ${network}`,
@@ -85,7 +70,6 @@ export const SCAN_WORDS = {
     `No pool machine is on ${network} yet, and the controller cannot see it. Type an address, or open a link on that computer.`,
   rangeFold: 'Scan another range',
   rangeLabel: 'Range to scan',
-  rangeFieldName: 'Range to scan',
   otherWaysName: 'Other ways to add a machine',
   rangeHelp: 'A private range such as 192.168.2.0/24. Private means 10.0.0.0/8, 172.16.0.0/12 or 192.168.0.0/16. At most 1,024 addresses.',
   rangeScan: 'Scan this range',
@@ -101,8 +85,5 @@ export const SCAN_WORDS = {
   ignoredLine: (n: number) => `${n} ignored`,
   ignoredCaption: 'Machines you ignored',
   undo: 'Undo',
-  ignoredSetting: 'Ignored machines',
-  ignoredNone: 'No machine is ignored. Add a machine lists every machine it finds.',
-  ignoredHelp: 'Add a machine does not list these. Remove one to see it again.',
   remove: 'Remove',
 } as const;

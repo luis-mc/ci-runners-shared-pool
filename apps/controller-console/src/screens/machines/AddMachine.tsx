@@ -10,7 +10,6 @@ import {
   Page,
   PageHeader,
   Pane,
-  ErrorSummary,
   InlineFacts,
   Facts,
   LinkButton,
@@ -18,22 +17,14 @@ import {
   Button,
   Cluster,
   Progress,
-  SelectField,
-  ChoiceChips,
   ChoiceField,
-  FieldGrid,
-  NumberField,
   Status,
-  TextAreaField,
   TextField,
-  formatTimeLeft,
-  formatNumber,
   Text,
   Stack,
   Steps,
   Table,
   Wizard,
-  useNow,
   type WizardPhase,
   JoinTable,
   type JoinTableAction,
@@ -122,7 +113,6 @@ const OS_LABEL: Record<OS, string> = {
 };
 
 /** LOOK376: the format of the key, and where it comes from. The header line is joined at run time (secret scan). */
-const SSH_KEY_HELP = `Paste the content of the PRIVATE key file, for example ~/.ssh/id_ed25519. It starts with ${['-----BEGIN', 'OPENSSH PRIVATE KEY-----'].join(' ')}. The matching public key must be in that user's authorized_keys file. crsp uses the key once for this join and never keeps it. There is no password option.`;
 
 /** The six steps of Add a machine, whatever is picked (LOOK417, F5): Find, Sign in or Open, Joining, Get ready, Check, Done. */
 function stepNames(joinName: string): string[] {
@@ -222,7 +212,6 @@ interface Props {
 export function AddMachineWizard({ onDone }: Props) {
   const client = useClient();
   const navigate = useNavigate();
-  const now = useNow();
   const [params, setParams] = useSearchParams();
   const storedJoin = useRef(params.get('join')).current;
 
@@ -371,7 +360,6 @@ export function AddMachineWizard({ onDone }: Props) {
       on = false;
     };
     // runScan only sets state and calls the controller; the load runs once.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [client, storedJoin, finish]);
 
   // Add this PC: one press; the built-in agent joins on its next try, within a minute (CRSP496).
@@ -596,7 +584,6 @@ export function AddMachineWizard({ onDone }: Props) {
     }, TIMING.joinPollMs);
     return () => clearInterval(timer);
     // afterJoin only sets state and starts the setup call.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, method, link, step, client]);
 
   // LOOK390 (D706): Get ready. Installing and restarting are read until the machine answers; the wizard then goes on by
@@ -620,7 +607,6 @@ export function AddMachineWizard({ onDone }: Props) {
         .catch(() => undefined);
     }, TIMING.dependencyPollMs);
     return () => clearInterval(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, setup, client]);
 
   // LOOK390 (D707): Check. The self-test and the real GitHub job are read until both end; Done waits for them.
@@ -639,7 +625,6 @@ export function AddMachineWizard({ onDone }: Props) {
         .catch(() => undefined);
     }, TIMING.dependencyPollMs);
     return () => clearInterval(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, phase, check, client]);
 
   // Joining: make the one-time code, then wait for the agent. The code never goes in a URL (R6.4).
@@ -887,7 +872,7 @@ export function AddMachineWizard({ onDone }: Props) {
           params: { path: { joinCodeId: id } },
         }),
       )
-        .then(async (join) => {
+        .then((join) => {
           if (!live.current) return;
           setProgress(progressOf(join));
           if (join.state === 'joined' && progressOf(join) === 'ready') {
@@ -1020,8 +1005,6 @@ export function AddMachineWizard({ onDone }: Props) {
   const usingSsh = method === 'ssh';
   const kinds: ('scan' | 'join')[] = ['scan', 'join'];
   const kind = kinds[sub] ?? 'scan';
-  const pickCount = kinds.length;
-  const lastSub = pickCount - 1;
   const addingThisPc = target === 'this-pc';
   // This PC asks nothing: its step reads as done. The row keeps its six steps whatever is picked (LOOK417).
   const joinName = usingSsh || addingThisPc ? JW.stepSignIn : JW.stepOpen;
