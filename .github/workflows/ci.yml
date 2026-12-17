@@ -85,6 +85,9 @@ jobs:
       go_win_lint: ${{ steps.areas.outputs.go_win_lint }}
       build: ${{ steps.areas.outputs.build }}
       e2e-shards: ${{ steps.areas.outputs.e2e-shards }}
+      # OPS129 part 2 (D262): the release-only lanes the change reaches (scripts/ci/reach_plan.py).
+      reach-lifecycle: ${{ steps.reach.outputs.lifecycle }}
+      reach-arches: ${{ steps.reach.outputs.lifecycle_arches }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -166,6 +169,26 @@ jobs:
             args+=(--base "origin/$base")
           fi
           python3 scripts/delivery/area_select.py "${args[@]}" || echo "::warning::area plan failed, every job runs"
+      # OPS129 part 2 (D262): a task branch run (dispatch, join check or a ready pull request that is not a release)
+      # runs the lifecycle lanes when the change reaches them (store migrations, the lifecycle files), the lanes a
+      # release run runs anyway. A release run and a push to main plan nothing here. A failed plan runs the x64 lane.
+      - id: reach
+        env:
+          EVENT: ${{ github.event_name }}
+          RELEASE: ${{ steps.release.outputs.release }}
+          BASE_REF: ${{ github.base_ref }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          case "$RELEASE:$EVENT" in
+            true:*|*:push)
+              printf 'lifecycle=false\nlifecycle_arches=["x64"]\n' >> "$GITHUB_OUTPUT"
+              exit 0 ;;
+          esac
+          base="${BASE_REF:-$DEFAULT_BRANCH}"
+          if ! python3 scripts/ci/reach_plan.py --github-output --base "origin/$base"; then
+            echo "::warning::reach plan failed, the x64 lifecycle lane runs"
+            printf 'lifecycle=true\nlifecycle_arches=["x64"]\n' >> "$GITHUB_OUTPUT"
+          fi
 
   # CRSP376 (S21, S2, DL-118): a costly lane is skipped only when main holds a pass record with the same inputs
   # key (scripts/delivery/pass_records.py to-result reads main's records and nothing else; the inputs of each lane
@@ -191,6 +214,9 @@ jobs:
             if [ "$EVENT" != "workflow_dispatch" ] &&
                python3 scripts/delivery/pass_records.py to-result --shard "$shard" --out "lane-$shard.json"; then
               hit=true
+              # OPS129: a lane carried by a record is a green result with its hash, shown in the run summary.
+              read -r hash rec_branch rec_sha < <(python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); print(r["key"], r["record_branch"], r["record_sha"][:12])' "lane-$shard.json")
+              echo "- lane \`$shard\`: carried green from a pass record, inputs hash \`$hash\` (built on $rec_branch at $rec_sha); the lane did not run" >> "$GITHUB_STEP_SUMMARY"
             fi
             echo "$shard=$hit" >> "$GITHUB_OUTPUT"
           done
@@ -632,6 +658,18 @@ jobs:
       # CRSP376: lifecycle.yml skips the MSI lanes itself when main holds a pass record with the same inputs.
       use_records: true
 
+  # OPS129 part 2 (D262): the x64 lifecycle lane on a task branch run whose change reaches it (a migration that drops a
+  # table breaks LC-11). Not on a release run (`lifecycle` above runs both lanes) and not part of the carry plan: it
+  # runs whenever the plan says so, on every head. A red lane makes the run red.
+  lifecycle-branch:
+    name: lifecycle (branch)
+    needs: decide
+    if: ${{ always() && needs.decide.outputs.skip != 'true' && needs.decide.outputs.release != 'true' && needs.decide.outputs.reach-lifecycle == 'true' }}
+    uses: ./.github/workflows/lifecycle.yml
+    with:
+      release: false
+      arches: ${{ needs.decide.outputs.reach-arches }}
+
   build:
     name: build
     needs: [decide, carry]
@@ -639,6 +677,22 @@ jobs:
     uses: ./.github/workflows/build.yml
     with:
       version: ${{ github.sha }}
+      # OPS129: the base image and the e2e shards download only the Linux binaries (amd64, arm64) and `needs:` waits
+      # for the end of the whole called workflow, so `build` is the web console and the Linux targets and the
+      # windows and macOS targets build in `build-other`. A release run no longer waits for the macOS builds.
+      targets: linux
+
+  # OPS129: the other four targets (a compile check; nothing in this workflow downloads them). Same `if:` as
+  # `build`, so the carry plan treats the two as one: carry-ok counts `build-other` as part of `build`.
+  build-other:
+    name: build (windows, macOS)
+    needs: [decide, carry]
+    if: ${{ always() && needs.decide.outputs.skip != 'true' && needs.decide.outputs.build != 'false' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) && fromJSON(needs.carry.outputs.plan || '{}')['run_build'] != 'false' }}
+    uses: ./.github/workflows/build.yml
+    with:
+      version: ${{ github.sha }}
+      targets: other
+      web-artifact: web-embed-other
 
   # LOOK245 (OPT-1, D451): the steps are in image-build.yml and the job is called twice. `needs:` waits for the end
   # of a needed job whatever the `if:` says, so a release pull request (which must not wait for lint and types)
@@ -649,6 +703,26 @@ jobs:
     needs: [decide, carry, build, lint, types, lane-records]
     if: ${{ always() && needs.decide.outputs.skip != 'true' && needs.decide.outputs.image != 'false' && needs.lane-records.outputs.image != 'true' && needs.build.result == 'success' && fromJSON(needs.carry.outputs.plan || '{}')['run_image'] != 'false' && needs.decide.outputs.release != 'true' && (needs.lint.result == 'success' || needs.lint.result == 'skipped') && (needs.types.result == 'success' || needs.types.result == 'skipped') }}
     uses: ./.github/workflows/image-build.yml
+  # OPS129: the image lane is keyed on images/ and the files the image build reads, not on apps/ or packages/, so a
+  # release whose image inputs match a pass record of main carries the lane (lane-records). The one step that uses
+  # the app, the crsp binary of THIS run starting in the base image OS, stays here and runs whenever the lane is carried.
+  image-app:
+    name: image app check
+    needs: [decide, carry, build, lane-records]
+    if: ${{ always() && needs.decide.outputs.skip != 'true' && needs.lane-records.outputs.image == 'true' && needs.build.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: crsp-linux-amd64
+          path: bin
+      - name: The crsp binary starts in the base image OS
+        run: |
+          chmod +x bin/crsp
+          # Same OS as the base image (images/linux-base/Dockerfile FROM), and the same `crsp version` check as its last stage.
+          docker run --rm -v "$PWD/bin:/opt/crsp-bin:ro" ubuntu:24.04 /opt/crsp-bin/crsp version
+          echo "- image app check: crsp of this run starts in ubuntu:24.04 (base image carried from a pass record)" >> "$GITHUB_STEP_SUMMARY"
   image-release:
     needs: [decide, carry, build, lane-records]
     if: ${{ always() && needs.decide.outputs.skip != 'true' && needs.decide.outputs.image != 'false' && needs.lane-records.outputs.image != 'true' && needs.build.result == 'success' && fromJSON(needs.carry.outputs.plan || '{}')['run_image'] != 'false' && needs.decide.outputs.release == 'true' }}
@@ -677,12 +751,34 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      # The checkout comes first: it cleans the workspace, so it must not run after the download.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        continue-on-error: true
+        with:
+          sparse-checkout: scripts/ci
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         continue-on-error: true
         with:
           pattern: ci-e2e-times-*
           merge-multiple: false
           path: ci-run-times
+      # OPS129: the weights the shard plan uses, rewritten from what this run measured. Nothing is committed: the
+      # next set is in the artifact (e2e-weights.next.json) and the summary names the command that applies it.
+      - name: Next e2e shard weights
+        continue-on-error: true
+        run: |
+          python3 scripts/ci/e2e_weights_refresh.py --dir ci-run-times --out ci-run-times/e2e-weights.next.json \
+            --source "CI run ${GITHUB_RUN_ID}" 2> weights.txt
+          cat weights.txt
+          if [ -f ci-run-times/e2e-weights.next.json ]; then
+            {
+              echo "### Next e2e shard weights"
+              echo
+              sed 's/^e2e_weights_refresh: //' weights.txt
+              echo
+              echo "Download the artifact \`ci-e2e-timings\`, then: \`cp <artifact>/e2e-weights.next.json scripts/ci/e2e-weights.json\`"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ci-e2e-timings
@@ -791,7 +887,9 @@ jobs:
         web-tests,
         test-os,
         build,
+        build-other,
         image,
+        image-app,
         image-release,
         e2e-shards,
         e2e-shards-release,
@@ -821,10 +919,14 @@ jobs:
           # the two runs. The one that applies is checked under the plan's name, so a carried skip still matches.
           NEEDS=$(echo "$NEEDS_RAW" | jq -c --arg rel "$RELEASE" '
             (if $rel == "true" then .image = ."image-release" | ."e2e-shards" = ."e2e-shards-release" else . end)
-            | del(."image-release", ."e2e-shards-release")')
+            # OPS129: `build-other` is the rest of `build`; a failure there is a failure of `build`, a skip follows it.
+            | (if (."build-other".result // "success") | IN("success","skipped") then . else .build = ."build-other" end)
+            | del(."image-release", ."e2e-shards-release") | del(."build-other")')
           ignore="decide,carry,lane-records"
           # CRSP376: a lane skipped because main holds a pass record with the same inputs is proven, not missing.
           if [ "$RECORD_IMAGE" = "true" ]; then ignore="$ignore,image"; fi
+          # OPS129: the app step of a carried image lane runs only then; any other run skips it on purpose.
+          if [ "$RECORD_IMAGE" != "true" ]; then ignore="$ignore,image-app"; fi
           if [ "$RECORD_OS" = "true" ]; then ignore="$ignore,test-os"; fi
           if [ "$GO_PLAN" = "false" ]; then ignore="$ignore,go-race"; fi
           if [ "$WEB_PLAN" = "false" ]; then ignore="$ignore,web-tests"; fi
@@ -853,7 +955,9 @@ jobs:
         test-os,
         lifecycle,
         build,
+        build-other,
         image,
+        image-app,
         image-release,
         e2e-shards,
         e2e-shards-release,

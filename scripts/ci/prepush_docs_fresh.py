@@ -101,7 +101,19 @@ def stale_files(root, commit, tools):
         if run.returncode != 0:
             raise RuntimeError("docs_index.py build failed: " + (run.stderr or run.stdout).strip()[-400:])
         st = git("status", "--porcelain", "--untracked-files=all", "--", *GENERATED, cwd=wt).stdout
-        return [ln[3:] for ln in st.splitlines() if ln.strip()]
+        stale = []
+        for ln in st.splitlines():
+            if not ln.strip():
+                continue
+            path = ln[3:]
+            # A tracked file that differs only by CR at end of line (Windows build writes CRLF,
+            # blobs are LF) is fresh. Added, deleted and untracked files, and any other change, stay stale.
+            if "M" in ln[:2]:
+                same = git("diff", "--ignore-cr-at-eol", "--quiet", "HEAD", "--", path, cwd=wt, check=False)
+                if same.returncode == 0:
+                    continue
+            stale.append(path)
+        return stale
     finally:
         git("worktree", "remove", "--force", wt, cwd=root, check=False)
         shutil.rmtree(tmp, ignore_errors=True)

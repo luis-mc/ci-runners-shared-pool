@@ -59,6 +59,10 @@ BULLETIN_SLICED = {"e2e/tests/web-console/a11y.spec.ts": 5}
 # test time on one worker, which no shard plan can balance. Plain slice items are keyed `slice:<spec>#a/S`.
 SLICE_PREFIX = "slice:"
 PLAIN_SLICED = {"e2e/tests/web-console/a11y.spec.ts": 5}
+# OPS129 part 2: a spec that measures time (the first screen, a live event on screen) runs alone with one worker, not beside
+# three busy workers: its budget is unchanged, but a busy neighbour no longer decides whether it passes. It is not a plan
+# item of `files`; `--what solo` names it on one shard, the one with the least planned cost (ties: lower shard).
+SOLO_SPECS = ("e2e/tests/web-console/perf.spec.ts",)
 
 
 def files_wall(seconds: list[float]) -> float:
@@ -189,7 +193,7 @@ def plan(files, timings, routes_wall, shards, slices, bulletin=BULLETIN_SPECS):
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--shard", required=True, help="K/N, K from 1")
-    ap.add_argument("--what", choices=["files", "bulletin", "bulletin-slices", "file-slices", "slices", "cost"], required=True)
+    ap.add_argument("--what", choices=["files", "bulletin", "bulletin-slices", "file-slices", "slices", "cost", "solo"], required=True)
     ap.add_argument("--files-from", default="-")
     ap.add_argument("--weights", default="scripts/ci/e2e-weights.json")
     ap.add_argument("--slices", type=int, default=SLICES)
@@ -201,8 +205,14 @@ def main(argv=None) -> int:
     data = json.loads(Path(a.weights).read_text(encoding="utf-8"))
     text = sys.stdin.read() if a.files_from == "-" else Path(a.files_from).read_text(encoding="utf-8")
     files = [x.strip().replace("\\", "/") for x in text.splitlines() if x.strip()]
+    solo = [f for f in files if f in SOLO_SPECS]
+    files = [f for f in files if f not in SOLO_SPECS]
     got, bul, mine, cost, bsl, fsl = plan(files, data["seconds"], float(data["routes_wall_seconds"]), n, a.slices)
-    if a.what == "files":
+    if a.what == "solo":
+        # The cheapest shard runs them (the plan is the same on every shard, so the pick is too).
+        if solo and k - 1 == min(range(n), key=lambda i: (cost[i], i)):
+            print("\n".join(solo))
+    elif a.what == "files":
         print("\n".join(got[k - 1]))
     elif a.what == "bulletin":
         print("\n".join(bul[k - 1]))

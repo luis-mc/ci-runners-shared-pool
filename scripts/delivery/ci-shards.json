@@ -1,14 +1,14 @@
 {
   "schema": 1,
   "root_files": ["go.mod", "go.sum", "pnpm-lock.yaml"],
-  "_note": "CRSP376 (S21, S2, DL-118, DL-20): the costly lanes of .github/workflows/ci.yml and lifecycle.yml. A lane is skipped only when main holds a pass record with the same inputs key (scripts/delivery/pass_records.py to-result); a lane with no inputs, a path that matches nothing or an uncommitted change under its inputs has no key and always runs. Keep the inputs wide: a missing path costs a skip that should not happen. The commands are part of the key; change them when the lane's steps change.",
+  "_note": "CRSP376 (S21, S2, DL-118, DL-20): the costly lanes of .github/workflows/ci.yml and lifecycle.yml. A lane is skipped only when main holds a pass record with the same inputs key (scripts/delivery/pass_records.py to-result); a lane with no inputs, a path that matches nothing or an uncommitted change under its inputs has no key and always runs. Keep the inputs wide: a missing path costs a skip that should not happen. OPS129: the image lane does not list apps, packages or build.yml: the image layers never read them, and the one step that runs the app (the crsp binary of the run) is the job image-app, which runs whenever this lane is skipped. The commands are part of the key; change them when the lane's steps change.",
   "shards": [
     {
       "id": "image",
       "os": "linux",
       "context": "base image (build only)",
-      "inputs": ["images", "apps", "packages", "scripts/ci", "scripts/delivery/tools.json", ".github/workflows/ci.yml", ".github/workflows/image-build.yml", ".github/workflows/build.yml", ".github/workflows/base-image.yml"],
-      "commands": ["image-build.yml image: buildx amd64 and arm64, self-checks, llvm layer stored by key"]
+      "inputs": ["images", "scripts/ci", "scripts/delivery/tools.json", ".github/workflows/ci.yml", ".github/workflows/image-build.yml", ".github/workflows/base-image.yml"],
+      "commands": ["image-build.yml image: buildx amd64 and arm64, self-checks, llvm layer stored by key", "ci.yml image-app: the crsp binary of the run starts in the base image OS (OPS129)"]
     },
     {
       "id": "test-os",
