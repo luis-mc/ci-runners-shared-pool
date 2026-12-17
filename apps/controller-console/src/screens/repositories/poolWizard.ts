@@ -33,11 +33,11 @@ export const WIZARD_GUIDE: Record<
 > = {
   on: {
     pick: 'Choose the repositories whose jobs should run on your machines. Nothing changes yet.',
-    check:
-      'crsp reads the workflow files of each repository and says what the pool will do. Nothing is written yet.',
+    // LOOK370: the Wizard part says "Nothing has changed yet." under the step; the guide does not say it again.
+    check: 'Where each job will run, and what turning on changes.',
     apply:
-      'crsp turns the pool on in each repository, one step at a time. Your code and workflows are not touched.',
-    done: 'What changed, and whether the jobs can run now.',
+      'crsp turns the pool on in each repository, one step at a time, and opens one pull request per repository that changes only its runs-on lines.',
+    done: 'What changed, what runs on the pool now and what runs after the merge.',
   },
   repair: {
     pick: 'Choose the repositories to repair. Nothing changes yet.',
@@ -65,6 +65,8 @@ export const WIZARD_VERB: Record<Dir, { button: string; busy: string }> = {
 
 /** One step in plain words, for the details fold and the command log: never the value it writes. */
 export function stepLine(s: Step): string {
+  // LOOK418 (D779): the pull request of Turn on rides the check_runs_on action; its text says so.
+  if (s.action === 'check_runs_on' && s.text.startsWith('Open a pull request')) return s.text.split(':')[0]!;
   const v = s.target ?? 'the setting';
   const line: Record<Step['action'], string> = {
     pool_on: 'Turn the pool on',
@@ -118,7 +120,9 @@ export function applyWords(s: Step, repository: string): string {
     case 'sync_runners':
       return `Adjusting the pool runners for ${repository}, about 25 s`;
     case 'check_runs_on':
-      return `Reading the settings of ${repository} back, about 3 s`;
+      return s.text.startsWith('Open a pull request')
+        ? `Opening the pull request of ${repository}, about 3 s`
+        : `Reading the settings of ${repository} back, about 3 s`;
     default:
       return `${stepLine(s)} for ${repository}`;
   }
