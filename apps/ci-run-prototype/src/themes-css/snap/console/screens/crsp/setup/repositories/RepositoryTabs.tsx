@@ -6,6 +6,7 @@
 //   Setup steps: turn on the pool, check what the jobs need, switch the workflows: a done step is one line (LOOK411, D758).
 //   Jobs:        what the jobs need (the needs table) and the job sizes, read only.
 //   Image:       what the image holds, one row per layer, read only (D765).     Policy: every setting with its default.
+//   Issues:      LOOK455 (D694, owner 17 Dec): the last tab, as on every resource page; its label has the count (`issuesLabel`).
 import {
   Cluster,
   ExternalButton,
@@ -26,7 +27,6 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import { unwrap, useClient } from '../../../../api/api';
 import { useLoad } from '../../../../api/hooks';
 import { ElementProblems, onRepository } from '../../../doctor/ElementProblems';
-import { problemAnchor } from '../../../doctor/problems';
 import { modelGet } from '../../../runnermodel/api';
 import { CiChecksPane } from '../../../insights/RepositoryPanes';
 import { ImageTab, useImageLayerCount } from '../../../repositories/ImageTab';
@@ -36,6 +36,7 @@ import { PolicyTab, changedFromDefault } from '../../../repositories/PolicyTab';
 import type { RepositoryParts } from '../../../repositories/Repositories';
 import { RunsOnPrPane } from '../../../repositories/RunsOnPr';
 import { repoRunsPath } from '../../common/links';
+import { issuesLabel } from '../../common/pageTabs';
 import { useRepoIssues } from './repoIssues';
 import { REPO_TABS, REPO_TAB_WORDS as T, REPO_WORDS as W, repoTabPath, type RepoTab } from './repoWords';
 import {
@@ -129,7 +130,11 @@ export function RepositoryTabs({ p }: { p: RepositoryParts }) {
       {p.header}
       <Tabs
         label={T.label}
-        tabs={REPO_TABS.map((t) => ({ id: t, label: T[t] }))}
+        tabs={REPO_TABS.map((t) =>
+          t === 'issues'
+            ? { id: t, label: issuesLabel(read.issues.length), tone: read.issues.length > 0 ? ('problem' as const) : undefined }
+            : { id: t, label: T[t] },
+        )}
         current={tab}
         onChange={(next) =>
           setQuery(
@@ -147,6 +152,14 @@ export function RepositoryTabs({ p }: { p: RepositoryParts }) {
       {tab === 'steps' ? <SetupSteps p={p} read={read} refresh={refresh} /> : null}
       {tab === 'jobs' ? <JobsTab p={p} /> : null}
       {tab === 'image' ? <ImageTab repositoryId={p.r.id} /> : null}
+      {tab === 'issues' ? (
+        <ElementProblems
+          match={onRepository(p.r.full_name)}
+          repo={p.r.full_name}
+          title="Repository issues"
+          emptyText="This repository has no issue."
+        />
+      ) : null}
       {tab === 'policy' ? (
         <Stack>
           <PolicyTab r={p.r} f={p.form} />
@@ -170,7 +183,7 @@ function Overview({ p, read }: { p: RepositoryParts; read: RepoRead }) {
   const changed = changedFromDefault(p.form);
   const action: ReactNode =
     o.issues.length > 0 ? (
-      <LinkButton to={`#${problemAnchor(o.issues[0]!.id)}`}>{W.issueFix}</LinkButton>
+      <LinkButton to={repoTabPath(r.full_name, 'issues')}>{W.issueFix}</LinkButton>
     ) : next ? (
       next.id === 'pool' ? (
         p.turnOn(nextLabel(next))
@@ -189,7 +202,6 @@ function Overview({ p, read }: { p: RepositoryParts; read: RepoRead }) {
   return (
     <Stack>
       {p.polling}
-      <ElementProblems match={onRepository(r.full_name)} repo={r.full_name} />
       <Pane title={W.nowTitle}>
         <Stack>
           <Message tone={TONE[o.kind]} action={action}>
@@ -325,9 +337,6 @@ function SetupSteps({ p, read, refresh }: { p: RepositoryParts; read: RepoRead; 
   return (
     <Stack>
       {allDone ? <Text>{W.allSet}</Text> : null}
-      {read.issues.length > 0 ? (
-        <ElementProblems match={onRepository(r.full_name)} repo={r.full_name} />
-      ) : null}
       {steps.map((s, i) => {
         const st = STEP_STATUS[s.state];
         if (s.state === 'done')

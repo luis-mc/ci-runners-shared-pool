@@ -1,6 +1,6 @@
 // LOOK397 (owner D726): the words of the repository page in tabs (Overview, Setup steps, Jobs, Image, Policy). Every word here is in
 // `docs/design-system/next-version/content.md` ("Repository page words, LOOK397"); a new word is added to both.
-export const REPO_TABS = ['overview', 'steps', 'jobs', 'image', 'policy'] as const;
+export const REPO_TABS = ['overview', 'steps', 'jobs', 'image', 'policy', 'issues'] as const;
 export type RepoTab = (typeof REPO_TABS)[number];
 
 export const REPO_TAB_WORDS = {
@@ -10,6 +10,7 @@ export const REPO_TAB_WORDS = {
   jobs: 'Jobs',
   image: 'Image',
   policy: 'Policy',
+  issues: 'Issues',
 } as const;
 
 export const REPO_WORDS = {

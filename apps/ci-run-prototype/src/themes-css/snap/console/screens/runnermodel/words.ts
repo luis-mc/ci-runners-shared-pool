@@ -471,8 +471,9 @@ export const MACHINE_TAB_WORDS = {
   overview: 'Overview',
   runners: 'Runners',
   events: 'Events',
-  /** LOOK413 (D771): Issues moved to Doctor; the Overview has one link. */
-  issueLink: (n: number) => (n === 1 ? '1 issue · Open in Doctor' : `${n} issues · Open in Doctor`),
+  /** LOOK455 (D694): Issues is the last tab of the machine page; its label is `issuesLabel` and the line of the Overview is gone. */
+  issues: 'Issues',
+  issuesEmpty: (name: string) => `${name} has no setup issue.`,
   eventsTitle: 'Events on this machine',
   eventsEmpty:
     'Nothing has been recorded for this machine yet. It is new: its first events show here.',
