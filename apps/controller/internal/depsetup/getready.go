@@ -197,12 +197,12 @@ func (s *Service) look(ctx context.Context, r *setupRec) {
 		return
 	}
 	for _, it := range chk.Items {
-		if it.State != ItemReady {
+		if it.State != StateOK {
 			r.items = append(r.items, it)
 		}
 	}
 	for _, c := range chk.Choices {
-		if r.choiceID == "" || c.Recommended {
+		if chk.ChoiceBlock(c.ID) == "" && (r.choiceID == "" || c.Recommended) {
 			r.choiceID = c.ID
 		}
 	}

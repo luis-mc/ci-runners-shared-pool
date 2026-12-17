@@ -136,7 +136,7 @@ func (s *Service) JoinOverSSH(ctx context.Context, actor string, in SSHJoinInput
 	}
 	_ = s.o.Repo.Audit(ctx, actor, "join_code.ssh", created.JoinCode.ID, in.User+"@"+in.Host)
 	s.trackCode(created.JoinCode.ID, "ssh") // the join goes on in the background (LOOK431, D807)
-	created.Code = "" // the code stays on the machine; the caller needs only its record
+	created.Code = ""                       // the code stays on the machine; the caller needs only its record
 	return created, nil
 }
 

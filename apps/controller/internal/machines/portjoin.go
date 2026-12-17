@@ -255,11 +255,13 @@ func (s *Service) checkProbes(machineID string) ([]vmcheck.Probe, vmcheck.CheckJ
 			if err != nil {
 				return false, "", err
 			}
-			if len(m.Backends) > 0 {
-				names := make([]string, 0, len(m.Backends))
-				for _, b := range m.Backends {
+			var names []string
+			for _, b := range m.Backends {
+				if b.Usable {
 					names = append(names, b.Name)
 				}
+			}
+			if len(names) > 0 {
 				return true, strings.Join(names, ", "), nil
 			}
 			return s.Engine(machineID).Usable, "", nil

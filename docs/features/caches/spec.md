@@ -9,7 +9,7 @@ owner: owner
 type: reference
 code: ["apps/controller/internal/cache/**", "apps/controller/internal/mirror/**", "apps/controller/internal/lancache/**", "apps/controller/internal/tools/**", "apps/controller/internal/runnercache/**", "apps/controller/internal/caches/**", "apps/controller/internal/vmcheck/**", "apps/controller/internal/dockercompact/**"]
 design_system: [UX-4, UX-6, UX-9, UX-11, UX-13, UX-17, UX-18, UX-19, UX-25, UX-26, UX-28, UX-29, UX-34, UX-38, UX-41, UX-58, UX-62]
-last_verified: 2026-12-15
+last_verified: 2026-12-17
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -598,7 +598,7 @@ Built (milestone 1):
 
 - apps/controller/internal/runnercache/ (quota, scan and oldest-first eviction, disk guard, the runner's cache environment, the real disk read per OS)
 - apps/controller/internal/runnercache/ also holds the Rust cap (`rustcap.go`), the pool-wide budget (`budget.go`) and the size alert (`alert.go`); apps/controller/internal/agent/cachebudget.go runs them on a timer
-- apps/controller/internal/vmcheck/ (port of `vm_check.py` logic and `vm-images.json` data); `cache.go` (shared cache, base disk, leases, prune), `memory.go` (memory warning), `lock_unix.go` and `lock_other.go` (the lock)
+- apps/controller/internal/vmcheck/ (port of `vm_check.py` logic and `vm-images.json` data); `cache.go` (shared cache, base disk, leases, prune), `memory.go` (memory warning), `lock_unix.go` and `lock_other.go` (the lock); `machinecheck.go` (the Check of a joined machine: steps polled in a background goroutine, retry under the same id; machines R5.103a, LOOK431)
 - apps/controller/internal/mirror/ (CRSP272: git mirror, warmth, wipe, settings, rows), apps/controller/internal/lancache/stats.go (receiver counters and scoped wipe), apps/controller/internal/caches/mirrors.go (rows and wipe in the caches list), apps/controller/cmd/crsp/mirror_wiring.go
 - apps/controller/internal/lancache/pkgproxy.go, npm.go, pypi.go, runnerenv.go (CRSP272: the npm and PyPI proxy, its token, the runner environment and the hub probe), apps/controller/internal/mirror/budget.go and hub.go (the one budget and the hub numbers), apps/controller/internal/api/handlers_caches_hub.go, apps/controller/internal/agent/pkgproxy.go, apps/controller-console/src/screens/images/CacheHub.tsx
 - apps/controller/internal/caches/toolcache/ (CRSP255: the shared per-machine tool cache: store with atomic install, cap and eviction, platforms behind interfaces, the `Checker` for the doctor) and apps/controller/internal/backend/container/toolcache.go (the mount)
