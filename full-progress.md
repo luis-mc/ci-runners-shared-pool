@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 17 Dec 2026, 05:15 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 17 Dec 2026, 05:23 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -19,7 +19,7 @@ gantt
   axisFormat %H:%M
   section RELEASE-174
   R174 agents :done, r174p0, 2026-12-17T04:05, 2026-12-17T04:46
-  R174 fix :r174p1, 2026-12-17T05:17, 2026-12-17T05:55
+  R174 fix :active, r174p1, 2026-12-17T05:17, 2026-12-17T05:55
   R174 ci :r174p2, 2026-12-17T05:55, 2026-12-17T06:35
   R174 merge :r174p3, 2026-12-17T06:35, 2026-12-17T06:40
   R174 install :r174p4, 2026-12-17T06:40, 2026-12-17T06:55
@@ -45,14 +45,14 @@ gantt
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Agents</sub> | <sub>04:05</sub> | <sub>04:46</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Fix</sub> | <sub>05:17</sub> | <sub>05:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>05:17</sub> | <sub>05:55</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>05:55</sub> | <sub>06:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>06:35</sub> | <sub>06:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Install</sub> | <sub>06:40</sub> | <sub>06:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`OPS131`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Release e2e flake fixes: settled scroll, one ready signal</sub> | <sub>17 Dec</sub> | <sub>CI 2 workflows: 2 passed · CI stale: as of 03:23 UTC, 1 h old</sub> |
+| <sub>`OPS131`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Release e2e flake fixes: settled scroll, one ready signal</sub> | <sub>17 Dec</sub> | <sub>CI 2 workflows: 2 passed · CI stale: as of 03:23 UTC, 2 h old</sub> |
 
 </details>
 
