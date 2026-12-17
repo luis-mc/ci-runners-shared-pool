@@ -84,7 +84,7 @@ import {
   type JoinMethod,
   type JoinTableRow,
 } from './JoinSteps';
-import { park, parkedAct, useMachineJoins, useParked, type JoinNeed } from './joinTracker';
+import { copyText, park, parkedAct, useMachineJoins, useParked, type JoinNeed } from './joinTracker';
 import { TIMING } from '../../timing';
 import {
   awsDelete,
@@ -1912,7 +1912,10 @@ export function AddMachineWizard({ onDone }: Props) {
   // state; a machine that needs the person has its own button. "Add another machine" hands the machine on this page to the tracker.
   const activeInfo = (): { detail: string; need?: JoinNeed; onAct?: () => void } | undefined => {
     if (!embedded || target !== 'other' || step < 3 || step > 6 || phase === 'stopped' || phase === 'failed') return undefined;
-    if (step === 3) return { detail: link && link.state !== 'joined' ? JW.rowOpenLink(nameOf, link.url) : JW.rowJoining(nameOf) };
+    if (step === 3)
+      return link && link.state !== 'joined'
+        ? { detail: JW.rowOpenLink(nameOf, link.url), need: 'copy_link', onAct: () => void copyText(link.url) }
+        : { detail: JW.rowJoining(nameOf) };
     if (step === 5 && setup) {
       if (setup.phase === 'failed') {
         const f = setup.items.find((i) => i.failure)?.failure;
@@ -1970,7 +1973,16 @@ export function AddMachineWizard({ onDone }: Props) {
     parkActive();
     startAgain();
   };
-  const showAnother = embedded && step >= 3 && !(step === 4 && machine);
+  // LOOK425 (R4-4, D807): once a machine is handed to the table (its join goes on, or it is done), the wizard folds into the table: the step
+  // shows the table and "Add another machine", so one wizard is open at a time. A stopped or failed join keeps the wizard for its own buttons.
+  const folded =
+    embedded &&
+    target === 'other' &&
+    tableRows.length > 0 &&
+    phase !== 'stopped' &&
+    phase !== 'failed' &&
+    (step === 3 || step === 5 || step === 6 || (step === 4 && Boolean(machine)));
+  const showAnother = embedded && step >= 3 && (folded || !(step === 4 && machine));
   const wizard = (
     <Wizard
       name="Add a machine"
@@ -2208,7 +2220,7 @@ export function AddMachineWizard({ onDone }: Props) {
           ) : null}
         </Stack>
       ) : null}
-      {wizard}
+      {folded ? null : wizard}
     </Stack>
   );
 }

@@ -769,11 +769,8 @@ function Checklist({
           ) : o.id === 'machine' ? (
             <Stack>
               <Text tone="muted">{FR.machinesLead}</Text>
+              {/* LOOK425 (R4-4): no "That is all my computers": Turn on is open from the first Ready machine and closes this step. */}
               <AddMachineWizard onDone={reload} />
-              {/* LOOK420 (N1, D804): the step stays open after each machine; this button is the only way to close it. */}
-              <Button onPress={() => void machinesDone(client).then(reload)}>
-                {FR.machinesDone}
-              </Button>
             </Stack>
           ) : (
             <TurnOnPoolWizard
@@ -864,7 +861,7 @@ export function RestoreFromBackup() {
 }
 
 /**
- * The first-machine step once the person said "That is all my computers" (LOOK420, N1, D804): it names the machines in the pool.
+ * The first-machine step once Turn on is done (LOOK420, N1, D804): it names the machines in the pool.
  * The controller runs its own agent, so on a fresh install this PC is the first of them (machines R5.1). Later machines are added in
  * Setup > Machines.
  */
@@ -879,10 +876,16 @@ export function FirstMachineDone({ state }: { state?: SetupState }) {
       ? result.data.items.find((m) => m.is_controller || m.name.endsWith('(this PC)'))
       : undefined;
   const host = own ? (own.facts?.host_name ?? own.name) : undefined;
+  // LOOK425 (R4-3): the done line names only the machines that are Ready; a machine still joining or needing the person is counted below it.
+  const readyNames = new Set((joins ?? []).filter((m) => m.state === 'ready').map((m) => m.name));
   const others =
     result.state === 'ready'
-      ? result.data.items.filter((m) => m.id !== own?.id).map((m) => m.name)
+      ? result.data.items
+          .filter((m) => m.id !== own?.id && (!joins || readyNames.has(m.name)))
+          .map((m) => m.name)
       : [];
+  const notReady = (joins ?? []).filter((m) => m.state !== 'ready');
+  const needYou = notReady.filter((m) => m.state === 'needs_you').length;
   // DEP13: every online machine of the pool that cannot run Linux containers gets the door; an offline one gets none (DEP12).
   const noEngine =
     result.state === 'ready'
@@ -892,9 +895,14 @@ export function FirstMachineDone({ state }: { state?: SetupState }) {
       : [];
   return (
     <Stack>
-      <Message tone="done">
-        {host ? FR.machinesIn(host, others) : DONE_LINE.machine}
-      </Message>
+      {notReady.length > 0 ? (
+        <Message tone="needs-you">{FR.machinesPending(needYou, notReady.length - needYou)}</Message>
+      ) : null}
+      {notReady.length > 0 ? (
+        <Text>{host ? FR.machinesIn(host, others) : DONE_LINE.machine}</Text>
+      ) : (
+        <Message tone="done">{host ? FR.machinesIn(host, others) : DONE_LINE.machine}</Message>
+      )}
       {noEngine.map((m) => (
         <ReadyDoor
           key={m.id}
@@ -925,11 +933,6 @@ export function FirstMachineDone({ state }: { state?: SetupState }) {
     </Stack>
   );
 }
-
-/** "That is all my computers" (LOOK416): the first-run step Add machines is done with this PC alone. Not in the contract yet. */
-const machinesDone = async (client: ReturnType<typeof useClient>): Promise<void> => {
-  await (client as unknown as { POST: (p: string) => Promise<unknown> }).POST('/api/v1/setup/machines-done');
-};
 
 /** The first-run parameters of /setup: the setup link's code, GitHub's way back (step, app, error) and the wizard link. */
 const FIRST_RUN_PARAMS = ['code', 'step', 'app', 'app_url', 'error', 'wizard'] as const;

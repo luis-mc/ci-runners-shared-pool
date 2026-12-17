@@ -3823,3 +3823,10 @@ The tab lists the runners of the machine and nothing else. Windows and macOS: "c
 - A KVM job is never placed on a machine without KVM: with no Ready KVM machine its row keeps "starts when <machine> is ready", or "Stays on GitHub (needs KVM ...)" when no machine has it.
 - Machines list, "Jobs it runs": "macOS: 2 fresh Tart VMs" (a Mac), "Windows: spare, takes jobs when the others are busy" (a Windows machine with no runner yet).
 - Machines list, "CI budget" of a guest on a shared host: "2 of 4 CPUs, 7 of 8 GB; shares pve's 4 cores with win-vm".
+
+
+### LOOK425 words (first run and Add a machine, round 4 polish A)
+
+- Add machines, a machine's row while its link waits: "Open <link> on <machine> now. Its setup takes about 5 minutes and goes on by itself. You can add the others and turn on repositories meanwhile." Its Next step button: "Copy link".
+- First run, step 2 after Turn on while machines are not Ready: "2 machines need you." / "1 machine needs you." / "1 machine is still joining." (both parts together when both apply), then the line "In the pool: ..." naming only the Ready machines. When every machine is Ready the step reads the done line, "In the pool: ...".
+- "That is all my computers" is gone: Turn on repositories opens from the first Ready machine and closes the step. Once a machine is handed to the table, Add a machine folds into the table: the step shows the table and "Add another machine".

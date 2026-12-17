@@ -11,10 +11,11 @@ const HOME = BASE + '/?layout=terminal&scheme=tokyo-night&crt=off&scan=reset&hos
 const W = (p, n = 800) => p.waitForTimeout(n);
 const main = async (p) => (await p.evaluate(() => document.querySelector('main').innerText)).replace(/\s+/g, ' ');
 const noOverflow = (p) => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
-const open = async (width) => {
+// LOOK425 (R4-6, D810): a Proxmox guest picked from its scan row passes its first check (the row showed the setting); `?check=fail` keeps the failing path.
+const open = async (width, more = '') => {
   const p = await b.newPage({ viewport: { width: 1300, height: 1100 } });
   p.on('pageerror', (e) => { fails++; console.log('ERR', e.message); });
-  await p.goto(HOME, { waitUntil: 'networkidle' }); await W(p, 1000);
+  await p.goto(HOME + more, { waitUntil: 'networkidle' }); await W(p, 1000);
   await p.getByRole('link', { name: /^Setup/ }).first().click(); await W(p, 800);
   await p.getByRole('tab', { name: 'Machines', exact: true }).first().click(); await W(p, 900);
   await p.getByText(/Add a machine/).first().click(); await W(p, 1200);
@@ -26,6 +27,18 @@ const open = async (width) => {
 const allow = async (p) => { const a = p.getByRole('button', { name: 'Allow scanning' }); if (await a.count()) await p.click(a, 'Allow scanning'); };
 const rowOf = (p, name) => p.getByRole('row', { name: new RegExp(name) });
 const waitRow = async (p, name) => { await rowOf(p, name).first().waitFor({ timeout: 20000 }); await W(p, 300); };
+// With `?check=fail` the first real job fails once as well: press Check again once more, then wait for the pass.
+const passCheck = async (p, ms) => {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    const t = await main(p);
+    if (/passed its check/.test(t)) return;
+    const b = p.getByRole('button', { name: 'Check again' });
+    if (/The check did not pass/.test(t) && await b.count()) await p.click(b.first(), 'Check again (the job)');
+    await W(p, 800);
+  }
+  throw new Error('no pass');
+};
 const waitText = async (p, re, ms = 40000) => {
   try { await p.getByText(re).first().waitFor({ timeout: ms }); }
   catch (e) { console.log('WAIT FAILED', String(re), (await main(p)).slice(0, 900)); throw e; }
@@ -133,9 +146,9 @@ for (const width of [1300, 393]) {
     await p.close();
   }
 
-  // ---- 2. SSH Linux, a Proxmox container
+  // ---- 2. SSH Linux, a Proxmox container (`?check=fail`: the setting is missing, Check again)
   {
-    const p = await open(width);
+    const p = await open(width, '&check=fail');
     await allow(p);
     await waitRow(p, 'docker-lxc');
     await p.click(rowOf(p, 'docker-lxc').getByRole('button', { name: /^Pick/ }), 'Pick docker-lxc');
@@ -147,7 +160,7 @@ for (const width of [1300, 393]) {
     ok(await noOverflow(p), `lxc get ready: no overflow at ${width}`);
     await p.screenshot({ path: `look417-lxc-ready-${width}.png`, fullPage: true });
     await p.click(p.getByRole('button', { name: 'Check again' }).first(), 'Check again');
-    await waitText(p, /passed its check/, 90000); await W(p, 600);
+    await passCheck(p, 90000); await W(p, 600);
     t = await main(p);
     ok(/docker-lxc joined the pool and passed its check/.test(t), 'LXC: Done after Check again');
     ok(/Runs Linux jobs in fresh containers/.test(t) && !/measured/i.test(t), 'LXC: Done facts');
@@ -164,13 +177,13 @@ for (const width of [1300, 393]) {
     ok(await noOverflow(p), `lxc done: no overflow at ${width}`);
     await p.screenshot({ path: `look417-lxc-done-${width}.png`, fullPage: true });
     console.log(`CLICKS LXC (${width}): ${p.clicks}`);
-    ok(p.clicks <= 5, `SSH Linux (Proxmox LXC): ${p.clicks} clicks (Allow scanning once, Pick, Connect and install, Check again)`);
+    ok(p.clicks <= 5, `SSH Linux (Proxmox LXC, check=fail): ${p.clicks} clicks (Allow scanning once, Pick, Connect and install, Check again)`);
     await p.close();
   }
 
-  // ---- 3. Windows VM joined by a link
+  // ---- 3. Windows VM joined by a link (`?check=fail`: the setting is missing, Check again)
   {
-    const p = await open(width);
+    const p = await open(width, '&check=fail');
     await allow(p);
     await waitRow(p, 'win-vm');
     await p.click(rowOf(p, 'win-vm').getByRole('button', { name: /^Pick/ }), 'Pick win-vm');
@@ -186,7 +199,7 @@ for (const width of [1300, 393]) {
     await p.click(p.getByRole('button', { name: 'Check again' }).first(), 'Check again');
     await waitText(p, /must restart/, 90000); await W(p, 500);
     await p.click(p.getByRole('button', { name: 'Restart now' }).first(), 'Restart now');
-    await waitText(p, /passed its check/, 120000); await W(p, 600);
+    await passCheck(p, 120000); await W(p, 600);
     t = await main(p);
     ok(/win-vm joined the pool and passed its check/.test(t), 'VM: Done after the restart with no further click');
     ok(/Runs Windows jobs; Linux jobs in fresh containers \(WSL 2\)/.test(t) && !/measured/i.test(t), 'VM: Done facts');
@@ -197,6 +210,34 @@ for (const width of [1300, 393]) {
     console.log(`CLICKS VM (${width}): ${p.clicks}`);
     ok(p.clicks <= 6, `Windows VM by link: ${p.clicks} clicks (Allow scanning once, Pick, Make the link, Check again, Restart now)`);
     await p.close();
+  }
+
+  // ---- 2b. R4-6 (D810): the same two guests, plain: the scan row showed the setting, so the first check passes (no Check again)
+  {
+    const p = await open(width);
+    await allow(p);
+    await waitRow(p, 'docker-lxc');
+    ok(/Nesting and keyctl/.test(await rowOf(p, 'docker-lxc').first().innerText()), 'R4-6: the docker-lxc row shows its Proxmox line before Pick');
+    await p.click(rowOf(p, 'docker-lxc').getByRole('button', { name: /^Pick/ }), 'Pick docker-lxc');
+    await p.getByLabel(/^Password of/).fill('secret');
+    await p.click(p.getByRole('button', { name: 'Connect and install' }), 'Connect and install');
+    await waitText(p, /passed its check/, 90000); await W(p, 400);
+    const t = await main(p);
+    ok(/docker-lxc joined the pool and passed its check/.test(t) && !/Turn on Nesting and keyctl/.test(t) && await p.getByRole('button', { name: 'Check again' }).count() === 0, 'R4-6: docker-lxc passes its first check, no Check again');
+    ok(p.clicks <= 3, `R4-6: LXC plain: ${p.clicks} clicks (Allow scanning once, Pick, Connect and install; was 4 with Check again)`);
+    await p.close();
+    const q = await open(width);
+    await allow(q);
+    await waitRow(q, 'win-vm');
+    await q.click(rowOf(q, 'win-vm').getByRole('button', { name: /^Pick/ }), 'Pick win-vm');
+    await q.click(q.getByRole('button', { name: 'Make the link' }), 'Make the link');
+    await waitText(q, /must restart/, 90000); await W(q, 400);
+    const tv = await main(q);
+    ok(!/processor type to host/.test(tv) && await q.getByRole('button', { name: 'Check again' }).count() === 0, 'R4-6: win-vm does not stop at the processor type: the first check passes');
+    await q.click(q.getByRole('button', { name: 'Restart now' }).first(), 'Restart now');
+    await waitText(q, /passed its check/, 120000);
+    ok(q.clicks <= 5, `R4-6: VM plain: ${q.clicks} clicks (Allow scanning once, Pick, Make the link, Restart now; was 6 with Check again)`);
+    await q.close();
   }
 
   // ---- 4. SSH Mac

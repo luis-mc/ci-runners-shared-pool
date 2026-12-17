@@ -12,6 +12,9 @@ const ok = (c, m) => { if (!c) fails++; console.log(c ? 'PASS' : 'FAIL', m); };
 const BASE = 'http://127.0.0.1:5291';
 const HOME = BASE + '/?scheme=tokyo-night&crt=off';
 const FIRST = BASE + '/?preset=firstrun&scheme=tokyo-night&crt=off';
+// LOOK425 (R4-6, D810): a Proxmox guest passes its first check when its scan row showed the setting. 1300 px walks `?check=fail` (the guests
+// need the person: R3-1, R4-3, R4-7); 393 px walks the plain way, where every machine reaches Ready by itself.
+const FIRST_FAIL = FIRST + '&check=fail';
 const W = (p, n = 900) => p.waitForTimeout(n);
 const open = async (url, width) => {
   const p = await b.newPage({ viewport: { width, height: width > 500 ? 1100 : 900 } });
@@ -53,7 +56,8 @@ const settle = async (p, names, limit = 90) => {
 
 for (const width of [1300, 393]) {
   console.log('--- first run at', width);
-  const p = await open(FIRST, width);
+  const FAILMODE = width === 1300;
+  const p = await open(FAILMODE ? FIRST_FAIL : FIRST, width);
   clicks = 0;
   const t0 = Date.now();
   ok(/\/setup/.test(p.url()), 'F1: the First run moment opens on the checklist: ' + p.url().split('5291').pop().split('?')[0]);
@@ -84,7 +88,7 @@ for (const width of [1300, 393]) {
   ok(await p.getByRole('button', { name: 'Go on', exact: true }).count() === 0 && !/Sign in with GitHub/.test(t), 'F1: no second sign-in trip: the session is signed in');
   ok(/This PC, Mini-PC \(this PC\), is in the pool/.test(t), 'F2: after Connect GitHub this PC is in the pool: ' + (t.match(/This PC, [^.]*\./) ?? [''])[0]);
   ok(/Step 2 of 3/.test(t), 'F1/N11: the journey is at step 2 of 3, Add machines (was: Step 3 of 4)');
-  ok(/That is all my computers/.test(t), 'F1: Add machines can be finished with this PC alone');
+  ok(!/That is all my computers/.test(t), 'R4-4 (was F1): no "That is all my computers"; Turn on, open from This PC, closes the step');
   await p.screenshot({ path: `look416-added-${width}.png`, fullPage: true });
   // R3-3: the Find list names each Proxmox guest's setting before Pick, and one line says to set them in one visit
   await waitFor(p, /docker-lxc/, 12, 1500);
@@ -101,6 +105,9 @@ for (const width of [1300, 393]) {
   await waitFor(p, /docker-lxc\s+\S?\s*(Joining|Needs you)/, 6, 700);
   t = await main(p);
   ok(/docker-lxc\s+\S?\s*(Joining|Needs you)/.test(t), 'R3-1: docker-lxc is a row of the table, joining in the background: ' + (t.match(/docker-lxc\s+\S?\s*\w+( you)?/) ?? [''])[0]);
+  // R4-4 (D807): once docker-lxc is handed to the table the Add a machine wizard is folded: one wizard open (Turn on), no steps row or Stop of Add a machine
+  const wizards = (q) => q.locator('.ds-wizard').count();
+  ok(await wizards(p) === 1 && await p.getByRole('button', { name: 'Stop', exact: true }).count() === 0, 'R4-4: after the hand-off one wizard is open (Turn on) and Add a machine is folded into its table: ' + await wizards(p));
   const again = p.getByRole('button', { name: 'Add another machine' });
   ok(await again.count() >= 1, 'R3-1: "Add another machine" is there while docker-lxc joins (was: only on a Done)');
   ok(!/min left/.test(t), 'R3-1: no "about N min left" while joining (was: "about 16 min left")');
@@ -109,7 +116,12 @@ for (const width of [1300, 393]) {
   await addBg(p, 'win-vm', 'link');
   await waitFor(p, /win-vm\s+\S?\s*Joining/, 6, 700);
   t = await main(p);
-  ok(/win-vm\s+\S?\s*Joining/.test(t) && /Open https?:\/\/\S+\/add\/\S+ on win-vm/.test(t), 'R3-1: win-vm is Joining with its link in its row');
+  ok(/win-vm\s+\S?\s*Joining/.test(t) && /Open https?:\/\/\S+\/add\/\S+ on win-vm now\. Its setup takes about 5 minutes and goes on by itself\. You can add the others and turn on repositories meanwhile/.test(t), 'R3-1/R4-1: win-vm is Joining; its row says to open the link now, that the setup takes about 5 minutes and goes on by itself');
+  await p.evaluate(() => { window.__copied = []; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (x) => { window.__copied.push(x); } } }); });
+  ok(await rowButton(p, 'win-vm', 'Copy link').count() === 1, 'R4-1/R4-7: win-vm\'s Next step is "Copy link"');
+  await click(p, rowButton(p, 'win-vm', 'Copy link'), 400);
+  const copied = await p.evaluate(() => window.__copied);
+  ok(copied.length === 1 && /^https?:\/\/\S+\/add\/\S+$/.test(copied[0]), 'R4-7: Copy link puts the link on the clipboard: ' + copied.join(','));
   ok(/Select all/.test(t) && /docker-lxc/.test(t), 'D807: Turn on is open while win-vm is still joining (This PC is Ready)');
   await click(p, p.getByRole('button', { name: 'Add another machine' }).first(), 1500);
   await waitFor(p, /Mac mini \(new\)/, 12, 1500);
@@ -117,14 +129,19 @@ for (const width of [1300, 393]) {
   console.log('  three machines handed to the background in ' + Math.round((Date.now() - tj) / 1000) + ' s and ' + clicks + ' clicks');
   await p.screenshot({ path: `look416-two-added-${width}.png`, fullPage: true });
   // each row has its own next action when it needs the person
-  await waitFor(p, /docker-lxc\s+\S?\s*Needs you/, 30, 1500);
-  t = await main(p);
-  ok(await rowButton(p, 'docker-lxc', 'Check again').count() === 1, 'R3-1: docker-lxc (Nesting and keyctl) has its own "Check again" in its row');
-  ok(/Nesting and keyctl/.test(t), 'R3-3: the row names the Proxmox setting');
-  ok(await settle(p, ['docker-lxc', 'win-vm', 'Mac mini (new)']), 'R3-1: every machine reaches Ready with only its row buttons pressed (Check again, Restart now)');
-  t = await main(p);
-  ok(!/Needs you/.test(t) && /Ready/.test(t), 'R3-1: no row needs you now');
-  ok(await p.getByRole('button', { name: 'That is all my computers', exact: true }).count() === 1, 'D807: "That is all my computers" is still there (it no longer gates Turn on)');
+  if (FAILMODE) {
+    await waitFor(p, /docker-lxc\s+\S?\s*Needs you/, 30, 1500);
+    t = await main(p);
+    ok(await rowButton(p, 'docker-lxc', 'Check again').count() === 1, 'R3-1: docker-lxc (Nesting and keyctl) has its own "Check again" in its row (`?check=fail`)');
+    ok(/Nesting and keyctl/.test(t), 'R3-3: the row names the Proxmox setting');
+  } else {
+    // R4-6 (D810): the plain path: docker-lxc's scan row showed the setting, so its first check passes with no Check again
+    await W(p, 6000);
+    t = await main(p);
+    ok(await rowButton(p, 'docker-lxc', 'Check again').count() === 0 && !/Nesting and keyctl/.test(t.split('Machines in the pool')[1] ?? ''), 'R4-6: docker-lxc passes its first check: no Check again, no Nesting line in its row');
+  }
+  // Turn on is pressed while the machines still join (R4-3, R4-4); the rows are settled after it.
+  ok(await p.getByRole('button', { name: 'That is all my computers', exact: true }).count() === 0 && await wizards(p) === 1, 'R4-4: no "That is all my computers"; one wizard open (Turn on)');
   ok(await noOverflow(p), `first run, machines table: no overflow at ${width}`);
   await p.screenshot({ path: `look416-machines-${width}.png`, fullPage: true });
   console.log('  first run so far: ' + clicks + ' clicks, ' + Math.round((Date.now() - t0) / 1000) + ' s of walking');
@@ -136,6 +153,15 @@ for (const width of [1300, 393]) {
   await p.screenshot({ path: `look416-turnon-${width}.png`, fullPage: true });
   await click(p, p.getByRole('button', { name: /^Select all/ }), 500);
   await click(p, p.getByRole('button', { name: 'Next', exact: true }), 1800);
+  {
+    // R4-4: the page height on Turn on's Review with the machines still joining (the Add a machine wizard is folded into the table)
+    const h = await p.evaluate(() => ({ h: document.documentElement.scrollHeight, vh: innerHeight }));
+    console.log(`  Review page height at ${width}: ${h.h} px = ${(h.h / h.vh).toFixed(1)} screens of ${h.vh} px; machine rows: ${await p.getByRole('row').filter({ hasText: /Needs you|Joining|Ready/ }).count()}`);
+    // The page is 4160 px (was 4825 at HEAD, R4.5): Add machines is now the table alone (about 740 px); Turn on's own Review is about 2500 px (builder B's PoolOnReview), so 3 screens needs B's words to shrink too.
+    const pane = await p.evaluate(() => { const h = [...document.querySelectorAll('main section h2, main section h3')].find((e) => e.textContent.trim() === 'Add machines'); return h?.closest('section')?.getBoundingClientRect().height ?? 0; });
+    console.log(`  Add machines pane at ${width}: ${Math.round(pane)} px`);
+    if (width === 393) ok(h.h < 4500 && pane < 800, `R4-4: Review at 393 px with the machines joining: page ${h.h} px (was 4825), Add machines pane ${Math.round(pane)} px (one wizard open)`);
+  }
   await click(p, p.getByRole('button', { name: /^Turn on \d+ repositor/ }), 1000);
   await p.getByRole('button', { name: 'Run a test job now' }).waitFor({ timeout: 120000 }).catch((e) => console.log('  WAITERR', String(e).slice(0, 200)));
   t = await main(p);
@@ -144,10 +170,28 @@ for (const width of [1300, 393]) {
   ok(/pull request/i.test(t), 'N2: the pull requests of Turn on are shown in the last step');
   ok(!/The pool is on for a repository\./.test(t), 'N2: no "a repository" for 5');
   ok(/Step 3 of 3/.test(t) && !/All 3 steps are done/.test(t), 'N2: the step is still open while its Done step is read');
+  // R4-4 (393 px): the Review page is under 3 screens with the machines still joining: measured at Review below
+  {
+    // R4-3: Add machines does not read done while a row needs the person; its done line names only the Ready machines
+    if (FAILMODE) ok(/\b\d machines? (needs|need) you\./.test(t), 'R4-3: step 2 reads "N machines need you" while rows need you: ' + (t.match(/\d machines? (needs|need) you\.[^.]*\./) ?? [''])[0]);
+    const line = (t.match(/need you\.\s*(.*?(?:is|are) in the pool\.|In the pool: [^.]*\.)/) ?? ['', ''])[1];
+    if (FAILMODE) ok(/Needs you/.test(t) && line !== '' && !/docker-lxc|win-vm/.test(line), 'R4-3: the done line names only Ready machines: ' + line);
+    // the table goes away once every row is Ready, so this settles by the words, not by a row
+    let settled = false;
+    for (let i = 0; i < 90 && !settled; i++) {
+      if (await p.getByRole('row').filter({ hasText: /Needs you|Joining/ }).count() === 0) { settled = true; break; }
+      for (const n of ['docker-lxc', 'win-vm', 'Mac mini (new)']) for (const l of ['Check again', 'Restart now', 'Try again']) { const bt = rowButton(p, n, l); if (await bt.count()) { await click(p, bt.first(), 500); break; } }
+      await W(p, 1500);
+    }
+    ok(settled, 'R3-1/R4-3: every machine reaches Ready with only its row buttons pressed (Check again, Restart now), after Turn on');
+    await W(p, 1500);
+    t = await main(p);
+    ok(!/Needs you/.test(t) && !/\d machines? (needs|need) you\./.test(t), 'R4-3: no "need you" once every row is Ready');
+  }
   ok(/In the pool: This PC, [^,]+, and/.test(t) && /docker-lxc/.test(t) && /win-vm/.test(t) && /Mac mini \(new\)/.test(t) && /Setup > Machines/.test(t), 'N1: after Turn on the Add machines step reads "In the pool: ..." with every machine added: ' + (t.match(/In the pool:[^.]*\./) ?? [''])[0]);
   ok(await p.getByRole('button', { name: 'Open the overview', exact: true }).count() === 1, 'N2: one "Open the overview" (not two)');
   await p.screenshot({ path: `look416-turnon-done-${width}.png`, fullPage: true });
-  await click(p, p.getByRole('button', { name: 'Run a test job now' }), 1500);
+  await click(p, p.getByRole('button', { name: 'Run a test job now' }).first(), 1500);
   await waitFor(p, /Passed/, 20, 2000);
   t = await main(p);
   ok(/Passed/.test(t), 'N2/F8: the test job passed, seen in the first run');

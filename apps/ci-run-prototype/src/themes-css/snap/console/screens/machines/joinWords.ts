@@ -155,7 +155,10 @@ export const JOIN_WORDS = {
   rowThisPc: 'In the pool',
   rowReady: (name: string) => `${name} is in the pool and passed its check.`,
   rowJoining: (name: string) => `${name} is joining the pool.`,
-  rowOpenLink: (name: string, url: string) => `Open ${url} on ${name}.`,
+  // LOOK425 (R4-1): while a link waits, the row says to open it now: the VM's own setup is the long part and goes on by itself.
+  rowOpenLink: (name: string, url: string) =>
+    `Open ${url} on ${name} now. Its setup takes about 5 minutes and goes on by itself. You can add the others and turn on repositories meanwhile.`,
+  copyLink: 'Copy link',
   rowSetupFailed: 'The setup stopped.',
   rowLinkExpired: (name: string) => `The link ran out before ${name} joined. Add it again.`,
   rowCodeExpired: (name: string) => `The join code ran out before ${name} joined. Add it again.`,

@@ -261,7 +261,7 @@ export interface JoinTableRow {
   onAct?: (() => void) | undefined;
 }
 
-const NEED_LABEL: Record<JoinNeed, string> = { check_again: W.checkAgain, restart_now: W.restartNow, try_again: W.tryAgain };
+const NEED_LABEL: Record<JoinNeed, string> = { check_again: W.checkAgain, restart_now: W.restartNow, try_again: W.tryAgain, copy_link: W.copyLink };
 
 /** The machines of the pool with their state while they join in the background (R3-1). Every row that needs the person has its button. */
 export function JoinTable({ rows }: { rows: JoinTableRow[] }) {

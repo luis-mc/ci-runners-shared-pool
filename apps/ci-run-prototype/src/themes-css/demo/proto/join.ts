@@ -9,7 +9,7 @@
 //   POST /api/v1/machine-setups, GET /:id, POST /:id/install|restart|later|skip   Get ready (Docker; on Windows WSL 2 and Docker
 //                                              and a restart; none on macOS)
 //   POST /api/v1/machine-checks, GET /:id, POST /:id/retry   Check: self-test then one real job, about 10 seconds
-// Review switch `?check=fail` makes the first real job of the tab fail (retry passes); `?check=reset` clears it.
+// Review switch `?check=fail` makes the first real job of the tab fail, and a Proxmox guest's first setting check (retry passes); `?check=reset` clears it.
 import type { Mock } from '../fixtures';
 import { failure } from '../fixtures';
 import type {
@@ -530,7 +530,9 @@ export function installJoin(mock: Mock): void {
         containers: c.body?.containers ?? true,
         docker: c.body?.install_docker ?? true,
         ...(SETUP_ASKED === 'fail' ? { failOnce: true } : {}),
-        ...(c.body?.proxmox ? { proxmox: c.body.proxmox, proxFail: true } : {}),
+        // LOOK425 (R4-6, D810): a guest can only be picked from its scan row, which shows its Proxmox line, so the persona has set the option
+        // before this check and it passes the first time. `?check=fail` keeps the failing path: Check again passes it.
+        ...(c.body?.proxmox ? { proxmox: c.body.proxmox, proxFail: failFirst() } : {}),
       };
       setups.set(rec.id, rec);
       noteMachine(rec.name, rec.os, 'link');
