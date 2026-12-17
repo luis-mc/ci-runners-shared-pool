@@ -11,7 +11,7 @@
 //   repository-plans (POST, apply, GET, stop)       Turn on with the Review's ticks as steps
 //   GET  /api/v1/jobs/{id}                          adds `wait_model` (Q13); review switch `?wait=no_system|no_label|
 //                                                   too_large|busy|offline|public_kept` forces it on any job
-import { addedDocker, addedInstalled, addedKept } from './added';
+import { THIS_PC, addedDocker, addedInstalled, addedKept } from './added';
 import { MACHINES, type MachineDef } from '../../../fleet';
 import { RUN_REPOS } from '../../../model';
 import type { Mock } from '../fixtures';
@@ -36,7 +36,7 @@ import { apiRepository } from './repos';
 import { joinCodeOf } from './core';
 import { addKept, publicOn, saveVar, savePolicy, savedPolicy, setPublicOn, turnOn, turnedOn } from './world';
 import { PERSONA_REPOS, RUNS_ON_LINES, SECRETS, personaOf } from './personaRepos';
-import { openSwitchPr, startTestJobs, switchPrOf, testJobsOf } from './firstJob';
+import { mergeSwitchPrs, openSwitchPr, startTestJobs, switchPrOf, testJobsOf } from './firstJob';
 import { sizeOfRunner } from './runnerState';
 import { limitOf, setLimits } from './runnerLimits';
 
@@ -60,8 +60,18 @@ export function budgetOf(m: MachineDef): { cpus: number; gb: number } {
     gb: Math.round((m.memoryGb * memoryBudgetOf(m)) / 100),
   };
 }
+/** A PC a person also works at: its CI budget is a share of it. Any other machine only runs CI jobs. */
+const isDesktop = (m: MachineDef) => m.id === 'gameroompc' || m.name === THIS_PC.name;
+/**
+ * LOOK422 (N3): whether one job of this size runs on the machine. A machine that only runs CI lends all it has to one job, so a 4 CPU
+ * container holds a Medium job; a desktop PC keeps to its CI budget.
+ */
 const fits = (m: MachineDef, size: SizeName) =>
-  SIZE[size].cpus <= budgetOf(m).cpus && SIZE[size].gb <= budgetOf(m).gb;
+  (SIZE[size].cpus <= budgetOf(m).cpus && SIZE[size].gb <= budgetOf(m).gb) ||
+  (!isDesktop(m) && SIZE[size].cpus <= m.cores && SIZE[size].gb <= m.memoryGb);
+/** The machine the plan picks for a size: a machine that only runs CI first, a desktop PC after it; the first of them that holds the size. */
+const placeOf = (list: readonly MachineDef[], size: SizeName): MachineDef | undefined =>
+  [...list].sort((a, b) => Number(isDesktop(a)) - Number(isDesktop(b))).find((m) => fits(m, size));
 /** The largest machine budget of a list, for the "too large" line (D649). */
 function largestOf(list: readonly MachineDef[]) {
   const best = [...list].sort((a, b) => budgetOf(b).cpus - budgetOf(a).cpus)[0];
@@ -269,25 +279,35 @@ function reviewOf(id: number) {
     }
     return keep;
   };
+  // LOOK422 (N3, D781): the plan places each system's jobs on the machines that are in the pool now. crsp sets up and sizes the
+  // runners itself, so there is nothing to answer; a job no machine can take keeps its runs-on line (D788: never sent to GitHub-hosted).
   if (needs.linux) {
-    const docker = pool.filter((m) =>
-      systemsOf(m).out.some((s) => s.os === 'linux' && s.how === 'container'),
-    );
-    const where = docker[0];
-    const fitting = where ? tooLarge('linux', needs.linux, docker) : needs.linux;
-    const jobs = sum(fitting);
-    if (jobs > 0)
-      items.unshift({
-        id: 'linux',
-        kind: 'linux',
-        jobs,
-        sizes: (Object.entries(fitting) as [SizeName, number][]).map(([size, n]) => ({
-          size,
-          jobs: n,
-        })),
-        ...(where ? { machine: { id: where.id, name: where.name } } : {}),
-        up_to: where?.slots ?? 0,
+    const hosts = pool.filter((m) => systemsOf(m).out.some((s) => s.os === 'linux' && s.how === 'container'));
+    if (hosts.length === 0)
+      items.push({ id: 'linux', kind: 'linux', jobs: sum(needs.linux), sizes: [], up_to: 0 });
+    else {
+      const by = new Map<string, Partial<Record<SizeName, number>>>();
+      for (const size of SIZE_ORDER) {
+        const jobs = needs.linux[size];
+        if (!jobs) continue;
+        const m = placeOf(hosts, size);
+        if (m) by.set(m.id, { ...(by.get(m.id) ?? {}), [size]: jobs });
+        else
+          items.push({ id: `linux_${size}`, kind: 'too_large', os: 'linux', size, jobs, ...(largestOf(hosts) ? { largest: largestOf(hosts) } : {}) });
+      }
+      const placed = [...by.entries()].map(([machineId, sizes]) => {
+        const m = hosts.find((x) => x.id === machineId)!;
+        return {
+          id: `linux:${m.id}`,
+          kind: 'linux',
+          jobs: sum(sizes),
+          sizes: (Object.entries(sizes) as [SizeName, number][]).map(([size, n]) => ({ size, jobs: n })),
+          machine: { id: m.id, name: m.name },
+          up_to: m.slots,
+        };
       });
+      items.unshift(...placed);
+    }
   }
   for (const os of ['windows', 'macos'] as const) {
     const need = needs[os];
@@ -296,45 +316,20 @@ function reviewOf(id: number) {
     if (visibility === 'public') items.push({ id: os, kind: 'public_kept', jobs: sum(need), os });
     else if (fit.length === 0) items.push({ id: os, kind: 'no_machine', jobs: sum(need), os });
     else {
-      const jobs = sum(tooLarge(os, need, fit));
+      const keep = tooLarge(os, need, fit);
+      const jobs = sum(keep);
       if (jobs === 0) continue;
-      const ready = fit.find((m) => keptCount(m) > 0);
-      items.push(
-        ready
-          ? { id: os, kind: 'kept_ready', jobs, os, machine: ready.name }
-          : {
-              id: os,
-              kind: 'add_kept',
-              jobs,
-              os,
-              size: 'medium',
-              machines: fit.map((m) => ({ id: m.id, name: m.name })),
-            },
-      );
+      const largest = [...SIZE_ORDER].reverse().find((s) => keep[s]) ?? 'medium';
+      const host = placeOf(fit, largest) ?? fit[0]!;
+      items.push({ id: os, kind: 'kept_ready', jobs, os, machine: host.name, machine_id: host.id, new: keptCount(host) === 0 });
     }
   }
   if (needs.hosted)
     items.push({ id: 'hosted', kind: 'hosted_label', jobs: needs.hosted.jobs, label: needs.hosted.label });
   if (needs.cantTell)
     items.push({ id: 'cant_tell', kind: 'cant_tell', jobs: needs.cantTell.jobs, what: needs.cantTell.what });
-  // LOOK370 (owner): every answer starts on the recommended one, shown and changeable on the Review (never silent):
-  // a persistent runner to add is ticked on the first machine that fits; jobs no machine can take stay on GitHub-hosted,
-  // where they run today.
-  if (!choices.has(id)) {
-    const ticked: Record<string, boolean> = {};
-    const machine: Record<string, string> = {};
-    for (const it of items) {
-      if (it.kind === 'add_kept') {
-        const list = it.machines as { id: string }[];
-        ticked[it.id] = list.length > 0;
-        machine[it.id] = list[0]?.id ?? '';
-      }
-      // D652: GitHub-hosted is preselected for jobs no machine can take (no machine of the system, or too large).
-      if (it.kind === 'no_machine' || it.kind === 'public_kept' || it.kind === 'too_large')
-        ticked[it.id] = true;
-    }
-    choices.set(id, { ticked, machine, hosted: {} });
-  }
+  // Nothing is left to answer (LOOK422, D781): the ticks stay for the contract's sake and are empty.
+  if (!choices.has(id)) choices.set(id, { ticked: {}, machine: {}, hosted: {} });
   // LOOK418 (D779, D799): the pull request that is part of Turn on, the secrets that stay in GitHub, and the plain facts of the repository.
   const lines = RUNS_ON_LINES[full] ?? 0;
   const secrets = SECRETS[full] ?? [];
@@ -506,7 +501,10 @@ function personaNeeds(id: number, persona: NonNullable<ReturnType<typeof persona
   const items = [...groups.entries()].map(([key, jobs]) => {
     const first = jobs[0]!;
     const kvm = (first.labels ?? []).includes('kvm');
-    const served = MACHINES.filter((m) => m.os === first.os && (!kvm || HAS_KVM.has(m.id))).map((m) => m.name);
+    // A job is served by the machines of its system that hold its size (LOOK422: the same rule as the plan).
+    const served = MACHINES.filter(
+      (m) => (m.os === first.os || (first.os === 'linux' && systemsOf(m).out.some((s) => s.os === 'linux' && s.how === 'container'))) && fits(m, first.size) && (!kvm || HAS_KVM.has(m.id)),
+    ).map((m) => m.name);
     const labels = ['self-hosted', first.os, first.os === 'macos' ? 'arm64' : 'x64', ...(first.labels ?? [])];
     return {
       id: key,
@@ -546,6 +544,15 @@ const plans = new Map<
 let planSeq = 0;
 const SYS = { linux: 'Linux', windows: 'Windows', macos: 'macOS' } as const;
 
+/** LOOK422 (N3): the machine the plan picked for a repository's jobs: the one of its Linux jobs, else of its first system, else the pool's first. */
+function testMachineOf(id: number): string {
+  const items = reviewOf(id)?.items ?? [];
+  const linux = items.find((it) => it.kind === 'linux' && 'machine' in it && it.machine) as { machine: { name: string } } | undefined;
+  if (linux) return linux.machine.name;
+  const kept = items.find((it) => it.kind === 'kept_ready') as { machine: string } | undefined;
+  return kept?.machine ?? MACHINES[0]?.name ?? 'the pool';
+}
+
 function planSteps(repos: number[]): Step[] {
   const steps: Step[] = [];
   for (const id of repos) {
@@ -565,30 +572,19 @@ function planSteps(repos: number[]): Step[] {
     // LOOK418 (D779): the pull request is a step of Turn on, not a step of its own after it.
     if (r.pull_request)
       s('check_runs_on', `Open a pull request: change ${r.pull_request.lines} runs-on ${r.pull_request.lines === 1 ? 'line' : 'lines'} of ${r.full_name} to crsp's labels`);
+    // LOOK422 (D781): crsp sets up and sizes the runners itself: no step asks the person to add one, and no job is sent to GitHub-hosted.
+    let wroteLinux = false;
     for (const it of r.items) {
-      if (it.kind === 'linux')
+      if (it.kind === 'linux' && 'machine' in it && it.machine && !wroteLinux) {
+        wroteLinux = true;
         s('write_variable', `Write CRSP_RUNS_ON_LINUX: Linux jobs run in fresh containers`);
-      if (it.kind === 'add_kept' && r.choices.ticked[it.id]) {
-        const m = MACHINES.find((x) => x.id === r.choices.machine[it.id]);
-        s(
-          'add_runner',
-          `Add 1 kept ${SYS[it.os as System]} runner on ${m?.name ?? 'the machine'}, size medium`,
-          true,
-        );
       }
-      if (it.kind === 'too_large' && r.choices.ticked[it.id])
-        s(
-          'write_variable',
-          `Write CRSP_RUNS_ON_${String(it.os).toUpperCase()}_${String(it.size).toUpperCase()}: ${String(it.size)} ${SYS[it.os as System]} jobs run on GitHub-hosted`,
-        );
-      if (
-        ((it.kind === 'no_machine' || it.kind === 'public_kept') && r.choices.ticked[it.id]) ||
-        (it.kind === 'add_kept' && !r.choices.ticked[it.id] && r.choices.hosted[it.id])
-      )
-        s(
-          'write_variable',
-          `Write CRSP_RUNS_ON_${String(it.os).toUpperCase()}: ${SYS[it.os as System]} jobs run on GitHub-hosted`,
-        );
+      if (it.kind === 'kept_ready') {
+        const os = it.os as System;
+        const name = String(it.machine);
+        if (it.new) s('add_runner', `Set up a ${SYS[os]} runner on ${name}, sized by crsp`);
+        s('write_variable', `Write CRSP_RUNS_ON_${os.toUpperCase()}: ${SYS[os]} jobs run on ${name}`);
+      }
     }
   }
   return steps;
@@ -862,9 +858,16 @@ export function installRunnerModel(mock: Mock): void {
     .on('GET', '/api/v1/repositories/:id/switch-pr', (_c: unknown, p: P) =>
       switchPrOf(Number(p.id), repoOfId(Number(p.id)) ?? 'octo/app'),
     )
+    // LOOK422 (D805): "Merge them for me": crsp merges each open pull request it opened; one whose repository needs a review stays open.
+    .on('POST', '/api/v1/switch-prs/merge', (c: { body?: { repository_ids?: number[] } }) => ({
+      items: mergeSwitchPrs((c.body?.repository_ids ?? []).map((id) => ({ id, full: repoOfId(id) ?? 'octo/app' }))).map((x) => ({
+        repository_id: x.id,
+        ...x.state,
+      })),
+    }))
     // LOOK418 (D800): "Run a test job now": one small job per repository, read again until it has passed.
     .on('POST', '/api/v1/test-jobs', (c: { body?: { repository_ids?: number[] } }) => {
-      startTestJobs(c.body?.repository_ids ?? []);
+      startTestJobs(c.body?.repository_ids ?? [], testMachineOf);
       return { items: testJobsOf(c.body?.repository_ids ?? []) };
     })
     .on('GET', '/api/v1/test-jobs', (c: { query: URLSearchParams }) => {

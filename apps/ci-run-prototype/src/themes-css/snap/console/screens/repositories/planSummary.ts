@@ -111,7 +111,7 @@ export function planSummary(
       `crsp will turn the pool on for ${where}.`,
       settings,
       // LOOK418 (D779): the pull request is part of Turn on; it changes only the runs-on lines, and the owner merges it.
-      'It opens one pull request per repository that changes only its runs-on lines to crsp labels. You merge it on GitHub.',
+      'It opens one pull request per repository that changes only its runs-on lines to crsp labels. The jobs run on the pool once the pull requests are merged.',
       'You can turn the pool off again from Pool setup.',
     ];
   }

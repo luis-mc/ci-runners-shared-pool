@@ -219,12 +219,15 @@ export const MODEL_WORDS = {
     github: 'on GitHub',
     cantTell: "can't tell",
   } as const,
-  applyAdds: (n: number) => (n === 0 ? '' : ` and add ${plural(n, 'persistent runner')}`),
+  // LOOK422 (D781): crsp sets up and sizes the runners itself, so the button never says it adds one.
+  applyAdds: (_n: number) => '',
 
-  // LOOK370 (owner): one Review for every repository: where the jobs run (one table by system), your answers (each on
-  // the recommended one), and what the pool does not take. Done reads the same table back with what is true now.
+  // LOOK370 (owner), LOOK422 (D781, D788, D805): one Review for every repository: where the jobs run (one table by system, crsp
+  // sets up and sizes the runners, nothing to answer), the pull requests, and what stays in GitHub. Done reads the same table again.
   whereTitle: 'Where the jobs run',
-  whereLead: 'Each repository gets one setting for each system. The pull request below changes only its runs-on lines.',
+  whereCaption: 'Jobs by system',
+  whereLead:
+    'crsp sets up and sizes the runners. A job no machine can take yet keeps its runs-on line and stays on GitHub, as today.',
   colSystem: 'System',
   colRepository: 'Repository',
   colJobs: 'Jobs',
@@ -232,71 +235,69 @@ export const MODEL_WORDS = {
   colState: 'State',
   // LOOK418 (F12): no "(4 medium)", no "up to 6 at once": the jobs column says how many, the machine is named.
   whereLinux: (machine: string, _sizes: string, _upTo: number) => `A fresh container for each job, on ${machine}`,
-  whereLinuxNone: 'No machine with Docker runs Linux jobs yet',
-  whereKeptNew: (machine: string, size: SizeName) =>
-    `New persistent runner on ${machine}, largest job ${upTo(size)}`,
-  whereKept: (machine: string) => `Persistent runner on ${machine}`,
-  whereHosted: 'GitHub-hosted, as today',
-  whereHostedSize: (size: SizeName) => `GitHub-hosted, as today (size ${SIZE_SHORT[size]})`,
-  whereNoMachine: (os: System) => `No machine runs ${SYSTEM_WORD[os]}`,
-  wherePublic: 'A public repository never uses persistent runners',
-  whereNoKept: (os: System) => `No kept ${SYSTEM_WORD[os]} runner`,
+  whereLinuxNone: 'Stays on GitHub (no machine with Docker runs Linux jobs yet)',
+  whereKept: (machine: string) => `A runner on ${machine}`,
+  whereKeptNew: (machine: string, _size?: SizeName) => `A runner on ${machine}, set up and sized by crsp`,
+  whereNoMachine: (os: System) => `Stays on GitHub (no machine runs ${SYSTEM_WORD[os]} yet)`,
+  wherePublic: 'Stays on GitHub (a public repository never uses persistent runners)',
+  whereTooBig: (size: SizeName) =>
+    `Stays on GitHub (size ${SIZE_SHORT[size]} needs ${SIZE_NEED[size].cpus} CPUs and ${SIZE_NEED[size].gb} GB, more than any machine here has)`,
+  addFor: (os: System) => (os === 'macos' ? 'Add a Mac' : os === 'windows' ? 'Add a Windows machine' : 'Add a Linux machine'),
+  addBigger: 'Add a bigger machine',
   state: {
     ready: 'ready',
-    adds: 'adds a runner',
-    hosted: 'not on the pool',
+    stays: 'stays on GitHub',
     waits: 'waits',
+    after: 'runs after the merge',
     runs: 'runs on the pool',
     waitsRunner: 'waits for its runner',
     notSaved: 'setting not saved',
   } as const,
-  answersTitle: 'Your answers',
-  answerLabel: (os: System, repo: string, n: number) =>
-    `${SYSTEM_WORD[os]} jobs of ${repo} (${jobsWord(n)})`,
-  answerKept: (os: System, machine: string | undefined) =>
-    machine
-      ? `No kept ${SYSTEM_WORD[os]} runner yet. Recommended: add one on ${machine}.`
-      : `No kept ${SYSTEM_WORD[os]} runner yet. Recommended: add one, on the machine you pick.`,
-  answerNoMachine: (os: System) =>
-    `No machine runs ${SYSTEM_WORD[os]}. Recommended: GitHub-hosted, as today. GitHub bills the minutes to the owner. Or add a ${SYSTEM_WORD[os]} machine; until then the jobs wait.`,
-  answerPublic: 'A public repository never uses persistent runners. Recommended: GitHub-hosted, as today.',
-  answerAdd: 'Add runner',
-  answerHosted: 'GitHub-hosted',
-  answerWait: 'Wait',
   notTakenTitle: 'Not moved to the pool',
   notTakenHosted: (repo: string, n: number, label: string) =>
-    `${repo}: ${jobsWord(n)} name ${label}, so ${n === 1 ? 'it stays' : 'they stay'} on GitHub-hosted until the switch pull request is merged.`,
+    `${repo}: ${jobsWord(n)} name ${label}, so ${n === 1 ? 'it stays' : 'they stay'} on GitHub until the switch pull request is merged.`,
   notTakenCantTell: (repo: string, n: number, what: string) =>
     `${repo}: crsp cannot tell where ${n === 1 ? '1 job runs' : `${n} jobs run`} (${what}).`,
-  // Done of Turn on (LOOK370): one true sentence, the table read again, one next step.
-  doneOn: (repos: number, onPool: number) =>
-    `The pool is on for ${plural(repos, 'repository', 'repositories')}. ${onPool === 1 ? '1 job runs' : `${onPool} jobs run`} on the pool now.`,
+  // Done of Turn on (LOOK370, LOOK422 N6): what runs now, what runs after the merge, what stays; never one tense for both.
+  doneOn: (repos: number) => `The pool is on for ${plural(repos, 'repository', 'repositories')}.`,
+  doneNow: (n: number) => `${n === 1 ? '1 job runs' : `${n} jobs run`} on the pool now.`,
+  doneAfter: (n: number, prs: number) =>
+    `${prs === 1 ? '1 pull request is' : `${prs} pull requests are`} open. After ${prs === 1 ? 'it is' : 'they are'} merged, ${n === 1 ? '1 job runs' : `${n} jobs run`} on the pool.`,
   doneWaitRunner: (n: number, os: System, machine: string) =>
-    `${jobsWord(n)} on ${SYSTEM_WORD[os]} ${n === 1 ? 'waits' : 'wait'} until the persistent runner on ${machine} is online.`,
-  doneWaitNone: (n: number) =>
-    `${jobsWord(n)} ${n === 1 ? 'waits' : 'wait'}: no machine can take ${n === 1 ? 'it' : 'them'} yet.`,
+    `${jobsWord(n)} on ${SYSTEM_WORD[os]} ${n === 1 ? 'waits' : 'wait'} until the runner on ${machine} is online.`,
+  doneStay: (n: number) =>
+    `${n === 1 ? '1 job keeps' : `${n} jobs keep`} its runs-on line and ${n === 1 ? 'stays' : 'stay'} on GitHub: no machine can take ${n === 1 ? 'it' : 'them'} yet.`,
   doneNotSaved: (repo: string) =>
-    `The setting of ${repo} is not saved yet: its jobs still run on GitHub-hosted. Run Turn on again to save it.`,
-  doneNextTitle: 'What now?',
-  doneNext: 'Push a commit or re-run a job: its jobs that use the pool show in Pool, Repositories.',
-  // LOOK418 (D779, D798, D799, D800): the Review's pull request, public and secrets panes; the Done's pull request table and first job.
+    `The setting of ${repo} is not saved yet: its jobs still run where they ran. Run Turn on again to save it.`,
+  // LOOK418 (D779, D798, D799, D800), LOOK422 (D805): the Review's pull requests, public and secrets panes; the Done's pull request table and first job.
   prTitle: 'Pull requests',
-  prLead: 'Turn on opens one pull request per repository. It changes only the runs-on lines to crsp labels. You merge it on GitHub; crsp never merges.',
+  prCaption: 'Pull requests by repository',
+  prLead:
+    'Each changes only the runs-on lines to crsp labels. The jobs above run on the pool once the pull requests are merged.',
   prLine: (lines: number) => `Changes ${lines} runs-on ${lines === 1 ? 'line' : 'lines'} to crsp's labels`,
-  prOpened: 'Opened: merge it on GitHub',
+  prOpened: 'Open',
   prMerged: 'Merged',
+  prNeedsReview: 'Needs a review on GitHub',
   colPullRequest: 'Pull request',
-  colChange: 'Change',
+  mergeThem: 'Merge them for me',
+  mergingThem: 'Merging',
+  mergeLead: 'Merge them on GitHub, or press the button: crsp merges each one. A repository that asks for a review stays open for you.',
+  openOnGitHub: 'Open on GitHub',
   publicTitle: 'Public repositories',
-  publicOrg: (n: number) =>
-    `${n === 1 ? 'This repository is' : 'These repositories are'} public. crsp changes one organization setting so the runner group of the pool can serve public repositories. Pull requests from forks run on GitHub-hosted runners, never on your machines.`,
+  publicOrg: (names: readonly string[]) =>
+    `${names.join(', ')} ${names.length === 1 ? 'is' : 'are'} public. crsp changes one organization setting so the runner group of the pool can serve ${names.length === 1 ? 'it' : 'them'}. Pull requests from forks run on GitHub-hosted runners, never on your machines.`,
   secretsTitle: 'Secrets',
-  secretsLine: (repo: string, names: readonly string[]) =>
-    `${repo} uses ${names.join(', ')}. They stay in GitHub: each job gets them when it starts, in its own fresh container or VM, and they are gone when it ends. crsp never reads or stores them.`,
-  secretsNone: (repo: string) => `${repo} uses no secrets in its workflows.`,
-  factsTitle: 'What these jobs need',
+  secretsAll: (list: readonly { repo: string; names: readonly string[] }[]) =>
+    `${list.map((x) => `${x.repo} uses ${x.names.join(', ')}`).join('; ')}. They stay in GitHub: each job gets them when it starts and they are gone when it ends. crsp never reads or stores them.`,
+  needsTitle: 'What these jobs need',
+  needsCaption: 'Needs by repository',
+  colNeeds: 'Needs',
+  /** The Review's one line per repository: its systems, their jobs and where each runs. */
+  repoWhere: (parts: readonly { system: string; jobs: number; where: string }[]) =>
+    parts.map((p) => `${p.system}, ${p.jobs === 1 ? '1 job' : `${p.jobs} jobs`}: ${p.where.charAt(0).toLowerCase()}${p.where.slice(1)}`).join('; '),
   firstJobTitle: 'First job',
-  firstJobLead: 'Run a small test job on the pool now, to see it work. Nothing else is needed.',
+  firstJobCaption: 'Test jobs',
+  firstJobLead: 'A small job of crsp\'s own runs on the pool now, so you see it work before the pull requests are merged.',
   runTestJob: 'Run a test job now',
   runningTestJob: 'Starting the test job',
   colMachine: 'Machine',

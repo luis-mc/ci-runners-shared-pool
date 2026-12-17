@@ -64,9 +64,10 @@ export const PERSONA_REPOS: readonly PersonaRepo[] = [
     needs: { linux: { medium: 2 }, windows: { medium: 2 }, macos: { medium: 2 } },
     runsOnLines: 3,
     secrets: ['WINDOWS_SIGNING_CERT', 'WINDOWS_SIGNING_PASSWORD', 'APPLE_NOTARY_PASSWORD'],
+    // N5: the words match the runner kind (Windows and macOS jobs run on a runner crsp sets up): no claim of a fresh VM.
     facts: [
-      'Windows installer signing: the certificate is a GitHub secret. Each job gets it in a fresh Windows VM and it is gone when the job ends.',
-      'macOS installer: built on a Mac with Xcode 16 in a fresh macOS VM, signed and notarized with GitHub secrets.',
+      'Windows signing: the certificate is a GitHub secret. The job gets it when it starts; it is gone when the job ends.',
+      'macOS installer: built on a Mac with Xcode 16, signed and notarized with GitHub secrets.',
     ],
     layers: [
       { name: 'Node 24', adds: 'node, npm, corepack', why: '.nvmrc' },
@@ -105,10 +106,8 @@ export const PERSONA_REPOS: readonly PersonaRepo[] = [
     runsOnLines: 2,
     secrets: ['IOS_CERTIFICATE', 'IOS_PROVISIONING_PROFILE', 'KEYCHAIN_PASSWORD', 'ANDROID_KEYSTORE'],
     facts: [
-      'iOS build: needs a Mac with Xcode 16. crsp runs it in a fresh macOS VM on the Mac.',
-      'iOS signing: the certificate and the provisioning profile are GitHub secrets. Each job puts them in a temporary keychain of its VM, and the VM is deleted when the job ends.',
-      'Android build: the Android SDK 35 layer is added to the image (read from build.gradle).',
-      'Android emulator: needs a machine with KVM (/dev/kvm). A Proxmox container has none unless you turn it on; crsp sends the emulator job to a machine that has it.',
+      'iOS: needs a Mac with Xcode 16. The certificate and the provisioning profile are GitHub secrets, kept in a temporary keychain that goes with the job.',
+      'Android: the Android SDK 35 layer is added to the image. The emulator needs a machine with KVM (/dev/kvm); a Proxmox container has none unless you turn it on.',
     ],
     layers: [
       { name: 'Xcode 16', adds: 'xcodebuild, simulators (macOS image)', why: 'MyApp.xcodeproj' },

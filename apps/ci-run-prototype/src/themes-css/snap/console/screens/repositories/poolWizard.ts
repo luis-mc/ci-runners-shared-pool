@@ -34,10 +34,10 @@ export const WIZARD_GUIDE: Record<
   on: {
     pick: 'Choose the repositories whose jobs should run on your machines. Nothing changes yet.',
     // LOOK370: the Wizard part says "Nothing has changed yet." under the step; the guide does not say it again.
-    check: 'Where each job will run, and the answers that need you.',
+    check: 'Where each job will run, and what turning on changes.',
     apply:
       'crsp turns the pool on in each repository, one step at a time, and opens one pull request per repository that changes only its runs-on lines.',
-    done: 'What changed, and whether the jobs can run now.',
+    done: 'What changed, what runs on the pool now and what runs after the merge.',
   },
   repair: {
     pick: 'Choose the repositories to repair. Nothing changes yet.',

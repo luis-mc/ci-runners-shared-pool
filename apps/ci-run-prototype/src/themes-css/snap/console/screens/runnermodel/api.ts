@@ -61,14 +61,15 @@ export type ReviewItem =
       up_to: number;
     }
   | {
+      /** LOOK422 (D781): the machine the plan picked for the system's jobs; `new` when crsp sets its runner up at Turn on. */
       id: string;
-      kind: 'add_kept';
+      kind: 'kept_ready';
       jobs: number;
       os: System;
-      size: SizeName;
-      machines: { id: string; name: string }[];
+      machine: string;
+      machine_id?: string;
+      new?: boolean;
     }
-  | { id: string; kind: 'kept_ready'; jobs: number; os: System; machine: string }
   | { id: string; kind: 'no_machine' | 'public_kept'; jobs: number; os: System }
   | {
       /** D649: jobs of a size no machine's CI budget holds. */
@@ -87,7 +88,7 @@ export interface PoolReview {
   full_name: string;
   visibility: 'public' | 'private';
   items: ReviewItem[];
-  /** The answers kept so far: a tick per item id, and the machine of each persistent runner to add. */
+  /** Nothing is left to answer under D781 (crsp sets up and sizes the runners): empty. The answers kept so far: a tick per item id, and the machine of each persistent runner to add. */
   choices: { ticked: Record<string, boolean>; machine: Record<string, string> };
   /** LOOK418 (D779): the pull request Turn on opens: how many runs-on lines it changes. Absent when no line changes. */
   pull_request?: { lines: number };
