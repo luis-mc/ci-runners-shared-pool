@@ -195,7 +195,11 @@ export function HostedPage() {
         ) : (
           <Message
             tone="note"
-            action={<LinkButton to={WHERE_PATH}>Open Where jobs run</LinkButton>}
+            action={
+              <LinkButton kind="primary" to={WHERE_PATH}>
+                Open Where jobs run
+              </LinkButton>
+            }
           >
             GitHub-hosted runners are off. Turn them on in Where jobs run to set them up.
           </Message>
