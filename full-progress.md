@@ -1,13 +1,13 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 17 Dec 2026, 02:53 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 17 Dec 2026, 02:55 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**11**</sub> | <sub>**6**</sub> | <sub>**189**</sub> | <sub>**2**</sub> | <sub>**2**</sub> | <sub>**22**</sub> |
+| <sub>**11**</sub> | <sub>**5**</sub> | <sub>**185**</sub> | <sub>**2**</sub> | <sub>**2**</sub> | <sub>**27**</sub> |
 
 ![Needs you](https://img.shields.io/badge/11%20need%20you-cf222e?style=flat-square) `LOOK411` Repository page: setup steps as lines, no rollout, read-only job sizes; `LOOK413` Machine page: CI share slider, auto WSL cap, autosave, 3 tabs; `LOOK415` Motion setting (On default) + Terminal active tab padding; `LOOK416` Fresh-install start in the prototype (LOOK414 F1) + repair stale walks; `LOOK417` LOOK414 round 2 A: Add a machine (Proxmox, Mac hint, This PC, review facts); `LOOK418` LOOK414 round 2 C: repositories, Turn on, first job; `LOOK419` D781 leftovers on Runners tab + repair walks 389/390/391/408/410; `LOOK420` LOOK414 round 3 A: first run keeps Add machines open, own world, Done in step 4; `LOOK421` LOOK414 round 3 B: Add a machine fixes + shared Wizard at 393 px; `LOOK422` LOOK414 round 3 C: Turn on plan uses pool machines, lean Review, merge button; `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
 
-## Releases in flight (2)
+## Releases in flight (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -17,10 +17,6 @@
 gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
-  section RELEASE-172
-  R172 merge :done, r172p0, 2026-12-17T02:43, 2026-12-17T02:46
-  R172 install :active, r172p1, 2026-12-17T02:46, 2026-12-17T03:05
-  R172 Live :milestone, r172m, 2026-12-17T03:05, 0m
   section RELEASE-173
   R173 join :active, r173p0, 2026-12-17T02:50, 2026-12-17T03:10
   R173 ci :r173p1, 2026-12-17T03:10, 2026-12-17T03:45
@@ -28,40 +24,6 @@ gantt
   R173 install :r173p3, 2026-12-17T03:50, 2026-12-17T04:05
   R173 Live :milestone, r173m, 2026-12-17T04:05, 0m
 ```
-
-### RELEASE-172 — Windows Go tests, faster release CI (OPS134, OPS129)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~03:05**</sub> | <sub>own run (not opened yet)</sub> | <sub>default ETA, other: 30 min</sub> |
-
-**RELEASE-172 CI as of 02:53 UTC** · CI 5 workflows: 5 passed
-
-| CI workflow | State | Started | Time | Run |
-|:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>02:19 UTC</sub> | <sub>in 17m 17s</sub> | <sub>[CI run 49958338748 · pull request on OPS136-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49958338748 "CI run 49958338748 · pull request on OPS136-integration")</sub> |
-| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>02:19 UTC</sub> | <sub>in 1m 18s</sub> | <sub>[dev-standards run 49958338429 · pull request on OPS136-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49958338429 "dev-standards run 49958338429 · pull request on OPS136-integration")</sub> |
-| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>02:19 UTC</sub> | <sub>in 1m 23s</sub> | <sub>[Package run 49958338430 · pull request on OPS136-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49958338430 "Package run 49958338430 · pull request on OPS136-integration")</sub> |
-| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>02:42 UTC</sub> | <sub>in 29s</sub> | <sub>[Train cleanup run 49961521081 · pull request on OPS136-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49961521081 "Train cleanup run 49961521081 · pull request on OPS136-integration")</sub> |
-| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>02:19 UTC</sub> | <sub>in 1m 06s</sub> | <sub>[website run 49958338422 · pull request on OPS136-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49958338422 "website run 49958338422 · pull request on OPS136-integration")</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Merge</sub> | <sub>02:43</sub> | <sub>02:46</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>02:46</sub> | <sub>03:05</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`OPS131`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Release e2e flake fixes: settled scroll, one ready signal</sub> | <sub>17 Dec ~03:00</sub> | <sub>CI 3 workflows: 3 passed</sub> |
-| <sub>`OPS129`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Release CI speed-ups: cache, Linux-only needs, shard weights, image skip</sub> | <sub>17 Dec</sub> | <sub>CI 5 workflows: 5 passed</sub> |
-| <sub>`OPS134`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Go tests agent and mirror fail on Windows when run in full</sub> | <sub>17 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
-| <sub>`OPS137`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Pre-push generated-docs check: no false stale on Windows CRLF builds</sub> | <sub>17 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
-| <sub>`OPS140`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Verify cli and dependency-setup specs after RELEASE-171 code</sub> | <sub>17 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
-
-</details>
 
 ### RELEASE-173 — macOS uninstall wait, release e2e flake fixes (OPS138, OPS131)
 
@@ -108,7 +70,7 @@ gantt
 
 </details>
 
-## Running outside a release (3)
+## Running outside a release (4)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -118,6 +80,7 @@ gantt
 | <sub>`LOOK414`</sub> | <sub>Fresh-user journey under 10 min: test, fix, repeat in the prototype</sub> | <sub>17 Dec ~04:30</sub> | <sub>default ETA, other: 30 min</sub> |
 | <sub>`LOOK423`</sub> | <sub>First run R4: background joins, machine table, Turn on after one Ready</sub> | <sub>17 Dec ~03:45</sub> | <sub>—</sub> |
 | <sub>`LOOK424`</sub> | <sub>Turn on R4: runners on Ready machines, test jobs as runs, KVM placement</sub> | <sub>17 Dec ~03:45</sub> | <sub>—</sub> |
+| <sub>`OPS131`</sub> | <sub>Release e2e flake fixes: settled scroll, one ready signal</sub> | <sub>17 Dec ~03:00</sub> | <sub>cloud from 20:45: 2 helper fixes + 20x runs ~100 min</sub> |
 
 </details>
 
@@ -339,13 +302,18 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (45)
+## Shipped in the last 48 hours (50)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`OPS129`</sub> | <sub>Release CI speed-ups: cache, Linux-only needs, shard weights, image skip</sub> | <sub>OPS136</sub> | <sub>17 Dec 02:55</sub> |
+| <sub>`OPS134`</sub> | <sub>Go tests agent and mirror fail on Windows when run in full</sub> | <sub>OPS136</sub> | <sub>17 Dec 02:55</sub> |
+| <sub>`OPS136`</sub> | <sub>RELEASE-172: Windows Go tests, faster release CI (OPS134, OPS129)</sub> | <sub>RELEASE-172</sub> | <sub>17 Dec 02:55</sub> |
+| <sub>`OPS137`</sub> | <sub>Pre-push generated-docs check: no false stale on Windows CRLF builds</sub> | <sub>OPS136</sub> | <sub>17 Dec 02:55</sub> |
+| <sub>`OPS140`</sub> | <sub>Verify cli and dependency-setup specs after RELEASE-171 code</sub> | <sub>OPS136</sub> | <sub>17 Dec 02:55</sub> |
 | <sub>`LOOK404`</sub> | <sub>RELEASE-171: Settings home tabs, drop warm runners (LOOK401, OPS125)</sub> | <sub>RELEASE-171</sub> | <sub>17 Dec 01:37</sub> |
 | <sub>`LOOK401`</sub> | <sub>Console: Settings home as five tabs of topic groups (port of LOOK399, LOOK400)</sub> | <sub>LOOK404</sub> | <sub>17 Dec 01:36</sub> |
 | <sub>`OPS125`</sub> | <sub>Drop warm runners: no extra ready runner, no warm rows</sub> | <sub>LOOK404</sub> | <sub>17 Dec 01:36</sub> |
@@ -403,7 +371,7 @@ gantt
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>659</sub> | <sub>848</sub> | <sub>84%</sub> |
 | <sub>look</sub> | <sub>13</sub> | <sub>52</sub> | <sub>348</sub> | <sub>423</sub> | <sub>84%</sub> |
-| <sub>operations</sub> | <sub>7</sub> | <sub>6</sub> | <sub>121</sub> | <sub>140</sub> | <sub>90%</sub> |
+| <sub>operations</sub> | <sub>6</sub> | <sub>2</sub> | <sub>126</sub> | <sub>140</sub> | <sub>94%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
