@@ -36,6 +36,7 @@ export * from './components/LiveText';
 export * from './components/Progress';
 export * from './components/State';
 export * from './components/Table';
+export { JoinTable } from './components/JoinTable';
 export type {
   JoinTableAction,
   JoinTableLabels,

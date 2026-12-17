@@ -19,6 +19,7 @@ import {
   TextAreaField,
   TextField,
   Wizard,
+  JoinTable,
   formatDateTime,
   postForm,
   type WizardPhase,
@@ -33,9 +34,13 @@ import { signInUrl, useSession } from '../../auth/session';
 import { withFirstRepository } from '../../shell/Shell';
 import { Ask } from '../common';
 import { AddMachineWizard } from '../machines/AddMachine';
+import { useMachineJoins } from '../../api/machineJoins';
+import { actOnNeed, joinTableRows, useJoinRows } from '../machines/joinTracker';
+import { JOIN_TABLE_LABELS } from '../machines/joinWords';
 import { ReadyDoor, needsEngine } from '../dependencies/ReadyDoor';
 import { TurnOnPoolWizard } from '../repositories/TurnOnPool';
-import { PoolNameWizard } from './PoolName';
+import { FirstRunConsents, ThisPcLine } from './FirstRunConsents';
+import { FIRST_RUN_WORDS as FR } from './firstRunWords';
 import { POOL_PATH, REPOSITORIES_PATH } from '../crsp/common/paths';
 
 type SetupState = Schemas['SetupState'];
@@ -89,7 +94,7 @@ async function withPoolOn(
 
 /** The first-run steps, as the page lists them. */
 export type FirstRunStep = {
-  id: 'connect' | 'name' | 'machine' | 'repo';
+  id: 'connect' | 'pc' | 'machine' | 'repo';
   title: string;
   done: boolean;
 };
@@ -97,7 +102,7 @@ export type FirstRunStep = {
 /** About how long each first-run step takes, said in the header line (CRSP497 D). */
 const MINUTES: Record<FirstRunStep['id'], number> = {
   connect: 2,
-  name: 1,
+  pc: 1,
   machine: 5,
   repo: 2,
 };
@@ -106,9 +111,11 @@ const MINUTES: Record<FirstRunStep['id'], number> = {
  * The header line of the first run (CRSP497 D): where the person is in the whole setup, what comes next and about
  * how long this step takes. One line, the same words on every visit.
  */
-export function journeyLine(order: readonly FirstRunStep[]): string {
+export function journeyLine(all: readonly FirstRunStep[]): string {
+  // LOOK420 (N11): This PC needs nothing from the person (its consent is asked under Connect GitHub), so the line counts the steps that do.
+  const order = all.filter((o) => o.id !== 'pc');
   const at = order.findIndex((o) => !o.done);
-  if (at === -1) return `All ${order.length} steps are done. Your pool is ready.`;
+  if (at === -1) return FR.allDone(order.length);
   const now = order[at]!;
   const next = order[at + 1];
   const mins = MINUTES[now.id];
@@ -117,10 +124,11 @@ export function journeyLine(order: readonly FirstRunStep[]): string {
 
 /** What a finished step left, in one line (CRSP497 D): never "<step> is done". */
 export const DONE_LINE: Record<FirstRunStep['id'], string> = {
-  connect: 'GitHub is connected.',
-  name: 'The pool has its name.',
+  connect: FR.connectDone,
+  pc: 'This PC is in the pool.',
   machine: 'A machine is in the pool.',
-  repo: 'The pool is on for a repository.',
+  // LOOK420 (N2): the step's own Done step says how many; this line is for a page read again after it.
+  repo: FR.repoDone,
 };
 
 /** Every first-run step is done. */
@@ -145,9 +153,12 @@ const MAX_KEY_FILE = 16384;
 export function ConnectGithubWizard({
   state,
   onDone,
+  signedIn = false,
 }: {
   state?: SetupState | undefined;
   onDone: () => void;
+  /** The person is signed in already: Done goes on, with no second trip to GitHub (LOOK416). */
+  signedIn?: boolean;
 }) {
   const client = useClient();
   const [params, setParams] = useSearchParams();
@@ -295,10 +306,13 @@ export function ConnectGithubWizard({
         '',
         `${window.location.pathname}?${next.toString()}`,
       );
-      postForm(form.post_url, {
-        manifest: JSON.stringify(form.manifest),
-        state: form.state,
-      });
+      // A same-origin post_url is the review prototype's own page standing for GitHub's: follow it, there is nothing to post.
+      if (form.post_url.startsWith('/')) window.location.assign(form.post_url);
+      else
+        postForm(form.post_url, {
+          manifest: JSON.stringify(form.manifest),
+          state: form.state,
+        });
     } catch (e) {
       setProblem(e instanceof Error ? e.message : 'Could not start.');
       setStep(4);
@@ -528,6 +542,7 @@ export function ConnectGithubWizard({
           <Message tone="done">
             {made ? 'The GitHub App is connected.' : 'The GitHub App is created.'}
           </Message>
+          <Text tone="muted">{FR.connectDone}</Text>
           <Facts
             items={[
               { name: 'App', value: app?.slug ?? 'created' },
@@ -581,10 +596,10 @@ export function ConnectGithubWizard({
       onStartAgain={startAgain}
       onTryAgain={startAgain}
       donePrimary={{
-        label: 'Sign in with GitHub',
+        label: signedIn ? FR.goOn : 'Sign in with GitHub',
         onPress: () => {
           onDone();
-          window.location.assign(signInUrl('/setup?wizard=1'));
+          if (!signedIn) window.location.assign(signInUrl('/setup?wizard=1'));
         },
       }}
     >
@@ -595,6 +610,8 @@ export function ConnectGithubWizard({
 
 function SetupPage() {
   const client = useClient();
+  // LOOK420 (N2): Turn on's Done step (pull requests, "Run a test job now") stays on the page until the person leaves it.
+  const [holding, setHolding] = useState(false);
   const session = useSession();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -652,9 +669,12 @@ function SetupPage() {
             state={result.data}
             signedIn={session.state.status === 'ready'}
             reload={reload}
+            holding={holding}
+            onHold={setHolding}
           />
         ) : null}
         {result.state === 'ready' &&
+        !holding &&
         allDone(result.data) &&
         session.state.status === 'ready' ? (
           <ActionBar
@@ -674,13 +694,20 @@ function Checklist({
   state,
   signedIn,
   reload,
+  holding,
+  onHold,
 }: {
   state: SetupState;
   signedIn: boolean;
   reload: () => void;
+  holding: boolean;
+  onHold: (on: boolean) => void;
 }) {
   const client = useClient();
+  const navigate = useNavigate();
   const [params] = useSearchParams();
+  // LOOK423 (R3-2, D807): Turn on opens as soon as one machine is Ready (This PC counts from step 1); the others go on joining in the background.
+  const { anyReady: oneReady } = useMachineJoins();
   const link = state.setup_link_redeemed || params.has('code');
   if (!state.has_app && !link)
     return (
@@ -693,28 +720,17 @@ function Checklist({
       </Section>
     );
   const s = setupSteps(state);
-  // The pool takes its name once GitHub is connected and before the first machine: crsp-home is prefilled. A pool
-  // that has a machine already, or a name chosen, has no such step (runners R5.178).
-  const naming = useLoad(
-    () =>
-      signedIn ? unwrap(client.GET('/api/v1/pool/name')) : Promise.resolve(undefined),
-    [signedIn],
-  );
-  const named =
-    s.first_machine === 'done' ||
-    naming.result.state !== 'ready' ||
-    naming.result.data === undefined ||
-    naming.result.data.source !== 'default';
+  // LOOK416 (D791, D802): no "Name the pool" step (the pool is crsp-home; Rename is in the Pool tab). The checklist has four steps:
+  // Connect GitHub, This PC (its consent is asked under Connect GitHub and it joins at once), Add machines, Turn on repositories.
   const order: FirstRunStep[] = [
     { id: 'connect', title: 'Connect GitHub', done: s.connect_github === 'done' },
-    ...(s.connect_github === 'done' && signedIn && !named
-      ? [{ id: 'name' as const, title: 'Name the pool', done: false }]
-      : []),
-    { id: 'machine', title: 'Add the first machine', done: s.first_machine === 'done' },
+    { id: 'pc', title: 'This PC', done: s.connect_github === 'done' },
+    { id: 'machine', title: 'Add machines', done: s.first_machine === 'done' },
     {
       id: 'repo',
-      title: 'Turn on the first repository',
-      done: s.first_repository === 'done',
+      title: 'Turn on repositories',
+      // LOOK420 (N2): the step is open while its Done step is read.
+      done: s.first_repository === 'done' && !holding,
     },
   ];
   const current = order.findIndex((o) => !o.done);
@@ -725,17 +741,22 @@ function Checklist({
       {order.map((o, i) => (
         <Section key={o.id} title={o.title}>
           {o.id === 'connect' && (i === current || (o.done && !signedIn)) ? (
-            <ConnectGithubWizard state={state} onDone={reload} />
+            <Stack>
+              {o.done ? null : <FirstRunConsents />}
+              <ConnectGithubWizard state={state} onDone={reload} signedIn={signedIn} />
+            </Stack>
+          ) : o.id === 'pc' && o.done ? (
+            <ThisPcLine to={POOL_PATH} />
           ) : o.id === 'machine' && o.done && signedIn ? (
-            <FirstMachineDone />
+            <FirstMachineDone state={state} />
           ) : o.done && i !== current ? (
             <Message tone="done">{DONE_LINE[o.id]}</Message>
-          ) : i > current && current !== -1 ? (
+          ) : i > current && current !== -1 && !(o.id === 'repo' && oneReady && order[current]?.id === 'machine') ? (
             <Text tone="muted">
               This waits for {order[i - 1]?.title ?? 'the step before'}.
             </Text>
           ) : o.id === 'connect' ? (
-            <ConnectGithubWizard state={state} onDone={reload} />
+            <ConnectGithubWizard state={state} onDone={reload} signedIn={signedIn} />
           ) : !signedIn ? (
             <Stack>
               <Text>Sign in with GitHub to go on.</Text>
@@ -745,18 +766,26 @@ function Checklist({
                 Sign in with GitHub
               </Button>
             </Stack>
-          ) : o.id === 'name' ? (
-            <PoolNameWizard
-              mode="first"
+          ) : o.id === 'machine' ? (
+            <Stack>
+              <Text tone="muted">{FR.machinesLead}</Text>
+              {/* LOOK425 (R4-4): no "That is all my computers": Turn on is open from the first Ready machine and closes this step. */}
+              <AddMachineWizard onDone={reload} />
+            </Stack>
+          ) : (
+            <TurnOnPoolWizard
               onDone={() => {
-                naming.reload();
+                onHold(true);
                 reload();
               }}
+              // The shared Turn on wizard's Open the overview ends the first run (port T13 gives it `onLeave`; a wizard without it ignores it).
+              {...{
+                onLeave: () => {
+                  onHold(false);
+                  void navigate('/');
+                },
+              }}
             />
-          ) : o.id === 'machine' ? (
-            <AddMachineWizard onDone={reload} />
-          ) : (
-            <TurnOnPoolWizard onDone={reload} />
           )}
         </Section>
       ))}
@@ -835,16 +864,32 @@ export function RestoreFromBackup() {
 }
 
 /**
- * The first-machine step when a machine is in the pool. The controller runs its own agent, so on a
- * fresh install this PC is that machine (machines R5.1): it shows as done by name. Other computers are added on
- * the machines screen (CRSP497 D), so the next first-run step stays the one in view.
+ * The first-machine step once Turn on is done (LOOK420, N1, D804): it names the machines in the pool.
+ * The controller runs its own agent, so on a fresh install this PC is the first of them (machines R5.1). Later machines are added in
+ * Setup > Machines.
  */
-export function FirstMachineDone() {
+export function FirstMachineDone({ state }: { state?: SetupState }) {
   const client = useClient();
-  const { result } = useLoad(() => unwrap(client.GET('/api/v1/machines')), []);
+  // LOOK423 (D807): a machine that is still joining when Turn on is done goes on in the background; its row stays here, with its button.
+  const joinRows = useJoinRows(true);
+  const joins = joinRows.rows;
+  const [actingId, setActingId] = useState<string | undefined>(undefined);
+  const { result } = useLoad(() => unwrap(client.GET('/api/v1/machines')), [], [state]);
   const own =
-    result.state === 'ready' ? result.data.items.find((m) => m.is_controller) : undefined;
+    result.state === 'ready'
+      ? result.data.items.find((m) => m.is_controller || m.name.endsWith('(this PC)'))
+      : undefined;
   const host = own ? (own.facts?.host_name ?? own.name) : undefined;
+  // LOOK425 (R4-3): the done line names only the machines that are Ready; a machine still joining or needing the person is counted below it.
+  const readyNames = new Set((joins ?? []).filter((m) => m.state === 'ready').map((m) => m.name));
+  const others =
+    result.state === 'ready'
+      ? result.data.items
+          .filter((m) => m.id !== own?.id && (!joins || readyNames.has(m.name)))
+          .map((m) => m.name)
+      : [];
+  const notReady = (joins ?? []).filter((m) => m.state !== 'ready');
+  const needYou = notReady.filter((m) => m.state === 'needs_you').length;
   // DEP13: every online machine of the pool that cannot run Linux containers gets the door; an offline one gets none (DEP12).
   const noEngine =
     result.state === 'ready'
@@ -854,9 +899,14 @@ export function FirstMachineDone() {
       : [];
   return (
     <Stack>
-      <Message tone="done">
-        {host ? `This PC, ${host}, is in the pool.` : DONE_LINE.machine}
-      </Message>
+      {notReady.length > 0 ? (
+        <Message tone="needs-you">{FR.machinesPending(needYou, notReady.length - needYou)}</Message>
+      ) : null}
+      {notReady.length > 0 ? (
+        <Text>{host ? FR.machinesIn(host, others) : DONE_LINE.machine}</Text>
+      ) : (
+        <Message tone="done">{host ? FR.machinesIn(host, others) : DONE_LINE.machine}</Message>
+      )}
       {noEngine.map((m) => (
         <ReadyDoor
           key={m.id}
@@ -867,8 +917,26 @@ export function FirstMachineDone() {
           words={`No container engine answers on ${m.name}. Linux runners need one.`}
         />
       ))}
-      {/* CRSP497 D: more machines are added on the machines screen, never between the first-run steps. */}
-      <Text tone="muted">You can add more machines later, in Setup, Pool.</Text>
+      {joins && joins.some((m) => m.state !== 'ready') ? (
+        <JoinTable
+          rows={joinTableRows(
+            joins,
+            (m, need) => {
+              setActingId(m.id);
+              void actOnNeed(client, need)
+                .catch(() => undefined)
+                .finally(() => {
+                  setActingId(undefined);
+                  joinRows.reload();
+                });
+            },
+            actingId,
+          )}
+          labels={JOIN_TABLE_LABELS}
+        />
+      ) : null}
+      {/* LOOK420 (N1): more machines are added later, in Setup > Machines. */}
+      <Text tone="muted">{FR.machinesLater}</Text>
     </Stack>
   );
 }
