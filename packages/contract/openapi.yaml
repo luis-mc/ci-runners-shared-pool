@@ -20975,7 +20975,8 @@ components:
           type: string
         phase:
           type: string
-          enum: [asking, installing, needs_restart, restarting, ready, later, skipped, failed]
+          enum:
+            [asking, installing, needs_restart, restarting, ready, later, skipped, failed]
         items:
           type: array
           items:
@@ -21184,7 +21185,17 @@ components:
         D781), needs_kvm (no machine has KVM), no_machine, public_kept,
         too_large (no budget holds the size), hosted_label (a GitHub-hosted
         label), cant_tell.
-      enum: [linux, kept_ready, needs_kvm, no_machine, public_kept, too_large, hosted_label, cant_tell]
+      enum:
+        [
+          linux,
+          kept_ready,
+          needs_kvm,
+          no_machine,
+          public_kept,
+          too_large,
+          hosted_label,
+          cant_tell,
+        ]
     PoolReviewItem:
       type: object
       description: LOOK438. One line of the Review of Turn on; the fields each kind sets are named.
