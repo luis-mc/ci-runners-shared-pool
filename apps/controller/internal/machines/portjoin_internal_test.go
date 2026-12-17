@@ -86,23 +86,34 @@ func setOnline(t *testing.T, repo *MemRepo, id string, usable bool) {
 	}
 }
 
+// waitJoin asks cond on a ticker until it holds, or fails the test after 3 seconds.
+func waitJoin(t *testing.T, what string, cond func() bool) {
+	t.Helper()
+	tick := time.NewTicker(5 * time.Millisecond)
+	defer tick.Stop()
+	deadline := time.NewTimer(3 * time.Second)
+	defer deadline.Stop()
+	for !cond() {
+		select {
+		case <-tick.C:
+		case <-deadline.C:
+			t.Fatalf("timed out waiting for %s", what)
+		}
+	}
+}
+
 func waitState(t *testing.T, s *Service, repo *MemRepo, id string, want JoinState) JoinStatus {
 	t.Helper()
-	deadline := time.Now().Add(3 * time.Second)
-	for {
+	var st JoinStatus
+	waitJoin(t, "join state "+string(want), func() bool {
 		m, err := repo.GetMachine(context.Background(), id)
 		if err != nil {
 			t.Fatal(err)
 		}
-		st := s.JoinStatusOf(context.Background(), m)
-		if st.State == want {
-			return st
-		}
-		if time.Now().After(deadline) {
-			t.Fatalf("join state %+v, want %s", st, want)
-		}
-		time.Sleep(5 * time.Millisecond)
-	}
+		st = s.JoinStatusOf(context.Background(), m)
+		return st.State == want
+	})
+	return st
 }
 
 // TestBackgroundJoinMovesOnWithNoPageOpen: a machine that joins with a tracked code
@@ -118,16 +129,10 @@ func TestBackgroundJoinMovesOnWithNoPageOpen(t *testing.T) {
 		t.Fatalf("offline machine doing %q", st.Doing)
 	}
 	setOnline(t, repo, id, true)
-	deadline := time.Now().Add(2 * time.Second)
-	for {
-		if _, ok := su.NewestSetup(context.Background(), id); ok {
-			break
-		}
-		if time.Now().After(deadline) {
-			t.Fatal("the join did not start Get ready")
-		}
-		time.Sleep(5 * time.Millisecond)
-	}
+	waitJoin(t, "the join to start Get ready", func() bool {
+		_, ok := su.NewestSetup(context.Background(), id)
+		return ok
+	})
 	su.set(SetupNeedsRestart)
 	st = waitState(t, s, repo, id, JoinNeedsYou)
 	if len(st.Needs) != 1 || st.Needs[0].Kind != NeedRestartNow || st.Needs[0].Action != NeedRestartNow || st.Needs[0].SetupID != "su_"+id {

@@ -10,7 +10,10 @@ import (
 
 func waitCheck(t *testing.T, c *Checks, id, want string) MachineCheck {
 	t.Helper()
-	deadline := time.Now().Add(2 * time.Second)
+	tick := time.NewTicker(2 * time.Millisecond)
+	defer tick.Stop()
+	deadline := time.NewTimer(2 * time.Second)
+	defer deadline.Stop()
 	for {
 		mc, ok := c.Get(id)
 		if !ok {
@@ -19,10 +22,11 @@ func waitCheck(t *testing.T, c *Checks, id, want string) MachineCheck {
 		if mc.State == want {
 			return mc
 		}
-		if time.Now().After(deadline) {
+		select {
+		case <-tick.C:
+		case <-deadline.C:
 			t.Fatalf("check %+v, want %s", mc, want)
 		}
-		time.Sleep(2 * time.Millisecond)
 	}
 }
 

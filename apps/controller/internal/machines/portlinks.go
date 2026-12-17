@@ -130,7 +130,7 @@ func (s *Service) CreateJoinLink(ctx context.Context, actor, name, osName string
 	s.port.links[l.ID] = l
 	s.port.mu.Unlock()
 	s.trackCode(created.JoinCode.ID, "link")
-	_ = s.o.Repo.Audit(ctx, actor, "join_link.create", created.JoinCode.ID, name+" ("+osName+")")
+	_ = s.o.Repo.Audit(ctx, actor, "join_code.create", created.JoinCode.ID, "join link for "+name+" ("+osName+")")
 	return s.linkNow(ctx, l), nil
 }
 

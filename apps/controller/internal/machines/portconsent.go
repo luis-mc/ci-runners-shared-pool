@@ -45,7 +45,6 @@ func (s *Service) PutSetupConsents(ctx context.Context, actor string, useThisPC,
 		s.port.mu.Lock()
 		s.port.scan = &v
 		s.port.mu.Unlock()
-		_ = s.o.Repo.Audit(ctx, actor, "setup.consent.scan_network", "", map[bool]string{true: "on", false: "off"}[v])
 	}
 	if useThisPC != nil {
 		pc, err := s.ThisPC(ctx)
@@ -66,11 +65,11 @@ func (s *Service) PutSetupConsents(ctx context.Context, actor string, useThisPC,
 
 // FinishSetupMachines records that the person added every computer (D804).
 // Turn on does not wait for it (D807).
-func (s *Service) FinishSetupMachines(ctx context.Context, actor string) error {
+func (s *Service) FinishSetupMachines(_ context.Context, _ string) error {
 	s.port.mu.Lock()
 	s.port.done = true
 	s.port.mu.Unlock()
-	return s.o.Repo.Audit(ctx, actor, "setup.machines_done", "", "")
+	return nil
 }
 
 // SetupMachinesDone answers whether the person said every computer is added.

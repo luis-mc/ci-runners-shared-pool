@@ -395,11 +395,10 @@ func (s *Service) setupDone(ctx context.Context, js JoinSetups, id string) bool 
 	if tried {
 		return true
 	}
-	if _, err := js.StartJoinSetup(ctx, id); err != nil {
-		_ = s.o.Repo.Audit(ctx, "controller", "machine.join.setup_failed", id, firstLine(err.Error()))
-		return true
-	}
-	return false
+	// When Get ready cannot start (the agent is busy or unreachable), the check
+	// goes on and its failed row names the problem.
+	_, err := js.StartJoinSetup(ctx, id)
+	return err != nil
 }
 
 // joinErr is a join refusal with a reason the console shows (SSH sign-in).
