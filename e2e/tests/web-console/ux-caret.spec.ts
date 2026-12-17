@@ -71,16 +71,30 @@ test('Command palette: the block caret follows the text and goes on blur', async
   await check(page, dialog.getByRole('textbox'));
 });
 
-test('the block is steady under reduced motion and blinks otherwise', async ({
+// LOOK415 (D793): reduced motion is the Motion setting. On (the default) blinks whatever the system asks; Off is steady;
+// Follow system is steady only when the system asks for less motion.
+test('the block blinks under On, is steady under Off, and follows the system under Follow system', async ({
   page,
 }) => {
-  await openRoute(page, { url: '/pool/repositories', signedOut: false });
-  await page.getByRole('textbox', { name: 'Search repositories' }).focus();
   const name = () =>
     page.locator(CARET).evaluate((e) => getComputedStyle(e).animationName);
-  expect(await name()).toBe('ds-caret-blink');
+  const focus = async (motion: string) => {
+    await openRoute(page, {
+      url: `/pool/repositories?motion=${motion}`,
+      signedOut: false,
+    });
+    await page.getByRole('textbox', { name: 'Search repositories' }).focus();
+  };
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await focus('on');
+  expect(await name()).toBe('ds-caret-blink');
+  await focus('off');
   expect(await name()).toBe('none');
+  await focus('follow');
+  expect(await name()).toBe('none');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  // The browser tells the page about the change a moment later.
+  await expect.poll(name).toBe('ds-caret-blink');
 });
 
 test('screenshots', async ({ page }) => {

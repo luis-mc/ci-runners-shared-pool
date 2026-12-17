@@ -99,7 +99,7 @@ describe('Phosphor CSS', () => {
         expect(part.trim(), part).toMatch(layoutScope('phosphor'));
   });
   it('has its own reduced motion block (UX-106) that stops the caret and the band', () => {
-    const block = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+    const block = css.slice(css.indexOf(":root[data-motion='off']"));
     expect(block).toContain('animation: none');
     expect(block).toContain('body::after');
   });

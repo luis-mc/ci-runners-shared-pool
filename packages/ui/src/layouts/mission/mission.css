@@ -889,16 +889,14 @@
   background: var(--tl-fill);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .layout-mission *,
-  .layout-mission *::before,
-  .layout-mission *::after {
-    animation: none !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+:root[data-motion='off'] .layout-mission *,
+:root[data-motion='off'] .layout-mission *::before,
+:root[data-motion='off'] .layout-mission *::after {
+  animation: none !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }
 
 /* a machine unit in the Machines pane (CRSP509 wave 4): the title sits inside the unit, not cut into its border, and the

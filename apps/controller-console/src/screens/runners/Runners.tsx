@@ -44,9 +44,18 @@ import { ProblemTable } from '../doctor/ProblemTable';
 
 type Runner = Schemas['Runner'];
 
-/** LOOK71: the type tag is the isolation word alone; the long UX-61 text is the hover text. */
-export function typeTag(r: Pick<Runner, 'isolation'>): string {
-  return r.isolation;
+/** LOOK393 (D717): a kept Linux runner placed by crsp for repositories that keep caches. */
+export function forKeepCaches(r: Pick<Runner, 'os' | 'isolation'>): boolean {
+  return r.os === 'linux' && r.isolation === 'persistent';
+}
+
+/** LOOK410 (D754, D757): a runner that keeps its state is Persistent, "(keeps caches)" only on Keep caches Linux; the others are Fresh. */
+export function kindText(r: Pick<Runner, 'os' | 'isolation' | 'keeps_state'>): string {
+  return forKeepCaches(r)
+    ? W.kindPersistent
+    : r.keeps_state || r.isolation === 'persistent'
+      ? W.kindPersistentPlain
+      : W.kindFresh;
 }
 
 /** UX-61: every runner names its isolation; a persistent runner also says its state is kept between jobs. */
@@ -426,14 +435,14 @@ export function RunnersList() {
     },
     {
       id: 'iso',
-      header: 'Type',
-      // UX-61: the tag is the isolation word; the long text (a persistent runner keeps its state) is the hover text.
+      header: W.kindHeader,
+      // LOOK410 (D754): the column says what the runner is, Fresh or Persistent; the isolation word (UX-61) is the hover text.
       cell: (r) => (
         <span title={isolationText(r)}>
-          <Tag>{typeTag(r)}</Tag>
+          <Tag>{kindText(r)}</Tag>
         </span>
       ),
-      sort: (r) => r.isolation,
+      sort: (r) => kindText(r),
       secondary: true,
     },
     {

@@ -32,11 +32,17 @@ import { safeAppUrl } from '../../auth/CallbackGuide';
 import { signInUrl, useSession } from '../../auth/session';
 import { withFirstRepository } from '../../shell/Shell';
 import { Ask } from '../common';
-import { AddMachineWizard } from '../machines/AddMachine';
+import { onDemand } from '../lazy';
 import { ReadyDoor, needsEngine } from '../dependencies/ReadyDoor';
 import { TurnOnPoolWizard } from '../repositories/TurnOnPool';
 import { PoolNameWizard } from './PoolName';
 import { POOL_PATH, REPOSITORIES_PATH } from '../crsp/common/paths';
+
+// LOOK439 (D811): Add a machine is a chunk of its own, fetched when this step shows it.
+const AddMachineWizard = onDemand(
+  () => import('../machines/AddMachineScreens').then((m) => m.AddMachineWizard),
+  { loading: 'Add a machine' },
+);
 
 type SetupState = Schemas['SetupState'];
 

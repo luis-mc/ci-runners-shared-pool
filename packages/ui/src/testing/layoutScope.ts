@@ -2,10 +2,12 @@
 //   frame  `.layout-<x>` (also written on the root as `:root.layout-<x>` or `html.layout-<x>`), the layout's own class;
 //   view   `:root[data-layout='<x>']`, or `:root .<class>` / `:root <tag>.<class>` / `:root [data-...]` (D458: a picture
 //          view is keyed on the root and draws in every layout).
+// LOOK415 (D793): the reduced-motion rules sit under the Motion setting's root attribute, `:root[data-motion='off']`, in front of
+// one of those shapes (merged with the root, or as `:root[data-motion='off'] <shape>`), so the media query is not read by CSS.
 // Test helper only; no CSS and no word.
 export function layoutScope(layout: string): RegExp {
   return new RegExp(
-    String.raw`^(?:(?:html|:root)?\.layout-${layout}(?![\w-])|:root\[data-layout='${layout}'\]|:root (?:[a-z]+)?\.[\w-]+|:root \[data-[\w-]+)`,
+    String.raw`^(?::root\[data-motion='off'\](?:\.layout-${layout}(?![\w-])|\[data-layout='${layout}'\]| (?:[a-z]+)?\.[\w-]+| \[data-[\w-]+| (?:html|:root)?\.layout-${layout}(?![\w-]))|(?:html|:root)?\.layout-${layout}(?![\w-])|:root\[data-layout='${layout}'\]|:root (?:[a-z]+)?\.[\w-]+|:root \[data-[\w-]+)`,
   );
 }
 

@@ -308,3 +308,30 @@ describe('Layout card size (CRSP658)', () => {
     expect(hits).toEqual([]);
   });
 });
+
+describe('Look settings: Motion (LOOK415, D793)', () => {
+  it('draws On, Off and Follow system when the page gives the Motion choice, and reports a pick', () => {
+    const onChange = vi.fn();
+    render(
+      <LookSettings
+        look={look}
+        layouts={two}
+        onChange={() => undefined}
+        motion={{ value: 'on', onChange }}
+      />,
+    );
+    const group = screen.getByRole('group', { name: 'Motion' });
+    expect(
+      within(group)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['On', 'Off', 'Follow system']);
+    fireEvent.click(within(group).getByRole('button', { name: 'Off' }));
+    expect(onChange).toHaveBeenCalledWith('off');
+  });
+
+  it('draws no Motion setting when the page gives none', () => {
+    render(<LookSettings look={look} layouts={two} onChange={() => undefined} />);
+    expect(screen.queryByText('Motion')).toBeNull();
+  });
+});

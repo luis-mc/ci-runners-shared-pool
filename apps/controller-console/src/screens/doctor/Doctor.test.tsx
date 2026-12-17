@@ -110,7 +110,7 @@ describe('Doctor header', () => {
     });
     renderApp(api, '/doctor');
     const mark = await screen.findByRole('button', {
-      name: `live ${clock}. 2 to fix, 1 pass · ${clock}`,
+      name: `live ${clock}. 1 to fix, 1 warning, 1 pass · ${clock}`,
     });
     const line = screen.getByRole('heading', { level: 1, name: 'Doctor' })
       .parentElement as HTMLElement;
@@ -119,7 +119,9 @@ describe('Doctor header', () => {
     const header = document.querySelector('header.ds-header') as HTMLElement;
     expect(header.querySelector('.ds-header__live')?.contains(mark)).toBe(true);
     expect(line.contains(mark)).toBe(false);
-    expect(line.textContent).toMatch(/2\s*to fix/);
+    // LOOK410 (D756): to fix counts the red issues; the warning is counted on its own.
+    expect(line.textContent).toMatch(/1\s*to fix/);
+    expect(line.textContent).toMatch(/1\s*warning/);
     expect(line.textContent).toMatch(/1\s*pass/);
   });
 
@@ -212,7 +214,8 @@ describe('To fix pane', () => {
     });
     renderApp(api, '/doctor');
     const pane = await screen.findByRole('region', { name: 'To fix' });
-    expect(within(pane).getByText('2')).toBeTruthy();
+    // LOOK410 (D756): the pane counts the red issue; the warning row sits below it.
+    expect(within(pane).getByText('1')).toBeTruthy();
     const rows = within(pane).getAllByRole('row').slice(1);
     expect(rows).toHaveLength(2);
     // The failure (octo/app) comes before the warning (build-2).

@@ -957,13 +957,11 @@
 }
 
 /* Reduced motion (UX-106): a token does not slide, a node does not fade. */
-@media (prefers-reduced-motion: reduce) {
-  :root .rdr-tok,
-  :root .rdr-tok__in,
-  :root .rdr-n,
-  :root .rdr-gate circle {
-    transition: none;
-  }
+:root[data-motion='off'] .rdr-tok,
+:root[data-motion='off'] .rdr-tok__in,
+:root[data-motion='off'] .rdr-n,
+:root[data-motion='off'] .rdr-gate circle {
+  transition: none;
 }
 
 /* a box inside the page never shows a native scroll bar (UX-97) */
@@ -1109,15 +1107,13 @@
   fill: var(--ds-color-primary);
   opacity: 0.1;
 }
-@media (prefers-reduced-motion: reduce) {
-  :root .rdr-fly,
-  :root .rdr-slot-lit,
-  :root .rdr-sweep {
-    display: none;
-  }
-  :root .rdr-tok[data-flight] {
-    opacity: 1;
-  }
+:root[data-motion='off'] .rdr-fly,
+:root[data-motion='off'] .rdr-slot-lit,
+:root[data-motion='off'] .rdr-sweep {
+  display: none;
+}
+:root[data-motion='off'] .rdr-tok[data-flight] {
+  opacity: 1;
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------
@@ -1324,19 +1320,17 @@
   fill: none;
   stroke-width: 2.5;
 }
-@media (prefers-reduced-motion: reduce) {
-  :root .rdr-advance {
-    display: none;
-  }
-  /* no pulse: each ring keeps a soft tint of its severity instead */
-  :root .rdr-gate[data-open='true'] circle {
-    stroke: color-mix(in srgb, var(--ds-color-needs-you) 45%, var(--rdr-ring));
-    stroke-width: 1.5;
-  }
-  :root .rdr-gate[data-bad='true'] circle {
-    stroke: color-mix(in srgb, var(--ds-color-problem) 55%, var(--rdr-ring));
-  }
-  :root .rdr-tok[data-gate='7'] .rdr-tok__in > rect {
-    animation: none;
-  }
+:root[data-motion='off'] .rdr-advance {
+  display: none;
+}
+/* no pulse: each ring keeps a soft tint of its severity instead */
+:root[data-motion='off'] .rdr-gate[data-open='true'] circle {
+  stroke: color-mix(in srgb, var(--ds-color-needs-you) 45%, var(--rdr-ring));
+  stroke-width: 1.5;
+}
+:root[data-motion='off'] .rdr-gate[data-bad='true'] circle {
+  stroke: color-mix(in srgb, var(--ds-color-problem) 55%, var(--rdr-ring));
+}
+:root[data-motion='off'] .rdr-tok[data-gate='7'] .rdr-tok__in > rect {
+  animation: none;
 }

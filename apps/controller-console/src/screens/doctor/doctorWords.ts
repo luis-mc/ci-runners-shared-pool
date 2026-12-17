@@ -9,8 +9,9 @@ export const DOCTOR_WORDS = {
   fixAll: (n: number) => `Fix all ${n}`,
   fixing: (n: number) => `Fixing ${n}`,
   safe: (n: number) => `${n} safe to fix at once.`,
-  status: (fix: number, pass: number) =>
-    fix ? `${fix} to fix, ${pass} pass` : `Nothing to fix, ${pass} pass`,
+  /** D756: the red issues are "to fix"; warnings follow on their own. */
+  status: (fix: number, pass: number, warnings = 0) =>
+    `${fix ? `${fix} to fix` : 'Nothing to fix'}${warnings ? `, ${warnings} ${warnings === 1 ? 'warning' : 'warnings'}` : ''}, ${pass} pass`,
   passing: 'Passing',
   suggestionsLine: (n: number, min: number) =>
     `${n} ${n === 1 ? 'suggestion' : 'suggestions'} could save ${min} min a week`,
@@ -56,6 +57,7 @@ export const DOCTOR_WORDS = {
   /** The count words of the page header's title line. */
   toFixCount: 'to fix',
   passCount: 'pass',
+  warningCount: (n: number) => (n === 1 ? 'warning' : 'warnings'),
   /** Messages the page shows above the table. */
   runError: (reason: string) => `Could not run the checks. ${reason} Try again.`,
   runFailed:

@@ -85,6 +85,10 @@ export interface WizardPrimary {
 }
 
 export interface WizardProps {
+  /** No Back button: a step that cannot be gone back to (Joining and Done of Add a machine, LOOK369). */
+  noBack?: boolean | undefined;
+  /** A second action on Done, beside Back, when the primary goes on to another job (LOOK369). */
+  doneSecondary?: { label: string; onPress: () => void } | undefined;
   /** The wizard's name, used for landmarks. */
   name: string;
   /** Step names. A wizard that changes something ends with Review, the work, Done (UX-30). */
@@ -201,6 +205,16 @@ export function Wizard(p: WizardProps) {
   const last = p.steps.length - 1;
   const locked = p.phase === 'running' || p.phase === 'loading';
   const atEnd = END.includes(p.phase);
+  // The live log sits before the step content while the job runs and after it at the end, so the result comes first (LOOK369).
+  const livePart =
+    hasLive && (p.phase === 'running' || p.phase === 'paused' || atEnd) ? (
+      <LivePart
+        events={p.live ?? []}
+        running={p.phase === 'running'}
+        statusId={`${runId}-line`}
+        startOpen={p.liveOpen ?? true}
+      />
+    ) : null;
   const failedStep = p.phase === 'failed' ? p.failedAt : undefined;
   const current =
     failedStep !== undefined
@@ -290,7 +304,7 @@ export function Wizard(p: WizardProps) {
     );
   }
 
-  const showBack = !locked || p.phase === 'loading';
+  const showBack = (!locked || p.phase === 'loading') && !p.noBack;
   const canStopNow = p.phase === 'running' && p.canStop;
 
   return (
@@ -325,111 +339,116 @@ export function Wizard(p: WizardProps) {
           );
         })}
       </ol>
-      <div className="ds-wizard__body" data-layout-group>
-        {p.guide && p.phase !== 'loading' ? (
-          <p className="ds-text ds-wizard__guide" data-wizard-guide>
-            {p.guide}
-          </p>
-        ) : null}
-        {p.stateNote ? <p className="ds-text">{p.stateNote}</p> : null}
-        {p.phase === 'loading' ? <Progress label={p.reading ?? 'Reading'} /> : null}
-        {p.phase === 'running' && !hasLive ? (
-          <div className="ds-stack" data-gap="tight" data-layout-group>
-            <p className="ds-text" role="status" id={`${runId}-line`}>
-              {p.progress?.text ?? p.primary.busyLabel ?? 'Working'}
+      {/* LOOK421 (N14): the step content and the action bar share one box under the step row. A sticky bar can never leave its
+          box, so it sits below the step row (never over it) and after the content, at every width. */}
+      <div className="ds-wizard__main" data-layout-group>
+        <div className="ds-wizard__body" data-layout-group>
+          {p.guide && p.phase !== 'loading' ? (
+            <p className="ds-text ds-wizard__guide" data-wizard-guide>
+              {p.guide}
             </p>
-            <Progress
-              label={p.progress?.text ?? p.primary.busyLabel ?? 'Working'}
-              value={p.progress?.value}
-              max={p.progress?.max}
-            />
-          </div>
-        ) : null}
-        {hasLive &&
-        (p.phase === 'running' || p.phase === 'paused' || END.includes(p.phase)) ? (
-          <LivePart
-            events={p.live ?? []}
-            running={p.phase === 'running'}
-            statusId={`${runId}-line`}
-            startOpen={p.liveOpen ?? true}
-          />
-        ) : null}
-        {p.progressList && p.progressList.length > 0 && p.phase !== 'loading' ? (
-          <ol className="ds-wizard__progress" aria-label="Progress">
-            {p.progressList.map((row) => (
-              <li
-                key={row.name}
-                className="ds-wizard__progress-row"
-                data-status={row.status}
-              >
-                <span className="ds-wizard__progress-glyph" aria-hidden="true">
-                  {WIZARD_PROGRESS[row.status].glyph}
-                </span>
-                <span>{row.name}</span>
-                <span className="ds-wizard__progress-word">
-                  {WIZARD_PROGRESS[row.status].word}
-                </span>
-                {row.detail ? (
-                  <span className="ds-wizard__progress-detail">{row.detail}</span>
+          ) : null}
+          {p.stateNote ? <p className="ds-text">{p.stateNote}</p> : null}
+          {p.phase === 'loading' ? <Progress label={p.reading ?? 'Reading'} /> : null}
+          {p.phase === 'running' && !hasLive ? (
+            <div className="ds-stack" data-gap="tight" data-layout-group>
+              <p className="ds-text" role="status" id={`${runId}-line`}>
+                {p.progress?.text ?? p.primary.busyLabel ?? 'Working'}
+              </p>
+              <Progress
+                label={p.progress?.text ?? p.primary.busyLabel ?? 'Working'}
+                value={p.progress?.value}
+                max={p.progress?.max}
+              />
+            </div>
+          ) : null}
+          {!atEnd ? livePart : null}
+          {p.progressList && p.progressList.length > 0 && p.phase !== 'loading' ? (
+            <ol className="ds-wizard__progress" aria-label="Progress">
+              {p.progressList.map((row) => (
+                <li
+                  key={row.name}
+                  className="ds-wizard__progress-row"
+                  data-status={row.status}
+                >
+                  <span className="ds-wizard__progress-glyph" aria-hidden="true">
+                    {WIZARD_PROGRESS[row.status].glyph}
+                  </span>
+                  <span>{row.name}</span>
+                  <span className="ds-wizard__progress-word">
+                    {WIZARD_PROGRESS[row.status].word}
+                  </span>
+                  {row.detail ? (
+                    <span className="ds-wizard__progress-detail">{row.detail}</span>
+                  ) : null}
+                </li>
+              ))}
+            </ol>
+          ) : null}
+          {p.phase !== 'loading' ? (
+            <div
+              className="ds-wizard__step"
+              data-done={isDone || undefined}
+              data-wizard-done={atEnd || undefined}
+            >
+              {p.children}
+            </div>
+          ) : null}
+          {p.picture && isDone ? (
+            <div className="ds-wizard__picture" aria-hidden="true">
+              {p.picture}
+            </div>
+          ) : null}
+          {atEnd ? livePart : null}
+          {p.review && !atEnd && p.phase !== 'running' && p.phase !== 'loading' ? (
+            <p className="ds-text">Nothing has changed yet.</p>
+          ) : null}
+        </div>
+        <ActionBar
+          label={`${p.name} actions`}
+          sticky={!p.embedded}
+          secondary={
+            showBack ||
+            canStopNow ||
+            (p.phase === 'running' && p.hide) ||
+            (isDone && p.doneSecondary) ? (
+              <>
+                {showBack ? (
+                  <Button
+                    part="back"
+                    onPress={p.onBack}
+                    disabled={p.phase !== 'loading' && current <= (p.firstStep ?? 0)}
+                  >
+                    {p.backLabel ?? 'Back'}
+                  </Button>
                 ) : null}
-              </li>
-            ))}
-          </ol>
-        ) : null}
-        {p.phase !== 'loading' ? (
-          <div
-            className="ds-wizard__step"
-            data-done={isDone || undefined}
-            data-wizard-done={atEnd || undefined}
-          >
-            {p.children}
-          </div>
-        ) : null}
-        {p.picture && isDone ? (
-          <div className="ds-wizard__picture" aria-hidden="true">
-            {p.picture}
-          </div>
-        ) : null}
-        {p.review && !atEnd && p.phase !== 'running' && p.phase !== 'loading' ? (
-          <p className="ds-text">Nothing has changed yet.</p>
-        ) : null}
+                {p.phase === 'running' && p.hide ? (
+                  <Button part="other" onPress={p.hide.onPress}>
+                    {p.hide.label}
+                  </Button>
+                ) : null}
+                {isDone && p.doneSecondary ? (
+                  <Button part="other" onPress={p.doneSecondary.onPress}>
+                    {p.doneSecondary.label}
+                  </Button>
+                ) : null}
+                {canStopNow ? (
+                  <Button
+                    part="stop"
+                    kind="stop"
+                    onPress={p.onStop}
+                    busy={p.stopping}
+                    busyLabel="Stopping"
+                  >
+                    Stop
+                  </Button>
+                ) : null}
+              </>
+            ) : undefined
+          }
+          primary={primary}
+        />
       </div>
-      <ActionBar
-        label={`${p.name} actions`}
-        sticky={!p.embedded}
-        secondary={
-          showBack || canStopNow || (p.phase === 'running' && p.hide) ? (
-            <>
-              {showBack ? (
-                <Button
-                  part="back"
-                  onPress={p.onBack}
-                  disabled={p.phase !== 'loading' && current <= (p.firstStep ?? 0)}
-                >
-                  {p.backLabel ?? 'Back'}
-                </Button>
-              ) : null}
-              {p.phase === 'running' && p.hide ? (
-                <Button part="other" onPress={p.hide.onPress}>
-                  {p.hide.label}
-                </Button>
-              ) : null}
-              {canStopNow ? (
-                <Button
-                  part="stop"
-                  kind="stop"
-                  onPress={p.onStop}
-                  busy={p.stopping}
-                  busyLabel="Stopping"
-                >
-                  Stop
-                </Button>
-              ) : null}
-            </>
-          ) : undefined
-        }
-        primary={primary}
-      />
     </div>
   );
 }

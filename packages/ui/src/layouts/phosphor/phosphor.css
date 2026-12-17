@@ -263,18 +263,16 @@
 }
 
 /* Reduced motion (UX-106): no caret blink, no rolling band; the shared parts' transitions go too. */
-@media (prefers-reduced-motion: reduce) {
-  .layout-phosphor *,
-  .layout-phosphor *::before,
-  .layout-phosphor *::after {
-    animation: none !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-  /* the band is the CRT layer's now (layouts/crt.css); nothing of the layout is left to roll */
-  .layout-phosphor body::after {
-    display: none;
-  }
+:root[data-motion='off'] .layout-phosphor *,
+:root[data-motion='off'] .layout-phosphor *::before,
+:root[data-motion='off'] .layout-phosphor *::after {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+/* the band is the CRT layer's now (layouts/crt.css); nothing of the layout is left to roll */
+:root[data-motion='off'] .layout-phosphor body::after {
+  display: none;
 }
 
 /* LOOK262 (D442): the look over the one shared frame. The scan lines and the screen glow are the CRT layer's (layouts/crt.css, LOOK284). */

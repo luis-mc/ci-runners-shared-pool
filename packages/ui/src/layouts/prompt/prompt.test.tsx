@@ -102,7 +102,7 @@ describe('Prompt CSS', () => {
       expect(m[1]).toMatch(/^prompt-/);
   });
   it('has its own reduced motion block (UX-106)', () => {
-    expect(css).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(css).toContain(":root[data-motion='off']");
   });
   it('sets no layout or colour by style attribute and no raw colour in prompt.css', () => {
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
