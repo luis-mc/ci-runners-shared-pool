@@ -114,8 +114,7 @@ func (s *SwitchPRs) Merge(ctx context.Context, p auth.Principal, ids []int64) ([
 			}
 		}
 		one := s.of(v)
-		out = append(out, gen.SwitchPrMergeResult{RepositoryId: one.RepositoryId, State: one.State,
-			Number: one.Number, HtmlUrl: one.HtmlUrl, NeedsReview: one.NeedsReview})
+		out = append(out, gen.SwitchPrMergeResult(one))
 	}
 	return out, nil
 }

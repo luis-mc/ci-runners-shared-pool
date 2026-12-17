@@ -8,7 +8,6 @@ import (
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/auth"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
-	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsvc"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
 )
 
@@ -97,7 +96,6 @@ func TestTestJobRunsOnPlannedOrFirstReadyMachine(t *testing.T) { // LOOK434, D80
 	if len(gh.dispatched) != 3 || gh.dispatched[0] != want[0] || gh.dispatched[1] != want[1] || gh.dispatched[2] != want[2] {
 		t.Fatalf("%v", gh.dispatched)
 	}
-	var _ *jobsvc.TestJobs = svc
 }
 
 // noMachines and readyMachines answer List only; the test job reads nothing else.

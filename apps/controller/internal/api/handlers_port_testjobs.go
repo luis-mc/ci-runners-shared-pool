@@ -12,6 +12,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/auth"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsvc"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/repos"
 )
 
@@ -56,7 +57,7 @@ func NewTestJobs(rp *repos.Service, ms MachinesService, gh github.TestJobRunner,
 			var first *jobsvc.TestMachine
 			for _, v := range views {
 				m := v.Machine
-				if !(m.Online && m.Taking.Taking && m.State == "active") {
+				if !m.Online || !m.Taking.Taking || m.State != machines.StateActive {
 					continue
 				}
 				cand := jobsvc.TestMachine{ID: m.ID, Name: m.Name}
