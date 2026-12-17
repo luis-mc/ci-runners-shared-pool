@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 17 Dec 2026, 04:23 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 17 Dec 2026, 04:24 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**13**</sub> | <sub>**3**</sub> | <sub>**185**</sub> | <sub>**2**</sub> | <sub>**13**</sub> | <sub>**30**</sub> |
+| <sub>**13**</sub> | <sub>**3**</sub> | <sub>**185**</sub> | <sub>**2**</sub> | <sub>**14**</sub> | <sub>**30**</sub> |
 
 ![Needs you](https://img.shields.io/badge/13%20need%20you-cf222e?style=flat-square) `LOOK411` Repository page: setup steps as lines, no rollout, read-only job sizes; `LOOK413` Machine page: CI share slider, auto WSL cap, autosave, 3 tabs; `LOOK415` Motion setting (On default) + Terminal active tab padding; `LOOK416` Fresh-install start in the prototype (LOOK414 F1) + repair stale walks; `LOOK417` LOOK414 round 2 A: Add a machine (Proxmox, Mac hint, This PC, review facts); `LOOK418` LOOK414 round 2 C: repositories, Turn on, first job; `LOOK419` D781 leftovers on Runners tab + repair walks 389/390/391/408/410; `LOOK420` LOOK414 round 3 A: first run keeps Add machines open, own world, Done in step 4; `LOOK421` LOOK414 round 3 B: Add a machine fixes + shared Wizard at 393 px; `LOOK422` LOOK414 round 3 C: Turn on plan uses pool machines, lean Review, merge button; `LOOK423` First run R4: background joins, machine table, Turn on after one Ready; `LOOK424` Turn on R4: runners on Ready machines, test jobs as runs, KVM placement; `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
 
@@ -96,7 +96,7 @@ gantt
 
 </details>
 
-## To do (13)
+## To do (14)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -114,6 +114,7 @@ gantt
 | <sub>`LOOK435`</sub> | <sub>Port T9: backend public repos, forks to hosted, needs layers</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`LOOK436`</sub> | <sub>Port T10: backend database and caches per job</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`LOOK437`</sub> | <sub>RELEASE-175: console port wave 1 (contract, UI parts, pages, backend)</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`LOOK438`</sub> | <sub>Port T0: contract for joins, scan, checks, test jobs, PR merge, state</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS132`</sub> | <sub>Public repos on the pool: approved writers, own branches (design B)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS135`</sub> | <sub>Windows job VMs: fresh Hyper-V VM per job, per-repo cache disk</sub> | <sub>—</sub> | <sub>—</sub> |
 
@@ -376,7 +377,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1515)
+## All tasks by feature (1516)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -384,7 +385,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>659</sub> | <sub>848</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>25</sub> | <sub>52</sub> | <sub>349</sub> | <sub>436</sub> | <sub>82%</sub> |
+| <sub>look</sub> | <sub>26</sub> | <sub>52</sub> | <sub>349</sub> | <sub>437</sub> | <sub>82%</sub> |
 | <sub>operations</sub> | <sub>5</sub> | <sub>2</sub> | <sub>128</sub> | <sub>141</sub> | <sub>95%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
