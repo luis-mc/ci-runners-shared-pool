@@ -15,13 +15,10 @@ import {
   StatusRows,
   TextLink,
 } from '@crsp/ui';
-import { REPO_WORDS as W } from '../crsp/setup/repositories/repoWords';
+import { REPO_WORDS as W, WHERE_PATH } from '../crsp/setup/repositories/repoWords';
 import { MACHINES_PATH } from '../crsp/common/paths';
 import { NO_CAPACITY } from './runnerKinds';
 import type { Repository } from './plans';
-
-/** The pool's Where jobs run page: every repository follows it (D737). */
-const WHERE_PATH = '/pool/configuration/where';
 
 /** What a repository starts with: the values of the policy a new repository gets. */
 export const POLICY_DEFAULTS = { max: 6, priority: 10 } as const;

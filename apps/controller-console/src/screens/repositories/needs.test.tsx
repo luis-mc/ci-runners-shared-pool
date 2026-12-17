@@ -300,7 +300,7 @@ describe('the needs pane of a repository', () => {
     // D781: the hosted fallback is set once for every repository, so its row links to Where jobs run.
     expect(
       within(p).getByRole('button', { name: 'Open Where jobs run' }).getAttribute('href'),
-    ).toBe('/pool/configuration/where');
+    ).toBe('/pool/configuration');
     expect(within(p).queryByRole('button', { name: 'Open Hosted fallback' })).toBeNull();
   });
 

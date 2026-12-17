@@ -39,6 +39,7 @@ import {
   type RepositoryNeeds,
 } from './needs';
 import { LAYER_WORDS, LayerStep, layerBusy } from './layerStep';
+import { WHERE_PATH } from '../crsp/setup/repositories/repoWords';
 import { RunsOnPrPane } from './RunsOnPr';
 import { StuckRunsOffer } from './stuckRuns';
 
@@ -246,7 +247,7 @@ export function NextAction({
         </Button>
       );
     case 'hosted_fallback':
-      return <LinkButton to="/pool/configuration/where">{word}</LinkButton>;
+      return <LinkButton to={WHERE_PATH}>{word}</LinkButton>;
     case 'none':
       return (
         <Button

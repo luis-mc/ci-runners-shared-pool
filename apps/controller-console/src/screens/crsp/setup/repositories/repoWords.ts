@@ -187,3 +187,6 @@ export const repoTabPath = (fullName: string, tab: RepoTab): string =>
   tab === 'overview'
     ? `/pool/repositories/${fullName}`
     : `/pool/repositories/${fullName}?tab=${tab}`;
+
+/** The pool's page for where jobs run (D737). The Where jobs run tab (T2) is not built yet, so this is the pool configuration; it becomes `/pool/configuration/where` when that tab joins. */
+export const WHERE_PATH = '/pool/configuration';

@@ -279,7 +279,7 @@ describe('Policy tab', () => {
     expect(screen.getByText(/^Caches: crsp keeps them/)).toBeTruthy();
     expect(
       screen.getByRole('link', { name: 'Open Where jobs run' }).getAttribute('href'),
-    ).toBe('/pool/configuration/where');
+    ).toBe('/pool/configuration');
     expect(screen.queryByRole('radio', { name: /GitHub-hosted/ })).toBeNull();
   });
 
