@@ -145,7 +145,8 @@ export function MachineAdvanced({
     },
   ];
   return (
-    <Pane title={W.advTitle} id="advanced" fold={{ summary: W.advSummary }}>
+    // LOOK459 (#430, D818): Settings pages never fold; Advanced shows its rows like the other panes.
+    <Pane title={W.advTitle} id="advanced">
       <Stack>
         <Table caption={W.advIntro} columns={columns} rows={rows} rowKey={(r) => r.key} rowLabel={(r) => r.name} />
         {saver.note}

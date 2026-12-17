@@ -561,7 +561,6 @@ export const MACHINE_ONE_WORDS = {
   linuxContainers: (engine: string) => `Run in a fresh ${engine} container for each job`,
   // Advanced (D768, D771)
   advTitle: 'Advanced',
-  advSummary: 'Override what crsp works out, and the few settings that rarely change',
   advIntro: 'crsp works these out. Change one only when it is wrong for this machine.',
   advColSetting: 'Setting',
   advColNow: 'Now',
