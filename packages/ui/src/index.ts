@@ -36,6 +36,13 @@ export * from './components/LiveText';
 export * from './components/Progress';
 export * from './components/State';
 export * from './components/Table';
+export type {
+  JoinTableAction,
+  JoinTableLabels,
+  JoinTableProps,
+  JoinTableRow,
+  JoinTableState,
+} from './components/JoinTable.types';
 export * from './components/TableSort';
 export * from './components/TimeAxis';
 export * from './components/Export';
