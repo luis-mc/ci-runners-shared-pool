@@ -1,13 +1,13 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 17 Dec 2026, 04:33 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 17 Dec 2026, 04:43 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**13**</sub> | <sub>**3**</sub> | <sub>**185**</sub> | <sub>**2**</sub> | <sub>**14**</sub> | <sub>**30**</sub> |
+| <sub>**14**</sub> | <sub>**4**</sub> | <sub>**185**</sub> | <sub>**2**</sub> | <sub>**12**</sub> | <sub>**30**</sub> |
 
-![Needs you](https://img.shields.io/badge/13%20need%20you-cf222e?style=flat-square) `LOOK411` Repository page: setup steps as lines, no rollout, read-only job sizes; `LOOK413` Machine page: CI share slider, auto WSL cap, autosave, 3 tabs; `LOOK415` Motion setting (On default) + Terminal active tab padding; `LOOK416` Fresh-install start in the prototype (LOOK414 F1) + repair stale walks; `LOOK417` LOOK414 round 2 A: Add a machine (Proxmox, Mac hint, This PC, review facts); `LOOK418` LOOK414 round 2 C: repositories, Turn on, first job; `LOOK419` D781 leftovers on Runners tab + repair walks 389/390/391/408/410; `LOOK420` LOOK414 round 3 A: first run keeps Add machines open, own world, Done in step 4; `LOOK421` LOOK414 round 3 B: Add a machine fixes + shared Wizard at 393 px; `LOOK422` LOOK414 round 3 C: Turn on plan uses pool machines, lean Review, merge button; `LOOK423` First run R4: background joins, machine table, Turn on after one Ready; `LOOK424` Turn on R4: runners on Ready machines, test jobs as runs, KVM placement; `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
+![Needs you](https://img.shields.io/badge/14%20need%20you-cf222e?style=flat-square) `LOOK411` Repository page: setup steps as lines, no rollout, read-only job sizes; `LOOK413` Machine page: CI share slider, auto WSL cap, autosave, 3 tabs; `LOOK415` Motion setting (On default) + Terminal active tab padding; `LOOK416` Fresh-install start in the prototype (LOOK414 F1) + repair stale walks; `LOOK417` LOOK414 round 2 A: Add a machine (Proxmox, Mac hint, This PC, review facts); `LOOK418` LOOK414 round 2 C: repositories, Turn on, first job; `LOOK419` D781 leftovers on Runners tab + repair walks 389/390/391/408/410; `LOOK420` LOOK414 round 3 A: first run keeps Add machines open, own world, Done in step 4; `LOOK421` LOOK414 round 3 B: Add a machine fixes + shared Wizard at 393 px; `LOOK422` LOOK414 round 3 C: Turn on plan uses pool machines, lean Review, merge button; `LOOK423` First run R4: background joins, machine table, Turn on after one Ready; `LOOK424` Turn on R4: runners on Ready machines, test jobs as runs, KVM placement; `LOOK426` Polish B: interim placement on a Ready machine (D808), machine list words (R4.8); `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
 
-## Releases in flight (1)
+## Releases in flight (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -23,6 +23,13 @@ gantt
   R174 merge :r174p2, 2026-12-17T05:10, 2026-12-17T05:15
   R174 install :r174p3, 2026-12-17T05:15, 2026-12-17T05:30
   R174 Live :milestone, r174m, 2026-12-17T05:30, 0m
+  section RELEASE-175
+  R175 agents :active, r175p0, 2026-12-17T04:40, 2026-12-17T06:30
+  R175 join :r175p1, 2026-12-17T06:30, 2026-12-17T07:00
+  R175 ci :r175p2, 2026-12-17T07:00, 2026-12-17T07:45
+  R175 merge :r175p3, 2026-12-17T07:45, 2026-12-17T07:50
+  R175 install :r175p4, 2026-12-17T07:50, 2026-12-17T08:05
+  R175 Live :milestone, r175m, 2026-12-17T08:05, 0m
 ```
 
 ### RELEASE-174 — release e2e flake fixes (OPS131)
@@ -47,9 +54,32 @@ gantt
 
 </details>
 
+### RELEASE-175 — console port wave 1 (contract, UI parts, pages, backend)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~08:05**</sub> | <sub>own run (not opened yet)</sub> | <sub>default ETA, other: 30 min</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Agents</sub> | <sub>04:40</sub> | <sub>06:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>06:30</sub> | <sub>07:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>07:00</sub> | <sub>07:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>07:45</sub> | <sub>07:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>07:50</sub> | <sub>08:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`LOOK438`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port T0: contract for joins, scan, checks, test jobs, PR merge, state</sub> | <sub>17 Dec ~05:10</sub> | <sub>—</sub> |
+
 </details>
 
-## Needs you (13)
+</details>
+
+## Needs you (14)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -68,11 +98,12 @@ gantt
 | <sub>`LOOK422`</sub> | <sub>LOOK414 round 3 C: Turn on plan uses pool machines, lean Review, merge button</sub> | <sub>17 Dec ~02:30</sub> | <sub>default ETA, other: 30 min</sub> |
 | <sub>`LOOK423`</sub> | <sub>First run R4: background joins, machine table, Turn on after one Ready</sub> | <sub>17 Dec ~03:45</sub> | <sub>—</sub> |
 | <sub>`LOOK424`</sub> | <sub>Turn on R4: runners on Ready machines, test jobs as runs, KVM placement</sub> | <sub>17 Dec ~03:45</sub> | <sub>—</sub> |
+| <sub>`LOOK426`</sub> | <sub>Polish B: interim placement on a Ready machine (D808), machine list words (R4.8)</sub> | <sub>17 Dec ~05:30</sub> | <sub>—</sub> |
 | <sub>`OPS124`</sub> | <sub>Doctor's Actions-permission fix leads to the right GitHub page</sub> | <sub>16 Dec ~23:59</sub> | <sub>waits on owner review of the prototype Doctor App-permission fix</sub> |
 
 </details>
 
-## Running outside a release (2)
+## Running outside a release (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -80,7 +111,6 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`LOOK425`</sub> | <sub>Polish A: win-vm Copy link, honest step 2, one wizard open, labels (R4.8)</sub> | <sub>17 Dec ~05:30</sub> | <sub>—</sub> |
-| <sub>`LOOK426`</sub> | <sub>Polish B: interim placement on a Ready machine (D808), machine list words (R4.8)</sub> | <sub>17 Dec ~05:30</sub> | <sub>—</sub> |
 
 </details>
 
@@ -96,7 +126,7 @@ gantt
 
 </details>
 
-## To do (14)
+## To do (12)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -113,8 +143,6 @@ gantt
 | <sub>`LOOK434`</sub> | <sub>Port T8: backend PR merge with fallback, real test job as a run</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`LOOK435`</sub> | <sub>Port T9: backend public repos, forks to hosted, needs layers</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`LOOK436`</sub> | <sub>Port T10: backend database and caches per job</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK437`</sub> | <sub>RELEASE-175: console port wave 1 (contract, UI parts, pages, backend)</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK438`</sub> | <sub>Port T0: contract for joins, scan, checks, test jobs, PR merge, state</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS132`</sub> | <sub>Public repos on the pool: approved writers, own branches (design B)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS135`</sub> | <sub>Windows job VMs: fresh Hyper-V VM per job, per-repo cache disk</sub> | <sub>—</sub> | <sub>—</sub> |
 
