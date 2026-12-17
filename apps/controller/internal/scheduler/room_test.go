@@ -44,23 +44,12 @@ func TestCheckRoomNeverCeilingAndLoad(t *testing.T) {
 	}
 }
 
-func TestCheckRoomReleasesWarmRunnersFirst(t *testing.T) {
-	in := roomIn(admit.Req{CPUs: 6, MemoryGiB: 4},
+func TestCheckRoomNeverFreesHeldRoom(t *testing.T) {
+	in := roomIn(admit.Req{CPUs: 8, MemoryGiB: 4},
 		RoomHeld{Req: admit.Req{CPUs: 2, MemoryGiB: 2}},
-		RoomHeld{Req: admit.Req{CPUs: 2, MemoryGiB: 2}, Warm: true, ID: "w1"},
-		RoomHeld{Req: admit.Req{CPUs: 2, MemoryGiB: 2}, Warm: true, ID: "w2"})
-	d := CheckRoom(in)
-	if !d.OK || len(d.Release) != 2 {
-		t.Fatalf("both warm runners go: %+v", d)
-	}
-	in.Req = admit.Req{CPUs: 4, MemoryGiB: 4}
-	if d := CheckRoom(in); !d.OK || len(d.Release) != 1 || d.Release[0] != "w1" {
-		t.Fatalf("only what the job needs: %+v", d)
-	}
-	in.Held = in.Held[:1]
-	in.Req = admit.Req{CPUs: 8, MemoryGiB: 4}
-	if d := CheckRoom(in); d.OK {
-		t.Fatalf("a real job's room is never released: %+v", d)
+		RoomHeld{Req: admit.Req{CPUs: 2, MemoryGiB: 2}})
+	if d := CheckRoom(in); d.OK || d.Why != RoomPool {
+		t.Fatalf("the room held by real jobs is never given up: %+v", d)
 	}
 }
 

@@ -362,6 +362,8 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 		runnerSvc.Updater = &agentlink.Updater{L: d.Link, Bundles: pinBundles{svc: d.Machines, addr: d.Cfg.Addresses}}
 		// The clean-up reports of persistent runners reach the runner service (runners R5.90, R5.91).
 		d.Link.Hygiene = runnerSvc
+		// A Clean up now goes to the agent when it is asked (OPS126).
+		runnerSvc.PushCleanNow = d.Link.PushCleanNow
 	}
 	if d.Ops != nil && d.Ops.Settings != nil {
 		set := d.Ops.Settings

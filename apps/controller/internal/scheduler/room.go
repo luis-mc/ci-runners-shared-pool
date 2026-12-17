@@ -28,16 +28,12 @@ const (
 	RoomReserved RoomWhy = "reserved" // another job holds the machine's reservation
 )
 
-// RoomHeld is one thing that holds pool room: a running job, a runner that is
-// starting for a job, or a warm runner. Warm ones may be released for a real
-// job (R5.66); the others never.
+// RoomHeld is one thing that holds pool room: a running job or a runner that
+// is starting for a job.
 type RoomHeld struct {
 	Req      admit.Req
 	End      time.Time
 	EndKnown bool
-	Warm     bool
-	// ID names a warm runner so the caller can release it.
-	ID string
 }
 
 // RoomInput is everything CheckRoom reads.
@@ -72,14 +68,11 @@ type RoomDecision struct {
 	Why RoomWhy
 	// Text is the console reason: "waiting for room on M1: needs 6 CPU, 5 free".
 	Text string
-	// Release lists the warm runners to release before the runner is made; they
-	// are the ones the job needs room from, oldest first as given.
-	Release []string
 }
 
 // CheckRoom decides whether a runner for the job may be made now (OPS80 flow
 // step 2). The order is: the pool as a whole, the class ceiling, the load
-// budget, the room in the pool (warm runners released first), then the
+// budget, the room in the pool, then the
 // reservation and backfill (R5.93, R5.94).
 func CheckRoom(in RoomInput) RoomDecision {
 	pool, need := in.Pool, in.Req
@@ -99,46 +92,24 @@ func CheckRoom(in RoomInput) RoomDecision {
 		return RoomDecision{Why: RoomLoad, Text: fmt.Sprintf("waiting for room on %s: %s", in.Machine, t)}
 	}
 
-	var hard, warm []admit.Held
-	var warmIDs []string
+	hard := make([]admit.Held, 0, len(in.Held))
 	for _, h := range in.Held {
-		ah := admit.Held{Req: h.Req, End: h.End, EndKnown: h.EndKnown}
-		if h.Warm {
-			warm = append(warm, ah)
-			warmIDs = append(warmIDs, h.ID)
-		} else {
-			hard = append(hard, ah)
-		}
+		hard = append(hard, admit.Held{Req: h.Req, End: h.End, EndKnown: h.EndKnown})
 	}
-	all := append(append([]admit.Held(nil), hard...), warm...)
-	free := admit.Free(pool, all)
-	var release []string
+	free := admit.Free(pool, hard)
 	if !need.Fits(free) {
-		// Release warm runners one at a time until the job fits.
-		room := free
-		for i, w := range warm {
-			room.CPUs += w.Req.CPUs
-			room.MemoryGiB += w.Req.MemoryGiB
-			release = append(release, warmIDs[i])
-			if need.Fits(room) {
-				break
-			}
-		}
-		if !need.Fits(room) {
-			return RoomDecision{Why: RoomPool, Text: fmt.Sprintf("waiting for room on %s: needs %s", in.Machine, needText(need, free, false))}
-		}
+		return RoomDecision{Why: RoomPool, Text: fmt.Sprintf("waiting for room on %s: needs %s", in.Machine, needText(need, free, false))}
 	}
 
 	// A reserved job keeps the room for itself; any other job starts only as
-	// backfill (R5.94). The warm runners are released for the reserved job, so
-	// the backfill check reads the hard holds only.
+	// backfill (R5.94).
 	if r := in.Reservation; r != nil && r.TicketID != in.JobKey {
 		ok, _ := admit.Backfill(*r, need, in.End, in.EndKnown, pool, hard)
 		if !ok {
 			return RoomDecision{Why: RoomReserved, Text: fmt.Sprintf("waiting for room on %s: a job is reserved there; %s", in.Machine, r.Text(nil))}
 		}
 	}
-	return RoomDecision{OK: true, Release: release}
+	return RoomDecision{OK: true}
 }
 
 // needText says what is short: "6 CPU, 5 free" or "12 GiB, 8 free", or both.
