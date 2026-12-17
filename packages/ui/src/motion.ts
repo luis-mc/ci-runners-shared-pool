@@ -49,10 +49,13 @@ function publish(): void {
   for (const l of listeners) l();
 }
 
+// The query list is kept in a variable: a list nothing refers to can be collected with its listener, and the page would stop
+// following the system.
+const watched = systemQuery();
 if (typeof window !== 'undefined') {
   publish();
   // Follow system: the media query changing is the only other thing that moves the result.
-  systemQuery()?.addEventListener('change', () => {
+  watched?.addEventListener('change', () => {
     if (choice === 'follow') publish();
   });
 }
