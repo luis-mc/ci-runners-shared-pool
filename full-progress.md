@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 17 Dec 2026, 07:49 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 17 Dec 2026, 07:53 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -325,7 +325,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (55)
+## Shipped in the last 48 hours (54)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -386,7 +386,6 @@ gantt
 | <sub>`LOOK390`</sub> | <sub>Prototype: Add a machine fully from the controller (RES25 decisions)</sub> | <sub>—</sub> | <sub>15 Dec 09:25</sub> |
 | <sub>`RES25`</sub> | <sub>Research: automate Add a machine from a found IP and system</sub> | <sub>—</sub> | <sub>15 Dec 08:48</sub> |
 | <sub>`LOOK389`</sub> | <sub>Prototype: Add a machine scans the local network</sub> | <sub>—</sub> | <sub>15 Dec 08:10</sub> |
-| <sub>`LOOK388`</sub> | <sub>Prototype as one world: one demo data set, every page by navigation</sub> | <sub>—</sub> | <sub>15 Dec 07:51</sub> |
 
 </details>
 
