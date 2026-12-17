@@ -1,7 +1,7 @@
 // CRSP37 part C against the mocked API: the audit log export, the config export and Stop on an applying plan
 // (web-console 11, UX-30, UX-39, R5.29).
 import { expect, test } from '@playwright/test';
-import { machine, repository, signedIn, viewer } from './fixtures';
+import { machine, poolOnRoutes, repository, signedIn, viewer } from './fixtures';
 
 const event = (id: number, action: string) => ({
   id,
@@ -96,7 +96,7 @@ test('Turn on the pool: Stop ends the plan stopped and Done says what is left', 
     created_by: 'octo',
     steps: steps(stopped),
   });
-  const mock = signedIn()
+  const mock = poolOnRoutes(signedIn())
     .on('POST', '/api/v1/repository-plans', plan('planned'))
     .on('POST', '/api/v1/repository-plans/:id/apply', plan('applying'))
     .on('GET', '/api/v1/repository-plans/:id', () =>

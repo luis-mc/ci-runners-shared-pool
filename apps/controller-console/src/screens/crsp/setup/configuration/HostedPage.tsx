@@ -6,7 +6,7 @@ import {
   ActionBar,
   Button,
   CheckRow,
-  LinkButton,
+  TextLink,
   Message,
   Meter,
   NumberField,
@@ -193,11 +193,10 @@ export function HostedPage() {
         placeOf(places, 'hosted').enabled ? (
           <HostedForm saved={places} reload={reload} />
         ) : (
-          <Message
-            tone="note"
-            action={<LinkButton to={WHERE_PATH}>Open Where jobs run</LinkButton>}
-          >
-            GitHub-hosted runners are off. Turn them on in Where jobs run to set them up.
+          <Message tone="note">
+            {'GitHub-hosted runners are off. Turn them on in '}
+            <TextLink to={WHERE_PATH}>Where jobs run</TextLink>
+            {' to set them up.'}
           </Message>
         )
       }
