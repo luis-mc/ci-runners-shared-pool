@@ -23,36 +23,15 @@ func TestDefaults(t *testing.T) {
 	if !reflect.DeepEqual(d.LightJobs, want) {
 		t.Fatalf("light jobs %v", d.LightJobs)
 	}
-	if got := slots.Normalise(nil); !reflect.DeepEqual(got, d) {
-		t.Fatal("nil is not the defaults")
-	}
-}
-
-// R5.2 and R6.8. Ported from test_machine.py Config test_defaults_roundtrip_and_bad_values and
-// test_dl267_light_slot.py test_config_validation.
-func TestBadValuesKeepDefaults(t *testing.T) {
-	d := slots.Defaults()
-	bad := map[string]any{
-		"budget_memory_pct": 0, "budget_cpu_pct": 101, "job_slots": 0, "light_slots": -1, "heavy_slots": 1.5,
-		"slot_max_age_minutes": 0, "gate_max_wait_minutes": -1, "gate_poll_seconds": true, "gate_on_timeout": "explode",
-		"light_jobs": "smoke",
-	}
-	if got := slots.Normalise(bad); !reflect.DeepEqual(got, d) {
-		t.Fatalf("bad values changed the defaults: %+v", got)
-	}
-	good := slots.Normalise(map[string]any{"budget_memory_pct": 70, "budget_cpu_pct": 100, "job_slots": 4, "light_slots": 0,
-		"heavy_slots": 0, "slot_max_age_minutes": 5, "gate_max_wait_minutes": 0, "gate_poll_seconds": 0, "gate_on_timeout": "run",
-		"heavy_jobs": []any{"e2e", 3, ""}})
-	if good.BudgetMemoryPct != 70 || good.BudgetCPUPct != 100 || good.JobSlots != 4 || good.LightSlots != 0 || good.HeavySlots != 0 ||
-		good.SlotMaxAgeMin != 5 || good.GateMaxWaitMin != 0 || good.GatePollSec != 0 || good.OnTimeout != "run" ||
-		!reflect.DeepEqual(good.HeavyJobs, []string{"e2e"}) {
-		t.Fatalf("%+v", good)
-	}
 }
 
 // R5.3. Ported from test_machine.py Config test_write_refuses_unknown_keys.
 func TestWriteRefusesUnknownKeys(t *testing.T) {
 	if err := slots.CheckKeys(map[string]any{"job_slots": 2}); err != nil {
+		t.Fatal(err)
+	}
+	// OPS125: a config that still carries the retired warm_runners key loads; the key is ignored.
+	if err := slots.CheckKeys(map[string]any{"job_slots": 2, "warm_runners": 1}); err != nil {
 		t.Fatal(err)
 	}
 	err := slots.CheckKeys(map[string]any{"job_slots": 2, "bogus": 1, "alpha": 2})

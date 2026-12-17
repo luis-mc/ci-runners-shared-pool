@@ -56,21 +56,6 @@ type AssignLease struct {
 	UpdatedAt     string
 }
 
-type AssignWarm struct {
-	ID           string
-	MachineID    string
-	LabelKey     string
-	Repository   string
-	Os           string
-	Labels       string
-	RunnerName   string
-	RunnerRecord string
-	GithubRunner int64
-	Cpus         int64
-	MemGib       int64
-	StartedAt    string
-}
-
 type AuditLog struct {
 	ID         int64
 	At         string

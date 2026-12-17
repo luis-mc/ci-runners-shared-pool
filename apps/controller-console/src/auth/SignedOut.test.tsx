@@ -56,7 +56,7 @@ describe('Signed out by time (D163)', () => {
               github_signin: { state: 'active' },
             },
       );
-    renderApp(a, '/settings');
+    renderApp(a, '/settings?tab=data'); // LOOK401 (D727): the Audit log row is on the Data tab
     await screen.findByRole('button', { name: /Audit log/ }); // the list of settings is drawn (settings6.tsx)
     over = true;
     fireEvent.click(screen.getByRole('button', { name: /Audit log/ })); // the Audit log row opens its page
@@ -92,7 +92,7 @@ describe('Signed out by time (D163)', () => {
 
   it('only a request after input carries the activity header; polling does not', async () => {
     const a = signedIn().on('GET', '/api/v1/settings', {});
-    renderApp(a, '/settings');
+    renderApp(a, '/settings?tab=data'); // LOOK401 (D727): the Audit log row is on the Data tab
     await screen.findByRole('button', { name: /Audit log/ }); // the list of settings is drawn (settings6.tsx)
     const first = a.calls[0];
     expect(first?.headers.get('X-CRSP-Activity')).toBe('1'); // opening the page is use

@@ -38,7 +38,7 @@ describe('Budgets (R5.27)', () => {
     renderApp(api(), '/settings/budgets');
     // A setting opens alone with its own page (settings6.tsx SettingScreen).
     expect(
-      await screen.findByRole('heading', { name: 'Budgets', level: 1 }),
+      await screen.findByRole('heading', { name: 'Defaults for new machines', level: 1 }),
     ).toBeTruthy();
     expect(await screen.findByRole('button', { name: /Memory budget/ })).toBeTruthy();
     expect(
