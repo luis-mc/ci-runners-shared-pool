@@ -56,7 +56,7 @@ async function repoHeading(name: string) {
 describe('Repository form edit bar', () => {
   it('starts clean: no count, no marks, Save and Cancel off', async () => {
     renderRouted(api());
-    await repoHeading('octo/app');
+    await repoHeading('app');
     expect(screen.queryByText(/Unsaved changes/)).toBeNull();
     expect(marks()).toBe(0);
     expect(button('Save').disabled).toBe(true);

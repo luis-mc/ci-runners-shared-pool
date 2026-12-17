@@ -78,3 +78,18 @@ func TestRunnerCleanNowIsSentAndEndedByItsReport(t *testing.T) {
 		t.Fatalf("the report after the clean-up must arrive: %v", h.reported)
 	}
 }
+
+// OPS126: a Clean up now is pushed to the agent without a report, with the
+// runner's keep setting.
+func TestPushCleanNowReachesTheAgentWithoutAReport(t *testing.T) {
+	var sent []*agentv1.RunnerHygiene
+	l := New(sendFn(func(_ string, m *agentv1.SessionResponse) error {
+		sent = append(sent, m.GetRunnerHygiene())
+		return nil
+	}))
+	l.Hygiene = &fakeHygiene{reported: map[string]string{}, keep: true}
+	l.PushCleanNow("m1", "pool-2")
+	if len(sent) != 1 || !sent[0].GetCleanNow() || sent[0].GetRunnerName() != "pool-2" || !sent[0].GetKeepDependencies() {
+		t.Fatalf("sent %v", sent)
+	}
+}

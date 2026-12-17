@@ -223,6 +223,7 @@ export function PageControls({
 /** Component 1: the headline, an optional line, and the page's one primary action. The action sits at the end of the title row, right-aligned; its optional `hint` is one muted line right-aligned under it and never widens the slot, so a page that swaps the action for another (Stop new jobs, Resume) keeps its header height (LOOK32, UX-3). With `facts` or `live` the title line also carries the page's counts and the live mark (LOOK222, CRSP745). */
 export function PageHeader({
   title,
+  subtitle,
   lead,
   action,
   hint,
@@ -234,6 +235,8 @@ export function PageHeader({
   article = false,
 }: {
   title: string;
+  /** D755: one muted line under the title on every page and layout (the owner under a repository's name). Not a description: a short name. */
+  subtitle?: string | undefined;
   /** The line under the title: drawn only on a Help article (`article`, D468); every other page shows its title alone. */
   lead?: string | undefined;
   /** D468: a Help article keeps its lead (and a `cli` line, where the frame shows one) under the title. */
@@ -270,6 +273,7 @@ export function PageHeader({
         ) : (
           <h1 className="ds-h1">{title}</h1>
         )}
+        {subtitle ? <p className="ds-page-header__sub">{subtitle}</p> : null}
         {article && lead ? <p className="ds-page-header__lead">{lead}</p> : null}
         {article ? <CommandLine cli={cli} /> : null}
       </div>

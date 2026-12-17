@@ -37,9 +37,6 @@ type Settings struct {
 	OnTimeout       string
 	LightJobs       []string
 	HeavyJobs       []string
-	// WarmRunners is how many ready runners the machine keeps (scheduling
-	// R5.66); 0 keeps none.
-	WarmRunners int
 	// Classes is the table of job classes and their weights (R5.69). It is
 	// not a stored setting: every machine starts from DefaultClasses.
 	Classes []JobClass
@@ -76,8 +73,12 @@ func Defaults() Settings {
 var Keys = []string{
 	"budget_memory_pct", "budget_cpu_pct", "job_slots", "light_slots", "heavy_slots",
 	"slot_max_age_minutes", "gate_max_wait_minutes", "gate_poll_seconds", "gate_on_timeout",
-	"light_jobs", "heavy_jobs", "warm_runners",
+	"light_jobs", "heavy_jobs",
 }
+
+// retiredKeys are settings an old config may still carry; they are accepted
+// and ignored (OPS125, D734: the pool keeps no warm runners).
+var retiredKeys = []string{"warm_runners"}
 
 // Reservation settings (scheduling R5.93) are global, not per machine: the
 // keys of the settings table.
@@ -87,95 +88,11 @@ const (
 	SettingSizeClasses    = "runner_size_classes"
 )
 
-// number reads v as a number. A bool is never a number (R5.2).
-func number(v any) (float64, bool) {
-	switch n := v.(type) {
-	case int:
-		return float64(n), true
-	case int64:
-		return float64(n), true
-	case float64:
-		return n, true
-	}
-	return 0, false
-}
-
-// whole reads v as a whole number of at least lo.
-func whole(v any, lo float64) (int, bool) {
-	n, ok := number(v)
-	if !ok || n < lo || n != float64(int(n)) {
-		return 0, false
-	}
-	return int(n), true
-}
-
-func strList(v any) ([]string, bool) {
-	switch l := v.(type) {
-	case []string:
-		return append([]string{}, l...), true
-	case []any:
-		out := []string{}
-		for _, x := range l {
-			if s, ok := x.(string); ok && s != "" {
-				out = append(out, s)
-			}
-		}
-		return out, true
-	}
-	return nil, false
-}
-
-// Normalise applies every valid key of raw over the defaults. A bad value is
-// dropped and the default stays (R5.2; machine_slots.py normalise_config).
-func Normalise(raw map[string]any) Settings {
-	s := Defaults()
-	for _, k := range []string{"budget_memory_pct", "budget_cpu_pct"} {
-		if n, ok := number(raw[k]); ok && n > 0 && n <= 100 {
-			if k == "budget_memory_pct" {
-				s.BudgetMemoryPct = int(n)
-			} else {
-				s.BudgetCPUPct = int(n)
-			}
-		}
-	}
-	if n, ok := whole(raw["job_slots"], 1); ok {
-		s.JobSlots = n
-	}
-	if n, ok := whole(raw["light_slots"], 0); ok {
-		s.LightSlots = n
-	}
-	if n, ok := whole(raw["heavy_slots"], 0); ok {
-		s.HeavySlots = n
-	}
-	if n, ok := whole(raw["slot_max_age_minutes"], 1); ok {
-		s.SlotMaxAgeMin = n
-	}
-	if n, ok := whole(raw["gate_max_wait_minutes"], 0); ok {
-		s.GateMaxWaitMin = n
-	}
-	if n, ok := whole(raw["gate_poll_seconds"], 0); ok {
-		s.GatePollSec = n
-	}
-	if v, ok := raw["gate_on_timeout"].(string); ok && (v == OnTimeoutFail || v == OnTimeoutRun) {
-		s.OnTimeout = v
-	}
-	if n, ok := whole(raw["warm_runners"], 0); ok {
-		s.WarmRunners = n
-	}
-	if l, ok := strList(raw["light_jobs"]); ok {
-		s.LightJobs = l
-	}
-	if l, ok := strList(raw["heavy_jobs"]); ok {
-		s.HeavyJobs = l
-	}
-	return s
-}
-
 // CheckKeys refuses an unknown key and names it (R5.3).
 func CheckKeys(raw map[string]any) error {
 	var unknown []string
 	for k := range raw {
-		if !contains(Keys, k) {
+		if !contains(Keys, k) && !contains(retiredKeys, k) {
 			unknown = append(unknown, k)
 		}
 	}

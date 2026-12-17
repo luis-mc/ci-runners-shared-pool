@@ -39,7 +39,9 @@ command to run them before the release pull request is ready.
 push: a branch whose agent's gate is its branch CI run (agent_ci.py) needs no gate result, so it is joined as
 soon as its code is pushed; a branch that does have a gate result is still checked. Without the flag nothing changes.
 
-DOCSPEC R10.3: after the last merge, when the luismc-docs plugin is present (found through $LUISMC_DOCS_WORK, the plugin
+DOCSPEC R10.3: after the last merge, when the luismc-docs plugin is present (found through $LUISMC_DOCS_WORK, the
+project's own claude/plugins/docs/scripts/, the dev-standards checkout pinned in .github/workflows/dev-standards.yml
+(.dev-standards-tools/, fetched when missing: CI judges generated docs with it, RELEASE-171), the plugin
 cache `~/.claude/plugins/cache/*/luismc-docs/<newest>/scripts/`, or the marketplace checkout), join.py runs
 `docs_work.py strip --apply` on the joined head (briefs and reports under docs/work/ never reach the default branch),
 commits the removal as "Strip temporary agent docs", and saves each report's summary line to
@@ -56,7 +58,9 @@ stops with the exact command to create it; `--create` pushes origin/<default> as
 an X on the remote that does not contain origin/<default> is started from origin/<default> when X holds nothing more
 (a fast-forward); when X has commits origin/<default> lacks, the join refuses with one line that says how to start X fresh. DL135: a failed
 light check whose output has an api-mock "unhandled API call" teardown error is reported as a join-interaction
-failure. DL140, DL444: the last steps of a join are docs/work strip, docs_index.py build, the next-version gallery
+failure. RELEASE-171: before the light check, docs_index.py build runs on the joined head and its changes are
+committed as "Rebuild generated docs", so a generated doc kept from INTEGRATION's side is fresh when the
+docs-index-fresh guard judges it. DL140, DL444: the last steps of a join are docs/work strip, docs_index.py build, the next-version gallery
 rebuild (design_system.py visuals next-version, when docs/design-system/next-version exists) and docs_check.py
 --strict on a detached HEAD of the result (no branch-name exemptions, as CI sees it); it lists the specs with T2
 findings. A missing script is skipped with a note. A failing strict check exits 1 and pushes nothing; the joined
@@ -181,6 +185,9 @@ def find_docs_script(name: str, home: str | None = None, root: Path | None = Non
         local = Path(root) / "claude" / "plugins" / "docs" / "scripts" / name
         if local.is_file():
             return local
+        pinned = pinned_docs_script(Path(root), name)
+        if pinned is not None:
+            return pinned
     home = home or os.path.expanduser("~")
     found = glob.glob(os.path.join(home, ".claude", "plugins", "cache", "*", "luismc-docs", "*", "scripts", name))
     found.sort(key=lambda f: [int(x) if x.isdigit() else 0 for x in f.split(os.sep)[-3].split(".")])
@@ -188,6 +195,33 @@ def find_docs_script(name: str, home: str | None = None, root: Path | None = Non
         return Path(found[-1])
     market = glob.glob(os.path.join(home, ".claude", "plugins", "marketplaces", "*", "claude", "plugins", "docs", "scripts", name))
     return Path(market[0]) if market else None
+
+
+PINNED_TOOLS_DIR = ".dev-standards-tools"
+
+
+def pinned_docs_script(root: Path, name: str) -> Path | None:
+    """RELEASE-171 (G1): the docs script of the dev-standards checkout that CI pins in
+    .github/workflows/dev-standards.yml (the copy scripts/ci/prepush_docs_fresh.py caches in .dev-standards-tools/).
+    CI judges generated docs with that version, so the join builds them with it too. The checkout is fetched when
+    missing or on another pin; without the pin, git or the network it returns None and the search goes on."""
+    helper = root / "scripts" / "ci" / "prepush_docs_fresh.py"
+    wf = root / ".github" / "workflows" / "dev-standards.yml"
+    if not helper.is_file() or not wf.is_file():
+        return None
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("prepush_docs_fresh", helper)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        pin = mod.read_pin(wf.read_text(encoding="utf-8"))
+        if not pin:
+            return None
+        tools = Path(mod.ensure_tools(str(root), *pin))
+    except Exception:  # fail open: the plugin cache and the marketplace are searched next
+        return None
+    script = tools / "claude" / "plugins" / "docs" / "scripts" / name
+    return script if script.is_file() else None
 
 
 def find_docs_work(home: str | None = None, root: Path | None = None) -> Path | None:
@@ -332,6 +366,25 @@ def mock_interaction_note(root: Path) -> str | None:
             except OSError:
                 continue
     return None
+
+
+def rebuild_generated_docs(root: Path) -> str:
+    """RELEASE-171 (G1): `docs_index.py build` on the joined head, committed as "Rebuild generated docs" when it
+    changed a file. Returns what happened, for the log; a missing or failing script is reported, never fatal."""
+    script = find_docs_script("docs_index.py", root=root)
+    if script is None:
+        print("join: docs_index.py not found; generated docs not rebuilt before the light check", flush=True)
+        return "skipped: script absent"
+    done = subprocess.run([sys.executable, str(script), "--root", str(root), "build"], capture_output=True, text=True, cwd=root)
+    if done.returncode != 0:
+        print("join: docs index build before the light check failed (exit %d)" % done.returncode, flush=True)
+        return "failed (exit %d)" % done.returncode
+    dc.run_git(["add", "--", "docs"], cwd=root, check=False)
+    if dc.run_git(["diff", "--cached", "--quiet"], cwd=root, check=False).returncode != 0:
+        dc.run_git(["commit", "-q", "-m", "Rebuild generated docs"], cwd=root, check=False, env=dc.git_env())
+        print("join: generated docs rebuilt and committed before the light check", flush=True)
+        return "rebuilt"
+    return "fresh"
 
 
 def pre_pr_docs(root: Path) -> dict:
@@ -988,6 +1041,11 @@ def main(argv: list[str] | None = None) -> int:
         out = root / DOCS_SUMMARIES_PATH
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text("\n".join(docs["summaries"]) + "\n", encoding="utf-8", newline="\n")
+
+    # RELEASE-171 (G1): generated docs are rebuilt before the light check, whose docs-index-fresh guard judges
+    # them: a merge that kept INTEGRATION's side of a generated doc without a rebuild is fixed here, not
+    # reported as stale before the last steps could rebuild it.
+    rebuild_generated_docs(root)
 
     base_ref = "%s/%s" % (remote, cfg["default_branch"])
     same = None if args.no_gate or not gated else trusted_same_tree(root, remote, base_ref, joined)
