@@ -96,7 +96,7 @@ describe('Radar CSS', () => {
         expect(part.trim(), part).toMatch(layoutScope('radar'));
   });
   it('has its own reduced motion block (UX-106)', () => {
-    expect(css).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(css).toContain(":root[data-motion='off']");
   });
   it('sets no layout or colour by style attribute and no raw colour in radar.css', () => {
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
@@ -116,7 +116,7 @@ describe('Radar Overview CSS', () => {
         expect(part.trim(), part).toMatch(layoutScope('radar'));
   });
   it('has its own reduced motion block (UX-106)', () => {
-    expect(overviewCss).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(overviewCss).toContain(":root[data-motion='off']");
   });
   it('holds no raw colour and sizes its text from the type scale', () => {
     expect(overviewCss).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);

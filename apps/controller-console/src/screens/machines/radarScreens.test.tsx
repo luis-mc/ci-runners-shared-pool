@@ -27,27 +27,20 @@ describe('Add a machine under Radar', () => {
   const addApi = () =>
     signedIn()
       .on('GET', '/api/v1/machines', { items: [] })
-      .on('GET', '/api/v1/install-command', {
-        controller_address: 'c',
-        agent_port: 8461,
-        cert_sha256: 'ab',
-        items: [
-          { os: 'linux', command: 'sudo crsp agent install --join-code <join code>' },
-        ],
-      });
+      .on('GET', '/api/v1/settings/network-scan', { enabled: false });
 
   it('draws the same plain page as every layout, with no Radar split (LOOK186)', async () => {
     const { container } = renderApp(
       addApi().on('GET', '/api/v1/me/preferences', radar),
       '/pool/machines/add',
     );
-    expect(await screen.findByRole('radio', { name: 'Linux' })).toBeTruthy();
+    expect(await screen.findByRole('group', { name: 'Add a machine' })).toBeTruthy();
     expect(container.querySelector('.rdr-split')).toBeNull();
   });
 
   it('draws the plain page in Terminal', async () => {
     const { container } = renderApp(addApi(), '/pool/machines/add');
-    await screen.findByRole('radio', { name: 'Linux' });
+    await screen.findByRole('group', { name: 'Add a machine' });
     expect(container.querySelector('.rdr-split')).toBeNull();
   });
 });

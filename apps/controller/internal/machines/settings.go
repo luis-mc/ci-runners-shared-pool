@@ -33,6 +33,8 @@ type View struct {
 	// LoadWarning is set while the machine is over its load budget with jobs
 	// running (scheduling R5.77); nil otherwise.
 	LoadWarning *LoadWarning
+	// Join is where the machine's join is, from its join records (LOOK431, D807).
+	Join JoinStatus
 }
 
 // BackendView is a detected backend and whether the user allowed it (R5.12).
@@ -128,6 +130,7 @@ func (s *Service) buildView(m Machine, set Settings, c Change, hasChange bool) V
 	if m.Online {
 		v.RunnerServices = s.RunnerServices(m.ID)
 	}
+	v.Join = s.JoinStatusOf(context.Background(), m)
 	if r, ok := s.RecoveryOf(m); ok {
 		v.Recovery = &r
 	}

@@ -129,10 +129,14 @@ func (s *Service) JoinOverSSH(ctx context.Context, actor string, in SSHJoinInput
 		if errors.Is(err, ErrNotAdmin) {
 			return CreatedCode{}, fmt.Errorf("%w: %s", ErrInvalid, err)
 		}
+		if refused := rootRefused(in.User, err); refused != nil {
+			return CreatedCode{}, refused
+		}
 		return CreatedCode{}, fmt.Errorf("%w: the install command did not finish on %s: %s", ErrInvalid, in.Host, strings.ReplaceAll(tail(err.Error()+" "+out), created.Code, "<join code>"))
 	}
 	_ = s.o.Repo.Audit(ctx, actor, "join_code.ssh", created.JoinCode.ID, in.User+"@"+in.Host)
-	created.Code = "" // the code stays on the machine; the caller needs only its record
+	s.trackCode(created.JoinCode.ID, "ssh") // the join goes on in the background (LOOK431, D807)
+	created.Code = ""                       // the code stays on the machine; the caller needs only its record
 	return created, nil
 }
 

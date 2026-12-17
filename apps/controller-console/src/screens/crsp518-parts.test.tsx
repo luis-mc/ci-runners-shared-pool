@@ -1,28 +1,44 @@
 // CRSP518 (components 106 and 107): Add a machine draws its option choices as choice chips, and the Machine and
 // Runner pages draw their key-value panes as a fact grid, with the same words, links and values as before.
-import { cleanup, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { machine, renderApp, runner, signedIn } from '../testing/mock';
 
 afterEach(cleanup);
 
 describe('CRSP518 shared parts on the screens', () => {
-  it('Add a machine: System and How the machine joins are chip radio groups', async () => {
+  // LOOK439 (D696, D791, R4.8): Add a machine finds the machine first. Its System chips are on the sign-in step the manual
+  // choice opens, and "How the machine joins" is no question any more (SSH or a link follows from the machine).
+  it('Add a machine: System is a chip radio group on the manual choice', async () => {
     renderApp(
-      signedIn().on('GET', '/api/v1/machines', { items: [] }),
+      signedIn()
+        .on('GET', '/api/v1/machines', { items: [] })
+        .on('GET', '/api/v1/settings/network-scan', { enabled: true })
+        .on('POST', '/api/v1/network-scan', {
+          id: 's1',
+          state: 'done',
+          network: '192.168.1.0/24',
+          scanned: 1,
+          total: 1,
+          found: [],
+          skipped: 0,
+          source: { kind: 'controller' },
+        })
+        .on('GET', '/api/v1/network-scan/ignored', { items: [] }),
       '/pool/machines/add',
     );
-    for (const name of ['System of the new machine', 'How the machine joins']) {
-      const group = await screen.findByRole('group', { name });
-      expect(group.classList.contains('ds-chips')).toBe(true);
-      expect(group.querySelector('.ds-chip[data-selected]')).not.toBeNull();
-    }
-    const os = screen.getByRole('group', { name: 'System of the new machine' });
+    fireEvent.click(
+      await screen.findByRole('radio', { name: /Not listed\? Open a link/ }),
+    );
+    fireEvent.click(await screen.findByRole('button', { name: /^(Next|Go on)$/ }));
+    const group = await screen.findByRole('group', { name: 'System' });
+    expect(group.classList.contains('ds-chips')).toBe(true);
+    expect(group.querySelector('.ds-chip[data-selected]')).not.toBeNull();
     expect(
-      within(os)
+      within(group)
         .getAllByRole('radio')
         .map((r) => r.closest('label')?.textContent),
-    ).toEqual(['Linux', 'macOS', 'Windows']);
+    ).toEqual(['Windows', 'macOS', 'Linux']);
   });
 
   it('Machine page: the Machine facts pane is a fact grid with the short list of facts (LOOK334)', async () => {

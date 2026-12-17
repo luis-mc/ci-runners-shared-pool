@@ -1061,15 +1061,13 @@ html.layout-bulletin {
 }
 
 /* Reduced motion (UX-106): Bulletin has no motion of its own; the shared parts' transitions go too. */
-@media (prefers-reduced-motion: reduce) {
-  .layout-bulletin *,
-  .layout-bulletin *::before,
-  .layout-bulletin *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+:root[data-motion='off'] .layout-bulletin *,
+:root[data-motion='off'] .layout-bulletin *::before,
+:root[data-motion='off'] .layout-bulletin *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }
 
 /* Spacing pass (CRSP554): at a desk (a fine pointer, 600px and wider) the rows, links and controls keep the prototype's

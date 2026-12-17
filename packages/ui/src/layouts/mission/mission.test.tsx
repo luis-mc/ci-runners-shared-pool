@@ -113,7 +113,7 @@ describe('Mission Control CSS', () => {
         expect(part.trim(), part).toMatch(layoutScope('mission'));
   });
   it('has its own reduced motion block (UX-106)', () => {
-    expect(css).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(css).toContain(":root[data-motion='off']");
   });
   it('holds no raw colour in mission.css', () => {
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);

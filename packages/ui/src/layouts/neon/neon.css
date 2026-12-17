@@ -593,17 +593,15 @@
 
 /* Reduced motion (UX-106): no animation and no transition; the horizon light is not drawn; every light stays on at
    full strength, so the page still reads as Neon. */
-@media (prefers-reduced-motion: reduce) {
-  .layout-neon *,
-  .layout-neon *::before,
-  .layout-neon *::after {
-    animation: none !important;
-    transition: none !important;
-    scroll-behavior: auto !important;
-  }
-  .layout-neon .ds-header::before {
-    display: none;
-  }
+:root[data-motion='off'] .layout-neon *,
+:root[data-motion='off'] .layout-neon *::before,
+:root[data-motion='off'] .layout-neon *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+:root[data-motion='off'] .layout-neon .ds-header::before {
+  display: none;
 }
 
 /* Forced colours: tube text becomes plain text, halos and gradients go, edges stay. */
