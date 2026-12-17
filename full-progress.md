@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 17 Dec 2026, 10:59 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 17 Dec 2026, 11:03 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -322,7 +322,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (51)
+## Shipped in the last 48 hours (50)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -379,7 +379,6 @@ gantt
 | <sub>`LOOK386`</sub> | <sub>Remove the controller's PC; agent installers only when missing</sub> | <sub>CRSP821</sub> | <sub>15 Dec 14:17</sub> |
 | <sub>`CRSP820`</sub> | <sub>Runner model spec (RES24 P1)</sub> | <sub>CRSP821</sub> | <sub>15 Dec 14:16</sub> |
 | <sub>`CRSP821`</sub> | <sub>RELEASE-168: runner model spec (CRSP820)</sub> | <sub>RELEASE-168</sub> | <sub>15 Dec 14:16</sub> |
-| <sub>`RES26`</sub> | <sub>Runners inside the machine page or a separate tab</sub> | <sub>—</sub> | <sub>15 Dec 11:01</sub> |
 
 </details>
 
