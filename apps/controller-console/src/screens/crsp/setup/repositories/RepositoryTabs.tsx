@@ -444,7 +444,11 @@ function SetupSteps({
             </Cluster>
           );
         return (
-          <Pane key={s.id} title={`${i + 1}. ${s.title}`} id={anchor[s.id]}>
+          <Pane
+            key={s.id}
+            title={`${i + 1}. ${s.title}`}
+            id={s.id === 'switch' ? undefined : anchor[s.id]}
+          >
             <Stack>
               <Cluster>
                 <Status kind={st.kind} word={st.word} />

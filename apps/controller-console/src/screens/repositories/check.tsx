@@ -235,9 +235,12 @@ export function NextAction({
     case 'change_workflow':
       return (
         <Button
-          onPress={() =>
-            document.getElementById(switchId)?.scrollIntoView?.({ block: 'start' })
-          }
+          onPress={() => {
+            // On the Jobs tab the Switch pane is a step of Setup steps (LOOK429, D758): go there.
+            const pane = document.getElementById(switchId);
+            if (pane) pane.scrollIntoView?.({ block: 'start' });
+            else void navigate(`/pool/repositories/${r.fullName}?tab=steps#${switchId}`);
+          }}
         >
           {word}
         </Button>

@@ -52,101 +52,88 @@ describe('Repository detail in panes', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'app' })).toBeTruthy();
   });
 
-  it('puts the routing facts, Policy, Hosted fallback and Extra packages in panes', async () => {
-    // CRSP772, LOOK233: the parts are in the prototype's tabs: the routing facts (the old State), Policy and Hosted
-    // fallback in Rules, Extra packages in Runners.
+  /** LOOK429: the form is the Policy tab (D726). */
+  const policyTab = '/pool/repositories/octo/app?tab=policy';
+  /** A number is set on the keypad of its field: the first key replaces the value, Done closes it. */
+  async function typeNumber(field: RegExp, keys: string[]) {
+    fireEvent.click(await screen.findByRole('button', { name: field }));
+    const dialog = await screen.findByRole('dialog');
+    for (const k of keys)
+      fireEvent.click(within(dialog).getByRole('button', { name: k }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Done' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  }
+
+  it('puts the facts on Overview and Policy, the facts of how jobs run and the pool pointer on the Policy tab in panes', async () => {
+    // LOOK429 (D726, D737, D776 to D781): Overview holds Now, Topics, Facts; Policy holds the two overrides, the facts of how the jobs
+    // run and the pointer to the pool's Where jobs run. No Hosted fallback and no Extra packages pane.
     renderApp(detail(), '/pool/repositories/octo/app');
     await repoHeading('app');
-    for (const t of ['How its jobs are routed', 'Policy', 'Hosted fallback'])
+    for (const t of ['Now', 'Topics', 'Facts'])
       expect(screen.getByRole('heading', { level: 2, name: t })).toBeTruthy();
-    expect(
-      screen.getByRole('heading', { level: 2, name: 'Extra packages' }),
-    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Policy' }));
+    for (const t of [
+      'Which jobs and how many',
+      'How the jobs run',
+      'When no crsp machine can take these jobs',
+    ])
+      expect(await screen.findByRole('heading', { level: 2, name: t })).toBeTruthy();
+    for (const t of ['Hosted fallback', 'Extra packages', 'How its jobs are routed'])
+      expect(screen.queryByRole('heading', { level: 2, name: t })).toBeNull();
   });
 
   it('has one Save and one primary (UX-4, UX-24)', async () => {
-    renderApp(detail(), '/pool/repositories/octo/app');
+    renderApp(detail(), policyTab);
     await repoHeading('app');
-    expect(screen.getAllByRole('button', { name: /^Save/ })).toHaveLength(1);
+    expect(await screen.findAllByRole('button', { name: /^Save/ })).toHaveLength(1);
     // The action bar holds the one primary: Save (UX-4, UX-71).
     expect(primaries()).toEqual(['Save']);
   });
 
   it('keeps Save the one primary also once the pool is on, in the action bar', async () => {
-    renderApp(detail(repository({ pool_on: true })), '/pool/repositories/octo/app');
+    renderApp(detail(repository({ pool_on: true })), policyTab);
     await repoHeading('app');
+    const bar = await screen.findByRole('region', { name: 'Actions' });
     expect(primaries()).toEqual(['Save']);
-    const bar = screen.getByRole('region', { name: 'Actions' });
     expect(within(bar).getByRole('button', { name: 'Save' })).toBeTruthy();
     expect(within(bar).getByRole('button', { name: 'Cancel' })).toBeTruthy();
   });
 
-  it('saves the policy, the fallback and the packages with one Save, asking once', async () => {
-    const r = repository();
-    const a = detail(r)
-      .on('PATCH', '/api/v1/repositories/:id/policy', r.policy)
-      .on('PUT', '/api/v1/repositories/:id/extra-packages', {
-        packages: ['zlib1g-dev'],
-        text: 'zlib1g-dev',
-      });
-    renderApp(a, '/pool/repositories/octo/app');
-    await repoHeading('app');
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Run jobs from public forks' }));
-    fireEvent.click(screen.getByRole('radio', { name: 'Run on GitHub-hosted runners' }));
-    // The packages are in the Runners tab; one Save sends all three.
-    fireEvent.change(screen.getByRole('textbox', { name: /Extra packages/ }), {
-      target: { value: 'zlib1g-dev' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Save these changes?' });
-    expect(within(dialog).getByText(/public forks run on your machines/)).toBeTruthy();
-    expect(within(dialog).getByText(/GitHub may bill/)).toBeTruthy();
-    expect(a.count('PATCH', '/api/v1/repositories/7/policy')).toBe(0);
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
-    await waitFor(() =>
-      expect(a.count('PUT', '/api/v1/repositories/7/extra-packages')).toBe(1),
-    );
-    expect(a.count('PATCH', '/api/v1/repositories/7/policy')).toBe(1);
-    const sent = a.calls.find((c) => c.method === 'PATCH')?.body as Record<
-      string,
-      unknown
-    >;
-    expect(sent['allow_fork_pull_requests']).toBe(true);
-    expect(sent['hosted_fallback']).toBe(true);
-    expect(sent['confirm_fork_risk']).toBe(true);
-    expect(sent['confirm_fallback_cost']).toBe(true);
-  });
-
-  it('saves the rule "A database for each job" (runners R5.205), off until it is chosen', async () => {
+  it('saves both overrides with one Save, one request, asking nothing (D737, D776 to D781)', async () => {
     const r = repository();
     const a = detail(r).on('PATCH', '/api/v1/repositories/:id/policy', r.policy);
-    renderApp(a, '/pool/repositories/octo/app');
+    renderApp(a, policyTab);
     await repoHeading('app');
-    const rule = screen.getByRole<HTMLInputElement>('checkbox', {
-      name: /^A database for each job/,
-    });
-    expect(rule.checked).toBe(false);
-    fireEvent.click(rule);
+    await typeNumber(/^Maximum parallel jobs/, ['4']);
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Override' }))[1]!);
+    fireEvent.click(await screen.findByRole('button', { name: 'Override priority' }));
+    await typeNumber(/^Priority/, ['2', '0']);
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() =>
       expect(a.count('PATCH', '/api/v1/repositories/7/policy')).toBe(1),
     );
+    // Forks, the hosted fallback and the extra packages are not on the page: no question, no second request.
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(a.calls.filter((c) => c.method === 'PUT')).toHaveLength(0);
     const sent = a.calls.find((c) => c.method === 'PATCH')?.body as Record<
       string,
       unknown
     >;
-    expect(sent['job_database']).toBe(true);
+    expect(sent['max_parallel_jobs']).toBe(4);
+    expect(sent['priority']).toBe(20);
+    expect(sent['confirm_fork_risk']).toBeUndefined();
+    expect(sent['confirm_fallback_cost']).toBeUndefined();
   });
 
   it('disables Save with its reason while clean, and counts the unsaved changes', async () => {
     const a = detail();
-    renderApp(a, '/pool/repositories/octo/app');
+    renderApp(a, policyTab);
     await repoHeading('app');
-    const save = screen.getByRole<HTMLButtonElement>('button', { name: 'Save' });
+    const save = await screen.findByRole<HTMLButtonElement>('button', { name: 'Save' });
     expect(save.disabled).toBe(true);
     expect(screen.getByText('Nothing has changed yet.')).toBeTruthy();
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Run jobs from public forks' }));
-    expect(screen.getByText('Unsaved changes (1)')).toBeTruthy();
+    await typeNumber(/^Maximum parallel jobs/, ['5']);
+    expect(await screen.findByText('Unsaved changes (1)')).toBeTruthy();
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Save' }).disabled).toBe(
       false,
     );
