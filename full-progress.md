@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 17 Dec 2026, 00:11 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 17 Dec 2026, 00:13 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -41,7 +41,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~01:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>LOOK401 fix 2 from 20:43 ~60 min, rejoin +OPS126, CI ~35, install</sub> |
 
-**RELEASE-171 CI as of 00:11 UTC** · CI 6 workflows: 2 failed, 4 passed
+**RELEASE-171 CI as of 00:13 UTC** · CI 6 workflows: 2 failed, 4 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -342,7 +342,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (42)
+## Shipped in the last 48 hours (41)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -390,7 +390,6 @@ gantt
 | <sub>`RES25`</sub> | <sub>Research: automate Add a machine from a found IP and system</sub> | <sub>—</sub> | <sub>15 Dec 08:48</sub> |
 | <sub>`LOOK389`</sub> | <sub>Prototype: Add a machine scans the local network</sub> | <sub>—</sub> | <sub>15 Dec 08:10</sub> |
 | <sub>`LOOK388`</sub> | <sub>Prototype as one world: one demo data set, every page by navigation</sub> | <sub>—</sub> | <sub>15 Dec 07:51</sub> |
-| <sub>`LOOK387`</sub> | <sub>Setup machine page: no machine switch line</sub> | <sub>—</sub> | <sub>15 Dec 00:12</sub> |
 
 </details>
 
