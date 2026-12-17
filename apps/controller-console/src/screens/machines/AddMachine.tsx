@@ -68,7 +68,14 @@ import {
 } from './addApi';
 import { JOIN_TABLE_LABELS, JOIN_WORDS as JW } from './joinWords';
 import { JoinReview } from './JoinReview';
-import { LinkWait, OpenBody, ReadyBody, SignInBody, WaysFold, type JoinMethod } from './JoinSteps';
+import {
+  LinkWait,
+  OpenBody,
+  ReadyBody,
+  SignInBody,
+  WaysFold,
+  type JoinMethod,
+} from './JoinSteps';
 import { actOnNeed, joinTableRows, useJoinRows, copyText } from './joinTracker';
 import { TIMING } from '../../timing';
 import type { MachineJoin, MachineNeed } from '../../api/machineJoins';
@@ -94,7 +101,10 @@ export function systemNote(os: OS): string {
 const GIB = 2 ** 30;
 /** The machine's own CPUs and GB (the same numbers as the CI budget of the machine list). */
 function shareTotals(m: Machine): { cpus: number; gb: number } {
-  return { cpus: m.facts?.cores ?? 0, gb: Math.round((m.facts?.memory_bytes ?? 0) / GIB) };
+  return {
+    cpus: m.facts?.cores ?? 0,
+    gb: Math.round((m.facts?.memory_bytes ?? 0) / GIB),
+  };
 }
 /** "14 of 24 CPUs, 109 of 128 GB": the share of CI against the machine, from its budget percentages. */
 function shareText(m: Machine): string {
@@ -143,8 +153,11 @@ export function stepsDone(at: Progress): number {
 /** The value and the top of the Get ready bar: every step counts one; the download counts the share of its bytes. */
 function setupBar(setup: MachineSetup): { value: number; max: number } {
   const steps = setup.items.flatMap((i) => i.steps ?? []);
-  const share = setup.bytes && setup.bytes.total > 0 ? setup.bytes.done / setup.bytes.total : 0;
-  const done = steps.filter((x) => x.state === 'done').length + (steps.some((x) => x.detail && x.state === 'running') ? share : 0);
+  const share =
+    setup.bytes && setup.bytes.total > 0 ? setup.bytes.done / setup.bytes.total : 0;
+  const done =
+    steps.filter((x) => x.state === 'done').length +
+    (steps.some((x) => x.detail && x.state === 'running') ? share : 0);
   return { value: Math.round(done * 100), max: Math.max(1, steps.length) * 100 };
 }
 
@@ -251,7 +264,9 @@ export function AddMachineWizard({ onDone }: Props) {
   // LOOK417 (D780, D781): crsp decides what the machine runs and places it; there is no container question and no runner count.
   const containers = true;
   // LOOK389 (D696): the Scanning step of a local machine. `scanSetting` is the permission; `scan` the last result.
-  const [scanSetting, setScanSetting] = useState<NetworkScanSetting | undefined>(undefined);
+  const [scanSetting, setScanSetting] = useState<NetworkScanSetting | undefined>(
+    undefined,
+  );
   const [scan, setScan] = useState<NetworkScanResult | undefined>(undefined);
   const [scanProblem, setScanProblem] = useState<string | undefined>(undefined);
   const [firewall, setFirewall] = useState(false);
@@ -444,7 +459,10 @@ export function AddMachineWizard({ onDone }: Props) {
       if (mine !== scanRun_.current) return;
       if (e instanceof ApiError && e.code === 'bad_range') setRangeError(e.message);
       else if (e instanceof ApiError && e.code === 'firewall') setFirewall(true);
-      else setScanProblem(`${SCAN_WORDS.failed} ${e instanceof Error ? e.message : ''}`.trim());
+      else
+        setScanProblem(
+          `${SCAN_WORDS.failed} ${e instanceof Error ? e.message : ''}`.trim(),
+        );
     }
     if (mine === scanRun_.current) setScanning(false);
   };
@@ -461,7 +479,9 @@ export function AddMachineWizard({ onDone }: Props) {
       await scanSettingPut(client, true);
     } catch (e) {
       setAllowing(false);
-      setScanProblem(`${SCAN_WORDS.failed} ${e instanceof Error ? e.message : ''}`.trim());
+      setScanProblem(
+        `${SCAN_WORDS.failed} ${e instanceof Error ? e.message : ''}`.trim(),
+      );
       return;
     }
     setAllowing(false);
@@ -509,7 +529,9 @@ export function AddMachineWizard({ onDone }: Props) {
     try {
       const l = await ignoredRemove(client, f.id);
       setIgnored(l.items);
-      setScan((s) => (s && !s.found.some((x) => x.id === f.id) ? { ...s, found: [...s.found, f] } : s));
+      setScan((s) =>
+        s && !s.found.some((x) => x.id === f.id) ? { ...s, found: [...s.found, f] } : s,
+      );
     } catch (e) {
       setScanProblem(e instanceof Error ? e.message : SCAN_WORDS.failed);
     }
@@ -591,7 +613,12 @@ export function AddMachineWizard({ onDone }: Props) {
   const toSetupPhase = (s: MachineSetup): WizardPhase =>
     s.phase === 'installing' || s.phase === 'restarting' ? 'running' : 'ready-to-review';
   useEffect(() => {
-    if (step !== 5 || !setup || (setup.phase !== 'installing' && setup.phase !== 'restarting')) return;
+    if (
+      step !== 5 ||
+      !setup ||
+      (setup.phase !== 'installing' && setup.phase !== 'restarting')
+    )
+      return;
     const g = gen.current;
     const timer = setInterval(() => {
       void setupRead(client, setup.id)
@@ -690,7 +717,9 @@ export function AddMachineWizard({ onDone }: Props) {
           ...(how === 'password'
             ? {
                 password,
-                ...(sudoDifferent && os !== 'windows' ? { sudo_password: sudoPassword } : {}),
+                ...(sudoDifferent && os !== 'windows'
+                  ? { sudo_password: sudoPassword }
+                  : {}),
               }
             : { identity }),
           // The key the scan saw: the controller compares it before it sends anything (LOOK391).
@@ -787,7 +816,9 @@ export function AddMachineWizard({ onDone }: Props) {
         os,
         containers,
         install_docker: true,
-        ...(picked?.proxmox === 'container' || picked?.proxmox === 'vm' ? { proxmox: picked.proxmox } : {}),
+        ...(picked?.proxmox === 'container' || picked?.proxmox === 'vm'
+          ? { proxmox: picked.proxmox }
+          : {}),
       });
       // The person added another machine meanwhile: the tracker has this one.
       if (g !== gen.current) return;
@@ -1019,7 +1050,10 @@ export function AddMachineWizard({ onDone }: Props) {
     5: JW.stepReady,
     6: JW.stepCheck,
   };
-  const shown = Math.max(0, names.indexOf(step === 0 ? pickName : (stepName[step] ?? 'Done')));
+  const shown = Math.max(
+    0,
+    names.indexOf(step === 0 ? pickName : (stepName[step] ?? 'Done')),
+  );
   // LOOK417 (F6): the facts of the old Review sit in the sign-in step; the plan (what crsp does with admin rights) is read when it shows.
   useEffect(() => {
     if (step !== 0 || kind !== 'join') return;
@@ -1033,7 +1067,11 @@ export function AddMachineWizard({ onDone }: Props) {
       on = false;
     };
   }, [step, kind, os, arch, client]);
-  const thisPcOs: OS = /Windows/i.test(navigator.userAgent) ? 'windows' : /Mac/i.test(navigator.userAgent) ? 'macos' : 'linux';
+  const thisPcOs: OS = /Windows/i.test(navigator.userAgent)
+    ? 'windows'
+    : /Mac/i.test(navigator.userAgent)
+      ? 'macos'
+      : 'linux';
   let body;
   if (step === 0 && kind === 'scan') {
     const pool = SCAN_WORDS;
@@ -1071,7 +1109,16 @@ export function AddMachineWizard({ onDone }: Props) {
     // LOOK417 (F5): This PC (only while it is not in the pool) is a row of the list. The AWS machine row is left out: the contract has no AWS routes yet.
     const thisPcRow: FoundMachine[] =
       thisPc?.can_add && !noSource
-        ? [{ id: 'this-pc', name: pool.thisPc, address: pool.thisPcAddress, os: thisPcOs, arch: 'x64', join: 'this-pc' }]
+        ? [
+            {
+              id: 'this-pc',
+              name: pool.thisPc,
+              address: pool.thisPcAddress,
+              os: thisPcOs,
+              arch: 'x64',
+              join: 'this-pc',
+            },
+          ]
         : [];
     const listRows: FoundMachine[] = [...thisPcRow, ...foundRows];
     const sourceLine = !scan
@@ -1083,7 +1130,7 @@ export function AddMachineWizard({ onDone }: Props) {
           : null;
     body = (
       <Stack>
-        {(
+        {
           <>
             {scanSetting && !scanSetting.enabled ? (
               <Message
@@ -1097,7 +1144,9 @@ export function AddMachineWizard({ onDone }: Props) {
                     >
                       {pool.allow}
                     </Button>
-                    <LinkButton to="/settings/scan-network">{pool.openSetting}</LinkButton>
+                    <LinkButton to="/settings/scan-network">
+                      {pool.openSetting}
+                    </LinkButton>
                   </Cluster>
                 }
               >
@@ -1107,7 +1156,11 @@ export function AddMachineWizard({ onDone }: Props) {
             {firewall ? (
               <Message
                 tone="needs-you"
-                action={<Button onPress={() => void runScan(undefined, true)}>{pool.rescan}</Button>}
+                action={
+                  <Button onPress={() => void runScan(undefined, true)}>
+                    {pool.rescan}
+                  </Button>
+                }
               >
                 {pool.firewall}
               </Message>
@@ -1124,7 +1177,11 @@ export function AddMachineWizard({ onDone }: Props) {
             {scanning ? (
               <Stack gap="tight">
                 <Text>
-                  {pool.progress(scan?.scanned ?? 0, scan?.total ?? 254, foundRows.length)}
+                  {pool.progress(
+                    scan?.scanned ?? 0,
+                    scan?.total ?? 254,
+                    foundRows.length,
+                  )}
                 </Text>
                 <Progress
                   label={pool.scanning}
@@ -1137,7 +1194,9 @@ export function AddMachineWizard({ onDone }: Props) {
             ) : null}
             {sourceLine ? <Text>{sourceLine}</Text> : null}
             {/* LOOK423 (R3-3): two or more Proxmox guests: their settings are set in one visit to Proxmox, before any Pick. */}
-            {foundRows.filter((f) => (f.proxmox === 'container' || f.proxmox === 'vm') && !f.machine_id).length >= 2 ? (
+            {foundRows.filter(
+              (f) => (f.proxmox === 'container' || f.proxmox === 'vm') && !f.machine_id,
+            ).length >= 2 ? (
               <Message tone="note" dismissible={false}>
                 {pool.proxmoxFirst}
               </Message>
@@ -1147,12 +1206,18 @@ export function AddMachineWizard({ onDone }: Props) {
                 caption={pool.found}
                 columns={[
                   { id: 'name', header: 'Name', cell: (f: FoundMachine) => f.name },
-                  { id: 'address', header: 'Address', cell: (f: FoundMachine) => f.address },
+                  {
+                    id: 'address',
+                    header: 'Address',
+                    cell: (f: FoundMachine) => f.address,
+                  },
                   {
                     id: 'system',
                     header: 'System',
                     cell: (f: FoundMachine) =>
-                      f.join === 'this-pc' ? OS_LABEL[f.os] : `${OS_LABEL[f.os]} ${f.arch}`,
+                      f.join === 'this-pc'
+                        ? OS_LABEL[f.os]
+                        : `${OS_LABEL[f.os]} ${f.arch}`,
                   },
                   {
                     id: 'join',
@@ -1179,7 +1244,10 @@ export function AddMachineWizard({ onDone }: Props) {
                           : {
                               label: 'Pick',
                               onPress: () => pickFound(f),
-                              then: { label: pool.ignore, onPress: () => void ignoreFound(f) },
+                              then: {
+                                label: pool.ignore,
+                                onPress: () => void ignoreFound(f),
+                              },
                             },
                 }}
               />
@@ -1191,7 +1259,11 @@ export function AddMachineWizard({ onDone }: Props) {
                   caption={pool.ignoredCaption}
                   columns={[
                     { id: 'name', header: 'Name', cell: (f: FoundMachine) => f.name },
-                    { id: 'address', header: 'Address', cell: (f: FoundMachine) => f.address },
+                    {
+                      id: 'address',
+                      header: 'Address',
+                      cell: (f: FoundMachine) => f.address,
+                    },
                   ]}
                   rows={ignored}
                   rowKey={(f: FoundMachine) => f.id}
@@ -1199,7 +1271,9 @@ export function AddMachineWizard({ onDone }: Props) {
                   action={{
                     label: pool.undo,
                     name: (f: FoundMachine) => f.name,
-                    press: (f: FoundMachine) => ({ onPress: () => void unignoreFound(f) }),
+                    press: (f: FoundMachine) => ({
+                      onPress: () => void unignoreFound(f),
+                    }),
                   }}
                 />
               </MoreSection>
@@ -1233,7 +1307,11 @@ export function AddMachineWizard({ onDone }: Props) {
                     error={rangeError}
                   />
                   <Cluster>
-                    <Button onPress={scanThisRange} busy={rangeBusy} busyLabel={pool.rangeBusy}>
+                    <Button
+                      onPress={scanThisRange}
+                      busy={rangeBusy}
+                      busyLabel={pool.rangeBusy}
+                    >
                       {pool.rangeScan}
                     </Button>
                   </Cluster>
@@ -1241,7 +1319,7 @@ export function AddMachineWizard({ onDone }: Props) {
               </MoreSection>
             ) : null}
           </>
-        )}
+        }
       </Stack>
     );
   } else if (step === 0 && kind === 'join') {
@@ -1285,7 +1363,9 @@ export function AddMachineWizard({ onDone }: Props) {
     );
     const tail = (
       <Stack>
-        {usingSsh && picked?.ssh_print && !hostChanged ? <Text>{JW.hostKeyChecked}</Text> : null}
+        {usingSsh && picked?.ssh_print && !hostChanged ? (
+          <Text>{JW.hostKeyChecked}</Text>
+        ) : null}
         {review}
         {ways}
       </Stack>
@@ -1356,12 +1436,7 @@ export function AddMachineWizard({ onDone }: Props) {
       </Stack>
     );
   } else if (step === 3 && method === 'link') {
-    body = (
-      <LinkWait
-        link={link}
-        progressRows={<ProgressSteps at={progress} />}
-      />
-    );
+    body = <LinkWait link={link} progressRows={<ProgressSteps at={progress} />} />;
   } else if (step === 3) {
     body = (
       <Stack>
@@ -1387,11 +1462,7 @@ export function AddMachineWizard({ onDone }: Props) {
               <Text>crsp ran the install command over SSH.</Text>
             )}
             <ProgressSteps at={progress} />
-            <Facts
-              items={[
-                { name: 'Join code', value: JW.codeLasts },
-              ]}
-            />
+            <Facts items={[{ name: 'Join code', value: JW.codeLasts }]} />
           </>
         ) : (
           <Text>Making the join code.</Text>
@@ -1411,10 +1482,9 @@ export function AddMachineWizard({ onDone }: Props) {
     body = (
       <Stack>
         <Text>{JW.checkLead}</Text>
-        {check ? (
-          <Text>{JW.checkJobWhy(check.job.repo)}</Text>
-        ) : null}
-        {check && check.rows.some((r) => r.name === JW.checkReal && r.status !== 'later') ? (
+        {check ? <Text>{JW.checkJobWhy(check.job.repo)}</Text> : null}
+        {check &&
+        check.rows.some((r) => r.name === JW.checkReal && r.status !== 'later') ? (
           <Cluster>
             <LinkButton to={check.job.to}>{JW.checkJobLink}</LinkButton>
           </Cluster>
@@ -1444,8 +1514,8 @@ export function AddMachineWizard({ onDone }: Props) {
               {addingThisPc
                 ? 'No machine joined.'
                 : method === 'link'
-                    ? 'The link is withdrawn and no machine joined.'
-                    : 'The join code is withdrawn and no machine joined.'}{' '}
+                  ? 'The link is withdrawn and no machine joined.'
+                  : 'The join code is withdrawn and no machine joined.'}{' '}
               Start again to try once more.
             </>
           )}
@@ -1453,7 +1523,9 @@ export function AddMachineWizard({ onDone }: Props) {
       ) : (
         <Stack>
           <Message tone="done">
-            {check?.state === 'passed' ? JW.doneChecked(nameOf) : 'The machine joined the pool.'}
+            {check?.state === 'passed'
+              ? JW.doneChecked(nameOf)
+              : 'The machine joined the pool.'}
           </Message>
           {/* LOOK376: the machine first, in the compact facts the machine page uses; then what it can run. */}
           {machine ? (
@@ -1472,20 +1544,40 @@ export function AddMachineWizard({ onDone }: Props) {
                 ...(() => {
                   // LOOK421 (N10): only what crsp installed is listed (the Proxmox setting check is a check, not an install).
                   const made = (setup?.items ?? []).filter(
-                    (i) => (i.steps?.length ?? 0) > 0 && i.state === 'ready' && i.id !== 'runner' && i.id !== 'proxmox',
+                    (i) =>
+                      (i.steps?.length ?? 0) > 0 &&
+                      i.state === 'ready' &&
+                      i.id !== 'runner' &&
+                      i.id !== 'proxmox',
                   );
-                  const checked = (setup?.items ?? []).some((i) => i.id === 'proxmox' && i.state === 'ready');
+                  const checked = (setup?.items ?? []).some(
+                    (i) => i.id === 'proxmox' && i.state === 'ready',
+                  );
                   return [
                     ...(made.length > 0
                       ? [
                           {
                             name: JW.doneSetBy,
-                            value: JW.doneInstalled(made.map((i) => (i.from ?? i.name).split(' from ')[0] ?? i.name).join(', ')),
+                            value: JW.doneInstalled(
+                              made
+                                .map(
+                                  (i) => (i.from ?? i.name).split(' from ')[0] ?? i.name,
+                                )
+                                .join(', '),
+                            ),
                           },
                         ]
                       : []),
                     ...(checked
-                      ? [{ name: JW.doneChecklabel, value: machine.os === 'windows' ? JW.doneCheckedVm : JW.doneCheckedContainer }]
+                      ? [
+                          {
+                            name: JW.doneChecklabel,
+                            value:
+                              machine.os === 'windows'
+                                ? JW.doneCheckedVm
+                                : JW.doneCheckedContainer,
+                          },
+                        ]
                       : []),
                   ];
                 })(),
@@ -1520,11 +1612,24 @@ export function AddMachineWizard({ onDone }: Props) {
   // LOOK423 (R3-1, D807): inside first run the machines go on joining in the background, in the controller. This table lists every machine
   // of the pool with its state, from the one machine list; a machine that needs the person has its own button. The machine this wizard
   // holds shows its own words while the wizard follows it (before the list has it, a row stands in for it).
-  const activeInfo = (): { detail: string; need?: JoinTableAction; onAct?: () => void } | undefined => {
-    if (!embedded || target !== 'other' || step < 3 || step > 6 || phase === 'stopped' || phase === 'failed') return undefined;
+  const activeInfo = ():
+    { detail: string; need?: JoinTableAction; onAct?: () => void } | undefined => {
+    if (
+      !embedded ||
+      target !== 'other' ||
+      step < 3 ||
+      step > 6 ||
+      phase === 'stopped' ||
+      phase === 'failed'
+    )
+      return undefined;
     if (step === 3)
       return link && link.state !== 'joined'
-        ? { detail: JW.rowOpenLink(nameOf, link.url), need: 'copy_link', onAct: () => void copyText(link.url) }
+        ? {
+            detail: JW.rowOpenLink(nameOf, link.url),
+            need: 'copy_link',
+            onAct: () => void copyText(link.url),
+          }
         : { detail: JW.rowJoining(nameOf) };
     if (step === 5 && setup) {
       if (setup.phase === 'failed') {
@@ -1535,12 +1640,27 @@ export function AddMachineWizard({ onDone }: Props) {
           onAct: () => void setupDo('retry'),
         };
       }
-      if (setup.phase === 'needs_restart' || setup.phase === 'later' || setup.phase === 'skipped')
-        return { detail: JW.restartNeeded(nameOf), need: 'restart_now', onAct: () => void setupDo('restart_now') };
-      return { detail: setup.phase === 'restarting' ? JW.restarting(nameOf) : JW.installing(nameOf) };
+      if (
+        setup.phase === 'needs_restart' ||
+        setup.phase === 'later' ||
+        setup.phase === 'skipped'
+      )
+        return {
+          detail: JW.restartNeeded(nameOf),
+          need: 'restart_now',
+          onAct: () => void setupDo('restart_now'),
+        };
+      return {
+        detail:
+          setup.phase === 'restarting' ? JW.restarting(nameOf) : JW.installing(nameOf),
+      };
     }
     if (step === 6 && check?.state === 'failed')
-      return { detail: JW.checkFailed(check.problem ?? ''), need: 'check_again', onAct: () => void retryCheck() };
+      return {
+        detail: JW.checkFailed(check.problem ?? ''),
+        need: 'check_again',
+        onAct: () => void retryCheck(),
+      };
     if (step === 6) return { detail: JW.checkRunning(nameOf) };
     return undefined;
   };
@@ -1556,14 +1676,32 @@ export function AddMachineWizard({ onDone }: Props) {
     setActingId(undefined);
     joinRows.reload();
   };
-  const listRows = joinTableRows(joinRows.rows ?? [], (m, need) => void actOnRow(m, need), actingId);
+  const listRows = joinTableRows(
+    joinRows.rows ?? [],
+    (m, need) => void actOnRow(m, need),
+    actingId,
+  );
   const mine = activeInfo();
   const tableRows: JoinTableRow[] = (() => {
     if (!mine) return listRows;
     const own = mine.need && mine.onAct ? { action: mine.need, onAct: mine.onAct } : {};
     const state = mine.need ? ('needs_you' as const) : ('joining' as const);
-    if (!listRows.some((r) => r.name === nameOf)) return [...listRows, { id: `join:${nameOf}`, name: nameOf, state, detail: mine.detail, ...own }];
-    return listRows.map((r) => (r.name === nameOf ? { id: r.id, name: r.name, state: mine.need ? state : r.state === 'ready' ? state : r.state, detail: mine.detail, ...own } : r));
+    if (!listRows.some((r) => r.name === nameOf))
+      return [
+        ...listRows,
+        { id: `join:${nameOf}`, name: nameOf, state, detail: mine.detail, ...own },
+      ];
+    return listRows.map((r) =>
+      r.name === nameOf
+        ? {
+            id: r.id,
+            name: r.name,
+            state: mine.need ? state : r.state === 'ready' ? state : r.state,
+            detail: mine.detail,
+            ...own,
+          }
+        : r,
+    );
   })();
   const addAnother = () => startAgain();
   // LOOK425 (R4-4, D807): once a machine is handed to the table (its join goes on, or it is done), the wizard folds into the table: the step
@@ -1587,7 +1725,10 @@ export function AddMachineWizard({ onDone }: Props) {
           : step === 3 && method === 'link'
             ? JW.guideLink
             : step === 0
-              ? { scan: SCAN_WORDS.guide, join: usingSsh ? JW.guideSignIn : JW.guideOpen }[kind]
+              ? {
+                  scan: SCAN_WORDS.guide,
+                  join: usingSsh ? JW.guideSignIn : JW.guideOpen,
+                }[kind]
               : step === 5
                 ? JW.guideReady
                 : step === 6
@@ -1620,21 +1761,28 @@ export function AddMachineWizard({ onDone }: Props) {
                 ? {
                     // LOOK423 (R3-1): no "about N min left" here: that was the time the link lasts, read as a wait. The link's end is a fact on the step.
                     text: link
-                      ? link.progress === 'waiting' ? `Waiting for ${link.name} to open the link` : (PROGRESS_STEPS.find((p) => p.id === progress)?.name ?? '')
+                      ? link.progress === 'waiting'
+                        ? `Waiting for ${link.name} to open the link`
+                        : (PROGRESS_STEPS.find((p) => p.id === progress)?.name ?? '')
                       : 'Making the link',
-                    ...(link ? { value: stepsDone(progress), max: PROGRESS_STEPS.length } : {}),
+                    ...(link
+                      ? { value: stepsDone(progress), max: PROGRESS_STEPS.length }
+                      : {}),
                   }
                 : phase === 'running'
                   ? {
                       text: created
-                        ? (PROGRESS_STEPS.find((p) => p.id === progress)?.name ?? 'Waiting for the agent')
+                        ? (PROGRESS_STEPS.find((p) => p.id === progress)?.name ??
+                          'Waiting for the agent')
                         : usingSsh
                           ? JW.signingIn
                           : method === 'download'
                             ? 'Making the installer'
                             : 'Making the join code',
                       // LOOK376: a bar that fills with the steps done, never a full bar while the agent is still awaited.
-                      ...(created ? { value: stepsDone(progress), max: PROGRESS_STEPS.length } : {}),
+                      ...(created
+                        ? { value: stepsDone(progress), max: PROGRESS_STEPS.length }
+                        : {}),
                     }
                   : undefined
       }
@@ -1669,7 +1817,9 @@ export function AddMachineWizard({ onDone }: Props) {
       }}
       primary={
         step === 5 && setup
-          ? setup.phase === 'asking' || setup.phase === 'installing' || setup.phase === 'failed'
+          ? setup.phase === 'asking' ||
+            setup.phase === 'installing' ||
+            setup.phase === 'failed'
             ? {
                 label:
                   setup.phase === 'failed'
@@ -1678,7 +1828,8 @@ export function AddMachineWizard({ onDone }: Props) {
                       : JW.tryAgain
                     : JW.install,
                 busyLabel: JW.installBusy,
-                onPress: () => void setupDo(setup.phase === 'failed' ? 'retry' : 'install'),
+                onPress: () =>
+                  void setupDo(setup.phase === 'failed' ? 'retry' : 'install'),
               }
             : setup.phase === 'needs_restart' || setup.phase === 'restarting'
               ? {
@@ -1713,8 +1864,13 @@ export function AddMachineWizard({ onDone }: Props) {
                     label: 'Next',
                     busyLabel: 'Checking',
                     onPress: () => void next(),
-                    disabled: kind === 'scan' && (scanPick === '' || scanPick === 'address' || looking),
-                    reason: scanPick === 'address' ? SCAN_WORDS.lookFirst : SCAN_WORDS.pickFirst,
+                    disabled:
+                      kind === 'scan' &&
+                      (scanPick === '' || scanPick === 'address' || looking),
+                    reason:
+                      scanPick === 'address'
+                        ? SCAN_WORDS.lookFirst
+                        : SCAN_WORDS.pickFirst,
                   }
       }
       onStartAgain={startAgain}
@@ -1723,12 +1879,17 @@ export function AddMachineWizard({ onDone }: Props) {
         ? {
             // LOOK421 (D804): inside first run the Done step offers Add another machine (back to Find).
             embedded: true,
-            ...(machine ? { donePrimary: { label: JW.addAnother, onPress: startAgain } } : {}),
+            ...(machine
+              ? { donePrimary: { label: JW.addAnother, onPress: startAgain } }
+              : {}),
           }
         : {
             // LOOK393 (D712): Done keeps Open the machine; Add another machine sits under it.
             donePrimary: machine
-              ? { label: JW.openMachine, onPress: () => void navigate(`/pool/machines/${machine.id}`) }
+              ? {
+                  label: JW.openMachine,
+                  onPress: () => void navigate(`/pool/machines/${machine.id}`),
+                }
               : {
                   label: 'Open Machines',
                   onPress: () => void navigate('/pool/machines'),

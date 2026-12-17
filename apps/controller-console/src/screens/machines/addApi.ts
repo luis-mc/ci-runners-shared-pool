@@ -44,14 +44,24 @@ export const joinSsh = (
 export const joinLinkMake = (c: ApiClient, body: { name: string; os: OsName }) =>
   unwrap(c.POST('/api/v1/join-links', { body }));
 export const joinLinkRead = (c: ApiClient, id: string) =>
-  unwrap(c.GET('/api/v1/join-links/{joinLinkId}', { params: { path: { joinLinkId: id } } }));
+  unwrap(
+    c.GET('/api/v1/join-links/{joinLinkId}', { params: { path: { joinLinkId: id } } }),
+  );
 
 export const setupMake = (
   c: ApiClient,
-  body: { name: string; os: OsName; containers?: boolean; install_docker?: boolean; proxmox?: 'container' | 'vm' },
+  body: {
+    name: string;
+    os: OsName;
+    containers?: boolean;
+    install_docker?: boolean;
+    proxmox?: 'container' | 'vm';
+  },
 ) => unwrap(c.POST('/api/v1/machine-setups', { body }));
 export const setupRead = (c: ApiClient, id: string) =>
-  unwrap(c.GET('/api/v1/machine-setups/{setupId}', { params: { path: { setupId: id } } }));
+  unwrap(
+    c.GET('/api/v1/machine-setups/{setupId}', { params: { path: { setupId: id } } }),
+  );
 export const setupAct = (c: ApiClient, id: string, act: SetupAction) =>
   unwrap(
     c.POST('/api/v1/machine-setups/{setupId}/{setupAction}', {
@@ -62,6 +72,12 @@ export const setupAct = (c: ApiClient, id: string, act: SetupAction) =>
 export const checkMake = (c: ApiClient, body: { name: string; os: OsName }) =>
   unwrap(c.POST('/api/v1/machine-checks', { body }));
 export const checkRead = (c: ApiClient, id: string) =>
-  unwrap(c.GET('/api/v1/machine-checks/{checkId}', { params: { path: { checkId: id } } }));
+  unwrap(
+    c.GET('/api/v1/machine-checks/{checkId}', { params: { path: { checkId: id } } }),
+  );
 export const checkRetry = (c: ApiClient, id: string) =>
-  unwrap(c.POST('/api/v1/machine-checks/{checkId}/retry', { params: { path: { checkId: id } } }));
+  unwrap(
+    c.POST('/api/v1/machine-checks/{checkId}/retry', {
+      params: { path: { checkId: id } },
+    }),
+  );

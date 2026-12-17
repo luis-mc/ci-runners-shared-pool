@@ -85,7 +85,10 @@ export function SignInBody(p: SignInProps) {
   return (
     <Stack>
       {p.os === 'windows' ? (
-        <Message tone="note">A Windows machine needs the OpenSSH server, and the user must be an administrator.</Message>
+        <Message tone="note">
+          A Windows machine needs the OpenSSH server, and the user must be an
+          administrator.
+        </Message>
       ) : null}
       <Pane title={W.signInPane}>
         <Stack>
@@ -130,7 +133,11 @@ export function SignInBody(p: SignInProps) {
           </FieldGrid>
           {p.how === 'password' && p.os !== 'windows' ? (
             <>
-              <CheckRow label={W.sudoDifferent} checked={p.sudoDifferent} onChange={p.onSudoDifferent} />
+              <CheckRow
+                label={W.sudoDifferent}
+                checked={p.sudoDifferent}
+                onChange={p.onSudoDifferent}
+              />
               {p.sudoDifferent ? (
                 <TextField
                   label={W.sudoPassword}
@@ -143,8 +150,20 @@ export function SignInBody(p: SignInProps) {
             </>
           ) : null}
           <FieldGrid>
-            <TextField label={W.host} help={W.hostHelp} value={p.host} onChange={p.onHost} />
-            <NumberField label={W.port} help={W.portHelp} value={p.port} min={1} max={65535} onChange={p.onPort} />
+            <TextField
+              label={W.host}
+              help={W.hostHelp}
+              value={p.host}
+              onChange={p.onHost}
+            />
+            <NumberField
+              label={W.port}
+              help={W.portHelp}
+              value={p.port}
+              min={1}
+              max={65535}
+              onChange={p.onPort}
+            />
           </FieldGrid>
         </Stack>
       </Pane>
@@ -190,7 +209,14 @@ export function OpenBody(p: OpenProps) {
     <Stack>
       <Text>{W.openLead(p.name || 'the machine')}</Text>
       <ErrorSummary errors={p.errors} />
-      {p.nameFixed ? null : <TextField label={W.nameLabel} help={W.nameHelp} value={p.name} onChange={p.onName} />}
+      {p.nameFixed ? null : (
+        <TextField
+          label={W.nameLabel}
+          help={W.nameHelp}
+          value={p.name}
+          onChange={p.onName}
+        />
+      )}
       {p.osFixed ? null : (
         <>
           <ChoiceChips
@@ -242,7 +268,10 @@ export function LinkWait({
   );
 }
 
-const ITEM_STATUS: Record<MachineSetup['items'][number]['state'], { kind: 'ok' | 'running' | 'off' | 'waiting' | 'failed'; word: string }> = {
+const ITEM_STATUS: Record<
+  MachineSetup['items'][number]['state'],
+  { kind: 'ok' | 'running' | 'off' | 'waiting' | 'failed'; word: string }
+> = {
   ready: { kind: 'ok', word: W.state.ready },
   missing: { kind: 'off', word: W.state.missing },
   installing: { kind: 'running', word: W.state.installing },
@@ -255,7 +284,8 @@ function stepStatus(st: NonNullable<MachineSetup['items'][number]['steps']>[numb
   const s = st.seconds ?? 0;
   const detail = st.detail && st.state === 'running' ? ` (${st.detail})` : '';
   if (st.state === 'done') return <Status kind="ok" word={W.stepDone(s)} />;
-  if (st.state === 'running') return <Status kind="running" word={`${W.stepRunning(s)}${detail}`} />;
+  if (st.state === 'running')
+    return <Status kind="running" word={`${W.stepRunning(s)}${detail}`} />;
   if (st.state === 'failed') return <Status kind="failed" word={W.stepFailed(s)} />;
   return <Status kind="off" word={W.stepWaiting} />;
 }
@@ -274,14 +304,22 @@ export function ReadyBody({
 }) {
   const name = setup.machine_name;
   const allReady = setup.items.every((i) => i.state === 'ready');
-  const withSteps = setup.items.some((i) => (i.steps?.length ?? 0) > 0 && setup.phase !== 'asking');
+  const withSteps = setup.items.some(
+    (i) => (i.steps?.length ?? 0) > 0 && setup.phase !== 'asking',
+  );
   return (
     <Stack>
-      {setup.phase === 'asking' && setup.items.length > 0 ? <Text>{W.readyLead(name)}</Text> : null}
+      {setup.phase === 'asking' && setup.items.length > 0 ? (
+        <Text>{W.readyLead(name)}</Text>
+      ) : null}
       {setup.items.length === 0 ? (
-        <Message tone="done" dismissible={false}>{W.readyNothing(name)}</Message>
+        <Message tone="done" dismissible={false}>
+          {W.readyNothing(name)}
+        </Message>
       ) : allReady && setup.phase === 'ready' ? (
-        <Message tone="done" dismissible={false}>{W.readyNone(name)}</Message>
+        <Message tone="done" dismissible={false}>
+          {W.readyNone(name)}
+        </Message>
       ) : null}
       {setup.phase === 'installing' && setup.elapsed_s !== undefined ? (
         <Text>{W.timeLine(setup.elapsed_s)}</Text>
@@ -292,15 +330,27 @@ export function ReadyBody({
             <Stack>
               {i.from ? <Text>{W.fromLine(i.from, i.version)}</Text> : null}
               {(i.steps?.length ?? 0) > 0 ? (
-                <Facts items={(i.steps ?? []).map((st) => ({ name: st.name, value: stepStatus(st) }))} />
+                <Facts
+                  items={(i.steps ?? []).map((st) => ({
+                    name: st.name,
+                    value: stepStatus(st),
+                  }))}
+                />
               ) : (
-                <Status kind={ITEM_STATUS[i.state].kind} word={ITEM_STATUS[i.state].word} />
+                <Status
+                  kind={ITEM_STATUS[i.state].kind}
+                  word={ITEM_STATUS[i.state].word}
+                />
               )}
               {i.failure ? (
                 <Message
                   tone="problem"
                   dismissible={false}
-                  action={<Button onPress={onRetry}>{i.failure.setting ? W.checkAgain : W.tryAgain}</Button>}
+                  action={
+                    <Button onPress={onRetry}>
+                      {i.failure.setting ? W.checkAgain : W.tryAgain}
+                    </Button>
+                  }
                 >
                   {W.itemFailed(i.failure.step, i.failure.reason)}
                 </Message>
@@ -312,7 +362,9 @@ export function ReadyBody({
         <Facts
           items={setup.items.map((i) => ({
             name: i.name,
-            value: <Status kind={ITEM_STATUS[i.state].kind} word={ITEM_STATUS[i.state].word} />,
+            value: (
+              <Status kind={ITEM_STATUS[i.state].kind} word={ITEM_STATUS[i.state].word} />
+            ),
           }))}
         />
       ) : null}
@@ -336,10 +388,14 @@ export function ReadyBody({
         </Message>
       ) : null}
       {setup.phase === 'later' ? (
-        <Message tone="needs-you" dismissible={false}>{W.laterNote(name)}</Message>
+        <Message tone="needs-you" dismissible={false}>
+          {W.laterNote(name)}
+        </Message>
       ) : null}
       {setup.phase === 'skipped' ? (
-        <Message tone="needs-you" dismissible={false}>{W.skippedNote(name)}</Message>
+        <Message tone="needs-you" dismissible={false}>
+          {W.skippedNote(name)}
+        </Message>
       ) : null}
     </Stack>
   );

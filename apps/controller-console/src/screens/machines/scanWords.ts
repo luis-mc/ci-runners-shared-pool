@@ -3,7 +3,8 @@ import type { FoundJoin } from './scanApi';
 
 export const SCAN_WORDS = {
   stepName: 'Find',
-  guide: 'Pick the machine to add. crsp looks for computers on your network that it can run on. Nothing is installed yet.',
+  guide:
+    'Pick the machine to add. crsp looks for computers on your network that it can run on. Nothing is installed yet.',
   found: 'Machines you can add',
   scanning: 'Scanning your network',
   progress: (done: number, total: number, found: number) =>
@@ -12,16 +13,19 @@ export const SCAN_WORDS = {
     `Scanned ${total} addresses, ${found === 1 ? '1 machine' : `${found} machines`} found.`,
   stoppedAt: 'The scan stopped when you went on.',
   rescan: 'Rescan',
-  allowLine: 'crsp may scan your network for machines to add. It does not until you allow it.',
+  allowLine:
+    'crsp may scan your network for machines to add. It does not until you allow it.',
   allow: 'Allow scanning',
   allowBusy: 'Saving',
   openSetting: 'Open the setting',
   firewall:
     'Windows may block the scan. In Windows Security, allow crsp through the firewall and turn on network discovery, then press Rescan.',
-  empty: 'No machine on your network can run crsp yet. Check that the machine is on and on this network, then press Rescan.',
+  empty:
+    'No machine on your network can run crsp yet. Check that the machine is on and on this network, then press Rescan.',
   inPool: 'Already in the pool',
   manual: 'Not listed? Open a link on that computer',
-  manualHelp: 'You name the machine and pick its system. Then you open a short link on it.',
+  manualHelp:
+    'You name the machine and pick its system. Then you open a short link on it.',
   thisPc: 'This PC',
   // LOOK417 (F5): This PC is a row of the list, not a second question.
   thisPcAddress: 'This computer',
@@ -30,7 +34,8 @@ export const SCAN_WORDS = {
   proxmoxHostPick: 'Not on the host',
   proxmoxContainer: 'Proxmox container. SSH is open',
   // LOOK423 (R3-3): the one Proxmox setting each guest needs, named before Pick so it is set in one visit to Proxmox.
-  proxmoxFirst: 'Set these in Proxmox first, in one visit. Each guest below says its setting.',
+  proxmoxFirst:
+    'Set these in Proxmox first, in one visit. Each guest below says its setting.',
   lookFirst: 'Look at the address first, then pick the machine it finds.',
   pickFirst: 'Pick a machine from the list, or one of the other choices.',
   failed: 'Could not scan the network.',
@@ -47,7 +52,11 @@ export const SCAN_WORDS = {
           ? 'Joins by itself, no sign-in needed'
           : 'No remote sign-in: open a link on that computer',
   /** The "How it can join" text of one found machine (Proxmox and a Mac with Remote Login off say more). */
-  joinOf: (f: { join: FoundJoin; os: 'linux' | 'macos' | 'windows'; proxmox?: 'host' | 'container' | 'vm' }): string =>
+  joinOf: (f: {
+    join: FoundJoin;
+    os: 'linux' | 'macos' | 'windows';
+    proxmox?: 'host' | 'container' | 'vm';
+  }): string =>
     f.proxmox === 'host'
       ? 'Proxmox host: crsp runs in its containers or VMs, not on the host'
       : f.proxmox === 'container'
@@ -71,7 +80,8 @@ export const SCAN_WORDS = {
   rangeFold: 'Scan another range',
   rangeLabel: 'Range to scan',
   otherWaysName: 'Other ways to add a machine',
-  rangeHelp: 'A private range such as 192.168.2.0/24. Private means 10.0.0.0/8, 172.16.0.0/12 or 192.168.0.0/16. At most 1,024 addresses.',
+  rangeHelp:
+    'A private range such as 192.168.2.0/24. Private means 10.0.0.0/8, 172.16.0.0/12 or 192.168.0.0/16. At most 1,024 addresses.',
   rangeScan: 'Scan this range',
   rangeBusy: 'Scanning',
   rangeEmpty: 'Type a range first.',

@@ -24,14 +24,20 @@ export function JoinReview({
       <Facts
         items={[
           { name: W.reviewMachine, value: address ? `${name}, ${address}` : name },
-          { name: W.reviewSystem, value: `${OS_NAMES[os]} ${arch === 'arm64' ? 'arm64' : 'x64'}` },
+          {
+            name: W.reviewSystem,
+            value: `${OS_NAMES[os]} ${arch === 'arm64' ? 'arm64' : 'x64'}`,
+          },
           { name: W.reviewRuns, value: W.runsOf(os) },
           { name: W.reviewHow, value: way },
         ]}
       />
       {plan ? (
         <Pane title={W.reviewActions}>
-          <BulletList items={[...plan.actions, ...(os === 'macos' ? [] : [W.actionDocker(os)])]} label={W.reviewActions} />
+          <BulletList
+            items={[...plan.actions, ...(os === 'macos' ? [] : [W.actionDocker(os)])]}
+            label={W.reviewActions}
+          />
         </Pane>
       ) : null}
       <Text>{W.leaves(name)}</Text>

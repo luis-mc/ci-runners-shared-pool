@@ -6,7 +6,11 @@ import type { ApiClient } from '@crsp/contract';
 import type { JoinTableRow } from '@crsp/ui';
 import { useEffect } from 'react';
 import { useClient } from '../../api/api';
-import { useMachineJoins, type MachineJoin, type MachineNeed } from '../../api/machineJoins';
+import {
+  useMachineJoins,
+  type MachineJoin,
+  type MachineNeed,
+} from '../../api/machineJoins';
 import { TIMING } from '../../timing';
 import { checkRetry, joinLinkRead, setupAct } from './addApi';
 import { JOIN_WORDS as W } from './joinWords';
@@ -26,13 +30,18 @@ export async function copyText(text: string): Promise<void> {
 export function joinDetail(m: MachineJoin): string {
   const need = m.needs[0];
   if (need && m.state === 'needs_you') return need.text;
-  return m.state === 'ready' ? W.rowReady(m.name) : m.state === 'needs_you' ? W.rowSetupFailed : W.rowJoining(m.name);
+  return m.state === 'ready'
+    ? W.rowReady(m.name)
+    : m.state === 'needs_you'
+      ? W.rowSetupFailed
+      : W.rowJoining(m.name);
 }
 
 /** The row's one next action, on the ids its need carries. A failed press says why in the row and is read again. */
 export async function actOnNeed(client: ApiClient, need: MachineNeed): Promise<void> {
   if (need.action === 'copy_link') {
-    if (need.join_link_id) await copyText((await joinLinkRead(client, need.join_link_id)).url);
+    if (need.join_link_id)
+      await copyText((await joinLinkRead(client, need.join_link_id)).url);
     return;
   }
   if (need.action === 'restart_now' && need.setup_id) {
@@ -65,7 +74,9 @@ export function joinTableRows(
       name: m.name,
       state: m.state,
       detail: joinDetail(m),
-      ...(need ? { action: need.action, onAct: () => act(m, need), busy: busyId === m.id } : {}),
+      ...(need
+        ? { action: need.action, onAct: () => act(m, need), busy: busyId === m.id }
+        : {}),
     };
   });
 }
@@ -74,7 +85,10 @@ export function joinTableRows(
 export function useJoinRows(on = true) {
   const joins = useMachineJoins();
   const client = useClient();
-  const rows = joins.result.state === 'ready' || joins.result.state === 'failed' ? (joins.result.data ?? []) : undefined;
+  const rows =
+    joins.result.state === 'ready' || joins.result.state === 'failed'
+      ? (joins.result.data ?? [])
+      : undefined;
   const pending = rows?.some((r) => r.state !== 'ready') ?? true;
   const { reload } = joins;
   useEffect(() => {

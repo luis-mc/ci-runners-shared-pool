@@ -11,7 +11,10 @@ export type Consents = Schemas['SetupConsents'];
 
 export function useConsents() {
   const client = useClient();
-  const { result, reload } = useLoad(() => unwrap(client.GET('/api/v1/setup/consents')), []);
+  const { result, reload } = useLoad(
+    () => unwrap(client.GET('/api/v1/setup/consents')),
+    [],
+  );
   const save = useCommand(async (patch: Schemas['SetupConsentsUpdate']) => {
     await unwrap(client.PUT('/api/v1/setup/consents', { body: patch }));
     reload();
@@ -39,7 +42,9 @@ export function FirstRunConsents() {
           onChange={(on) => void save.run({ scan_network: on })}
         />
         <Text tone="muted">{W.scanHelp}</Text>
-        {save.error ? <Message tone="problem">{`Could not save. ${save.error}`}</Message> : null}
+        {save.error ? (
+          <Message tone="problem">{`Could not save. ${save.error}`}</Message>
+        ) : null}
       </Stack>
     </Pane>
   );
@@ -50,7 +55,12 @@ export function ThisPcLine({ to }: { to: string }) {
   const client = useClient();
   const { value, save } = useConsents();
   const machines = useLoad(() => unwrap(client.GET('/api/v1/machines')), []);
-  const own = machines.result.state === 'ready' ? machines.result.data.items.find((m) => m.is_controller || m.name.endsWith('(this PC)')) : undefined;
+  const own =
+    machines.result.state === 'ready'
+      ? machines.result.data.items.find(
+          (m) => m.is_controller || m.name.endsWith('(this PC)'),
+        )
+      : undefined;
   const host = own ? (own.facts?.host_name ?? own.name) : undefined;
   if (value === undefined) return <Text tone="muted">{W.pcReading}</Text>;
   if (value.this_pc_joined)

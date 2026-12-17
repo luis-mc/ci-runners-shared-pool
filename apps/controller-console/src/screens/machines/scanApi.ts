@@ -13,7 +13,8 @@ export type ProxmoxKind = Schemas['ProxmoxKind'];
 export type NetworkScanSetting = Schemas['NetworkScanSetting'];
 export type NetworkScanResult = Schemas['NetworkScan'];
 
-export const scanSettingGet = (client: ApiClient) => unwrap(client.GET('/api/v1/settings/network-scan'));
+export const scanSettingGet = (client: ApiClient) =>
+  unwrap(client.GET('/api/v1/settings/network-scan'));
 export const scanSettingPut = (client: ApiClient, enabled: boolean) =>
   unwrap(client.PUT('/api/v1/settings/network-scan', { body: { enabled } }));
 /** Starts a scan: of the whole network, of a typed private range (at most 1,024 addresses), or again (Rescan). */
@@ -24,13 +25,22 @@ export const scanRunRange = (client: ApiClient, range?: string, rescan?: boolean
     }),
   );
 export const scanRead = (client: ApiClient, id: string) =>
-  unwrap(client.GET('/api/v1/network-scan/{scanId}', { params: { path: { scanId: id } } }));
+  unwrap(
+    client.GET('/api/v1/network-scan/{scanId}', { params: { path: { scanId: id } } }),
+  );
 export const scanStop = (client: ApiClient, id: string) =>
-  unwrap(client.DELETE('/api/v1/network-scan/{scanId}', { params: { path: { scanId: id } } }));
+  unwrap(
+    client.DELETE('/api/v1/network-scan/{scanId}', { params: { path: { scanId: id } } }),
+  );
 export const scanProbe = (client: ApiClient, address: string) =>
   unwrap(client.POST('/api/v1/network-scan/probe', { body: { address } }));
-export const ignoredGet = (client: ApiClient) => unwrap(client.GET('/api/v1/network-scan/ignored'));
+export const ignoredGet = (client: ApiClient) =>
+  unwrap(client.GET('/api/v1/network-scan/ignored'));
 export const ignoredAdd = (client: ApiClient, machine: FoundMachine) =>
   unwrap(client.POST('/api/v1/network-scan/ignored', { body: machine }));
 export const ignoredRemove = (client: ApiClient, id: string) =>
-  unwrap(client.DELETE('/api/v1/network-scan/ignored/{foundId}', { params: { path: { foundId: id } } }));
+  unwrap(
+    client.DELETE('/api/v1/network-scan/ignored/{foundId}', {
+      params: { path: { foundId: id } },
+    }),
+  );

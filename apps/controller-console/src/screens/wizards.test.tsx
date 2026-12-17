@@ -248,9 +248,12 @@ const machineDriver: WizardDriver = {
     await screen.findByText('win-vm');
     if (state === 'first-run') return snap();
     fireEvent.click(
-      within(screen.getByText('win-vm').closest('tr') as HTMLElement).getByRole('button', {
-        name: 'Pick',
-      }),
+      within(screen.getByText('win-vm').closest('tr') as HTMLElement).getByRole(
+        'button',
+        {
+          name: 'Pick',
+        },
+      ),
     );
     if (state === 'planning') return snap();
     await screen.findByRole('button', { name: 'Make the link' });
@@ -962,9 +965,12 @@ describe('wizard harness (UX-5, UX-30, UX-54, R5.19)', () => {
     renderApp(api, '/pool/machines/add');
     await screen.findByText('win-vm');
     fireEvent.click(
-      within(screen.getByText('win-vm').closest('tr') as HTMLElement).getByRole('button', {
-        name: 'Pick',
-      }),
+      within(screen.getByText('win-vm').closest('tr') as HTMLElement).getByRole(
+        'button',
+        {
+          name: 'Pick',
+        },
+      ),
     );
     await press('Make the link');
     await screen.findByText(/Waiting for win-vm to open the link/);

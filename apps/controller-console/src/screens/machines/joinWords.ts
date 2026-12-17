@@ -10,10 +10,14 @@ export const JOIN_WORDS = {
   stepReady: 'Get ready',
   stepCheck: 'Check',
   guideSignIn: 'Sign in once so crsp can install its agent. Nothing is installed yet.',
-  guideOpen: 'This machine has no remote sign-in. You open a short link on it. Nothing is installed yet.',
-  guideLink: 'crsp waits for the link to be opened on the machine and for its agent to join.',
-  guideReady: 'crsp sets up what the runners need on the machine. It never restarts the machine by itself.',
-  guideCheck: 'crsp proves the machine works: a self-test, then one real job from GitHub.',
+  guideOpen:
+    'This machine has no remote sign-in. You open a short link on it. Nothing is installed yet.',
+  guideLink:
+    'crsp waits for the link to be opened on the machine and for its agent to join.',
+  guideReady:
+    'crsp sets up what the runners need on the machine. It never restarts the machine by itself.',
+  guideCheck:
+    'crsp proves the machine works: a self-test, then one real job from GitHub.',
 
   // Sign in (D697, D699)
   signInPane: 'Sign in over SSH',
@@ -21,21 +25,26 @@ export const JOIN_WORDS = {
   hostHelp: 'The address of the machine. It is filled in from the scan.',
   user: 'User',
   userHelp: 'An account on the machine that may use sudo (an administrator on Windows).',
-  userHelpProxmox: 'An account on the machine that may use sudo. On a Proxmox container this is usually root.',
+  userHelpProxmox:
+    'An account on the machine that may use sudo. On a Proxmox container this is usually root.',
   how: 'Sign in with',
   howPassword: 'User and password',
   howKey: 'Key file',
   password: 'Password',
-  passwordOf: (user: string) => (user.trim() ? `Password of ${user.trim()}` : 'Password of this user'),
+  passwordOf: (user: string) =>
+    user.trim() ? `Password of ${user.trim()}` : 'Password of this user',
   passwordHelp: 'Kept in memory for this join only, used for sudo too, never stored.',
   sudoDifferent: 'Sudo asks for a different password',
   sudoPassword: 'Sudo password',
   sudoPasswordHelp: 'Only for this join. Never stored or logged.',
   port: 'SSH port',
   portHelp: '22 unless the machine uses another port.',
-  keyHelp: 'Paste the content of the private key file. crsp uses it once for this join and never keeps it.',
-  hostKeyChecked: 'crsp checked that this is the same computer it found (host key unchanged).',
-  hostKeyChanged: (name: string) => `${name} answers with a different host key than when it was found. It may be another computer, or it was reinstalled. Nothing was sent to it.`,
+  keyHelp:
+    'Paste the content of the private key file. crsp uses it once for this join and never keeps it.',
+  hostKeyChecked:
+    'crsp checked that this is the same computer it found (host key unchanged).',
+  hostKeyChanged: (name: string) =>
+    `${name} answers with a different host key than when it was found. It may be another computer, or it was reinstalled. Nothing was sent to it.`,
   rescan: 'Rescan',
   rescanBusy: 'Scanning',
   signingIn: 'Signing in',
@@ -66,7 +75,8 @@ export const JOIN_WORDS = {
   reviewHow: 'How it joins',
   reviewActions: 'What crsp does with admin rights',
   // LOOK423 (R3-8): no "as <user>" while the user is not typed yet.
-  howSsh: (user: string, host: string) => (user.trim() ? `Over SSH as ${user.trim()} on ${host}` : `Over SSH on ${host}`),
+  howSsh: (user: string, host: string) =>
+    user.trim() ? `Over SSH as ${user.trim()} on ${host}` : `Over SSH on ${host}`,
   howLink: 'A short link you open on the machine',
   howCommand: 'A command you copy to the machine',
   howInstaller: 'An installer file you copy to the machine',
@@ -79,7 +89,12 @@ export const JOIN_WORDS = {
       : os === 'macos'
         ? 'macOS jobs in Tart VMs, 2 at a time'
         : 'Linux jobs in fresh containers',
-  start: { ssh: 'Connect and install', link: 'Make the link', command: 'Get the command', installer: 'Download the installer' },
+  start: {
+    ssh: 'Connect and install',
+    link: 'Make the link',
+    command: 'Get the command',
+    installer: 'Download the installer',
+  },
 
   // Open: waiting (D698, D708)
   linkPane: 'Link to open on the machine',
@@ -96,7 +111,8 @@ export const JOIN_WORDS = {
   lasts: '15 minutes, once',
   codeLasts: 'Works once, for 15 minutes',
   fingerprint: 'Controller fingerprint',
-  fingerprintHelp: 'The installer checks this fingerprint. The same short form shows on the page you open on the machine, so you can compare them.',
+  fingerprintHelp:
+    'The installer checks this fingerprint. The same short form shows on the page you open on the machine, so you can compare them.',
   makingLink: 'Making the link.',
   // The page the link opens
   // Done (LOOK391): what is set up by Get ready, and the one next step per system.
@@ -135,16 +151,26 @@ export const JOIN_WORDS = {
     `Open ${url} on ${name} now. Its setup takes about 5 minutes and goes on by itself. You can add the others and turn on repositories meanwhile.`,
   copyLink: 'Copy link',
   rowSetupFailed: 'The setup stopped.',
-  tableLead: 'Machines go on joining while you add the next one. A machine that needs you has its button in its row.',
+  tableLead:
+    'Machines go on joining while you add the next one. A machine that needs you has its button in its row.',
   rowAction: 'Next step',
 
   // Get ready (D706)
-  readyLead: (name: string) => `${name} needs a little setup before its runners can work.`,
-  readyNone: (name: string) => `Nothing to set up on ${name}. Everything its runners need is there.`,
+  readyLead: (name: string) =>
+    `${name} needs a little setup before its runners can work.`,
+  readyNone: (name: string) =>
+    `Nothing to set up on ${name}. Everything its runners need is there.`,
   need: 'Needs',
-  state: { ready: 'Ready', missing: 'Missing', installing: 'Installing', needs_restart: 'Needs a restart', failed: 'Failed' },
+  state: {
+    ready: 'Ready',
+    missing: 'Missing',
+    installing: 'Installing',
+    needs_restart: 'Needs a restart',
+    failed: 'Failed',
+  },
   // LOOK391: what each item installs, its steps with the time they took, the output, and a failure that names its step.
-  fromLine: (from: string, version: string | undefined) => (version ? `${from}. Version ${version}.` : `${from}.`),
+  fromLine: (from: string, version: string | undefined) =>
+    version ? `${from}. Version ${version}.` : `${from}.`,
   stepDone: (s: number) => `Done, ${s} s`,
   stepRunning: (s: number) => `Running, ${s} s`,
   stepWaiting: 'Waiting',
@@ -155,7 +181,8 @@ export const JOIN_WORDS = {
   tryAgain: 'Try again',
   showOutput: 'Show the output',
   outputLabel: 'The last lines of the install output',
-  readyNothing: (name: string) => `Nothing needs installing on ${name}. Everything its jobs need is there.`,
+  readyNothing: (name: string) =>
+    `Nothing needs installing on ${name}. Everything its jobs need is there.`,
   // LOOK391 (D711): the container question is asked on Review, before anything is installed.
   actionDocker: (os: OsName) =>
     os === 'windows'
@@ -164,23 +191,30 @@ export const JOIN_WORDS = {
   install: 'Install for me',
   installBusy: 'Installing…',
   notNow: 'Not now',
-  restartNeeded: (name: string) => `${name} must restart to finish. crsp never restarts it by itself.`,
-  signedIn: (who: string) => `${who} is signed in on it. A restart closes what they have open.`,
+  restartNeeded: (name: string) =>
+    `${name} must restart to finish. crsp never restarts it by itself.`,
+  signedIn: (who: string) =>
+    `${who} is signed in on it. A restart closes what they have open.`,
   restartNow: 'Restart now',
   restartBusy: 'Restarting',
   later: 'Later',
-  restarting: (name: string) => `Restarting ${name}. This page goes on by itself when it is back.`,
-  laterNote: (name: string) => `Restart ${name} when it suits you. Its Linux containers work only after that.`,
-  skippedNote: (name: string) => `Not set up. ${name} joined the pool, but its runners may not work until the setup is done.`,
+  restarting: (name: string) =>
+    `Restarting ${name}. This page goes on by itself when it is back.`,
+  laterNote: (name: string) =>
+    `Restart ${name} when it suits you. Its Linux containers work only after that.`,
+  skippedNote: (name: string) =>
+    `Not set up. ${name} joined the pool, but its runners may not work until the setup is done.`,
   installing: (name: string) => `Installing on ${name}`,
   stoppedAfterJoin: 'Stopped. The machine joined the pool. Its setup was left as it is.',
 
   // Check (D707)
-  checkLead: 'crsp ran a short self-test on the machine. Then GitHub runs one real job on it.',
+  checkLead:
+    'crsp ran a short self-test on the machine. Then GitHub runs one real job on it.',
   checkRunning: (name: string) => `Checking ${name}`,
   checkReal: 'A real GitHub job ran on the machine',
   checkJobLink: 'Open the job',
-  checkJobWhy: (repo: string) => `crsp ran its check workflow in ${repo}. The job goes to the new machine only.`,
+  checkJobWhy: (repo: string) =>
+    `crsp ran its check workflow in ${repo}. The job goes to the new machine only.`,
   checkFailed: (why: string) => `The check did not pass. ${why}`,
   checkAgain: 'Check again',
   // LOOK423 (R3-9): names for controls that had none.
@@ -191,7 +225,11 @@ export const JOIN_WORDS = {
   doneChecked: (name: string) => `${name} joined the pool and passed its check.`,
 } as const;
 
-export const OS_NAMES: Record<OsName, string> = { linux: 'Linux', macos: 'macOS', windows: 'Windows' };
+export const OS_NAMES: Record<OsName, string> = {
+  linux: 'Linux',
+  macos: 'macOS',
+  windows: 'Windows',
+};
 
 /** The words of the shared JoinTable, "Machines in the pool" (D807). */
 export const JOIN_TABLE_LABELS: JoinTableLabels = {

@@ -750,7 +750,9 @@ function Checklist({
             <FirstMachineDone state={state} />
           ) : o.done && i !== current ? (
             <Message tone="done">{DONE_LINE[o.id]}</Message>
-          ) : i > current && current !== -1 && !(o.id === 'repo' && oneReady && order[current]?.id === 'machine') ? (
+          ) : i > current &&
+            current !== -1 &&
+            !(o.id === 'repo' && oneReady && order[current]?.id === 'machine') ? (
             <Text tone="muted">
               This waits for {order[i - 1]?.title ?? 'the step before'}.
             </Text>
@@ -880,7 +882,9 @@ export function FirstMachineDone({ state }: { state?: SetupState }) {
       : undefined;
   const host = own ? (own.facts?.host_name ?? own.name) : undefined;
   // LOOK425 (R4-3): the done line names only the machines that are Ready; a machine still joining or needing the person is counted below it.
-  const readyNames = new Set((joins ?? []).filter((m) => m.state === 'ready').map((m) => m.name));
+  const readyNames = new Set(
+    (joins ?? []).filter((m) => m.state === 'ready').map((m) => m.name),
+  );
   const others =
     result.state === 'ready'
       ? result.data.items
@@ -899,12 +903,16 @@ export function FirstMachineDone({ state }: { state?: SetupState }) {
   return (
     <Stack>
       {notReady.length > 0 ? (
-        <Message tone="needs-you">{FR.machinesPending(needYou, notReady.length - needYou)}</Message>
+        <Message tone="needs-you">
+          {FR.machinesPending(needYou, notReady.length - needYou)}
+        </Message>
       ) : null}
       {notReady.length > 0 ? (
         <Text>{host ? FR.machinesIn(host, others) : DONE_LINE.machine}</Text>
       ) : (
-        <Message tone="done">{host ? FR.machinesIn(host, others) : DONE_LINE.machine}</Message>
+        <Message tone="done">
+          {host ? FR.machinesIn(host, others) : DONE_LINE.machine}
+        </Message>
       )}
       {noEngine.map((m) => (
         <ReadyDoor

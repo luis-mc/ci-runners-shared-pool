@@ -24,7 +24,12 @@ export function JoinTable({ rows, labels }: JoinTableProps) {
               <Status kind="running" word={labels.stateJoining} />
             ),
         },
-        { id: 'now', header: labels.colNow, cell: (r: JoinTableRow) => r.detail, wrap: true },
+        {
+          id: 'now',
+          header: labels.colNow,
+          cell: (r: JoinTableRow) => r.detail,
+          wrap: true,
+        },
       ]}
       rows={[...rows]}
       rowKey={(r: JoinTableRow) => r.id}

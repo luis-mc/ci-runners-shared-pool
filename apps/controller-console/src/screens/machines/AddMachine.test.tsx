@@ -77,11 +77,16 @@ describe('helpers', () => {
 
 describe('Find', () => {
   it('scans at once with permission and lists what it found with one Pick on each row', async () => {
-    const a = api([found(), found({ id: 'f2', name: 'mac-mini', os: 'macos', arch: 'arm64' })]);
+    const a = api([
+      found(),
+      found({ id: 'f2', name: 'mac-mini', os: 'macos', arch: 'arm64' }),
+    ]);
     renderApp(a, '/pool/machines/add');
     await screen.findByText('build-box');
     expect(screen.getByText('mac-mini')).toBeTruthy();
-    expect(screen.getAllByRole('button', { name: 'Pick' }).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByRole('button', { name: 'Pick' }).length).toBeGreaterThanOrEqual(
+      2,
+    );
     expect(a.count('POST', '/api/v1/network-scan')).toBe(1);
   });
 
@@ -101,7 +106,9 @@ describe('Find', () => {
     renderApp(a, '/pool/machines/add');
     await screen.findByText('ct-1');
     expect(screen.getByText(/Set these in Proxmox first/)).toBeTruthy();
-    expect(screen.getAllByText(/Nesting and keyctl|type host/).length).toBeGreaterThanOrEqual(2);
+    expect(
+      screen.getAllByText(/Nesting and keyctl|type host/).length,
+    ).toBeGreaterThanOrEqual(2);
   });
 
   it('says so when no machine can run crsp', async () => {
@@ -153,7 +160,9 @@ describe('Link flow and the table', () => {
     fireEvent.click(within(row).getByRole('button', { name: 'Pick' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Make the link' }));
     await waitFor(() => expect(a.count('POST', '/api/v1/join-links')).toBe(1));
-    expect(a.calls.find((c) => c.path === '/api/v1/join-links' && c.method === 'POST')?.body).toMatchObject({
+    expect(
+      a.calls.find((c) => c.path === '/api/v1/join-links' && c.method === 'POST')?.body,
+    ).toMatchObject({
       name: 'win-vm',
       os: 'windows',
     });

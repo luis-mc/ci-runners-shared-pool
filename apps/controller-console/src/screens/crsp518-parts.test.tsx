@@ -27,7 +27,9 @@ describe('CRSP518 shared parts on the screens', () => {
         .on('GET', '/api/v1/network-scan/ignored', { items: [] }),
       '/pool/machines/add',
     );
-    fireEvent.click(await screen.findByRole('radio', { name: /Not listed\? Open a link/ }));
+    fireEvent.click(
+      await screen.findByRole('radio', { name: /Not listed\? Open a link/ }),
+    );
     fireEvent.click(await screen.findByRole('button', { name: /^(Next|Go on)$/ }));
     const group = await screen.findByRole('group', { name: 'System' });
     expect(group.classList.contains('ds-chips')).toBe(true);
