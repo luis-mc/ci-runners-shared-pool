@@ -1,5 +1,5 @@
-// LOOK393 (owner D712, D715): the old Add runners address. The stand-alone wizard is gone; a link that still points here lands on
-// the machine's Runners tab (with the Add form open and filled when the link names the count, size or labels). With no machine
+// LOOK393 (owner D712, D715), LOOK419 (D781): the old Add runners address. The stand-alone wizard and the Add form are gone; a link that still points here lands on
+// the machine's Runners tab, a read-only list. With no machine
 // in the link it finds the first machine of that system; with none, it offers Add a machine for that system.
 import { Empty, LinkButton, Page, PageHeader } from '@snap/ui';
 import { Navigate, useSearchParams } from 'react-router-dom';
@@ -13,12 +13,7 @@ export function AddRunnersRedirect() {
   const machine = q.get('machine');
   const os = q.get('os');
   const machines = useMachines().result;
-  const carry = new URLSearchParams({ add: '1' });
-  for (const k of ['count', 'size', 'labels']) {
-    const v = q.get(k);
-    if (v) carry.set(k, v);
-  }
-  if (machine) return <Navigate to={`${machineTabPath(machine, 'runners')}&${carry.toString()}`} replace />;
+  if (machine) return <Navigate to={machineTabPath(machine, 'runners')} replace />;
   if (os !== 'windows' && os !== 'macos' && os !== 'linux') return <Navigate to={MACHINES_PATH} replace />;
   return (
     <Page>
@@ -27,7 +22,7 @@ export function AddRunnersRedirect() {
         {(data) => {
           // The first machine that runs the system and is not stopped; a Linux need needs none (fresh containers).
           const target = data.items.find((m) => m.os === os && m.state === 'active') ?? data.items.find((m) => m.os === os);
-          if (target) return <Navigate to={`${machineTabPath(target.id, 'runners')}&${carry.toString()}`} replace />;
+          if (target) return <Navigate to={machineTabPath(target.id, 'runners')} replace />;
           const word = SYSTEM_WORD[os as System];
           return (
             <Empty

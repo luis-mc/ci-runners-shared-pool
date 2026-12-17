@@ -15,11 +15,11 @@ const setup = async (name) => {
 const home = (q = '') => p.goto('http://127.0.0.1:5291/?layout=terminal&scheme=tokyo-night&crt=off&scan=reset&hostkey=reset' + q, { waitUntil: 'networkidle' });
 const row = async (name) => p.locator('tr', { hasText: name }).first();
 
-// 1. Pool tab: Persistent runners, the switch is On at first
+// 1. Pool tab: no Kept runner wording, the switch is On at first (LOOK419, D781: the Persistent runners setting left the Pool tab, crsp sizes runners itself)
 await home(); await w(1000);
 await setup('Pool');
 let t = await main();
-ok(/Persistent runners/.test(t) && !/Kept runner/i.test(t), 'Pool tab says Persistent runners, no Kept runner');
+ok(!/Kept runner/i.test(t) && !/Persistent runners\b.*(Number|Largest job)/.test(t), 'Pool tab: no Kept runner, no runner size or count setting (D781)');
 const sw = p.getByRole('switch', { name: 'Public repositories' });
 ok((await sw.getAttribute('aria-checked')) === 'true', 'Public repositories starts On');
 // 2. Repositories with the switch On: tabs Private, Public, Issues last; aboutme (public) can be turned on
@@ -101,7 +101,7 @@ ok(/Not using the pool/.test(t) && await r.getByRole('button', { name: /^Turn on
 await setup('Pool');
 t = await main();
 await p.screenshot({ path: 'look408-persistent.png', fullPage: true });
-ok(/Persistent runners/.test(t) && !/kept runner/i.test(t), 'Pool tab: no kept runner text');
+ok(!/kept runner/i.test(t), 'Pool tab: no kept runner text');
 await p.getByRole('link', { name: /^Help/ }).last().click({ force: true }); await w(1500);
 t = await main();
 console.log('HELP', p.url(), t.length);
@@ -111,9 +111,11 @@ for (const topic of [/persistent runners/i, /AWS machines/]) {
   if (await link.count()) { await link.click({ force: true }); await w(800); t = await main(); ok(!/kept runner/i.test(t) && !/Cloud machine/.test(t), 'Help topic ' + topic + ': no kept runner or Cloud machine'); }
   else console.log('NOTE no help link', String(topic));
 }
+// LOOK419 (LOOK417, F5: Where is gone; the AWS machine is a row of the Find list, and its Config step names the Persistent AWS machine)
 await p.goto('http://127.0.0.1:5291/pool/machines/add?layout=terminal&scheme=tokyo-night&crt=off', { waitUntil: 'networkidle' }); await w(1200);
+if (await p.getByRole('button', { name: 'Allow scanning' }).count()) { await p.getByRole('button', { name: 'Allow scanning' }).click(); await w(800); }
 t = await main();
-ok(/Persistent AWS machine/.test(t) && !/Cloud machine/.test(t) && !/kept runner/i.test(t), 'Add a machine: Persistent AWS machine, no Cloud machine');
+ok(/AWS machine/.test(t) && !/Cloud machine/.test(t) && !/kept runner/i.test(t), 'Add a machine: the AWS machine is a row of the list, no Cloud machine');
 
 // 9. AWS: no account and the place off: tab disabled. Connect from Add a machine: tab open.
 await home('&aws=new'); await w(900);
@@ -123,10 +125,11 @@ ok(/Connect an AWS account, or turn on AWS in Where jobs run/.test((await tab('A
 await p.getByRole('link', { name: /^Setup/ }).first().click(); await w(700);
 await p.getByRole('tab', { name: 'Machines', exact: true }).first().click(); await w(800);
 await p.getByText(/Add a machine/).first().click(); await w(1000);
-await p.getByRole('radio', { name: /Persistent AWS machine/ }).check({ force: true }); await w(300);
-await p.getByRole('button', { name: /^Next/ }).click(); await w(900);
+if (await p.getByRole('button', { name: 'Allow scanning' }).count()) { await p.getByRole('button', { name: 'Allow scanning' }).click(); await w(800); }
+await p.getByRole('row', { name: /AWS machine/ }).getByRole('button', { name: /^Pick/ }).click(); await w(900);
 await p.getByRole('button', { name: /^Next/ }).click(); await w(900);
 t = await main();
+ok(/Persistent AWS machine/.test(t) && !/Cloud machine/.test(t), 'AWS Config step: Persistent AWS machine, no Cloud machine');
 ok(/No AWS account is connected yet/.test(t) && !/turn AWS on/i.test(t), 'Add machine Config: connect here, no "turn AWS on first"');
 await p.getByLabel('Role ARN').fill('arn:aws:iam::123456789012:role/crsp-overflow');
 await p.getByRole('button', { name: 'Connect AWS' }).click(); await w(1500);

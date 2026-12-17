@@ -22,18 +22,11 @@ ok(/About \d+ Linux and \d+ Windows jobs? at once/.test(t), 'limit line: one der
 ok((t.match(/reserved/gi) || []).length === 1, 'reserved only in the one sentence that says nothing is');
 // (b) LOOK413 (D768): the share slider saves at once; the limits follow from it and can never be above the budget, so the old refusal is gone
 await p.getByRole('slider', { name: 'Share of this PC for CI' }).fill('90'); await p.waitForTimeout(1500); t = await txt(6000); ok(/Saved · /.test(t) && /About \d+ Linux and \d+ Windows jobs? at once · \d+ of 8 CPUs/.test(t), 'slider saved at once and the derived line follows'); await shot('b-settings');
-// (c) Runners tab, Change size
+// (c) LOOK419 (D781: crsp places and sizes runners itself): the Runners tab is a read-only list. Change largest job, the Largest job form, the refusal
+// of Large and the Add runners form are removed with the feature, so their checks (Change size says Largest job, Large disabled, Large says why) are deleted.
 await tab(/^Runners/); await p.waitForTimeout(800); t = await txt(3000); console.log('RUNNERS:', t.slice(0, 1500)); await shot('c-runners');
-await click(p.getByRole('row').filter({ hasText: /native/ }).first().getByRole('button', { name: 'Change largest job' }));
-t = await txt(4000); console.log('CHANGE:', t.slice(900, 2200)); await shot('c-change-largest');
-ok(/Largest job/.test(t), 'Change size says Largest job');
-// LOOK417 (repair): the refusal is shown before the click. Large is disabled with "Above the CI budget (n CPUs, n GB)" (it was a click that then said "above the whole CI budget"); the one rule is unchanged: a Largest job above the whole budget is never made.
-{ const large = p.getByRole('region', { name: /Change the largest job of/ }).getByRole('radio', { name: /^Large/ });
-  ok(await large.isDisabled(), 'Large is disabled (above the 5 CPU budget)');
-  t = await txt(5000); ok(/Above the CI budget \(5 CPUs/.test(t), 'Large says why: Above the CI budget (5 CPUs, ...)'); await shot('c-change-refused'); }
-await click(p.getByRole('region', { name: /Change the largest job of/ }).getByRole('radio', { name: /^Small/ })); await click(p.getByRole('button', { name: 'Save', exact: true })); await p.waitForTimeout(1200); await shot('c-saved');
-// Add runners form, Large above the budget
-t = await txt(5000); console.log('ADD FORM:', t.slice(-900));
+ok(!/Change largest job|Add runners|Add \d+ kept/.test(t), 'D781: the Runners tab has no Change largest job and no Add runners form');
+ok(await p.getByRole('row').filter({ hasText: /native/ }).count() >= 1 && await p.getByRole('row').filter({ hasText: /native/ }).first().getByRole('button').count() === 0, 'D781: the Runners tab lists the runners read only (no button on a row)');
 // (d) LOOK417 (D780, D781; was: Review says Largest job, no room line): Add a machine has no Review step and no Largest job; crsp places and sizes the runners.
 await goSetup('Machines');
 await click(p.getByText(/Add a machine/).first());

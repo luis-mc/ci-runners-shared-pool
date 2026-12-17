@@ -125,7 +125,6 @@ export const MODEL_WORDS = {
     `No kept ${SYSTEM_WORD[os]} runner yet: one is added when a repository needs it.`,
   keptCount: (n: number, size: SizeName) =>
     `${plural(n, `persistent runner`)}, largest job ${upTo(size)}`,
-  addRunners: 'Add runners',
   recycleLine: (jobs: number, days: number) =>
     `Persistent runners start clean again after ${jobsWord(jobs)} or ${plural(days, 'day')}.`,
 
@@ -449,7 +448,6 @@ export const MACHINE_TAB_WORDS = {
   events: 'Events',
   /** LOOK413 (D771): Issues moved to Doctor; the Overview has one link. */
   issueLink: (n: number) => (n === 1 ? '1 issue · Open in Doctor' : `${n} issues · Open in Doctor`),
-  addRunners: 'Add runners',
   eventsTitle: 'Events on this machine',
   eventsEmpty:
     'Nothing has been recorded for this machine yet. It is new: its first events show here.',
@@ -560,68 +558,26 @@ export const MACHINE_ONE_WORDS = {
 } as const;
 
 /**
- * LOOK393 (owner D712 to D717): the words of runners made from the machine. One part draws the Persistent runners fields on Add a
- * machine's Review and on the machine's Runners tab. They go in content.md, "Runners from the machine words".
+ * LOOK393 (owner D712 to D717), cut down by LOOK419 (D781): crsp places and sizes the runners itself, so the machine's Runners tab
+ * is a read-only list. They go in content.md, "Runners from the machine words".
  */
 export const KEPT_WORDS = {
-  // The fields, one part on both pages
-  countAdd: 'Runners to add',
-  countReview: 'Persistent runners',
-  countReviewAbout: 'Persistent runners (about)',
-  countHelp: 'Each persistent runner runs one job at a time.',
-  none: 'None for now',
-  noneHelp: 'The machine joins with no persistent runner. Add them later on its Runners tab.',
-  aboutHelp: 'About means an estimate from what the scan found. Joining checks the largest job against the real CI budget.',
-  // The Add form of the Runners tab
-  addTitle: 'Add runners',
-  add: (n: number) => `Add ${n} kept ${n === 1 ? 'runner' : 'runners'}`,
-  adding: 'Adding',
-  addingProgress: (done: number, total: number) => `Adding runner ${Math.min(done + 1, total)} of ${total}`,
-  added: (n: number, machine: string) => `${n} kept ${n === 1 ? 'runner' : 'runners'} added to ${machine}.`,
-  addFailed: (why: string) => `Could not add the runners. ${why}`,
-  zero: 'Add at least 1 runner.',
-  filled: 'The link filled in the number, the size and the labels. Change them if you like, then press Add.',
-  labelsNote: (labels: string) => `Labels: ${labels}.`,
   // Linux machines (D712, D717)
   linuxFresh: (n: number) => `Linux jobs run in a fresh container each time, up to ${n} at once.`,
   linuxFreshPlain: 'Linux jobs run in a fresh container each time.',
-  linuxKept: 'Repositories that keep caches use the runner below for their Linux jobs. crsp placed it itself, so it has no Add or Remove.',
-  linuxNoDocker: 'Linux jobs on this machine run on the runners below, which crsp placed itself. They have no Add or Remove.',
+  linuxKept: 'Repositories that keep caches use the runner below for their Linux jobs. crsp placed it itself.',
+  linuxNoDocker: 'Linux jobs on this machine run on the runners below, which crsp placed itself.',
+  /** D781: a Windows or macOS machine. */
+  placedLine: 'crsp placed these runners itself and sizes them from what the machine can do.',
   /** LOOK410 (D754): the Kind column of the runners list, in place of a tag beside the name. */
   kindHeader: 'Kind',
   kindFresh: 'Fresh',
   kindPersistent: 'Persistent (keeps caches)',
   kindPersistentPlain: 'Persistent',
-  placed: 'Placed by crsp',
-  placedHeader: 'Action',
-  noRunnersYet: (system: string) => `No kept ${system} runner yet. Add some below.`,
-  // Change size (D716)
-  changeSize: 'Change largest job',
-  sizeTitle: (name: string) => `Change the largest job of ${name}`,
-  sizeHelp: 'crsp drains the runner, then makes it again with the new largest job. A running job finishes first.',
-  sizeLabel: LARGEST_JOB,
-  save: 'Save',
-  saving: 'Saving',
-  cancel: 'Cancel',
-  changingSize: 'Its largest job is changing.',
-  sizeSame: 'It already has this largest job.',
+  noRunnersYet: 'No runner yet. crsp places one itself when a repository needs it.',
   resizing: (size: string) =>
     `Draining, then recycled with largest job ${size}; a running job finishes first`,
-  remove: 'Remove',
-  removing: 'It is being removed.',
-  // Add a machine: Review and Done (D712)
-  reviewLine: (n: number, size: string, about: boolean) =>
-    `${about ? 'About ' : ''}${n} kept ${n === 1 ? 'runner' : 'runners'}, largest job ${size}`,
-  making: (name: string) => `Making the persistent runners on ${name}.`,
-  madeTitle: 'Persistent runners',
-  made: (n: number, name: string) => `${n} kept ${n === 1 ? 'runner' : 'runners'} made on ${name}.`,
-  tooBig: (name: string, size: string, budget: string) =>
-    `Largest job ${size} is above the whole CI budget of ${name} (${budget}), so no runner was made. Pick a smaller largest job on its Runners tab.`,
-  sizeAboveBudget: (name: string, size: string, budget: string) =>
-    `${name}: largest job ${size} is above the whole CI budget (${budget}). Choose a smaller largest job, or raise the share of the PC for CI on the machine's Overview.`,
-  atOnceNote: (os: string, n: number) => `${os} jobs run up to ${n} at once on this machine, whatever the number of runners.`,
-  noneMade: (name: string) => `No persistent runner was made on ${name}. Add them on its Runners tab.`,
-  // Links that used to open Add runners (D715)
+  // Links that still point at the old Add runners address (D715)
   noMachineFor: (system: string) => `No machine runs ${system} jobs yet. Add one, and its runners come with it.`,
   addMachineFor: (system: string) => `Add a machine for ${system} jobs`,
   placingTitle: 'Finding the machine',

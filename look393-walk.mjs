@@ -76,7 +76,7 @@ await tab(/^Runners/); await p.waitForTimeout(800);
 t = await txt(3000); console.log('LINUX:', t.slice(0, 1600)); await shot('e-linux');
 ok(/Linux jobs run in a fresh container each time, up to \d+ at once\./.test(t), 'Linux line: fresh container each time');
 // LOOK417 (repair): the words changed with LOOK394/LOOK395: the row says Persistent (keeps caches) and the page says crsp placed it itself (was "For Keep caches").
-ok(/Persistent \(keeps caches\)/.test(t) && /crsp placed it itself, so it has no Add or Remove/.test(t), 'Keep caches runner row shown, placed by crsp');
+ok(/Persistent \(keeps caches\)/.test(t) && /crsp placed it itself/.test(t), 'Keep caches runner row shown, placed by crsp');
 ok(!/Runners to add/.test(t) && !(await p.getByRole('button', { name: /^Add \d+ kept/ }).count()), 'no Add form on a Linux machine');
 ok(!(await p.getByRole('row', { name: /cache-7/ }).getByRole('button').count()), 'the Keep caches row has no buttons');
 console.log('errors', errs);

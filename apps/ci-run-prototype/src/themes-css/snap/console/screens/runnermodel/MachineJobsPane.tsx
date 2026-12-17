@@ -4,7 +4,6 @@
 // with its limit at once, and the jobs that wait for room. Nothing is reserved. Shared parts only (StatusRow, FactGrid, StateStrip).
 import {
   FactGrid,
-  LinkButton,
   Pane,
   Stack,
   Status,
@@ -58,13 +57,6 @@ export function SystemRows({ m }: { m: MachineJobsModel }) {
                 : none
                   ? MODEL_WORDS.noKeptYet(s.os)
                   : `${MODEL_WORDS.keptCount(s.kept?.count ?? 0, s.kept?.size ?? 'medium')}. ${MODEL_WORDS.recycleLine(m.recycle.jobs, m.recycle.days)}`
-            }
-            actions={
-              none ? (
-                <LinkButton to={`${machineTabPath(m.machine_id, 'runners')}&add=1`}>
-                  {MODEL_WORDS.addRunners}
-                </LinkButton>
-              ) : undefined
             }
           />
         );

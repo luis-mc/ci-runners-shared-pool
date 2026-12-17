@@ -3767,3 +3767,7 @@ The Overview of one machine in Setup (owner D768 to D771; prototype). One source
 | Done, First job | pane "First job" · "Run a small test job on the pool now, to see it work. Nothing else is needed." · button "Run a test job now" (busy: "Starting the test job") · states Queued, Running, Passed · "On {machine}" · "Waiting for a machine" · "Open in Pool" |
 | Repository, one sentence | "1 thing needs you: {what}." / "{n} things need you: {what} and {n-1} more." · button Fix · "Pull request #{n} is open: merge it on GitHub so its jobs reach crsp." · "Pull request #{n} merged" |
 | Policy tab | pane "How jobs run" (facts) · "Fair share" rows with the row menu Override and the items "Override parallel jobs" and "Override priority" · "Pull requests from forks run on GitHub-hosted runners, never on your machines." · "Secrets stay in GitHub. Each job receives them when it starts, and they are gone when it ends." |
+
+## Machine Runners tab, read only (LOOK419, D781)
+
+The tab lists the runners of the machine and nothing else. Windows and macOS: "crsp placed these runners itself and sizes them from what the machine can do." No runner: "No runner yet. crsp places one itself when a repository needs it." Linux: "Linux jobs run in a fresh container each time, up to {n} at once." and, with a kept runner, "Repositories that keep caches use the runner below for their Linux jobs. crsp placed it itself." The Add runners form and Change largest job of LOOK393 are removed; the table above that lists them is replaced by this one.
