@@ -168,6 +168,28 @@ const addOne = async (p, name, mode) => {
     await waitText(p, /Check again|passed its check|Add another machine|Restart now/, 20, 1500);
   }
 };
+// LOOK424 (D807): the first run's machines join in the background (LOOK423). `startJoin` picks a machine and presses its one start button; the machine
+// goes on joining while the walk goes on. `finishJoins` presses what a row asks (Check again, Restart now) until every machine is Ready.
+const startJoin = async (p, name, mode) => {
+  await click(p.getByRole('row', { name: new RegExp(name.replace(/[()]/g, '\\$&')) }).getByRole('button', { name: /^Pick/ }), p);
+  const pw = p.getByLabel(/^Password of/);
+  if (mode !== 'link' && await pw.count() && !(await pw.first().inputValue())) await pw.first().fill('secret');
+  await click(p.getByRole('button', { name: mode === 'link' ? 'Make the link' : 'Connect and install', exact: true }), p);
+  await W(p, 1500);
+};
+const joinStates = (p) => p.evaluate(async () => (await (await fetch('/api/v1/machine-joins')).json()).items.map((m) => `${m.name}:${m.state}`));
+const finishJoins = async (p, max = 80) => {
+  for (let i = 0; i < max; i++) {
+    const st = await joinStates(p);
+    if (st.every((x) => /:ready$/.test(x))) return st;
+    for (const n of ['Check again', 'Restart now']) {
+      const b = p.getByRole('button', { name: n, exact: true });
+      if (await b.count() && await b.first().isVisible() && await b.first().isEnabled()) { await click(b.first(), p); break; }
+    }
+    await W(p, 1500);
+  }
+  return joinStates(p);
+};
 // The rows of "Where the jobs run": system, repository, jobs, runs-on text, state, as the table shows them.
 // The main (primary) button of the wizard's sticky action bar: the last button of the bar.
 const barMain = (p) => p.evaluate(() => {
@@ -183,22 +205,24 @@ const jobRows = (p) => p.evaluate(() => {
 const fiveRepos = async (world, width) => {
   const tag = `five ${world} ${width}`;
   console.log('---', tag);
+  const firstLike = world !== 'full';
   const p = await b.newPage({ viewport: { width: 1300, height: 1100 } });
   p.on('pageerror', (e) => { fails++; console.log('ERR', e.message); });
   clicks = 0;
   let machines = [];
-  if (world === 'first') {
+  if (world === 'first' || world === 'late') {
     await p.goto('http://127.0.0.1:5291/?preset=firstrun&scheme=tokyo-night&crt=off', { waitUntil: 'networkidle' }); await W(p, 1500);
     await click(p.getByRole('button', { name: 'Next', exact: true }), p);
     await click(p.getByRole('button', { name: 'Create the App', exact: true }), p); await W(p, 2000);
     await waitText(p, /docker-lxc/, 12, 1500);
-    await addOne(p, 'docker-lxc', 'password');
-    // Builder A's "Add another machine" (D804) or, before it lands, this wizard's "Start again".
-    const again = p.getByRole('button', { name: /^(Add another machine|Start again)$/ }).or(p.getByRole('link', { name: 'Add another machine' }));
-    if (await again.count()) await click(again.first(), p);
+    // LOOK423: the machines join in the background; "Add another machine" is there at once.
+    await startJoin(p, 'docker-lxc', 'password');
+    await click(p.getByRole('button', { name: 'Add another machine', exact: true }).first(), p);
     await waitText(p, /Mac mini \(new\)/, 12, 1500);
-    await addOne(p, 'Mac mini (new)', 'link');
-    await click(p.getByRole('button', { name: 'That is all my computers', exact: true }), p); await W(p, 1500);
+    await startJoin(p, 'Mac mini (new)', 'link');
+    // 'first': every machine Ready before Turn on. 'late' (D807): Turn on while docker-lxc and the Mac are still joining.
+    if (world === 'first') console.log('  joins:', (await finishJoins(p)).join(', '));
+    else console.log('  joins at Turn on:', (await joinStates(p)).join(', '));
     await click(p.getByRole('button', { name: /^Select all/ }), p);
   } else {
     // The list's Turn on button opens the wizard for one repository; the five at once go in through the wizard's own address (the same page).
@@ -207,7 +231,7 @@ const fiveRepos = async (world, width) => {
     await p.goto(`http://127.0.0.1:5291/pool/repositories/change?to=on&${ids.map((i) => 'repo=' + i).join('&')}&layout=terminal&scheme=tokyo-night&crt=off&scan=reset&hostkey=reset`, { waitUntil: 'networkidle' }); await W(p, 1500);
   }
   machines = await p.evaluate(async () => (await (await fetch('/api/v1/machines')).json()).items.map((m) => ({ name: m.name, os: m.os })));
-  if (world === 'first') await click(p.getByRole('button', { name: 'Next', exact: true }), p);
+  if (world !== 'full') await click(p.getByRole('button', { name: 'Next', exact: true }).last(), p);
   await W(p, 2500);
   if (width !== 1300) { await p.setViewportSize({ width, height: 900 }); await W(p, 700); }
   const review = await mainText(p);
@@ -233,7 +257,7 @@ const fiveRepos = async (world, width) => {
   const hasMac = machines.some((m) => /macos/i.test(m.os ?? '') || /Mac/.test(m.name));
   const place = (r) => ((r ?? []).join(' ').match(/(?:on|runner on) ([^,]+?)(?: [A-Za-z ]*(?:ready|stays)|$)/) ?? [])[1];
   console.log('  placement rows:\n    ' + rows.map((r) => r.join(' | ')).join('\n    '));
-  if (world === 'first') {
+  if (firstLike) {
     ok(/docker-lxc/.test((linuxRow ?? []).join(' ')), `${tag}: N3 Linux jobs of linux-ci are on docker-lxc`);
     ok(macRows.length === 2 && macRows.every((r) => /macOS, \d+ jobs?: a runner on Mac mini \(new\)/.test(r[1])), `${tag}: N3 macOS jobs are on Mac mini (new)`);
     ok(!/No machine runs macOS/.test(review), `${tag}: N3 never "No machine runs macOS" with a Mac in the pool`);
@@ -249,7 +273,7 @@ const fiveRepos = async (world, width) => {
   else ok(/needs KVM, and no machine has it: turn on \/dev\/kvm for docker-lxc/.test(mobile) && !/with KVM/.test(mobile), `${tag}: R3-6 no machine has KVM: one row with the fix: ${mobile.slice(0, 220)}`);
   ok(!/with KVM for each job, on docker-lxc/.test(mobile), `${tag}: R3-6 the emulator job is never on docker-lxc (was: all 4 mobile-apps Linux jobs on docker-lxc)`);
   ok(!/more than any machine here has/.test(review), `${tag}: R3-8 "more than any <system> machine here has"`);
-  if (world === 'first') {
+  if (firstLike) {
     const big = rows.find((r) => r[0] === 'build-server' && /stays on GitHub \(size large/.test(r[1] ?? ''));
     ok(big && /Add a bigger machine/.test(big.join(' ')), `${tag}: build-server's large jobs no machine holds stay on GitHub with an "Add a bigger machine" link (D788: not GitHub-hosted): ${(big ?? []).join(' | ')}`);
   }
@@ -268,9 +292,24 @@ const fiveRepos = async (world, width) => {
   await p.evaluate(() => window.scrollTo(0, 0)); await W(p, 300);
   // The distance is read from the top of the step content (the shell and the prototype panel above are not the page's own).
   const mergeBox = await p.getByRole('button', { name: 'Merge them for me' }).first().boundingBox();
-  const mainTop = await p.evaluate(() => document.querySelector('main')?.getBoundingClientRect().top ?? 0);
+  // (in the first run the step sits below the earlier steps, so the distance is read from the top of Done's own sentence)
+  const mainTop = await p.evaluate(() => { const e = [...document.querySelectorAll('main *')].find((x) => x.children.length === 0 && /^The pool is on for/.test(x.textContent ?? '')); return (e ?? document.querySelector('main'))?.getBoundingClientRect().top ?? 0; });
   const fromTop = Math.round((mergeBox?.y ?? 99999) - mainTop);
-  ok(fromTop < (width < 500 ? 650 : 700), `${tag}: R3-10 "Merge them for me" is in the first screen of Done at ${width} px (${fromTop} px below the top of the page; was about 1.5 screens down at 393)`);
+  ok(fromTop < (width < 500 ? 650 : 700), `${tag}: R3-10 "Merge them for me" is in the first screen of Done at ${width} px (${fromTop} px below the top of Done; was about 1.5 screens (1300 px) down at 393)`);
+  if (world === 'late') {
+    // D807: Turn on opened with one machine Ready; the machines still joining show "starts when <machine> is ready" and one sentence each
+    ok(/starts when its machine is ready/.test(t) && /\d+ jobs? starts? when .*docker-lxc is ready/.test(t), `${tag}: D807 Done says the jobs of a machine that is not Ready start when it is (the Mac may be Ready by then, as the link joins in seconds): ${(t.match(/\d+ jobs? starts? when [^.]*\./g) ?? []).join(' ')}`);
+    ok(!/waits for its runner|until the runner on/.test(t), `${tag}: R3-8 never "waits for its runner"`);
+    ok(await p.getByRole('button', { name: 'Run a test job now' }).count() >= 1, `${tag}: D807 the first job can start while machines join (on This PC)`);
+    // the machines become Ready after Turn on: their jobs are placed by themselves
+    console.log('  joins after Turn on:', (await finishJoins(p)).join(', '));
+    const placed = await waitText(p, /5 pull requests are open\. After they are merged, \d+ jobs run on the pool\./, 20, 1500);
+    const t2 = await mainText(p);
+    ok(placed && !/starts when .* is ready/.test(t2) && !/starts when its machine is ready/.test(t2), `${tag}: D807 once Ready the machines pick up their planned jobs: no row says "starts when"`);
+    const rr = await p.evaluate(async () => (await (await fetch('/api/v1/runners')).json()).items.map((r) => `${r.machine_name}|${r.os}`));
+    ok(rr.some((r) => /Mac mini \(new\)\|macos/.test(r)), `${tag}: D807 Mac mini (new) got its runner after it became Ready: ${rr.filter((r) => /macos/.test(r)).join(', ')}`);
+    t = t2;
+  } else
   ok(!/waits for its runner|until the runner on/.test(t) && !/starts when .* is ready/.test(t), `${tag}: R3-4 no row waits for a runner when every machine is Ready`);
   ok(!/\$ Save the setting/.test(t), `${tag}: R3-8 no command log line on Done`);
   ok(/After they are merged, \d+ jobs? run on the pool/.test(t) && !/\d+ jobs? runs? on the pool now/.test(t), `${tag}: N6 before the merge: what runs after it, not "on the pool now"`);
@@ -300,7 +339,7 @@ const fiveRepos = async (world, width) => {
   console.log('  test jobs:\n    ' + jobTbl.map((r) => r.join(' | ')).join('\n    '));
   const plannedOf = (repo) => {
     const row = rows.find((r) => r[0] === repo);
-    return ((row?.[1] ?? '').match(/Linux, \d+ jobs?: a fresh container for each job, on ([^;]+?)(?:;|$)/) ?? [])[1];
+    return ((row?.[1] ?? '').match(/Linux, \d+ jobs?: a fresh container for each job, on ([^;(]+?)(?: \(starts when[^)]*\))?(?:;|$)/) ?? [])[1];
   };
   const bad = jobTbl.filter((r) => { const planned = plannedOf(r[0]); return !planned || !r.join(' ').includes('On ' + planned); });
   ok(jobTbl.length === 5 && bad.length === 0, `${tag}: N3 each test job runs on the machine its plan picked (${jobTbl.length} jobs, ${bad.length} elsewhere)`);
@@ -311,10 +350,10 @@ const fiveRepos = async (world, width) => {
   const runners = await p.evaluate(async () => (await (await fetch('/api/v1/runners')).json()).items.map((r) => `${r.machine_name}|${r.os}`));
   const macName = machines.find((m) => /Mac/.test(m.name))?.name;
   ok(!macName || runners.includes(`${macName}|macos`), `${tag}: R3-4 ${macName} has its runner: ${runners.filter((r) => /macos/.test(r)).join(', ')}`);
-  if (world === 'first') ok(runners.some((r) => /Mini-PC.*windows/.test(r)), `${tag}: R3-4 This PC has the Windows runner: ${runners.filter((r) => /windows/.test(r)).join(', ')}`);
+  if (firstLike) ok(runners.some((r) => /Mini-PC.*windows/.test(r)), `${tag}: R3-4 This PC has the Windows runner: ${runners.filter((r) => /windows/.test(r)).join(', ')}`);
   ok(await noOverflow(p), `${tag}: first job no overflow`);
   await p.screenshot({ path: `look422-firstjob-${world}-${width}.png`, fullPage: true });
-  if (world === 'first') {
+  if (firstLike) {
     // R3-5: test jobs and merged-PR runs are runs: the overview counts them (was: "Passed, last 24 h: no run yet")
     await click(p.getByRole('button', { name: 'Open the overview', exact: true }).last(), p); await W(p, 2500);
     const ov = await mainText(p);
@@ -322,14 +361,15 @@ const fiveRepos = async (world, width) => {
     const m = /(\d+) of (\d+) runs passed/.exec(meter);
     ok(m && Number(m[1]) >= 5 && m[1] === m[2], `${tag}: R3-5 the overview counts the test jobs and the merged runs as passed runs: "${meter}" (was: "no run yet")`);
     ok(!/No run in the last 24 hours/.test(ov), `${tag}: R3-5 the overview no longer says "No run in the last 24 hours"`);
-    ok(/Runners/.test(ov) && !/\bRunners\b[^.]{0,40}\b0\b/.test(ov), `${tag}: R3-4 the Runners card counts the runners`);
+    const rc = Number((/Runners\s+(\d+)/.exec(ov) ?? [])[1] ?? -1);
+    ok(rc >= 3, `${tag}: R3-4 the Runners card counts the runners made on the Ready machines: ${rc} (was 0)`);
     await p.screenshot({ path: `look424-overview-${world}-${width}.png`, fullPage: true });
   }
   console.log(`  clicks ${clicks}`);
   await p.close();
 };
 // RUN=full-1300,first-393 runs only those (a debugging aid); no RUN runs all four.
-for (const [w, width] of [['full', 1300], ['full', 393], ['first', 1300], ['first', 393]])
+for (const [w, width] of [['full', 1300], ['full', 393], ['first', 1300], ['first', 393], ['late', 1300], ['late', 393]])
   if (!process.env.RUN || process.env.RUN.split(',').includes(`${w}-${width}`)) await fiveRepos(w, width);
 
 console.log(fails ? `FAILED ${fails}` : 'ALL PASS');
