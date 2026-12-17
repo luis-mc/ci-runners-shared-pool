@@ -3,7 +3,6 @@ export { AddRunnersPage } from '../runners/AddRunners';
 export { MachineRestartPage } from '../machines/MachineRestart';
 export { GetReadyPage } from '../dependencies/GetReady';
 export { ChangePoolWizard } from '../repositories/ChangePool';
-export { TurnOnPoolPage } from '../repositories/TurnOnPool';
 export { PoolRenamePage } from '../setup/PoolName';
 export { SetupEntry } from '../setup/Setup';
 // LOOK192: the Setup pages that open from a tab (a page of Shared services, Add a repository) share the one on-demand chunk.

@@ -16,6 +16,8 @@ import { WIZARD_NAME } from '../repositories/wizardName';
 
 // The setup wizards load on demand as one chunk (web-console R6.14, CRSP501); a wizard opened by a deep link fetches it on arrival.
 const loadWizards = () => import('../wizards/WizardScreens');
+// D811: Turn on the pool is its own on-demand chunk.
+const loadTurnOn = () => import('../repositories/TurnOnScreens');
 
 const OverviewPage = later(
   () => import('./overview/OverviewPage').then((m) => m.OverviewPage),
@@ -168,7 +170,7 @@ const ChangePoolPage = onDemand(() => loadWizards().then((m) => m.ChangePoolWiza
 const PoolRenamePage = onDemand(() => loadWizards().then((m) => m.PoolRenamePage), {
   heading: 'Rename the pool',
 });
-const TurnOnPoolPage = onDemand(() => loadWizards().then((m) => m.TurnOnPoolPage), {
+const TurnOnPoolPage = onDemand(() => loadTurnOn().then((m) => m.TurnOnPoolPage), {
   heading: 'Turn on the pool',
 });
 const AddRunnersPage = onDemand(() => loadWizards().then((m) => m.AddRunnersPage), {

@@ -26,6 +26,7 @@ import { ApiProvider } from '../api/api';
 import { ClockProvider } from '@crsp/ui';
 import { SessionProvider } from '../auth/session';
 import { ConnectGithubWizard } from './setup/Setup';
+import { mockPoolOn } from './repositories/poolReviewMock';
 
 afterEach(cleanup);
 beforeEach(() => {
@@ -79,7 +80,10 @@ function read(state: WizardState, name: string, canStop: boolean): WizardSnapsho
     job: { canStop, canPause: false },
     done: {
       text: (doneEl?.textContent ?? '').trim(),
-      counts: group.querySelectorAll('.ds-facts__row, .ds-inline-facts__row').length,
+      // LOOK370, D781: Done of Turn on says each repository's result in its tables (one true status per row), not in a second facts list.
+      counts: group.querySelectorAll(
+        '.ds-facts__row, .ds-inline-facts__row, .ds-table tbody tr',
+      ).length,
     },
     waitLines: new Set([
       ...group.querySelectorAll('[data-wait]'),
@@ -173,13 +177,6 @@ async function tickOnce(name: string): Promise<void> {
   const box = await screen.findByRole<HTMLInputElement>('checkbox', { name });
   if (!box.checked) fireEvent.click(box);
 }
-
-const READY_NEEDS = {
-  repository_id: 7,
-  full_name: 'octo/app',
-  status: 'ready',
-  items: [],
-};
 
 /** Waits until the named primary can be pressed (Review reads before it turns on). */
 async function primaryReady(name: string): Promise<void> {
@@ -299,21 +296,15 @@ const plan = (state: string, steps: object[] = []) => ({
 const poolDriver: WizardDriver = {
   id: 'turn-on-pool',
   async open(state) {
-    const api = signedIn()
+    // D651, D779, D800: Review and Done of Turn on read the pool-review, the pull request and the test jobs of each repository.
+    const api = mockPoolOn(signedIn())
       .on('GET', '/api/v1/github/repositories', {
         items: [repository()],
         stale: { stale: false },
       })
       .on('POST', '/api/v1/repository-plans', plan('planned'))
       .on('POST', '/api/v1/repository-plans/:id/apply', plan('applying'))
-      .on('GET', '/api/v1/repository-plans/:id', plan('done'))
-      .on('GET', '/api/v1/repositories/:id/needs', {
-        repository_id: 7,
-        full_name: 'octo/app',
-        status: 'ready',
-        items: [],
-      })
-      .on('POST', '/api/v1/repositories/:id/needs/scan', READY_NEEDS);
+      .on('GET', '/api/v1/repository-plans/:id', plan('done'));
     let path = '/pool/repositories/turn-on';
     if (state === 'loading') api.on('GET', '/api/v1/github/repositories', never);
     if (state === 'planning') api.on('POST', '/api/v1/repository-plans', never);
@@ -342,6 +333,9 @@ const poolDriver: WizardDriver = {
     if (state === 'loading') return snap();
     if (path.includes('plan=')) {
       await screen.findByRole('button', { name: STORED });
+      // D779: Done of Turn on reads its tables itself, so the stored Done is read when its sentence is there.
+      if (state === 'done-after-reload')
+        await screen.findByText(/^The pool is on for 1 repository\./);
       return snap();
     }
     await tickOnce('Select octo/app');
@@ -357,10 +351,8 @@ const poolDriver: WizardDriver = {
       await screen.findAllByText(/^Turning the pool on for octo\/app, about 1 s/);
       return snap();
     }
-    // CRSP514: the needs were read at Review, so the work ends at Done with one sentence.
-    await screen.findByText(
-      /^(The jobs of octo\/app run on the pool now|The pool is on for)/,
-    );
+    // D779: Done of Turn on says in one sentence that the pool is on, then the pull request and the first job.
+    await screen.findByText(/^The pool is on for 1 repository\./);
     return snap();
   },
 };
@@ -1007,7 +999,7 @@ describe('wizard harness (UX-5, UX-30, UX-54, R5.19)', () => {
         ...(repo ? plan(state) : rplan(state)),
         steps: steps(state),
       });
-      const api = signedIn()
+      const api = mockPoolOn(signedIn())
         .on('GET', '/api/v1/machines', { items: [machine()] })
         .on('GET', '/api/v1/github/repositories', {
           items: [repository({ pool_on: !repo })],
@@ -1019,9 +1011,7 @@ describe('wizard harness (UX-5, UX-30, UX-54, R5.19)', () => {
         .on('POST', `${prefix}/:id/stop`, () => {
           stopped = true;
           return mk('applying');
-        })
-        .on('GET', '/api/v1/repositories/:id/needs', READY_NEEDS)
-        .on('POST', '/api/v1/repositories/:id/needs/scan', READY_NEEDS);
+        });
       renderApp(api, repo ? '/pool/repositories/turn-on' : '/pool/runners/add');
       if (repo) await tickOnce('Select octo/app');
       else await screen.findByRole('textbox', { name: /Labels/ });

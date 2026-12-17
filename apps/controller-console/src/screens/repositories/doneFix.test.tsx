@@ -1,4 +1,4 @@
-// CRSP514: a fix pressed at Done keeps its own words and its Ready row on the page while Done turns green.
+// CRSP514 (Repair since D651: Turn on's Done has no needs pane): a fix pressed at Done keeps its own words and its Ready row on the page while Done turns green.
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
 import { renderApp, repository, signedIn } from '../../testing/mock';
@@ -56,7 +56,7 @@ const plan = (state: string) => ({
     },
   ],
 });
-it('a fix at Done keeps its words and Done turns green', async () => {
+it('Repair: a fix at Done keeps its words and Done turns green', async () => {
   let fixed = 0;
   const api = signedIn()
     .on('GET', '/api/v1/github/repositories', {
@@ -91,16 +91,9 @@ it('a fix at Done keeps its words and Done turns green', async () => {
         needs: needs([readyNeed], 'ready'),
       };
     });
-  renderApp(api, '/pool/repositories/turn-on?repo=7');
-  await screen.findByRole('checkbox', { name: 'Select octo/app' });
-  await waitFor(() =>
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Next' }).disabled).toBe(
-      false,
-    ),
-  );
-  fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+  renderApp(api, '/pool/repositories/change?to=repair&repo=7');
   const on = await screen.findByRole<HTMLButtonElement>('button', {
-    name: /^Turn on 1 repository/,
+    name: /^Repair 1 repository/,
   });
   await waitFor(() => expect(on.disabled).toBe(false));
   fireEvent.click(on);

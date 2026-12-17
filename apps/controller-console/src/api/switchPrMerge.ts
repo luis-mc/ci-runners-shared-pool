@@ -1,8 +1,8 @@
-// LOOK438 (console port T0, D805): Merge them for me. The signature is final; T13 imports it and port T8 builds
-// POST /api/v1/switch-prs/merge. Until then merge answers no result: T13 (or T8) replaces the body with the call.
-// A result with needs_review true stays open: the page offers Open on GitHub (html_url).
+// Merge them for me (D805, port T13): crsp merges each pull request Turn on opened, on the person's press. A result with
+// needs_review true stays open: the page offers Open on GitHub (html_url).
 import { useCallback, useState } from 'react';
-import { type Schemas } from './api';
+import { unwrap, useClient, type Schemas } from './api';
+import { useCommand } from './hooks';
 
 export type SwitchPrMergeResult = Schemas['SwitchPrMergeResult'];
 
@@ -13,13 +13,23 @@ export function useSwitchPrMerge(): {
   result: SwitchPrMergeResult[] | undefined;
   /** merge runs: the button is disabled and says so. */
   busy: boolean;
+  /** Why the last press failed, in one line. */
+  error: string | undefined;
 } {
+  const client = useClient();
   const [result, setResult] = useState<SwitchPrMergeResult[] | undefined>(undefined);
-  const merge = useCallback((repositoryIds: readonly number[]) => {
-    void repositoryIds;
-    const none: SwitchPrMergeResult[] = [];
-    setResult(none);
-    return Promise.resolve(none);
-  }, []);
-  return { merge, result, busy: false };
+  const cmd = useCommand(async (repositoryIds: readonly number[]) => {
+    const r = await unwrap(
+      client.POST('/api/v1/switch-prs/merge', {
+        body: { repository_ids: [...repositoryIds] },
+      }),
+    );
+    setResult(r.items);
+    return r.items;
+  });
+  const merge = useCallback(
+    async (repositoryIds: readonly number[]) => (await cmd.run(repositoryIds)) ?? [],
+    [cmd.run],
+  );
+  return { merge, result, busy: cmd.busy, error: cmd.error };
 }

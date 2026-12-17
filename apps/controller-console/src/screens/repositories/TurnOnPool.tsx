@@ -8,8 +8,14 @@ import { WIZARD_GUIDE } from './poolWizard';
 /** What each step does and what it does not touch (content.md, Turn on and Turn off words). */
 export const TURN_ON_GUIDE = WIZARD_GUIDE.on;
 
-export function TurnOnPoolWizard({ onDone }: { onDone?: () => void }) {
-  return <RepositoryWizard dir="on" pick onDone={onDone} />;
+export function TurnOnPoolWizard({
+  onDone,
+  onLeave,
+}: {
+  onDone?: () => void;
+  onLeave?: () => void;
+}) {
+  return <RepositoryWizard dir="on" pick onDone={onDone} onLeave={onLeave} />;
 }
 
 export function TurnOnPoolPage() {
