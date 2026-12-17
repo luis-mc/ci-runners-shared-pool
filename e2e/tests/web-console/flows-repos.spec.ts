@@ -2,7 +2,14 @@
 // on a question, add a user, the repository policy, the session-ended dialog, and the Budgets (split from
 // flows.spec.ts, LOOK129; the assertions are unchanged).
 import { expect, test } from '@playwright/test';
-import { failure, machine, poolOnRoutes, repository, signedIn, type Call } from './fixtures';
+import {
+  failure,
+  machine,
+  poolOnRoutes,
+  repository,
+  signedIn,
+  type Call,
+} from './fixtures';
 
 test('Turn on the pool: choose, Review, Turning on, Done with what was really done', async ({
   page,

@@ -82,7 +82,12 @@ function WhereForm({ saved, reload }: { saved: PlacesAnswer; reload: () => void 
         r.kind === 'machines' ? (
           // The one place that cannot be turned off, drawn as the same On switch as the others so every row of the table is one
           // height (UX-72); it is on, and its reason is read out.
-          <Switch label={W.machines} on disabledReason={W.alwaysFirst} onChange={() => undefined} />
+          <Switch
+            label={W.machines}
+            on
+            disabledReason={W.alwaysFirst}
+            onChange={() => undefined}
+          />
         ) : (
           <Switch
             label={PLACE_NAME[r.id]}

@@ -989,29 +989,37 @@ export async function openFolds(page: import('@playwright/test').Page): Promise<
  */
 export function poolOnRoutes<M extends Mock>(mock: M, fullName = 'octo/app'): M {
   return mock
-    .on('GET', '/api/v1/repositories/:id/pool-review', (c: Call, p: Record<string, string>) => ({
-      repository_id: Number(p.id),
-      full_name: fullName,
-      visibility: 'private',
-      items: [
-        {
-          id: 'linux',
-          kind: 'linux',
-          jobs: 3,
-          os: 'linux',
-          machine: { id: 'm1', name: 'build-1' },
-          ready: true,
-        },
-      ],
-      choices: {},
-      pull_request: { lines: 2 },
-    }))
-    .on('GET', '/api/v1/repositories/:id/switch-pr', (c: Call, p: Record<string, string>) => ({
-      repository_id: Number(p.id),
-      state: 'open',
-      number: 11,
-      html_url: ['https:', '', 'github.com', 'octo', 'app', 'pull', '11'].join('/'),
-    }))
+    .on(
+      'GET',
+      '/api/v1/repositories/:id/pool-review',
+      (c: Call, p: Record<string, string>) => ({
+        repository_id: Number(p.id),
+        full_name: fullName,
+        visibility: 'private',
+        items: [
+          {
+            id: 'linux',
+            kind: 'linux',
+            jobs: 3,
+            os: 'linux',
+            machine: { id: 'm1', name: 'build-1' },
+            ready: true,
+          },
+        ],
+        choices: {},
+        pull_request: { lines: 2 },
+      }),
+    )
+    .on(
+      'GET',
+      '/api/v1/repositories/:id/switch-pr',
+      (c: Call, p: Record<string, string>) => ({
+        repository_id: Number(p.id),
+        state: 'open',
+        number: 11,
+        html_url: ['https:', '', 'github.com', 'octo', 'app', 'pull', '11'].join('/'),
+      }),
+    )
     .on('GET', '/api/v1/test-jobs', { items: [] })
     .on('GET', '/api/v1/doctor/findings', { items: [] });
 }
