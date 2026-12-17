@@ -13,13 +13,12 @@ import (
 type MemStore struct {
 	mu     sync.Mutex
 	leases map[int64]Lease
-	warm   map[string]Warm
 	sets   map[string]Set
 }
 
 // NewMemStore makes an empty store.
 func NewMemStore() *MemStore {
-	return &MemStore{leases: map[int64]Lease{}, warm: map[string]Warm{}, sets: map[string]Set{}}
+	return &MemStore{leases: map[int64]Lease{}, sets: map[string]Set{}}
 }
 
 var _ Store = (*MemStore)(nil)
@@ -103,36 +102,6 @@ func (m *MemStore) ByRunner(_ context.Context, name string) (Lease, bool, error)
 		}
 	}
 	return Lease{}, false, nil
-}
-
-// ListWarm implements Store.
-func (m *MemStore) ListWarm(_ context.Context) ([]Warm, error) {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	var out []Warm
-	for _, w := range m.warm {
-		out = append(out, w)
-	}
-	sort.Slice(out, func(i, j int) bool {
-		return out[i].StartedAt.Before(out[j].StartedAt) || (out[i].StartedAt.Equal(out[j].StartedAt) && out[i].ID < out[j].ID)
-	})
-	return out, nil
-}
-
-// PutWarm implements Store.
-func (m *MemStore) PutWarm(_ context.Context, w Warm) error {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	m.warm[w.ID] = w
-	return nil
-}
-
-// DeleteWarm implements Store.
-func (m *MemStore) DeleteWarm(_ context.Context, id string) error {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	delete(m.warm, id)
-	return nil
 }
 
 // TouchSet implements Store.

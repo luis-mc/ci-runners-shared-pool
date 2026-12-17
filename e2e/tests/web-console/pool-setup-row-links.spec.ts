@@ -24,7 +24,11 @@ test('a Pool setup row opens its repository page; an unmet need links to #needs'
   await expect(page).toHaveURL(
     (u) => u.pathname + u.hash === '/pool/repositories/octo/app',
   );
-  await expect(page.getByRole('heading', { level: 1, name: 'octo/app' })).toBeVisible();
+  // D755: the title is the name, the owner stands under it, and the loading page shows the same title, so wait for
+  // the loaded page's own heading before reading anything else.
+  await expect(page.getByRole('heading', { level: 2, name: 'Policy' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'app' })).toBeVisible();
+  await expect(page.locator('.ds-page-header__sub')).toHaveText('octo');
   await page.goBack();
   await expect(
     page.getByRole('heading', { level: 1, name: 'Repositories' }),

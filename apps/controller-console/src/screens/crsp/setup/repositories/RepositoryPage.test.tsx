@@ -1,6 +1,6 @@
 // LOOK336 (replaces the CRSP772 tab test): the repository page is ONE page, everything open, no tabs. An old `?tab=`
 // address opens the same page; the parts keep their `#anchors`. D599: no live data (no last jobs, no live line).
-import { cleanup, screen } from '@testing-library/react';
+import { cleanup, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { apiError, renderApp, repository, signedIn } from '../../../../testing/mock';
 
@@ -20,10 +20,19 @@ const world = () =>
 const open = async (query = '') => {
   renderApp(world(), `/pool/repositories/octo/app${query}`);
   await screen.findByRole('heading', { level: 1, name: 'app' });
+  // D755: the loading page shows the same title, so wait for the data before anything else.
+  await waitFor(() => expect(screen.queryByText(/Loading the repository/)).toBeNull());
 };
 const h2 = (name: string | RegExp) => screen.findByRole('heading', { level: 2, name });
 
 describe('repository page, one page', () => {
+  it('shows the name as the title with the owner under it (D755)', async () => {
+    await open();
+    expect(screen.getByRole('heading', { level: 1, name: 'app' })).toBeTruthy();
+    const head = screen.getByRole('heading', { level: 1, name: 'app' }).closest('header');
+    expect(head?.querySelector('.ds-page-header__sub')?.textContent).toBe('octo');
+  });
+
   it('has no tabs', async () => {
     await open();
     expect(screen.queryByRole('tablist', { name: 'app sections' })).toBeNull();

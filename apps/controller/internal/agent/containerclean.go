@@ -27,6 +27,38 @@ type ContainerCleaner interface {
 	CleanRunner(ctx context.Context, name string) error
 }
 
+// PoolStarter is the part of a ContainerRunners that starts, or makes again from
+// the image, the pool container (OPS126).
+type PoolStarter interface {
+	StartPool(ctx context.Context) error
+}
+
+// revivePool is Clean up now for a runner the pool container does not list: the
+// container is stopped or gone, so no clean.sh can run in it (OPS126). The pool
+// is started, or made again from its image, and the runners are listed again.
+// It returns true when the runner is there to clean. When the runner is not
+// there after that, its state went with the container, so there is nothing
+// left to clean and the ask ends clean; when the pool cannot be started the ask
+// ends with that cause. Both are reported, so the ask never runs out its time.
+func (l *link) revivePool(ctx context.Context, cr ContainerRunners, name string) bool {
+	ps, ok := cr.(PoolStarter)
+	if !ok {
+		l.reportCleanResult(ctx, name, "the pool container of this machine does not list runner "+name+" and this version cannot start it; restart crsp on the machine")
+		return false
+	}
+	if err := ps.StartPool(ctx); err != nil {
+		l.cfg.Logger.Warn("clean up now: the pool container did not start", "runner", name, "err", err)
+		l.reportCleanResult(ctx, name, fmt.Sprintf("the pool container of this machine is stopped and did not start: %v", err))
+		return false
+	}
+	if _, found := containerCleanReason(ctx, cr, name); found {
+		return true
+	}
+	l.cfg.Logger.Info("clean up now: the runner has no state in the pool container; nothing to clean", "runner", name)
+	l.reportCleanResult(ctx, name, "")
+	return false
+}
+
 // autoCleanEvery is how often the agent tries the automatic clean-up of one
 // runner that stays not clean: a clean-up that fails again is not repeated at
 // every report.

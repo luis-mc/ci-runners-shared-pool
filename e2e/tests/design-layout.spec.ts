@@ -17,6 +17,8 @@ const SCREENS: {
   name: string;
   path: string;
   ready: string;
+  /** A heading only the loaded page has, for a page whose loading state shows the same title (D755). */
+  loaded?: string;
   loads?: string[];
   recovery?: boolean;
   stopped?: boolean;
@@ -92,11 +94,17 @@ const SCREENS: {
     ready: 'Repositories',
     publicRows: true,
   },
-  { name: 'repository detail', path: '/pool/repositories/octo/app', ready: 'octo/app' },
+  {
+    name: 'repository detail',
+    path: '/pool/repositories/octo/app',
+    ready: 'app',
+    loaded: 'Policy',
+  },
   {
     name: 'repository policy',
     path: '/pool/repositories/octo/app',
-    ready: 'octo/app',
+    ready: 'app',
+    loaded: 'Policy',
     policy: true,
   },
   {
@@ -422,6 +430,10 @@ for (const screen of SCREENS) {
     await expect(
       page.getByRole('heading', { level: 1, name: screen.ready }),
     ).toBeVisible();
+    if (screen.loaded)
+      await expect(
+        page.getByRole('heading', { level: 2, name: screen.loaded }),
+      ).toBeVisible();
     if (screen.loads) await expect(page.getByText('Queue order').first()).toBeVisible();
     if (screen.recovery)
       await expect(page.getByRole('button', { name: 'Recover' })).toBeVisible();

@@ -49,14 +49,14 @@ describe('Repository detail in panes', () => {
   it('keeps the h1 when the repository cannot be loaded (UX-17)', async () => {
     renderApp(list(signedIn(), []), '/pool/repositories/octo/app');
     expect(await screen.findByText(/Could not load the repository/)).toBeTruthy();
-    expect(screen.getByRole('heading', { level: 1, name: 'octo/app' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'app' })).toBeTruthy();
   });
 
   it('puts the routing facts, Policy, Hosted fallback and Extra packages in panes', async () => {
     // CRSP772, LOOK233: the parts are in the prototype's tabs: the routing facts (the old State), Policy and Hosted
     // fallback in Rules, Extra packages in Runners.
     renderApp(detail(), '/pool/repositories/octo/app');
-    await repoHeading('octo/app');
+    await repoHeading('app');
     for (const t of ['How its jobs are routed', 'Policy', 'Hosted fallback'])
       expect(screen.getByRole('heading', { level: 2, name: t })).toBeTruthy();
     expect(
@@ -66,7 +66,7 @@ describe('Repository detail in panes', () => {
 
   it('has one Save and one primary (UX-4, UX-24)', async () => {
     renderApp(detail(), '/pool/repositories/octo/app');
-    await repoHeading('octo/app');
+    await repoHeading('app');
     expect(screen.getAllByRole('button', { name: /^Save/ })).toHaveLength(1);
     // The action bar holds the one primary: Save (UX-4, UX-71).
     expect(primaries()).toEqual(['Save']);
@@ -74,7 +74,7 @@ describe('Repository detail in panes', () => {
 
   it('keeps Save the one primary also once the pool is on, in the action bar', async () => {
     renderApp(detail(repository({ pool_on: true })), '/pool/repositories/octo/app');
-    await repoHeading('octo/app');
+    await repoHeading('app');
     expect(primaries()).toEqual(['Save']);
     const bar = screen.getByRole('region', { name: 'Actions' });
     expect(within(bar).getByRole('button', { name: 'Save' })).toBeTruthy();
@@ -90,7 +90,7 @@ describe('Repository detail in panes', () => {
         text: 'zlib1g-dev',
       });
     renderApp(a, '/pool/repositories/octo/app');
-    await repoHeading('octo/app');
+    await repoHeading('app');
     fireEvent.click(screen.getByRole('checkbox', { name: 'Run jobs from public forks' }));
     fireEvent.click(screen.getByRole('radio', { name: 'Run on GitHub-hosted runners' }));
     // The packages are in the Runners tab; one Save sends all three.
@@ -121,7 +121,7 @@ describe('Repository detail in panes', () => {
     const r = repository();
     const a = detail(r).on('PATCH', '/api/v1/repositories/:id/policy', r.policy);
     renderApp(a, '/pool/repositories/octo/app');
-    await repoHeading('octo/app');
+    await repoHeading('app');
     const rule = screen.getByRole<HTMLInputElement>('checkbox', {
       name: /^A database for each job/,
     });
@@ -141,7 +141,7 @@ describe('Repository detail in panes', () => {
   it('disables Save with its reason while clean, and counts the unsaved changes', async () => {
     const a = detail();
     renderApp(a, '/pool/repositories/octo/app');
-    await repoHeading('octo/app');
+    await repoHeading('app');
     const save = screen.getByRole<HTMLButtonElement>('button', { name: 'Save' });
     expect(save.disabled).toBe(true);
     expect(screen.getByText('Nothing has changed yet.')).toBeTruthy();

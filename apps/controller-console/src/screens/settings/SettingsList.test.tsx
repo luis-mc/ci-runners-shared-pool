@@ -1,10 +1,11 @@
-// LOOK130 (UX-114, UX-112, component 109): Settings is one list in the groups You, System and a plain Advanced (Pool left in CRSP767: its values moved to Pool configuration and Machines)
-// group; a row opens one setting alone with its facts, its field, Save and Cancel. Each assertion names the
+// LOOK130 (UX-114, UX-112, component 109), LOOK401 (D727, D729): Settings is five tabs of topic groups (Pool left in
+// CRSP767: its values moved to Pool configuration and Machines); a row opens one setting alone with its facts, its field, Save and Cancel. Each assertion names the
 // prototype detail it checks (`settings6.tsx`, `store.ts` SETTING_DEFS, pinned d39fc0e8).
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { renderApp, signedIn } from '../../testing/mock';
-import { SETTING_ROWS, GROUPS } from './settingRows';
+import { SETTING_ROWS, rowsOf } from './settingRows';
+import { GROUPS, SETTING_TABS, TAB_GROUPS, type SettingGroup } from './settingTabs';
 import { queueBodyOf, queueChoiceOf } from './SettingFields';
 
 afterEach(cleanup);
@@ -27,15 +28,22 @@ const api = () =>
     });
 
 describe('Settings list (settings6.tsx SettingsScreen)', () => {
-  it('has the groups You, System, then Advanced, in that order, each with its count', async () => {
+  it('has five tabs, each stacking its topic groups in order, each frame with its count (D727, D729)', async () => {
     renderApp(api(), '/settings');
     await screen.findByRole('button', { name: /^Look/ });
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual([
+      'You 2',
+      'Access 6',
+      'Updates and notices 3',
+      'Data 5',
+      'Network and jobs 4',
+    ]);
+    expect([...SETTING_TABS]).toEqual(['you', 'access', 'updates', 'data', 'network']);
+    expect(GROUPS).toEqual(SETTING_TABS.flatMap((t) => TAB_GROUPS[t]));
     const titles = screen
       .getAllByRole('heading', { level: 2 })
       .map((h) => h.textContent ?? '');
-    for (const g of GROUPS) expect(titles.some((t) => t.startsWith(g))).toBe(true);
-    const order = GROUPS.map((g) => titles.findIndex((t) => t.startsWith(g)));
-    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(titles.map((t) => /^[A-Za-z ]+?(?= ?\d|$)/.exec(t)?.[0])).toEqual(['You']);
   });
 
   it('shows the name on line 1 and the value under it, with Change or Open at the end', async () => {
@@ -43,46 +51,93 @@ describe('Settings list (settings6.tsx SettingsScreen)', () => {
     const row = await screen.findByRole('button', { name: /^Look/ });
     await waitFor(() => expect(row.textContent).toMatch(/Terminal, (dark|light|system)/));
     expect(row.textContent).toContain('Change ›');
-    const audit = screen.getByRole('button', { name: /Audit log/ });
+    cleanup();
+    renderApp(api(), '/settings?tab=data');
+    const audit = await screen.findByRole('button', { name: /Audit log/ });
     expect(audit.textContent).toContain('Open ›');
   });
 
-  it('draws Advanced as a plain group, not a collapsible one (settings6.tsx, owner decision of 04 Dec)', async () => {
-    renderApp(api(), '/settings');
-    await screen.findByRole('button', { name: /Budgets/ });
-    expect(screen.queryByRole('button', { name: /^Advanced/ })).toBeNull();
-    expect(screen.getByRole('button', { name: /Webhooks/ })).toBeTruthy();
+  it('draws each tab as titled frames in one column, in the order of D729', async () => {
+    const want: Record<string, string[]> = {
+      you: ['You'],
+      access: ['People and access', 'GitHub'],
+      updates: ['Updates', 'Notices'],
+      data: ['Data and history'],
+      network: ['Network', 'Jobs'],
+    };
+    for (const t of SETTING_TABS) {
+      const view = renderApp(api(), t === 'you' ? '/settings' : `/settings?tab=${t}`);
+      await screen.findByRole('tab', { selected: true });
+      await waitFor(() => {
+        const titles = screen
+          .getAllByRole('heading', { level: 2 })
+          .map((h) => (h.textContent ?? '').replace(/\s*\d+$/, ''));
+        expect(titles).toEqual(want[t]);
+      });
+      expect(view.container.querySelector('.ds-pane-columns')).toBeNull();
+      view.unmount();
+      cleanup();
+    }
   });
 
-  it('puts the owner split of D194 in System and Advanced, and has no Update channel row', () => {
-    const names = (g: string) =>
-      SETTING_ROWS.filter((r) => r.group === g).map((r) => r.name);
-    for (const n of ['Sign-in address', 'Backups', 'Config export', 'Agent installers'])
-      expect(names('System')).toContain(n);
-    for (const n of [
-      'Budgets',
+  it('puts the D727 split in its groups, with no Update channel row', () => {
+    const names = (g: SettingGroup) => rowsOf(g).map((r) => r.name);
+    expect(names('You')).toEqual(['Look', 'Stay signed in']);
+    expect(names('People and access')).toEqual([
+      'Users',
+      'Sign-in address',
       'CLI tokens',
       'Tray links',
-      'Webhooks',
-      'GitHub App key',
-      'Metrics',
-    ])
-      expect(names('Advanced')).toContain(n);
+    ]);
+    expect(names('GitHub')).toEqual(['GitHub App key', 'Webhooks']);
+    expect(names('Updates')).toEqual(['Update window', 'Agent installers']);
+    expect(names('Notices')).toEqual(['Notices']);
+    expect(names('Data and history')).toEqual([
+      'Keep job history',
+      'Log retention',
+      'Backups',
+      'Config export',
+    ]);
+    expect(names('Network')).toEqual(['Network ports', 'Metrics']);
+    expect(names('Jobs')).toEqual(['Defaults for new machines', 'Cloud overflow']);
     expect(SETTING_ROWS.some((r) => /Update channel/i.test(r.name))).toBe(false);
+    expect(SETTING_ROWS.map((r) => r.key).sort()).toEqual(
+      GROUPS.flatMap((g) => rowsOf(g).map((r) => r.key)).sort(),
+    );
   });
 
-  it('has no tab row and no whole-tab bar any more', async () => {
+  it('has the tab row, and no whole-tab bar', async () => {
     renderApp(api(), '/settings');
     await screen.findByRole('button', { name: /^Look/ });
-    expect(screen.queryByRole('tab')).toBeNull();
+    expect(screen.getByRole('tablist', { name: 'Settings sections' })).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Actions' })).toBeNull();
   });
 
-  it('opens one setting alone from its row', async () => {
-    renderApp(api(), '/settings');
-    fireEvent.click(await screen.findByRole('button', { name: /Budgets/ }));
+  it('puts the tab in the address, You without one, and an unknown tab is You', async () => {
+    renderApp(api(), '/settings?tab=network');
     expect(
-      await screen.findByRole('heading', { name: 'Budgets', level: 1 }),
+      await screen.findByRole('button', { name: /Defaults for new machines/ }),
+    ).toBeTruthy();
+    expect(screen.getByRole('tab', { selected: true }).textContent).toBe(
+      'Network and jobs 4',
+    );
+    fireEvent.click(screen.getByRole('tab', { name: /^You/ }));
+    expect(await screen.findByRole('button', { name: /^Look/ })).toBeTruthy();
+    cleanup();
+    renderApp(api(), '/settings?tab=nonsense');
+    expect(await screen.findByRole('button', { name: /^Look/ })).toBeTruthy();
+  });
+
+  it('opens one setting alone from its row', async () => {
+    renderApp(api(), '/settings?tab=network');
+    fireEvent.click(
+      await screen.findByRole('button', { name: /Defaults for new machines/ }),
+    );
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Defaults for new machines',
+        level: 1,
+      }),
     ).toBeTruthy();
   });
 
@@ -105,13 +160,13 @@ describe('Settings list (settings6.tsx SettingsScreen)', () => {
 describe('One setting alone (settings6.tsx SettingScreen)', () => {
   it('has the one frame trail and no Back link, the why as the lead, and the facts Now and After Save', async () => {
     renderApp(api(), '/settings/budgets');
-    await screen.findByRole('heading', { name: 'Budgets', level: 1 });
+    await screen.findByRole('heading', { name: 'Defaults for new machines', level: 1 });
     expect(screen.queryByRole('link', { name: /Back to Settings/ })).toBeNull();
     // LOOK258 (owner, 09 Dec 18:40; replaces "one frame trail"): a page of two steps is lit in the menu, the trail
     // shows from three; there is still never a second trail.
     expect(screen.queryAllByRole('navigation', { name: 'You are here' })).toHaveLength(0);
     // D468 (LOOK258, owner 09 Dec; replaces the assertion that the lead said it): a page that is not a Help article shows its title alone.
-    expect(screen.queryByText(/The defaults a new machine starts with/)).toBeNull();
+    expect(screen.queryByText(/Used when a machine is added/)).toBeNull();
     expect(screen.getAllByText('Now').length).toBeGreaterThan(0);
     expect(screen.getByText('After Save')).toBeTruthy();
     expect(screen.getByText(/Applies to machines added after you save/)).toBeTruthy();
@@ -119,7 +174,7 @@ describe('One setting alone (settings6.tsx SettingScreen)', () => {
 
   it('keeps Save off, with Nothing changed yet. in the bar, until the value changes', async () => {
     renderApp(api(), '/settings/budgets');
-    await screen.findByRole('heading', { name: 'Budgets', level: 1 });
+    await screen.findByRole('heading', { name: 'Defaults for new machines', level: 1 });
     const bar = screen.getByRole('region', { name: 'Actions' });
     expect(within(bar).getAllByText('Nothing changed yet.').length).toBeGreaterThan(0); // status; Save's quiet reason repeats it
     expect(
@@ -150,21 +205,7 @@ describe('Queue order (content.md Queue order words; the field moved to Pool con
   });
 });
 
-describe('Settings list columns and Look page (CRSP658)', () => {
-  it('puts You and System side by side in the shared columns and Advanced full width below', async () => {
-    const { container } = renderApp(api(), '/settings');
-    await screen.findByRole('button', { name: /^Look/ });
-    const cols = container.querySelector('.ds-pane-columns')!;
-    const titles = (el: Element) =>
-      [...el.querySelectorAll(':scope > .ds-pane h2')].map((h) => h.textContent ?? '');
-    const inside = titles(cols);
-    expect(inside.map((t) => /^[A-Za-z]+/.exec(t)?.[0])).toEqual(['You', 'System']);
-    const advanced = [...container.querySelectorAll('h2')].find((h) =>
-      (h.textContent ?? '').startsWith('Advanced'),
-    );
-    if (advanced) expect(cols.contains(advanced)).toBe(false);
-  });
-
+describe('Look page and row values (CRSP658)', () => {
   it('the Look page has no Change it frame, no Save bar and no Nothing changed yet', async () => {
     renderApp(api(), '/settings/look');
     await screen.findByRole('group', { name: 'Layout' });
@@ -232,23 +273,32 @@ describe('Settings list columns and Look page (CRSP658)', () => {
           webhook_active: true,
         },
       });
-    renderApp(a, '/settings');
-    const text = async (name: RegExp, want: string) => {
+    const text = async (tab: string, name: RegExp, want: string) => {
+      const view = renderApp(a, `/settings?tab=${tab}`);
       const row = await screen.findByRole('button', { name });
       await waitFor(() => expect(row.textContent).toContain(want));
+      view.unmount();
+      cleanup();
     };
-    await text(/^Notices/, 'Tray icon and email');
-    await text(/^Network ports/, 'Console 8460, agents 8444');
-    await text(/^Cloud overflow/, 'After 30 minutes of waiting');
-    await text(/^Sign-in address/, 'crsp.example.com');
-    await text(/^Webhooks/, 'On, https://hooks.example.com');
-    await text(/^GitHub App key/, 'App crsp-home');
+    await text('updates', /^Notices/, 'Tray icon and email');
+    await text('network', /^Network ports/, 'Console 8460, agents 8444');
+    await text('network', /^Cloud overflow/, 'After 30 minutes of waiting');
+    await text('access', /^Sign-in address/, 'crsp.example.com');
+    await text('access', /^Webhooks/, 'On, https://hooks.example.com');
+    await text('access', /^GitHub App key/, 'App crsp-home');
+    await text(
+      'network',
+      /^Defaults for new machines/,
+      "Job slots 4, longest wait 10 min; each machine's Budget tab can change it",
+    );
   });
 
-  it('opens Cloud overflow in the Cloud connectors tab of Pool configuration', () => {
-    expect(SETTING_ROWS.find((r) => r.key === 'cloud')?.to).toBe(
-      '/pool/configuration/cloud',
-    );
+  it('opens Cloud overflow in the Cloud connectors tab of Pool configuration, and the old address goes there (D728)', async () => {
+    const row = SETTING_ROWS.find((r) => r.key === 'cloud');
+    expect(row?.to).toBe('/pool/configuration/cloud');
+    expect(row?.aside).toBe('Open');
+    renderApp(api(), '/settings/cloud');
+    expect((await screen.findAllByText('Cloud connectors')).length).toBeGreaterThan(0);
   });
 
   it('says the last change as the sentence of the newest person entry, asking for people only', async () => {

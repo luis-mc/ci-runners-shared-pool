@@ -39,4 +39,10 @@ var DeclaredChanges = []DeclaredChange{
 			"$.policies.*.LegacyVars", "$.policies.*.legacy_vars",
 		}}},
 	},
+	{
+		Migration:  64,
+		Task:       "OPS125",
+		Reason:     "warm runners dropped (D734); assign_warm was spare-runner bookkeeping, not user data",
+		DropTables: []string{"assign_warm"},
+	},
 }
