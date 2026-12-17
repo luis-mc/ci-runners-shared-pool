@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 17 Dec 2026, 02:13 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 17 Dec 2026, 02:17 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**11**</sub> | <sub>**4**</sub> | <sub>**188**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**22**</sub> |
+| <sub>**11**</sub> | <sub>**6**</sub> | <sub>**188**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**22**</sub> |
 
 ![Needs you](https://img.shields.io/badge/11%20need%20you-cf222e?style=flat-square) `LOOK411` Repository page: setup steps as lines, no rollout, read-only job sizes; `LOOK413` Machine page: CI share slider, auto WSL cap, autosave, 3 tabs; `LOOK415` Motion setting (On default) + Terminal active tab padding; `LOOK416` Fresh-install start in the prototype (LOOK414 F1) + repair stale walks; `LOOK417` LOOK414 round 2 A: Add a machine (Proxmox, Mac hint, This PC, review facts); `LOOK418` LOOK414 round 2 C: repositories, Turn on, first job; `LOOK419` D781 leftovers on Runners tab + repair walks 389/390/391/408/410; `LOOK420` LOOK414 round 3 A: first run keeps Add machines open, own world, Done in step 4; `LOOK421` LOOK414 round 3 B: Add a machine fixes + shared Wizard at 393 px; `LOOK422` LOOK414 round 3 C: Turn on plan uses pool machines, lean Review, merge button; `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
 
@@ -41,7 +41,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~03:25**</sub> | <sub>own run (not opened yet)</sub> | <sub>default ETA, other: 30 min</sub> |
 
-**RELEASE-172 CI as of 02:13 UTC** · CI 4 workflows: 1 failed, 3 passed
+**RELEASE-172 CI as of 02:17 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -113,14 +113,16 @@ gantt
 
 </details>
 
-## Running outside a release (1)
+## Running outside a release (3)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`LOOK414`</sub> | <sub>Fresh-user journey under 10 min: test, fix, repeat in the prototype</sub> | <sub>17 Dec ~03:15</sub> | <sub>default ETA, other: 30 min</sub> |
+| <sub>`LOOK414`</sub> | <sub>Fresh-user journey under 10 min: test, fix, repeat in the prototype</sub> | <sub>17 Dec ~04:30</sub> | <sub>default ETA, other: 30 min</sub> |
+| <sub>`LOOK423`</sub> | <sub>First run R4: background joins, machine table, Turn on after one Ready</sub> | <sub>17 Dec ~03:45</sub> | <sub>—</sub> |
+| <sub>`LOOK424`</sub> | <sub>Turn on R4: runners on Ready machines, test jobs as runs, KVM placement</sub> | <sub>17 Dec ~03:45</sub> | <sub>—</sub> |
 
 </details>
 
@@ -397,7 +399,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1499)
+## All tasks by feature (1501)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -405,7 +407,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>659</sub> | <sub>848</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>11</sub> | <sub>52</sub> | <sub>348</sub> | <sub>421</sub> | <sub>85%</sub> |
+| <sub>look</sub> | <sub>13</sub> | <sub>52</sub> | <sub>348</sub> | <sub>423</sub> | <sub>84%</sub> |
 | <sub>operations</sub> | <sub>8</sub> | <sub>5</sub> | <sub>121</sub> | <sub>140</sub> | <sub>90%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
