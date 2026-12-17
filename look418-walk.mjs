@@ -265,6 +265,13 @@ const fiveRepos = async (world, width) => {
     ok(linuxRow && machines.some((m) => (linuxRow ?? []).join(' ').includes(m.name)), `${tag}: N3 Linux jobs are on a machine of the pool: ${(linuxRow ?? [])[1]}`);
     ok(!hasMac || (macRows.length === 2 && macRows.every((r) => /macOS, \d+ jobs?: a runner on Mac mini/.test(r[1]))), `${tag}: N3 macOS is placed when a Mac is in the pool`);
   }
+  // LOOK426 (D808, R4-2): with docker-lxc still joining the Linux jobs run meanwhile on This PC and say so; with every machine Ready there is no such word.
+  const linuxText = (linuxRow ?? []).join(' ');
+  if (world === 'late') {
+    ok(/on docker-lxc \(on Mini-PC \(this PC\) until docker-lxc is ready\)/.test(linuxText) && !/starts when docker-lxc is ready/.test(linuxText), `${tag}: D808 Linux jobs of linux-ci run on Mini-PC (this PC) until docker-lxc is ready: ${linuxText.slice(0, 200)}`);
+    const mobileLinux = (rows.find((r) => r[0] === 'mobile-apps') ?? []).join(' ');
+    ok(!/with KVM for each job, on [^(]*\(on Mini-PC/.test(mobileLinux), `${tag}: D808 a KVM job is never placed on This PC (it has no KVM): ${mobileLinux.slice(0, 160)}`);
+  } else ok(!/until .* is ready/.test(review), `${tag}: D808 no "until ... is ready" when every machine is Ready`);
   // R3-6: the emulator job is placed only on a machine with KVM; with none, one row says how to get it
   const mobile = (rows.find((r) => r[0] === 'mobile-apps') ?? []).join(' ');
   const allMachines = await p.evaluate(async () => (await (await fetch('/api/v1/machines')).json()).items.map((m) => ({ id: m.id, name: m.name })));
@@ -297,14 +304,27 @@ const fiveRepos = async (world, width) => {
   const fromTop = Math.round((mergeBox?.y ?? 99999) - mainTop);
   ok(fromTop < (width < 500 ? 650 : 700), `${tag}: R3-10 "Merge them for me" is in the first screen of Done at ${width} px (${fromTop} px below the top of Done; was about 1.5 screens (1300 px) down at 393)`);
   if (world === 'late') {
-    // D807: Turn on opened with one machine Ready; the machines still joining show "starts when <machine> is ready" and one sentence each
+    // D807, D808: Turn on opened with one machine Ready; a machine still joining shows "starts when <machine> is ready" and the Linux jobs run meanwhile on
+    // This PC. The demo joins in seconds, so under load docker-lxc may be Ready by the time Done is read: then the rows must already have moved (no "until" words).
+    const joiningNow = (await joinStates(p)).some((x) => /^docker-lxc:(joining|needs_you)/.test(x));
+    console.log('  docker-lxc still joining when Done is read:', joiningNow);
+    if (joiningNow) {
     ok(/starts when its machine is ready/.test(t) && /\d+ jobs? starts? when .*docker-lxc is ready/.test(t), `${tag}: D807 Done says the jobs of a machine that is not Ready start when it is (the Mac may be Ready by then, as the link joins in seconds): ${(t.match(/\d+ jobs? starts? when [^.]*\./g) ?? []).join(' ')}`);
+    // D808: the Linux rows turn out as placed (on This PC meanwhile), never as "starts when its machine is ready", and one sentence says what This PC does now
+    const doneRows = await jobRows(p);
+    const doneLinux = doneRows.filter((r) => /^Linux/.test(r[0]) || /Linux/.test(r[1] ?? '') || /fresh container for each job, on docker-lxc/.test(r.join(' ')));
+    ok(/Mini-PC \(this PC\) runs \d+ jobs? until docker-lxc is ready, then they move there\./.test(t), `${tag}: D808 Done says what This PC does now: ${(t.match(/Mini-PC \(this PC\) runs [^.]*\./g) ?? []).join(' ')}`);
+    ok(!/Mini-PC \(this PC\) has no job now/.test(t), `${tag}: D808 This PC is no longer the spare while it runs docker-lxc's jobs`);
+    ok(doneLinux.some((r) => /until docker-lxc is ready/.test(r.join(' '))) && doneLinux.every((r) => !/starts when its machine is ready/.test(r.join(' ')) || !/docker-lxc/.test(r.join(' '))), `${tag}: D808 the Linux rows on Done carry the "until docker-lxc is ready" words and a placed state: ${doneLinux.map((r) => r.join(' ').slice(0, 150)).join(' || ')}`);
+    } else ok(!/until docker-lxc is ready|starts when docker-lxc is ready/.test(t), `${tag}: D808 docker-lxc was Ready by Done: its jobs already moved (no until or starts-when words)`);
     ok(!/waits for its runner|until the runner on/.test(t), `${tag}: R3-8 never "waits for its runner"`);
     ok(await p.getByRole('button', { name: 'Run a test job now' }).count() >= 1, `${tag}: D807 the first job can start while machines join (on This PC)`);
     // the machines become Ready after Turn on: their jobs are placed by themselves
     console.log('  joins after Turn on:', (await finishJoins(p)).join(', '));
     const placed = await waitText(p, /5 pull requests are open\. After they are merged, \d+ jobs run on the pool\./, 20, 1500);
     const t2 = await mainText(p);
+    const movedRows = (await jobRows(p)).map((r) => r.join(' ')).join(' | ');
+    ok(placed && !/until docker-lxc is ready/.test(t2) && !/until docker-lxc is ready/.test(movedRows) && /fresh container for each job, on docker-lxc/.test(movedRows), `${tag}: D808 once docker-lxc is Ready the Linux rows move to it: no "until" words left`);
     ok(placed && !/starts when .* is ready/.test(t2) && !/starts when its machine is ready/.test(t2), `${tag}: D807 once Ready the machines pick up their planned jobs: no row says "starts when"`);
     const rr = await p.evaluate(async () => (await (await fetch('/api/v1/runners')).json()).items.map((r) => `${r.machine_name}|${r.os}`));
     ok(rr.some((r) => /Mac mini \(new\)\|macos/.test(r)), `${tag}: D807 Mac mini (new) got its runner after it became Ready: ${rr.filter((r) => /macos/.test(r)).join(', ')}`);
@@ -339,7 +359,7 @@ const fiveRepos = async (world, width) => {
   console.log('  test jobs:\n    ' + jobTbl.map((r) => r.join(' | ')).join('\n    '));
   const plannedOf = (repo) => {
     const row = rows.find((r) => r[0] === repo);
-    return ((row?.[1] ?? '').match(/Linux, \d+ jobs?: a fresh container for each job, on ([^;(]+?)(?: \(starts when[^)]*\))?(?:;|$)/) ?? [])[1];
+    return ((row?.[1] ?? '').match(/Linux, \d+ jobs?: a fresh container for each job, on ([^;(]+?)(?: \((?:starts when|on ).*? is ready\))?(?:;|$)/) ?? [])[1];
   };
   const bad = jobTbl.filter((r) => { const planned = plannedOf(r[0]); return !planned || !r.join(' ').includes('On ' + planned); });
   ok(jobTbl.length === 5 && bad.length === 0, `${tag}: N3 each test job runs on the machine its plan picked (${jobTbl.length} jobs, ${bad.length} elsewhere)`);
@@ -364,6 +384,18 @@ const fiveRepos = async (world, width) => {
     const rc = Number((/Runners\s+(\d+)/.exec(ov) ?? [])[1] ?? -1);
     ok(rc >= 3, `${tag}: R3-4 the Runners card counts the runners made on the Ready machines: ${rc} (was 0)`);
     await p.screenshot({ path: `look424-overview-${world}-${width}.png`, fullPage: true });
+    // LOOK426 (R4-5): the machine list's words, by clicking to it from the overview
+    const nav = p.getByRole('link', { name: /^Machines$/ }).first();
+    if (await nav.count()) {
+      await click(nav, p); await W(p, 2000);
+      const list = await mainText(p);
+      console.log('  machine list:', list.split('\n').filter((x) => /Windows:|macOS:|Linux:|shares/.test(x)).join(' // ').slice(0, 600));
+      ok(/macOS: 2 fresh Tart VMs/.test(list) && !/macOS: 2 persistent runners/.test(list), `${tag}: R4-5 the Mac reads "macOS: 2 fresh Tart VMs"`);
+      ok(!/no persistent runner yet/.test(list), `${tag}: R4-5 no "no persistent runner yet" (a machine without a runner is the spare)`);
+      ok(/shares pve's 4 cores with win-vm/.test(list), `${tag}: R4-5 docker-lxc's CI budget names its shared host: "shares pve's 4 cores with win-vm"`);
+      ok(await noOverflow(p), `${tag}: R4-5 machine list no overflow`);
+      await p.screenshot({ path: `look426-machines-${world}-${width}.png`, fullPage: true });
+    } else console.log('  (no Machines link on the overview: list words not checked)');
   }
   console.log(`  clicks ${clicks}`);
   await p.close();

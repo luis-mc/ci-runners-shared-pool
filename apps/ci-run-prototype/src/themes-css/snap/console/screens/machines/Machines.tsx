@@ -1,5 +1,6 @@
 // Machines (web-console 4.4, R5.22): list, detail, budget, slots, drain, resume, remove.
-import { BUDGET_WORDS, budgetText } from '../budgetWords';
+import { BUDGET_WORDS } from '../budgetWords';
+import { budgetCell } from '../crsp/common/machines';
 import { HelpTerm } from '../help/HelpTerm';
 import {
   Button,
@@ -172,7 +173,7 @@ export function MachinesList({ more }: { more?: ReactNode } = {}) {
     {
       id: 'budget',
       header: BUDGET_WORDS.name,
-      cell: (m) => budgetText(m, true),
+      cell: (m) => budgetCell(m),
     },
     {
       id: 'state',

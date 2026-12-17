@@ -31,11 +31,11 @@ import { useMachines } from '../../../../api/machines';
 import { useSession } from '../../../../auth/session';
 import { useVersion } from '../../../../live/LiveProvider';
 import { Load } from '../../../common';
-import { budgetText } from '../../../budgetWords';
 import { MODEL_WORDS, type System } from '../../../runnermodel/words';
 import {
   MachineStatusCell,
   OS_WORD,
+  budgetCell,
   machineRows,
   type MachineRow,
 } from '../../common/machines';
@@ -96,7 +96,9 @@ function JobsLines({ row }: { row: MachineRow }) {
               ? MODEL_WORDS.listFresh(os)
               : kept.length === 0
                 ? MODEL_WORDS.listNoKept(os)
-                : MODEL_WORDS.listKept(os, kept.length)}
+                : kept.every((r) => r.backend === 'tart')
+                  ? MODEL_WORDS.listFreshVms(os, kept.length)
+                  : MODEL_WORDS.listKept(os, kept.length)}
           </span>
         );
       })}
@@ -228,7 +230,7 @@ export function MachinesPage() {
             {
               id: 'budget',
               header: MODEL_WORDS.colBudget,
-              cell: (r) => budgetText(r.m, true),
+              cell: (r) => budgetCell(r.m),
               line: 2,
             },
           ];
