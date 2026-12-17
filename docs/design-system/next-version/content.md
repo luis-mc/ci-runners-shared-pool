@@ -4916,6 +4916,11 @@ Settings home is five tabs, like the machine page, the repository page and Setti
 | Stay signed in | "1 hour", "2 hours" (singular for one). |
 | Help, Settings topic | Intro "Settings has five tabs. Each setting has its own page. Press its name to change it there." One heading per tab; under it each group's name in bold and its settings, one line each. |
 
+
+## Pool settings, LOOK428
+
+Page title *Pool*; tab row *Pool sections*; tabs *Pool*, *GitHub App*, *Images*, *Where jobs run*, *GitHub-hosted runners*, *Cloud connectors*. Pool pane: *Rename* (row menu), *Rename the pool*. Line under the pane: *crsp sets the timeout of each job, the order of the queue and the clean-up of each runner by itself, and shows its reason where it matters.* Where jobs run and GitHub-hosted runners: the words of `whereWords.ts` (lead *Your machines first, for $0. When they can't take a job, crsp sends it on by itself to the cheapest place that is on and has money left.*; *Places, in order*; *Always first*; *Most money a month*; *GitHub-hosted runners are off, and no money is spent there...*). Images: *N of M images up to date. crsp keeps images and caches in X of the controller's disk and removes the least used first.*; row menu *More*: *Clean up unused images*, *Wipe this image*.
+
 ## Doctor, Runners and Look words (LOOK427, port of LOOK410 and LOOK415)
 
 | Where | Words |
@@ -5002,6 +5007,30 @@ One source in the code (`JOIN_WORDS` in `screens/machines/joinWords.ts`; the sca
 | Get ready, Proxmox container | item "Docker can run in this container" · "Turn on Nesting and keyctl for this container in Proxmox (Options > Features), then press Check again." · button Check again |
 | Get ready, Proxmox VM | item "Windows can run virtual machines here" · "Set the VM's processor type to host in Proxmox (Hardware > Processors), restart the VM, then press Check again." · button Check again |
 | Done | Name · System · CPU · Memory · Set by crsp · Runs · "Share for CI": "{n} CPUs and {n} GB. An estimate until 24 hours of use. You change the share on the machine page." |
+## Turn on, Review and Done (LOOK441, port T13; D779, D781, D800, D805, D807, D808)
+
+The words of the console's Turn on: Review, Apply and Done. Taken from the prototype as polished in R4.8 (LOOK426). Sections below are the prototype's own, in order.
+
+### Turn on, one story (LOOK418)
+
+| Where | Words |
+|---|---|
+| Review, Pull requests | pane "Pull requests" · "Turn on opens one pull request per repository. It changes only the runs-on lines to crsp labels. You merge it on GitHub; crsp never merges." · row "{repo}: Changes {n} runs-on lines to crsp's labels" |
+| Review, Public repositories | pane "Public repositories" · "This repository is public. crsp changes one organization setting so the runner group of the pool can serve public repositories. Pull requests from forks run on GitHub-hosted runners, never on your machines." |
+| Review, Secrets | pane "Secrets" · "{repo} uses {names}. They stay in GitHub: each job gets them when it starts, in its own fresh container or VM, and they are gone when it ends. crsp never reads or stores them." (no line for a repository that reads none) |
+| Review, jobs | "A fresh container for each job, on {machine}" (no sizes, no "up to n at once") · pane "What these jobs need" for a Mac with Xcode, the Android SDK, KVM and signing |
+| Done, Pull requests | columns Repository, Pull request, State · "Opened: merge it on GitHub" · "Merged" · "Open on GitHub" |
+| Done, First job | pane "First job" · "Run a small test job on the pool now, to see it work. Nothing else is needed." · button "Run a test job now" (busy: "Starting the test job") · states Queued, Running, Passed · "On {machine}" · "Waiting for a machine" · "Open in Pool" |
+| Repository, one sentence | "1 thing needs you: {what}." / "{n} things need you: {what} and {n-1} more." · button Fix · "Pull request #{n} is open: merge it on GitHub so its jobs reach crsp." · "Pull request #{n} merged" |
+| Policy tab | pane "How jobs run" (facts) · "Fair share" rows with the row menu Override and the items "Override parallel jobs" and "Override priority" · "Pull requests from forks run on GitHub-hosted runners, never on your machines." · "Secrets stay in GitHub. Each job receives them when it starts, and they are gone when it ends." |
+
+## Turn on, Review and Done, LOOK422 words
+- Review has no question. One table, a row for each repository: "Linux, 3 jobs: a fresh container for each job, on docker-lxc; macOS, 2 jobs: a runner on Mac mini (new), set up and sized by crsp". A job no machine can take reads "stays on GitHub (no machine runs macOS yet)" or "(size large needs 8 CPUs and 16 GB, more than any machine here has)" with the link "Add a Mac", "Add a Windows machine" or "Add a bigger machine". GitHub-hosted is never recommended (D788); "Your answers" is gone.
+- Review, below the table: "What these jobs need" (one row for each repository), "Pull requests" (one table: repository, "Changes 2 runs-on lines to crsp's labels"; "Each changes only the runs-on lines to crsp labels. The jobs above run on the pool once the pull requests are merged."), "Public repositories" ("linux-ci is public. crsp changes one organization setting so the runner group of the pool can serve it. Pull requests from forks run on GitHub-hosted runners, never on your machines."), and one "Secrets" sentence for all repositories ("desktop-installers uses A, B; build-server uses C. They stay in GitHub: each job gets them when it starts and they are gone when it ends. crsp never reads or stores them.").
+- The button reads "Turn on 5 repositories". It never says it adds a runner (D781).
+- Done, one tense for each fact: "The pool is on for 5 repositories." then "N jobs run on the pool now." for what is merged, and "4 pull requests are open. After they are merged, N jobs run on the pool." for what is not. A job that stays reads "N jobs keep their runs-on line and stay on GitHub: no machine can take them yet." Table state words: "runs on the pool", "runs after the merge", "stays on GitHub".
+- Done, Pull requests: states "Open", "Merged", "Needs a review on GitHub". "Merge them for me" (D805) merges each open pull request crsp opened; the repository whose branch protection asks for a review stays open with "Open on GitHub". Its line: "Merge them on GitHub, or press the button: crsp merges each one. A repository that asks for a review stays open for you." The button leaves when nothing is left to merge.
+- First job: "A small job of crsp's own runs on the pool now, so you see it work before the pull requests are merged." The job runs on the machine the plan picked for the repository.
 
 ## Add a machine, LOOK421 words
 - Done, Set up by crsp: the names of what crsp installed, joined by a comma ("WSL 2, Docker Engine 27.x"). A Proxmox setting that crsp only checks is its own fact: "Checked: processor type host" (a VM) or "Checked: Nesting and keyctl are on" (a container).
@@ -5017,6 +5046,16 @@ One source in the code (`JOIN_WORDS` in `screens/machines/joinWords.ts`; the sca
 - Proxmox guests in the Find list name their setting before Pick: "Proxmox container. SSH is open. In Proxmox: Options > Features, Nesting and keyctl." and "Proxmox VM. No remote sign-in: open a link on that computer. In Proxmox: Hardware > Processors, type host, then restart the VM." With two or more guests found, one line above the table: "Set these in Proxmox first, in one visit. Each guest below says its setting."
 - Done's "Share for CI" reads the same words and numbers as the CI budget column of Setup > Machines ("2 of 4 CPUs, 7 of 8 GB. An estimate until 24 hours of use"). A Mac runs 2 Tart VMs at a time, so its slots read 2. Two guests on one Proxmox host say so in their CPU fact: "Intel N100, 4 cores, shared with win-vm on pve".
 - A Mac's sign-in line reads "Over SSH on 192.168.1.33" until the user is typed, then "Over SSH as admin on 192.168.1.33".
+## Turn on, Done and the first job, LOOK424 words
+- A machine still joining: its rows read "starts when its machine is ready" in the table, and Done says one sentence for each machine: "2 jobs start when Mac mini (new) is ready." When the machine is Ready its runner is made and the rows turn to "runs after the merge" or "runs on the pool"; the page reads the table again by itself.
+- A runner of a Ready machine shows at once in Setup > Machines and on the Runners card; crsp sets it up and sizes it, nobody adds it.
+- A job that needs KVM (the Android emulator) is placed only on a machine that has it: "A fresh container with KVM for each job, on win-vm". When no machine has it, one row: "Stays on GitHub (needs KVM, and no machine has it: turn on /dev/kvm for docker-lxc in Proxmox, or add a machine that has it)".
+- "more than any Linux machine here has" (the system's own word, not "any machine").
+- "N jobs keep their runs-on lines and stay on GitHub: no machine can take them yet." (one job: "1 job keeps its runs-on line and stays").
+- The machine with no job now: "Mini-PC (this PC) has no job now: crsp uses it when the others are busy."
+- First job lead, before the merge: "A small job of crsp's own runs on the pool now, so you see it work before the pull requests are merged." After the merge: "A small job of crsp's own runs on the pool now, so you see it work."
+- Done order: the sentence, Pull requests (with "Merge them for me"), First job (with "Run a test job now"), then "Where the jobs run". The wizard's main button is the next action not done yet: "Merge them for me", then "Run a test job now", then "Open the overview"; "Open the overview" stays beside it until the last. No Back on Done in the first run.
+- Test jobs that passed and the run a merged pull request starts count as runs: the overview's "Passed, last 24 h" shows them and the Runs list has them.
 
 ## LOOK426 (R4-2, R4-5; D808, D781)
 
@@ -5067,3 +5106,12 @@ One source in the code (`JOIN_WORDS` in `screens/machines/joinWords.ts`; the sca
 | Job sizes | Read only. Line: "{Size} · CPU {n}, memory {n} · {why}"; why is "set here", "measured from past runs", "guessed from the workflow file", "guessed from the workflow file, low confidence" or "the default"; a file size adds " · also in .crsp.yml: {Size}". Row menu button "Change size" with Automatic, Light, Normal, Heavy (the one in force reads "(now)"). Lead: "crsp sizes each job by itself. Change a size from the menu on its row only when crsp is wrong; Automatic goes back to the size crsp finds." |
 | Image tab | Box "What the image holds" with the lead "crsp detects these from the repository. When a job fails for a missing tool, crsp adds the package and reruns the job once by itself." Columns Layer, Adds, Why (for example "Rust toolchain" / "rust-toolchain.toml", "Node 24" / ".nvmrc", "libssl-dev" / "added after build failed 16 Dec, rerun passed"). Box "History" (only when it has lines; columns When, What happened): "Added libssl-dev after build failed; rerun passed." The Overview line: "{n} layers, detected from the repository. Read only." |
 | Doctor | A heal that failed: "crsp could not find the package for 'xyz: command not found' in build", button "Open the job log". Job slots advice: "its job limit held jobs back while slots were free", button "Review the change" (opens the Policy tab). |
+
+### LOOK441 words (the Review folds its detail)
+
+| Where | Words |
+|---|---|
+| Review, Pull requests | The pane keeps its lead; the table is one fold: "{n} pull requests change {m} runs-on lines: see each" (one: "1 pull request changes 2 runs-on lines: see each"). Opens the table with Repository and Pull request. |
+| Review, What these jobs need | One fold: "{n} repositories have needs: see each" (one: "1 repository has needs: see each"). Opens the table with Repository and Needs. |
+| Done, First job | A test job that did not pass reads "Failed" in the State column (beside Queued, Running, Passed). |
+| Done, the sticky bar | While Merge them for me or Run a test job now runs, the bar says "Merging" or "Starting the test job". The pane of the action the bar presses does not draw the same button a second time. |

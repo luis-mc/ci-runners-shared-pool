@@ -1,92 +1,68 @@
-// CRSP734: only "Only my machines" works; the other modes are shown disabled with "Not built yet".
-// CRSP767: the Pool pane (name, public repositories, job timeout, queue order), each with its default.
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+// LOOK428 (LOOK416, D772 to D775, D782, D791): the Pool pane is the read-only name with Rename in a row menu and the one switch,
+// Public repositories. The job timeout, the queue order and the four modes are gone: crsp decides the first two per job, and the
+// modes are the places of Where jobs run.
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { renderApp, signedIn } from '../../../../testing/mock';
 
 afterEach(cleanup);
 
-describe('Pool configuration', () => {
-  it('shows Only my machines chosen and the other modes disabled with the reason', async () => {
-    renderApp(signedIn(), '/pool/configuration');
-    expect(await screen.findByRole('heading', { level: 1 })).toBeTruthy();
-    const mine = await screen.findByRole<HTMLInputElement>('radio', {
-      name: /Only my machines/,
-    });
-    expect(mine.checked).toBe(true);
-    expect(screen.getAllByText('Not built yet').length).toBeGreaterThan(0);
-  });
-});
-
 const poolApi = () =>
   signedIn()
     .on('GET', '/api/v1/pool/name', { name: 'crsp-lab', env_override: false })
-    .on('GET', '/api/v1/timer-settings', { job_minutes: 120 })
-    .on('GET', '/api/v1/settings/queue', {
-      order: ['priority', 'event_class', 'queued_at'],
-      fair_share: false,
-      no_runner_wait_minutes: 10,
-    })
     .on('GET', '/api/v1/settings/public-repositories', {
       enabled: false,
       public_on_pool: 0,
     })
-    .on('GET', '/api/v1/machines', { items: [] })
-    .on('PUT', '/api/v1/timer-settings', { job_minutes: 30 })
-    .on('PUT', '/api/v1/settings/queue', (c) => c.body);
+    .on('GET', '/api/v1/machines', { items: [] });
 
-describe('Pool configuration, the Pool pane (CRSP767)', () => {
-  it('has the Pool pane first with its four settings and the default of each', async () => {
+describe('Pool configuration, the Pool pane', () => {
+  it('has the title Pool, the tab row and the Pool pane with two rows', async () => {
     renderApp(poolApi(), '/pool/configuration');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Pool' })).toBeTruthy();
+    const tabs = screen.getByRole('tablist', { name: 'Pool sections' });
+    expect(
+      Array.from(tabs.querySelectorAll('[role=tab]')).map((t) => t.textContent),
+    ).toEqual([
+      'Pool',
+      'GitHub App',
+      'Images',
+      'Where jobs run',
+      'GitHub-hosted runners',
+      'Cloud connectors',
+    ]);
     const titles = (await screen.findAllByRole('heading', { level: 2 })).map(
       (h) => h.textContent ?? '',
     );
     expect(titles[0]).toMatch(/^Pool/);
-    expect(titles[1]).toMatch(/^Mode/);
-    for (const n of ['Pool name', 'Public repositories', 'Job timeout', 'Queue order'])
-      expect(screen.getAllByText(n).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/crsp-home/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/30 minutes/).length).toBeGreaterThan(0);
+    expect(titles.some((t) => /^Mode/.test(t))).toBe(false);
+    expect(screen.getAllByText('Public repositories').length).toBeGreaterThan(0);
   });
 
-  it('says nothing for a value at its default (LOOK330) and offers Use the default for another', async () => {
+  it('shows the name as text, not as a field, and says crsp decides the rest (D772, D775, D782, D791)', async () => {
     renderApp(poolApi(), '/pool/configuration');
-    // The name is crsp-lab, the timeout 120 and the queue oldest first: three rows differ; Public repositories is off.
-    await waitFor(() =>
-      expect(screen.getAllByRole('button', { name: /Use the default/ })).toHaveLength(3),
-    );
-    expect(screen.queryByText(/Same as default/)).toBeNull();
+    expect(await screen.findByText('crsp-lab')).toBeTruthy();
+    expect(screen.queryByRole('textbox', { name: 'Pool name' })).toBeNull();
+    expect(screen.queryByText('Job timeout')).toBeNull();
+    expect(screen.queryByText('Queue order')).toBeNull();
+    expect(screen.queryByRole('combobox')).toBeNull();
+    expect(screen.getByText(/crsp sets the timeout of each job/)).toBeTruthy();
+    expect(screen.queryByText('Not built yet')).toBeNull();
   });
 
-  it('Use the default puts the 30 minute timeout back', async () => {
-    const api = poolApi();
-    renderApp(api, '/pool/configuration');
-    await waitFor(() =>
-      expect(screen.getAllByRole('button', { name: /Use the default/ })).toHaveLength(3),
-    );
-    const buttons = await screen.findAllByRole('button', { name: /Use the default/ });
-    fireEvent.click(buttons[1]!); // name, timeout, queue order
-    await waitFor(() => expect(api.count('PUT', '/api/v1/timer-settings')).toBe(1));
-    expect(api.calls.find((c) => c.method === 'PUT')?.body).toEqual({ job_minutes: 30 });
-  });
-
-  it('offers the three queue orders in one select and saves the choice', async () => {
-    const api = poolApi();
-    renderApp(api, '/pool/configuration');
-    const select = await screen.findByRole('combobox', { name: 'Queue order' });
-    expect(
-      within(select)
-        .getAllByRole('option')
-        .map((o) => o.textContent),
-    ).toEqual(['Oldest first', 'Shortest first', 'Fair share']);
-    await waitFor(() => expect((select as HTMLSelectElement).value).toBe('oldest'));
-    fireEvent.change(select, { target: { value: 'short' } });
-    await waitFor(() => expect(api.count('PUT', '/api/v1/settings/queue')).toBe(1));
-  });
-
-  it('keeps Not built yet only for the modes that are really not built', async () => {
+  it('has no Save bar: there is nothing to fill in', async () => {
     renderApp(poolApi(), '/pool/configuration');
-    await screen.findByRole('radio', { name: /Only my machines/ });
-    expect(screen.getAllByText('Not built yet')).toHaveLength(3);
+    await screen.findByText('crsp-lab');
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
+  });
+
+  it('Rename opens a menu with one choice that goes to the rename page', async () => {
+    renderApp(poolApi(), '/pool/configuration');
+    await screen.findByText('crsp-lab');
+    fireEvent.click(await screen.findByRole('button', { name: /^Rename/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Rename the pool' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Rename the pool' })).toBeNull(),
+    );
   });
 });

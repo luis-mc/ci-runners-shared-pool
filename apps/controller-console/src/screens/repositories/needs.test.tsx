@@ -556,7 +556,8 @@ describe('Add runners opens with the need filled in', () => {
   });
 });
 
-describe('Done of Turn on says in one sentence whether the jobs run (CRSP514)', () => {
+// D651: Turn on has one Review and one Done for every repository (PoolOnReview.test.tsx); this sentence and its needs stay under Repair.
+describe('Done of Repair says in one sentence whether the jobs run (CRSP514)', () => {
   const step = (state: string) => ({
     id: 's1',
     action: 'pool_on',
@@ -576,7 +577,7 @@ describe('Done of Turn on says in one sentence whether the jobs run (CRSP514)', 
   });
   const off = repository({ pool_on: false });
 
-  function turnOn(n: Needs | 'fail'): MockApi {
+  function repair(n: Needs | 'fail'): MockApi {
     return signedIn()
       .on('GET', '/api/v1/github/repositories', list(off))
       .on('POST', '/api/v1/repository-plans', plan('planned', 'planned'))
@@ -590,20 +591,16 @@ describe('Done of Turn on says in one sentence whether the jobs run (CRSP514)', 
   }
 
   async function turnOnFromCheck() {
-    await screen.findByRole('table', { name: 'Repositories to turn on' });
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
     await screen.findByRole('heading', { name: 'octo/app' });
     const go = screen.getByRole<HTMLButtonElement>('button', {
-      name: /^Turn on 1 repository/,
+      name: /^Repair 1 repository/,
     });
     await waitFor(() => expect(go.disabled).toBe(false));
     fireEvent.click(go);
   }
 
   it('says what is left at Review, and Done is not green while the fix waits', async () => {
-    renderApp(turnOn(needs()), '/pool/repositories/turn-on?repo=7');
-    await screen.findByRole('table', { name: 'Repositories to turn on' });
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    renderApp(repair(needs()), '/pool/repositories/change?to=repair&repo=7');
     expect(
       await screen.findByText(
         /^1 fix is left: crsp places this runner itself in octo\/app\. Fix it here/,
@@ -611,7 +608,7 @@ describe('Done of Turn on says in one sentence whether the jobs run (CRSP514)', 
     ).toBeTruthy();
     expect(screen.queryByText(/run on the pool now/)).toBeNull();
     const go = screen.getByRole<HTMLButtonElement>('button', {
-      name: /^Turn on 1 repository/,
+      name: /^Repair 1 repository/,
     });
     await waitFor(() => expect(go.disabled).toBe(false));
     fireEvent.click(go);
@@ -623,8 +620,8 @@ describe('Done of Turn on says in one sentence whether the jobs run (CRSP514)', 
 
   it('says so when the repository can run its jobs', async () => {
     renderApp(
-      turnOn(needs({ status: 'ready', items: [] })),
-      '/pool/repositories/turn-on?repo=7',
+      repair(needs({ status: 'ready', items: [] })),
+      '/pool/repositories/change?to=repair&repo=7',
     );
     await turnOnFromCheck();
     expect(
@@ -633,7 +630,7 @@ describe('Done of Turn on says in one sentence whether the jobs run (CRSP514)', 
   });
 
   it('says it could not read the needs, and the turn on still stands', async () => {
-    renderApp(turnOn('fail'), '/pool/repositories/turn-on?repo=7');
+    renderApp(repair('fail'), '/pool/repositories/change?to=repair&repo=7');
     await turnOnFromCheck();
     expect(
       await screen.findByText(

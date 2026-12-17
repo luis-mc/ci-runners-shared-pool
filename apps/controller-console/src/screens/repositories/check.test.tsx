@@ -1,4 +1,5 @@
-// CRSP506 (CRSP505, CRSP502): the Needs step of Turn on the pool. Each need of each repository turned on is a row:
+// CRSP506 (CRSP505, CRSP502): the Needs step of Repair the pool (Turn on has one Review of where the jobs run since D651; the
+// Needs step stays under Repair). Each need of each repository turned on is a row:
 // Ready, Fixable, Missing a runner, Not served or Can't tell. A stale runs-on variable is set with one press; a
 // missing permission says what to grant and changes nothing; a missing runner opens Add runners prefilled and comes
 // back here; What now links to the repository's Actions page.
@@ -123,10 +124,8 @@ function world(n: Needs): MockApi {
 }
 
 async function toCheck(api: MockApi) {
-  renderApp(api, '/pool/repositories/turn-on?repo=7');
-  await screen.findByRole('table', { name: 'Repositories to turn on' });
-  // Review reads the repository before anything is written (CRSP514).
-  fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+  // Review reads the repository before anything is written (CRSP514). Repair opens at Review (D651: Turn on has no Needs step).
+  renderApp(api, '/pool/repositories/change?to=repair&repo=7');
   const pane = (await screen.findByRole('heading', { name: 'octo/app' })).closest(
     '.ds-pane',
   ) as HTMLElement;
@@ -266,7 +265,7 @@ describe('the Needs step', () => {
       '/api/v1/github/repositories',
       { items: [repository({ pool_on: true })], stale: { stale: false } },
     );
-    renderApp(api, '/pool/repositories/turn-on?plan=p1&check=1');
+    renderApp(api, '/pool/repositories/change?to=repair&repo=7&plan=p1');
     expect(
       await screen.findByText('The jobs of octo/app run on the pool now.'),
     ).toBeTruthy();
