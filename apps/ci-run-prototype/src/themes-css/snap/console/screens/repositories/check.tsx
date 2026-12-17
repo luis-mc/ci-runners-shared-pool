@@ -31,7 +31,6 @@ import { TIMING } from '../../timing';
 import { Load } from '../common';
 import { GrantGuide } from '../GrantGuide';
 import {
-  addRunnerPath,
   needText,
   needsPath,
   needsWord,
@@ -39,7 +38,6 @@ import {
   type RepositoryNeed,
   type RepositoryNeeds,
 } from './needs';
-import { MACHINES_PATH } from '../crsp/common/paths';
 import { LAYER_WORDS, LayerStep, layerBusy } from './layerStep';
 import { RunsOnPrPane } from './RunsOnPr';
 import { StuckRunsOffer } from './stuckRuns';
@@ -91,7 +89,8 @@ export const whyText = (n: RepositoryNeed): string =>
 /** The words of the next step of each action kind. A Record over the contract enum: a new kind cannot be forgotten. */
 export const NEXT_STEP: Record<NeedAction, (n: RepositoryNeed) => string> = {
   none: () => 'Scan again',
-  add_runner: () => 'Add this runner',
+  // LOOK418 (D781): crsp places and sizes runners itself; the need is a sentence, never a link to an Add form.
+  add_runner: () => 'crsp places this runner itself',
   add_machine: () => 'Add a machine',
   fix_variables: () => 'Fix the labels and variables',
   fix_runner: () => 'Open Runners',
@@ -213,13 +212,8 @@ export function NextAction({
         />
       ) : null;
     case 'add_runner':
-      return (
-        <LinkButton
-          to={n.add_runner ? addRunnerPath(n.add_runner) : MACHINES_PATH}
-        >
-          {word}
-        </LinkButton>
-      );
+      // LOOK418 (D781): no Add this runner link: crsp places the runner itself, and the need leaves when it is online.
+      return <Text tone="muted">crsp places a runner for this job itself. Nothing to add.</Text>;
     case 'add_machine':
       return <LinkButton to="/pool/machines/add">{word}</LinkButton>;
     case 'fix_variables':

@@ -1,5 +1,6 @@
 // LOOK270 (WP1): the prototype's records as the console's API objects. Pure functions of the sim second `t`; every
 // builder returns a type of the controller contract (`@snap/contract`), so tsc catches a field that drifts.
+import { PERSONA_FULL } from './personaRepos';
 import type { components } from '@snap/contract';
 import {
   MACHINES,
@@ -48,10 +49,10 @@ export function exact<T>(o: Loose<T>): T {
 
 /** The repository ids of the controller: the position of the repository in the prototype's list (from 1). */
 /** LOOK408 (D747): two public repositories that have no runs yet, so the list shows both states of the Public repositories switch. */
-export const EXTRA_REPOS: readonly string[] = ['luis-mc/aboutme', 'luis-mc/wc26-sticker-tracker'];
+export const EXTRA_REPOS: readonly string[] = ['luis-mc/aboutme', 'luis-mc/wc26-sticker-tracker', ...PERSONA_FULL];
 const LISTED_REPOS: readonly string[] = [...RUN_REPOS, ...EXTRA_REPOS];
 /** The public repositories of the demo (the others are private). */
-export const PUBLIC_REPOS: readonly string[] = ['lan-link', 'aboutme', 'wc26-sticker-tracker'];
+export const PUBLIC_REPOS: readonly string[] = ['lan-link', 'aboutme', 'wc26-sticker-tracker', 'linux-ci'];
 export const repoId = (repo: string): number => LISTED_REPOS.indexOf(repo) + 1;
 export const repoOfId = (id: number): string | undefined => LISTED_REPOS[id - 1];
 const owner = (repo: string) => repo.split('/')[0] ?? '';

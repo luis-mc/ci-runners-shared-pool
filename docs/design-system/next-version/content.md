@@ -3738,3 +3738,16 @@ The Overview of one machine in Setup (owner D768 to D771; prototype). One source
 | Get ready, Proxmox container | item "Docker can run in this container" · "Turn on Nesting and keyctl for this container in Proxmox (Options > Features), then press Check again." · button Check again |
 | Get ready, Proxmox VM | item "Windows can run virtual machines here" · "Set the VM's processor type to host in Proxmox (Hardware > Processors), restart the VM, then press Check again." · button Check again |
 | Done | Name · System · CPU · Memory · Set by crsp · Runs · "Share for CI": "{n} CPUs and {n} GB. An estimate until 24 hours of use. You change the share on the machine page." |
+
+### Turn on, one story (LOOK418)
+
+| Where | Words |
+|---|---|
+| Review, Pull requests | pane "Pull requests" · "Turn on opens one pull request per repository. It changes only the runs-on lines to crsp labels. You merge it on GitHub; crsp never merges." · row "{repo}: Changes {n} runs-on lines to crsp's labels" |
+| Review, Public repositories | pane "Public repositories" · "This repository is public. crsp changes one organization setting so the runner group of the pool can serve public repositories. Pull requests from forks run on GitHub-hosted runners, never on your machines." |
+| Review, Secrets | pane "Secrets" · "{repo} uses {names}. They stay in GitHub: each job gets them when it starts, in its own fresh container or VM, and they are gone when it ends. crsp never reads or stores them." (no line for a repository that reads none) |
+| Review, jobs | "A fresh container for each job, on {machine}" (no sizes, no "up to n at once") · pane "What these jobs need" for a Mac with Xcode, the Android SDK, KVM and signing |
+| Done, Pull requests | columns Repository, Pull request, State · "Opened: merge it on GitHub" · "Merged" · "Open on GitHub" |
+| Done, First job | pane "First job" · "Run a small test job on the pool now, to see it work. Nothing else is needed." · button "Run a test job now" (busy: "Starting the test job") · states Queued, Running, Passed · "On {machine}" · "Waiting for a machine" · "Open in Pool" |
+| Repository, one sentence | "1 thing needs you: {what}." / "{n} things need you: {what} and {n-1} more." · button Fix · "Pull request #{n} is open: merge it on GitHub so its jobs reach crsp." · "Pull request #{n} merged" |
+| Policy tab | pane "How jobs run" (facts) · "Fair share" rows with the row menu Override and the items "Override parallel jobs" and "Override priority" · "Pull requests from forks run on GitHub-hosted runners, never on your machines." · "Secrets stay in GitHub. Each job receives them when it starts, and they are gone when it ends." |

@@ -65,11 +65,10 @@ await goSetup('Repositories'); await p.waitForTimeout(1200);
 await click(p.getByRole('link', { name: /padevia/ }).first());
 await click(p.getByRole('tab', { name: 'Setup steps' }));
 t = await txt(3000); console.log('REPO:', t.slice(0, 300)); await shot('d-repo');
-await click(p.getByRole('link', { name: /Add this runner/ }).or(p.getByRole('button', { name: /Add this runner/ })).first());
-await p.waitForTimeout(1200);
-t = await txt(4000);
-console.log('LANDED:', p.url(), '|', t.slice(0, 600)); await shot('d-landed');
-ok(/GameRoomPC/.test(t) && /tab=runners/.test(p.url()), 'the link lands on GameRoomPC Runners tab');
+// LOOK418 (D781: crsp places and sizes runners): the need has no Add this runner link; it says crsp places the runner itself.
+t = await txt(3000);
+ok(!(await p.getByRole('link', { name: /Add this runner/ }).or(p.getByRole('button', { name: /Add this runner/ })).count()), 'no Add this runner link on the need (D781)');
+ok(/crsp places (a|this) runner/.test(t), 'the need says crsp places the runner itself');
 // (e) a Linux machine: fresh containers, no Add form, a read-only Keep caches row.
 await goSetup('Machines'); await p.waitForTimeout(800);
 await click(p.getByRole('link', { name: 'Linux server', exact: true }).first());

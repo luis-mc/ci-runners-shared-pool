@@ -225,14 +225,14 @@ export const MODEL_WORDS = {
   // LOOK370 (owner): one Review for every repository: where the jobs run (one table by system), your answers (each on
   // the recommended one), and what the pool does not take. Done reads the same table back with what is true now.
   whereTitle: 'Where the jobs run',
-  whereLead: 'Each repository gets one setting for each system. Its code and workflows stay as they are.',
+  whereLead: 'Each repository gets one setting for each system. The pull request below changes only its runs-on lines.',
   colSystem: 'System',
   colRepository: 'Repository',
   colJobs: 'Jobs',
   colRunsOn: 'Runs on',
   colState: 'State',
-  whereLinux: (machine: string, sizes: string, upTo: number) =>
-    `Fresh container per job on ${machine} (${sizes}), up to ${upTo} at once`,
+  // LOOK418 (F12): no "(4 medium)", no "up to 6 at once": the jobs column says how many, the machine is named.
+  whereLinux: (machine: string, _sizes: string, _upTo: number) => `A fresh container for each job, on ${machine}`,
   whereLinuxNone: 'No machine with Docker runs Linux jobs yet',
   whereKeptNew: (machine: string, size: SizeName) =>
     `New persistent runner on ${machine}, largest job ${upTo(size)}`,
@@ -279,9 +279,38 @@ export const MODEL_WORDS = {
   doneNotSaved: (repo: string) =>
     `The setting of ${repo} is not saved yet: its jobs still run on GitHub-hosted. Run Turn on again to save it.`,
   doneNextTitle: 'What now?',
-  doneNext: 'Push a commit or re-run a job: its jobs that use the pool show in Pool, Queue.',
+  doneNext: 'Push a commit or re-run a job: its jobs that use the pool show in Pool, Repositories.',
+  // LOOK418 (D779, D798, D799, D800): the Review's pull request, public and secrets panes; the Done's pull request table and first job.
+  prTitle: 'Pull requests',
+  prLead: 'Turn on opens one pull request per repository. It changes only the runs-on lines to crsp labels. You merge it on GitHub; crsp never merges.',
+  prLine: (lines: number) => `Changes ${lines} runs-on ${lines === 1 ? 'line' : 'lines'} to crsp's labels`,
+  prOpened: 'Opened: merge it on GitHub',
+  prMerged: 'Merged',
+  colPullRequest: 'Pull request',
+  colChange: 'Change',
+  publicTitle: 'Public repositories',
+  publicOrg: (n: number) =>
+    `${n === 1 ? 'This repository is' : 'These repositories are'} public. crsp changes one organization setting so the runner group of the pool can serve public repositories. Pull requests from forks run on GitHub-hosted runners, never on your machines.`,
+  secretsTitle: 'Secrets',
+  secretsLine: (repo: string, names: readonly string[]) =>
+    `${repo} uses ${names.join(', ')}. They stay in GitHub: each job gets them when it starts, in its own fresh container or VM, and they are gone when it ends. crsp never reads or stores them.`,
+  secretsNone: (repo: string) => `${repo} uses no secrets in its workflows.`,
+  factsTitle: 'What these jobs need',
+  firstJobTitle: 'First job',
+  firstJobLead: 'Run a small test job on the pool now, to see it work. Nothing else is needed.',
+  runTestJob: 'Run a test job now',
+  runningTestJob: 'Starting the test job',
+  colMachine: 'Machine',
+  jobQueued: 'Queued',
+  jobRunning: 'Running',
+  jobPassed: 'Passed',
+  jobOnMachine: (m: string) => `On ${m}`,
+  jobWaitMachine: 'Waiting for a machine',
+  openInPool: 'Open in Pool',
+  prsTitle: 'Pull requests',
+  doneSentenceIssues: (n: number) => `${n} ${n === 1 ? 'thing needs' : 'things need'} you before the jobs run on the pool.`,
   openRunners: 'Open Runners',
-  openQueue: 'Open the pool queue',
+  openQueue: 'Open Pool, Repositories',
 
   // Repository page (D87, D96)
   howTitle: 'How jobs run',

@@ -10,7 +10,9 @@
 // never says more than the table, and one next step.
 // Shared parts only (Pane, Table, Status, ChoiceField, SelectField, StatusRows, Message); words from words.ts.
 import {
+  Button,
   ChoiceField,
+  ExternalButton,
   LinkButton,
   Message,
   Pane,
@@ -26,10 +28,11 @@ import {
 } from '@snap/ui';
 import { useEffect, useState } from 'react';
 import { errorText, unwrap, useClient } from '../../api/api';
-import { useLoad } from '../../api/hooks';
+import { useCommand, useLoad } from '../../api/hooks';
 import { Load } from '../common';
 import { allRepositories, type Repository } from '../repositories/plans';
-import { modelGet, modelPut, type PoolReview, type ReviewItem } from './api';
+import { useRepoIssues } from '../crsp/setup/repositories/repoIssues';
+import { modelGet, modelPost, modelPut, type PoolReview, type ReviewItem } from './api';
 import { MODEL_WORDS as W, SIZE_SHORT, SYSTEM_WORD, type System } from './words';
 
 const reviewPath = (id: number) => `/api/v1/repositories/${id}/pool-review`;
@@ -229,6 +232,76 @@ function NotTaken({ reviews }: { reviews: readonly PoolReview[] }) {
   );
 }
 
+/** One state of the pull request of Turn on, read from the controller (D779). */
+interface SwitchPr {
+  state: 'none' | 'open' | 'merged';
+  number?: number;
+  url?: string;
+}
+
+/**
+ * LOOK418 (F9, F14, F15, F16; D779, D798, D799): what else Turn on does, in plain words: the pull requests (one line each), the public
+ * repositories (organization setting; forks stay on GitHub-hosted runners), the secrets (stay in GitHub; a line only for a repository
+ * whose workflows read some), and the facts of the jobs that need a Mac, the Android SDK or KVM.
+ */
+function ReviewNotes({ reviews }: { reviews: readonly PoolReview[] }) {
+  const prs = reviews.filter((r) => r.pull_request);
+  const publics = reviews.filter((r) => r.visibility === 'public');
+  const withSecrets = reviews.filter((r) => (r.secrets?.length ?? 0) > 0);
+  const facts = reviews.filter((r) => (r.facts?.length ?? 0) > 0);
+  return (
+    <>
+      {prs.length > 0 ? (
+        <Pane title={W.prTitle} count={prs.length}>
+          <Stack>
+            <Text tone="muted">{W.prLead}</Text>
+            <StatusRows label={W.prTitle}>
+              {prs.map((r) => (
+                <StatusRow
+                  key={r.repository_id}
+                  kind="info"
+                  word={W.prTitle}
+                  title={`${short(r.full_name)}: ${W.prLine(r.pull_request!.lines)}`}
+                />
+              ))}
+            </StatusRows>
+          </Stack>
+        </Pane>
+      ) : null}
+      {publics.length > 0 ? (
+        <Pane title={W.publicTitle} count={publics.length}>
+          <Text>{W.publicOrg(publics.length)}</Text>
+        </Pane>
+      ) : null}
+      {facts.length > 0 ? (
+        <Pane title={W.factsTitle} count={facts.length}>
+          <StatusRows label={W.factsTitle}>
+            {facts.flatMap((r) =>
+              (r.facts ?? []).map((f, i) => (
+                <StatusRow
+                  key={`${r.repository_id}:${i}`}
+                  kind="info"
+                  word={short(r.full_name)}
+                  title={f}
+                />
+              )),
+            )}
+          </StatusRows>
+        </Pane>
+      ) : null}
+      {withSecrets.length > 0 ? (
+        <Pane title={W.secretsTitle} count={withSecrets.length}>
+          <Stack gap="tight">
+            {withSecrets.map((r) => (
+              <Text key={r.repository_id}>{W.secretsLine(short(r.full_name), r.secrets ?? [])}</Text>
+            ))}
+          </Stack>
+        </Pane>
+      ) : null}
+    </>
+  );
+}
+
 const loadAll = (client: ReturnType<typeof useClient>, ids: readonly number[], signal: AbortSignal) =>
   Promise.all(ids.map((id) => modelGet<PoolReview>(client, reviewPath(id), signal)));
 
@@ -277,6 +350,7 @@ export function PoolOnReview({
                 <JobsTable lines={linesOf(reviews)} caption={W.whereTitle} />
               </Stack>
             </Pane>
+            <ReviewNotes reviews={reviews} />
             {decisions.length > 0 ? (
               <Pane title={W.answersTitle} count={decisions.length}>
                 <Stack>
@@ -351,9 +425,108 @@ export function PoolOnReview({
   );
 }
 
-/** Done of Turn on: the same table read again with what is true now, one sentence, one next step. */
+interface TestJob {
+  repository_id: number;
+  job_id: number;
+  name: string;
+  state: 'queued' | 'running' | 'passed';
+  machine: string;
+  seconds: number;
+}
+
+/** The pull request of each repository, read again every 5 s while one is open (the demo plays the webhook). */
+function usePrs(ids: readonly number[]) {
+  const client = useClient();
+  const [tick, setTick] = useState(0);
+  const { result } = useLoad(
+    async (signal) =>
+      Promise.all(
+        ids.map(async (id) => [id, await modelGet<SwitchPr>(client, `/api/v1/repositories/${id}/switch-pr`, signal)] as const),
+      ),
+    [ids.join(',')],
+    [tick],
+  );
+  const prs = result.state === 'ready' ? new Map(result.data) : new Map<number, SwitchPr>();
+  const anyOpen = [...prs.values()].some((p) => p.state === 'open');
+  useEffect(() => {
+    if (!anyOpen) return;
+    const t = setInterval(() => setTick((n) => n + 1), 5000);
+    return () => clearInterval(t);
+  }, [anyOpen]);
+  return prs;
+}
+
+/** LOOK418 (F8, D800): "Run a test job now": one small job per repository, shown live: queued, running on a machine, passed. */
+function FirstJob({ reviews }: { reviews: readonly PoolReview[] }) {
+  const client = useClient();
+  const ids = reviews.map((r) => r.repository_id);
+  const [jobs, setJobs] = useState<readonly TestJob[]>([]);
+  const start = useCommand(async () => {
+    const r = await modelPost<{ items: TestJob[] }>(client, '/api/v1/test-jobs', { repository_ids: ids });
+    setJobs(r.items);
+  });
+  const active = jobs.some((j) => j.state !== 'passed');
+  useEffect(() => {
+    if (jobs.length === 0 || !active) return;
+    const t = setInterval(() => {
+      void modelGet<{ items: TestJob[] }>(client, `/api/v1/test-jobs?repository_ids=${ids.join(',')}`).then((r) =>
+        setJobs(r.items),
+      );
+    }, 1000);
+    return () => clearInterval(t);
+  }, [jobs.length, active]);
+  const name = (id: number) => short(reviews.find((r) => r.repository_id === id)?.full_name ?? '');
+  const cols: Column<TestJob>[] = [
+    { id: 'repo', header: W.colRepository, cell: (j) => name(j.repository_id), line: 1 },
+    {
+      id: 'state',
+      header: W.colState,
+      cell: (j) => (
+        <Status
+          kind={j.state === 'passed' ? 'ok' : j.state === 'running' ? 'running' : 'waiting'}
+          word={j.state === 'passed' ? W.jobPassed : j.state === 'running' ? W.jobRunning : W.jobQueued}
+        />
+      ),
+      line: 2,
+    },
+    {
+      id: 'machine',
+      header: W.colMachine,
+      cell: (j) => (j.state === 'queued' ? W.jobWaitMachine : W.jobOnMachine(j.machine)),
+      line: 3,
+      grow: 2,
+    },
+    {
+      id: 'open',
+      header: '',
+      cell: (j) => (
+        <LinkButton to={`/repositories?q=${encodeURIComponent(name(j.repository_id))}`}>{W.openInPool}</LinkButton>
+      ),
+      line: 2,
+    },
+  ];
+  return (
+    <Pane title={W.firstJobTitle}>
+      <Stack>
+        <Text tone="muted">{W.firstJobLead}</Text>
+        {jobs.length === 0 ? (
+          <Button onPress={() => void start.run()} busy={start.busy} busyLabel={W.runningTestJob}>
+            {W.runTestJob}
+          </Button>
+        ) : (
+          <Table caption={W.firstJobTitle} columns={cols} rows={jobs} rowKey={(j) => String(j.job_id)} fold="lines" />
+        )}
+        {start.error ? <Message tone="problem">{start.error}</Message> : null}
+      </Stack>
+    </Pane>
+  );
+}
+
+/** Done of Turn on: the same table read again with what is true now, one sentence, the pull requests, and the first job. */
 export function PoolOnDone({ ids }: { ids: readonly number[] }) {
   const client = useClient();
+  const prs = usePrs(ids);
+  const { issuesOf } = useRepoIssues();
   const { result, reload } = useLoad(
     async (signal) => {
       const [reviews, repos, runners] = await Promise.all([
@@ -389,33 +562,79 @@ export function PoolOnDone({ ids }: { ids: readonly number[] }) {
         const forRunner = lines.filter((l) => l.word === W.state.waitsRunner && l.waitsFor);
         const waitNone = lines.filter((l) => l.word === W.state.waits).reduce((a, l) => a + l.jobs, 0);
         const notSaved = reviews.filter((r) => !saved.has(r.repository_id));
+        const withPr = reviews.filter((r) => r.pull_request);
+        const open = withPr.filter((r) => prs.get(r.repository_id)?.state === 'open');
+        // One sentence from the sources of the repository pages: the issues of Doctor count, the pull request state counts.
+        const issues = reviews.flatMap((r) => issuesOf(r.full_name).map((p) => ({ repo: short(r.full_name), p })));
+        const prCols: Column<PoolReview>[] = [
+          { id: 'repo', header: W.colRepository, cell: (r) => short(r.full_name), line: 1 },
+          {
+            id: 'pr',
+            header: W.colPullRequest,
+            cell: (r) => {
+              const p = prs.get(r.repository_id);
+              return p && p.state !== 'none' ? `#${p.number}: ${W.prLine(r.pull_request!.lines)}` : W.prLine(r.pull_request!.lines);
+            },
+            wrap: true,
+            line: 3,
+            grow: 3,
+          },
+          {
+            id: 'state',
+            header: W.colState,
+            cell: (r) => {
+              const p = prs.get(r.repository_id);
+              return p?.state === 'merged' ? (
+                <Status kind="ok" word={W.prMerged} />
+              ) : (
+                <Status kind="waiting" word={W.prOpened} />
+              );
+            },
+            line: 2,
+          },
+          {
+            id: 'open',
+            header: '',
+            cell: (r) => {
+              const p = prs.get(r.repository_id);
+              return p?.state === 'open' && p.url ? <ExternalButton href={p.url}>Open on GitHub</ExternalButton> : null;
+            },
+            line: 2,
+          },
+        ];
         return (
           <Stack>
             <Message
-              tone={forRunner.length + waitNone + notSaved.length > 0 ? 'note' : 'done'}
+              tone={forRunner.length + waitNone + notSaved.length + open.length + issues.length > 0 ? 'note' : 'done'}
               action={
                 forRunner.length > 0 ? <LinkButton to="/pool/runners">{W.openRunners}</LinkButton> : undefined
               }
             >
               {[
                 W.doneOn(ids.length, onPool),
+                ...(open.length > 0
+                  ? [`${open.length === 1 ? '1 pull request is' : `${open.length} pull requests are`} open: merge ${open.length === 1 ? 'it' : 'them'} on GitHub.`]
+                  : []),
                 ...forRunner.map((l) =>
                   W.doneWaitRunner(l.jobs, l.waitsFor!.os, l.waitsFor!.machine),
                 ),
                 ...(waitNone > 0 ? [W.doneWaitNone(waitNone)] : []),
                 ...notSaved.map((r) => W.doneNotSaved(short(r.full_name))),
+                ...(issues.length > 0
+                  ? [`${W.doneSentenceIssues(issues.length)} ${issues.map((x) => `${x.repo}: ${x.p.what}.`).join(' ')}`]
+                  : []),
               ].join(' ')}
             </Message>
             <Pane title={W.whereTitle}>
               <JobsTable lines={lines} caption={W.whereTitle} />
             </Pane>
+            {withPr.length > 0 ? (
+              <Pane title={W.prsTitle} count={withPr.length}>
+                <Table caption={W.prsTitle} columns={prCols} rows={withPr} rowKey={(r) => String(r.repository_id)} fold="lines" />
+              </Pane>
+            ) : null}
             <NotTaken reviews={reviews} />
-            <Pane title={W.doneNextTitle}>
-              <Stack>
-                <Text>{W.doneNext}</Text>
-                <LinkButton to="/analytics/queue">{W.openQueue}</LinkButton>
-              </Stack>
-            </Pane>
+            <FirstJob reviews={reviews} />
           </Stack>
         );
       }}

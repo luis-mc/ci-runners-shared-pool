@@ -29,7 +29,9 @@ export const onRunner =
 export const onRepository =
   (fullName: string): FindingMatch =>
   (f) =>
-    f.subject.kind === 'repository' && f.subject.name === fullName;
+    f.subject.kind === 'repository' &&
+    // LOOK418: a finding names its repository by full name (id) or by short name; the page of owner/name matches both.
+    (f.subject.name === fullName || f.subject.id === fullName || fullName.endsWith(`/${f.subject.name}`));
 
 export const ofKinds =
   (...kinds: string[]): FindingMatch =>

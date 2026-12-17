@@ -9,6 +9,7 @@
 import {
   Cluster,
   Disclosure,
+  ExternalButton,
   FactGrid,
   LinkButton,
   Message,
@@ -21,11 +22,13 @@ import {
   TextLink,
   type StatusKind,
 } from '@snap/ui';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { unwrap, useClient } from '../../../../api/api';
 import { useLoad } from '../../../../api/hooks';
 import { ElementProblems, onRepository } from '../../../doctor/ElementProblems';
+import { problemAnchor } from '../../../doctor/problems';
+import { modelGet } from '../../../runnermodel/api';
 import { CiChecksPane } from '../../../insights/RepositoryPanes';
 import { ImageTab, useImageLayerCount } from '../../../repositories/ImageTab';
 import { JobSizesPane } from '../../../repositories/JobSizes';
@@ -34,6 +37,7 @@ import { PolicyTab, changedFromDefault } from '../../../repositories/PolicyTab';
 import type { RepositoryParts } from '../../../repositories/Repositories';
 import { RunsOnPrPane } from '../../../repositories/RunsOnPr';
 import { repoRunsPath } from '../../common/links';
+import { useRepoIssues } from './repoIssues';
 import { REPO_TABS, REPO_TAB_WORDS as T, REPO_WORDS as W, repoTabPath, type RepoTab } from './repoWords';
 import {
   STEP_STATUS,
@@ -44,6 +48,7 @@ import {
   stepsOf,
   type RepoRead,
   type Step,
+  type SwitchPrInfo,
 } from './repoSteps';
 
 /** The tab the address names; the old anchors open the tab that holds them. */
@@ -81,7 +86,30 @@ function useRepoRead(p: RepositoryParts): { read: RepoRead; refresh: () => void 
     [tick, r],
   );
   const switchOffer = offer.result.state === 'ready' ? offer.result.data : undefined;
-  return { read: { r, needs: p.needs, switchOffer }, refresh: () => setTick((t) => t + 1) };
+  // LOOK418 (D779): the pull request of Turn on: open until the webhook says merged. The page reads it again while it is open.
+  const prRead = useLoad(
+    async (): Promise<SwitchPrInfo | undefined> => {
+      if (!r.pool_on) return undefined;
+      const x = await modelGet<{ state: 'none' | 'open' | 'merged'; number?: number; url?: string }>(
+        client,
+        `/api/v1/repositories/${r.id}/switch-pr`,
+      );
+      return x.state === 'none' ? undefined : { state: x.state, number: x.number ?? 0, url: x.url ?? '' };
+    },
+    [r.id, r.pool_on],
+    [tick, r],
+  );
+  const pr = prRead.result.state === 'ready' ? prRead.result.data : undefined;
+  useEffect(() => {
+    if (pr?.state !== 'open') return;
+    const t = setInterval(() => setTick((n) => n + 1), 5000);
+    return () => clearInterval(t);
+  }, [pr?.state]);
+  const { issuesOf } = useRepoIssues();
+  return {
+    read: { r, needs: p.needs, switchOffer, issues: issuesOf(r.full_name), pr },
+    refresh: () => setTick((t) => t + 1),
+  };
 }
 
 const TONE: Record<StatusKind, 'done' | 'note' | 'needs-you' | 'problem'> = {
@@ -141,13 +169,16 @@ function Overview({ p, read }: { p: RepositoryParts; read: RepoRead }) {
   const sized = useJobSizeCounts(r.full_name);
   const layers = useImageLayerCount(r.id);
   const changed = changedFromDefault(p.form);
-  const action: ReactNode = next ? (
-    next.id === 'pool' ? (
-      p.turnOn(nextLabel(next))
-    ) : (
-      <LinkButton to={repoTabPath(r.full_name, 'steps')}>{nextLabel(next)}</LinkButton>
-    )
-  ) : undefined;
+  const action: ReactNode =
+    o.issues.length > 0 ? (
+      <LinkButton to={`#${problemAnchor(o.issues[0]!.id)}`}>{W.issueFix}</LinkButton>
+    ) : next ? (
+      next.id === 'pool' ? (
+        p.turnOn(nextLabel(next))
+      ) : (
+        <LinkButton to={repoTabPath(r.full_name, 'steps')}>{nextLabel(next, read.pr)}</LinkButton>
+      )
+    ) : undefined;
   const topic = (name: string, tab: RepoTab, text: string) => ({
     name,
     value: (
@@ -166,7 +197,9 @@ function Overview({ p, read }: { p: RepositoryParts; read: RepoRead }) {
             {o.sentence}
             {o.line ? ` ${o.line}` : ''}
           </Message>
-          <Text tone="muted">{next ? W.nextStep(nextLabel(next)) : W.allDone}</Text>
+          <Text tone="muted">
+            {o.issues.length > 0 ? W.issueNext : next ? W.nextStep(nextLabel(next, read.pr)) : W.allDone}
+          </Text>
         </Stack>
       </Pane>
       <Pane title={W.topicsTitle}>
@@ -175,7 +208,7 @@ function Overview({ p, read }: { p: RepositoryParts; read: RepoRead }) {
             topic(
               T.steps,
               'steps',
-              W.stepsTopic(done, steps.length, left?.title),
+              `${W.stepsTopic(done, steps.length, left?.title)}${o.issues.length > 0 ? ` ${W.stepsTopicIssues(o.issues.length)}` : ''}`,
             ),
             topic(T.jobs, 'jobs', W.jobsTopic(sized.jobs, sized.set)),
             topic(T.image, 'image', layers !== undefined ? W.imageTopic(layers) : W.imageReading),
@@ -233,13 +266,25 @@ function SetupSteps({ p, read, refresh }: { p: RepositoryParts; read: RepoRead; 
       case 'scan':
         return !scanned(needs) ? W.scanNever : W.scanOpen(open);
       case 'switch':
-        return W.switchNow;
+        return read.pr?.state === 'open' ? W.prOpenLine(read.pr.number) : W.switchNow;
     }
   };
   const doneLine = (s: Step): string =>
-    s.id === 'pool' ? W.poolDoneLine : s.id === 'scan' ? W.scanDoneLine(jobCount) : W.switchDoneLine;
+    s.id === 'pool'
+      ? W.poolDoneLine
+      : s.id === 'scan'
+        ? W.scanDoneLine(jobCount)
+        : read.pr?.state === 'merged'
+          ? W.prMergedLine(read.pr.number)
+          : W.switchDoneLine;
   const doneDetail = (s: Step): string =>
-    s.id === 'pool' ? W.poolDone : s.id === 'scan' ? W.scanDone : W.switchDone;
+    s.id === 'pool'
+      ? W.poolDone
+      : s.id === 'scan'
+        ? W.scanDone
+        : read.pr?.state === 'merged'
+          ? W.prMergedDetail(read.pr.number)
+          : W.switchDone;
   const anchor: Record<Step['id'], string> = { pool: 'pool', scan: 'needs', switch: 'runs-on-pr' };
   const body = (s: Step): ReactNode => {
     switch (s.id) {
@@ -257,6 +302,16 @@ function SetupSteps({ p, read, refresh }: { p: RepositoryParts; read: RepoRead; 
           />
         ) : null;
       case 'switch':
+        // LOOK418 (D779): the pull request opened with Turn on: its state is read from the webhook; no second button to open it.
+        if (read.pr?.state === 'open')
+          return (
+            <Message
+              tone="needs-you"
+              action={<ExternalButton href={read.pr.url}>{W.prOpenOnGithub}</ExternalButton>}
+            >
+              {W.prOpenLine(read.pr.number)}
+            </Message>
+          );
         return (
           <Stack>
             <RunsOnPrPane
@@ -274,10 +329,14 @@ function SetupSteps({ p, read, refresh }: { p: RepositoryParts; read: RepoRead; 
         );
     }
   };
-  const allDone = steps.every((s) => s.state === 'done');
+  // LOOK418 (F9): "Set up. Nothing to do." only while the repository has no open issue (the Issues tab and Doctor count them).
+  const allDone = steps.every((s) => s.state === 'done') && read.issues.length === 0;
   return (
     <Stack>
       {allDone ? <Text>{W.allSet}</Text> : null}
+      {read.issues.length > 0 ? (
+        <ElementProblems match={onRepository(r.full_name)} repo={r.full_name} />
+      ) : null}
       {steps.map((s, i) => {
         const st = STEP_STATUS[s.state];
         if (s.state === 'done')

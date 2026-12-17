@@ -11,13 +11,18 @@ import {
 import { demoOn } from '../../../demo';
 import { PUBLIC_REPOS, exact, ownerOf, repoId, shortName, type Schemas } from './build';
 import { isoOf, protoClock } from './clock';
-import { publicOn, savedPolicy, savedVars, turnedOn } from './world';
+import { firstRunOn, publicOn, savedPolicy, savedVars, turnedOn } from './world';
+import { NEVER_ON } from './personaRepos';
+import { testJobsOf } from './firstJob';
 
 export function apiRepository(full: string): Schemas['Repository'] {
   const isPublic = PUBLIC_REPOS.includes(shortName(full));
   // LOOK408 (D747): while Public repositories is off the pool serves no public repository; the two extra ones were never on it.
-  const never = full.endsWith('/aboutme') || full.endsWith('/wc26-sticker-tracker');
+  // LOOK418: the public ones and the persona's five were never on the pool: only Turn on puts them there.
+  const never = NEVER_ON.includes(full);
   const off =
+    // LOOK416 (F1): on a fresh install every repository is off until its pool is turned on.
+    (firstRunOn() && !turnedOn(repoId(full))) ||
     (demoOn('repooff') && shortName(full) === 'lan-link' && !turnedOn(repoId(full))) ||
     (isPublic && !publicOn()) ||
     (never && !turnedOn(repoId(full)));
@@ -122,6 +127,31 @@ export function repositoryActivity(t: number): Schemas['RepositoryActivityList']
     });
   });
   void REPOS;
+  // LOOK418 (D800): a repository that was never in the runs sample shows its test job here while it runs, so the first job is seen in the pool.
+  for (const j of testJobsOf()) {
+    const repo = [...REPOS, ...NEVER_ON].find((r) => repoId(r) === j.repository_id);
+    if (!repo || items.some((x) => x.repository === repo) || !turnedOn(j.repository_id)) continue;
+    const running = j.state === 'running';
+    const queued = j.state === 'queued';
+    items.push(
+      exact<Schemas['RepositoryActivity']>({
+        repository_id: j.repository_id,
+        repository: repo,
+        state: running ? 'active' : queued ? 'waiting' : 'idle',
+        runs_active: running ? 1 : 0,
+        runs_waiting: queued ? 1 : 0,
+        jobs_running: running ? 1 : 0,
+        jobs_waiting: queued ? 1 : 0,
+        jobs_finished: j.state === 'passed' ? 1 : 0,
+        jobs_failed: 0,
+        last_runs:
+          j.state === 'passed'
+            ? [{ run_id: j.job_id, attempt: 1, result: 'success', created_at: isoOf(protoClock.t - j.seconds) }]
+            : [],
+        pass_rate: j.state === 'passed' ? 1 : undefined,
+      }),
+    );
+  }
   return {
     items,
     window_hours: 24,

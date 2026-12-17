@@ -89,6 +89,12 @@ export interface PoolReview {
   items: ReviewItem[];
   /** The answers kept so far: a tick per item id, and the machine of each persistent runner to add. */
   choices: { ticked: Record<string, boolean>; machine: Record<string, string> };
+  /** LOOK418 (D779): the pull request Turn on opens: how many runs-on lines it changes. Absent when no line changes. */
+  pull_request?: { lines: number };
+  /** LOOK418 (D799): the GitHub secrets the workflows read. They stay in GitHub. Absent when it reads none. */
+  secrets?: string[];
+  /** LOOK418 (F14, F15): plain facts the repository's jobs need (Xcode, Android SDK, KVM, signing). */
+  facts?: string[];
 }
 
 export interface KeptRunnerSettings {
@@ -104,10 +110,14 @@ export interface WithModelWait {
 type Loose = {
   GET: (path: string, init?: unknown) => never;
   PUT: (path: string, init?: unknown) => never;
+  POST: (path: string, init?: unknown) => never;
 };
 
 export const modelGet = <T>(client: ApiClient, path: string, signal?: AbortSignal) =>
   unwrap<T>((client as unknown as Loose).GET(path, signal ? { signal } : undefined));
+
+export const modelPost = <T>(client: ApiClient, path: string, body: unknown) =>
+  unwrap<T>((client as unknown as Loose).POST(path, { body }));
 
 export const modelPut = <T>(client: ApiClient, path: string, body: unknown) =>
   unwrap<T>((client as unknown as Loose).PUT(path, { body }));

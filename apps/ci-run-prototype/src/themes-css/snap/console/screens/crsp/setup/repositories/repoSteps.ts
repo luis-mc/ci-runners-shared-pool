@@ -6,6 +6,7 @@ import { openFix } from '../../../repositories/check';
 import type { RepositoryNeeds } from '../../../repositories/needs';
 import type { Repository } from '../../../repositories/plans';
 import { routingWhy } from '../../../repositories/fallback';
+import type { Problem } from '../../../doctor/problems';
 import { REPO_WORDS as W } from './repoWords';
 
 export type StepId = 'pool' | 'scan' | 'switch';
@@ -29,6 +30,16 @@ export interface RepoRead {
   needs: RepositoryNeeds | undefined;
   /** Whether a pull request would still change a runs-on line; undefined while it is read. */
   switchOffer: boolean | undefined;
+  /** LOOK418 (F9): the open issues of this repository, the same list as Setup > Repositories > Issues and Doctor. */
+  issues: readonly Problem[];
+  /** LOOK418 (D779): the pull request of Turn on, while it is open or once merged; undefined while it is read or when there is none. */
+  pr: SwitchPrInfo | undefined;
+}
+
+export interface SwitchPrInfo {
+  state: 'open' | 'merged';
+  number: number;
+  url: string;
 }
 
 const SYSTEM = { linux: 'Linux', windows: 'Windows', macos: 'macOS' } as const;
@@ -46,7 +57,7 @@ export function stepsOf(x: RepoRead): Step[] {
   const poolDone = r.pool_on;
   const scanDone = poolDone && scanned(needs) && openNeeds(needs).length === 0;
   const switchOffer = x.switchOffer === true || (needs?.items ?? []).some((n) => n.action === 'change_workflow' && openFix(n));
-  const switchDone = scanDone && !switchOffer;
+  const switchDone = scanDone && !switchOffer && x.pr?.state !== 'open';
   const later = (ok: boolean, title: string, id: StepId): Step => ({ id, title, state: ok ? 'now' : 'later' });
   return [
     { id: 'pool', title: W.poolTitle, state: poolDone ? 'done' : 'now' },
@@ -59,14 +70,14 @@ export function stepsOf(x: RepoRead): Step[] {
 export const nextOf = (steps: readonly Step[]): Step | undefined => steps.find((s) => s.state === 'now');
 
 /** The label of the button that does the next step. */
-export function nextLabel(s: Step): string {
+export function nextLabel(s: Step, pr?: SwitchPrInfo): string {
   switch (s.id) {
     case 'pool':
       return 'Turn on the pool';
     case 'scan':
       return W.scanTitle;
     case 'switch':
-      return W.switchTitle;
+      return pr?.state === 'open' ? W.prMergeTitle : W.switchTitle;
   }
 }
 
@@ -83,6 +94,8 @@ export interface Overview {
   /** One line under it: why, or what is left. */
   line: string | undefined;
   next: Step | undefined;
+  /** The issues the sentence counts (empty when none), for the Fix button. */
+  issues: readonly Problem[];
 }
 
 /** The status of the page: one sentence derived from the steps, never from a second source. */
@@ -90,13 +103,19 @@ export function overviewOf(x: RepoRead): Overview {
   const steps = stepsOf(x);
   const next = nextOf(steps);
   const { r, needs } = x;
-  if (!r.pool_on) return { kind: 'off', sentence: W.offNow, line: W.offLine, next };
-  if (!scanned(needs)) return { kind: 'waiting', sentence: W.notScannedNow, line: undefined, next };
+  const issues = x.issues;
+  if (!r.pool_on) return { kind: 'off', sentence: W.offNow, line: W.offLine, next, issues: [] };
+  // LOOK418 (F9): an open issue of the repository is part of its one sentence, so it never reads "Nothing is left to do" beside one.
+  if (issues.length > 0)
+    return { kind: 'failed', sentence: W.issuesNow(issues.map((p) => p.what)), line: undefined, next, issues };
+  if (!scanned(needs)) return { kind: 'waiting', sentence: W.notScannedNow, line: undefined, next, issues };
   const open = openNeeds(needs);
   if (open.length > 0)
-    return { kind: 'failed', sentence: W.waitingNow(open.length), line: open[0]?.problem, next };
+    return { kind: 'failed', sentence: W.waitingNow(open.length), line: open[0]?.problem, next, issues };
+  if (x.pr?.state === 'open')
+    return { kind: 'waiting', sentence: W.prOpenNow(x.pr.number), line: undefined, next, issues };
   if (steps.find((s) => s.id === 'switch')?.state !== 'done')
-    return { kind: 'waiting', sentence: W.switchNow, line: undefined, next };
+    return { kind: 'waiting', sentence: W.switchNow, line: undefined, next, issues };
   const systems = systemsOf(needs);
   const where = r.routing && r.routing.where !== 'crsp' ? routingWhy(r) : undefined;
   return {
@@ -104,6 +123,7 @@ export function overviewOf(x: RepoRead): Overview {
     sentence: systems ? W.runsNow(systems) : W.runsNowAny,
     line: where,
     next,
+    issues,
   };
 }
 

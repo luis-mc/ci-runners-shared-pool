@@ -40,6 +40,37 @@ export const REPO_WORDS = {
       ? '1 job cannot start on crsp yet: it waits for a runner.'
       : `${n} jobs cannot start on crsp yet: they wait for a runner.`,
   switchNow: 'Some workflows still send their jobs to GitHub.',
+  // LOOK418 (F9, D779): an open issue is part of the one sentence; the pull request of Turn on has its own state.
+  issuesNow: (what: readonly string[]) =>
+    what.length === 1
+      ? `1 thing needs you: ${what[0]}.`
+      : `${what.length} things need you: ${what[0]} and ${what.length - 1} more.`,
+  issueFix: 'Fix',
+  // LOOK418 (F13, D776 to D781, D798, D799): the Policy tab says facts and keeps two overrides in a row menu.
+  policyFair: 'Fair share',
+  policyFact: 'Fact',
+  policyFacts: 'How the jobs run',
+  policyOverrideMenu: 'Override',
+  policyMaxName: 'Maximum parallel jobs',
+  policyPriorityName: 'Priority',
+  policyOverrideMax: 'Override parallel jobs',
+  policyOverridePriority: 'Override priority',
+  policyMaxRow: (n: number, same: boolean) =>
+    same ? 'Maximum parallel jobs: the pool shares its machines fairly between repositories.' : `Maximum parallel jobs: ${n} (your override).`,
+  policyPriorityRow: (n: number, same: boolean) =>
+    same ? 'Priority: the same as the other repositories.' : `Priority: ${n} (your override).`,
+  factForks: 'Pull requests from forks run on GitHub-hosted runners, never on your machines.',
+  factDb: 'A database for each job: a job gets its own when its workflow asks for one.',
+  factCaches: 'Caches: crsp keeps them for you where it is safe. Nothing to set.',
+  factSecrets: 'Secrets stay in GitHub. Each job receives them when it starts, and they are gone when it ends.',
+  issueNext: 'Next step: fix what needs you.',
+  stepsTopicIssues: (n: number) => `${n} ${n === 1 ? 'issue is' : 'issues are'} open.`,
+  prOpenNow: (n: number) => `Pull request #${n} is open: merge it on GitHub so its jobs reach crsp.`,
+  prOpenLine: (n: number) => `Pull request #${n} is open on GitHub. Merge it; crsp never merges.`,
+  prMergedLine: (n: number) => `Pull request #${n} merged`,
+  prMergedDetail: (n: number) => `Pull request #${n} changed the runs-on lines to crsp's labels, and it is merged.`,
+  prMergeTitle: 'Merge the pull request',
+  prOpenOnGithub: 'Open it on GitHub',
   runsNow: (systems: string) => `crsp runs this repository's ${systems} jobs.`,
   runsNowAny: "crsp runs this repository's jobs.",
   // Setup steps (LOOK411): a done step is one line, only a step that needs the person is a box.

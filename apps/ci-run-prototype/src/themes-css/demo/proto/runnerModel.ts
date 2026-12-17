@@ -34,7 +34,9 @@ import {
 } from './build';
 import { apiRepository } from './repos';
 import { joinCodeOf } from './core';
-import { addKept, publicOn, saveVar, savePolicy, savedPolicy, setPublicOn, turnOn } from './world';
+import { addKept, publicOn, saveVar, savePolicy, savedPolicy, setPublicOn, turnOn, turnedOn } from './world';
+import { PERSONA_REPOS, RUNS_ON_LINES, SECRETS, personaOf } from './personaRepos';
+import { openSwitchPr, startTestJobs, switchPrOf, testJobsOf } from './firstJob';
 import { sizeOfRunner } from './runnerState';
 import { limitOf, setLimits } from './runnerLimits';
 
@@ -221,6 +223,8 @@ const NEEDS: Record<string, Needs> = {
   },
 };
 const ANY: Needs = { linux: { medium: 4 } };
+// LOOK418: the persona's five repositories ask for what their workflow files say (personaRepos.ts).
+for (const r of PERSONA_REPOS) NEEDS[r.full] = r.needs;
 
 type Item = Record<string, unknown> & { id: string; kind: string };
 type Choices = {
@@ -331,7 +335,19 @@ function reviewOf(id: number) {
     }
     choices.set(id, { ticked, machine, hosted: {} });
   }
-  return { repository_id: id, full_name: full, visibility, items, choices: choices.get(id)! };
+  // LOOK418 (D779, D799): the pull request that is part of Turn on, the secrets that stay in GitHub, and the plain facts of the repository.
+  const lines = RUNS_ON_LINES[full] ?? 0;
+  const secrets = SECRETS[full] ?? [];
+  return {
+    repository_id: id,
+    full_name: full,
+    visibility,
+    items,
+    choices: choices.get(id)!,
+    ...(lines > 0 ? { pull_request: { lines } } : {}),
+    ...(secrets.length > 0 ? { secrets } : {}),
+    facts: personaOf(full)?.facts ?? [],
+  };
 }
 
 /** LOOK397: the repositories whose Switch to crsp runners pull request was opened in this tab. */
@@ -348,10 +364,15 @@ const JOB_SIZES: readonly [string, 'light' | 'normal' | 'heavy', 'measured' | 's
   ['e2e', 'heavy', 'scan', ''],
 ];
 function jobSizesOf(full: string) {
+  // LOOK418: a persona repository sizes the jobs its workflow files name (size small/medium/large becomes light/normal/heavy).
+  const persona = personaOf(full);
+  const rows: typeof JOB_SIZES = persona
+    ? persona.jobs.map((j) => [j.job, j.size === 'small' ? 'light' : j.size === 'large' ? 'heavy' : 'normal', 'measured', ''] as const)
+    : JOB_SIZES;
   return {
     repository: full,
     file_error: '',
-    items: JOB_SIZES.map(([job, cls0, source0, file]) => {
+    items: rows.map(([job, cls0, source0, file]) => {
       const over = sizeOverrides.get(`${full}|${job}`);
       const cls = over ?? cls0;
       return {
@@ -381,7 +402,10 @@ function imageLayersOf(full: string) {
   const go = { name: 'Go 1.24', adds: 'go toolchain', why: 'go.mod', source: 'detected' };
   const docker = { name: 'Docker CLI', adds: 'docker, compose', why: 'Dockerfile', source: 'detected' };
   const ssl = { name: 'libssl-dev', adds: 'OpenSSL headers', why: 'added after build failed 16 Dec, rerun passed', source: 'healed' };
-  const layers = short === 'ci-runners-shared-pool' ? [base, go, node, rust, ssl, docker] : short === 'moobable' ? [base, node, rust] : [base, node];
+  const persona = personaOf(full);
+  const layers = persona
+    ? [base, ...persona.layers.map((l) => ({ ...l, source: 'detected' }))]
+    : short === 'ci-runners-shared-pool' ? [base, go, node, rust, ssl, docker] : short === 'moobable' ? [base, node, rust] : [base, node];
   const history =
     short === 'ci-runners-shared-pool'
       ? [{ at: isoOf(protoClock.t - 3 * 3600), text: 'Added libssl-dev after build failed; rerun passed.' }]
@@ -400,6 +424,8 @@ function needsOf(id: number, scan: boolean) {
   if (!on && !scan)
     return { repository_id: id, full_name: full ?? 'octo/app', status: 'not_scanned', items: [] };
   const linuxServer = MACHINES.find((m) => m.os === 'linux')?.name ?? 'Linux server';
+  const persona = personaOf(full ?? '');
+  if (persona) return personaNeeds(id, persona, isoOf(protoClock.t - (scan ? 0 : 25 * 60)));
   const linux = {
     id: 'linux',
     status: 'ready',
@@ -466,6 +492,48 @@ function needsOf(id: number, scan: boolean) {
   };
 }
 
+/**
+ * LOOK418 (F14, F15): what the workflow files of a persona repository need, one row per system, size and label set. A job that asks for
+ * the label kvm (the Android emulator) is served only by a machine that has /dev/kvm: the Linux server. With no such machine the row says so.
+ */
+const HAS_KVM = new Set(['linuxsrv']);
+function personaNeeds(id: number, persona: NonNullable<ReturnType<typeof personaOf>>, scannedAt: string) {
+  const groups = new Map<string, typeof persona.jobs>();
+  for (const j of persona.jobs) {
+    const key = `${j.os}|${j.size}|${(j.labels ?? []).join(',')}`;
+    groups.set(key, [...(groups.get(key) ?? []), j]);
+  }
+  const items = [...groups.entries()].map(([key, jobs]) => {
+    const first = jobs[0]!;
+    const kvm = (first.labels ?? []).includes('kvm');
+    const served = MACHINES.filter((m) => m.os === first.os && (!kvm || HAS_KVM.has(m.id))).map((m) => m.name);
+    const labels = ['self-hosted', first.os, first.os === 'macos' ? 'arm64' : 'x64', ...(first.labels ?? [])];
+    return {
+      id: key,
+      status: served.length > 0 ? 'ready' : 'needs_runner',
+      os: first.os,
+      arch: first.os === 'macos' ? 'arm64' : 'x64',
+      size: first.size,
+      container: first.os === 'linux',
+      hosted: false,
+      labels,
+      served_by: served,
+      ...(served.length > 0
+        ? {}
+        : { problem: kvm ? 'The Android emulator needs a machine with KVM (/dev/kvm). No machine of the pool has it.' : 'No machine runs these jobs.' }),
+      action: served.length > 0 ? 'none' : 'add_machine',
+      jobs: jobs.map((j) => ({ workflow: j.workflow, job: j.job, line: j.line })),
+    };
+  });
+  return {
+    repository_id: id,
+    full_name: persona.full,
+    status: items.some((n) => n.status !== 'ready') ? 'needs_runner' : 'ready',
+    scanned_at: scannedAt,
+    items,
+  };
+}
+
 /** D94, D95: the pool's kept-runner values. */
 const kept_ = { recycle_jobs: 100, recycle_days: 7 };
 
@@ -494,6 +562,9 @@ function planSteps(repos: number[]): Step[] {
       });
     };
     s('pool_on', `Turn the pool on for ${r.full_name}`);
+    // LOOK418 (D779): the pull request is a step of Turn on, not a step of its own after it.
+    if (r.pull_request)
+      s('check_runs_on', `Open a pull request: change ${r.pull_request.lines} runs-on ${r.pull_request.lines === 1 ? 'line' : 'lines'} of ${r.full_name} to crsp's labels`);
     for (const it of r.items) {
       if (it.kind === 'linux')
         s('write_variable', `Write CRSP_RUNS_ON_LINUX: Linux jobs run in fresh containers`);
@@ -538,6 +609,7 @@ function planNow(id: string) {
   if (done) {
     for (const s of steps) {
       if (s.action === 'pool_on' && s.repository_id) turnOn(s.repository_id);
+      if (s.action === 'check_runs_on' && s.repository_id && s.text.startsWith('Open a pull request')) openSwitchPr(s.repository_id);
       // LOOK370: the settings Apply wrote are saved, so Done reads them back as saved.
       const v = /^Write (CRSP_RUNS_ON_[A-Z_]+): (.*)$/.exec(s.text);
       if (s.action === 'write_variable' && s.repository_id && v)
@@ -707,7 +779,12 @@ export function installRunnerModel(mock: Mock): void {
     .on('GET', '/api/v1/runs-on-pr', (c: { query: URLSearchParams }) => {
       const id = Number(c.query.get('repository_id'));
       const full = repoOfId(id) ?? 'octo/app';
-      const change = full === 'luis-mc/padevia' && !switched.has(id);
+      // LOOK418 (D779): the pull request is part of Turn on. A repository turned on has it open or merged; one that has
+      // runs-on lines to change and no pull request yet (turned on another way) still has the change to open.
+      const lines = RUNS_ON_LINES[full] ?? 0;
+      const change =
+        (full === 'luis-mc/padevia' && !switched.has(id)) ||
+        (lines > 0 && turnedOn(id) && switchPrOf(id, full).state === 'none');
       return {
         items: [
           {
@@ -768,6 +845,7 @@ export function installRunnerModel(mock: Mock): void {
     .on('POST', '/api/v1/runs-on-pr', (c: { body?: { repository_id?: number } }) => {
       const id = c.body?.repository_id ?? 0;
       switched.add(id);
+      openSwitchPr(id);
       return {
         items: [
           {
@@ -779,6 +857,19 @@ export function installRunnerModel(mock: Mock): void {
           },
         ],
       };
+    })
+    // LOOK418 (D779): the state of the pull request of Turn on: none, open (merge it on GitHub) or merged (the webhook said so).
+    .on('GET', '/api/v1/repositories/:id/switch-pr', (_c: unknown, p: P) =>
+      switchPrOf(Number(p.id), repoOfId(Number(p.id)) ?? 'octo/app'),
+    )
+    // LOOK418 (D800): "Run a test job now": one small job per repository, read again until it has passed.
+    .on('POST', '/api/v1/test-jobs', (c: { body?: { repository_ids?: number[] } }) => {
+      startTestJobs(c.body?.repository_ids ?? []);
+      return { items: testJobsOf(c.body?.repository_ids ?? []) };
+    })
+    .on('GET', '/api/v1/test-jobs', (c: { query: URLSearchParams }) => {
+      const ids = (c.query.get('repository_ids') ?? '').split(',').filter(Boolean).map(Number);
+      return { items: testJobsOf(ids.length > 0 ? ids : undefined) };
     })
     // LOOK411 (D762): Job sizes is read only; the row menu overrides a size (PUT) or goes back to Automatic (DELETE).
     .on('GET', '/api/v1/job-sizes', (c: { query: URLSearchParams }) => jobSizesOf(c.query.get('repository') ?? 'luis-mc/moobable'))
