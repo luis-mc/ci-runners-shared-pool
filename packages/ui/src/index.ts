@@ -88,6 +88,7 @@ export * from './components/Marketing';
 
 /* CRSP471: Live mark (99), Step board (97), Pool tree (98), Detail pane (104). */
 export * from './components/Live';
+export * from './motion';
 export * from './components/DetailPane';
 export * from './components/StepBoard.model';
 export * from './components/StepBoard';

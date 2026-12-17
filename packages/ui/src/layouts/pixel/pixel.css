@@ -323,23 +323,21 @@
 }
 
 /* Reduced motion (UX-106): the work frames stand still on the first one and the plates press without travel. */
-@media (prefers-reduced-motion: reduce) {
-  :root .px-bot[data-anim] .px-bot__a {
-    animation: none;
-    visibility: visible;
-  }
-  :root .px-bot[data-anim] .px-bot__b {
-    animation: none;
-    visibility: hidden;
-  }
-  .layout-pixel *,
-  .layout-pixel *::before,
-  .layout-pixel *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+:root[data-motion='off'] .px-bot[data-anim] .px-bot__a {
+  animation: none;
+  visibility: visible;
+}
+:root[data-motion='off'] .px-bot[data-anim] .px-bot__b {
+  animation: none;
+  visibility: hidden;
+}
+:root[data-motion='off'] .layout-pixel *,
+:root[data-motion='off'] .layout-pixel *::before,
+:root[data-motion='off'] .layout-pixel *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }
 
 /* A fine pointer at a desk keeps the prototype's density (AC: 44 px targets stay where UX-16 needs them). */

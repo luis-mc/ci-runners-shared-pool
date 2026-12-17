@@ -71,10 +71,28 @@ test('Command palette: the block caret follows the text and goes on blur', async
   await check(page, dialog.getByRole('textbox'));
 });
 
-test('the block is steady under reduced motion and blinks otherwise', async ({
+// D793 (LOOK450): the Motion setting decides, not the browser alone. On (the default) always blinks, Off is always steady,
+// Follow system is steady only when the browser asks for less motion.
+test('the block blinks under On even when the system asks for less, and is steady under Off', async ({
   page,
 }) => {
   await openRoute(page, { url: '/pool/repositories', signedOut: false });
+  await page.getByRole('textbox', { name: 'Search repositories' }).focus();
+  const name = () =>
+    page.locator(CARET).evaluate((e) => getComputedStyle(e).animationName);
+  expect(await name()).toBe('ds-caret-blink');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await name()).toBe('ds-caret-blink');
+  await page.evaluate(() => window.localStorage.setItem('crsp.motion', 'off'));
+  await page.reload();
+  await page.getByRole('textbox', { name: 'Search repositories' }).focus();
+  expect(await name()).toBe('none');
+});
+
+test('the block follows the system under Follow system', async ({ page }) => {
+  await openRoute(page, { url: '/pool/repositories', signedOut: false });
+  await page.evaluate(() => window.localStorage.setItem('crsp.motion', 'follow'));
+  await page.reload();
   await page.getByRole('textbox', { name: 'Search repositories' }).focus();
   const name = () =>
     page.locator(CARET).evaluate((e) => getComputedStyle(e).animationName);

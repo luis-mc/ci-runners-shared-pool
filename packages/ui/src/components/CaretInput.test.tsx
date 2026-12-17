@@ -5,6 +5,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { setMotion } from '../motion';
 import { SearchBar } from './Controls';
 import { TextField } from './Fields';
 
@@ -131,13 +132,30 @@ describe('block caret', () => {
     expect(screen.getByLabelText<HTMLInputElement>('Find').placeholder).toBe('Find');
   });
 
+  it("the caret animation runs when data-motion is 'on' and stops only when it is 'off' (D793)", () => {
+    const css = readFileSync(join(import.meta.dirname, '..', 'components.css'), 'utf8');
+    // The only rule that stops the caret is keyed on data-motion='off'; no bare media query decides it.
+    const stops = [...css.matchAll(/([^{}]*\.ds-caret)\s*\{\s*animation:\s*none;/g)].map(
+      (m) => (m[1] ?? '').trim(),
+    );
+    expect(stops).toEqual([":root[data-motion='off'] .ds-caret"]);
+    expect(css).toMatch(/\.ds-caret\s*\{[^}]*animation:\s*ds-caret-blink/);
+    // The root attribute the selector reads is 'on' under the On choice, which is the default of a new install.
+    setMotion('on');
+    expect(document.documentElement.getAttribute('data-motion')).toBe('on');
+    setMotion('off');
+    expect(document.documentElement.getAttribute('data-motion')).toBe('off');
+    setMotion('on');
+    expect(document.documentElement.getAttribute('data-motion')).toBe('on');
+  });
+
   it('blinks with the token and is steady under reduced motion', () => {
     const css = readFileSync(join(import.meta.dirname, '..', 'components.css'), 'utf8');
     expect(css).toMatch(
       /\.ds-caret\s*\{[^}]*animation:\s*ds-caret-blink var\(--ds-cursor-blink\) steps\(1\) infinite/,
     );
     expect(css).toMatch(
-      /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.ds-caret\s*\{\s*animation:\s*none;/,
+      /:root\[data-motion='off'\] \.ds-caret\s*\{\s*animation:\s*none;/,
     );
     const tokens = readFileSync(join(import.meta.dirname, '..', 'tokens.css'), 'utf8');
     expect(tokens).toMatch(/--ds-cursor-blink:\s*0ms/);

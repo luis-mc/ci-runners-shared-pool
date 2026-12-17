@@ -254,8 +254,10 @@ describe('Spark (component 80): live', () => {
   it('live: the pulse runs only when the person has not asked for reduced motion', () => {
     const at = css.indexOf('animation: ds-spark-live');
     expect(at).toBeGreaterThan(-1);
-    const media = css.lastIndexOf('@media', at);
-    expect(css.slice(media, at)).toContain('(prefers-reduced-motion: no-preference)');
+    const rule = css.lastIndexOf('\n', css.lastIndexOf('{', at));
+    expect(css.slice(rule, at)).toContain(
+      ":root:not([data-motion='off']) .ds-spark[data-live]",
+    );
     expect(css.slice(css.lastIndexOf('/* CRSP473'))).not.toMatch(
       /animation:[^;]*;[\s\S]*prefers-reduced-motion: reduce/,
     );

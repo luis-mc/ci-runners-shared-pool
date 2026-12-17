@@ -4568,6 +4568,10 @@ The Look settings page (Layout and Colour scheme), added by LOOK260 for the Them
 | Signed in to GitHub | The accessible label of the account button's dot while the GitHub sign-in is active. |
 | GitHub sign-in ended | The accessible label of the account button's dot when the sign-in ended (existing word, now also shown while it is active). |
 
+## Motion setting (LOOK450, D793; prototype LOOK415)
+
+Settings > You > Look > Display has **Motion** with three choices: **On** (the default; motion plays whatever the system says), **Off** (no motion anywhere), **Follow system** (the browser's reduced-motion setting decides). The choice is kept in this browser.
+
 ## Pool view words (LOOK259)
 
 The view tab row of Pool > Runs and Pool > Jobs (component 139), added by LOOK260 (D458). *List* and *Timeline* are existing words.

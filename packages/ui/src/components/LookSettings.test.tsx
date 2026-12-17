@@ -279,6 +279,32 @@ describe('Look settings frames (CRSP658)', () => {
   });
 });
 
+describe('Look settings: Motion (D793)', () => {
+  it('draws Motion with On, Off and Follow system, On lit, and changes the choice', () => {
+    const onChange = vi.fn();
+    render(
+      <LookSettings
+        look={look}
+        layouts={two}
+        onChange={() => undefined}
+        motion={{ value: 'on', onChange }}
+      />,
+    );
+    const group = screen.getByRole('group', { name: 'Motion' });
+    expect(
+      within(group).getByRole('button', { name: 'On' }).getAttribute('aria-pressed'),
+    ).toBe('true');
+    fireEvent.click(within(group).getByRole('button', { name: 'Follow system' }));
+    expect(onChange).toHaveBeenCalledWith('follow');
+    fireEvent.click(within(group).getByRole('button', { name: 'Off' }));
+    expect(onChange).toHaveBeenCalledWith('off');
+  });
+  it('draws no Motion row when the page passes no motion', () => {
+    render(<LookSettings look={look} layouts={two} onChange={() => undefined} />);
+    expect(screen.queryByRole('group', { name: 'Motion' })).toBeNull();
+  });
+});
+
 describe('Layout card size (CRSP658)', () => {
   const css = readFileSync(resolve(__dirname, '../components.css'), 'utf8');
   it('sizes the cards in the shared part: fixed 14rem columns, auto-fill, two at 599px, one at 374px', () => {

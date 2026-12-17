@@ -14,7 +14,8 @@ import {
 } from 'react';
 import { Segmented } from '../Controls';
 import { DetailPane, DETAIL_PANE_WORDS, type DetailPaneWords } from '../DetailPane';
-import { LiveMark, useLiveOptional, useReducedMotion, type LiveWords } from '../Live';
+import { LiveMark, useLiveOptional, type LiveWords } from '../Live';
+import { useReducedMotion } from '../../motion';
 import {
   NODE_TONE_GLYPH,
   foldMachines,

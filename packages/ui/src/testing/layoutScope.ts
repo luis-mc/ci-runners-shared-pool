@@ -2,10 +2,11 @@
 //   frame  `.layout-<x>` (also written on the root as `:root.layout-<x>` or `html.layout-<x>`), the layout's own class;
 //   view   `:root[data-layout='<x>']`, or `:root .<class>` / `:root <tag>.<class>` / `:root [data-...]` (D458: a picture
 //          view is keyed on the root and draws in every layout).
+// D793 (LOOK450): a reduced-motion rule is the same selector behind `:root[data-motion='off'] `.
 // Test helper only; no CSS and no word.
 export function layoutScope(layout: string): RegExp {
   return new RegExp(
-    String.raw`^(?:(?:html|:root)?\.layout-${layout}(?![\w-])|:root\[data-layout='${layout}'\]|:root (?:[a-z]+)?\.[\w-]+|:root \[data-[\w-]+)`,
+    String.raw`^(?::root\[data-motion='off'\] )?(?:(?:html|:root)?\.layout-${layout}(?![\w-])|:root(?:\[data-motion='off'\])?\[data-layout='${layout}'\]|:root(?:\[data-motion='off'\])? (?:[a-z]+)?\.[\w-]+|:root(?:\[data-motion='off'\])? \[data-[\w-]+)`,
   );
 }
 

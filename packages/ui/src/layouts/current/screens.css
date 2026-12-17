@@ -297,8 +297,6 @@
     opacity: 0;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .layout-terminal .term-logo__cursor {
-    animation: none;
-  }
+:root[data-motion='off'] .layout-terminal .term-logo__cursor {
+  animation: none;
 }

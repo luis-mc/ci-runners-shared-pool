@@ -23,6 +23,8 @@ import {
   LAYOUTS,
   LookSettings,
   type LookChange,
+  setMotion,
+  useMotionChoice,
   TextField,
   TimePicker,
   formatDateTime,
@@ -303,9 +305,12 @@ export function LookPageSettings() {
     graphs: look.graphs,
     crt: look.crt,
   };
+  // LOOK450 (D793): Motion is kept in this browser, not saved to the controller.
+  const motion = useMotionChoice();
   return (
     <LookSettings
       look={value}
+      motion={{ value: motion, onChange: setMotion }}
       layouts={LAYOUTS.map((l) => ({
         slug: l.slug,
         theme: l.theme,

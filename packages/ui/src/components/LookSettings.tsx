@@ -12,6 +12,7 @@ import { TextSizeChoice } from './TextSizeChoice';
 import { Segmented } from './Controls';
 import { Section, Stack, Text } from './layout';
 
+import type { MotionChoice } from '../motion';
 import { SCHEME_CHOICES, resolveSchemeId, type CrtStrength } from '../themes';
 
 /** What a change may carry; a field left out keeps its value. */
@@ -94,6 +95,8 @@ export interface LookSettingsProps {
   status?: string | undefined;
   /** The machine name of the text size sample line. */
   sampleMachine?: string;
+  /** LOOK450 (D793): the Motion choice on screen and how to change it; left out, the Motion setting is not drawn. */
+  motion?: { value: MotionChoice; onChange: (value: MotionChoice) => void };
 }
 
 /** Words of Settings, Look (content.md, Layout words and Theme words). */
@@ -114,6 +117,7 @@ const W = {
   graphs: 'Graphs',
   textSize: 'Text size',
   mode: 'Mode',
+  motion: 'Motion',
 };
 
 const sample = (machine: string) => `Sample: ${machine} is running 8 jobs, 3 waiting.`;
@@ -123,6 +127,7 @@ export function LookSettings({
   layouts,
   onChange,
   status,
+  motion,
   sampleMachine = 'home-pc',
 }: LookSettingsProps) {
   const nameOf = (slug: string) => LAYOUT_WORDS[slug]?.name ?? slug;
@@ -232,6 +237,24 @@ export function LookSettings({
               />
             </div>
           </div>
+          {motion ? (
+            <div className="ds-setting">
+              <span className="ds-setting__label">{W.motion}</span>
+              <div className="ds-setting__control">
+                <Segmented<MotionChoice>
+                  label={W.motion}
+                  allLabel={null}
+                  options={[
+                    { value: 'on', label: 'On' },
+                    { value: 'off', label: 'Off' },
+                    { value: 'follow', label: 'Follow system' },
+                  ]}
+                  value={motion.value}
+                  onChange={(v) => v && motion.onChange(v)}
+                />
+              </div>
+            </div>
+          ) : null}
         </div>
       </Section>
       {status ? (
