@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 17 Dec 2026, 13:59 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 17 Dec 2026, 14:03 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -55,13 +55,13 @@ gantt
 | <sub>`LOOK429`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T3: repository page</sub> | <sub>17 Dec</sub> | <sub>CI 7 workflows: 7 passed</sub> |
 | <sub>`LOOK431`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T5: backend background joins and machine state</sub> | <sub>17 Dec</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`LOOK432`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T6: backend network scan, Proxmox and KVM checks</sub> | <sub>17 Dec</sub> | <sub>CI 7 workflows: 7 passed</sub> |
-| <sub>`LOOK433`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T7: backend Turn on plan, runners on Ready, interim placement (D808)</sub> | <sub>17 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`LOOK433`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T7: backend Turn on plan, runners on Ready, interim placement (D808)</sub> | <sub>17 Dec</sub> | <sub>CI 3 workflows: 3 passed · CI stale: as of 13:53 UTC, 10 min old</sub> |
 | <sub>`LOOK434`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T8: backend PR merge with fallback, real test job as a run</sub> | <sub>17 Dec</sub> | <sub>CI 2 workflows: 2 passed · CI stale: as of 12:58 UTC, 1 h old</sub> |
 | <sub>`LOOK435`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T9: backend public repos, forks to hosted, needs layers</sub> | <sub>17 Dec</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`LOOK436`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T10: backend database and caches per job</sub> | <sub>17 Dec</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`LOOK438`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T0: contract for joins, scan, checks, test jobs, PR merge, state</sub> | <sub>17 Dec</sub> | <sub>—</sub> |
 | <sub>`LOOK439`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T11: Add a machine UI</sub> | <sub>17 Dec</sub> | <sub>CI 7 workflows: 7 passed</sub> |
-| <sub>`LOOK441`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T13: Turn on, Review and Done UI</sub> | <sub>17 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`LOOK441`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T13: Turn on, Review and Done UI</sub> | <sub>17 Dec</sub> | <sub>CI 3 workflows: 2 running, 1 passed</sub> |
 
 </details>
 
