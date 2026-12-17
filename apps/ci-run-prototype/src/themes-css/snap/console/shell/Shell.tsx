@@ -183,7 +183,7 @@ export function placeOf(
     at =
       pathname === page.to || pathname.startsWith(`${page.to}/`)
         ? page.to
-        : (page.also?.find((a) => pathname === a || pathname.startsWith(`${a}/`)) ??
+        : ((area.pages ?? []).flatMap((q) => q.also ?? []).find((a) => pathname === a || pathname.startsWith(`${a}/`)) ??
           page.to);
   }
   const rest = (pathname === '/' ? '' : pathname)
