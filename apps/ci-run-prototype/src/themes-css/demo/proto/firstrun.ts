@@ -41,7 +41,8 @@ export function setupAnswer(): unknown {
     steps: {
       connect_github: fr.github ? 'done' : 'todo',
       // LOOK420 (N1, D804): Add machines stays open until "That is all my computers"; a machine that joins does not close it.
-      first_machine: fr.github && fr.skippedMachines ? 'done' : 'todo',
+      // LOOK423 (D807): Turn on opens before the last machine has joined; once a repository is on, the step is over and the machines still joining go on in the background.
+      first_machine: fr.github && (fr.skippedMachines || repoOn) ? 'done' : 'todo',
       first_repository: fr.github && repoOn ? 'done' : 'todo',
     },
   };

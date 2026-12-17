@@ -17,13 +17,14 @@ import {
   Stack,
   Status,
   Steps,
+  Table,
   Text,
   TextAreaField,
   TextField,
-  formatTimeLeft,
 } from '@snap/ui';
 import type { JoinLink, MachineSetup, OsName } from './addApi';
 import { JOIN_WORDS as W } from './joinWords';
+import type { JoinNeed, JoinState } from './joinTracker';
 
 export type JoinMethod = 'ssh' | 'link' | 'copy' | 'download';
 
@@ -217,12 +218,10 @@ export function OpenBody(p: OpenProps) {
 /** The wait of Open on that computer (D698, D708): the link, its QR code, the name it waits for and the time left. */
 export function LinkWait({
   link,
-  left,
   progressRows,
   previewTo,
 }: {
   link: JoinLink | undefined;
-  left: number | undefined;
   progressRows: React.ReactNode;
   previewTo: string | undefined;
 }) {
@@ -242,13 +241,61 @@ export function LinkWait({
       <Facts
         items={[
           { name: W.waitsFor, value: link.name },
-          { name: W.expires, value: left === undefined ? '' : formatTimeLeft(left) },
+          { name: W.expires, value: W.lasts },
           { name: W.fingerprint, value: link.fingerprint },
         ]}
       />
       <Text>{W.fingerprintHelp}</Text>
       {progressRows}
     </Stack>
+  );
+}
+
+/** One row of the machines table of Add machines (LOOK423, R3-1): the machine, its state, what is happening, and its own next action. */
+export interface JoinTableRow {
+  id: string;
+  name: string;
+  state: JoinState;
+  detail: string;
+  need?: JoinNeed;
+  onAct?: (() => void) | undefined;
+}
+
+const NEED_LABEL: Record<JoinNeed, string> = { check_again: W.checkAgain, restart_now: W.restartNow, try_again: W.tryAgain };
+
+/** The machines of the pool with their state while they join in the background (R3-1). Every row that needs the person has its button. */
+export function JoinTable({ rows }: { rows: JoinTableRow[] }) {
+  return (
+    <Table
+      caption={W.tableCaption}
+      columns={[
+        { id: 'name', header: W.colName, cell: (r: JoinTableRow) => r.name },
+        {
+          id: 'state',
+          header: W.colState,
+          cell: (r: JoinTableRow) =>
+            r.state === 'ready' ? (
+              <Status kind="ok" word={W.stateReady} />
+            ) : r.state === 'needs_you' ? (
+              <Status kind="waiting" word={W.stateNeedsYou} />
+            ) : (
+              <Status kind="running" word={W.stateJoining} />
+            ),
+        },
+        { id: 'now', header: W.colNow, cell: (r: JoinTableRow) => r.detail, wrap: true },
+      ]}
+      rows={rows}
+      rowKey={(r: JoinTableRow) => r.id}
+      rowLabel={(r: JoinTableRow) => r.name}
+      fold="lines"
+      action={{
+        label: W.rowAction,
+        name: (r: JoinTableRow) => r.name,
+        wide: true,
+        press: (r: JoinTableRow) =>
+          r.need && r.onAct ? { label: NEED_LABEL[r.need], onPress: r.onAct } : null,
+      }}
+    />
   );
 }
 
@@ -294,7 +341,7 @@ export function ReadyBody({
         <Message tone="done" dismissible={false}>{W.readyNone(name)}</Message>
       ) : null}
       {setup.phase === 'installing' && setup.elapsed_s !== undefined ? (
-        <Text>{W.timeLine(setup.elapsed_s, setup.left_min)}</Text>
+        <Text>{W.timeLine(setup.elapsed_s)}</Text>
       ) : null}
       {withSteps ? (
         setup.items.map((i) => (

@@ -3,7 +3,7 @@
 // server: a stored join code that is still waiting with no live wait here reads Paused (UX-30).
 // When the controller's own PC is not in the pool, step 1 offers Add this PC first: one press, no system, code or
 // installer question; the controller's built-in agent joins by itself (CRSP496).
-import { budgetTotals } from '../budgetWords';
+import { budgetText, budgetTotals } from '../budgetWords';
 import { ReadyDoor, needsEngine } from '../dependencies/ReadyDoor';
 import {
   CodeBlock,
@@ -75,13 +75,16 @@ import {
 import { JOIN_WORDS as JW } from './joinWords';
 import { JoinReview } from './JoinReview';
 import {
+  JoinTable,
   LinkWait,
   OpenBody,
   ReadyBody,
   SignInBody,
   WaysFold,
   type JoinMethod,
+  type JoinTableRow,
 } from './JoinSteps';
+import { park, parkedAct, useMachineJoins, useParked, type JoinNeed } from './joinTracker';
 import { TIMING } from '../../timing';
 import {
   awsDelete,
@@ -383,6 +386,12 @@ export function AddMachineWizard({ onDone }: Props) {
   const [extra, setExtra] = useState<FoundMachine[]>([]);
   const [ignored, setIgnored] = useState<FoundMachine[]>([]);
   const resuming = useRef(false);
+  // LOOK423 (R3-1): a press on "Add another machine" hands the machine to the background tracker; steps of the old machine that are still
+  // being awaited see the new generation and stop.
+  const gen = useRef(0);
+  const embedded = Boolean(onDone);
+  const joins = useMachineJoins(client, embedded);
+  const parked = useParked();
 
   const finish = useCallback(
     async (join: JoinCode, afterReload: boolean) => {
@@ -717,10 +726,11 @@ export function AddMachineWizard({ onDone }: Props) {
   // LOOK390 (D698): Open on that computer. The wait follows the link until the machine has joined by itself.
   useEffect(() => {
     if (phase !== 'running' || method !== 'link' || !link || step !== 3) return;
+    const g = gen.current;
     const timer = setInterval(() => {
       void joinLinkRead(client, link.id)
         .then((l) => {
-          if (!live.current) return;
+          if (!live.current || g !== gen.current) return;
           setLink(l);
           setProgress(l.progress);
           if (l.state === 'joined') {
@@ -746,9 +756,11 @@ export function AddMachineWizard({ onDone }: Props) {
     s.phase === 'installing' || s.phase === 'restarting' ? 'running' : 'ready-to-review';
   useEffect(() => {
     if (step !== 5 || !setup || (setup.phase !== 'installing' && setup.phase !== 'restarting')) return;
+    const g = gen.current;
     const timer = setInterval(() => {
       void setupRead(client, setup.id)
         .then((s) => {
+          if (g !== gen.current) return;
           setSetup(s);
           setPhase(toSetupPhase(s));
           if (s.phase === 'ready' && resuming.current) {
@@ -765,9 +777,11 @@ export function AddMachineWizard({ onDone }: Props) {
   // LOOK390 (D707): Check. The self-test and the real GitHub job are read until both end; Done waits for them.
   useEffect(() => {
     if (step !== 6 || phase !== 'running' || !check || check.state !== 'running') return;
+    const g = gen.current;
     const timer = setInterval(() => {
       void checkRead(client, check.id)
         .then((c) => {
+          if (g !== gen.current) return;
           setCheck(c);
           if (c.state === 'passed') {
             void completeLocal();
@@ -788,6 +802,7 @@ export function AddMachineWizard({ onDone }: Props) {
   // Joining: make the one-time code, then wait for the agent. The code never goes in a URL (R6.4).
   // Over SSH the controller runs the command itself; the key text is sent once and dropped here (RES3).
   const startJoining = async () => {
+    const g = gen.current;
     setStep(3);
     setPhase('running');
     setProgress('waiting');
@@ -832,7 +847,9 @@ export function AddMachineWizard({ onDone }: Props) {
       }
       if (method === 'link') {
         // D698: a short link on the console address. The page there gives the installer; this page waits for the machine.
-        setLink(await joinLinkMake(client, { name: nameOf, os }));
+        const made = await joinLinkMake(client, { name: nameOf, os });
+        if (g !== gen.current) return;
+        setLink(made);
         return;
       }
       if (method === 'ssh') {
@@ -933,6 +950,7 @@ export function AddMachineWizard({ onDone }: Props) {
     setPhase('failed');
   };
   const startSetup = async () => {
+    const g = gen.current;
     setStep(5);
     setPhase('loading');
     try {
@@ -943,10 +961,13 @@ export function AddMachineWizard({ onDone }: Props) {
         install_docker: true,
         ...(picked?.proxmox === 'container' || picked?.proxmox === 'vm' ? { proxmox: picked.proxmox } : {}),
       });
+      // The person added another machine meanwhile: the tracker has this one.
+      if (g !== gen.current) return;
       if (s.phase === 'asking' && s.items.length > 0) {
         // LOOK417 (F5): the admin rights list was shown before Connect, so crsp goes on by itself; only a restart asks again.
         resuming.current = true;
         const run = await setupAct(client, s.id, 'install');
+        if (g !== gen.current) return;
         setSetup(run);
         setPhase(toSetupPhase(run));
       } else if (s.phase === 'ready') {
@@ -962,10 +983,12 @@ export function AddMachineWizard({ onDone }: Props) {
   };
   const setupDo = async (act: 'install' | 'restart' | 'later' | 'skip' | 'retry') => {
     if (!setup) return;
+    const g = gen.current;
     try {
       // After an install or a restart the wizard goes on by itself when the machine is ready (D706).
       resuming.current = act === 'install' || act === 'restart' || act === 'retry';
       const s = await setupAct(client, setup.id, act);
+      if (g !== gen.current) return;
       setSetup(s);
       setPhase(toSetupPhase(s));
     } catch (e) {
@@ -973,20 +996,26 @@ export function AddMachineWizard({ onDone }: Props) {
     }
   };
   const startCheck = async (name = nameOf) => {
+    const g = gen.current;
     setStep(6);
     setPhase('running');
     setCheck(undefined);
     try {
-      setCheck(await checkMake(client, { name, os }));
+      const made = await checkMake(client, { name, os });
+      if (g !== gen.current) return;
+      setCheck(made);
     } catch (e) {
       failAfterJoin(e);
     }
   };
   const retryCheck = async () => {
     if (!check) return;
+    const g = gen.current;
     setPhase('running');
     try {
-      setCheck(await checkRetry(client, check.id));
+      const again = await checkRetry(client, check.id);
+      if (g !== gen.current) return;
+      setCheck(again);
     } catch (e) {
       failAfterJoin(e);
     }
@@ -1085,6 +1114,7 @@ export function AddMachineWizard({ onDone }: Props) {
   };
 
   const startAgain = () => {
+    gen.current++;
     const next = new URLSearchParams(params);
     next.delete('join');
     setParams(next, { replace: true });
@@ -1337,6 +1367,12 @@ export function AddMachineWizard({ onDone }: Props) {
               <Text>{pool.finished(scan.total, scan.found.length)}</Text>
             ) : null}
             {sourceLine ? <Text>{sourceLine}</Text> : null}
+            {/* LOOK423 (R3-3): two or more Proxmox guests: their settings are set in one visit to Proxmox, before any Pick. */}
+            {foundRows.filter((f) => (f.proxmox === 'container' || f.proxmox === 'vm') && !f.machine_id).length >= 2 ? (
+              <Message tone="note" dismissible={false}>
+                {pool.proxmoxFirst}
+              </Message>
+            ) : null}
             {listRows.length > 0 ? (
               <Table
                 caption={pool.found}
@@ -1694,13 +1730,11 @@ export function AddMachineWizard({ onDone }: Props) {
     body = (
       <LinkWait
         link={link}
-        left={link ? Date.parse(link.expires_at) - now : undefined}
         progressRows={<ProgressSteps at={progress} />}
         previewTo={link ? `/add/${link.code}` : undefined}
       />
     );
   } else if (step === 3) {
-    const left = created ? Date.parse(created.join.expires_at) - now : undefined;
     body = (
       <Stack>
         {phase === 'paused' ? (
@@ -1727,10 +1761,7 @@ export function AddMachineWizard({ onDone }: Props) {
             <ProgressSteps at={progress} />
             <Facts
               items={[
-                {
-                  name: 'Time left',
-                  value: left === undefined ? '' : formatTimeLeft(left),
-                },
+                { name: 'Join code', value: JW.codeLasts },
               ]}
             />
           </>
@@ -1854,7 +1885,7 @@ export function AddMachineWizard({ onDone }: Props) {
                 {
                   name: JW.doneShare,
                   value: machine.facts?.memory_bytes
-                    ? `${JW.doneShareValue(budgetTotals(machine).cpus, budgetTotals(machine).gb)}. ${JW.doneShareHelp}`
+                    ? `${JW.doneShareValue(budgetText(machine, true))}. ${JW.doneShareHelp}`
                     : 'not reported',
                 },
               ]}
@@ -1877,7 +1908,70 @@ export function AddMachineWizard({ onDone }: Props) {
       );
   }
 
-  return (
+  // LOOK423 (R3-1, D807): inside first run the machines go on joining in the background. This table lists every machine of the pool with its
+  // state; a machine that needs the person has its own button. "Add another machine" hands the machine on this page to the tracker.
+  const activeInfo = (): { detail: string; need?: JoinNeed; onAct?: () => void } | undefined => {
+    if (!embedded || target !== 'other' || step < 3 || step > 6 || phase === 'stopped' || phase === 'failed') return undefined;
+    if (step === 3) return { detail: link && link.state !== 'joined' ? JW.rowOpenLink(nameOf, link.url) : JW.rowJoining(nameOf) };
+    if (step === 5 && setup) {
+      if (setup.phase === 'failed') {
+        const f = setup.items.find((i) => i.failure)?.failure;
+        return {
+          detail: f ? JW.itemFailed(f.step, f.reason) : JW.rowSetupFailed,
+          need: f?.setting ? 'check_again' : 'try_again',
+          onAct: () => void setupDo('retry'),
+        };
+      }
+      if (setup.phase === 'needs_restart' || setup.phase === 'later' || setup.phase === 'skipped')
+        return { detail: JW.restartNeeded(nameOf), need: 'restart_now', onAct: () => void setupDo('restart') };
+      return { detail: setup.phase === 'restarting' ? JW.restarting(nameOf) : JW.installing(nameOf) };
+    }
+    if (step === 6 && check?.state === 'failed')
+      return { detail: JW.checkFailed(check.problem ?? ''), need: 'check_again', onAct: () => void retryCheck() };
+    if (step === 6) return { detail: JW.checkRunning(nameOf) };
+    return undefined;
+  };
+  const tableRows: JoinTableRow[] = (joins ?? []).map((m) => {
+    const mine = m.name === nameOf ? activeInfo() : undefined;
+    const bg = parked.get(m.name);
+    const info = bg ?? mine;
+    const need = info?.need;
+    return {
+      id: m.id,
+      name: m.name,
+      state: m.state,
+      detail:
+        info?.detail ??
+        (m.state === 'ready' ? JW.rowReady(m.name) : m.state === 'needs_you' ? JW.rowSetupFailed : JW.rowJoining(m.name)),
+      ...(need
+        ? { need, onAct: bg ? () => void parkedAct(client, m.name, need) : (mine as { onAct?: () => void } | undefined)?.onAct }
+        : {}),
+    };
+  });
+  /** Hands the machine on this page to the tracker when it is still joining. */
+  const parkActive = () => {
+    if (embedded && target === 'other' && (step === 3 || step === 5 || step === 6) && phase !== 'stopped' && phase !== 'failed' && (link || created || setup)) {
+      park(client, {
+        name: nameOf,
+        os,
+        ...(picked?.proxmox === 'container' || picked?.proxmox === 'vm' ? { proxmox: picked.proxmox } : {}),
+        ...(link ? { linkId: link.id, link } : {}),
+        ...(!link && created ? { codeId: created.join.id } : {}),
+        ...(setup ? { setup } : {}),
+        ...(check ? { check } : {}),
+      });
+    }
+  };
+  // Leaving the step (Turn on is done, the page closes) hands over a machine that is still joining: its join goes on.
+  const parkRef = useRef(parkActive);
+  parkRef.current = parkActive;
+  useEffect(() => () => parkRef.current(), []);
+  const addAnother = () => {
+    parkActive();
+    startAgain();
+  };
+  const showAnother = embedded && step >= 3 && !(step === 4 && machine);
+  const wizard = (
     <Wizard
       name="Add a machine"
       steps={names}
@@ -1935,15 +2029,16 @@ export function AddMachineWizard({ onDone }: Props) {
                   }
                 : phase === 'running' && method === 'link'
                   ? {
+                      // LOOK423 (R3-1): no "about N min left" here: that was the time the link lasts, read as a wait. The link's end is a fact on the step.
                       text: link
-                        ? `${link.progress === 'waiting' ? `Waiting for ${link.name} to open the link` : (PROGRESS_STEPS.find((p) => p.id === progress)?.name ?? '')}, ${formatTimeLeft(Date.parse(link.expires_at) - now)}`
+                        ? link.progress === 'waiting' ? `Waiting for ${link.name} to open the link` : (PROGRESS_STEPS.find((p) => p.id === progress)?.name ?? '')
                         : 'Making the link',
                       ...(link ? { value: stepsDone(progress), max: PROGRESS_STEPS.length } : {}),
                     }
                   : phase === 'running'
                     ? {
                         text: created
-                          ? `${PROGRESS_STEPS.find((p) => p.id === progress)?.name ?? 'Waiting for the agent'}, ${formatTimeLeft(Date.parse(created.join.expires_at) - now)}`
+                          ? (PROGRESS_STEPS.find((p) => p.id === progress)?.name ?? 'Waiting for the agent')
                           : usingSsh
                             ? JW.signingIn
                             : method === 'download'
@@ -2098,6 +2193,23 @@ export function AddMachineWizard({ onDone }: Props) {
     >
       {body}
     </Wizard>
+  );
+  if (!embedded) return wizard;
+  return (
+    <Stack>
+      {tableRows.length > 0 ? (
+        <Stack>
+          <Text tone="muted">{JW.tableLead}</Text>
+          <JoinTable rows={tableRows} />
+          {showAnother ? (
+            <Cluster>
+              <Button onPress={addAnother}>{JW.addAnother}</Button>
+            </Cluster>
+          ) : null}
+        </Stack>
+      ) : null}
+      {wizard}
+    </Stack>
   );
 }
 

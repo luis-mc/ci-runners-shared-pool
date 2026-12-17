@@ -69,7 +69,8 @@ export const JOIN_WORDS = {
   reviewRunners: 'Runner types',
   reviewActions: 'What crsp does with admin rights',
   reviewController: 'Controller fingerprint',
-  howSsh: (user: string, host: string) => `Over SSH as ${user} on ${host}`,
+  // LOOK423 (R3-8): no "as <user>" while the user is not typed yet.
+  howSsh: (user: string, host: string) => (user.trim() ? `Over SSH as ${user.trim()} on ${host}` : `Over SSH on ${host}`),
   howLink: 'A short link you open on the machine',
   howCommand: 'A command you copy to the machine',
   howInstaller: 'An installer file you copy to the machine',
@@ -97,6 +98,9 @@ export const JOIN_WORDS = {
   ],
   waitsFor: 'Waiting for the machine',
   expires: 'Link works for',
+  // LOOK423 (R3-1): how long the link or code lasts is said once, as a fact; no countdown that reads as a wait.
+  lasts: '15 minutes, once',
+  codeLasts: 'Works once, for 15 minutes',
   fingerprint: 'Controller fingerprint',
   fingerprintHelp: 'The installer checks this fingerprint. The same short form shows on the page you open on the machine, so you can compare them.',
   makingLink: 'Making the link.',
@@ -130,13 +134,33 @@ export const JOIN_WORDS = {
   // LOOK417 (F3): a machine that joined seconds ago has an estimate, never a measured budget.
   doneRuns: 'Runs',
   doneShare: 'Share for CI',
-  doneShareValue: (cpus: number, gb: number) => `${cpus} CPUs and ${gb} GB. An estimate until 24 hours of use`,
+  // LOOK423 (R3-7): the same words and numbers as the CI budget column of Setup > Machines (one source: budgetText).
+  doneShareValue: (budget: string) => `${budget}. An estimate until 24 hours of use`,
   doneShareHelp: 'You change the share on the machine page.',
   doneLinuxFresh: (name: string) =>
     `Linux jobs can run on ${name} now: each starts in a fresh container. There is nothing else to set up.`,
   doneLinuxKept: (name: string) => `1 Linux runner is ready on ${name}.`,
   openMachine: 'Open the machine',
   addAnother: 'Add another machine',
+
+  // LOOK423 (R3-1, D807): the machines table of Add machines. Every machine goes on joining in the background; a row that needs the person
+  // has its own button.
+  tableCaption: 'Machines in the pool',
+  colName: 'Machine',
+  colState: 'State',
+  colNow: 'What is happening',
+  stateJoining: 'Joining',
+  stateNeedsYou: 'Needs you',
+  stateReady: 'Ready',
+  rowThisPc: 'In the pool',
+  rowReady: (name: string) => `${name} is in the pool and passed its check.`,
+  rowJoining: (name: string) => `${name} is joining the pool.`,
+  rowOpenLink: (name: string, url: string) => `Open ${url} on ${name}.`,
+  rowSetupFailed: 'The setup stopped.',
+  rowLinkExpired: (name: string) => `The link ran out before ${name} joined. Add it again.`,
+  rowCodeExpired: (name: string) => `The join code ran out before ${name} joined. Add it again.`,
+  tableLead: 'Machines go on joining while you add the next one. A machine that needs you has its button in its row.',
+  rowAction: 'Next step',
 
   // Get ready (D706)
   readyLead: (name: string) => `${name} needs a little setup before its runners can work.`,
@@ -150,8 +174,8 @@ export const JOIN_WORDS = {
   stepRunning: (s: number) => `Running, ${s} s`,
   stepWaiting: 'Waiting',
   stepFailed: (s: number) => `Failed after ${s} s`,
-  timeLine: (elapsed: number, left: number | undefined) =>
-    left === undefined ? `${elapsed} s so far.` : `${elapsed} s so far, about ${left} min left.`,
+  // LOOK423 (R3-1): no estimate of the time left until it is measured; only the seconds so far.
+  timeLine: (elapsed: number) => `${elapsed} s so far.`,
   itemFailed: (step: string, reason: string) => `Stopped at "${step}". ${reason}`,
   tryAgain: 'Try again',
   tryAgainBusy: 'Trying again',
@@ -192,6 +216,9 @@ export const JOIN_WORDS = {
   checkJobWhy: (repo: string) => `crsp ran its check workflow in ${repo}. The job goes to the new machine only.`,
   checkFailed: (why: string) => `The check did not pass. ${why}`,
   checkAgain: 'Check again',
+  // LOOK423 (R3-9): names for controls that had none.
+  otherWaysName: 'Other ways to join',
+  portName: 'SSH port',
   // LOOK417 (D801): the one Proxmox setting a guest needs, and the check that finds it missing.
   proxContainerItem: 'Docker can run in this container',
   proxContainerFix: 'Turn on Nesting and keyctl for this container in Proxmox (Options > Features), then press Check again.',

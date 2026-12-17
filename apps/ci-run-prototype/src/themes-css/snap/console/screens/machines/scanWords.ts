@@ -37,6 +37,10 @@ export const SCAN_WORDS = {
   proxmoxHostPick: 'Not on the host',
   proxmoxContainer: 'Proxmox container. SSH is open',
   proxmoxVm: 'Proxmox VM. No remote sign-in: open a link on that computer',
+  // LOOK423 (R3-3): the one Proxmox setting each guest needs, named before Pick so it is set in one visit to Proxmox.
+  proxmoxContainerSetting: 'In Proxmox: Options > Features, Nesting and keyctl.',
+  proxmoxVmSetting: 'In Proxmox: Hardware > Processors, type host, then restart the VM.',
+  proxmoxFirst: 'Set these in Proxmox first, in one visit. Each guest below says its setting.',
   macRemoteLogin: 'Turn on Remote Login in System Settings > General > Sharing. Then press Rescan, or open a link on it',
   lookFirst: 'Look at the address first, then pick the machine it finds.',
   pickFirst: 'Pick a machine from the list, or one of the other choices.',
@@ -60,9 +64,9 @@ export const SCAN_WORDS = {
     f.proxmox === 'host'
       ? 'Proxmox host: crsp runs in its containers or VMs, not on the host'
       : f.proxmox === 'container'
-        ? 'Proxmox container. SSH is open'
+        ? 'Proxmox container. SSH is open. In Proxmox: Options > Features, Nesting and keyctl.'
         : f.proxmox === 'vm'
-          ? 'Proxmox VM. No remote sign-in: open a link on that computer'
+          ? 'Proxmox VM. No remote sign-in: open a link on that computer. In Proxmox: Hardware > Processors, type host, then restart the VM.'
           : f.join === 'none' && f.os === 'macos'
             ? 'Turn on Remote Login in System Settings > General > Sharing. Then press Rescan, or open a link on it'
             : f.join === 'ssh'
@@ -89,6 +93,8 @@ export const SCAN_WORDS = {
     `No pool machine is on ${network} yet, and the controller cannot see it. Type an address, or open a link on that computer.`,
   rangeFold: 'Scan another range',
   rangeLabel: 'Range to scan',
+  rangeFieldName: 'Range to scan',
+  otherWaysName: 'Other ways to add a machine',
   rangeHelp: 'A private range such as 192.168.2.0/24. Private means 10.0.0.0/8, 172.16.0.0/12 or 192.168.0.0/16. At most 1,024 addresses.',
   rangeScan: 'Scan this range',
   rangeBusy: 'Scanning',

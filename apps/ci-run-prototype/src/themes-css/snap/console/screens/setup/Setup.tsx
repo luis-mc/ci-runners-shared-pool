@@ -33,6 +33,9 @@ import { signInUrl, useSession } from '../../auth/session';
 import { withFirstRepository } from '../../shell/Shell';
 import { Ask } from '../common';
 import { AddMachineWizard } from '../machines/AddMachine';
+import { parkedAct, useMachineJoins, useParked } from '../machines/joinTracker';
+import { JoinTable } from '../machines/JoinSteps';
+import { JOIN_WORDS as JW } from '../machines/joinWords';
 import { ReadyDoor, needsEngine } from '../dependencies/ReadyDoor';
 import { TurnOnPoolWizard } from '../repositories/TurnOnPool';
 import { FirstRunConsents, ThisPcLine } from './FirstRunConsents';
@@ -702,6 +705,9 @@ function Checklist({
   const client = useClient();
   const navigate = useNavigate();
   const [params] = useSearchParams();
+  // LOOK423 (R3-2, D807): Turn on opens as soon as one machine is Ready (This PC counts from step 1); the others go on joining in the background.
+  const joins = useMachineJoins(client, state.has_app);
+  const oneReady = joins?.some((m) => m.state === 'ready') ?? false;
   const link = state.setup_link_redeemed || params.has('code');
   if (!state.has_app && !link)
     return (
@@ -745,7 +751,7 @@ function Checklist({
             <FirstMachineDone state={state} />
           ) : o.done && i !== current ? (
             <Message tone="done">{DONE_LINE[o.id]}</Message>
-          ) : i > current && current !== -1 ? (
+          ) : i > current && current !== -1 && !(o.id === 'repo' && oneReady && order[current]?.id === 'machine') ? (
             <Text tone="muted">
               This waits for {order[i - 1]?.title ?? 'the step before'}.
             </Text>
@@ -864,6 +870,9 @@ export function RestoreFromBackup() {
  */
 export function FirstMachineDone({ state }: { state?: SetupState }) {
   const client = useClient();
+  // LOOK423 (D807): a machine that is still joining when Turn on is done goes on in the background; its row stays here, with its button.
+  const joins = useMachineJoins(client, true);
+  const parked = useParked();
   const { result } = useLoad(() => unwrap(client.GET('/api/v1/machines')), [], [state]);
   const own =
     result.state === 'ready'
@@ -896,6 +905,21 @@ export function FirstMachineDone({ state }: { state?: SetupState }) {
           words={`No container engine answers on ${m.name}. Linux runners need one.`}
         />
       ))}
+      {joins && joins.some((m) => m.state !== 'ready') ? (
+        <JoinTable
+          rows={joins.map((m) => {
+            const bg = parked.get(m.name);
+            const need = bg?.need;
+            return {
+              id: m.id,
+              name: m.name,
+              state: m.state,
+              detail: bg?.detail ?? (m.state === 'ready' ? JW.rowReady(m.name) : JW.rowJoining(m.name)),
+              ...(need ? { need, onAct: () => void parkedAct(client, m.name, need) } : {}),
+            };
+          })}
+        />
+      ) : null}
       {/* LOOK420 (N1): more machines are added later, in Setup > Machines. */}
       <Text tone="muted">{FR.machinesLater}</Text>
     </Stack>

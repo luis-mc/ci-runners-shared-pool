@@ -62,9 +62,16 @@ for (const width of [1300, 393]) {
     ok(/Proxmox host: crsp runs in its containers or VMs, not on the host/.test(t), 'D801: the Proxmox host row says crsp runs in its guests');
     ok(await rowOf(p, '^pve').getByRole('button', { name: /^Pick/ }).count() === 0, 'D801: the Proxmox host has no Pick button');
     ok(/Proxmox container\. SSH is open/.test(t) && /Proxmox VM\. No remote sign-in/.test(t), 'D801: container and VM rows are named');
+    ok(/Proxmox container\. SSH is open\. In Proxmox: Options > Features, Nesting and keyctl\./.test(t) && /Proxmox VM\. No remote sign-in: open a link on that computer\. In Proxmox: Hardware > Processors, type host, then restart the VM\./.test(t), 'R3-3: each Proxmox guest row names its setting before Pick (was: learned by a failed Get ready)');
+    ok(/Set these in Proxmox first, in one visit/.test(t), 'R3-3: with two guests found, one line says to set them in one visit');
     ok(/Turn on Remote Login in System Settings > General > Sharing/.test(t), 'F7: the Mac with Remote Login off says how to turn it on');
     ok(await noOverflow(p), `find: no overflow at ${width}`);
     ok((await unnamed(p)).length === 0, 'N9: every button, field and link on Find has a name: ' + (await unnamed(p)).join(' ; '));
+    // R3-9: the folds are opened and the controls inside are named too (the range field, the "Add it another way" radios)
+    for (const fold of ['Scan another range']) { const f = p.getByText(fold).first(); if (await f.count()) await f.click().catch(() => undefined); }
+    await W(p, 400);
+    ok(await p.getByRole('textbox', { name: 'Range to scan' }).count() === 1 && await p.getByRole('radio', { name: /^Type an address/ }).count() === 1 && await p.getByRole('radio', { name: /^Not listed\?/ }).count() === 1, 'R3-9: the range field and the other-ways radios have names');
+    ok((await unnamed(p)).length === 0, 'R3-9: nothing nameless with the folds open: ' + (await unnamed(p)).join(' ; '));
     const wo = await wizardOrder(p);
     ok(wo.ok && wo.stepsShown && !wo.covered, `N14: step row shown and not covered, then content, then the action bar (${width}): ${JSON.stringify(wo)}`);
     // N7: Rescan after Remote Login was turned on flips the Mac to SSH.
@@ -87,6 +94,12 @@ for (const width of [1300, 393]) {
     ok(/What crsp does with admin rights/.test(t2), 'D780: what crsp does with admin rights is on the sign-in step');
     ok(/usually root/.test(t2), 'F4: the user help says a Proxmox container is usually root');
     ok(await p.getByRole('textbox', { name: /^User/ }).inputValue() === 'root', 'F4: the user is filled in with root');
+    {
+      const more = p.getByText(/Other ways/).first(); if (await more.count()) await more.click().catch(() => undefined);
+      await W(p, 300);
+      ok(await p.getByRole('radio', { name: /^Sign in over SSH/ }).count() === 1 && await p.getByRole('radio', { name: /^Installer file/ }).count() === 1 && await p.getByRole('button', { name: /^SSH port 22/ }).count() === 1, 'R3-9: the Other ways radios and the SSH port (a number field, "SSH port 22") are named');
+      ok((await unnamed(p)).length === 0, 'R3-9: nothing nameless on Sign in with Other ways open: ' + (await unnamed(p)).join(' ; '));
+    }
     ok(await noOverflow(p), `sign in: no overflow at ${width}`);
     await p.screenshot({ path: `look417-signin-${width}.png`, fullPage: true });
     await p.close();
@@ -138,6 +151,16 @@ for (const width of [1300, 393]) {
     t = await main(p);
     ok(/docker-lxc joined the pool and passed its check/.test(t), 'LXC: Done after Check again');
     ok(/Runs Linux jobs in fresh containers/.test(t) && !/measured/i.test(t), 'LXC: Done facts');
+    // R3-7: the share is the CI budget of Setup > Machines (one source), and the guest says it shares its host's cores
+    const shareDone = (t.match(/Share for CI (\d+ of \d+ CPUs, \d+ of \d+ GB)/) ?? [])[1];
+    ok(Boolean(shareDone) && !/Share for CI \d+ CPUs and/.test(t), 'R3-7: Done reads the share as the CI budget, "' + shareDone + '" (was: the whole machine, "4 CPUs and 8 GB")');
+    ok(/Intel N100, 4 cores, shared with win-vm on pve/.test(t), 'R3-7: the guest says its cores are shared on the Proxmox host: ' + (t.match(/Intel N100[^.]{0,60}/) ?? [''])[0]);
+    {
+      await p.getByRole('link', { name: /^Setup/ }).first().click().catch(() => undefined); await W(p, 800);
+      await p.getByRole('tab', { name: 'Machines', exact: true }).first().click().catch(() => undefined); await W(p, 1200);
+      const list = await main(p);
+      ok(Boolean(shareDone) && list.replace(/\s+/g, ' ').includes(shareDone), 'R3-7: Setup > Machines shows the same share for docker-lxc: ' + (list.match(/docker-lxc.{0,160}/) ?? [''])[0]);
+    }
     ok(await noOverflow(p), `lxc done: no overflow at ${width}`);
     await p.screenshot({ path: `look417-lxc-done-${width}.png`, fullPage: true });
     console.log(`CLICKS LXC (${width}): ${p.clicks}`);
@@ -193,6 +216,11 @@ for (const width of [1300, 393]) {
     const t = await main(p);
     ok(/Studio MacBook joined the pool and passed its check/.test(t), 'Mac: Done by itself after Connect');
     ok(/Runs macOS jobs in Tart VMs/.test(t) && /Apple M2/.test(t) && !/measured/i.test(t), 'Mac: Done facts');
+    {
+      // R3-7: the Mac runs 2 Tart VMs at a time: its slots on the overview read 2
+      const slots = await p.evaluate(async () => { const r = await (await fetch('/api/v1/machines')).json(); const m = r.items.find((x) => /Studio MacBook/.test(x.name)); return m?.settings?.job_slots; });
+      ok(slots === 2, 'R3-7: the Mac has 2 job slots, the same as "2 at a time" (was: 5): ' + slots);
+    }
     ok(await noOverflow(p), `mac done: no overflow at ${width}`);
     await p.screenshot({ path: `look417-mac-done-${width}.png`, fullPage: true });
     console.log(`CLICKS Mac (${width}): ${p.clicks}`);

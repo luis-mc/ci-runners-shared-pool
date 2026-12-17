@@ -28,22 +28,27 @@ const click = async (p, loc, n = 1100) => { await loc.click(); clicks++; await W
 // persona repositories, "Run a test job now" inside the last step, the end in the first run's own world.
 const PERSONA = ['linux-ci', 'web-vercel', 'desktop-installers', 'build-server', 'mobile-apps'];
 const waitFor = async (p, re, n = 30, step = 1500) => { for (let i = 0; i < n; i++) { await W(p, step); if (re.test(await main(p))) return true; } return false; };
-const addOne = async (p, name, mode) => {
-  // Pick the row, give the sign-in (password for a container, a link for a Mac), then go on until the machine is in the pool.
-  await click(p, p.getByRole('row', { name: new RegExp(name.replace(/[()]/g, '\\$&')) }).getByRole('button', { name: /^Pick/ }));
-  for (let k = 0; k < 8; k++) {
-    const t = await main(p);
-    if (/passed its check|Add another machine/.test(t) && !/Check again|Restart now/.test(t)) break;
-    const pw = p.getByLabel(/^Password of/);
-    if (await pw.count() && !(await pw.first().inputValue())) { await pw.first().fill('secret'); clicks++; }
-    let pressed = false;
-    for (const n of (mode === 'link' ? ['Make the link', 'Check again'] : ['Connect and install', 'Check again'])) {
-      const b = p.getByRole('button', { name: n, exact: true });
-      if (await b.count() && await b.first().isEnabled()) { await click(p, b.first(), 600); pressed = true; break; }
-    }
-    if (!pressed) await W(p, 1500);
-    await waitFor(p, /Check again|passed its check|Add another machine|Restart now/, 20, 1500);
+// LOOK423 (R3-1, D807): a machine's join goes on in the background. addBg picks the row and starts the join (a password for a container, a link for a
+// VM or a Mac) and returns at once; the machine is then a row of the "Machines in the pool" table.
+const rowOfM = (p, name) => p.getByRole('row', { name: new RegExp(name.replace(/[()]/g, '\\$&')) });
+const addBg = async (p, name, mode) => {
+  await click(p, rowOfM(p, name).getByRole('button', { name: /^Pick/ }));
+  if (mode === 'password') {
+    await p.getByLabel(/^Password of/).first().fill('secret'); clicks++;
+    await click(p, p.getByRole('button', { name: 'Connect and install', exact: true }), 700);
+  } else await click(p, p.getByRole('button', { name: 'Make the link', exact: true }), 700);
+};
+const stateOfRow = async (p, name) => { const r = rowOfM(p, name).first(); return (await r.count()) ? (await r.innerText()).replace(/\s+/g, ' ') : ''; };
+const rowButton = (p, name, label) => rowOfM(p, name).getByRole('button', { name: label, exact: true });
+// Presses the row buttons of the machines table (Check again, Restart now) until every row of the named machines is Ready.
+const settle = async (p, names, limit = 90) => {
+  for (let i = 0; i < limit; i++) {
+    const rows = await Promise.all(names.map((n) => stateOfRow(p, n)));
+    if (rows.every((r) => /Ready/.test(r))) return true;
+    for (const n of names) for (const l of ['Check again', 'Restart now', 'Try again']) { const b = rowButton(p, n, l); if (await b.count()) { await click(p, b.first(), 500); break; } }
+    await W(p, 1500);
   }
+  return false;
 };
 
 for (const width of [1300, 393]) {
@@ -81,29 +86,47 @@ for (const width of [1300, 393]) {
   ok(/Step 2 of 3/.test(t), 'F1/N11: the journey is at step 2 of 3, Add machines (was: Step 3 of 4)');
   ok(/That is all my computers/.test(t), 'F1: Add machines can be finished with this PC alone');
   await p.screenshot({ path: `look416-added-${width}.png`, fullPage: true });
-  // N1 (D804): two more machines, in first run; the step stays open after each
+  // R3-3: the Find list names each Proxmox guest's setting before Pick, and one line says to set them in one visit
   await waitFor(p, /docker-lxc/, 12, 1500);
-  await addOne(p, 'docker-lxc', 'password');
+  await waitFor(p, /Mac mini \(new\)/, 12, 1500);
   t = await main(p);
-  ok(/Add machines/.test(t) && /That is all my computers/.test(t) && /Step 2 of 3/.test(t), 'N1/D804: after the first added machine Add machines is still open (was: closed after the first machine)');
-  ok(/docker-lxc/.test(t), 'N1: the first added machine is named: docker-lxc');
-  const again = p.getByRole('button', { name: 'Add another machine' }).or(p.getByRole('link', { name: 'Add another machine' }));
-  ok(await again.count() >= 1, 'N1/D804: "Add another machine" is offered');
-  const macAdded = await again.count() >= 1;
-  if (macAdded) {
-    await click(p, again.first(), 1500);
-    await waitFor(p, /Mac mini \(new\)/, 12, 1500);
-    await addOne(p, 'Mac mini (new)', 'link');
-    t = await main(p);
-    ok(/That is all my computers/.test(t) && /Step 2 of 3/.test(t), 'N1/D804: after the second added machine Add machines is still open');
-  }
+  ok(/Set these in Proxmox first, in one visit/.test(t), 'R3-3: one line above the list: "Set these in Proxmox first, in one visit"');
+  ok(/docker-lxc[^|]{0,120}In Proxmox: Options > Features, Nesting and keyctl/.test(t) && /win-vm[^|]{0,160}In Proxmox: Hardware > Processors, type host, then restart the VM/.test(t), 'R3-3: docker-lxc names "Nesting and keyctl", win-vm names "type host, then restart the VM", before Pick');
+  // R3-2/D807: Turn on is open from the start: This PC is Ready
+  ok(/Machines in the pool/.test(t) && /Mini-PC \(this PC\)\s+\S?\s*Ready/.test(t), 'R3-1: the machines table shows This PC as Ready');
+  ok(await p.getByRole('button', { name: /^Select all/ }).count() === 1, 'R3-2/D807: Turn on repositories is open as soon as This PC is Ready (was: waited for "That is all my computers")');
+  // R3-1: three machines, one after the other, none waiting for the one before
+  const tj = Date.now();
+  await addBg(p, 'docker-lxc', 'password');
+  await waitFor(p, /docker-lxc\s+\S?\s*(Joining|Needs you)/, 6, 700);
+  t = await main(p);
+  ok(/docker-lxc\s+\S?\s*(Joining|Needs you)/.test(t), 'R3-1: docker-lxc is a row of the table, joining in the background: ' + (t.match(/docker-lxc\s+\S?\s*\w+( you)?/) ?? [''])[0]);
+  const again = p.getByRole('button', { name: 'Add another machine' });
+  ok(await again.count() >= 1, 'R3-1: "Add another machine" is there while docker-lxc joins (was: only on a Done)');
+  ok(!/min left/.test(t), 'R3-1: no "about N min left" while joining (was: "about 16 min left")');
+  await click(p, again.first(), 1500);
+  await waitFor(p, /win-vm/, 12, 1500);
+  await addBg(p, 'win-vm', 'link');
+  await waitFor(p, /win-vm\s+\S?\s*Joining/, 6, 700);
+  t = await main(p);
+  ok(/win-vm\s+\S?\s*Joining/.test(t) && /Open https?:\/\/\S+\/add\/\S+ on win-vm/.test(t), 'R3-1: win-vm is Joining with its link in its row');
+  ok(/Select all/.test(t) && /docker-lxc/.test(t), 'D807: Turn on is open while win-vm is still joining (This PC is Ready)');
+  await click(p, p.getByRole('button', { name: 'Add another machine' }).first(), 1500);
+  await waitFor(p, /Mac mini \(new\)/, 12, 1500);
+  await addBg(p, 'Mac mini (new)', 'link');
+  console.log('  three machines handed to the background in ' + Math.round((Date.now() - tj) / 1000) + ' s and ' + clicks + ' clicks');
   await p.screenshot({ path: `look416-two-added-${width}.png`, fullPage: true });
-  await click(p, p.getByRole('button', { name: 'That is all my computers', exact: true }), 1800);
-  await waitFor(p, /In the pool:/, 8, 800);
+  // each row has its own next action when it needs the person
+  await waitFor(p, /docker-lxc\s+\S?\s*Needs you/, 30, 1500);
   t = await main(p);
-  ok(/In the pool: This PC, [^,]+, and/.test(t) && /docker-lxc/.test(t) && (!macAdded || /Mac mini \(new\)/.test(t)), 'N1: the done line names every machine added: ' + (t.match(/In the pool:[^.]*\./) ?? [''])[0]);
-  ok(/Setup > Machines/.test(t) && !/Setup, Pool/.test(t), 'N1: the done line names Setup > Machines (was: "Setup, Pool")');
-  ok(/Step 3 of 3/.test(t) && /Turn on repositories/.test(t), 'F1/N11: the journey is at step 3 of 3, Turn on repositories (was: Step 4 of 4)');
+  ok(await rowButton(p, 'docker-lxc', 'Check again').count() === 1, 'R3-1: docker-lxc (Nesting and keyctl) has its own "Check again" in its row');
+  ok(/Nesting and keyctl/.test(t), 'R3-3: the row names the Proxmox setting');
+  ok(await settle(p, ['docker-lxc', 'win-vm', 'Mac mini (new)']), 'R3-1: every machine reaches Ready with only its row buttons pressed (Check again, Restart now)');
+  t = await main(p);
+  ok(!/Needs you/.test(t) && /Ready/.test(t), 'R3-1: no row needs you now');
+  ok(await p.getByRole('button', { name: 'That is all my computers', exact: true }).count() === 1, 'D807: "That is all my computers" is still there (it no longer gates Turn on)');
+  ok(await noOverflow(p), `first run, machines table: no overflow at ${width}`);
+  await p.screenshot({ path: `look416-machines-${width}.png`, fullPage: true });
   console.log('  first run so far: ' + clicks + ' clicks, ' + Math.round((Date.now() - t0) / 1000) + ' s of walking');
   ok(await noOverflow(p), `first run, last step: no overflow at ${width}`);
   // N4 (D806): the Turn on list holds the five persona repositories only
@@ -121,6 +144,7 @@ for (const width of [1300, 393]) {
   ok(/pull request/i.test(t), 'N2: the pull requests of Turn on are shown in the last step');
   ok(!/The pool is on for a repository\./.test(t), 'N2: no "a repository" for 5');
   ok(/Step 3 of 3/.test(t) && !/All 3 steps are done/.test(t), 'N2: the step is still open while its Done step is read');
+  ok(/In the pool: This PC, [^,]+, and/.test(t) && /docker-lxc/.test(t) && /win-vm/.test(t) && /Mac mini \(new\)/.test(t) && /Setup > Machines/.test(t), 'N1: after Turn on the Add machines step reads "In the pool: ..." with every machine added: ' + (t.match(/In the pool:[^.]*\./) ?? [''])[0]);
   ok(await p.getByRole('button', { name: 'Open the overview', exact: true }).count() === 1, 'N2: one "Open the overview" (not two)');
   await p.screenshot({ path: `look416-turnon-done-${width}.png`, fullPage: true });
   await click(p, p.getByRole('button', { name: 'Run a test job now' }), 1500);
@@ -130,14 +154,14 @@ for (const width of [1300, 393]) {
   await click(p, p.getByRole('button', { name: 'Open the overview', exact: true }), 2200);
   const home = await main(p);
   const api = await p.evaluate(async () => ({ machines: (await (await fetch('/api/v1/machines')).json()).items.map((m) => m.name), repos: (await (await fetch('/api/v1/github/repositories')).json()).items.map((r) => r.full_name), runs: (await (await fetch('/api/v1/runs')).json()).total }));
-  ok(api.machines.length === (macAdded ? 3 : 2) && api.machines.some((m) => /this PC/.test(m)) && api.machines.includes('docker-lxc') && (!macAdded || api.machines.includes('Mac mini (new)')), 'N4/D806: the run ends on the first run world, 3 machines (was: 5 or more of the demo pool): ' + api.machines.join(', '));
+  ok(api.machines.length === 4 && api.machines.some((m) => /this PC/.test(m)) && ['docker-lxc', 'win-vm', 'Mac mini (new)'].every((n) => api.machines.includes(n)), 'N4/D806: the run ends on the first run world, 4 machines: This PC and the 3 added (was: 3, then 5 or more of the demo pool): ' + api.machines.join(', '));
   ok(api.repos.length === 5 && api.repos.every((r) => PERSONA.some((x) => r === 'luis-mc/' + x)), 'N4/D806: 5 repositories, the persona\'s (was: 16): ' + api.repos.length);
-  ok(api.runs === 0, 'N4/D806: no run of the demo pool: ' + api.runs);
+  ok(api.runs <= 5, 'N4/D806: no run of the demo pool; only the test jobs of this first run count as runs (R3-5): ' + api.runs);
   ok(!/GameRoomPC|Raspberry|Windows build box|Linux server/.test(home), 'N4: the overview shows none of the demo pool\'s machines');
   ok(!/Set up the pool/.test(home), 'F1: the overview opens, not the checklist');
   ok(await noOverflow(p), `first run end: the overview has no overflow at ${width}`);
   await p.screenshot({ path: `look416-end-${width}.png`, fullPage: true });
-  console.log('  first run (This PC + 2 machines, 5 repositories, test job) to the overview: ' + clicks + ' clicks, ' + Math.round((Date.now() - t0) / 1000) + ' s of walking (no GitHub or machine trips counted)');
+  console.log('  first run (This PC + 3 machines added in the background, 5 repositories, test job) to the overview: ' + clicks + ' clicks, ' + Math.round((Date.now() - t0) / 1000) + ' s of walking (no GitHub or machine trips counted)');
   await p.close();
 }
 

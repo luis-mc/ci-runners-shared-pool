@@ -6,13 +6,15 @@ import type { OsName } from '../../snap/console/screens/machines/addApi';
 import { setBackends } from './backends';
 
 /** CPU, memory and system text of the demo machines the scan finds; any other name gets a plain default. */
-const HARDWARE: Record<string, { cpu: string; cores: number; gb: number; label: string }> = {
+const HARDWARE: Record<string, { cpu: string; cores: number; gb: number; label: string; shared?: string }> = {
   'old-laptop': { cpu: 'Intel Core i5-8250U', cores: 4, gb: 16, label: 'Ubuntu 22.04 LTS' },
   'OFFICE-PC': { cpu: 'Intel Core i7-12700', cores: 12, gb: 32, label: 'Windows 11 Pro' },
   // LOOK417 (F3): the controller's own PC, as the first-run persona has it (a Windows 11 mini-PC); and the guests and Macs the scan finds.
   'Mini-PC (this PC)': { cpu: 'Intel Core i7-12700T', cores: 12, gb: 32, label: 'Windows 11 Pro' },
-  'docker-lxc': { cpu: 'Intel N100', cores: 4, gb: 8, label: 'Ubuntu 24.04 LTS' },
-  'win-vm': { cpu: 'Intel N100', cores: 4, gb: 8, label: 'Windows 11 Pro' },
+  // LOOK423 (R3-7): the two guests run on one Proxmox host (pve, an N100 with 4 cores and 16 GB): memory is split 8 and 8, the 4 cores are shared, and the
+  // facts say so, so neither guest reads as the whole host.
+  'docker-lxc': { cpu: 'Intel N100', cores: 4, gb: 8, label: 'Ubuntu 24.04 LTS', shared: 'shared with win-vm on pve' },
+  'win-vm': { cpu: 'Intel N100', cores: 4, gb: 8, label: 'Windows 11 Pro', shared: 'shared with docker-lxc on pve' },
   'Studio MacBook': { cpu: 'Apple M2 Pro', cores: 10, gb: 16, label: 'macOS 15' },
   'Mac mini (new)': { cpu: 'Apple M4', cores: 10, gb: 16, label: 'macOS 15' },
   'BUILD-NUC': { cpu: 'Intel Core i5-1240P', cores: 12, gb: 16, label: 'Windows 11 Pro' },
@@ -51,10 +53,11 @@ export function addMachineDemo(name: string, os: OsName, arch: 'amd64' | 'arm64'
     osLabel: hw.label,
     arch,
     host: `${hw.label}, ${arch === 'arm64' ? 'arm64' : 'x64'}`,
-    hardware: `${hw.cpu}, ${hw.cores} cores`,
+    hardware: `${hw.cpu}, ${hw.cores} cores${hw.shared ? `, ${hw.shared}` : ''}`,
     cores: hw.cores,
     memoryGb: hw.gb,
-    slots: Math.max(1, Math.floor(hw.cores / 2)),
+    // A Mac runs at most 2 Tart VMs at a time (LOOK423, R3-7); the other systems run one job per 2 cores.
+    slots: os === 'macos' ? 2 : Math.max(1, Math.floor(hw.cores / 2)),
     memoryBudget: 85,
     cpuBudget: 60,
     backendText: os === 'linux' ? 'Docker containers' : 'Persistent runners',

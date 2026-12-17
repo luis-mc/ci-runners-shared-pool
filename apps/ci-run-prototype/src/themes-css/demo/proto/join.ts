@@ -26,6 +26,7 @@ import { newJoin } from './core';
 import { THIS_PC, addMachineDemo, addThisPcDemo, addedIdOf, setupAdded } from './added';
 import { MACHINES } from '../../../fleet';
 import { foundAt, hostPrintOf } from './scan';
+import { addedMachineStates, registerMachineStates, type AddedMachineState } from './machineState';
 
 const KEY = 'crsp-proto-check';
 const ASKED = new URL(window.location.href).searchParams.get('check');
@@ -376,6 +377,46 @@ function checkNow(r: CheckRec): MachineCheck {
   return { id: r.id, state, rows, job: CHECK_JOB, ...(problem ? { problem } : {}) };
 }
 
+// LOOK423 (R3-1, D807): what each added machine is in, by its fleet id. The state of a machine (joining, needs_you, ready) is computed from
+// these records on every read (machineState.ts), so it moves on while no page polls, and Turn on reads it to create runners on Ready machines.
+interface MachineRec {
+  name: string;
+  os: OsName;
+  /** How it joined: a link, an SSH sign-in, or the controller's own PC. */
+  via: 'link' | 'ssh' | 'this-pc';
+  setupId?: string;
+  checkId?: string;
+}
+const machineRecs = new Map<string, MachineRec>();
+const recOf = (name: string): MachineRec | undefined => machineRecs.get(addedIdOf(name));
+const noteMachine = (name: string, os: OsName, via: MachineRec['via']): void => {
+  const id = addedIdOf(name);
+  if (!machineRecs.has(id)) machineRecs.set(id, { name, os, via });
+};
+function stateOfRec(id: string, r: MachineRec): AddedMachineState {
+  const base = { id, name: r.name };
+  if (r.via === 'this-pc') return { ...base, state: thisPcState().in_pool ? 'ready' : 'joining' };
+  if (r.checkId) {
+    const c = checks.get(r.checkId);
+    const now = c ? checkNow(c) : undefined;
+    if (now?.state === 'passed') return { ...base, state: 'ready' };
+    if (now?.state === 'failed') return { ...base, state: 'needs_you', needs: 'check_again' };
+    return { ...base, state: 'joining' };
+  }
+  const su = r.setupId ? setups.get(r.setupId) : undefined;
+  if (su) {
+    const now = setupNow(su);
+    if (now.phase === 'failed') return { ...base, state: 'needs_you', needs: now.items.some((i) => i.failure?.setting) ? 'proxmox_setting' : 'try_again' };
+    if (now.phase === 'needs_restart' || now.phase === 'later' || now.phase === 'skipped') return { ...base, state: 'needs_you', needs: 'restart_now' };
+  }
+  return { ...base, state: 'joining' };
+}
+registerMachineStates(() => {
+  // The controller's own PC is in the fleet from the first run (or the press of Add this PC) and is no join of this tab's wizard.
+  if (MACHINES.some((m) => m.id === addedIdOf(THIS_PC.name))) noteMachine(THIS_PC.name, THIS_PC.os, 'this-pc');
+  return [...machineRecs.entries()].map(([id, r]) => stateOfRec(id, r));
+});
+
 // LOOK417 (F2, F3, D802): This PC is the controller's own PC, a Windows 11 mini-PC with its own name and size. It joins a few
 // seconds after the press (or at once when the first run joined it), and Done shows these facts, not another machine's.
 let thisPcAt = 0;
@@ -394,6 +435,16 @@ const thisPcState = () => {
 export function installJoin(mock: Mock): void {
   let n = 0;
   mock
+    // LOOK423 (R3-1, D807): the state of every machine of the pool for the first run's Add machines table: the machines this tab added
+    // (joining, needs_you or ready) and the rest of the fleet, which is ready. Not in the contract yet (the machines API gets a `state`).
+    .on('GET', '/api/v1/machine-joins', () => {
+      const added = addedMachineStates();
+      const fleet = (MACHINES as unknown as { id: string; name: string; os: OsName }[]).map((m) => {
+        const a = added.find((x) => x.id === m.id);
+        return { id: m.id, name: m.name, os: m.os, state: a?.state ?? 'ready', ...(a?.needs ? { needs: a.needs } : {}) };
+      });
+      return { items: fleet };
+    })
     .on('GET', '/api/v1/this-pc', () => thisPcState())
     .on('POST', '/api/v1/this-pc', () => {
       if (!MACHINES.some((m) => m.id === thisPcId)) {
@@ -422,6 +473,7 @@ export function installJoin(mock: Mock): void {
           return failure(401, 'sign_in_failed', 'The user or password was not accepted by the machine.');
         // LOOK391: the machine that joins is the one the scan found, with its own name, system and size.
         const f = foundAt(b.host ?? '');
+        if (f) noteMachine(f.name, f.os, 'ssh');
         return newJoin(15, f ? addMachineDemo(f.name, f.os, f.arch) : undefined);
       },
     )
@@ -440,7 +492,10 @@ export function installJoin(mock: Mock): void {
         progress: 'waiting',
       };
       links.set(link.id, { link, at: Date.now() });
-      if (c.body?.name) linkMachine.set(link.id, addMachineDemo(c.body.name, os));
+      if (c.body?.name) {
+        linkMachine.set(link.id, addMachineDemo(c.body.name, os));
+        noteMachine(c.body.name, os, 'link');
+      }
       return link;
     })
     .on('GET', '/api/v1/join-links/:id', (_c: unknown, p: Record<string, string>) => {
@@ -478,6 +533,9 @@ export function installJoin(mock: Mock): void {
         ...(c.body?.proxmox ? { proxmox: c.body.proxmox, proxFail: true } : {}),
       };
       setups.set(rec.id, rec);
+      noteMachine(rec.name, rec.os, 'link');
+      const mr = recOf(rec.name);
+      if (mr) mr.setupId = rec.id;
       if (defsOf(rec).length === 0) setupAdded(rec.name, rec.os, { containers: rec.containers, docker: false });
       return setupNow(rec);
     })
@@ -503,6 +561,8 @@ export function installJoin(mock: Mock): void {
     .on('POST', '/api/v1/machine-checks', (c: { body?: { name?: string } }) => {
       const rec: CheckRec = { id: `mc-${++n}`, name: c.body?.name ?? 'New machine', at: Date.now(), attempt: 1 };
       checks.set(rec.id, rec);
+      const mr = recOf(rec.name);
+      if (mr) mr.checkId = rec.id;
       return checkNow(rec);
     })
     .on('GET', '/api/v1/machine-checks/:id', (_c: unknown, p: Record<string, string>) => {

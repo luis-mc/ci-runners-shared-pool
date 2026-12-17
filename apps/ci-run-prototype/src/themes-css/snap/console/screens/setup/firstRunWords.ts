@@ -13,7 +13,7 @@ export const FIRST_RUN_WORDS = {
   pcUse: 'Use this PC for CI',
   pcJoining: 'Joining',
   machinesDone: 'That is all my computers',
-  machinesLead: 'Pick the other computers you want in the pool, one after the other. You can add more any time in Setup > Machines.',
+  machinesLead: 'Pick the other computers you want in the pool. Each one goes on joining while you add the next. You can add more any time in Setup > Machines.',
   machinesIn: (host: string, others: readonly string[]) =>
     others.length === 0
       ? `This PC, ${host}, is in the pool.`
