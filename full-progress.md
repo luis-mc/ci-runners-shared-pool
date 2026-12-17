@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 17 Dec 2026, 10:14 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 17 Dec 2026, 10:15 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**20**</sub> | <sub>**6**</sub> | <sub>**195**</sub> | <sub>**4**</sub> | <sub>**6**</sub> | <sub>**33**</sub> |
+| <sub>**20**</sub> | <sub>**7**</sub> | <sub>**195**</sub> | <sub>**4**</sub> | <sub>**6**</sub> | <sub>**33**</sub> |
 
 ![Needs you](https://img.shields.io/badge/20%20need%20you-cf222e?style=flat-square) `LOOK411` Repository page: setup steps as lines, no rollout, read-only job sizes; `LOOK413` Machine page: CI share slider, auto WSL cap, autosave, 3 tabs; `LOOK415` Motion setting (On default) + Terminal active tab padding; `LOOK416` Fresh-install start in the prototype (LOOK414 F1) + repair stale walks; `LOOK417` LOOK414 round 2 A: Add a machine (Proxmox, Mac hint, This PC, review facts); `LOOK418` LOOK414 round 2 C: repositories, Turn on, first job; `LOOK419` D781 leftovers on Runners tab + repair walks 389/390/391/408/410; `LOOK420` LOOK414 round 3 A: first run keeps Add machines open, own world, Done in step 4; `LOOK421` LOOK414 round 3 B: Add a machine fixes + shared Wizard at 393 px; `LOOK422` LOOK414 round 3 C: Turn on plan uses pool machines, lean Review, merge button; `LOOK423` First run R4: background joins, machine table, Turn on after one Ready; `LOOK424` Turn on R4: runners on Ready machines, test jobs as runs, KVM placement; `LOOK425` Polish A: win-vm Copy link, honest step 2, one wizard open, labels (R4.8); `LOOK426` Polish B: interim placement on a Ready machine (D808), machine list words (R4.8); `LOOK446` Prototype: First run as checklist + guide bar over real pages (#414); `LOOK447` Prototype: AWS tab shows off like GitHub-hosted when AWS is Off (#415); `LOOK448` Prototype: First job 'Open in Pool' opens that job, not the repo list (#417); `LOOK449` Prototype: runs made in first run open as 'No such run' (recording 07:41); `LOOK452` Setup steps: a done step is one line, no Show fold (#421, #422); `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
 
@@ -18,8 +18,8 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-175
-  R175 join :active, r175p0, 2026-12-17T09:45, 2026-12-17T10:15
-  R175 ci :r175p1, 2026-12-17T10:15, 2026-12-17T11:05
+  R175 join :done, r175p0, 2026-12-17T09:45, 2026-12-17T10:15
+  R175 ci :active, r175p1, 2026-12-17T10:15, 2026-12-17T11:05
   R175 merge :r175p2, 2026-12-17T11:05, 2026-12-17T11:10
   R175 install :r175p3, 2026-12-17T11:10, 2026-12-17T11:25
   R175 Live :milestone, r175m, 2026-12-17T11:25, 0m
@@ -36,8 +36,8 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Join</sub> | <sub>09:45</sub> | <sub>10:15</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>10:15</sub> | <sub>11:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>09:45</sub> | <sub>10:15</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>10:15</sub> | <sub>11:05</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>11:05</sub> | <sub>11:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Install</sub> | <sub>11:10</sub> | <sub>11:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
@@ -93,7 +93,7 @@ gantt
 
 </details>
 
-## Running outside a release (3)
+## Running outside a release (4)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -103,6 +103,7 @@ gantt
 | <sub>`LOOK453`</sub> | <sub>Runner type words: persistent/ephemeral everywhere, no 'kept'/'fresh' (#423)</sub> | <sub>17 Dec ~11:15</sub> | <sub>—</sub> |
 | <sub>`LOOK454`</sub> | <sub>Machine page and siblings: remove duplicated titles and lines (#424)</sub> | <sub>17 Dec ~11:15</sub> | <sub>—</sub> |
 | <sub>`LOOK455`</sub> | <sub>Issues is the last tab of every resource page (#423)</sub> | <sub>17 Dec ~11:15</sub> | <sub>—</sub> |
+| <sub>`LOOK456`</sub> | <sub>One tab order on every resource page: Overview, its list, Settings, About, ...</sub> | <sub>17 Dec ~11:45</sub> | <sub>—</sub> |
 
 </details>
 
@@ -390,7 +391,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1534)
+## All tasks by feature (1535)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -398,7 +399,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>659</sub> | <sub>848</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>31</sub> | <sub>63</sub> | <sub>350</sub> | <sub>454</sub> | <sub>79%</sub> |
+| <sub>look</sub> | <sub>32</sub> | <sub>63</sub> | <sub>350</sub> | <sub>455</sub> | <sub>79%</sub> |
 | <sub>operations</sub> | <sub>4</sub> | <sub>1</sub> | <sub>131</sub> | <sub>142</sub> | <sub>96%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
