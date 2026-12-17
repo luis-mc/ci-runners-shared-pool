@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 17 Dec 2026, 01:47 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 17 Dec 2026, 01:48 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -19,7 +19,7 @@ gantt
   axisFormat %H:%M
   section RELEASE-172
   R172 join :done, r172p0, 2026-12-17T01:25, 2026-12-17T01:46
-  R172 fix :r172p1, 2026-12-17T01:48, 2026-12-17T02:15
+  R172 fix :active, r172p1, 2026-12-17T01:48, 2026-12-17T02:15
   R172 ci :r172p2, 2026-12-17T02:15, 2026-12-17T02:50
   R172 merge :r172p3, 2026-12-17T02:50, 2026-12-17T02:55
   R172 install :r172p4, 2026-12-17T02:55, 2026-12-17T03:10
@@ -35,7 +35,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~03:10**</sub> | <sub>own run (not opened yet)</sub> | <sub>default ETA, other: 30 min</sub> |
 
-**RELEASE-172 CI as of 01:47 UTC** · CI 4 workflows: 1 failed, 3 passed
+**RELEASE-172 CI as of 01:48 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -47,7 +47,7 @@ gantt
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Join</sub> | <sub>01:25</sub> | <sub>01:46</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Fix</sub> | <sub>01:48</sub> | <sub>02:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>01:48</sub> | <sub>02:15</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>02:15</sub> | <sub>02:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>02:50</sub> | <sub>02:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Install</sub> | <sub>02:55</sub> | <sub>03:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
