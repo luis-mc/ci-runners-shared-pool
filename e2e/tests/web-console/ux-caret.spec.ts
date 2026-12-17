@@ -93,7 +93,8 @@ test('the block blinks under On, is steady under Off, and follows the system und
   await focus('follow');
   expect(await name()).toBe('none');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  expect(await name()).toBe('ds-caret-blink');
+  // The browser tells the page about the change a moment later.
+  await expect.poll(name).toBe('ds-caret-blink');
 });
 
 test('screenshots', async ({ page }) => {
