@@ -1402,6 +1402,33 @@ func (e ForecastBasis) Valid() bool {
 	}
 }
 
+// Defines values for FoundJoin.
+const (
+	FoundJoinCloudMachine  FoundJoin = "cloud_machine"
+	FoundJoinNone          FoundJoin = "none"
+	FoundJoinSsh           FoundJoin = "ssh"
+	FoundJoinThisPc        FoundJoin = "this-pc"
+	FoundJoinWindowsRemote FoundJoin = "windows-remote"
+)
+
+// Valid indicates whether the value is a known member of the FoundJoin enum.
+func (e FoundJoin) Valid() bool {
+	switch e {
+	case FoundJoinCloudMachine:
+		return true
+	case FoundJoinNone:
+		return true
+	case FoundJoinSsh:
+		return true
+	case FoundJoinThisPc:
+		return true
+	case FoundJoinWindowsRemote:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for FreeSlotsRequestSlotsKind.
 const (
 	FreeSlotsRequestSlotsKindCi    FreeSlotsRequestSlotsKind = "ci"
@@ -2494,6 +2521,54 @@ func (e JoinCodeState) Valid() bool {
 	}
 }
 
+// Defines values for JoinLinkProgress.
+const (
+	JoinLinkProgressConnected    JoinLinkProgress = "connected"
+	JoinLinkProgressReady        JoinLinkProgress = "ready"
+	JoinLinkProgressRunnersReady JoinLinkProgress = "runners_ready"
+	JoinLinkProgressWaiting      JoinLinkProgress = "waiting"
+)
+
+// Valid indicates whether the value is a known member of the JoinLinkProgress enum.
+func (e JoinLinkProgress) Valid() bool {
+	switch e {
+	case JoinLinkProgressConnected:
+		return true
+	case JoinLinkProgressReady:
+		return true
+	case JoinLinkProgressRunnersReady:
+		return true
+	case JoinLinkProgressWaiting:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for JoinLinkState.
+const (
+	JoinLinkStateInstalling JoinLinkState = "installing"
+	JoinLinkStateJoined     JoinLinkState = "joined"
+	JoinLinkStateOpened     JoinLinkState = "opened"
+	JoinLinkStateWaiting    JoinLinkState = "waiting"
+)
+
+// Valid indicates whether the value is a known member of the JoinLinkState enum.
+func (e JoinLinkState) Valid() bool {
+	switch e {
+	case JoinLinkStateInstalling:
+		return true
+	case JoinLinkStateJoined:
+		return true
+	case JoinLinkStateOpened:
+		return true
+	case JoinLinkStateWaiting:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for LayerNeedsMode.
 const (
 	LayerNeedsModeAutomatic LayerNeedsMode = "automatic"
@@ -2773,6 +2848,51 @@ func (e MachineChangeDecisionDecision) Valid() bool {
 	}
 }
 
+// Defines values for MachineCheckState.
+const (
+	MachineCheckStateFailed  MachineCheckState = "failed"
+	MachineCheckStatePassed  MachineCheckState = "passed"
+	MachineCheckStateRunning MachineCheckState = "running"
+)
+
+// Valid indicates whether the value is a known member of the MachineCheckState enum.
+func (e MachineCheckState) Valid() bool {
+	switch e {
+	case MachineCheckStateFailed:
+		return true
+	case MachineCheckStatePassed:
+		return true
+	case MachineCheckStateRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MachineCheckRowStatus.
+const (
+	MachineCheckRowStatusActive MachineCheckRowStatus = "active"
+	MachineCheckRowStatusDone   MachineCheckRowStatus = "done"
+	MachineCheckRowStatusFailed MachineCheckRowStatus = "failed"
+	MachineCheckRowStatusLater  MachineCheckRowStatus = "later"
+)
+
+// Valid indicates whether the value is a known member of the MachineCheckRowStatus enum.
+func (e MachineCheckRowStatus) Valid() bool {
+	switch e {
+	case MachineCheckRowStatusActive:
+		return true
+	case MachineCheckRowStatusDone:
+		return true
+	case MachineCheckRowStatusFailed:
+		return true
+	case MachineCheckRowStatusLater:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for MachineJobStatsWindow.
 const (
 	MachineJobStatsWindowN24h MachineJobStatsWindow = "24h"
@@ -2785,6 +2905,27 @@ func (e MachineJobStatsWindow) Valid() bool {
 	case MachineJobStatsWindowN24h:
 		return true
 	case MachineJobStatsWindowN7d:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MachineJoinState.
+const (
+	MachineJoinStateJoining  MachineJoinState = "joining"
+	MachineJoinStateNeedsYou MachineJoinState = "needs_you"
+	MachineJoinStateReady    MachineJoinState = "ready"
+)
+
+// Valid indicates whether the value is a known member of the MachineJoinState enum.
+func (e MachineJoinState) Valid() bool {
+	switch e {
+	case MachineJoinStateJoining:
+		return true
+	case MachineJoinStateNeedsYou:
+		return true
+	case MachineJoinStateReady:
 		return true
 	default:
 		return false
@@ -2806,6 +2947,57 @@ func (e MachineMode) Valid() bool {
 	case MachineModeAutomatic:
 		return true
 	case MachineModePaused:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MachineNeedAction.
+const (
+	MachineNeedActionCheckAgain MachineNeedAction = "check_again"
+	MachineNeedActionCopyLink   MachineNeedAction = "copy_link"
+	MachineNeedActionRestartNow MachineNeedAction = "restart_now"
+	MachineNeedActionTryAgain   MachineNeedAction = "try_again"
+)
+
+// Valid indicates whether the value is a known member of the MachineNeedAction enum.
+func (e MachineNeedAction) Valid() bool {
+	switch e {
+	case MachineNeedActionCheckAgain:
+		return true
+	case MachineNeedActionCopyLink:
+		return true
+	case MachineNeedActionRestartNow:
+		return true
+	case MachineNeedActionTryAgain:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MachineNeedKind.
+const (
+	MachineNeedKindCheckAgain     MachineNeedKind = "check_again"
+	MachineNeedKindOpenLink       MachineNeedKind = "open_link"
+	MachineNeedKindProxmoxSetting MachineNeedKind = "proxmox_setting"
+	MachineNeedKindRestartNow     MachineNeedKind = "restart_now"
+	MachineNeedKindTryAgain       MachineNeedKind = "try_again"
+)
+
+// Valid indicates whether the value is a known member of the MachineNeedKind enum.
+func (e MachineNeedKind) Valid() bool {
+	switch e {
+	case MachineNeedKindCheckAgain:
+		return true
+	case MachineNeedKindOpenLink:
+		return true
+	case MachineNeedKindProxmoxSetting:
+		return true
+	case MachineNeedKindRestartNow:
+		return true
+	case MachineNeedKindTryAgain:
 		return true
 	default:
 		return false
@@ -2902,6 +3094,114 @@ func (e MachineSettingsUpdatePause) Valid() bool {
 	}
 }
 
+// Defines values for MachineSetupPhase.
+const (
+	MachineSetupPhaseAsking       MachineSetupPhase = "asking"
+	MachineSetupPhaseFailed       MachineSetupPhase = "failed"
+	MachineSetupPhaseInstalling   MachineSetupPhase = "installing"
+	MachineSetupPhaseLater        MachineSetupPhase = "later"
+	MachineSetupPhaseNeedsRestart MachineSetupPhase = "needs_restart"
+	MachineSetupPhaseReady        MachineSetupPhase = "ready"
+	MachineSetupPhaseRestarting   MachineSetupPhase = "restarting"
+	MachineSetupPhaseSkipped      MachineSetupPhase = "skipped"
+)
+
+// Valid indicates whether the value is a known member of the MachineSetupPhase enum.
+func (e MachineSetupPhase) Valid() bool {
+	switch e {
+	case MachineSetupPhaseAsking:
+		return true
+	case MachineSetupPhaseFailed:
+		return true
+	case MachineSetupPhaseInstalling:
+		return true
+	case MachineSetupPhaseLater:
+		return true
+	case MachineSetupPhaseNeedsRestart:
+		return true
+	case MachineSetupPhaseReady:
+		return true
+	case MachineSetupPhaseRestarting:
+		return true
+	case MachineSetupPhaseSkipped:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MachineSetupAction.
+const (
+	MachineSetupActionInstall    MachineSetupAction = "install"
+	MachineSetupActionLater      MachineSetupAction = "later"
+	MachineSetupActionRestartNow MachineSetupAction = "restart_now"
+	MachineSetupActionRetry      MachineSetupAction = "retry"
+	MachineSetupActionSkip       MachineSetupAction = "skip"
+)
+
+// Valid indicates whether the value is a known member of the MachineSetupAction enum.
+func (e MachineSetupAction) Valid() bool {
+	switch e {
+	case MachineSetupActionInstall:
+		return true
+	case MachineSetupActionLater:
+		return true
+	case MachineSetupActionRestartNow:
+		return true
+	case MachineSetupActionRetry:
+		return true
+	case MachineSetupActionSkip:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MachineSetupCreateProxmox.
+const (
+	MachineSetupCreateProxmoxContainer MachineSetupCreateProxmox = "container"
+	MachineSetupCreateProxmoxVm        MachineSetupCreateProxmox = "vm"
+)
+
+// Valid indicates whether the value is a known member of the MachineSetupCreateProxmox enum.
+func (e MachineSetupCreateProxmox) Valid() bool {
+	switch e {
+	case MachineSetupCreateProxmoxContainer:
+		return true
+	case MachineSetupCreateProxmoxVm:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MachineSetupItemState.
+const (
+	MachineSetupItemStateFailed       MachineSetupItemState = "failed"
+	MachineSetupItemStateInstalling   MachineSetupItemState = "installing"
+	MachineSetupItemStateMissing      MachineSetupItemState = "missing"
+	MachineSetupItemStateNeedsRestart MachineSetupItemState = "needs_restart"
+	MachineSetupItemStateReady        MachineSetupItemState = "ready"
+)
+
+// Valid indicates whether the value is a known member of the MachineSetupItemState enum.
+func (e MachineSetupItemState) Valid() bool {
+	switch e {
+	case MachineSetupItemStateFailed:
+		return true
+	case MachineSetupItemStateInstalling:
+		return true
+	case MachineSetupItemStateMissing:
+		return true
+	case MachineSetupItemStateNeedsRestart:
+		return true
+	case MachineSetupItemStateReady:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for MachineState.
 const (
 	MachineStateActive   MachineState = "active"
@@ -2956,6 +3256,48 @@ func (e MachineTakingReason) Valid() bool {
 	case MachineTakingReasonStopped:
 		return true
 	case MachineTakingReasonTrayPaused:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for NetworkScanState.
+const (
+	NetworkScanStateDone     NetworkScanState = "done"
+	NetworkScanStateScanning NetworkScanState = "scanning"
+	NetworkScanStateStopped  NetworkScanState = "stopped"
+)
+
+// Valid indicates whether the value is a known member of the NetworkScanState enum.
+func (e NetworkScanState) Valid() bool {
+	switch e {
+	case NetworkScanStateDone:
+		return true
+	case NetworkScanStateScanning:
+		return true
+	case NetworkScanStateStopped:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for NetworkScanSourceKind.
+const (
+	NetworkScanSourceKindController NetworkScanSourceKind = "controller"
+	NetworkScanSourceKindMachine    NetworkScanSourceKind = "machine"
+	NetworkScanSourceKindNone       NetworkScanSourceKind = "none"
+)
+
+// Valid indicates whether the value is a known member of the NetworkScanSourceKind enum.
+func (e NetworkScanSourceKind) Valid() bool {
+	switch e {
+	case NetworkScanSourceKindController:
+		return true
+	case NetworkScanSourceKindMachine:
+		return true
+	case NetworkScanSourceKindNone:
 		return true
 	default:
 		return false
@@ -3529,6 +3871,42 @@ func (e PoolRenameStepState) Valid() bool {
 	}
 }
 
+// Defines values for PoolReviewItemKind.
+const (
+	PoolReviewItemKindCantTell    PoolReviewItemKind = "cant_tell"
+	PoolReviewItemKindHostedLabel PoolReviewItemKind = "hosted_label"
+	PoolReviewItemKindKeptReady   PoolReviewItemKind = "kept_ready"
+	PoolReviewItemKindLinux       PoolReviewItemKind = "linux"
+	PoolReviewItemKindNeedsKvm    PoolReviewItemKind = "needs_kvm"
+	PoolReviewItemKindNoMachine   PoolReviewItemKind = "no_machine"
+	PoolReviewItemKindPublicKept  PoolReviewItemKind = "public_kept"
+	PoolReviewItemKindTooLarge    PoolReviewItemKind = "too_large"
+)
+
+// Valid indicates whether the value is a known member of the PoolReviewItemKind enum.
+func (e PoolReviewItemKind) Valid() bool {
+	switch e {
+	case PoolReviewItemKindCantTell:
+		return true
+	case PoolReviewItemKindHostedLabel:
+		return true
+	case PoolReviewItemKindKeptReady:
+		return true
+	case PoolReviewItemKindLinux:
+		return true
+	case PoolReviewItemKindNeedsKvm:
+		return true
+	case PoolReviewItemKindNoMachine:
+		return true
+	case PoolReviewItemKindPublicKept:
+		return true
+	case PoolReviewItemKindTooLarge:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PoolSizeCheckBasis.
 const (
 	PoolSizeCheckBasisMeasured  PoolSizeCheckBasis = "measured"
@@ -3610,6 +3988,27 @@ func (e PreferencesUpdateCrt) Valid() bool {
 	case PreferencesUpdateCrtOff:
 		return true
 	case PreferencesUpdateCrtSubtle:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ProxmoxKind.
+const (
+	ProxmoxKindContainer ProxmoxKind = "container"
+	ProxmoxKindHost      ProxmoxKind = "host"
+	ProxmoxKindVm        ProxmoxKind = "vm"
+)
+
+// Valid indicates whether the value is a known member of the ProxmoxKind enum.
+func (e ProxmoxKind) Valid() bool {
+	switch e {
+	case ProxmoxKindContainer:
+		return true
+	case ProxmoxKindHost:
+		return true
+	case ProxmoxKindVm:
 		return true
 	default:
 		return false
@@ -5887,6 +6286,30 @@ func (e SetupStateStepsFirstRepository) Valid() bool {
 	}
 }
 
+// Defines values for SetupStepState.
+const (
+	SetupStepStateDone    SetupStepState = "done"
+	SetupStepStateFailed  SetupStepState = "failed"
+	SetupStepStateRunning SetupStepState = "running"
+	SetupStepStateWaiting SetupStepState = "waiting"
+)
+
+// Valid indicates whether the value is a known member of the SetupStepState enum.
+func (e SetupStepState) Valid() bool {
+	switch e {
+	case SetupStepStateDone:
+		return true
+	case SetupStepStateFailed:
+		return true
+	case SetupStepStateRunning:
+		return true
+	case SetupStepStateWaiting:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for Severity.
 const (
 	SeverityFail Severity = "fail"
@@ -6070,6 +6493,27 @@ func (e StepItemState) Valid() bool {
 	}
 }
 
+// Defines values for SwitchPrState.
+const (
+	SwitchPrStateMerged SwitchPrState = "merged"
+	SwitchPrStateNone   SwitchPrState = "none"
+	SwitchPrStateOpen   SwitchPrState = "open"
+)
+
+// Valid indicates whether the value is a known member of the SwitchPrState enum.
+func (e SwitchPrState) Valid() bool {
+	switch e {
+	case SwitchPrStateMerged:
+		return true
+	case SwitchPrStateNone:
+		return true
+	case SwitchPrStateOpen:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for TestInsightKind.
 const (
 	E2e         TestInsightKind = "e2e"
@@ -6085,6 +6529,30 @@ func (e TestInsightKind) Valid() bool {
 	case Integration:
 		return true
 	case Unit:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TestJobState.
+const (
+	TestJobStateFailed  TestJobState = "failed"
+	TestJobStatePassed  TestJobState = "passed"
+	TestJobStateQueued  TestJobState = "queued"
+	TestJobStateRunning TestJobState = "running"
+)
+
+// Valid indicates whether the value is a known member of the TestJobState enum.
+func (e TestJobState) Valid() bool {
+	switch e {
+	case TestJobStateFailed:
+		return true
+	case TestJobStatePassed:
+		return true
+	case TestJobStateQueued:
+		return true
+	case TestJobStateRunning:
 		return true
 	default:
 		return false
@@ -9175,6 +9643,41 @@ type ForecastPoint struct {
 	Note *string `json:"note,omitempty"`
 }
 
+// FoundJoin How crsp can reach a found machine to join it. cloud_machine is the AWS row (the prototype's cloud; renamed so no generated Go name of another enum changes).
+type FoundJoin string
+
+// FoundMachine defines model for FoundMachine.
+type FoundMachine struct {
+	Address string `json:"address"`
+	Arch    Arch   `json:"arch"`
+	Id      string `json:"id"`
+
+	// Join How crsp can reach a found machine to join it. cloud_machine is the AWS row (the prototype's cloud; renamed so no generated Go name of another enum changes).
+	Join FoundJoin `json:"join"`
+
+	// MachineId Set when the found machine is a machine of the pool already.
+	MachineId *string `json:"machine_id,omitempty"`
+	Name      string  `json:"name"`
+	Os        OS      `json:"os"`
+
+	// Proxmox D801. A Proxmox host (port 8006), container or VM (MAC prefix BC:24:11 or systemd-detect-virt).
+	Proxmox *ProxmoxKind `json:"proxmox,omitempty"`
+
+	// ProxmoxSetting D801, D810. The one Proxmox setting this guest needs, in words (Nesting and keyctl; processor type host). Absent when it needs none or it is no guest.
+	ProxmoxSetting *string `json:"proxmox_setting,omitempty"`
+
+	// RemoteLogin A Mac's Remote Login (SSH, port 22) is on.
+	RemoteLogin *bool `json:"remote_login,omitempty"`
+
+	// SshPrint The SSH host key fingerprint the scan saw; the join compares it (D697).
+	SshPrint *string `json:"ssh_print,omitempty"`
+}
+
+// FoundMachineList defines model for FoundMachineList.
+type FoundMachineList struct {
+	Items []FoundMachine `json:"items"`
+}
+
 // FreeSlotsRequest defines model for FreeSlotsRequest.
 type FreeSlotsRequest struct {
 	Confirm *bool `json:"confirm,omitempty"`
@@ -10726,6 +11229,88 @@ type JoinCodeCreated struct {
 	JoinCode JoinCode        `json:"join_code"`
 }
 
+// JoinController defines model for JoinController.
+type JoinController struct {
+	Address     string `json:"address"`
+	Fingerprint string `json:"fingerprint"`
+	Name        string `json:"name"`
+}
+
+// JoinLink defines model for JoinLink.
+type JoinLink struct {
+	// Code The short code in the link, for example 7KQ-2MD.
+	Code        string    `json:"code"`
+	ExpiresAt   time.Time `json:"expires_at"`
+	Fingerprint string    `json:"fingerprint"`
+	Id          string    `json:"id"`
+
+	// MachineId The machine, once joined.
+	MachineId *string `json:"machine_id,omitempty"`
+	Name      string  `json:"name"`
+	Os        OS      `json:"os"`
+
+	// Progress How far the join got, as JoinCode.progress.
+	Progress JoinLinkProgress `json:"progress"`
+	State    JoinLinkState    `json:"state"`
+	Url      string           `json:"url"`
+}
+
+// JoinLinkProgress How far the join got, as JoinCode.progress.
+type JoinLinkProgress string
+
+// JoinLinkState defines model for JoinLink.State.
+type JoinLinkState string
+
+// JoinLinkCreate defines model for JoinLinkCreate.
+type JoinLinkCreate struct {
+	Name string `json:"name"`
+	Os   OS     `json:"os"`
+}
+
+// JoinPage defines model for JoinPage.
+type JoinPage struct {
+	Controller  string              `json:"controller"`
+	Expired     bool                `json:"expired"`
+	Fingerprint string              `json:"fingerprint"`
+	Installers  []JoinPageInstaller `json:"installers"`
+	Name        string              `json:"name"`
+}
+
+// JoinPageInstaller defines model for JoinPageInstaller.
+type JoinPageInstaller struct {
+	Arch   Arch   `json:"arch"`
+	File   string `json:"file"`
+	Os     OS     `json:"os"`
+	Size   string `json:"size"`
+	System string `json:"system"`
+}
+
+// JoinPlan defines model for JoinPlan.
+type JoinPlan struct {
+	// Actions What crsp does on the machine with admin rights, one line each.
+	Actions    []string       `json:"actions"`
+	Controller JoinController `json:"controller"`
+	Installer  struct {
+		Arch    string `json:"arch"`
+		File    string `json:"file"`
+		System  string `json:"system"`
+		Version string `json:"version"`
+	} `json:"installer"`
+	RunnerTypes []string `json:"runner_types"`
+}
+
+// KeptRunnerSettings defines model for KeptRunnerSettings.
+type KeptRunnerSettings struct {
+	RecycleDays int `json:"recycle_days"`
+	RecycleJobs int `json:"recycle_jobs"`
+}
+
+// KeptRunnerSettingsUpdate defines model for KeptRunnerSettingsUpdate.
+type KeptRunnerSettingsUpdate struct {
+	RecycleDays *int `json:"recycle_days,omitempty"`
+	RecycleJobs *int `json:"recycle_jobs,omitempty"`
+}
+
 // LabelSetDemand defines model for LabelSetDemand.
 type LabelSetDemand struct {
 	CvArrivals         *float32       `json:"cv_arrivals,omitempty"`
@@ -10832,6 +11417,11 @@ type LifecycleStatusPolicy string
 
 // LifecycleStatusState defines model for LifecycleStatus.State.
 type LifecycleStatusState string
+
+// LinuxContainersUpdate defines model for LinuxContainersUpdate.
+type LinuxContainersUpdate struct {
+	On bool `json:"on"`
+}
 
 // ListenAddress defines model for ListenAddress.
 type ListenAddress struct {
@@ -10987,14 +11577,23 @@ type Machine struct {
 	Id       string  `json:"id"`
 
 	// IsController The controller's own machine (machines R5.1); it has no special path.
-	IsController bool       `json:"is_controller"`
-	JoinedAt     *time.Time `json:"joined_at,omitempty"`
-	LastSeenAt   time.Time  `json:"last_seen_at"`
+	IsController bool `json:"is_controller"`
+
+	// JoinState LOOK438 (D807). Where the machine's join is, for the first run's machines table and Turn on. It replaces the prototype's GET /api/v1/machine-joins. Named join_state because state is the machine's lifecycle (MachineState). A machine that joined before this field existed reads ready.
+	JoinState *MachineJoinState `json:"join_state,omitempty"`
+	JoinedAt  *time.Time        `json:"joined_at,omitempty"`
+
+	// Kvm LOOK438 (port T6, R3-6). The machine has KVM (/dev/kvm), so it takes jobs that need it (the Android emulator).
+	Kvm        *bool     `json:"kvm,omitempty"`
+	LastSeenAt time.Time `json:"last_seen_at"`
 
 	// Limits Port P8. Per-machine limits the setup page shows.
 	Limits *MachineLimits `json:"limits,omitempty"`
 	Load   *Load          `json:"load,omitempty"`
 	Name   string         `json:"name"`
+
+	// Needs LOOK438 (D807). What a needs_you machine waits for, each with its button. Empty otherwise.
+	Needs  *[]MachineNeed `json:"needs,omitempty"`
 	Online bool           `json:"online"`
 	Os     OS             `json:"os"`
 
@@ -11089,6 +11688,40 @@ type MachineChangeDecision struct {
 // MachineChangeDecisionDecision defines model for MachineChangeDecision.Decision.
 type MachineChangeDecisionDecision string
 
+// MachineCheck defines model for MachineCheck.
+type MachineCheck struct {
+	Id  string `json:"id"`
+	Job struct {
+		Repo     string `json:"repo"`
+		To       string `json:"to"`
+		Workflow string `json:"workflow"`
+	} `json:"job"`
+	MachineId *string           `json:"machine_id,omitempty"`
+	Problem   *string           `json:"problem,omitempty"`
+	Rows      []MachineCheckRow `json:"rows"`
+	State     MachineCheckState `json:"state"`
+}
+
+// MachineCheckState defines model for MachineCheck.State.
+type MachineCheckState string
+
+// MachineCheckCreate defines model for MachineCheckCreate.
+type MachineCheckCreate struct {
+	MachineId *string `json:"machine_id,omitempty"`
+	Name      string  `json:"name"`
+	Os        OS      `json:"os"`
+}
+
+// MachineCheckRow defines model for MachineCheckRow.
+type MachineCheckRow struct {
+	Detail *string               `json:"detail,omitempty"`
+	Name   string                `json:"name"`
+	Status MachineCheckRowStatus `json:"status"`
+}
+
+// MachineCheckRowStatus defines model for MachineCheckRow.Status.
+type MachineCheckRowStatus string
+
 // MachineFacts machines R5.10.
 type MachineFacts struct {
 	AgentVersion   *string    `json:"agent_version,omitempty"`
@@ -11148,6 +11781,9 @@ type MachineJobStats struct {
 // MachineJobStatsWindow defines model for MachineJobStats.Window.
 type MachineJobStatsWindow string
 
+// MachineJoinState LOOK438 (D807). Where a machine's join is: joining (the agent joins, Get ready installs or the check runs; nothing is asked of the person), needs_you (something waits for the person, see needs) or ready (the check passed: the machine runs jobs and Turn on may make its runners). It moves on with no page open.
+type MachineJoinState string
+
 // MachineLimits Port P8. Per-machine limits the setup page shows.
 type MachineLimits struct {
 	// CpuCapInUse The CPU cap, percent, while someone uses the computer.
@@ -11161,6 +11797,12 @@ type MachineLimits struct {
 
 	// WaitForHookSeconds How long crsp waits for the job-started hook before it treats the slot as free.
 	WaitForHookSeconds *int `json:"wait_for_hook_seconds,omitempty"`
+}
+
+// MachineLinuxContainers defines model for MachineLinuxContainers.
+type MachineLinuxContainers struct {
+	MachineId string `json:"machine_id"`
+	On        bool   `json:"on"`
 }
 
 // MachineList defines model for MachineList.
@@ -11177,6 +11819,33 @@ type MachineLoadAtStart struct {
 
 // MachineMode Automatic (default) takes jobs and pauses on battery and on a pause from the tray; Always ignores the battery; Paused takes no new job and finishes the running ones (machines R5.61).
 type MachineMode string
+
+// MachineNeed LOOK438 (D807). One thing a machine waits for, with the button that does it.
+type MachineNeed struct {
+	// Action LOOK438. The row's Next step button. check_again posts machine-checks/{check_id}/retry, or machine-setups/{setup_id}/retry for a Proxmox setting; restart_now posts machine-setups/{setup_id}/restart_now; try_again posts machine-setups/{setup_id}/retry; copy_link copies the join link's url.
+	Action MachineNeedAction `json:"action"`
+
+	// CheckId The check the action works on, when it is one.
+	CheckId *string `json:"check_id,omitempty"`
+
+	// JoinLinkId The join link of a copy_link action.
+	JoinLinkId *string `json:"join_link_id,omitempty"`
+
+	// Kind LOOK438 (D807, D801). What a needs_you machine waits for: check_again (a check failed), proxmox_setting (a Proxmox guest setting, named in text), restart_now (Get ready needs a restart), try_again (a setup step failed), open_link (the join link is made and waits to be opened on the machine).
+	Kind MachineNeedKind `json:"kind"`
+
+	// SetupId The Get ready the action works on, when it is one.
+	SetupId *string `json:"setup_id,omitempty"`
+
+	// Text What is happening, in plain words, for the What is happening column.
+	Text string `json:"text"`
+}
+
+// MachineNeedAction LOOK438. The row's Next step button. check_again posts machine-checks/{check_id}/retry, or machine-setups/{setup_id}/retry for a Proxmox setting; restart_now posts machine-setups/{setup_id}/restart_now; try_again posts machine-setups/{setup_id}/retry; copy_link copies the join link's url.
+type MachineNeedAction string
+
+// MachineNeedKind LOOK438 (D807, D801). What a needs_you machine waits for: check_again (a check failed), proxmox_setting (a Proxmox guest setting, named in text), restart_now (Get ready needs a restart), try_again (a setup step failed), open_link (the join link is made and waits to be opened on the machine).
+type MachineNeedKind string
 
 // MachinePolicy What the agent last reported about the power source and the CPU cap (machines R5.62 to R5.64).
 type MachinePolicy struct {
@@ -11227,6 +11896,12 @@ type MachineRecoveryReason string
 
 // MachineRecoveryState defines model for MachineRecovery.State.
 type MachineRecoveryState string
+
+// MachineRef defines model for MachineRef.
+type MachineRef struct {
+	Id   string `json:"id"`
+	Name string `json:"name"`
+}
 
 // MachineSettings machines R5.22, scheduling R5.1.
 type MachineSettings struct {
@@ -11347,6 +12022,80 @@ type MachineSettingsUpdateGateOnTimeout string
 // MachineSettingsUpdatePause A pause from the tray or the console. one_hour pauses for an hour from now, until_resumed holds until none is sent, none ends a pause (machines R5.61).
 type MachineSettingsUpdatePause string
 
+// MachineSetup defines model for MachineSetup.
+type MachineSetup struct {
+	Bytes *struct {
+		Done  int64 `json:"done"`
+		Total int64 `json:"total"`
+	} `json:"bytes,omitempty"`
+	ElapsedS    *int               `json:"elapsed_s,omitempty"`
+	Id          string             `json:"id"`
+	Items       []MachineSetupItem `json:"items"`
+	MachineId   *string            `json:"machine_id,omitempty"`
+	MachineName string             `json:"machine_name"`
+
+	// Output The last lines of the install output, oldest first.
+	Output *[]string         `json:"output,omitempty"`
+	Phase  MachineSetupPhase `json:"phase"`
+
+	// SignedIn Someone signed in on the machine; a restart would close their work.
+	SignedIn *string `json:"signed_in,omitempty"`
+}
+
+// MachineSetupPhase defines model for MachineSetup.Phase.
+type MachineSetupPhase string
+
+// MachineSetupAction restart_now is the prototype's restart (R4.6); retry is Check again or Try again.
+type MachineSetupAction string
+
+// MachineSetupCreate defines model for MachineSetupCreate.
+type MachineSetupCreate struct {
+	Containers    *bool                      `json:"containers,omitempty"`
+	InstallDocker *bool                      `json:"install_docker,omitempty"`
+	MachineId     *string                    `json:"machine_id,omitempty"`
+	Name          string                     `json:"name"`
+	Os            OS                         `json:"os"`
+	Proxmox       *MachineSetupCreateProxmox `json:"proxmox,omitempty"`
+}
+
+// MachineSetupCreateProxmox defines model for MachineSetupCreate.Proxmox.
+type MachineSetupCreateProxmox string
+
+// MachineSetupFailure defines model for MachineSetupFailure.
+type MachineSetupFailure struct {
+	Reason string `json:"reason"`
+
+	// Setting A setting to change outside crsp (Proxmox, D801); the button says Check again.
+	Setting *bool  `json:"setting,omitempty"`
+	Step    string `json:"step"`
+}
+
+// MachineSetupItem defines model for MachineSetupItem.
+type MachineSetupItem struct {
+	Failure *MachineSetupFailure `json:"failure,omitempty"`
+
+	// From What is installed and from where.
+	From *string `json:"from,omitempty"`
+	Id   string  `json:"id"`
+	Name string  `json:"name"`
+
+	// State needs_restart is the prototype's restart (the item waits for a restart).
+	State   MachineSetupItemState `json:"state"`
+	Steps   *[]MachineSetupStep   `json:"steps,omitempty"`
+	Version *string               `json:"version,omitempty"`
+}
+
+// MachineSetupItemState needs_restart is the prototype's restart (the item waits for a restart).
+type MachineSetupItemState string
+
+// MachineSetupStep defines model for MachineSetupStep.
+type MachineSetupStep struct {
+	Detail  *string        `json:"detail,omitempty"`
+	Name    string         `json:"name"`
+	Seconds *int           `json:"seconds,omitempty"`
+	State   SetupStepState `json:"state"`
+}
+
 // MachineState active and drained are set by the user; draining while a drain waits.
 type MachineState string
 
@@ -11432,6 +12181,64 @@ type MetricsSettingsSet struct {
 type MetricsToken struct {
 	// Key The bearer key, shown this once. The console cannot read it again.
 	Key string `json:"key"`
+}
+
+// NetworkProbe defines model for NetworkProbe.
+type NetworkProbe struct {
+	// Address One private IPv4 address.
+	Address string `json:"address"`
+}
+
+// NetworkScan defines model for NetworkScan.
+type NetworkScan struct {
+	Found []FoundMachine `json:"found"`
+	Id    string         `json:"id"`
+
+	// Network The range scanned, such as 192.168.1.0/24.
+	Network string `json:"network"`
+	Scanned int    `json:"scanned"`
+
+	// Skipped D704. Printers, phones and TVs, counted and folded.
+	Skipped int `json:"skipped"`
+
+	// Source D703. Who scans. machine names the pool machine that scans for a controller that cannot see the network; none when no one can.
+	Source NetworkScanSource `json:"source"`
+	State  NetworkScanState  `json:"state"`
+	Total  int               `json:"total"`
+}
+
+// NetworkScanState defines model for NetworkScan.State.
+type NetworkScanState string
+
+// NetworkScanSetting defines model for NetworkScanSetting.
+type NetworkScanSetting struct {
+	Enabled bool `json:"enabled"`
+
+	// FirewallBlocked The controller's firewall blocked the last scan.
+	FirewallBlocked *bool `json:"firewall_blocked,omitempty"`
+}
+
+// NetworkScanSettingUpdate defines model for NetworkScanSettingUpdate.
+type NetworkScanSettingUpdate struct {
+	Enabled bool `json:"enabled"`
+}
+
+// NetworkScanSource D703. Who scans. machine names the pool machine that scans for a controller that cannot see the network; none when no one can.
+type NetworkScanSource struct {
+	Kind NetworkScanSourceKind `json:"kind"`
+	Name *string               `json:"name,omitempty"`
+}
+
+// NetworkScanSourceKind defines model for NetworkScanSource.Kind.
+type NetworkScanSourceKind string
+
+// NetworkScanStart defines model for NetworkScanStart.
+type NetworkScanStart struct {
+	// Range A private range such as 192.168.2.0/24, at most 1,024 addresses. Absent scans the controller's own network.
+	Range *string `json:"range,omitempty"`
+
+	// Rescan Look again at the machines found before (a Mac whose Remote Login was turned on).
+	Rescan *bool `json:"rescan,omitempty"`
 }
 
 // Notice defines model for Notice.
@@ -11882,6 +12689,96 @@ type PoolRenameStepKind string
 // PoolRenameStepState defines model for PoolRenameStep.State.
 type PoolRenameStepState string
 
+// PoolReview defines model for PoolReview.
+type PoolReview struct {
+	Choices PoolReviewChoices `json:"choices"`
+
+	// Facts Plain facts the jobs need (Xcode, Android SDK, KVM, signing from secrets).
+	Facts    *[]string        `json:"facts,omitempty"`
+	FullName string           `json:"full_name"`
+	Items    []PoolReviewItem `json:"items"`
+
+	// KeptInGithub D799. The names of the GitHub secrets the workflows read; they stay in GitHub and no value ever reaches crsp. The prototype's secrets, renamed so no response field is named like a secret.
+	KeptInGithub *[]string `json:"kept_in_github,omitempty"`
+
+	// PullRequest D779. The pull request Turn on opens. Absent when no runs-on line changes.
+	PullRequest *struct {
+		Lines int `json:"lines"`
+	} `json:"pull_request,omitempty"`
+	RepositoryId int64 `json:"repository_id"`
+
+	// Spare LOOK438 (R3-8, D808). The spare line of Done. The ready machines with no job now, and what they do.
+	Spare *PoolReviewSpare `json:"spare,omitempty"`
+
+	// Visibility public, private or internal, as Repository.visibility. A plain string so the generated Go names of RepositoryVisibility stay.
+	Visibility string `json:"visibility"`
+}
+
+// PoolReviewChoices defines model for PoolReviewChoices.
+type PoolReviewChoices struct {
+	Hosted  *map[string]bool   `json:"hosted,omitempty"`
+	Machine *map[string]string `json:"machine,omitempty"`
+	Ticked  *map[string]bool   `json:"ticked,omitempty"`
+}
+
+// PoolReviewItem LOOK438. One line of the Review of Turn on; the fields each kind sets are named.
+type PoolReviewItem struct {
+	Id             string      `json:"id"`
+	InterimMachine *MachineRef `json:"interim_machine,omitempty"`
+	Jobs           int         `json:"jobs"`
+
+	// Kind linux (fresh containers), kept_ready (a persistent runner crsp sets up, D781), needs_kvm (no machine has KVM), no_machine, public_kept, too_large (no budget holds the size), hosted_label (a GitHub-hosted label), cant_tell.
+	Kind PoolReviewItemKind `json:"kind"`
+
+	// Kvm The jobs ask for KVM (the Android emulator); placed only on a machine that has it.
+	Kvm *bool `json:"kvm,omitempty"`
+
+	// Label hosted_label.
+	Label *string `json:"label,omitempty"`
+
+	// Largest too_large. The largest budget in the pool.
+	Largest *struct {
+		Cpus    float32 `json:"cpus"`
+		Gb      float32 `json:"gb"`
+		Machine string  `json:"machine"`
+	} `json:"largest,omitempty"`
+	Machine *MachineRef `json:"machine,omitempty"`
+
+	// NeedsKvm needs_kvm. No machine of the pool has KVM; machine names the one to turn it on for.
+	NeedsKvm *bool `json:"needs_kvm,omitempty"`
+
+	// New kept_ready. crsp sets the runner up at Turn on.
+	New *bool `json:"new,omitempty"`
+	Os  *OS   `json:"os,omitempty"`
+
+	// Ready D807. False when the line's machine is not ready yet: its jobs start (or its runner is made) when it is. Absent or true: ready.
+	Ready *bool `json:"ready,omitempty"`
+
+	// Size too_large. The size no budget holds.
+	Size *string `json:"size,omitempty"`
+
+	// Sizes linux. The jobs by size.
+	Sizes *[]struct {
+		Jobs int    `json:"jobs"`
+		Size string `json:"size"`
+	} `json:"sizes,omitempty"`
+
+	// UpTo linux. Jobs at once.
+	UpTo *int `json:"up_to,omitempty"`
+
+	// What cant_tell.
+	What *string `json:"what,omitempty"`
+}
+
+// PoolReviewItemKind linux (fresh containers), kept_ready (a persistent runner crsp sets up, D781), needs_kvm (no machine has KVM), no_machine, public_kept, too_large (no budget holds the size), hosted_label (a GitHub-hosted label), cant_tell.
+type PoolReviewItemKind string
+
+// PoolReviewSpare LOOK438 (R3-8, D808). The spare line of Done. The ready machines with no job now, and what they do.
+type PoolReviewSpare struct {
+	Machines []MachineRef `json:"machines"`
+	Text     *string      `json:"text,omitempty"`
+}
+
 // PoolSettings defines model for PoolSettings.
 type PoolSettings struct {
 	BudgetCpuPct    int `json:"budget_cpu_pct"`
@@ -12036,6 +12933,9 @@ type PreferencesUpdate struct {
 
 // PreferencesUpdateCrt defines model for PreferencesUpdate.Crt.
 type PreferencesUpdateCrt string
+
+// ProxmoxKind D801. A Proxmox host (port 8006), container or VM (MAC prefix BC:24:11 or systemd-detect-virt).
+type ProxmoxKind string
 
 // PublicRepositories defines model for PublicRepositories.
 type PublicRepositories struct {
@@ -12886,6 +13786,11 @@ type RepositoryActivityList struct {
 	Total       int  `json:"total"`
 	Truncated   bool `json:"truncated"`
 	WindowHours int  `json:"window_hours"`
+}
+
+// RepositoryIdsRequest defines model for RepositoryIdsRequest.
+type RepositoryIdsRequest struct {
+	RepositoryIds []int64 `json:"repository_ids"`
 }
 
 // RepositoryImageProfile defines model for RepositoryImageProfile.
@@ -14260,6 +15165,19 @@ type Settings struct {
 // SettingsInsightsUpdatePeriod ci-run-insights R5.44 (owner decisions D18, D19). How often insights are re-analysed. every_run (the default) analyses after each CI run; every_nth_run after every Nth run; hourly once an hour. The cost warning recommends a slower one.
 type SettingsInsightsUpdatePeriod string
 
+// SetupConsents defines model for SetupConsents.
+type SetupConsents struct {
+	ScanNetwork  bool `json:"scan_network"`
+	ThisPcJoined bool `json:"this_pc_joined"`
+	UseThisPc    bool `json:"use_this_pc"`
+}
+
+// SetupConsentsUpdate defines model for SetupConsentsUpdate.
+type SetupConsentsUpdate struct {
+	ScanNetwork *bool `json:"scan_network,omitempty"`
+	UseThisPc   *bool `json:"use_this_pc,omitempty"`
+}
+
 // SetupState Once setup is done, a signed-out caller gets `has_app`, `has_owner` and `setup_link_redeemed` only; `app` and `steps` come with a session.
 type SetupState struct {
 	App      *GitHubApp `json:"app,omitempty"`
@@ -14286,6 +15204,9 @@ type SetupStateStepsFirstMachine string
 
 // SetupStateStepsFirstRepository defines model for SetupState.Steps.FirstRepository.
 type SetupStateStepsFirstRepository string
+
+// SetupStepState defines model for SetupStepState.
+type SetupStepState string
 
 // Severity defines model for Severity.
 type Severity string
@@ -14559,6 +15480,41 @@ type StuckRunList struct {
 	Runs       []StuckRun `json:"runs"`
 }
 
+// SwitchPr LOOK438 (D779, D805). The pull request Turn on opened for one repository.
+type SwitchPr struct {
+	HtmlUrl *string `json:"html_url,omitempty"`
+
+	// NeedsReview D805. crsp tried to merge it and branch protection asks for a review first.
+	NeedsReview  *bool         `json:"needs_review,omitempty"`
+	Number       *int          `json:"number,omitempty"`
+	RepositoryId int64         `json:"repository_id"`
+	State        SwitchPrState `json:"state"`
+}
+
+// SwitchPrMerge defines model for SwitchPrMerge.
+type SwitchPrMerge struct {
+	RepositoryIds []int64 `json:"repository_ids"`
+}
+
+// SwitchPrMergeResult LOOK438 (D805). One pull request after Merge them for me.
+type SwitchPrMergeResult struct {
+	HtmlUrl *string `json:"html_url,omitempty"`
+
+	// NeedsReview Branch protection asks for a review; the person merges it on GitHub (html_url).
+	NeedsReview  *bool         `json:"needs_review,omitempty"`
+	Number       *int          `json:"number,omitempty"`
+	RepositoryId int64         `json:"repository_id"`
+	State        SwitchPrState `json:"state"`
+}
+
+// SwitchPrMergeResultList defines model for SwitchPrMergeResultList.
+type SwitchPrMergeResultList struct {
+	Items []SwitchPrMergeResult `json:"items"`
+}
+
+// SwitchPrState defines model for SwitchPrState.
+type SwitchPrState string
+
 // TestInsight defines model for TestInsight.
 type TestInsight struct {
 	// Assertions -1 when the format does not report them.
@@ -14599,6 +15555,34 @@ type TestInsightList struct {
 	ReportsFound bool `json:"reports_found"`
 	Total        int  `json:"total"`
 }
+
+// TestJob LOOK438 (D800). One test job of Run a test job now. It is stored as a run.
+type TestJob struct {
+	// Id The job id.
+	Id int64 `json:"id"`
+
+	// Machine The machine's name.
+	Machine   string  `json:"machine"`
+	MachineId *string `json:"machine_id,omitempty"`
+	Name      *string `json:"name,omitempty"`
+
+	// Repo owner/name.
+	Repo         string `json:"repo"`
+	RepositoryId int64  `json:"repository_id"`
+
+	// RunId The run the job is stored as, once GitHub has made it.
+	RunId   *int64       `json:"run_id,omitempty"`
+	Seconds *int         `json:"seconds,omitempty"`
+	State   TestJobState `json:"state"`
+}
+
+// TestJobList defines model for TestJobList.
+type TestJobList struct {
+	Items []TestJob `json:"items"`
+}
+
+// TestJobState defines model for TestJobState.
+type TestJobState string
 
 // Theme defines model for Theme.
 type Theme string
@@ -15359,6 +16343,9 @@ type ChangeId = string
 // ChannelId defines model for ChannelId.
 type ChannelId = string
 
+// CheckId defines model for CheckId.
+type CheckId = string
+
 // Confirm defines model for Confirm.
 type Confirm = bool
 
@@ -15382,6 +16369,9 @@ type DependencyStoreId = string
 
 // FindingId defines model for FindingId.
 type FindingId = int64
+
+// FoundId defines model for FoundId.
+type FoundId = string
 
 // From defines model for From.
 type From = time.Time
@@ -15416,6 +16406,9 @@ type JobsLimit = int
 // JoinCodeId defines model for JoinCodeId.
 type JoinCodeId = string
 
+// JoinLinkId defines model for JoinLinkId.
+type JoinLinkId = string
+
 // Limit defines model for Limit.
 type Limit = int
 
@@ -15446,8 +16439,14 @@ type RunId = string
 // RunnerId defines model for RunnerId.
 type RunnerId = string
 
+// ScanId defines model for ScanId.
+type ScanId = string
+
 // SetName defines model for SetName.
 type SetName = string
+
+// SetupId defines model for SetupId.
+type SetupId = string
 
 // StatsWindow defines model for StatsWindow.
 type StatsWindow string
@@ -15906,6 +16905,13 @@ type GetJobLogParams struct {
 	From *int `form:"from,omitempty" json:"from,omitempty"`
 }
 
+// GetJoinPlanParams defines parameters for GetJoinPlan.
+type GetJoinPlanParams struct {
+	// Os The machine's system; absent reads linux. Optional so a missing value never answers before the role check.
+	Os   *OS     `form:"os,omitempty" json:"os,omitempty"`
+	Arch *string `form:"arch,omitempty" json:"arch,omitempty"`
+}
+
 // SearchLogsParams defines parameters for SearchLogs.
 type SearchLogsParams struct {
 	// Q Words that must all appear in the message.
@@ -16199,6 +17205,12 @@ type RestoreLocalSetupBackupParams struct {
 	Confirm *Confirm `form:"confirm,omitempty" json:"confirm,omitempty"`
 }
 
+// ListTestJobsParams defines parameters for ListTestJobs.
+type ListTestJobsParams struct {
+	// RepositoryIds Only the test jobs of these repositories. Absent lists them all.
+	RepositoryIds *[]int64 `form:"repository_ids,omitempty" json:"repository_ids,omitempty"`
+}
+
 // GetTimelineParams defines parameters for GetTimeline.
 type GetTimelineParams struct {
 	// MachineId Only the slots and jobs of this machine.
@@ -16326,8 +17338,17 @@ type JoinMachineOverSshJSONRequestBody = SshJoinRequest
 // CreateJoinFileJSONRequestBody defines body for CreateJoinFile for application/json ContentType.
 type CreateJoinFileJSONRequestBody = CreateJoinFileRequest
 
+// CreateJoinLinkJSONRequestBody defines body for CreateJoinLink for application/json ContentType.
+type CreateJoinLinkJSONRequestBody = JoinLinkCreate
+
 // PutListenerGateJSONRequestBody defines body for PutListenerGate for application/json ContentType.
 type PutListenerGateJSONRequestBody = ListenerGateInput
+
+// CreateMachineCheckJSONRequestBody defines body for CreateMachineCheck for application/json ContentType.
+type CreateMachineCheckJSONRequestBody = MachineCheckCreate
+
+// CreateMachineSetupJSONRequestBody defines body for CreateMachineSetup for application/json ContentType.
+type CreateMachineSetupJSONRequestBody = MachineSetupCreate
 
 // UpdateMachineJSONRequestBody defines body for UpdateMachine for application/json ContentType.
 type UpdateMachineJSONRequestBody = MachineSettingsUpdate
@@ -16347,6 +17368,9 @@ type StartMachineDependencyJobJSONRequestBody = DependencyJobRequest
 // DrainMachineJSONRequestBody defines body for DrainMachine for application/json ContentType.
 type DrainMachineJSONRequestBody = DrainRequest
 
+// SetMachineLinuxContainersJSONRequestBody defines body for SetMachineLinuxContainers for application/json ContentType.
+type SetMachineLinuxContainersJSONRequestBody = LinuxContainersUpdate
+
 // CheckMachinePoolSizeJSONRequestBody defines body for CheckMachinePoolSize for application/json ContentType.
 type CheckMachinePoolSizeJSONRequestBody = PoolSizeCheckRequest
 
@@ -16358,6 +17382,15 @@ type FreeStaleSlotsJSONRequestBody = FreeSlotsRequest
 
 // UpdatePreferencesJSONRequestBody defines body for UpdatePreferences for application/json ContentType.
 type UpdatePreferencesJSONRequestBody = PreferencesUpdate
+
+// StartNetworkScanJSONRequestBody defines body for StartNetworkScan for application/json ContentType.
+type StartNetworkScanJSONRequestBody = NetworkScanStart
+
+// IgnoreFoundMachineJSONRequestBody defines body for IgnoreFoundMachine for application/json ContentType.
+type IgnoreFoundMachineJSONRequestBody = FoundMachine
+
+// ProbeNetworkAddressJSONRequestBody defines body for ProbeNetworkAddress for application/json ContentType.
+type ProbeNetworkAddressJSONRequestBody = NetworkProbe
 
 // CreateNotificationChannelJSONRequestBody defines body for CreateNotificationChannel for application/json ContentType.
 type CreateNotificationChannelJSONRequestBody = NotificationChannelInput
@@ -16410,6 +17443,9 @@ type AddRepositoryNeedLayerJSONRequestBody AddRepositoryNeedLayerJSONBody
 // UpdateRepositoryPolicyJSONRequestBody defines body for UpdateRepositoryPolicy for application/json ContentType.
 type UpdateRepositoryPolicyJSONRequestBody = RepositoryPolicyUpdate
 
+// PutRepositoryPoolReviewChoicesJSONRequestBody defines body for PutRepositoryPoolReviewChoices for application/json ContentType.
+type PutRepositoryPoolReviewChoicesJSONRequestBody = PoolReviewChoices
+
 // SetRepositoryRunsOnChangeJSONRequestBody defines body for SetRepositoryRunsOnChange for application/json ContentType.
 type SetRepositoryRunsOnChangeJSONRequestBody = RepositoryRunsOnChangeUpdate
 
@@ -16452,11 +17488,17 @@ type UpdateSavingsRatesJSONRequestBody = SavingsRates
 // UpdateSettingsJSONRequestBody defines body for UpdateSettings for application/json ContentType.
 type UpdateSettingsJSONRequestBody = Settings
 
+// PutKeptRunnerSettingsJSONRequestBody defines body for PutKeptRunnerSettings for application/json ContentType.
+type PutKeptRunnerSettingsJSONRequestBody = KeptRunnerSettingsUpdate
+
 // PutListenAddressJSONRequestBody defines body for PutListenAddress for application/json ContentType.
 type PutListenAddressJSONRequestBody = ListenAddressChoice
 
 // PutMetricsSettingsJSONRequestBody defines body for PutMetricsSettings for application/json ContentType.
 type PutMetricsSettingsJSONRequestBody = MetricsSettingsSet
+
+// PutNetworkScanSettingJSONRequestBody defines body for PutNetworkScanSetting for application/json ContentType.
+type PutNetworkScanSettingJSONRequestBody = NetworkScanSettingUpdate
 
 // UpdatePoolSettingsJSONRequestBody defines body for UpdatePoolSettings for application/json ContentType.
 type UpdatePoolSettingsJSONRequestBody = PoolSettings
@@ -16473,6 +17515,9 @@ type PutSignInSettingsJSONRequestBody = SignInLifetime
 // CheckSignInAddressJSONRequestBody defines body for CheckSignInAddress for application/json ContentType.
 type CheckSignInAddressJSONRequestBody = ListenAddressChoice
 
+// PutSetupConsentsJSONRequestBody defines body for PutSetupConsents for application/json ContentType.
+type PutSetupConsentsJSONRequestBody = SetupConsentsUpdate
+
 // StartAppManifestJSONRequestBody defines body for StartAppManifest for application/json ContentType.
 type StartAppManifestJSONRequestBody = StartAppManifestRequest
 
@@ -16484,6 +17529,12 @@ type CheckAppNameJSONRequestBody = AppNameCheckRequest
 
 // RedeemSetupLinkJSONRequestBody defines body for RedeemSetupLink for application/json ContentType.
 type RedeemSetupLinkJSONRequestBody = RedeemSetupLinkRequest
+
+// MergeSwitchPrsJSONRequestBody defines body for MergeSwitchPrs for application/json ContentType.
+type MergeSwitchPrsJSONRequestBody = SwitchPrMerge
+
+// StartTestJobsJSONRequestBody defines body for StartTestJobs for application/json ContentType.
+type StartTestJobsJSONRequestBody = RepositoryIdsRequest
 
 // PutTimerSettingsJSONRequestBody defines body for PutTimerSettings for application/json ContentType.
 type PutTimerSettingsJSONRequestBody = TimerSettingsInput
@@ -16880,6 +17931,18 @@ type ServerInterface interface {
 	// CreateJoinFile Download an installer file with a one-time join code built in
 	// (POST /api/v1/join-files)
 	CreateJoinFile(w http.ResponseWriter, r *http.Request)
+	// CreateJoinLink Make a short link that joins a machine with no sign-in
+	// (POST /api/v1/join-links)
+	CreateJoinLink(w http.ResponseWriter, r *http.Request)
+	// GetJoinLink One join link and how far its machine is
+	// (GET /api/v1/join-links/{joinLinkId})
+	GetJoinLink(w http.ResponseWriter, r *http.Request, joinLinkId JoinLinkId)
+	// GetJoinPage What the no-sign-in join page shows
+	// (GET /api/v1/join-pages/{code})
+	GetJoinPage(w http.ResponseWriter, r *http.Request, code string)
+	// GetJoinPlan What a join installs and does on a machine
+	// (GET /api/v1/join-plan)
+	GetJoinPlan(w http.ResponseWriter, r *http.Request, params GetJoinPlanParams)
 	// GetListenerGate The listener gate of persistent runners on the machine itself
 	// (GET /api/v1/listener-gate)
 	GetListenerGate(w http.ResponseWriter, r *http.Request)
@@ -16889,6 +17952,24 @@ type ServerInterface interface {
 	// SearchLogs Search runner setup and agent logs, newest first
 	// (GET /api/v1/logs)
 	SearchLogs(w http.ResponseWriter, r *http.Request, params SearchLogsParams)
+	// CreateMachineCheck Start the check of a joined machine
+	// (POST /api/v1/machine-checks)
+	CreateMachineCheck(w http.ResponseWriter, r *http.Request)
+	// GetMachineCheck One machine check
+	// (GET /api/v1/machine-checks/{checkId})
+	GetMachineCheck(w http.ResponseWriter, r *http.Request, checkId CheckId)
+	// RetryMachineCheck Run a failed check again
+	// (POST /api/v1/machine-checks/{checkId}/retry)
+	RetryMachineCheck(w http.ResponseWriter, r *http.Request, checkId CheckId)
+	// CreateMachineSetup Start Get ready for a joined machine
+	// (POST /api/v1/machine-setups)
+	CreateMachineSetup(w http.ResponseWriter, r *http.Request)
+	// GetMachineSetup One Get ready, with its items and output
+	// (GET /api/v1/machine-setups/{setupId})
+	GetMachineSetup(w http.ResponseWriter, r *http.Request, setupId SetupId)
+	// ActOnMachineSetup Install, restart, later, skip or retry a Get ready
+	// (POST /api/v1/machine-setups/{setupId}/{setupAction})
+	ActOnMachineSetup(w http.ResponseWriter, r *http.Request, setupId SetupId, setupAction MachineSetupAction)
 	// ListMachines Every machine with state, backends, load and slots
 	// (GET /api/v1/machines)
 	ListMachines(w http.ResponseWriter, r *http.Request)
@@ -16946,6 +18027,9 @@ type ServerInterface interface {
 	// GetMachineJobStats Job stats of one machine and of its runners
 	// (GET /api/v1/machines/{machineId}/job-stats)
 	GetMachineJobStats(w http.ResponseWriter, r *http.Request, machineId MachineId, params GetMachineJobStatsParams)
+	// SetMachineLinuxContainers Whether Linux jobs run in fresh containers on this machine
+	// (PUT /api/v1/machines/{machineId}/linux-containers)
+	SetMachineLinuxContainers(w http.ResponseWriter, r *http.Request, machineId MachineId)
 	// GetMachineLoad Load history at 15-second steps, up to 24 hours
 	// (GET /api/v1/machines/{machineId}/load)
 	GetMachineLoad(w http.ResponseWriter, r *http.Request, machineId MachineId, params GetMachineLoadParams)
@@ -16991,6 +18075,27 @@ type ServerInterface interface {
 	// UpdatePreferences Save the user's own view preferences
 	// (PUT /api/v1/me/preferences)
 	UpdatePreferences(w http.ResponseWriter, r *http.Request)
+	// StartNetworkScan Start a scan of the local network
+	// (POST /api/v1/network-scan)
+	StartNetworkScan(w http.ResponseWriter, r *http.Request)
+	// ListIgnoredFoundMachines The found machines the person chose to ignore
+	// (GET /api/v1/network-scan/ignored)
+	ListIgnoredFoundMachines(w http.ResponseWriter, r *http.Request)
+	// IgnoreFoundMachine Ignore a found machine
+	// (POST /api/v1/network-scan/ignored)
+	IgnoreFoundMachine(w http.ResponseWriter, r *http.Request)
+	// UnignoreFoundMachine Stop ignoring a found machine
+	// (DELETE /api/v1/network-scan/ignored/{foundId})
+	UnignoreFoundMachine(w http.ResponseWriter, r *http.Request, foundId FoundId)
+	// ProbeNetworkAddress Look at one private address
+	// (POST /api/v1/network-scan/probe)
+	ProbeNetworkAddress(w http.ResponseWriter, r *http.Request)
+	// StopNetworkScan Stop a network scan
+	// (DELETE /api/v1/network-scan/{scanId})
+	StopNetworkScan(w http.ResponseWriter, r *http.Request, scanId ScanId)
+	// GetNetworkScan One network scan, grown so far
+	// (GET /api/v1/network-scan/{scanId})
+	GetNetworkScan(w http.ResponseWriter, r *http.Request, scanId ScanId)
 	// ListNotices The notices of the last 30 days
 	// (GET /api/v1/notices)
 	ListNotices(w http.ResponseWriter, r *http.Request, params ListNoticesParams)
@@ -17156,6 +18261,12 @@ type ServerInterface interface {
 	// UpdateRepositoryPolicy Change a repository's policy
 	// (PATCH /api/v1/repositories/{repositoryId}/policy)
 	UpdateRepositoryPolicy(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId)
+	// GetRepositoryPoolReview The Review lines of Turn on for one repository
+	// (GET /api/v1/repositories/{repositoryId}/pool-review)
+	GetRepositoryPoolReview(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId)
+	// PutRepositoryPoolReviewChoices Keep the Review's ticks and picked machines
+	// (PUT /api/v1/repositories/{repositoryId}/pool-review/choices)
+	PutRepositoryPoolReviewChoices(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId)
 	// GetRepositoryRunsOn Workflow `runs-on` findings for a repository
 	// (GET /api/v1/repositories/{repositoryId}/runs-on)
 	GetRepositoryRunsOn(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId)
@@ -17168,6 +18279,9 @@ type ServerInterface interface {
 	// RerunStuckRuns Run the chosen waiting runs again
 	// (POST /api/v1/repositories/{repositoryId}/stuck-runs/rerun)
 	RerunStuckRuns(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId)
+	// GetRepositorySwitchPr The state of the pull request Turn on opened
+	// (GET /api/v1/repositories/{repositoryId}/switch-pr)
+	GetRepositorySwitchPr(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId)
 	// GetRepositoryTrial A repository's trial mode and its report
 	// (GET /api/v1/repositories/{repositoryId}/trial)
 	GetRepositoryTrial(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId)
@@ -17327,6 +18441,12 @@ type ServerInterface interface {
 	// UpdateSettings Change controller settings
 	// (PATCH /api/v1/settings)
 	UpdateSettings(w http.ResponseWriter, r *http.Request)
+	// GetKeptRunnerSettings When persistent runners are recycled
+	// (GET /api/v1/settings/kept-runners)
+	GetKeptRunnerSettings(w http.ResponseWriter, r *http.Request)
+	// PutKeptRunnerSettings Change when persistent runners are recycled
+	// (PUT /api/v1/settings/kept-runners)
+	PutKeptRunnerSettings(w http.ResponseWriter, r *http.Request)
 	// GetListenAddress The controller address, and the addresses of this PC to choose from
 	// (GET /api/v1/settings/listen-address)
 	GetListenAddress(w http.ResponseWriter, r *http.Request)
@@ -17342,6 +18462,12 @@ type ServerInterface interface {
 	// MakeMetricsToken Make a new metrics token
 	// (POST /api/v1/settings/metrics/token)
 	MakeMetricsToken(w http.ResponseWriter, r *http.Request)
+	// GetNetworkScanSetting Whether crsp may scan the local network for computers
+	// (GET /api/v1/settings/network-scan)
+	GetNetworkScanSetting(w http.ResponseWriter, r *http.Request)
+	// PutNetworkScanSetting Allow or forbid the network scan
+	// (PUT /api/v1/settings/network-scan)
+	PutNetworkScanSetting(w http.ResponseWriter, r *http.Request)
 	// GetPoolSettings Defaults for new machines
 	// (GET /api/v1/settings/pool)
 	GetPoolSettings(w http.ResponseWriter, r *http.Request)
@@ -17372,6 +18498,12 @@ type ServerInterface interface {
 	// GetSetupState First-run state; what the setup page shows
 	// (GET /api/v1/setup)
 	GetSetupState(w http.ResponseWriter, r *http.Request)
+	// GetSetupConsents The two first-run consents
+	// (GET /api/v1/setup/consents)
+	GetSetupConsents(w http.ResponseWriter, r *http.Request)
+	// PutSetupConsents Change a first-run consent
+	// (PUT /api/v1/setup/consents)
+	PutSetupConsents(w http.ResponseWriter, r *http.Request)
 	// StartAppManifest Start GitHub's App manifest flow
 	// (POST /api/v1/setup/github-app)
 	StartAppManifest(w http.ResponseWriter, r *http.Request)
@@ -17390,12 +18522,24 @@ type ServerInterface interface {
 	// RestoreLocalSetupBackup Restore a backup during first run
 	// (POST /api/v1/setup/local/backups/{backupId}/restore)
 	RestoreLocalSetupBackup(w http.ResponseWriter, r *http.Request, backupId BackupId, params RestoreLocalSetupBackupParams)
+	// FinishSetupMachines Close the first run's Add machines step
+	// (POST /api/v1/setup/machines-done)
+	FinishSetupMachines(w http.ResponseWriter, r *http.Request)
 	// RedeemSetupLink Trade a one-time setup code for a setup cookie
 	// (POST /api/v1/setup/redeem)
 	RedeemSetupLink(w http.ResponseWriter, r *http.Request)
 	// ListSizeLabels The size labels the pool understands, with a copy-paste example and the room of each machine
 	// (GET /api/v1/size-labels)
 	ListSizeLabels(w http.ResponseWriter, r *http.Request)
+	// MergeSwitchPrs Merge the pull requests Turn on opened
+	// (POST /api/v1/switch-prs/merge)
+	MergeSwitchPrs(w http.ResponseWriter, r *http.Request)
+	// ListTestJobs The test jobs and their state now
+	// (GET /api/v1/test-jobs)
+	ListTestJobs(w http.ResponseWriter, r *http.Request, params ListTestJobsParams)
+	// StartTestJobs Run one small test job per repository
+	// (POST /api/v1/test-jobs)
+	StartTestJobs(w http.ResponseWriter, r *http.Request)
 	// GetThisPc Whether the controller's own PC is in the pool
 	// (GET /api/v1/this-pc)
 	GetThisPc(w http.ResponseWriter, r *http.Request)
@@ -21623,6 +22767,118 @@ func (siw *ServerInterfaceWrapper) CreateJoinFile(w http.ResponseWriter, r *http
 	handler.ServeHTTP(w, r)
 }
 
+// CreateJoinLink operation middleware
+func (siw *ServerInterfaceWrapper) CreateJoinLink(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateJoinLink(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetJoinLink operation middleware
+func (siw *ServerInterfaceWrapper) GetJoinLink(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "joinLinkId" -------------
+	var joinLinkId JoinLinkId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "joinLinkId", r.PathValue("joinLinkId"), &joinLinkId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "joinLinkId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetJoinLink(w, r, joinLinkId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetJoinPage operation middleware
+func (siw *ServerInterfaceWrapper) GetJoinPage(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "code" -------------
+	var code string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "code", r.PathValue("code"), &code, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "code", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetJoinPage(w, r, code)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetJoinPlan operation middleware
+func (siw *ServerInterfaceWrapper) GetJoinPlan(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetJoinPlanParams
+
+	// ------------- Optional query parameter "os" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "os", r.URL.Query(), &params.Os, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "os"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "os", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "arch" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "arch", r.URL.Query(), &params.Arch, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "arch"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "arch", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetJoinPlan(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetListenerGate operation middleware
 func (siw *ServerInterfaceWrapper) GetListenerGate(w http.ResponseWriter, r *http.Request) {
 
@@ -21779,6 +23035,147 @@ func (siw *ServerInterfaceWrapper) SearchLogs(w http.ResponseWriter, r *http.Req
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.SearchLogs(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CreateMachineCheck operation middleware
+func (siw *ServerInterfaceWrapper) CreateMachineCheck(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateMachineCheck(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetMachineCheck operation middleware
+func (siw *ServerInterfaceWrapper) GetMachineCheck(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "checkId" -------------
+	var checkId CheckId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "checkId", r.PathValue("checkId"), &checkId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "checkId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetMachineCheck(w, r, checkId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RetryMachineCheck operation middleware
+func (siw *ServerInterfaceWrapper) RetryMachineCheck(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "checkId" -------------
+	var checkId CheckId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "checkId", r.PathValue("checkId"), &checkId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "checkId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RetryMachineCheck(w, r, checkId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CreateMachineSetup operation middleware
+func (siw *ServerInterfaceWrapper) CreateMachineSetup(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateMachineSetup(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetMachineSetup operation middleware
+func (siw *ServerInterfaceWrapper) GetMachineSetup(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "setupId" -------------
+	var setupId SetupId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "setupId", r.PathValue("setupId"), &setupId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "setupId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetMachineSetup(w, r, setupId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ActOnMachineSetup operation middleware
+func (siw *ServerInterfaceWrapper) ActOnMachineSetup(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "setupId" -------------
+	var setupId SetupId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "setupId", r.PathValue("setupId"), &setupId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "setupId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "setupAction" -------------
+	var setupAction MachineSetupAction
+
+	err = runtime.BindStyledParameterWithOptions("simple", "setupAction", r.PathValue("setupAction"), &setupAction, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "setupAction", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ActOnMachineSetup(w, r, setupId, setupAction)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -22404,6 +23801,32 @@ func (siw *ServerInterfaceWrapper) GetMachineJobStats(w http.ResponseWriter, r *
 	handler.ServeHTTP(w, r)
 }
 
+// SetMachineLinuxContainers operation middleware
+func (siw *ServerInterfaceWrapper) SetMachineLinuxContainers(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "machineId" -------------
+	var machineId MachineId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "machineId", r.PathValue("machineId"), &machineId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "machineId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SetMachineLinuxContainers(w, r, machineId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetMachineLoad operation middleware
 func (siw *ServerInterfaceWrapper) GetMachineLoad(w http.ResponseWriter, r *http.Request) {
 
@@ -22852,6 +24275,140 @@ func (siw *ServerInterfaceWrapper) UpdatePreferences(w http.ResponseWriter, r *h
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.UpdatePreferences(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// StartNetworkScan operation middleware
+func (siw *ServerInterfaceWrapper) StartNetworkScan(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.StartNetworkScan(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListIgnoredFoundMachines operation middleware
+func (siw *ServerInterfaceWrapper) ListIgnoredFoundMachines(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListIgnoredFoundMachines(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// IgnoreFoundMachine operation middleware
+func (siw *ServerInterfaceWrapper) IgnoreFoundMachine(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.IgnoreFoundMachine(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UnignoreFoundMachine operation middleware
+func (siw *ServerInterfaceWrapper) UnignoreFoundMachine(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "foundId" -------------
+	var foundId FoundId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "foundId", r.PathValue("foundId"), &foundId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "foundId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UnignoreFoundMachine(w, r, foundId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ProbeNetworkAddress operation middleware
+func (siw *ServerInterfaceWrapper) ProbeNetworkAddress(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ProbeNetworkAddress(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// StopNetworkScan operation middleware
+func (siw *ServerInterfaceWrapper) StopNetworkScan(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "scanId" -------------
+	var scanId ScanId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "scanId", r.PathValue("scanId"), &scanId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "scanId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.StopNetworkScan(w, r, scanId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetNetworkScan operation middleware
+func (siw *ServerInterfaceWrapper) GetNetworkScan(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "scanId" -------------
+	var scanId ScanId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "scanId", r.PathValue("scanId"), &scanId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "scanId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetNetworkScan(w, r, scanId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -24231,6 +25788,58 @@ func (siw *ServerInterfaceWrapper) UpdateRepositoryPolicy(w http.ResponseWriter,
 	handler.ServeHTTP(w, r)
 }
 
+// GetRepositoryPoolReview operation middleware
+func (siw *ServerInterfaceWrapper) GetRepositoryPoolReview(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "repositoryId" -------------
+	var repositoryId RepositoryId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "repositoryId", r.PathValue("repositoryId"), &repositoryId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int64", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "repositoryId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetRepositoryPoolReview(w, r, repositoryId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PutRepositoryPoolReviewChoices operation middleware
+func (siw *ServerInterfaceWrapper) PutRepositoryPoolReviewChoices(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "repositoryId" -------------
+	var repositoryId RepositoryId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "repositoryId", r.PathValue("repositoryId"), &repositoryId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int64", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "repositoryId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PutRepositoryPoolReviewChoices(w, r, repositoryId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetRepositoryRunsOn operation middleware
 func (siw *ServerInterfaceWrapper) GetRepositoryRunsOn(w http.ResponseWriter, r *http.Request) {
 
@@ -24326,6 +25935,32 @@ func (siw *ServerInterfaceWrapper) RerunStuckRuns(w http.ResponseWriter, r *http
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.RerunStuckRuns(w, r, repositoryId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetRepositorySwitchPr operation middleware
+func (siw *ServerInterfaceWrapper) GetRepositorySwitchPr(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "repositoryId" -------------
+	var repositoryId RepositoryId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "repositoryId", r.PathValue("repositoryId"), &repositoryId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int64", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "repositoryId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetRepositorySwitchPr(w, r, repositoryId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -26018,6 +27653,34 @@ func (siw *ServerInterfaceWrapper) UpdateSettings(w http.ResponseWriter, r *http
 	handler.ServeHTTP(w, r)
 }
 
+// GetKeptRunnerSettings operation middleware
+func (siw *ServerInterfaceWrapper) GetKeptRunnerSettings(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetKeptRunnerSettings(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PutKeptRunnerSettings operation middleware
+func (siw *ServerInterfaceWrapper) PutKeptRunnerSettings(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PutKeptRunnerSettings(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetListenAddress operation middleware
 func (siw *ServerInterfaceWrapper) GetListenAddress(w http.ResponseWriter, r *http.Request) {
 
@@ -26079,6 +27742,34 @@ func (siw *ServerInterfaceWrapper) MakeMetricsToken(w http.ResponseWriter, r *ht
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.MakeMetricsToken(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetNetworkScanSetting operation middleware
+func (siw *ServerInterfaceWrapper) GetNetworkScanSetting(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetNetworkScanSetting(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PutNetworkScanSetting operation middleware
+func (siw *ServerInterfaceWrapper) PutNetworkScanSetting(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PutNetworkScanSetting(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -26228,6 +27919,34 @@ func (siw *ServerInterfaceWrapper) GetSetupState(w http.ResponseWriter, r *http.
 	handler.ServeHTTP(w, r)
 }
 
+// GetSetupConsents operation middleware
+func (siw *ServerInterfaceWrapper) GetSetupConsents(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetSetupConsents(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PutSetupConsents operation middleware
+func (siw *ServerInterfaceWrapper) PutSetupConsents(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PutSetupConsents(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // StartAppManifest operation middleware
 func (siw *ServerInterfaceWrapper) StartAppManifest(w http.ResponseWriter, r *http.Request) {
 
@@ -26340,6 +28059,20 @@ func (siw *ServerInterfaceWrapper) RestoreLocalSetupBackup(w http.ResponseWriter
 	handler.ServeHTTP(w, r)
 }
 
+// FinishSetupMachines operation middleware
+func (siw *ServerInterfaceWrapper) FinishSetupMachines(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.FinishSetupMachines(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // RedeemSetupLink operation middleware
 func (siw *ServerInterfaceWrapper) RedeemSetupLink(w http.ResponseWriter, r *http.Request) {
 
@@ -26359,6 +28092,67 @@ func (siw *ServerInterfaceWrapper) ListSizeLabels(w http.ResponseWriter, r *http
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ListSizeLabels(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// MergeSwitchPrs operation middleware
+func (siw *ServerInterfaceWrapper) MergeSwitchPrs(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.MergeSwitchPrs(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListTestJobs operation middleware
+func (siw *ServerInterfaceWrapper) ListTestJobs(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListTestJobsParams
+
+	// ------------- Optional query parameter "repository_ids" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "repository_ids", r.URL.Query(), &params.RepositoryIds, runtime.BindQueryParameterOptions{Type: "array", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "repository_ids"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "repository_ids", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListTestJobs(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// StartTestJobs operation middleware
+func (siw *ServerInterfaceWrapper) StartTestJobs(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.StartTestJobs(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -27486,6 +29280,37 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/analytics/suggestions/{suggestionId}/show", wrapper.ShowAnalyticsSuggestion)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/analytics/run-elsewhere", wrapper.ListAnalyticsRunElsewhere)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/analytics/failure-causes", wrapper.GetAnalyticsFailureCauses)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/settings/network-scan", wrapper.GetNetworkScanSetting)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/settings/network-scan", wrapper.PutNetworkScanSetting)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/network-scan", wrapper.StartNetworkScan)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/network-scan/probe", wrapper.ProbeNetworkAddress)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/network-scan/ignored", wrapper.ListIgnoredFoundMachines)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/network-scan/ignored", wrapper.IgnoreFoundMachine)
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/network-scan/ignored/{foundId}", wrapper.UnignoreFoundMachine)
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/network-scan/{scanId}", wrapper.StopNetworkScan)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/network-scan/{scanId}", wrapper.GetNetworkScan)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/join-plan", wrapper.GetJoinPlan)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/join-links", wrapper.CreateJoinLink)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/join-links/{joinLinkId}", wrapper.GetJoinLink)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/join-pages/{code}", wrapper.GetJoinPage)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/machine-setups", wrapper.CreateMachineSetup)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/machine-setups/{setupId}", wrapper.GetMachineSetup)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/machine-setups/{setupId}/{setupAction}", wrapper.ActOnMachineSetup)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/machine-checks", wrapper.CreateMachineCheck)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/machine-checks/{checkId}", wrapper.GetMachineCheck)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/machine-checks/{checkId}/retry", wrapper.RetryMachineCheck)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/setup/consents", wrapper.GetSetupConsents)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/setup/consents", wrapper.PutSetupConsents)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/setup/machines-done", wrapper.FinishSetupMachines)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/test-jobs", wrapper.ListTestJobs)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/test-jobs", wrapper.StartTestJobs)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/switch-prs/merge", wrapper.MergeSwitchPrs)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/repositories/{repositoryId}/switch-pr", wrapper.GetRepositorySwitchPr)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/repositories/{repositoryId}/pool-review", wrapper.GetRepositoryPoolReview)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/repositories/{repositoryId}/pool-review/choices", wrapper.PutRepositoryPoolReviewChoices)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/settings/kept-runners", wrapper.GetKeptRunnerSettings)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/settings/kept-runners", wrapper.PutKeptRunnerSettings)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/machines/{machineId}/linux-containers", wrapper.SetMachineLinuxContainers)
 
 	return m
 }
@@ -32578,6 +34403,162 @@ func (response CreateJoinFiledefaultJSONResponse) VisitCreateJoinFileResponse(w 
 	return err
 }
 
+type CreateJoinLinkRequestObject struct {
+	Body *CreateJoinLinkJSONRequestBody
+}
+
+type CreateJoinLinkResponseObject interface {
+	VisitCreateJoinLinkResponse(w http.ResponseWriter) error
+}
+
+type CreateJoinLink201JSONResponse JoinLink
+
+func (response CreateJoinLink201JSONResponse) VisitCreateJoinLinkResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateJoinLinkdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response CreateJoinLinkdefaultJSONResponse) VisitCreateJoinLinkResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetJoinLinkRequestObject struct {
+	JoinLinkId JoinLinkId `json:"joinLinkId"`
+}
+
+type GetJoinLinkResponseObject interface {
+	VisitGetJoinLinkResponse(w http.ResponseWriter) error
+}
+
+type GetJoinLink200JSONResponse JoinLink
+
+func (response GetJoinLink200JSONResponse) VisitGetJoinLinkResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetJoinLinkdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response GetJoinLinkdefaultJSONResponse) VisitGetJoinLinkResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetJoinPageRequestObject struct {
+	Code string `json:"code"`
+}
+
+type GetJoinPageResponseObject interface {
+	VisitGetJoinPageResponse(w http.ResponseWriter) error
+}
+
+type GetJoinPage200JSONResponse JoinPage
+
+func (response GetJoinPage200JSONResponse) VisitGetJoinPageResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetJoinPagedefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response GetJoinPagedefaultJSONResponse) VisitGetJoinPageResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetJoinPlanRequestObject struct {
+	Params GetJoinPlanParams
+}
+
+type GetJoinPlanResponseObject interface {
+	VisitGetJoinPlanResponse(w http.ResponseWriter) error
+}
+
+type GetJoinPlan200JSONResponse JoinPlan
+
+func (response GetJoinPlan200JSONResponse) VisitGetJoinPlanResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetJoinPlandefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response GetJoinPlandefaultJSONResponse) VisitGetJoinPlanResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetListenerGateRequestObject struct {
 }
 
@@ -32683,6 +34664,241 @@ type SearchLogsdefaultJSONResponse struct {
 }
 
 func (response SearchLogsdefaultJSONResponse) VisitSearchLogsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateMachineCheckRequestObject struct {
+	Body *CreateMachineCheckJSONRequestBody
+}
+
+type CreateMachineCheckResponseObject interface {
+	VisitCreateMachineCheckResponse(w http.ResponseWriter) error
+}
+
+type CreateMachineCheck201JSONResponse MachineCheck
+
+func (response CreateMachineCheck201JSONResponse) VisitCreateMachineCheckResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateMachineCheckdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response CreateMachineCheckdefaultJSONResponse) VisitCreateMachineCheckResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetMachineCheckRequestObject struct {
+	CheckId CheckId `json:"checkId"`
+}
+
+type GetMachineCheckResponseObject interface {
+	VisitGetMachineCheckResponse(w http.ResponseWriter) error
+}
+
+type GetMachineCheck200JSONResponse MachineCheck
+
+func (response GetMachineCheck200JSONResponse) VisitGetMachineCheckResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetMachineCheckdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response GetMachineCheckdefaultJSONResponse) VisitGetMachineCheckResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RetryMachineCheckRequestObject struct {
+	CheckId CheckId `json:"checkId"`
+}
+
+type RetryMachineCheckResponseObject interface {
+	VisitRetryMachineCheckResponse(w http.ResponseWriter) error
+}
+
+type RetryMachineCheck200JSONResponse MachineCheck
+
+func (response RetryMachineCheck200JSONResponse) VisitRetryMachineCheckResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RetryMachineCheckdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response RetryMachineCheckdefaultJSONResponse) VisitRetryMachineCheckResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateMachineSetupRequestObject struct {
+	Body *CreateMachineSetupJSONRequestBody
+}
+
+type CreateMachineSetupResponseObject interface {
+	VisitCreateMachineSetupResponse(w http.ResponseWriter) error
+}
+
+type CreateMachineSetup201JSONResponse MachineSetup
+
+func (response CreateMachineSetup201JSONResponse) VisitCreateMachineSetupResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateMachineSetupdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response CreateMachineSetupdefaultJSONResponse) VisitCreateMachineSetupResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetMachineSetupRequestObject struct {
+	SetupId SetupId `json:"setupId"`
+}
+
+type GetMachineSetupResponseObject interface {
+	VisitGetMachineSetupResponse(w http.ResponseWriter) error
+}
+
+type GetMachineSetup200JSONResponse MachineSetup
+
+func (response GetMachineSetup200JSONResponse) VisitGetMachineSetupResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetMachineSetupdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response GetMachineSetupdefaultJSONResponse) VisitGetMachineSetupResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ActOnMachineSetupRequestObject struct {
+	SetupId     SetupId            `json:"setupId"`
+	SetupAction MachineSetupAction `json:"setupAction"`
+}
+
+type ActOnMachineSetupResponseObject interface {
+	VisitActOnMachineSetupResponse(w http.ResponseWriter) error
+}
+
+type ActOnMachineSetup200JSONResponse MachineSetup
+
+func (response ActOnMachineSetup200JSONResponse) VisitActOnMachineSetupResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ActOnMachineSetupdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response ActOnMachineSetupdefaultJSONResponse) VisitActOnMachineSetupResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
@@ -33467,6 +35683,46 @@ func (response GetMachineJobStatsdefaultJSONResponse) VisitGetMachineJobStatsRes
 	return err
 }
 
+type SetMachineLinuxContainersRequestObject struct {
+	MachineId MachineId `json:"machineId"`
+	Body      *SetMachineLinuxContainersJSONRequestBody
+}
+
+type SetMachineLinuxContainersResponseObject interface {
+	VisitSetMachineLinuxContainersResponse(w http.ResponseWriter) error
+}
+
+type SetMachineLinuxContainers200JSONResponse MachineLinuxContainers
+
+func (response SetMachineLinuxContainers200JSONResponse) VisitSetMachineLinuxContainersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SetMachineLinuxContainersdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response SetMachineLinuxContainersdefaultJSONResponse) VisitSetMachineLinuxContainersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetMachineLoadRequestObject struct {
 	MachineId MachineId `json:"machineId"`
 	Params    GetMachineLoadParams
@@ -34034,6 +36290,272 @@ type UpdatePreferencesdefaultJSONResponse struct {
 }
 
 func (response UpdatePreferencesdefaultJSONResponse) VisitUpdatePreferencesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartNetworkScanRequestObject struct {
+	Body *StartNetworkScanJSONRequestBody
+}
+
+type StartNetworkScanResponseObject interface {
+	VisitStartNetworkScanResponse(w http.ResponseWriter) error
+}
+
+type StartNetworkScan202JSONResponse NetworkScan
+
+func (response StartNetworkScan202JSONResponse) VisitStartNetworkScanResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartNetworkScandefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response StartNetworkScandefaultJSONResponse) VisitStartNetworkScanResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListIgnoredFoundMachinesRequestObject struct {
+}
+
+type ListIgnoredFoundMachinesResponseObject interface {
+	VisitListIgnoredFoundMachinesResponse(w http.ResponseWriter) error
+}
+
+type ListIgnoredFoundMachines200JSONResponse FoundMachineList
+
+func (response ListIgnoredFoundMachines200JSONResponse) VisitListIgnoredFoundMachinesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListIgnoredFoundMachinesdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response ListIgnoredFoundMachinesdefaultJSONResponse) VisitListIgnoredFoundMachinesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type IgnoreFoundMachineRequestObject struct {
+	Body *IgnoreFoundMachineJSONRequestBody
+}
+
+type IgnoreFoundMachineResponseObject interface {
+	VisitIgnoreFoundMachineResponse(w http.ResponseWriter) error
+}
+
+type IgnoreFoundMachine200JSONResponse FoundMachineList
+
+func (response IgnoreFoundMachine200JSONResponse) VisitIgnoreFoundMachineResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type IgnoreFoundMachinedefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response IgnoreFoundMachinedefaultJSONResponse) VisitIgnoreFoundMachineResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UnignoreFoundMachineRequestObject struct {
+	FoundId FoundId `json:"foundId"`
+}
+
+type UnignoreFoundMachineResponseObject interface {
+	VisitUnignoreFoundMachineResponse(w http.ResponseWriter) error
+}
+
+type UnignoreFoundMachine200JSONResponse FoundMachineList
+
+func (response UnignoreFoundMachine200JSONResponse) VisitUnignoreFoundMachineResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UnignoreFoundMachinedefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response UnignoreFoundMachinedefaultJSONResponse) VisitUnignoreFoundMachineResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ProbeNetworkAddressRequestObject struct {
+	Body *ProbeNetworkAddressJSONRequestBody
+}
+
+type ProbeNetworkAddressResponseObject interface {
+	VisitProbeNetworkAddressResponse(w http.ResponseWriter) error
+}
+
+type ProbeNetworkAddress200JSONResponse FoundMachine
+
+func (response ProbeNetworkAddress200JSONResponse) VisitProbeNetworkAddressResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ProbeNetworkAddressdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response ProbeNetworkAddressdefaultJSONResponse) VisitProbeNetworkAddressResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StopNetworkScanRequestObject struct {
+	ScanId ScanId `json:"scanId"`
+}
+
+type StopNetworkScanResponseObject interface {
+	VisitStopNetworkScanResponse(w http.ResponseWriter) error
+}
+
+type StopNetworkScan204Response struct {
+}
+
+func (response StopNetworkScan204Response) VisitStopNetworkScanResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type StopNetworkScandefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response StopNetworkScandefaultJSONResponse) VisitStopNetworkScanResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetNetworkScanRequestObject struct {
+	ScanId ScanId `json:"scanId"`
+}
+
+type GetNetworkScanResponseObject interface {
+	VisitGetNetworkScanResponse(w http.ResponseWriter) error
+}
+
+type GetNetworkScan200JSONResponse NetworkScan
+
+func (response GetNetworkScan200JSONResponse) VisitGetNetworkScanResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetNetworkScandefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response GetNetworkScandefaultJSONResponse) VisitGetNetworkScanResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
@@ -36174,6 +38696,85 @@ func (response UpdateRepositoryPolicydefaultJSONResponse) VisitUpdateRepositoryP
 	return err
 }
 
+type GetRepositoryPoolReviewRequestObject struct {
+	RepositoryId RepositoryId `json:"repositoryId"`
+}
+
+type GetRepositoryPoolReviewResponseObject interface {
+	VisitGetRepositoryPoolReviewResponse(w http.ResponseWriter) error
+}
+
+type GetRepositoryPoolReview200JSONResponse PoolReview
+
+func (response GetRepositoryPoolReview200JSONResponse) VisitGetRepositoryPoolReviewResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetRepositoryPoolReviewdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response GetRepositoryPoolReviewdefaultJSONResponse) VisitGetRepositoryPoolReviewResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PutRepositoryPoolReviewChoicesRequestObject struct {
+	RepositoryId RepositoryId `json:"repositoryId"`
+	Body         *PutRepositoryPoolReviewChoicesJSONRequestBody
+}
+
+type PutRepositoryPoolReviewChoicesResponseObject interface {
+	VisitPutRepositoryPoolReviewChoicesResponse(w http.ResponseWriter) error
+}
+
+type PutRepositoryPoolReviewChoices200JSONResponse PoolReview
+
+func (response PutRepositoryPoolReviewChoices200JSONResponse) VisitPutRepositoryPoolReviewChoicesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PutRepositoryPoolReviewChoicesdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response PutRepositoryPoolReviewChoicesdefaultJSONResponse) VisitPutRepositoryPoolReviewChoicesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetRepositoryRunsOnRequestObject struct {
 	RepositoryId RepositoryId `json:"repositoryId"`
 }
@@ -36321,6 +38922,45 @@ type RerunStuckRunsdefaultJSONResponse struct {
 }
 
 func (response RerunStuckRunsdefaultJSONResponse) VisitRerunStuckRunsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetRepositorySwitchPrRequestObject struct {
+	RepositoryId RepositoryId `json:"repositoryId"`
+}
+
+type GetRepositorySwitchPrResponseObject interface {
+	VisitGetRepositorySwitchPrResponse(w http.ResponseWriter) error
+}
+
+type GetRepositorySwitchPr200JSONResponse SwitchPr
+
+func (response GetRepositorySwitchPr200JSONResponse) VisitGetRepositorySwitchPrResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetRepositorySwitchPrdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response GetRepositorySwitchPrdefaultJSONResponse) VisitGetRepositorySwitchPrResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
@@ -38498,6 +41138,83 @@ func (response UpdateSettingsdefaultJSONResponse) VisitUpdateSettingsResponse(w 
 	return err
 }
 
+type GetKeptRunnerSettingsRequestObject struct {
+}
+
+type GetKeptRunnerSettingsResponseObject interface {
+	VisitGetKeptRunnerSettingsResponse(w http.ResponseWriter) error
+}
+
+type GetKeptRunnerSettings200JSONResponse KeptRunnerSettings
+
+func (response GetKeptRunnerSettings200JSONResponse) VisitGetKeptRunnerSettingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetKeptRunnerSettingsdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response GetKeptRunnerSettingsdefaultJSONResponse) VisitGetKeptRunnerSettingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PutKeptRunnerSettingsRequestObject struct {
+	Body *PutKeptRunnerSettingsJSONRequestBody
+}
+
+type PutKeptRunnerSettingsResponseObject interface {
+	VisitPutKeptRunnerSettingsResponse(w http.ResponseWriter) error
+}
+
+type PutKeptRunnerSettings200JSONResponse KeptRunnerSettings
+
+func (response PutKeptRunnerSettings200JSONResponse) VisitPutKeptRunnerSettingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PutKeptRunnerSettingsdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response PutKeptRunnerSettingsdefaultJSONResponse) VisitPutKeptRunnerSettingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetListenAddressRequestObject struct {
 }
 
@@ -38679,6 +41396,83 @@ type MakeMetricsTokendefaultJSONResponse struct {
 }
 
 func (response MakeMetricsTokendefaultJSONResponse) VisitMakeMetricsTokenResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetNetworkScanSettingRequestObject struct {
+}
+
+type GetNetworkScanSettingResponseObject interface {
+	VisitGetNetworkScanSettingResponse(w http.ResponseWriter) error
+}
+
+type GetNetworkScanSetting200JSONResponse NetworkScanSetting
+
+func (response GetNetworkScanSetting200JSONResponse) VisitGetNetworkScanSettingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetNetworkScanSettingdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response GetNetworkScanSettingdefaultJSONResponse) VisitGetNetworkScanSettingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PutNetworkScanSettingRequestObject struct {
+	Body *PutNetworkScanSettingJSONRequestBody
+}
+
+type PutNetworkScanSettingResponseObject interface {
+	VisitPutNetworkScanSettingResponse(w http.ResponseWriter) error
+}
+
+type PutNetworkScanSetting200JSONResponse NetworkScanSetting
+
+func (response PutNetworkScanSetting200JSONResponse) VisitPutNetworkScanSettingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PutNetworkScanSettingdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response PutNetworkScanSettingdefaultJSONResponse) VisitPutNetworkScanSettingResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
@@ -39075,6 +41869,83 @@ func (response GetSetupStatedefaultJSONResponse) VisitGetSetupStateResponse(w ht
 	return err
 }
 
+type GetSetupConsentsRequestObject struct {
+}
+
+type GetSetupConsentsResponseObject interface {
+	VisitGetSetupConsentsResponse(w http.ResponseWriter) error
+}
+
+type GetSetupConsents200JSONResponse SetupConsents
+
+func (response GetSetupConsents200JSONResponse) VisitGetSetupConsentsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetSetupConsentsdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response GetSetupConsentsdefaultJSONResponse) VisitGetSetupConsentsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PutSetupConsentsRequestObject struct {
+	Body *PutSetupConsentsJSONRequestBody
+}
+
+type PutSetupConsentsResponseObject interface {
+	VisitPutSetupConsentsResponse(w http.ResponseWriter) error
+}
+
+type PutSetupConsents200JSONResponse SetupConsents
+
+func (response PutSetupConsents200JSONResponse) VisitPutSetupConsentsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PutSetupConsentsdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response PutSetupConsentsdefaultJSONResponse) VisitPutSetupConsentsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type StartAppManifestRequestObject struct {
 	Body *StartAppManifestJSONRequestBody
 }
@@ -39318,6 +42189,38 @@ func (response RestoreLocalSetupBackupdefaultJSONResponse) VisitRestoreLocalSetu
 	return err
 }
 
+type FinishSetupMachinesRequestObject struct {
+}
+
+type FinishSetupMachinesResponseObject interface {
+	VisitFinishSetupMachinesResponse(w http.ResponseWriter) error
+}
+
+type FinishSetupMachines204Response struct {
+}
+
+func (response FinishSetupMachines204Response) VisitFinishSetupMachinesResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type FinishSetupMachinesdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response FinishSetupMachinesdefaultJSONResponse) VisitFinishSetupMachinesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type RedeemSetupLinkRequestObject struct {
 	Body *RedeemSetupLinkJSONRequestBody
 }
@@ -39394,6 +42297,123 @@ type ListSizeLabelsdefaultJSONResponse struct {
 }
 
 func (response ListSizeLabelsdefaultJSONResponse) VisitListSizeLabelsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MergeSwitchPrsRequestObject struct {
+	Body *MergeSwitchPrsJSONRequestBody
+}
+
+type MergeSwitchPrsResponseObject interface {
+	VisitMergeSwitchPrsResponse(w http.ResponseWriter) error
+}
+
+type MergeSwitchPrs200JSONResponse SwitchPrMergeResultList
+
+func (response MergeSwitchPrs200JSONResponse) VisitMergeSwitchPrsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MergeSwitchPrsdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response MergeSwitchPrsdefaultJSONResponse) VisitMergeSwitchPrsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListTestJobsRequestObject struct {
+	Params ListTestJobsParams
+}
+
+type ListTestJobsResponseObject interface {
+	VisitListTestJobsResponse(w http.ResponseWriter) error
+}
+
+type ListTestJobs200JSONResponse TestJobList
+
+func (response ListTestJobs200JSONResponse) VisitListTestJobsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListTestJobsdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response ListTestJobsdefaultJSONResponse) VisitListTestJobsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartTestJobsRequestObject struct {
+	Body *StartTestJobsJSONRequestBody
+}
+
+type StartTestJobsResponseObject interface {
+	VisitStartTestJobsResponse(w http.ResponseWriter) error
+}
+
+type StartTestJobs202JSONResponse TestJobList
+
+func (response StartTestJobs202JSONResponse) VisitStartTestJobsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartTestJobsdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response StartTestJobsdefaultJSONResponse) VisitStartTestJobsResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
@@ -40754,6 +43774,18 @@ type StrictServerInterface interface {
 	// CreateJoinFile Download an installer file with a one-time join code built in
 	// (POST /api/v1/join-files)
 	CreateJoinFile(ctx context.Context, request CreateJoinFileRequestObject) (CreateJoinFileResponseObject, error)
+	// CreateJoinLink Make a short link that joins a machine with no sign-in
+	// (POST /api/v1/join-links)
+	CreateJoinLink(ctx context.Context, request CreateJoinLinkRequestObject) (CreateJoinLinkResponseObject, error)
+	// GetJoinLink One join link and how far its machine is
+	// (GET /api/v1/join-links/{joinLinkId})
+	GetJoinLink(ctx context.Context, request GetJoinLinkRequestObject) (GetJoinLinkResponseObject, error)
+	// GetJoinPage What the no-sign-in join page shows
+	// (GET /api/v1/join-pages/{code})
+	GetJoinPage(ctx context.Context, request GetJoinPageRequestObject) (GetJoinPageResponseObject, error)
+	// GetJoinPlan What a join installs and does on a machine
+	// (GET /api/v1/join-plan)
+	GetJoinPlan(ctx context.Context, request GetJoinPlanRequestObject) (GetJoinPlanResponseObject, error)
 	// GetListenerGate The listener gate of persistent runners on the machine itself
 	// (GET /api/v1/listener-gate)
 	GetListenerGate(ctx context.Context, request GetListenerGateRequestObject) (GetListenerGateResponseObject, error)
@@ -40763,6 +43795,24 @@ type StrictServerInterface interface {
 	// SearchLogs Search runner setup and agent logs, newest first
 	// (GET /api/v1/logs)
 	SearchLogs(ctx context.Context, request SearchLogsRequestObject) (SearchLogsResponseObject, error)
+	// CreateMachineCheck Start the check of a joined machine
+	// (POST /api/v1/machine-checks)
+	CreateMachineCheck(ctx context.Context, request CreateMachineCheckRequestObject) (CreateMachineCheckResponseObject, error)
+	// GetMachineCheck One machine check
+	// (GET /api/v1/machine-checks/{checkId})
+	GetMachineCheck(ctx context.Context, request GetMachineCheckRequestObject) (GetMachineCheckResponseObject, error)
+	// RetryMachineCheck Run a failed check again
+	// (POST /api/v1/machine-checks/{checkId}/retry)
+	RetryMachineCheck(ctx context.Context, request RetryMachineCheckRequestObject) (RetryMachineCheckResponseObject, error)
+	// CreateMachineSetup Start Get ready for a joined machine
+	// (POST /api/v1/machine-setups)
+	CreateMachineSetup(ctx context.Context, request CreateMachineSetupRequestObject) (CreateMachineSetupResponseObject, error)
+	// GetMachineSetup One Get ready, with its items and output
+	// (GET /api/v1/machine-setups/{setupId})
+	GetMachineSetup(ctx context.Context, request GetMachineSetupRequestObject) (GetMachineSetupResponseObject, error)
+	// ActOnMachineSetup Install, restart, later, skip or retry a Get ready
+	// (POST /api/v1/machine-setups/{setupId}/{setupAction})
+	ActOnMachineSetup(ctx context.Context, request ActOnMachineSetupRequestObject) (ActOnMachineSetupResponseObject, error)
 	// ListMachines Every machine with state, backends, load and slots
 	// (GET /api/v1/machines)
 	ListMachines(ctx context.Context, request ListMachinesRequestObject) (ListMachinesResponseObject, error)
@@ -40820,6 +43870,9 @@ type StrictServerInterface interface {
 	// GetMachineJobStats Job stats of one machine and of its runners
 	// (GET /api/v1/machines/{machineId}/job-stats)
 	GetMachineJobStats(ctx context.Context, request GetMachineJobStatsRequestObject) (GetMachineJobStatsResponseObject, error)
+	// SetMachineLinuxContainers Whether Linux jobs run in fresh containers on this machine
+	// (PUT /api/v1/machines/{machineId}/linux-containers)
+	SetMachineLinuxContainers(ctx context.Context, request SetMachineLinuxContainersRequestObject) (SetMachineLinuxContainersResponseObject, error)
 	// GetMachineLoad Load history at 15-second steps, up to 24 hours
 	// (GET /api/v1/machines/{machineId}/load)
 	GetMachineLoad(ctx context.Context, request GetMachineLoadRequestObject) (GetMachineLoadResponseObject, error)
@@ -40865,6 +43918,27 @@ type StrictServerInterface interface {
 	// UpdatePreferences Save the user's own view preferences
 	// (PUT /api/v1/me/preferences)
 	UpdatePreferences(ctx context.Context, request UpdatePreferencesRequestObject) (UpdatePreferencesResponseObject, error)
+	// StartNetworkScan Start a scan of the local network
+	// (POST /api/v1/network-scan)
+	StartNetworkScan(ctx context.Context, request StartNetworkScanRequestObject) (StartNetworkScanResponseObject, error)
+	// ListIgnoredFoundMachines The found machines the person chose to ignore
+	// (GET /api/v1/network-scan/ignored)
+	ListIgnoredFoundMachines(ctx context.Context, request ListIgnoredFoundMachinesRequestObject) (ListIgnoredFoundMachinesResponseObject, error)
+	// IgnoreFoundMachine Ignore a found machine
+	// (POST /api/v1/network-scan/ignored)
+	IgnoreFoundMachine(ctx context.Context, request IgnoreFoundMachineRequestObject) (IgnoreFoundMachineResponseObject, error)
+	// UnignoreFoundMachine Stop ignoring a found machine
+	// (DELETE /api/v1/network-scan/ignored/{foundId})
+	UnignoreFoundMachine(ctx context.Context, request UnignoreFoundMachineRequestObject) (UnignoreFoundMachineResponseObject, error)
+	// ProbeNetworkAddress Look at one private address
+	// (POST /api/v1/network-scan/probe)
+	ProbeNetworkAddress(ctx context.Context, request ProbeNetworkAddressRequestObject) (ProbeNetworkAddressResponseObject, error)
+	// StopNetworkScan Stop a network scan
+	// (DELETE /api/v1/network-scan/{scanId})
+	StopNetworkScan(ctx context.Context, request StopNetworkScanRequestObject) (StopNetworkScanResponseObject, error)
+	// GetNetworkScan One network scan, grown so far
+	// (GET /api/v1/network-scan/{scanId})
+	GetNetworkScan(ctx context.Context, request GetNetworkScanRequestObject) (GetNetworkScanResponseObject, error)
 	// ListNotices The notices of the last 30 days
 	// (GET /api/v1/notices)
 	ListNotices(ctx context.Context, request ListNoticesRequestObject) (ListNoticesResponseObject, error)
@@ -41030,6 +44104,12 @@ type StrictServerInterface interface {
 	// UpdateRepositoryPolicy Change a repository's policy
 	// (PATCH /api/v1/repositories/{repositoryId}/policy)
 	UpdateRepositoryPolicy(ctx context.Context, request UpdateRepositoryPolicyRequestObject) (UpdateRepositoryPolicyResponseObject, error)
+	// GetRepositoryPoolReview The Review lines of Turn on for one repository
+	// (GET /api/v1/repositories/{repositoryId}/pool-review)
+	GetRepositoryPoolReview(ctx context.Context, request GetRepositoryPoolReviewRequestObject) (GetRepositoryPoolReviewResponseObject, error)
+	// PutRepositoryPoolReviewChoices Keep the Review's ticks and picked machines
+	// (PUT /api/v1/repositories/{repositoryId}/pool-review/choices)
+	PutRepositoryPoolReviewChoices(ctx context.Context, request PutRepositoryPoolReviewChoicesRequestObject) (PutRepositoryPoolReviewChoicesResponseObject, error)
 	// GetRepositoryRunsOn Workflow `runs-on` findings for a repository
 	// (GET /api/v1/repositories/{repositoryId}/runs-on)
 	GetRepositoryRunsOn(ctx context.Context, request GetRepositoryRunsOnRequestObject) (GetRepositoryRunsOnResponseObject, error)
@@ -41042,6 +44122,9 @@ type StrictServerInterface interface {
 	// RerunStuckRuns Run the chosen waiting runs again
 	// (POST /api/v1/repositories/{repositoryId}/stuck-runs/rerun)
 	RerunStuckRuns(ctx context.Context, request RerunStuckRunsRequestObject) (RerunStuckRunsResponseObject, error)
+	// GetRepositorySwitchPr The state of the pull request Turn on opened
+	// (GET /api/v1/repositories/{repositoryId}/switch-pr)
+	GetRepositorySwitchPr(ctx context.Context, request GetRepositorySwitchPrRequestObject) (GetRepositorySwitchPrResponseObject, error)
 	// GetRepositoryTrial A repository's trial mode and its report
 	// (GET /api/v1/repositories/{repositoryId}/trial)
 	GetRepositoryTrial(ctx context.Context, request GetRepositoryTrialRequestObject) (GetRepositoryTrialResponseObject, error)
@@ -41201,6 +44284,12 @@ type StrictServerInterface interface {
 	// UpdateSettings Change controller settings
 	// (PATCH /api/v1/settings)
 	UpdateSettings(ctx context.Context, request UpdateSettingsRequestObject) (UpdateSettingsResponseObject, error)
+	// GetKeptRunnerSettings When persistent runners are recycled
+	// (GET /api/v1/settings/kept-runners)
+	GetKeptRunnerSettings(ctx context.Context, request GetKeptRunnerSettingsRequestObject) (GetKeptRunnerSettingsResponseObject, error)
+	// PutKeptRunnerSettings Change when persistent runners are recycled
+	// (PUT /api/v1/settings/kept-runners)
+	PutKeptRunnerSettings(ctx context.Context, request PutKeptRunnerSettingsRequestObject) (PutKeptRunnerSettingsResponseObject, error)
 	// GetListenAddress The controller address, and the addresses of this PC to choose from
 	// (GET /api/v1/settings/listen-address)
 	GetListenAddress(ctx context.Context, request GetListenAddressRequestObject) (GetListenAddressResponseObject, error)
@@ -41216,6 +44305,12 @@ type StrictServerInterface interface {
 	// MakeMetricsToken Make a new metrics token
 	// (POST /api/v1/settings/metrics/token)
 	MakeMetricsToken(ctx context.Context, request MakeMetricsTokenRequestObject) (MakeMetricsTokenResponseObject, error)
+	// GetNetworkScanSetting Whether crsp may scan the local network for computers
+	// (GET /api/v1/settings/network-scan)
+	GetNetworkScanSetting(ctx context.Context, request GetNetworkScanSettingRequestObject) (GetNetworkScanSettingResponseObject, error)
+	// PutNetworkScanSetting Allow or forbid the network scan
+	// (PUT /api/v1/settings/network-scan)
+	PutNetworkScanSetting(ctx context.Context, request PutNetworkScanSettingRequestObject) (PutNetworkScanSettingResponseObject, error)
 	// GetPoolSettings Defaults for new machines
 	// (GET /api/v1/settings/pool)
 	GetPoolSettings(ctx context.Context, request GetPoolSettingsRequestObject) (GetPoolSettingsResponseObject, error)
@@ -41246,6 +44341,12 @@ type StrictServerInterface interface {
 	// GetSetupState First-run state; what the setup page shows
 	// (GET /api/v1/setup)
 	GetSetupState(ctx context.Context, request GetSetupStateRequestObject) (GetSetupStateResponseObject, error)
+	// GetSetupConsents The two first-run consents
+	// (GET /api/v1/setup/consents)
+	GetSetupConsents(ctx context.Context, request GetSetupConsentsRequestObject) (GetSetupConsentsResponseObject, error)
+	// PutSetupConsents Change a first-run consent
+	// (PUT /api/v1/setup/consents)
+	PutSetupConsents(ctx context.Context, request PutSetupConsentsRequestObject) (PutSetupConsentsResponseObject, error)
 	// StartAppManifest Start GitHub's App manifest flow
 	// (POST /api/v1/setup/github-app)
 	StartAppManifest(ctx context.Context, request StartAppManifestRequestObject) (StartAppManifestResponseObject, error)
@@ -41264,12 +44365,24 @@ type StrictServerInterface interface {
 	// RestoreLocalSetupBackup Restore a backup during first run
 	// (POST /api/v1/setup/local/backups/{backupId}/restore)
 	RestoreLocalSetupBackup(ctx context.Context, request RestoreLocalSetupBackupRequestObject) (RestoreLocalSetupBackupResponseObject, error)
+	// FinishSetupMachines Close the first run's Add machines step
+	// (POST /api/v1/setup/machines-done)
+	FinishSetupMachines(ctx context.Context, request FinishSetupMachinesRequestObject) (FinishSetupMachinesResponseObject, error)
 	// RedeemSetupLink Trade a one-time setup code for a setup cookie
 	// (POST /api/v1/setup/redeem)
 	RedeemSetupLink(ctx context.Context, request RedeemSetupLinkRequestObject) (RedeemSetupLinkResponseObject, error)
 	// ListSizeLabels The size labels the pool understands, with a copy-paste example and the room of each machine
 	// (GET /api/v1/size-labels)
 	ListSizeLabels(ctx context.Context, request ListSizeLabelsRequestObject) (ListSizeLabelsResponseObject, error)
+	// MergeSwitchPrs Merge the pull requests Turn on opened
+	// (POST /api/v1/switch-prs/merge)
+	MergeSwitchPrs(ctx context.Context, request MergeSwitchPrsRequestObject) (MergeSwitchPrsResponseObject, error)
+	// ListTestJobs The test jobs and their state now
+	// (GET /api/v1/test-jobs)
+	ListTestJobs(ctx context.Context, request ListTestJobsRequestObject) (ListTestJobsResponseObject, error)
+	// StartTestJobs Run one small test job per repository
+	// (POST /api/v1/test-jobs)
+	StartTestJobs(ctx context.Context, request StartTestJobsRequestObject) (StartTestJobsResponseObject, error)
 	// GetThisPc Whether the controller's own PC is in the pool
 	// (GET /api/v1/this-pc)
 	GetThisPc(ctx context.Context, request GetThisPcRequestObject) (GetThisPcResponseObject, error)
@@ -44713,6 +47826,115 @@ func (sh *strictHandler) CreateJoinFile(w http.ResponseWriter, r *http.Request) 
 	}
 }
 
+// CreateJoinLink operation middleware
+func (sh *strictHandler) CreateJoinLink(w http.ResponseWriter, r *http.Request) {
+	var request CreateJoinLinkRequestObject
+
+	var body CreateJoinLinkJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateJoinLink(ctx, request.(CreateJoinLinkRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateJoinLink")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CreateJoinLinkResponseObject); ok {
+		if err := validResponse.VisitCreateJoinLinkResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetJoinLink operation middleware
+func (sh *strictHandler) GetJoinLink(w http.ResponseWriter, r *http.Request, joinLinkId JoinLinkId) {
+	var request GetJoinLinkRequestObject
+
+	request.JoinLinkId = joinLinkId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetJoinLink(ctx, request.(GetJoinLinkRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetJoinLink")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetJoinLinkResponseObject); ok {
+		if err := validResponse.VisitGetJoinLinkResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetJoinPage operation middleware
+func (sh *strictHandler) GetJoinPage(w http.ResponseWriter, r *http.Request, code string) {
+	var request GetJoinPageRequestObject
+
+	request.Code = code
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetJoinPage(ctx, request.(GetJoinPageRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetJoinPage")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetJoinPageResponseObject); ok {
+		if err := validResponse.VisitGetJoinPageResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetJoinPlan operation middleware
+func (sh *strictHandler) GetJoinPlan(w http.ResponseWriter, r *http.Request, params GetJoinPlanParams) {
+	var request GetJoinPlanRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetJoinPlan(ctx, request.(GetJoinPlanRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetJoinPlan")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetJoinPlanResponseObject); ok {
+		if err := validResponse.VisitGetJoinPlanResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // GetListenerGate operation middleware
 func (sh *strictHandler) GetListenerGate(w http.ResponseWriter, r *http.Request) {
 	var request GetListenerGateRequestObject
@@ -44787,6 +48009,173 @@ func (sh *strictHandler) SearchLogs(w http.ResponseWriter, r *http.Request, para
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SearchLogsResponseObject); ok {
 		if err := validResponse.VisitSearchLogsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CreateMachineCheck operation middleware
+func (sh *strictHandler) CreateMachineCheck(w http.ResponseWriter, r *http.Request) {
+	var request CreateMachineCheckRequestObject
+
+	var body CreateMachineCheckJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateMachineCheck(ctx, request.(CreateMachineCheckRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateMachineCheck")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CreateMachineCheckResponseObject); ok {
+		if err := validResponse.VisitCreateMachineCheckResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetMachineCheck operation middleware
+func (sh *strictHandler) GetMachineCheck(w http.ResponseWriter, r *http.Request, checkId CheckId) {
+	var request GetMachineCheckRequestObject
+
+	request.CheckId = checkId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetMachineCheck(ctx, request.(GetMachineCheckRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetMachineCheck")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetMachineCheckResponseObject); ok {
+		if err := validResponse.VisitGetMachineCheckResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// RetryMachineCheck operation middleware
+func (sh *strictHandler) RetryMachineCheck(w http.ResponseWriter, r *http.Request, checkId CheckId) {
+	var request RetryMachineCheckRequestObject
+
+	request.CheckId = checkId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.RetryMachineCheck(ctx, request.(RetryMachineCheckRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "RetryMachineCheck")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(RetryMachineCheckResponseObject); ok {
+		if err := validResponse.VisitRetryMachineCheckResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CreateMachineSetup operation middleware
+func (sh *strictHandler) CreateMachineSetup(w http.ResponseWriter, r *http.Request) {
+	var request CreateMachineSetupRequestObject
+
+	var body CreateMachineSetupJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateMachineSetup(ctx, request.(CreateMachineSetupRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateMachineSetup")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CreateMachineSetupResponseObject); ok {
+		if err := validResponse.VisitCreateMachineSetupResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetMachineSetup operation middleware
+func (sh *strictHandler) GetMachineSetup(w http.ResponseWriter, r *http.Request, setupId SetupId) {
+	var request GetMachineSetupRequestObject
+
+	request.SetupId = setupId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetMachineSetup(ctx, request.(GetMachineSetupRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetMachineSetup")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetMachineSetupResponseObject); ok {
+		if err := validResponse.VisitGetMachineSetupResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ActOnMachineSetup operation middleware
+func (sh *strictHandler) ActOnMachineSetup(w http.ResponseWriter, r *http.Request, setupId SetupId, setupAction MachineSetupAction) {
+	var request ActOnMachineSetupRequestObject
+
+	request.SetupId = setupId
+	request.SetupAction = setupAction
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ActOnMachineSetup(ctx, request.(ActOnMachineSetupRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ActOnMachineSetup")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ActOnMachineSetupResponseObject); ok {
+		if err := validResponse.VisitActOnMachineSetupResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -45342,6 +48731,39 @@ func (sh *strictHandler) GetMachineJobStats(w http.ResponseWriter, r *http.Reque
 	}
 }
 
+// SetMachineLinuxContainers operation middleware
+func (sh *strictHandler) SetMachineLinuxContainers(w http.ResponseWriter, r *http.Request, machineId MachineId) {
+	var request SetMachineLinuxContainersRequestObject
+
+	request.MachineId = machineId
+
+	var body SetMachineLinuxContainersJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.SetMachineLinuxContainers(ctx, request.(SetMachineLinuxContainersRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SetMachineLinuxContainers")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SetMachineLinuxContainersResponseObject); ok {
+		if err := validResponse.VisitSetMachineLinuxContainersResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // GetMachineLoad operation middleware
 func (sh *strictHandler) GetMachineLoad(w http.ResponseWriter, r *http.Request, machineId MachineId, params GetMachineLoadParams) {
 	var request GetMachineLoadRequestObject
@@ -45754,6 +49176,201 @@ func (sh *strictHandler) UpdatePreferences(w http.ResponseWriter, r *http.Reques
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(UpdatePreferencesResponseObject); ok {
 		if err := validResponse.VisitUpdatePreferencesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// StartNetworkScan operation middleware
+func (sh *strictHandler) StartNetworkScan(w http.ResponseWriter, r *http.Request) {
+	var request StartNetworkScanRequestObject
+
+	var body StartNetworkScanJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.StartNetworkScan(ctx, request.(StartNetworkScanRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "StartNetworkScan")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(StartNetworkScanResponseObject); ok {
+		if err := validResponse.VisitStartNetworkScanResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListIgnoredFoundMachines operation middleware
+func (sh *strictHandler) ListIgnoredFoundMachines(w http.ResponseWriter, r *http.Request) {
+	var request ListIgnoredFoundMachinesRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ListIgnoredFoundMachines(ctx, request.(ListIgnoredFoundMachinesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListIgnoredFoundMachines")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListIgnoredFoundMachinesResponseObject); ok {
+		if err := validResponse.VisitListIgnoredFoundMachinesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// IgnoreFoundMachine operation middleware
+func (sh *strictHandler) IgnoreFoundMachine(w http.ResponseWriter, r *http.Request) {
+	var request IgnoreFoundMachineRequestObject
+
+	var body IgnoreFoundMachineJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.IgnoreFoundMachine(ctx, request.(IgnoreFoundMachineRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "IgnoreFoundMachine")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(IgnoreFoundMachineResponseObject); ok {
+		if err := validResponse.VisitIgnoreFoundMachineResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UnignoreFoundMachine operation middleware
+func (sh *strictHandler) UnignoreFoundMachine(w http.ResponseWriter, r *http.Request, foundId FoundId) {
+	var request UnignoreFoundMachineRequestObject
+
+	request.FoundId = foundId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.UnignoreFoundMachine(ctx, request.(UnignoreFoundMachineRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UnignoreFoundMachine")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UnignoreFoundMachineResponseObject); ok {
+		if err := validResponse.VisitUnignoreFoundMachineResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ProbeNetworkAddress operation middleware
+func (sh *strictHandler) ProbeNetworkAddress(w http.ResponseWriter, r *http.Request) {
+	var request ProbeNetworkAddressRequestObject
+
+	var body ProbeNetworkAddressJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ProbeNetworkAddress(ctx, request.(ProbeNetworkAddressRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ProbeNetworkAddress")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ProbeNetworkAddressResponseObject); ok {
+		if err := validResponse.VisitProbeNetworkAddressResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// StopNetworkScan operation middleware
+func (sh *strictHandler) StopNetworkScan(w http.ResponseWriter, r *http.Request, scanId ScanId) {
+	var request StopNetworkScanRequestObject
+
+	request.ScanId = scanId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.StopNetworkScan(ctx, request.(StopNetworkScanRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "StopNetworkScan")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(StopNetworkScanResponseObject); ok {
+		if err := validResponse.VisitStopNetworkScanResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetNetworkScan operation middleware
+func (sh *strictHandler) GetNetworkScan(w http.ResponseWriter, r *http.Request, scanId ScanId) {
+	var request GetNetworkScanRequestObject
+
+	request.ScanId = scanId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetNetworkScan(ctx, request.(GetNetworkScanRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetNetworkScan")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetNetworkScanResponseObject); ok {
+		if err := validResponse.VisitGetNetworkScanResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -47276,6 +50893,65 @@ func (sh *strictHandler) UpdateRepositoryPolicy(w http.ResponseWriter, r *http.R
 	}
 }
 
+// GetRepositoryPoolReview operation middleware
+func (sh *strictHandler) GetRepositoryPoolReview(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId) {
+	var request GetRepositoryPoolReviewRequestObject
+
+	request.RepositoryId = repositoryId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetRepositoryPoolReview(ctx, request.(GetRepositoryPoolReviewRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetRepositoryPoolReview")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetRepositoryPoolReviewResponseObject); ok {
+		if err := validResponse.VisitGetRepositoryPoolReviewResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// PutRepositoryPoolReviewChoices operation middleware
+func (sh *strictHandler) PutRepositoryPoolReviewChoices(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId) {
+	var request PutRepositoryPoolReviewChoicesRequestObject
+
+	request.RepositoryId = repositoryId
+
+	var body PutRepositoryPoolReviewChoicesJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.PutRepositoryPoolReviewChoices(ctx, request.(PutRepositoryPoolReviewChoicesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "PutRepositoryPoolReviewChoices")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(PutRepositoryPoolReviewChoicesResponseObject); ok {
+		if err := validResponse.VisitPutRepositoryPoolReviewChoicesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // GetRepositoryRunsOn operation middleware
 func (sh *strictHandler) GetRepositoryRunsOn(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId) {
 	var request GetRepositoryRunsOnRequestObject
@@ -47387,6 +51063,32 @@ func (sh *strictHandler) RerunStuckRuns(w http.ResponseWriter, r *http.Request, 
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(RerunStuckRunsResponseObject); ok {
 		if err := validResponse.VisitRerunStuckRunsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetRepositorySwitchPr operation middleware
+func (sh *strictHandler) GetRepositorySwitchPr(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId) {
+	var request GetRepositorySwitchPrRequestObject
+
+	request.RepositoryId = repositoryId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetRepositorySwitchPr(ctx, request.(GetRepositorySwitchPrRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetRepositorySwitchPr")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetRepositorySwitchPrResponseObject); ok {
+		if err := validResponse.VisitGetRepositorySwitchPrResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -48847,6 +52549,61 @@ func (sh *strictHandler) UpdateSettings(w http.ResponseWriter, r *http.Request) 
 	}
 }
 
+// GetKeptRunnerSettings operation middleware
+func (sh *strictHandler) GetKeptRunnerSettings(w http.ResponseWriter, r *http.Request) {
+	var request GetKeptRunnerSettingsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetKeptRunnerSettings(ctx, request.(GetKeptRunnerSettingsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetKeptRunnerSettings")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetKeptRunnerSettingsResponseObject); ok {
+		if err := validResponse.VisitGetKeptRunnerSettingsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// PutKeptRunnerSettings operation middleware
+func (sh *strictHandler) PutKeptRunnerSettings(w http.ResponseWriter, r *http.Request) {
+	var request PutKeptRunnerSettingsRequestObject
+
+	var body PutKeptRunnerSettingsJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.PutKeptRunnerSettings(ctx, request.(PutKeptRunnerSettingsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "PutKeptRunnerSettings")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(PutKeptRunnerSettingsResponseObject); ok {
+		if err := validResponse.VisitPutKeptRunnerSettingsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // GetListenAddress operation middleware
 func (sh *strictHandler) GetListenAddress(w http.ResponseWriter, r *http.Request) {
 	var request GetListenAddressRequestObject
@@ -48974,6 +52731,61 @@ func (sh *strictHandler) MakeMetricsToken(w http.ResponseWriter, r *http.Request
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(MakeMetricsTokenResponseObject); ok {
 		if err := validResponse.VisitMakeMetricsTokenResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetNetworkScanSetting operation middleware
+func (sh *strictHandler) GetNetworkScanSetting(w http.ResponseWriter, r *http.Request) {
+	var request GetNetworkScanSettingRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetNetworkScanSetting(ctx, request.(GetNetworkScanSettingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetNetworkScanSetting")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetNetworkScanSettingResponseObject); ok {
+		if err := validResponse.VisitGetNetworkScanSettingResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// PutNetworkScanSetting operation middleware
+func (sh *strictHandler) PutNetworkScanSetting(w http.ResponseWriter, r *http.Request) {
+	var request PutNetworkScanSettingRequestObject
+
+	var body PutNetworkScanSettingJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.PutNetworkScanSetting(ctx, request.(PutNetworkScanSettingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "PutNetworkScanSetting")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(PutNetworkScanSettingResponseObject); ok {
+		if err := validResponse.VisitPutNetworkScanSettingResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -49256,6 +53068,61 @@ func (sh *strictHandler) GetSetupState(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// GetSetupConsents operation middleware
+func (sh *strictHandler) GetSetupConsents(w http.ResponseWriter, r *http.Request) {
+	var request GetSetupConsentsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetSetupConsents(ctx, request.(GetSetupConsentsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetSetupConsents")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetSetupConsentsResponseObject); ok {
+		if err := validResponse.VisitGetSetupConsentsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// PutSetupConsents operation middleware
+func (sh *strictHandler) PutSetupConsents(w http.ResponseWriter, r *http.Request) {
+	var request PutSetupConsentsRequestObject
+
+	var body PutSetupConsentsJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.PutSetupConsents(ctx, request.(PutSetupConsentsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "PutSetupConsents")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(PutSetupConsentsResponseObject); ok {
+		if err := validResponse.VisitPutSetupConsentsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // StartAppManifest operation middleware
 func (sh *strictHandler) StartAppManifest(w http.ResponseWriter, r *http.Request) {
 	var request StartAppManifestRequestObject
@@ -49424,6 +53291,30 @@ func (sh *strictHandler) RestoreLocalSetupBackup(w http.ResponseWriter, r *http.
 	}
 }
 
+// FinishSetupMachines operation middleware
+func (sh *strictHandler) FinishSetupMachines(w http.ResponseWriter, r *http.Request) {
+	var request FinishSetupMachinesRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.FinishSetupMachines(ctx, request.(FinishSetupMachinesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "FinishSetupMachines")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(FinishSetupMachinesResponseObject); ok {
+		if err := validResponse.VisitFinishSetupMachinesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // RedeemSetupLink operation middleware
 func (sh *strictHandler) RedeemSetupLink(w http.ResponseWriter, r *http.Request) {
 	var request RedeemSetupLinkRequestObject
@@ -49472,6 +53363,94 @@ func (sh *strictHandler) ListSizeLabels(w http.ResponseWriter, r *http.Request) 
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ListSizeLabelsResponseObject); ok {
 		if err := validResponse.VisitListSizeLabelsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// MergeSwitchPrs operation middleware
+func (sh *strictHandler) MergeSwitchPrs(w http.ResponseWriter, r *http.Request) {
+	var request MergeSwitchPrsRequestObject
+
+	var body MergeSwitchPrsJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.MergeSwitchPrs(ctx, request.(MergeSwitchPrsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "MergeSwitchPrs")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(MergeSwitchPrsResponseObject); ok {
+		if err := validResponse.VisitMergeSwitchPrsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListTestJobs operation middleware
+func (sh *strictHandler) ListTestJobs(w http.ResponseWriter, r *http.Request, params ListTestJobsParams) {
+	var request ListTestJobsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ListTestJobs(ctx, request.(ListTestJobsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListTestJobs")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListTestJobsResponseObject); ok {
+		if err := validResponse.VisitListTestJobsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// StartTestJobs operation middleware
+func (sh *strictHandler) StartTestJobs(w http.ResponseWriter, r *http.Request) {
+	var request StartTestJobsRequestObject
+
+	var body StartTestJobsJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.StartTestJobs(ctx, request.(StartTestJobsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "StartTestJobs")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(StartTestJobsResponseObject); ok {
+		if err := validResponse.VisitStartTestJobsResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

@@ -137,7 +137,7 @@ describe('block caret', () => {
       /\.ds-caret\s*\{[^}]*animation:\s*ds-caret-blink var\(--ds-cursor-blink\) steps\(1\) infinite/,
     );
     expect(css).toMatch(
-      /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.ds-caret\s*\{\s*animation:\s*none;/,
+      /:root\[data-motion='off'\] \.ds-caret\s*\{\s*animation:\s*none;/,
     );
     const tokens = readFileSync(join(import.meta.dirname, '..', 'tokens.css'), 'utf8');
     expect(tokens).toMatch(/--ds-cursor-blink:\s*0ms/);

@@ -3123,21 +3123,19 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --ds-duration-fast: 0ms;
-    --ds-duration-base: 0ms;
-    --ds-duration-slow: 0ms;
-    --ds-duration-loop: 0ms;
-    --ds-duration-reduced: 0ms;
-    --ds-duration-screen: 0ms;
-    --ds-duration-progress: 0ms;
-    --ds-duration-toast: 0ms;
-    --ds-duration-travel: 0ms;
-    --ds-duration-sweep: 0ms;
-    --ds-duration-trail: 0ms;
-    --ds-duration-blip: 0ms;
-    --ds-duration-pulse: 0ms;
-    --ds-cursor-blink: 0ms;
-  }
+:root[data-motion='off'] {
+  --ds-duration-fast: 0ms;
+  --ds-duration-base: 0ms;
+  --ds-duration-slow: 0ms;
+  --ds-duration-loop: 0ms;
+  --ds-duration-reduced: 0ms;
+  --ds-duration-screen: 0ms;
+  --ds-duration-progress: 0ms;
+  --ds-duration-toast: 0ms;
+  --ds-duration-travel: 0ms;
+  --ds-duration-sweep: 0ms;
+  --ds-duration-trail: 0ms;
+  --ds-duration-blip: 0ms;
+  --ds-duration-pulse: 0ms;
+  --ds-cursor-blink: 0ms;
 }

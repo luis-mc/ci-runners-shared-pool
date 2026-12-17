@@ -36,6 +36,14 @@ export * from './components/LiveText';
 export * from './components/Progress';
 export * from './components/State';
 export * from './components/Table';
+export { JoinTable } from './components/JoinTable';
+export type {
+  JoinTableAction,
+  JoinTableLabels,
+  JoinTableProps,
+  JoinTableRow,
+  JoinTableState,
+} from './components/JoinTable.types';
 export * from './components/TableSort';
 export * from './components/TimeAxis';
 export * from './components/Export';
@@ -88,6 +96,15 @@ export * from './components/Marketing';
 
 /* CRSP471: Live mark (99), Step board (97), Pool tree (98), Detail pane (104). */
 export * from './components/Live';
+/* LOOK415 (D793): the Motion setting. */
+export {
+  MOTION_CHOICES,
+  DEFAULT_MOTION,
+  getMotion,
+  setMotion,
+  useMotionChoice,
+  type MotionChoice,
+} from './motion';
 export * from './components/DetailPane';
 export * from './components/StepBoard.model';
 export * from './components/StepBoard';
@@ -106,6 +123,7 @@ export * from './components/LookSettings';
 /* LOOK211: the shared parts promoted from the review prototype (row timeline, job log, filter bar, fold, setting row, meters). */
 export * from './components/ExpandAll';
 export * from './components/SettingRow';
+export * from './components/RowMenu';
 export * from './components/PercentMeter';
 export * from './components/TrendBars';
 export * from './components/RowList';

@@ -511,7 +511,7 @@ func (s *Server) groupRoutes(w http.ResponseWriter, r *http.Request, org, rest s
 		case "GET":
 			items := []map[string]any{}
 			for _, g := range s.Groups[o] {
-				items = append(items, map[string]any{"id": g.ID, "name": g.Name, "visibility": g.Visibility, "default": g.Default})
+				items = append(items, map[string]any{"id": g.ID, "name": g.Name, "visibility": g.Visibility, "default": g.Default, "allows_public_repositories": g.AllowsPublic})
 			}
 			writeJSON(w, 200, map[string]any{"total_count": len(items), "runner_groups": items})
 		case "POST":
@@ -561,7 +561,8 @@ func (s *Server) groupRoutes(w http.ResponseWriter, r *http.Request, org, rest s
 	switch {
 	case sub == "" && r.Method == "PATCH":
 		var in struct {
-			Visibility string `json:"visibility"`
+			Visibility   string `json:"visibility"`
+			AllowsPublic *bool  `json:"allows_public_repositories"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
 			writeJSON(w, 422, map[string]any{"message": "Validation Failed"})
@@ -570,7 +571,12 @@ func (s *Server) groupRoutes(w http.ResponseWriter, r *http.Request, org, rest s
 		if in.Visibility != "" {
 			g.Visibility = in.Visibility
 		}
-		writeJSON(w, 200, map[string]any{"id": g.ID, "name": g.Name, "visibility": g.Visibility, "default": g.Default})
+		if in.AllowsPublic != nil {
+			g.AllowsPublic = *in.AllowsPublic
+		}
+		writeJSON(w, 200, map[string]any{"id": g.ID, "name": g.Name, "visibility": g.Visibility, "default": g.Default, "allows_public_repositories": g.AllowsPublic})
+	case sub == "" && r.Method == "GET":
+		writeJSON(w, 200, map[string]any{"id": g.ID, "name": g.Name, "visibility": g.Visibility, "default": g.Default, "allows_public_repositories": g.AllowsPublic})
 	case sub == "repositories" && r.Method == "GET":
 		if g.Visibility != "selected" {
 			writeJSON(w, 409, map[string]any{"message": "The group is not limited to selected repositories"})

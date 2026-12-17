@@ -3,6 +3,8 @@
 // Stop and busy state stay in the part, so the same wizard harness (scripts/design/wizard-behaviour.ts) must pass in
 // all ten states for every variant.
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   judgeAll,
@@ -13,6 +15,7 @@ import {
 } from '../../../../scripts/design/wizard-behaviour';
 import {
   Wizard,
+  type LiveEvent,
   type WizardPhase,
   type WizardProgressRow,
   type WizardStepsVariant,
@@ -277,5 +280,85 @@ describe('Wizard guidance and row detail', () => {
     expect(
       screen.queryByText('Choose the repositories. Nothing changes yet.'),
     ).toBeNull();
+  });
+});
+
+describe('Wizard main box (LOOK421, N14)', () => {
+  it('holds the step content and the action bar in one box under the step row', () => {
+    draw('ready-to-review', undefined);
+    const group = screen.getByRole('group', { name: NAME });
+    const main = group.querySelector('.ds-wizard__main') as HTMLElement;
+    expect(main).toBeTruthy();
+    expect(main.parentElement).toBe(group);
+    expect(group.firstElementChild?.className).toContain('ds-steps');
+    expect(main.querySelector('.ds-wizard__body')).toBeTruthy();
+    expect(main.querySelector('.ds-action-bar')).toBeTruthy();
+    expect(main.lastElementChild?.className).toContain('ds-action-bar');
+  });
+
+  it('holds the box to the column so it cannot scroll sideways at 393 px', () => {
+    const css = readFileSync(
+      resolve(import.meta.dirname, '..', 'components.css'),
+      'utf8',
+    );
+    const rule = /\.ds-wizard__main\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(rule).toContain('min-inline-size: 0');
+    expect(rule).toContain('max-inline-size: 100%');
+    expect(css).toMatch(/\.ds-wizard\s*\{\s*grid-template-columns:\s*minmax\(0, 1fr\)/);
+  });
+});
+
+describe('Wizard noBack and doneSecondary (LOOK369)', () => {
+  it('draws no Back button with noBack', () => {
+    draw('ready-to-review', undefined, { noBack: true });
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
+    cleanup();
+    draw('ready-to-review', undefined);
+    expect(screen.getByRole('button', { name: 'Back' })).toBeTruthy();
+  });
+
+  it('draws the second action beside Back only on Done', () => {
+    const onPress = vi.fn();
+    const extra = {
+      donePrimary: { label: 'Open overview', onPress: () => undefined },
+      doneSecondary: { label: 'Add another machine', onPress },
+    };
+    draw('done', undefined, extra);
+    fireEvent.click(screen.getByRole('button', { name: 'Add another machine' }));
+    expect(onPress).toHaveBeenCalledTimes(1);
+    cleanup();
+    draw('ready-to-review', undefined, extra);
+    expect(screen.queryByRole('button', { name: 'Add another machine' })).toBeNull();
+  });
+
+  it('draws the live log after the step content at the end, and before it while running', () => {
+    const live: LiveEvent[] = [
+      {
+        machine: { name: 'pc', role: 'controller', os: 'linux' },
+        stream: 'stdout',
+        line: 'Checking Docker',
+        ts: 1,
+        phase: 'Check',
+        phaseIndex: 0,
+        phaseCount: 1,
+        phaseWeight: 1,
+        pct: null,
+      },
+    ];
+    draw('done', undefined, { live });
+    const group = screen.getByRole('group', { name: NAME });
+    const step = group.querySelector('.ds-wizard__step') as HTMLElement;
+    const log = group.querySelector('.ds-terminal') as HTMLElement;
+    expect(
+      step.compareDocumentPosition(log) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    cleanup();
+    draw('running', undefined, { live });
+    const g2 = screen.getByRole('group', { name: NAME });
+    const step2 = g2.querySelector('.ds-wizard__step') as HTMLElement;
+    const log2 = g2.querySelector('.ds-terminal') as HTMLElement;
+    expect(
+      step2.compareDocumentPosition(log2) & Node.DOCUMENT_POSITION_PRECEDING,
+    ).toBeTruthy();
   });
 });

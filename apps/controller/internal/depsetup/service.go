@@ -87,6 +87,9 @@ type Options struct {
 type Service struct {
 	o  Options
 	mu sync.Mutex
+	// gr holds the Get ready records of joining machines (getready.go, LOOK431).
+	gr    getReadyBox
+	joins joinHooks
 }
 
 // NewService returns a Service.
@@ -104,7 +107,9 @@ func NewService(o Options) *Service {
 	if o.Silence == 0 {
 		o.Silence = 90 * time.Second
 	}
-	return &Service{o: o}
+	s := &Service{o: o}
+	s.wireJoins()
+	return s
 }
 
 func (s *Service) now() time.Time { return s.o.Now().UTC() }

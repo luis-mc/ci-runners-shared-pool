@@ -7,12 +7,12 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from 'react';
 import { Button } from './Button';
+import { useReducedMotion } from '../motion';
 
 export interface LiveWords {
   live: string;
@@ -56,24 +56,8 @@ export function useLiveOptional(): LiveValue | null {
   return useContext(LiveContext);
 }
 
-/** True while the user asks for less motion. Read once and kept current. */
-export function useReducedMotion(): boolean {
-  const query = '(prefers-reduced-motion: reduce)';
-  const get = () =>
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia(query).matches;
-  const [on, setOn] = useState(get);
-  useEffect(() => {
-    if (typeof window.matchMedia !== 'function') return;
-    const q = window.matchMedia(query);
-    const fn = () => setOn(q.matches);
-    fn();
-    q.addEventListener('change', fn);
-    return () => q.removeEventListener('change', fn);
-  }, []);
-  return on;
-}
+/** True while motion is reduced (the Motion setting; see ../motion.ts). Kept here so existing imports work. */
+export { useReducedMotion };
 
 /**
  * Puts parts on one live state. `paused` makes it controlled; without it the provider keeps the pause itself.

@@ -1,8 +1,9 @@
 // Component 98: the Pool tree.
+import { setMotion } from '../../motion';
 import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { PoolTree, type PoolTreeHandle } from './PoolTree';
 import type { FoldMachine, PoolData, PoolNode } from './model';
 
@@ -81,22 +82,14 @@ describe('PoolTree', () => {
     expect(container.querySelector('.ds-pooltree__chips')).toBeTruthy();
   });
   it('draws no travelling token under reduced motion', () => {
-    vi.stubGlobal(
-      'matchMedia',
-      (q: string) =>
-        ({
-          matches: q.includes('reduce'),
-          media: q,
-          addEventListener: () => undefined,
-          removeEventListener: () => undefined,
-        }) as unknown as MediaQueryList,
-    );
+    // LOOK415 (D793): reduced motion is the Motion setting (Off), not the browser's signal.
+    setMotion('off');
     try {
       const { container } = render(<PoolTree data={data} selected="j1" />);
       expect(container.querySelectorAll('.ds-pooltree__wires line')).toHaveLength(1);
       expect(container.querySelector('.ds-pooltree__token')).toBeNull();
     } finally {
-      vi.unstubAllGlobals();
+      setMotion('on');
     }
   });
   it('draws a token on a lit wire when motion is allowed', () => {

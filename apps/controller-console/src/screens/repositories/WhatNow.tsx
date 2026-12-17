@@ -116,7 +116,7 @@ export function WhatNow({
         {data.repos.some((r) => (open[r.id] ?? data.waiting.get(r.id) ?? 0) === 0) ? (
           <Text>
             Push a commit, or re-run a job, in a repository below. Its jobs that ask for
-            the pool run on your machines. You can watch them in Pool, Queue.
+            the pool run on your machines. You can watch them in Pool, Repositories.
           </Text>
         ) : null}
         {data.repos.map((r) => {
@@ -173,7 +173,7 @@ export function WhatNow({
             </Stack>
           );
         })}
-        <LinkButton to="/analytics/queue">Open the pool queue</LinkButton>
+        <LinkButton to="/repositories">Open Pool, Repositories</LinkButton>
       </Stack>
     </Pane>
   );

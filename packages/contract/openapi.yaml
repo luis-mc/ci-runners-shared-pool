@@ -8486,8 +8486,807 @@ paths:
                 $ref: '#/components/schemas/AnalyticsFailureCauses'
         default:
           $ref: '#/components/responses/Error'
+  # LOOK438 (port T0, D794): the routes of the crsp prototype's fake API that the console port needs. Each answers 501
+  # (handlers_port_<area>.go) until its wave-1 task builds it.
+  /api/v1/settings/network-scan:
+    get:
+      operationId: getNetworkScanSetting
+      x-cli: none
+      x-cli-reason: 'Console port (LOOK438): the Add a machine scan is a console flow.'
+      tags: [machines]
+      summary: Whether crsp may scan the local network for computers
+      description: >-
+        LOOK438 (port T6; D701 to D704, D802). The scan permission, asked once
+        and kept. firewall_blocked is true when the last scan was blocked by the
+        controller's firewall.
+      x-auth: user
+      x-rate-limit: 600/minute/user
+      responses:
+        '200':
+          description: The setting.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkScanSetting'
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: putNetworkScanSetting
+      x-cli: none
+      x-cli-reason: 'Console port (LOOK438): the Add a machine scan is a console flow.'
+      tags: [machines]
+      summary: Allow or forbid the network scan
+      description: LOOK438 (port T6; D802). The first run's second consent sets it too.
+      x-auth: admin
+      x-rate-limit: 60/minute/user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NetworkScanSettingUpdate'
+      responses:
+        '200':
+          description: The setting now.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkScanSetting'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/network-scan:
+    post:
+      operationId: startNetworkScan
+      x-cli: none
+      x-cli-reason: 'Console port (LOOK438): the Add a machine scan is a console flow.'
+      tags: [machines]
+      summary: Start a scan of the local network
+      description: >-
+        LOOK438 (port T6; D701 to D704, D801). Scans the controller's network,
+        or a typed private range of at most 1,024 addresses (422 bad_range with
+        the words otherwise). When the controller cannot see the network a pool
+        machine on it runs the scan (source). 403 when scanning is not allowed;
+        409 firewall when the firewall blocked it. rescan looks again at
+        machines found before (a Mac whose Remote Login was turned on).
+      x-auth: admin
+      x-rate-limit: 30/minute/user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NetworkScanStart'
+      responses:
+        '202':
+          description: The scan has started; read it again until state is done.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkScan'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/network-scan/probe:
+    post:
+      operationId: probeNetworkAddress
+      x-cli: none
+      x-cli-reason: 'Console port (LOOK438): the Add a machine scan is a console flow.'
+      tags: [machines]
+      summary: Look at one private address
+      description: >-
+        LOOK438 (port T6). 422 bad_address for an address that is not a
+        private IPv4 address; 404 no_answer when nothing answers there.
+      x-auth: admin
+      x-rate-limit: 60/minute/user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NetworkProbe'
+      responses:
+        '200':
+          description: The machine at that address.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FoundMachine'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/network-scan/ignored:
+    get:
+      operationId: listIgnoredFoundMachines
+      x-cli: none
+      x-cli-reason: 'Console port (LOOK438): the Add a machine scan is a console flow.'
+      tags: [machines]
+      summary: The found machines the person chose to ignore
+      description: LOOK438 (port T6; D709). Ignored machines are left out of every later scan.
+      x-auth: user
+      x-rate-limit: 600/minute/user
+      responses:
+        '200':
+          description: The ignored machines.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FoundMachineList'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: ignoreFoundMachine
+      x-cli: none
+      x-cli-reason: 'Console port (LOOK438): the Add a machine scan is a console flow.'
+      tags: [machines]
+      summary: Ignore a found machine
+      description: LOOK438 (port T6; D709).
+      x-auth: admin
+      x-rate-limit: 60/minute/user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FoundMachine'
+      responses:
+        '200':
+          description: The ignored machines now.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FoundMachineList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/network-scan/ignored/{foundId}:
+    delete:
+      operationId: unignoreFoundMachine
+      x-cli: none
+      x-cli-reason: 'Console port (LOOK438): the Add a machine scan is a console flow.'
+      tags: [machines]
+      summary: Stop ignoring a found machine
+      description: LOOK438 (port T6; D709).
+      x-auth: admin
+      x-rate-limit: 60/minute/user
+      parameters:
+        - $ref: '#/components/parameters/FoundId'
+      responses:
+        '200':
+          description: The ignored machines now.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FoundMachineList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/network-scan/{scanId}:
+    get:
+      operationId: getNetworkScan
+      x-cli: none
+      x-cli-reason: 'Console port (LOOK438): the Add a machine scan is a console flow.'
+      tags: [machines]
+      summary: One network scan, grown so far
+      description: LOOK438 (port T6). The page reads it about once a second while state is scanning.
+      x-auth: user
+      x-rate-limit: 600/minute/user
+      parameters:
+        - $ref: '#/components/parameters/ScanId'
+      responses:
+        '200':
+          description: The scan.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkScan'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: stopNetworkScan
+      x-cli: none
+      x-cli-reason: 'Console port (LOOK438): the Add a machine scan is a console flow.'
+      tags: [machines]
+      summary: Stop a network scan
+      description: LOOK438 (port T6). The scan keeps what it found and reads state stopped.
+      x-auth: admin
+      x-rate-limit: 60/minute/user
+      parameters:
+        - $ref: '#/components/parameters/ScanId'
+      responses:
+        '204':
+          description: Stopped.
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/join-plan:
+    get:
+      operationId: getJoinPlan
+      x-cli: none
+      x-cli-reason: 'Console port (LOOK438): Add a machine is a console flow; the CLI has machine add.'
+      tags: [machines]
+      summary: What a join installs and does on a machine
+      description: >-
+        LOOK438 (port T5; D780). The installer, what crsp does with admin
+        rights (one line each), the runner types and the controller the agent
+        will trust.
+      x-auth: admin
+      x-rate-limit: 600/minute/user
+      parameters:
+        - name: os
+          in: query
+          required: false
+          description: The machine's system; absent reads linux. Optional so a missing value never answers before the role check.
+          schema:
+            $ref: '#/components/schemas/OS'
+        - name: arch
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The plan.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JoinPlan'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/join-links:
+    post:
+      operationId: createJoinLink
+      x-cli: none
+      x-cli-reason: 'Console port (LOOK438): Add a machine is a console flow; the CLI has machine add.'
+      tags: [machines]
+      summary: Make a short link that joins a machine with no sign-in
+      description: >-
+        LOOK438 (port T5; D708, D807). A short code on the console's HTTPS
+        address. The join goes on in the background after it is opened: the
+        machine shows join_state on the machines API with no page open.
+      x-auth: admin
+      x-rate-limit: 30/minute/user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JoinLinkCreate'
+      responses:
+        '201':
+          description: The link.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JoinLink'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/join-links/{joinLinkId}:
+    get:
+      operationId: getJoinLink
+      x-cli: none
+      x-cli-reason: 'Console port (LOOK438): Add a machine is a console flow; the CLI has machine add.'
+      tags: [machines]
+      summary: One join link and how far its machine is
+      description: LOOK438 (port T5).
+      x-auth: admin
+      x-rate-limit: 600/minute/user
+      parameters:
+        - $ref: '#/components/parameters/JoinLinkId'
+      responses:
+        '200':
+          description: The link.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JoinLink'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/join-pages/{code}:
+    get:
+      operationId: getJoinPage
+      x-cli: none
+      x-cli-reason: 'Console port (LOOK438): the no-sign-in page a join link opens.'
+      tags: [machines]
+      summary: What the no-sign-in join page shows
+      description: >-
+        LOOK438 (port T5; D708). Public: the person opens the link on the
+        machine to add, with no crsp session. It names the machine and the
+        controller (with its fingerprint) and lists the installers. 404 for an
+        unknown code; expired is true past the link's time.
+      x-auth: public
+      x-rate-limit: 60/minute/ip
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JoinPage'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/machine-setups:
+    post:
+      operationId: createMachineSetup
+      x-cli: none
+      x-cli-reason: 'Console port (LOOK438): Get ready is a step of Add a machine.'
+      tags: [machines]
+      summary: Start Get ready for a joined machine
+      description: >-
+        LOOK438 (port T5; D706, D769, D801). Installs what the machine needs
+        (Docker; on Windows WSL 2 and Docker) and checks the Proxmox setting a
+        guest needs. A failed Proxmox item has failure.setting true: the button
+        says Check again.
+      x-auth: admin
+      x-rate-limit: 30/minute/user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MachineSetupCreate'
+      responses:
+        '201':
+          description: The setup.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MachineSetup'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/machine-setups/{setupId}:
+    get:
+      operationId: getMachineSetup
+      x-cli: none
+      x-cli-reason: 'Console port (LOOK438): Get ready is a step of Add a machine.'
+      tags: [machines]
+      summary: One Get ready, with its items and output
+      description: LOOK438 (port T5).
+      x-auth: user
+      x-rate-limit: 600/minute/user
+      parameters:
+        - $ref: '#/components/parameters/SetupId'
+      responses:
+        '200':
+          description: The setup.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MachineSetup'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/machine-setups/{setupId}/{setupAction}:
+    post:
+      operationId: actOnMachineSetup
+      x-cli: none
+      x-cli-reason: 'Console port (LOOK438): Get ready is a step of Add a machine.'
+      tags: [machines]
+      summary: Install, restart, later, skip or retry a Get ready
+      description: >-
+        LOOK438 (port T5; D706). restart_now is the Restart now of the machines
+        table: it restarts the machine (D706) and Get ready goes on by itself
+        after it. retry is Check again or Try again.
+      x-auth: admin
+      x-rate-limit: 60/minute/user
+      parameters:
+        - $ref: '#/components/parameters/SetupId'
+        - name: setupAction
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/MachineSetupAction'
+      responses:
+        '200':
+          description: The setup now.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MachineSetup'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/machine-checks:
+    post:
+      operationId: createMachineCheck
+      x-cli: none
+      x-cli-reason: 'Console port (LOOK438): Check is a step of Add a machine.'
+      tags: [machines]
+      summary: Start the check of a joined machine
+      description: >-
+        LOOK438 (port T5; D707). A self-test, then one real GitHub job on the
+        machine. When it passes the machine's join_state is ready.
+      x-auth: admin
+      x-rate-limit: 30/minute/user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MachineCheckCreate'
+      responses:
+        '201':
+          description: The check.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MachineCheck'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/machine-checks/{checkId}:
+    get:
+      operationId: getMachineCheck
+      x-cli: none
+      x-cli-reason: 'Console port (LOOK438): Check is a step of Add a machine.'
+      tags: [machines]
+      summary: One machine check
+      description: LOOK438 (port T5).
+      x-auth: user
+      x-rate-limit: 600/minute/user
+      parameters:
+        - $ref: '#/components/parameters/CheckId'
+      responses:
+        '200':
+          description: The check.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MachineCheck'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/machine-checks/{checkId}/retry:
+    post:
+      operationId: retryMachineCheck
+      x-cli: none
+      x-cli-reason: 'Console port (LOOK438): Check is a step of Add a machine.'
+      tags: [machines]
+      summary: Run a failed check again
+      description: LOOK438 (port T5). The Check again of the machines table.
+      x-auth: admin
+      x-rate-limit: 60/minute/user
+      parameters:
+        - $ref: '#/components/parameters/CheckId'
+      responses:
+        '200':
+          description: The check now.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MachineCheck'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/setup/consents:
+    get:
+      operationId: getSetupConsents
+      x-cli: none
+      x-cli-reason: 'Console port (LOOK438): the first run is a console flow.'
+      tags: [setup]
+      summary: The two first-run consents
+      description: >-
+        LOOK438 (port T5; D802). Use this PC and Look for other computers, both
+        on by default; this_pc_joined says the controller's own PC is in the
+        pool.
+      x-auth: user
+      x-rate-limit: 600/minute/user
+      responses:
+        '200':
+          description: The consents.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SetupConsents'
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: putSetupConsents
+      x-cli: none
+      x-cli-reason: 'Console port (LOOK438): the first run is a console flow.'
+      tags: [setup]
+      summary: Change a first-run consent
+      description: >-
+        LOOK438 (port T5; D802). use_this_pc true joins this PC once GitHub is
+        connected; scan_network sets the network scan permission.
+      x-auth: admin
+      x-rate-limit: 60/minute/user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetupConsentsUpdate'
+      responses:
+        '200':
+          description: The consents now.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SetupConsents'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/setup/machines-done:
+    post:
+      operationId: finishSetupMachines
+      x-cli: none
+      x-cli-reason: 'Console port (LOOK438): the first run is a console flow.'
+      tags: [setup]
+      summary: Close the first run's Add machines step
+      description: >-
+        LOOK438 (port T5; D804, D807). The person has added every computer.
+        Turn on does not wait for it (D807): it opens once one machine is
+        ready.
+      x-auth: admin
+      x-rate-limit: 30/minute/user
+      responses:
+        '204':
+          description: Done.
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/test-jobs:
+    post:
+      operationId: startTestJobs
+      x-cli: none
+      x-cli-reason: 'Console port (LOOK438): Run a test job now is a button of Turn on.'
+      tags: [repositories]
+      summary: Run one small test job per repository
+      description: >-
+        LOOK438 (port T8; D800). workflow_dispatch of crsp's own test workflow
+        on the machine the plan picked, or the first ready machine. Each job is
+        stored as a run (run_id), so the overview counts it.
+      x-auth: admin
+      x-rate-limit: 30/minute/user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RepositoryIdsRequest'
+      responses:
+        '202':
+          description: The test jobs, queued.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TestJobList'
+        default:
+          $ref: '#/components/responses/Error'
+    get:
+      operationId: listTestJobs
+      x-cli: none
+      x-cli-reason: 'Console port (LOOK438): Run a test job now is a button of Turn on.'
+      tags: [repositories]
+      summary: The test jobs and their state now
+      description: LOOK438 (port T8; D800). Read again until every job has passed or failed.
+      x-auth: user
+      x-rate-limit: 600/minute/user
+      parameters:
+        - name: repository_ids
+          in: query
+          required: false
+          description: Only the test jobs of these repositories. Absent lists them all.
+          style: form
+          explode: false
+          schema:
+            type: array
+            items:
+              type: integer
+              format: int64
+      responses:
+        '200':
+          description: The test jobs.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TestJobList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/switch-prs/merge:
+    post:
+      operationId: mergeSwitchPrs
+      x-cli: none
+      x-cli-reason: 'Console port (LOOK438): Merge them for me is a button of Turn on.'
+      tags: [repositories]
+      summary: Merge the pull requests Turn on opened
+      description: >-
+        LOOK438 (port T8; D779, D805). crsp merges each open pull request it
+        opened (PUT /repos/{owner}/{repo}/pulls/{n}/merge). One whose branch
+        protection asks for a review stays open with needs_review true and its
+        html_url: the person merges it on GitHub.
+      x-auth: admin
+      x-rate-limit: 30/minute/user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SwitchPrMerge'
+      responses:
+        '200':
+          description: The state of each pull request after the press.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SwitchPrMergeResultList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/repositories/{repositoryId}/switch-pr:
+    get:
+      operationId: getRepositorySwitchPr
+      x-cli: none
+      x-cli-reason: 'Console port (LOOK438): the CLI has repos runs-on-pr.'
+      tags: [repositories]
+      summary: The state of the pull request Turn on opened
+      description: >-
+        LOOK438 (port T8; D779). none, open or merged (from the pull_request
+        webhook).
+      x-auth: user
+      x-rate-limit: 600/minute/user
+      parameters:
+        - $ref: '#/components/parameters/RepositoryId'
+      responses:
+        '200':
+          description: The pull request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SwitchPr'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/repositories/{repositoryId}/pool-review:
+    get:
+      operationId: getRepositoryPoolReview
+      x-cli: none
+      x-cli-reason: 'Console port (LOOK438): the Review of Turn on is a console step.'
+      tags: [repositories]
+      summary: The Review lines of Turn on for one repository
+      description: >-
+        LOOK438 (port T7; D90, D781, D807, D808). Where each group of the
+        repository's jobs runs. Placement comes from the live machines and
+        their capacity; a line whose machine is not ready yet has ready false
+        and, under D808, interim_machine: the ready machine that runs the jobs
+        until then. KVM jobs go only to a KVM machine, else one needs_kvm line.
+        spare names the ready machines with no job.
+      x-auth: user
+      x-rate-limit: 600/minute/user
+      parameters:
+        - $ref: '#/components/parameters/RepositoryId'
+      responses:
+        '200':
+          description: The Review.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PoolReview'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/repositories/{repositoryId}/pool-review/choices:
+    put:
+      operationId: putRepositoryPoolReviewChoices
+      x-cli: none
+      x-cli-reason: 'Console port (LOOK438): the Review of Turn on is a console step.'
+      tags: [repositories]
+      summary: Keep the Review's ticks and picked machines
+      description: LOOK438 (port T7; D90). Merged into the choices kept so far.
+      x-auth: admin
+      x-rate-limit: 60/minute/user
+      parameters:
+        - $ref: '#/components/parameters/RepositoryId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PoolReviewChoices'
+      responses:
+        '200':
+          description: The Review now.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PoolReview'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/settings/kept-runners:
+    get:
+      operationId: getKeptRunnerSettings
+      x-cli: none
+      x-cli-reason: 'Console port (LOOK438): a pool setting of the console.'
+      tags: [settings]
+      summary: When persistent runners are recycled
+      description: LOOK438 (port T7; D95, D782).
+      x-auth: user
+      x-rate-limit: 600/minute/user
+      responses:
+        '200':
+          description: The setting.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KeptRunnerSettings'
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: putKeptRunnerSettings
+      x-cli: none
+      x-cli-reason: 'Console port (LOOK438): a pool setting of the console.'
+      tags: [settings]
+      summary: Change when persistent runners are recycled
+      description: LOOK438 (port T7; D95). Fields left out keep their value.
+      x-auth: admin
+      x-rate-limit: 60/minute/user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KeptRunnerSettingsUpdate'
+      responses:
+        '200':
+          description: The setting now.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KeptRunnerSettings'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/machines/{machineId}/linux-containers:
+    put:
+      operationId: setMachineLinuxContainers
+      x-cli: none
+      x-cli-reason: 'Console port (LOOK438): a machine page switch.'
+      tags: [machines]
+      summary: Whether Linux jobs run in fresh containers on this machine
+      description: LOOK438 (port T7; D87, D91).
+      x-auth: admin
+      x-rate-limit: 60/minute/user
+      parameters:
+        - $ref: '#/components/parameters/MachineId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinuxContainersUpdate'
+      responses:
+        '200':
+          description: The switch now.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MachineLinuxContainers'
+        default:
+          $ref: '#/components/responses/Error'
 components:
   parameters:
+    # LOOK438 (port T0): path ids of the console port routes.
+    FoundId:
+      name: foundId
+      in: path
+      required: true
+      description: The id of a found machine.
+      schema:
+        type: string
+    ScanId:
+      name: scanId
+      in: path
+      required: true
+      schema:
+        type: string
+    JoinLinkId:
+      name: joinLinkId
+      in: path
+      required: true
+      schema:
+        type: string
+    SetupId:
+      name: setupId
+      in: path
+      required: true
+      schema:
+        type: string
+    CheckId:
+      name: checkId
+      in: path
+      required: true
+      schema:
+        type: string
     Days:
       name: days
       in: query
@@ -12738,6 +13537,22 @@ components:
           last_seen_at,
         ]
       properties:
+        join_state:
+          $ref: '#/components/schemas/MachineJoinState'
+          description: >-
+            LOOK438 (D807). Where the machine's join is, for the first run's
+            machines table and Turn on. It replaces the prototype's
+            GET /api/v1/machine-joins. Named join_state because state is the
+            machine's lifecycle (MachineState). A machine that joined before
+            this field existed reads ready.
+        needs:
+          type: array
+          description: LOOK438 (D807). What a needs_you machine waits for, each with its button. Empty otherwise.
+          items:
+            $ref: '#/components/schemas/MachineNeed'
+        kvm:
+          type: boolean
+          description: LOOK438 (port T6, R3-6). The machine has KVM (/dev/kvm), so it takes jobs that need it (the Android emulator).
         agent_version:
           type: string
           description: Port P8. The version of the agent on the machine.
@@ -19803,3 +20618,743 @@ components:
         to: { type: string, format: date-time }
         runner_id: { type: string }
         stats: { $ref: '#/components/schemas/JobStatsSet' }
+
+    # LOOK438 (port T0, D794): the schemas of the console port routes, named as the crsp prototype names them.
+    MachineJoinState:
+      type: string
+      description: >-
+        LOOK438 (D807). Where a machine's join is: joining (the agent joins,
+        Get ready installs or the check runs; nothing is asked of the person),
+        needs_you (something waits for the person, see needs) or ready (the
+        check passed: the machine runs jobs and Turn on may make its runners).
+        It moves on with no page open.
+      enum: [joining, needs_you, ready]
+    MachineNeedKind:
+      type: string
+      description: >-
+        LOOK438 (D807, D801). What a needs_you machine waits for: check_again
+        (a check failed), proxmox_setting (a Proxmox guest setting, named in
+        text), restart_now (Get ready needs a restart), try_again (a setup step
+        failed), open_link (the join link is made and waits to be opened on the
+        machine).
+      enum: [check_again, proxmox_setting, restart_now, try_again, open_link]
+    MachineNeedAction:
+      type: string
+      description: >-
+        LOOK438. The row's Next step button. check_again posts
+        machine-checks/{check_id}/retry, or machine-setups/{setup_id}/retry for
+        a Proxmox setting; restart_now posts machine-setups/{setup_id}/restart_now;
+        try_again posts machine-setups/{setup_id}/retry; copy_link copies the
+        join link's url.
+      enum: [check_again, restart_now, try_again, copy_link]
+    MachineNeed:
+      type: object
+      description: LOOK438 (D807). One thing a machine waits for, with the button that does it.
+      required: [kind, text, action]
+      properties:
+        kind:
+          $ref: '#/components/schemas/MachineNeedKind'
+        text:
+          type: string
+          description: What is happening, in plain words, for the What is happening column.
+        action:
+          $ref: '#/components/schemas/MachineNeedAction'
+        setup_id:
+          type: string
+          description: The Get ready the action works on, when it is one.
+        check_id:
+          type: string
+          description: The check the action works on, when it is one.
+        join_link_id:
+          type: string
+          description: The join link of a copy_link action.
+    NetworkScanSetting:
+      type: object
+      required: [enabled]
+      properties:
+        enabled:
+          type: boolean
+        firewall_blocked:
+          type: boolean
+          description: The controller's firewall blocked the last scan.
+    NetworkScanSettingUpdate:
+      type: object
+      required: [enabled]
+      properties:
+        enabled:
+          type: boolean
+    NetworkScanStart:
+      type: object
+      properties:
+        range:
+          type: string
+          description: A private range such as 192.168.2.0/24, at most 1,024 addresses. Absent scans the controller's own network.
+        rescan:
+          type: boolean
+          description: Look again at the machines found before (a Mac whose Remote Login was turned on).
+    NetworkProbe:
+      type: object
+      required: [address]
+      properties:
+        address:
+          type: string
+          description: One private IPv4 address.
+    FoundJoin:
+      type: string
+      description: >-
+        How crsp can reach a found machine to join it. cloud_machine is the AWS
+        row (the prototype's cloud; renamed so no generated Go name of another
+        enum changes).
+      enum: [ssh, windows-remote, none, this-pc, cloud_machine]
+    ProxmoxKind:
+      type: string
+      description: D801. A Proxmox host (port 8006), container or VM (MAC prefix BC:24:11 or systemd-detect-virt).
+      enum: [host, container, vm]
+    FoundMachine:
+      type: object
+      required: [id, name, address, os, arch, join]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        address:
+          type: string
+        os:
+          $ref: '#/components/schemas/OS'
+        arch:
+          $ref: '#/components/schemas/Arch'
+        join:
+          $ref: '#/components/schemas/FoundJoin'
+        machine_id:
+          type: string
+          description: Set when the found machine is a machine of the pool already.
+        ssh_print:
+          type: string
+          description: The SSH host key fingerprint the scan saw; the join compares it (D697).
+        proxmox:
+          $ref: '#/components/schemas/ProxmoxKind'
+        proxmox_setting:
+          type: string
+          description: >-
+            D801, D810. The one Proxmox setting this guest needs, in words
+            (Nesting and keyctl; processor type host). Absent when it needs none
+            or it is no guest.
+        remote_login:
+          type: boolean
+          description: A Mac's Remote Login (SSH, port 22) is on.
+    FoundMachineList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/FoundMachine'
+    NetworkScanSource:
+      type: object
+      description: D703. Who scans. machine names the pool machine that scans for a controller that cannot see the network; none when no one can.
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          enum: [controller, machine, none]
+        name:
+          type: string
+    NetworkScan:
+      type: object
+      required: [id, state, network, scanned, total, found, skipped, source]
+      properties:
+        id:
+          type: string
+        state:
+          type: string
+          enum: [scanning, done, stopped]
+        network:
+          type: string
+          description: The range scanned, such as 192.168.1.0/24.
+        scanned:
+          type: integer
+        total:
+          type: integer
+        found:
+          type: array
+          items:
+            $ref: '#/components/schemas/FoundMachine'
+        skipped:
+          type: integer
+          description: D704. Printers, phones and TVs, counted and folded.
+        source:
+          $ref: '#/components/schemas/NetworkScanSource'
+    JoinPlan:
+      type: object
+      required: [installer, actions, runner_types, controller]
+      properties:
+        installer:
+          type: object
+          required: [system, arch, version, file]
+          properties:
+            system:
+              type: string
+            arch:
+              type: string
+            version:
+              type: string
+            file:
+              type: string
+        actions:
+          type: array
+          description: What crsp does on the machine with admin rights, one line each.
+          items:
+            type: string
+        runner_types:
+          type: array
+          items:
+            type: string
+        controller:
+          $ref: '#/components/schemas/JoinController'
+    JoinController:
+      type: object
+      required: [name, address, fingerprint]
+      properties:
+        name:
+          type: string
+        address:
+          type: string
+        fingerprint:
+          type: string
+    JoinLinkCreate:
+      type: object
+      required: [name, os]
+      properties:
+        name:
+          type: string
+        os:
+          $ref: '#/components/schemas/OS'
+    JoinLink:
+      type: object
+      required: [id, code, url, name, os, expires_at, fingerprint, state, progress]
+      properties:
+        id:
+          type: string
+        code:
+          type: string
+          description: The short code in the link, for example 7KQ-2MD.
+        url:
+          type: string
+        name:
+          type: string
+        os:
+          $ref: '#/components/schemas/OS'
+        expires_at:
+          type: string
+          format: date-time
+        fingerprint:
+          type: string
+        state:
+          type: string
+          enum: [waiting, opened, installing, joined]
+        progress:
+          type: string
+          enum: [waiting, connected, ready, runners_ready]
+          description: How far the join got, as JoinCode.progress.
+        machine_id:
+          type: string
+          description: The machine, once joined.
+    JoinPage:
+      type: object
+      required: [name, controller, fingerprint, expired, installers]
+      properties:
+        name:
+          type: string
+        controller:
+          type: string
+        fingerprint:
+          type: string
+        expired:
+          type: boolean
+        installers:
+          type: array
+          items:
+            $ref: '#/components/schemas/JoinPageInstaller'
+    JoinPageInstaller:
+      type: object
+      required: [os, arch, system, file, size]
+      properties:
+        os:
+          $ref: '#/components/schemas/OS'
+        arch:
+          $ref: '#/components/schemas/Arch'
+        system:
+          type: string
+        file:
+          type: string
+        size:
+          type: string
+    MachineSetupCreate:
+      type: object
+      required: [name, os]
+      properties:
+        name:
+          type: string
+        os:
+          $ref: '#/components/schemas/OS'
+        machine_id:
+          type: string
+        containers:
+          type: boolean
+        install_docker:
+          type: boolean
+        proxmox:
+          type: string
+          enum: [container, vm]
+    MachineSetupAction:
+      type: string
+      description: >-
+        restart_now is the prototype's restart (R4.6); retry is Check again or
+        Try again.
+      enum: [install, restart_now, later, skip, retry]
+    SetupStepState:
+      type: string
+      enum: [done, running, waiting, failed]
+    MachineSetupStep:
+      type: object
+      required: [name, state]
+      properties:
+        name:
+          type: string
+        state:
+          $ref: '#/components/schemas/SetupStepState'
+        seconds:
+          type: integer
+        detail:
+          type: string
+    MachineSetupItem:
+      type: object
+      required: [id, name, state]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        state:
+          type: string
+          description: needs_restart is the prototype's restart (the item waits for a restart).
+          enum: [ready, missing, installing, needs_restart, failed]
+        from:
+          type: string
+          description: What is installed and from where.
+        version:
+          type: string
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/MachineSetupStep'
+        failure:
+          $ref: '#/components/schemas/MachineSetupFailure'
+    MachineSetupFailure:
+      type: object
+      required: [step, reason]
+      properties:
+        step:
+          type: string
+        reason:
+          type: string
+        setting:
+          type: boolean
+          description: A setting to change outside crsp (Proxmox, D801); the button says Check again.
+    MachineSetup:
+      type: object
+      required: [id, machine_name, phase, items]
+      properties:
+        id:
+          type: string
+        machine_id:
+          type: string
+        machine_name:
+          type: string
+        phase:
+          type: string
+          enum:
+            [asking, installing, needs_restart, restarting, ready, later, skipped, failed]
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MachineSetupItem'
+        elapsed_s:
+          type: integer
+        output:
+          type: array
+          description: The last lines of the install output, oldest first.
+          items:
+            type: string
+        bytes:
+          type: object
+          required: [done, total]
+          properties:
+            done:
+              type: integer
+              format: int64
+            total:
+              type: integer
+              format: int64
+        signed_in:
+          type: string
+          description: Someone signed in on the machine; a restart would close their work.
+    MachineCheckCreate:
+      type: object
+      required: [name, os]
+      properties:
+        name:
+          type: string
+        os:
+          $ref: '#/components/schemas/OS'
+        machine_id:
+          type: string
+    MachineCheckRow:
+      type: object
+      required: [name, status]
+      properties:
+        name:
+          type: string
+        status:
+          type: string
+          enum: [done, active, later, failed]
+        detail:
+          type: string
+    MachineCheck:
+      type: object
+      required: [id, state, rows, job]
+      properties:
+        id:
+          type: string
+        machine_id:
+          type: string
+        state:
+          type: string
+          enum: [running, passed, failed]
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/MachineCheckRow'
+        job:
+          type: object
+          required: [repo, workflow, to]
+          properties:
+            repo:
+              type: string
+            workflow:
+              type: string
+            to:
+              type: string
+        problem:
+          type: string
+    SetupConsents:
+      type: object
+      required: [use_this_pc, scan_network, this_pc_joined]
+      properties:
+        use_this_pc:
+          type: boolean
+        scan_network:
+          type: boolean
+        this_pc_joined:
+          type: boolean
+    SetupConsentsUpdate:
+      type: object
+      properties:
+        use_this_pc:
+          type: boolean
+        scan_network:
+          type: boolean
+    RepositoryIdsRequest:
+      type: object
+      required: [repository_ids]
+      properties:
+        repository_ids:
+          type: array
+          items:
+            type: integer
+            format: int64
+    TestJobState:
+      type: string
+      enum: [queued, running, passed, failed]
+    TestJob:
+      type: object
+      description: LOOK438 (D800). One test job of Run a test job now. It is stored as a run.
+      required: [id, repository_id, repo, state, machine]
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: The job id.
+        repository_id:
+          type: integer
+          format: int64
+        repo:
+          type: string
+          description: owner/name.
+        name:
+          type: string
+        state:
+          $ref: '#/components/schemas/TestJobState'
+        machine:
+          type: string
+          description: The machine's name.
+        machine_id:
+          type: string
+        run_id:
+          type: integer
+          format: int64
+          description: The run the job is stored as, once GitHub has made it.
+        seconds:
+          type: integer
+    TestJobList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TestJob'
+    SwitchPrState:
+      type: string
+      enum: [none, open, merged]
+    SwitchPr:
+      type: object
+      description: LOOK438 (D779, D805). The pull request Turn on opened for one repository.
+      required: [repository_id, state]
+      properties:
+        repository_id:
+          type: integer
+          format: int64
+        state:
+          $ref: '#/components/schemas/SwitchPrState'
+        number:
+          type: integer
+        html_url:
+          type: string
+        needs_review:
+          type: boolean
+          description: D805. crsp tried to merge it and branch protection asks for a review first.
+    SwitchPrMerge:
+      type: object
+      required: [repository_ids]
+      properties:
+        repository_ids:
+          type: array
+          items:
+            type: integer
+            format: int64
+    SwitchPrMergeResult:
+      type: object
+      description: LOOK438 (D805). One pull request after Merge them for me.
+      required: [repository_id, state]
+      properties:
+        repository_id:
+          type: integer
+          format: int64
+        state:
+          $ref: '#/components/schemas/SwitchPrState'
+        number:
+          type: integer
+        html_url:
+          type: string
+        needs_review:
+          type: boolean
+          description: Branch protection asks for a review; the person merges it on GitHub (html_url).
+    SwitchPrMergeResultList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SwitchPrMergeResult'
+    MachineRef:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+    PoolReviewItemKind:
+      type: string
+      description: >-
+        linux (fresh containers), kept_ready (a persistent runner crsp sets up,
+        D781), needs_kvm (no machine has KVM), no_machine, public_kept,
+        too_large (no budget holds the size), hosted_label (a GitHub-hosted
+        label), cant_tell.
+      enum:
+        [
+          linux,
+          kept_ready,
+          needs_kvm,
+          no_machine,
+          public_kept,
+          too_large,
+          hosted_label,
+          cant_tell,
+        ]
+    PoolReviewItem:
+      type: object
+      description: LOOK438. One line of the Review of Turn on; the fields each kind sets are named.
+      required: [id, kind, jobs]
+      properties:
+        id:
+          type: string
+        kind:
+          $ref: '#/components/schemas/PoolReviewItemKind'
+        jobs:
+          type: integer
+        os:
+          $ref: '#/components/schemas/OS'
+        sizes:
+          type: array
+          description: linux. The jobs by size.
+          items:
+            type: object
+            required: [size, jobs]
+            properties:
+              size:
+                type: string
+              jobs:
+                type: integer
+        machine:
+          $ref: '#/components/schemas/MachineRef'
+        up_to:
+          type: integer
+          description: linux. Jobs at once.
+        new:
+          type: boolean
+          description: kept_ready. crsp sets the runner up at Turn on.
+        ready:
+          type: boolean
+          description: >-
+            D807. False when the line's machine is not ready yet: its jobs start
+            (or its runner is made) when it is. Absent or true: ready.
+        interim_machine:
+          $ref: '#/components/schemas/MachineRef'
+        kvm:
+          type: boolean
+          description: The jobs ask for KVM (the Android emulator); placed only on a machine that has it.
+        needs_kvm:
+          type: boolean
+          description: needs_kvm. No machine of the pool has KVM; machine names the one to turn it on for.
+        size:
+          type: string
+          description: too_large. The size no budget holds.
+        largest:
+          type: object
+          description: too_large. The largest budget in the pool.
+          required: [machine, cpus, gb]
+          properties:
+            machine:
+              type: string
+            cpus:
+              type: number
+            gb:
+              type: number
+        label:
+          type: string
+          description: hosted_label.
+        what:
+          type: string
+          description: cant_tell.
+    PoolReviewChoices:
+      type: object
+      properties:
+        ticked:
+          type: object
+          additionalProperties:
+            type: boolean
+        machine:
+          type: object
+          additionalProperties:
+            type: string
+        hosted:
+          type: object
+          additionalProperties:
+            type: boolean
+    PoolReviewSpare:
+      type: object
+      description: LOOK438 (R3-8, D808). The spare line of Done. The ready machines with no job now, and what they do.
+      required: [machines]
+      properties:
+        machines:
+          type: array
+          items:
+            $ref: '#/components/schemas/MachineRef'
+        text:
+          type: string
+    PoolReview:
+      type: object
+      required: [repository_id, full_name, visibility, items, choices]
+      properties:
+        repository_id:
+          type: integer
+          format: int64
+        full_name:
+          type: string
+        visibility:
+          type: string
+          description: >-
+            public, private or internal, as Repository.visibility. A plain
+            string so the generated Go names of RepositoryVisibility stay.
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PoolReviewItem'
+        choices:
+          $ref: '#/components/schemas/PoolReviewChoices'
+        pull_request:
+          type: object
+          description: D779. The pull request Turn on opens. Absent when no runs-on line changes.
+          required: [lines]
+          properties:
+            lines:
+              type: integer
+        kept_in_github:
+          type: array
+          description: >-
+            D799. The names of the GitHub secrets the workflows read; they stay
+            in GitHub and no value ever reaches crsp. The prototype's secrets,
+            renamed so no response field is named like a secret.
+          items:
+            type: string
+        facts:
+          type: array
+          description: Plain facts the jobs need (Xcode, Android SDK, KVM, signing from secrets).
+          items:
+            type: string
+        spare:
+          $ref: '#/components/schemas/PoolReviewSpare'
+    KeptRunnerSettings:
+      type: object
+      required: [recycle_jobs, recycle_days]
+      properties:
+        recycle_jobs:
+          type: integer
+        recycle_days:
+          type: integer
+    KeptRunnerSettingsUpdate:
+      type: object
+      properties:
+        recycle_jobs:
+          type: integer
+        recycle_days:
+          type: integer
+    LinuxContainersUpdate:
+      type: object
+      required: ['on']
+      properties:
+        'on':
+          type: boolean
+    MachineLinuxContainers:
+      type: object
+      required: [machine_id, 'on']
+      properties:
+        machine_id:
+          type: string
+        'on':
+          type: boolean

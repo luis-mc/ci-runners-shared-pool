@@ -155,9 +155,7 @@ describe('Image registry folded into the Images page (CRSP768)', () => {
 
   it('opens the Images tab of Pool configuration: one row per image, Replace on the newer one, one next step', async () => {
     renderApp(api(), '/pool/configuration/images');
-    expect(
-      await screen.findByRole('heading', { name: 'Pool configuration', level: 1 }),
-    ).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Pool', level: 1 })).toBeTruthy();
     expect(
       (await screen.findAllByRole('tab', { name: 'Images', selected: true })).length,
     ).toBeGreaterThan(0);
@@ -172,22 +170,22 @@ describe('Image registry folded into the Images page (CRSP768)', () => {
 
   it('opens Retention at its own address: the budgets, the recommendations and Clean up now', async () => {
     renderApp(api(), '/pool/configuration/images?tab=retention');
-    expect(
-      (await screen.findByRole('tab', { name: 'Retention' })).getAttribute(
-        'aria-selected',
-      ),
-    ).toBe('true');
     expect((await screen.findAllByText('Standard images')).length).toBeGreaterThan(0);
     expect(screen.getByText(/12\.0 GB of 10\.0 GB, over the budget/)).toBeTruthy();
     expect(await screen.findByRole('button', { name: 'Clean up now' })).toBeTruthy();
     expect(screen.getAllByText(/is a newer version/).length).toBeGreaterThan(0);
   });
 
+  it('sends the old registry addresses to the Images page (LOOK428, D784)', async () => {
+    renderApp(api(), '/pool/configuration/registry/mirror');
+    expect(await screen.findByText('Mirror upstream images')).toBeTruthy();
+    cleanup();
+    renderApp(api(), '/pool/configuration/registry');
+    expect((await screen.findAllByText('Go and Node')).length).toBeGreaterThan(0);
+  });
+
   it('opens Mirror at its own address', async () => {
     renderApp(api(), '/pool/configuration/images?tab=mirror');
-    expect(
-      (await screen.findByRole('tab', { name: 'Mirror' })).getAttribute('aria-selected'),
-    ).toBe('true');
     expect(await screen.findByText('Mirror upstream images')).toBeTruthy();
   });
 

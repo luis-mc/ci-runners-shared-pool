@@ -105,7 +105,7 @@ describe('Neon CSS', () => {
         expect(part.trim(), part).toMatch(layoutScope('neon'));
   });
   it('has its own reduced motion block (UX-106) that stops animation and the horizon light', () => {
-    const block = plain.slice(plain.indexOf('@media (prefers-reduced-motion: reduce)'));
+    const block = plain.slice(plain.indexOf(":root[data-motion='off']"));
     expect(block).toContain('animation: none !important');
     expect(block).toContain('transition: none !important');
     expect(block).toContain('.ds-header::before');

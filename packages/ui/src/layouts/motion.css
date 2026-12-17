@@ -26,10 +26,8 @@
     opacity: 0.55;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  :root[data-layout] *,
-  :root[data-layout] *::before,
-  :root[data-layout] *::after {
-    animation: none !important;
-  }
+:root[data-motion='off'][data-layout] *,
+:root[data-motion='off'][data-layout] *::before,
+:root[data-motion='off'][data-layout] *::after {
+  animation: none !important;
 }

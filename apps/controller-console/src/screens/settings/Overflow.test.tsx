@@ -49,9 +49,7 @@ describe('cloud overflow wait (Q-S2)', () => {
 
   it('sends the old Settings address to the Setup page', async () => {
     renderApp(signedIn().on('GET', '/api/v1/settings', {}), '/settings/cloud');
-    expect(
-      await screen.findByRole('heading', { name: 'Pool configuration', level: 1 }),
-    ).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Pool', level: 1 })).toBeTruthy();
     expect(
       await screen.findByRole('radio', { name: /After 10 minutes of waiting/ }),
     ).toBeTruthy();
@@ -77,7 +75,7 @@ describe('cloud overflow wait (Q-S2)', () => {
 describe('cloud overflow settings', () => {
   it('puts the label on its own line above the row of number fields (CRSP412, component 43)', async () => {
     renderApp(signedIn().on('GET', '/api/v1/settings', {}), '/pool/configuration/cloud');
-    await screen.findByRole('heading', { name: 'Pool configuration', level: 1 });
+    await screen.findByRole('heading', { name: 'Pool', level: 1 });
     fireEvent.click(await screen.findByRole('checkbox', { name: /Use AWS EC2 runners/ }));
     const label = await screen.findByLabelText(/Label of AWS EC2 runners/);
     expect(label.closest('.ds-field-grid')).toBeNull();
@@ -91,7 +89,7 @@ describe('cloud overflow settings', () => {
       .on('GET', '/api/v1/settings', {})
       .on('PATCH', '/api/v1/settings', (c) => c.body);
     renderApp(a, '/pool/configuration/cloud');
-    await screen.findByRole('heading', { name: 'Pool configuration', level: 1 });
+    await screen.findByRole('heading', { name: 'Pool', level: 1 });
     fireEvent.click(await screen.findByRole('checkbox', { name: /Use AWS EC2 runners/ }));
     fireEvent.change(screen.getByLabelText(/Label of AWS EC2 runners/), {
       target: { value: 'ec2-pool-4x' },

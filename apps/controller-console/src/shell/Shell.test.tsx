@@ -354,9 +354,7 @@ describe('sessions (R5.8 to R5.12)', () => {
     expect(
       within(dialog).getByRole('button', { name: 'Sign in with GitHub' }),
     ).toBeTruthy();
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Pool configuration' }),
-    ).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Pool' })).toBeTruthy();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Sign in with GitHub' }));
     expect(assign).toHaveBeenCalledWith(
       '/auth/github/login?return_to=%2Fpool%2Fconfiguration',
@@ -399,7 +397,7 @@ describe('sessions (R5.8 to R5.12)', () => {
       .on('POST', '/api/v1/auth/logout', undefined);
     // CRSP738: Pool configuration is /pool/configuration (it was /pool/configuration).
     renderApp(api, '/pool/configuration');
-    await screen.findByRole('heading', { level: 1, name: 'Pool configuration' });
+    await screen.findByRole('heading', { level: 1, name: 'Pool' });
     expect(screen.getByRole('img', { name: 'GitHub sign-in ended' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /octo/ }));
     expect(screen.getByText('GitHub sign-in: ended')).toBeTruthy();

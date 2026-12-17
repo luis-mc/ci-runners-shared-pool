@@ -5661,6 +5661,530 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/network-scan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Whether crsp may scan the local network for computers
+         * @description LOOK438 (port T6; D701 to D704, D802). The scan permission, asked once and kept. firewall_blocked is true when the last scan was blocked by the controller's firewall.
+         */
+        get: operations["getNetworkScanSetting"];
+        /**
+         * Allow or forbid the network scan
+         * @description LOOK438 (port T6; D802). The first run's second consent sets it too.
+         */
+        put: operations["putNetworkScanSetting"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/network-scan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a scan of the local network
+         * @description LOOK438 (port T6; D701 to D704, D801). Scans the controller's network, or a typed private range of at most 1,024 addresses (422 bad_range with the words otherwise). When the controller cannot see the network a pool machine on it runs the scan (source). 403 when scanning is not allowed; 409 firewall when the firewall blocked it. rescan looks again at machines found before (a Mac whose Remote Login was turned on).
+         */
+        post: operations["startNetworkScan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/network-scan/probe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Look at one private address
+         * @description LOOK438 (port T6). 422 bad_address for an address that is not a private IPv4 address; 404 no_answer when nothing answers there.
+         */
+        post: operations["probeNetworkAddress"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/network-scan/ignored": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The found machines the person chose to ignore
+         * @description LOOK438 (port T6; D709). Ignored machines are left out of every later scan.
+         */
+        get: operations["listIgnoredFoundMachines"];
+        put?: never;
+        /**
+         * Ignore a found machine
+         * @description LOOK438 (port T6; D709).
+         */
+        post: operations["ignoreFoundMachine"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/network-scan/ignored/{foundId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Stop ignoring a found machine
+         * @description LOOK438 (port T6; D709).
+         */
+        delete: operations["unignoreFoundMachine"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/network-scan/{scanId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One network scan, grown so far
+         * @description LOOK438 (port T6). The page reads it about once a second while state is scanning.
+         */
+        get: operations["getNetworkScan"];
+        put?: never;
+        post?: never;
+        /**
+         * Stop a network scan
+         * @description LOOK438 (port T6). The scan keeps what it found and reads state stopped.
+         */
+        delete: operations["stopNetworkScan"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/join-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What a join installs and does on a machine
+         * @description LOOK438 (port T5; D780). The installer, what crsp does with admin rights (one line each), the runner types and the controller the agent will trust.
+         */
+        get: operations["getJoinPlan"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/join-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make a short link that joins a machine with no sign-in
+         * @description LOOK438 (port T5; D708, D807). A short code on the console's HTTPS address. The join goes on in the background after it is opened: the machine shows join_state on the machines API with no page open.
+         */
+        post: operations["createJoinLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/join-links/{joinLinkId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One join link and how far its machine is
+         * @description LOOK438 (port T5).
+         */
+        get: operations["getJoinLink"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/join-pages/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What the no-sign-in join page shows
+         * @description LOOK438 (port T5; D708). Public: the person opens the link on the machine to add, with no crsp session. It names the machine and the controller (with its fingerprint) and lists the installers. 404 for an unknown code; expired is true past the link's time.
+         */
+        get: operations["getJoinPage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machine-setups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Get ready for a joined machine
+         * @description LOOK438 (port T5; D706, D769, D801). Installs what the machine needs (Docker; on Windows WSL 2 and Docker) and checks the Proxmox setting a guest needs. A failed Proxmox item has failure.setting true: the button says Check again.
+         */
+        post: operations["createMachineSetup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machine-setups/{setupId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One Get ready, with its items and output
+         * @description LOOK438 (port T5).
+         */
+        get: operations["getMachineSetup"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machine-setups/{setupId}/{setupAction}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Install, restart, later, skip or retry a Get ready
+         * @description LOOK438 (port T5; D706). restart_now is the Restart now of the machines table: it restarts the machine (D706) and Get ready goes on by itself after it. retry is Check again or Try again.
+         */
+        post: operations["actOnMachineSetup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machine-checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start the check of a joined machine
+         * @description LOOK438 (port T5; D707). A self-test, then one real GitHub job on the machine. When it passes the machine's join_state is ready.
+         */
+        post: operations["createMachineCheck"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machine-checks/{checkId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One machine check
+         * @description LOOK438 (port T5).
+         */
+        get: operations["getMachineCheck"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machine-checks/{checkId}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run a failed check again
+         * @description LOOK438 (port T5). The Check again of the machines table.
+         */
+        post: operations["retryMachineCheck"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setup/consents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The two first-run consents
+         * @description LOOK438 (port T5; D802). Use this PC and Look for other computers, both on by default; this_pc_joined says the controller's own PC is in the pool.
+         */
+        get: operations["getSetupConsents"];
+        /**
+         * Change a first-run consent
+         * @description LOOK438 (port T5; D802). use_this_pc true joins this PC once GitHub is connected; scan_network sets the network scan permission.
+         */
+        put: operations["putSetupConsents"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setup/machines-done": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Close the first run's Add machines step
+         * @description LOOK438 (port T5; D804, D807). The person has added every computer. Turn on does not wait for it (D807): it opens once one machine is ready.
+         */
+        post: operations["finishSetupMachines"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/test-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The test jobs and their state now
+         * @description LOOK438 (port T8; D800). Read again until every job has passed or failed.
+         */
+        get: operations["listTestJobs"];
+        put?: never;
+        /**
+         * Run one small test job per repository
+         * @description LOOK438 (port T8; D800). workflow_dispatch of crsp's own test workflow on the machine the plan picked, or the first ready machine. Each job is stored as a run (run_id), so the overview counts it.
+         */
+        post: operations["startTestJobs"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/switch-prs/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Merge the pull requests Turn on opened
+         * @description LOOK438 (port T8; D779, D805). crsp merges each open pull request it opened (PUT /repos/{owner}/{repo}/pulls/{n}/merge). One whose branch protection asks for a review stays open with needs_review true and its html_url: the person merges it on GitHub.
+         */
+        post: operations["mergeSwitchPrs"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/repositories/{repositoryId}/switch-pr": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The state of the pull request Turn on opened
+         * @description LOOK438 (port T8; D779). none, open or merged (from the pull_request webhook).
+         */
+        get: operations["getRepositorySwitchPr"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/repositories/{repositoryId}/pool-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The Review lines of Turn on for one repository
+         * @description LOOK438 (port T7; D90, D781, D807, D808). Where each group of the repository's jobs runs. Placement comes from the live machines and their capacity; a line whose machine is not ready yet has ready false and, under D808, interim_machine: the ready machine that runs the jobs until then. KVM jobs go only to a KVM machine, else one needs_kvm line. spare names the ready machines with no job.
+         */
+        get: operations["getRepositoryPoolReview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/repositories/{repositoryId}/pool-review/choices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Keep the Review's ticks and picked machines
+         * @description LOOK438 (port T7; D90). Merged into the choices kept so far.
+         */
+        put: operations["putRepositoryPoolReviewChoices"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/kept-runners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * When persistent runners are recycled
+         * @description LOOK438 (port T7; D95, D782).
+         */
+        get: operations["getKeptRunnerSettings"];
+        /**
+         * Change when persistent runners are recycled
+         * @description LOOK438 (port T7; D95). Fields left out keep their value.
+         */
+        put: operations["putKeptRunnerSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machines/{machineId}/linux-containers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Whether Linux jobs run in fresh containers on this machine
+         * @description LOOK438 (port T7; D87, D91).
+         */
+        put: operations["setMachineLinuxContainers"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -8117,6 +8641,12 @@ export interface components {
          *     }
          */
         Machine: {
+            /** @description LOOK438 (D807). Where the machine's join is, for the first run's machines table and Turn on. It replaces the prototype's GET /api/v1/machine-joins. Named join_state because state is the machine's lifecycle (MachineState). A machine that joined before this field existed reads ready. */
+            join_state?: components["schemas"]["MachineJoinState"];
+            /** @description LOOK438 (D807). What a needs_you machine waits for, each with its button. Empty otherwise. */
+            needs?: components["schemas"]["MachineNeed"][];
+            /** @description LOOK438 (port T6, R3-6). The machine has KVM (/dev/kvm), so it takes jobs that need it (the Android emulator). */
+            kvm?: boolean;
             /** @description Port P8. The version of the agent on the machine. */
             agent_version?: string;
             /** @description Port P8. Percent used of the fullest drive crsp watches on the machine. */
@@ -12400,6 +12930,403 @@ export interface components {
             runner_id: string;
             stats: components["schemas"]["JobStatsSet"];
         };
+        /**
+         * @description LOOK438 (D807). Where a machine's join is: joining (the agent joins, Get ready installs or the check runs; nothing is asked of the person), needs_you (something waits for the person, see needs) or ready (the check passed: the machine runs jobs and Turn on may make its runners). It moves on with no page open.
+         * @enum {string}
+         */
+        MachineJoinState: "joining" | "needs_you" | "ready";
+        /**
+         * @description LOOK438 (D807, D801). What a needs_you machine waits for: check_again (a check failed), proxmox_setting (a Proxmox guest setting, named in text), restart_now (Get ready needs a restart), try_again (a setup step failed), open_link (the join link is made and waits to be opened on the machine).
+         * @enum {string}
+         */
+        MachineNeedKind: "check_again" | "proxmox_setting" | "restart_now" | "try_again" | "open_link";
+        /**
+         * @description LOOK438. The row's Next step button. check_again posts machine-checks/{check_id}/retry, or machine-setups/{setup_id}/retry for a Proxmox setting; restart_now posts machine-setups/{setup_id}/restart_now; try_again posts machine-setups/{setup_id}/retry; copy_link copies the join link's url.
+         * @enum {string}
+         */
+        MachineNeedAction: "check_again" | "restart_now" | "try_again" | "copy_link";
+        /** @description LOOK438 (D807). One thing a machine waits for, with the button that does it. */
+        MachineNeed: {
+            kind: components["schemas"]["MachineNeedKind"];
+            /** @description What is happening, in plain words, for the What is happening column. */
+            text: string;
+            action: components["schemas"]["MachineNeedAction"];
+            /** @description The Get ready the action works on, when it is one. */
+            setup_id?: string;
+            /** @description The check the action works on, when it is one. */
+            check_id?: string;
+            /** @description The join link of a copy_link action. */
+            join_link_id?: string;
+        };
+        NetworkScanSetting: {
+            enabled: boolean;
+            /** @description The controller's firewall blocked the last scan. */
+            firewall_blocked?: boolean;
+        };
+        NetworkScanSettingUpdate: {
+            enabled: boolean;
+        };
+        NetworkScanStart: {
+            /** @description A private range such as 192.168.2.0/24, at most 1,024 addresses. Absent scans the controller's own network. */
+            range?: string;
+            /** @description Look again at the machines found before (a Mac whose Remote Login was turned on). */
+            rescan?: boolean;
+        };
+        NetworkProbe: {
+            /** @description One private IPv4 address. */
+            address: string;
+        };
+        /**
+         * @description How crsp can reach a found machine to join it. cloud_machine is the AWS row (the prototype's cloud; renamed so no generated Go name of another enum changes).
+         * @enum {string}
+         */
+        FoundJoin: "ssh" | "windows-remote" | "none" | "this-pc" | "cloud_machine";
+        /**
+         * @description D801. A Proxmox host (port 8006), container or VM (MAC prefix BC:24:11 or systemd-detect-virt).
+         * @enum {string}
+         */
+        ProxmoxKind: "host" | "container" | "vm";
+        FoundMachine: {
+            id: string;
+            name: string;
+            address: string;
+            os: components["schemas"]["OS"];
+            arch: components["schemas"]["Arch"];
+            join: components["schemas"]["FoundJoin"];
+            /** @description Set when the found machine is a machine of the pool already. */
+            machine_id?: string;
+            /** @description The SSH host key fingerprint the scan saw; the join compares it (D697). */
+            ssh_print?: string;
+            proxmox?: components["schemas"]["ProxmoxKind"];
+            /** @description D801, D810. The one Proxmox setting this guest needs, in words (Nesting and keyctl; processor type host). Absent when it needs none or it is no guest. */
+            proxmox_setting?: string;
+            /** @description A Mac's Remote Login (SSH, port 22) is on. */
+            remote_login?: boolean;
+        };
+        FoundMachineList: {
+            items: components["schemas"]["FoundMachine"][];
+        };
+        /** @description D703. Who scans. machine names the pool machine that scans for a controller that cannot see the network; none when no one can. */
+        NetworkScanSource: {
+            /** @enum {string} */
+            kind: "controller" | "machine" | "none";
+            name?: string;
+        };
+        NetworkScan: {
+            id: string;
+            /** @enum {string} */
+            state: "scanning" | "done" | "stopped";
+            /** @description The range scanned, such as 192.168.1.0/24. */
+            network: string;
+            scanned: number;
+            total: number;
+            found: components["schemas"]["FoundMachine"][];
+            /** @description D704. Printers, phones and TVs, counted and folded. */
+            skipped: number;
+            source: components["schemas"]["NetworkScanSource"];
+        };
+        JoinPlan: {
+            installer: {
+                system: string;
+                arch: string;
+                version: string;
+                file: string;
+            };
+            /** @description What crsp does on the machine with admin rights, one line each. */
+            actions: string[];
+            runner_types: string[];
+            controller: components["schemas"]["JoinController"];
+        };
+        JoinController: {
+            name: string;
+            address: string;
+            fingerprint: string;
+        };
+        JoinLinkCreate: {
+            name: string;
+            os: components["schemas"]["OS"];
+        };
+        JoinLink: {
+            id: string;
+            /** @description The short code in the link, for example 7KQ-2MD. */
+            code: string;
+            url: string;
+            name: string;
+            os: components["schemas"]["OS"];
+            /** Format: date-time */
+            expires_at: string;
+            fingerprint: string;
+            /** @enum {string} */
+            state: "waiting" | "opened" | "installing" | "joined";
+            /**
+             * @description How far the join got, as JoinCode.progress.
+             * @enum {string}
+             */
+            progress: "waiting" | "connected" | "ready" | "runners_ready";
+            /** @description The machine, once joined. */
+            machine_id?: string;
+        };
+        JoinPage: {
+            name: string;
+            controller: string;
+            fingerprint: string;
+            expired: boolean;
+            installers: components["schemas"]["JoinPageInstaller"][];
+        };
+        JoinPageInstaller: {
+            os: components["schemas"]["OS"];
+            arch: components["schemas"]["Arch"];
+            system: string;
+            file: string;
+            size: string;
+        };
+        MachineSetupCreate: {
+            name: string;
+            os: components["schemas"]["OS"];
+            machine_id?: string;
+            containers?: boolean;
+            install_docker?: boolean;
+            /** @enum {string} */
+            proxmox?: "container" | "vm";
+        };
+        /**
+         * @description restart_now is the prototype's restart (R4.6); retry is Check again or Try again.
+         * @enum {string}
+         */
+        MachineSetupAction: "install" | "restart_now" | "later" | "skip" | "retry";
+        /** @enum {string} */
+        SetupStepState: "done" | "running" | "waiting" | "failed";
+        MachineSetupStep: {
+            name: string;
+            state: components["schemas"]["SetupStepState"];
+            seconds?: number;
+            detail?: string;
+        };
+        MachineSetupItem: {
+            id: string;
+            name: string;
+            /**
+             * @description needs_restart is the prototype's restart (the item waits for a restart).
+             * @enum {string}
+             */
+            state: "ready" | "missing" | "installing" | "needs_restart" | "failed";
+            /** @description What is installed and from where. */
+            from?: string;
+            version?: string;
+            steps?: components["schemas"]["MachineSetupStep"][];
+            failure?: components["schemas"]["MachineSetupFailure"];
+        };
+        MachineSetupFailure: {
+            step: string;
+            reason: string;
+            /** @description A setting to change outside crsp (Proxmox, D801); the button says Check again. */
+            setting?: boolean;
+        };
+        MachineSetup: {
+            id: string;
+            machine_id?: string;
+            machine_name: string;
+            /** @enum {string} */
+            phase: "asking" | "installing" | "needs_restart" | "restarting" | "ready" | "later" | "skipped" | "failed";
+            items: components["schemas"]["MachineSetupItem"][];
+            elapsed_s?: number;
+            /** @description The last lines of the install output, oldest first. */
+            output?: string[];
+            bytes?: {
+                /** Format: int64 */
+                done: number;
+                /** Format: int64 */
+                total: number;
+            };
+            /** @description Someone signed in on the machine; a restart would close their work. */
+            signed_in?: string;
+        };
+        MachineCheckCreate: {
+            name: string;
+            os: components["schemas"]["OS"];
+            machine_id?: string;
+        };
+        MachineCheckRow: {
+            name: string;
+            /** @enum {string} */
+            status: "done" | "active" | "later" | "failed";
+            detail?: string;
+        };
+        MachineCheck: {
+            id: string;
+            machine_id?: string;
+            /** @enum {string} */
+            state: "running" | "passed" | "failed";
+            rows: components["schemas"]["MachineCheckRow"][];
+            job: {
+                repo: string;
+                workflow: string;
+                to: string;
+            };
+            problem?: string;
+        };
+        SetupConsents: {
+            use_this_pc: boolean;
+            scan_network: boolean;
+            this_pc_joined: boolean;
+        };
+        SetupConsentsUpdate: {
+            use_this_pc?: boolean;
+            scan_network?: boolean;
+        };
+        RepositoryIdsRequest: {
+            repository_ids: number[];
+        };
+        /** @enum {string} */
+        TestJobState: "queued" | "running" | "passed" | "failed";
+        /** @description LOOK438 (D800). One test job of Run a test job now. It is stored as a run. */
+        TestJob: {
+            /**
+             * Format: int64
+             * @description The job id.
+             */
+            id: number;
+            /** Format: int64 */
+            repository_id: number;
+            /** @description owner/name. */
+            repo: string;
+            name?: string;
+            state: components["schemas"]["TestJobState"];
+            /** @description The machine's name. */
+            machine: string;
+            machine_id?: string;
+            /**
+             * Format: int64
+             * @description The run the job is stored as, once GitHub has made it.
+             */
+            run_id?: number;
+            seconds?: number;
+        };
+        TestJobList: {
+            items: components["schemas"]["TestJob"][];
+        };
+        /** @enum {string} */
+        SwitchPrState: "none" | "open" | "merged";
+        /** @description LOOK438 (D779, D805). The pull request Turn on opened for one repository. */
+        SwitchPr: {
+            /** Format: int64 */
+            repository_id: number;
+            state: components["schemas"]["SwitchPrState"];
+            number?: number;
+            html_url?: string;
+            /** @description D805. crsp tried to merge it and branch protection asks for a review first. */
+            needs_review?: boolean;
+        };
+        SwitchPrMerge: {
+            repository_ids: number[];
+        };
+        /** @description LOOK438 (D805). One pull request after Merge them for me. */
+        SwitchPrMergeResult: {
+            /** Format: int64 */
+            repository_id: number;
+            state: components["schemas"]["SwitchPrState"];
+            number?: number;
+            html_url?: string;
+            /** @description Branch protection asks for a review; the person merges it on GitHub (html_url). */
+            needs_review?: boolean;
+        };
+        SwitchPrMergeResultList: {
+            items: components["schemas"]["SwitchPrMergeResult"][];
+        };
+        MachineRef: {
+            id: string;
+            name: string;
+        };
+        /**
+         * @description linux (fresh containers), kept_ready (a persistent runner crsp sets up, D781), needs_kvm (no machine has KVM), no_machine, public_kept, too_large (no budget holds the size), hosted_label (a GitHub-hosted label), cant_tell.
+         * @enum {string}
+         */
+        PoolReviewItemKind: "linux" | "kept_ready" | "needs_kvm" | "no_machine" | "public_kept" | "too_large" | "hosted_label" | "cant_tell";
+        /** @description LOOK438. One line of the Review of Turn on; the fields each kind sets are named. */
+        PoolReviewItem: {
+            id: string;
+            kind: components["schemas"]["PoolReviewItemKind"];
+            jobs: number;
+            os?: components["schemas"]["OS"];
+            /** @description linux. The jobs by size. */
+            sizes?: {
+                size: string;
+                jobs: number;
+            }[];
+            machine?: components["schemas"]["MachineRef"];
+            /** @description linux. Jobs at once. */
+            up_to?: number;
+            /** @description kept_ready. crsp sets the runner up at Turn on. */
+            new?: boolean;
+            /** @description D807. False when the line's machine is not ready yet: its jobs start (or its runner is made) when it is. Absent or true: ready. */
+            ready?: boolean;
+            interim_machine?: components["schemas"]["MachineRef"];
+            /** @description The jobs ask for KVM (the Android emulator); placed only on a machine that has it. */
+            kvm?: boolean;
+            /** @description needs_kvm. No machine of the pool has KVM; machine names the one to turn it on for. */
+            needs_kvm?: boolean;
+            /** @description too_large. The size no budget holds. */
+            size?: string;
+            /** @description too_large. The largest budget in the pool. */
+            largest?: {
+                machine: string;
+                cpus: number;
+                gb: number;
+            };
+            /** @description hosted_label. */
+            label?: string;
+            /** @description cant_tell. */
+            what?: string;
+        };
+        PoolReviewChoices: {
+            ticked?: {
+                [key: string]: boolean;
+            };
+            machine?: {
+                [key: string]: string;
+            };
+            hosted?: {
+                [key: string]: boolean;
+            };
+        };
+        /** @description LOOK438 (R3-8, D808). The spare line of Done. The ready machines with no job now, and what they do. */
+        PoolReviewSpare: {
+            machines: components["schemas"]["MachineRef"][];
+            text?: string;
+        };
+        PoolReview: {
+            /** Format: int64 */
+            repository_id: number;
+            full_name: string;
+            /** @description public, private or internal, as Repository.visibility. A plain string so the generated Go names of RepositoryVisibility stay. */
+            visibility: string;
+            items: components["schemas"]["PoolReviewItem"][];
+            choices: components["schemas"]["PoolReviewChoices"];
+            /** @description D779. The pull request Turn on opens. Absent when no runs-on line changes. */
+            pull_request?: {
+                lines: number;
+            };
+            /** @description D799. The names of the GitHub secrets the workflows read; they stay in GitHub and no value ever reaches crsp. The prototype's secrets, renamed so no response field is named like a secret. */
+            kept_in_github?: string[];
+            /** @description Plain facts the jobs need (Xcode, Android SDK, KVM, signing from secrets). */
+            facts?: string[];
+            spare?: components["schemas"]["PoolReviewSpare"];
+        };
+        KeptRunnerSettings: {
+            recycle_jobs: number;
+            recycle_days: number;
+        };
+        KeptRunnerSettingsUpdate: {
+            recycle_jobs?: number;
+            recycle_days?: number;
+        };
+        LinuxContainersUpdate: {
+            on: boolean;
+        };
+        MachineLinuxContainers: {
+            machine_id: string;
+            on: boolean;
+        };
     };
     responses: {
         /** @description Any error, in the error envelope. */
@@ -12435,6 +13362,12 @@ export interface components {
         };
     };
     parameters: {
+        /** @description The id of a found machine. */
+        FoundId: string;
+        ScanId: string;
+        JoinLinkId: string;
+        SetupId: string;
+        CheckId: string;
         /** @description The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400. */
         Days: 1 | 7 | 14 | 30 | 90;
         OAuthCode: string;
@@ -20310,6 +21243,743 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnalyticsFailureCauses"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getNetworkScanSetting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The setting. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NetworkScanSetting"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    putNetworkScanSetting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NetworkScanSettingUpdate"];
+            };
+        };
+        responses: {
+            /** @description The setting now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NetworkScanSetting"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    startNetworkScan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NetworkScanStart"];
+            };
+        };
+        responses: {
+            /** @description The scan has started; read it again until state is done. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NetworkScan"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    probeNetworkAddress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NetworkProbe"];
+            };
+        };
+        responses: {
+            /** @description The machine at that address. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoundMachine"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    listIgnoredFoundMachines: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The ignored machines. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoundMachineList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    ignoreFoundMachine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FoundMachine"];
+            };
+        };
+        responses: {
+            /** @description The ignored machines now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoundMachineList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    unignoreFoundMachine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id of a found machine. */
+                foundId: components["parameters"]["FoundId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The ignored machines now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoundMachineList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getNetworkScan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scanId: components["parameters"]["ScanId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The scan. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NetworkScan"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    stopNetworkScan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scanId: components["parameters"]["ScanId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Stopped. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getJoinPlan: {
+        parameters: {
+            query?: {
+                /** @description The machine's system; absent reads linux. Optional so a missing value never answers before the role check. */
+                os?: components["schemas"]["OS"];
+                arch?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The plan. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoinPlan"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    createJoinLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JoinLinkCreate"];
+            };
+        };
+        responses: {
+            /** @description The link. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoinLink"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getJoinLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                joinLinkId: components["parameters"]["JoinLinkId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The link. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoinLink"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getJoinPage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoinPage"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    createMachineSetup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MachineSetupCreate"];
+            };
+        };
+        responses: {
+            /** @description The setup. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineSetup"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getMachineSetup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                setupId: components["parameters"]["SetupId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The setup. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineSetup"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    actOnMachineSetup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                setupId: components["parameters"]["SetupId"];
+                setupAction: components["schemas"]["MachineSetupAction"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The setup now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineSetup"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    createMachineCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MachineCheckCreate"];
+            };
+        };
+        responses: {
+            /** @description The check. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineCheck"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getMachineCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                checkId: components["parameters"]["CheckId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The check. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineCheck"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    retryMachineCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                checkId: components["parameters"]["CheckId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The check now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineCheck"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getSetupConsents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The consents. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetupConsents"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    putSetupConsents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetupConsentsUpdate"];
+            };
+        };
+        responses: {
+            /** @description The consents now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetupConsents"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    finishSetupMachines: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    listTestJobs: {
+        parameters: {
+            query?: {
+                /** @description Only the test jobs of these repositories. Absent lists them all. */
+                repository_ids?: number[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The test jobs. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestJobList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    startTestJobs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RepositoryIdsRequest"];
+            };
+        };
+        responses: {
+            /** @description The test jobs, queued. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestJobList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    mergeSwitchPrs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SwitchPrMerge"];
+            };
+        };
+        responses: {
+            /** @description The state of each pull request after the press. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SwitchPrMergeResultList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getRepositorySwitchPr: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric GitHub repository id. */
+                repositoryId: components["parameters"]["RepositoryId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The pull request. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SwitchPr"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getRepositoryPoolReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric GitHub repository id. */
+                repositoryId: components["parameters"]["RepositoryId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The Review. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PoolReview"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    putRepositoryPoolReviewChoices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric GitHub repository id. */
+                repositoryId: components["parameters"]["RepositoryId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PoolReviewChoices"];
+            };
+        };
+        responses: {
+            /** @description The Review now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PoolReview"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getKeptRunnerSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The setting. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KeptRunnerSettings"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    putKeptRunnerSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KeptRunnerSettingsUpdate"];
+            };
+        };
+        responses: {
+            /** @description The setting now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KeptRunnerSettings"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    setMachineLinuxContainers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machineId: components["parameters"]["MachineId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinuxContainersUpdate"];
+            };
+        };
+        responses: {
+            /** @description The switch now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineLinuxContainers"];
                 };
             };
             default: components["responses"]["Error"];
