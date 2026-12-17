@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 17 Dec 2026, 12:58 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 17 Dec 2026, 12:59 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -55,7 +55,7 @@ gantt
 | <sub>`LOOK427`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T1: shared UI parts, shell, Doctor, Runners</sub> | <sub>17 Dec</sub> | <sub>CI 7 workflows: 7 passed</sub> |
 | <sub>`LOOK428`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T2: pool settings</sub> | <sub>17 Dec</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`LOOK429`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T3: repository page</sub> | <sub>17 Dec</sub> | <sub>CI 7 workflows: 7 passed</sub> |
-| <sub>`LOOK431`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T5: backend background joins and machine state</sub> | <sub>17 Dec</sub> | <sub>CI 6 workflows: 6 passed</sub> |
+| <sub>`LOOK431`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T5: backend background joins and machine state</sub> | <sub>17 Dec</sub> | <sub>CI 6 workflows: 2 running, 4 passed</sub> |
 | <sub>`LOOK432`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T6: backend network scan, Proxmox and KVM checks</sub> | <sub>17 Dec</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`LOOK433`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T7: backend Turn on plan, runners on Ready, interim placement (D808)</sub> | <sub>17 Dec</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`LOOK434`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T8: backend PR merge with fallback, real test job as a run</sub> | <sub>17 Dec</sub> | <sub>CI 2 workflows: 2 passed</sub> |
