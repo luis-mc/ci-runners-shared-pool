@@ -136,11 +136,27 @@ describe('Help (CRSP740)', () => {
     renderApp(signedIn(), '/help/settings');
     expect(
       await screen
-        .findByRole('link', { name: 'Budgets' })
+        .findByRole('link', { name: 'Defaults for new machines' })
         .then((a) => a.getAttribute('href')),
     ).toBe('/settings/budgets');
     // CRSP767: Job timeout, Queue order, Public repositories, Memory and CPU left the Settings list.
     expect(screen.queryByRole('link', { name: 'Job timeout' })).toBeNull();
+    // LOOK401 (D729): the topic follows the five tabs of Settings.
+    expect(screen.getByText(/Settings has five tabs/)).toBeTruthy();
+    expect(
+      screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent),
+    ).toEqual(
+      expect.arrayContaining([
+        'You',
+        'Access',
+        'Updates and notices',
+        'Data',
+        'Network and jobs',
+      ]),
+    );
+    expect(
+      screen.getByRole('link', { name: 'Cloud overflow' }).getAttribute('href'),
+    ).toBe('/pool/configuration/cloud');
     expect(screen.getByRole('link', { name: 'Network ports' }).getAttribute('href')).toBe(
       '/settings/port',
     );

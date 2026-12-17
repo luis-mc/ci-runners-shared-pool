@@ -2,6 +2,7 @@ package agent
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"sync"
 	"testing"
@@ -205,5 +206,76 @@ func TestAutomaticCleanWaitsForTheJob(t *testing.T) {
 	}
 	if len(box.ran) != 0 {
 		t.Fatal("cleaned under a job")
+	}
+}
+
+// poolDown is a pool container that is stopped: it lists no runner until the
+// agent starts it (OPS126).
+type poolDown struct {
+	*poolBox
+	started  bool
+	startErr error
+	gone     bool // the runner's folder is gone after the start (container recreated)
+}
+
+func (p *poolDown) Clean(ctx context.Context) ([]ContainerClean, error) {
+	p.mu.Lock()
+	up := p.started
+	gone := p.gone
+	p.mu.Unlock()
+	if !up || gone {
+		return nil, nil
+	}
+	return p.poolBox.Clean(ctx)
+}
+
+func (p *poolDown) StartPool(context.Context) error {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.startErr != nil {
+		return p.startErr
+	}
+	p.started = true
+	return nil
+}
+
+// OPS126: Clean up now on a runner whose pool container is stopped starts the
+// pool and cleans the runner, instead of saying the pool "may be stopped".
+func TestContainerCleanNowStartsAStoppedPoolAndCleans(t *testing.T) {
+	box := &poolDown{poolBox: &poolBox{name: "pool-2", reason: "left a process", ran: make(chan struct{}, 4)}}
+	s := newSink()
+	l := poolLink(box.poolBox, s, 0)
+	l.cfg.Caches = FoundRunners{Container: box, Find: func(context.Context) ([]CacheRunner, error) { return nil, nil }}
+	l.applyHygiene(context.Background(), &agentv1.RunnerHygiene{RunnerName: "pool-2", KeepDependencies: true, CleanNow: true})
+	if r := waitReport(t, s, true); r.GetUncleanReason() != "" {
+		t.Fatalf("the runner is clean after the pool starts: %q", r.GetUncleanReason())
+	}
+	if !box.started {
+		t.Fatal("the pool was not started")
+	}
+}
+
+// OPS126: a pool that comes back without the runner's folder holds nothing to
+// clean: the ask ends clean, so the runner is made again.
+func TestContainerCleanNowOnAGoneRunnerEndsClean(t *testing.T) {
+	box := &poolDown{poolBox: &poolBox{name: "pool-2", reason: "x", ran: make(chan struct{}, 4)}, gone: true}
+	s := newSink()
+	l := poolLink(box.poolBox, s, 0)
+	l.cfg.Caches = FoundRunners{Container: box, Find: func(context.Context) ([]CacheRunner, error) { return nil, nil }}
+	l.applyHygiene(context.Background(), &agentv1.RunnerHygiene{RunnerName: "pool-2", KeepDependencies: true, CleanNow: true})
+	if r := waitReport(t, s, true); r.GetUncleanReason() != "" {
+		t.Fatalf("reason %q", r.GetUncleanReason())
+	}
+}
+
+// OPS126: a pool that cannot be started ends the ask with that cause.
+func TestContainerCleanNowThatCannotStartThePoolSaysWhy(t *testing.T) {
+	box := &poolDown{poolBox: &poolBox{name: "pool-2", ran: make(chan struct{}, 4)}, startErr: errors.New("docker: daemon not running")}
+	s := newSink()
+	l := poolLink(box.poolBox, s, 0)
+	l.cfg.Caches = FoundRunners{Container: box, Find: func(context.Context) ([]CacheRunner, error) { return nil, nil }}
+	l.applyHygiene(context.Background(), &agentv1.RunnerHygiene{RunnerName: "pool-2", KeepDependencies: true, CleanNow: true})
+	if r := waitReport(t, s, true); !strings.Contains(r.GetUncleanReason(), "daemon not running") {
+		t.Fatalf("reason %q", r.GetUncleanReason())
 	}
 }

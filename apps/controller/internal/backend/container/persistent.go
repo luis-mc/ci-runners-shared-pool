@@ -499,6 +499,13 @@ func (b *Backend) SyncWanted(ctx context.Context, names []string) error {
 	return b.step(ctx, "pool manifest", []string{"exec", "-i", PersistentPool, "sh", StateDir + "/bin/manifest.sh"}, strings.Join(clean, "\n")+"\n")
 }
 
+// deregisterScript runs config.sh remove in the runner's state folder ($1/$2)
+// with the remove token read from stdin. A state folder that is gone has
+// nothing to deregister with: it says so and ends 0, and the controller deletes
+// the registration on GitHub with its own access (OPS126).
+const deregisterScript = `IFS= read -r ACTIONS_RUNNER_INPUT_TOKEN && export ACTIONS_RUNNER_INPUT_TOKEN && ` +
+	`if [ ! -d "$1/$2" ]; then echo "runner state is gone: $1/$2" >&2; exit 0; fi && cd "$1/$2" && ./config.sh remove`
+
 // Deregister removes the runner from GitHub with a remove token (runners R5.19).
 func (b *Backend) Deregister(ctx context.Context, h backend.Handle, removeToken string) error {
 	pool, name, ok := splitRef(h.Ref)
@@ -525,7 +532,7 @@ func (b *Backend) Deregister(ctx context.Context, h backend.Handle, removeToken 
 		return err
 	}
 	err = b.step(ctx, "deregister", []string{"exec", "-i", PersistentPool, "sh", "-c",
-		`IFS= read -r ACTIONS_RUNNER_INPUT_TOKEN && export ACTIONS_RUNNER_INPUT_TOKEN && cd "$1/$2" && ./config.sh remove`, "sh", StateDir, name}, removeToken+"\n")
+		deregisterScript, "sh", StateDir, name}, removeToken+"\n")
 	if err != nil && notRunning(err.Error()) {
 		return nil
 	}

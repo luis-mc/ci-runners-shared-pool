@@ -59,7 +59,11 @@ function RepositorySections({
         : W.nothingNeeds;
   return (
     <>
-      <PageHeader title={r.name} lead={`${state} ${why}`} />
+      <PageHeader
+        title={r.name}
+        subtitle={r.full_name.split('/')[0] ?? ''}
+        lead={`${state} ${why}`}
+      />
       <ElementProblems match={onRepository(r.full_name)} repo={r.full_name} />
       {heads.problem}
       {r.pool_on ? null : (

@@ -2,7 +2,6 @@ package assign
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"sort"
 	"strings"
@@ -27,9 +26,7 @@ const (
 	// cancels a job queued for CancelAfter (runners R5.114).
 	AlertAfter  = 12 * time.Hour
 	CancelAfter = 24 * time.Hour
-	// WarmMaxAge replaces a warm runner so it never runs from a stale image
-	// (scheduling R5.66); BusyWindow is how long a label set stays busy.
-	WarmMaxAge = 15 * time.Minute
+	// BusyWindow is how long a label set stays busy.
 	BusyWindow = time.Hour
 	// retry is the first wait after a failed start; it doubles up to retryMax.
 	retry    = 30 * time.Second
@@ -149,19 +146,6 @@ func (c *Controller) InProgress(ctx context.Context, j github.Job) error {
 	if err != nil {
 		return err
 	}
-	// A warm runner that took a job becomes that job's lease.
-	if !haveHeld {
-		if w, ok, err := c.warmByRunner(ctx, j.RunnerName); err != nil {
-			return err
-		} else if ok {
-			held = Lease{JobID: -1, MachineID: w.MachineID, RunnerName: w.RunnerName, RunnerRecord: w.RunnerRecord,
-				GitHubRunner: w.GitHubRunner, StartedAt: w.StartedAt}
-			haveHeld = true
-			if err := c.Store.DeleteWarm(ctx, w.ID); err != nil {
-				return err
-			}
-		}
-	}
 	switch {
 	case haveOwn && haveHeld && held.JobID == own.JobID:
 		own.State, own.Reason, own.ReasonCode, own.UpdatedAt = Running, "", CodeNone, now
@@ -169,7 +153,7 @@ func (c *Controller) InProgress(ctx context.Context, j github.Job) error {
 			return err
 		}
 	case haveHeld:
-		// The runner made for another job (or a warm one) took this one: runners
+		// The runner made for another job took this one: runners
 		// of one job name are interchangeable. This job's lease gets the runner
 		// and is counted by what it really needs; the other job waits again.
 		if !haveOwn {
@@ -233,19 +217,6 @@ func (c *Controller) touchSet(ctx context.Context, l Lease, now time.Time) error
 	}
 	return c.Store.TouchSet(ctx, Set{Key: l.LabelKey(), Repository: l.Repository, OS: l.OS, Arch: l.Arch,
 		Labels: l.Labels, Req: l.Req, LastBusy: now})
-}
-
-func (c *Controller) warmByRunner(ctx context.Context, name string) (Warm, bool, error) {
-	ws, err := c.Store.ListWarm(ctx)
-	if err != nil {
-		return Warm{}, false, err
-	}
-	for _, w := range ws {
-		if w.RunnerName == name {
-			return w, true, nil
-		}
-	}
-	return Warm{}, false, nil
 }
 
 // Completed handles the completed webhook: the JIT runner exits, the agent
@@ -320,7 +291,7 @@ type machineView struct {
 	held []scheduler.RoomHeld
 }
 
-func (c *Controller) views(ctx context.Context, open []Lease, warm []Warm) ([]*machineView, error) {
+func (c *Controller) views(ctx context.Context, open []Lease) ([]*machineView, error) {
 	ms, err := c.Env.Machines(ctx)
 	if err != nil {
 		return nil, err
@@ -346,11 +317,6 @@ func (c *Controller) views(ctx context.Context, open []Lease, warm []Warm) ([]*m
 			h.End, h.EndKnown = c.Forecast(v.m.ID, l, l.StartedAt)
 		}
 		v.held = append(v.held, h)
-	}
-	for _, w := range warm {
-		if v := byID[w.MachineID]; v != nil {
-			v.held = append(v.held, scheduler.RoomHeld{Req: w.Req, Warm: true, ID: w.ID})
-		}
 	}
 	return out, nil
 }
@@ -407,11 +373,7 @@ func (c *Controller) plan(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	warm, err := c.Store.ListWarm(ctx)
-	if err != nil {
-		return err
-	}
-	vs, err := c.views(ctx, open, warm)
+	vs, err := c.views(ctx, open)
 	if err != nil {
 		return err
 	}
@@ -482,9 +444,6 @@ func (c *Controller) plan(ctx context.Context) error {
 			}
 		}
 	}
-	if err := c.ensureWarm(ctx, vs, waiting, now); err != nil && firstErr == nil {
-		firstErr = err
-	}
 	return firstErr
 }
 
@@ -494,7 +453,7 @@ func sameLease(a, b Lease) bool {
 }
 
 // tryStart asks each machine that serves the job; the first with room gets a
-// runner. It returns true when a runner was started (or a warm one taken).
+// runner. It returns true when a runner was started.
 func (c *Controller) tryStart(ctx context.Context, l *Lease, vs []*machineView, res map[string]*admit.Reservation,
 	now time.Time, blockedBefore *[]int, all []Lease) (bool, error) {
 	if !l.NextTry.IsZero() && now.Before(l.NextTry) {
@@ -521,7 +480,7 @@ func (c *Controller) tryStart(ctx context.Context, l *Lease, vs []*machineView, 
 			}
 			continue
 		}
-		ok, err := c.launch(ctx, l, v, d, now)
+		ok, err := c.launch(ctx, l, v, now)
 		if err != nil || !ok {
 			return false, err
 		}
@@ -564,9 +523,9 @@ func (c *Controller) setReason(ctx context.Context, l *Lease, code, text string)
 	l.ReasonCode, l.Reason = code, text
 }
 
-// launch releases the warm runners the decision names, then makes the runner of
-// the job: a warm one of its label set when there is one, else a new JIT runner.
-func (c *Controller) launch(ctx context.Context, l *Lease, v *machineView, d scheduler.RoomDecision, now time.Time) (bool, error) {
+// launch makes the JIT runner of the job (runners R5.110): one runner for one
+// job, and no spare one kept after it.
+func (c *Controller) launch(ctx context.Context, l *Lease, v *machineView, now time.Time) (bool, error) {
 	repo, ok, err := c.Env.Repo(ctx, l.Repository)
 	if err != nil || !ok {
 		return false, err
@@ -574,38 +533,6 @@ func (c *Controller) launch(ctx context.Context, l *Lease, v *machineView, d sch
 	// A gated persistent runner of the machine takes the job when the gate enforces.
 	if taken, stop, err := c.gateAdmit(ctx, l, v, now); stop || err != nil {
 		return taken, err
-	}
-	// A warm runner of this label set on this machine takes the job as it is.
-	warm, err := c.Store.ListWarm(ctx)
-	if err != nil {
-		return false, err
-	}
-	releasing := map[string]bool{}
-	for _, id := range d.Release {
-		releasing[id] = true
-	}
-	for _, w := range warm {
-		if w.LabelKey == l.LabelKey() && w.MachineID == v.m.ID && !releasing[w.ID] {
-			begun, err := c.Store.Begin(ctx, l.JobID, v.m.ID, w.RunnerName, now)
-			if err != nil || !begun {
-				return false, err
-			}
-			l.State, l.MachineID, l.RunnerName, l.RunnerRecord, l.GitHubRunner = Starting, v.m.ID, w.RunnerName, w.RunnerRecord, w.GitHubRunner
-			l.StartedAt, l.ReservedSince = w.StartedAt, time.Time{}
-			l.Reason, l.ReasonCode, l.UpdatedAt = "using the ready runner", CodeStarting, now
-			if err := c.Store.Save(ctx, *l); err != nil {
-				return false, err
-			}
-			return true, c.Store.DeleteWarm(ctx, w.ID)
-		}
-	}
-	for _, id := range d.Release {
-		if err := c.releaseWarm(ctx, id); err != nil {
-			if errors.Is(err, runners.ErrRunnerBusy) {
-				return false, nil // it took a job after all; its webhook follows
-			}
-			return false, err
-		}
 	}
 	name := c.newName("crsp-job-", l.JobID)
 	begun, err := c.Store.Begin(ctx, l.JobID, v.m.ID, name, now)
@@ -634,15 +561,6 @@ func (c *Controller) launch(ctx context.Context, l *Lease, v *machineView, d sch
 	}
 	// Count what the runner holds from now on, within this round.
 	v.held = append(v.held, scheduler.RoomHeld{Req: l.Req})
-	if len(d.Release) > 0 {
-		var keep []scheduler.RoomHeld
-		for _, h := range v.held {
-			if !h.Warm || !releasing[h.ID] {
-				keep = append(keep, h)
-			}
-		}
-		v.held = keep
-	}
 	return true, nil
 }
 
@@ -668,23 +586,4 @@ func withLabel(labels []string, extra string) []string {
 		}
 	}
 	return append(out, extra)
-}
-
-func (c *Controller) releaseWarm(ctx context.Context, id string) error {
-	ws, err := c.Store.ListWarm(ctx)
-	if err != nil {
-		return err
-	}
-	for _, w := range ws {
-		if w.ID != id {
-			continue
-		}
-		if w.RunnerRecord != "" {
-			if err := c.Runners.RemoveIdleRunner(ctx, w.RunnerRecord, Actor); err != nil {
-				return err
-			}
-		}
-		return c.Store.DeleteWarm(ctx, id)
-	}
-	return nil
 }

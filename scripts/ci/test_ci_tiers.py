@@ -147,7 +147,12 @@ class E2ePlan(unittest.TestCase):
         for k in range(1, 5):
             got += self._run(k, "files", files)
             slices += self._run(k, "slices", files)
-        self.assertEqual(sorted(got + ["e2e/tests/web-console/a11y.spec.ts"]), files)
+        # OPS129 part 2: the timing spec is not a file item; it runs alone on one shard (--what solo, test_reach_plan.py).
+        import e2e_plan  # noqa: PLC0415
+
+        solo = [f for f in files if f in e2e_plan.SOLO_SPECS]
+        self.assertEqual(solo, list(e2e_plan.SOLO_SPECS))
+        self.assertEqual(sorted(got + solo + ["e2e/tests/web-console/a11y.spec.ts"]), files)
         wf = (ROOT / ".github/workflows/e2e-shards.yml").read_text()  # LOOK245: the steps moved out of ci.yml
         n = int(re.search(r'--shard="\$s/(\d+)"', wf).group(1))
         self.assertEqual(sorted(int(s) for s in slices), list(range(1, n + 1)))

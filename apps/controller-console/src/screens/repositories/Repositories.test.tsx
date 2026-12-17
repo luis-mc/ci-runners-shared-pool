@@ -64,7 +64,7 @@ describe('Repository detail', () => {
 
   it('shows state, variables and the policy form', async () => {
     renderApp(api(), '/pool/repositories/octo/site');
-    expect(await repoHeading('octo/site')).toBeTruthy();
+    expect(await repoHeading('site')).toBeTruthy();
     expect(await screen.findByText('CRSP_RUNS_ON_LINUX')).toBeTruthy();
     expect(screen.getByRole('textbox', { name: 'Labels' })).toBeTruthy();
   });
@@ -72,7 +72,7 @@ describe('Repository detail', () => {
   it('asks first before jobs from public forks are turned on (UX-9)', async () => {
     const a = api().on('PATCH', '/api/v1/repositories/:id/policy', on.policy);
     renderApp(a, '/pool/repositories/octo/app');
-    await repoHeading('octo/app');
+    await repoHeading('app');
     fireEvent.click(screen.getByRole('checkbox', { name: 'Run jobs from public forks' }));
     expect(
       screen.getByText(/Jobs from public forks run code you did not write/),
@@ -137,7 +137,7 @@ describe('Repository detail', () => {
       withRepos(signedIn(), [wait]).on('GET', '/api/v1/repositories/:id', wait),
       '/pool/repositories/octo/app',
     );
-    await repoHeading('octo/app');
+    await repoHeading('app');
     expect(
       await screen.findByText('No crsp machine for Linux is up. Jobs wait for one.'),
     ).toBeTruthy();
@@ -148,7 +148,7 @@ describe('Repository detail', () => {
   it('asks first before the hosted fallback is turned on (UX-9, R5.42)', async () => {
     const a = api().on('PATCH', '/api/v1/repositories/:id/policy', on.policy);
     renderApp(a, '/pool/repositories/octo/app');
-    await repoHeading('octo/app');
+    await repoHeading('app');
     fireEvent.click(screen.getByRole('radio', { name: 'Run on GitHub-hosted runners' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     const dialog = await screen.findByRole('dialog', {
@@ -174,21 +174,21 @@ describe('Repository detail', () => {
       withRepos(signedIn(), [pub]).on('GET', '/api/v1/repositories/:id', pub),
       '/pool/repositories/octo/app',
     );
-    await repoHeading('octo/app');
+    await repoHeading('app');
     const r = screen.getByRole('radio', { name: /Run on GitHub-hosted runners/ });
     expect((r as HTMLInputElement).disabled).toBe(true);
   });
 
   it('has no light runner setting in the policy form (OPS49)', async () => {
     renderApp(api(), '/pool/repositories/octo/app');
-    await repoHeading('octo/app');
+    await repoHeading('app');
     expect(screen.queryByRole('checkbox', { name: /light runner/i })).toBeNull();
     expect(screen.queryByText(/RUNS_ON_LIGHT/)).toBeNull();
   });
 
   it('shows every mistake above its box and in a list after Save (UX-21)', async () => {
     renderApp(api(), '/pool/repositories/octo/app');
-    await repoHeading('octo/app');
+    await repoHeading('app');
     fireEvent.change(screen.getByRole('textbox', { name: 'Labels' }), {
       target: { value: '' },
     });
@@ -213,7 +213,7 @@ describe('Repository detail', () => {
         text: 'zlib1g-dev',
       });
     renderApp(a, '/pool/repositories/octo/app');
-    await repoHeading('octo/app');
+    await repoHeading('app');
     const box = screen.getByRole<HTMLTextAreaElement>('textbox', {
       name: /Extra packages/,
     });
@@ -233,7 +233,7 @@ describe('Repository detail', () => {
       text: '',
     });
     renderApp(a, '/pool/repositories/octo/app');
-    await repoHeading('octo/app');
+    await repoHeading('app');
     fireEvent.change(screen.getByRole('textbox', { name: /Extra packages/ }), {
       target: { value: 'zlib1g-dev\n# a note\n-evil' },
     });
@@ -251,7 +251,7 @@ describe('Repository detail', () => {
       apiError(400, 'invalid', 'line 1: "a b" is not a package name'),
     );
     renderApp(a, '/pool/repositories/octo/app');
-    await repoHeading('octo/app');
+    await repoHeading('app');
     fireEvent.change(screen.getByRole('textbox', { name: /Extra packages/ }), {
       target: { value: 'ok-name' },
     });
@@ -282,7 +282,7 @@ describe('Repository detail', () => {
       repository(),
     );
     renderApp(a, '/pool/repositories/octo/app');
-    await repoHeading('octo/app');
+    await repoHeading('app');
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Save' }).disabled).toBe(
       true,
     );
@@ -391,7 +391,7 @@ describe('Webhook health (RES14)', () => {
       healthy,
     );
     renderApp(a, '/pool/repositories/octo/fine');
-    await repoHeading('octo/fine');
+    await repoHeading('fine');
     expect(screen.queryByText(/now polls GitHub/)).toBeNull();
     expect(await screen.findByText('Last webhook delivery')).toBeTruthy();
   });
@@ -421,7 +421,7 @@ describe('A repository that left the installation (github-integration R5.22)', (
       repository(),
     );
     renderApp(a, '/pool/repositories/octo/app');
-    await repoHeading('octo/app');
+    await repoHeading('app');
     expect(screen.queryByText(reason)).toBeNull();
   });
 });

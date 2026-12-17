@@ -101,6 +101,7 @@ jobs:
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version-file: go.mod
+          cache: false # OPS129: a per-PR ~153 MB entry only that PR reads; it evicted the image layer caches
       - name: Words lint (Go)
         run: go test -timeout 10s ./scripts/design/wordslint ./apps/controller/internal/lifecyclewords
       - name: Design guards B to E, layout roles and lifecycle guards (DS234)

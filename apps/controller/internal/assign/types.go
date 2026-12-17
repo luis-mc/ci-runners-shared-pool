@@ -100,21 +100,6 @@ func KeyOf(repository, os string, labels []string) string {
 	return strings.ToLower(repository) + "|" + strings.ToLower(os) + "|" + strings.Join(ls, ",")
 }
 
-// Warm is the one ready runner of a busy label set (runners R5.113).
-type Warm struct {
-	ID           string
-	MachineID    string
-	LabelKey     string
-	Repository   string
-	OS           string
-	Labels       []string
-	RunnerName   string
-	RunnerRecord string
-	GitHubRunner int64
-	Req          admit.Req
-	StartedAt    time.Time
-}
-
 // Set is a label set that had a job: it is busy while a job of it was seen in
 // the last hour.
 type Set struct {
@@ -127,7 +112,7 @@ type Set struct {
 	LastBusy   time.Time
 }
 
-// Store keeps the leases, the warm runners and the busy sets. Every method is
+// Store keeps the leases and the busy sets. Every method is
 // safe for concurrent use; Claim and Begin are the compare-and-set steps that
 // close the duplicate race.
 type Store interface {
@@ -145,10 +130,6 @@ type Store interface {
 	List(ctx context.Context, states ...State) ([]Lease, error)
 	// ByRunner finds the open lease that holds a runner name.
 	ByRunner(ctx context.Context, runnerName string) (Lease, bool, error)
-
-	ListWarm(ctx context.Context) ([]Warm, error)
-	PutWarm(ctx context.Context, w Warm) error
-	DeleteWarm(ctx context.Context, id string) error
 
 	TouchSet(ctx context.Context, s Set) error
 	ListSets(ctx context.Context) ([]Set, error)

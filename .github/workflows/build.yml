@@ -21,6 +21,19 @@ on:
         required: false
         default: crsp-
         type: string
+      targets:
+        description: >-
+          Which binaries to build: all (the six release targets), linux (amd64 and arm64) or other (windows and
+          darwin). OPS129: ci.yml calls it twice so the jobs that download only the Linux binaries do not wait for
+          the slow macOS builds.
+        required: false
+        default: all
+        type: string
+      web-artifact:
+        description: Name of the artifact that carries the web console build (two calls in one run need two names)
+        required: false
+        default: web-embed
+        type: string
 
 permissions:
   contents: read
@@ -45,7 +58,7 @@ jobs:
       - run: node scripts/ci/embed-web.mjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: web-embed
+          name: ${{ inputs.web-artifact }}
           path: apps/controller/internal/webui/dist
           if-no-files-found: error
           # CRSP312: read inside the same run only; a release keeps the default.
@@ -59,13 +72,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { goos: linux, goarch: amd64, runner: ubuntu-latest, cgo: '0' }
-          - { goos: linux, goarch: arm64, runner: ubuntu-latest, cgo: '0' }
-          - { goos: windows, goarch: amd64, runner: ubuntu-latest, cgo: '0' }
-          - { goos: windows, goarch: arm64, runner: ubuntu-latest, cgo: '0' }
-          - { goos: darwin, goarch: amd64, runner: macos-latest, cgo: '1' }
-          - { goos: darwin, goarch: arm64, runner: macos-latest, cgo: '1' }
+        # OPS129: `targets` picks the rows (linux, other, or all six).
+        include: ${{ fromJSON(inputs.targets == 'linux' && '[{"goos":"linux","goarch":"amd64","runner":"ubuntu-latest","cgo":"0"},{"goos":"linux","goarch":"arm64","runner":"ubuntu-latest","cgo":"0"}]' || inputs.targets == 'other' && '[{"goos":"windows","goarch":"amd64","runner":"ubuntu-latest","cgo":"0"},{"goos":"windows","goarch":"arm64","runner":"ubuntu-latest","cgo":"0"},{"goos":"darwin","goarch":"amd64","runner":"macos-latest","cgo":"1"},{"goos":"darwin","goarch":"arm64","runner":"macos-latest","cgo":"1"}]' || '[{"goos":"linux","goarch":"amd64","runner":"ubuntu-latest","cgo":"0"},{"goos":"linux","goarch":"arm64","runner":"ubuntu-latest","cgo":"0"},{"goos":"windows","goarch":"amd64","runner":"ubuntu-latest","cgo":"0"},{"goos":"windows","goarch":"arm64","runner":"ubuntu-latest","cgo":"0"},{"goos":"darwin","goarch":"amd64","runner":"macos-latest","cgo":"1"},{"goos":"darwin","goarch":"arm64","runner":"macos-latest","cgo":"1"}]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/go-cache
@@ -75,7 +83,7 @@ jobs:
           cache: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: web-embed
+          name: ${{ inputs.web-artifact }}
           path: apps/controller/internal/webui/dist
       - name: Build
         shell: bash

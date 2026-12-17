@@ -4878,7 +4878,6 @@ The words of the runner model (runners R5.219 to R5.223, scheduling R5.112 to R5
 | Weight | The repository field (1 to 10, default 1). Help: A repository of weight 2 gets two turns for each turn of a repository of weight 1. |
 | Recycle kept runners after | The machine Settings row, with the fields jobs (0 to 10 000) and days (0 to 90). Help: 0 turns that limit off. A runner is drained and registered again from clean; a running job is never cut. |
 | Recycles after {n} more jobs or on {date} | The runner page line of a kept runner. |
-| Warm runners per system | The machine Settings row (scheduling R5.66). Help: Ready runners kept waiting for the next job. |
 | This job asks for {size}; no {system} machine can hold it. | The too-large line (scheduling R5.114, web-console R5.203). Actions: Open Machines, Run on GitHub-hosted. |
 | Run {size} {system} jobs on GitHub-hosted? | The question card of Run on GitHub-hosted for a size. Line: GitHub may bill the minutes these jobs use. |
 | Add 1 kept {system} runner on {machine} | A proposal row at the Review of Turn on the pool (component 151; {n} kept runners for more). |
@@ -4894,5 +4893,25 @@ The words of the runner model (runners R5.219 to R5.223, scheduling R5.112 to R5
 | No runner carries the labels {labels}. | Wait reason `no_runner`. Action: Add runners. |
 | The CI budget of {machine} is in use: the job needs {cpus} CPUs and {gb} GB; {free_cpus} CPUs and {free_gb} GB are free. | Wait reason `budget_used`. Action: Open {machine}. |
 | No room now: all job slots are busy; {n} jobs ahead. | Wait reason `no_room`. No action. |
-| Waiting for a warm {system} VM to start. | Wait reason `warming`. No action. |
 | Waiting | The column of the Jobs queue that shows the one wait reason (web-console R5.205). |
+
+## Settings home tabs, LOOK401 (owner D727, D728, D729)
+
+Settings home is five tabs, like the machine page, the repository page and Settings > Look. The tab is in the address (`?tab=`); You is the page without it, so every old link to /settings still works. Each tab shows its groups as frames stacked in one column, each titled with its row count. The "Last change ... Open the audit log" line stays under the frames on every tab. A setting's page has the frame's trail "Settings > {setting}"; Settings goes back to the tab that holds the setting.
+
+| Tab (label shows its row count) | Frames |
+| --- | --- |
+| You | You (Look, Stay signed in) |
+| Access | People and access (Users, Sign-in address, CLI tokens, Tray links); GitHub (GitHub App key, Webhooks) |
+| Updates and notices | Updates (Update window, Agent installers); Notices (Notices) |
+| Data | Data and history (Keep job history, Log retention, Backups, Config export, Audit log) |
+| Network and jobs | Network (Network ports, Metrics; Scan the local network when the console has it); Jobs (Defaults for new machines, Cloud overflow) |
+
+| Where | Words |
+| --- | --- |
+| Tab row label | "Settings sections" |
+| Tab labels | "You 2", "Access 6", "Updates and notices 3", "Data 5", "Network and jobs 4" |
+| Defaults for new machines | The Budgets row is renamed. Row value: "Job slots {n}, longest wait {n} min; each machine's Budget tab can change it". Page lead: "Used when a machine is added: how many jobs run at once and the longest a job waits for a slot. Each machine's Budget tab overrides it." After Save: "Applies to machines added after you save; a machine keeps its own on its Budget tab." Pane title "Defaults for new machines"; its line: "crsp uses these when a machine is added. Each machine's Budget tab overrides them for that machine. A machine that already joined keeps its own, so no runner restarts and no running job is waited for." |
+| Cloud overflow | An Open row: it opens Pool > Configuration > Cloud. The old /settings/cloud address goes there. |
+| Stay signed in | "1 hour", "2 hours" (singular for one). |
+| Help, Settings topic | Intro "Settings has five tabs. Each setting has its own page. Press its name to change it there." One heading per tab; under it each group's name in bold and its settings, one line each. |
