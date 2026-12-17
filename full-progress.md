@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 17 Dec 2026, 05:58 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 17 Dec 2026, 05:59 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -127,7 +127,7 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`CRSP280`</sub> | <sub>Row L: code signing (deferred)</sub> | <sub>31 Jan</sub> | <sub>deferred by owner to 31 Jan</sub> |
-| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>17 Dec ~04:30</sub> | <sub>waits on RELEASE-171 Live ~22:45 (stuck runner fix), then sweep ~60 min</sub> |
+| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>17 Dec ~08:00</sub> | <sub>waits on RELEASE-171 Live ~22:45 (stuck runner fix), then sweep ~60 min</sub> |
 
 </details>
 
