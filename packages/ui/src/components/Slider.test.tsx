@@ -38,7 +38,7 @@ describe('Slider', () => {
         disabledReason="Admins only"
       />,
     );
-    expect((screen.getByRole<HTMLInputElement>('slider')).disabled).toBe(true);
+    expect(screen.getByRole<HTMLInputElement>('slider').disabled).toBe(true);
     expect(screen.getByText('Admins only')).toBeTruthy();
   });
 });
