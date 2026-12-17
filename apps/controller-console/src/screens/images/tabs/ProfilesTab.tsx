@@ -22,8 +22,10 @@ import { useState } from 'react';
 import { unwrap, useClient, type Schemas } from '../../../api/api';
 import { useCommand, useLoad } from '../../../api/hooks';
 import { useSession } from '../../../auth/session';
-import { DECIDE } from '../../repositories/ImageProfile';
 import { Load } from '../../common';
+
+/** The value of the "let crsp decide" row: no profile is picked. */
+const DECIDE = '';
 
 type Profile = Schemas['ImageProfile'];
 

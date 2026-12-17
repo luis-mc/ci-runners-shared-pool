@@ -75,6 +75,8 @@ One numbered section per shared component. A part that nearly fits is extended w
 - **Rules:** UX-4, UX-8, UX-13, UX-16.
 - **Guard:** `e2e/tests/web-console/ux-routes.spec.ts` (`wrapped`, `wordBroken`: a button label is on one line and no word is broken inside).
 
+- **Row menu (LOOK411, `RowMenu`):** one button at the end of a table row that opens a short list of choices for that row (Change size: Automatic, Light, Normal, Heavy). The page passes `label`, `name` (the row), `items` (`value`, `label`, `current`) and `onPick`. The choice in force reads "(now)" and pressing it changes nothing. A press outside or Escape closes it (the shared popover dismiss). Use it for a rare per-row choice; a common action is a row button.
+
 ## 8. Card, card grid and facts list
 
 - **Used for:** a pane: a boxed section; the grid that lays panes out; and a short list of name and value pairs inside a pane. Every titled part of a page is a pane (`Pane`; `Section` and `Card` are panes). A pane may carry a count after its title and actions that belong to the pane as a whole (a Make or Add button); they sit in the pane's one action row at the bottom, never on the border (UX-69). A note stays a note (component 5) inside the pane.

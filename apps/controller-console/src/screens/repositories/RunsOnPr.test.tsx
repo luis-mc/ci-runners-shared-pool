@@ -29,11 +29,20 @@ const opened = {
   url: 'https://github.com/octo/app/pull/3',
 };
 
+// D726: the pane is the third step of the Setup steps tab; it opens once the scan is done, so the page reads a scanned repository with no open need.
 function world(api = signedIn()) {
-  return api.on('GET', '/api/v1/github/repositories', {
-    items: [repository({ pool_on: true })],
-    stale: { stale: false },
-  });
+  return api
+    .on('GET', '/api/v1/github/repositories', {
+      items: [repository({ pool_on: true })],
+      stale: { stale: false },
+    })
+    .on('GET', '/api/v1/repositories/:id/needs', {
+      repository_id: 7,
+      full_name: 'octo/app',
+      status: 'ready',
+      scanned_at: '2026-11-14T09:00:00Z',
+      items: [],
+    });
 }
 const pane = async () =>
   (
@@ -46,7 +55,7 @@ describe('Switch to crsp runners', () => {
       .on('GET', '/api/v1/repositories/:id', repository({ pool_on: true }))
       .on('GET', '/api/v1/runs-on-pr', { items: [change] })
       .on('POST', '/api/v1/runs-on-pr', { items: [{ ...opened, state: 'existing' }] });
-    renderApp(api, '/pool/repositories/octo/app');
+    renderApp(api, '/pool/repositories/octo/app?tab=steps');
     const p = await pane();
     fireEvent.click(within(p).getByRole('button', { name: 'Switch to crsp runners' }));
     fireEvent.click(
@@ -72,8 +81,9 @@ describe('Switch to crsp runners', () => {
       .on('GET', '/api/v1/runs-on-pr', {
         items: [{ ...change, state: 'nothing_to_change', files: [], diff: '' }],
       });
-    renderApp(api, '/pool/repositories/octo/app');
-    expect(await screen.findByText('All jobs run on crsp.')).toBeTruthy();
+    renderApp(api, '/pool/repositories/octo/app?tab=steps');
+    // D758: a done step is one line; the step shows no pane and no button.
+    expect(await screen.findByText('runs-on reaches crsp')).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Switch to crsp runners' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Switch to crsp runners' })).toBeNull();
     expect(api.count('POST', '/api/v1/runs-on-pr')).toBe(0);
@@ -83,7 +93,7 @@ describe('Switch to crsp runners', () => {
     const api = world()
       .on('GET', '/api/v1/repositories/:id', repository({ pool_on: true }))
       .on('GET', '/api/v1/runs-on-pr', { items: [change] });
-    renderApp(api, '/pool/repositories/octo/app');
+    renderApp(api, '/pool/repositories/octo/app?tab=steps');
     const p = await pane();
     expect(
       within(p).getByRole('button', { name: 'Switch to crsp runners' }),
@@ -95,7 +105,7 @@ describe('Switch to crsp runners', () => {
     const api = world()
       .on('GET', '/api/v1/repositories/:id', repository({ pool_on: true }))
       .on('GET', '/api/v1/runs-on-pr', apiError(502, 'github', 'GitHub did not answer'));
-    renderApp(api, '/pool/repositories/octo/app');
+    renderApp(api, '/pool/repositories/octo/app?tab=steps');
     const p = await pane();
     expect(
       within(p).getByRole('button', { name: 'Switch to crsp runners' }),

@@ -5081,6 +5081,32 @@ The words of the console's Turn on: Review, Apply and Done. Taken from the proto
 | Add a machine, after a hand-off | The wizard folds into the table. One button, "Add another machine", opens the next wizard; only one wizard is open at a time. |
 | Add a machine, step name | The step after Get ready is named "Verify", not "Check": Check is a retired word, as in the Turn on wizard. |
 
+## Repository page words, LOOK397 (owner D726)
+
+| Where | Words |
+|---|---|
+| Tabs | Overview; Setup steps; Jobs; Image; Policy. The tab is in the address (`?tab=`). |
+| Overview, Now | One sentence from the steps: "Not using crsp yet: its jobs run on GitHub." / "The pool is on, but crsp has not read the workflow files yet." / "{n} job(s) cannot start on crsp yet: ... wait for a runner." / "Some workflows still send their jobs to GitHub." / "crsp is trying this repository. Rollout step: {step}." / "crsp runs this repository's {Linux and Windows} jobs." Under it: "Next step: {step}." or "Nothing is left to do." The next step is one button. |
+| Overview, Topics and Facts | Topics: one line each for Setup steps, Jobs, Image, Policy with Open. "{n} of {total} steps done. Next: {step}." "{n} jobs sized by crsp; {k} set by hand." "{profile} profile, {n} extra packages." "Every setting is at its default." / "{n} settings differ from the default: {names}." Facts: Jobs go to, Why, Variables, Last webhook delivery, Jobs are learned by. |
+| Setup steps | "Do the steps in order. A step says what crsp does and what you do. A finished step stays here with its result." Steps: 1. Turn on the pool; 2. Check what the jobs need; 3. Switch to crsp runners; 4. Roll out step by step (optional). Status words: done, now, later, optional. A later step says "Finish the steps above first." Failing workflow file checks show under step 3 as "Workflow file checks to fix"; guardrails under step 4 as "Guardrails to pass before Live". |
+| Jobs | Panes: Where jobs run; Job sizes ("crsp sizes each job by itself. Pick a size to override it; Automatic goes back to the size crsp finds."), one Size choice (Automatic, Light, Normal, Heavy) with a quiet line "{Size}, CPU {n}, memory {n}. {Set here. / Measured from past runs. / Guessed from the workflow file. / The default.}"; Copy line; "The cost table is the guess crsp starts from." Open the cost table; Job slots. |
+| Image | Image profile (Default: Let crsp decide) with the services note only when it starts some; Extra packages (Default: none); one Save bar. |
+| Policy | Panes: Which jobs and how many; Safety; For each job; Hosted fallback. Every setting shows "Default: {value}", one line of when to change it, and Use the default when it differs. |
+
+## Repository page: Setup steps, Jobs, Image (LOOK411, D758 to D766)
+
+| Where | Words |
+| --- | --- |
+| Setup steps, all done | First line: "Set up. Nothing to do." |
+| A done step | One line, with its tip and a small "Show" link: "Pool on", "{n} jobs, all have a runner" ("1 job, it has a runner"), "runs-on reaches crsp". The scan line also has "See jobs". "Show" opens the detail: "The pool is on for this repository.", "Every job has a runner.", "Every runs-on line already reaches crsp. Nothing to change." |
+| A step that needs the person | A box titled "2. Check what the jobs need" with its status word (now / later), one sentence, the "?" tip and its button. The box holds a table only of the jobs that have no runner, titled "Jobs without a runner". A later step is one line: "{step}. Finish the steps above first." |
+| The "?" tip | The shared tip part. Pool: "crsp registers its runners with this repository and sets its runner variables. Press Turn on; a review shows every change before it is made." Scan: "crsp reads the workflow files and lists the runner each job asks for. Press Scan again after you change a workflow. Fix each row that is not ready: its next step is a button." Switch: "crsp opens one pull request that changes each routed runs-on line to its own runner label. Review and merge it on GitHub; crsp never merges." |
+| Removed | The intro line ("Do the steps in order..."), the grey "crsp does X" lines, step 4 "Roll out step by step" and all its words (Observe, Shadow, Canary, Live, "Go to Observe", "Rollout is optional"), the "How jobs run" and "Job slots" boxes, the "Copy line" button, the segmented size buttons, the image profile picker, the Extra packages box, its note and Cancel / Save. |
+| Jobs tab | Box "What the jobs need" (the needs table, with Scan again), then box "Job sizes". |
+| Job sizes | Read only. Line: "{Size} · CPU {n}, memory {n} · {why}"; why is "set here", "measured from past runs", "guessed from the workflow file", "guessed from the workflow file, low confidence" or "the default"; a file size adds " · also in .crsp.yml: {Size}". Row menu button "Change size" with Automatic, Light, Normal, Heavy (the one in force reads "(now)"). Lead: "crsp sizes each job by itself. Change a size from the menu on its row only when crsp is wrong; Automatic goes back to the size crsp finds." |
+| Image tab | Box "What the image holds" with the lead "crsp detects these from the repository. When a job fails for a missing tool, crsp adds the package and reruns the job once by itself." Columns Layer, Adds, Why (for example "Rust toolchain" / "rust-toolchain.toml", "Node 24" / ".nvmrc", "libssl-dev" / "added after build failed 16 Dec, rerun passed"). Box "History" (only when it has lines; columns When, What happened): "Added libssl-dev after build failed; rerun passed." The Overview line: "{n} layers, detected from the repository. Read only." |
+| Doctor | A heal that failed: "crsp could not find the package for 'xyz: command not found' in build", button "Open the job log". Job slots advice: "its job limit held jobs back while slots were free", button "Review the change" (opens the Policy tab). |
+
 ### LOOK441 words (the Review folds its detail)
 
 | Where | Words |
@@ -5089,4 +5115,3 @@ The words of the console's Turn on: Review, Apply and Done. Taken from the proto
 | Review, What these jobs need | One fold: "{n} repositories have needs: see each" (one: "1 repository has needs: see each"). Opens the table with Repository and Needs. |
 | Done, First job | A test job that did not pass reads "Failed" in the State column (beside Queued, Running, Passed). |
 | Done, the sticky bar | While Merge them for me or Run a test job now runs, the bar says "Merging" or "Starting the test job". The pane of the action the bar presses does not draw the same button a second time. |
-

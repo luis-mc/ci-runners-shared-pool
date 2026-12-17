@@ -339,80 +339,27 @@ describe('Repositories: runner kind (github-integration R5.60)', () => {
       .on('GET', '/api/v1/repositories/:id', r)
       .on('PATCH', '/api/v1/repositories/:id/policy', r);
 
-  it('shows the kind with (default) and the capacity line on the repository page', async () => {
-    renderApp(apiFor({ ...pub, visibility: 'private' }), '/pool/repositories/octo/app');
-    expect(await screen.findByText('Ephemeral only (default)')).toBeTruthy();
-    expect(
-      screen.getByText('No ephemeral runner capacity: jobs would wait.'),
-    ).toBeTruthy();
-  });
-
-  it('shows a chosen kind without (default)', async () => {
-    const r = repository({
-      visibility: 'private',
-      policy: {
-        ...repository().policy,
-        runner_kinds: 'ephemeral_only',
-        runner_kinds_set: true,
-      },
-    });
-    renderApp(apiFor(r), '/pool/repositories/octo/app');
-    expect((await screen.findAllByText('Ephemeral only')).length).toBeGreaterThan(0);
-  });
-
-  it('links to Add runners from the repository page when there is no capacity', async () => {
-    renderApp(apiFor(), '/pool/repositories/octo/app');
+  // D781 (crsp places and sizes runners itself), D776 to D781 (Policy tab): the runner-kind radios (default, chosen, Any runner
+  // question, Use the default) are gone from the repository page. What stays is the capacity line, now on the Policy tab.
+  it('says on the Policy tab that no ephemeral runner capacity means jobs wait, with a link to Machines', async () => {
+    renderApp(apiFor(), '/pool/repositories/octo/app?tab=policy');
     const note = await screen.findByText(
       'No ephemeral runner capacity: jobs would wait.',
     );
     expect(
       within(note.closest('[role], div') as HTMLElement)
-        .getByRole('button', { name: 'Add runners' })
+        .getByRole('button', { name: 'Open Machines' })
         .getAttribute('href'),
-    ).toBe('/pool/runners/add');
+    ).toBe('/pool/machines');
   });
 
-  it('asks before a public repository takes Any runner, then saves it', async () => {
-    const api = apiFor();
-    renderApp(api, '/pool/repositories/octo/app');
-    fireEvent.click(await screen.findByRole('radio', { name: /^Any runner/ }));
-    expect(
-      screen.getAllByText(/Anyone who can open a pull request may reach it/).length,
-    ).toBe(1);
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-    const dialog = await screen.findByRole('dialog', {
-      name: 'Let public jobs use persistent runners?',
-    });
-    expect(api.count('PATCH', '/api/v1/repositories/7/policy')).toBe(0);
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Allow' }));
-    await waitFor(() =>
-      expect(api.count('PATCH', '/api/v1/repositories/7/policy')).toBe(1),
+  it('has no runner kind choice on the repository page (D781)', async () => {
+    renderApp(
+      apiFor({ ...pub, visibility: 'private' }),
+      '/pool/repositories/octo/app?tab=policy',
     );
-    expect(api.calls.find((c) => c.method === 'PATCH')?.body).toMatchObject({
-      runner_kinds: 'any_runner',
-    });
-  });
-
-  it('uses the default again with one choice', async () => {
-    const chosen = repository({
-      visibility: 'private',
-      policy: {
-        ...repository().policy,
-        runner_kinds: 'ephemeral_only',
-        runner_kinds_set: true,
-      },
-    });
-    const api = apiFor(chosen);
-    renderApp(api, '/pool/repositories/octo/app');
-    fireEvent.click(
-      await screen.findByRole('radio', { name: /^Use the default \(Any runner\)/ }),
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-    await waitFor(() =>
-      expect(api.count('PATCH', '/api/v1/repositories/7/policy')).toBe(1),
-    );
-    expect(api.calls.find((c) => c.method === 'PATCH')?.body).toMatchObject({
-      runner_kinds: 'default',
-    });
+    await screen.findByText('No ephemeral runner capacity: jobs would wait.');
+    expect(screen.queryByRole('radio', { name: /Any runner/ })).toBeNull();
+    expect(screen.queryByText('Ephemeral only (default)')).toBeNull();
   });
 });
