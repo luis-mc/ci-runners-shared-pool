@@ -223,15 +223,13 @@
     opacity: 0.55;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .layout-prompt *,
-  .layout-prompt *::before,
-  .layout-prompt *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+:root[data-motion='off'] .layout-prompt *,
+:root[data-motion='off'] .layout-prompt *::before,
+:root[data-motion='off'] .layout-prompt *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }
 
 /* header buttons: plain, small, like the prototype's words (fine pointer only; coarse pointers keep 44 px, UX-16) */

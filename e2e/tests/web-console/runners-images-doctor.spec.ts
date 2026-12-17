@@ -131,14 +131,14 @@ for (const width of WIDTHS) {
 }
 
 // CRSP767 (prototype): the Runners list has no row tick, no Select all and no Pause, Resume, Remove bar; the filter row
-// holds the State chips and the Machine select, and the table carries the Type column.
-test('runners: no row tick or Select all, State chips and the Type column (CRSP767)', async ({
+// holds the State chips and the Machine select, and the table carries the Kind column (D754: it was Type).
+test('runners: no row tick or Select all, State chips and the Kind column (CRSP767, LOOK410 D754)', async ({
   page,
 }) => {
   const mock = jobsAndDoctor(signedIn());
   await mock.install(page);
   await page.goto('/pool/runners');
-  await expect(page.getByRole('columnheader', { name: /Type$/ }).first()).toBeVisible();
+  await expect(page.getByRole('columnheader', { name: /Kind$/ }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: /^Select all/ })).toHaveCount(0);
   await expect(page.getByRole('checkbox')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Every state' })).toBeVisible();

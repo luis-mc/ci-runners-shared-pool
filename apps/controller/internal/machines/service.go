@@ -163,6 +163,8 @@ type Service struct {
 	lo leftoverState
 	// thisPC remembers whether the owner took the controller's own PC out of the pool (CRSP496).
 	thisPC thisPCBox
+	// port holds the background joins, links and first-run consents (LOOK431).
+	port portJoinBox
 }
 
 // New returns a Service.

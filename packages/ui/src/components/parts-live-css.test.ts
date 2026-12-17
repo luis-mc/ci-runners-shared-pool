@@ -29,7 +29,7 @@ describe('CRSP471 section of components.css', () => {
   });
   it('stops every animation and slide under reduced motion', () => {
     const block =
-      /@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}\n@media \(forced-colors/.exec(
+      /(:root\[data-motion='off'\] \.ds-live__dot[\s\S]*?)\n@media \(forced-colors/.exec(
         section,
       )?.[1] ?? '';
     for (const cls of ['.ds-live__dot', '.ds-stepboard__card', '.ds-pooltree__token'])

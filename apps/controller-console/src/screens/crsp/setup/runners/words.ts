@@ -1,6 +1,11 @@
 // CRSP735 WP-C2: the words of the Runners list and the runner page (listed in design-system next-version content).
 export const RUNNER_WORDS = {
   listTitle: 'Runners',
+  /** LOOK410 (D754, D757): the Kind column of the list. Every runner that keeps state is Persistent; only a Linux runner placed for Keep caches adds the words. */
+  kindHeader: 'Kind',
+  kindFresh: 'Fresh',
+  kindPersistent: 'Persistent (keeps caches)',
+  kindPersistentPlain: 'Persistent',
   allRunners: 'All runners',
   search: 'Search runners',
   keepName: 'Keep downloaded dependencies',

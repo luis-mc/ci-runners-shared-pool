@@ -11,84 +11,124 @@ const join = (state: string, extra: object = {}) => ({
   ...extra,
 });
 
-test('Add a machine: Review, Joining with a one-time code, then Done with the machine', async ({
+const found = {
+  id: 'f1',
+  name: 'win-vm',
+  address: '192.168.1.20',
+  os: 'windows',
+  arch: 'x64',
+  join: 'none',
+};
+
+const scan = {
+  id: 's1',
+  state: 'done',
+  network: '192.168.1.0/24',
+  scanned: 254,
+  total: 254,
+  found: [found],
+  skipped: 0,
+  source: { kind: 'controller' },
+};
+
+const link = (state: string, extra: object = {}) => ({
+  id: 'l1',
+  code: 'ABC-2MD',
+  url: 'https://controller:8460/add/ABC-2MD',
+  name: 'win-vm',
+  os: 'windows',
+  expires_at: '2099-11-14T10:15:00Z',
+  fingerprint: 'ab',
+  state,
+  progress: state === 'joined' ? 'ready' : 'waiting',
+  ...extra,
+});
+
+// LOOK439 (D794, D806, D807): Add a machine finds the machine first (a scan), Pick goes on to the link, and the join folds into the table.
+const addMachineMock = (linkNow: () => object) =>
+  signedIn()
+    .on('GET', '/api/v1/machines', { items: [] })
+    .on('GET', '/api/v1/settings/network-scan', { enabled: true })
+    .on('POST', '/api/v1/network-scan', scan)
+    .on('GET', '/api/v1/network-scan/:id', scan)
+    .on('GET', '/api/v1/network-scan/ignored', { items: [] })
+    .on('GET', '/api/v1/join-plan', {
+      installer: { system: 'windows', arch: 'x64', version: '1.0.0', file: 'crsp-agent' },
+      actions: ['Install the agent'],
+      runner_types: ['windows'],
+      controller: { name: 'ctl', address: 'controller:8461', fingerprint: 'ab' },
+    })
+    .on('POST', '/api/v1/machine-setups', {
+      id: 'su1',
+      machine_id: 'm1',
+      machine_name: 'win-vm',
+      phase: 'ready',
+      items: [],
+    })
+    .on('POST', '/api/v1/machine-checks', {
+      id: 'ck1',
+      machine_id: 'm1',
+      state: 'running',
+      rows: [],
+      job: { repo: 'octo/app', workflow: 'check', to: 'win-vm' },
+    })
+    .on('GET', '/api/v1/machine-checks/:id', {
+      id: 'ck1',
+      machine_id: 'm1',
+      state: 'passed',
+      rows: [],
+      job: { repo: 'octo/app', workflow: 'check', to: 'win-vm' },
+    })
+    .on('POST', '/api/v1/join-links', () => linkNow())
+    .on('GET', '/api/v1/join-links/:id', () => linkNow());
+
+test('Add a machine: Find, Pick, Joining with a link, then Done with the machine', async ({
   page,
 }) => {
   let joined = false;
-  const mock = signedIn()
-    .on('GET', '/api/v1/install-command', {
-      controller_address: 'https://controller:8460',
-      agent_port: 8461,
-      cert_sha256: 'ab',
-      items: [
-        { os: 'linux', command: 'curl -fsSL https://controller:8460/install | sh' },
-      ],
-    })
-    .on('POST', '/api/v1/join-codes', {
-      code: 'ABCD-1234',
-      join_code: join('waiting'),
-      commands: {
-        controller_address: 'x',
-        agent_port: 1,
-        cert_sha256: 'x',
-        items: [{ os: 'linux', command: 'curl ... --code ABCD-1234' }],
-      },
-    })
-    .on('GET', '/api/v1/join-codes/:id', () =>
-      joined ? join('joined', { machine_id: 'm1' }) : join('waiting'),
-    );
+  const mock = addMachineMock(() =>
+    joined ? link('joined', { machine_id: 'm1' }) : link('waiting'),
+  );
   await mock.install(page);
   await page.goto('/pool/machines/add');
   await expect(
     page.getByRole('heading', { level: 1, name: 'Add a machine' }),
   ).toBeVisible();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await expect(page.getByText('Nothing has changed yet.')).toBeVisible();
-  // RES3, LOOK186: Review says what comes next; the command with the join code shows only after Get the command (the code is made on press).
-  await expect(page.getByText('Next you get one command')).toBeVisible();
-  await page.getByRole('button', { name: 'Get the command' }).click();
-  await expect(page.getByLabel('Join command')).toContainText('--code ABCD-1234');
+  // The first step is the scan itself: it lists what it found with one Pick on each row (D807).
+  const row = page.getByRole('row', { name: /win-vm/ });
+  await row.getByRole('button', { name: 'Pick' }).click();
+  await page.getByRole('button', { name: 'Make the link' }).click();
   await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible();
   // The primary is busy and says so; the code is never in the address (R6.4).
   await expect(page.locator('[data-primary][aria-busy="true"]')).toBeDisabled();
-  expect(page.url()).not.toContain('ABCD-1234');
+  expect(page.url()).not.toContain('ABC-2MD');
   joined = true;
-  await expect(page.getByText('The machine joined the pool.')).toBeVisible({
+  await expect(
+    page.getByText('win-vm joined the pool and passed its check.'),
+  ).toBeVisible({
     timeout: 10_000,
   });
   await expect(page.getByText('build-1')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Open Machines' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Open the machine' })).toBeVisible();
 });
 
-test('Add a machine: Stop withdraws the code and the wizard still ends at Done', async ({
+test('Add a machine: Stop ends the wait for the link and the wizard still ends at Done', async ({
   page,
 }) => {
-  const mock = signedIn()
-    .on('GET', '/api/v1/install-command', {
-      controller_address: 'x',
-      agent_port: 1,
-      cert_sha256: 'x',
-      items: [{ os: 'linux', command: 'curl x' }],
-    })
-    .on('POST', '/api/v1/join-codes', {
-      code: 'ABCD-1234',
-      join_code: join('waiting'),
-      commands: {
-        controller_address: 'x',
-        agent_port: 1,
-        cert_sha256: 'x',
-        items: [{ os: 'linux', command: 'curl x --code ABCD-1234' }],
-      },
-    })
-    .on('GET', '/api/v1/join-codes/:id', join('waiting'))
-    .on('DELETE', '/api/v1/join-codes/:id', undefined);
+  const mock = addMachineMock(() => link('waiting'));
   await mock.install(page);
   await page.goto('/pool/machines/add');
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Get the command' }).click();
+  await page
+    .getByRole('row', { name: /win-vm/ })
+    .getByRole('button', { name: 'Pick' })
+    .click();
+  await page.getByRole('button', { name: 'Make the link' }).click();
   await page.getByRole('button', { name: 'Stop' }).click();
-  await expect(page.getByText(/The join code is withdrawn/)).toBeVisible();
-  expect(mock.count('DELETE', '/api/v1/join-codes/j1')).toBe(1);
+  await expect(
+    page.getByText('The link is withdrawn and no machine joined.'),
+  ).toBeVisible();
+  // A link has no join code to delete: Stop only ends the wait (D794).
+  expect(mock.count('DELETE', '/api/v1/join-codes/j1')).toBe(0);
   await expect(page.getByRole('button', { name: 'Start again' })).toBeVisible();
 });
 
@@ -148,7 +188,7 @@ test('Runners show their isolation in words', async ({ page }) => {
   await signedIn().install(page);
   await page.goto('/pool/runners');
   await expect(
-    page.getByRole('cell', { name: 'persistent', exact: true }).first(),
+    page.getByRole('cell', { name: 'Persistent (keeps caches)', exact: true }).first(),
   ).toBeVisible();
   await expect(
     page.locator('[title*="persistent, state kept between jobs"]').first(),

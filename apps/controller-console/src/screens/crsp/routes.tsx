@@ -144,9 +144,11 @@ const RemoveRepositoryPage = later(
     ),
   { heading: 'Remove a repository' },
 );
-const AddMachinePage = onDemand(() => loadWizards().then((m) => m.AddMachinePage), {
-  heading: 'Add a machine',
-});
+// LOOK439 (D811): Add a machine is an on-demand chunk of its own, AddMachineScreens.
+const AddMachinePage = onDemand(
+  () => import('../machines/AddMachineScreens').then((m) => m.AddMachinePage),
+  { heading: 'Add a machine' },
+);
 const GetReadyPage = onDemand(() => loadWizards().then((m) => m.GetReadyPage), {
   heading: 'Get this machine ready',
 });
