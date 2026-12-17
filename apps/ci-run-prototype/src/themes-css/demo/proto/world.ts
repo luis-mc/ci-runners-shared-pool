@@ -168,6 +168,15 @@ export function setFirstRun(patch: Partial<FirstRunState>): FirstRunState | unde
   }
   return next;
 }
+/** Leaves the First run world for good in this tab: another moment is the full demo pool again (#419). */
+export function leaveFirstRun(): void {
+  try {
+    for (const k of Object.keys(window.sessionStorage))
+      if (k.startsWith('crsp-proto-')) window.sessionStorage.removeItem(k);
+  } catch {
+    // A tab without storage keeps nothing.
+  }
+}
 /** Clears everything this tab kept of the demo world, then starts a fresh install. */
 export function restartFirstRun(): void {
   try {
