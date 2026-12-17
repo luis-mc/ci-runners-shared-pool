@@ -55,7 +55,12 @@ import {
 import { useGitHubRefresh } from './useGitHubRefresh';
 import { RepositoryCheck, leftWords, type NeedsReport } from './check';
 import { WhatNow, type Waiting } from './WhatNow';
-import { PoolOnDone, PoolOnReview, keptToAdd, type DoneNext } from '../runnermodel/PoolOnReview';
+import {
+  PoolOnDone,
+  PoolOnReview,
+  keptToAdd,
+  type DoneNext,
+} from '../runnermodel/PoolOnReview';
 import { MODEL_WORDS } from '../runnermodel/words';
 import {
   APPLY,
@@ -710,7 +715,9 @@ export function RepositoryWizard({
           <Message tone="problem">{`Could not stop. ${stopError}`}</Message>
         ) : null}
         {/* Before the first live event the wizard's own progress line says it; never twice. */}
-        {line && phase === 'running' && log.events.length > 0 ? <Text>{line}</Text> : null}
+        {line && phase === 'running' && log.events.length > 0 ? (
+          <Text>{line}</Text>
+        ) : null}
         {/* Before the first live event the wizard's own line says the counter; after it, this line does. */}
         {log.events.length > 0 ? <Text tone="muted">{counter.short}</Text> : null}
       </Stack>
@@ -762,60 +769,60 @@ export function RepositoryWizard({
         // One true status per repository and system, read again after Apply; no second list.
         <PoolOnDone ids={doneRepos.map((x) => x.r.id)} onNext={setDoneNext} />
       ) : (
-      <Stack>
-        <Pane title="Result">
-          <Stack>
-            {phase === 'failed' && !plan ? (
-              <Message tone="problem">{`Nothing was changed. ${sentence(problem)}`}</Message>
-            ) : null}
-            {phase === 'failed' && plan ? (
-              <Message tone="problem">
-                {`${repositoriesWord(failedRepos.length)} failed. ${sentence(problem)} ${doneRepos.length} done, ${leftN} left. Try again to repeat what failed.`}
-              </Message>
-            ) : null}
-            {phase === 'stopped' ? (
-              <Message tone="note">
-                {`Stopped. ${doneRepos.length} of ${repositoriesWord(named.length)} done, ${leftN} left.`}
-              </Message>
-            ) : null}
-            {said ? <Message tone={said.tone}>{said.text}</Message> : null}
-            {isDone && !said ? (
-              <Text tone="muted">Reading what the jobs need.</Text>
-            ) : null}
-            {named.length > 0 ? (
-              <Facts
-                items={states.map(({ r, s }) => {
-                  const w = word(r, s.state);
-                  return {
-                    name: r.full_name,
-                    value: (
-                      <Stack>
-                        <Status kind={w.kind} word={w.word} />
-                        {s.state === 'failed' ? (
-                          <Text tone="muted">{s.reason ?? 'No reason was given.'}</Text>
-                        ) : null}
-                      </Stack>
-                    ),
-                  };
-                })}
-              />
-            ) : null}
-          </Stack>
-        </Pane>
-        {isDone && dir === 'off' ? (
-          <Pane title="Where the jobs go now">
-            <BulletList label="Where the jobs go now" items={OFF_DONE_NEXT} />
+        <Stack>
+          <Pane title="Result">
+            <Stack>
+              {phase === 'failed' && !plan ? (
+                <Message tone="problem">{`Nothing was changed. ${sentence(problem)}`}</Message>
+              ) : null}
+              {phase === 'failed' && plan ? (
+                <Message tone="problem">
+                  {`${repositoriesWord(failedRepos.length)} failed. ${sentence(problem)} ${doneRepos.length} done, ${leftN} left. Try again to repeat what failed.`}
+                </Message>
+              ) : null}
+              {phase === 'stopped' ? (
+                <Message tone="note">
+                  {`Stopped. ${doneRepos.length} of ${repositoriesWord(named.length)} done, ${leftN} left.`}
+                </Message>
+              ) : null}
+              {said ? <Message tone={said.tone}>{said.text}</Message> : null}
+              {isDone && !said ? (
+                <Text tone="muted">Reading what the jobs need.</Text>
+              ) : null}
+              {named.length > 0 ? (
+                <Facts
+                  items={states.map(({ r, s }) => {
+                    const w = word(r, s.state);
+                    return {
+                      name: r.full_name,
+                      value: (
+                        <Stack>
+                          <Status kind={w.kind} word={w.word} />
+                          {s.state === 'failed' ? (
+                            <Text tone="muted">{s.reason ?? 'No reason was given.'}</Text>
+                          ) : null}
+                        </Stack>
+                      ),
+                    };
+                  })}
+                />
+              ) : null}
+            </Stack>
           </Pane>
-        ) : null}
-        {isDone && dir !== 'off' && (doneRepos.length > 0 || nothing) ? (
-          <WhatNow
-            ids={(nothing ? named : doneRepos.map((x) => x.r)).map((r) => r.id)}
-            back={doneBack}
-            onWaiting={setWaiting}
-          />
-        ) : null}
-      </Stack>
-    );
+          {isDone && dir === 'off' ? (
+            <Pane title="Where the jobs go now">
+              <BulletList label="Where the jobs go now" items={OFF_DONE_NEXT} />
+            </Pane>
+          ) : null}
+          {isDone && dir !== 'off' && (doneRepos.length > 0 || nothing) ? (
+            <WhatNow
+              ids={(nothing ? named : doneRepos.map((x) => x.r)).map((r) => r.id)}
+              back={doneBack}
+              onWaiting={setWaiting}
+            />
+          ) : null}
+        </Stack>
+      );
   }
 
   const n = named.length;
@@ -859,7 +866,11 @@ export function RepositoryWizard({
       phase={phase}
       reading="Reading the repositories"
       // Done of Turn on says what happened in its own words; the command log is for the step that runs.
-      live={dir === 'on' && (phase === 'done' || phase === 'done-after-reload') ? [] : log.events}
+      live={
+        dir === 'on' && (phase === 'done' || phase === 'done-after-reload')
+          ? []
+          : log.events
+      }
       liveOpen={false}
       guide={
         phase === 'loading'
@@ -886,7 +897,9 @@ export function RepositoryWizard({
           : undefined
       }
       // Done says each repository's outcome in its own body; the progress rows would repeat it.
-      progressList={(step === APPLY || (step === DONE && dir !== 'on')) && plan ? rows : undefined}
+      progressList={
+        (step === APPLY || (step === DONE && dir !== 'on')) && plan ? rows : undefined
+      }
       canStop={phase === 'running' && Boolean(plan)}
       stopping={stopping}
       onStop={() => void stop()}
@@ -918,16 +931,28 @@ export function RepositoryWizard({
         ? {
             donePrimary: doneNext ?? { label: 'Open the overview', onPress: onLeave },
             noBack: phase === 'done' || phase === 'done-after-reload',
-            ...(doneNext ? { doneSecondary: { label: 'Open the overview', onPress: onLeave } } : {}),
+            ...(doneNext
+              ? { doneSecondary: { label: 'Open the overview', onPress: onLeave } }
+              : {}),
           }
         : onDone
           ? {}
           : (() => {
               const end = pick
-                ? { label: 'Open Repositories', onPress: () => void navigate('/pool/repositories') }
-                : { label: returnTo ? 'Back to the repository' : 'Back to the repositories', onPress: leave };
+                ? {
+                    label: 'Open Repositories',
+                    onPress: () => void navigate('/pool/repositories'),
+                  }
+                : {
+                    label: returnTo
+                      ? 'Back to the repository'
+                      : 'Back to the repositories',
+                    onPress: leave,
+                  };
               // The next action not done yet is the main button; the way out stays beside it.
-              return doneNext ? { donePrimary: doneNext, doneSecondary: end } : { donePrimary: end };
+              return doneNext
+                ? { donePrimary: doneNext, doneSecondary: end }
+                : { donePrimary: end };
             })())}
     >
       {body}

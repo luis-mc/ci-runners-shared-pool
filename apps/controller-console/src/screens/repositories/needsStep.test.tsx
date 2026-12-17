@@ -283,7 +283,9 @@ describe('Change pool: the Review step before Apply (CRSP514)', () => {
       ),
     ).toBeTruthy();
     // The per-repository scan, as if the pool were on, is gone from Turn on: the one Review reads the pool-review.
-    expect(api.calls.some((c) => c.path === '/api/v1/repositories/7/needs/scan')).toBe(false);
+    expect(api.calls.some((c) => c.path === '/api/v1/repositories/7/needs/scan')).toBe(
+      false,
+    );
     expect(api.count('GET', '/api/v1/repositories/7/pool-review')).toBeGreaterThan(0);
   });
 

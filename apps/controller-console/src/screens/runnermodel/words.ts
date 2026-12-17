@@ -18,7 +18,8 @@ export const HOW_LINE: Record<System, string> = {
   macos: 'macOS jobs: persistent runner, cleaned between jobs',
 };
 /** A Linux machine without Docker keeps its runner on the machine itself (no container to start). */
-export const HOW_LINE_NO_DOCKER = 'Linux jobs: persistent runner, cleaned between jobs (no Docker here)';
+export const HOW_LINE_NO_DOCKER =
+  'Linux jobs: persistent runner, cleaned between jobs (no Docker here)';
 
 /**
  * The size words (RES23 Q2, LOOK372 D647; LOOK394 D720): a Windows or macOS runner's size is the Largest job one of its jobs may
@@ -31,7 +32,7 @@ export const SIZE_WORD: Record<SizeName, string> = {
 };
 export const LARGEST_JOB = 'Largest job';
 export const LARGEST_JOB_HELP =
-  'The most one job on this runner may use. It reserves nothing: every job shares the machine\'s one CI budget.';
+  "The most one job on this runner may use. It reserves nothing: every job shares the machine's one CI budget.";
 /** The cap as a short phrase: "up to 4 CPUs, 8 GB". */
 export const upTo = (size: SizeName): string => {
   const n = SIZE_NEEDS[size];
@@ -97,7 +98,8 @@ export const MODEL_WORDS = {
   nowRunners: 'Runners',
   nowBudgetLine: (used: number, cpus: number, waiting: number) =>
     `${used} of ${cpus} CPUs in use, ${waiting} waiting`,
-  nowDiskLine: (free: string, days: string | undefined) => `${free} free${days ? `, full in about ${days} days` : ''}`,
+  nowDiskLine: (free: string, days: string | undefined) =>
+    `${free} free${days ? `, full in about ${days} days` : ''}`,
   nowDiskUnknown: 'not reported',
   nowRunnersLine: (kept: number, busy: number) => `${kept} kept, ${busy} busy`,
   nowRunnersNone: 'none kept',
@@ -111,7 +113,10 @@ export const MODEL_WORDS = {
   waitingNone: 'No job waits for room.',
   /** LOOK395: names only the systems this machine runs; one system has no split sentence. */
   oneBudget: (systems: readonly System[]) => {
-    const [a, b] = systems.length > 1 ? [systems[0], systems[systems.length - 1]] : [undefined, undefined];
+    const [a, b] =
+      systems.length > 1
+        ? [systems[0], systems[systems.length - 1]]
+        : [undefined, undefined];
     return a && b
       ? `One budget for all jobs. Nothing is reserved for a runner or a system: ${SYSTEM_WORD[b]} jobs use the room ${SYSTEM_WORD[a]} jobs leave, and the other way round.`
       : 'One budget for all jobs. Nothing is reserved for a runner.';
@@ -132,18 +137,23 @@ export const MODEL_WORDS = {
   colJobsRun: 'Jobs it runs',
   colBudget: 'CI budget',
   listFresh: (os: System) => `${SYSTEM_WORD[os]}: fresh containers`,
-  listKept: (os: System, n: number) => `${SYSTEM_WORD[os]}: ${plural(n, 'persistent runner')}`,
+  listKept: (os: System, n: number) =>
+    `${SYSTEM_WORD[os]}: ${plural(n, 'persistent runner')}`,
   // LOOK426 (R4-5): a Mac runs its jobs in fresh Tart VMs (as Runners and Done say); a Windows machine with no runner yet is the spare.
-  listFreshVms: (os: System, n: number) => `${SYSTEM_WORD[os]}: ${plural(n, 'fresh Tart VM')}`,
-  listNoKept: (os: System) => `${SYSTEM_WORD[os]}: spare, takes jobs when the others are busy`,
+  listFreshVms: (os: System, n: number) =>
+    `${SYSTEM_WORD[os]}: ${plural(n, 'fresh Tart VM')}`,
+  listNoKept: (os: System) =>
+    `${SYSTEM_WORD[os]}: spare, takes jobs when the others are busy`,
   // LOOK426 (R4-5): a guest's CI budget names the host whose cores it shares.
-  budgetShares: (host: string, cores: number, others: string) => `shares ${host}'s ${cores} cores with ${others}`,
+  budgetShares: (host: string, cores: number, others: string) =>
+    `shares ${host}'s ${cores} cores with ${others}`,
 
   // Add a machine (D91)
   containersQuestion: 'Run Linux jobs in fresh containers on this machine?',
   containersYes: 'Yes, a fresh container for each job (recommended)',
   containersNo: 'No, keep a Linux runner on the machine',
-  containersNoHelp: 'Choose No only for a machine you trust with every repository: files stay between jobs.',
+  containersNoHelp:
+    'Choose No only for a machine you trust with every repository: files stay between jobs.',
   // D650: a Windows machine with Docker in WSL2 asks the same one question.
   containersWslHelp:
     'Docker runs in WSL2 here. Linux jobs run in its containers; Windows jobs keep running on Windows itself.',
@@ -166,15 +176,18 @@ export const MODEL_WORDS = {
   changeMachine: 'Change',
   pickAnother: 'Pick a machine that runs Windows or macOS.',
   linuxJobsToo: 'Linux jobs',
-  linuxAlsoHere: 'Linux jobs run on this machine too, each in a fresh container. They need no runners.',
+  linuxAlsoHere:
+    'Linux jobs run on this machine too, each in a fresh container. They need no runners.',
   noMac: 'No machine runs macOS. Add a Mac first.',
   noWindows: 'No machine runs Windows. Add a Windows machine first.',
   sizeName: LARGEST_JOB,
-  sizeHelp: 'The most one job on the runner may use. Recommended from the jobs that will use it.',
+  sizeHelp:
+    'The most one job on the runner may use. Recommended from the jobs that will use it.',
 
   // Turn the pool on: Review (D90, D96)
   reviewTitle: (repo: string) => `What ${repo} needs`,
-  reviewLead: 'crsp read the workflow files. One Apply does all of this; nothing changes before.',
+  reviewLead:
+    'crsp read the workflow files. One Apply does all of this; nothing changes before.',
   linuxJobs: (n: number, sizes: string, machine: string, upTo: number) =>
     `${jobsWord(n)} on Linux: run in a fresh container (sizes: ${sizes}) on ${machine}, up to ${upTo} at once.`,
   linuxNoMachine: (n: number) =>
@@ -207,7 +220,10 @@ export const MODEL_WORDS = {
   // D648, D649 (LOOK372): jobs no machine can take: no machine of their system, or larger than every CI budget.
   tooLarge: (n: number, os: System, size: SizeName) =>
     `${jobsWord(n)} on ${SYSTEM_WORD[os]} ${n === 1 ? 'asks' : 'ask'} for size ${SIZE_SHORT[size]}.`,
-  whereTooLarge: (size: SizeName, largest?: { machine: string; cpus: number; gb: number }) =>
+  whereTooLarge: (
+    size: SizeName,
+    largest?: { machine: string; cpus: number; gb: number },
+  ) =>
     largest
       ? `Size ${SIZE_SHORT[size]} is larger than every CI budget (largest: ${cpusWord(largest.cpus)} and ${largest.gb} GB on ${largest.machine})`
       : `Size ${SIZE_SHORT[size]} is larger than every CI budget`,
@@ -239,7 +255,13 @@ export const MODEL_WORDS = {
   colState: 'State',
   // LOOK418 (F12): no "(4 medium)", no "up to 6 at once": the jobs column says how many, the machine is named.
   // LOOK426 (D808, R4-2): while the planned machine joins, the jobs run meanwhile on a Ready machine that can take them.
-  whereLinux: (machine: string, _sizes: string, _upTo: number, ready = true, meanwhile?: string) =>
+  whereLinux: (
+    machine: string,
+    _sizes: string,
+    _upTo: number,
+    ready = true,
+    meanwhile?: string,
+  ) =>
     `A fresh container for each job, on ${machine}${ready ? '' : meanwhile ? ` (on ${meanwhile} until ${machine} is ready)` : ` (starts when ${machine} is ready)`}`,
   // LOOK424 (R3-6): a job that needs KVM goes only to a machine that has it; with none, one row says how to get it.
   whereLinuxKvm: (machine: string, ready = true, meanwhile?: string) =>
@@ -247,14 +269,23 @@ export const MODEL_WORDS = {
   whereNeedsKvm: (machine?: string) =>
     `Stays on GitHub (needs KVM, and no machine has it: turn on /dev/kvm for ${machine ?? 'a Linux machine'} in Proxmox, or add a machine that has it)`,
   whereLinuxNone: 'Stays on GitHub (no machine with Docker runs Linux jobs yet)',
-  whereKept: (machine: string, ready = true) => `A runner on ${machine}${ready ? '' : ` (starts when ${machine} is ready)`}`,
+  whereKept: (machine: string, ready = true) =>
+    `A runner on ${machine}${ready ? '' : ` (starts when ${machine} is ready)`}`,
   whereKeptNew: (machine: string, ready = true) =>
-    ready ? `A runner on ${machine}, set up and sized by crsp` : `A runner on ${machine}, set up when ${machine} is ready`,
-  whereNoMachine: (os: System) => `Stays on GitHub (no machine runs ${SYSTEM_WORD[os]} yet)`,
+    ready
+      ? `A runner on ${machine}, set up and sized by crsp`
+      : `A runner on ${machine}, set up when ${machine} is ready`,
+  whereNoMachine: (os: System) =>
+    `Stays on GitHub (no machine runs ${SYSTEM_WORD[os]} yet)`,
   wherePublic: 'Stays on GitHub (a public repository never uses persistent runners)',
   whereTooBig: (size: SizeName, os: System = 'linux') =>
     `Stays on GitHub (size ${SIZE_SHORT[size]} needs ${SIZE_NEED[size].cpus} CPUs and ${SIZE_NEED[size].gb} GB, more than any ${SYSTEM_WORD[os]} machine here has)`,
-  addFor: (os: System) => (os === 'macos' ? 'Add a Mac' : os === 'windows' ? 'Add a Windows machine' : 'Add a Linux machine'),
+  addFor: (os: System) =>
+    os === 'macos'
+      ? 'Add a Mac'
+      : os === 'windows'
+        ? 'Add a Windows machine'
+        : 'Add a Linux machine',
   addBigger: 'Add a bigger machine',
   state: {
     ready: 'ready',
@@ -272,7 +303,8 @@ export const MODEL_WORDS = {
   notTakenCantTell: (repo: string, n: number, what: string) =>
     `${repo}: crsp cannot tell where ${n === 1 ? '1 job runs' : `${n} jobs run`} (${what}).`,
   // Done of Turn on (LOOK370, LOOK422 N6): what runs now, what runs after the merge, what stays; never one tense for both.
-  doneOn: (repos: number) => `The pool is on for ${plural(repos, 'repository', 'repositories')}.`,
+  doneOn: (repos: number) =>
+    `The pool is on for ${plural(repos, 'repository', 'repositories')}.`,
   doneNow: (n: number) => `${n === 1 ? '1 job runs' : `${n} jobs run`} on the pool now.`,
   doneAfter: (n: number, prs: number) =>
     `${prs === 1 ? '1 pull request is' : `${prs} pull requests are`} open. After ${prs === 1 ? 'it is' : 'they are'} merged, ${n === 1 ? '1 job runs' : `${n} jobs run`} on the pool.`,
@@ -294,18 +326,21 @@ export const MODEL_WORDS = {
   prCaption: 'Pull requests by repository',
   prLead:
     'Each changes only the runs-on lines to crsp labels. The jobs above run on the pool once the pull requests are merged.',
-  prLine: (lines: number) => `Changes ${lines} runs-on ${lines === 1 ? 'line' : 'lines'} to crsp's labels`,
+  prLine: (lines: number) =>
+    `Changes ${lines} runs-on ${lines === 1 ? 'line' : 'lines'} to crsp's labels`,
   // The Review folds its detail (under 3 screens at 393 px): one line each, the table opens from it.
   prFold: (n: number, lines: number) =>
     `${n === 1 ? '1 pull request' : `${n} pull requests`} change ${lines} runs-on ${lines === 1 ? 'line' : 'lines'}: see each`,
-  needsFold: (n: number) => `${n === 1 ? '1 repository has' : `${n} repositories have`} needs: see each`,
+  needsFold: (n: number) =>
+    `${n === 1 ? '1 repository has' : `${n} repositories have`} needs: see each`,
   prOpened: 'Open',
   prMerged: 'Merged',
   prNeedsReview: 'Needs a review on GitHub',
   colPullRequest: 'Pull request',
   mergeThem: 'Merge them for me',
   mergingThem: 'Merging',
-  mergeLead: 'Merge them on GitHub, or press the button: crsp merges each one. A repository that asks for a review stays open for you.',
+  mergeLead:
+    'Merge them on GitHub, or press the button: crsp merges each one. A repository that asks for a review stays open for you.',
   openOnGitHub: 'Open on GitHub',
   publicTitle: 'Public repositories',
   publicOrg: (names: readonly string[]) =>
@@ -318,7 +353,12 @@ export const MODEL_WORDS = {
   colNeeds: 'Needs',
   /** The Review's one line per repository: its systems, their jobs and where each runs. */
   repoWhere: (parts: readonly { system: string; jobs: number; where: string }[]) =>
-    parts.map((p) => `${p.system}, ${p.jobs === 1 ? '1 job' : `${p.jobs} jobs`}: ${p.where.charAt(0).toLowerCase()}${p.where.slice(1)}`).join('; '),
+    parts
+      .map(
+        (p) =>
+          `${p.system}, ${p.jobs === 1 ? '1 job' : `${p.jobs} jobs`}: ${p.where.charAt(0).toLowerCase()}${p.where.slice(1)}`,
+      )
+      .join('; '),
   firstJobTitle: 'First job',
   firstJobCaption: 'Test jobs',
   // LOOK424 (R3-8): the tense follows the pull requests: while one is open it says so, once all are merged it says nothing about them.
@@ -337,7 +377,8 @@ export const MODEL_WORDS = {
   jobWaitMachine: 'Waiting for a machine',
   openInPool: 'Open in Pool',
   prsTitle: 'Pull requests',
-  doneSentenceIssues: (n: number) => `${n} ${n === 1 ? 'thing needs' : 'things need'} you before the jobs run on the pool.`,
+  doneSentenceIssues: (n: number) =>
+    `${n} ${n === 1 ? 'thing needs' : 'things need'} you before the jobs run on the pool.`,
   openRunners: 'Open Runners',
   openQueue: 'Open Pool, Repositories',
 
@@ -462,7 +503,8 @@ export const BACKEND_WORDS = {
   },
   tick: (names: string[]) => `Tick ${names.join(', ')}`,
   // LOOK391: more than one job system is there; crsp uses the one Get ready set up and says so, with no tick to make.
-  usesOne: (name: string) => `crsp uses ${name} for these jobs. It is the one Get ready set up.`,
+  usesOne: (name: string) =>
+    `crsp uses ${name} for these jobs. It is the one Get ready set up.`,
   unticked: (names: string[]) =>
     `${names.join(', ')} ${names.length === 1 ? 'is' : 'are'} installed and works on this machine, but is not turned on. Tick it and press Save so this machine can run its jobs.`,
 } as const;
@@ -477,7 +519,8 @@ export const MACHINE_TAB_WORDS = {
   runners: 'Runners',
   events: 'Events',
   /** LOOK413 (D771): Issues moved to Doctor; the Overview has one link. */
-  issueLink: (n: number) => (n === 1 ? '1 issue · Open in Doctor' : `${n} issues · Open in Doctor`),
+  issueLink: (n: number) =>
+    n === 1 ? '1 issue · Open in Doctor' : `${n} issues · Open in Doctor`,
   eventsTitle: 'Events on this machine',
   eventsEmpty:
     'Nothing has been recorded for this machine yet. It is new: its first events show here.',
@@ -485,7 +528,8 @@ export const MACHINE_TAB_WORDS = {
   eventsWhat: 'What',
   eventsLasted: 'Lasted',
   eventsWhy: 'Why / Who',
-  eventsNote: 'The newest 50 times of the last 30 days, and what was done on this machine:',
+  eventsNote:
+    'The newest 50 times of the last 30 days, and what was done on this machine:',
   uptimeSeeAll: 'See every time it took no jobs',
   eventsCaption: (name: string) => `Events on ${name}`,
 } as const;
@@ -502,15 +546,21 @@ export const MACHINE_ONE_WORDS = {
   // The share (D768)
   shareTitle: 'Share of this PC for CI',
   shareLabel: 'Share of this PC for CI',
-  shareHelp: 'crsp works out the CPUs, the memory and the jobs at once from this share and the sizes of your jobs.',
+  shareHelp:
+    'crsp works out the CPUs, the memory and the jobs at once from this share and the sizes of your jobs.',
   shareValue: (n: number) => `${n}%`,
   jobsPhrase: (parts: readonly { n: number; os: string }[]) => {
     const list = parts.filter((p) => p.n > 0).map((p) => `${p.n} ${p.os}`);
     const last = parts.filter((p) => p.n > 0).pop()?.n ?? 0;
     return `${list.join(' and ')} ${last === 1 ? 'job' : 'jobs'}`;
   },
-  shareLine: (jobs: string, cpus: number, totalCpus: number, gb: number, totalGb: number) =>
-    `About ${jobs} at once · ${cpus} of ${totalCpus} CPUs · ${gb} of ${totalGb} GB`,
+  shareLine: (
+    jobs: string,
+    cpus: number,
+    totalCpus: number,
+    gb: number,
+    totalGb: number,
+  ) => `About ${jobs} at once · ${cpus} of ${totalCpus} CPUs · ${gb} of ${totalGb} GB`,
   shareByHand: 'The CPUs or the memory were set by hand under Advanced.',
   wslLine: (cap: number, running: number) =>
     running > 0
@@ -536,7 +586,8 @@ export const MACHINE_ONE_WORDS = {
   // The disk (D771)
   diskTitle: 'Disk',
   diskAuto: 'crsp cleans old images and caches by itself when free space is low.',
-  diskFree: (free: string, pct: string, total: string) => `${free} free of ${total} (${pct})`,
+  diskFree: (free: string, pct: string, total: string) =>
+    `${free} free of ${total} (${pct})`,
   diskFull: (days: number) =>
     `This disk is full in about ${days} days and cleaning cannot free enough. Add disk space or remove files you no longer need.`,
   diskUnknown: 'Not reported yet',
@@ -553,12 +604,15 @@ export const MACHINE_ONE_WORDS = {
   foundLinux: 'Linux jobs',
   version: (v: string) => `Version ${v}`,
   notInstalled: 'Not installed',
-  installedUnused: (v: string | undefined) => `${v ? `Version ${v}, ` : ''}installed, not used`,
+  installedUnused: (v: string | undefined) =>
+    `${v ? `Version ${v}, ` : ''}installed, not used`,
   hypervOff: 'Hyper-V off · crsp turns it on when Windows VM jobs start (one restart)',
-  hypervOn: (v: string | undefined) => `${v ? `Version ${v}, ` : ''}on · crsp uses it when Windows VM jobs start`,
+  hypervOn: (v: string | undefined) =>
+    `${v ? `Version ${v}, ` : ''}on · crsp uses it when Windows VM jobs start`,
   windowsOnMachine: 'Run on persistent runners on this machine, cleaned between jobs',
   macOnMachine: 'Run on persistent runners on this machine, cleaned between jobs',
-  linuxOnMachine: 'Run on a persistent Linux runner on this machine (no container engine here)',
+  linuxOnMachine:
+    'Run on a persistent Linux runner on this machine (no container engine here)',
   linuxContainers: (engine: string) => `Run in a fresh ${engine} container for each job`,
   // Advanced (D768, D771)
   advTitle: 'Advanced',
@@ -577,8 +631,10 @@ export const MACHINE_ONE_WORDS = {
   advFloor: 'Free disk to keep',
   advCapNone: 'Not supported on macOS yet',
   advFloorOff: 'Off in config.toml on this machine',
-  advCpusNow: (n: number, total: number, hand: boolean) => `${n} of ${total}${hand ? ' (by hand)' : ''}`,
-  advMemoryNow: (n: number, total: number, hand: boolean) => `${n} of ${total} GB${hand ? ' (by hand)' : ''}`,
+  advCpusNow: (n: number, total: number, hand: boolean) =>
+    `${n} of ${total}${hand ? ' (by hand)' : ''}`,
+  advMemoryNow: (n: number, total: number, hand: boolean) =>
+    `${n} of ${total} GB${hand ? ' (by hand)' : ''}`,
   min: (n: number) => `${n} min`,
   pct: (n: number) => `${n}%`,
   gb: (n: number) => `${n} GB`,
@@ -593,12 +649,16 @@ export const MACHINE_ONE_WORDS = {
  */
 export const KEPT_WORDS = {
   // Linux machines (D712, D717)
-  linuxFresh: (n: number) => `Linux jobs run in a fresh container each time, up to ${n} at once.`,
+  linuxFresh: (n: number) =>
+    `Linux jobs run in a fresh container each time, up to ${n} at once.`,
   linuxFreshPlain: 'Linux jobs run in a fresh container each time.',
-  linuxKept: 'Repositories that keep caches use the runner below for their Linux jobs. crsp placed it itself.',
-  linuxNoDocker: 'Linux jobs on this machine run on the runners below, which crsp placed itself.',
+  linuxKept:
+    'Repositories that keep caches use the runner below for their Linux jobs. crsp placed it itself.',
+  linuxNoDocker:
+    'Linux jobs on this machine run on the runners below, which crsp placed itself.',
   /** D781: a Windows or macOS machine. */
-  placedLine: 'crsp placed these runners itself and sizes them from what the machine can do.',
+  placedLine:
+    'crsp placed these runners itself and sizes them from what the machine can do.',
   /** LOOK410 (D754): the Kind column of the runners list, in place of a tag beside the name. */
   kindHeader: 'Kind',
   kindFresh: 'Fresh',
@@ -608,7 +668,8 @@ export const KEPT_WORDS = {
   resizing: (size: string) =>
     `Draining, then recycled with largest job ${size}; a running job finishes first`,
   // Links that still point at the old Add runners address (D715)
-  noMachineFor: (system: string) => `No machine runs ${system} jobs yet. Add one, and its runners come with it.`,
+  noMachineFor: (system: string) =>
+    `No machine runs ${system} jobs yet. Add one, and its runners come with it.`,
   addMachineFor: (system: string) => `Add a machine for ${system} jobs`,
   placingTitle: 'Finding the machine',
 } as const;

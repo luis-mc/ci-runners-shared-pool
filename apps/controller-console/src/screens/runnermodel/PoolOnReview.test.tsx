@@ -17,7 +17,10 @@ import {
 afterEach(cleanup);
 TIMING.planPollMs = 5;
 
-const plan = (state: 'planned' | 'done', repos: readonly { id: number; full_name: string }[]) => ({
+const plan = (
+  state: 'planned' | 'done',
+  repos: readonly { id: number; full_name: string }[],
+) => ({
   id: 'p1',
   area: 'repositories',
   state,
@@ -53,11 +56,16 @@ function world(
         full_name: r.full_name,
         name: r.full_name.split('/')[1]!,
         pool_on: applied,
-        variables: applied ? [{ name: 'CRSP_RUNS_ON_LINUX', value: '[]', status: 'ok' }] : [],
+        variables: applied
+          ? [{ name: 'CRSP_RUNS_ON_LINUX', value: '[]', status: 'ok' }]
+          : [],
       } as never),
     );
   const api = signedIn()
-    .on('GET', '/api/v1/github/repositories', () => ({ items: rows(), stale: { stale: false } }))
+    .on('GET', '/api/v1/github/repositories', () => ({
+      items: rows(),
+      stale: { stale: false },
+    }))
     .on('POST', '/api/v1/repository-plans', () => plan('planned', repos))
     .on('POST', '/api/v1/repository-plans/:id/apply', () => {
       applied = true;
@@ -70,7 +78,10 @@ function world(
 }
 
 const toDone = async (api: MockApi, repos: readonly { id: number }[], button: RegExp) => {
-  renderApp(api, `/pool/repositories/change?to=on&${repos.map((r) => `repo=${r.id}`).join('&')}`);
+  renderApp(
+    api,
+    `/pool/repositories/change?to=on&${repos.map((r) => `repo=${r.id}`).join('&')}`,
+  );
   const go = await screen.findByRole<HTMLButtonElement>('button', { name: button });
   await waitFor(() => expect(go.disabled).toBe(false));
   fireEvent.click(go);
@@ -84,8 +95,14 @@ describe('the Review of Turn on', () => {
     expect(within(table).getAllByRole('row').length).toBe(3); // header + one row each
     expect(within(table).getByText('app')).toBeTruthy();
     expect(within(table).getByText('two')).toBeTruthy();
-    expect(within(table).getAllByText(/^Linux, 3 jobs: a fresh container for each job, on build-1$/).length).toBe(2);
-    const go = screen.getByRole<HTMLButtonElement>('button', { name: 'Turn on 2 repositories' });
+    expect(
+      within(table).getAllByText(
+        /^Linux, 3 jobs: a fresh container for each job, on build-1$/,
+      ).length,
+    ).toBe(2);
+    const go = screen.getByRole<HTMLButtonElement>('button', {
+      name: 'Turn on 2 repositories',
+    });
     await waitFor(() => expect(go.disabled).toBe(false));
     // No Needs table, no fix button, no check of one repository.
     expect(screen.queryByRole('table', { name: /What .* needs/ })).toBeNull();
@@ -97,14 +114,20 @@ describe('the Review of Turn on', () => {
 
   it('folds the pull requests: one line says how many, the table opens from it', async () => {
     renderApp(world({ repos: TWO }), '/pool/repositories/change?to=on&repo=7&repo=8');
-    const summary = await screen.findByText('2 pull requests change 4 runs-on lines: see each');
+    const summary = await screen.findByText(
+      '2 pull requests change 4 runs-on lines: see each',
+    );
     const fold = summary.closest('details') as HTMLDetailsElement;
     expect(fold).toBeTruthy();
     expect(fold.open).toBe(false);
     fireEvent.click(summary);
     expect(fold.open).toBe(true);
-    const table = within(fold).getByRole('table', { name: 'Pull requests by repository' });
-    expect(within(table).getAllByText("Changes 2 runs-on lines to crsp's labels").length).toBe(2);
+    const table = within(fold).getByRole('table', {
+      name: 'Pull requests by repository',
+    });
+    expect(
+      within(table).getAllByText("Changes 2 runs-on lines to crsp's labels").length,
+    ).toBe(2);
   });
 
   it('says on which machine the jobs run meanwhile, when the planned machine is still joining (D808)', async () => {
@@ -134,7 +157,9 @@ describe('the Done of Turn on', () => {
     const api = world({ repos: TWO });
     await toDone(api, TWO, /^Turn on 2 repositories/);
     const said = await screen.findByText(/^The pool is on for 2 repositories\./);
-    expect(said.textContent).toContain('2 pull requests are open. After they are merged, 6 jobs run on the pool.');
+    expect(said.textContent).toContain(
+      '2 pull requests are open. After they are merged, 6 jobs run on the pool.',
+    );
     expect(screen.getByRole('heading', { name: /^Pull requests/ })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'First job' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Where the jobs run' })).toBeTruthy();
@@ -157,7 +182,9 @@ describe('the Done of Turn on', () => {
     });
     await toDone(api, [{ id: 7 }], /^Turn on 1 repository/);
     expect(
-      await screen.findByText(/Mini-PC runs 3 jobs until docker-lxc is ready, then they move there\./),
+      await screen.findByText(
+        /Mini-PC runs 3 jobs until docker-lxc is ready, then they move there\./,
+      ),
     ).toBeTruthy();
   });
 
@@ -166,7 +193,9 @@ describe('the Done of Turn on', () => {
     await toDone(api, TWO, /^Turn on 2 repositories/);
     fireEvent.click(await screen.findByRole('button', { name: 'Merge them for me' }));
     await waitFor(() => expect(api.count('POST', '/api/v1/switch-prs/merge')).toBe(1));
-    const call = api.calls.find((c) => c.method === 'POST' && c.path === '/api/v1/switch-prs/merge');
+    const call = api.calls.find(
+      (c) => c.method === 'POST' && c.path === '/api/v1/switch-prs/merge',
+    );
     expect(call?.body).toEqual({ repository_ids: [7, 8] });
     expect(await screen.findAllByText('Merged')).toHaveLength(2);
     expect(api.merged()).toEqual([7, 8]);

@@ -28,14 +28,18 @@ export function useTestJob(repositoryIds: readonly number[]): {
   const ids = useRef(repositoryIds);
   ids.current = repositoryIds;
   const cmd = useCommand(async () => {
-    const r = await unwrap(client.POST('/api/v1/test-jobs', { body: { repository_ids: [...ids.current] } }));
+    const r = await unwrap(
+      client.POST('/api/v1/test-jobs', { body: { repository_ids: [...ids.current] } }),
+    );
     setJobs(r.items);
     setLoadedAt(Date.now());
   });
   const active = jobs.length > 0 && !jobs.every(finished);
   const read = useCallback(async () => {
     const r = await unwrap(
-      client.GET('/api/v1/test-jobs', { params: { query: { repository_ids: [...ids.current] } } }),
+      client.GET('/api/v1/test-jobs', {
+        params: { query: { repository_ids: [...ids.current] } },
+      }),
     );
     setJobs(r.items);
     setLoadedAt(Date.now());
@@ -48,5 +52,10 @@ export function useTestJob(repositoryIds: readonly number[]): {
   const start = useCallback(async () => {
     await cmd.run();
   }, [cmd.run]);
-  return { result: { state: 'ready', data: jobs, loadedAt }, start, busy: cmd.busy, error: cmd.error };
+  return {
+    result: { state: 'ready', data: jobs, loadedAt },
+    start,
+    busy: cmd.busy,
+    error: cmd.error,
+  };
 }

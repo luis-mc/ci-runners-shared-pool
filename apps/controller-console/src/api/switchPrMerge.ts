@@ -19,10 +19,17 @@ export function useSwitchPrMerge(): {
   const client = useClient();
   const [result, setResult] = useState<SwitchPrMergeResult[] | undefined>(undefined);
   const cmd = useCommand(async (repositoryIds: readonly number[]) => {
-    const r = await unwrap(client.POST('/api/v1/switch-prs/merge', { body: { repository_ids: [...repositoryIds] } }));
+    const r = await unwrap(
+      client.POST('/api/v1/switch-prs/merge', {
+        body: { repository_ids: [...repositoryIds] },
+      }),
+    );
     setResult(r.items);
     return r.items;
   });
-  const merge = useCallback(async (repositoryIds: readonly number[]) => (await cmd.run(repositoryIds)) ?? [], [cmd.run]);
+  const merge = useCallback(
+    async (repositoryIds: readonly number[]) => (await cmd.run(repositoryIds)) ?? [],
+    [cmd.run],
+  );
   return { merge, result, busy: cmd.busy, error: cmd.error };
 }

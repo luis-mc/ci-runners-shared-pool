@@ -66,7 +66,8 @@ export const WIZARD_VERB: Record<Dir, { button: string; busy: string }> = {
 /** One step in plain words, for the details fold and the command log: never the value it writes. */
 export function stepLine(s: Step): string {
   // LOOK418 (D779): the pull request of Turn on rides the check_runs_on action; its text says so.
-  if (s.action === 'check_runs_on' && s.text.startsWith('Open a pull request')) return s.text.split(':')[0]!;
+  if (s.action === 'check_runs_on' && s.text.startsWith('Open a pull request'))
+    return s.text.split(':')[0]!;
   const v = s.target ?? 'the setting';
   const line: Record<Step['action'], string> = {
     pool_on: 'Turn the pool on',

@@ -49,11 +49,15 @@ const reposOf = (w: PoolReviewWorld) => w.repos ?? [{ id: 7, full_name: 'octo/ap
 
 /** GET /api/v1/repositories/:id/pool-review for each repository. */
 export function mockPoolReview(api: MockApi, w: PoolReviewWorld = {}): MockApi {
-  return api.on('GET', '/api/v1/repositories/:id/pool-review', (_c: MockCall, p: Record<string, string>) => {
-    const id = Number(p.id);
-    const full = reposOf(w).find((r) => r.id === id)?.full_name ?? `octo/repo-${id}`;
-    return (w.review ?? ((i, f) => poolReview(i, f)))(id, full);
-  });
+  return api.on(
+    'GET',
+    '/api/v1/repositories/:id/pool-review',
+    (_c: MockCall, p: Record<string, string>) => {
+      const id = Number(p.id);
+      const full = reposOf(w).find((r) => r.id === id)?.full_name ?? `octo/repo-${id}`;
+      return (w.review ?? ((i, f) => poolReview(i, f)))(id, full);
+    },
+  );
 }
 
 export interface SwitchPrWorld extends PoolReviewWorld {
@@ -76,14 +80,23 @@ export const switchPr = (repositoryId = 7, over: Partial<SwitchPr> = {}): Switch
  * GET /api/v1/repositories/:id/switch-pr and POST /api/v1/switch-prs/merge (D805). A merge marks each pull request merged, except
  * the ones in `needsReview`, which stay open with needs_review true. `merged` holds what was merged, for a test to read.
  */
-export function mockSwitchPr(api: MockApi, w: SwitchPrWorld = {}): MockApi & { merged: () => readonly number[] } {
+export function mockSwitchPr(
+  api: MockApi,
+  w: SwitchPrWorld = {},
+): MockApi & { merged: () => readonly number[] } {
   const merged = new Set<number>();
   const review = new Set(w.needsReview ?? []);
   api
-    .on('GET', '/api/v1/repositories/:id/switch-pr', (_c: MockCall, p: Record<string, string>) => {
-      const id = Number(p.id);
-      return merged.has(id) ? switchPr(id, { state: 'merged' }) : switchPr(id, { state: w.state ?? 'open' });
-    })
+    .on(
+      'GET',
+      '/api/v1/repositories/:id/switch-pr',
+      (_c: MockCall, p: Record<string, string>) => {
+        const id = Number(p.id);
+        return merged.has(id)
+          ? switchPr(id, { state: 'merged' })
+          : switchPr(id, { state: w.state ?? 'open' });
+      },
+    )
     .on('POST', '/api/v1/switch-prs/merge', (c: MockCall) => {
       const ids = (c.body as { repository_ids: number[] }).repository_ids;
       const items = ids.map((id) => {
@@ -117,9 +130,17 @@ export function mockTestJobs(api: MockApi, w: TestJobWorld = {}): MockApi {
       machine_id: READY_MACHINE.id,
     }));
   return api
-    .on('GET', '/api/v1/test-jobs', () => ({ items: jobs.map((j) => ({ ...j, state: j.state === 'failed' ? 'failed' : 'passed' })) }))
+    .on('GET', '/api/v1/test-jobs', () => ({
+      items: jobs.map((j) => ({
+        ...j,
+        state: j.state === 'failed' ? 'failed' : 'passed',
+      })),
+    }))
     .on('POST', '/api/v1/test-jobs', (c: MockCall) => {
-      jobs = make((c.body as { repository_ids: number[] }).repository_ids, w.startState ?? 'passed');
+      jobs = make(
+        (c.body as { repository_ids: number[] }).repository_ids,
+        w.startState ?? 'passed',
+      );
       return { items: jobs };
     });
 }
@@ -133,7 +154,10 @@ export function mockNoFindings(api: MockApi): MockApi {
  * Everything Turn on's Review and Done read, for the repositories of `w`: pool-review, switch-pr, merge, test jobs, doctor findings,
  * and the empty runner and machine lists Done reads. A test adds its own route after it to change one answer.
  */
-export function mockPoolOn(api: MockApi, w: SwitchPrWorld & TestJobWorld = {}): MockApi & { merged: () => readonly number[] } {
+export function mockPoolOn(
+  api: MockApi,
+  w: SwitchPrWorld & TestJobWorld = {},
+): MockApi & { merged: () => readonly number[] } {
   mockPoolReview(api, w);
   mockTestJobs(api, w);
   mockNoFindings(api);

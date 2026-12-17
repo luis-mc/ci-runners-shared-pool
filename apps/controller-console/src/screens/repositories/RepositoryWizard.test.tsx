@@ -186,7 +186,9 @@ describe('Turn on: Pick, Review, Apply, Done', () => {
     expect(stepNames()).toEqual(['Pick', 'Review', 'Apply', 'Done']);
     const table = await screen.findByRole('table', { name: 'Jobs by system' });
     expect(within(table).getByText('app')).toBeTruthy();
-    expect(within(table).getByText(/a fresh container for each job, on build-1/)).toBeTruthy();
+    expect(
+      within(table).getByText(/a fresh container for each job, on build-1/),
+    ).toBeTruthy();
     // No Needs table, no fix button, no scan: the one Review of every repository replaced them.
     expect(screen.queryByRole('table', { name: 'What octo/app needs' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Set CI_RUNS_ON' })).toBeNull();
@@ -499,21 +501,24 @@ describe('wizard states', () => {
   it.each([
     ['on', /^The pool is on for 1 repository\./],
     ['repair', /run on the pool now|cannot run yet/],
-  ] as const)('paused (%s): lost touch while the plan runs, Continue reads it again', async (to, done) => {
-    let fail = true;
-    const api = onWorld().on('GET', '/api/v1/repository-plans/:id', () => {
-      if (fail) {
-        fail = false;
-        return planOf('applying', onSteps('running'));
-      }
-      return Promise.reject(new TypeError('network'));
-    });
-    renderApp(api, `/pool/repositories/change?to=${to}&repo=7&plan=p1`);
-    expect(await screen.findByText(/^Paused: crsp lost touch/)).toBeTruthy();
-    api.on('GET', '/api/v1/repository-plans/:id', () => planOf('done'));
-    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
-    expect(await screen.findByText(done)).toBeTruthy();
-  });
+  ] as const)(
+    'paused (%s): lost touch while the plan runs, Continue reads it again',
+    async (to, done) => {
+      let fail = true;
+      const api = onWorld().on('GET', '/api/v1/repository-plans/:id', () => {
+        if (fail) {
+          fail = false;
+          return planOf('applying', onSteps('running'));
+        }
+        return Promise.reject(new TypeError('network'));
+      });
+      renderApp(api, `/pool/repositories/change?to=${to}&repo=7&plan=p1`);
+      expect(await screen.findByText(/^Paused: crsp lost touch/)).toBeTruthy();
+      api.on('GET', '/api/v1/repository-plans/:id', () => planOf('done'));
+      fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+      expect(await screen.findByText(done)).toBeTruthy();
+    },
+  );
 
   it('stopped and failed say what was done and what is left, in full sentences', async () => {
     const stopped = planOf('stopped', [st({ id: 's1', state: 'skipped' })]);

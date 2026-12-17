@@ -80,7 +80,9 @@ function read(state: WizardState, name: string, canStop: boolean): WizardSnapsho
     done: {
       text: (doneEl?.textContent ?? '').trim(),
       // LOOK370, D781: Done of Turn on says each repository's result in its tables (one true status per row), not in a second facts list.
-      counts: group.querySelectorAll('.ds-facts__row, .ds-inline-facts__row, .ds-table tbody tr').length,
+      counts: group.querySelectorAll(
+        '.ds-facts__row, .ds-inline-facts__row, .ds-table tbody tr',
+      ).length,
     },
     waitLines: new Set([
       ...group.querySelectorAll('[data-wait]'),
@@ -275,7 +277,8 @@ const poolDriver: WizardDriver = {
     if (path.includes('plan=')) {
       await screen.findByRole('button', { name: STORED });
       // D779: Done of Turn on reads its tables itself, so the stored Done is read when its sentence is there.
-      if (state === 'done-after-reload') await screen.findByText(/^The pool is on for 1 repository\./);
+      if (state === 'done-after-reload')
+        await screen.findByText(/^The pool is on for 1 repository\./);
       return snap();
     }
     await tickOnce('Select octo/app');

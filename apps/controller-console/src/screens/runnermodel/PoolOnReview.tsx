@@ -85,14 +85,24 @@ const ORDER: Record<string, number> = { linux: 0, windows: 1, macos: 2 };
 /** What the plan makes of each need (Review), or what is true now (Done: `online` names the systems with a runner up). */
 function linesOf(
   reviews: readonly PoolReview[],
-  done?: { online: ReadonlySet<string>; /** `<machine>|<system>` of each runner that is online. */ saved: ReadonlySet<number>; merged: ReadonlySet<number> },
+  done?: {
+    online: ReadonlySet<string>;
+    /** `<machine>|<system>` of each runner that is online. */ saved: ReadonlySet<number>;
+    merged: ReadonlySet<number>;
+  },
 ): Line[] {
   const out: (Line & { order: number })[] = [];
   for (const r of reviews) {
     for (const it of r.items) {
       if (it.kind === 'hosted_label' || it.kind === 'cant_tell') continue;
-      const base = { key: `${r.repository_id}:${it.id}`, repo: short(r.full_name), repoId: r.repository_id, jobs: it.jobs };
-      const os: System = it.kind === 'linux' || it.kind === 'needs_kvm' ? 'linux' : (it.os ?? 'linux');
+      const base = {
+        key: `${r.repository_id}:${it.id}`,
+        repo: short(r.full_name),
+        repoId: r.repository_id,
+        jobs: it.jobs,
+      };
+      const os: System =
+        it.kind === 'linux' || it.kind === 'needs_kvm' ? 'linux' : (it.os ?? 'linux');
       const ready = it.ready !== false;
       const stays = { kind: 'info' as const, word: W.state.stays, onPool: false };
       let l: Omit<Line, 'key' | 'repo' | 'repoId' | 'jobs' | 'system'>;
@@ -102,7 +112,13 @@ function linesOf(
             ? {
                 where: it.kvm
                   ? W.whereLinuxKvm(it.machine.name, ready, it.interim_machine?.name)
-                  : W.whereLinux(it.machine.name, '', it.up_to ?? 0, ready, it.interim_machine?.name),
+                  : W.whereLinux(
+                      it.machine.name,
+                      '',
+                      it.up_to ?? 0,
+                      ready,
+                      it.interim_machine?.name,
+                    ),
                 kind: 'ok',
                 word: W.state.ready,
                 onPool: true,
@@ -110,7 +126,11 @@ function linesOf(
                 joining: !ready && !it.interim_machine,
                 plannedMachine: it.interim_machine ? it.machine.name : undefined,
               }
-            : { where: W.whereLinuxNone, ...stays, link: { to: '/pool/machines/add?os=linux', label: W.addFor('linux') } };
+            : {
+                where: W.whereLinuxNone,
+                ...stays,
+                link: { to: '/pool/machines/add?os=linux', label: W.addFor('linux') },
+              };
           break;
         case 'needs_kvm':
           l = { where: W.whereNeedsKvm(it.machine?.name), ...stays };
@@ -128,10 +148,18 @@ function linesOf(
           break;
         }
         case 'no_machine':
-          l = { where: W.whereNoMachine(os), ...stays, link: { to: `/pool/machines/add?os=${os}`, label: W.addFor(os) } };
+          l = {
+            where: W.whereNoMachine(os),
+            ...stays,
+            link: { to: `/pool/machines/add?os=${os}`, label: W.addFor(os) },
+          };
           break;
         case 'too_large':
-          l = { where: W.whereTooBig((it.size ?? 'medium') as SizeName, os), ...stays, link: { to: `/pool/machines/add?os=${os}`, label: W.addBigger } };
+          l = {
+            where: W.whereTooBig((it.size ?? 'medium') as SizeName, os),
+            ...stays,
+            link: { to: `/pool/machines/add?os=${os}`, label: W.addBigger },
+          };
           break;
         case 'public_kept':
           l = { where: W.wherePublic, ...stays };
@@ -141,7 +169,8 @@ function linesOf(
         // Done says only what is true now: the setting saved, the runner online, and the pull request merged.
         if (!done.saved.has(r.repository_id))
           l = { ...l, kind: 'waiting', word: W.state.notSaved, onPool: false };
-        else if (l.joining) l = { ...l, kind: 'waiting', word: W.state.startsWhenReady, onPool: false };
+        else if (l.joining)
+          l = { ...l, kind: 'waiting', word: W.state.startsWhenReady, onPool: false };
         else if (os !== 'linux' && !done.online.has(`${l.machine}|${os}`))
           l = { ...l, kind: 'waiting', word: W.state.waitsRunner, onPool: false };
         else if (!done.merged.has(r.repository_id))
@@ -155,39 +184,107 @@ function linesOf(
 }
 
 /** The one table of the jobs by system: the Review's and the Done's (one part, CORE-1). */
-function JobsTable({ lines, byRepository = false }: { lines: readonly Line[]; /** The Review: one row for each repository (its systems in one line, no State column); Done: one row for each system and its state. */ byRepository?: boolean }) {
+function JobsTable({
+  lines,
+  byRepository = false,
+}: {
+  lines: readonly Line[];
+  /** The Review: one row for each repository (its systems in one line, no State column); Done: one row for each system and its state. */ byRepository?: boolean;
+}) {
   if (byRepository) {
     const repos = [...new Set(lines.map((l) => l.repoId))].map((id) => {
       const mine = lines.filter((l) => l.repoId === id);
       return {
         id,
         repo: mine[0]!.repo,
-        where: W.repoWhere(mine.map((l) => ({ system: l.system, jobs: l.jobs, where: l.where }))),
+        where: W.repoWhere(
+          mine.map((l) => ({ system: l.system, jobs: l.jobs, where: l.where })),
+        ),
         link: mine.find((l) => l.link)?.link,
       };
     });
     const rcols: Column<(typeof repos)[number]>[] = [
       { id: 'repo', header: W.colRepository, cell: (r) => r.repo, line: 1 },
-      { id: 'where', header: W.colRunsOn, cell: (r) => r.where, wrap: true, line: 3, grow: 4 },
+      {
+        id: 'where',
+        header: W.colRunsOn,
+        cell: (r) => r.where,
+        wrap: true,
+        line: 3,
+        grow: 4,
+      },
       ...(repos.some((r) => r.link)
-        ? [{ id: 'link', header: '', cell: (r: (typeof repos)[number]) => (r.link ? <LinkButton to={r.link.to}>{r.link.label}</LinkButton> : null), line: 2 as const }]
+        ? [
+            {
+              id: 'link',
+              header: '',
+              cell: (r: (typeof repos)[number]) =>
+                r.link ? <LinkButton to={r.link.to}>{r.link.label}</LinkButton> : null,
+              line: 2 as const,
+            },
+          ]
         : []),
     ];
-    return <Table caption={W.whereCaption} columns={rcols} rows={repos} rowKey={(r) => String(r.id)} fold="lines" />;
+    return (
+      <Table
+        caption={W.whereCaption}
+        columns={rcols}
+        rows={repos}
+        rowKey={(r) => String(r.id)}
+        fold="lines"
+      />
+    );
   }
   // One repository: its name is the page's already, so the column is left out (no repeat).
   const many = new Set(lines.map((l) => l.repo)).size > 1;
   const cols: Column<Line>[] = [
     { id: 'system', header: W.colSystem, cell: (l) => l.system, line: 1 },
-    ...(many ? [{ id: 'repo', header: W.colRepository, cell: (l: Line) => l.repo, line: 1 as const }] : []),
+    ...(many
+      ? [
+          {
+            id: 'repo',
+            header: W.colRepository,
+            cell: (l: Line) => l.repo,
+            line: 1 as const,
+          },
+        ]
+      : []),
     { id: 'jobs', header: W.colJobs, cell: (l) => l.jobs, line: 1, end: true },
-    { id: 'where', header: W.colRunsOn, cell: (l) => l.where, wrap: true, line: 3, grow: 3 },
-    { id: 'state', header: W.colState, cell: (l: Line) => <Status kind={l.kind} word={l.word} />, line: 2 },
+    {
+      id: 'where',
+      header: W.colRunsOn,
+      cell: (l) => l.where,
+      wrap: true,
+      line: 3,
+      grow: 3,
+    },
+    {
+      id: 'state',
+      header: W.colState,
+      cell: (l: Line) => <Status kind={l.kind} word={l.word} />,
+      line: 2,
+    },
     ...(lines.some((l) => l.link)
-      ? [{ id: 'link', header: '', cell: (l: Line) => (l.link ? <LinkButton to={l.link.to}>{l.link.label}</LinkButton> : null), line: 2 as const }]
+      ? [
+          {
+            id: 'link',
+            header: '',
+            cell: (l: Line) =>
+              l.link ? <LinkButton to={l.link.to}>{l.link.label}</LinkButton> : null,
+            line: 2 as const,
+          },
+        ]
       : []),
   ];
-  return <Table caption={W.whereCaption} columns={cols} rows={lines} rowKey={(l) => l.key} fold="lines" />;
+  return (
+    <Table
+      caption={W.whereCaption}
+      columns={cols}
+      rows={lines}
+      rowKey={(l) => l.key}
+      fold="lines"
+    />
+  );
 }
 
 /** Not moved to the pool: GitHub's own labels and jobs crsp cannot read, one line and one action each. */
@@ -244,18 +341,38 @@ function ReviewNotes({ reviews }: { reviews: readonly PoolReview[] }) {
   const facts = reviews.filter((r) => (r.facts?.length ?? 0) > 0);
   const prCols: Column<PoolReview>[] = [
     { id: 'repo', header: W.colRepository, cell: (r) => short(r.full_name), line: 1 },
-    { id: 'change', header: W.colPullRequest, cell: (r) => W.prLine(r.pull_request!.lines), wrap: true, line: 3, grow: 3 },
+    {
+      id: 'change',
+      header: W.colPullRequest,
+      cell: (r) => W.prLine(r.pull_request!.lines),
+      wrap: true,
+      line: 3,
+      grow: 3,
+    },
   ];
   const needCols: Column<PoolReview>[] = [
     { id: 'repo', header: W.colRepository, cell: (r) => short(r.full_name), line: 1 },
-    { id: 'need', header: W.colNeeds, cell: (r) => (r.facts ?? []).join(' '), wrap: true, line: 3, grow: 3 },
+    {
+      id: 'need',
+      header: W.colNeeds,
+      cell: (r) => (r.facts ?? []).join(' '),
+      wrap: true,
+      line: 3,
+      grow: 3,
+    },
   ];
   return (
     <>
       {facts.length > 0 ? (
         <Pane title={W.needsTitle}>
           <Disclosure summary={W.needsFold(facts.length)}>
-            <Table caption={W.needsCaption} columns={needCols} rows={facts} rowKey={(r) => String(r.repository_id)} fold="lines" />
+            <Table
+              caption={W.needsCaption}
+              columns={needCols}
+              rows={facts}
+              rowKey={(r) => String(r.repository_id)}
+              fold="lines"
+            />
           </Disclosure>
         </Pane>
       ) : null}
@@ -263,8 +380,19 @@ function ReviewNotes({ reviews }: { reviews: readonly PoolReview[] }) {
         <Pane title={W.prTitle}>
           <Stack>
             <Text tone="muted">{W.prLead}</Text>
-            <Disclosure summary={W.prFold(prs.length, prs.reduce((n, r) => n + (r.pull_request?.lines ?? 0), 0))}>
-              <Table caption={W.prCaption} columns={prCols} rows={prs} rowKey={(r) => String(r.repository_id)} fold="lines" />
+            <Disclosure
+              summary={W.prFold(
+                prs.length,
+                prs.reduce((n, r) => n + (r.pull_request?.lines ?? 0), 0),
+              )}
+            >
+              <Table
+                caption={W.prCaption}
+                columns={prCols}
+                rows={prs}
+                rowKey={(r) => String(r.repository_id)}
+                fold="lines"
+              />
             </Disclosure>
           </Stack>
         </Pane>
@@ -276,17 +404,33 @@ function ReviewNotes({ reviews }: { reviews: readonly PoolReview[] }) {
       ) : null}
       {withSecrets.length > 0 ? (
         <Pane title={W.secretsTitle}>
-          <Text>{W.secretsAll(withSecrets.map((r) => ({ repo: short(r.full_name), names: r.kept_in_github ?? [] })))}</Text>
+          <Text>
+            {W.secretsAll(
+              withSecrets.map((r) => ({
+                repo: short(r.full_name),
+                names: r.kept_in_github ?? [],
+              })),
+            )}
+          </Text>
         </Pane>
       ) : null}
     </>
   );
 }
 
-const loadAll = (client: ReturnType<typeof useClient>, ids: readonly number[], signal: AbortSignal) =>
+const loadAll = (
+  client: ReturnType<typeof useClient>,
+  ids: readonly number[],
+  signal: AbortSignal,
+) =>
   Promise.all(
     ids.map((id) =>
-      unwrap(client.GET('/api/v1/repositories/{repositoryId}/pool-review', { params: { path: { repositoryId: id } }, signal })),
+      unwrap(
+        client.GET('/api/v1/repositories/{repositoryId}/pool-review', {
+          params: { path: { repositoryId: id } },
+          signal,
+        }),
+      ),
     ),
   );
 
@@ -299,7 +443,10 @@ export function PoolOnReview({
   onRead: (reviews: readonly PoolReview[]) => void;
 }) {
   const client = useClient();
-  const { result, reload } = useLoad((signal) => loadAll(client, ids, signal), [ids.join(',')]);
+  const { result, reload } = useLoad(
+    (signal) => loadAll(client, ids, signal),
+    [ids.join(',')],
+  );
   const loaded = result.state === 'ready' ? result.data : undefined;
   useEffect(() => {
     if (loaded) onRead(loaded);
@@ -334,7 +481,10 @@ function usePrs(ids: readonly number[]) {
             [
               id,
               await unwrap(
-                client.GET('/api/v1/repositories/{repositoryId}/switch-pr', { params: { path: { repositoryId: id } }, signal }),
+                client.GET('/api/v1/repositories/{repositoryId}/switch-pr', {
+                  params: { path: { repositoryId: id } },
+                  signal,
+                }),
               ),
             ] as const,
         ),
@@ -342,7 +492,8 @@ function usePrs(ids: readonly number[]) {
     [ids.join(',')],
     [tick],
   );
-  const prs = result.state === 'ready' ? new Map(result.data) : new Map<number, SwitchPr>();
+  const prs =
+    result.state === 'ready' ? new Map(result.data) : new Map<number, SwitchPr>();
   const anyOpen = [...prs.values()].some((p) => p.state === 'open');
   useEffect(() => {
     if (!anyOpen) return;
@@ -372,9 +523,23 @@ function FirstJob({
       header: W.colState,
       cell: (j) => (
         <Status
-          kind={j.state === 'passed' ? 'ok' : j.state === 'failed' ? 'failed' : j.state === 'running' ? 'running' : 'waiting'}
+          kind={
+            j.state === 'passed'
+              ? 'ok'
+              : j.state === 'failed'
+                ? 'failed'
+                : j.state === 'running'
+                  ? 'running'
+                  : 'waiting'
+          }
           word={
-            j.state === 'passed' ? W.jobPassed : j.state === 'failed' ? W.jobFailed : j.state === 'running' ? W.jobRunning : W.jobQueued
+            j.state === 'passed'
+              ? W.jobPassed
+              : j.state === 'failed'
+                ? W.jobFailed
+                : j.state === 'running'
+                  ? W.jobRunning
+                  : W.jobQueued
           }
         />
       ),
@@ -391,7 +556,9 @@ function FirstJob({
       id: 'open',
       header: '',
       cell: (j) => (
-        <LinkButton to={`/repositories?q=${encodeURIComponent(short(j.repo))}`}>{W.openInPool}</LinkButton>
+        <LinkButton to={`/repositories?q=${encodeURIComponent(short(j.repo))}`}>
+          {W.openInPool}
+        </LinkButton>
       ),
       line: 2,
     },
@@ -402,12 +569,22 @@ function FirstJob({
         <Text tone="muted">{W.firstJobLead(prsOpen)}</Text>
         {jobs.length === 0 ? (
           barHasIt ? null : (
-          <Button onPress={() => void start.run()} busy={start.busy} busyLabel={W.runningTestJob}>
-            {W.runTestJob}
-          </Button>
+            <Button
+              onPress={() => void start.run()}
+              busy={start.busy}
+              busyLabel={W.runningTestJob}
+            >
+              {W.runTestJob}
+            </Button>
           )
         ) : (
-          <Table caption={W.firstJobCaption} columns={cols} rows={jobs} rowKey={(j) => String(j.id)} fold="lines" />
+          <Table
+            caption={W.firstJobCaption}
+            columns={cols}
+            rows={jobs}
+            rowKey={(j) => String(j.id)}
+            fold="lines"
+          />
         )}
         {start.error ? <Message tone="problem">{start.error}</Message> : null}
       </Stack>
@@ -427,7 +604,13 @@ export interface DoneNext {
  * then the first job, and last the table of where the jobs run, so on a phone the next action is in the first screen. `onNext` tells the
  * wizard's sticky bar which action is next: Merge them for me, then Run a test job now, then (nothing) Open the overview.
  */
-export function PoolOnDone({ ids, onNext }: { ids: readonly number[]; onNext?: ((n: DoneNext | undefined) => void) | undefined }) {
+export function PoolOnDone({
+  ids,
+  onNext,
+}: {
+  ids: readonly number[];
+  onNext?: ((n: DoneNext | undefined) => void) | undefined;
+}) {
   const client = useClient();
   const { prs, refresh } = usePrs(ids);
   const { issuesOf } = useRepoIssues();
@@ -441,13 +624,23 @@ export function PoolOnDone({ ids, onNext }: { ids: readonly number[]; onNext?: (
         unwrap(client.GET('/api/v1/runners')),
         unwrap(client.GET('/api/v1/machines')),
       ]);
-      return { reviews, repos: repos.items, runners: runners.items, machines: machines.items };
+      return {
+        reviews,
+        repos: repos.items,
+        runners: runners.items,
+        machines: machines.items,
+      };
     },
     [ids.join(',')],
     [again],
   );
   const waitingForMachine =
-    result.state === 'ready' && result.data.reviews.some((r) => r.items.some((it) => (it.kind === 'linux' || it.kind === 'kept_ready') && it.ready === false));
+    result.state === 'ready' &&
+    result.data.reviews.some((r) =>
+      r.items.some(
+        (it) => (it.kind === 'linux' || it.kind === 'kept_ready') && it.ready === false,
+      ),
+    );
   useEffect(() => {
     if (!waitingForMachine) return;
     const t = setInterval(() => setAgain((n) => n + 1), 3000);
@@ -464,7 +657,9 @@ export function PoolOnDone({ ids, onNext }: { ids: readonly number[]; onNext?: (
   const jobs = testJob.result.state === 'ready' ? testJob.result.data : [];
   const data = result.state === 'ready' ? result.data : undefined;
   const open = data
-    ? data.reviews.filter((r) => r.pull_request && prOf(r.repository_id)?.state === 'open')
+    ? data.reviews.filter(
+        (r) => r.pull_request && prOf(r.repository_id)?.state === 'open',
+      )
     : [];
   const mergeable = open.filter((r) => !prOf(r.repository_id)?.needs_review);
   const mergeIds = mergeable.map((r) => r.repository_id);
@@ -474,11 +669,26 @@ export function PoolOnDone({ ids, onNext }: { ids: readonly number[]; onNext?: (
   };
   // The sticky bar presses the next action not done yet: Merge them for me, then Run a test job now, then (nothing) Open the overview.
   // The pane of that action does not draw the button again (one button for one action, CORE-1); while it runs the bar says so.
-  const next: 'merge' | 'test' | undefined = !data ? undefined : mergeable.length > 0 ? 'merge' : jobs.length === 0 ? 'test' : undefined;
+  const next: 'merge' | 'test' | undefined = !data
+    ? undefined
+    : mergeable.length > 0
+      ? 'merge'
+      : jobs.length === 0
+        ? 'test'
+        : undefined;
   const busy = next === 'merge' ? merge.busy : next === 'test' ? testJob.busy : false;
   const press = useRef({ mergeThem, start: testJob.start, busy });
   press.current = { mergeThem, start: testJob.start, busy };
-  const label = next === undefined ? undefined : next === 'merge' ? (busy ? W.mergingThem : W.mergeThem) : busy ? W.runningTestJob : W.runTestJob;
+  const label =
+    next === undefined
+      ? undefined
+      : next === 'merge'
+        ? busy
+          ? W.mergingThem
+          : W.mergeThem
+        : busy
+          ? W.runningTestJob
+          : W.runTestJob;
   useEffect(() => {
     onNext?.(
       label === undefined || next === undefined
@@ -514,40 +724,72 @@ export function PoolOnDone({ ids, onNext }: { ids: readonly number[]; onNext?: (
         );
         const withPr = reviews.filter((r) => r.pull_request);
         // A repository with no pull request, or whose pull request is merged, runs on the pool; one with an open pull request runs after the merge.
-        const merged = new Set(reviews.filter((r) => !open.some((o) => o.repository_id === r.repository_id)).map((r) => r.repository_id));
+        const merged = new Set(
+          reviews
+            .filter((r) => !open.some((o) => o.repository_id === r.repository_id))
+            .map((r) => r.repository_id),
+        );
         const lines = linesOf(reviews, { online, saved, merged });
-        const now = lines.filter((l) => l.word === W.state.runs).reduce((n, l) => n + l.jobs, 0);
+        const now = lines
+          .filter((l) => l.word === W.state.runs)
+          .reduce((n, l) => n + l.jobs, 0);
         const after = lines.filter((l) => l.after).reduce((n, l) => n + l.jobs, 0);
         // One sentence for each machine that is not ready (its jobs start when it is), with the job total.
         const forMachine = new Map<string, number>();
         for (const l of lines)
-          if ((l.word === W.state.startsWhenReady || l.word === W.state.waitsRunner) && l.machine)
+          if (
+            (l.word === W.state.startsWhenReady || l.word === W.state.waitsRunner) &&
+            l.machine
+          )
             forMachine.set(l.machine, (forMachine.get(l.machine) ?? 0) + l.jobs);
         // LOOK426 (D808): what a Ready machine runs meanwhile for a machine that is still joining, one sentence for each pair.
-        const meanwhile = new Map<string, { n: number; machine: string; planned: string }>();
+        const meanwhile = new Map<
+          string,
+          { n: number; machine: string; planned: string }
+        >();
         for (const l of lines)
           if (l.plannedMachine && l.machine) {
             const k = `${l.machine}|${l.plannedMachine}`;
-            meanwhile.set(k, { machine: l.machine, planned: l.plannedMachine, n: (meanwhile.get(k)?.n ?? 0) + l.jobs });
+            meanwhile.set(k, {
+              machine: l.machine,
+              planned: l.plannedMachine,
+              n: (meanwhile.get(k)?.n ?? 0) + l.jobs,
+            });
           }
-        const stay = lines.filter((l) => l.word === W.state.stays || l.word === W.state.waits).reduce((n, l) => n + l.jobs, 0);
+        const stay = lines
+          .filter((l) => l.word === W.state.stays || l.word === W.state.waits)
+          .reduce((n, l) => n + l.jobs, 0);
         const notSaved = reviews.filter((r) => !saved.has(r.repository_id));
         // The machines that are online and have no job now: the spare ones.
         const used = new Set(lines.map((l) => l.machine).filter(Boolean));
         // The controller names them (and says what they do now) on the Review; without that, the pool's machines with no job are read here.
         const told = reviews.find((r) => r.spare)?.spare;
-        const spare = told ? told.machines.map((m) => m.name) : machines.filter((m) => m.state === 'active' && !used.has(m.name)).map((m) => m.name);
-        const spareSentence = spare.length === 0 ? undefined : (told?.text ?? W.doneSpare(spare));
+        const spare = told
+          ? told.machines.map((m) => m.name)
+          : machines
+              .filter((m) => m.state === 'active' && !used.has(m.name))
+              .map((m) => m.name);
+        const spareSentence =
+          spare.length === 0 ? undefined : (told?.text ?? W.doneSpare(spare));
         // One sentence from the sources of the repository pages: the issues of Doctor count, the pull request state counts.
-        const issues = reviews.flatMap((r) => issuesOf(r.full_name).map((p) => ({ repo: short(r.full_name), p })));
+        const issues = reviews.flatMap((r) =>
+          issuesOf(r.full_name).map((p) => ({ repo: short(r.full_name), p })),
+        );
         const prCols: Column<PoolReview>[] = [
-          { id: 'repo', header: W.colRepository, cell: (r) => short(r.full_name), line: 1 },
+          {
+            id: 'repo',
+            header: W.colRepository,
+            cell: (r) => short(r.full_name),
+            line: 1,
+          },
           {
             id: 'pr',
             header: W.colPullRequest,
             cell: (r) => {
               const p = prOf(r.repository_id);
-              return p && p.state !== 'none' ? `#${p.number}: ${W.prLine(r.pull_request!.lines)}` : W.prLine(r.pull_request!.lines);
+              return p && p.state !== 'none'
+                ? `#${p.number}: ${W.prLine(r.pull_request!.lines)}`
+                : W.prLine(r.pull_request!.lines);
             },
             wrap: true,
             line: 3,
@@ -573,7 +815,9 @@ export function PoolOnDone({ ids, onNext }: { ids: readonly number[]; onNext?: (
             header: '',
             cell: (r) => {
               const p = prOf(r.repository_id);
-              return p?.state === 'open' && p.html_url ? <ExternalButton href={p.html_url}>{W.openOnGitHub}</ExternalButton> : null;
+              return p?.state === 'open' && p.html_url ? (
+                <ExternalButton href={p.html_url}>{W.openOnGitHub}</ExternalButton>
+              ) : null;
             },
             line: 2,
           },
@@ -581,20 +825,38 @@ export function PoolOnDone({ ids, onNext }: { ids: readonly number[]; onNext?: (
         return (
           <Stack>
             <Message
-              tone={forMachine.size + meanwhile.size + stay + notSaved.length + open.length + issues.length > 0 ? 'note' : 'done'}
-              action={forMachine.size + meanwhile.size > 0 ? <LinkButton to="/pool/runners">{W.openRunners}</LinkButton> : undefined}
+              tone={
+                forMachine.size +
+                  meanwhile.size +
+                  stay +
+                  notSaved.length +
+                  open.length +
+                  issues.length >
+                0
+                  ? 'note'
+                  : 'done'
+              }
+              action={
+                forMachine.size + meanwhile.size > 0 ? (
+                  <LinkButton to="/pool/runners">{W.openRunners}</LinkButton>
+                ) : undefined
+              }
             >
               {[
                 W.doneOn(ids.length),
                 ...(now > 0 ? [W.doneNow(now)] : []),
                 ...(after > 0 ? [W.doneAfter(after, open.length)] : []),
                 ...[...forMachine].map(([machine, n]) => W.doneWaitMachine(n, machine)),
-                ...[...meanwhile.values()].map((x) => W.doneMeanwhile(x.n, x.machine, x.planned)),
+                ...[...meanwhile.values()].map((x) =>
+                  W.doneMeanwhile(x.n, x.machine, x.planned),
+                ),
                 ...(stay > 0 ? [W.doneStay(stay)] : []),
                 ...notSaved.map((r) => W.doneNotSaved(short(r.full_name))),
                 ...(spareSentence ? [spareSentence] : []),
                 ...(issues.length > 0
-                  ? [`${W.doneSentenceIssues(issues.length)} ${issues.map((x) => `${x.repo}: ${x.p.what}.`).join(' ')}`]
+                  ? [
+                      `${W.doneSentenceIssues(issues.length)} ${issues.map((x) => `${x.repo}: ${x.p.what}.`).join(' ')}`,
+                    ]
                   : []),
               ].join(' ')}
             </Message>
@@ -606,7 +868,11 @@ export function PoolOnDone({ ids, onNext }: { ids: readonly number[]; onNext?: (
                       <Text tone="muted">{W.mergeLead}</Text>
                       {mergeable.length > 0 && !(onNext && next === 'merge') ? (
                         <Cluster>
-                          <Button onPress={() => void mergeThem()} busy={merge.busy} busyLabel={W.mergingThem}>
+                          <Button
+                            onPress={() => void mergeThem()}
+                            busy={merge.busy}
+                            busyLabel={W.mergingThem}
+                          >
                             {W.mergeThem}
                           </Button>
                         </Cluster>
@@ -614,7 +880,13 @@ export function PoolOnDone({ ids, onNext }: { ids: readonly number[]; onNext?: (
                     </>
                   ) : null}
                   {merge.error ? <Message tone="problem">{merge.error}</Message> : null}
-                  <Table caption={W.prCaption} columns={prCols} rows={withPr} rowKey={(r) => String(r.repository_id)} fold="lines" />
+                  <Table
+                    caption={W.prCaption}
+                    columns={prCols}
+                    rows={withPr}
+                    rowKey={(r) => String(r.repository_id)}
+                    fold="lines"
+                  />
                 </Stack>
               </Pane>
             ) : null}
