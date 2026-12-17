@@ -5075,3 +5075,4 @@ One source in the code (`JOIN_WORDS` in `screens/machines/joinWords.ts`; the sca
 | First run, Turn on repositories | Opens once one machine is Ready (D807); it does not wait for the others. |
 | First run, Connect GitHub when the person is signed in | The step's button reads "Go on". |
 | Removed | "That is all my computers"; "Name the pool" at first run (D791). |
+| Add a machine, step name | The step after Get ready is named "Verify", not "Check": Check is a retired word, as in the Turn on wizard. |
