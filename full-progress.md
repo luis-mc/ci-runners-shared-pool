@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 17 Dec 2026, 06:19 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 17 Dec 2026, 06:24 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -52,7 +52,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`OPS131`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Release e2e flake fixes: settled scroll, one ready signal</sub> | <sub>17 Dec</sub> | <sub>CI 2 workflows: 2 passed · CI stale: as of 03:23 UTC, 2 h old</sub> |
+| <sub>`OPS131`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Release e2e flake fixes: settled scroll, one ready signal</sub> | <sub>17 Dec</sub> | <sub>CI 2 workflows: 2 passed · CI stale: as of 03:23 UTC, 3 h old</sub> |
 
 </details>
 
@@ -84,7 +84,7 @@ gantt
 | <sub>`LOOK433`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port T7: backend Turn on plan, runners on Ready, interim placement (D808)</sub> | <sub>17 Dec ~06:25</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`LOOK434`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port T8: backend PR merge with fallback, real test job as a run</sub> | <sub>17 Dec ~06:25</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`LOOK435`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port T9: backend public repos, forks to hosted, needs layers</sub> | <sub>17 Dec ~06:25</sub> | <sub>CI 6 workflows: 6 passed</sub> |
-| <sub>`LOOK436`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port T10: backend database and caches per job</sub> | <sub>17 Dec ~06:25</sub> | <sub>—</sub> |
+| <sub>`LOOK436`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port T10: backend database and caches per job</sub> | <sub>17 Dec ~06:25</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`LOOK439`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port T11: Add a machine UI</sub> | <sub>17 Dec ~06:25</sub> | <sub>—</sub> |
 | <sub>`LOOK440`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port T12: First run UI</sub> | <sub>17 Dec ~06:25</sub> | <sub>—</sub> |
 | <sub>`LOOK441`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port T13: Turn on, Review and Done UI</sub> | <sub>17 Dec ~06:25</sub> | <sub>—</sub> |
