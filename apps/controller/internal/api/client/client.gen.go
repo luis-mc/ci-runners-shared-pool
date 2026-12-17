@@ -1403,6 +1403,33 @@ func (e ForecastBasis) Valid() bool {
 	}
 }
 
+// Defines values for FoundJoin.
+const (
+	FoundJoinCloudMachine  FoundJoin = "cloud_machine"
+	FoundJoinNone          FoundJoin = "none"
+	FoundJoinSsh           FoundJoin = "ssh"
+	FoundJoinThisPc        FoundJoin = "this-pc"
+	FoundJoinWindowsRemote FoundJoin = "windows-remote"
+)
+
+// Valid indicates whether the value is a known member of the FoundJoin enum.
+func (e FoundJoin) Valid() bool {
+	switch e {
+	case FoundJoinCloudMachine:
+		return true
+	case FoundJoinNone:
+		return true
+	case FoundJoinSsh:
+		return true
+	case FoundJoinThisPc:
+		return true
+	case FoundJoinWindowsRemote:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for FreeSlotsRequestSlotsKind.
 const (
 	FreeSlotsRequestSlotsKindCi    FreeSlotsRequestSlotsKind = "ci"
@@ -2495,6 +2522,54 @@ func (e JoinCodeState) Valid() bool {
 	}
 }
 
+// Defines values for JoinLinkProgress.
+const (
+	JoinLinkProgressConnected    JoinLinkProgress = "connected"
+	JoinLinkProgressReady        JoinLinkProgress = "ready"
+	JoinLinkProgressRunnersReady JoinLinkProgress = "runners_ready"
+	JoinLinkProgressWaiting      JoinLinkProgress = "waiting"
+)
+
+// Valid indicates whether the value is a known member of the JoinLinkProgress enum.
+func (e JoinLinkProgress) Valid() bool {
+	switch e {
+	case JoinLinkProgressConnected:
+		return true
+	case JoinLinkProgressReady:
+		return true
+	case JoinLinkProgressRunnersReady:
+		return true
+	case JoinLinkProgressWaiting:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for JoinLinkState.
+const (
+	JoinLinkStateInstalling JoinLinkState = "installing"
+	JoinLinkStateJoined     JoinLinkState = "joined"
+	JoinLinkStateOpened     JoinLinkState = "opened"
+	JoinLinkStateWaiting    JoinLinkState = "waiting"
+)
+
+// Valid indicates whether the value is a known member of the JoinLinkState enum.
+func (e JoinLinkState) Valid() bool {
+	switch e {
+	case JoinLinkStateInstalling:
+		return true
+	case JoinLinkStateJoined:
+		return true
+	case JoinLinkStateOpened:
+		return true
+	case JoinLinkStateWaiting:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for LayerNeedsMode.
 const (
 	LayerNeedsModeAutomatic LayerNeedsMode = "automatic"
@@ -2774,6 +2849,51 @@ func (e MachineChangeDecisionDecision) Valid() bool {
 	}
 }
 
+// Defines values for MachineCheckState.
+const (
+	MachineCheckStateFailed  MachineCheckState = "failed"
+	MachineCheckStatePassed  MachineCheckState = "passed"
+	MachineCheckStateRunning MachineCheckState = "running"
+)
+
+// Valid indicates whether the value is a known member of the MachineCheckState enum.
+func (e MachineCheckState) Valid() bool {
+	switch e {
+	case MachineCheckStateFailed:
+		return true
+	case MachineCheckStatePassed:
+		return true
+	case MachineCheckStateRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MachineCheckRowStatus.
+const (
+	MachineCheckRowStatusActive MachineCheckRowStatus = "active"
+	MachineCheckRowStatusDone   MachineCheckRowStatus = "done"
+	MachineCheckRowStatusFailed MachineCheckRowStatus = "failed"
+	MachineCheckRowStatusLater  MachineCheckRowStatus = "later"
+)
+
+// Valid indicates whether the value is a known member of the MachineCheckRowStatus enum.
+func (e MachineCheckRowStatus) Valid() bool {
+	switch e {
+	case MachineCheckRowStatusActive:
+		return true
+	case MachineCheckRowStatusDone:
+		return true
+	case MachineCheckRowStatusFailed:
+		return true
+	case MachineCheckRowStatusLater:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for MachineJobStatsWindow.
 const (
 	MachineJobStatsWindowN24h MachineJobStatsWindow = "24h"
@@ -2786,6 +2906,27 @@ func (e MachineJobStatsWindow) Valid() bool {
 	case MachineJobStatsWindowN24h:
 		return true
 	case MachineJobStatsWindowN7d:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MachineJoinState.
+const (
+	MachineJoinStateJoining  MachineJoinState = "joining"
+	MachineJoinStateNeedsYou MachineJoinState = "needs_you"
+	MachineJoinStateReady    MachineJoinState = "ready"
+)
+
+// Valid indicates whether the value is a known member of the MachineJoinState enum.
+func (e MachineJoinState) Valid() bool {
+	switch e {
+	case MachineJoinStateJoining:
+		return true
+	case MachineJoinStateNeedsYou:
+		return true
+	case MachineJoinStateReady:
 		return true
 	default:
 		return false
@@ -2807,6 +2948,57 @@ func (e MachineMode) Valid() bool {
 	case MachineModeAutomatic:
 		return true
 	case MachineModePaused:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MachineNeedAction.
+const (
+	MachineNeedActionCheckAgain MachineNeedAction = "check_again"
+	MachineNeedActionCopyLink   MachineNeedAction = "copy_link"
+	MachineNeedActionRestartNow MachineNeedAction = "restart_now"
+	MachineNeedActionTryAgain   MachineNeedAction = "try_again"
+)
+
+// Valid indicates whether the value is a known member of the MachineNeedAction enum.
+func (e MachineNeedAction) Valid() bool {
+	switch e {
+	case MachineNeedActionCheckAgain:
+		return true
+	case MachineNeedActionCopyLink:
+		return true
+	case MachineNeedActionRestartNow:
+		return true
+	case MachineNeedActionTryAgain:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MachineNeedKind.
+const (
+	MachineNeedKindCheckAgain     MachineNeedKind = "check_again"
+	MachineNeedKindOpenLink       MachineNeedKind = "open_link"
+	MachineNeedKindProxmoxSetting MachineNeedKind = "proxmox_setting"
+	MachineNeedKindRestartNow     MachineNeedKind = "restart_now"
+	MachineNeedKindTryAgain       MachineNeedKind = "try_again"
+)
+
+// Valid indicates whether the value is a known member of the MachineNeedKind enum.
+func (e MachineNeedKind) Valid() bool {
+	switch e {
+	case MachineNeedKindCheckAgain:
+		return true
+	case MachineNeedKindOpenLink:
+		return true
+	case MachineNeedKindProxmoxSetting:
+		return true
+	case MachineNeedKindRestartNow:
+		return true
+	case MachineNeedKindTryAgain:
 		return true
 	default:
 		return false
@@ -2903,6 +3095,114 @@ func (e MachineSettingsUpdatePause) Valid() bool {
 	}
 }
 
+// Defines values for MachineSetupPhase.
+const (
+	MachineSetupPhaseAsking       MachineSetupPhase = "asking"
+	MachineSetupPhaseFailed       MachineSetupPhase = "failed"
+	MachineSetupPhaseInstalling   MachineSetupPhase = "installing"
+	MachineSetupPhaseLater        MachineSetupPhase = "later"
+	MachineSetupPhaseNeedsRestart MachineSetupPhase = "needs_restart"
+	MachineSetupPhaseReady        MachineSetupPhase = "ready"
+	MachineSetupPhaseRestarting   MachineSetupPhase = "restarting"
+	MachineSetupPhaseSkipped      MachineSetupPhase = "skipped"
+)
+
+// Valid indicates whether the value is a known member of the MachineSetupPhase enum.
+func (e MachineSetupPhase) Valid() bool {
+	switch e {
+	case MachineSetupPhaseAsking:
+		return true
+	case MachineSetupPhaseFailed:
+		return true
+	case MachineSetupPhaseInstalling:
+		return true
+	case MachineSetupPhaseLater:
+		return true
+	case MachineSetupPhaseNeedsRestart:
+		return true
+	case MachineSetupPhaseReady:
+		return true
+	case MachineSetupPhaseRestarting:
+		return true
+	case MachineSetupPhaseSkipped:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MachineSetupAction.
+const (
+	MachineSetupActionInstall    MachineSetupAction = "install"
+	MachineSetupActionLater      MachineSetupAction = "later"
+	MachineSetupActionRestartNow MachineSetupAction = "restart_now"
+	MachineSetupActionRetry      MachineSetupAction = "retry"
+	MachineSetupActionSkip       MachineSetupAction = "skip"
+)
+
+// Valid indicates whether the value is a known member of the MachineSetupAction enum.
+func (e MachineSetupAction) Valid() bool {
+	switch e {
+	case MachineSetupActionInstall:
+		return true
+	case MachineSetupActionLater:
+		return true
+	case MachineSetupActionRestartNow:
+		return true
+	case MachineSetupActionRetry:
+		return true
+	case MachineSetupActionSkip:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MachineSetupCreateProxmox.
+const (
+	MachineSetupCreateProxmoxContainer MachineSetupCreateProxmox = "container"
+	MachineSetupCreateProxmoxVm        MachineSetupCreateProxmox = "vm"
+)
+
+// Valid indicates whether the value is a known member of the MachineSetupCreateProxmox enum.
+func (e MachineSetupCreateProxmox) Valid() bool {
+	switch e {
+	case MachineSetupCreateProxmoxContainer:
+		return true
+	case MachineSetupCreateProxmoxVm:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MachineSetupItemState.
+const (
+	MachineSetupItemStateFailed       MachineSetupItemState = "failed"
+	MachineSetupItemStateInstalling   MachineSetupItemState = "installing"
+	MachineSetupItemStateMissing      MachineSetupItemState = "missing"
+	MachineSetupItemStateNeedsRestart MachineSetupItemState = "needs_restart"
+	MachineSetupItemStateReady        MachineSetupItemState = "ready"
+)
+
+// Valid indicates whether the value is a known member of the MachineSetupItemState enum.
+func (e MachineSetupItemState) Valid() bool {
+	switch e {
+	case MachineSetupItemStateFailed:
+		return true
+	case MachineSetupItemStateInstalling:
+		return true
+	case MachineSetupItemStateMissing:
+		return true
+	case MachineSetupItemStateNeedsRestart:
+		return true
+	case MachineSetupItemStateReady:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for MachineState.
 const (
 	MachineStateActive   MachineState = "active"
@@ -2957,6 +3257,48 @@ func (e MachineTakingReason) Valid() bool {
 	case MachineTakingReasonStopped:
 		return true
 	case MachineTakingReasonTrayPaused:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for NetworkScanState.
+const (
+	NetworkScanStateDone     NetworkScanState = "done"
+	NetworkScanStateScanning NetworkScanState = "scanning"
+	NetworkScanStateStopped  NetworkScanState = "stopped"
+)
+
+// Valid indicates whether the value is a known member of the NetworkScanState enum.
+func (e NetworkScanState) Valid() bool {
+	switch e {
+	case NetworkScanStateDone:
+		return true
+	case NetworkScanStateScanning:
+		return true
+	case NetworkScanStateStopped:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for NetworkScanSourceKind.
+const (
+	NetworkScanSourceKindController NetworkScanSourceKind = "controller"
+	NetworkScanSourceKindMachine    NetworkScanSourceKind = "machine"
+	NetworkScanSourceKindNone       NetworkScanSourceKind = "none"
+)
+
+// Valid indicates whether the value is a known member of the NetworkScanSourceKind enum.
+func (e NetworkScanSourceKind) Valid() bool {
+	switch e {
+	case NetworkScanSourceKindController:
+		return true
+	case NetworkScanSourceKindMachine:
+		return true
+	case NetworkScanSourceKindNone:
 		return true
 	default:
 		return false
@@ -3530,6 +3872,42 @@ func (e PoolRenameStepState) Valid() bool {
 	}
 }
 
+// Defines values for PoolReviewItemKind.
+const (
+	PoolReviewItemKindCantTell    PoolReviewItemKind = "cant_tell"
+	PoolReviewItemKindHostedLabel PoolReviewItemKind = "hosted_label"
+	PoolReviewItemKindKeptReady   PoolReviewItemKind = "kept_ready"
+	PoolReviewItemKindLinux       PoolReviewItemKind = "linux"
+	PoolReviewItemKindNeedsKvm    PoolReviewItemKind = "needs_kvm"
+	PoolReviewItemKindNoMachine   PoolReviewItemKind = "no_machine"
+	PoolReviewItemKindPublicKept  PoolReviewItemKind = "public_kept"
+	PoolReviewItemKindTooLarge    PoolReviewItemKind = "too_large"
+)
+
+// Valid indicates whether the value is a known member of the PoolReviewItemKind enum.
+func (e PoolReviewItemKind) Valid() bool {
+	switch e {
+	case PoolReviewItemKindCantTell:
+		return true
+	case PoolReviewItemKindHostedLabel:
+		return true
+	case PoolReviewItemKindKeptReady:
+		return true
+	case PoolReviewItemKindLinux:
+		return true
+	case PoolReviewItemKindNeedsKvm:
+		return true
+	case PoolReviewItemKindNoMachine:
+		return true
+	case PoolReviewItemKindPublicKept:
+		return true
+	case PoolReviewItemKindTooLarge:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PoolSizeCheckBasis.
 const (
 	PoolSizeCheckBasisMeasured  PoolSizeCheckBasis = "measured"
@@ -3611,6 +3989,27 @@ func (e PreferencesUpdateCrt) Valid() bool {
 	case PreferencesUpdateCrtOff:
 		return true
 	case PreferencesUpdateCrtSubtle:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ProxmoxKind.
+const (
+	ProxmoxKindContainer ProxmoxKind = "container"
+	ProxmoxKindHost      ProxmoxKind = "host"
+	ProxmoxKindVm        ProxmoxKind = "vm"
+)
+
+// Valid indicates whether the value is a known member of the ProxmoxKind enum.
+func (e ProxmoxKind) Valid() bool {
+	switch e {
+	case ProxmoxKindContainer:
+		return true
+	case ProxmoxKindHost:
+		return true
+	case ProxmoxKindVm:
 		return true
 	default:
 		return false
@@ -5888,6 +6287,30 @@ func (e SetupStateStepsFirstRepository) Valid() bool {
 	}
 }
 
+// Defines values for SetupStepState.
+const (
+	SetupStepStateDone    SetupStepState = "done"
+	SetupStepStateFailed  SetupStepState = "failed"
+	SetupStepStateRunning SetupStepState = "running"
+	SetupStepStateWaiting SetupStepState = "waiting"
+)
+
+// Valid indicates whether the value is a known member of the SetupStepState enum.
+func (e SetupStepState) Valid() bool {
+	switch e {
+	case SetupStepStateDone:
+		return true
+	case SetupStepStateFailed:
+		return true
+	case SetupStepStateRunning:
+		return true
+	case SetupStepStateWaiting:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for Severity.
 const (
 	SeverityFail Severity = "fail"
@@ -6071,6 +6494,27 @@ func (e StepItemState) Valid() bool {
 	}
 }
 
+// Defines values for SwitchPrState.
+const (
+	SwitchPrStateMerged SwitchPrState = "merged"
+	SwitchPrStateNone   SwitchPrState = "none"
+	SwitchPrStateOpen   SwitchPrState = "open"
+)
+
+// Valid indicates whether the value is a known member of the SwitchPrState enum.
+func (e SwitchPrState) Valid() bool {
+	switch e {
+	case SwitchPrStateMerged:
+		return true
+	case SwitchPrStateNone:
+		return true
+	case SwitchPrStateOpen:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for TestInsightKind.
 const (
 	E2e         TestInsightKind = "e2e"
@@ -6086,6 +6530,30 @@ func (e TestInsightKind) Valid() bool {
 	case Integration:
 		return true
 	case Unit:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TestJobState.
+const (
+	TestJobStateFailed  TestJobState = "failed"
+	TestJobStatePassed  TestJobState = "passed"
+	TestJobStateQueued  TestJobState = "queued"
+	TestJobStateRunning TestJobState = "running"
+)
+
+// Valid indicates whether the value is a known member of the TestJobState enum.
+func (e TestJobState) Valid() bool {
+	switch e {
+	case TestJobStateFailed:
+		return true
+	case TestJobStatePassed:
+		return true
+	case TestJobStateQueued:
+		return true
+	case TestJobStateRunning:
 		return true
 	default:
 		return false
@@ -9176,6 +9644,41 @@ type ForecastPoint struct {
 	Note *string `json:"note,omitempty"`
 }
 
+// FoundJoin How crsp can reach a found machine to join it. cloud_machine is the AWS row (the prototype's cloud; renamed so no generated Go name of another enum changes).
+type FoundJoin string
+
+// FoundMachine defines model for FoundMachine.
+type FoundMachine struct {
+	Address string `json:"address"`
+	Arch    Arch   `json:"arch"`
+	Id      string `json:"id"`
+
+	// Join How crsp can reach a found machine to join it. cloud_machine is the AWS row (the prototype's cloud; renamed so no generated Go name of another enum changes).
+	Join FoundJoin `json:"join"`
+
+	// MachineId Set when the found machine is a machine of the pool already.
+	MachineId *string `json:"machine_id,omitempty"`
+	Name      string  `json:"name"`
+	Os        OS      `json:"os"`
+
+	// Proxmox D801. A Proxmox host (port 8006), container or VM (MAC prefix BC:24:11 or systemd-detect-virt).
+	Proxmox *ProxmoxKind `json:"proxmox,omitempty"`
+
+	// ProxmoxSetting D801, D810. The one Proxmox setting this guest needs, in words (Nesting and keyctl; processor type host). Absent when it needs none or it is no guest.
+	ProxmoxSetting *string `json:"proxmox_setting,omitempty"`
+
+	// RemoteLogin A Mac's Remote Login (SSH, port 22) is on.
+	RemoteLogin *bool `json:"remote_login,omitempty"`
+
+	// SshPrint The SSH host key fingerprint the scan saw; the join compares it (D697).
+	SshPrint *string `json:"ssh_print,omitempty"`
+}
+
+// FoundMachineList defines model for FoundMachineList.
+type FoundMachineList struct {
+	Items []FoundMachine `json:"items"`
+}
+
 // FreeSlotsRequest defines model for FreeSlotsRequest.
 type FreeSlotsRequest struct {
 	Confirm *bool `json:"confirm,omitempty"`
@@ -10727,6 +11230,88 @@ type JoinCodeCreated struct {
 	JoinCode JoinCode        `json:"join_code"`
 }
 
+// JoinController defines model for JoinController.
+type JoinController struct {
+	Address     string `json:"address"`
+	Fingerprint string `json:"fingerprint"`
+	Name        string `json:"name"`
+}
+
+// JoinLink defines model for JoinLink.
+type JoinLink struct {
+	// Code The short code in the link, for example 7KQ-2MD.
+	Code        string    `json:"code"`
+	ExpiresAt   time.Time `json:"expires_at"`
+	Fingerprint string    `json:"fingerprint"`
+	Id          string    `json:"id"`
+
+	// MachineId The machine, once joined.
+	MachineId *string `json:"machine_id,omitempty"`
+	Name      string  `json:"name"`
+	Os        OS      `json:"os"`
+
+	// Progress How far the join got, as JoinCode.progress.
+	Progress JoinLinkProgress `json:"progress"`
+	State    JoinLinkState    `json:"state"`
+	Url      string           `json:"url"`
+}
+
+// JoinLinkProgress How far the join got, as JoinCode.progress.
+type JoinLinkProgress string
+
+// JoinLinkState defines model for JoinLink.State.
+type JoinLinkState string
+
+// JoinLinkCreate defines model for JoinLinkCreate.
+type JoinLinkCreate struct {
+	Name string `json:"name"`
+	Os   OS     `json:"os"`
+}
+
+// JoinPage defines model for JoinPage.
+type JoinPage struct {
+	Controller  string              `json:"controller"`
+	Expired     bool                `json:"expired"`
+	Fingerprint string              `json:"fingerprint"`
+	Installers  []JoinPageInstaller `json:"installers"`
+	Name        string              `json:"name"`
+}
+
+// JoinPageInstaller defines model for JoinPageInstaller.
+type JoinPageInstaller struct {
+	Arch   Arch   `json:"arch"`
+	File   string `json:"file"`
+	Os     OS     `json:"os"`
+	Size   string `json:"size"`
+	System string `json:"system"`
+}
+
+// JoinPlan defines model for JoinPlan.
+type JoinPlan struct {
+	// Actions What crsp does on the machine with admin rights, one line each.
+	Actions    []string       `json:"actions"`
+	Controller JoinController `json:"controller"`
+	Installer  struct {
+		Arch    string `json:"arch"`
+		File    string `json:"file"`
+		System  string `json:"system"`
+		Version string `json:"version"`
+	} `json:"installer"`
+	RunnerTypes []string `json:"runner_types"`
+}
+
+// KeptRunnerSettings defines model for KeptRunnerSettings.
+type KeptRunnerSettings struct {
+	RecycleDays int `json:"recycle_days"`
+	RecycleJobs int `json:"recycle_jobs"`
+}
+
+// KeptRunnerSettingsUpdate defines model for KeptRunnerSettingsUpdate.
+type KeptRunnerSettingsUpdate struct {
+	RecycleDays *int `json:"recycle_days,omitempty"`
+	RecycleJobs *int `json:"recycle_jobs,omitempty"`
+}
+
 // LabelSetDemand defines model for LabelSetDemand.
 type LabelSetDemand struct {
 	CvArrivals         *float32       `json:"cv_arrivals,omitempty"`
@@ -10833,6 +11418,11 @@ type LifecycleStatusPolicy string
 
 // LifecycleStatusState defines model for LifecycleStatus.State.
 type LifecycleStatusState string
+
+// LinuxContainersUpdate defines model for LinuxContainersUpdate.
+type LinuxContainersUpdate struct {
+	On bool `json:"on"`
+}
 
 // ListenAddress defines model for ListenAddress.
 type ListenAddress struct {
@@ -10988,14 +11578,23 @@ type Machine struct {
 	Id       string  `json:"id"`
 
 	// IsController The controller's own machine (machines R5.1); it has no special path.
-	IsController bool       `json:"is_controller"`
-	JoinedAt     *time.Time `json:"joined_at,omitempty"`
-	LastSeenAt   time.Time  `json:"last_seen_at"`
+	IsController bool `json:"is_controller"`
+
+	// JoinState LOOK438 (D807). Where the machine's join is, for the first run's machines table and Turn on. It replaces the prototype's GET /api/v1/machine-joins. Named join_state because state is the machine's lifecycle (MachineState). A machine that joined before this field existed reads ready.
+	JoinState *MachineJoinState `json:"join_state,omitempty"`
+	JoinedAt  *time.Time        `json:"joined_at,omitempty"`
+
+	// Kvm LOOK438 (port T6, R3-6). The machine has KVM (/dev/kvm), so it takes jobs that need it (the Android emulator).
+	Kvm        *bool     `json:"kvm,omitempty"`
+	LastSeenAt time.Time `json:"last_seen_at"`
 
 	// Limits Port P8. Per-machine limits the setup page shows.
 	Limits *MachineLimits `json:"limits,omitempty"`
 	Load   *Load          `json:"load,omitempty"`
 	Name   string         `json:"name"`
+
+	// Needs LOOK438 (D807). What a needs_you machine waits for, each with its button. Empty otherwise.
+	Needs  *[]MachineNeed `json:"needs,omitempty"`
 	Online bool           `json:"online"`
 	Os     OS             `json:"os"`
 
@@ -11090,6 +11689,40 @@ type MachineChangeDecision struct {
 // MachineChangeDecisionDecision defines model for MachineChangeDecision.Decision.
 type MachineChangeDecisionDecision string
 
+// MachineCheck defines model for MachineCheck.
+type MachineCheck struct {
+	Id  string `json:"id"`
+	Job struct {
+		Repo     string `json:"repo"`
+		To       string `json:"to"`
+		Workflow string `json:"workflow"`
+	} `json:"job"`
+	MachineId *string           `json:"machine_id,omitempty"`
+	Problem   *string           `json:"problem,omitempty"`
+	Rows      []MachineCheckRow `json:"rows"`
+	State     MachineCheckState `json:"state"`
+}
+
+// MachineCheckState defines model for MachineCheck.State.
+type MachineCheckState string
+
+// MachineCheckCreate defines model for MachineCheckCreate.
+type MachineCheckCreate struct {
+	MachineId *string `json:"machine_id,omitempty"`
+	Name      string  `json:"name"`
+	Os        OS      `json:"os"`
+}
+
+// MachineCheckRow defines model for MachineCheckRow.
+type MachineCheckRow struct {
+	Detail *string               `json:"detail,omitempty"`
+	Name   string                `json:"name"`
+	Status MachineCheckRowStatus `json:"status"`
+}
+
+// MachineCheckRowStatus defines model for MachineCheckRow.Status.
+type MachineCheckRowStatus string
+
 // MachineFacts machines R5.10.
 type MachineFacts struct {
 	AgentVersion   *string    `json:"agent_version,omitempty"`
@@ -11149,6 +11782,9 @@ type MachineJobStats struct {
 // MachineJobStatsWindow defines model for MachineJobStats.Window.
 type MachineJobStatsWindow string
 
+// MachineJoinState LOOK438 (D807). Where a machine's join is: joining (the agent joins, Get ready installs or the check runs; nothing is asked of the person), needs_you (something waits for the person, see needs) or ready (the check passed: the machine runs jobs and Turn on may make its runners). It moves on with no page open.
+type MachineJoinState string
+
 // MachineLimits Port P8. Per-machine limits the setup page shows.
 type MachineLimits struct {
 	// CpuCapInUse The CPU cap, percent, while someone uses the computer.
@@ -11162,6 +11798,12 @@ type MachineLimits struct {
 
 	// WaitForHookSeconds How long crsp waits for the job-started hook before it treats the slot as free.
 	WaitForHookSeconds *int `json:"wait_for_hook_seconds,omitempty"`
+}
+
+// MachineLinuxContainers defines model for MachineLinuxContainers.
+type MachineLinuxContainers struct {
+	MachineId string `json:"machine_id"`
+	On        bool   `json:"on"`
 }
 
 // MachineList defines model for MachineList.
@@ -11178,6 +11820,33 @@ type MachineLoadAtStart struct {
 
 // MachineMode Automatic (default) takes jobs and pauses on battery and on a pause from the tray; Always ignores the battery; Paused takes no new job and finishes the running ones (machines R5.61).
 type MachineMode string
+
+// MachineNeed LOOK438 (D807). One thing a machine waits for, with the button that does it.
+type MachineNeed struct {
+	// Action LOOK438. The row's Next step button. check_again posts machine-checks/{check_id}/retry, or machine-setups/{setup_id}/retry for a Proxmox setting; restart_now posts machine-setups/{setup_id}/restart_now; try_again posts machine-setups/{setup_id}/retry; copy_link copies the join link's url.
+	Action MachineNeedAction `json:"action"`
+
+	// CheckId The check the action works on, when it is one.
+	CheckId *string `json:"check_id,omitempty"`
+
+	// JoinLinkId The join link of a copy_link action.
+	JoinLinkId *string `json:"join_link_id,omitempty"`
+
+	// Kind LOOK438 (D807, D801). What a needs_you machine waits for: check_again (a check failed), proxmox_setting (a Proxmox guest setting, named in text), restart_now (Get ready needs a restart), try_again (a setup step failed), open_link (the join link is made and waits to be opened on the machine).
+	Kind MachineNeedKind `json:"kind"`
+
+	// SetupId The Get ready the action works on, when it is one.
+	SetupId *string `json:"setup_id,omitempty"`
+
+	// Text What is happening, in plain words, for the What is happening column.
+	Text string `json:"text"`
+}
+
+// MachineNeedAction LOOK438. The row's Next step button. check_again posts machine-checks/{check_id}/retry, or machine-setups/{setup_id}/retry for a Proxmox setting; restart_now posts machine-setups/{setup_id}/restart_now; try_again posts machine-setups/{setup_id}/retry; copy_link copies the join link's url.
+type MachineNeedAction string
+
+// MachineNeedKind LOOK438 (D807, D801). What a needs_you machine waits for: check_again (a check failed), proxmox_setting (a Proxmox guest setting, named in text), restart_now (Get ready needs a restart), try_again (a setup step failed), open_link (the join link is made and waits to be opened on the machine).
+type MachineNeedKind string
 
 // MachinePolicy What the agent last reported about the power source and the CPU cap (machines R5.62 to R5.64).
 type MachinePolicy struct {
@@ -11228,6 +11897,12 @@ type MachineRecoveryReason string
 
 // MachineRecoveryState defines model for MachineRecovery.State.
 type MachineRecoveryState string
+
+// MachineRef defines model for MachineRef.
+type MachineRef struct {
+	Id   string `json:"id"`
+	Name string `json:"name"`
+}
 
 // MachineSettings machines R5.22, scheduling R5.1.
 type MachineSettings struct {
@@ -11348,6 +12023,80 @@ type MachineSettingsUpdateGateOnTimeout string
 // MachineSettingsUpdatePause A pause from the tray or the console. one_hour pauses for an hour from now, until_resumed holds until none is sent, none ends a pause (machines R5.61).
 type MachineSettingsUpdatePause string
 
+// MachineSetup defines model for MachineSetup.
+type MachineSetup struct {
+	Bytes *struct {
+		Done  int64 `json:"done"`
+		Total int64 `json:"total"`
+	} `json:"bytes,omitempty"`
+	ElapsedS    *int               `json:"elapsed_s,omitempty"`
+	Id          string             `json:"id"`
+	Items       []MachineSetupItem `json:"items"`
+	MachineId   *string            `json:"machine_id,omitempty"`
+	MachineName string             `json:"machine_name"`
+
+	// Output The last lines of the install output, oldest first.
+	Output *[]string         `json:"output,omitempty"`
+	Phase  MachineSetupPhase `json:"phase"`
+
+	// SignedIn Someone signed in on the machine; a restart would close their work.
+	SignedIn *string `json:"signed_in,omitempty"`
+}
+
+// MachineSetupPhase defines model for MachineSetup.Phase.
+type MachineSetupPhase string
+
+// MachineSetupAction restart_now is the prototype's restart (R4.6); retry is Check again or Try again.
+type MachineSetupAction string
+
+// MachineSetupCreate defines model for MachineSetupCreate.
+type MachineSetupCreate struct {
+	Containers    *bool                      `json:"containers,omitempty"`
+	InstallDocker *bool                      `json:"install_docker,omitempty"`
+	MachineId     *string                    `json:"machine_id,omitempty"`
+	Name          string                     `json:"name"`
+	Os            OS                         `json:"os"`
+	Proxmox       *MachineSetupCreateProxmox `json:"proxmox,omitempty"`
+}
+
+// MachineSetupCreateProxmox defines model for MachineSetupCreate.Proxmox.
+type MachineSetupCreateProxmox string
+
+// MachineSetupFailure defines model for MachineSetupFailure.
+type MachineSetupFailure struct {
+	Reason string `json:"reason"`
+
+	// Setting A setting to change outside crsp (Proxmox, D801); the button says Check again.
+	Setting *bool  `json:"setting,omitempty"`
+	Step    string `json:"step"`
+}
+
+// MachineSetupItem defines model for MachineSetupItem.
+type MachineSetupItem struct {
+	Failure *MachineSetupFailure `json:"failure,omitempty"`
+
+	// From What is installed and from where.
+	From *string `json:"from,omitempty"`
+	Id   string  `json:"id"`
+	Name string  `json:"name"`
+
+	// State needs_restart is the prototype's restart (the item waits for a restart).
+	State   MachineSetupItemState `json:"state"`
+	Steps   *[]MachineSetupStep   `json:"steps,omitempty"`
+	Version *string               `json:"version,omitempty"`
+}
+
+// MachineSetupItemState needs_restart is the prototype's restart (the item waits for a restart).
+type MachineSetupItemState string
+
+// MachineSetupStep defines model for MachineSetupStep.
+type MachineSetupStep struct {
+	Detail  *string        `json:"detail,omitempty"`
+	Name    string         `json:"name"`
+	Seconds *int           `json:"seconds,omitempty"`
+	State   SetupStepState `json:"state"`
+}
+
 // MachineState active and drained are set by the user; draining while a drain waits.
 type MachineState string
 
@@ -11433,6 +12182,64 @@ type MetricsSettingsSet struct {
 type MetricsToken struct {
 	// Key The bearer key, shown this once. The console cannot read it again.
 	Key string `json:"key"`
+}
+
+// NetworkProbe defines model for NetworkProbe.
+type NetworkProbe struct {
+	// Address One private IPv4 address.
+	Address string `json:"address"`
+}
+
+// NetworkScan defines model for NetworkScan.
+type NetworkScan struct {
+	Found []FoundMachine `json:"found"`
+	Id    string         `json:"id"`
+
+	// Network The range scanned, such as 192.168.1.0/24.
+	Network string `json:"network"`
+	Scanned int    `json:"scanned"`
+
+	// Skipped D704. Printers, phones and TVs, counted and folded.
+	Skipped int `json:"skipped"`
+
+	// Source D703. Who scans. machine names the pool machine that scans for a controller that cannot see the network; none when no one can.
+	Source NetworkScanSource `json:"source"`
+	State  NetworkScanState  `json:"state"`
+	Total  int               `json:"total"`
+}
+
+// NetworkScanState defines model for NetworkScan.State.
+type NetworkScanState string
+
+// NetworkScanSetting defines model for NetworkScanSetting.
+type NetworkScanSetting struct {
+	Enabled bool `json:"enabled"`
+
+	// FirewallBlocked The controller's firewall blocked the last scan.
+	FirewallBlocked *bool `json:"firewall_blocked,omitempty"`
+}
+
+// NetworkScanSettingUpdate defines model for NetworkScanSettingUpdate.
+type NetworkScanSettingUpdate struct {
+	Enabled bool `json:"enabled"`
+}
+
+// NetworkScanSource D703. Who scans. machine names the pool machine that scans for a controller that cannot see the network; none when no one can.
+type NetworkScanSource struct {
+	Kind NetworkScanSourceKind `json:"kind"`
+	Name *string               `json:"name,omitempty"`
+}
+
+// NetworkScanSourceKind defines model for NetworkScanSource.Kind.
+type NetworkScanSourceKind string
+
+// NetworkScanStart defines model for NetworkScanStart.
+type NetworkScanStart struct {
+	// Range A private range such as 192.168.2.0/24, at most 1,024 addresses. Absent scans the controller's own network.
+	Range *string `json:"range,omitempty"`
+
+	// Rescan Look again at the machines found before (a Mac whose Remote Login was turned on).
+	Rescan *bool `json:"rescan,omitempty"`
 }
 
 // Notice defines model for Notice.
@@ -11883,6 +12690,96 @@ type PoolRenameStepKind string
 // PoolRenameStepState defines model for PoolRenameStep.State.
 type PoolRenameStepState string
 
+// PoolReview defines model for PoolReview.
+type PoolReview struct {
+	Choices PoolReviewChoices `json:"choices"`
+
+	// Facts Plain facts the jobs need (Xcode, Android SDK, KVM, signing from secrets).
+	Facts    *[]string        `json:"facts,omitempty"`
+	FullName string           `json:"full_name"`
+	Items    []PoolReviewItem `json:"items"`
+
+	// KeptInGithub D799. The names of the GitHub secrets the workflows read; they stay in GitHub and no value ever reaches crsp. The prototype's secrets, renamed so no response field is named like a secret.
+	KeptInGithub *[]string `json:"kept_in_github,omitempty"`
+
+	// PullRequest D779. The pull request Turn on opens. Absent when no runs-on line changes.
+	PullRequest *struct {
+		Lines int `json:"lines"`
+	} `json:"pull_request,omitempty"`
+	RepositoryId int64 `json:"repository_id"`
+
+	// Spare LOOK438 (R3-8, D808). The spare line of Done. The ready machines with no job now, and what they do.
+	Spare *PoolReviewSpare `json:"spare,omitempty"`
+
+	// Visibility public, private or internal, as Repository.visibility. A plain string so the generated Go names of RepositoryVisibility stay.
+	Visibility string `json:"visibility"`
+}
+
+// PoolReviewChoices defines model for PoolReviewChoices.
+type PoolReviewChoices struct {
+	Hosted  *map[string]bool   `json:"hosted,omitempty"`
+	Machine *map[string]string `json:"machine,omitempty"`
+	Ticked  *map[string]bool   `json:"ticked,omitempty"`
+}
+
+// PoolReviewItem LOOK438. One line of the Review of Turn on; the fields each kind sets are named.
+type PoolReviewItem struct {
+	Id             string      `json:"id"`
+	InterimMachine *MachineRef `json:"interim_machine,omitempty"`
+	Jobs           int         `json:"jobs"`
+
+	// Kind linux (fresh containers), kept_ready (a persistent runner crsp sets up, D781), needs_kvm (no machine has KVM), no_machine, public_kept, too_large (no budget holds the size), hosted_label (a GitHub-hosted label), cant_tell.
+	Kind PoolReviewItemKind `json:"kind"`
+
+	// Kvm The jobs ask for KVM (the Android emulator); placed only on a machine that has it.
+	Kvm *bool `json:"kvm,omitempty"`
+
+	// Label hosted_label.
+	Label *string `json:"label,omitempty"`
+
+	// Largest too_large. The largest budget in the pool.
+	Largest *struct {
+		Cpus    float32 `json:"cpus"`
+		Gb      float32 `json:"gb"`
+		Machine string  `json:"machine"`
+	} `json:"largest,omitempty"`
+	Machine *MachineRef `json:"machine,omitempty"`
+
+	// NeedsKvm needs_kvm. No machine of the pool has KVM; machine names the one to turn it on for.
+	NeedsKvm *bool `json:"needs_kvm,omitempty"`
+
+	// New kept_ready. crsp sets the runner up at Turn on.
+	New *bool `json:"new,omitempty"`
+	Os  *OS   `json:"os,omitempty"`
+
+	// Ready D807. False when the line's machine is not ready yet: its jobs start (or its runner is made) when it is. Absent or true: ready.
+	Ready *bool `json:"ready,omitempty"`
+
+	// Size too_large. The size no budget holds.
+	Size *string `json:"size,omitempty"`
+
+	// Sizes linux. The jobs by size.
+	Sizes *[]struct {
+		Jobs int    `json:"jobs"`
+		Size string `json:"size"`
+	} `json:"sizes,omitempty"`
+
+	// UpTo linux. Jobs at once.
+	UpTo *int `json:"up_to,omitempty"`
+
+	// What cant_tell.
+	What *string `json:"what,omitempty"`
+}
+
+// PoolReviewItemKind linux (fresh containers), kept_ready (a persistent runner crsp sets up, D781), needs_kvm (no machine has KVM), no_machine, public_kept, too_large (no budget holds the size), hosted_label (a GitHub-hosted label), cant_tell.
+type PoolReviewItemKind string
+
+// PoolReviewSpare LOOK438 (R3-8, D808). The spare line of Done. The ready machines with no job now, and what they do.
+type PoolReviewSpare struct {
+	Machines []MachineRef `json:"machines"`
+	Text     *string      `json:"text,omitempty"`
+}
+
 // PoolSettings defines model for PoolSettings.
 type PoolSettings struct {
 	BudgetCpuPct    int `json:"budget_cpu_pct"`
@@ -12037,6 +12934,9 @@ type PreferencesUpdate struct {
 
 // PreferencesUpdateCrt defines model for PreferencesUpdate.Crt.
 type PreferencesUpdateCrt string
+
+// ProxmoxKind D801. A Proxmox host (port 8006), container or VM (MAC prefix BC:24:11 or systemd-detect-virt).
+type ProxmoxKind string
 
 // PublicRepositories defines model for PublicRepositories.
 type PublicRepositories struct {
@@ -12887,6 +13787,11 @@ type RepositoryActivityList struct {
 	Total       int  `json:"total"`
 	Truncated   bool `json:"truncated"`
 	WindowHours int  `json:"window_hours"`
+}
+
+// RepositoryIdsRequest defines model for RepositoryIdsRequest.
+type RepositoryIdsRequest struct {
+	RepositoryIds []int64 `json:"repository_ids"`
 }
 
 // RepositoryImageProfile defines model for RepositoryImageProfile.
@@ -14261,6 +15166,19 @@ type Settings struct {
 // SettingsInsightsUpdatePeriod ci-run-insights R5.44 (owner decisions D18, D19). How often insights are re-analysed. every_run (the default) analyses after each CI run; every_nth_run after every Nth run; hourly once an hour. The cost warning recommends a slower one.
 type SettingsInsightsUpdatePeriod string
 
+// SetupConsents defines model for SetupConsents.
+type SetupConsents struct {
+	ScanNetwork  bool `json:"scan_network"`
+	ThisPcJoined bool `json:"this_pc_joined"`
+	UseThisPc    bool `json:"use_this_pc"`
+}
+
+// SetupConsentsUpdate defines model for SetupConsentsUpdate.
+type SetupConsentsUpdate struct {
+	ScanNetwork *bool `json:"scan_network,omitempty"`
+	UseThisPc   *bool `json:"use_this_pc,omitempty"`
+}
+
 // SetupState Once setup is done, a signed-out caller gets `has_app`, `has_owner` and `setup_link_redeemed` only; `app` and `steps` come with a session.
 type SetupState struct {
 	App      *GitHubApp `json:"app,omitempty"`
@@ -14287,6 +15205,9 @@ type SetupStateStepsFirstMachine string
 
 // SetupStateStepsFirstRepository defines model for SetupState.Steps.FirstRepository.
 type SetupStateStepsFirstRepository string
+
+// SetupStepState defines model for SetupStepState.
+type SetupStepState string
 
 // Severity defines model for Severity.
 type Severity string
@@ -14560,6 +15481,41 @@ type StuckRunList struct {
 	Runs       []StuckRun `json:"runs"`
 }
 
+// SwitchPr LOOK438 (D779, D805). The pull request Turn on opened for one repository.
+type SwitchPr struct {
+	HtmlUrl *string `json:"html_url,omitempty"`
+
+	// NeedsReview D805. crsp tried to merge it and branch protection asks for a review first.
+	NeedsReview  *bool         `json:"needs_review,omitempty"`
+	Number       *int          `json:"number,omitempty"`
+	RepositoryId int64         `json:"repository_id"`
+	State        SwitchPrState `json:"state"`
+}
+
+// SwitchPrMerge defines model for SwitchPrMerge.
+type SwitchPrMerge struct {
+	RepositoryIds []int64 `json:"repository_ids"`
+}
+
+// SwitchPrMergeResult LOOK438 (D805). One pull request after Merge them for me.
+type SwitchPrMergeResult struct {
+	HtmlUrl *string `json:"html_url,omitempty"`
+
+	// NeedsReview Branch protection asks for a review; the person merges it on GitHub (html_url).
+	NeedsReview  *bool         `json:"needs_review,omitempty"`
+	Number       *int          `json:"number,omitempty"`
+	RepositoryId int64         `json:"repository_id"`
+	State        SwitchPrState `json:"state"`
+}
+
+// SwitchPrMergeResultList defines model for SwitchPrMergeResultList.
+type SwitchPrMergeResultList struct {
+	Items []SwitchPrMergeResult `json:"items"`
+}
+
+// SwitchPrState defines model for SwitchPrState.
+type SwitchPrState string
+
 // TestInsight defines model for TestInsight.
 type TestInsight struct {
 	// Assertions -1 when the format does not report them.
@@ -14600,6 +15556,34 @@ type TestInsightList struct {
 	ReportsFound bool `json:"reports_found"`
 	Total        int  `json:"total"`
 }
+
+// TestJob LOOK438 (D800). One test job of Run a test job now. It is stored as a run.
+type TestJob struct {
+	// Id The job id.
+	Id int64 `json:"id"`
+
+	// Machine The machine's name.
+	Machine   string  `json:"machine"`
+	MachineId *string `json:"machine_id,omitempty"`
+	Name      *string `json:"name,omitempty"`
+
+	// Repo owner/name.
+	Repo         string `json:"repo"`
+	RepositoryId int64  `json:"repository_id"`
+
+	// RunId The run the job is stored as, once GitHub has made it.
+	RunId   *int64       `json:"run_id,omitempty"`
+	Seconds *int         `json:"seconds,omitempty"`
+	State   TestJobState `json:"state"`
+}
+
+// TestJobList defines model for TestJobList.
+type TestJobList struct {
+	Items []TestJob `json:"items"`
+}
+
+// TestJobState defines model for TestJobState.
+type TestJobState string
 
 // Theme defines model for Theme.
 type Theme string
@@ -15360,6 +16344,9 @@ type ChangeId = string
 // ChannelId defines model for ChannelId.
 type ChannelId = string
 
+// CheckId defines model for CheckId.
+type CheckId = string
+
 // Confirm defines model for Confirm.
 type Confirm = bool
 
@@ -15383,6 +16370,9 @@ type DependencyStoreId = string
 
 // FindingId defines model for FindingId.
 type FindingId = int64
+
+// FoundId defines model for FoundId.
+type FoundId = string
 
 // From defines model for From.
 type From = time.Time
@@ -15417,6 +16407,9 @@ type JobsLimit = int
 // JoinCodeId defines model for JoinCodeId.
 type JoinCodeId = string
 
+// JoinLinkId defines model for JoinLinkId.
+type JoinLinkId = string
+
 // Limit defines model for Limit.
 type Limit = int
 
@@ -15447,8 +16440,14 @@ type RunId = string
 // RunnerId defines model for RunnerId.
 type RunnerId = string
 
+// ScanId defines model for ScanId.
+type ScanId = string
+
 // SetName defines model for SetName.
 type SetName = string
+
+// SetupId defines model for SetupId.
+type SetupId = string
 
 // StatsWindow defines model for StatsWindow.
 type StatsWindow string
@@ -15907,6 +16906,13 @@ type GetJobLogParams struct {
 	From *int `form:"from,omitempty" json:"from,omitempty"`
 }
 
+// GetJoinPlanParams defines parameters for GetJoinPlan.
+type GetJoinPlanParams struct {
+	// Os The machine's system; absent reads linux. Optional so a missing value never answers before the role check.
+	Os   *OS     `form:"os,omitempty" json:"os,omitempty"`
+	Arch *string `form:"arch,omitempty" json:"arch,omitempty"`
+}
+
 // SearchLogsParams defines parameters for SearchLogs.
 type SearchLogsParams struct {
 	// Q Words that must all appear in the message.
@@ -16200,6 +17206,12 @@ type RestoreLocalSetupBackupParams struct {
 	Confirm *Confirm `form:"confirm,omitempty" json:"confirm,omitempty"`
 }
 
+// ListTestJobsParams defines parameters for ListTestJobs.
+type ListTestJobsParams struct {
+	// RepositoryIds Only the test jobs of these repositories. Absent lists them all.
+	RepositoryIds *[]int64 `form:"repository_ids,omitempty" json:"repository_ids,omitempty"`
+}
+
 // GetTimelineParams defines parameters for GetTimeline.
 type GetTimelineParams struct {
 	// MachineId Only the slots and jobs of this machine.
@@ -16327,8 +17339,17 @@ type JoinMachineOverSshJSONRequestBody = SshJoinRequest
 // CreateJoinFileJSONRequestBody defines body for CreateJoinFile for application/json ContentType.
 type CreateJoinFileJSONRequestBody = CreateJoinFileRequest
 
+// CreateJoinLinkJSONRequestBody defines body for CreateJoinLink for application/json ContentType.
+type CreateJoinLinkJSONRequestBody = JoinLinkCreate
+
 // PutListenerGateJSONRequestBody defines body for PutListenerGate for application/json ContentType.
 type PutListenerGateJSONRequestBody = ListenerGateInput
+
+// CreateMachineCheckJSONRequestBody defines body for CreateMachineCheck for application/json ContentType.
+type CreateMachineCheckJSONRequestBody = MachineCheckCreate
+
+// CreateMachineSetupJSONRequestBody defines body for CreateMachineSetup for application/json ContentType.
+type CreateMachineSetupJSONRequestBody = MachineSetupCreate
 
 // UpdateMachineJSONRequestBody defines body for UpdateMachine for application/json ContentType.
 type UpdateMachineJSONRequestBody = MachineSettingsUpdate
@@ -16348,6 +17369,9 @@ type StartMachineDependencyJobJSONRequestBody = DependencyJobRequest
 // DrainMachineJSONRequestBody defines body for DrainMachine for application/json ContentType.
 type DrainMachineJSONRequestBody = DrainRequest
 
+// SetMachineLinuxContainersJSONRequestBody defines body for SetMachineLinuxContainers for application/json ContentType.
+type SetMachineLinuxContainersJSONRequestBody = LinuxContainersUpdate
+
 // CheckMachinePoolSizeJSONRequestBody defines body for CheckMachinePoolSize for application/json ContentType.
 type CheckMachinePoolSizeJSONRequestBody = PoolSizeCheckRequest
 
@@ -16359,6 +17383,15 @@ type FreeStaleSlotsJSONRequestBody = FreeSlotsRequest
 
 // UpdatePreferencesJSONRequestBody defines body for UpdatePreferences for application/json ContentType.
 type UpdatePreferencesJSONRequestBody = PreferencesUpdate
+
+// StartNetworkScanJSONRequestBody defines body for StartNetworkScan for application/json ContentType.
+type StartNetworkScanJSONRequestBody = NetworkScanStart
+
+// IgnoreFoundMachineJSONRequestBody defines body for IgnoreFoundMachine for application/json ContentType.
+type IgnoreFoundMachineJSONRequestBody = FoundMachine
+
+// ProbeNetworkAddressJSONRequestBody defines body for ProbeNetworkAddress for application/json ContentType.
+type ProbeNetworkAddressJSONRequestBody = NetworkProbe
 
 // CreateNotificationChannelJSONRequestBody defines body for CreateNotificationChannel for application/json ContentType.
 type CreateNotificationChannelJSONRequestBody = NotificationChannelInput
@@ -16411,6 +17444,9 @@ type AddRepositoryNeedLayerJSONRequestBody AddRepositoryNeedLayerJSONBody
 // UpdateRepositoryPolicyJSONRequestBody defines body for UpdateRepositoryPolicy for application/json ContentType.
 type UpdateRepositoryPolicyJSONRequestBody = RepositoryPolicyUpdate
 
+// PutRepositoryPoolReviewChoicesJSONRequestBody defines body for PutRepositoryPoolReviewChoices for application/json ContentType.
+type PutRepositoryPoolReviewChoicesJSONRequestBody = PoolReviewChoices
+
 // SetRepositoryRunsOnChangeJSONRequestBody defines body for SetRepositoryRunsOnChange for application/json ContentType.
 type SetRepositoryRunsOnChangeJSONRequestBody = RepositoryRunsOnChangeUpdate
 
@@ -16453,11 +17489,17 @@ type UpdateSavingsRatesJSONRequestBody = SavingsRates
 // UpdateSettingsJSONRequestBody defines body for UpdateSettings for application/json ContentType.
 type UpdateSettingsJSONRequestBody = Settings
 
+// PutKeptRunnerSettingsJSONRequestBody defines body for PutKeptRunnerSettings for application/json ContentType.
+type PutKeptRunnerSettingsJSONRequestBody = KeptRunnerSettingsUpdate
+
 // PutListenAddressJSONRequestBody defines body for PutListenAddress for application/json ContentType.
 type PutListenAddressJSONRequestBody = ListenAddressChoice
 
 // PutMetricsSettingsJSONRequestBody defines body for PutMetricsSettings for application/json ContentType.
 type PutMetricsSettingsJSONRequestBody = MetricsSettingsSet
+
+// PutNetworkScanSettingJSONRequestBody defines body for PutNetworkScanSetting for application/json ContentType.
+type PutNetworkScanSettingJSONRequestBody = NetworkScanSettingUpdate
 
 // UpdatePoolSettingsJSONRequestBody defines body for UpdatePoolSettings for application/json ContentType.
 type UpdatePoolSettingsJSONRequestBody = PoolSettings
@@ -16474,6 +17516,9 @@ type PutSignInSettingsJSONRequestBody = SignInLifetime
 // CheckSignInAddressJSONRequestBody defines body for CheckSignInAddress for application/json ContentType.
 type CheckSignInAddressJSONRequestBody = ListenAddressChoice
 
+// PutSetupConsentsJSONRequestBody defines body for PutSetupConsents for application/json ContentType.
+type PutSetupConsentsJSONRequestBody = SetupConsentsUpdate
+
 // StartAppManifestJSONRequestBody defines body for StartAppManifest for application/json ContentType.
 type StartAppManifestJSONRequestBody = StartAppManifestRequest
 
@@ -16485,6 +17530,12 @@ type CheckAppNameJSONRequestBody = AppNameCheckRequest
 
 // RedeemSetupLinkJSONRequestBody defines body for RedeemSetupLink for application/json ContentType.
 type RedeemSetupLinkJSONRequestBody = RedeemSetupLinkRequest
+
+// MergeSwitchPrsJSONRequestBody defines body for MergeSwitchPrs for application/json ContentType.
+type MergeSwitchPrsJSONRequestBody = SwitchPrMerge
+
+// StartTestJobsJSONRequestBody defines body for StartTestJobs for application/json ContentType.
+type StartTestJobsJSONRequestBody = RepositoryIdsRequest
 
 // PutTimerSettingsJSONRequestBody defines body for PutTimerSettings for application/json ContentType.
 type PutTimerSettingsJSONRequestBody = TimerSettingsInput
@@ -17699,6 +18750,45 @@ type ClientInterface interface {
 	// Corresponds with POST /api/v1/join-files (the `CreateJoinFile` operationId).
 	CreateJoinFile(ctx context.Context, body CreateJoinFileJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// CreateJoinLinkWithBody Make a short link that joins a machine with no sign-in
+	//
+	// LOOK438 (port T5; D708, D807). A short code on the console's HTTPS address. The join goes on in the background after it is opened: the machine shows join_state on the machines API with no page open.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/join-links (the `CreateJoinLink` operationId).
+	CreateJoinLinkWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateJoinLink Make a short link that joins a machine with no sign-in
+	//
+	// LOOK438 (port T5; D708, D807). A short code on the console's HTTPS address. The join goes on in the background after it is opened: the machine shows join_state on the machines API with no page open.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/join-links (the `CreateJoinLink` operationId).
+	CreateJoinLink(ctx context.Context, body CreateJoinLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetJoinLink One join link and how far its machine is
+	//
+	// LOOK438 (port T5).
+	//
+	// Corresponds with GET /api/v1/join-links/{joinLinkId} (the `GetJoinLink` operationId).
+	GetJoinLink(ctx context.Context, joinLinkId JoinLinkId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetJoinPage What the no-sign-in join page shows
+	//
+	// LOOK438 (port T5; D708). Public: the person opens the link on the machine to add, with no crsp session. It names the machine and the controller (with its fingerprint) and lists the installers. 404 for an unknown code; expired is true past the link's time.
+	//
+	// Corresponds with GET /api/v1/join-pages/{code} (the `GetJoinPage` operationId).
+	GetJoinPage(ctx context.Context, code string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetJoinPlan What a join installs and does on a machine
+	//
+	// LOOK438 (port T5; D780). The installer, what crsp does with admin rights (one line each), the runner types and the controller the agent will trust.
+	//
+	// Corresponds with GET /api/v1/join-plan (the `GetJoinPlan` operationId).
+	GetJoinPlan(ctx context.Context, params *GetJoinPlanParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetListenerGate The listener gate of persistent runners on the machine itself
 	//
 	// runners R5.134 to R5.140. `enforce` is false by default (observe mode): crsp writes would_start and would_stop rows in the audit log and leaves every listener as it is. Each runner shows `gated: offline by design` while no job needs it, the day of its weekly wake-up, and why jobs wait.
@@ -17730,6 +18820,70 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /api/v1/logs (the `SearchLogs` operationId).
 	SearchLogs(ctx context.Context, params *SearchLogsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateMachineCheckWithBody Start the check of a joined machine
+	//
+	// LOOK438 (port T5; D707). A self-test, then one real GitHub job on the machine. When it passes the machine's join_state is ready.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/machine-checks (the `CreateMachineCheck` operationId).
+	CreateMachineCheckWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateMachineCheck Start the check of a joined machine
+	//
+	// LOOK438 (port T5; D707). A self-test, then one real GitHub job on the machine. When it passes the machine's join_state is ready.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/machine-checks (the `CreateMachineCheck` operationId).
+	CreateMachineCheck(ctx context.Context, body CreateMachineCheckJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetMachineCheck One machine check
+	//
+	// LOOK438 (port T5).
+	//
+	// Corresponds with GET /api/v1/machine-checks/{checkId} (the `GetMachineCheck` operationId).
+	GetMachineCheck(ctx context.Context, checkId CheckId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RetryMachineCheck Run a failed check again
+	//
+	// LOOK438 (port T5). The Check again of the machines table.
+	//
+	// Corresponds with POST /api/v1/machine-checks/{checkId}/retry (the `RetryMachineCheck` operationId).
+	RetryMachineCheck(ctx context.Context, checkId CheckId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateMachineSetupWithBody Start Get ready for a joined machine
+	//
+	// LOOK438 (port T5; D706, D769, D801). Installs what the machine needs (Docker; on Windows WSL 2 and Docker) and checks the Proxmox setting a guest needs. A failed Proxmox item has failure.setting true: the button says Check again.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/machine-setups (the `CreateMachineSetup` operationId).
+	CreateMachineSetupWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateMachineSetup Start Get ready for a joined machine
+	//
+	// LOOK438 (port T5; D706, D769, D801). Installs what the machine needs (Docker; on Windows WSL 2 and Docker) and checks the Proxmox setting a guest needs. A failed Proxmox item has failure.setting true: the button says Check again.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/machine-setups (the `CreateMachineSetup` operationId).
+	CreateMachineSetup(ctx context.Context, body CreateMachineSetupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetMachineSetup One Get ready, with its items and output
+	//
+	// LOOK438 (port T5).
+	//
+	// Corresponds with GET /api/v1/machine-setups/{setupId} (the `GetMachineSetup` operationId).
+	GetMachineSetup(ctx context.Context, setupId SetupId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ActOnMachineSetup Install, restart, later, skip or retry a Get ready
+	//
+	// LOOK438 (port T5; D706). restart_now is the Restart now of the machines table: it restarts the machine (D706) and Get ready goes on by itself after it. retry is Check again or Try again.
+	//
+	// Corresponds with POST /api/v1/machine-setups/{setupId}/{setupAction} (the `ActOnMachineSetup` operationId).
+	ActOnMachineSetup(ctx context.Context, setupId SetupId, setupAction MachineSetupAction, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListMachines Every machine with state, backends, load and slots
 	//
@@ -17926,6 +19080,24 @@ type ClientInterface interface {
 	// Corresponds with GET /api/v1/machines/{machineId}/job-stats (the `GetMachineJobStats` operationId).
 	GetMachineJobStats(ctx context.Context, machineId MachineId, params *GetMachineJobStatsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// SetMachineLinuxContainersWithBody Whether Linux jobs run in fresh containers on this machine
+	//
+	// LOOK438 (port T7; D87, D91).
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /api/v1/machines/{machineId}/linux-containers (the `SetMachineLinuxContainers` operationId).
+	SetMachineLinuxContainersWithBody(ctx context.Context, machineId MachineId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetMachineLinuxContainers Whether Linux jobs run in fresh containers on this machine
+	//
+	// LOOK438 (port T7; D87, D91).
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /api/v1/machines/{machineId}/linux-containers (the `SetMachineLinuxContainers` operationId).
+	SetMachineLinuxContainers(ctx context.Context, machineId MachineId, body SetMachineLinuxContainersJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetMachineLoad Load history at 15-second steps, up to 24 hours
 	//
 	// machines R6.8.
@@ -18070,6 +19242,88 @@ type ClientInterface interface {
 	//
 	// Corresponds with PUT /api/v1/me/preferences (the `UpdatePreferences` operationId).
 	UpdatePreferences(ctx context.Context, body UpdatePreferencesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// StartNetworkScanWithBody Start a scan of the local network
+	//
+	// LOOK438 (port T6; D701 to D704, D801). Scans the controller's network, or a typed private range of at most 1,024 addresses (422 bad_range with the words otherwise). When the controller cannot see the network a pool machine on it runs the scan (source). 403 when scanning is not allowed; 409 firewall when the firewall blocked it. rescan looks again at machines found before (a Mac whose Remote Login was turned on).
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/network-scan (the `StartNetworkScan` operationId).
+	StartNetworkScanWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// StartNetworkScan Start a scan of the local network
+	//
+	// LOOK438 (port T6; D701 to D704, D801). Scans the controller's network, or a typed private range of at most 1,024 addresses (422 bad_range with the words otherwise). When the controller cannot see the network a pool machine on it runs the scan (source). 403 when scanning is not allowed; 409 firewall when the firewall blocked it. rescan looks again at machines found before (a Mac whose Remote Login was turned on).
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/network-scan (the `StartNetworkScan` operationId).
+	StartNetworkScan(ctx context.Context, body StartNetworkScanJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListIgnoredFoundMachines The found machines the person chose to ignore
+	//
+	// LOOK438 (port T6; D709). Ignored machines are left out of every later scan.
+	//
+	// Corresponds with GET /api/v1/network-scan/ignored (the `ListIgnoredFoundMachines` operationId).
+	ListIgnoredFoundMachines(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// IgnoreFoundMachineWithBody Ignore a found machine
+	//
+	// LOOK438 (port T6; D709).
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/network-scan/ignored (the `IgnoreFoundMachine` operationId).
+	IgnoreFoundMachineWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// IgnoreFoundMachine Ignore a found machine
+	//
+	// LOOK438 (port T6; D709).
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/network-scan/ignored (the `IgnoreFoundMachine` operationId).
+	IgnoreFoundMachine(ctx context.Context, body IgnoreFoundMachineJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UnignoreFoundMachine Stop ignoring a found machine
+	//
+	// LOOK438 (port T6; D709).
+	//
+	// Corresponds with DELETE /api/v1/network-scan/ignored/{foundId} (the `UnignoreFoundMachine` operationId).
+	UnignoreFoundMachine(ctx context.Context, foundId FoundId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ProbeNetworkAddressWithBody Look at one private address
+	//
+	// LOOK438 (port T6). 422 bad_address for an address that is not a private IPv4 address; 404 no_answer when nothing answers there.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/network-scan/probe (the `ProbeNetworkAddress` operationId).
+	ProbeNetworkAddressWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ProbeNetworkAddress Look at one private address
+	//
+	// LOOK438 (port T6). 422 bad_address for an address that is not a private IPv4 address; 404 no_answer when nothing answers there.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/network-scan/probe (the `ProbeNetworkAddress` operationId).
+	ProbeNetworkAddress(ctx context.Context, body ProbeNetworkAddressJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// StopNetworkScan Stop a network scan
+	//
+	// LOOK438 (port T6). The scan keeps what it found and reads state stopped.
+	//
+	// Corresponds with DELETE /api/v1/network-scan/{scanId} (the `StopNetworkScan` operationId).
+	StopNetworkScan(ctx context.Context, scanId ScanId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetNetworkScan One network scan, grown so far
+	//
+	// LOOK438 (port T6). The page reads it about once a second while state is scanning.
+	//
+	// Corresponds with GET /api/v1/network-scan/{scanId} (the `GetNetworkScan` operationId).
+	GetNetworkScan(ctx context.Context, scanId ScanId, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListNotices The notices of the last 30 days
 	//
@@ -18639,6 +19893,31 @@ type ClientInterface interface {
 	// Corresponds with PATCH /api/v1/repositories/{repositoryId}/policy (the `UpdateRepositoryPolicy` operationId).
 	UpdateRepositoryPolicy(ctx context.Context, repositoryId RepositoryId, body UpdateRepositoryPolicyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetRepositoryPoolReview The Review lines of Turn on for one repository
+	//
+	// LOOK438 (port T7; D90, D781, D807, D808). Where each group of the repository's jobs runs. Placement comes from the live machines and their capacity; a line whose machine is not ready yet has ready false and, under D808, interim_machine: the ready machine that runs the jobs until then. KVM jobs go only to a KVM machine, else one needs_kvm line. spare names the ready machines with no job.
+	//
+	// Corresponds with GET /api/v1/repositories/{repositoryId}/pool-review (the `GetRepositoryPoolReview` operationId).
+	GetRepositoryPoolReview(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PutRepositoryPoolReviewChoicesWithBody Keep the Review's ticks and picked machines
+	//
+	// LOOK438 (port T7; D90). Merged into the choices kept so far.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /api/v1/repositories/{repositoryId}/pool-review/choices (the `PutRepositoryPoolReviewChoices` operationId).
+	PutRepositoryPoolReviewChoicesWithBody(ctx context.Context, repositoryId RepositoryId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PutRepositoryPoolReviewChoices Keep the Review's ticks and picked machines
+	//
+	// LOOK438 (port T7; D90). Merged into the choices kept so far.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /api/v1/repositories/{repositoryId}/pool-review/choices (the `PutRepositoryPoolReviewChoices` operationId).
+	PutRepositoryPoolReviewChoices(ctx context.Context, repositoryId RepositoryId, body PutRepositoryPoolReviewChoicesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetRepositoryRunsOn Workflow `runs-on` findings for a repository
 	//
 	// github-integration R5.30.
@@ -18688,6 +19967,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/v1/repositories/{repositoryId}/stuck-runs/rerun (the `RerunStuckRuns` operationId).
 	RerunStuckRuns(ctx context.Context, repositoryId RepositoryId, body RerunStuckRunsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetRepositorySwitchPr The state of the pull request Turn on opened
+	//
+	// LOOK438 (port T8; D779). none, open or merged (from the pull_request webhook).
+	//
+	// Corresponds with GET /api/v1/repositories/{repositoryId}/switch-pr (the `GetRepositorySwitchPr` operationId).
+	GetRepositorySwitchPr(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetRepositoryTrial A repository's trial mode and its report
 	//
@@ -19188,6 +20474,31 @@ type ClientInterface interface {
 	// Corresponds with PATCH /api/v1/settings (the `UpdateSettings` operationId).
 	UpdateSettings(ctx context.Context, body UpdateSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetKeptRunnerSettings When persistent runners are recycled
+	//
+	// LOOK438 (port T7; D95, D782).
+	//
+	// Corresponds with GET /api/v1/settings/kept-runners (the `GetKeptRunnerSettings` operationId).
+	GetKeptRunnerSettings(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PutKeptRunnerSettingsWithBody Change when persistent runners are recycled
+	//
+	// LOOK438 (port T7; D95). Fields left out keep their value.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /api/v1/settings/kept-runners (the `PutKeptRunnerSettings` operationId).
+	PutKeptRunnerSettingsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PutKeptRunnerSettings Change when persistent runners are recycled
+	//
+	// LOOK438 (port T7; D95). Fields left out keep their value.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /api/v1/settings/kept-runners (the `PutKeptRunnerSettings` operationId).
+	PutKeptRunnerSettings(ctx context.Context, body PutKeptRunnerSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetListenAddress The controller address, and the addresses of this PC to choose from
 	//
 	// operations R5.90. `running` is the address the controller listens on now; `stored` is the choice kept in the settings. CRSP_LISTEN_ADDR, when set, wins (`from_env`), and the console shows it read-only. `candidates` are found on this PC: its network address, the host address of Docker and WSL, and a typed address.
@@ -19244,6 +20555,31 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/v1/settings/metrics/token (the `MakeMetricsToken` operationId).
 	MakeMetricsToken(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetNetworkScanSetting Whether crsp may scan the local network for computers
+	//
+	// LOOK438 (port T6; D701 to D704, D802). The scan permission, asked once and kept. firewall_blocked is true when the last scan was blocked by the controller's firewall.
+	//
+	// Corresponds with GET /api/v1/settings/network-scan (the `GetNetworkScanSetting` operationId).
+	GetNetworkScanSetting(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PutNetworkScanSettingWithBody Allow or forbid the network scan
+	//
+	// LOOK438 (port T6; D802). The first run's second consent sets it too.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /api/v1/settings/network-scan (the `PutNetworkScanSetting` operationId).
+	PutNetworkScanSettingWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PutNetworkScanSetting Allow or forbid the network scan
+	//
+	// LOOK438 (port T6; D802). The first run's second consent sets it too.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /api/v1/settings/network-scan (the `PutNetworkScanSetting` operationId).
+	PutNetworkScanSetting(ctx context.Context, body PutNetworkScanSettingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetPoolSettings Defaults for new machines
 	//
@@ -19362,6 +20698,31 @@ type ClientInterface interface {
 	// Corresponds with GET /api/v1/setup (the `GetSetupState` operationId).
 	GetSetupState(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetSetupConsents The two first-run consents
+	//
+	// LOOK438 (port T5; D802). Use this PC and Look for other computers, both on by default; this_pc_joined says the controller's own PC is in the pool.
+	//
+	// Corresponds with GET /api/v1/setup/consents (the `GetSetupConsents` operationId).
+	GetSetupConsents(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PutSetupConsentsWithBody Change a first-run consent
+	//
+	// LOOK438 (port T5; D802). use_this_pc true joins this PC once GitHub is connected; scan_network sets the network scan permission.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /api/v1/setup/consents (the `PutSetupConsents` operationId).
+	PutSetupConsentsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PutSetupConsents Change a first-run consent
+	//
+	// LOOK438 (port T5; D802). use_this_pc true joins this PC once GitHub is connected; scan_network sets the network scan permission.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /api/v1/setup/consents (the `PutSetupConsents` operationId).
+	PutSetupConsents(ctx context.Context, body PutSetupConsentsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// StartAppManifestWithBody Start GitHub's App manifest flow
 	//
 	// github-integration R5.2 and R5.4. Needs the setup cookie. Returns the manifest and the GitHub URL the browser posts it to.
@@ -19437,6 +20798,13 @@ type ClientInterface interface {
 	// Corresponds with POST /api/v1/setup/local/backups/{backupId}/restore (the `RestoreLocalSetupBackup` operationId).
 	RestoreLocalSetupBackup(ctx context.Context, backupId BackupId, params *RestoreLocalSetupBackupParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// FinishSetupMachines Close the first run's Add machines step
+	//
+	// LOOK438 (port T5; D804, D807). The person has added every computer. Turn on does not wait for it (D807): it opens once one machine is ready.
+	//
+	// Corresponds with POST /api/v1/setup/machines-done (the `FinishSetupMachines` operationId).
+	FinishSetupMachines(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// RedeemSetupLinkWithBody Trade a one-time setup code for a setup cookie
 	//
 	// github-integration R5.1, web-console R5.14. The code works once and expires. The answer sets an HttpOnly setup cookie.
@@ -19461,6 +20829,49 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /api/v1/size-labels (the `ListSizeLabels` operationId).
 	ListSizeLabels(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// MergeSwitchPrsWithBody Merge the pull requests Turn on opened
+	//
+	// LOOK438 (port T8; D779, D805). crsp merges each open pull request it opened (PUT /repos/{owner}/{repo}/pulls/{n}/merge). One whose branch protection asks for a review stays open with needs_review true and its html_url: the person merges it on GitHub.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/switch-prs/merge (the `MergeSwitchPrs` operationId).
+	MergeSwitchPrsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// MergeSwitchPrs Merge the pull requests Turn on opened
+	//
+	// LOOK438 (port T8; D779, D805). crsp merges each open pull request it opened (PUT /repos/{owner}/{repo}/pulls/{n}/merge). One whose branch protection asks for a review stays open with needs_review true and its html_url: the person merges it on GitHub.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/switch-prs/merge (the `MergeSwitchPrs` operationId).
+	MergeSwitchPrs(ctx context.Context, body MergeSwitchPrsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListTestJobs The test jobs and their state now
+	//
+	// LOOK438 (port T8; D800). Read again until every job has passed or failed.
+	//
+	// Corresponds with GET /api/v1/test-jobs (the `ListTestJobs` operationId).
+	ListTestJobs(ctx context.Context, params *ListTestJobsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// StartTestJobsWithBody Run one small test job per repository
+	//
+	// LOOK438 (port T8; D800). workflow_dispatch of crsp's own test workflow on the machine the plan picked, or the first ready machine. Each job is stored as a run (run_id), so the overview counts it.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/test-jobs (the `StartTestJobs` operationId).
+	StartTestJobsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// StartTestJobs Run one small test job per repository
+	//
+	// LOOK438 (port T8; D800). workflow_dispatch of crsp's own test workflow on the machine the plan picked, or the first ready machine. Each job is stored as a run (run_id), so the overview counts it.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/test-jobs (the `StartTestJobs` operationId).
+	StartTestJobs(ctx context.Context, body StartTestJobsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetThisPc Whether the controller's own PC is in the pool
 	//
@@ -22314,6 +23725,95 @@ func (c *Client) CreateJoinFile(ctx context.Context, body CreateJoinFileJSONRequ
 	return c.Client.Do(req)
 }
 
+// CreateJoinLinkWithBody Make a short link that joins a machine with no sign-in
+//
+// LOOK438 (port T5; D708, D807). A short code on the console's HTTPS address. The join goes on in the background after it is opened: the machine shows join_state on the machines API with no page open.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/join-links (the `CreateJoinLink` operationId).
+func (c *Client) CreateJoinLinkWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateJoinLinkRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateJoinLink Make a short link that joins a machine with no sign-in
+//
+// LOOK438 (port T5; D708, D807). A short code on the console's HTTPS address. The join goes on in the background after it is opened: the machine shows join_state on the machines API with no page open.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/join-links (the `CreateJoinLink` operationId).
+func (c *Client) CreateJoinLink(ctx context.Context, body CreateJoinLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateJoinLinkRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetJoinLink One join link and how far its machine is
+//
+// LOOK438 (port T5).
+//
+// Corresponds with GET /api/v1/join-links/{joinLinkId} (the `GetJoinLink` operationId).
+func (c *Client) GetJoinLink(ctx context.Context, joinLinkId JoinLinkId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetJoinLinkRequest(c.Server, joinLinkId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetJoinPage What the no-sign-in join page shows
+//
+// LOOK438 (port T5; D708). Public: the person opens the link on the machine to add, with no crsp session. It names the machine and the controller (with its fingerprint) and lists the installers. 404 for an unknown code; expired is true past the link's time.
+//
+// Corresponds with GET /api/v1/join-pages/{code} (the `GetJoinPage` operationId).
+func (c *Client) GetJoinPage(ctx context.Context, code string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetJoinPageRequest(c.Server, code)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetJoinPlan What a join installs and does on a machine
+//
+// LOOK438 (port T5; D780). The installer, what crsp does with admin rights (one line each), the runner types and the controller the agent will trust.
+//
+// Corresponds with GET /api/v1/join-plan (the `GetJoinPlan` operationId).
+func (c *Client) GetJoinPlan(ctx context.Context, params *GetJoinPlanParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetJoinPlanRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetListenerGate The listener gate of persistent runners on the machine itself
 //
 // runners R5.134 to R5.140. `enforce` is false by default (observe mode): crsp writes would_start and would_stop rows in the audit log and leaves every listener as it is. Each runner shows `gated: offline by design` while no job needs it, the day of its weekly wake-up, and why jobs wait.
@@ -22376,6 +23876,150 @@ func (c *Client) PutListenerGate(ctx context.Context, body PutListenerGateJSONRe
 // Corresponds with GET /api/v1/logs (the `SearchLogs` operationId).
 func (c *Client) SearchLogs(ctx context.Context, params *SearchLogsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSearchLogsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateMachineCheckWithBody Start the check of a joined machine
+//
+// LOOK438 (port T5; D707). A self-test, then one real GitHub job on the machine. When it passes the machine's join_state is ready.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/machine-checks (the `CreateMachineCheck` operationId).
+func (c *Client) CreateMachineCheckWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateMachineCheckRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateMachineCheck Start the check of a joined machine
+//
+// LOOK438 (port T5; D707). A self-test, then one real GitHub job on the machine. When it passes the machine's join_state is ready.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/machine-checks (the `CreateMachineCheck` operationId).
+func (c *Client) CreateMachineCheck(ctx context.Context, body CreateMachineCheckJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateMachineCheckRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetMachineCheck One machine check
+//
+// LOOK438 (port T5).
+//
+// Corresponds with GET /api/v1/machine-checks/{checkId} (the `GetMachineCheck` operationId).
+func (c *Client) GetMachineCheck(ctx context.Context, checkId CheckId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetMachineCheckRequest(c.Server, checkId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RetryMachineCheck Run a failed check again
+//
+// LOOK438 (port T5). The Check again of the machines table.
+//
+// Corresponds with POST /api/v1/machine-checks/{checkId}/retry (the `RetryMachineCheck` operationId).
+func (c *Client) RetryMachineCheck(ctx context.Context, checkId CheckId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRetryMachineCheckRequest(c.Server, checkId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateMachineSetupWithBody Start Get ready for a joined machine
+//
+// LOOK438 (port T5; D706, D769, D801). Installs what the machine needs (Docker; on Windows WSL 2 and Docker) and checks the Proxmox setting a guest needs. A failed Proxmox item has failure.setting true: the button says Check again.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/machine-setups (the `CreateMachineSetup` operationId).
+func (c *Client) CreateMachineSetupWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateMachineSetupRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateMachineSetup Start Get ready for a joined machine
+//
+// LOOK438 (port T5; D706, D769, D801). Installs what the machine needs (Docker; on Windows WSL 2 and Docker) and checks the Proxmox setting a guest needs. A failed Proxmox item has failure.setting true: the button says Check again.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/machine-setups (the `CreateMachineSetup` operationId).
+func (c *Client) CreateMachineSetup(ctx context.Context, body CreateMachineSetupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateMachineSetupRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetMachineSetup One Get ready, with its items and output
+//
+// LOOK438 (port T5).
+//
+// Corresponds with GET /api/v1/machine-setups/{setupId} (the `GetMachineSetup` operationId).
+func (c *Client) GetMachineSetup(ctx context.Context, setupId SetupId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetMachineSetupRequest(c.Server, setupId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ActOnMachineSetup Install, restart, later, skip or retry a Get ready
+//
+// LOOK438 (port T5; D706). restart_now is the Restart now of the machines table: it restarts the machine (D706) and Get ready goes on by itself after it. retry is Check again or Try again.
+//
+// Corresponds with POST /api/v1/machine-setups/{setupId}/{setupAction} (the `ActOnMachineSetup` operationId).
+func (c *Client) ActOnMachineSetup(ctx context.Context, setupId SetupId, setupAction MachineSetupAction, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewActOnMachineSetupRequest(c.Server, setupId, setupAction)
 	if err != nil {
 		return nil, err
 	}
@@ -22831,6 +24475,44 @@ func (c *Client) GetMachineJobStats(ctx context.Context, machineId MachineId, pa
 	return c.Client.Do(req)
 }
 
+// SetMachineLinuxContainersWithBody Whether Linux jobs run in fresh containers on this machine
+//
+// LOOK438 (port T7; D87, D91).
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /api/v1/machines/{machineId}/linux-containers (the `SetMachineLinuxContainers` operationId).
+func (c *Client) SetMachineLinuxContainersWithBody(ctx context.Context, machineId MachineId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetMachineLinuxContainersRequestWithBody(c.Server, machineId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetMachineLinuxContainers Whether Linux jobs run in fresh containers on this machine
+//
+// LOOK438 (port T7; D87, D91).
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /api/v1/machines/{machineId}/linux-containers (the `SetMachineLinuxContainers` operationId).
+func (c *Client) SetMachineLinuxContainers(ctx context.Context, machineId MachineId, body SetMachineLinuxContainersJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetMachineLinuxContainersRequest(c.Server, machineId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetMachineLoad Load history at 15-second steps, up to 24 hours
 //
 // machines R6.8.
@@ -23156,6 +24838,188 @@ func (c *Client) UpdatePreferencesWithBody(ctx context.Context, contentType stri
 // Corresponds with PUT /api/v1/me/preferences (the `UpdatePreferences` operationId).
 func (c *Client) UpdatePreferences(ctx context.Context, body UpdatePreferencesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdatePreferencesRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// StartNetworkScanWithBody Start a scan of the local network
+//
+// LOOK438 (port T6; D701 to D704, D801). Scans the controller's network, or a typed private range of at most 1,024 addresses (422 bad_range with the words otherwise). When the controller cannot see the network a pool machine on it runs the scan (source). 403 when scanning is not allowed; 409 firewall when the firewall blocked it. rescan looks again at machines found before (a Mac whose Remote Login was turned on).
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/network-scan (the `StartNetworkScan` operationId).
+func (c *Client) StartNetworkScanWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewStartNetworkScanRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// StartNetworkScan Start a scan of the local network
+//
+// LOOK438 (port T6; D701 to D704, D801). Scans the controller's network, or a typed private range of at most 1,024 addresses (422 bad_range with the words otherwise). When the controller cannot see the network a pool machine on it runs the scan (source). 403 when scanning is not allowed; 409 firewall when the firewall blocked it. rescan looks again at machines found before (a Mac whose Remote Login was turned on).
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/network-scan (the `StartNetworkScan` operationId).
+func (c *Client) StartNetworkScan(ctx context.Context, body StartNetworkScanJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewStartNetworkScanRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListIgnoredFoundMachines The found machines the person chose to ignore
+//
+// LOOK438 (port T6; D709). Ignored machines are left out of every later scan.
+//
+// Corresponds with GET /api/v1/network-scan/ignored (the `ListIgnoredFoundMachines` operationId).
+func (c *Client) ListIgnoredFoundMachines(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListIgnoredFoundMachinesRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// IgnoreFoundMachineWithBody Ignore a found machine
+//
+// LOOK438 (port T6; D709).
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/network-scan/ignored (the `IgnoreFoundMachine` operationId).
+func (c *Client) IgnoreFoundMachineWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewIgnoreFoundMachineRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// IgnoreFoundMachine Ignore a found machine
+//
+// LOOK438 (port T6; D709).
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/network-scan/ignored (the `IgnoreFoundMachine` operationId).
+func (c *Client) IgnoreFoundMachine(ctx context.Context, body IgnoreFoundMachineJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewIgnoreFoundMachineRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UnignoreFoundMachine Stop ignoring a found machine
+//
+// LOOK438 (port T6; D709).
+//
+// Corresponds with DELETE /api/v1/network-scan/ignored/{foundId} (the `UnignoreFoundMachine` operationId).
+func (c *Client) UnignoreFoundMachine(ctx context.Context, foundId FoundId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUnignoreFoundMachineRequest(c.Server, foundId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ProbeNetworkAddressWithBody Look at one private address
+//
+// LOOK438 (port T6). 422 bad_address for an address that is not a private IPv4 address; 404 no_answer when nothing answers there.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/network-scan/probe (the `ProbeNetworkAddress` operationId).
+func (c *Client) ProbeNetworkAddressWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewProbeNetworkAddressRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ProbeNetworkAddress Look at one private address
+//
+// LOOK438 (port T6). 422 bad_address for an address that is not a private IPv4 address; 404 no_answer when nothing answers there.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/network-scan/probe (the `ProbeNetworkAddress` operationId).
+func (c *Client) ProbeNetworkAddress(ctx context.Context, body ProbeNetworkAddressJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewProbeNetworkAddressRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// StopNetworkScan Stop a network scan
+//
+// LOOK438 (port T6). The scan keeps what it found and reads state stopped.
+//
+// Corresponds with DELETE /api/v1/network-scan/{scanId} (the `StopNetworkScan` operationId).
+func (c *Client) StopNetworkScan(ctx context.Context, scanId ScanId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewStopNetworkScanRequest(c.Server, scanId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetNetworkScan One network scan, grown so far
+//
+// LOOK438 (port T6). The page reads it about once a second while state is scanning.
+//
+// Corresponds with GET /api/v1/network-scan/{scanId} (the `GetNetworkScan` operationId).
+func (c *Client) GetNetworkScan(ctx context.Context, scanId ScanId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetNetworkScanRequest(c.Server, scanId)
 	if err != nil {
 		return nil, err
 	}
@@ -24454,6 +26318,61 @@ func (c *Client) UpdateRepositoryPolicy(ctx context.Context, repositoryId Reposi
 	return c.Client.Do(req)
 }
 
+// GetRepositoryPoolReview The Review lines of Turn on for one repository
+//
+// LOOK438 (port T7; D90, D781, D807, D808). Where each group of the repository's jobs runs. Placement comes from the live machines and their capacity; a line whose machine is not ready yet has ready false and, under D808, interim_machine: the ready machine that runs the jobs until then. KVM jobs go only to a KVM machine, else one needs_kvm line. spare names the ready machines with no job.
+//
+// Corresponds with GET /api/v1/repositories/{repositoryId}/pool-review (the `GetRepositoryPoolReview` operationId).
+func (c *Client) GetRepositoryPoolReview(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetRepositoryPoolReviewRequest(c.Server, repositoryId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PutRepositoryPoolReviewChoicesWithBody Keep the Review's ticks and picked machines
+//
+// LOOK438 (port T7; D90). Merged into the choices kept so far.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /api/v1/repositories/{repositoryId}/pool-review/choices (the `PutRepositoryPoolReviewChoices` operationId).
+func (c *Client) PutRepositoryPoolReviewChoicesWithBody(ctx context.Context, repositoryId RepositoryId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPutRepositoryPoolReviewChoicesRequestWithBody(c.Server, repositoryId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PutRepositoryPoolReviewChoices Keep the Review's ticks and picked machines
+//
+// LOOK438 (port T7; D90). Merged into the choices kept so far.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /api/v1/repositories/{repositoryId}/pool-review/choices (the `PutRepositoryPoolReviewChoices` operationId).
+func (c *Client) PutRepositoryPoolReviewChoices(ctx context.Context, repositoryId RepositoryId, body PutRepositoryPoolReviewChoicesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPutRepositoryPoolReviewChoicesRequest(c.Server, repositoryId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetRepositoryRunsOn Workflow `runs-on` findings for a repository
 //
 // github-integration R5.30.
@@ -24554,6 +26473,23 @@ func (c *Client) RerunStuckRunsWithBody(ctx context.Context, repositoryId Reposi
 // Corresponds with POST /api/v1/repositories/{repositoryId}/stuck-runs/rerun (the `RerunStuckRuns` operationId).
 func (c *Client) RerunStuckRuns(ctx context.Context, repositoryId RepositoryId, body RerunStuckRunsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewRerunStuckRunsRequest(c.Server, repositoryId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetRepositorySwitchPr The state of the pull request Turn on opened
+//
+// LOOK438 (port T8; D779). none, open or merged (from the pull_request webhook).
+//
+// Corresponds with GET /api/v1/repositories/{repositoryId}/switch-pr (the `GetRepositorySwitchPr` operationId).
+func (c *Client) GetRepositorySwitchPr(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetRepositorySwitchPrRequest(c.Server, repositoryId)
 	if err != nil {
 		return nil, err
 	}
@@ -25713,6 +27649,61 @@ func (c *Client) UpdateSettings(ctx context.Context, body UpdateSettingsJSONRequ
 	return c.Client.Do(req)
 }
 
+// GetKeptRunnerSettings When persistent runners are recycled
+//
+// LOOK438 (port T7; D95, D782).
+//
+// Corresponds with GET /api/v1/settings/kept-runners (the `GetKeptRunnerSettings` operationId).
+func (c *Client) GetKeptRunnerSettings(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetKeptRunnerSettingsRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PutKeptRunnerSettingsWithBody Change when persistent runners are recycled
+//
+// LOOK438 (port T7; D95). Fields left out keep their value.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /api/v1/settings/kept-runners (the `PutKeptRunnerSettings` operationId).
+func (c *Client) PutKeptRunnerSettingsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPutKeptRunnerSettingsRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PutKeptRunnerSettings Change when persistent runners are recycled
+//
+// LOOK438 (port T7; D95). Fields left out keep their value.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /api/v1/settings/kept-runners (the `PutKeptRunnerSettings` operationId).
+func (c *Client) PutKeptRunnerSettings(ctx context.Context, body PutKeptRunnerSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPutKeptRunnerSettingsRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetListenAddress The controller address, and the addresses of this PC to choose from
 //
 // operations R5.90. `running` is the address the controller listens on now; `stored` is the choice kept in the settings. CRSP_LISTEN_ADDR, when set, wins (`from_env`), and the console shows it read-only. `candidates` are found on this PC: its network address, the host address of Docker and WSL, and a typed address.
@@ -25830,6 +27821,61 @@ func (c *Client) PutMetricsSettings(ctx context.Context, body PutMetricsSettings
 // Corresponds with POST /api/v1/settings/metrics/token (the `MakeMetricsToken` operationId).
 func (c *Client) MakeMetricsToken(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewMakeMetricsTokenRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetNetworkScanSetting Whether crsp may scan the local network for computers
+//
+// LOOK438 (port T6; D701 to D704, D802). The scan permission, asked once and kept. firewall_blocked is true when the last scan was blocked by the controller's firewall.
+//
+// Corresponds with GET /api/v1/settings/network-scan (the `GetNetworkScanSetting` operationId).
+func (c *Client) GetNetworkScanSetting(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetNetworkScanSettingRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PutNetworkScanSettingWithBody Allow or forbid the network scan
+//
+// LOOK438 (port T6; D802). The first run's second consent sets it too.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /api/v1/settings/network-scan (the `PutNetworkScanSetting` operationId).
+func (c *Client) PutNetworkScanSettingWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPutNetworkScanSettingRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PutNetworkScanSetting Allow or forbid the network scan
+//
+// LOOK438 (port T6; D802). The first run's second consent sets it too.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /api/v1/settings/network-scan (the `PutNetworkScanSetting` operationId).
+func (c *Client) PutNetworkScanSetting(ctx context.Context, body PutNetworkScanSettingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPutNetworkScanSettingRequest(c.Server, body)
 	if err != nil {
 		return nil, err
 	}
@@ -26107,6 +28153,61 @@ func (c *Client) GetSetupState(ctx context.Context, reqEditors ...RequestEditorF
 	return c.Client.Do(req)
 }
 
+// GetSetupConsents The two first-run consents
+//
+// LOOK438 (port T5; D802). Use this PC and Look for other computers, both on by default; this_pc_joined says the controller's own PC is in the pool.
+//
+// Corresponds with GET /api/v1/setup/consents (the `GetSetupConsents` operationId).
+func (c *Client) GetSetupConsents(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetSetupConsentsRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PutSetupConsentsWithBody Change a first-run consent
+//
+// LOOK438 (port T5; D802). use_this_pc true joins this PC once GitHub is connected; scan_network sets the network scan permission.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /api/v1/setup/consents (the `PutSetupConsents` operationId).
+func (c *Client) PutSetupConsentsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPutSetupConsentsRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PutSetupConsents Change a first-run consent
+//
+// LOOK438 (port T5; D802). use_this_pc true joins this PC once GitHub is connected; scan_network sets the network scan permission.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /api/v1/setup/consents (the `PutSetupConsents` operationId).
+func (c *Client) PutSetupConsents(ctx context.Context, body PutSetupConsentsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPutSetupConsentsRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // StartAppManifestWithBody Start GitHub's App manifest flow
 //
 // github-integration R5.2 and R5.4. Needs the setup cookie. Returns the manifest and the GitHub URL the browser posts it to.
@@ -26272,6 +28373,23 @@ func (c *Client) RestoreLocalSetupBackup(ctx context.Context, backupId BackupId,
 	return c.Client.Do(req)
 }
 
+// FinishSetupMachines Close the first run's Add machines step
+//
+// LOOK438 (port T5; D804, D807). The person has added every computer. Turn on does not wait for it (D807): it opens once one machine is ready.
+//
+// Corresponds with POST /api/v1/setup/machines-done (the `FinishSetupMachines` operationId).
+func (c *Client) FinishSetupMachines(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFinishSetupMachinesRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // RedeemSetupLinkWithBody Trade a one-time setup code for a setup cookie
 //
 // github-integration R5.1, web-console R5.14. The code works once and expires. The answer sets an HttpOnly setup cookie.
@@ -26317,6 +28435,99 @@ func (c *Client) RedeemSetupLink(ctx context.Context, body RedeemSetupLinkJSONRe
 // Corresponds with GET /api/v1/size-labels (the `ListSizeLabels` operationId).
 func (c *Client) ListSizeLabels(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListSizeLabelsRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// MergeSwitchPrsWithBody Merge the pull requests Turn on opened
+//
+// LOOK438 (port T8; D779, D805). crsp merges each open pull request it opened (PUT /repos/{owner}/{repo}/pulls/{n}/merge). One whose branch protection asks for a review stays open with needs_review true and its html_url: the person merges it on GitHub.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/switch-prs/merge (the `MergeSwitchPrs` operationId).
+func (c *Client) MergeSwitchPrsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewMergeSwitchPrsRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// MergeSwitchPrs Merge the pull requests Turn on opened
+//
+// LOOK438 (port T8; D779, D805). crsp merges each open pull request it opened (PUT /repos/{owner}/{repo}/pulls/{n}/merge). One whose branch protection asks for a review stays open with needs_review true and its html_url: the person merges it on GitHub.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/switch-prs/merge (the `MergeSwitchPrs` operationId).
+func (c *Client) MergeSwitchPrs(ctx context.Context, body MergeSwitchPrsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewMergeSwitchPrsRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListTestJobs The test jobs and their state now
+//
+// LOOK438 (port T8; D800). Read again until every job has passed or failed.
+//
+// Corresponds with GET /api/v1/test-jobs (the `ListTestJobs` operationId).
+func (c *Client) ListTestJobs(ctx context.Context, params *ListTestJobsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListTestJobsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// StartTestJobsWithBody Run one small test job per repository
+//
+// LOOK438 (port T8; D800). workflow_dispatch of crsp's own test workflow on the machine the plan picked, or the first ready machine. Each job is stored as a run (run_id), so the overview counts it.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/test-jobs (the `StartTestJobs` operationId).
+func (c *Client) StartTestJobsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewStartTestJobsRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// StartTestJobs Run one small test job per repository
+//
+// LOOK438 (port T8; D800). workflow_dispatch of crsp's own test workflow on the machine the plan picked, or the first ready machine. Each job is stored as a run (run_id), so the overview counts it.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/test-jobs (the `StartTestJobs` operationId).
+func (c *Client) StartTestJobs(ctx context.Context, body StartTestJobsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewStartTestJobsRequest(c.Server, body)
 	if err != nil {
 		return nil, err
 	}
@@ -32997,6 +35208,180 @@ func NewCreateJoinFileRequestWithBody(server string, contentType string, body io
 	return req, nil
 }
 
+// NewCreateJoinLinkRequest calls the generic CreateJoinLink builder with application/json body
+func NewCreateJoinLinkRequest(server string, body CreateJoinLinkJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateJoinLinkRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCreateJoinLinkRequestWithBody constructs an http.Request for the CreateJoinLink method, with any body, and a specified content type
+func NewCreateJoinLinkRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/join-links")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGetJoinLinkRequest constructs an http.Request for the GetJoinLink method
+func NewGetJoinLinkRequest(server string, joinLinkId JoinLinkId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "joinLinkId", joinLinkId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/join-links/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetJoinPageRequest constructs an http.Request for the GetJoinPage method
+func NewGetJoinPageRequest(server string, code string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "code", code, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/join-pages/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetJoinPlanRequest constructs an http.Request for the GetJoinPlan method
+func NewGetJoinPlanRequest(server string, params *GetJoinPlanParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/join-plan")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Os != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "os", *params.Os, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Arch != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "arch", *params.Arch, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetListenerGateRequest constructs an http.Request for the GetListenerGate method
 func NewGetListenerGateRequest(server string) (*http.Request, error) {
 	var err error
@@ -33207,6 +35592,229 @@ func NewSearchLogsRequest(server string, params *SearchLogsParams) (*http.Reques
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateMachineCheckRequest calls the generic CreateMachineCheck builder with application/json body
+func NewCreateMachineCheckRequest(server string, body CreateMachineCheckJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateMachineCheckRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCreateMachineCheckRequestWithBody constructs an http.Request for the CreateMachineCheck method, with any body, and a specified content type
+func NewCreateMachineCheckRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/machine-checks")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGetMachineCheckRequest constructs an http.Request for the GetMachineCheck method
+func NewGetMachineCheckRequest(server string, checkId CheckId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "checkId", checkId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/machine-checks/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewRetryMachineCheckRequest constructs an http.Request for the RetryMachineCheck method
+func NewRetryMachineCheckRequest(server string, checkId CheckId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "checkId", checkId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/machine-checks/%s/retry", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateMachineSetupRequest calls the generic CreateMachineSetup builder with application/json body
+func NewCreateMachineSetupRequest(server string, body CreateMachineSetupJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateMachineSetupRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCreateMachineSetupRequestWithBody constructs an http.Request for the CreateMachineSetup method, with any body, and a specified content type
+func NewCreateMachineSetupRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/machine-setups")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGetMachineSetupRequest constructs an http.Request for the GetMachineSetup method
+func NewGetMachineSetupRequest(server string, setupId SetupId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "setupId", setupId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/machine-setups/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewActOnMachineSetupRequest constructs an http.Request for the ActOnMachineSetup method
+func NewActOnMachineSetupRequest(server string, setupId SetupId, setupAction MachineSetupAction) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "setupId", setupId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "setupAction", setupAction, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/machine-setups/%s/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -34108,6 +36716,53 @@ func NewGetMachineJobStatsRequest(server string, machineId MachineId, params *Ge
 	return req, nil
 }
 
+// NewSetMachineLinuxContainersRequest calls the generic SetMachineLinuxContainers builder with application/json body
+func NewSetMachineLinuxContainersRequest(server string, machineId MachineId, body SetMachineLinuxContainersJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSetMachineLinuxContainersRequestWithBody(server, machineId, "application/json", bodyReader)
+}
+
+// NewSetMachineLinuxContainersRequestWithBody constructs an http.Request for the SetMachineLinuxContainers method, with any body, and a specified content type
+func NewSetMachineLinuxContainersRequestWithBody(server string, machineId MachineId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "machineId", machineId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/machines/%s/linux-containers", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewGetMachineLoadRequest constructs an http.Request for the GetMachineLoad method
 func NewGetMachineLoadRequest(server string, machineId MachineId, params *GetMachineLoadParams) (*http.Request, error) {
 	var err error
@@ -34789,6 +37444,255 @@ func NewUpdatePreferencesRequestWithBody(server string, contentType string, body
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewStartNetworkScanRequest calls the generic StartNetworkScan builder with application/json body
+func NewStartNetworkScanRequest(server string, body StartNetworkScanJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewStartNetworkScanRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewStartNetworkScanRequestWithBody constructs an http.Request for the StartNetworkScan method, with any body, and a specified content type
+func NewStartNetworkScanRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/network-scan")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListIgnoredFoundMachinesRequest constructs an http.Request for the ListIgnoredFoundMachines method
+func NewListIgnoredFoundMachinesRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/network-scan/ignored")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewIgnoreFoundMachineRequest calls the generic IgnoreFoundMachine builder with application/json body
+func NewIgnoreFoundMachineRequest(server string, body IgnoreFoundMachineJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewIgnoreFoundMachineRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewIgnoreFoundMachineRequestWithBody constructs an http.Request for the IgnoreFoundMachine method, with any body, and a specified content type
+func NewIgnoreFoundMachineRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/network-scan/ignored")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewUnignoreFoundMachineRequest constructs an http.Request for the UnignoreFoundMachine method
+func NewUnignoreFoundMachineRequest(server string, foundId FoundId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "foundId", foundId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/network-scan/ignored/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewProbeNetworkAddressRequest calls the generic ProbeNetworkAddress builder with application/json body
+func NewProbeNetworkAddressRequest(server string, body ProbeNetworkAddressJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewProbeNetworkAddressRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewProbeNetworkAddressRequestWithBody constructs an http.Request for the ProbeNetworkAddress method, with any body, and a specified content type
+func NewProbeNetworkAddressRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/network-scan/probe")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewStopNetworkScanRequest constructs an http.Request for the StopNetworkScan method
+func NewStopNetworkScanRequest(server string, scanId ScanId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "scanId", scanId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/network-scan/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetNetworkScanRequest constructs an http.Request for the GetNetworkScan method
+func NewGetNetworkScanRequest(server string, scanId ScanId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "scanId", scanId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/network-scan/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -37031,6 +39935,87 @@ func NewUpdateRepositoryPolicyRequestWithBody(server string, repositoryId Reposi
 	return req, nil
 }
 
+// NewGetRepositoryPoolReviewRequest constructs an http.Request for the GetRepositoryPoolReview method
+func NewGetRepositoryPoolReviewRequest(server string, repositoryId RepositoryId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "repositoryId", repositoryId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/repositories/%s/pool-review", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPutRepositoryPoolReviewChoicesRequest calls the generic PutRepositoryPoolReviewChoices builder with application/json body
+func NewPutRepositoryPoolReviewChoicesRequest(server string, repositoryId RepositoryId, body PutRepositoryPoolReviewChoicesJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPutRepositoryPoolReviewChoicesRequestWithBody(server, repositoryId, "application/json", bodyReader)
+}
+
+// NewPutRepositoryPoolReviewChoicesRequestWithBody constructs an http.Request for the PutRepositoryPoolReviewChoices method, with any body, and a specified content type
+func NewPutRepositoryPoolReviewChoicesRequestWithBody(server string, repositoryId RepositoryId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "repositoryId", repositoryId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/repositories/%s/pool-review/choices", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewGetRepositoryRunsOnRequest constructs an http.Request for the GetRepositoryRunsOn method
 func NewGetRepositoryRunsOnRequest(server string, repositoryId RepositoryId) (*http.Request, error) {
 	var err error
@@ -37189,6 +40174,40 @@ func NewRerunStuckRunsRequestWithBody(server string, repositoryId RepositoryId, 
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGetRepositorySwitchPrRequest constructs an http.Request for the GetRepositorySwitchPr method
+func NewGetRepositorySwitchPrRequest(server string, repositoryId RepositoryId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "repositoryId", repositoryId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/repositories/%s/switch-pr", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -39662,6 +42681,73 @@ func NewUpdateSettingsRequestWithBody(server string, contentType string, body io
 	return req, nil
 }
 
+// NewGetKeptRunnerSettingsRequest constructs an http.Request for the GetKeptRunnerSettings method
+func NewGetKeptRunnerSettingsRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/settings/kept-runners")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPutKeptRunnerSettingsRequest calls the generic PutKeptRunnerSettings builder with application/json body
+func NewPutKeptRunnerSettingsRequest(server string, body PutKeptRunnerSettingsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPutKeptRunnerSettingsRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewPutKeptRunnerSettingsRequestWithBody constructs an http.Request for the PutKeptRunnerSettings method, with any body, and a specified content type
+func NewPutKeptRunnerSettingsRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/settings/kept-runners")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewGetListenAddressRequest constructs an http.Request for the GetListenAddress method
 func NewGetListenAddressRequest(server string) (*http.Request, error) {
 	var err error
@@ -39819,6 +42905,73 @@ func NewMakeMetricsTokenRequest(server string) (*http.Request, error) {
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewGetNetworkScanSettingRequest constructs an http.Request for the GetNetworkScanSetting method
+func NewGetNetworkScanSettingRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/settings/network-scan")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPutNetworkScanSettingRequest calls the generic PutNetworkScanSetting builder with application/json body
+func NewPutNetworkScanSettingRequest(server string, body PutNetworkScanSettingJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPutNetworkScanSettingRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewPutNetworkScanSettingRequestWithBody constructs an http.Request for the PutNetworkScanSetting method, with any body, and a specified content type
+func NewPutNetworkScanSettingRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/settings/network-scan")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -40158,6 +43311,73 @@ func NewGetSetupStateRequest(server string) (*http.Request, error) {
 	return req, nil
 }
 
+// NewGetSetupConsentsRequest constructs an http.Request for the GetSetupConsents method
+func NewGetSetupConsentsRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/setup/consents")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPutSetupConsentsRequest calls the generic PutSetupConsents builder with application/json body
+func NewPutSetupConsentsRequest(server string, body PutSetupConsentsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPutSetupConsentsRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewPutSetupConsentsRequestWithBody constructs an http.Request for the PutSetupConsents method, with any body, and a specified content type
+func NewPutSetupConsentsRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/setup/consents")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewStartAppManifestRequest calls the generic StartAppManifest builder with application/json body
 func NewStartAppManifestRequest(server string, body StartAppManifestJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -40393,6 +43613,33 @@ func NewRestoreLocalSetupBackupRequest(server string, backupId BackupId, params 
 	return req, nil
 }
 
+// NewFinishSetupMachinesRequest constructs an http.Request for the FinishSetupMachines method
+func NewFinishSetupMachinesRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/setup/machines-done")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewRedeemSetupLinkRequest calls the generic RedeemSetupLink builder with application/json body
 func NewRedeemSetupLinkRequest(server string, body RedeemSetupLinkJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -40456,6 +43703,140 @@ func NewListSizeLabelsRequest(server string) (*http.Request, error) {
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewMergeSwitchPrsRequest calls the generic MergeSwitchPrs builder with application/json body
+func NewMergeSwitchPrsRequest(server string, body MergeSwitchPrsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewMergeSwitchPrsRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewMergeSwitchPrsRequestWithBody constructs an http.Request for the MergeSwitchPrs method, with any body, and a specified content type
+func NewMergeSwitchPrsRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/switch-prs/merge")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListTestJobsRequest constructs an http.Request for the ListTestJobs method
+func NewListTestJobsRequest(server string, params *ListTestJobsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/test-jobs")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.RepositoryIds != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "repository_ids", *params.RepositoryIds, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewStartTestJobsRequest calls the generic StartTestJobs builder with application/json body
+func NewStartTestJobsRequest(server string, body StartTestJobsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewStartTestJobsRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewStartTestJobsRequestWithBody constructs an http.Request for the StartTestJobs method, with any body, and a specified content type
+func NewStartTestJobsRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/test-jobs")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -42889,6 +46270,51 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /api/v1/join-files (the `CreateJoinFile` operationId).
 	CreateJoinFileWithResponse(ctx context.Context, body CreateJoinFileJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateJoinFileResponse, error)
 
+	// CreateJoinLinkWithBodyWithResponse Make a short link that joins a machine with no sign-in
+	//
+	// LOOK438 (port T5; D708, D807). A short code on the console's HTTPS address. The join goes on in the background after it is opened: the machine shows join_state on the machines API with no page open.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/join-links (the `CreateJoinLink` operationId).
+	CreateJoinLinkWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateJoinLinkResponse, error)
+
+	// CreateJoinLinkWithResponse Make a short link that joins a machine with no sign-in
+	//
+	// LOOK438 (port T5; D708, D807). A short code on the console's HTTPS address. The join goes on in the background after it is opened: the machine shows join_state on the machines API with no page open.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/join-links (the `CreateJoinLink` operationId).
+	CreateJoinLinkWithResponse(ctx context.Context, body CreateJoinLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateJoinLinkResponse, error)
+
+	// GetJoinLinkWithResponse One join link and how far its machine is
+	//
+	// LOOK438 (port T5).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/join-links/{joinLinkId} (the `GetJoinLink` operationId).
+	GetJoinLinkWithResponse(ctx context.Context, joinLinkId JoinLinkId, reqEditors ...RequestEditorFn) (*GetJoinLinkResponse, error)
+
+	// GetJoinPageWithResponse What the no-sign-in join page shows
+	//
+	// LOOK438 (port T5; D708). Public: the person opens the link on the machine to add, with no crsp session. It names the machine and the controller (with its fingerprint) and lists the installers. 404 for an unknown code; expired is true past the link's time.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/join-pages/{code} (the `GetJoinPage` operationId).
+	GetJoinPageWithResponse(ctx context.Context, code string, reqEditors ...RequestEditorFn) (*GetJoinPageResponse, error)
+
+	// GetJoinPlanWithResponse What a join installs and does on a machine
+	//
+	// LOOK438 (port T5; D780). The installer, what crsp does with admin rights (one line each), the runner types and the controller the agent will trust.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/join-plan (the `GetJoinPlan` operationId).
+	GetJoinPlanWithResponse(ctx context.Context, params *GetJoinPlanParams, reqEditors ...RequestEditorFn) (*GetJoinPlanResponse, error)
+
 	// GetListenerGateWithResponse The listener gate of persistent runners on the machine itself
 	//
 	// runners R5.134 to R5.140. `enforce` is false by default (observe mode): crsp writes would_start and would_stop rows in the audit log and leaves every listener as it is. Each runner shows `gated: offline by design` while no job needs it, the day of its weekly wake-up, and why jobs wait.
@@ -42924,6 +46350,78 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /api/v1/logs (the `SearchLogs` operationId).
 	SearchLogsWithResponse(ctx context.Context, params *SearchLogsParams, reqEditors ...RequestEditorFn) (*SearchLogsResponse, error)
+
+	// CreateMachineCheckWithBodyWithResponse Start the check of a joined machine
+	//
+	// LOOK438 (port T5; D707). A self-test, then one real GitHub job on the machine. When it passes the machine's join_state is ready.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/machine-checks (the `CreateMachineCheck` operationId).
+	CreateMachineCheckWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateMachineCheckResponse, error)
+
+	// CreateMachineCheckWithResponse Start the check of a joined machine
+	//
+	// LOOK438 (port T5; D707). A self-test, then one real GitHub job on the machine. When it passes the machine's join_state is ready.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/machine-checks (the `CreateMachineCheck` operationId).
+	CreateMachineCheckWithResponse(ctx context.Context, body CreateMachineCheckJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateMachineCheckResponse, error)
+
+	// GetMachineCheckWithResponse One machine check
+	//
+	// LOOK438 (port T5).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/machine-checks/{checkId} (the `GetMachineCheck` operationId).
+	GetMachineCheckWithResponse(ctx context.Context, checkId CheckId, reqEditors ...RequestEditorFn) (*GetMachineCheckResponse, error)
+
+	// RetryMachineCheckWithResponse Run a failed check again
+	//
+	// LOOK438 (port T5). The Check again of the machines table.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/machine-checks/{checkId}/retry (the `RetryMachineCheck` operationId).
+	RetryMachineCheckWithResponse(ctx context.Context, checkId CheckId, reqEditors ...RequestEditorFn) (*RetryMachineCheckResponse, error)
+
+	// CreateMachineSetupWithBodyWithResponse Start Get ready for a joined machine
+	//
+	// LOOK438 (port T5; D706, D769, D801). Installs what the machine needs (Docker; on Windows WSL 2 and Docker) and checks the Proxmox setting a guest needs. A failed Proxmox item has failure.setting true: the button says Check again.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/machine-setups (the `CreateMachineSetup` operationId).
+	CreateMachineSetupWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateMachineSetupResponse, error)
+
+	// CreateMachineSetupWithResponse Start Get ready for a joined machine
+	//
+	// LOOK438 (port T5; D706, D769, D801). Installs what the machine needs (Docker; on Windows WSL 2 and Docker) and checks the Proxmox setting a guest needs. A failed Proxmox item has failure.setting true: the button says Check again.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/machine-setups (the `CreateMachineSetup` operationId).
+	CreateMachineSetupWithResponse(ctx context.Context, body CreateMachineSetupJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateMachineSetupResponse, error)
+
+	// GetMachineSetupWithResponse One Get ready, with its items and output
+	//
+	// LOOK438 (port T5).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/machine-setups/{setupId} (the `GetMachineSetup` operationId).
+	GetMachineSetupWithResponse(ctx context.Context, setupId SetupId, reqEditors ...RequestEditorFn) (*GetMachineSetupResponse, error)
+
+	// ActOnMachineSetupWithResponse Install, restart, later, skip or retry a Get ready
+	//
+	// LOOK438 (port T5; D706). restart_now is the Restart now of the machines table: it restarts the machine (D706) and Get ready goes on by itself after it. retry is Check again or Try again.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/machine-setups/{setupId}/{setupAction} (the `ActOnMachineSetup` operationId).
+	ActOnMachineSetupWithResponse(ctx context.Context, setupId SetupId, setupAction MachineSetupAction, reqEditors ...RequestEditorFn) (*ActOnMachineSetupResponse, error)
 
 	// ListMachinesWithResponse Every machine with state, backends, load and slots
 	//
@@ -43146,6 +46644,24 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /api/v1/machines/{machineId}/job-stats (the `GetMachineJobStats` operationId).
 	GetMachineJobStatsWithResponse(ctx context.Context, machineId MachineId, params *GetMachineJobStatsParams, reqEditors ...RequestEditorFn) (*GetMachineJobStatsResponse, error)
 
+	// SetMachineLinuxContainersWithBodyWithResponse Whether Linux jobs run in fresh containers on this machine
+	//
+	// LOOK438 (port T7; D87, D91).
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/machines/{machineId}/linux-containers (the `SetMachineLinuxContainers` operationId).
+	SetMachineLinuxContainersWithBodyWithResponse(ctx context.Context, machineId MachineId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetMachineLinuxContainersResponse, error)
+
+	// SetMachineLinuxContainersWithResponse Whether Linux jobs run in fresh containers on this machine
+	//
+	// LOOK438 (port T7; D87, D91).
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/machines/{machineId}/linux-containers (the `SetMachineLinuxContainers` operationId).
+	SetMachineLinuxContainersWithResponse(ctx context.Context, machineId MachineId, body SetMachineLinuxContainersJSONRequestBody, reqEditors ...RequestEditorFn) (*SetMachineLinuxContainersResponse, error)
+
 	// GetMachineLoadWithResponse Load history at 15-second steps, up to 24 hours
 	//
 	// machines R6.8.
@@ -43312,6 +46828,96 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with PUT /api/v1/me/preferences (the `UpdatePreferences` operationId).
 	UpdatePreferencesWithResponse(ctx context.Context, body UpdatePreferencesJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdatePreferencesResponse, error)
+
+	// StartNetworkScanWithBodyWithResponse Start a scan of the local network
+	//
+	// LOOK438 (port T6; D701 to D704, D801). Scans the controller's network, or a typed private range of at most 1,024 addresses (422 bad_range with the words otherwise). When the controller cannot see the network a pool machine on it runs the scan (source). 403 when scanning is not allowed; 409 firewall when the firewall blocked it. rescan looks again at machines found before (a Mac whose Remote Login was turned on).
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/network-scan (the `StartNetworkScan` operationId).
+	StartNetworkScanWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*StartNetworkScanResponse, error)
+
+	// StartNetworkScanWithResponse Start a scan of the local network
+	//
+	// LOOK438 (port T6; D701 to D704, D801). Scans the controller's network, or a typed private range of at most 1,024 addresses (422 bad_range with the words otherwise). When the controller cannot see the network a pool machine on it runs the scan (source). 403 when scanning is not allowed; 409 firewall when the firewall blocked it. rescan looks again at machines found before (a Mac whose Remote Login was turned on).
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/network-scan (the `StartNetworkScan` operationId).
+	StartNetworkScanWithResponse(ctx context.Context, body StartNetworkScanJSONRequestBody, reqEditors ...RequestEditorFn) (*StartNetworkScanResponse, error)
+
+	// ListIgnoredFoundMachinesWithResponse The found machines the person chose to ignore
+	//
+	// LOOK438 (port T6; D709). Ignored machines are left out of every later scan.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/network-scan/ignored (the `ListIgnoredFoundMachines` operationId).
+	ListIgnoredFoundMachinesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListIgnoredFoundMachinesResponse, error)
+
+	// IgnoreFoundMachineWithBodyWithResponse Ignore a found machine
+	//
+	// LOOK438 (port T6; D709).
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/network-scan/ignored (the `IgnoreFoundMachine` operationId).
+	IgnoreFoundMachineWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*IgnoreFoundMachineResponse, error)
+
+	// IgnoreFoundMachineWithResponse Ignore a found machine
+	//
+	// LOOK438 (port T6; D709).
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/network-scan/ignored (the `IgnoreFoundMachine` operationId).
+	IgnoreFoundMachineWithResponse(ctx context.Context, body IgnoreFoundMachineJSONRequestBody, reqEditors ...RequestEditorFn) (*IgnoreFoundMachineResponse, error)
+
+	// UnignoreFoundMachineWithResponse Stop ignoring a found machine
+	//
+	// LOOK438 (port T6; D709).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /api/v1/network-scan/ignored/{foundId} (the `UnignoreFoundMachine` operationId).
+	UnignoreFoundMachineWithResponse(ctx context.Context, foundId FoundId, reqEditors ...RequestEditorFn) (*UnignoreFoundMachineResponse, error)
+
+	// ProbeNetworkAddressWithBodyWithResponse Look at one private address
+	//
+	// LOOK438 (port T6). 422 bad_address for an address that is not a private IPv4 address; 404 no_answer when nothing answers there.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/network-scan/probe (the `ProbeNetworkAddress` operationId).
+	ProbeNetworkAddressWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ProbeNetworkAddressResponse, error)
+
+	// ProbeNetworkAddressWithResponse Look at one private address
+	//
+	// LOOK438 (port T6). 422 bad_address for an address that is not a private IPv4 address; 404 no_answer when nothing answers there.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/network-scan/probe (the `ProbeNetworkAddress` operationId).
+	ProbeNetworkAddressWithResponse(ctx context.Context, body ProbeNetworkAddressJSONRequestBody, reqEditors ...RequestEditorFn) (*ProbeNetworkAddressResponse, error)
+
+	// StopNetworkScanWithResponse Stop a network scan
+	//
+	// LOOK438 (port T6). The scan keeps what it found and reads state stopped.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /api/v1/network-scan/{scanId} (the `StopNetworkScan` operationId).
+	StopNetworkScanWithResponse(ctx context.Context, scanId ScanId, reqEditors ...RequestEditorFn) (*StopNetworkScanResponse, error)
+
+	// GetNetworkScanWithResponse One network scan, grown so far
+	//
+	// LOOK438 (port T6). The page reads it about once a second while state is scanning.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/network-scan/{scanId} (the `GetNetworkScan` operationId).
+	GetNetworkScanWithResponse(ctx context.Context, scanId ScanId, reqEditors ...RequestEditorFn) (*GetNetworkScanResponse, error)
 
 	// ListNoticesWithResponse The notices of the last 30 days
 	//
@@ -43957,6 +47563,33 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PATCH /api/v1/repositories/{repositoryId}/policy (the `UpdateRepositoryPolicy` operationId).
 	UpdateRepositoryPolicyWithResponse(ctx context.Context, repositoryId RepositoryId, body UpdateRepositoryPolicyJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateRepositoryPolicyResponse, error)
 
+	// GetRepositoryPoolReviewWithResponse The Review lines of Turn on for one repository
+	//
+	// LOOK438 (port T7; D90, D781, D807, D808). Where each group of the repository's jobs runs. Placement comes from the live machines and their capacity; a line whose machine is not ready yet has ready false and, under D808, interim_machine: the ready machine that runs the jobs until then. KVM jobs go only to a KVM machine, else one needs_kvm line. spare names the ready machines with no job.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/repositories/{repositoryId}/pool-review (the `GetRepositoryPoolReview` operationId).
+	GetRepositoryPoolReviewWithResponse(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*GetRepositoryPoolReviewResponse, error)
+
+	// PutRepositoryPoolReviewChoicesWithBodyWithResponse Keep the Review's ticks and picked machines
+	//
+	// LOOK438 (port T7; D90). Merged into the choices kept so far.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/repositories/{repositoryId}/pool-review/choices (the `PutRepositoryPoolReviewChoices` operationId).
+	PutRepositoryPoolReviewChoicesWithBodyWithResponse(ctx context.Context, repositoryId RepositoryId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutRepositoryPoolReviewChoicesResponse, error)
+
+	// PutRepositoryPoolReviewChoicesWithResponse Keep the Review's ticks and picked machines
+	//
+	// LOOK438 (port T7; D90). Merged into the choices kept so far.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/repositories/{repositoryId}/pool-review/choices (the `PutRepositoryPoolReviewChoices` operationId).
+	PutRepositoryPoolReviewChoicesWithResponse(ctx context.Context, repositoryId RepositoryId, body PutRepositoryPoolReviewChoicesJSONRequestBody, reqEditors ...RequestEditorFn) (*PutRepositoryPoolReviewChoicesResponse, error)
+
 	// GetRepositoryRunsOnWithResponse Workflow `runs-on` findings for a repository
 	//
 	// github-integration R5.30.
@@ -44010,6 +47643,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /api/v1/repositories/{repositoryId}/stuck-runs/rerun (the `RerunStuckRuns` operationId).
 	RerunStuckRunsWithResponse(ctx context.Context, repositoryId RepositoryId, body RerunStuckRunsJSONRequestBody, reqEditors ...RequestEditorFn) (*RerunStuckRunsResponse, error)
+
+	// GetRepositorySwitchPrWithResponse The state of the pull request Turn on opened
+	//
+	// LOOK438 (port T8; D779). none, open or merged (from the pull_request webhook).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/repositories/{repositoryId}/switch-pr (the `GetRepositorySwitchPr` operationId).
+	GetRepositorySwitchPrWithResponse(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*GetRepositorySwitchPrResponse, error)
 
 	// GetRepositoryTrialWithResponse A repository's trial mode and its report
 	//
@@ -44592,6 +48234,33 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PATCH /api/v1/settings (the `UpdateSettings` operationId).
 	UpdateSettingsWithResponse(ctx context.Context, body UpdateSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateSettingsResponse, error)
 
+	// GetKeptRunnerSettingsWithResponse When persistent runners are recycled
+	//
+	// LOOK438 (port T7; D95, D782).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/settings/kept-runners (the `GetKeptRunnerSettings` operationId).
+	GetKeptRunnerSettingsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetKeptRunnerSettingsResponse, error)
+
+	// PutKeptRunnerSettingsWithBodyWithResponse Change when persistent runners are recycled
+	//
+	// LOOK438 (port T7; D95). Fields left out keep their value.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/settings/kept-runners (the `PutKeptRunnerSettings` operationId).
+	PutKeptRunnerSettingsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutKeptRunnerSettingsResponse, error)
+
+	// PutKeptRunnerSettingsWithResponse Change when persistent runners are recycled
+	//
+	// LOOK438 (port T7; D95). Fields left out keep their value.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/settings/kept-runners (the `PutKeptRunnerSettings` operationId).
+	PutKeptRunnerSettingsWithResponse(ctx context.Context, body PutKeptRunnerSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*PutKeptRunnerSettingsResponse, error)
+
 	// GetListenAddressWithResponse The controller address, and the addresses of this PC to choose from
 	//
 	// operations R5.90. `running` is the address the controller listens on now; `stored` is the choice kept in the settings. CRSP_LISTEN_ADDR, when set, wins (`from_env`), and the console shows it read-only. `candidates` are found on this PC: its network address, the host address of Docker and WSL, and a typed address.
@@ -44654,6 +48323,33 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /api/v1/settings/metrics/token (the `MakeMetricsToken` operationId).
 	MakeMetricsTokenWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*MakeMetricsTokenResponse, error)
+
+	// GetNetworkScanSettingWithResponse Whether crsp may scan the local network for computers
+	//
+	// LOOK438 (port T6; D701 to D704, D802). The scan permission, asked once and kept. firewall_blocked is true when the last scan was blocked by the controller's firewall.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/settings/network-scan (the `GetNetworkScanSetting` operationId).
+	GetNetworkScanSettingWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetNetworkScanSettingResponse, error)
+
+	// PutNetworkScanSettingWithBodyWithResponse Allow or forbid the network scan
+	//
+	// LOOK438 (port T6; D802). The first run's second consent sets it too.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/settings/network-scan (the `PutNetworkScanSetting` operationId).
+	PutNetworkScanSettingWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutNetworkScanSettingResponse, error)
+
+	// PutNetworkScanSettingWithResponse Allow or forbid the network scan
+	//
+	// LOOK438 (port T6; D802). The first run's second consent sets it too.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/settings/network-scan (the `PutNetworkScanSetting` operationId).
+	PutNetworkScanSettingWithResponse(ctx context.Context, body PutNetworkScanSettingJSONRequestBody, reqEditors ...RequestEditorFn) (*PutNetworkScanSettingResponse, error)
 
 	// GetPoolSettingsWithResponse Defaults for new machines
 	//
@@ -44782,6 +48478,33 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /api/v1/setup (the `GetSetupState` operationId).
 	GetSetupStateWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetSetupStateResponse, error)
 
+	// GetSetupConsentsWithResponse The two first-run consents
+	//
+	// LOOK438 (port T5; D802). Use this PC and Look for other computers, both on by default; this_pc_joined says the controller's own PC is in the pool.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/setup/consents (the `GetSetupConsents` operationId).
+	GetSetupConsentsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetSetupConsentsResponse, error)
+
+	// PutSetupConsentsWithBodyWithResponse Change a first-run consent
+	//
+	// LOOK438 (port T5; D802). use_this_pc true joins this PC once GitHub is connected; scan_network sets the network scan permission.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/setup/consents (the `PutSetupConsents` operationId).
+	PutSetupConsentsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutSetupConsentsResponse, error)
+
+	// PutSetupConsentsWithResponse Change a first-run consent
+	//
+	// LOOK438 (port T5; D802). use_this_pc true joins this PC once GitHub is connected; scan_network sets the network scan permission.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/setup/consents (the `PutSetupConsents` operationId).
+	PutSetupConsentsWithResponse(ctx context.Context, body PutSetupConsentsJSONRequestBody, reqEditors ...RequestEditorFn) (*PutSetupConsentsResponse, error)
+
 	// StartAppManifestWithBodyWithResponse Start GitHub's App manifest flow
 	//
 	// github-integration R5.2 and R5.4. Needs the setup cookie. Returns the manifest and the GitHub URL the browser posts it to.
@@ -44863,6 +48586,15 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /api/v1/setup/local/backups/{backupId}/restore (the `RestoreLocalSetupBackup` operationId).
 	RestoreLocalSetupBackupWithResponse(ctx context.Context, backupId BackupId, params *RestoreLocalSetupBackupParams, reqEditors ...RequestEditorFn) (*RestoreLocalSetupBackupResponse, error)
 
+	// FinishSetupMachinesWithResponse Close the first run's Add machines step
+	//
+	// LOOK438 (port T5; D804, D807). The person has added every computer. Turn on does not wait for it (D807): it opens once one machine is ready.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/setup/machines-done (the `FinishSetupMachines` operationId).
+	FinishSetupMachinesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*FinishSetupMachinesResponse, error)
+
 	// RedeemSetupLinkWithBodyWithResponse Trade a one-time setup code for a setup cookie
 	//
 	// github-integration R5.1, web-console R5.14. The code works once and expires. The answer sets an HttpOnly setup cookie.
@@ -44889,6 +48621,51 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /api/v1/size-labels (the `ListSizeLabels` operationId).
 	ListSizeLabelsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListSizeLabelsResponse, error)
+
+	// MergeSwitchPrsWithBodyWithResponse Merge the pull requests Turn on opened
+	//
+	// LOOK438 (port T8; D779, D805). crsp merges each open pull request it opened (PUT /repos/{owner}/{repo}/pulls/{n}/merge). One whose branch protection asks for a review stays open with needs_review true and its html_url: the person merges it on GitHub.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/switch-prs/merge (the `MergeSwitchPrs` operationId).
+	MergeSwitchPrsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*MergeSwitchPrsResponse, error)
+
+	// MergeSwitchPrsWithResponse Merge the pull requests Turn on opened
+	//
+	// LOOK438 (port T8; D779, D805). crsp merges each open pull request it opened (PUT /repos/{owner}/{repo}/pulls/{n}/merge). One whose branch protection asks for a review stays open with needs_review true and its html_url: the person merges it on GitHub.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/switch-prs/merge (the `MergeSwitchPrs` operationId).
+	MergeSwitchPrsWithResponse(ctx context.Context, body MergeSwitchPrsJSONRequestBody, reqEditors ...RequestEditorFn) (*MergeSwitchPrsResponse, error)
+
+	// ListTestJobsWithResponse The test jobs and their state now
+	//
+	// LOOK438 (port T8; D800). Read again until every job has passed or failed.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/test-jobs (the `ListTestJobs` operationId).
+	ListTestJobsWithResponse(ctx context.Context, params *ListTestJobsParams, reqEditors ...RequestEditorFn) (*ListTestJobsResponse, error)
+
+	// StartTestJobsWithBodyWithResponse Run one small test job per repository
+	//
+	// LOOK438 (port T8; D800). workflow_dispatch of crsp's own test workflow on the machine the plan picked, or the first ready machine. Each job is stored as a run (run_id), so the overview counts it.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/test-jobs (the `StartTestJobs` operationId).
+	StartTestJobsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*StartTestJobsResponse, error)
+
+	// StartTestJobsWithResponse Run one small test job per repository
+	//
+	// LOOK438 (port T8; D800). workflow_dispatch of crsp's own test workflow on the machine the plan picked, or the first ready machine. Each job is stored as a run (run_id), so the overview counts it.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/test-jobs (the `StartTestJobs` operationId).
+	StartTestJobsWithResponse(ctx context.Context, body StartTestJobsJSONRequestBody, reqEditors ...RequestEditorFn) (*StartTestJobsResponse, error)
 
 	// GetThisPcWithResponse Whether the controller's own PC is in the pool
 	//
@@ -51153,6 +54930,198 @@ func (r CreateJoinFileResponse) ContentType() string {
 	return ""
 }
 
+type CreateJoinLinkResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *JoinLink
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CreateJoinLinkResponse) GetJSON201() *JoinLink {
+	return r.JSON201
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r CreateJoinLinkResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateJoinLinkResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateJoinLinkResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateJoinLinkResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateJoinLinkResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetJoinLinkResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *JoinLink
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetJoinLinkResponse) GetJSON200() *JoinLink {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetJoinLinkResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetJoinLinkResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetJoinLinkResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetJoinLinkResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetJoinLinkResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetJoinPageResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *JoinPage
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetJoinPageResponse) GetJSON200() *JoinPage {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetJoinPageResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetJoinPageResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetJoinPageResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetJoinPageResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetJoinPageResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetJoinPlanResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *JoinPlan
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetJoinPlanResponse) GetJSON200() *JoinPlan {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetJoinPlanResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetJoinPlanResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetJoinPlanResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetJoinPlanResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetJoinPlanResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetListenerGateResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -51291,6 +55260,294 @@ func (r SearchLogsResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r SearchLogsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateMachineCheckResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *MachineCheck
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CreateMachineCheckResponse) GetJSON201() *MachineCheck {
+	return r.JSON201
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r CreateMachineCheckResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateMachineCheckResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateMachineCheckResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateMachineCheckResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateMachineCheckResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetMachineCheckResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *MachineCheck
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetMachineCheckResponse) GetJSON200() *MachineCheck {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetMachineCheckResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetMachineCheckResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetMachineCheckResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetMachineCheckResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetMachineCheckResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RetryMachineCheckResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *MachineCheck
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r RetryMachineCheckResponse) GetJSON200() *MachineCheck {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r RetryMachineCheckResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r RetryMachineCheckResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RetryMachineCheckResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RetryMachineCheckResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RetryMachineCheckResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateMachineSetupResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *MachineSetup
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CreateMachineSetupResponse) GetJSON201() *MachineSetup {
+	return r.JSON201
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r CreateMachineSetupResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateMachineSetupResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateMachineSetupResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateMachineSetupResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateMachineSetupResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetMachineSetupResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *MachineSetup
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetMachineSetupResponse) GetJSON200() *MachineSetup {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetMachineSetupResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetMachineSetupResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetMachineSetupResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetMachineSetupResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetMachineSetupResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ActOnMachineSetupResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *MachineSetup
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ActOnMachineSetupResponse) GetJSON200() *MachineSetup {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ActOnMachineSetupResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ActOnMachineSetupResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ActOnMachineSetupResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ActOnMachineSetupResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ActOnMachineSetupResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -52220,6 +56477,54 @@ func (r GetMachineJobStatsResponse) ContentType() string {
 	return ""
 }
 
+type SetMachineLinuxContainersResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *MachineLinuxContainers
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SetMachineLinuxContainersResponse) GetJSON200() *MachineLinuxContainers {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r SetMachineLinuxContainersResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r SetMachineLinuxContainersResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SetMachineLinuxContainersResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SetMachineLinuxContainersResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SetMachineLinuxContainersResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetMachineLoadResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -52920,6 +57225,335 @@ func (r UpdatePreferencesResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r UpdatePreferencesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type StartNetworkScanResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *NetworkScan
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r StartNetworkScanResponse) GetJSON202() *NetworkScan {
+	return r.JSON202
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r StartNetworkScanResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r StartNetworkScanResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r StartNetworkScanResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r StartNetworkScanResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r StartNetworkScanResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListIgnoredFoundMachinesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *FoundMachineList
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListIgnoredFoundMachinesResponse) GetJSON200() *FoundMachineList {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ListIgnoredFoundMachinesResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListIgnoredFoundMachinesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListIgnoredFoundMachinesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListIgnoredFoundMachinesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListIgnoredFoundMachinesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type IgnoreFoundMachineResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *FoundMachineList
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r IgnoreFoundMachineResponse) GetJSON200() *FoundMachineList {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r IgnoreFoundMachineResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r IgnoreFoundMachineResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r IgnoreFoundMachineResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r IgnoreFoundMachineResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r IgnoreFoundMachineResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UnignoreFoundMachineResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *FoundMachineList
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UnignoreFoundMachineResponse) GetJSON200() *FoundMachineList {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r UnignoreFoundMachineResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r UnignoreFoundMachineResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UnignoreFoundMachineResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UnignoreFoundMachineResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UnignoreFoundMachineResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ProbeNetworkAddressResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *FoundMachine
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ProbeNetworkAddressResponse) GetJSON200() *FoundMachine {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ProbeNetworkAddressResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ProbeNetworkAddressResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ProbeNetworkAddressResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ProbeNetworkAddressResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ProbeNetworkAddressResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type StopNetworkScanResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r StopNetworkScanResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r StopNetworkScanResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r StopNetworkScanResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r StopNetworkScanResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r StopNetworkScanResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetNetworkScanResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *NetworkScan
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetNetworkScanResponse) GetJSON200() *NetworkScan {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetNetworkScanResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetNetworkScanResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetNetworkScanResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetNetworkScanResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetNetworkScanResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -55531,6 +60165,102 @@ func (r UpdateRepositoryPolicyResponse) ContentType() string {
 	return ""
 }
 
+type GetRepositoryPoolReviewResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *PoolReview
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetRepositoryPoolReviewResponse) GetJSON200() *PoolReview {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetRepositoryPoolReviewResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetRepositoryPoolReviewResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetRepositoryPoolReviewResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetRepositoryPoolReviewResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetRepositoryPoolReviewResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PutRepositoryPoolReviewChoicesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *PoolReview
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PutRepositoryPoolReviewChoicesResponse) GetJSON200() *PoolReview {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r PutRepositoryPoolReviewChoicesResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r PutRepositoryPoolReviewChoicesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PutRepositoryPoolReviewChoicesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PutRepositoryPoolReviewChoicesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PutRepositoryPoolReviewChoicesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetRepositoryRunsOnResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -55717,6 +60447,54 @@ func (r RerunStuckRunsResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r RerunStuckRunsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetRepositorySwitchPrResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SwitchPr
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetRepositorySwitchPrResponse) GetJSON200() *SwitchPr {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetRepositorySwitchPrResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetRepositorySwitchPrResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetRepositorySwitchPrResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetRepositorySwitchPrResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetRepositorySwitchPrResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -58309,6 +63087,102 @@ func (r UpdateSettingsResponse) ContentType() string {
 	return ""
 }
 
+type GetKeptRunnerSettingsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *KeptRunnerSettings
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetKeptRunnerSettingsResponse) GetJSON200() *KeptRunnerSettings {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetKeptRunnerSettingsResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetKeptRunnerSettingsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetKeptRunnerSettingsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetKeptRunnerSettingsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetKeptRunnerSettingsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PutKeptRunnerSettingsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *KeptRunnerSettings
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PutKeptRunnerSettingsResponse) GetJSON200() *KeptRunnerSettings {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r PutKeptRunnerSettingsResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r PutKeptRunnerSettingsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PutKeptRunnerSettingsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PutKeptRunnerSettingsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PutKeptRunnerSettingsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetListenAddressResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -58543,6 +63417,102 @@ func (r MakeMetricsTokenResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r MakeMetricsTokenResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetNetworkScanSettingResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *NetworkScanSetting
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetNetworkScanSettingResponse) GetJSON200() *NetworkScanSetting {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetNetworkScanSettingResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetNetworkScanSettingResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetNetworkScanSettingResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetNetworkScanSettingResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetNetworkScanSettingResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PutNetworkScanSettingResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *NetworkScanSetting
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PutNetworkScanSettingResponse) GetJSON200() *NetworkScanSetting {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r PutNetworkScanSettingResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r PutNetworkScanSettingResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PutNetworkScanSettingResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PutNetworkScanSettingResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PutNetworkScanSettingResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -59029,6 +63999,102 @@ func (r GetSetupStateResponse) ContentType() string {
 	return ""
 }
 
+type GetSetupConsentsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SetupConsents
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetSetupConsentsResponse) GetJSON200() *SetupConsents {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetSetupConsentsResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetSetupConsentsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetSetupConsentsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetSetupConsentsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetSetupConsentsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PutSetupConsentsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SetupConsents
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PutSetupConsentsResponse) GetJSON200() *SetupConsents {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r PutSetupConsentsResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r PutSetupConsentsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PutSetupConsentsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PutSetupConsentsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PutSetupConsentsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type StartAppManifestResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -59324,6 +64390,47 @@ func (r RestoreLocalSetupBackupResponse) ContentType() string {
 	return ""
 }
 
+type FinishSetupMachinesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r FinishSetupMachinesResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r FinishSetupMachinesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r FinishSetupMachinesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r FinishSetupMachinesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r FinishSetupMachinesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 // RedeemSetupLinkResponse200Headers the declared response headers of an HTTP 200 response for RedeemSetupLink
 type RedeemSetupLinkResponse200Headers struct {
 	SetCookie *string
@@ -59421,6 +64528,150 @@ func (r ListSizeLabelsResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r ListSizeLabelsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type MergeSwitchPrsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SwitchPrMergeResultList
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r MergeSwitchPrsResponse) GetJSON200() *SwitchPrMergeResultList {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r MergeSwitchPrsResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r MergeSwitchPrsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r MergeSwitchPrsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r MergeSwitchPrsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r MergeSwitchPrsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListTestJobsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TestJobList
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListTestJobsResponse) GetJSON200() *TestJobList {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ListTestJobsResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListTestJobsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListTestJobsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListTestJobsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListTestJobsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type StartTestJobsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *TestJobList
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r StartTestJobsResponse) GetJSON202() *TestJobList {
+	return r.JSON202
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r StartTestJobsResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r StartTestJobsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r StartTestJobsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r StartTestJobsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r StartTestJobsResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -62868,6 +68119,81 @@ func (c *ClientWithResponses) CreateJoinFileWithResponse(ctx context.Context, bo
 	return ParseCreateJoinFileResponse(rsp)
 }
 
+// CreateJoinLinkWithBodyWithResponse Make a short link that joins a machine with no sign-in
+//
+// LOOK438 (port T5; D708, D807). A short code on the console's HTTPS address. The join goes on in the background after it is opened: the machine shows join_state on the machines API with no page open.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/join-links (the `CreateJoinLink` operationId).
+func (c *ClientWithResponses) CreateJoinLinkWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateJoinLinkResponse, error) {
+	rsp, err := c.CreateJoinLinkWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateJoinLinkResponse(rsp)
+}
+
+// CreateJoinLinkWithResponse Make a short link that joins a machine with no sign-in
+//
+// LOOK438 (port T5; D708, D807). A short code on the console's HTTPS address. The join goes on in the background after it is opened: the machine shows join_state on the machines API with no page open.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/join-links (the `CreateJoinLink` operationId).
+func (c *ClientWithResponses) CreateJoinLinkWithResponse(ctx context.Context, body CreateJoinLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateJoinLinkResponse, error) {
+	rsp, err := c.CreateJoinLink(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateJoinLinkResponse(rsp)
+}
+
+// GetJoinLinkWithResponse One join link and how far its machine is
+//
+// LOOK438 (port T5).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/join-links/{joinLinkId} (the `GetJoinLink` operationId).
+func (c *ClientWithResponses) GetJoinLinkWithResponse(ctx context.Context, joinLinkId JoinLinkId, reqEditors ...RequestEditorFn) (*GetJoinLinkResponse, error) {
+	rsp, err := c.GetJoinLink(ctx, joinLinkId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetJoinLinkResponse(rsp)
+}
+
+// GetJoinPageWithResponse What the no-sign-in join page shows
+//
+// LOOK438 (port T5; D708). Public: the person opens the link on the machine to add, with no crsp session. It names the machine and the controller (with its fingerprint) and lists the installers. 404 for an unknown code; expired is true past the link's time.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/join-pages/{code} (the `GetJoinPage` operationId).
+func (c *ClientWithResponses) GetJoinPageWithResponse(ctx context.Context, code string, reqEditors ...RequestEditorFn) (*GetJoinPageResponse, error) {
+	rsp, err := c.GetJoinPage(ctx, code, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetJoinPageResponse(rsp)
+}
+
+// GetJoinPlanWithResponse What a join installs and does on a machine
+//
+// LOOK438 (port T5; D780). The installer, what crsp does with admin rights (one line each), the runner types and the controller the agent will trust.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/join-plan (the `GetJoinPlan` operationId).
+func (c *ClientWithResponses) GetJoinPlanWithResponse(ctx context.Context, params *GetJoinPlanParams, reqEditors ...RequestEditorFn) (*GetJoinPlanResponse, error) {
+	rsp, err := c.GetJoinPlan(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetJoinPlanResponse(rsp)
+}
+
 // GetListenerGateWithResponse The listener gate of persistent runners on the machine itself
 //
 // runners R5.134 to R5.140. `enforce` is false by default (observe mode): crsp writes would_start and would_stop rows in the audit log and leaves every listener as it is. Each runner shows `gated: offline by design` while no job needs it, the day of its weekly wake-up, and why jobs wait.
@@ -62926,6 +68252,126 @@ func (c *ClientWithResponses) SearchLogsWithResponse(ctx context.Context, params
 		return nil, err
 	}
 	return ParseSearchLogsResponse(rsp)
+}
+
+// CreateMachineCheckWithBodyWithResponse Start the check of a joined machine
+//
+// LOOK438 (port T5; D707). A self-test, then one real GitHub job on the machine. When it passes the machine's join_state is ready.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/machine-checks (the `CreateMachineCheck` operationId).
+func (c *ClientWithResponses) CreateMachineCheckWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateMachineCheckResponse, error) {
+	rsp, err := c.CreateMachineCheckWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateMachineCheckResponse(rsp)
+}
+
+// CreateMachineCheckWithResponse Start the check of a joined machine
+//
+// LOOK438 (port T5; D707). A self-test, then one real GitHub job on the machine. When it passes the machine's join_state is ready.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/machine-checks (the `CreateMachineCheck` operationId).
+func (c *ClientWithResponses) CreateMachineCheckWithResponse(ctx context.Context, body CreateMachineCheckJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateMachineCheckResponse, error) {
+	rsp, err := c.CreateMachineCheck(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateMachineCheckResponse(rsp)
+}
+
+// GetMachineCheckWithResponse One machine check
+//
+// LOOK438 (port T5).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/machine-checks/{checkId} (the `GetMachineCheck` operationId).
+func (c *ClientWithResponses) GetMachineCheckWithResponse(ctx context.Context, checkId CheckId, reqEditors ...RequestEditorFn) (*GetMachineCheckResponse, error) {
+	rsp, err := c.GetMachineCheck(ctx, checkId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetMachineCheckResponse(rsp)
+}
+
+// RetryMachineCheckWithResponse Run a failed check again
+//
+// LOOK438 (port T5). The Check again of the machines table.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/machine-checks/{checkId}/retry (the `RetryMachineCheck` operationId).
+func (c *ClientWithResponses) RetryMachineCheckWithResponse(ctx context.Context, checkId CheckId, reqEditors ...RequestEditorFn) (*RetryMachineCheckResponse, error) {
+	rsp, err := c.RetryMachineCheck(ctx, checkId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRetryMachineCheckResponse(rsp)
+}
+
+// CreateMachineSetupWithBodyWithResponse Start Get ready for a joined machine
+//
+// LOOK438 (port T5; D706, D769, D801). Installs what the machine needs (Docker; on Windows WSL 2 and Docker) and checks the Proxmox setting a guest needs. A failed Proxmox item has failure.setting true: the button says Check again.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/machine-setups (the `CreateMachineSetup` operationId).
+func (c *ClientWithResponses) CreateMachineSetupWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateMachineSetupResponse, error) {
+	rsp, err := c.CreateMachineSetupWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateMachineSetupResponse(rsp)
+}
+
+// CreateMachineSetupWithResponse Start Get ready for a joined machine
+//
+// LOOK438 (port T5; D706, D769, D801). Installs what the machine needs (Docker; on Windows WSL 2 and Docker) and checks the Proxmox setting a guest needs. A failed Proxmox item has failure.setting true: the button says Check again.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/machine-setups (the `CreateMachineSetup` operationId).
+func (c *ClientWithResponses) CreateMachineSetupWithResponse(ctx context.Context, body CreateMachineSetupJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateMachineSetupResponse, error) {
+	rsp, err := c.CreateMachineSetup(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateMachineSetupResponse(rsp)
+}
+
+// GetMachineSetupWithResponse One Get ready, with its items and output
+//
+// LOOK438 (port T5).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/machine-setups/{setupId} (the `GetMachineSetup` operationId).
+func (c *ClientWithResponses) GetMachineSetupWithResponse(ctx context.Context, setupId SetupId, reqEditors ...RequestEditorFn) (*GetMachineSetupResponse, error) {
+	rsp, err := c.GetMachineSetup(ctx, setupId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetMachineSetupResponse(rsp)
+}
+
+// ActOnMachineSetupWithResponse Install, restart, later, skip or retry a Get ready
+//
+// LOOK438 (port T5; D706). restart_now is the Restart now of the machines table: it restarts the machine (D706) and Get ready goes on by itself after it. retry is Check again or Try again.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/machine-setups/{setupId}/{setupAction} (the `ActOnMachineSetup` operationId).
+func (c *ClientWithResponses) ActOnMachineSetupWithResponse(ctx context.Context, setupId SetupId, setupAction MachineSetupAction, reqEditors ...RequestEditorFn) (*ActOnMachineSetupResponse, error) {
+	rsp, err := c.ActOnMachineSetup(ctx, setupId, setupAction, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseActOnMachineSetupResponse(rsp)
 }
 
 // ListMachinesWithResponse Every machine with state, backends, load and slots
@@ -63299,6 +68745,36 @@ func (c *ClientWithResponses) GetMachineJobStatsWithResponse(ctx context.Context
 	return ParseGetMachineJobStatsResponse(rsp)
 }
 
+// SetMachineLinuxContainersWithBodyWithResponse Whether Linux jobs run in fresh containers on this machine
+//
+// LOOK438 (port T7; D87, D91).
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/machines/{machineId}/linux-containers (the `SetMachineLinuxContainers` operationId).
+func (c *ClientWithResponses) SetMachineLinuxContainersWithBodyWithResponse(ctx context.Context, machineId MachineId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetMachineLinuxContainersResponse, error) {
+	rsp, err := c.SetMachineLinuxContainersWithBody(ctx, machineId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetMachineLinuxContainersResponse(rsp)
+}
+
+// SetMachineLinuxContainersWithResponse Whether Linux jobs run in fresh containers on this machine
+//
+// LOOK438 (port T7; D87, D91).
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/machines/{machineId}/linux-containers (the `SetMachineLinuxContainers` operationId).
+func (c *ClientWithResponses) SetMachineLinuxContainersWithResponse(ctx context.Context, machineId MachineId, body SetMachineLinuxContainersJSONRequestBody, reqEditors ...RequestEditorFn) (*SetMachineLinuxContainersResponse, error) {
+	rsp, err := c.SetMachineLinuxContainers(ctx, machineId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetMachineLinuxContainersResponse(rsp)
+}
+
 // GetMachineLoadWithResponse Load history at 15-second steps, up to 24 hours
 //
 // machines R6.8.
@@ -63578,6 +69054,156 @@ func (c *ClientWithResponses) UpdatePreferencesWithResponse(ctx context.Context,
 		return nil, err
 	}
 	return ParseUpdatePreferencesResponse(rsp)
+}
+
+// StartNetworkScanWithBodyWithResponse Start a scan of the local network
+//
+// LOOK438 (port T6; D701 to D704, D801). Scans the controller's network, or a typed private range of at most 1,024 addresses (422 bad_range with the words otherwise). When the controller cannot see the network a pool machine on it runs the scan (source). 403 when scanning is not allowed; 409 firewall when the firewall blocked it. rescan looks again at machines found before (a Mac whose Remote Login was turned on).
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/network-scan (the `StartNetworkScan` operationId).
+func (c *ClientWithResponses) StartNetworkScanWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*StartNetworkScanResponse, error) {
+	rsp, err := c.StartNetworkScanWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseStartNetworkScanResponse(rsp)
+}
+
+// StartNetworkScanWithResponse Start a scan of the local network
+//
+// LOOK438 (port T6; D701 to D704, D801). Scans the controller's network, or a typed private range of at most 1,024 addresses (422 bad_range with the words otherwise). When the controller cannot see the network a pool machine on it runs the scan (source). 403 when scanning is not allowed; 409 firewall when the firewall blocked it. rescan looks again at machines found before (a Mac whose Remote Login was turned on).
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/network-scan (the `StartNetworkScan` operationId).
+func (c *ClientWithResponses) StartNetworkScanWithResponse(ctx context.Context, body StartNetworkScanJSONRequestBody, reqEditors ...RequestEditorFn) (*StartNetworkScanResponse, error) {
+	rsp, err := c.StartNetworkScan(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseStartNetworkScanResponse(rsp)
+}
+
+// ListIgnoredFoundMachinesWithResponse The found machines the person chose to ignore
+//
+// LOOK438 (port T6; D709). Ignored machines are left out of every later scan.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/network-scan/ignored (the `ListIgnoredFoundMachines` operationId).
+func (c *ClientWithResponses) ListIgnoredFoundMachinesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListIgnoredFoundMachinesResponse, error) {
+	rsp, err := c.ListIgnoredFoundMachines(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListIgnoredFoundMachinesResponse(rsp)
+}
+
+// IgnoreFoundMachineWithBodyWithResponse Ignore a found machine
+//
+// LOOK438 (port T6; D709).
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/network-scan/ignored (the `IgnoreFoundMachine` operationId).
+func (c *ClientWithResponses) IgnoreFoundMachineWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*IgnoreFoundMachineResponse, error) {
+	rsp, err := c.IgnoreFoundMachineWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseIgnoreFoundMachineResponse(rsp)
+}
+
+// IgnoreFoundMachineWithResponse Ignore a found machine
+//
+// LOOK438 (port T6; D709).
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/network-scan/ignored (the `IgnoreFoundMachine` operationId).
+func (c *ClientWithResponses) IgnoreFoundMachineWithResponse(ctx context.Context, body IgnoreFoundMachineJSONRequestBody, reqEditors ...RequestEditorFn) (*IgnoreFoundMachineResponse, error) {
+	rsp, err := c.IgnoreFoundMachine(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseIgnoreFoundMachineResponse(rsp)
+}
+
+// UnignoreFoundMachineWithResponse Stop ignoring a found machine
+//
+// LOOK438 (port T6; D709).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /api/v1/network-scan/ignored/{foundId} (the `UnignoreFoundMachine` operationId).
+func (c *ClientWithResponses) UnignoreFoundMachineWithResponse(ctx context.Context, foundId FoundId, reqEditors ...RequestEditorFn) (*UnignoreFoundMachineResponse, error) {
+	rsp, err := c.UnignoreFoundMachine(ctx, foundId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUnignoreFoundMachineResponse(rsp)
+}
+
+// ProbeNetworkAddressWithBodyWithResponse Look at one private address
+//
+// LOOK438 (port T6). 422 bad_address for an address that is not a private IPv4 address; 404 no_answer when nothing answers there.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/network-scan/probe (the `ProbeNetworkAddress` operationId).
+func (c *ClientWithResponses) ProbeNetworkAddressWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ProbeNetworkAddressResponse, error) {
+	rsp, err := c.ProbeNetworkAddressWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseProbeNetworkAddressResponse(rsp)
+}
+
+// ProbeNetworkAddressWithResponse Look at one private address
+//
+// LOOK438 (port T6). 422 bad_address for an address that is not a private IPv4 address; 404 no_answer when nothing answers there.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/network-scan/probe (the `ProbeNetworkAddress` operationId).
+func (c *ClientWithResponses) ProbeNetworkAddressWithResponse(ctx context.Context, body ProbeNetworkAddressJSONRequestBody, reqEditors ...RequestEditorFn) (*ProbeNetworkAddressResponse, error) {
+	rsp, err := c.ProbeNetworkAddress(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseProbeNetworkAddressResponse(rsp)
+}
+
+// StopNetworkScanWithResponse Stop a network scan
+//
+// LOOK438 (port T6). The scan keeps what it found and reads state stopped.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /api/v1/network-scan/{scanId} (the `StopNetworkScan` operationId).
+func (c *ClientWithResponses) StopNetworkScanWithResponse(ctx context.Context, scanId ScanId, reqEditors ...RequestEditorFn) (*StopNetworkScanResponse, error) {
+	rsp, err := c.StopNetworkScan(ctx, scanId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseStopNetworkScanResponse(rsp)
+}
+
+// GetNetworkScanWithResponse One network scan, grown so far
+//
+// LOOK438 (port T6). The page reads it about once a second while state is scanning.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/network-scan/{scanId} (the `GetNetworkScan` operationId).
+func (c *ClientWithResponses) GetNetworkScanWithResponse(ctx context.Context, scanId ScanId, reqEditors ...RequestEditorFn) (*GetNetworkScanResponse, error) {
+	rsp, err := c.GetNetworkScan(ctx, scanId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetNetworkScanResponse(rsp)
 }
 
 // ListNoticesWithResponse The notices of the last 30 days
@@ -64656,6 +70282,51 @@ func (c *ClientWithResponses) UpdateRepositoryPolicyWithResponse(ctx context.Con
 	return ParseUpdateRepositoryPolicyResponse(rsp)
 }
 
+// GetRepositoryPoolReviewWithResponse The Review lines of Turn on for one repository
+//
+// LOOK438 (port T7; D90, D781, D807, D808). Where each group of the repository's jobs runs. Placement comes from the live machines and their capacity; a line whose machine is not ready yet has ready false and, under D808, interim_machine: the ready machine that runs the jobs until then. KVM jobs go only to a KVM machine, else one needs_kvm line. spare names the ready machines with no job.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/repositories/{repositoryId}/pool-review (the `GetRepositoryPoolReview` operationId).
+func (c *ClientWithResponses) GetRepositoryPoolReviewWithResponse(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*GetRepositoryPoolReviewResponse, error) {
+	rsp, err := c.GetRepositoryPoolReview(ctx, repositoryId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetRepositoryPoolReviewResponse(rsp)
+}
+
+// PutRepositoryPoolReviewChoicesWithBodyWithResponse Keep the Review's ticks and picked machines
+//
+// LOOK438 (port T7; D90). Merged into the choices kept so far.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/repositories/{repositoryId}/pool-review/choices (the `PutRepositoryPoolReviewChoices` operationId).
+func (c *ClientWithResponses) PutRepositoryPoolReviewChoicesWithBodyWithResponse(ctx context.Context, repositoryId RepositoryId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutRepositoryPoolReviewChoicesResponse, error) {
+	rsp, err := c.PutRepositoryPoolReviewChoicesWithBody(ctx, repositoryId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePutRepositoryPoolReviewChoicesResponse(rsp)
+}
+
+// PutRepositoryPoolReviewChoicesWithResponse Keep the Review's ticks and picked machines
+//
+// LOOK438 (port T7; D90). Merged into the choices kept so far.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/repositories/{repositoryId}/pool-review/choices (the `PutRepositoryPoolReviewChoices` operationId).
+func (c *ClientWithResponses) PutRepositoryPoolReviewChoicesWithResponse(ctx context.Context, repositoryId RepositoryId, body PutRepositoryPoolReviewChoicesJSONRequestBody, reqEditors ...RequestEditorFn) (*PutRepositoryPoolReviewChoicesResponse, error) {
+	rsp, err := c.PutRepositoryPoolReviewChoices(ctx, repositoryId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePutRepositoryPoolReviewChoicesResponse(rsp)
+}
+
 // GetRepositoryRunsOnWithResponse Workflow `runs-on` findings for a repository
 //
 // github-integration R5.30.
@@ -64744,6 +70415,21 @@ func (c *ClientWithResponses) RerunStuckRunsWithResponse(ctx context.Context, re
 		return nil, err
 	}
 	return ParseRerunStuckRunsResponse(rsp)
+}
+
+// GetRepositorySwitchPrWithResponse The state of the pull request Turn on opened
+//
+// LOOK438 (port T8; D779). none, open or merged (from the pull_request webhook).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/repositories/{repositoryId}/switch-pr (the `GetRepositorySwitchPr` operationId).
+func (c *ClientWithResponses) GetRepositorySwitchPrWithResponse(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*GetRepositorySwitchPrResponse, error) {
+	rsp, err := c.GetRepositorySwitchPr(ctx, repositoryId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetRepositorySwitchPrResponse(rsp)
 }
 
 // GetRepositoryTrialWithResponse A repository's trial mode and its report
@@ -65717,6 +71403,51 @@ func (c *ClientWithResponses) UpdateSettingsWithResponse(ctx context.Context, bo
 	return ParseUpdateSettingsResponse(rsp)
 }
 
+// GetKeptRunnerSettingsWithResponse When persistent runners are recycled
+//
+// LOOK438 (port T7; D95, D782).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/settings/kept-runners (the `GetKeptRunnerSettings` operationId).
+func (c *ClientWithResponses) GetKeptRunnerSettingsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetKeptRunnerSettingsResponse, error) {
+	rsp, err := c.GetKeptRunnerSettings(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetKeptRunnerSettingsResponse(rsp)
+}
+
+// PutKeptRunnerSettingsWithBodyWithResponse Change when persistent runners are recycled
+//
+// LOOK438 (port T7; D95). Fields left out keep their value.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/settings/kept-runners (the `PutKeptRunnerSettings` operationId).
+func (c *ClientWithResponses) PutKeptRunnerSettingsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutKeptRunnerSettingsResponse, error) {
+	rsp, err := c.PutKeptRunnerSettingsWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePutKeptRunnerSettingsResponse(rsp)
+}
+
+// PutKeptRunnerSettingsWithResponse Change when persistent runners are recycled
+//
+// LOOK438 (port T7; D95). Fields left out keep their value.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/settings/kept-runners (the `PutKeptRunnerSettings` operationId).
+func (c *ClientWithResponses) PutKeptRunnerSettingsWithResponse(ctx context.Context, body PutKeptRunnerSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*PutKeptRunnerSettingsResponse, error) {
+	rsp, err := c.PutKeptRunnerSettings(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePutKeptRunnerSettingsResponse(rsp)
+}
+
 // GetListenAddressWithResponse The controller address, and the addresses of this PC to choose from
 //
 // operations R5.90. `running` is the address the controller listens on now; `stored` is the choice kept in the settings. CRSP_LISTEN_ADDR, when set, wins (`from_env`), and the console shows it read-only. `candidates` are found on this PC: its network address, the host address of Docker and WSL, and a typed address.
@@ -65820,6 +71551,51 @@ func (c *ClientWithResponses) MakeMetricsTokenWithResponse(ctx context.Context, 
 		return nil, err
 	}
 	return ParseMakeMetricsTokenResponse(rsp)
+}
+
+// GetNetworkScanSettingWithResponse Whether crsp may scan the local network for computers
+//
+// LOOK438 (port T6; D701 to D704, D802). The scan permission, asked once and kept. firewall_blocked is true when the last scan was blocked by the controller's firewall.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/settings/network-scan (the `GetNetworkScanSetting` operationId).
+func (c *ClientWithResponses) GetNetworkScanSettingWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetNetworkScanSettingResponse, error) {
+	rsp, err := c.GetNetworkScanSetting(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetNetworkScanSettingResponse(rsp)
+}
+
+// PutNetworkScanSettingWithBodyWithResponse Allow or forbid the network scan
+//
+// LOOK438 (port T6; D802). The first run's second consent sets it too.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/settings/network-scan (the `PutNetworkScanSetting` operationId).
+func (c *ClientWithResponses) PutNetworkScanSettingWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutNetworkScanSettingResponse, error) {
+	rsp, err := c.PutNetworkScanSettingWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePutNetworkScanSettingResponse(rsp)
+}
+
+// PutNetworkScanSettingWithResponse Allow or forbid the network scan
+//
+// LOOK438 (port T6; D802). The first run's second consent sets it too.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/settings/network-scan (the `PutNetworkScanSetting` operationId).
+func (c *ClientWithResponses) PutNetworkScanSettingWithResponse(ctx context.Context, body PutNetworkScanSettingJSONRequestBody, reqEditors ...RequestEditorFn) (*PutNetworkScanSettingResponse, error) {
+	rsp, err := c.PutNetworkScanSetting(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePutNetworkScanSettingResponse(rsp)
 }
 
 // GetPoolSettingsWithResponse Defaults for new machines
@@ -66039,6 +71815,51 @@ func (c *ClientWithResponses) GetSetupStateWithResponse(ctx context.Context, req
 	return ParseGetSetupStateResponse(rsp)
 }
 
+// GetSetupConsentsWithResponse The two first-run consents
+//
+// LOOK438 (port T5; D802). Use this PC and Look for other computers, both on by default; this_pc_joined says the controller's own PC is in the pool.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/setup/consents (the `GetSetupConsents` operationId).
+func (c *ClientWithResponses) GetSetupConsentsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetSetupConsentsResponse, error) {
+	rsp, err := c.GetSetupConsents(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetSetupConsentsResponse(rsp)
+}
+
+// PutSetupConsentsWithBodyWithResponse Change a first-run consent
+//
+// LOOK438 (port T5; D802). use_this_pc true joins this PC once GitHub is connected; scan_network sets the network scan permission.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/setup/consents (the `PutSetupConsents` operationId).
+func (c *ClientWithResponses) PutSetupConsentsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutSetupConsentsResponse, error) {
+	rsp, err := c.PutSetupConsentsWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePutSetupConsentsResponse(rsp)
+}
+
+// PutSetupConsentsWithResponse Change a first-run consent
+//
+// LOOK438 (port T5; D802). use_this_pc true joins this PC once GitHub is connected; scan_network sets the network scan permission.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/setup/consents (the `PutSetupConsents` operationId).
+func (c *ClientWithResponses) PutSetupConsentsWithResponse(ctx context.Context, body PutSetupConsentsJSONRequestBody, reqEditors ...RequestEditorFn) (*PutSetupConsentsResponse, error) {
+	rsp, err := c.PutSetupConsents(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePutSetupConsentsResponse(rsp)
+}
+
 // StartAppManifestWithBodyWithResponse Start GitHub's App manifest flow
 //
 // github-integration R5.2 and R5.4. Needs the setup cookie. Returns the manifest and the GitHub URL the browser posts it to.
@@ -66174,6 +71995,21 @@ func (c *ClientWithResponses) RestoreLocalSetupBackupWithResponse(ctx context.Co
 	return ParseRestoreLocalSetupBackupResponse(rsp)
 }
 
+// FinishSetupMachinesWithResponse Close the first run's Add machines step
+//
+// LOOK438 (port T5; D804, D807). The person has added every computer. Turn on does not wait for it (D807): it opens once one machine is ready.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/setup/machines-done (the `FinishSetupMachines` operationId).
+func (c *ClientWithResponses) FinishSetupMachinesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*FinishSetupMachinesResponse, error) {
+	rsp, err := c.FinishSetupMachines(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseFinishSetupMachinesResponse(rsp)
+}
+
 // RedeemSetupLinkWithBodyWithResponse Trade a one-time setup code for a setup cookie
 //
 // github-integration R5.1, web-console R5.14. The code works once and expires. The answer sets an HttpOnly setup cookie.
@@ -66217,6 +72053,81 @@ func (c *ClientWithResponses) ListSizeLabelsWithResponse(ctx context.Context, re
 		return nil, err
 	}
 	return ParseListSizeLabelsResponse(rsp)
+}
+
+// MergeSwitchPrsWithBodyWithResponse Merge the pull requests Turn on opened
+//
+// LOOK438 (port T8; D779, D805). crsp merges each open pull request it opened (PUT /repos/{owner}/{repo}/pulls/{n}/merge). One whose branch protection asks for a review stays open with needs_review true and its html_url: the person merges it on GitHub.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/switch-prs/merge (the `MergeSwitchPrs` operationId).
+func (c *ClientWithResponses) MergeSwitchPrsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*MergeSwitchPrsResponse, error) {
+	rsp, err := c.MergeSwitchPrsWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseMergeSwitchPrsResponse(rsp)
+}
+
+// MergeSwitchPrsWithResponse Merge the pull requests Turn on opened
+//
+// LOOK438 (port T8; D779, D805). crsp merges each open pull request it opened (PUT /repos/{owner}/{repo}/pulls/{n}/merge). One whose branch protection asks for a review stays open with needs_review true and its html_url: the person merges it on GitHub.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/switch-prs/merge (the `MergeSwitchPrs` operationId).
+func (c *ClientWithResponses) MergeSwitchPrsWithResponse(ctx context.Context, body MergeSwitchPrsJSONRequestBody, reqEditors ...RequestEditorFn) (*MergeSwitchPrsResponse, error) {
+	rsp, err := c.MergeSwitchPrs(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseMergeSwitchPrsResponse(rsp)
+}
+
+// ListTestJobsWithResponse The test jobs and their state now
+//
+// LOOK438 (port T8; D800). Read again until every job has passed or failed.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/test-jobs (the `ListTestJobs` operationId).
+func (c *ClientWithResponses) ListTestJobsWithResponse(ctx context.Context, params *ListTestJobsParams, reqEditors ...RequestEditorFn) (*ListTestJobsResponse, error) {
+	rsp, err := c.ListTestJobs(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListTestJobsResponse(rsp)
+}
+
+// StartTestJobsWithBodyWithResponse Run one small test job per repository
+//
+// LOOK438 (port T8; D800). workflow_dispatch of crsp's own test workflow on the machine the plan picked, or the first ready machine. Each job is stored as a run (run_id), so the overview counts it.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/test-jobs (the `StartTestJobs` operationId).
+func (c *ClientWithResponses) StartTestJobsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*StartTestJobsResponse, error) {
+	rsp, err := c.StartTestJobsWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseStartTestJobsResponse(rsp)
+}
+
+// StartTestJobsWithResponse Run one small test job per repository
+//
+// LOOK438 (port T8; D800). workflow_dispatch of crsp's own test workflow on the machine the plan picked, or the first ready machine. Each job is stored as a run (run_id), so the overview counts it.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/test-jobs (the `StartTestJobs` operationId).
+func (c *ClientWithResponses) StartTestJobsWithResponse(ctx context.Context, body StartTestJobsJSONRequestBody, reqEditors ...RequestEditorFn) (*StartTestJobsResponse, error) {
+	rsp, err := c.StartTestJobs(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseStartTestJobsResponse(rsp)
 }
 
 // GetThisPcWithResponse Whether the controller's own PC is in the pool
@@ -70901,6 +76812,138 @@ func ParseCreateJoinFileResponse(rsp *http.Response) (*CreateJoinFileResponse, e
 	return response, nil
 }
 
+// ParseCreateJoinLinkResponse parses an HTTP response from a CreateJoinLinkWithResponse call
+func ParseCreateJoinLinkResponse(rsp *http.Response) (*CreateJoinLinkResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateJoinLinkResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest JoinLink
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetJoinLinkResponse parses an HTTP response from a GetJoinLinkWithResponse call
+func ParseGetJoinLinkResponse(rsp *http.Response) (*GetJoinLinkResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetJoinLinkResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest JoinLink
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetJoinPageResponse parses an HTTP response from a GetJoinPageWithResponse call
+func ParseGetJoinPageResponse(rsp *http.Response) (*GetJoinPageResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetJoinPageResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest JoinPage
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetJoinPlanResponse parses an HTTP response from a GetJoinPlanWithResponse call
+func ParseGetJoinPlanResponse(rsp *http.Response) (*GetJoinPlanResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetJoinPlanResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest JoinPlan
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGetListenerGateResponse parses an HTTP response from a GetListenerGateWithResponse call
 func ParseGetListenerGateResponse(rsp *http.Response) (*GetListenerGateResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -70983,6 +77026,204 @@ func ParseSearchLogsResponse(rsp *http.Response) (*SearchLogsResponse, error) {
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest LogPage
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateMachineCheckResponse parses an HTTP response from a CreateMachineCheckWithResponse call
+func ParseCreateMachineCheckResponse(rsp *http.Response) (*CreateMachineCheckResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateMachineCheckResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest MachineCheck
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetMachineCheckResponse parses an HTTP response from a GetMachineCheckWithResponse call
+func ParseGetMachineCheckResponse(rsp *http.Response) (*GetMachineCheckResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetMachineCheckResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest MachineCheck
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRetryMachineCheckResponse parses an HTTP response from a RetryMachineCheckWithResponse call
+func ParseRetryMachineCheckResponse(rsp *http.Response) (*RetryMachineCheckResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RetryMachineCheckResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest MachineCheck
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateMachineSetupResponse parses an HTTP response from a CreateMachineSetupWithResponse call
+func ParseCreateMachineSetupResponse(rsp *http.Response) (*CreateMachineSetupResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateMachineSetupResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest MachineSetup
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetMachineSetupResponse parses an HTTP response from a GetMachineSetupWithResponse call
+func ParseGetMachineSetupResponse(rsp *http.Response) (*GetMachineSetupResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetMachineSetupResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest MachineSetup
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseActOnMachineSetupResponse parses an HTTP response from a ActOnMachineSetupWithResponse call
+func ParseActOnMachineSetupResponse(rsp *http.Response) (*ActOnMachineSetupResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ActOnMachineSetupResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest MachineSetup
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -71636,6 +77877,39 @@ func ParseGetMachineJobStatsResponse(rsp *http.Response) (*GetMachineJobStatsRes
 	return response, nil
 }
 
+// ParseSetMachineLinuxContainersResponse parses an HTTP response from a SetMachineLinuxContainersWithResponse call
+func ParseSetMachineLinuxContainersResponse(rsp *http.Response) (*SetMachineLinuxContainersResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SetMachineLinuxContainersResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest MachineLinuxContainers
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGetMachineLoadResponse parses an HTTP response from a GetMachineLoadWithResponse call
 func ParseGetMachineLoadResponse(rsp *http.Response) (*GetMachineLoadResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -72106,6 +78380,233 @@ func ParseUpdatePreferencesResponse(rsp *http.Response) (*UpdatePreferencesRespo
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest Preferences
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseStartNetworkScanResponse parses an HTTP response from a StartNetworkScanWithResponse call
+func ParseStartNetworkScanResponse(rsp *http.Response) (*StartNetworkScanResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &StartNetworkScanResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest NetworkScan
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListIgnoredFoundMachinesResponse parses an HTTP response from a ListIgnoredFoundMachinesWithResponse call
+func ParseListIgnoredFoundMachinesResponse(rsp *http.Response) (*ListIgnoredFoundMachinesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListIgnoredFoundMachinesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest FoundMachineList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseIgnoreFoundMachineResponse parses an HTTP response from a IgnoreFoundMachineWithResponse call
+func ParseIgnoreFoundMachineResponse(rsp *http.Response) (*IgnoreFoundMachineResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &IgnoreFoundMachineResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest FoundMachineList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUnignoreFoundMachineResponse parses an HTTP response from a UnignoreFoundMachineWithResponse call
+func ParseUnignoreFoundMachineResponse(rsp *http.Response) (*UnignoreFoundMachineResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UnignoreFoundMachineResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest FoundMachineList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseProbeNetworkAddressResponse parses an HTTP response from a ProbeNetworkAddressWithResponse call
+func ParseProbeNetworkAddressResponse(rsp *http.Response) (*ProbeNetworkAddressResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ProbeNetworkAddressResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest FoundMachine
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseStopNetworkScanResponse parses an HTTP response from a StopNetworkScanWithResponse call
+func ParseStopNetworkScanResponse(rsp *http.Response) (*StopNetworkScanResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &StopNetworkScanResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetNetworkScanResponse parses an HTTP response from a GetNetworkScanWithResponse call
+func ParseGetNetworkScanResponse(rsp *http.Response) (*GetNetworkScanResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetNetworkScanResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest NetworkScan
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -73915,6 +80416,72 @@ func ParseUpdateRepositoryPolicyResponse(rsp *http.Response) (*UpdateRepositoryP
 	return response, nil
 }
 
+// ParseGetRepositoryPoolReviewResponse parses an HTTP response from a GetRepositoryPoolReviewWithResponse call
+func ParseGetRepositoryPoolReviewResponse(rsp *http.Response) (*GetRepositoryPoolReviewResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetRepositoryPoolReviewResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PoolReview
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePutRepositoryPoolReviewChoicesResponse parses an HTTP response from a PutRepositoryPoolReviewChoicesWithResponse call
+func ParsePutRepositoryPoolReviewChoicesResponse(rsp *http.Response) (*PutRepositoryPoolReviewChoicesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PutRepositoryPoolReviewChoicesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PoolReview
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGetRepositoryRunsOnResponse parses an HTTP response from a GetRepositoryRunsOnWithResponse call
 func ParseGetRepositoryRunsOnResponse(rsp *http.Response) (*GetRepositoryRunsOnResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -74030,6 +80597,39 @@ func ParseRerunStuckRunsResponse(rsp *http.Response) (*RerunStuckRunsResponse, e
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest RerunStuckRunsResult
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetRepositorySwitchPrResponse parses an HTTP response from a GetRepositorySwitchPrWithResponse call
+func ParseGetRepositorySwitchPrResponse(rsp *http.Response) (*GetRepositorySwitchPrResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetRepositorySwitchPrResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SwitchPr
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -75847,6 +82447,72 @@ func ParseUpdateSettingsResponse(rsp *http.Response) (*UpdateSettingsResponse, e
 	return response, nil
 }
 
+// ParseGetKeptRunnerSettingsResponse parses an HTTP response from a GetKeptRunnerSettingsWithResponse call
+func ParseGetKeptRunnerSettingsResponse(rsp *http.Response) (*GetKeptRunnerSettingsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetKeptRunnerSettingsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest KeptRunnerSettings
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePutKeptRunnerSettingsResponse parses an HTTP response from a PutKeptRunnerSettingsWithResponse call
+func ParsePutKeptRunnerSettingsResponse(rsp *http.Response) (*PutKeptRunnerSettingsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PutKeptRunnerSettingsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest KeptRunnerSettings
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGetListenAddressResponse parses an HTTP response from a GetListenAddressWithResponse call
 func ParseGetListenAddressResponse(rsp *http.Response) (*GetListenAddressResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -75995,6 +82661,72 @@ func ParseMakeMetricsTokenResponse(rsp *http.Response) (*MakeMetricsTokenRespons
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest MetricsToken
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetNetworkScanSettingResponse parses an HTTP response from a GetNetworkScanSettingWithResponse call
+func ParseGetNetworkScanSettingResponse(rsp *http.Response) (*GetNetworkScanSettingResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetNetworkScanSettingResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest NetworkScanSetting
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePutNetworkScanSettingResponse parses an HTTP response from a PutNetworkScanSettingWithResponse call
+func ParsePutNetworkScanSettingResponse(rsp *http.Response) (*PutNetworkScanSettingResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PutNetworkScanSettingResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest NetworkScanSetting
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -76342,6 +83074,72 @@ func ParseGetSetupStateResponse(rsp *http.Response) (*GetSetupStateResponse, err
 	return response, nil
 }
 
+// ParseGetSetupConsentsResponse parses an HTTP response from a GetSetupConsentsWithResponse call
+func ParseGetSetupConsentsResponse(rsp *http.Response) (*GetSetupConsentsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetSetupConsentsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SetupConsents
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePutSetupConsentsResponse parses an HTTP response from a PutSetupConsentsWithResponse call
+func ParsePutSetupConsentsResponse(rsp *http.Response) (*PutSetupConsentsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PutSetupConsentsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SetupConsents
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseStartAppManifestResponse parses an HTTP response from a StartAppManifestWithResponse call
 func ParseStartAppManifestResponse(rsp *http.Response) (*StartAppManifestResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -76553,6 +83351,35 @@ func ParseRestoreLocalSetupBackupResponse(rsp *http.Response) (*RestoreLocalSetu
 	return response, nil
 }
 
+// ParseFinishSetupMachinesResponse parses an HTTP response from a FinishSetupMachinesWithResponse call
+func ParseFinishSetupMachinesResponse(rsp *http.Response) (*FinishSetupMachinesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &FinishSetupMachinesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseRedeemSetupLinkResponse parses an HTTP response from a RedeemSetupLinkWithResponse call
 func ParseRedeemSetupLinkResponse(rsp *http.Response) (*RedeemSetupLinkResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -76619,6 +83446,105 @@ func ParseListSizeLabelsResponse(rsp *http.Response) (*ListSizeLabelsResponse, e
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseMergeSwitchPrsResponse parses an HTTP response from a MergeSwitchPrsWithResponse call
+func ParseMergeSwitchPrsResponse(rsp *http.Response) (*MergeSwitchPrsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &MergeSwitchPrsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SwitchPrMergeResultList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListTestJobsResponse parses an HTTP response from a ListTestJobsWithResponse call
+func ParseListTestJobsResponse(rsp *http.Response) (*ListTestJobsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListTestJobsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TestJobList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseStartTestJobsResponse parses an HTTP response from a StartTestJobsWithResponse call
+func ParseStartTestJobsResponse(rsp *http.Response) (*StartTestJobsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &StartTestJobsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest TestJobList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest Error
