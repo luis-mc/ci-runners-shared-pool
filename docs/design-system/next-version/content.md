@@ -1532,7 +1532,7 @@ Run insights is a tab of Jobs, placed before Charts. Estimates always say *estim
 | Job page, fact | Runs on: "crsp runner {runner} on {machine}", "Another runner: {name} (group {group}; labels {labels})", "GitHub-hosted runner ({label})", "not known yet" |
 | Run page, pane | Savings |
 | Run page, notes | This run was superseded; This commit ran twice; This code was tested again; This run went on after its first failure |
-| Demand section (Sizes and backends page, gone in LOOK460) | Removed with the page: Demand; columns Labels, Slots, Busy, Jobs an hour, Wait, middle, Wait, slow end; the estimate and queue-grows lines. |
+| Demand section (Setup › Pool › Job sizes, after the Cost table; LOOK460, D820) | Demand; columns Labels, Slots, Busy, Jobs an hour, Wait, middle, Wait, slow end; the estimate and queue-grows lines. |
 | Repository page, panes | CI checks, Guardrails, Job slots |
 | Repository page, CI checks | ✓ pass, ✕ fix, – skipped; columns Status, Rule, Job, Line, Fix; "Checked {time}." |
 | Repository page, Job slots | No advice: the limit of this repository did not hold jobs back while slots were free. |

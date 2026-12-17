@@ -14,7 +14,7 @@ for (const w of [1300, 393]) {
     ok(await tabs.getByRole('tab', { name: 'Job sizes' }).getAttribute('aria-selected') === 'true', `${w} ${label}: Job sizes tab selected`);
     ok(/Cost table/.test(t) && /Size classes/.test(t), `${w} ${label}: Size classes and Cost table`);
     ok(await p.locator('details').count() === 0, `${w} ${label}: no details`);
-    ok(!/Backends|Sizes and backends|Demand/.test(t), `${w} ${label}: no Backends/Demand`);
+    ok(!/Backends|Sizes and backends/.test(t) && /Demand/.test(t), `${w} ${label}: no Backends, Demand shown (D820)`);
     ok(await p.locator('#cost-table').count() >= 1 && (await p.locator('#cost-table table, #cost-table [role=table], #cost-table [role=grid]').count()) >= 1, `${w} ${label}: cost table rows visible`);
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), `${w} ${label}: no sideways scroll`);
   };

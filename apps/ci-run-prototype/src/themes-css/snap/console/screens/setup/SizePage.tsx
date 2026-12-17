@@ -5,6 +5,7 @@ import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useLoad } from '../../api/hooks';
 import { Load } from '../common';
 import { sizeWord } from '../repositories/JobSizes';
+import { DemandSection } from '../insights/RepositoryPanes';
 
 type Cost = Schemas['JobSizeCostRow'];
 type ClassSize = Schemas['RunnerClassSize'];
@@ -88,6 +89,8 @@ export function SizePage() {
     <>
       <SizeClasses />
       <CostTable />
+      {/* D820: Demand stays on Job sizes, after the Cost table. */}
+      <DemandSection />
     </>
   );
 }
