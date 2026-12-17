@@ -280,7 +280,7 @@ test('stickyWalkAfterChange changes a field and walks the bar that appears', asy
 });
 
 // OPS131 (F5): the page-ready signal the shared settle() waits for (web-console R6.16).
-for (const url of ['/pool/jobs', '/pool/machines']) {
+for (const url of ['/pool/history', '/pool/machines']) {
   test(`${url}: data-page-ready is true when the data is drawn, and false while a load never answers`, async ({
     page,
   }) => {
