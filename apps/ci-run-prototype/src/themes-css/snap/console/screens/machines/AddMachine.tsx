@@ -313,6 +313,8 @@ export function AddMachineWizard({ onDone }: Props) {
   const [user, setUser] = useState('');
   const [port, setPort] = useState(22);
   const [identity, setIdentity] = useState('');
+  // LOOK421 (N12): the container refused root with a password: the note then offers a key file or a link.
+  const [rootRefused, setRootRefused] = useState(false);
   const [progress, setProgress] = useState<Progress>('waiting');
   // LOOK391: the controller found another host key than the scan saw; nothing was sent to the machine.
   const [hostChanged, setHostChanged] = useState(false);
@@ -548,7 +550,7 @@ export function AddMachineWizard({ onDone }: Props) {
 
   // LOOK389 (D696): the scan runs on the step itself, behind the wizard's wait state (phase loading, UX-38). It runs only
   // when the owner allowed it in Settings; otherwise the step asks once. LOOK390 (D701): a typed range scans that range.
-  const runScan = async (range?: string) => {
+  const runScan = async (range?: string, again?: boolean) => {
     const mine = ++scanRun_.current;
     setScanProblem(undefined);
     setFirewall(false);
@@ -567,7 +569,7 @@ export function AddMachineWizard({ onDone }: Props) {
       if (!setting.enabled) return;
       setScanning(true);
       if (range) setRangeBusy(true);
-      let r = await scanRunRange(client, range);
+      let r = await scanRunRange(client, range, again);
       setRangeBusy(false);
       if (range) {
         setRangeError(undefined);
@@ -889,6 +891,7 @@ export function AddMachineWizard({ onDone }: Props) {
         return;
       }
       if (method === 'ssh' && e instanceof ApiError && e.status < 500) {
+        setRootRefused(e.code === 'root_password_refused');
         setSshError(e.message);
         setStep(0);
         setSub(1);
@@ -1267,7 +1270,8 @@ export function AddMachineWizard({ onDone }: Props) {
       thisPc?.can_add && !noSource
         ? [{ id: 'this-pc', name: pool.thisPc, address: pool.thisPcAddress, os: thisPcOs, arch: 'amd64', join: 'this-pc' }]
         : [];
-    const cloudRow: FoundMachine[] = catalog
+    // LOOK421 (N9): the AWS row does not head a list that is still filling (it looked like an empty row with a Pick button).
+    const cloudRow: FoundMachine[] = catalog && scanSetting !== undefined && !scanning
       ? [{ id: 'cloud', name: pool.cloudName, address: pool.cloudAddress, os: 'linux', arch: 'amd64', join: 'cloud' }]
       : [];
     const listRows: FoundMachine[] = [...thisPcRow, ...foundRows, ...cloudRow];
@@ -1304,7 +1308,7 @@ export function AddMachineWizard({ onDone }: Props) {
             {firewall ? (
               <Message
                 tone="needs-you"
-                action={<Button onPress={() => void runScan()}>{pool.rescan}</Button>}
+                action={<Button onPress={() => void runScan(undefined, true)}>{pool.rescan}</Button>}
               >
                 {pool.firewall}
               </Message>
@@ -1408,7 +1412,7 @@ export function AddMachineWizard({ onDone }: Props) {
                 <Button
                   onPress={() => {
                     endScan();
-                    void runScan();
+                    void runScan(undefined, true);
                   }}
                 >
                   {pool.rescan}
@@ -1464,6 +1468,7 @@ export function AddMachineWizard({ onDone }: Props) {
         onChange={(v) => {
           setErrors([]);
           setSshError(undefined);
+          setRootRefused(false);
           setMethod(v);
         }}
         ssh={picked?.join === 'ssh'}
@@ -1524,6 +1529,23 @@ export function AddMachineWizard({ onDone }: Props) {
         proxmoxContainer={picked?.proxmox === 'container'}
         errors={errors}
         note={joinNote}
+        {...(rootRefused && !hostChanged
+          ? {
+              rootRefused: {
+                onKey: () => {
+                  setRootRefused(false);
+                  setSshError(undefined);
+                  setHow('key');
+                },
+                onLink: () => {
+                  setRootRefused(false);
+                  setSshError(undefined);
+                  setErrors([]);
+                  setMethod('link');
+                },
+              },
+            }
+          : {})}
         ways={tail}
       />
     ) : (
@@ -1808,19 +1830,24 @@ export function AddMachineWizard({ onDone }: Props) {
                     : 'not reported',
                 },
                 ...(() => {
+                  // LOOK421 (N10): only what crsp installed is listed (the Proxmox setting check is a check, not an install).
                   const made = (setup?.items ?? []).filter(
-                    (i) => (i.steps?.length ?? 0) > 0 && i.state === 'ready' && i.id !== 'runner',
+                    (i) => (i.steps?.length ?? 0) > 0 && i.state === 'ready' && i.id !== 'runner' && i.id !== 'proxmox',
                   );
-                  return made.length > 0
-                    ? [
-                        {
-                          name: JW.doneSetBy,
-                          value: JW.doneInstalled(
-                            made.map((i) => (i.from ?? i.name).split(' from ')[0] ?? i.name).join(' and '),
-                          ),
-                        },
-                      ]
-                    : [];
+                  const checked = (setup?.items ?? []).some((i) => i.id === 'proxmox' && i.state === 'ready');
+                  return [
+                    ...(made.length > 0
+                      ? [
+                          {
+                            name: JW.doneSetBy,
+                            value: JW.doneInstalled(made.map((i) => (i.from ?? i.name).split(' from ')[0] ?? i.name).join(', ')),
+                          },
+                        ]
+                      : []),
+                    ...(checked
+                      ? [{ name: JW.doneChecklabel, value: machine.os === 'windows' ? JW.doneCheckedVm : JW.doneCheckedContainer }]
+                      : []),
+                  ];
                 })(),
                 // LOOK417 (F3, D780): what it runs, as a fact; the share is an estimate until the machine has been measured.
                 { name: JW.doneRuns, value: JW.runsOf(machine.os) },
@@ -2049,7 +2076,12 @@ export function AddMachineWizard({ onDone }: Props) {
       onStartAgain={startAgain}
       onTryAgain={startAgain}
       {...(onDone
-        ? {}
+        ? {
+            // LOOK421 (D804): inside first run the Done step offers Add another machine (back to Find); "That is all my computers" is the
+            // step's own button under the wizard, so the wizard's buttons are default, never primary (UX-4).
+            embedded: true,
+            ...(machine ? { donePrimary: { label: JW.addAnother, onPress: startAgain } } : {}),
+          }
         : {
             // LOOK393 (D712): Done keeps Open the machine and drops Set up runners: persistent runners were made at Review or are added on the
             // machine's Runners tab.

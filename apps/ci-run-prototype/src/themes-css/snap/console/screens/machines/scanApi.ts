@@ -73,8 +73,10 @@ export const scanStop = (client: ApiClient, id: string) =>
 //   POST   /api/v1/network-scan { range? }       a range that is private and at most 1,024 addresses; else 422 with the words
 //   POST   /api/v1/network-scan/probe { address } one machine by address
 //   GET    /api/v1/network-scan/ignored          { items }; POST { id } ignores a found machine; DELETE /:id takes it back
-export const scanRunRange = (client: ApiClient, range?: string) =>
-  unwrap<NetworkScanResult>(loose(client).POST('/api/v1/network-scan', range ? { body: { range } } : undefined));
+export const scanRunRange = (client: ApiClient, range?: string, rescan?: boolean) =>
+  unwrap<NetworkScanResult>(
+    loose(client).POST('/api/v1/network-scan', range || rescan ? { body: { ...(range ? { range } : {}), ...(rescan ? { rescan: true } : {}) } } : undefined),
+  );
 export const scanProbe = (client: ApiClient, address: string) =>
   unwrap<FoundMachine>(loose(client).POST('/api/v1/network-scan/probe', { body: { address } }));
 export const ignoredGet = (client: ApiClient) =>

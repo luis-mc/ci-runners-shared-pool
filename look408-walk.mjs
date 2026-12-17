@@ -114,6 +114,8 @@ for (const topic of [/persistent runners/i, /AWS machines/]) {
 // LOOK419 (LOOK417, F5: Where is gone; the AWS machine is a row of the Find list, and its Config step names the Persistent AWS machine)
 await p.goto('http://127.0.0.1:5291/pool/machines/add?layout=terminal&scheme=tokyo-night&crt=off', { waitUntil: 'networkidle' }); await w(1200);
 if (await p.getByRole('button', { name: 'Allow scanning' }).count()) { await p.getByRole('button', { name: 'Allow scanning' }).click(); await w(800); }
+// LOOK421 (N9): the AWS row joins the list when the scan has ended, so wait for it.
+await p.getByRole('row', { name: /AWS machine/ }).first().waitFor({ timeout: 30000 }).catch(() => undefined);
 t = await main();
 ok(/AWS machine/.test(t) && !/Cloud machine/.test(t) && !/kept runner/i.test(t), 'Add a machine: the AWS machine is a row of the list, no Cloud machine');
 

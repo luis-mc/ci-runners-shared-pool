@@ -30,6 +30,17 @@ const waitText = async (p, re, ms = 40000) => {
   try { await p.getByText(re).first().waitFor({ timeout: ms }); }
   catch (e) { console.log('WAIT FAILED', String(re), (await main(p)).slice(0, 900)); throw e; }
 };
+// LOOK421 (N9): every control on the page has an accessible name (the aria snapshot has no nameless button, field or link).
+const unnamed = async (p) => (await p.locator('main').ariaSnapshot()).split('\n').filter((l) => /^\s*- (button|textbox|combobox|spinbutton|link|checkbox|radio)(?: \[[^\]]*\])*:?\s*$/.test(l));
+// LOOK421 (N14): the step row is not covered, and the action bar comes after the step content, inside the page flow order.
+const wizardOrder = (p) => p.evaluate(() => {
+  const steps = document.querySelector('.ds-wizard .ds-steps'); const body = document.querySelector('.ds-wizard__body'); const bar = document.querySelector('.ds-action-bar');
+  if (!steps || !body || !bar) return { ok: false, why: 'missing part' };
+  const df = (a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+  steps.scrollIntoView({ block: 'start' });
+  const r = steps.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + 12);
+  return { ok: df(steps, body) && df(body, bar), covered: !hit || !steps.contains(hit), stepsShown: r.height > 0 };
+});
 const STEPS = /Find|Sign in|Open on that computer|Joining|Get ready|Check|Done/g;
 
 for (const width of [1300, 393]) {
@@ -39,9 +50,11 @@ for (const width of [1300, 393]) {
   {
     const p = await open(width);
     await allow(p);
+    ok(await rowOf(p, 'AWS machine').count() === 0, 'N9: the AWS row waits until the scan ends (no lone row with a Pick button)');
     await waitRow(p, 'Studio MacBook');
     await waitRow(p, 'OFFICE-PC');
     await waitRow(p, 'Mac mini \\(new\\)');
+    await waitRow(p, 'AWS machine');
     const t = await main(p);
     ok(!/Where does the machine run|Local machine/.test(t), 'F5: no Where question (the first screen is the list)');
     ok(await p.getByRole('radio', { name: /Local machine/ }).count() === 0, 'F5: no "Local machine" choice');
@@ -51,6 +64,15 @@ for (const width of [1300, 393]) {
     ok(/Proxmox container\. SSH is open/.test(t) && /Proxmox VM\. No remote sign-in/.test(t), 'D801: container and VM rows are named');
     ok(/Turn on Remote Login in System Settings > General > Sharing/.test(t), 'F7: the Mac with Remote Login off says how to turn it on');
     ok(await noOverflow(p), `find: no overflow at ${width}`);
+    ok((await unnamed(p)).length === 0, 'N9: every button, field and link on Find has a name: ' + (await unnamed(p)).join(' ; '));
+    const wo = await wizardOrder(p);
+    ok(wo.ok && wo.stepsShown && !wo.covered, `N14: step row shown and not covered, then content, then the action bar (${width}): ${JSON.stringify(wo)}`);
+    // N7: Rescan after Remote Login was turned on flips the Mac to SSH.
+    ok(await rowOf(p, 'Mac mini \\(new\\)').getByRole('button', { name: /^Pick/ }).count() === 1, 'N7: the Mac mini (new) can be picked (link way) before Remote Login');
+    await p.getByRole('button', { name: 'Rescan', exact: true }).first().click(); await W(p, 500);
+    await waitRow(p, 'Mac mini \\(new\\)');
+    for (let i = 0; i < 30 && !/Mac mini \(new\) 192\.168\.1\.33 macOS arm64 SSH is open/.test((await main(p))); i++) await W(p, 700);
+    ok(/Mac mini \(new\) 192\.168\.1\.33 macOS arm64 SSH is open/.test(await main(p)), 'N7/F7: after Rescan the Mac mini (new) says "SSH is open"');
     await p.screenshot({ path: `look417-find-${width}.png`, fullPage: true });
     const row = async () => (await main(p)).match(/Find .*?Done/)?.[0] ?? '';
     const before = await row();
@@ -84,8 +106,15 @@ for (const width of [1300, 393]) {
     ok(!/measured|7 days/i.test(t) && /estimate until 24 hours of use/i.test(t), 'F3: an estimate until 24 hours of use, no "measured, 7 days"');
     ok(/Runs Windows jobs; Linux jobs in fresh containers \(WSL 2\)/.test(t), 'D780: Done says what it runs');
     ok(!/No container engine answers/.test(t), 'F3: no false "no container engine" door on this PC');
+    ok(!/Set up by crsp.*installed by crsp/.test(t), 'N10: no "installed by crsp" tail');
     ok(await noOverflow(p), `this PC done: no overflow at ${width}`);
     await p.screenshot({ path: `look417-thispc-${width}.png`, fullPage: true });
+    // N13: the machines list says "Windows, Linux containers" for this PC, the same words as every machine with WSL 2.
+    await p.getByRole('tab', { name: 'Machines', exact: true }).first().click().catch(() => undefined);
+    await p.getByRole('link', { name: /^Setup/ }).first().click().catch(() => undefined); await W(p, 800);
+    await p.getByRole('tab', { name: 'Machines', exact: true }).first().click().catch(() => undefined); await W(p, 1200);
+    const lst = await main(p);
+    ok(/Mini-PC \(this PC\)[^|]{0,80}Windows, Linux containers/.test(lst) && !/Mini-PC \(this PC\)\s+Windows\s+(?!,)/.test(lst), 'N13: this PC reads "Windows, Linux containers" in Setup > Machines: ' + (lst.match(/Mini-PC \(this PC\).{0,100}/) ?? [''])[0]);
     console.log(`CLICKS This PC (${width}): ${p.clicks}`);
     ok(p.clicks <= 3, `This PC: ${p.clicks} clicks (Allow scanning once, Add this PC)`);
     await p.close();
@@ -138,6 +167,8 @@ for (const width of [1300, 393]) {
     t = await main(p);
     ok(/win-vm joined the pool and passed its check/.test(t), 'VM: Done after the restart with no further click');
     ok(/Runs Windows jobs; Linux jobs in fresh containers \(WSL 2\)/.test(t) && !/measured/i.test(t), 'VM: Done facts');
+    ok(/Set up by crsp WSL 2, Docker Engine 27\.x Checked/.test(t) && !/Proxmox VM needs|installed by crsp/.test(t), 'N10: Done says "Set up by crsp: WSL 2, Docker Engine 27.x" and nothing glued to it: ' + (t.match(/Set up by crsp.{0,90}/) ?? [''])[0]);
+    ok(/Checked processor type host/.test(t), 'N10: the processor check reads "Checked: processor type host"');
     ok(await noOverflow(p), `vm done: no overflow at ${width}`);
     await p.screenshot({ path: `look417-vm-done-${width}.png`, fullPage: true });
     console.log(`CLICKS VM (${width}): ${p.clicks}`);
@@ -151,6 +182,7 @@ for (const width of [1300, 393]) {
     await allow(p);
     await waitRow(p, 'Studio MacBook');
     await p.click(rowOf(p, 'Studio MacBook').getByRole('button', { name: /^Pick/ }), 'Pick Studio MacBook');
+    for (let i = 0; i < 20 && !/Runs macOS jobs in Tart VMs/.test(await main(p)); i++) await W(p, 500);
     const t0 = await main(p);
     ok(!/Medium|above the whole CI budget|Largest job/.test(t0), 'F6: no Medium warning on the Mac');
     ok(/Runs macOS jobs in Tart VMs/.test(t0), 'D780: the Mac runs macOS jobs in Tart VMs, a fact');
@@ -167,6 +199,53 @@ for (const width of [1300, 393]) {
     ok(p.clicks <= 4, `SSH Mac: ${p.clicks} clicks (Allow scanning once, Pick, Connect and install)`);
     await p.close();
   }
+
+  // ---- 5. N12: a container that refuses root with a password: the note and its two buttons; a key file joins
+  {
+    const p = await open(width);
+    await allow(p);
+    await waitRow(p, 'lxc-debian');
+    await p.click(rowOf(p, 'lxc-debian').getByRole('button', { name: /^Pick/ }), 'Pick lxc-debian');
+    await p.getByLabel(/^Password of/).fill('secret');
+    await p.click(p.getByRole('button', { name: 'Connect and install' }), 'Connect and install');
+    await waitText(p, /Root sign-in with a password is off in this container/, 20000); await W(p, 400);
+    let t = await main(p);
+    ok(await p.getByRole('button', { name: 'Use a key file' }).count() === 1 && await p.getByRole('button', { name: 'Open a link on it' }).count() === 1, 'N12: the note offers "Use a key file" and "Open a link on it"');
+    ok(!/Could not sign in over SSH/.test(t), 'N12: no second, generic failure line');
+    ok(await noOverflow(p), `root refused: no overflow at ${width}`);
+    await p.screenshot({ path: `look421-root-refused-${width}.png`, fullPage: true });
+    await p.click(p.getByRole('button', { name: 'Use a key file' }), 'Use a key file');
+    ok(await p.getByRole('textbox', { name: /^Key file/ }).count() === 1 && !/Root sign-in with a password is off/.test(await main(p)), 'N12: Use a key file switches to the key field and clears the note');
+    await p.getByRole('textbox', { name: /^Key file/ }).fill('-----BEGIN KEY-----');
+    await p.click(p.getByRole('button', { name: 'Connect and install' }), 'Connect and install (key)');
+    await waitText(p, /Turn on Nesting and keyctl|passed its check/, 60000);
+    ok(true, 'N12: the key file signs in');
+    console.log(`CLICKS root refused, key (${width}): ${p.clicks}`);
+    await p.close();
+    // and the link way
+    const q = await open(width);
+    await allow(q);
+    await waitRow(q, 'lxc-debian');
+    await q.click(rowOf(q, 'lxc-debian').getByRole('button', { name: /^Pick/ }), 'Pick lxc-debian');
+    await q.getByLabel(/^Password of/).fill('secret');
+    await q.click(q.getByRole('button', { name: 'Connect and install' }), 'Connect and install');
+    await waitText(q, /Root sign-in with a password is off/, 20000);
+    await q.click(q.getByRole('button', { name: 'Open a link on it' }), 'Open a link on it');
+    await q.getByRole('button', { name: 'Make the link' }).waitFor({ timeout: 10000 });
+    ok(true, 'N12: Open a link on it goes to the link way ("Make the link")');
+    await q.close();
+  }
+}
+// ---- N14: the first run's wizard at 393 px (the bar sat over the step row)
+{
+  const p = await b.newPage({ viewport: { width: 393, height: 852 } });
+  p.on('pageerror', (e) => { fails++; console.log('ERR', e.message); });
+  await p.goto(BASE + '/?preset=firstrun&scheme=tokyo-night&crt=off', { waitUntil: 'networkidle' }); await W(p, 1500);
+  const wo = await wizardOrder(p);
+  ok(wo.ok && wo.stepsShown && !wo.covered, 'N14: first run at 393: step row shown and not covered, then the content, then the action bar: ' + JSON.stringify(wo));
+  ok(await noOverflow(p), 'N14: first run at 393: no overflow');
+  await p.screenshot({ path: 'look421-first-393.png' });
+  await p.close();
 }
 clearTimeout(dog);
 console.log(fails ? 'FAILS ' + fails : 'ALL PASS');

@@ -77,6 +77,8 @@ export interface SignInProps {
   proxmoxContainer?: boolean;
   errors: string[];
   note: string | undefined;
+  /** LOOK421 (N12): the container refused root with a password: the two other ways, as buttons on the note. */
+  rootRefused?: { onKey: () => void; onLink: () => void };
   ways: React.ReactNode;
 }
 
@@ -148,7 +150,22 @@ export function SignInBody(p: SignInProps) {
           </FieldGrid>
                   </Stack>
       </Pane>
-      {p.note ? <Message tone="problem">{p.note}</Message> : null}
+      {p.rootRefused ? (
+        <Message
+          tone="problem"
+          dismissible={false}
+          action={
+            <Cluster>
+              <Button onPress={p.rootRefused.onKey}>{W.rootRefusedKey}</Button>
+              <Button onPress={p.rootRefused.onLink}>{W.rootRefusedLink}</Button>
+            </Cluster>
+          }
+        >
+          {W.rootRefused}
+        </Message>
+      ) : p.note ? (
+        <Message tone="problem">{p.note}</Message>
+      ) : null}
       {p.ways}
     </Stack>
   );

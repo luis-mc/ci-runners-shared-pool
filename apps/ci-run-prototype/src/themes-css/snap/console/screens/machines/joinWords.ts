@@ -118,7 +118,15 @@ export const JOIN_WORDS = {
 
   // Done (LOOK391): what is set up by Get ready, and the one next step per system.
   doneSetBy: 'Set up by crsp',
-  doneInstalled: (what: string) => `${what}, installed by crsp`,
+  doneInstalled: (what: string) => what,
+  // LOOK421 (N10): a Proxmox setting crsp only checks.
+  doneChecklabel: 'Checked',
+  doneCheckedVm: 'processor type host',
+  doneCheckedContainer: 'Nesting and keyctl are on',
+  // LOOK421 (N12): the container refuses root with a password.
+  rootRefused: 'Root sign-in with a password is off in this container.',
+  rootRefusedKey: 'Use a key file',
+  rootRefusedLink: 'Open a link on it',
   // LOOK417 (F3): a machine that joined seconds ago has an estimate, never a measured budget.
   doneRuns: 'Runs',
   doneShare: 'Share for CI',

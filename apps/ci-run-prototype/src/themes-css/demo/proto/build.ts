@@ -499,7 +499,10 @@ export function apiMachine(
     // LOOK388: what the controller says is wrong, the same fact the machine's health shows (uptime.ts), so every page counts it.
     ...(m.id === DISK_FILLING.machine ? { problem: DISK_FILLING.problem } : {}),
     // LOOK372 (D650): a Windows machine with Docker in WSL2 runs Linux containers.
-    ...(m.os === 'windows' && m.runners.some((r) => r.backend === 'container')
+    // LOOK421 (N13): also a Windows machine whose WSL 2 and Docker answer (This PC right after Add a machine, before any runner exists).
+    ...(m.os === 'windows' &&
+    (m.runners.some((r) => r.backend === 'container') ||
+      backendsOf(m.id).backends.some((x) => x.name === 'docker' && x.usable))
       ? { container_os: 'linux' as const }
       : {}),
     // LOOK388: the places this machine's own system can run jobs (backends.ts), not a list made from its runners.

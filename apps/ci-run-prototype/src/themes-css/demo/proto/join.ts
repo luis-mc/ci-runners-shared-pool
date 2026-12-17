@@ -292,7 +292,7 @@ function itemNow(d: ItemDef, base: number, aged: number, failing: boolean): { it
 function setupNow(r: SetupRec): MachineSetup {
   const win = r.os === 'windows';
   const defs = defsOf(r);
-  const base = { id: r.id, machine_name: r.name, ...(win ? { signed_in: 'Anna' } : {}) };
+  const base = { id: r.id, machine_name: r.name, ...(win ? { signed_in: 'Luis' } : {}) };
   const plain = (state: SetupItem['state']): SetupItem[] => defs.map((d) => ({ id: d.id, name: d.name, from: d.from, state }));
   if (r.os === 'macos') return { ...base, phase: 'ready', items: plain('ready') };
   if (defs.length === 0) return { ...base, phase: 'ready', items: [] };
@@ -415,6 +415,9 @@ export function installJoin(mock: Mock): void {
         const shown = hostKeyChanged() ? `${key}-changed` : key;
         if (b.host_fingerprint && b.host_fingerprint !== shown)
           return failure(409, 'host_key_changed', 'The host key is not the one that was found.', [{ kind: 'ssh_print', id: b.host ?? '', text: shown }]);
+        // LOOK421 (N12): lxc-debian's SSH refuses root with a password; a key file works.
+        if (b.host === '192.168.1.62' && b.user === 'root' && b.password)
+          return failure(403, 'root_password_refused', 'Root sign-in with a password is off in this container.');
         if (b.password === 'wrong')
           return failure(401, 'sign_in_failed', 'The user or password was not accepted by the machine.');
         // LOOK391: the machine that joins is the one the scan found, with its own name, system and size.

@@ -3789,3 +3789,8 @@ The tab lists the runners of the machine and nothing else. Windows and macOS: "c
 - Done, one tense for each fact: "The pool is on for 5 repositories." then "N jobs run on the pool now." for what is merged, and "4 pull requests are open. After they are merged, N jobs run on the pool." for what is not. A job that stays reads "N jobs keep their runs-on line and stay on GitHub: no machine can take them yet." Table state words: "runs on the pool", "runs after the merge", "stays on GitHub".
 - Done, Pull requests: states "Open", "Merged", "Needs a review on GitHub". "Merge them for me" (D805) merges each open pull request crsp opened; the repository whose branch protection asks for a review stays open with "Open on GitHub". Its line: "Merge them on GitHub, or press the button: crsp merges each one. A repository that asks for a review stays open for you." The button leaves when nothing is left to merge.
 - First job: "A small job of crsp's own runs on the pool now, so you see it work before the pull requests are merged." The job runs on the machine the plan picked for the repository.
+
+## Add a machine, LOOK421 words
+- Done, Set up by crsp: the names of what crsp installed, joined by a comma ("WSL 2, Docker Engine 27.x"). A Proxmox setting that crsp only checks is its own fact: "Checked: processor type host" (a VM) or "Checked: Nesting and keyctl are on" (a container).
+- Sign in refused for root with a password (a Proxmox container): the problem line "Root sign-in with a password is off in this container." with the buttons "Use a key file" (switches to Key file) and "Open a link on it" (switches to the link way).
+- The System column of a machine whose Linux containers run in WSL 2: "Windows, Linux containers".

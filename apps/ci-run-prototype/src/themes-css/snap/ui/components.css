@@ -10210,3 +10210,26 @@ button.ds-stepboard__more {
     --ds-keyhints-height: 0px;
   }
 }
+
+/* LOOK421 (N14): the wizard's step content and action bar share one box (.ds-wizard__main) under the step row. The bar is sticky
+   inside that box, so it never covers the step row and always follows the content: step row, content, bar, at every width.
+   At phone width the step row wraps (it is never hidden) and the bar stays the last thing in the box. */
+.ds-wizard__main {
+  display: grid;
+  gap: var(--ds-space-6);
+  min-inline-size: 0;
+  align-content: start;
+}
+@media (max-width: 599px) {
+  .ds-wizard > .ds-steps {
+    order: 0;
+  }
+  .ds-wizard > .ds-wizard__main {
+    order: 1;
+  }
+}
+@media (min-width: 601px) {
+  .ds-wizard[data-steps-variant='rail'] > .ds-wizard__main {
+    grid-column: 2;
+  }
+}

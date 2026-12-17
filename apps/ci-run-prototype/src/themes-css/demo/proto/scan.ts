@@ -108,12 +108,20 @@ const NEW_ROWS: FoundMachine[] = [
   { id: 'studio-mac', name: 'Studio MacBook', address: '192.168.1.31', os: 'macos', arch: 'arm64', join: 'ssh' },
   { id: 'office-pc', name: 'OFFICE-PC', address: '192.168.1.40', os: 'windows', arch: 'amd64', join: 'none' },
   { id: 'build-nuc', name: 'BUILD-NUC', address: '192.168.1.52', os: 'windows', arch: 'amd64', join: 'windows-remote' },
+  // LOOK421 (N12): a Debian container whose SSH refuses root with a password (PermitRootLogin prohibit-password); a key file or a link works.
+  { id: 'lxc-debian', name: 'lxc-debian', address: '192.168.1.62', os: 'linux', arch: 'amd64', join: 'ssh', proxmox: 'container' },
 ];
+// LOOK421 (N7): once the persona has turned Remote Login on and pressed Rescan, the Mac mini (new) answers on SSH.
+let remoteLoginOn = false;
 const NEW: FoundMachine[] = NEW_ROWS.map((m) => (m.join === 'ssh' ? { ...m, ssh_print: printOf(m.id) } : m));
+const MAC_ON: FoundMachine | undefined = NEW_ROWS.find((m) => m.id === 'mac-mini-new');
+const rowsNow = (): FoundMachine[] =>
+  NEW.map((m) => (m.id === 'mac-mini-new' && remoteLoginOn && MAC_ON ? { ...MAC_ON, join: 'ssh', ssh_print: printOf(m.id) } : m));
 
 /** Every machine with the second it is identified at: the list grows while the scan runs (about 7.5 seconds in all). */
 function timeline(): { at: number; m: FoundMachine }[] {
   const pool = (id: string, address: string) => poolOf(id, address);
+  const NEW = rowsNow();
   const rows: [number, FoundMachine | undefined][] = [
     [800, NEW[0]],
     [1500, NEW[1]],
@@ -126,6 +134,7 @@ function timeline(): { at: number; m: FoundMachine }[] {
     [5200, NEW[6]],
     [5900, pool('winbuild', '192.168.1.18')],
     [6600, NEW[7]],
+    [6900, NEW[8]],
   ];
   return rows.filter((r): r is [number, FoundMachine] => Boolean(r[1])).map(([at, m]) => ({ at, m }));
 }
@@ -223,7 +232,8 @@ export function installScan(mock: Mock): void {
       rememberAllowed(enabled);
       return { enabled, ...(kept() === 'firewall' ? { firewall_blocked: true } : {}) };
     })
-    .on('POST', '/api/v1/network-scan', async (c: { body?: { range?: string } }) => {
+    .on('POST', '/api/v1/network-scan', async (c: { body?: { range?: string; rescan?: boolean } }) => {
+      if (c.body?.rescan) remoteLoginOn = true;
       if (!enabled)
         return {
           status: 403,

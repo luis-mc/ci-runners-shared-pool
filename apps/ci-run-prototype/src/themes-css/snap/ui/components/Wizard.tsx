@@ -338,6 +338,9 @@ export function Wizard(p: WizardProps) {
           );
         })}
       </ol>
+      {/* LOOK421 (N14): the step content and the action bar share one box under the step row. A sticky bar can never leave its
+          box, so it sits below the step row (never over it) and after the content, at every width. */}
+      <div className="ds-wizard__main" data-layout-group>
       <div className="ds-wizard__body" data-layout-group>
         {p.guide && p.phase !== 'loading' ? (
           <p className="ds-text ds-wizard__guide" data-wizard-guide>
@@ -442,6 +445,7 @@ export function Wizard(p: WizardProps) {
         }
         primary={primary}
       />
+      </div>
     </div>
   );
 }

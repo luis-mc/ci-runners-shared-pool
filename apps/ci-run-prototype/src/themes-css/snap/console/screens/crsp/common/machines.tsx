@@ -87,9 +87,9 @@ export function average(values: readonly (number | undefined)[]): number {
 }
 
 /** The System column: the system and arch, or, when the engine runs another system's containers (Docker Desktop on
- * WSL2), "Windows, runs Linux containers". */
+ * WSL2), "Windows, Linux containers". */
 export function systemText(m: Machine): string {
   if (m.container_os && m.container_os !== m.os)
-    return `${OS_WORD[m.os] ?? m.os}, runs ${OS_WORD[m.container_os] ?? m.container_os} containers`;
+    return `${OS_WORD[m.os] ?? m.os}, ${OS_WORD[m.container_os] ?? m.container_os} containers`;
   return `${OS_WORD[m.os] ?? m.os} ${m.arch}`;
 }
