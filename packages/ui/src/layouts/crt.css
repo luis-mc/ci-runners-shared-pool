@@ -127,12 +127,10 @@
     opacity: 1;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  :root:is([data-crt='subtle'], [data-crt='full'])::after,
-  :root:is([data-crt='subtle'], [data-crt='full']) .ds-view-frame__crt,
-  :root[data-layout='current'] .ds-h1::after {
-    animation: none;
-  }
+:root[data-motion='off']:is([data-crt='subtle'], [data-crt='full'])::after,
+:root[data-motion='off']:is([data-crt='subtle'], [data-crt='full']) .ds-view-frame__crt,
+:root[data-motion='off'][data-layout='current'] .ds-h1::after {
+  animation: none;
 }
 
 /* LOOK283: the browser's own full screen (`data-full='api'`) hides the root's two overlays, so the frame draws the same layer

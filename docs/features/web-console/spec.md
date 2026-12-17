@@ -701,7 +701,9 @@ Requirements marked (built, CRSP24) or (built, CRSP33) are built. The others are
 
 **R6.10** (built, CRSP24) — No retired word of content.md is drawn as a label, button or message.
 
-**R6.11** (built, CRSP24) — Under `prefers-reduced-motion` nothing in the console moves (UX-36, UX-59).
+**R6.11** (built, CRSP24; **changed by LOOK415, D793**) — When motion is reduced nothing in the console moves (UX-36, UX-59). Reduced is no longer read from the browser's `prefers-reduced-motion` signal alone (Chrome reported it on a machine with animations on, so the Radar stood still): the **Motion** setting (Settings > Look > Display; On, Off, Follow system; **On by default**) decides. One module, `packages/ui/src/motion.ts`, keeps the choice in this browser (`crsp.motion`), resolves it and writes `data-motion="on|off"` on the page root; every stylesheet reads `:root[data-motion='off']` and code reads `useReducedMotion()`. Follow system is the one choice that uses the browser's signal. Nothing else may call `matchMedia('(prefers-reduced-motion…')`.
+
+**Phone shell and the wizard box (LOOK416 F17, LOOK421 N14):** below 601 px the key-hint bar is not drawn (a phone has no keys), and in the Bulletin, Pixel and Radar top bars the live mark has its own line to the right of the logo column. The shared wizard (component 4) draws the step row, then **one box** `.ds-wizard__main` holding the step content and the action bar; the bar is sticky inside that box, so it follows the content at every width, never covers the step row, and the box never grows past the column (no sideways scroll at 393 px). The wizard gains `noBack` (no Back button on a step that cannot be gone back to) and `doneSecondary` (a second action beside Back on Done), and shows the live log after the step content once it has ended.
 
 **R6.12** (built, CRSP34, decided D40, 14 Nov; page budget changed to 1 s by D188, 29 Nov, CRSP454) — Budgets, confirmed by the owner (D40, D188): a console page is usable within 1 s on the local network, for the first screen and for each later page; the console's first JavaScript is at most 300 KB gzipped; a live event shows on screen within 2 s of the controller sending it (a burst waits at most 150 ms, or 500 ms after a request just ran, before its reload starts: CRSP440). The numbers live in one file, `apps/controller-console/perf-budgets.json`; the checks read it, so the owner changes a budget there. Measured at CRSP34 (Linux CI-like run): first screen usable in about 0.25 s, first JavaScript about 113 KB gzipped, live event on screen in about 20 ms.
 
@@ -867,7 +869,7 @@ A row with a path has that test. A row that says NOT YET IMPLEMENTED names the p
 | R6.8 | design kit guard | `scripts/design/raw-controls.test.ts`, `scripts/design/no-app-css.test.ts`, `scripts/design/raw-inputs.test.ts` |
 | R6.9 | design kit guard | `scripts/design/contrast.test.ts` |
 | R6.10 | design kit guard | `scripts/design/design-system-follow.test.ts` |
-| R6.11 | design kit guard | `packages/ui/src/components.css` (a `prefers-reduced-motion` rule); no automated check yet |
+| R6.11 | Vitest | `packages/ui/src/motion.test.ts`, `packages/ui/src/layouts/*/*.test.tsx` (each layout has its `:root[data-motion='off']` block), `packages/ui/src/components/PoolTree/PoolTree.test.tsx` |
 | R6.12 | Playwright e2e, Vitest | `e2e/tests/web-console/perf.spec.ts`, `apps/controller-console/src/bundle-size.test.ts` (budgets in `apps/controller-console/perf-budgets.json`) |
 | R6.15 | Go test, Go benchmark, measuring script | `apps/controller/cmd/crsp/perf_scale_test.go` (statements of the list reads at 1 500 jobs; `BenchmarkScaleReads` at 20 000), `scripts/perf/measure-console.mjs` (every route, run by hand against `crsp-seed`) |
 | R6.13 | Playwright e2e | `e2e/tests/web-console/offline-internet.spec.ts` (every screen of the route table, every non-controller request blocked) |

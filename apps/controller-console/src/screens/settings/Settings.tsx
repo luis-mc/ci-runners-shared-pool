@@ -23,6 +23,8 @@ import {
   LAYOUTS,
   LookSettings,
   type LookChange,
+  setMotion,
+  useMotionChoice,
   TextField,
   TimePicker,
   formatDateTime,
@@ -295,6 +297,7 @@ export function LookPageSettings() {
       setStatus(ok ? `Saved ${what}.` : `Could not save ${what}.`),
     );
   };
+  const motion = useMotionChoice();
   const value = {
     layout: look.layout.slug,
     theme: look.themeId,
@@ -313,6 +316,7 @@ export function LookPageSettings() {
       }))}
       onChange={change}
       status={status}
+      motion={{ value: motion, onChange: setMotion }}
     />
   );
 }

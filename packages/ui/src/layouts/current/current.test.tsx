@@ -85,7 +85,7 @@ describe('Terminal layout (current)', () => {
       /\/\*[\s\S]*?\*\//g,
       '',
     );
-    expect(css).toContain('prefers-reduced-motion: reduce');
+    expect(css).toContain(":root[data-motion='off']");
     expect(css).toContain(`.${TERMINAL_LAYOUT.rootClass}`);
   });
 });

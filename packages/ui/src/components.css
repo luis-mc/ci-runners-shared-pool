@@ -35,11 +35,9 @@ body {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation-duration: var(--ds-duration-reduced) !important;
-    transition-duration: var(--ds-duration-reduced) !important;
-  }
+:root[data-motion='off'] * {
+  animation-duration: var(--ds-duration-reduced) !important;
+  transition-duration: var(--ds-duration-reduced) !important;
 }
 /* Links (UX-85): no anchor ever shows the browser's blue or purple. The base rule has no specificity (`:where`), so a
    class below always wins; a link with no class is still a themed link in every state. */
@@ -233,7 +231,7 @@ body {
 .ds-frame:has(.ds-keyhints) {
   padding-block-end: calc(var(--ds-keyhints-height) + var(--ds-space-4));
 }
-@media (pointer: coarse), (hover: none) {
+@media (pointer: coarse), (hover: none), (max-width: 600px) {
   .ds-keyhints {
     display: none;
   }
@@ -256,7 +254,7 @@ body {
 .ds-frame:has(.ds-keyhints) {
   --ds-keyhints-height: var(--ds-target-min);
 }
-@media (pointer: coarse), (hover: none) {
+@media (pointer: coarse), (hover: none), (max-width: 600px) {
   .ds-frame:has(.ds-keyhints) {
     --ds-keyhints-height: 0px;
   }
@@ -1947,10 +1945,8 @@ legend > .ds-field__changed {
     opacity: 0;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .ds-caret {
-    animation: none;
-  }
+:root[data-motion='off'] .ds-caret {
+  animation: none;
 }
 .ds-input--area {
   padding-block: var(--ds-space-2);
@@ -8032,12 +8028,14 @@ button.ds-stepboard__more {
   animation: ds-running-stripe 1s linear infinite;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ds-row-timeline__job[data-status='running'] .ds-row-timeline__bar,
-  .ds-row-timeline__runtrack[data-status='running'] .ds-row-timeline__runbar,
-  .ds-state-swatch[data-status='running'] .ds-state-swatch__mark {
-    animation: none;
-  }
+:root[data-motion='off']
+  .ds-row-timeline__job[data-status='running']
+  .ds-row-timeline__bar,
+:root[data-motion='off']
+  .ds-row-timeline__runtrack[data-status='running']
+  .ds-row-timeline__runbar,
+:root[data-motion='off'] .ds-state-swatch[data-status='running'] .ds-state-swatch__mark {
+  animation: none;
 }
 
 /* LOOK309 (D539, UX-58, UX-60): in a single-colour look where failed cannot be told from done or waiting by colour (its hue is within
@@ -8470,17 +8468,15 @@ button.ds-stepboard__more {
     z-index: auto;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  /* UX-106: every loop and slide of these parts stops when the user asks for less motion. */
-  .ds-live__dot,
-  .ds-stepboard__card,
-  .ds-pooltree__token {
-    animation: none;
-    transition: none;
-  }
-  .ds-pooltree__token {
-    display: none;
-  }
+/* UX-106: every loop and slide of these parts stops when the user asks for less motion. */
+:root[data-motion='off'] .ds-live__dot,
+:root[data-motion='off'] .ds-stepboard__card,
+:root[data-motion='off'] .ds-pooltree__token {
+  animation: none;
+  transition: none;
+}
+:root[data-motion='off'] .ds-pooltree__token {
+  display: none;
 }
 @media (forced-colors: active) {
   .ds-stepboard__card,
@@ -8950,6 +8946,19 @@ body:has(.ds-tabbar) {
     grid-column: 2;
   }
 }
+/* LOOK421 (N14): the wizard's step content and action bar share one box (.ds-wizard__main) under the step row. The bar is sticky
+   inside that box, so it never covers the step row and always follows the content: step row, content, bar, at every width.
+   The box never grows past the column (LOOK421: no sideways scroll at 393 px); the step row wraps and is never hidden. */
+.ds-wizard {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ds-wizard__main {
+  display: grid;
+  gap: var(--ds-space-6);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  align-content: start;
+}
 .ds-wizard__progress {
   display: grid;
   gap: var(--ds-space-1);
@@ -9185,10 +9194,8 @@ body:has(.ds-tabbar) {
     opacity: 0.35;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .ds-spark[data-live] .ds-spark__live {
-    animation: ds-spark-live 1.2s ease-in-out infinite;
-  }
+:root:not([data-motion='off']) .ds-spark[data-live] .ds-spark__live {
+  animation: ds-spark-live 1.2s ease-in-out infinite;
 }
 /* Action bar, dock foot: across the whole window, directly above the layout's status line (--ds-foot-height). */
 .ds-action-bar[data-dock='foot'] {
@@ -10688,14 +10695,12 @@ button.ds-jobslist__row:hover {
   animation: ds-running-stripe 1s linear infinite;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ds-state-swatch[data-status='running'] .ds-state-swatch__mark,
-  .ds-jobslist__row[data-status='running']::before,
-  .ds-runflow__node[data-status='running']::before,
-  .ds-runflow__group[data-status='running']::before,
-  .ds-state-board__card[data-status='running']::before {
-    animation: none;
-  }
+:root[data-motion='off'] .ds-state-swatch[data-status='running'] .ds-state-swatch__mark,
+:root[data-motion='off'] .ds-jobslist__row[data-status='running']::before,
+:root[data-motion='off'] .ds-runflow__node[data-status='running']::before,
+:root[data-motion='off'] .ds-runflow__group[data-status='running']::before,
+:root[data-motion='off'] .ds-state-board__card[data-status='running']::before {
+  animation: none;
 }
 
 /* LOOK309 (D539, UX-58, UX-60): in a single-colour look where failed cannot be told from done or waiting by colour (its hue is within
@@ -10951,3 +10956,20 @@ button.ds-jobslist__row:hover {
   display: contents;
 }
 /* END LOOK350 */
+
+/* LOOK416 (F17), phone: in a layout whose top bar draws the logo in its first column (Bulletin, Pixel, Radar), the live mark has its own line
+   under the version and Commands, to the right of the logo's column, never over it. */
+@media (max-width: 599px) {
+  :root:root:root:is(
+      [data-layout='bulletin'],
+      [data-layout='pixel'],
+      [data-layout='radar']
+    )
+    .ds-header
+    .ds-header__frame
+    > .ds-header__group
+    > .ds-header__state:has(.ds-header__live-chip) {
+    grid-row: 6;
+    grid-column: 4 / 7;
+  }
+}
