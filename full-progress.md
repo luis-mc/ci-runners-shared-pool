@@ -1,13 +1,13 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 17 Dec 2026, 01:32 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 17 Dec 2026, 01:37 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**8**</sub> | <sub>**6**</sub> | <sub>**190**</sub> | <sub>**4**</sub> | <sub>**2**</sub> | <sub>**18**</sub> |
+| <sub>**8**</sub> | <sub>**5**</sub> | <sub>**187**</sub> | <sub>**4**</sub> | <sub>**2**</sub> | <sub>**22**</sub> |
 
 ![Needs you](https://img.shields.io/badge/8%20need%20you-cf222e?style=flat-square) `LOOK411` Repository page: setup steps as lines, no rollout, read-only job sizes; `LOOK413` Machine page: CI share slider, auto WSL cap, autosave, 3 tabs; `LOOK415` Motion setting (On default) + Terminal active tab padding; `LOOK416` Fresh-install start in the prototype (LOOK414 F1) + repair stale walks; `LOOK417` LOOK414 round 2 A: Add a machine (Proxmox, Mac hint, This PC, review facts); `LOOK418` LOOK414 round 2 C: repositories, Turn on, first job; `LOOK419` D781 leftovers on Runners tab + repair walks 389/390/391/408/410; `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
 
-## Releases in flight (2)
+## Releases in flight (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -17,10 +17,6 @@
 gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
-  section RELEASE-171
-  R171 merge :done, r171p0, 2026-12-17T01:22, 2026-12-17T01:25
-  R171 install :active, r171p1, 2026-12-17T01:25, 2026-12-17T01:55
-  R171 Live :milestone, r171m, 2026-12-17T01:55, 0m
   section RELEASE-172
   R172 join :active, r172p0, 2026-12-17T01:25, 2026-12-17T01:50
   R172 ci :r172p1, 2026-12-17T01:50, 2026-12-17T02:25
@@ -28,40 +24,6 @@ gantt
   R172 install :r172p3, 2026-12-17T02:30, 2026-12-17T02:45
   R172 Live :milestone, r172m, 2026-12-17T02:45, 0m
 ```
-
-### RELEASE-171 — Settings home tabs, drop warm runners (LOOK401, OPS125)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~01:55**</sub> | <sub>own run (not opened yet)</sub> | <sub>LOOK401 fix 2 from 20:43 ~60 min, rejoin +OPS126, CI ~35, install</sub> |
-
-**RELEASE-171 CI as of 01:32 UTC** · CI 7 workflows: 7 passed
-
-| CI workflow | State | Started | Time | Run |
-|:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>00:59 UTC</sub> | <sub>in 13m 17s</sub> | <sub>[CI run 49946472844 · pull request on LOOK404-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49946472844 "CI run 49946472844 · pull request on LOOK404-integration")</sub> |
-| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>00:59 UTC</sub> | <sub>in 53s</sub> | <sub>[dev-standards run 49946472914 · pull request on LOOK404-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49946472914 "dev-standards run 49946472914 · pull request on LOOK404-integration")</sub> |
-| <sub>Installer packages</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>00:59 UTC</sub> | <sub>in 18m 17s</sub> | <sub>[Installer packages run 49946472456 · pull request on LOOK404-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49946472456 "Installer packages run 49946472456 · pull request on LOOK404-integration")</sub> |
-| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>00:59 UTC</sub> | <sub>in 1m 24s</sub> | <sub>[Package run 49946472520 · pull request on LOOK404-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49946472520 "Package run 49946472520 · pull request on LOOK404-integration")</sub> |
-| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>01:21 UTC</sub> | <sub>in 24s</sub> | <sub>[Train cleanup run 49949863519 · pull request on LOOK404-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49949863519 "Train cleanup run 49949863519 · pull request on LOOK404-integration")</sub> |
-| <sub>Tray smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>00:59 UTC</sub> | <sub>in 2m 49s</sub> | <sub>[Tray smoke run 49946472587 · pull request on LOOK404-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49946472587 "Tray smoke run 49946472587 · pull request on LOOK404-integration")</sub> |
-| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>00:59 UTC</sub> | <sub>in 1m 15s</sub> | <sub>[website run 49946472395 · pull request on LOOK404-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49946472395 "website run 49946472395 · pull request on LOOK404-integration")</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Merge</sub> | <sub>01:22</sub> | <sub>01:25</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>01:25</sub> | <sub>01:55</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`LOOK401`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Console: Settings home as five tabs of topic groups (port of LOOK399, LOOK400)</sub> | <sub>16 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
-| <sub>`OPS125`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Drop warm runners: no extra ready runner, no warm rows</sub> | <sub>16 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
-| <sub>`OPS126`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Clean up now still times out on gameroompc-pool-2 after v0.1.104</sub> | <sub>16 Dec ~22:45</sub> | <sub>CI 6 workflows: 6 passed</sub> |
-
-</details>
 
 ### RELEASE-172 — Windows Go tests, faster release CI (OPS134, OPS129)
 
@@ -72,11 +34,11 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~02:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>default ETA, other: 30 min</sub> |
 
-**RELEASE-172 CI as of 01:32 UTC** · CI 4 workflows: 1 failed, 1 running, 2 passed
+**RELEASE-172 CI as of 01:37 UTC** · CI 4 workflows: 1 failed, 1 running, 2 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>01:29 UTC</sub> | <sub>elapsed 2m 08s</sub> | <sub>[CI run 49951087740 · pull request on OPS136-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49951087740 "CI run 49951087740 · pull request on OPS136-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>01:29 UTC</sub> | <sub>elapsed 7m 08s</sub> | <sub>[CI run 49951087740 · pull request on OPS136-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49951087740 "CI run 49951087740 · pull request on OPS136-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>01:29 UTC</sub> | <sub>in 25s</sub> | <sub>[dev-standards run 49951087400 · pull request on OPS136-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49951087400 "dev-standards run 49951087400 · pull request on OPS136-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>01:29 UTC</sub> | <sub>in 1m 30s</sub> | <sub>[Package run 49951087415 · pull request on OPS136-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49951087415 "Package run 49951087415 · pull request on OPS136-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>01:29 UTC</sub> | <sub>in 1m 07s</sub> | <sub>[website run 49951087479 · pull request on OPS136-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49951087479 "website run 49951087479 · pull request on OPS136-integration")</sub> |
@@ -140,7 +102,7 @@ gantt
 | <sub>`CRSP280`</sub> | <sub>Row L: code signing (deferred)</sub> | <sub>31 Jan</sub> | <sub>deferred by owner to 31 Jan</sub> |
 | <sub>`LOOK420`</sub> | <sub>LOOK414 round 3 A: first run keeps Add machines open, own world, Done in step 4</sub> | <sub>17 Dec ~02:30</sub> | <sub>default ETA, other: 30 min</sub> |
 | <sub>`LOOK422`</sub> | <sub>LOOK414 round 3 C: Turn on plan uses pool machines, lean Review, merge button</sub> | <sub>17 Dec ~02:30</sub> | <sub>default ETA, other: 30 min</sub> |
-| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>17 Dec ~03:30</sub> | <sub>waits on RELEASE-171 Live ~22:45 (stuck runner fix), then sweep ~60 min</sub> |
+| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>17 Dec ~04:30</sub> | <sub>waits on RELEASE-171 Live ~22:45 (stuck runner fix), then sweep ~60 min</sub> |
 
 </details>
 
@@ -350,13 +312,17 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (41)
+## Shipped in the last 48 hours (45)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK404`</sub> | <sub>RELEASE-171: Settings home tabs, drop warm runners (LOOK401, OPS125)</sub> | <sub>RELEASE-171</sub> | <sub>17 Dec 01:37</sub> |
+| <sub>`LOOK401`</sub> | <sub>Console: Settings home as five tabs of topic groups (port of LOOK399, LOOK400)</sub> | <sub>LOOK404</sub> | <sub>17 Dec 01:36</sub> |
+| <sub>`OPS125`</sub> | <sub>Drop warm runners: no extra ready runner, no warm rows</sub> | <sub>LOOK404</sub> | <sub>17 Dec 01:36</sub> |
+| <sub>`OPS126`</sub> | <sub>Clean up now still times out on gameroompc-pool-2 after v0.1.104</sub> | <sub>LOOK404</sub> | <sub>17 Dec 01:36</sub> |
 | <sub>`LOOK412`</sub> | <sub>Audit Setup pages: every hand setting, can crsp decide it</sub> | <sub>—</sub> | <sub>16 Dec 22:29</sub> |
 | <sub>`LOOK410`</sub> | <sub>Doctor and repo issues: one issue per cause, a button per row, counts</sub> | <sub>—</sub> | <sub>16 Dec 21:07</sub> |
 | <sub>`OPS133`</sub> | <sub>Study: Windows VM backend for crsp jobs</sub> | <sub>—</sub> | <sub>16 Dec 20:47</sub> |
@@ -409,8 +375,8 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>659</sub> | <sub>848</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>12</sub> | <sub>53</sub> | <sub>346</sub> | <sub>421</sub> | <sub>84%</sub> |
-| <sub>operations</sub> | <sub>7</sub> | <sub>6</sub> | <sub>119</sub> | <sub>138</sub> | <sub>90%</sub> |
+| <sub>look</sub> | <sub>11</sub> | <sub>52</sub> | <sub>348</sub> | <sub>421</sub> | <sub>85%</sub> |
+| <sub>operations</sub> | <sub>7</sub> | <sub>4</sub> | <sub>121</sub> | <sub>138</sub> | <sub>92%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
