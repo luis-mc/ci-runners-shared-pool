@@ -145,7 +145,7 @@ function Body({ up, machineId }: { up: Uptime; machineId: string }) {
       {up.periods.length === 0 ? (
         <Text>This machine took jobs the whole time it was watched.</Text>
       ) : (
-        <LinkButton to={machineTabPath(machineId, 'events')}>{W.uptimeSeeAll}</LinkButton>
+        <LinkButton to={machineTabPath(machineId, 'activity')}>{W.uptimeSeeAll}</LinkButton>
       )}
     </Stack>
   );

@@ -1281,7 +1281,7 @@ The words of the new Jobs section (web-console 4.6, proposed). A wait names what
 | Every job of the run once, with the critical path marked. | Hint of the Jobs pane. |
 | The table under Jobs says the same in words. | Last sentence of the hints of the Job graph and the Timeline: the text alternative of both (UX-41). |
 | This run has 1 job; the job has steps. | Lead of the run page for a run of one job; "This run has {n} jobs; each job has steps." for more. |
-| persistent, state kept between jobs / ephemeral, fresh for every job | Runner type (UX-61). |
+| persistent, keeps state between jobs / ephemeral, fresh for every job | Runner type (UX-61). |
 | warm, the caches were ready / cold, the caches were rebuilt | Cache state of a job. |
 | Run time and wait per day, Jobs per day, Forecast against actual, Busiest hours | Chart pane titles. |
 | {n}% of {m} finished jobs ran inside their forecast range. The aim is about 80%. | Line over Forecast against actual. |
