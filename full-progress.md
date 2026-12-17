@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 17 Dec 2026, 14:23 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 17 Dec 2026, 14:31 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -18,13 +18,11 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-175
-  R175 fix :done, r175p0, 2026-12-17T13:20, 2026-12-17T13:45
-  R175 agents :active, r175p1, 2026-12-17T13:45, 2026-12-17T14:30
-  R175 join :r175p2, 2026-12-17T14:30, 2026-12-17T14:35
-  R175 ci :r175p3, 2026-12-17T14:35, 2026-12-17T15:25
-  R175 merge :r175p4, 2026-12-17T15:25, 2026-12-17T15:30
-  R175 install :r175p5, 2026-12-17T15:30, 2026-12-17T15:45
-  R175 Live :milestone, r175m, 2026-12-17T15:45, 0m
+  R175 join :active, r175p0, 2026-12-17T14:05, 2026-12-17T14:45
+  R175 ci :r175p1, 2026-12-17T14:45, 2026-12-17T15:35
+  R175 merge :r175p2, 2026-12-17T15:35, 2026-12-17T15:40
+  R175 install :r175p3, 2026-12-17T15:40, 2026-12-17T15:55
+  R175 Live :milestone, r175m, 2026-12-17T15:55, 0m
 ```
 
 ### RELEASE-175 — console port wave 1 (contract, UI parts, pages, backend)
@@ -34,16 +32,14 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~15:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>default ETA, other: 30 min</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~15:55**</sub> | <sub>own run (not opened yet)</sub> | <sub>default ETA, other: 30 min</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Fix</sub> | <sub>13:20</sub> | <sub>13:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Agents</sub> | <sub>13:45</sub> | <sub>14:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>14:30</sub> | <sub>14:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>14:35</sub> | <sub>15:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>15:25</sub> | <sub>15:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>15:30</sub> | <sub>15:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>14:05</sub> | <sub>14:45</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>14:45</sub> | <sub>15:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>15:35</sub> | <sub>15:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>15:40</sub> | <sub>15:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -55,13 +51,13 @@ gantt
 | <sub>`LOOK429`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T3: repository page</sub> | <sub>17 Dec</sub> | <sub>CI 7 workflows: 7 passed</sub> |
 | <sub>`LOOK431`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T5: backend background joins and machine state</sub> | <sub>17 Dec</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`LOOK432`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T6: backend network scan, Proxmox and KVM checks</sub> | <sub>17 Dec</sub> | <sub>CI 7 workflows: 7 passed</sub> |
-| <sub>`LOOK433`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T7: backend Turn on plan, runners on Ready, interim placement (D808)</sub> | <sub>17 Dec</sub> | <sub>CI 3 workflows: 3 passed · CI stale: as of 13:53 UTC, 30 min old</sub> |
+| <sub>`LOOK433`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T7: backend Turn on plan, runners on Ready, interim placement (D808)</sub> | <sub>17 Dec</sub> | <sub>CI 3 workflows: 3 passed · CI stale: as of 13:53 UTC, 39 min old</sub> |
 | <sub>`LOOK434`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T8: backend PR merge with fallback, real test job as a run</sub> | <sub>17 Dec</sub> | <sub>CI 2 workflows: 2 passed · CI stale: as of 12:58 UTC, 1 h old</sub> |
 | <sub>`LOOK435`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T9: backend public repos, forks to hosted, needs layers</sub> | <sub>17 Dec</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`LOOK436`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T10: backend database and caches per job</sub> | <sub>17 Dec</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`LOOK438`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T0: contract for joins, scan, checks, test jobs, PR merge, state</sub> | <sub>17 Dec</sub> | <sub>—</sub> |
 | <sub>`LOOK439`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T11: Add a machine UI</sub> | <sub>17 Dec</sub> | <sub>CI 7 workflows: 7 passed</sub> |
-| <sub>`LOOK441`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T13: Turn on, Review and Done UI</sub> | <sub>17 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`LOOK441`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T13: Turn on, Review and Done UI</sub> | <sub>17 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 
 </details>
 
