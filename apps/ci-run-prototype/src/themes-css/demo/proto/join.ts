@@ -216,7 +216,7 @@ const RUNNER_LINUX: ItemDef = {
   from: 'The crsp runner for GitHub, from the controller',
   version: '2.321.0',
   knownAt: 0,
-  steps: [{ name: 'Register the Linux runner', ms: 1200, lines: ['$ crsp-agent runner register --kept', 'Runner registered with GitHub: ready'] }],
+  steps: [{ name: 'Register the Linux runner', ms: 1200, lines: ['$ crsp-agent runner register --persistent', 'Runner registered with GitHub: ready'] }],
 };
 const defsOf = (r: SetupRec): ItemDef[] =>
   r.os === 'windows'

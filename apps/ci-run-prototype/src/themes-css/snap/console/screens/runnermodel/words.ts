@@ -13,12 +13,12 @@ export const SYSTEM_WORD: Record<System, string> = {
 
 /** D88: how each system runs its jobs, one plain line, never a Type question. */
 export const HOW_LINE: Record<System, string> = {
-  linux: 'Linux jobs: fresh container each time',
-  windows: 'Windows jobs: persistent runner, cleaned between jobs',
-  macos: 'macOS jobs: persistent runner, cleaned between jobs',
+  linux: 'Linux jobs: a container for each job',
+  windows: 'Windows jobs: cleaned between jobs',
+  macos: 'macOS jobs: cleaned between jobs',
 };
 /** A Linux machine without Docker keeps its runner on the machine itself (no container to start). */
-export const HOW_LINE_NO_DOCKER = 'Linux jobs: persistent runner, cleaned between jobs (no Docker here)';
+export const HOW_LINE_NO_DOCKER = 'Linux jobs: run on the machine itself, cleaned between jobs (no Docker here)';
 
 /**
  * The size words (RES23 Q2, LOOK372 D647; LOOK394 D720): a Windows or macOS runner's size is the Largest job one of its jobs may
@@ -59,11 +59,11 @@ export const MODEL_WORDS = {
   // Machine page (D89, D92, D95)
   paneTitle: 'Jobs on this machine',
   runsTitle: 'This machine runs',
-  howWord: { container: 'fresh', kept: 'kept', none: 'none yet' } as const,
+  howWord: { container: 'ephemeral', kept: 'persistent', none: 'none yet' } as const,
   budgetName: 'CI budget',
   /** LOOK373 (D651): the Repositories list, column "Runs on", for a repository on the pool. */
-  runsOnFresh: 'Fresh container',
-  runsOnKeptOrFresh: 'Persistent runner or fresh container',
+  runsOnFresh: 'Ephemeral container',
+  runsOnKeptOrFresh: 'Persistent runner or ephemeral container',
   /** D646: the CI budget in CPUs and GB of the machine, never a percent. */
   budget: (cpus: number, totalCpus: number, gb: number, totalGb: number) =>
     `Jobs may use ${cpus} of ${totalCpus} CPUs and ${gb} of ${totalGb} GB`,
@@ -99,8 +99,8 @@ export const MODEL_WORDS = {
     `${used} of ${cpus} CPUs in use, ${waiting} waiting`,
   nowDiskLine: (free: string, days: string | undefined) => `${free} free${days ? `, full in about ${days} days` : ''}`,
   nowDiskUnknown: 'not reported',
-  nowRunnersLine: (kept: number, busy: number) => `${kept} kept, ${busy} busy`,
-  nowRunnersNone: 'none kept',
+  nowRunnersLine: (persistent: number, busy: number) => `${persistent} persistent, ${busy} busy`,
+  nowRunnersNone: 'none',
   factsHardware: 'Hardware',
   factsSoftware: 'Software',
   factsPower: 'Power',
@@ -122,7 +122,7 @@ export const MODEL_WORDS = {
   busyDone: 'You get a notice when it starts. Nothing else to do.',
   linuxUpTo: (n: number) => `up to ${jobsWord(n)} at once`,
   noKeptYet: (os: System) =>
-    `No kept ${SYSTEM_WORD[os]} runner yet: one is added when a repository needs it.`,
+    `No persistent ${SYSTEM_WORD[os]} runner yet: one is added when a repository needs it.`,
   keptCount: (n: number, size: SizeName) =>
     `${plural(n, `persistent runner`)}, largest job ${upTo(size)}`,
   recycleLine: (jobs: number, days: number) =>
@@ -131,16 +131,16 @@ export const MODEL_WORDS = {
   // Machines list (LOOK372, D651): what each machine runs, one short line per system, and its CI budget (D646).
   colJobsRun: 'Jobs it runs',
   colBudget: 'CI budget',
-  listFresh: (os: System) => `${SYSTEM_WORD[os]}: fresh containers`,
+  listFresh: (os: System) => `${SYSTEM_WORD[os]}: ephemeral containers`,
   listKept: (os: System, n: number) => `${SYSTEM_WORD[os]}: ${plural(n, 'persistent runner')}`,
-  // LOOK426 (R4-5): a Mac runs its jobs in fresh Tart VMs (as Runners and Done say); a Windows machine with no runner yet is the spare.
-  listFreshVms: (os: System, n: number) => `${SYSTEM_WORD[os]}: ${plural(n, 'fresh Tart VM')}`,
+  // LOOK426 (R4-5): a Mac runs its jobs in ephemeral Tart VMs (as Runners and Done say); a Windows machine with no runner yet is the spare.
+  listFreshVms: (os: System, n: number) => `${SYSTEM_WORD[os]}: ${plural(n, 'ephemeral Tart VM')}`,
   listNoKept: (os: System) => `${SYSTEM_WORD[os]}: spare, takes jobs when the others are busy`,
   // LOOK426 (R4-5): a guest's CI budget names the host whose cores it shares.
   budgetShares: (host: string, cores: number, others: string) => `shares ${host}'s ${cores} cores with ${others}`,
 
   // Add a machine (D91)
-  containersQuestion: 'Run Linux jobs in fresh containers on this machine?',
+  containersQuestion: 'Run Linux jobs in ephemeral containers on this machine?',
   containersYes: 'Yes, a fresh container for each job (recommended)',
   containersNo: 'No, keep a Linux runner on the machine',
   containersNoHelp: 'Choose No only for a machine you trust with every repository: files stay between jobs.',
@@ -155,7 +155,7 @@ export const MODEL_WORDS = {
   linuxNoRunners:
     'Linux jobs need no runners: each job gets a fresh container on a machine with Docker, within its CI budget.',
   linuxDisabled: 'Linux jobs need no runners: each job gets a fresh container.',
-  keptOnly: 'Add runners is for kept Windows and macOS runners.',
+  keptOnly: 'Add runners is for persistent Windows and macOS runners.',
   // LOOK384 (D678): no dead end; a Linux-only machine is greyed on the Machine step, and a machine that runs Linux
   // containers says so on the System step.
   linuxOnlyMachine:
@@ -180,9 +180,9 @@ export const MODEL_WORDS = {
   linuxNoMachine: (n: number) =>
     `${jobsWord(n)} on Linux: no machine with Docker runs Linux jobs yet. They wait.`,
   needsKept: (n: number, os: System) =>
-    `${jobsWord(n)} on ${SYSTEM_WORD[os]}: need a kept ${SYSTEM_WORD[os]} runner.`,
+    `${jobsWord(n)} on ${SYSTEM_WORD[os]}: need a persistent ${SYSTEM_WORD[os]} runner.`,
   addKept: (os: System, machine: string, size: SizeName) =>
-    `Add 1 kept ${SYSTEM_WORD[os]} runner on ${machine}, largest job ${upTo(size)}`,
+    `Add 1 persistent ${SYSTEM_WORD[os]} runner on ${machine}, largest job ${upTo(size)}`,
   addKeptHelp: (machines: number) =>
     machines === 1
       ? 'Ticked: this is the one machine that fits.'
@@ -340,8 +340,8 @@ export const MODEL_WORDS = {
   howTitle: 'How jobs run',
   keepCaches: 'Keep caches between jobs (private repositories only)',
   keepCachesHelp:
-    "Linux jobs of this repository use one kept container: tools, dependencies and build output stay. Only this repository's jobs use it.",
-  keepCachesOn: 'Linux jobs: kept container, caches stay between jobs',
+    "Linux jobs of this repository use one persistent container: tools, dependencies and build output stay. Only this repository's jobs use it.",
+  keepCachesOn: 'Linux jobs: persistent container, caches stay between jobs',
   publicNoKeep:
     'Public repository: every Linux job runs in a fresh container, and Windows and macOS jobs never use persistent runners. They wait or run on GitHub-hosted.',
 
@@ -446,13 +446,13 @@ export const BACKEND_WORDS = {
       case 'wsl2':
         return 'WSL 2: where Docker runs on this PC';
       case 'hyperv':
-        return 'Hyper-V: a Windows VM, one kept ready';
+        return 'Hyper-V: a Windows VM, one ready';
       case 'tart':
-        return 'Tart: a macOS VM, one kept ready';
+        return 'Tart: a macOS VM, one ready';
       default:
         return group === 'linux'
-          ? 'This machine itself: a kept Linux runner (no container engine here)'
-          : `This machine itself: kept ${group === 'windows' ? 'Windows' : 'macOS'} runners, cleaned between jobs`;
+          ? 'This machine itself: a persistent Linux runner (no container engine here)'
+          : `This machine itself: persistent ${group === 'windows' ? 'Windows' : 'macOS'} runners, cleaned between jobs`;
     }
   },
   tick: (names: string[]) => `Tick ${names.join(', ')}`,
@@ -597,7 +597,7 @@ export const KEPT_WORDS = {
   placedLine: 'crsp placed these runners itself and sizes them from what the machine can do.',
   /** LOOK410 (D754): the Kind column of the runners list, in place of a tag beside the name. */
   kindHeader: 'Kind',
-  kindFresh: 'Fresh',
+  kindFresh: 'Ephemeral',
   kindPersistent: 'Persistent (keeps caches)',
   kindPersistentPlain: 'Persistent',
   noRunnersYet: 'No runner yet. crsp places one itself when a repository needs it.',

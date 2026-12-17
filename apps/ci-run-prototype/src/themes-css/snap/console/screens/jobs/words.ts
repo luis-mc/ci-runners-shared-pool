@@ -331,7 +331,7 @@ export function ranSeconds(j: Job, now: number): number | undefined {
 /** LOOK372 (D651): the runner model's words. */
 export const RUNNER_KIND_WORDS = {
   persistent: 'persistent runner, cleaned between jobs',
-  ephemeral: 'fresh container for every job',
+  ephemeral: 'ephemeral, a container for every job',
 } as const;
 
 /** "owner/name" to the address of the repository page. */

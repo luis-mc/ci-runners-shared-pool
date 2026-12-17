@@ -79,10 +79,10 @@ export const JOIN_WORDS = {
   reviewRuns: 'Runs',
   runsOf: (os: OsName): string =>
     os === 'windows'
-      ? 'Windows jobs; Linux jobs in fresh containers (WSL 2)'
+      ? 'Windows jobs; Linux jobs in containers (WSL 2)'
       : os === 'macos'
         ? 'macOS jobs in Tart VMs, 2 at a time'
-        : 'Linux jobs in fresh containers',
+        : 'Linux jobs in containers',
   start: { ssh: 'Connect and install', link: 'Make the link', command: 'Get the command', installer: 'Download the installer' },
 
   // Open: waiting (D698, D708)

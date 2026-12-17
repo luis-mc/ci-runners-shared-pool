@@ -22,7 +22,7 @@ export const MAP_WORDS = {
   ranFor: 'ran',
   slot: 'slot',
   free: 'free',
-  kind: { persistent: 'Persistent runner', ephemeral: 'Fresh container' } as Record<string, string>,
+  kind: { persistent: 'Persistent runner', ephemeral: 'Ephemeral container' } as Record<string, string>,
   offline: 'offline',
   machines: (n: number) => (n === 1 ? '1 machine' : `${n} machines`),
   os: { linux: 'Linux', windows: 'Windows', macos: 'macOS' } as Record<string, string>,
