@@ -8,7 +8,6 @@
 //   Image:       what the image holds, one row per layer, read only (D765).     Policy: every setting with its default.
 import {
   Cluster,
-  Disclosure,
   ExternalButton,
   FactGrid,
   LinkButton,
@@ -277,14 +276,6 @@ function SetupSteps({ p, read, refresh }: { p: RepositoryParts; read: RepoRead; 
         : read.pr?.state === 'merged'
           ? W.prMergedLine(read.pr.number)
           : W.switchDoneLine;
-  const doneDetail = (s: Step): string =>
-    s.id === 'pool'
-      ? W.poolDone
-      : s.id === 'scan'
-        ? W.scanDone
-        : read.pr?.state === 'merged'
-          ? W.prMergedDetail(read.pr.number)
-          : W.switchDone;
   const anchor: Record<Step['id'], string> = { pool: 'pool', scan: 'needs', switch: 'runs-on-pr' };
   const body = (s: Step): ReactNode => {
     switch (s.id) {
@@ -341,16 +332,14 @@ function SetupSteps({ p, read, refresh }: { p: RepositoryParts; read: RepoRead; 
         const st = STEP_STATUS[s.state];
         if (s.state === 'done')
           return (
-            <Stack key={s.id} gap="tight">
-              <Cluster>
-                <Status kind={st.kind} word={doneLine(s)} />
-                <StepTip s={s} />
-                {s.id === 'scan' ? <TextLink to={jobsPath}>{W.seeJobs}</TextLink> : null}
-              </Cluster>
-              <Disclosure summary={W.show}>
-                <Text>{doneDetail(s)}</Text>
-              </Disclosure>
-            </Stack>
+            // LOOK452 (#421, #422): a done step is one line. The Show fold repeated the line in other words; the ? keeps the help,
+            // and only a merged pull request adds a fact of its own.
+            <Cluster key={s.id}>
+              <Status kind={st.kind} word={doneLine(s)} />
+              <StepTip s={s} />
+              {s.id === 'scan' ? <TextLink to={jobsPath}>{W.seeJobs}</TextLink> : null}
+              {s.id === 'switch' && read.pr?.state === 'merged' ? <Text>{W.prMergedDetail(read.pr.number)}</Text> : null}
+            </Cluster>
           );
         if (s.state === 'later' && !(s.id === 'switch' && asksSwitch))
           return (
