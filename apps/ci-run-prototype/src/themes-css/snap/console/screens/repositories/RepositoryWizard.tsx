@@ -104,12 +104,15 @@ export function RepositoryWizard({
   dir,
   pick,
   onDone,
+  onLeave,
 }: {
   dir: Dir;
   /** The Pick step lists the repositories to choose from; otherwise the ticks come from the address (?repo=). */
   pick: boolean;
   /** The wizard sits in the first run: Done tells the page, which reads itself again. */
   onDone?: (() => void) | undefined;
+  /** LOOK420 (N2): in the first run the Done step stays on the page; its one button ends the first run. */
+  onLeave?: (() => void) | undefined;
 }) {
   const client = useClient();
   const navigate = useNavigate();
@@ -911,7 +914,9 @@ export function RepositoryWizard({
       }
       onStartAgain={pick ? startAgain : leave}
       onTryAgain={() => (named.length > 0 ? void makePlan(named) : startAgain())}
-      {...(onDone
+      {...(onLeave
+        ? { donePrimary: { label: 'Open the overview', onPress: onLeave } }
+        : onDone
         ? {}
         : {
             donePrimary: pick

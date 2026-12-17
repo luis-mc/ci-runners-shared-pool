@@ -120,9 +120,10 @@ export function savePolicy(id: number, patch: Record<string, unknown>): void {
 /**
  * LOOK416 (F1, D802): the First run moment. A fresh install has no GitHub App, no machine in the pool and every repository off.
  * The store is kept in this tab (sessionStorage); `?preset=firstrun` starts it once, a reload goes on where it was, and the Review's
- * moment select starts it again (`restartFirstRun`). While it runs the fleet array holds no machine; the controller's PC joins
- * when GitHub is connected and the first consent is on, and the other fleet machines come back when the pool is on for a repository,
- * so the run ends on the full demo pool.
+ * moment select starts it again (`restartFirstRun`). LOOK420 (N4, D806): the First run moment is its own world. The fleet array holds
+ * no machine of the demo; the controller's PC joins when GitHub is connected and the first consent is on, and the machines the person
+ * adds join it. The repositories are the persona's five (personaRepos.ts). The run ends on this world, never on the full demo pool;
+ * the full demo pool is every other moment.
  */
 const FIRST = 'crsp-proto-firstrun';
 export interface FirstRunState {
@@ -134,7 +135,7 @@ export interface FirstRunState {
   scan: boolean;
   /** The person said "that is all my computers" in Add machines. */
   skippedMachines: boolean;
-  /** The first repository is on: the rest of the demo pool is there (the run ends on a full pool). */
+  /** The first repository is on: the run is over, and its own world stays. */
   done: boolean;
 }
 const FRESH: FirstRunState = { github: false, usePc: true, scan: true, skippedMachines: false, done: false };
@@ -152,6 +153,8 @@ export function firstRun(): FirstRunState | undefined {
     return undefined;
   }
 }
+/** True in the First run moment's own world, while it runs and after it (D806): only This PC, the machines added, the persona's repositories. */
+export const firstRunWorld = (): boolean => firstRun() !== undefined;
 /** True while a fresh install is being set up. */
 export const firstRunOn = (): boolean => firstRun() !== undefined && firstRun()?.done !== true;
 export function setFirstRun(patch: Partial<FirstRunState>): FirstRunState | undefined {
@@ -177,8 +180,6 @@ export function restartFirstRun(): void {
   }
 }
 
-/** The machines of the full demo pool, kept while the first run empties the fleet. */
-const stash: MachineDef[] = [...MACHINES];
 const fleet = (): MachineDef[] => MACHINES as MachineDef[];
 
 /** The controller's own PC is in the pool: the same call as Add a machine's "this PC" row (LOOK417, D802). */
@@ -186,16 +187,15 @@ export function thisPcJoin(): void {
   if (fleet().some((m) => m.name === THIS_PC.name)) return;
   addThisPcDemo();
 }
-/** The first repository is on: the rest of the demo pool is there (the run ends on a full pool). */
-export function restorePool(): void {
+/** The first repository is on: the run is over. Its world stays as it is (D806): no machine of the demo pool comes back. */
+export function endFirstRun(): void {
   setFirstRun({ done: true });
-  for (const m of stash) if (!fleet().some((x) => x.id === m.id)) fleet().push(m);
 }
 
-/** Called once the whole demo is loaded (the modules read the full fleet while they load): a fresh install has no machine in the pool yet. */
+/** Called once the whole demo is loaded (the modules read the full fleet while they load): the First run world holds no machine of the demo pool. */
 export function applyFirstRunFleet(): void {
   try {
-    if (firstRun() && !firstRun()?.done) {
+    if (firstRun()) {
       fleet().length = 0;
       if (firstRun()?.github && firstRun()?.usePc) thisPcJoin();
     }

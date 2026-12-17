@@ -13,7 +13,14 @@ export const FIRST_RUN_WORDS = {
   pcUse: 'Use this PC for CI',
   pcJoining: 'Joining',
   machinesDone: 'That is all my computers',
-  machinesLead: 'Pick the other computers you want in the pool. You can add more any time in Setup.',
+  machinesLead: 'Pick the other computers you want in the pool, one after the other. You can add more any time in Setup > Machines.',
+  machinesIn: (host: string, others: readonly string[]) =>
+    others.length === 0
+      ? `This PC, ${host}, is in the pool.`
+      : `In the pool: This PC, ${host}, and ${others.join(', ')}.`,
+  machinesLater: 'You can add more machines later, in Setup > Machines.',
+  repoDone: 'The pool is on for the repositories you picked.',
+  allDone: (n: number) => `All ${n} steps are done. Your pool is ready.`,
   connectDone: 'GitHub is connected. Pick the repositories crsp may see on GitHub’s page. All is fine; you turn each one on here.',
   goOn: 'Go on',
 } as const;

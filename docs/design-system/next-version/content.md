@@ -3771,3 +3771,13 @@ The Overview of one machine in Setup (owner D768 to D771; prototype). One source
 ## Machine Runners tab, read only (LOOK419, D781)
 
 The tab lists the runners of the machine and nothing else. Windows and macOS: "crsp placed these runners itself and sizes them from what the machine can do." No runner: "No runner yet. crsp places one itself when a repository needs it." Linux: "Linux jobs run in a fresh container each time, up to {n} at once." and, with a kept runner, "Repositories that keep caches use the runner below for their Linux jobs. crsp placed it itself." The Add runners form and Change largest job of LOOK393 are removed; the table above that lists them is replaced by this one.
+
+## First run, its own world and its open steps (LOOK420, D804, D806)
+
+- Add machines stays open after each machine. Its one closing button is "That is all my computers". Lead: "Pick the other computers you want in the pool, one after the other. You can add more any time in Setup > Machines."
+- Done line of Add machines: "In the pool: This PC, {host}, and {other machines}." (only "This PC, {host}, is in the pool." when it is alone), then "You can add more machines later, in Setup > Machines."
+- The journey line counts the steps that need the person (3: Connect GitHub, Add machines, Turn on repositories). This PC is a line, not a step. "Step 2 of 3: Add machines. It takes about 5 minutes. Next: Turn on repositories." At the end: "All 3 steps are done. Your pool is ready."
+- The box "Before you connect" shows no count badge.
+- Turn on's Done step (pull requests, "Run a test job now") stays on the first-run page inside the last step. Its one button is "Open the overview". After a reload of the page the step reads: "The pool is on for the repositories you picked."
+- The First run moment has its own world (D806): This PC, the machines the person adds, and the five persona repositories. No run or job of the demo pool is in it. The other moments keep the full demo world.
+- The virtual Windows machine's signed-in user in the demo is "Luis", not "Anna".

@@ -107,9 +107,11 @@ const MINUTES: Record<FirstRunStep['id'], number> = {
  * The header line of the first run (CRSP497 D): where the person is in the whole setup, what comes next and about
  * how long this step takes. One line, the same words on every visit.
  */
-export function journeyLine(order: readonly FirstRunStep[]): string {
+export function journeyLine(all: readonly FirstRunStep[]): string {
+  // LOOK420 (N11): This PC needs nothing from the person (its consent is asked under Connect GitHub), so the line counts the steps that do.
+  const order = all.filter((o) => o.id !== 'pc');
   const at = order.findIndex((o) => !o.done);
-  if (at === -1) return `All ${order.length} steps are done. Your pool is ready.`;
+  if (at === -1) return FR.allDone(order.length);
   const now = order[at]!;
   const next = order[at + 1];
   const mins = MINUTES[now.id];
@@ -121,7 +123,8 @@ export const DONE_LINE: Record<FirstRunStep['id'], string> = {
   connect: FR.connectDone,
   pc: 'This PC is in the pool.',
   machine: 'A machine is in the pool.',
-  repo: 'The pool is on for a repository.',
+  // LOOK420 (N2): the step's own Done step says how many; this line is for a page read again after it.
+  repo: FR.repoDone,
 };
 
 /** Every first-run step is done. */
@@ -603,6 +606,8 @@ export function ConnectGithubWizard({
 
 function SetupPage() {
   const client = useClient();
+  // LOOK420 (N2): Turn on's Done step (pull requests, "Run a test job now") stays on the page until the person leaves it.
+  const [holding, setHolding] = useState(false);
   const session = useSession();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -660,9 +665,12 @@ function SetupPage() {
             state={result.data}
             signedIn={session.state.status === 'ready'}
             reload={reload}
+            holding={holding}
+            onHold={setHolding}
           />
         ) : null}
         {result.state === 'ready' &&
+        !holding &&
         allDone(result.data) &&
         session.state.status === 'ready' ? (
           <ActionBar
@@ -682,12 +690,17 @@ function Checklist({
   state,
   signedIn,
   reload,
+  holding,
+  onHold,
 }: {
   state: SetupState;
   signedIn: boolean;
   reload: () => void;
+  holding: boolean;
+  onHold: (on: boolean) => void;
 }) {
   const client = useClient();
+  const navigate = useNavigate();
   const [params] = useSearchParams();
   const link = state.setup_link_redeemed || params.has('code');
   if (!state.has_app && !link)
@@ -710,7 +723,8 @@ function Checklist({
     {
       id: 'repo',
       title: 'Turn on repositories',
-      done: s.first_repository === 'done',
+      // LOOK420 (N2): the step is open while its Done step is read.
+      done: s.first_repository === 'done' && !holding,
     },
   ];
   const current = order.findIndex((o) => !o.done);
@@ -728,7 +742,7 @@ function Checklist({
           ) : o.id === 'pc' && o.done ? (
             <ThisPcLine to={POOL_PATH} />
           ) : o.id === 'machine' && o.done && signedIn ? (
-            <FirstMachineDone />
+            <FirstMachineDone state={state} />
           ) : o.done && i !== current ? (
             <Message tone="done">{DONE_LINE[o.id]}</Message>
           ) : i > current && current !== -1 ? (
@@ -750,12 +764,22 @@ function Checklist({
             <Stack>
               <Text tone="muted">{FR.machinesLead}</Text>
               <AddMachineWizard onDone={reload} />
+              {/* LOOK420 (N1, D804): the step stays open after each machine; this button is the only way to close it. */}
               <Button onPress={() => void machinesDone(client).then(reload)}>
                 {FR.machinesDone}
               </Button>
             </Stack>
           ) : (
-            <TurnOnPoolWizard onDone={reload} />
+            <TurnOnPoolWizard
+              onDone={() => {
+                onHold(true);
+                reload();
+              }}
+              onLeave={() => {
+                onHold(false);
+                void navigate('/');
+              }}
+            />
           )}
         </Section>
       ))}
@@ -834,16 +858,22 @@ export function RestoreFromBackup() {
 }
 
 /**
- * The first-machine step when a machine is in the pool. The controller runs its own agent, so on a
- * fresh install this PC is that machine (machines R5.1): it shows as done by name. Other computers are added on
- * the machines screen (CRSP497 D), so the next first-run step stays the one in view.
+ * The first-machine step once the person said "That is all my computers" (LOOK420, N1, D804): it names the machines in the pool.
+ * The controller runs its own agent, so on a fresh install this PC is the first of them (machines R5.1). Later machines are added in
+ * Setup > Machines.
  */
-export function FirstMachineDone() {
+export function FirstMachineDone({ state }: { state?: SetupState }) {
   const client = useClient();
-  const { result } = useLoad(() => unwrap(client.GET('/api/v1/machines')), []);
+  const { result } = useLoad(() => unwrap(client.GET('/api/v1/machines')), [], [state]);
   const own =
-    result.state === 'ready' ? result.data.items.find((m) => m.is_controller) : undefined;
+    result.state === 'ready'
+      ? result.data.items.find((m) => m.is_controller || m.name.endsWith('(this PC)'))
+      : undefined;
   const host = own ? (own.facts?.host_name ?? own.name) : undefined;
+  const others =
+    result.state === 'ready'
+      ? result.data.items.filter((m) => m.id !== own?.id).map((m) => m.name)
+      : [];
   // DEP13: every online machine of the pool that cannot run Linux containers gets the door; an offline one gets none (DEP12).
   const noEngine =
     result.state === 'ready'
@@ -854,7 +884,7 @@ export function FirstMachineDone() {
   return (
     <Stack>
       <Message tone="done">
-        {host ? `This PC, ${host}, is in the pool.` : DONE_LINE.machine}
+        {host ? FR.machinesIn(host, others) : DONE_LINE.machine}
       </Message>
       {noEngine.map((m) => (
         <ReadyDoor
@@ -866,8 +896,8 @@ export function FirstMachineDone() {
           words={`No container engine answers on ${m.name}. Linux runners need one.`}
         />
       ))}
-      {/* CRSP497 D: more machines are added on the machines screen, never between the first-run steps. */}
-      <Text tone="muted">You can add more machines later, in Setup, Pool.</Text>
+      {/* LOOK420 (N1): more machines are added later, in Setup > Machines. */}
+      <Text tone="muted">{FR.machinesLater}</Text>
     </Stack>
   );
 }

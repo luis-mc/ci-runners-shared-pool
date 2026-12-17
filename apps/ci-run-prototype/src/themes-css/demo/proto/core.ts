@@ -30,8 +30,9 @@ import {
 } from './build';
 import { isRemoved, removalSummary } from './removal';
 import { EXTRA_REPOS } from './build';
+import { PERSONA_FULL } from './personaRepos';
 import { apiRepository, repositoryActivity } from './repos';
-import { runnerInWorld } from './world';
+import { firstRunWorld, runnerInWorld } from './world';
 
 type Q = URLSearchParams;
 const T = () => protoClock.t;
@@ -337,7 +338,12 @@ export function joinCodeOf(id: string): Schemas['JoinCode'] | undefined {
 export function installCore(mock: Mock): void {
   const t = T;
   mock
-    .on('GET', '/api/v1/overview', () => apiOverview(t()))
+    .on('GET', '/api/v1/overview', () =>
+      // LOOK420 (N4): nothing has run in the First run world.
+      firstRunWorld()
+        ? { ...apiOverview(t()), queued_count: 0, queued: [], running: [], minutes_saved_today: [] }
+        : apiOverview(t()),
+    )
     .on('GET', '/api/v1/machines', () => ({
       items: MACHINES.map((m) => apiMachine(m, t())),
     }))
@@ -372,7 +378,7 @@ export function installCore(mock: Mock): void {
         : { status: 404, error: { code: 'not_found', message: 'No such runner' } };
     })
     .on('GET', '/api/v1/runs', (c: { query: Q }) => ({
-      ...pageOf(listRuns(c.query), c.query),
+      ...pageOf(firstRunWorld() ? [] : listRuns(c.query), c.query),
       stale,
     }))
     // LOOK312: the checks of one commit (the 'all checks of <sha>' link): every demo run on that commit, one row per job.
@@ -471,7 +477,7 @@ export function installCore(mock: Mock): void {
       return { items, available: true } satisfies Schemas['RunArtifactList'];
     })
     .on('GET', '/api/v1/jobs', (c: { query: Q }) => ({
-      ...pageOf(listJobs(c.query), c.query),
+      ...pageOf(firstRunWorld() ? [] : listJobs(c.query), c.query),
       stale,
     }))
     .on('GET', '/api/v1/jobs/:id', (_c: unknown, p: Record<string, string>) => {
@@ -487,7 +493,9 @@ export function installCore(mock: Mock): void {
     .on('GET', '/api/v1/github/repositories', (c: { query: Q }) => {
       const pool = c.query.get('pool');
       const text = (c.query.get('q') ?? '').toLowerCase();
-      const rows = [...REPOS, ...EXTRA_REPOS].map(apiRepository).filter(
+      // LOOK420 (N4, D806): the First run world lists the persona's five repositories and no other.
+      const all = firstRunWorld() ? [...PERSONA_FULL] : [...REPOS, ...EXTRA_REPOS];
+      const rows = all.map(apiRepository).filter(
         (r) =>
           (!pool || (pool === 'on') === r.pool_on) &&
           (!text || r.full_name.toLowerCase().includes(text)),

@@ -11,7 +11,7 @@ import {
 import { demoOn } from '../../../demo';
 import { PUBLIC_REPOS, exact, ownerOf, repoId, shortName, type Schemas } from './build';
 import { isoOf, protoClock } from './clock';
-import { firstRunOn, publicOn, savedPolicy, savedVars, turnedOn } from './world';
+import { firstRunOn, firstRunWorld, publicOn, savedPolicy, savedVars, turnedOn } from './world';
 import { NEVER_ON } from './personaRepos';
 import { testJobsOf } from './firstJob';
 
@@ -92,7 +92,8 @@ export function apiRepository(full: string): Schemas['Repository'] {
 }
 
 export function repositoryActivity(t: number): Schemas['RepositoryActivityList'] {
-  const items = RUN_REPOS.map((repo) => {
+  // LOOK420 (N4, D806): nothing of the demo pool has run in the First run world.
+  const items = (firstRunWorld() ? [] : RUN_REPOS).map((repo) => {
     const live = liveRunsOf(repo, t);
     const q = queuedJobsOf(repo, t);
     const r = runningJobsOf(repo, t);

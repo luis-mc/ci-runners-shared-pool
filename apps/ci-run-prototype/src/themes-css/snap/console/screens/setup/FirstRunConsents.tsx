@@ -49,7 +49,7 @@ export function FirstRunConsents() {
     void (client as unknown as Loose).PUT('/api/v1/settings/network-scan', { body: { enabled: scanOn } });
   }, [scanOn, client]);
   return (
-    <Pane title={W.consentTitle} count={2}>
+    <Pane title={W.consentTitle}>
       <Stack>
         <Switch
           label={W.usePc}

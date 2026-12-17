@@ -6,7 +6,7 @@
 // is not over the logo. Every page at 1300 and 393 px, no overflow. Every page is reached by clicks (First run by its moment).
 import { chromium } from './node_modules/.pnpm/playwright@1.65.1/node_modules/playwright/index.mjs';
 const b = await chromium.launch();
-const dog = setTimeout(() => { process.stderr.write('WATCHDOG\n'); process.exit(3); }, 420000);
+const dog = setTimeout(() => { process.stderr.write('WATCHDOG\n'); process.exit(3); }, 900000);
 let fails = 0;
 const ok = (c, m) => { if (!c) fails++; console.log(c ? 'PASS' : 'FAIL', m); };
 const BASE = 'http://127.0.0.1:5291';
@@ -24,6 +24,28 @@ const noOverflow = (p) => p.evaluate(() => document.documentElement.scrollWidth 
 let clicks = 0;
 const click = async (p, loc, n = 1100) => { await loc.click(); clicks++; await W(p, n); };
 
+// LOOK420 (LOOK414 round 3, N1, N2, N4, N11; D804, D806): the first run with This PC plus two machines added in first run, Turn on of the five
+// persona repositories, "Run a test job now" inside the last step, the end in the first run's own world.
+const PERSONA = ['linux-ci', 'web-vercel', 'desktop-installers', 'build-server', 'mobile-apps'];
+const waitFor = async (p, re, n = 30, step = 1500) => { for (let i = 0; i < n; i++) { await W(p, step); if (re.test(await main(p))) return true; } return false; };
+const addOne = async (p, name, mode) => {
+  // Pick the row, give the sign-in (password for a container, a link for a Mac), then go on until the machine is in the pool.
+  await click(p, p.getByRole('row', { name: new RegExp(name.replace(/[()]/g, '\\$&')) }).getByRole('button', { name: /^Pick/ }));
+  for (let k = 0; k < 8; k++) {
+    const t = await main(p);
+    if (/passed its check|Add another machine/.test(t) && !/Check again|Restart now/.test(t)) break;
+    const pw = p.getByLabel(/^Password of/);
+    if (await pw.count() && !(await pw.first().inputValue())) { await pw.first().fill('secret'); clicks++; }
+    let pressed = false;
+    for (const n of (mode === 'link' ? ['Make the link', 'Check again'] : ['Connect and install', 'Check again'])) {
+      const b = p.getByRole('button', { name: n, exact: true });
+      if (await b.count() && await b.first().isEnabled()) { await click(p, b.first(), 600); pressed = true; break; }
+    }
+    if (!pressed) await W(p, 1500);
+    await waitFor(p, /Check again|passed its check|Add another machine|Restart now/, 20, 1500);
+  }
+};
+
 for (const width of [1300, 393]) {
   console.log('--- first run at', width);
   const p = await open(FIRST, width);
@@ -31,16 +53,20 @@ for (const width of [1300, 393]) {
   const t0 = Date.now();
   ok(/\/setup/.test(p.url()), 'F1: the First run moment opens on the checklist: ' + p.url().split('5291').pop().split('?')[0]);
   let t = await main(p);
-  const titles = await p.evaluate(() => [...document.querySelectorAll('main h2, main legend, main h3')].map((h) => h.textContent.trim()));
   const order = ['Connect GitHub', 'This PC', 'Add machines', 'Turn on repositories'];
-  ok(order.every((s, i) => t.indexOf(s) > -1 && (i === 0 || t.indexOf(s) > t.indexOf(order[i - 1]))), 'F1: the four steps in order: ' + order.join(', '));
-  ok(/Step 1 of 4/.test(t), 'F1: the journey line says Step 1 of 4');
+  const heads = await p.evaluate(() => [...document.querySelectorAll('main h2, main h3, main legend')].map((h) => h.textContent.trim()));
+  const at = order.map((o) => heads.indexOf(o));
+  ok(at.every((x, i) => x > -1 && (i === 0 || x > at[i - 1])), 'F1: the four steps in order: ' + order.join(', '));
+  ok(/Step 1 of 3/.test(t), 'F1/N11: the journey line counts the 3 steps that need the person (was: Step 1 of 4)');
+  ok(!/Next: This PC/.test(t), 'N11: This PC is not named as a next step (it needs no action)');
   ok(!/Name the pool/.test(t), 'D791: no "Name the pool" step');
   const switches = p.getByRole('switch');
   ok(await switches.count() === 2, 'D802/F5: two consents, no more: ' + await switches.count());
   const on = await switches.evaluateAll((els) => els.map((e) => e.getAttribute('aria-checked') ?? String(e.checked)));
   ok(on.every((v) => v === 'true'), 'D802: both consents are on by default: ' + on.join(','));
   ok(/Use this PC for CI too/.test(t) && /Look for other computers on my network/.test(t), 'D802/F5: the two consents are named');
+  const badge = await p.evaluate(() => { const h = [...document.querySelectorAll('main h2, main h3, main legend')].find((e) => /Before you connect/.test(e.textContent)); return h ? h.parentElement.textContent.replace('Before you connect', '').slice(0, 4).trim() : 'none'; });
+  ok(!/^\d/.test(badge), 'N11: no bare count badge on "Before you connect": ' + JSON.stringify(badge));
   ok(await noOverflow(p), `first run: no overflow at ${width}`);
   await p.screenshot({ path: `look416-firstrun-${width}.png`, fullPage: true });
   // the GitHub trip, by clicks
@@ -52,32 +78,66 @@ for (const width of [1300, 393]) {
   ok(/GitHub is connected\. Pick the repositories crsp may see on GitHub.s page\. All is fine/.test(t), 'F1/F18: the App is made; the line says to pick repositories on GitHub\'s page, all is fine');
   ok(await p.getByRole('button', { name: 'Go on', exact: true }).count() === 0 && !/Sign in with GitHub/.test(t), 'F1: no second sign-in trip: the session is signed in');
   ok(/This PC, Mini-PC \(this PC\), is in the pool/.test(t), 'F2: after Connect GitHub this PC is in the pool: ' + (t.match(/This PC, [^.]*\./) ?? [''])[0]);
-  ok(/Step 3 of 4/.test(t), 'F1: the journey is at step 3, Add machines');
+  ok(/Step 2 of 3/.test(t), 'F1/N11: the journey is at step 2 of 3, Add machines (was: Step 3 of 4)');
   ok(/That is all my computers/.test(t), 'F1: Add machines can be finished with this PC alone');
   await p.screenshot({ path: `look416-added-${width}.png`, fullPage: true });
-  await click(p, p.getByRole('button', { name: 'That is all my computers', exact: true }), 1800);
+  // N1 (D804): two more machines, in first run; the step stays open after each
+  await waitFor(p, /docker-lxc/, 12, 1500);
+  await addOne(p, 'docker-lxc', 'password');
   t = await main(p);
-  ok(/Step 4 of 4/.test(t) && /Turn on repositories/.test(t), 'F1: the journey is at step 4, Turn on repositories');
-  console.log('  first run so far: ' + clicks + ' clicks, ' + Math.round((Date.now() - t0) / 1000) + ' s of walking');
-  ok(await noOverflow(p), `first run, step 4: no overflow at ${width}`);
-  await p.screenshot({ path: `look416-turnon-${width}.png`, fullPage: true });
-  if (width === 1300) {
-    // the end: tick all, Turn on, then the overview of a full pool
-    await click(p, p.getByRole('button', { name: /^Select all/ }), 500);
-    await click(p, p.getByRole('button', { name: 'Next', exact: true }), 1800);
-    await click(p, p.getByRole('button', { name: /^Turn on \d+ repositor/ }), 1000);
-    await p.getByRole('button', { name: 'Open the overview', exact: true }).waitFor({ timeout: 120000 }).catch((e) => console.log('  WAITERR', String(e).slice(0, 200)));
+  ok(/Add machines/.test(t) && /That is all my computers/.test(t) && /Step 2 of 3/.test(t), 'N1/D804: after the first added machine Add machines is still open (was: closed after the first machine)');
+  ok(/docker-lxc/.test(t), 'N1: the first added machine is named: docker-lxc');
+  const again = p.getByRole('button', { name: 'Add another machine' }).or(p.getByRole('link', { name: 'Add another machine' }));
+  ok(await again.count() >= 1, 'N1/D804: "Add another machine" is offered');
+  const macAdded = await again.count() >= 1;
+  if (macAdded) {
+    await click(p, again.first(), 1500);
+    await waitFor(p, /Mac mini \(new\)/, 12, 1500);
+    await addOne(p, 'Mac mini (new)', 'link');
     t = await main(p);
-    ok(/All 4 steps are done|Your pool is ready/.test(t) || /Step 4 of 4/.test(t) === false, 'F1: after Turn on the checklist is done');
-    const over = p.getByRole('button', { name: 'Open the overview', exact: true });
-    ok(await over.count() === 1, 'F1: the end offers "Open the overview"');
-    await click(p, over, 2000);
-    const home = await main(p);
-    const machines = await p.evaluate(async () => (await (await fetch('/api/v1/machines')).json()).items.length);
-    ok(machines >= 5, 'F1: the run ends on the full pool: ' + machines + ' machines');
-    ok(!/Set up the pool/.test(home), 'F1: the overview opens, not the checklist');
-    console.log('  first run, to a full pool: ' + clicks + ' clicks, ' + Math.round((Date.now() - t0) / 1000) + ' s of walking (no GitHub or machine trips counted)');
+    ok(/That is all my computers/.test(t) && /Step 2 of 3/.test(t), 'N1/D804: after the second added machine Add machines is still open');
   }
+  await p.screenshot({ path: `look416-two-added-${width}.png`, fullPage: true });
+  await click(p, p.getByRole('button', { name: 'That is all my computers', exact: true }), 1800);
+  await waitFor(p, /In the pool:/, 8, 800);
+  t = await main(p);
+  ok(/In the pool: This PC, [^,]+, and/.test(t) && /docker-lxc/.test(t) && (!macAdded || /Mac mini \(new\)/.test(t)), 'N1: the done line names every machine added: ' + (t.match(/In the pool:[^.]*\./) ?? [''])[0]);
+  ok(/Setup > Machines/.test(t) && !/Setup, Pool/.test(t), 'N1: the done line names Setup > Machines (was: "Setup, Pool")');
+  ok(/Step 3 of 3/.test(t) && /Turn on repositories/.test(t), 'F1/N11: the journey is at step 3 of 3, Turn on repositories (was: Step 4 of 4)');
+  console.log('  first run so far: ' + clicks + ' clicks, ' + Math.round((Date.now() - t0) / 1000) + ' s of walking');
+  ok(await noOverflow(p), `first run, last step: no overflow at ${width}`);
+  // N4 (D806): the Turn on list holds the five persona repositories only
+  const boxes = await p.getByRole('checkbox').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? e.closest('label')?.textContent ?? '')).catch(() => []);
+  const repoBoxes = boxes.filter((x) => /Select /.test(x) && !/Select all/i.test(x));
+  ok(repoBoxes.length === 5 && PERSONA.every((r) => repoBoxes.some((x) => x.includes('luis-mc/' + r))), 'N4/D806: Turn on lists the 5 persona repositories only (was: 16): ' + repoBoxes.length);
+  await p.screenshot({ path: `look416-turnon-${width}.png`, fullPage: true });
+  await click(p, p.getByRole('button', { name: /^Select all/ }), 500);
+  await click(p, p.getByRole('button', { name: 'Next', exact: true }), 1800);
+  await click(p, p.getByRole('button', { name: /^Turn on \d+ repositor/ }), 1000);
+  await p.getByRole('button', { name: 'Run a test job now' }).waitFor({ timeout: 120000 }).catch((e) => console.log('  WAITERR', String(e).slice(0, 200)));
+  t = await main(p);
+  // N2: Turn on's Done step is inside the last step
+  ok(await p.getByRole('button', { name: 'Run a test job now' }).count() === 1, 'N2: "Run a test job now" is in the first run, in the last step (was: hidden)');
+  ok(/pull request/i.test(t), 'N2: the pull requests of Turn on are shown in the last step');
+  ok(!/The pool is on for a repository\./.test(t), 'N2: no "a repository" for 5');
+  ok(/Step 3 of 3/.test(t) && !/All 3 steps are done/.test(t), 'N2: the step is still open while its Done step is read');
+  ok(await p.getByRole('button', { name: 'Open the overview', exact: true }).count() === 1, 'N2: one "Open the overview" (not two)');
+  await p.screenshot({ path: `look416-turnon-done-${width}.png`, fullPage: true });
+  await click(p, p.getByRole('button', { name: 'Run a test job now' }), 1500);
+  await waitFor(p, /Passed/, 20, 2000);
+  t = await main(p);
+  ok(/Passed/.test(t), 'N2/F8: the test job passed, seen in the first run');
+  await click(p, p.getByRole('button', { name: 'Open the overview', exact: true }), 2200);
+  const home = await main(p);
+  const api = await p.evaluate(async () => ({ machines: (await (await fetch('/api/v1/machines')).json()).items.map((m) => m.name), repos: (await (await fetch('/api/v1/github/repositories')).json()).items.map((r) => r.full_name), runs: (await (await fetch('/api/v1/runs')).json()).total }));
+  ok(api.machines.length === (macAdded ? 3 : 2) && api.machines.some((m) => /this PC/.test(m)) && api.machines.includes('docker-lxc') && (!macAdded || api.machines.includes('Mac mini (new)')), 'N4/D806: the run ends on the first run world, 3 machines (was: 5 or more of the demo pool): ' + api.machines.join(', '));
+  ok(api.repos.length === 5 && api.repos.every((r) => PERSONA.some((x) => r === 'luis-mc/' + x)), 'N4/D806: 5 repositories, the persona\'s (was: 16): ' + api.repos.length);
+  ok(api.runs === 0, 'N4/D806: no run of the demo pool: ' + api.runs);
+  ok(!/GameRoomPC|Raspberry|Windows build box|Linux server/.test(home), 'N4: the overview shows none of the demo pool\'s machines');
+  ok(!/Set up the pool/.test(home), 'F1: the overview opens, not the checklist');
+  ok(await noOverflow(p), `first run end: the overview has no overflow at ${width}`);
+  await p.screenshot({ path: `look416-end-${width}.png`, fullPage: true });
+  console.log('  first run (This PC + 2 machines, 5 repositories, test job) to the overview: ' + clicks + ' clicks, ' + Math.round((Date.now() - t0) / 1000) + ' s of walking (no GitHub or machine trips counted)');
   await p.close();
 }
 

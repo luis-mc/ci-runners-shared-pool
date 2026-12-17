@@ -4,11 +4,14 @@
 //   POST    /api/v1/setup/github-app/name-check, /api/v1/setup/github-app   the App is made when the form goes to GitHub
 //   POST    /api/v1/setup/machines-done   "that is all my computers"
 //   GET     /api/v1/setup                 (fixtures.ts) steps by what this tab has done
+// LOOK420 (N4, D806): the First run moment is its own world: This PC, the machines the person adds and the persona's five repositories, with
+// no run or job of the demo pool. Its lists are cut where they are built (core.ts, repos.ts) by `firstRunWorld()`; every other moment keeps the
+// full demo world.
 // The App form goes to a page of this prototype (a same-origin post_url), which stands for GitHub's page and brings the person back.
 import type { Mock } from '../fixtures';
 import { MACHINES } from '../../../fleet';
 import { THIS_PC } from './added';
-import { anyTurnedOn, firstRun, restorePool, setFirstRun, thisPcJoin } from './world';
+import { anyTurnedOn, endFirstRun, firstRun, setFirstRun, thisPcJoin } from './world';
 
 /** The answer of GET /api/v1/setup: the steps of a fresh install, or all done in the full pool. */
 export function setupAnswer(): unknown {
@@ -20,9 +23,8 @@ export function setupAnswer(): unknown {
       setup_link_redeemed: true,
       steps: { connect_github: 'done', first_machine: 'done', first_repository: 'done' },
     };
-  const added = MACHINES.some((m) => m.id.startsWith('added-') && m.name !== THIS_PC.name);
   const repoOn = anyTurnedOn();
-  if (fr.github && repoOn) restorePool();
+  if (fr.github && repoOn) endFirstRun();
   return {
     has_app: fr.github,
     has_owner: fr.github,
@@ -38,7 +40,8 @@ export function setupAnswer(): unknown {
       : {}),
     steps: {
       connect_github: fr.github ? 'done' : 'todo',
-      first_machine: fr.github && (added || fr.skippedMachines) ? 'done' : 'todo',
+      // LOOK420 (N1, D804): Add machines stays open until "That is all my computers"; a machine that joins does not close it.
+      first_machine: fr.github && fr.skippedMachines ? 'done' : 'todo',
       first_repository: fr.github && repoOn ? 'done' : 'todo',
     },
   };
