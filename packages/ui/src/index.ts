@@ -66,6 +66,8 @@ export * from './components/DocsLayout';
 export * from './components/Shell';
 export * from './components/ActionBar';
 export * from './components/EditBar';
+export * from './components/Slider';
+export * from './components/SavedUndo';
 export * from './components/ThemePreview';
 export * from './components/Navigation';
 export * from './components/RowKeys';
