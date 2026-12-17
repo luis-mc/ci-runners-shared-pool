@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 17 Dec 2026, 00:33 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 17 Dec 2026, 00:37 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**8**</sub> | <sub>**5**</sub> | <sub>**189**</sub> | <sub>**2**</sub> | <sub>**2**</sub> | <sub>**18**</sub> |
+| <sub>**8**</sub> | <sub>**8**</sub> | <sub>**189**</sub> | <sub>**2**</sub> | <sub>**2**</sub> | <sub>**18**</sub> |
 
 ![Needs you](https://img.shields.io/badge/8%20need%20you-cf222e?style=flat-square) `LOOK411` Repository page: setup steps as lines, no rollout, read-only job sizes; `LOOK413` Machine page: CI share slider, auto WSL cap, autosave, 3 tabs; `LOOK415` Motion setting (On default) + Terminal active tab padding; `LOOK416` Fresh-install start in the prototype (LOOK414 F1) + repair stale walks; `LOOK417` LOOK414 round 2 A: Add a machine (Proxmox, Mac hint, This PC, review facts); `LOOK418` LOOK414 round 2 C: repositories, Turn on, first job; `LOOK419` D781 leftovers on Runners tab + repair walks 389/390/391/408/410; `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
 
@@ -18,8 +18,8 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-171
-  R171 fix :active, r171p0, 2026-12-17T00:03, 2026-12-17T00:35
-  R171 ci :r171p1, 2026-12-17T00:35, 2026-12-17T01:10
+  R171 fix :done, r171p0, 2026-12-17T00:03, 2026-12-17T00:35
+  R171 ci :active, r171p1, 2026-12-17T00:35, 2026-12-17T01:10
   R171 merge :r171p2, 2026-12-17T01:10, 2026-12-17T01:15
   R171 install :r171p3, 2026-12-17T01:15, 2026-12-17T01:30
   R171 Live :milestone, r171m, 2026-12-17T01:30, 0m
@@ -41,7 +41,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~01:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>LOOK401 fix 2 from 20:43 ~60 min, rejoin +OPS126, CI ~35, install</sub> |
 
-**RELEASE-171 CI as of 00:33 UTC** · CI 6 workflows: 2 failed, 4 passed
+**RELEASE-171 CI as of 00:37 UTC** · CI 6 workflows: 2 failed, 4 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -54,8 +54,8 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Fix</sub> | <sub>00:03</sub> | <sub>00:35</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>00:35</sub> | <sub>01:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>00:03</sub> | <sub>00:35</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>00:35</sub> | <sub>01:10</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>01:10</sub> | <sub>01:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Install</sub> | <sub>01:15</sub> | <sub>01:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
@@ -113,7 +113,7 @@ gantt
 
 </details>
 
-## Running outside a release (1)
+## Running outside a release (4)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -121,6 +121,9 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`LOOK414`</sub> | <sub>Fresh-user journey under 10 min: test, fix, repeat in the prototype</sub> | <sub>17 Dec ~02:30</sub> | <sub>default ETA, other: 30 min</sub> |
+| <sub>`LOOK420`</sub> | <sub>LOOK414 round 3 A: first run keeps Add machines open, own world, Done in step 4</sub> | <sub>17 Dec ~01:10</sub> | <sub>default ETA, other: 30 min</sub> |
+| <sub>`LOOK421`</sub> | <sub>LOOK414 round 3 B: Add a machine fixes + shared Wizard at 393 px</sub> | <sub>17 Dec ~01:10</sub> | <sub>default ETA, other: 30 min</sub> |
+| <sub>`LOOK422`</sub> | <sub>LOOK414 round 3 C: Turn on plan uses pool machines, lean Review, merge button</sub> | <sub>17 Dec ~01:10</sub> | <sub>default ETA, other: 30 min</sub> |
 
 </details>
 
@@ -393,7 +396,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1493)
+## All tasks by feature (1496)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -401,7 +404,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>659</sub> | <sub>848</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>9</sub> | <sub>53</sub> | <sub>346</sub> | <sub>418</sub> | <sub>85%</sub> |
+| <sub>look</sub> | <sub>12</sub> | <sub>53</sub> | <sub>346</sub> | <sub>421</sub> | <sub>84%</sub> |
 | <sub>operations</sub> | <sub>7</sub> | <sub>5</sub> | <sub>119</sub> | <sub>137</sub> | <sub>91%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
