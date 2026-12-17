@@ -104,6 +104,8 @@ type Group struct {
 	Name       string
 	Visibility string // all, selected or private
 	Default    bool
+	// AllowsPublic is the group's allows_public_repositories setting.
+	AllowsPublic bool
 	// Repos are the repository ids of a selected group.
 	Repos []int64
 }
