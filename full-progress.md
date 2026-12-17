@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 17 Dec 2026, 05:43 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 17 Dec 2026, 05:53 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**15**</sub> | <sub>**3**</sub> | <sub>**185**</sub> | <sub>**2**</sub> | <sub>**12**</sub> | <sub>**30**</sub> |
+| <sub>**15**</sub> | <sub>**13**</sub> | <sub>**185**</sub> | <sub>**2**</sub> | <sub>**5**</sub> | <sub>**30**</sub> |
 
 ![Needs you](https://img.shields.io/badge/15%20need%20you-cf222e?style=flat-square) `LOOK411` Repository page: setup steps as lines, no rollout, read-only job sizes; `LOOK413` Machine page: CI share slider, auto WSL cap, autosave, 3 tabs; `LOOK415` Motion setting (On default) + Terminal active tab padding; `LOOK416` Fresh-install start in the prototype (LOOK414 F1) + repair stale walks; `LOOK417` LOOK414 round 2 A: Add a machine (Proxmox, Mac hint, This PC, review facts); `LOOK418` LOOK414 round 2 C: repositories, Turn on, first job; `LOOK419` D781 leftovers on Runners tab + repair walks 389/390/391/408/410; `LOOK420` LOOK414 round 3 A: first run keeps Add machines open, own world, Done in step 4; `LOOK421` LOOK414 round 3 B: Add a machine fixes + shared Wizard at 393 px; `LOOK422` LOOK414 round 3 C: Turn on plan uses pool machines, lean Review, merge button; `LOOK423` First run R4: background joins, machine table, Turn on after one Ready; `LOOK424` Turn on R4: runners on Ready machines, test jobs as runs, KVM placement; `LOOK425` Polish A: win-vm Copy link, honest step 2, one wizard open, labels (R4.8); `LOOK426` Polish B: interim placement on a Ready machine (D808), machine list words (R4.8); `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
 
@@ -19,18 +19,18 @@ gantt
   axisFormat %H:%M
   section RELEASE-174
   R174 agents :done, r174p0, 2026-12-17T04:05, 2026-12-17T04:46
-  R174 fix :active, r174p1, 2026-12-17T05:17, 2026-12-17T05:55
-  R174 ci :r174p2, 2026-12-17T05:55, 2026-12-17T06:35
-  R174 merge :r174p3, 2026-12-17T06:35, 2026-12-17T06:40
-  R174 install :r174p4, 2026-12-17T06:40, 2026-12-17T06:55
-  R174 Live :milestone, r174m, 2026-12-17T06:55, 0m
+  R174 fix :active, r174p1, 2026-12-17T05:52, 2026-12-17T06:30
+  R174 ci :r174p2, 2026-12-17T06:30, 2026-12-17T07:10
+  R174 merge :r174p3, 2026-12-17T07:10, 2026-12-17T07:15
+  R174 install :r174p4, 2026-12-17T07:15, 2026-12-17T07:30
+  R174 Live :milestone, r174m, 2026-12-17T07:30, 0m
   section RELEASE-175
-  R175 agents :active, r175p0, 2026-12-17T04:40, 2026-12-17T06:30
-  R175 join :r175p1, 2026-12-17T06:30, 2026-12-17T07:00
-  R175 ci :r175p2, 2026-12-17T07:00, 2026-12-17T07:45
-  R175 merge :r175p3, 2026-12-17T07:45, 2026-12-17T07:50
-  R175 install :r175p4, 2026-12-17T07:50, 2026-12-17T08:05
-  R175 Live :milestone, r175m, 2026-12-17T08:05, 0m
+  R175 agents :active, r175p0, 2026-12-17T04:40, 2026-12-17T08:00
+  R175 join :r175p1, 2026-12-17T08:00, 2026-12-17T08:40
+  R175 ci :r175p2, 2026-12-17T08:40, 2026-12-17T09:30
+  R175 merge :r175p3, 2026-12-17T09:30, 2026-12-17T09:35
+  R175 install :r175p4, 2026-12-17T09:35, 2026-12-17T09:50
+  R175 Live :milestone, r175m, 2026-12-17T09:50, 0m
 ```
 
 ### RELEASE-174 — release e2e flake fixes (OPS131)
@@ -40,15 +40,15 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~06:55**</sub> | <sub>own run (not opened yet)</sub> | <sub>default ETA, other: 30 min</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~07:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>default ETA, other: 30 min</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Agents</sub> | <sub>04:05</sub> | <sub>04:46</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Fix</sub> | <sub>05:17</sub> | <sub>05:55</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>05:55</sub> | <sub>06:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>06:35</sub> | <sub>06:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>06:40</sub> | <sub>06:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>05:52</sub> | <sub>06:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>06:30</sub> | <sub>07:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>07:10</sub> | <sub>07:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>07:15</sub> | <sub>07:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -63,18 +63,28 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~08:05**</sub> | <sub>own run (not opened yet)</sub> | <sub>default ETA, other: 30 min</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~09:50**</sub> | <sub>own run (not opened yet)</sub> | <sub>default ETA, other: 30 min</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>04:40</sub> | <sub>06:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>06:30</sub> | <sub>07:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>07:00</sub> | <sub>07:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>07:45</sub> | <sub>07:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>07:50</sub> | <sub>08:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>04:40</sub> | <sub>08:00</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>08:00</sub> | <sub>08:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>08:40</sub> | <sub>09:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>09:30</sub> | <sub>09:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>09:35</sub> | <sub>09:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
+| <sub>`LOOK427`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port T1: shared UI parts, shell, Doctor, Runners</sub> | <sub>17 Dec ~06:25</sub> | <sub>—</sub> |
+| <sub>`LOOK428`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port T2: pool settings</sub> | <sub>17 Dec ~06:25</sub> | <sub>—</sub> |
+| <sub>`LOOK429`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port T3: repository page</sub> | <sub>17 Dec ~06:25</sub> | <sub>—</sub> |
+| <sub>`LOOK430`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port T4: machine page and list, .wslconfig by the agent</sub> | <sub>17 Dec ~06:25</sub> | <sub>—</sub> |
+| <sub>`LOOK431`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port T5: backend background joins and machine state</sub> | <sub>17 Dec ~06:25</sub> | <sub>—</sub> |
+| <sub>`LOOK432`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port T6: backend network scan, Proxmox and KVM checks</sub> | <sub>17 Dec ~06:25</sub> | <sub>—</sub> |
+| <sub>`LOOK433`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port T7: backend Turn on plan, runners on Ready, interim placement (D808)</sub> | <sub>17 Dec ~06:25</sub> | <sub>—</sub> |
+| <sub>`LOOK434`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port T8: backend PR merge with fallback, real test job as a run</sub> | <sub>17 Dec ~06:25</sub> | <sub>—</sub> |
+| <sub>`LOOK435`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port T9: backend public repos, forks to hosted, needs layers</sub> | <sub>17 Dec ~06:25</sub> | <sub>—</sub> |
+| <sub>`LOOK436`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port T10: backend database and caches per job</sub> | <sub>17 Dec ~06:25</sub> | <sub>—</sub> |
 | <sub>`LOOK438`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port T0: contract for joins, scan, checks, test jobs, PR merge, state</sub> | <sub>17 Dec ~05:10</sub> | <sub>—</sub> |
 
 </details>
@@ -118,23 +128,16 @@ gantt
 
 </details>
 
-## To do (12)
+## To do (5)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`LOOK427`</sub> | <sub>Port T1: shared UI parts, shell, Doctor, Runners</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK428`</sub> | <sub>Port T2: pool settings</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK429`</sub> | <sub>Port T3: repository page</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK430`</sub> | <sub>Port T4: machine page and list, .wslconfig by the agent</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK431`</sub> | <sub>Port T5: backend background joins and machine state</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK432`</sub> | <sub>Port T6: backend network scan, Proxmox and KVM checks</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK433`</sub> | <sub>Port T7: backend Turn on plan, runners on Ready, interim placement (D808)</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK434`</sub> | <sub>Port T8: backend PR merge with fallback, real test job as a run</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK435`</sub> | <sub>Port T9: backend public repos, forks to hosted, needs layers</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK436`</sub> | <sub>Port T10: backend database and caches per job</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`LOOK439`</sub> | <sub>Port T11: Add a machine UI</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`LOOK440`</sub> | <sub>Port T12: First run UI</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`LOOK441`</sub> | <sub>Port T13: Turn on, Review and Done UI</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS132`</sub> | <sub>Public repos on the pool: approved writers, own branches (design B)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS135`</sub> | <sub>Windows job VMs: fresh Hyper-V VM per job, per-repo cache disk</sub> | <sub>—</sub> | <sub>—</sub> |
 
@@ -397,7 +400,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1516)
+## All tasks by feature (1519)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -405,7 +408,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>659</sub> | <sub>848</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>26</sub> | <sub>52</sub> | <sub>349</sub> | <sub>437</sub> | <sub>82%</sub> |
+| <sub>look</sub> | <sub>29</sub> | <sub>52</sub> | <sub>349</sub> | <sub>440</sub> | <sub>81%</sub> |
 | <sub>operations</sub> | <sub>5</sub> | <sub>2</sub> | <sub>128</sub> | <sub>141</sub> | <sub>95%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
