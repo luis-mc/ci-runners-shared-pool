@@ -22,3 +22,22 @@ describe('SettingRow locked', () => {
     expect(screen.getByText('Only an admin changes settings.')).toBeTruthy();
   });
 });
+
+// LOOK445: the toggle form is the plain field.
+describe('SettingRow toggle', () => {
+  it('shows the control and no pool default or Use the default button', () => {
+    render(
+      <SettingRow
+        name="Public repositories"
+        toggle
+        control={<span>switch</span>}
+        defaultText="Off"
+        same={false}
+        onUseDefault={() => undefined}
+      />,
+    );
+    expect(screen.getByText('switch')).toBeTruthy();
+    expect(screen.queryByText(/Pool default/)).toBeNull();
+    expect(screen.queryByTitle('Use the default for Public repositories')).toBeNull();
+  });
+});

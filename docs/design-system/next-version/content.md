@@ -5115,3 +5115,8 @@ The words of the console's Turn on: Review, Apply and Done. Taken from the proto
 | Review, What these jobs need | One fold: "{n} repositories have needs: see each" (one: "1 repository has needs: see each"). Opens the table with Repository and Needs. |
 | Done, First job | A test job that did not pass reads "Failed" in the State column (beside Queued, Running, Passed). |
 | Done, the sticky bar | While Merge them for me or Run a test job now runs, the bar says "Merging" or "Starting the test job". The pane of the action the bar presses does not draw the same button a second time. |
+
+
+## Where jobs run rows, LOOK445
+
+Under *A system no machine offers*: the choice *Don't run: those jobs fail* / *Send them to the places at once* (words of `whereWords.ts`). Places table: *GitHub-hosted runners*, *AWS*, *Other runners by label*. A place that is on opens its own pane under the table, titled with its name: *Label*, *Price per minute (USD)*, *Most money a month*, *Runs Linux / Windows / macOS*; line of the AWS pane *Runners crsp keeps on AWS, which carry one label in the workflow. The label is needed while AWS is on.* Table *Where jobs go now*: *Repository*, *Jobs go to*, *Why*; empty line *Every job runs on your machines now.* GitHub-hosted runners, pane *Runner labels*: line *The label a job takes on GitHub-hosted runners. Leave it empty for the default.*, fields *Label for Linux*, *Label for Windows*, *Label for macOS*, defaults *ubuntu-latest*, *windows-latest*, *macos-latest*.
