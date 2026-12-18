@@ -285,7 +285,7 @@ func (d *demandRunner) Stop() {
 func startDemand(ctx context.Context, logger *slog.Logger, gh *github.REST, env demandEnv, svc *runners.Service, pool *poolname.Name, quiet time.Duration, scaleSet bool, onQueued func(string, int64), onJob func(github.Job), classes func() runners.ClassSizes) (stop func(), wd *demand.Watchdog, dr *demandRunner) {
 	ctx, cancel := context.WithCancel(ctx)
 	dr = &demandRunner{logger: logger, gh: gh, env: env, pool: pool, ctx: ctx, scaleSet: scaleSet, onQueued: onQueued, onJob: onJob,
-		loop: &demand.Loop{Env: env, Runners: svc, PoolName: pool.Get(), Pools: pool.Accepted, Classes: classes, Logger: logger, ReadJob: gh.GetJob}}
+		loop: &demand.Loop{Env: env, Runners: svc, PoolName: pool.Get(), Pools: pool.Accepted, Classes: classes, Logger: logger, ReadJob: gh.GetJob, Need: newNeedResolver(gh, env).NeedOf}}
 	dr.mu.Lock()
 	dr.start()
 	dr.mu.Unlock()
