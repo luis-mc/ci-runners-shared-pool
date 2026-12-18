@@ -83,7 +83,9 @@ describe('Setup repositories list', () => {
       await screen.findByRole('table', { name: 'Repositories' });
       const tabs = screen.getByRole('tablist', { name: 'Repositories sections' });
       expect(
-        within(tabs).getByRole('tab', { name: 'Private 2' }).getAttribute('aria-selected'),
+        within(tabs)
+          .getByRole('tab', { name: 'Private 2' })
+          .getAttribute('aria-selected'),
       ).toBe('true');
       expect(within(tabs).getByRole('tab', { name: 'Issues' })).toBeTruthy();
       expect(screen.queryByRole('region', { name: 'Repository issues' })).toBeNull();
@@ -99,15 +101,25 @@ describe('Setup repositories list', () => {
         .on('GET', '/api/v1/github/repositories', {
           items: [
             ...items,
-            repository({ id: 3, full_name: 'octo/open', name: 'open', visibility: 'public' }),
+            repository({
+              id: 3,
+              full_name: 'octo/open',
+              name: 'open',
+              visibility: 'public',
+            }),
           ],
           stale: { stale: false },
         })
-        .on('GET', '/api/v1/settings/public-repositories', { enabled: true, public_on_pool: 0 })
+        .on('GET', '/api/v1/settings/public-repositories', {
+          enabled: true,
+          public_on_pool: 0,
+        })
         .on('GET', '/api/v1/doctor/findings', { items: [] });
       renderApp(api, '/pool/repositories?tab=public');
       const tabs = await screen.findByRole('tablist', { name: 'Repositories sections' });
-      expect(within(tabs).getByRole('tab', { name: 'Public 1' }).getAttribute('aria-selected')).toBe('true');
+      expect(
+        within(tabs).getByRole('tab', { name: 'Public 1' }).getAttribute('aria-selected'),
+      ).toBe('true');
       expect(within(tabs).getByRole('tab', { name: 'Private 2' })).toBeTruthy();
       const table = await screen.findByRole('table', { name: 'Repositories' });
       expect(within(table).getByText('open')).toBeTruthy();
@@ -118,17 +130,34 @@ describe('Setup repositories list', () => {
     it('says once that Public repositories are off, and a public row cannot be turned on (LOOK473, LOOK408, D747)', async () => {
       const api = signedIn()
         .on('GET', '/api/v1/github/repositories', {
-          items: [repository({ id: 3, full_name: 'octo/open', name: 'open', visibility: 'public' })],
+          items: [
+            repository({
+              id: 3,
+              full_name: 'octo/open',
+              name: 'open',
+              visibility: 'public',
+            }),
+          ],
           stale: { stale: false },
         })
-        .on('GET', '/api/v1/settings/public-repositories', { enabled: false, public_on_pool: 0 })
+        .on('GET', '/api/v1/settings/public-repositories', {
+          enabled: false,
+          public_on_pool: 0,
+        })
         .on('GET', '/api/v1/doctor/findings', { items: [] });
       renderApp(api, '/pool/repositories?tab=public');
-      expect((await screen.findAllByText('Public repositories are off.')).length).toBeGreaterThan(0);
-      expect(screen.getByRole('link', { name: 'Change in Pool' }).getAttribute('href')).toBe('/pool/configuration');
+      expect(
+        (await screen.findAllByText('Public repositories are off.')).length,
+      ).toBeGreaterThan(0);
+      expect(
+        screen.getByRole('link', { name: 'Change in Pool' }).getAttribute('href'),
+      ).toBe('/pool/configuration');
       const table = await screen.findByRole('table', { name: 'Repositories' });
       expect(within(table).getByText('Public, off')).toBeTruthy();
-      expect(within(table).getByRole('button', { name: /^Turn on/ })).toHaveProperty('disabled', true);
+      expect(within(table).getByRole('button', { name: /^Turn on/ })).toHaveProperty(
+        'disabled',
+        true,
+      );
     });
 
     it('shows Issues N with the problem tone above 0 and opens the Issues tab at its own address', async () => {

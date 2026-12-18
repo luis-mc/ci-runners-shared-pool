@@ -23,7 +23,9 @@ export function usePageTab(tabs: readonly PageTab[]): string {
   const byQuery = tabs.some((t) => t.to.includes('?tab='));
   const at = (t: PageTab): boolean => {
     const [p = '', q = ''] = t.to.split('?');
-    return p === path && (!byQuery || (new URLSearchParams(q).get('tab') ?? '') === asked);
+    return (
+      p === path && (!byQuery || (new URLSearchParams(q).get('tab') ?? '') === asked)
+    );
   };
   return (tabs.find(at) ?? tabs[0])?.id ?? '';
 }

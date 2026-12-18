@@ -175,10 +175,15 @@ export function RepositoriesPage() {
   const all = result.state === 'ready' ? result.data.items : undefined;
   const nPublic = all?.filter((r) => r.visibility === 'public').length;
   const nPrivate = all && nPublic !== undefined ? all.length - nPublic : undefined;
-  const count = (label: string, n: number | undefined) => (n === undefined ? label : `${label} ${n}`);
+  const count = (label: string, n: number | undefined) =>
+    n === undefined ? label : `${label} ${n}`;
   const tabs: PageTab[] = [
     { id: 'private', label: count(W.tabPrivate, nPrivate), to: REPOSITORIES_PATH },
-    { id: 'public', label: count(W.tabPublic, nPublic), to: `${REPOSITORIES_PATH}?tab=public` },
+    {
+      id: 'public',
+      label: count(W.tabPublic, nPublic),
+      to: `${REPOSITORIES_PATH}?tab=public`,
+    },
     {
       id: 'issues',
       label: issueCount > 0 ? `Issues ${issueCount}` : 'Issues',
@@ -199,7 +204,9 @@ export function RepositoriesPage() {
         {(data) => {
           const everyRow = sortRows(data.items.map((r) => rowOf(r, publicEnabled)));
           // LOOK473 (LOOK408, owner 16 Dec): Private and Public are two tabs; each has its own list and filters.
-          const rows = everyRow.filter((r) => (r.repo.visibility === 'public') === (tab === 'public'));
+          const rows = everyRow.filter(
+            (r) => (r.repo.visibility === 'public') === (tab === 'public'),
+          );
           const publicOffTab = tab === 'public' && publicEnabled === false;
           const need = everyRow.filter((r) => r.needsYou).length;
           const using = everyRow.filter((r) => r.repo.pool_on).length;

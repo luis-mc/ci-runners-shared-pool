@@ -6,12 +6,7 @@
 // The page passes data only; the tabs are the shared `PageTabs` part.
 import { Page, PageHeader } from '@crsp/ui';
 import type { ReactNode } from 'react';
-import {
-  GITHUB_PATH,
-  IMAGES_PATH,
-  POOL_PATH,
-  SIZES_PATH,
-} from '../../common/paths';
+import { GITHUB_PATH, IMAGES_PATH, POOL_PATH, SIZES_PATH } from '../../common/paths';
 import { AWS_PATH, HOSTED_PATH, WHERE_PATH } from './configPaths';
 import { PageTabs, type PageTab } from '../../common/pageTabs';
 import { POOL_WORDS as W } from './words';

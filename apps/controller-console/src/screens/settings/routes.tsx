@@ -46,10 +46,7 @@ export const settingsRoutes = (
     />
     <Route path="settings" element={<SettingsListPage />} />
     <Route path="settings/audit" element={<AuditPage />} />
-    <Route
-      path="settings/cloud"
-      element={<Navigate to={AWS_PATH} replace />}
-    />
+    <Route path="settings/cloud" element={<Navigate to={AWS_PATH} replace />} />
     {/* CRSP767: the pool values left Settings; their old addresses open the page that has them now. */}
     {['memory', 'cpu'].map((k) => (
       <Route
@@ -66,7 +63,10 @@ export const settingsRoutes = (
       />
     ))}
     {/* LOOK473 (LOOK407): the old Cloud connectors address opens Where jobs run, as in the prototype; the form is the AWS tab. */}
-    <Route path="pool/configuration/cloud" element={<Navigate to={WHERE_PATH} replace />} />
+    <Route
+      path="pool/configuration/cloud"
+      element={<Navigate to={WHERE_PATH} replace />}
+    />
     <Route
       path={AWS_PATH.slice(1)}
       element={

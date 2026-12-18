@@ -353,8 +353,8 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
       p('The system of the job decides how it runs. There is no runner type to pick.'),
       list([
         <>
-          {b('Linux')}: a fresh container for each job, on a machine with Docker (on Windows,
-          Docker in WSL2). Nothing to add: there are no Linux runners.
+          {b('Linux')}: a fresh container for each job, on a machine with Docker (on
+          Windows, Docker in WSL2). Nothing to add: there are no Linux runners.
         </>,
         <>
           {b('Windows')}: a persistent runner on the machine itself, cleaned between jobs.
