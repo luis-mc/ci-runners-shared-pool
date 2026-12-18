@@ -1,7 +1,13 @@
 // LOOK35: the guards guard themselves. Each new measure of ux-guards.ts runs on a small page that breaks its rule (it
 // must report) and on one that keeps it (it must report nothing), so a measure that goes blind turns this red.
 import { expect, test, type Page } from '@playwright/test';
-import { measure, stickyWalk, stickyWalkAfterChange, type Measure } from './ux-guards';
+import {
+  measure,
+  openRoute,
+  stickyWalk,
+  stickyWalkAfterChange,
+  type Measure,
+} from './ux-guards';
 
 const BASE = `<style>
   body { margin: 0; font: 16px/20px sans-serif; }
@@ -145,6 +151,13 @@ const CASES: {
     good: '<span class="ds-page-header__live"><button aria-expanded="false">Live 08:02</button></span>',
   },
   {
+    // LOOK428 (D772, D791): the controls of the setting rows save at once or open a menu, not screen actions; a button outside still is
+    measure: 'primary',
+    needle: 'no primary button although the screen has actions',
+    bad: '<div class="ds-setting-rows"><button>Rename</button></div><button>Retry</button>',
+    good: '<div class="ds-setting-rows"><button>Rename</button><button>Use the default</button></div>',
+  },
+  {
     // LOOK350 (D583): the Full screen button of a view frame is a view control, not a screen action; another button still is
     measure: 'primary',
     needle: 'no primary button although the screen has actions',
@@ -272,3 +285,21 @@ test('stickyWalkAfterChange changes a field and walks the bar that appears', asy
   );
   expect((await stickyWalkAfterChange(page)).join('\n')).toContain('Save bar');
 });
+
+// OPS131 (F5): the page-ready signal the shared settle() waits for (web-console R6.16).
+for (const url of ['/pool/history', '/pool/machines']) {
+  test(`${url}: data-page-ready is true when the data is drawn, and false while a load never answers`, async ({
+    page,
+  }) => {
+    const ready = page.locator('html[data-page-ready]');
+    await openRoute(page, { url, signedOut: false }, { state: 'data' });
+    await expect(ready).toHaveAttribute('data-page-ready', 'true');
+    expect(await page.locator('[data-state="loading"]').count()).toBe(0);
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+    await openRoute(page, { url, signedOut: false }, { state: 'loading' });
+    await expect(ready).toHaveAttribute('data-page-ready', 'false');
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+    await openRoute(page, { url, signedOut: false }, { state: 'failed' });
+    await expect(ready).toHaveAttribute('data-page-ready', 'true');
+  });
+}

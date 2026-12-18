@@ -99,7 +99,7 @@ describe('Gate Board CSS', () => {
         expect(part.trim(), part).toMatch(layoutScope('gates'));
   });
   it('has its own reduced motion block (UX-106)', () => {
-    expect(css).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(css).toContain(":root[data-motion='off']");
   });
   it('writes no raw colour in gates.css and sizes text only in the type scale', () => {
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);

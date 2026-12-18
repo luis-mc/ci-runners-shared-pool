@@ -42,10 +42,10 @@ const STATES: {
     primaries: 1,
   },
   {
-    // CRSP768 (D346): one Images page at /pool/configuration/images, h1 'Pool configuration'; the machine images are on Builds.
+    // CRSP768 (D346): one Images page at /pool/configuration/images, h1 'Pool'; the machine images are on Builds.
     name: 'images empty',
     path: '/pool/configuration/images?tab=builds',
-    h1: 'Pool configuration',
+    h1: 'Pool',
     pane: 'Image of each machine',
     empty: ['/api/v1/images', { items: [] }],
     primaries: 1,
@@ -54,7 +54,7 @@ const STATES: {
     // CRSP768: Caches is the fourth tab of the Images page.
     name: 'caches empty',
     path: '/pool/configuration/images?tab=caches',
-    h1: 'Pool configuration',
+    h1: 'Pool',
     pane: 'Caches of each machine',
     empty: ['/api/v1/caches', { items: [] }],
     primaries: 1,
@@ -69,7 +69,7 @@ const STATES: {
   {
     name: 'images failed',
     path: '/pool/configuration/images?tab=builds',
-    h1: 'Pool configuration',
+    h1: 'Pool',
     failed: '/api/v1/images',
     primaries: 1,
   },
@@ -131,14 +131,14 @@ for (const width of WIDTHS) {
 }
 
 // CRSP767 (prototype): the Runners list has no row tick, no Select all and no Pause, Resume, Remove bar; the filter row
-// holds the State chips and the Machine select, and the table carries the Type column.
-test('runners: no row tick or Select all, State chips and the Type column (CRSP767)', async ({
+// holds the State chips and the Machine select, and the table carries the Kind column (D754: it was Type).
+test('runners: no row tick or Select all, State chips and the Kind column (CRSP767, LOOK410 D754)', async ({
   page,
 }) => {
   const mock = jobsAndDoctor(signedIn());
   await mock.install(page);
   await page.goto('/pool/runners');
-  await expect(page.getByRole('columnheader', { name: /Type$/ }).first()).toBeVisible();
+  await expect(page.getByRole('columnheader', { name: /Kind$/ }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: /^Select all/ })).toHaveCount(0);
   await expect(page.getByRole('checkbox')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Every state' })).toBeVisible();

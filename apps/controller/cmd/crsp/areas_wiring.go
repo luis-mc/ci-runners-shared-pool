@@ -592,6 +592,8 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 		return nil, fmt.Errorf("wire the image registry: %w", err)
 	}
 
+	wireTurnOn(ctx, c, d.DB) // LOOK433: Turn on's state and the planned runners loop
+
 	// First run: a one-time setup link while there is no owner (github-integration R5.1).
 	code, err := asvc.NewSetupCode(ctx)
 	if err != nil {

@@ -66,8 +66,11 @@ describe('Runners list', () => {
     });
     renderApp(api, '/pool/runners');
     const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
-    expect(within(table).getByText('persistent').className).toContain('ds-tag');
-    expect(within(table).getByText('container').className).toContain('ds-tag');
+    // LOOK410 (D754, D757): the Kind column says Persistent or Fresh; "(keeps caches)" only on a Linux runner kept for Keep caches.
+    expect(within(table).getByText('Persistent (keeps caches)').className).toContain(
+      'ds-tag',
+    );
+    expect(within(table).getByText('Fresh').className).toContain('ds-tag');
     expect(within(table).getAllByText('online')).toHaveLength(2);
     expect(within(table).queryByText('busy')).toBeNull();
     expect(within(table).queryByText('idle')).toBeNull();
@@ -127,7 +130,7 @@ describe('Runners list', () => {
     });
     renderApp(api, '/pool/runners');
     const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
-    for (const h of ['Type', 'Size', 'System'])
+    for (const h of ['Kind', 'Size', 'System'])
       expect(within(table).getByRole('columnheader', { name: h })).toBeTruthy();
     expect(within(table).queryByRole('columnheader', { name: 'Isolation' })).toBeNull();
     expect(within(table).getByText('medium').className).toContain('ds-tag');
@@ -212,7 +215,7 @@ describe('Runners list', () => {
   });
 
   // LOOK326: Setup lists management facts only; Running, CPU, Memory and Jobs today are in Pool.
-  it('lists Status, Runner, Machine, Type, System and Size, with no live columns (LOOK326, D599)', async () => {
+  it('lists Status, Runner, Machine, Kind, System and Size, with no live columns (LOOK326, D599)', async () => {
     renderApp(
       signedIn().on('GET', '/api/v1/runners', { items: [runner()] }),
       '/pool/runners',
@@ -222,7 +225,7 @@ describe('Runners list', () => {
       within(table)
         .getAllByRole('columnheader')
         .map((h) => headName(h)),
-    ).toEqual(['Status', 'Runner', 'Machine', 'Type', 'System', 'Size']);
+    ).toEqual(['Status', 'Runner', 'Machine', 'Kind', 'System', 'Size']);
   });
 
   // LOOK327: State chips (Every state, online, offline, paused) and a Machine select.

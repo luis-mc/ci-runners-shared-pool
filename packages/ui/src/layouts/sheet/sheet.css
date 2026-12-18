@@ -190,15 +190,13 @@
 }
 
 /* Reduced motion (UX-106): the Sheet has no motion of its own; the shared parts' transitions go too. */
-@media (prefers-reduced-motion: reduce) {
-  .layout-sheet *,
-  .layout-sheet *::before,
-  .layout-sheet *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+:root[data-motion='off'] .layout-sheet *,
+:root[data-motion='off'] .layout-sheet *::before,
+:root[data-motion='off'] .layout-sheet *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }
 
 /* ------------------------------------------------------------------------------------------ frame, as the prototype (CRSP571) */

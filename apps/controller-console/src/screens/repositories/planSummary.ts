@@ -110,7 +110,8 @@ export function planSummary(
     return [
       `crsp will turn the pool on for ${where}.`,
       settings,
-      'It does not change your code or workflows.',
+      // LOOK418 (D779): the pull request is part of Turn on; it changes only the runs-on lines, and the owner merges it.
+      'It opens one pull request per repository that changes only its runs-on lines to crsp labels. The jobs run on the pool once the pull requests are merged.',
       'You can turn the pool off again from Pool setup.',
     ];
   }
@@ -141,7 +142,7 @@ export function planSummary(
 /** The guide line of a repository wizard's Review and work steps (CRSP497 A; content.md Setup guidance words). */
 export const REVIEW_GUIDE = 'Read what will change in each repository, then say yes.';
 export const SAVE_GUIDE =
-  'crsp saves the settings in each repository on GitHub, one repository at a time. Your code and workflows are not touched.';
+  'crsp saves the settings in each repository on GitHub, one repository at a time.';
 
 export type RepositoryState = 'waiting' | 'working' | 'done' | 'failed';
 

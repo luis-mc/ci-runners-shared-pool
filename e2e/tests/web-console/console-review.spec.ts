@@ -52,7 +52,8 @@ for (const { width, height } of WIDTHS) {
     }) => {
       await open(page, '/pool/machines/add', width, height);
       const n = await page.locator('.ds-steps__item').count();
-      expect(n).toBe(4);
+      // D794, D806, D807 (LOOK439): Add a machine is Find, Open on that computer, Joining, Get ready, Verify, Done.
+      expect(n).toBe(6);
       expect(await rows(page, '.ds-steps__item')).toBeLessThan(n);
     });
 
@@ -166,13 +167,15 @@ for (const { width, height } of WIDTHS) {
         page,
       }) => {
         await open(page, '/pool/machines/add', width, height);
-        const os = await page.getByRole('radio', { name: 'Linux' }).boundingBox();
-        const join = await page
-          .getByRole('radio', { name: 'Run a command' })
-          .boundingBox();
-        // side by side: the join list starts right of the system list, on the same band (the help lines differ).
-        expect((join?.x ?? 0) - (os?.x ?? 0)).toBeGreaterThan(200);
-        expect(Math.abs((os?.y ?? 0) - (join?.y ?? 999))).toBeLessThan(40);
+        // D794, D807 (LOOK439): the join list ("Run a command") is gone; the link is the one way, and its short lists are the
+        // three systems of Open on that computer, which Next opens after Not listed.
+        await page.getByRole('radio', { name: /^Not listed/ }).check();
+        await page.getByRole('button', { name: 'Next' }).click();
+        const windows = await page.getByRole('radio', { name: 'Windows' }).boundingBox();
+        const linux = await page.getByRole('radio', { name: 'Linux' }).boundingBox();
+        // side by side: the systems share one band, left to right.
+        expect((linux?.x ?? 0) - (windows?.x ?? 0)).toBeGreaterThan(100);
+        expect(Math.abs((windows?.y ?? 0) - (linux?.y ?? 999))).toBeLessThan(10);
       });
     } else {
       test('the phone header hides the Commands key hint (UX-69)', async ({ page }) => {

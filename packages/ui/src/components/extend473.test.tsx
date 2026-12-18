@@ -254,10 +254,11 @@ describe('Spark (component 80): live', () => {
   it('live: the pulse runs only when the person has not asked for reduced motion', () => {
     const at = css.indexOf('animation: ds-spark-live');
     expect(at).toBeGreaterThan(-1);
-    const media = css.lastIndexOf('@media', at);
-    expect(css.slice(media, at)).toContain('(prefers-reduced-motion: no-preference)');
-    expect(css.slice(css.lastIndexOf('/* CRSP473'))).not.toMatch(
-      /animation:[^;]*;[\s\S]*prefers-reduced-motion: reduce/,
+    // LOOK415 (D793): the Motion setting decides, through `data-motion` on the root, not the media query.
+    const rule = css.lastIndexOf(':root', at);
+    expect(css.slice(rule, at)).toContain(":root:not([data-motion='off'])");
+    expect(css.slice(css.lastIndexOf('/* CRSP473'))).not.toContain(
+      'prefers-reduced-motion',
     );
   });
 });

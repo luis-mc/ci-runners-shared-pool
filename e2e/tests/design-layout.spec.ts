@@ -24,7 +24,6 @@ const SCREENS: {
   stopped?: boolean;
   publicRows?: boolean;
   signedOut?: boolean;
-  policy?: boolean;
   tweak?: (m: ReturnType<typeof signedIn>) => unknown;
 }[] = [
   { name: 'sign-in', path: '/sign-in', ready: 'Sign in', signedOut: true },
@@ -98,21 +97,21 @@ const SCREENS: {
     name: 'repository detail',
     path: '/pool/repositories/octo/app',
     ready: 'app',
-    loaded: 'Policy',
+    loaded: 'Its runs',
   },
   {
+    // D726, D776: Policy is its own tab of the repository page, no longer a pane in the More fold.
     name: 'repository policy',
-    path: '/pool/repositories/octo/app',
+    path: '/pool/repositories/octo/app?tab=policy',
     ready: 'app',
-    loaded: 'Policy',
-    policy: true,
+    loaded: 'Which jobs and how many',
   },
   {
     name: 'turn on the pool',
     path: '/pool/repositories/turn-on',
     ready: 'Turn on the pool',
   },
-  { name: 'setup summary', path: '/pool/configuration', ready: 'Pool configuration' },
+  { name: 'setup summary', path: '/pool/configuration', ready: 'Pool' },
   {
     name: 'setup size and backends',
     path: '/pool/configuration/sizes',
@@ -250,41 +249,41 @@ const SCREENS: {
   },
   { name: 'add runners', path: '/pool/runners/add', ready: 'Add runners' },
   // CRSP768 (D346): one Images page, eight tabs, each its own address.
-  { name: 'images', path: '/pool/configuration/images', ready: 'Pool configuration' },
+  { name: 'images', path: '/pool/configuration/images', ready: 'Pool' },
   {
     name: 'images builds',
     path: '/pool/configuration/images?tab=builds',
-    ready: 'Pool configuration',
+    ready: 'Pool',
   },
   {
     name: 'images profiles',
     path: '/pool/configuration/images?tab=profiles',
-    ready: 'Pool configuration',
+    ready: 'Pool',
   },
   {
     name: 'images caches',
     path: '/pool/configuration/images?tab=caches',
-    ready: 'Pool configuration',
+    ready: 'Pool',
   },
   {
     name: 'images mirror',
     path: '/pool/configuration/images?tab=mirror',
-    ready: 'Pool configuration',
+    ready: 'Pool',
   },
   {
     name: 'images retention',
     path: '/pool/configuration/images?tab=retention',
-    ready: 'Pool configuration',
+    ready: 'Pool',
   },
   {
     name: 'images scans',
     path: '/pool/configuration/images?tab=scans',
-    ready: 'Pool configuration',
+    ready: 'Pool',
   },
   {
     name: 'images settings',
     path: '/pool/configuration/images?tab=settings',
-    ready: 'Pool configuration',
+    ready: 'Pool',
   },
   {
     name: 'image detail',
@@ -302,10 +301,10 @@ const SCREENS: {
     ready: 'Stay signed in',
   },
   {
-    name: 'pool configuration queue order (the old /settings/order address redirects here)',
+    // LOOK428 (D775): the queue order is not a setting; the old address still opens the Pool page.
+    name: 'pool (the old /settings/order address redirects here)',
     path: '/settings/order',
-    ready: 'Pool configuration',
-    loads: ['/api/v1/settings/queue'],
+    ready: 'Pool',
   },
   { name: 'settings themes', path: '/settings/themes', ready: 'Look' },
   { name: 'settings networking', path: '/settings/networking', ready: 'Notices' },
@@ -438,15 +437,6 @@ for (const screen of SCREENS) {
     if (screen.recovery)
       await expect(page.getByRole('button', { name: 'Recover' })).toBeVisible();
     await page.waitForLoadState('networkidle');
-    if (screen.policy) {
-      // The Policy pane sits in the page's More fold.
-      await page
-        .locator('details')
-        .evaluateAll((els) =>
-          els.forEach((d) => ((d as HTMLDetailsElement).open = true)),
-        );
-      await expect(page.getByRole('heading', { name: 'Policy' })).toBeVisible();
-    }
     // After each width change the page gets two frames to lay out again, as a person sees it after a resize.
     await expectDomLayout(page, screen.name, {
       spaceVar: '--ds-space-',

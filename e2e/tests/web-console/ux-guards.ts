@@ -331,17 +331,66 @@ export async function headingShown(page: Page): Promise<void> {
   await page.getByRole('heading', { level: 1 }).first().waitFor({ state: 'visible' });
 }
 
+/**
+ * OPS131 (F5): waits for the page's own ready signal, `<html data-page-ready>` (apps/controller-console/src/api/pageReady.ts):
+ * "true" once every first load has ended and no loading part is on the page. No network wait, no counting of frames.
+ * A page in its loading state (`loading`, a data call that never answers) is at rest once it is drawn with its one
+ * heading: the signal is there and the first level heading is shown.
+ */
+export async function pageReady(page: Page, loading = false): Promise<void> {
+  if (loading) {
+    await page.locator('html[data-page-ready]').waitFor({ state: 'attached' });
+    await headingShown(page);
+  } else
+    await page.locator('html[data-page-ready="true"]').waitFor({ state: 'attached' });
+}
+
 export async function settle(page: Page, mode: Mode, loading = false): Promise<void> {
   await page.locator('main').first().waitFor();
-  if (loading)
-    await frames(page); // never answered: the loading state is at rest once drawn
-  else await page.waitForLoadState('networkidle');
+  await pageReady(page, loading);
   await page.evaluate(
     (m) => document.documentElement.setAttribute('data-theme', m),
     mode,
   );
   await frames(page);
 }
+
+/**
+ * OPS131 (F2), the shape of CRSP795: a scroll and the measure that depends on it happen in ONE page call. The helper
+ * scrolls to a fraction of the page, then waits inside the page until the scroll position and the page height have not
+ * changed for two drawn frames (a late row, image or font moves the end of the page and the browser clamps the
+ * scroll), so what the same call measures next is the page at that place. `installScrollSettled` puts it on the page
+ * once; `window.__crspScrollSettled(fraction)` is awaited at the top of the measuring `evaluate`.
+ */
+const SCROLL_SETTLED = `(() => {
+  window.__crspScrollSettled = async (fraction) => {
+    const root = document.documentElement;
+    const target = () => Math.max(0, Math.round((root.scrollHeight - window.innerHeight) * fraction));
+    const frame = () => new Promise((done) => requestAnimationFrame(() => done()));
+    let still = 0;
+    let last = '';
+    window.scrollTo(0, target());
+    while (still < 2) {
+      await frame();
+      const now = window.scrollY + ',' + root.scrollHeight + ',' + window.innerHeight;
+      if (window.scrollY === target() && now === last) still += 1;
+      else {
+        still = 0;
+        window.scrollTo(0, target());
+      }
+      last = now;
+    }
+  };
+})()`;
+
+export async function installScrollSettled(page: Page): Promise<void> {
+  await page.evaluate(SCROLL_SETTLED);
+}
+
+/** The window as the measuring `evaluate` sees it after `installScrollSettled`. */
+export type ScrollWindow = Window & {
+  __crspScrollSettled: (fraction: number) => Promise<void>;
+};
 
 /**
  * D430 (CRSP753), UX-93: a part may declare an invisible hit box (an absolute ::before or ::after that takes presses)
@@ -417,13 +466,13 @@ const MEASURES = {
     }
     return bad;`,
   /** UX-4: one primary button on the screen (a screen that offers an action has exactly one). The tabs and
-   *  segmented switches that switch the section, the filter chips, the sort buttons of a table head, the row buttons of a table, the boxes of the job path (they jump to a card), the bars of the slot timeline (component 77: they open a job, like a row button) and the ? term-help buttons (component 66) and the rows of a row list (component 109, UX-112: a row opens its own page; CRSP636) and the choices of a choice group that saves at once (radio groups, the Layout picker cards of component 94; UX-71: no action bar, so no primary), the phone Sort of a table (LOOK223: the table head's sort moved out, D427) and the live mark of a page header's title line (LOOK222: a status, not an action, D429) and the Hide x of a note (component 230: it closes the note) are not the screen's actions. LOOK350 (D583): a view page, whose only actions are view controls (the Runs | Jobs switch, the filters, the Failed toggle, Full screen), needs no primary; the run and job pages make Re-run their primary. */
+   *  segmented switches that switch the section, the filter chips, the sort buttons of a table head, the row buttons of a table, the boxes of the job path (they jump to a card), the bars of the slot timeline (component 77: they open a job, like a row button) and the ? term-help buttons (component 66) and the rows of a row list (component 109, UX-112: a row opens its own page; CRSP636) and the choices of a choice group that saves at once (radio groups, the Layout picker cards of component 94; UX-71: no action bar, so no primary), the phone Sort of a table (LOOK223: the table head's sort moved out, D427) and the live mark of a page header's title line (LOOK222: a status, not an action, D429) and the controls of the setting rows (LOOK428, D772, D791: a switch, Use the default and a row menu each save at once or open a page of their own, so the pool settings have no bar and no primary) and the Hide x of a note (component 230: it closes the note) are not the screen's actions. LOOK350 (D583): a view page, whose only actions are view controls (the Runs | Jobs switch, the filters, the Failed toggle, Full screen), needs no primary; the run and job pages make Re-run their primary. */
   primary: `${VISIBLE}
     // CRSP741 (D360): the docs layout body is prose; its buttons only open pages, so it is not judged here.
     const inDocs = (e) => !!e.closest('.ds-docs__body');
     const all = Array.from(document.querySelectorAll('[data-primary], button[data-kind=primary], a[data-button][data-kind=primary]')).filter((e) => visible(e) && !inDocs(e));
     const names = all.map(label);
-    const hasActions = Array.from(document.querySelectorAll('main button, main a[data-button]')).some((e) => visible(e) && !inDocs(e) && !e.closest('[role=tablist], .ds-docs__menu-button, .ds-segmented, .ds-chips, .ds-filter-bar, .ds-jobpath, .ds-timeline, [role=radiogroup], [role=radio], .ds-layout-card, table, [role=table], [role=row], [data-list-row], .ds-table-sort, .ds-page-header__live, .ds-message__dismiss, .ds-view-frame__button, .rdr-stage__full, .rdr-pausectl button, .rdr-gates button, .ds-pooltree__pick, .ds-pooltree__twist, .ds-pooltree__foldbtn') && !e.hasAttribute('data-term-help'));
+    const hasActions = Array.from(document.querySelectorAll('main button, main a[data-button]')).some((e) => visible(e) && !inDocs(e) && !e.closest('[role=tablist], .ds-docs__menu-button, .ds-segmented, .ds-chips, .ds-filter-bar, .ds-jobpath, .ds-timeline, [role=radiogroup], [role=radio], .ds-layout-card, table, [role=table], [role=row], [data-list-row], .ds-table-sort, .ds-page-header__live, .ds-message__dismiss, .ds-view-frame__button, .rdr-stage__full, .rdr-pausectl button, .rdr-gates button, .ds-pooltree__pick, .ds-pooltree__twist, .ds-pooltree__foldbtn, .ds-setting-rows') && !e.hasAttribute('data-term-help'));
     if (names.length > 1) return ['more than one primary: ' + names.join(' | ')];
     if (names.length === 0 && hasActions) return ['no primary button although the screen has actions'];
     return [];`,
@@ -689,12 +738,11 @@ export async function stickyWalk(page: Page): Promise<string[]> {
     has: document.querySelector('.ds-action-bar') !== null,
   }));
   if (!info.has || info.max < 40) return out;
+  await installScrollSettled(page);
   for (const frac of [0, 0.5, 0.97, 1]) {
-    const bars = await page.evaluate((f) => {
-      window.scrollTo(
-        0,
-        Math.round((document.documentElement.scrollHeight - window.innerHeight) * f),
-      );
+    // OPS131 (F2): scroll, wait for the scroll to stop and measure in this one call.
+    const bars = await page.evaluate(async (f) => {
+      await (window as unknown as ScrollWindow).__crspScrollSettled(f);
       return Array.from(document.querySelectorAll('.ds-action-bar')).map((bar) => {
         const r = bar.getBoundingClientRect();
         return {
@@ -729,8 +777,8 @@ export async function stickyWalk(page: Page): Promise<string[]> {
           `${b.name} (position ${b.position}, bottom offset ${b.inset}) is at ${Math.round(b.top)}..${Math.round(b.bottom)} in a ${b.window} px window at ${Math.round(frac * 100)}% of a ${b.page} px page`,
         );
   }
-  const covered = await page.evaluate(() => {
-    window.scrollTo(0, document.documentElement.scrollHeight);
+  const covered = await page.evaluate(async () => {
+    await (window as unknown as ScrollWindow).__crspScrollSettled(1);
     const bars = Array.from(document.querySelectorAll('.ds-action-bar, .ds-keyhints'))
       .map((b) => b.getBoundingClientRect())
       .filter((r) => r.height > 0 && r.top < window.innerHeight);

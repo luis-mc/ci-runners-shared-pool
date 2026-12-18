@@ -10,6 +10,7 @@ import { ChoiceField } from './Fields';
 import { LayoutPicker } from './LayoutPicker';
 import { TextSizeChoice } from './TextSizeChoice';
 import { Segmented } from './Controls';
+import type { MotionChoice } from '../motion';
 import { Section, Stack, Text } from './layout';
 
 import { SCHEME_CHOICES, resolveSchemeId, type CrtStrength } from '../themes';
@@ -94,6 +95,8 @@ export interface LookSettingsProps {
   status?: string | undefined;
   /** The machine name of the text size sample line. */
   sampleMachine?: string;
+  /** LOOK415 (D793): the Motion choice on screen and how to change it; left out, the Motion setting is not drawn. */
+  motion?: { value: MotionChoice; onChange: (value: MotionChoice) => void };
 }
 
 /** Words of Settings, Look (content.md, Layout words and Theme words). */
@@ -111,6 +114,7 @@ const W = {
   display: 'Display',
   displayHelp: 'System follows your device. The choice is saved at once.',
   crt: 'CRT',
+  motion: 'Motion',
   graphs: 'Graphs',
   textSize: 'Text size',
   mode: 'Mode',
@@ -124,6 +128,7 @@ export function LookSettings({
   onChange,
   status,
   sampleMachine = 'home-pc',
+  motion,
 }: LookSettingsProps) {
   const nameOf = (slug: string) => LAYOUT_WORDS[slug]?.name ?? slug;
   // The one scheme list (LOOK287): no `default` entry; `default` and `current-default` show as the scheme they paint.
@@ -186,6 +191,24 @@ export function LookSettings({
                   ]}
                   value={look.crt}
                   onChange={(v) => v && onChange({ crt: v })}
+                />
+              </div>
+            </div>
+          ) : null}
+          {motion ? (
+            <div className="ds-setting">
+              <span className="ds-setting__label">{W.motion}</span>
+              <div className="ds-setting__control">
+                <Segmented<MotionChoice>
+                  label={W.motion}
+                  allLabel={null}
+                  options={[
+                    { value: 'on', label: 'On' },
+                    { value: 'off', label: 'Off' },
+                    { value: 'follow', label: 'Follow system' },
+                  ]}
+                  value={motion.value}
+                  onChange={(v) => v && motion.onChange(v)}
                 />
               </div>
             </div>

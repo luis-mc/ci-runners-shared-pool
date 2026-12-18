@@ -10,11 +10,14 @@ import { ClockProvider } from '@crsp/ui';
 import { Outlet, Route } from 'react-router-dom';
 import { later, onDemand } from '../lazy';
 import { OldAddress } from './common/OldAddress';
+import { ImagesRedirect } from '../images/ImagesRedirect';
 import { PoolServiceFrame } from './setup/configuration/PoolServiceFrame';
 import { WIZARD_NAME } from '../repositories/wizardName';
 
 // The setup wizards load on demand as one chunk (web-console R6.14, CRSP501); a wizard opened by a deep link fetches it on arrival.
 const loadWizards = () => import('../wizards/WizardScreens');
+// D811: Turn on the pool is its own on-demand chunk.
+const loadTurnOn = () => import('../repositories/TurnOnScreens');
 
 const OverviewPage = later(
   () => import('./overview/OverviewPage').then((m) => m.OverviewPage),
@@ -121,6 +124,14 @@ const ImageDetail = later(
 const ImagesPage = onDemand(() => loadWizards().then((m) => m.ImagesPage), {
   loading: 'Loading',
 });
+const WherePage = onDemand(
+  () => import('./setup/configuration/WherePage').then((m) => m.WherePage),
+  { loading: 'Loading' },
+);
+const HostedPage = onDemand(
+  () => import('./setup/configuration/HostedPage').then((m) => m.HostedPage),
+  { loading: 'Loading' },
+);
 const GithubPage = onDemand(() => loadWizards().then((m) => m.GithubPage), {
   loading: 'Loading',
 });
@@ -135,9 +146,11 @@ const RemoveRepositoryPage = later(
     ),
   { heading: 'Remove a repository' },
 );
-const AddMachinePage = onDemand(() => loadWizards().then((m) => m.AddMachinePage), {
-  heading: 'Add a machine',
-});
+// LOOK439 (D811): Add a machine is an on-demand chunk of its own, AddMachineScreens.
+const AddMachinePage = onDemand(
+  () => import('../machines/AddMachineScreens').then((m) => m.AddMachinePage),
+  { heading: 'Add a machine' },
+);
 const GetReadyPage = onDemand(() => loadWizards().then((m) => m.GetReadyPage), {
   heading: 'Get this machine ready',
 });
@@ -157,7 +170,7 @@ const ChangePoolPage = onDemand(() => loadWizards().then((m) => m.ChangePoolWiza
 const PoolRenamePage = onDemand(() => loadWizards().then((m) => m.PoolRenamePage), {
   heading: 'Rename the pool',
 });
-const TurnOnPoolPage = onDemand(() => loadWizards().then((m) => m.TurnOnPoolPage), {
+const TurnOnPoolPage = onDemand(() => loadTurnOn().then((m) => m.TurnOnPoolPage), {
   heading: 'Turn on the pool',
 });
 const AddRunnersPage = onDemand(() => loadWizards().then((m) => m.AddRunnersPage), {
@@ -246,7 +259,34 @@ export const crspRoutes = (
         </PoolServiceFrame>
       }
     />
+    {/* LOOK428 (LOOK407, D743): Where jobs run and GitHub-hosted runners are tabs of Pool configuration. */}
+    <Route
+      path="pool/configuration/where"
+      element={
+        <PoolServiceFrame>
+          <WherePage />
+        </PoolServiceFrame>
+      }
+    />
+    <Route
+      path="pool/configuration/hosted"
+      element={
+        <PoolServiceFrame>
+          <HostedPage />
+        </PoolServiceFrame>
+      }
+    />
     <Route path="pool/configuration/images/:imageId" element={<ImageDetail />} />
+    {/* LOOK428 (D784): the old Image registry addresses open the one Images page. */}
+    <Route path="pool/configuration/registry" element={<ImagesRedirect tab="images" />} />
+    <Route
+      path="pool/configuration/registry/budgets"
+      element={<ImagesRedirect tab="retention" />}
+    />
+    <Route
+      path="pool/configuration/registry/mirror"
+      element={<ImagesRedirect tab="mirror" />}
+    />
     <Route path="pool/configuration/registry/:id" element={<RegistryImagePage />} />
     <Route
       path="pool/configuration/registry/:id/replace"

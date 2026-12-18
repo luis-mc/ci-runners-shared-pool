@@ -74,10 +74,8 @@
   font-weight: var(--ds-weight-semibold);
   color: var(--ds-color-text);
 }
-@media (prefers-reduced-motion: reduce) {
-  .ds-datepicker *,
-  .ds-timepicker *,
-  .ds-keypad * {
-    transition: none;
-  }
+:root[data-motion='off'] .ds-datepicker *,
+:root[data-motion='off'] .ds-timepicker *,
+:root[data-motion='off'] .ds-keypad * {
+  transition: none;
 }

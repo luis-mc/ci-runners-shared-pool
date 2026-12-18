@@ -16,6 +16,7 @@ import {
 } from '../../testing/mock';
 import type { Schemas } from '../../api/api';
 import { NEXT_STEP, leftWords, openFix } from './check';
+import { mockPoolOn, poolReview } from './poolReviewMock';
 import { needVariables, variableStatus } from './Repositories';
 
 // LOOK94: Terminal lists one row per job; this file tests the list of runs the other layouts keep.
@@ -152,7 +153,7 @@ describe('every action kind has a next step', () => {
       })
       .on('GET', '/api/v1/repositories/:id', repository({ pool_on: true }))
       .on('GET', '/api/v1/repositories/:id/needs', needsOf(items));
-    renderApp(api, '/pool/repositories/octo/app');
+    renderApp(api, '/pool/repositories/octo/app?tab=jobs');
     const table = await screen.findByRole('table', { name: 'What octo/app needs' });
     for (const [i, k] of kinds.entries()) {
       const row = within(table)
@@ -160,7 +161,14 @@ describe('every action kind has a next step', () => {
         .find((r) => r.textContent?.includes(`kind-${k}`)) as HTMLElement;
       expect(row, k).toBeTruthy();
       const word = NEXT_STEP[k as Need['action']](items[i]!);
-      expect(within(row).getByRole('button', { name: word }), k).toBeTruthy();
+      // D781: crsp places the runner itself, so that row says so and has no button.
+      if (k === 'add_runner') {
+        expect(within(row).queryByRole('button'), k).toBeNull();
+        expect(
+          within(row).getByText(/crsp places a runner for this job itself/),
+          k,
+        ).toBeTruthy();
+      } else expect(within(row).getByRole('button', { name: word }), k).toBeTruthy();
     }
   });
 
@@ -183,7 +191,7 @@ describe('every action kind has a next step', () => {
         value: '["self-hosted","linux","crsp-home"]',
         needs: needsOf([fixed]),
       });
-    renderApp(api, '/pool/repositories/octo/app');
+    renderApp(api, '/pool/repositories/octo/app?tab=jobs');
     const table = await screen.findByRole('table', { name: 'What octo/app needs' });
     fireEvent.click(within(table).getByRole('button', { name: 'Set CI_RUNS_ON' }));
     expect(
@@ -208,10 +216,11 @@ describe('every action kind has a next step', () => {
   });
 });
 
+// D651: Turn on has one Review of where the jobs run (PoolOnReview.test.tsx); the Needs step before Apply stays under Repair.
 describe('Change pool: the Review step before Apply (CRSP514)', () => {
   function world(): MockApi {
     let current = needsOf([stale]);
-    return signedIn()
+    return mockPoolOn(signedIn())
       .on('GET', '/api/v1/github/repositories', {
         items: [repository({ pool_on: false })],
         stale: { stale: false },
@@ -237,11 +246,11 @@ describe('Change pool: the Review step before Apply (CRSP514)', () => {
       });
   }
 
-  it('turns a repository on with a stale CI_RUNS_ON: Fixable, Set CI_RUNS_ON, Ready at Review, and Done is green', async () => {
+  it('repairs a repository with a stale CI_RUNS_ON: Fixable, Set CI_RUNS_ON, Ready at Review, and Done is green', async () => {
     const api = world().on('POST', '/api/v1/repositories/:id/needs/scan', () =>
       needsOf([stale]),
     );
-    renderApp(api, '/pool/repositories/change?to=on&repo=7');
+    renderApp(api, '/pool/repositories/change?to=repair&repo=7');
     const steps = await screen.findByRole('list', { name: 'Steps' });
     expect(within(steps).getByRole('button', { name: /Review/ })).toBeTruthy();
     const table = await screen.findByRole('table', { name: 'What octo/app needs' });
@@ -252,7 +261,7 @@ describe('Change pool: the Review step before Apply (CRSP514)', () => {
     fireEvent.click(within(table).getByRole('button', { name: 'Set CI_RUNS_ON' }));
     expect(await within(table).findByText('Ready')).toBeTruthy();
     const go = screen.getByRole<HTMLButtonElement>('button', {
-      name: /^Turn on 1 repository/,
+      name: /^Repair 1 repository/,
     });
     await waitFor(() => expect(go.disabled).toBe(false));
     fireEvent.click(go);
@@ -262,40 +271,48 @@ describe('Change pool: the Review step before Apply (CRSP514)', () => {
     expect(await screen.findByRole('heading', { name: 'What now?' })).toBeTruthy();
   });
 
-  it('judges the repository as if the pool were on, and says a hosted-only repository changes nothing yet (CRSP630)', async () => {
-    const hosted = need({
-      id: 'h1',
-      status: 'not_served',
-      hosted: true,
-      labels: ['ubuntu-latest'],
-      served_by: [],
-      action: 'change_workflow',
-      problem:
-        "These jobs name GitHub's own runners (ubuntu-latest), so they still run on GitHub.",
-    });
-    const api = world()
-      .on('POST', '/api/v1/repositories/:id/needs/scan', () => needsOf([hosted]))
-      .on('GET', '/api/v1/repositories/:id/needs', () => needsOf([hosted]));
+  it('Turn on says a hosted-only repository changes nothing yet: its jobs stay on GitHub until the switch pull request is merged (CRSP630, D651)', async () => {
+    const api = mockPoolOn(signedIn(), {
+      review: (id, full) =>
+        poolReview(id, full, {
+          items: [{ id: 'h1', kind: 'hosted_label', jobs: 2, label: 'ubuntu-latest' }],
+        }),
+    })
+      .on('GET', '/api/v1/github/repositories', {
+        items: [repository({ pool_on: false })],
+        stale: { stale: false },
+      })
+      .on('POST', '/api/v1/repository-plans', planOf('planned'));
     renderApp(api, '/pool/repositories/change?to=on&repo=7');
     expect(
       await screen.findByText(
-        "Every job of octo/app names GitHub's own runners, so turning the pool on changes nothing until the switch pull request is merged.",
+        'app: 2 jobs name ubuntu-latest, so they stay on GitHub until the switch pull request is merged.',
       ),
     ).toBeTruthy();
-    const scans = api.calls.filter((c) => c.path === '/api/v1/repositories/7/needs/scan');
-    expect(scans.length).toBeGreaterThan(0);
-    expect(scans.every((c) => c.query.get('as_on') === 'true')).toBe(true);
+    // The per-repository scan, as if the pool were on, is gone from Turn on: the one Review reads the pool-review.
+    expect(api.calls.some((c) => c.path === '/api/v1/repositories/7/needs/scan')).toBe(
+      false,
+    );
+    expect(api.count('GET', '/api/v1/repositories/7/pool-review')).toBeGreaterThan(0);
   });
 
-  it('a reload of a finished plan opens Done; an old Needs address opens Done too', async () => {
+  it('Turn on: a reload of a finished plan opens Done; an old Needs address opens Done too (D779)', async () => {
     renderApp(world(), '/pool/repositories/change?to=on&repo=7&plan=p1');
+    expect(await screen.findByText(/^The pool is on for 1 repository\./)).toBeTruthy();
+    cleanup();
+    renderApp(world(), '/pool/repositories/change?to=on&repo=7&plan=p1&at=done');
+    expect(await screen.findByText(/^The pool is on for 1 repository\./)).toBeTruthy();
+  });
+
+  it('Repair: a reload of a finished plan opens Done; an old Needs address opens Done too', async () => {
+    renderApp(world(), '/pool/repositories/change?to=repair&repo=7&plan=p1');
     expect(
       await screen.findByText(
         /^The pool is on for octo\/app, but its jobs cannot run yet\./,
       ),
     ).toBeTruthy();
     cleanup();
-    renderApp(world(), '/pool/repositories/change?to=on&repo=7&plan=p1&at=done');
+    renderApp(world(), '/pool/repositories/change?to=repair&repo=7&plan=p1&at=done');
     expect(
       await screen.findByText(
         /^The pool is on for octo\/app, but its jobs cannot run yet\./,
@@ -335,7 +352,7 @@ describe('"What now?" with an open fix', () => {
         return current;
       });
     // A reload of Done (the needs went stale after Done was reached).
-    renderApp(api, '/pool/repositories/turn-on?plan=p1');
+    renderApp(api, '/pool/repositories/change?to=repair&repo=7&plan=p1');
     const what = (await screen.findByRole('heading', { name: 'What now?' })).closest(
       '.ds-pane',
     ) as HTMLElement;
@@ -373,15 +390,16 @@ describe('routing facts and the Switch pane', () => {
       .on('GET', '/api/v1/github/repositories', { items: [r], stale: { stale: false } })
       .on('GET', '/api/v1/repositories/:id', r)
       .on('GET', '/api/v1/repositories/:id/needs', needsOf([stale]));
+    // D726: the routing facts are the Facts of the Overview tab.
     renderApp(api, '/pool/repositories/octo/app');
-    const state = (
-      await screen.findByRole('heading', { name: 'How its jobs are routed' })
-    ).closest('.ds-pane') as HTMLElement;
+    const state = (await screen.findByRole('heading', { name: 'Facts' })).closest(
+      '.ds-pane',
+    ) as HTMLElement;
     expect(await within(state).findByText('wrong variable')).toBeTruthy();
     expect(within(state).getByText('CI_RUNS_ON')).toBeTruthy();
   });
 
-  it('moves Switch to crsp runners up, under the needs, and says why, when a need asks for it', async () => {
+  it('shows Switch to crsp runners as the step after the needs, and says why, when a need asks for it (D726)', async () => {
     const r = repository({ pool_on: true });
     const hard = need({
       id: 'hard',
@@ -395,18 +413,20 @@ describe('routing facts and the Switch pane', () => {
       .on('GET', '/api/v1/github/repositories', { items: [r], stale: { stale: false } })
       .on('GET', '/api/v1/repositories/:id', r)
       .on('GET', '/api/v1/repositories/:id/needs', needsOf([hard]));
-    renderApp(api, '/pool/repositories/octo/app');
-    await screen.findByRole('table', { name: 'What octo/app needs' });
+    renderApp(api, '/pool/repositories/octo/app?tab=steps');
     const panes = await waitFor(() => {
       const all = screen.getAllByRole('heading', { name: 'Switch to crsp runners' });
       expect(all).toHaveLength(1);
       return all;
     });
     const sw = panes[0]!.closest('.ds-pane') as HTMLElement;
+    // Switch is the third step of the Setup steps tab (it no longer sits under the needs table, which is on the Jobs tab).
+    expect(
+      screen.getByRole('heading', { name: '3. Switch to crsp runners' }),
+    ).toBeTruthy();
+    // The anchor is on the one pane inside the step, never twice.
     expect(sw.id).toBe('runs-on-pr');
-    // It follows the needs pane directly.
-    const needsPane = document.getElementById('needs')!;
-    expect(needsPane.nextElementSibling).toBe(sw);
+    expect(document.querySelectorAll('#runs-on-pr')).toHaveLength(1);
     expect(within(sw).getByText(/name runner labels in runs-on/)).toBeTruthy();
   });
 });

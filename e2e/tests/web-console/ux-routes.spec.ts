@@ -211,7 +211,12 @@ for (const route of routes) {
 
 // N5 (RES21): a frame with no key-hint bar (the setup page) has no `--ds-keyhints-height`; the bar still sticks.
 // A short window makes the page scroll, so the walk has something to judge. One test per page: both modes, each width.
-for (const url of ['/setup?wizard=1', '/update']) {
+// LOOK421 N14 (C-LOOK427-2): the wizard's action bar sits in one box under the step row and never covers it. The wrapped step row of
+// the Update window (about 180 px at 360 px) and its bar (about 125 px) do not fit a 320 px window, so /update is walked in 420 px;
+// the setup page keeps 320 px.
+const SHORT: Record<string, number> = { '/setup?wizard=1': 320, '/update': 420 };
+for (const url of Object.keys(SHORT)) {
+  const short = SHORT[url] ?? 320;
   test(`ux stickyWalk: ${url} in a short window`, async ({ page }) => {
     const why = fixmeFor('stickyWalk', `${url} short`, 'data');
     test.fixme(why !== undefined, why ?? '');
@@ -221,11 +226,11 @@ for (const url of ['/setup?wizard=1', '/update']) {
       await openRoute(page, { url, signedOut: false }, { mode });
       await headingShown(page);
       for (const w of TEXT_WIDTHS) {
-        await page.setViewportSize({ width: w.width, height: 320 });
+        await page.setViewportSize({ width: w.width, height: short });
         await frames(page);
         found.push(
           ...(await stickyWalk(page)).map(
-            (line) => `${url} ${mode} ${w.width}x320: ${line}`,
+            (line) => `${url} ${mode} ${w.width}x${short}: ${line}`,
           ),
         );
       }

@@ -45,6 +45,7 @@ One numbered section per shared component. A part that nearly fits is extended w
 - **Guide line and row detail (CRSP497):** `guide` is one plain sentence the wizard draws under its steps, in every phase but loading: what the current step does and what it does not touch (content.md, Setup guidance words). A progress-list row may carry `detail`, one more line under it: the reason of a failed row. The step, lock, Stop and busy state stay in the part.
 - **Log closed (CRSP514):** `liveOpen` (default `true`) says whether the command log of the work starts open. A wizard whose step words already say what runs and how long it takes passes `false`: the log starts closed behind its own button and the person opens it when they want the commands. The step, lock, Stop and busy state stay in the part.
 - **Danger primary (CRSP809, D626):** the primary of the step that starts the work may carry `kind: 'danger'` when the work deletes something (the Confirm of a removal). It is drawn as the danger button, ready and while it runs (busy word `Removing`); the step, lock, Stop and busy state stay in the part. A page that does not pass it keeps the primary.
+- **One box under the step row (LOOK421, N14):** the step content and the action bar share one box (`.ds-wizard__main`) under the step row. The bar is sticky inside that box, so it never covers the step row and always follows the content: step row, content, bar, at every width, and the box never grows past the column (no sideways scroll at 393 px). On a phone the step row wraps and is never hidden. `noBack` draws no Back button on a step that cannot be gone back to (Joining and Done of Add a machine); `doneSecondary` ({label, onPress}) is a second action beside Back on Done when the primary goes on to another job; at the end the live log is drawn after the step content, so the result comes first. The step, lock, Stop and busy state stay in the part.
 - **Picture slot (CRSP474):** `picture` is a decorative picture drawn after the step content once the wizard is done (`done`, `done-after-reload`). It is hidden from screen readers; the words of Done carry the result.
 - **Source:** `src/ui/wizard`
 - **Rules:** UX-5, UX-4, UX-24, UX-30, UX-35.
@@ -73,6 +74,8 @@ One numbered section per shared component. A part that nearly fits is extended w
 - **Source:** `src/ui/button`
 - **Rules:** UX-4, UX-8, UX-13, UX-16.
 - **Guard:** `e2e/tests/web-console/ux-routes.spec.ts` (`wrapped`, `wordBroken`: a button label is on one line and no word is broken inside).
+
+- **Row menu (LOOK411, `RowMenu`):** one button at the end of a table row that opens a short list of choices for that row (Change size: Automatic, Light, Normal, Heavy). The page passes `label`, `name` (the row), `items` (`value`, `label`, `current`) and `onPick`. The choice in force reads "(now)" and pressing it changes nothing. A press outside or Escape closes it (the shared popover dismiss). Use it for a rare per-row choice; a common action is a row button.
 
 ## 8. Card, card grid and facts list
 
