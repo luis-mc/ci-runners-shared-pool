@@ -16,8 +16,17 @@ function plannedBack(m: Machine): string | undefined {
   return !m.online && c?.deadline_at ? formatTime(c.deadline_at) : undefined;
 }
 
-/** `action` is the page's menu at the end of the title row (LOOK430: Restart the agent, Remove from the pool). */
-export function MachineHead({ m, action }: { m: Machine; action?: ReactNode }) {
+/** `action` is the page's menu at the end of the title row (LOOK430: Restart the agent, Remove from the pool). LOOK387 (owner, 15 Dec):
+ * the Setup machine page shows no switch line (`switcher={false}`). */
+export function MachineHead({
+  m,
+  switcher = true,
+  action,
+}: {
+  m: Machine;
+  switcher?: boolean;
+  action?: ReactNode;
+}) {
   const machines = useMachines();
   const others =
     machines.result.state === 'ready' || machines.result.state === 'failed'
@@ -31,7 +40,7 @@ export function MachineHead({ m, action }: { m: Machine; action?: ReactNode }) {
         lead={leadOf(m, host, formatTime, plannedBack(m))}
         action={action}
       />
-      {others.length > 1 ? (
+      {switcher && others.length > 1 ? (
         <Text>
           Machines:{' '}
           {switchLine(others, m.id).map((o, i) => (

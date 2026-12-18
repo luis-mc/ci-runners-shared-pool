@@ -97,7 +97,7 @@ function MachineTabs({ p }: { p: MachineParts }) {
   const kept = own.filter((r) => r.isolation === 'persistent' || r.keeps_state);
   return (
     <>
-      <MachineHead m={p.m} action={<MachineMenu m={p.m} />} />
+      <MachineHead m={p.m} switcher={false} action={<MachineMenu m={p.m} />} />
       <Tabs
         label={W.label}
         tabs={MACHINE_TABS.map((t) =>
