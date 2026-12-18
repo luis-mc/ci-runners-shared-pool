@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 18 Dec 2026, 14:08 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**CI Runners Shared Pool** · last update 18 Dec 2026, 14:12 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
 | Needs you | Running | Built | Waiting | To do |
 |:-:|:-:|:-:|:-:|:-:|
@@ -18,9 +18,10 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-176
-  R176 ci :done, r176p0, 2026-12-18T12:50, 2026-12-18T13:50
-  R176 merge :done, r176p1, 2026-12-18T13:50, 2026-12-18T14:05
-  R176 Live :milestone, r176m, 2026-12-18T14:05, 0m
+  R176 fix :r176p0, 2026-12-18T14:15, 2026-12-18T14:40
+  R176 ci :r176p1, 2026-12-18T14:40, 2026-12-18T15:40
+  R176 merge :r176p2, 2026-12-18T15:40, 2026-12-18T15:55
+  R176 Live :milestone, r176m, 2026-12-18T15:55, 0m
   section RELEASE-177
   R177 agents :active, r177p0, 2026-12-18T13:00, 2026-12-18T15:45
   R177 join :r177p1, 2026-12-18T15:45, 2026-12-18T16:15
@@ -36,9 +37,9 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**18 Dec ~14:05**</sub> | <sub>[PR #1092](https://github.com/luis-mc/ci-runners-shared-pool/pull/1092)</sub> | <sub>PR 1092 first full CI run, about 60 min</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**18 Dec ~15:55**</sub> | <sub>[PR #1092](https://github.com/luis-mc/ci-runners-shared-pool/pull/1092)</sub> | <sub>fix agent 25 min, one CI run 60 min</sub> |
 
-**RELEASE-176 CI as of 14:08 UTC** · CI 4 workflows: 1 failed, 3 passed
+**RELEASE-176 CI as of 14:12 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -49,8 +50,9 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Ci</sub> | <sub>12:50</sub> | <sub>13:50</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>13:50</sub> | <sub>14:05</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>14:15</sub> | <sub>14:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>14:40</sub> | <sub>15:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>15:40</sub> | <sub>15:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -68,7 +70,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**18 Dec ~17:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>agents READY ~15:45, join, one CI run ~60 min</sub> |
 
-**RELEASE-177 CI as of 14:08 UTC** · CI 7 workflows: 7 passed
+**RELEASE-177 CI as of 14:12 UTC** · CI 7 workflows: 7 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
