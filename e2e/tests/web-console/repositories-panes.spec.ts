@@ -28,7 +28,8 @@ const SCREENS: {
     name: 'detail',
     path: '/pool/repositories/octo/app',
     panes: ['Now', 'Topics', 'Facts', 'Its runs'],
-    primaries: [],
+    // UX-4: the Overview's next step is its one primary button (owner decision, 18 Dec 2026).
+    primaries: ['Turn on the pool'],
   },
   {
     name: 'turn on the pool',
