@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 18 Dec 2026, 13:48 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**CI Runners Shared Pool** · last update 18 Dec 2026, 13:49 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
 | Needs you | Running | Built | Waiting | To do |
 |:-:|:-:|:-:|:-:|:-:|
@@ -38,11 +38,11 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**18 Dec ~14:05**</sub> | <sub>[PR #1092](https://github.com/luis-mc/ci-runners-shared-pool/pull/1092)</sub> | <sub>PR 1092 first full CI run, about 60 min</sub> |
 
-**RELEASE-176 CI as of 13:48 UTC** · CI 4 workflows: 1 running, 3 passed
+**RELEASE-176 CI as of 13:49 UTC** · CI 4 workflows: 1 running, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>13:30 UTC</sub> | <sub>elapsed 17m 58s</sub> | <sub>[CI run 50305362432 · pull request on LOOK469-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50305362432 "CI run 50305362432 · pull request on LOOK469-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>13:30 UTC</sub> | <sub>elapsed 18m 58s</sub> | <sub>[CI run 50305362432 · pull request on LOOK469-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50305362432 "CI run 50305362432 · pull request on LOOK469-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>13:30 UTC</sub> | <sub>in 56s</sub> | <sub>[dev-standards run 50305362333 · pull request on LOOK469-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50305362333 "dev-standards run 50305362333 · pull request on LOOK469-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>13:30 UTC</sub> | <sub>in 1m 16s</sub> | <sub>[Package run 50305362202 · pull request on LOOK469-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50305362202 "Package run 50305362202 · pull request on LOOK469-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>13:30 UTC</sub> | <sub>in 1m 22s</sub> | <sub>[website run 50305362290 · pull request on LOOK469-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50305362290 "website run 50305362290 · pull request on LOOK469-integration")</sub> |
@@ -68,7 +68,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**18 Dec ~17:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>agents READY ~15:45, join, one CI run ~60 min</sub> |
 
-**RELEASE-177 CI as of 13:48 UTC** · CI 7 workflows: 7 passed
+**RELEASE-177 CI as of 13:49 UTC** · CI 7 workflows: 7 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -91,7 +91,7 @@ gantt
 |:--|:--|:--|:--|:--|
 | <sub>`LOOK442`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Live dispatch follows the Turn on plan: interim runs and moves (D808)</sub> | <sub>18 Dec ~15:30</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`LOOK443`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Mark a second desktop PC in the pool so placement keeps it light</sub> | <sub>18 Dec ~15:30</sub> | <sub>CI 4 workflows: 4 passed</sub> |
-| <sub>`LOOK444`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Wire job databases and caches into runner start (T10 follow-up)</sub> | <sub>18 Dec ~15:30</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`LOOK444`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Wire job databases and caches into runner start (T10 follow-up)</sub> | <sub>18 Dec ~15:30</sub> | <sub>CI 6 workflows: 2 queued, 4 passed</sub> |
 | <sub>`LOOK445`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Where jobs run + hosted labels: rows the contract lacks (T2 gaps)</sub> | <sub>18 Dec ~15:30</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`LOOK430`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Port T4: machine page and list, .wslconfig by the agent</sub> | <sub>18 Dec ~16:00</sub> | <sub>—</sub> |
 | <sub>`LOOK440`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Port T12: First run UI</sub> | <sub>18 Dec ~16:00</sub> | <sub>—</sub> |
