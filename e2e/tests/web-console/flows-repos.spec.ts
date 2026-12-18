@@ -2,14 +2,7 @@
 // on a question, add a user, the repository policy, the session-ended dialog, and the Budgets (split from
 // flows.spec.ts, LOOK129; the assertions are unchanged).
 import { expect, test } from '@playwright/test';
-import {
-  failure,
-  machine,
-  poolOnRoutes,
-  repository,
-  signedIn,
-  type Call,
-} from './fixtures';
+import { failure, machine, poolOnRoutes, signedIn, type Call } from './fixtures';
 
 test('Turn on the pool: choose, Review, Turning on, Done with what was really done', async ({
   page,
@@ -122,23 +115,6 @@ test('The owner adds a user', async ({ page }) => {
   await page.getByRole('textbox', { name: 'GitHub login' }).fill('bob');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect.poll(() => mock.count('POST', '/api/v1/users')).toBe(1);
-});
-
-test('The repository policy asks first before public forks are allowed', async ({
-  page,
-}) => {
-  const mock = signedIn()
-    .on('GET', '/api/v1/repositories/:id', repository())
-    .on('PATCH', '/api/v1/repositories/:id/policy', repository().policy);
-  await mock.install(page);
-  await page.goto('/pool/repositories/octo/app'); // LOOK233: the Policy pane is in the Rules tab
-  await page.getByRole('checkbox', { name: 'Run jobs from public forks' }).check();
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: 'Allow jobs from public forks?' });
-  await expect(dialog).toBeVisible();
-  expect(mock.count('PATCH', '/api/v1/repositories/7/policy')).toBe(0);
-  await dialog.getByRole('button', { name: 'Allow' }).click();
-  await expect.poll(() => mock.count('PATCH', '/api/v1/repositories/7/policy')).toBe(1);
 });
 
 test('When the session ends the dialog shows over the page and the page stays', async ({

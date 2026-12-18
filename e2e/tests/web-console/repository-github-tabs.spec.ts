@@ -1,4 +1,4 @@
-// CRSP772, LOOK336 (prototype `setup6.RepoSetupScreen`): the repository page is one page with no tabs, against the
+// CRSP772, LOOK336 (prototype `setup6.RepoSetupScreen`): the repository page is one page per topic, against the
 // mocked API. One frame at 360, 393 and 1300 px: no scroll sideways. LOOK357 (owner D597): the GitHub App is a tab of
 // Pool configuration with its parts open and no tab row of its own, so the tests of its old tab row and `?tab=`
 // addresses are gone; its address is checked by ux-routes.spec.ts.
@@ -40,19 +40,22 @@ async function noSideScroll(page: Page) {
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
-// LOOK336: the repository page is one page, everything open, no tabs. An old `?tab=` address opens the same page.
-const REPO_REGIONS: (string | RegExp)[] = [
-  /^Where its jobs go/,
-  'Its runs',
-  'Job sizes',
-  'Policy',
-  'Extra packages',
-  'Guardrails',
-  'Job slots',
-];
+// LOOK429 (D726, D758 to D766, D776 to D781): the repository page is one tab per topic again, as machines are: Overview (the default),
+// Setup steps, Jobs, Image and Policy. An old `?tab=` address opens the Overview; an address with a part (`#needs`,
+// `#hosted-fallback`) opens the tab that holds it.
+const TABS = ['Overview', 'Setup steps', 'Jobs', 'Image', 'Policy'];
+const PARTS: Record<string, (string | RegExp)[]> = {
+  Overview: ['Now', 'Topics', 'Facts', 'Its runs'],
+  Jobs: ['What the jobs need', 'Job sizes'],
+  Policy: [
+    'Which jobs and how many',
+    'How the jobs run',
+    'When no crsp machine can take these jobs',
+  ],
+};
 
 for (const width of WIDTHS) {
-  test(`repository page, one page with every part open, also by an old ?tab= address, at ${width} px`, async ({
+  test(`repository page, one tab per topic, also by an old ?tab= address, at ${width} px`, async ({
     page,
   }) => {
     await world().install(page);
@@ -60,23 +63,30 @@ for (const width of WIDTHS) {
     for (const query of ['', '?tab=rules']) {
       await page.goto(`/pool/repositories/octo/app${query}`);
       await expect(page.getByRole('heading', { level: 1, name: 'app' })).toBeVisible();
-      await expect(page.getByRole('tablist', { name: 'app sections' })).toHaveCount(0);
-      for (const name of REPO_REGIONS)
-        await expect(
-          page.getByRole('region', { name, exact: typeof name === 'string' }),
-        ).toBeVisible();
-      await expect(page.getByRole('main').getByText('More', { exact: true })).toHaveCount(
-        0,
-      );
+      for (const name of TABS)
+        await expect(page.getByRole('tab', { name, exact: true })).toBeVisible();
+      for (const name of PARTS['Overview'] ?? [])
+        await expect(page.getByRole('region', { name, exact: true })).toBeVisible();
+      await noSideScroll(page);
+    }
+    for (const tab of ['Jobs', 'Policy']) {
+      await page.getByRole('tab', { name: tab, exact: true }).click();
+      for (const name of PARTS[tab] ?? [])
+        await expect(page.getByRole('region', { name, exact: true })).toBeVisible();
       await noSideScroll(page);
     }
   });
 }
 
-test('repository page: an address with a part scrolls to that part', async ({ page }) => {
+test('repository page: an address with a part opens its tab and scrolls to that part', async ({
+  page,
+}) => {
   await world().install(page);
   await page.goto('/pool/repositories/octo/app#hosted-fallback');
   await expect(
-    page.getByRole('region', { name: 'Hosted fallback', exact: true }),
+    page.getByRole('region', {
+      name: 'When no crsp machine can take these jobs',
+      exact: true,
+    }),
   ).toBeInViewport();
 });

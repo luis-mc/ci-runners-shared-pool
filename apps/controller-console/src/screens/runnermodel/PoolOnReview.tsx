@@ -30,6 +30,7 @@ import { useSwitchPrMerge } from '../../api/switchPrMerge';
 import { useTestJob, type TestJob } from '../../api/testJob';
 import { useLoad } from '../../api/hooks';
 import { Load } from '../common';
+import { runPath } from '../crsp/common/paths';
 import { allRepositories, type Repository } from '../repositories/plans';
 import { useVersion } from '../../live/LiveProvider';
 import { runPath } from '../crsp/common/paths';
@@ -561,7 +562,7 @@ function FirstJob({
           to={
             j.run_id === undefined
               ? `/repositories?q=${encodeURIComponent(short(j.repo))}`
-              : runPath(j.run_id)
+              : runPath(j.run_id, j.id)
           }
         >
           {W.openInPool}
