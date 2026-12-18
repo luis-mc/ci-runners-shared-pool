@@ -226,4 +226,15 @@ describe('the Done of Turn on', () => {
     // Nothing is left to do: the wizard's own way out is the main button again.
     expect(screen.getByRole('button', { name: /^Back to the repositor/ })).toBeTruthy();
   });
+
+  it('Open in Pool opens the run page of the test job (LOOK448)', async () => {
+    const api = world({ state: 'merged' });
+    await toDone(api, [{ id: 7 }], /^Turn on 1 repository/);
+    fireEvent.click(await screen.findByRole('button', { name: 'Run a test job now' }));
+    const table = await screen.findByRole('table', { name: 'Test jobs' });
+    const open = within(table)
+      .getByText('Open in Pool')
+      .closest('a, button') as HTMLElement;
+    expect(open.getAttribute('href')).toBe('/runs/200/jobs/100');
+  });
 });

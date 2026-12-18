@@ -112,6 +112,8 @@ export function mockSwitchPr(
 export interface TestJobWorld extends PoolReviewWorld {
   /** The state POST answers in; default 'passed', so the table says Passed at once. */
   startState?: TestJob['state'];
+  /** LOOK448: the run each test job is stored as; default 200 + its place. Null: GitHub has not made the run yet. */
+  runs?: boolean;
 }
 
 /**
@@ -128,6 +130,7 @@ export function mockTestJobs(api: MockApi, w: TestJobWorld = {}): MockApi {
       state,
       machine: READY_MACHINE.name,
       machine_id: READY_MACHINE.id,
+      ...(w.runs === false ? {} : { run_id: 200 + i }),
     }));
   return api
     .on('GET', '/api/v1/test-jobs', () => ({
