@@ -26,7 +26,7 @@ const BY_KIND: Record<string, Make> = {
     'Watch Pool > Queue Analysis: the light jobs should no longer wait behind heavy ones.',
   ],
   'pool.size': () => [
-    'Open Setup > Size and backends.',
+    'Open Setup > Pool > Job sizes.',
     'Raise the job slots of the machine this suggestion names, or add a machine in Setup > Machines.',
     'Save, then watch Pool > Queue Analysis for a shorter queue.',
   ],
