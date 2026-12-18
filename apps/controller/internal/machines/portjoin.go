@@ -341,6 +341,9 @@ func (s *Service) advanceJoins(ctx context.Context) bool {
 		switch {
 		case err != nil && !errors.Is(err, ErrNotFound):
 			busy = true
+		case err == nil && c.MachineID != "" && !s.machineInserted(ctx, c.MachineID) && now.Sub(c.UsedAt) < joinInsertGrace:
+			// Join marks the code used before it inserts the machine: wait for the record, or the loop would end first.
+			busy = true
 		case err == nil && c.MachineID != "":
 			s.port.mu.Lock()
 			delete(s.port.codes, id)
@@ -377,6 +380,15 @@ func (s *Service) advanceJoins(ctx context.Context) bool {
 		s.joinChecks().Start(id)
 	}
 	return busy
+}
+
+// joinInsertGrace is how long a used code may wait for its machine record before the loop gives up on it.
+const joinInsertGrace = time.Minute
+
+// machineInserted answers whether the machine record of a used join code exists.
+func (s *Service) machineInserted(ctx context.Context, id string) bool {
+	_, err := s.o.Repo.GetMachine(ctx, id)
+	return !errors.Is(err, ErrNotFound)
 }
 
 // setupDone answers whether Get ready let the check start. The loop starts Get
