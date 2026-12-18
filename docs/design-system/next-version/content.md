@@ -5115,3 +5115,14 @@ The words of the console's Turn on: Review, Apply and Done. Taken from the proto
 | Review, What these jobs need | One fold: "{n} repositories have needs: see each" (one: "1 repository has needs: see each"). Opens the table with Repository and Needs. |
 | Done, First job | A test job that did not pass reads "Failed" in the State column (beside Queued, Running, Passed). |
 | Done, the sticky bar | While Merge them for me or Run a test job now runs, the bar says "Merging" or "Starting the test job". The pane of the action the bar presses does not draw the same button a second time. |
+
+## Repository and runner page tabs, LOOK466 (owner D694, D816, D817, D818)
+
+| Where | Words |
+|---|---|
+| Repository page, tabs | Overview; Jobs; Settings; About; Issues. Issues is last and its label has the count: "Issues 2" ("Issues 0" with none). There is no Activity tab. The row of tabs is named "Repository sections". The old tab names Setup steps, Image and Policy are not shown; their addresses open Overview, Settings and Settings. |
+| Repository page, Issues | Pane "Repository issues". Empty: "This repository has no issue." |
+| Repository page, Overview | The setup steps are on the Overview under the sentence of the state. A done step is one line with no "Show" fold. The one next step is the one button of the page: "Turn on the pool" is not repeated in the step list. |
+| Runner page, tabs | Overview; Settings; About; Issues. Issues is last and its label has the count ("Issues 0" with none). An ephemeral runner has no Settings tab. The row of tabs is named "Runner sections". |
+| Runner page, Issues | Pane "Runner issues". Empty: "This runner has no issue." |
+| Runner page, facts | "System", "Runs as" (Persistent or Ephemeral), "Largest job", "State". The lead under the name: "{system}, persistent." or "{system}, ephemeral." |
