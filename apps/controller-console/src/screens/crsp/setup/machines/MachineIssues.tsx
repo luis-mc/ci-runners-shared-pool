@@ -5,7 +5,8 @@
 // the machine (this is where the old "Machine and runner setup issues" pane of the list went).
 import { ActionBar, Button, Message, Pane, ProblemRow } from '@crsp/ui';
 import { unwrap, useClient, type Schemas } from '../../../../api/api';
-import { useCommand } from '../../../../api/hooks';
+import { useCommand, useLoad } from '../../../../api/hooks';
+import { useVersion } from '../../../../live/LiveProvider';
 import { useSession } from '../../../../auth/session';
 import { isProblem } from '../../../doctor/areas';
 import { ProblemLeftovers, useProblemActions } from '../../../doctor/ElementProblems';
@@ -44,6 +45,40 @@ export function machineIssues(
   return { findings: list, flagged, count: list.length + flagged.length };
 }
 
+/**
+ * LOOK430 (D694): the issues of ONE machine, the same set as the Machines page's Issues tab narrowed to it: the findings about the
+ * machine or its runners, and the controller's own flag when no finding names it.
+ */
+export function issuesOfMachine(
+  all: MachineIssueSet,
+  m: Machine,
+  runnerNames: readonly string[],
+): MachineIssueSet {
+  const findings = all.findings.filter(
+    (f) =>
+      (f.subject.kind === 'machine' && f.subject.id === m.id) ||
+      (f.subject.kind === 'runner' && runnerNames.includes(f.subject.name)),
+  );
+  const flagged = all.flagged.filter((x) => x.m.id === m.id);
+  return { findings, flagged, count: findings.length + flagged.length };
+}
+
+/** The issues of one machine, read the way the Machines page reads them. */
+export function useMachineIssues(m: Machine, runnerNames: readonly string[]) {
+  const client = useClient();
+  const dv = useVersion('doctor');
+  const findings = useLoad(
+    () => unwrap(client.GET('/api/v1/doctor/findings', { params: { query: {} } })),
+    [client, dv],
+  );
+  const issues = issuesOfMachine(
+    machineIssues(findings.result.state === 'ready' ? findings.result.data.items : undefined, [m]),
+    m,
+    runnerNames,
+  );
+  return { issues, reload: findings.reload };
+}
+
 /** The Issues tab's title and empty line (prototype `pool11.tsx`). */
 export const ISSUES_TITLE = 'Machine and runner setup issues';
 const ISSUES_EMPTY = 'No machine or runner has a setup issue.';
@@ -52,10 +87,13 @@ export function MachineIssues({
   issues,
   admin,
   reload,
+  emptyText = ISSUES_EMPTY,
 }: {
   issues: MachineIssueSet;
   admin: boolean;
   reload: () => void;
+  /** The words when there is no issue; the machine page names the machine. */
+  emptyText?: string;
 }) {
   const client = useClient();
   const why = useSession().whyNot('admin');
@@ -73,7 +111,7 @@ export function MachineIssues({
         count={issues.count}
         tone={issues.count > 0 ? 'problem' : undefined}
       >
-        {issues.count === 0 ? <Message tone="note">{ISSUES_EMPTY}</Message> : null}
+        {issues.count === 0 ? <Message tone="note">{emptyText}</Message> : null}
         {issues.findings.length > 0 ? (
           <ProblemTable findings={issues.findings} caption={ISSUES_TITLE} act={act} />
         ) : null}

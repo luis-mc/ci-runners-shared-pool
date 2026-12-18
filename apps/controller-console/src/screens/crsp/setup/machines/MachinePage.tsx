@@ -1,52 +1,171 @@
-// CRSP735, LOOK334 (owner D560-D563, D598): Setup > Machines > one machine, ONE page, no tabs and no folded pane: what
-// needs a look, the short machine facts, the runners with Add runners, the uptime, the disks, the settings (when it
-// works, backends, budget and slots, the hook wait and the CPU cap, the Docker disk) with the page's one Save bar, and
-// the machine actions. LOOK327 (D599): no load, no jobs running here, no job stats and no busy slots.
+// LOOK430 (owner D768 to D771, D816, D694): Setup > Machines > one machine, with the tabs of every resource page, in this order:
+// Overview, Runners, Settings, About, Activity, Issues (the last one carries its count).
+//   Overview: what needs a look, the notices, the runners line and the share in one line.
+//   Runners:  the machine's runners with Add runners, or why there are none.
+//   Settings: Share of this PC for CI (ONE slider), When it takes jobs (ONE control), Advanced (its rows open).
+//   About:    what crsp found on the machine (read only), the short facts, the disks.
+//   Activity: the uptime and the events (every change made on this page and what crsp did by itself).
+//   Issues:   the Doctor's problems about this machine and its runners.
+// The machine's actions (Restart the agent, Remove from the pool) are one menu on the title row. Every change saves at once and
+// says "Saved · Undo" (D770); there is no Save bar. The tab is in the address (`?tab=`, Overview when it is missing); the old tab
+// names land on the place that took over (`OLD_MACHINE_TABS`). The page passes data only: the tabs are the shared `Tabs`.
+import { Pane, Stack, Tabs, Text, TextLink } from '@crsp/ui';
 import type { ReactNode } from 'react';
-import { useParams } from 'react-router-dom';
-import { MachineDetail } from '../../../machines/Machines';
-import { MachineDisks, MachineShortFacts, MachineTop } from '../../common/machinePanes';
-import { usePageCrumbs } from '../../../../shell/pageCrumbs';
+import { Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
+import { useSession } from '../../../../auth/session';
+import { MachineDetail, type MachineParts } from '../../../machines/Machines';
+import { MachineHead } from '../../../pool/machine/MachineHead';
+import { NeedsALook } from '../../../pool/machine/NeedsALook';
 import { MACHINES_PATH, REPOSITORIES_PATH } from '../../common/links';
+import { MachineDisks, MachineShortFacts, useMachineOwn } from '../../common/machinePanes';
+import { issuesLabel } from '../../common/pageTabs';
+import {
+  MACHINE_TABS,
+  OLD_MACHINE_TABS,
+  machineSpotPath,
+  machineTabPath,
+  type MachineTab,
+} from '../../common/paths';
+import { usePageCrumbs } from '../../../../shell/pageCrumbs';
+import { MachineAdvanced } from './MachineAdvanced';
+import { MachineEvents } from './MachineEvents';
+import { MachineFound } from './MachineFound';
+import { MachineIssues, useMachineIssues } from './MachineIssues';
+import { MachineMenu } from './MachineMenu';
+import { MachineShare } from './MachineShare';
+import { MachineWork } from './MachineWork';
+import { MACHINE_TABS_WORDS as W } from './machineTabWords';
+
+const TAB_LABEL: Record<MachineTab, string> = {
+  overview: W.overview,
+  runners: W.runners,
+  settings: W.settings,
+  about: W.about,
+  activity: W.activity,
+  issues: W.issues,
+};
 
 export function MachinePage() {
   const { id = '' } = useParams();
+  const [query] = useSearchParams();
+  // An old link (`?tab=budget`) lands on the place that took over.
+  const old = OLD_MACHINE_TABS[query.get('tab') ?? ''];
+  if (old?.to) return <Navigate to={old.to} replace />;
+  if (old?.tab) return <Navigate to={machineTabPath(id, old.tab)} replace />;
+  if (old) return <Navigate to={old.spot ? machineSpotPath(id, old.spot) : machineTabPath(id, 'overview')} replace />;
   return (
     <MachineDetail
       compose={(p) => (
-        <MachineTrail id={id} name={p.m.name}>
-          <MachineTop
-            m={p.m}
-            notices={
-              <>
-                {p.notices}
-                {p.recovery}
-              </>
-            }
-          />
-          <MachineShortFacts m={p.m} />
-          {p.runners}
-          {p.uptime}
-          <MachineDisks m={p.m} />
-          {p.settings}
-          {p.actions}
-          {p.status}
-          {p.edit}
-          {p.dialogs}
+        <MachineTrail name={p.m.name}>
+          <MachineTabs p={p} />
         </MachineTrail>
       )}
     />
   );
 }
 
-function MachineTrail({
-  name,
-  children,
-}: {
-  id: string;
-  name: string;
-  children: ReactNode;
-}) {
+function MachineTabs({ p }: { p: MachineParts }) {
+  const [query, setQuery] = useSearchParams();
+  // A Doctor link to a problem of this machine (`#problem-...`) opens the Issues tab.
+  const { hash } = useLocation();
+  const tab: MachineTab =
+    MACHINE_TABS.find((t) => t === query.get('tab')) ??
+    (hash.startsWith('#problem-') ? 'issues' : 'overview');
+  const { own, h } = useMachineOwn(p.m);
+  const found = useMachineIssues(
+    p.m,
+    own.map((r) => r.name),
+  );
+  const issues = found.issues;
+  const admin = useSession().can('admin');
+  const kept = own.filter((r) => r.isolation === 'persistent' || r.keeps_state);
+  return (
+    <>
+      <MachineHead m={p.m} action={<MachineMenu m={p.m} />} />
+      <Tabs
+        label={W.label}
+        tabs={MACHINE_TABS.map((t) =>
+          t === 'issues'
+            ? {
+                id: t,
+                label: issuesLabel(issues.count),
+                tone: issues.count > 0 ? ('problem' as const) : undefined,
+              }
+            : { id: t, label: TAB_LABEL[t], tone: undefined },
+        )}
+        current={tab}
+        onChange={(next) =>
+          setQuery(
+            (q) => {
+              const n = new URLSearchParams(q);
+              if (next === 'overview') n.delete('tab');
+              else n.set('tab', next);
+              return n;
+            },
+            { replace: true },
+          )
+        }
+      />
+      {tab === 'overview' ? (
+        <Stack gap="section">
+          {p.notices}
+          {p.recovery}
+          <NeedsALook m={p.m} health={h} />
+          <Pane title={W.nowTitle}>
+            <Stack>
+              <Text>
+                {kept.length > 0
+                  ? W.nowRunnersLine(kept.length, kept.filter((r) => r.state === 'busy').length)
+                  : W.nowRunnersNone}
+              </Text>
+              <Text>
+                {W.nowShareLine(p.m.settings.budget_cpu_pct)}
+                <TextLink to={machineSpotPath(p.m.id, 'share')}>{W.nowShareLink}</TextLink>
+              </Text>
+            </Stack>
+          </Pane>
+        </Stack>
+      ) : null}
+      {/* Settings holds every control that changes something. */}
+      {tab === 'settings' ? (
+        <Stack gap="section">
+          <MachineShare m={p.m} onChanged={p.reload} />
+          <MachineWork m={p.m} onChanged={p.reload} />
+          <MachineAdvanced m={p.m} onChanged={p.reload} />
+        </Stack>
+      ) : null}
+      {/* About: the facts that rarely change. */}
+      {tab === 'about' ? (
+        <Stack gap="section">
+          <MachineFound m={p.m} />
+          <MachineShortFacts m={p.m} />
+          <MachineDisks m={p.m} />
+        </Stack>
+      ) : null}
+      {/* Activity: what happened, the uptime first and the events after it. */}
+      {tab === 'activity' ? (
+        <Stack gap="section">
+          {p.uptime}
+          <MachineEvents machineId={p.m.id} name={p.m.name} />
+        </Stack>
+      ) : null}
+      {tab === 'runners' ? p.runners : null}
+      {tab === 'issues' ? (
+        <MachineIssues
+          issues={issues}
+          admin={admin}
+          reload={() => {
+            found.reload();
+            p.reload();
+          }}
+          emptyText={W.issuesEmpty(p.m.name)}
+        />
+      ) : null}
+    </>
+  );
+}
+
+function MachineTrail({ name, children }: { name: string; children: ReactNode }) {
   usePageCrumbs([
     { label: 'Setup', to: REPOSITORIES_PATH },
     { label: 'Machines', to: MACHINES_PATH },
