@@ -26,7 +26,7 @@ describe('placeOf', () => {
       '/pool/runners/issues',
       '/pool/configuration/github',
       '/pool/configuration/images',
-      '/pool/configuration/cloud',
+      '/pool/configuration/aws',
       '/doctor',
       '/analytics',
       '/analytics/suggestions',
@@ -48,7 +48,7 @@ describe('placeOf', () => {
     expect(placeOf('/runs/100').trail[0]).toEqual({ label: 'Pool', to: '/repositories' });
     expect(labels('/pool/configuration/github/rename')).toEqual([
       'Setup',
-      'Pool configuration',
+      'Pool',
       'github',
       'rename',
     ]);

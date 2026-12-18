@@ -36,6 +36,7 @@ export const RUNNERS_ISSUES_PATH = '/pool/runners/issues';
 /** LOOK329, LOOK357: the shared services are tabs of Pool configuration, each at its own address under it (D596: the old /pool/shared addresses are gone, no redirects). */
 export const GITHUB_PATH = '/pool/configuration/github';
 export const IMAGES_PATH = '/pool/configuration/images';
+/** LOOK473 (LOOK407): the old Cloud connectors address; it opens Where jobs run. The form moved to the AWS tab (`configPaths.ts`). */
 export const CLOUD_PATH = '/pool/configuration/cloud';
 /** The first-run page and the compact update page keep their addresses. */
 export const FIRST_RUN_PATH = '/setup';

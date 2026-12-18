@@ -3,6 +3,7 @@
 import { Navigate, Route } from 'react-router-dom';
 import { onDemand } from '../lazy';
 import { PoolServiceFrame } from '../crsp/setup/configuration/PoolServiceFrame';
+import { AWS_PATH, WHERE_PATH } from '../crsp/setup/configuration/configPaths';
 
 // Settings loads on demand as one chunk (web-console R6.14); its flows outside /settings name the same chunk.
 const loadSettings = () => import('./SettingsScreens');
@@ -26,7 +27,7 @@ const SettingsListPage = onDemand(() => loadSettings().then((m) => m.SettingsLis
 const SettingPage = onDemand(() => loadSettings().then((m) => m.SettingPage), {
   heading: 'Settings',
 });
-// LOOK190 (Q-S2): cloud overflow is the Cloud connectors tab of Setup > Pool configuration; its old Settings address answers with it.
+// LOOK190 (Q-S2), LOOK473: cloud overflow is the AWS tab of Setup > Pool; its old Settings address answers with it.
 export const CloudOverflowPage = onDemand(
   () => import('../setup/CloudOverflow').then((m) => m.CloudOverflowPage),
   { loading: 'Loading' },
@@ -47,7 +48,7 @@ export const settingsRoutes = (
     <Route path="settings/audit" element={<AuditPage />} />
     <Route
       path="settings/cloud"
-      element={<Navigate to="/pool/configuration/cloud" replace />}
+      element={<Navigate to={AWS_PATH} replace />}
     />
     {/* CRSP767: the pool values left Settings; their old addresses open the page that has them now. */}
     {['memory', 'cpu'].map((k) => (
@@ -64,8 +65,10 @@ export const settingsRoutes = (
         element={<Navigate to="/pool/configuration" replace />}
       />
     ))}
+    {/* LOOK473 (LOOK407): the old Cloud connectors address opens Where jobs run, as in the prototype; the form is the AWS tab. */}
+    <Route path="pool/configuration/cloud" element={<Navigate to={WHERE_PATH} replace />} />
     <Route
-      path="pool/configuration/cloud"
+      path={AWS_PATH.slice(1)}
       element={
         <PoolServiceFrame>
           <CloudOverflowPage />

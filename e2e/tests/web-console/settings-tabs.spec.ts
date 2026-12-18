@@ -107,12 +107,12 @@ test.describe('LOOK401: Settings home tabs', () => {
       }
     });
 
-  test('the old Cloud overflow address goes to Pool configuration, Cloud connectors', async ({
+  test('the old Cloud overflow address goes to Pool, AWS', async ({
     page,
   }) => {
     await signedIn().install(page);
     await page.goto('/settings/cloud');
-    await expect(page).toHaveURL(/\/pool\/configuration\/cloud$/);
+    await expect(page).toHaveURL(/\/pool\/configuration\/aws$/);
   });
 });
 

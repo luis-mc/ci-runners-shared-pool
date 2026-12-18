@@ -166,7 +166,7 @@ const TAB_PATHS = new Set([
   '/pool/configuration/sizes',
   '/pool/configuration/github',
   '/pool/configuration/images',
-  '/pool/configuration/cloud',
+  '/pool/configuration/aws',
   '/pool/machines/defaults',
   '/pool/machines/issues',
   '/pool/runners/issues',

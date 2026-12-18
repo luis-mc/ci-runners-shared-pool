@@ -272,8 +272,8 @@ test('Pool and Analytics: the tabs are in one order', async ({ page }) => {
     'true',
   );
   expect(await setup.getByRole('tab').allTextContents()).toEqual([
+    'Pool',
     'Repositories',
-    'Pool configuration',
     'Machines',
     'Runners',
   ]);
