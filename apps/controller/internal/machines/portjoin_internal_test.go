@@ -257,3 +257,30 @@ func TestConsentsDefaultOn(t *testing.T) {
 		t.Fatalf("machines done: %v", err)
 	}
 }
+
+// TestJoinLoopWaitsForTheMachineRecordOfAUsedCode: Join marks the code used before it
+// inserts the machine, so a pass between the two must keep the loop alive, or the
+// machine is never moved on.
+func TestJoinLoopWaitsForTheMachineRecordOfAUsedCode(t *testing.T) {
+	s, repo := joinSvc(t)
+	ctx := context.Background()
+	c, err := s.CreateJoinCode(ctx, "owner", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ok, err := repo.UseJoinCode(ctx, hashSecret(c.Code), "m_late", s.now()); err != nil || !ok {
+		t.Fatalf("use code: %v %v", ok, err)
+	}
+	s.port.mu.Lock()
+	s.port.codes = map[string]string{c.JoinCode.ID: "link"}
+	s.port.mu.Unlock()
+	if !s.advanceJoins(ctx) {
+		t.Fatal("the pass ended while the machine record of a used code was not there yet")
+	}
+	s.port.mu.Lock()
+	_, stillCode := s.port.codes[c.JoinCode.ID]
+	s.port.mu.Unlock()
+	if !stillCode {
+		t.Fatal("the used code was dropped before its machine record existed")
+	}
+}
