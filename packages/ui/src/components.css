@@ -6716,6 +6716,11 @@ a.ds-stat:focus-visible {
   border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
   min-inline-size: 0;
 }
+/* LOOK445: the toggle form is the plain field. */
+.ds-setting-row[data-plain] {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
 .ds-setting-row__main {
   min-inline-size: 0;
 }

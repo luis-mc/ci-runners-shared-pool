@@ -17027,7 +17027,7 @@ components:
       properties:
         kind:
           type: string
-          enum: [github_hosted, aws_ec2]
+          enum: [github_hosted, aws_ec2, labeled]
         used_minutes:
           type: integer
           description: Minutes this target took this month (UTC) across all repositories, best effort.

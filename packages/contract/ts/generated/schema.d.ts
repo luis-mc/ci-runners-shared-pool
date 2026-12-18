@@ -10596,7 +10596,7 @@ export interface components {
         };
         OverflowUsage: {
             /** @enum {string} */
-            kind: "github_hosted" | "aws_ec2";
+            kind: "github_hosted" | "aws_ec2" | "labeled";
             /** @description Minutes this target took this month (UTC) across all repositories, best effort. */
             used_minutes: number;
             /**

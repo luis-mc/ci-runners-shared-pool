@@ -3585,6 +3585,7 @@ func (e OverflowTargetSystems) Valid() bool {
 const (
 	OverflowUsageKindAwsEc2       OverflowUsageKind = "aws_ec2"
 	OverflowUsageKindGithubHosted OverflowUsageKind = "github_hosted"
+	OverflowUsageKindLabeled      OverflowUsageKind = "labeled"
 )
 
 // Valid indicates whether the value is a known member of the OverflowUsageKind enum.
@@ -3593,6 +3594,8 @@ func (e OverflowUsageKind) Valid() bool {
 	case OverflowUsageKindAwsEc2:
 		return true
 	case OverflowUsageKindGithubHosted:
+		return true
+	case OverflowUsageKindLabeled:
 		return true
 	default:
 		return false
