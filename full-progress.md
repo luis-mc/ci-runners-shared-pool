@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 18 Dec 2026, 17:39 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**CI Runners Shared Pool** · last update 18 Dec 2026, 17:40 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
 | Needs you | Built | Waiting | To do |
 |:-:|:-:|:-:|:-:|
@@ -18,11 +18,11 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-177
-  R177 agents :done, r177p0, 2026-12-18T13:00, 2026-12-18T15:45
-  R177 join :done, r177p1, 2026-12-18T15:45, 2026-12-18T16:15
-  R177 ci :done, r177p2, 2026-12-18T16:15, 2026-12-18T17:15
-  R177 merge :done, r177p3, 2026-12-18T17:15, 2026-12-18T17:30
-  R177 Live :milestone, r177m, 2026-12-18T17:30, 0m
+  R177 agents :r177p0, 2026-12-18T17:45, 2026-12-18T18:45
+  R177 join :r177p1, 2026-12-18T18:45, 2026-12-18T19:15
+  R177 ci :r177p2, 2026-12-18T19:15, 2026-12-18T20:15
+  R177 merge :r177p3, 2026-12-18T20:15, 2026-12-18T20:30
+  R177 Live :milestone, r177m, 2026-12-18T20:30, 0m
 ```
 
 ### RELEASE-177 — Port: First run checklist and guide bar (LOOK446-447, 451-452)
@@ -32,9 +32,9 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**18 Dec ~17:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>agents READY ~15:45, join, one CI run ~60 min</sub> |
+| <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**18 Dec ~20:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>parity passes need owner go, then 1 h passes, join, 1 h CI</sub> |
 
-**RELEASE-177 CI as of 17:39 UTC** · CI 6 workflows: 6 passed
+**RELEASE-177 CI as of 17:40 UTC** · CI 6 workflows: 6 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -47,10 +47,10 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>13:00</sub> | <sub>15:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>15:45</sub> | <sub>16:15</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>16:15</sub> | <sub>17:15</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>17:15</sub> | <sub>17:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>17:45</sub> | <sub>18:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>18:45</sub> | <sub>19:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>19:15</sub> | <sub>20:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>20:15</sub> | <sub>20:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -343,7 +343,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (22)
+## Shipped in the last 48 hours (21)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -371,7 +371,6 @@ gantt
 | <sub>`OPS133`</sub> | <sub>Study: Windows VM backend for crsp jobs</sub> | <sub>—</sub> | <sub>16 Dec 20:47</sub> |
 | <sub>`OPS128`</sub> | <sub>Study: why release e2e shards go red (9 of 11 red release runs)</sub> | <sub>—</sub> | <sub>16 Dec 18:00</sub> |
 | <sub>`OPS130`</sub> | <sub>Study: public repos on the pool for approved GitHub users only</sub> | <sub>—</sub> | <sub>16 Dec 17:48</sub> |
-| <sub>`LOOK408`</sub> | <sub>Prototype: public repositories shown as not served while the switch is off</sub> | <sub>—</sub> | <sub>16 Dec 17:39</sub> |
 
 </details>
 
