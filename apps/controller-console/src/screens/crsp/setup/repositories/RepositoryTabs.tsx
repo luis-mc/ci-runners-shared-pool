@@ -372,7 +372,7 @@ function SetupSteps({ p, read }: { p: RepositoryParts; read: RepoRead }) {
         const st = STEP_STATUS[s.state];
         if (s.state === 'done')
           return (
-            // LOOK452 (#421, #422): a done step is one line. The Show fold repeated the line in other words; the ? keeps the
+            // LOOK452: a done step is one line. The Show fold repeated the line in other words; the ? keeps the
             // help, and only a merged pull request adds a fact of its own.
             <Cluster key={s.id}>
               <Status kind={st.kind} word={doneLine(s)} />
