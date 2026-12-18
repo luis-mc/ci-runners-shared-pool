@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 18 Dec 2026, 19:28 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**CI Runners Shared Pool** · last update 18 Dec 2026, 19:29 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
 | Needs you | Running | Built | Waiting | To do |
 |:-:|:-:|:-:|:-:|:-:|
@@ -34,7 +34,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**18 Dec ~22:20**</sub> | <sub>own run (not opened yet)</sub> | <sub>3 port agents ~2 h, join, 1 h CI</sub> |
 
-**RELEASE-177 CI as of 19:28 UTC** · CI 6 workflows: 6 passed
+**RELEASE-177 CI as of 19:29 UTC** · CI 6 workflows: 6 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -58,7 +58,7 @@ gantt
 | <sub>`LOOK470`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port: machine runners auto sizes and review fixes (LOOK463)</sub> | <sub>18 Dec ~21:00</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`LOOK430`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Port T4: machine page and list, .wslconfig by the agent</sub> | <sub>18 Dec ~20:00</sub> | <sub>—</sub> |
 | <sub>`LOOK440`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Port T12: First run UI</sub> | <sub>18 Dec ~20:00</sub> | <sub>—</sub> |
-| <sub>`LOOK450`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Port the Motion setting (D793): caret and loops move unless set Off</sub> | <sub>18 Dec ~20:00</sub> | <sub>CI 2 workflows: 2 passed · CI stale: as of 01:30 UTC, 17 h old</sub> |
+| <sub>`LOOK450`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Port the Motion setting (D793): caret and loops move unless set Off</sub> | <sub>18 Dec ~20:00</sub> | <sub>CI 2 workflows: 2 passed · CI stale: as of 01:30 UTC, 18 h old</sub> |
 | <sub>`LOOK468`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Port: Runner proposal: crsp suggests, person approves (LOOK461)</sub> | <sub>18 Dec ~21:00</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`LOOK442`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Live dispatch follows the Turn on plan: interim runs and moves (D808)</sub> | <sub>18 Dec</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`LOOK443`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Mark a second desktop PC in the pool so placement keeps it light</sub> | <sub>18 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
