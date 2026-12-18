@@ -17,17 +17,14 @@ const api = () =>
     });
 
 // CRSP738: since RELEASE-129 Setup has tabs and every address starts with /pool; `/setup` is the first-run page. LOOK357
-// (D596): four tabs (Repositories, Pool configuration, Machines, Runners); the shared services are the tabs of Pool
-// configuration (Pool, GitHub App, Images, Cloud connectors), each at its own address under it.
+// (D596): four tabs (LOOK473: Pool, Repositories, Machines, Runners); the shared services are the tabs of Pool
+// (Pool, GitHub App, Images, AWS), each at its own address under it.
 describe('the four Setup tabs', () => {
-  it('opens the Repositories tab from /pool', async () => {
+  it('opens the Pool tab, the first, from /pool (LOOK473, LOOK374)', async () => {
     renderApp(api(), '/pool');
-    expect(
-      await screen.findByRole('tab', { name: 'Repositories', selected: true }),
-    ).toBeTruthy();
-    expect(
-      screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent),
-    ).toEqual(['Repositories']);
+    const tabs = await screen.findByRole('tablist', { name: 'Setup sections' });
+    expect(within(tabs).getByRole('tab', { name: 'Pool', selected: true })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Pool' })).toBeTruthy();
   });
 
   it('draws the four tabs, in order, and moves between them with the keyboard', async () => {
@@ -37,17 +34,17 @@ describe('the four Setup tabs', () => {
       within(tabs)
         .getAllByRole('tab')
         .map((t) => t.textContent),
-    ).toEqual(['Repositories', 'Pool configuration', 'Machines', 'Runners']);
-    const first = within(tabs).getByRole('tab', { name: 'Repositories' });
+    ).toEqual(['Pool', 'Repositories', 'Machines', 'Runners']);
+    const first = within(tabs).getByRole('tab', { name: 'Pool' });
     first.focus();
     fireEvent.keyDown(first, { key: 'ArrowRight' });
     expect(
-      await screen.findByRole('tab', { name: 'Pool configuration', selected: true }),
+      await screen.findByRole('tab', { name: 'Repositories', selected: true }),
     ).toBeTruthy();
     await waitFor(() =>
       expect(document.activeElement).toBe(
         within(screen.getByRole('tablist', { name: 'Setup sections' })).getByRole('tab', {
-          name: 'Pool configuration',
+          name: 'Repositories',
         }),
       ),
     );
@@ -58,13 +55,14 @@ describe('the four Setup tabs', () => {
   });
 
   it.each([
-    ['/pool/configuration', 'Pool configuration'],
+    ['/pool/configuration', 'Pool'],
     ['/pool/machines', 'Machines'],
     ['/pool/runners', 'Runners'],
-    ['/pool/configuration/github', 'Pool configuration'],
+    ['/pool/configuration/github', 'Pool'],
   ])('%s is under the %s tab', async (path, tab) => {
     renderApp(api(), path);
-    expect(await screen.findByRole('tab', { name: tab, selected: true })).toBeTruthy();
+    const tabs = await screen.findByRole('tablist', { name: 'Setup sections' });
+    expect(within(tabs).getByRole('tab', { name: tab, selected: true })).toBeTruthy();
   });
 
   it('shows the tab row of Pool configuration, with no My machines pane and no More section', async () => {
@@ -84,7 +82,7 @@ describe('the four Setup tabs', () => {
       'Job sizes',
       'Where jobs run',
       'GitHub-hosted runners',
-      'Cloud connectors',
+      'AWS',
     ]);
     expect(screen.queryByText('My machines')).toBeNull();
     expect(screen.queryByRole('region', { name: 'More' })).toBeNull();
@@ -100,9 +98,9 @@ describe('the four Setup tabs', () => {
   it.each([
     ['/pool/configuration/github', 'GitHub App'],
     ['/pool/configuration/images', 'Images'],
-    ['/pool/configuration/cloud', 'Cloud connectors'],
+    ['/pool/configuration/aws', 'AWS'],
   ])('opens %s with the tab %s selected and the one title', async (path, tab) => {
-    // LOOK357: the Images and Cloud connectors tabs open at their addresses under /pool/configuration; the page title stays.
+    // LOOK357: the Images and AWS tabs open at their addresses under /pool/configuration; the page title stays.
     renderApp(
       api()
         .on('GET', '/api/v1/images', { items: [] })

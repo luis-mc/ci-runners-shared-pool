@@ -103,7 +103,7 @@ describe('new addresses', () => {
   it.each([
     // CRSP738: the screens of today carry the words of the CRSP layout (src/screens/crsp/routes.tsx).
     ['/', 'CRSP'],
-    ['/pool', 'Repositories'],
+    ['/pool', 'Pool'],
     // LOOK350: the Pool pages; the title is Runs, or Jobs with `?show=jobs`.
     ['/pool/timeline', 'Runs'],
     ['/pool/timeline?show=jobs', 'Jobs'],

@@ -9,8 +9,8 @@ export const POOL_WORDS = {
   tabSizes: 'Job sizes',
   tabWhere: 'Where jobs run',
   tabHosted: 'GitHub-hosted runners',
-  // LOOK428: kept until the AWS place and Other runners by label are ported (it is the only form for them).
-  tabCloud: 'Cloud connectors',
+  // LOOK473 (LOOK407): the tab was named Cloud connectors; the prototype names it AWS.
+  tabAws: 'AWS',
   // LOOK447: the Note the GitHub-hosted page starts with while the place is off in Where jobs run.
   hostedOff: 'GitHub-hosted runners are off in Where jobs run, so no job goes to them.',
   openWhere: 'Open Where jobs run',

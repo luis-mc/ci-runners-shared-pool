@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { signedIn } from './fixtures';
-// LOOK190 (port P37, owner answer to Q-S2): Setup > Pool configuration > Cloud connectors.
+// LOOK190 (port P37, owner answer to Q-S2): Setup > Pool > AWS (LOOK473: it was the Cloud connectors tab).
 test('cloud overflow: the wait comes first, AWS EC2 stays, Save sends the wait', async ({
   page,
 }) => {
@@ -11,7 +11,7 @@ test('cloud overflow: the wait comes first, AWS EC2 stays, Save sends the wait',
     .install(page);
   // Prototype detail (CloudScreen): the address moved to Setup; the old Settings address goes there.
   await page.goto('/settings/cloud');
-  await expect(page).toHaveURL(/\/pool\/configuration\/cloud$/);
+  await expect(page).toHaveURL(/\/pool\/configuration\/aws$/);
   await expect(page.getByRole('heading', { name: 'Pool', level: 1 })).toBeVisible();
   // Prototype detail (pane "When"): "Send a waiting job away" is the first control; Off is the start.
   const when = page.getByRole('radio', { name: /Off, never/ });

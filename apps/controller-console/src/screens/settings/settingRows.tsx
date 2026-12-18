@@ -53,6 +53,7 @@ function AgentInstallersBody() {
 }
 
 import type { SettingGroup } from './settingTabs';
+import { AWS_PATH } from '../crsp/setup/configuration/configPaths';
 
 export { GROUPS, type SettingGroup } from './settingTabs';
 /** The rows of each group, in the order the list shows them. */
@@ -86,7 +87,7 @@ export interface SettingRow {
   fallback: string;
   /** The form of the page; `reload` re-reads the list values after a save. */
   form: (reload: () => void) => ReactNode;
-  /** Where the row opens when it is not `/settings/<key>`: Cloud overflow lives in the Cloud connectors tab of Pool configuration. */
+  /** Where the row opens when it is not `/settings/<key>`: Cloud overflow lives in the AWS tab of Pool. */
   to?: string;
   /** Every choice saves at once (Look): the page shows no Save bar and no Change it frame (CRSP658). */
   savesAtOnce?: boolean;
@@ -241,9 +242,9 @@ export const SETTING_ROWS: readonly SettingRow[] = [
     effect: 'Jobs that wait longer than this go to GitHub-hosted runners.',
     aside: 'Open',
     fallback: 'Off, never',
-    to: '/pool/configuration/cloud',
-    // LOOK401 (D728): the setting lives only in Setup, Pool configuration, Cloud connectors; this page just goes there.
-    form: () => <Navigate to="/pool/configuration/cloud" replace />,
+    to: AWS_PATH,
+    // LOOK401 (D728), LOOK473: the setting lives only in Setup, Pool, AWS; this page just goes there.
+    form: () => <Navigate to={AWS_PATH} replace />,
   },
   {
     key: 'port',

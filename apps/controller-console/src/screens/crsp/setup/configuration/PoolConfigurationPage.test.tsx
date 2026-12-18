@@ -30,7 +30,7 @@ describe('Pool configuration, the Pool pane', () => {
       'Job sizes',
       'Where jobs run',
       'GitHub-hosted runners',
-      'Cloud connectors',
+      'AWS',
     ]);
     const titles = (await screen.findAllByRole('heading', { level: 2 })).map(
       (h) => h.textContent ?? '',

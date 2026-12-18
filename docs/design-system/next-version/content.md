@@ -5190,3 +5190,16 @@ The tabs of one machine page in Setup (owner D816, D694, D818; LOOK454). One sou
 | Issues, empty | "No issue on {name} or its runners." |
 | Settings, pause control | "Paused until {time}." |
 | Settings, Advanced, Docker disk saved lines | Docker disk · Compact the Docker disk above · Compact the Docker disk after idle (as "Saved · {Setting}: {value}") |
+
+## Setup tab labels, LOOK473 (console port of LOOK374, LOOK408, LOOK407, LOOK372)
+
+Owner 18 Dec, all four. Words only; the tab names of Setup > Pool in the table above are replaced by the line below.
+
+| Where | Words |
+|---|---|
+| Setup menu | Pool · Repositories · Machines · Runners (Pool first; the page title and the route heading are *Pool*, no longer *Pool configuration*) |
+| Pool tab names | Pool · GitHub App · Images · Job sizes · Where jobs run · GitHub-hosted runners · AWS. The tab *Cloud connectors* is renamed *AWS* and holds the same form at `/pool/configuration/aws`; the old address `/pool/configuration/cloud` opens Where jobs run. |
+| Repositories tabs | Private {n} · Public {n} · Issues {n} (*Issues* alone at 0). They were *List* and *Issues*. Public is at `/pool/repositories?tab=public`. |
+| Public repositories, switch Off | One line above the Public list: *Public repositories are off.* with the link *Change in Pool* (opens the Pool tab, where the switch is). The State of such a row is *Public, off*; its button *Turn on* is disabled with the reason *Public repositories are off.* |
+| Empty tab | *No public repository.* · *No private repository.* |
+| Help, How jobs run, and sizes | The topic *Runner kinds and sizes* is now *How jobs run, and sizes* (`/help/runner-kinds`); the link *Open Job sizes*; the sentence *A job runs only on a machine whose CI budget holds its size.*; *Ephemeral containers and persistent runners*; the sentence *A persistent runner stays and takes job after job; crsp cleans it between jobs and, by default, starts it clean again after 100 jobs or 7 days.* |

@@ -145,9 +145,9 @@ describe('Settings list (settings6.tsx SettingsScreen)', () => {
     for (const [from, heading] of [
       ['/settings/memory', 'Default settings'],
       ['/settings/cpu', 'Default settings'],
-      ['/settings/public', 'Pool configuration'],
-      ['/settings/timeout', 'Pool configuration'],
-      ['/settings/order', 'Pool configuration'],
+      ['/settings/public', 'Pool'],
+      ['/settings/timeout', 'Pool'],
+      ['/settings/order', 'Pool'],
     ] as const) {
       const view = renderApp(api(), from);
       expect((await screen.findAllByText(heading)).length).toBeGreaterThan(0);
@@ -293,12 +293,19 @@ describe('Look page and row values (CRSP658)', () => {
     );
   });
 
-  it('opens Cloud overflow in the Cloud connectors tab of Pool configuration, and the old address goes there (D728)', async () => {
+  it('opens Cloud overflow in the AWS tab of Pool, and the old address goes there (D728)', async () => {
     const row = SETTING_ROWS.find((r) => r.key === 'cloud');
-    expect(row?.to).toBe('/pool/configuration/cloud');
+    expect(row?.to).toBe('/pool/configuration/aws');
     expect(row?.aside).toBe('Open');
     renderApp(api(), '/settings/cloud');
-    expect((await screen.findAllByText('Cloud connectors')).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText('AWS')).length).toBeGreaterThan(0);
+  });
+
+  it('sends the old Cloud connectors address to Where jobs run (LOOK473, LOOK407)', async () => {
+    renderApp(api(), '/pool/configuration/cloud');
+    const tab = await screen.findByRole('tab', { name: 'Where jobs run' });
+    expect(tab.getAttribute('aria-selected')).toBe('true');
+    expect(screen.queryByRole('tab', { name: 'Cloud connectors' })).toBeNull();
   });
 
   it('says the last change as the sentence of the newest person entry, asking for people only', async () => {
