@@ -5926,6 +5926,93 @@ func (e RunnerPreparedKind) Valid() bool {
 	}
 }
 
+// Defines values for RunnerProposalState.
+const (
+	RunnerProposalStateApproved RunnerProposalState = "approved"
+	RunnerProposalStatePending  RunnerProposalState = "pending"
+)
+
+// Valid indicates whether the value is a known member of the RunnerProposalState enum.
+func (e RunnerProposalState) Valid() bool {
+	switch e {
+	case RunnerProposalStateApproved:
+		return true
+	case RunnerProposalStatePending:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunnerProposalLineId.
+const (
+	LinuxContainer RunnerProposalLineId = "linux-container"
+	LinuxHost      RunnerProposalLineId = "linux-host"
+	MacosHost      RunnerProposalLineId = "macos-host"
+	MacosTart      RunnerProposalLineId = "macos-tart"
+	WindowsHost    RunnerProposalLineId = "windows-host"
+	WindowsVm      RunnerProposalLineId = "windows-vm"
+)
+
+// Valid indicates whether the value is a known member of the RunnerProposalLineId enum.
+func (e RunnerProposalLineId) Valid() bool {
+	switch e {
+	case LinuxContainer:
+		return true
+	case LinuxHost:
+		return true
+	case MacosHost:
+		return true
+	case MacosTart:
+		return true
+	case WindowsHost:
+		return true
+	case WindowsVm:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunnerProposalLineKind.
+const (
+	RunnerProposalLineKindEphemeral  RunnerProposalLineKind = "ephemeral"
+	RunnerProposalLineKindPersistent RunnerProposalLineKind = "persistent"
+)
+
+// Valid indicates whether the value is a known member of the RunnerProposalLineKind enum.
+func (e RunnerProposalLineKind) Valid() bool {
+	switch e {
+	case RunnerProposalLineKindEphemeral:
+		return true
+	case RunnerProposalLineKindPersistent:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunnerProposalSize.
+const (
+	RunnerProposalSizeLarge  RunnerProposalSize = "large"
+	RunnerProposalSizeMedium RunnerProposalSize = "medium"
+	RunnerProposalSizeSmall  RunnerProposalSize = "small"
+)
+
+// Valid indicates whether the value is a known member of the RunnerProposalSize enum.
+func (e RunnerProposalSize) Valid() bool {
+	switch e {
+	case RunnerProposalSizeLarge:
+		return true
+	case RunnerProposalSizeMedium:
+		return true
+	case RunnerProposalSizeSmall:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RunnerRefCache.
 const (
 	RunnerRefCacheCold RunnerRefCache = "cold"
@@ -14887,6 +14974,84 @@ type RunnerPrepared struct {
 // RunnerPreparedKind defines model for RunnerPrepared.Kind.
 type RunnerPreparedKind string
 
+// RunnerProposal LOOK468 (D821, D822). The runners crsp suggests for one machine, and what is made now.
+type RunnerProposal struct {
+	Budget struct {
+		Cpus     int `json:"cpus"`
+		MemoryGb int `json:"memory_gb"`
+	} `json:"budget"`
+
+	// Difference The share moved since the person approved and crsp now suggests another count. Asked again, never changed by itself.
+	Difference  *RunnerProposalDifference `json:"difference,omitempty"`
+	Lines       []RunnerProposalLine      `json:"lines"`
+	MachineId   string                    `json:"machine_id"`
+	MachineName string                    `json:"machine_name"`
+
+	// SharePct The share of the machine's CPUs, in percent.
+	SharePct int                 `json:"share_pct"`
+	State    RunnerProposalState `json:"state"`
+}
+
+// RunnerProposalState defines model for RunnerProposal.State.
+type RunnerProposalState string
+
+// RunnerProposalCount defines model for RunnerProposalCount.
+type RunnerProposalCount struct {
+	Count int `json:"count"`
+
+	// Size LOOK468. One job's size - small 2 CPUs and 4 GB, medium 4 and 8, large 8 and 16.
+	Size RunnerProposalSize `json:"size"`
+}
+
+// RunnerProposalDifference The share moved since the person approved and crsp now suggests another count. Asked again, never changed by itself.
+type RunnerProposalDifference struct {
+	Ids  []string `json:"ids"`
+	Text []string `json:"text"`
+}
+
+// RunnerProposalFix defines model for RunnerProposalFix.
+type RunnerProposalFix struct {
+	Label string `json:"label"`
+
+	// To An address of the console.
+	To string `json:"to"`
+}
+
+// RunnerProposalLine LOOK468 (D821). One line of the proposal. The id is `<system>-<how>`.
+type RunnerProposalLine struct {
+	// Available False - the machine cannot run it; why is then the reason.
+	Available bool               `json:"available"`
+	Fix       *RunnerProposalFix `json:"fix,omitempty"`
+
+	// How How the runner runs - on the machine, a container per job, a VM per job.
+	How       string                 `json:"how"`
+	Id        RunnerProposalLineId   `json:"id"`
+	Kind      RunnerProposalLineKind `json:"kind"`
+	Made      RunnerProposalCount    `json:"made"`
+	Max       int                    `json:"max"`
+	Suggested RunnerProposalCount    `json:"suggested"`
+	System    OS                     `json:"system"`
+
+	// UpTo The count is how many may run at once, not how many exist.
+	UpTo bool   `json:"up_to"`
+	Why  string `json:"why"`
+}
+
+// RunnerProposalLineId defines model for RunnerProposalLine.Id.
+type RunnerProposalLineId string
+
+// RunnerProposalLineKind defines model for RunnerProposalLine.Kind.
+type RunnerProposalLineKind string
+
+// RunnerProposalMake defines model for RunnerProposalMake.
+type RunnerProposalMake struct {
+	// Lines The count and size wanted, by line id.
+	Lines map[string]RunnerProposalCount `json:"lines"`
+}
+
+// RunnerProposalSize LOOK468. One job's size - small 2 CPUs and 4 GB, medium 4 and 8, large 8 and 16.
+type RunnerProposalSize string
+
 // RunnerRef defines model for RunnerRef.
 type RunnerRef struct {
 	Backend     *string         `json:"backend,omitempty"`
@@ -17377,6 +17542,9 @@ type CheckMachinePoolSizeJSONRequestBody = PoolSizeCheckRequest
 // RemoveRunnerLeftoversJSONRequestBody defines body for RemoveRunnerLeftovers for application/json ContentType.
 type RemoveRunnerLeftoversJSONRequestBody = RemoveRunnerLeftoversRequest
 
+// MakeMachineRunnerProposalJSONRequestBody defines body for MakeMachineRunnerProposal for application/json ContentType.
+type MakeMachineRunnerProposalJSONRequestBody = RunnerProposalMake
+
 // FreeStaleSlotsJSONRequestBody defines body for FreeStaleSlots for application/json ContentType.
 type FreeStaleSlotsJSONRequestBody = FreeSlotsRequest
 
@@ -18057,6 +18225,15 @@ type ServerInterface interface {
 	// RemoveRunnerLeftovers Remove runner leftovers no controller owns
 	// (POST /api/v1/machines/{machineId}/runner-leftovers/remove)
 	RemoveRunnerLeftovers(w http.ResponseWriter, r *http.Request, machineId MachineId)
+	// GetMachineRunnerProposal The runners crsp suggests for this machine
+	// (GET /api/v1/machines/{machineId}/runner-proposal)
+	GetMachineRunnerProposal(w http.ResponseWriter, r *http.Request, machineId MachineId)
+	// KeepMachineRunnerProposal Keep the machine as it is for the share it has now
+	// (POST /api/v1/machines/{machineId}/runner-proposal/keep)
+	KeepMachineRunnerProposal(w http.ResponseWriter, r *http.Request, machineId MachineId)
+	// MakeMachineRunnerProposal Make the runners the person approved
+	// (POST /api/v1/machines/{machineId}/runner-proposal/make)
+	MakeMachineRunnerProposal(w http.ResponseWriter, r *http.Request, machineId MachineId)
 	// ListSlots Slot holders and the waiting queue of a machine
 	// (GET /api/v1/machines/{machineId}/slots)
 	ListSlots(w http.ResponseWriter, r *http.Request, machineId MachineId)
@@ -24164,6 +24341,84 @@ func (siw *ServerInterfaceWrapper) RemoveRunnerLeftovers(w http.ResponseWriter, 
 	handler.ServeHTTP(w, r)
 }
 
+// GetMachineRunnerProposal operation middleware
+func (siw *ServerInterfaceWrapper) GetMachineRunnerProposal(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "machineId" -------------
+	var machineId MachineId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "machineId", r.PathValue("machineId"), &machineId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "machineId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetMachineRunnerProposal(w, r, machineId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// KeepMachineRunnerProposal operation middleware
+func (siw *ServerInterfaceWrapper) KeepMachineRunnerProposal(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "machineId" -------------
+	var machineId MachineId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "machineId", r.PathValue("machineId"), &machineId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "machineId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.KeepMachineRunnerProposal(w, r, machineId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// MakeMachineRunnerProposal operation middleware
+func (siw *ServerInterfaceWrapper) MakeMachineRunnerProposal(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "machineId" -------------
+	var machineId MachineId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "machineId", r.PathValue("machineId"), &machineId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "machineId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.MakeMachineRunnerProposal(w, r, machineId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListSlots operation middleware
 func (siw *ServerInterfaceWrapper) ListSlots(w http.ResponseWriter, r *http.Request) {
 
@@ -29311,6 +29566,9 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/settings/kept-runners", wrapper.GetKeptRunnerSettings)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/settings/kept-runners", wrapper.PutKeptRunnerSettings)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/machines/{machineId}/linux-containers", wrapper.SetMachineLinuxContainers)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/machines/{machineId}/runner-proposal", wrapper.GetMachineRunnerProposal)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/machines/{machineId}/runner-proposal/make", wrapper.MakeMachineRunnerProposal)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/machines/{machineId}/runner-proposal/keep", wrapper.KeepMachineRunnerProposal)
 
 	return m
 }
@@ -36057,6 +36315,124 @@ type RemoveRunnerLeftoversdefaultJSONResponse struct {
 }
 
 func (response RemoveRunnerLeftoversdefaultJSONResponse) VisitRemoveRunnerLeftoversResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetMachineRunnerProposalRequestObject struct {
+	MachineId MachineId `json:"machineId"`
+}
+
+type GetMachineRunnerProposalResponseObject interface {
+	VisitGetMachineRunnerProposalResponse(w http.ResponseWriter) error
+}
+
+type GetMachineRunnerProposal200JSONResponse RunnerProposal
+
+func (response GetMachineRunnerProposal200JSONResponse) VisitGetMachineRunnerProposalResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetMachineRunnerProposaldefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response GetMachineRunnerProposaldefaultJSONResponse) VisitGetMachineRunnerProposalResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type KeepMachineRunnerProposalRequestObject struct {
+	MachineId MachineId `json:"machineId"`
+}
+
+type KeepMachineRunnerProposalResponseObject interface {
+	VisitKeepMachineRunnerProposalResponse(w http.ResponseWriter) error
+}
+
+type KeepMachineRunnerProposal200JSONResponse RunnerProposal
+
+func (response KeepMachineRunnerProposal200JSONResponse) VisitKeepMachineRunnerProposalResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type KeepMachineRunnerProposaldefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response KeepMachineRunnerProposaldefaultJSONResponse) VisitKeepMachineRunnerProposalResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MakeMachineRunnerProposalRequestObject struct {
+	MachineId MachineId `json:"machineId"`
+	Body      *MakeMachineRunnerProposalJSONRequestBody
+}
+
+type MakeMachineRunnerProposalResponseObject interface {
+	VisitMakeMachineRunnerProposalResponse(w http.ResponseWriter) error
+}
+
+type MakeMachineRunnerProposal200JSONResponse RunnerProposal
+
+func (response MakeMachineRunnerProposal200JSONResponse) VisitMakeMachineRunnerProposalResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MakeMachineRunnerProposaldefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response MakeMachineRunnerProposaldefaultJSONResponse) VisitMakeMachineRunnerProposalResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
@@ -43900,6 +44276,15 @@ type StrictServerInterface interface {
 	// RemoveRunnerLeftovers Remove runner leftovers no controller owns
 	// (POST /api/v1/machines/{machineId}/runner-leftovers/remove)
 	RemoveRunnerLeftovers(ctx context.Context, request RemoveRunnerLeftoversRequestObject) (RemoveRunnerLeftoversResponseObject, error)
+	// GetMachineRunnerProposal The runners crsp suggests for this machine
+	// (GET /api/v1/machines/{machineId}/runner-proposal)
+	GetMachineRunnerProposal(ctx context.Context, request GetMachineRunnerProposalRequestObject) (GetMachineRunnerProposalResponseObject, error)
+	// KeepMachineRunnerProposal Keep the machine as it is for the share it has now
+	// (POST /api/v1/machines/{machineId}/runner-proposal/keep)
+	KeepMachineRunnerProposal(ctx context.Context, request KeepMachineRunnerProposalRequestObject) (KeepMachineRunnerProposalResponseObject, error)
+	// MakeMachineRunnerProposal Make the runners the person approved
+	// (POST /api/v1/machines/{machineId}/runner-proposal/make)
+	MakeMachineRunnerProposal(ctx context.Context, request MakeMachineRunnerProposalRequestObject) (MakeMachineRunnerProposalResponseObject, error)
 	// ListSlots Slot holders and the waiting queue of a machine
 	// (GET /api/v1/machines/{machineId}/slots)
 	ListSlots(ctx context.Context, request ListSlotsRequestObject) (ListSlotsResponseObject, error)
@@ -49009,6 +49394,91 @@ func (sh *strictHandler) RemoveRunnerLeftovers(w http.ResponseWriter, r *http.Re
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(RemoveRunnerLeftoversResponseObject); ok {
 		if err := validResponse.VisitRemoveRunnerLeftoversResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetMachineRunnerProposal operation middleware
+func (sh *strictHandler) GetMachineRunnerProposal(w http.ResponseWriter, r *http.Request, machineId MachineId) {
+	var request GetMachineRunnerProposalRequestObject
+
+	request.MachineId = machineId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetMachineRunnerProposal(ctx, request.(GetMachineRunnerProposalRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetMachineRunnerProposal")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetMachineRunnerProposalResponseObject); ok {
+		if err := validResponse.VisitGetMachineRunnerProposalResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// KeepMachineRunnerProposal operation middleware
+func (sh *strictHandler) KeepMachineRunnerProposal(w http.ResponseWriter, r *http.Request, machineId MachineId) {
+	var request KeepMachineRunnerProposalRequestObject
+
+	request.MachineId = machineId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.KeepMachineRunnerProposal(ctx, request.(KeepMachineRunnerProposalRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "KeepMachineRunnerProposal")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(KeepMachineRunnerProposalResponseObject); ok {
+		if err := validResponse.VisitKeepMachineRunnerProposalResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// MakeMachineRunnerProposal operation middleware
+func (sh *strictHandler) MakeMachineRunnerProposal(w http.ResponseWriter, r *http.Request, machineId MachineId) {
+	var request MakeMachineRunnerProposalRequestObject
+
+	request.MachineId = machineId
+
+	var body MakeMachineRunnerProposalJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.MakeMachineRunnerProposal(ctx, request.(MakeMachineRunnerProposalRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "MakeMachineRunnerProposal")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(MakeMachineRunnerProposalResponseObject); ok {
+		if err := validResponse.VisitMakeMachineRunnerProposalResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

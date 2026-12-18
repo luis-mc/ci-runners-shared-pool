@@ -9253,6 +9253,75 @@ paths:
                 $ref: '#/components/schemas/MachineLinuxContainers'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/machines/{machineId}/runner-proposal:
+    get:
+      operationId: getMachineRunnerProposal
+      x-cli: none
+      x-cli-reason: 'Console port (LOOK468): the runner proposal is a console step.'
+      tags: [machines]
+      summary: The runners crsp suggests for this machine
+      description: LOOK468 (D821, D822). crsp suggests, per machine, the runners it could make; nothing is made before the person approves.
+      x-auth: user
+      x-rate-limit: 600/minute/user
+      parameters:
+        - $ref: '#/components/parameters/MachineId'
+      responses:
+        '200':
+          description: The proposal now.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunnerProposal'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/machines/{machineId}/runner-proposal/make:
+    post:
+      operationId: makeMachineRunnerProposal
+      x-cli: none
+      x-cli-reason: 'Console port (LOOK468): the runner proposal is a console step.'
+      tags: [machines]
+      summary: Make the runners the person approved
+      description: LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+      x-auth: admin
+      x-rate-limit: 60/minute/user
+      parameters:
+        - $ref: '#/components/parameters/MachineId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RunnerProposalMake'
+      responses:
+        '200':
+          description: The proposal now.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunnerProposal'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/machines/{machineId}/runner-proposal/keep:
+    post:
+      operationId: keepMachineRunnerProposal
+      x-cli: none
+      x-cli-reason: 'Console port (LOOK468): the runner proposal is a console step.'
+      tags: [machines]
+      summary: Keep the machine as it is for the share it has now
+      description: LOOK468 (D821). Remembers the share the person answered at, so the difference is not shown again until the share moves.
+      x-auth: admin
+      x-rate-limit: 60/minute/user
+      parameters:
+        - $ref: '#/components/parameters/MachineId'
+      responses:
+        '200':
+          description: The proposal now.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunnerProposal'
+        default:
+          $ref: '#/components/responses/Error'
 components:
   parameters:
     # LOOK438 (port T0): path ids of the console port routes.
@@ -21358,3 +21427,107 @@ components:
           type: string
         'on':
           type: boolean
+    RunnerProposalSize:
+      type: string
+      description: LOOK468. One job's size - small 2 CPUs and 4 GB, medium 4 and 8, large 8 and 16.
+      enum: [small, medium, large]
+    RunnerProposalCount:
+      type: object
+      required: [count, size]
+      properties:
+        count:
+          type: integer
+        size:
+          $ref: '#/components/schemas/RunnerProposalSize'
+    RunnerProposalFix:
+      type: object
+      required: [label, to]
+      properties:
+        label:
+          type: string
+        to:
+          type: string
+          description: An address of the console.
+    RunnerProposalLine:
+      type: object
+      description: LOOK468 (D821). One line of the proposal. The id is `<system>-<how>`.
+      required: [id, system, kind, how, available, why, max, up_to, suggested, made]
+      properties:
+        id:
+          type: string
+          enum: [linux-container, linux-host, windows-host, windows-vm, macos-tart, macos-host]
+        system:
+          $ref: '#/components/schemas/OS'
+        kind:
+          type: string
+          enum: [persistent, ephemeral]
+        how:
+          type: string
+          description: How the runner runs - on the machine, a container per job, a VM per job.
+        available:
+          type: boolean
+          description: False - the machine cannot run it; why is then the reason.
+        why:
+          type: string
+        fix:
+          $ref: '#/components/schemas/RunnerProposalFix'
+        max:
+          type: integer
+        up_to:
+          type: boolean
+          description: The count is how many may run at once, not how many exist.
+        suggested:
+          $ref: '#/components/schemas/RunnerProposalCount'
+        made:
+          $ref: '#/components/schemas/RunnerProposalCount'
+    RunnerProposalDifference:
+      type: object
+      description: The share moved since the person approved and crsp now suggests another count. Asked again, never changed by itself.
+      required: [text, ids]
+      properties:
+        text:
+          type: array
+          items:
+            type: string
+        ids:
+          type: array
+          items:
+            type: string
+    RunnerProposal:
+      type: object
+      description: LOOK468 (D821, D822). The runners crsp suggests for one machine, and what is made now.
+      required: [machine_id, machine_name, state, share_pct, budget, lines]
+      properties:
+        machine_id:
+          type: string
+        machine_name:
+          type: string
+        state:
+          type: string
+          enum: [pending, approved]
+        share_pct:
+          type: integer
+          description: The share of the machine's CPUs, in percent.
+        budget:
+          type: object
+          required: [cpus, memory_gb]
+          properties:
+            cpus:
+              type: integer
+            memory_gb:
+              type: integer
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/RunnerProposalLine'
+        difference:
+          $ref: '#/components/schemas/RunnerProposalDifference'
+    RunnerProposalMake:
+      type: object
+      required: [lines]
+      properties:
+        lines:
+          type: object
+          description: The count and size wanted, by line id.
+          additionalProperties:
+            $ref: '#/components/schemas/RunnerProposalCount'
