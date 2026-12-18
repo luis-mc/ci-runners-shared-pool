@@ -21455,7 +21455,15 @@ components:
       properties:
         id:
           type: string
-          enum: [linux-container, linux-host, windows-host, windows-vm, macos-tart, macos-host]
+          enum:
+            [
+              linux-container,
+              linux-host,
+              windows-host,
+              windows-vm,
+              macos-tart,
+              macos-host,
+            ]
         system:
           $ref: '#/components/schemas/OS'
         kind:
