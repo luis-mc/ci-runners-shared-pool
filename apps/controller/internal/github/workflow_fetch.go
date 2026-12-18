@@ -12,16 +12,24 @@ import (
 // (GET /repos/{owner}/{repo}/actions/runs/{id}), for a job that arrived by
 // webhook, which does not carry it. One call, charged to the installation.
 func (c *REST) GetRunWorkflowPath(ctx context.Context, installationID int64, owner, repo string, runID int64) (string, error) {
+	p, _, err := c.GetRunWorkflow(ctx, installationID, owner, repo, runID)
+	return p, err
+}
+
+// GetRunWorkflow reads the workflow file path and the head commit of one run
+// (GET /repos/{owner}/{repo}/actions/runs/{id}), for the job need read at start
+// (LOOK444). One call, charged to the installation.
+func (c *REST) GetRunWorkflow(ctx context.Context, installationID int64, owner, repo string, runID int64) (path, headSHA string, err error) {
 	r, err := c.installationReq(ctx, installationID, req{method: "GET",
 		path: fmt.Sprintf("/repos/%s/%s/actions/runs/%d", url.PathEscape(owner), url.PathEscape(repo), runID)})
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
 	var run apiRun
 	if _, err := c.do(ctx, r, &run); err != nil {
-		return "", err
+		return "", "", err
 	}
-	return workflowFilePath(run.Path), nil
+	return workflowFilePath(run.Path), run.HeadSHA, nil
 }
 
 // GetFileAt reads one file at a commit with the contents API

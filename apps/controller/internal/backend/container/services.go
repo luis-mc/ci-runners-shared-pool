@@ -40,6 +40,22 @@ func (b *Backend) serviceRuntime(pool string) *jobsvc.Runtime {
 	return &jobsvc.Runtime{Engine: svcEngine{b}, Pool: pool, Learn: func(s string) { b.learn(s) }}
 }
 
+// applyNeed gives the runner the services and the database its workflow asks
+// for (LOOK444, D778): the plan of the job's service images joins the services
+// of the image profile, and a plan with Postgres turns the runner's database
+// on. A spec with no need (the workflow could not be read) is unchanged.
+func applyNeed(r backend.RunnerSpec) backend.RunnerSpec {
+	if r.Need == nil {
+		return r
+	}
+	p := jobsvc.PlanFor(jobsvc.Need{Images: r.Need.Images}, r.Pool.Services)
+	r.Pool.Services = p.Services
+	if p.Database && r.Pool.Database == nil {
+		r.Pool.Database = &backend.PoolDatabase{}
+	}
+	return r
+}
+
 // wantsServices says whether the runner's profile lists a service the job
 // gets from its own container (everything but the pool's postgres).
 func wantsServices(r backend.RunnerSpec) bool {
@@ -58,9 +74,16 @@ func (b *Backend) startServices(ctx context.Context, pool string, r backend.Runn
 	if err := rt.Sweep(ctx, b.liveJobKeys(ctx, pool)); err != nil {
 		b.log("start", "service sweep: "+b.redact(err.Error()))
 	}
-	acc, err := rt.Start(ctx, r.Name, r.Pool.Services)
+	var need jobsvc.Need
+	if r.Need != nil {
+		need.Images = r.Need.Images
+	}
+	plan, acc, err := rt.Provision(ctx, r.Name, need, r.Pool.Services)
 	if err != nil {
 		return fmt.Errorf("services: %s", b.redact(err.Error()))
+	}
+	if len(plan.Unmet) > 0 {
+		b.log("start", "no service started for the image "+strings.Join(plan.Unmet, ", ")+"; the job runs without it")
 	}
 	text, err := jobsvc.EnvFile(acc)
 	if err != nil {

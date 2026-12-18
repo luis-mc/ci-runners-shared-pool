@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobneed"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/scheduler/admit"
 )
@@ -257,5 +258,27 @@ func TestPersistentLabelsWriteOnChangeAFewAtATimeUnderTheCap(t *testing.T) {
 	must(t, SyncLabels(ctx, api, 1, github.RunnerScope{}, 9, PlanLabels([]string{"crsp-old-0001"}, []string{"crsp-new-0002"}, 3)))
 	if len(api.added) != 1 || len(api.removed) != 1 {
 		t.Fatalf("api: %+v", api)
+	}
+}
+
+// LOOK444 (D778): the controller reads the need of a job from its workflow
+// before its runner starts; an unreadable workflow starts it with no need.
+func TestRunnerRequestCarriesTheNeedOfTheJob(t *testing.T) {
+	r := newRig(t, m1(8, 16))
+	r.c.Need = func(_ context.Context, j jobneed.Job) (jobneed.Need, error) {
+		if j.Repository != repoName || j.RunID != 10 || j.Name != "e2e" {
+			t.Errorf("asked for %+v", j)
+		}
+		return jobneed.Need{Images: []string{"postgres:16"}}, nil
+	}
+	must(t, r.c.Queued(ctx, job(1, "e2e")))
+	if n := r.rn.started[0].Need; n == nil || len(n.Images) != 1 {
+		t.Fatalf("need = %+v", n)
+	}
+	r2 := newRig(t, m1(8, 16))
+	r2.c.Need = func(context.Context, jobneed.Job) (jobneed.Need, error) { return jobneed.Need{}, fmt.Errorf("404") }
+	must(t, r2.c.Queued(ctx, job(1, "e2e")))
+	if r2.rn.started[0].Need != nil {
+		t.Fatalf("need = %+v", r2.rn.started[0].Need)
 	}
 }
