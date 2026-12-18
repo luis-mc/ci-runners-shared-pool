@@ -3,7 +3,7 @@
 
 | Needs you | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**33**</sub> | <sub>**208**</sub> | <sub>**3**</sub> | <sub>**4**</sub> | <sub>**4**</sub> |
+| <sub>**33**</sub> | <sub>**208**</sub> | <sub>**3**</sub> | <sub>**5**</sub> | <sub>**4**</sub> |
 
 ![Needs you](https://img.shields.io/badge/32%20need%20you-cf222e?style=flat-square) `LOOK411` Repository page: setup steps as lines, no rollout, read-only job sizes; `LOOK413` Machine page: CI share slider, auto WSL cap, autosave, 3 tabs; `LOOK415` Motion setting (On default) + Terminal active tab padding; `LOOK416` Fresh-install start in the prototype (LOOK414 F1) + repair stale walks; `LOOK417` LOOK414 round 2 A: Add a machine (Proxmox, Mac hint, This PC, review facts); `LOOK418` LOOK414 round 2 C: repositories, Turn on, first job; `LOOK419` D781 leftovers on Runners tab + repair walks 389/390/391/408/410; `LOOK420` LOOK414 round 3 A: first run keeps Add machines open, own world, Done in step 4; `LOOK421` LOOK414 round 3 B: Add a machine fixes + shared Wizard at 393 px; `LOOK422` LOOK414 round 3 C: Turn on plan uses pool machines, lean Review, merge button; `LOOK423` First run R4: background joins, machine table, Turn on after one Ready; `LOOK424` Turn on R4: runners on Ready machines, test jobs as runs, KVM placement; `LOOK425` Polish A: win-vm Copy link, honest step 2, one wizard open, labels (R4.8); `LOOK426` Polish B: interim placement on a Ready machine (D808), machine list words (R4.8); `LOOK446` Prototype: First run as checklist + guide bar over real pages (#414); `LOOK447` Prototype: AWS tab shows off like GitHub-hosted when AWS is Off (#415); `LOOK448` Prototype: First job 'Open in Pool' opens that job, not the repo list (#417); `LOOK449` Prototype: runs made in first run open as 'No such run' (recording 07:41); `LOOK452` Setup steps: a done step is one line, no Show fold (#421, #422); `LOOK453` Runner type words: persistent/ephemeral everywhere, no 'kept'/'fresh' (#423); `LOOK454` Machine page and siblings: remove duplicated titles and lines (#424); `LOOK455` Issues is the last tab of every resource page (#423); `LOOK456` One tab order on every resource page: Overview, its list, Settings, About, ...; `LOOK457` Repository page: no Activity tab (#428); `LOOK458` Folded panes stay closed until opened (#429); `LOOK459` Settings pages never fold (#430); `LOOK460` Setup > Pool tab Job sizes: size classes + cost table (#431, #432); `LOOK461` Runner proposals: crsp suggests, user approves; demo has every OS mix; `LOOK463` Machine runners: auto ephemeral sizes, capacity simulation, review fixes; `LOOK468` Port: Runner proposal: crsp suggests, person approves (LOOK461); `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
 
@@ -18,11 +18,11 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-177
-  R177 agents :active, r177p0, 2026-12-18T22:31, 2026-12-19T00:40
-  R177 join :r177p1, 2026-12-19T00:40, 2026-12-19T01:10
-  R177 ci :r177p2, 2026-12-19T01:10, 2026-12-19T02:10
-  R177 merge :r177p3, 2026-12-19T02:10, 2026-12-19T02:25
-  R177 Live :milestone, r177m, 2026-12-19T02:25, 0m
+  R177 agents :active, r177p0, 2026-12-18T22:31, 2026-12-19T00:00
+  R177 join :r177p1, 2026-12-19T00:05, 2026-12-19T00:50
+  R177 ci :r177p2, 2026-12-19T00:50, 2026-12-19T01:50
+  R177 merge :r177p3, 2026-12-19T01:50, 2026-12-19T02:05
+  R177 Live :milestone, r177m, 2026-12-19T02:05, 0m
 ```
 
 ### RELEASE-177 — Port: First run checklist and guide bar (LOOK446-447, 451-452)
@@ -32,7 +32,7 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**19 Dec ~02:25**</sub> | <sub>own run (not opened yet)</sub> | <sub>LOOK430 round 2 about 2 h, join, 1 h CI</sub> |
+| <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**19 Dec ~02:05**</sub> | <sub>own run (not opened yet)</sub> | <sub>join agent about 45 min, CI 1 h</sub> |
 
 **RELEASE-177 CI as of 23:51 UTC** · CI 6 workflows: 6 passed
 
@@ -47,10 +47,10 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>22:31</sub> | <sub>00:40</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>00:40</sub> | <sub>01:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>01:10</sub> | <sub>02:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>02:10</sub> | <sub>02:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>22:31</sub> | <sub>00:00</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>00:05</sub> | <sub>00:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>00:50</sub> | <sub>01:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>01:50</sub> | <sub>02:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -125,7 +125,7 @@ gantt
 
 </details>
 
-## To do (4)
+## To do (5)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -134,6 +134,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`LOOK475`</sub> | <sub>Machine jobs-model endpoint: jobs and budget-in-use panes, job_limits saved</sub> | <sub>19 Dec ~12:00</sub> | <sub>after RELEASE-177; one cloud agent about 2 h</sub> |
 | <sub>`LOOK476`</sub> | <sub>Agent writes .wslconfig and restarts WSL when idle (D769)</sub> | <sub>19 Dec ~12:00</sub> | <sub>after RELEASE-177; local agent about 2 h</sub> |
+| <sub>`LOOK477`</sub> | <sub>AWS machines Help topic (LOOK380) once persistent AWS machine is ported</sub> | <sub>19 Dec ~12:00</sub> | <sub>needs the AWS page and persistent AWS machine port first</sub> |
 | <sub>`OPS132`</sub> | <sub>Public repos on the pool: approved writers, own branches (design B)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS135`</sub> | <sub>Windows job VMs: fresh Hyper-V VM per job, per-repo cache disk</sub> | <sub>—</sub> | <sub>—</sub> |
 
@@ -377,7 +378,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1555)
+## All tasks by feature (1556)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -385,7 +386,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>659</sub> | <sub>848</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>35</sub> | <sub>76</sub> | <sub>354</sub> | <sub>475</sub> | <sub>76%</sub> |
+| <sub>look</sub> | <sub>36</sub> | <sub>76</sub> | <sub>354</sub> | <sub>476</sub> | <sub>76%</sub> |
 | <sub>operations</sub> | <sub>4</sub> | <sub>1</sub> | <sub>131</sub> | <sub>142</sub> | <sub>96%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
