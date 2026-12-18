@@ -4,6 +4,7 @@
 // a job, a machine or a runner page belongs to the area's page it opens from (a run is under Runs), so the row stays.
 import { Tabs, useMenuPlacement, type NavItem } from '@crsp/ui';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { cameFromPage, rememberCameFrom } from './cameFrom';
 import { useNarrow } from './useNarrow';
 
 const isAt = (pathname: string, to: string, end?: boolean): boolean =>
@@ -40,6 +41,23 @@ export function pageHere(
     .sort((a, b) => b.to.length - a.to.length)[0];
 }
 
+/**
+ * LOOK449: the tab to light. A run or job page is open only through `also` (it is under Timeline); it keeps lit the page the
+ * person came from (Board, History, Repositories), and Timeline when there is none. `pageHere` stays as it was: the frame's
+ * trail (Shell) reads the steps below the address of the page it answers.
+ */
+export function litPage(pathname: string, area: NavItem): string | undefined {
+  const pages = area.pages ?? [];
+  const direct = [...pages]
+    .filter((p) => isAt(pathname, p.to, p.end))
+    .sort((a, b) => b.to.length - a.to.length)[0];
+  if (direct) {
+    rememberCameFrom(direct.to);
+    return direct.to;
+  }
+  return (cameFromPage(pages) ?? pageHere(pathname, area))?.to;
+}
+
 export function AreaTabs({ areas }: { areas: readonly NavItem[] }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -49,7 +67,7 @@ export function AreaTabs({ areas }: { areas: readonly NavItem[] }) {
   if (rail || narrow) return null;
   const area = areaHere(pathname, areas);
   if (!area?.pages) return null;
-  const current = pageHere(pathname, area)?.to ?? area.pages[0]?.to ?? '';
+  const current = litPage(pathname, area) ?? area.pages[0]?.to ?? '';
   return (
     <Tabs
       label={`${area.label} sections`}
