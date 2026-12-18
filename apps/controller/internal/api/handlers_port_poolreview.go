@@ -6,8 +6,11 @@ package api
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
+	"sort"
 	"strings"
 	"time"
 
@@ -15,6 +18,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/repos"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/routing"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/scheduler"
 )
 
 // turnOnMachines reads the pool's machines as the machines API answers them, with join_state and kvm.
@@ -294,9 +298,22 @@ func (t turnOnPlacer) NewRunners(ctx context.Context, r repos.Repository) ([]rep
 }
 
 // PlanRunners records the machine and makes its runners now when it is Ready already.
-func (t turnOnPlacer) PlanRunners(ctx context.Context, machineID, by string) error {
+// It also keeps the interim machine of the repository's line (D808), so the jobs that run there move to this machine
+// when it is Ready (movePlannedJobs).
+func (t turnOnPlacer) PlanRunners(ctx context.Context, r repos.Repository, machineID, by string) error {
 	if err := t.s.opts.TurnOn.Plan(ctx, machineID, by); err != nil {
 		return err
+	}
+	if p, err := t.s.placeRepository(ctx, r); err != nil {
+		t.s.opts.Logger.Warn("turn on: interim machine not kept", "machine", machineID, "err", err)
+	} else {
+		for _, it := range p.Items {
+			if it.Kind == routing.KindKeptReady && it.Machine != nil && it.Machine.ID == machineID && it.Interim != nil {
+				if err := t.s.opts.TurnOn.SetInterim(ctx, machineID, it.Interim.ID, r.FullName, by); err != nil {
+					return err
+				}
+			}
+		}
 	}
 	if _, err := t.s.syncPlannedRunners(ctx); err != nil {
 		// The machine stays planned: the loop makes its runners on its next pass.
@@ -340,6 +357,77 @@ func (s *server) syncPlannedRunners(ctx context.Context) ([]string, error) {
 	})
 }
 
+// JobMover is the part of the scheduler that moves jobs from an interim machine to their planned one (D808). The
+// slot queue of the controller is one.
+type JobMover interface {
+	Status(ctx context.Context, machineID string) (scheduler.Status, error)
+	MoveToPlanned(ctx context.Context, from, to string, jobs []scheduler.JobRef) ([]scheduler.Move, error)
+}
+
+// movePlannedJobs moves the jobs of the repositories of Turn on from their interim machine to the planned machine
+// once it is Ready (D808): the jobs the interim machine holds slots for are placed on the planned machine; one it
+// has no free slot for is put back on the interim machine, and the next pass tries again. The interim machine is
+// forgotten when nothing is left to move. It returns the number of jobs moved.
+func (s *server) movePlannedJobs(ctx context.Context) (int, error) {
+	mv, ok := s.opts.Slots.(JobMover)
+	if !ok || s.opts.TurnOn == nil {
+		return 0, nil
+	}
+	interims, err := s.opts.TurnOn.Interims(ctx)
+	if err != nil || len(interims) == 0 {
+		return 0, err
+	}
+	ms, err := s.turnOnMachines(ctx)
+	if err != nil {
+		return 0, err
+	}
+	ready := map[string]bool{}
+	for _, m := range ms {
+		ready[m.Id] = machineReady(m)
+	}
+	planned := make([]string, 0, len(interims))
+	for id := range interims {
+		planned = append(planned, id)
+	}
+	sort.Strings(planned)
+	moved := 0
+	var first error
+	for _, to := range planned {
+		if !ready[to] {
+			continue
+		}
+		in := interims[to]
+		st, err := mv.Status(ctx, in.Machine)
+		if err != nil {
+			first = errors.Join(first, err)
+			continue
+		}
+		mine := map[string]bool{}
+		for _, r := range in.Repositories {
+			mine[r] = true
+		}
+		seen := map[scheduler.JobRef]bool{}
+		var jobs []scheduler.JobRef
+		for _, h := range st.Slots {
+			if h.Kind == scheduler.SlotCI && mine[h.Job.Repository] && !seen[h.Job] {
+				seen[h.Job] = true
+				jobs = append(jobs, h.Job)
+			}
+		}
+		done, err := mv.MoveToPlanned(ctx, in.Machine, to, jobs)
+		moved += len(done)
+		if err != nil {
+			// The planned machine is full or still joining: the jobs stay on the interim machine; try again next pass.
+			first = errors.Join(first, fmt.Errorf("turn on: jobs of machine %s to %s: %w", in.Machine, to, err))
+			continue
+		}
+		if err := s.opts.TurnOn.ClearInterim(ctx, to, "crsp"); err != nil {
+			first = errors.Join(first, err)
+		}
+	}
+	return moved, first
+}
+
 // RunPlannedRunners makes the planned runners of Turn on the moment their machine is Ready, until ctx ends. The
 // controller runs it beside the API; it reads the machines as the API answers them.
 func RunPlannedRunners(ctx context.Context, opts Options) {
@@ -354,6 +442,11 @@ func RunPlannedRunners(ctx context.Context, opts Options) {
 			opts.Logger.Warn("turn on: planned runners", "err", err)
 		} else if len(made) > 0 {
 			opts.Logger.Info("turn on: runners made on Ready machines", "machines", made)
+		}
+		if n, err := s.movePlannedJobs(ctx); err != nil {
+			opts.Logger.Warn("turn on: jobs to the planned machine", "err", err)
+		} else if n > 0 {
+			opts.Logger.Info("turn on: jobs moved to Ready planned machines", "jobs", n)
 		}
 		select {
 		case <-ctx.Done():
