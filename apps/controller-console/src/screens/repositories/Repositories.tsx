@@ -199,7 +199,7 @@ export interface RepositoryHeadParts {
   /** Stop using pool, or Use pool. */
   poolButton: ReactNode;
   /** The Use pool button with the words the caller picks (LOOK429: the head and the Overview use the same button). */
-  turnOn: (label: string) => ReactNode;
+  turnOn: (label: string, kind?: 'primary') => ReactNode;
   /** The repository is read again (a scan or a fix changed it). */
   reload: () => void;
   /** LOOK429 (D777): the two policy values the Policy tab shows, with what differs from what is saved. */
@@ -513,8 +513,9 @@ function RepositoryBody({
       onNeeds={setNeeds}
     />
   );
-  const turnOn = (label: string) => (
+  const turnOn = (label: string, kind?: 'primary') => (
     <Button
+      kind={kind}
       disabled={!admin || !mayTry(r) || publicOff}
       reason={
         !admin
