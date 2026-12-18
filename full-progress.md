@@ -49,7 +49,7 @@ gantt
 | <sub>`LOOK466`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Port: Resource page tabs and facts once (LOOK453-459)</sub> | <sub>18 Dec</sub> | <sub>CI 4 workflows: 3 passed, 1 cancelled</sub> |
 | <sub>`LOOK467`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Port: Setup Pool: Job sizes tab and off-place Note (LOOK447, LOOK460)</sub> | <sub>18 Dec ~04:00</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`LOOK468`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Port: Runner proposal: crsp suggests, person approves (LOOK461)</sub> | <sub>18 Dec ~04:00</sub> | <sub>CI 5 workflows: 4 passed, 1 cancelled</sub> |
-| <sub>`LOOK469`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Port: First job run pages and Open in Pool (LOOK448-449)</sub> | <sub>18 Dec ~04:00</sub> | <sub>CI 3 workflows: 1 queued, 2 passed</sub> |
+| <sub>`LOOK469`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Port: First job run pages and Open in Pool (LOOK448-449)</sub> | <sub>18 Dec ~04:00</sub> | <sub>CI 3 workflows: 1 running, 2 passed</sub> |
 
 </details>
 
