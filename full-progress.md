@@ -55,7 +55,7 @@ gantt
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`LOOK466`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port: Resource page tabs and facts once (LOOK453-459)</sub> | <sub>18 Dec ~21:00</sub> | <sub>CI 1 workflows: 1 cancelled · CI stale: as of 14:26 UTC, 4 h old</sub> |
-| <sub>`LOOK470`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port: machine runners auto sizes and review fixes (LOOK463)</sub> | <sub>18 Dec ~21:00</sub> | <sub>—</sub> |
+| <sub>`LOOK470`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port: machine runners auto sizes and review fixes (LOOK463)</sub> | <sub>18 Dec ~21:00</sub> | <sub>CI 3 workflows: 2 queued, 1 passed</sub> |
 | <sub>`LOOK471`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Parity pass: render LOOK465/467/468 against the prototype at 1300 and 393 px</sub> | <sub>18 Dec ~20:30</sub> | <sub>—</sub> |
 | <sub>`LOOK430`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Port T4: machine page and list, .wslconfig by the agent</sub> | <sub>18 Dec ~20:00</sub> | <sub>—</sub> |
 | <sub>`LOOK440`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Port T12: First run UI</sub> | <sub>18 Dec ~20:00</sub> | <sub>—</sub> |
