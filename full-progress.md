@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 17 Dec 2026, 19:29 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
+**CI Runners Shared Pool** · last update 18 Dec 2026, 00:57 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**29**</sub> | <sub>**3**</sub> | <sub>**196**</sub> | <sub>**5**</sub> | <sub>**6**</sub> | <sub>**19**</sub> |
+| <sub>**29**</sub> | <sub>**3**</sub> | <sub>**196**</sub> | <sub>**5**</sub> | <sub>**6**</sub> | <sub>**16**</sub> |
 
 ![Needs you](https://img.shields.io/badge/29%20need%20you-cf222e?style=flat-square) `LOOK411` Repository page: setup steps as lines, no rollout, read-only job sizes; `LOOK413` Machine page: CI share slider, auto WSL cap, autosave, 3 tabs; `LOOK415` Motion setting (On default) + Terminal active tab padding; `LOOK416` Fresh-install start in the prototype (LOOK414 F1) + repair stale walks; `LOOK417` LOOK414 round 2 A: Add a machine (Proxmox, Mac hint, This PC, review facts); `LOOK418` LOOK414 round 2 C: repositories, Turn on, first job; `LOOK419` D781 leftovers on Runners tab + repair walks 389/390/391/408/410; `LOOK420` LOOK414 round 3 A: first run keeps Add machines open, own world, Done in step 4; `LOOK421` LOOK414 round 3 B: Add a machine fixes + shared Wizard at 393 px; `LOOK422` LOOK414 round 3 C: Turn on plan uses pool machines, lean Review, merge button; `LOOK423` First run R4: background joins, machine table, Turn on after one Ready; `LOOK424` Turn on R4: runners on Ready machines, test jobs as runs, KVM placement; `LOOK425` Polish A: win-vm Copy link, honest step 2, one wizard open, labels (R4.8); `LOOK426` Polish B: interim placement on a Ready machine (D808), machine list words (R4.8); `LOOK446` Prototype: First run as checklist + guide bar over real pages (#414); `LOOK447` Prototype: AWS tab shows off like GitHub-hosted when AWS is Off (#415); `LOOK448` Prototype: First job 'Open in Pool' opens that job, not the repo list (#417); `LOOK449` Prototype: runs made in first run open as 'No such run' (recording 07:41); `LOOK452` Setup steps: a done step is one line, no Show fold (#421, #422); `LOOK453` Runner type words: persistent/ephemeral everywhere, no 'kept'/'fresh' (#423); `LOOK454` Machine page and siblings: remove duplicated titles and lines (#424); `LOOK455` Issues is the last tab of every resource page (#423); `LOOK456` One tab order on every resource page: Overview, its list, Settings, About, ...; `LOOK457` Repository page: no Activity tab (#428); `LOOK458` Folded panes stay closed until opened (#429); `LOOK459` Settings pages never fold (#430); `LOOK460` Setup > Pool tab Job sizes: size classes + cost table (#431, #432); `LOOK461` Runner proposals: crsp suggests, user approves; demo has every OS mix; `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
 
@@ -21,12 +21,15 @@ gantt
   R175 join :done, r175p0, 2026-12-17T14:05, 2026-12-17T14:35
   R175 ci :done, r175p1, 2026-12-17T14:35, 2026-12-17T14:55
   R175 merge :done, r175p2, 2026-12-17T14:57, 2026-12-17T14:58
-  R175 fix :active, r175p3, 2026-12-17T14:58, 2026-12-17T19:35
-  R175 join2 :r175p4, 2026-12-17T19:35, 2026-12-17T19:50
-  R175 ci2 :r175p5, 2026-12-17T19:50, 2026-12-17T20:40
-  R175 merge2 :r175p6, 2026-12-17T20:40, 2026-12-17T20:45
-  R175 install :r175p7, 2026-12-17T20:45, 2026-12-17T21:00
-  R175 Live :milestone, r175m, 2026-12-17T21:00, 0m
+  R175 fix :done, r175p3, 2026-12-17T14:58, 2026-12-17T19:24
+  R175 join2 :done, r175p4, 2026-12-17T19:25, 2026-12-17T19:35
+  R175 ci2 :done, r175p5, 2026-12-17T19:36, 2026-12-17T19:45
+  R175 fix2 :active, r175p6, 2026-12-18T00:50, 2026-12-18T02:30
+  R175 join3 :r175p7, 2026-12-18T02:30, 2026-12-18T02:45
+  R175 ci3 :r175p8, 2026-12-18T02:45, 2026-12-18T03:40
+  R175 merge3 :r175p9, 2026-12-18T03:40, 2026-12-18T03:50
+  R175 install :r175p10, 2026-12-18T03:50, 2026-12-18T04:15
+  R175 Live :milestone, r175m, 2026-12-18T04:15, 0m
 ```
 
 ### RELEASE-175 — console port wave 1 (contract, UI parts, pages, backend)
@@ -36,36 +39,33 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**17 Dec ~21:00**</sub> | <sub>[PR #1080](https://github.com/luis-mc/ci-runners-shared-pool/pull/1080)</sub> | <sub>LOOK462 push ~19:35, join 15 min, full CI ~50 min, merge+tag+install 20 min</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**18 Dec ~04:15**</sub> | <sub>[PR #1082](https://github.com/luis-mc/ci-runners-shared-pool/pull/1082)</sub> | <sub>LOOK462 round 2 ~02:30, join, full CI ~50 min, merge+tag+install</sub> |
 
-**RELEASE-175 CI as of 19:29 UTC** · CI 9 workflows: 1 failed, 7 passed, 1 cancelled
+**RELEASE-175 CI as of 00:57 UTC** · CI 3 workflows: 1 failed, 2 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:57 UTC</sub> | <sub>in 57s</sub> | <sub>[CI run 50082018085 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50082018085 "CI run 50082018085 · push on main")</sub> |
-| <sub>dev-standards</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>14:57 UTC</sub> | <sub>in 36s</sub> | <sub>[dev-standards run 50082017964 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50082017964 "dev-standards run 50082017964 · push on main")</sub> |
-| <sub>Installer</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:57 UTC</sub> | <sub>in 10m 20s</sub> | <sub>[Installer run 50082017924 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50082017924 "Installer run 50082017924 · push on main")</sub> |
-| <sub>Installer packages</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:55 UTC</sub> | <sub>in 2s</sub> | <sub>[Installer packages run 50081528658 · pull request on LOOK462-r175-ci-fix](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50081528658 "Installer packages run 50081528658 · pull request on LOOK462-r175-ci-fix")</sub> |
-| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:57 UTC</sub> | <sub>in 1m 28s</sub> | <sub>[Package run 50082017965 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50082017965 "Package run 50082017965 · push on main")</sub> |
-| <sub>Release</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:57 UTC</sub> | <sub>in 8m 50s</sub> | <sub>[Release run 50082018155 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50082018155 "Release run 50082018155 · push on main")</sub> |
-| <sub>Train cleanup</sub> | <sub>![Dropped](https://img.shields.io/badge/cancelled-6e7781?style=flat-square)</sub> | <sub>14:57 UTC</sub> | <sub>in 1s</sub> | <sub>[Train cleanup run 50082025590 · pull request on LOOK462-r175-ci-fix](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50082025590 "Train cleanup run 50082025590 · pull request on LOOK462-r175-ci-fix")</sub> |
-| <sub>Tray smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:57 UTC</sub> | <sub>in 4m 20s</sub> | <sub>[Tray smoke run 50082017778 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50082017778 "Tray smoke run 50082017778 · push on main")</sub> |
-| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:55 UTC</sub> | <sub>in 1m 56s</sub> | <sub>[website run 50081528700 · pull request on LOOK462-r175-ci-fix](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50081528700 "website run 50081528700 · pull request on LOOK462-r175-ci-fix")</sub> |
+| <sub>CI</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>19:34 UTC</sub> | <sub>in 16m 25s</sub> | <sub>[CI run 50139664158 · pull request on LOOK462-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50139664158 "CI run 50139664158 · pull request on LOOK462-integration")</sub> |
+| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>19:34 UTC</sub> | <sub>in 1m 13s</sub> | <sub>[dev-standards run 50139663053 · pull request on LOOK462-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50139663053 "dev-standards run 50139663053 · pull request on LOOK462-integration")</sub> |
+| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>19:34 UTC</sub> | <sub>in 1m 36s</sub> | <sub>[website run 50139663297 · pull request on LOOK462-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50139663297 "website run 50139663297 · pull request on LOOK462-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Join</sub> | <sub>14:05</sub> | <sub>14:35</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>14:35</sub> | <sub>14:55</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>14:57</sub> | <sub>14:58</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Fix</sub> | <sub>14:58</sub> | <sub>19:35</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Join2</sub> | <sub>19:35</sub> | <sub>19:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Ci2</sub> | <sub>19:50</sub> | <sub>20:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge2</sub> | <sub>20:40</sub> | <sub>20:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>20:45</sub> | <sub>21:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>14:58</sub> | <sub>19:24</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Join2</sub> | <sub>19:25</sub> | <sub>19:35</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci2</sub> | <sub>19:36</sub> | <sub>19:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Fix2</sub> | <sub>00:50</sub> | <sub>02:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Join3</sub> | <sub>02:30</sub> | <sub>02:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci3</sub> | <sub>02:45</sub> | <sub>03:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge3</sub> | <sub>03:40</sub> | <sub>03:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>03:50</sub> | <sub>04:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`LOOK462`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>RELEASE-175 fix: release CI red (lint + 14 e2e)</sub> | <sub>17 Dec ~19:35</sub> | <sub>CI 8 workflows: 7 passed, 1 cancelled</sub> |
+| <sub>`LOOK462`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>RELEASE-175 fix: release CI red (lint + 14 e2e)</sub> | <sub>18 Dec ~02:30</sub> | <sub>CI 8 workflows: 1 failed, 6 passed, 1 cancelled</sub> |
 | <sub>`LOOK430`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Port T4: machine page and list, .wslconfig by the agent</sub> | <sub>18 Dec ~12:00; machine page ports with D816 tabs in the release you name</sub> | <sub>—</sub> |
 | <sub>`LOOK440`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Port T12: First run UI</sub> | <sub>18 Dec ~12:00</sub> | <sub>—</sub> |
 | <sub>`LOOK450`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Port the Motion setting (D793): caret and loops move unless set Off</sub> | <sub>18 Dec ~12:00; ready, waits for the release you name</sub> | <sub>CI 5 workflows: 5 passed</sub> |
@@ -144,7 +144,7 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`CRSP280`</sub> | <sub>Row L: code signing (deferred)</sub> | <sub>31 Jan</sub> | <sub>deferred by owner to 31 Jan</sub> |
-| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>17 Dec ~21:15</sub> | <sub>starts when RELEASE-175 is Live (~21:00) and CPU under 60%</sub> |
+| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>18 Dec ~04:30</sub> | <sub>starts when RELEASE-175 is Live (~04:15) and CPU under 60%</sub> |
 
 </details>
 
@@ -358,7 +358,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (44)
+## Shipped in the last 48 hours (34)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -399,16 +399,6 @@ gantt
 | <sub>`LOOK402`</sub> | <sub>Prototype: setting rows show a parent default only where a parent exists</sub> | <sub>—</sub> | <sub>16 Dec 15:13</sub> |
 | <sub>`LOOK400`</sub> | <sub>Prototype: Settings home as tabs of related groups</sub> | <sub>—</sub> | <sub>16 Dec 12:35</sub> |
 | <sub>`OPS122`</sub> | <sub>Why crsp takes no comics-organizer jobs (queued since 08:39)</sub> | <sub>—</sub> | <sub>16 Dec 09:40</sub> |
-| <sub>`LOOK397`</sub> | <sub>Prototype: repository page as tabs per topic with guidance and defaults</sub> | <sub>—</sub> | <sub>15 Dec 22:54</sub> |
-| <sub>`LOOK399`</sub> | <sub>Prototype: Settings home in topic groups</sub> | <sub>—</sub> | <sub>15 Dec 22:48</sub> |
-| <sub>`LOOK398`</sub> | <sub>Prototype: Colour scheme tab lists every scheme</sub> | <sub>—</sub> | <sub>15 Dec 22:38</sub> |
-| <sub>`LOOK396`</sub> | <sub>Layout cards show each layout's real look and default colours</sub> | <sub>—</sub> | <sub>15 Dec 22:29</sub> |
-| <sub>`LOOK395`</sub> | <sub>Prototype: machine Overview in clear clusters</sub> | <sub>—</sub> | <sub>15 Dec 22:25</sub> |
-| <sub>`CRSP818`</sub> | <sub>Join command works on a new PC: never show a bare crsp command</sub> | <sub>LOOK371</sub> | <sub>15 Dec 22:20</sub> |
-| <sub>`LOOK357`</sub> | <sub>Port C T1: Pool configuration tabs, addresses, Go paths, docs</sub> | <sub>LOOK371</sub> | <sub>15 Dec 22:20</sub> |
-| <sub>`LOOK359`</sub> | <sub>Console: 80s Terminal, 3 machine schemes, CRT with per-layout defaults</sub> | <sub>LOOK371</sub> | <sub>15 Dec 22:19</sub> |
-| <sub>`LOOK361`</sub> | <sub>Console: compact Look section (Graphs, Text size, Mode, CRT) per LOOK360</sub> | <sub>LOOK371</sub> | <sub>15 Dec 22:19</sub> |
-| <sub>`LOOK371`</sub> | <sub>Release: LOOK359 fix with LOOK361 (80s Terminal, compact Look)</sub> | <sub>RELEASE-166</sub> | <sub>15 Dec 22:19</sub> |
 
 </details>
 
