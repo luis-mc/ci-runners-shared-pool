@@ -18,7 +18,7 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-177
-  R177 agents :r177p0, 2026-12-18T17:45, 2026-12-18T18:45
+  R177 agents :active, r177p0, 2026-12-18T17:45, 2026-12-18T18:45
   R177 join :r177p1, 2026-12-18T18:45, 2026-12-18T19:15
   R177 ci :r177p2, 2026-12-18T19:15, 2026-12-18T20:15
   R177 merge :r177p3, 2026-12-18T20:15, 2026-12-18T20:30
@@ -47,7 +47,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>17:45</sub> | <sub>18:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>17:45</sub> | <sub>18:45</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>18:45</sub> | <sub>19:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>19:15</sub> | <sub>20:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>20:15</sub> | <sub>20:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
