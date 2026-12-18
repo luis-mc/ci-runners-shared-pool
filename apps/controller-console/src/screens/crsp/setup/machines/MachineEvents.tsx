@@ -19,7 +19,10 @@ export function MachineEvents({ machineId, name }: { machineId: string; name: st
   const client = useClient();
   const v = useVersion('audit');
   const { result, reload } = useLoad(
-    () => unwrap(client.GET('/api/v1/audit', { params: { query: { kind: 'all', limit: 100 } } })),
+    () =>
+      unwrap(
+        client.GET('/api/v1/audit', { params: { query: { kind: 'all', limit: 100 } } }),
+      ),
     [client, v, machineId],
   );
   return (
@@ -32,7 +35,13 @@ export function MachineEvents({ machineId, name }: { machineId: string; name: st
           return rows.length === 0 ? (
             <Text>{W.eventsEmpty}</Text>
           ) : (
-            <Table caption={W.eventsCaption(name)} columns={columns} rows={rows} rowKey={(e) => String(e.id)} rowLabel={(e) => e.sentence} />
+            <Table
+              caption={W.eventsCaption(name)}
+              columns={columns}
+              rows={rows}
+              rowKey={(e) => String(e.id)}
+              rowLabel={(e) => e.sentence}
+            />
           );
         }}
       </Load>

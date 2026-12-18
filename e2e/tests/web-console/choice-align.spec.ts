@@ -97,20 +97,37 @@ for (const layout of LAYOUTS)
           expect(bad).toEqual([]);
           expect(loads, 'the page loaded more than once').toBe(1);
         });
+    });
 
-      // LOOK430 (D768, D771): the five Budget and slots boxes are gone; Advanced is a table of rows, each with one Change menu. The
-      // Change buttons of one machine sit in one column: the same left edge and one row each, below one another.
-      test('the Advanced Change buttons of a machine share one left edge', async ({
-        page,
-      }) => {
-        const mock = signedIn().on('GET', '/api/v1/me/preferences', {
-          layout,
-          theme: layout === 'current' ? 'default' : `${layout}-default`,
-          mode: 'dark',
-          textSize: 100,
-          graphs: 'blocks',
-        });
-        await mock.install(page);
+// LOOK430 (D768, D771): the five Budget and slots boxes are gone; Advanced is a table of rows, each with one Change menu. The Change
+// buttons of one machine sit in one column: the same left edge and one row each, below one another. One test for each layout; the
+// widths are looped inside it (one loop level less than the choice rows above).
+for (const layout of LAYOUTS)
+  test.describe(`advanced rows, ${layout}`, () => {
+    test.use({
+      storageState: {
+        cookies: [],
+        origins: [
+          {
+            origin: `http://127.0.0.1:${process.env.E2E_PORT ?? '18080'}`,
+            localStorage: [{ name: 'crsp.look', value: JSON.stringify({ layout }) }],
+          },
+        ],
+      },
+    });
+    test('the Advanced Change buttons of a machine share one left edge', async ({
+      page,
+    }) => {
+      const mock = signedIn().on('GET', '/api/v1/me/preferences', {
+        layout,
+        theme: layout === 'current' ? 'default' : `${layout}-default`,
+        mode: 'dark',
+        textSize: 100,
+        graphs: 'blocks',
+      });
+      await mock.install(page);
+      for (const width of WIDTHS) {
+        await page.setViewportSize({ width, height: 900 });
         await page.goto('/pool/machines/m1?tab=settings');
         await expect(
           page.getByRole('heading', { level: 1, name: 'build-1' }),
@@ -148,5 +165,6 @@ for (const layout of LAYOUTS)
         ).toBeLessThanOrEqual(1);
         for (let i = 1; i < boxes.length; i++)
           expect(boxes[i]!.y).toBeGreaterThan(boxes[i - 1]!.y);
-      });
+      }
     });
+  });

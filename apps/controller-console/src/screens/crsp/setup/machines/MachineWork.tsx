@@ -13,23 +13,36 @@ type Choice = 'take' | 'pause' | 'battery';
 type Until = 'hour' | 'resume';
 
 /** What the machine does now, read from its settings. */
-export function workOf(m: Machine): { choice: Choice; until: Until; untilAt: string | undefined } {
+export function workOf(m: Machine): {
+  choice: Choice;
+  until: Until;
+  untilAt: string | undefined;
+} {
   const s = m.settings;
   const untilAt =
-    s.pause_until && Date.parse(s.pause_until) > Date.now() - 86_400_000 ? s.pause_until : undefined;
+    s.pause_until && Date.parse(s.pause_until) > Date.now() - 86_400_000
+      ? s.pause_until
+      : undefined;
   if (s.mode === 'paused' || s.pause_until_resumed)
     return { choice: 'pause', until: 'resume', untilAt: undefined };
-  if (untilAt && m.taking.taking_jobs === false) return { choice: 'pause', until: 'hour', untilAt };
+  if (untilAt && m.taking.taking_jobs === false)
+    return { choice: 'pause', until: 'hour', untilAt };
   const battery =
-    m.policy?.battery_known === true ? (s.pause_on_battery ?? true) : (s.pause_on_battery ?? false);
+    m.policy?.battery_known === true
+      ? (s.pause_on_battery ?? true)
+      : (s.pause_on_battery ?? false);
   return { choice: battery ? 'battery' : 'take', until: 'hour', untilAt: undefined };
 }
 
 /** The change that makes the machine do `choice`. */
 export function workBody(choice: Choice, until: Until): MachineChange {
-  if (choice === 'take') return { mode: 'automatic', pause_on_battery: false, pause: 'none' };
-  if (choice === 'battery') return { mode: 'automatic', pause_on_battery: true, pause: 'none' };
-  return until === 'resume' ? { mode: 'paused' } : { mode: 'automatic', pause: 'one_hour' };
+  if (choice === 'take')
+    return { mode: 'automatic', pause_on_battery: false, pause: 'none' };
+  if (choice === 'battery')
+    return { mode: 'automatic', pause_on_battery: true, pause: 'none' };
+  return until === 'resume'
+    ? { mode: 'paused' }
+    : { mode: 'automatic', pause: 'one_hour' };
 }
 
 const SAVED: Record<string, string> = {
@@ -74,7 +87,9 @@ export function MachineWork({ m, onChanged }: { m: Machine; onChanged: () => voi
               ]}
               onChange={(v) => change('pause', v as Until)}
             />
-            {now.untilAt ? <Text tone="muted">{T.pausedUntil(formatTime(now.untilAt))}</Text> : null}
+            {now.untilAt ? (
+              <Text tone="muted">{T.pausedUntil(formatTime(now.untilAt))}</Text>
+            ) : null}
           </Stack>
         ) : null}
         {saver.note}

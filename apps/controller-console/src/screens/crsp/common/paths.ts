@@ -69,7 +69,14 @@ export const checksPath = (sha: string, repo?: string): string =>
   withQuery(`${RUNS_ROOT}/checks/${sha}`, { repository: repo });
 export const machinePath = (id: string): string => `${MACHINES_PATH}/${id}`;
 /** LOOK430 (D816): the tabs of one machine page, the order of every resource page, Issues last. The tab is in the address (`?tab=`), Overview when it is missing. */
-export const MACHINE_TABS = ['overview', 'runners', 'settings', 'about', 'activity', 'issues'] as const;
+export const MACHINE_TABS = [
+  'overview',
+  'runners',
+  'settings',
+  'about',
+  'activity',
+  'issues',
+] as const;
 export type MachineTab = (typeof MACHINE_TABS)[number];
 export const machineTabPath = (id: string, tab: MachineTab): string =>
   tab === 'overview' ? machinePath(id) : `${machinePath(id)}?tab=${tab}`;
@@ -85,7 +92,10 @@ export const SPOT_TAB: Record<MachineSpot, MachineTab> = {
 export const machineSpotPath = (id: string, spot: MachineSpot): string =>
   `${machineTabPath(id, SPOT_TAB[spot])}#${spot}`;
 /** The tab names the page had before (budget, settings, disks, actions, events): an old `?tab=` lands on the place that took over. */
-export const OLD_MACHINE_TABS: Record<string, { spot?: MachineSpot; to?: string; tab?: MachineTab }> = {
+export const OLD_MACHINE_TABS: Record<
+  string,
+  { spot?: MachineSpot; to?: string; tab?: MachineTab }
+> = {
   budget: { spot: 'share' },
   disks: { spot: 'disk' },
   actions: {},

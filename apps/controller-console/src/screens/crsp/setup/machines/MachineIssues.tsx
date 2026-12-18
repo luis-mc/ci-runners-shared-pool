@@ -72,7 +72,10 @@ export function useMachineIssues(m: Machine, runnerNames: readonly string[]) {
     [client, dv],
   );
   const issues = issuesOfMachine(
-    machineIssues(findings.result.state === 'ready' ? findings.result.data.items : undefined, [m]),
+    machineIssues(
+      findings.result.state === 'ready' ? findings.result.data.items : undefined,
+      [m],
+    ),
     m,
     runnerNames,
   );

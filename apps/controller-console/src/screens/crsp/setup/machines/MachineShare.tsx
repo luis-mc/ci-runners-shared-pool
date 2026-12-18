@@ -6,7 +6,14 @@ import { useEffect, useState } from 'react';
 import type { Schemas } from '../../../../api/api';
 import { useSession } from '../../../../auth/session';
 import { MACHINE_ONE_WORDS as W } from '../../../runnermodel/words';
-import { jobsPhrase, keptUnits, limitsFor, pcTotals, shareOf, systemsOf } from './machineBudget';
+import {
+  jobsPhrase,
+  keptUnits,
+  limitsFor,
+  pcTotals,
+  shareOf,
+  systemsOf,
+} from './machineBudget';
 import { useMachineSave } from './useMachineSave';
 
 type Machine = Schemas['Machine'];
@@ -29,7 +36,9 @@ export function MachineShare({ m, onChanged }: { m: Machine; onChanged: () => vo
   const live = shareOf(m, value);
   const shown = value === cpuPct && byHand ? kept : live;
   const limits =
-    value === cpuPct && byHand ? limitsFor(kept.cpus, kept.gb, systemsOf(m)) : live.limits;
+    value === cpuPct && byHand
+      ? limitsFor(kept.cpus, kept.gb, systemsOf(m))
+      : live.limits;
   return (
     <Pane title={W.shareTitle} id="share">
       <Stack>
@@ -52,7 +61,9 @@ export function MachineShare({ m, onChanged }: { m: Machine; onChanged: () => vo
           disabledReason={session.can('admin') ? undefined : session.whyNot('admin')}
         />
         {total.cpus > 0 ? (
-          <Text>{W.shareLine(jobsPhrase(limits), shown.cpus, total.cpus, shown.gb, total.gb)}</Text>
+          <Text>
+            {W.shareLine(jobsPhrase(limits), shown.cpus, total.cpus, shown.gb, total.gb)}
+          </Text>
         ) : null}
         {byHand ? <Text tone="muted">{W.shareByHand}</Text> : null}
         {saver.note}

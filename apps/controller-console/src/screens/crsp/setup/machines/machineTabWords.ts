@@ -19,7 +19,8 @@ export const MACHINE_TABS_WORDS = {
   nowShareLink: 'Change it in Settings',
   issuesEmpty: (name: string) => `No issue on ${name} or its runners.`,
   eventsTitle: 'Events on this machine',
-  eventsEmpty: 'Nothing has been recorded for this machine yet. It is new: its first events show here.',
+  eventsEmpty:
+    'Nothing has been recorded for this machine yet. It is new: its first events show here.',
   eventsCaption: (name: string) => `Events on ${name}`,
   eventsWhen: 'When',
   eventsWhat: 'What',

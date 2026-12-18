@@ -18,7 +18,8 @@ const NAME: Record<string, string> = {
 
 function valueOf(b: Backend): string {
   if (b.name === 'hyperv' && !b.usable) return W.hypervOff;
-  if (b.name === 'hyperv') return b.allowed ? W.hypervOn(b.version) : W.installedUnused(b.version);
+  if (b.name === 'hyperv')
+    return b.allowed ? W.hypervOn(b.version) : W.installedUnused(b.version);
   if (!b.usable) return b.present ? (b.reason ?? W.notInstalled) : W.notInstalled;
   if (!b.allowed) return W.installedUnused(b.version);
   return b.version ? W.version(b.version) : W.notInstalled;
