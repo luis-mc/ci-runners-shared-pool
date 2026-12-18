@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 18 Dec 2026, 17:47 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**CI Runners Shared Pool** · last update 18 Dec 2026, 17:53 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
 | Needs you | Built | Waiting | To do |
 |:-:|:-:|:-:|:-:|
@@ -34,7 +34,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**18 Dec ~20:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>parity passes need owner go, then 1 h passes, join, 1 h CI</sub> |
 
-**RELEASE-177 CI as of 17:47 UTC** · CI 6 workflows: 6 passed
+**RELEASE-177 CI as of 17:53 UTC** · CI 6 workflows: 6 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -343,7 +343,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (21)
+## Shipped in the last 48 hours (20)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -370,7 +370,6 @@ gantt
 | <sub>`LOOK410`</sub> | <sub>Doctor and repo issues: one issue per cause, a button per row, counts</sub> | <sub>—</sub> | <sub>16 Dec 21:07</sub> |
 | <sub>`OPS133`</sub> | <sub>Study: Windows VM backend for crsp jobs</sub> | <sub>—</sub> | <sub>16 Dec 20:47</sub> |
 | <sub>`OPS128`</sub> | <sub>Study: why release e2e shards go red (9 of 11 red release runs)</sub> | <sub>—</sub> | <sub>16 Dec 18:00</sub> |
-| <sub>`OPS130`</sub> | <sub>Study: public repos on the pool for approved GitHub users only</sub> | <sub>—</sub> | <sub>16 Dec 17:48</sub> |
 
 </details>
 
