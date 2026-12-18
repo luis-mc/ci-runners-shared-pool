@@ -257,3 +257,27 @@ func TestConsentsDefaultOn(t *testing.T) {
 		t.Fatalf("machines done: %v", err)
 	}
 }
+
+// TestOtherMachineReady: This PC alone does not close Add machines; another machine that is Ready does (LOOK446, D814).
+func TestOtherMachineReady(t *testing.T) {
+	pc := View{Machine: Machine{IsController: true}, Join: JoinStatus{State: JoinReady}}
+	gone := View{Machine: Machine{RemovedAt: time.Unix(1, 0)}, Join: JoinStatus{State: JoinReady}}
+	cases := []struct {
+		name string
+		vs   []View
+		want bool
+	}{
+		{"none", nil, false},
+		{"this PC alone", []View{pc}, false},
+		{"another machine joining", []View{pc, {Join: JoinStatus{State: JoinJoining}}}, false},
+		{"another machine needs you", []View{pc, {Join: JoinStatus{State: JoinNeedsYou}}}, false},
+		{"a removed machine", []View{pc, gone}, false},
+		{"another machine Ready", []View{pc, {Join: JoinStatus{State: JoinReady}}}, true},
+		{"another machine not tracked", []View{pc, {}}, true},
+	}
+	for _, c := range cases {
+		if got := OtherMachineReady(c.vs); got != c.want {
+			t.Errorf("%s: %v, want %v", c.name, got, c.want)
+		}
+	}
+}

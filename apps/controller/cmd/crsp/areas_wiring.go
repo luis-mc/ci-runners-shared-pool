@@ -268,7 +268,10 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 		},
 	}
 	c.Options.GitHub = &api.GitHubArea{Auth: asvc, Repos: rsvc, Webhook: hook, WebBase: gh.WebBase(), Logger: logger, Health: health, AppHealth: appHealth,
-		HasMachine: func(ctx context.Context) bool { vs, err := d.Machines.List(ctx); return err == nil && len(vs) > 0 }}
+		HasMachine: func(ctx context.Context) bool {
+			vs, err := d.Machines.List(ctx)
+			return err == nil && (machines.OtherMachineReady(vs) || d.Machines.SetupMachinesDone())
+		}}
 	c.Auth, c.Repos = asvc, rsvc
 	// Minutes and money saved (observability R5.15 to R5.19): the report over finished pool jobs and the rate table.
 	savingsRates := &history.Rates{DB: d.DB}

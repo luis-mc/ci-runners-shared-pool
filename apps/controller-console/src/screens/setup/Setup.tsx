@@ -1,6 +1,6 @@
 // Sign-in and first run: the setup page (web-console 4.1, R5.14..R5.19). Without a setup link it says how to
-// get one. With one it shows the three first-run wizards in order; a later one is greyed until the one before
-// it is done (UX-5).
+// get one. With one it shows the First run checklist (LOOK446, D812): three lines, Connect GitHub done here, the other two open the
+// pages the app has; a later line is locked until the one before it is done (UX-5).
 import {
   ActionBar,
   Button,
@@ -26,23 +26,19 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../api/api';
-import { useLoad, useQuestion } from '../../api/hooks';
+import { useCommand, useLoad, useQuestion } from '../../api/hooks';
 import { setupSteps } from '../../api/setupSteps';
 import { safeAppUrl } from '../../auth/CallbackGuide';
 import { signInUrl, useSession } from '../../auth/session';
 import { withFirstRepository } from '../../shell/Shell';
 import { Ask } from '../common';
-import { onDemand } from '../lazy';
-import { ReadyDoor, needsEngine } from '../dependencies/ReadyDoor';
-import { later } from '../lazy';
-import { PoolNameWizard } from './PoolName';
-import { POOL_PATH, REPOSITORIES_PATH } from '../crsp/common/paths';
-
-// LOOK439 (D811): Add a machine is a chunk of its own, fetched when this step shows it.
-const AddMachineWizard = onDemand(
-  () => import('../machines/AddMachineScreens').then((m) => m.AddMachineWizard),
-  { loading: 'Add a machine' },
-);
+import { FirstRunConsents } from './FirstRunConsents';
+import { FIRST_RUN_WORDS as FR } from './firstRunWords';
+import {
+  MACHINE_ADD_PATH,
+  REPOSITORIES_PATH,
+  REPOSITORY_TURN_ON_PATH,
+} from '../crsp/common/paths';
 
 type SetupState = Schemas['SetupState'];
 
@@ -93,49 +89,7 @@ async function withPoolOn(
   return withFirstRepository(s, on);
 }
 
-/** The first-run steps, as the page lists them. */
-export type FirstRunStep = {
-  id: 'connect' | 'name' | 'machine' | 'repo';
-  title: string;
-  done: boolean;
-};
-
-/** About how long each first-run step takes, said in the header line (CRSP497 D). */
-const MINUTES: Record<FirstRunStep['id'], number> = {
-  connect: 2,
-  name: 1,
-  machine: 5,
-  repo: 2,
-};
-
-/**
- * The header line of the first run (CRSP497 D): where the person is in the whole setup, what comes next and about
- * how long this step takes. One line, the same words on every visit.
- */
-export function journeyLine(order: readonly FirstRunStep[]): string {
-  const at = order.findIndex((o) => !o.done);
-  if (at === -1) return `All ${order.length} steps are done. Your pool is ready.`;
-  const now = order[at]!;
-  const next = order[at + 1];
-  const mins = MINUTES[now.id];
-  return `Step ${at + 1} of ${order.length}: ${now.title}. It takes about ${mins} ${mins === 1 ? 'minute' : 'minutes'}.${next ? ` Next: ${next.title}.` : ' This is the last step.'}`;
-}
-
-/** What a finished step left, in one line (CRSP497 D): never "<step> is done". */
-export const DONE_LINE: Record<FirstRunStep['id'], string> = {
-  connect: 'GitHub is connected.',
-  name: 'The pool has its name.',
-  machine: 'A machine is in the pool.',
-  repo: 'The pool is on for a repository.',
-};
-
 /** Every first-run step is done. */
-// D811: Turn on the pool is the TurnOnScreens chunk; the setup step fetches it when it shows.
-const TurnOnPoolWizard = later(
-  () => import('../repositories/TurnOnScreens').then((m) => m.TurnOnPoolWizard),
-  { loading: 'Loading' },
-);
-
 export function allDone(s: SetupState): boolean {
   const steps = setupSteps(s);
   return (
@@ -157,9 +111,12 @@ const MAX_KEY_FILE = 16384;
 export function ConnectGithubWizard({
   state,
   onDone,
+  signedIn = false,
 }: {
   state?: SetupState | undefined;
   onDone: () => void;
+  /** The person is signed in already: Done goes on, with no second trip to GitHub (LOOK416). */
+  signedIn?: boolean;
 }) {
   const client = useClient();
   const [params, setParams] = useSearchParams();
@@ -540,6 +497,7 @@ export function ConnectGithubWizard({
           <Message tone="done">
             {made ? 'The GitHub App is connected.' : 'The GitHub App is created.'}
           </Message>
+          <Text tone="muted">{FR.connectDone}</Text>
           <Facts
             items={[
               { name: 'App', value: app?.slug ?? 'created' },
@@ -593,10 +551,10 @@ export function ConnectGithubWizard({
       onStartAgain={startAgain}
       onTryAgain={startAgain}
       donePrimary={{
-        label: 'Sign in with GitHub',
+        label: signedIn ? FR.goOn : 'Sign in with GitHub',
         onPress: () => {
           onDone();
-          window.location.assign(signInUrl('/setup?wizard=1'));
+          if (!signedIn) window.location.assign(signInUrl('/setup?wizard=1'));
         },
       }}
     >
@@ -682,6 +640,12 @@ function SetupPage() {
   );
 }
 
+/**
+ * LOOK446 (owner #414; D812, D813, D814): /setup is a checklist of three lines, not a wizard. Connect GitHub is the one step done on this
+ * page; the others open the pages the app has: Add machines opens Pool > Machines with Add a machine, Turn on a repository opens Turn on.
+ * Only the current line has a button, and it is the page's one primary; a later line is locked and says what it waits for. This PC is not a
+ * step: it is the Ready row of the Machines list. The guide bar (FirstRunGuide, in the shell) goes with the person to the real pages.
+ */
 function Checklist({
   state,
   signedIn,
@@ -692,8 +656,18 @@ function Checklist({
   reload: () => void;
 }) {
   const client = useClient();
+  const navigate = useNavigate();
   const [params] = useSearchParams();
   const link = state.setup_link_redeemed || params.has('code');
+  const s = setupSteps(state);
+  const only = useCommand(async () => {
+    await unwrap(
+      (client as unknown as { POST: (p: string) => never }).POST(
+        '/api/v1/setup/machines-done',
+      ),
+    );
+    reload();
+  });
   if (!state.has_app && !link)
     return (
       <Section title="Get a setup link">
@@ -704,74 +678,90 @@ function Checklist({
         </Message>
       </Section>
     );
-  const s = setupSteps(state);
-  // The pool takes its name once GitHub is connected and before the first machine: crsp-home is prefilled. A pool
-  // that has a machine already, or a name chosen, has no such step (runners R5.178).
-  const naming = useLoad(
-    () =>
-      signedIn ? unwrap(client.GET('/api/v1/pool/name')) : Promise.resolve(undefined),
-    [signedIn],
-  );
-  const named =
-    s.first_machine === 'done' ||
-    naming.result.state !== 'ready' ||
-    naming.result.data === undefined ||
-    naming.result.data.source !== 'default';
-  const order: FirstRunStep[] = [
-    { id: 'connect', title: 'Connect GitHub', done: s.connect_github === 'done' },
-    ...(s.connect_github === 'done' && signedIn && !named
-      ? [{ id: 'name' as const, title: 'Name the pool', done: false }]
-      : []),
-    { id: 'machine', title: 'Add the first machine', done: s.first_machine === 'done' },
-    {
-      id: 'repo',
-      title: 'Turn on the first repository',
-      done: s.first_repository === 'done',
-    },
+  // D813: GitHub's way back lands on Pool > Machines with Add a machine open.
+  if (signedIn && state.has_app && params.get('app') === 'created')
+    return <Navigate to={MACHINE_ADD_PATH} replace />;
+  const done = [
+    s.connect_github === 'done',
+    s.first_machine === 'done',
+    s.first_repository === 'done',
   ];
-  const current = order.findIndex((o) => !o.done);
+  const current = done.findIndex((d) => !d);
+  const signIn = (
+    <Button
+      kind="primary"
+      onPress={() => window.location.assign(signInUrl('/setup?wizard=1'))}
+    >
+      {FR.signIn}
+    </Button>
+  );
   return (
     <Stack>
       {state.local_setup && !state.has_app ? <RestoreFromBackup /> : null}
-      <Text>{journeyLine(order)}</Text>
-      {order.map((o, i) => (
-        <Section key={o.id} title={o.title}>
-          {o.id === 'connect' && (i === current || (o.done && !signedIn)) ? (
-            <ConnectGithubWizard state={state} onDone={reload} />
-          ) : o.id === 'machine' && o.done && signedIn ? (
-            <FirstMachineDone />
-          ) : o.done && i !== current ? (
-            <Message tone="done">{DONE_LINE[o.id]}</Message>
-          ) : i > current && current !== -1 ? (
-            <Text tone="muted">
-              This waits for {order[i - 1]?.title ?? 'the step before'}.
-            </Text>
-          ) : o.id === 'connect' ? (
-            <ConnectGithubWizard state={state} onDone={reload} />
-          ) : !signedIn ? (
-            <Stack>
-              <Text>Sign in with GitHub to go on.</Text>
-              <Button
-                onPress={() => window.location.assign(signInUrl('/setup?wizard=1'))}
-              >
-                Sign in with GitHub
-              </Button>
-            </Stack>
-          ) : o.id === 'name' ? (
-            <PoolNameWizard
-              mode="first"
-              onDone={() => {
-                naming.reload();
-                reload();
-              }}
+      <Text>
+        {current === -1
+          ? FR.allDone
+          : FR.stepOf(current + 1, FR.stepNames[current] ?? '')}
+      </Text>
+      <Section title={FR.lineConnect}>
+        {done[0] ? (
+          <Message tone="done">{FR.connectDone}</Message>
+        ) : (
+          <Stack>
+            <FirstRunConsents />
+            <ConnectGithubWizard
+              state={state}
+              onDone={() => (signedIn ? void navigate(MACHINE_ADD_PATH) : reload())}
+              signedIn={signedIn}
             />
-          ) : o.id === 'machine' ? (
-            <AddMachineWizard onDone={reload} />
-          ) : (
-            <TurnOnPoolWizard onDone={reload} />
-          )}
-        </Section>
-      ))}
+          </Stack>
+        )}
+      </Section>
+      <Section title={FR.lineMachines}>
+        {done[1] ? (
+          <Message tone="done">{FR.machinesDone}</Message>
+        ) : current !== 1 ? (
+          <Text tone="muted">{FR.waitsFor(FR.lineConnect)}</Text>
+        ) : !signedIn ? (
+          <Stack>
+            <Text>{FR.signInLead}</Text>
+            {signIn}
+          </Stack>
+        ) : (
+          <Stack>
+            <Text>{FR.machinesLead}</Text>
+            <Button kind="primary" onPress={() => void navigate(MACHINE_ADD_PATH)}>
+              {FR.addMachine}
+            </Button>
+            <Button
+              onPress={() => void only.run()}
+              busy={only.busy}
+              busyLabel={FR.saving}
+            >
+              {FR.onlyThisPc}
+            </Button>
+          </Stack>
+        )}
+      </Section>
+      <Section title={FR.lineRepo}>
+        {done[2] ? (
+          <Message tone="done">{FR.repoDone}</Message>
+        ) : current !== 2 ? (
+          <Text tone="muted">{FR.waitsFor(FR.lineMachines)}</Text>
+        ) : !signedIn ? (
+          <Stack>
+            <Text>{FR.signInLead}</Text>
+            {signIn}
+          </Stack>
+        ) : (
+          <Stack>
+            <Text>{FR.repoLead}</Text>
+            <Button kind="primary" onPress={() => void navigate(REPOSITORY_TURN_ON_PATH)}>
+              {FR.turnOn}
+            </Button>
+          </Stack>
+        )}
+      </Section>
     </Stack>
   );
 }
@@ -843,45 +833,6 @@ export function RestoreFromBackup() {
         onConfirm={() => void restore.confirm()}
       />
     </Section>
-  );
-}
-
-/**
- * The first-machine step when a machine is in the pool. The controller runs its own agent, so on a
- * fresh install this PC is that machine (machines R5.1): it shows as done by name. Other computers are added on
- * the machines screen (CRSP497 D), so the next first-run step stays the one in view.
- */
-export function FirstMachineDone() {
-  const client = useClient();
-  const { result } = useLoad(() => unwrap(client.GET('/api/v1/machines')), []);
-  const own =
-    result.state === 'ready' ? result.data.items.find((m) => m.is_controller) : undefined;
-  const host = own ? (own.facts?.host_name ?? own.name) : undefined;
-  // DEP13: every online machine of the pool that cannot run Linux containers gets the door; an offline one gets none (DEP12).
-  const noEngine =
-    result.state === 'ready'
-      ? result.data.items.filter(
-          (m) => m.online && needsEngine(m, 'linux') && !m.backends.some((b) => b.usable),
-        )
-      : [];
-  return (
-    <Stack>
-      <Message tone="done">
-        {host ? `This PC, ${host}, is in the pool.` : DONE_LINE.machine}
-      </Message>
-      {noEngine.map((m) => (
-        <ReadyDoor
-          key={m.id}
-          machine={m}
-          os="linux"
-          kind="ephemeral"
-          back={POOL_PATH}
-          words={`No container engine answers on ${m.name}. Linux runners need one.`}
-        />
-      ))}
-      {/* CRSP497 D: more machines are added on the machines screen, never between the first-run steps. */}
-      <Text tone="muted">You can add more machines later, in Setup, Pool.</Text>
-    </Stack>
   );
 }
 

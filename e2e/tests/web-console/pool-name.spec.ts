@@ -1,4 +1,4 @@
-// CRSP400 (runners R5.178 to R5.181, web-console R5.178): name the pool at the first setup and rename it from Setup,
+// CRSP400 (runners R5.178 to R5.181, web-console R5.178): rename the pool from Setup (LOOK465: the first setup no longer asks for the name, D791, D812),
 // against the mocked API. DOM layout at 360, 393 and 1300 px (UX-10, UX-15) in each state of the wizard.
 import { expect, test, type Page } from '@playwright/test';
 import {
@@ -48,21 +48,6 @@ const rename = (state: string, steps: unknown[]) => ({
 });
 const info = { name: 'crsp-home', source: 'default', env_override: false };
 const PATH = '/pool/configuration/github/rename';
-
-test('first setup asks for the pool name with crsp-home filled in', async ({ page }) => {
-  const mock = signedIn()
-    .on('GET', '/api/v1/setup', {
-      has_app: true,
-      has_owner: true,
-      setup_link_redeemed: true,
-      steps: { connect_github: 'done', first_machine: 'todo', first_repository: 'todo' },
-    })
-    .on('GET', '/api/v1/pool/name', info);
-  await mock.install(page);
-  await page.goto('/setup?wizard=1');
-  await expect(page.getByRole('textbox', { name: 'Pool name' })).toHaveValue('crsp-home');
-  await layoutAtAllWidths(page, 'pool name, first setup name');
-});
 
 test('rename: name, review, done', async ({ page }) => {
   const steps = (s: string) => [step('add_label:r1', A, s), step('store_name', S, s)];
