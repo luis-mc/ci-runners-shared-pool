@@ -39,11 +39,11 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**18 Dec ~15:55**</sub> | <sub>[PR #1092](https://github.com/luis-mc/ci-runners-shared-pool/pull/1092)</sub> | <sub>fix agent 25 min, one CI run 60 min</sub> |
 
-**RELEASE-176 CI as of 14:18 UTC** · CI 4 workflows: 1 queued, 3 passed
+**RELEASE-176 CI as of 14:18 UTC** · CI 4 workflows: 1 running, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>14:16 UTC</sub> | <sub>—</sub> | <sub>[CI run 50313415865 · pull request on LOOK469-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50313415865 "CI run 50313415865 · pull request on LOOK469-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>14:16 UTC</sub> | <sub>elapsed 1m 35s</sub> | <sub>[CI run 50313415865 · pull request on LOOK469-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50313415865 "CI run 50313415865 · pull request on LOOK469-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:16 UTC</sub> | <sub>in 1m 00s</sub> | <sub>[dev-standards run 50313415364 · pull request on LOOK469-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50313415364 "dev-standards run 50313415364 · pull request on LOOK469-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:16 UTC</sub> | <sub>in 1m 31s</sub> | <sub>[Package run 50313415861 · pull request on LOOK469-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50313415861 "Package run 50313415861 · pull request on LOOK469-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:16 UTC</sub> | <sub>in 1m 09s</sub> | <sub>[website run 50313415343 · pull request on LOOK469-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50313415343 "website run 50313415343 · pull request on LOOK469-integration")</sub> |
@@ -57,7 +57,7 @@ gantt
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`LOOK462`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>RELEASE-175 fix: release CI red (lint + 14 e2e)</sub> | <sub>18 Dec ~16:00</sub> | <sub>CI 3 workflows: 2 passed, 1 cancelled</sub> |
-| <sub>`LOOK469`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port: First job run pages and Open in Pool (LOOK448-449)</sub> | <sub>18 Dec ~16:00</sub> | <sub>CI 4 workflows: 1 queued, 3 passed</sub> |
+| <sub>`LOOK469`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port: First job run pages and Open in Pool (LOOK448-449)</sub> | <sub>18 Dec ~16:00</sub> | <sub>CI 4 workflows: 1 running, 3 passed</sub> |
 
 </details>
 
