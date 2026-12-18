@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 18 Dec 2026, 14:28 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**CI Runners Shared Pool** · last update 18 Dec 2026, 15:23 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
 | Needs you | Running | Built | Waiting | To do |
 |:-:|:-:|:-:|:-:|:-:|
@@ -18,8 +18,8 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-176
-  R176 fix :active, r176p0, 2026-12-18T14:15, 2026-12-18T14:40
-  R176 ci :r176p1, 2026-12-18T14:40, 2026-12-18T15:40
+  R176 fix :done, r176p0, 2026-12-18T14:15, 2026-12-18T14:40
+  R176 ci :active, r176p1, 2026-12-18T14:40, 2026-12-18T15:40
   R176 merge :r176p2, 2026-12-18T15:40, 2026-12-18T15:55
   R176 Live :milestone, r176m, 2026-12-18T15:55, 0m
   section RELEASE-177
@@ -39,25 +39,27 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**18 Dec ~15:55**</sub> | <sub>[PR #1092](https://github.com/luis-mc/ci-runners-shared-pool/pull/1092)</sub> | <sub>fix agent 25 min, one CI run 60 min</sub> |
 
-**RELEASE-176 CI as of 14:28 UTC** · CI 4 workflows: 1 running, 3 passed
+**RELEASE-176 CI as of 15:23 UTC** · CI 6 workflows: 6 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>14:16 UTC</sub> | <sub>elapsed 11m 35s</sub> | <sub>[CI run 50313415865 · pull request on LOOK469-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50313415865 "CI run 50313415865 · pull request on LOOK469-integration")</sub> |
-| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:16 UTC</sub> | <sub>in 1m 00s</sub> | <sub>[dev-standards run 50313415364 · pull request on LOOK469-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50313415364 "dev-standards run 50313415364 · pull request on LOOK469-integration")</sub> |
-| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:16 UTC</sub> | <sub>in 1m 31s</sub> | <sub>[Package run 50313415861 · pull request on LOOK469-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50313415861 "Package run 50313415861 · pull request on LOOK469-integration")</sub> |
+| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:40 UTC</sub> | <sub>in 1m 11s</sub> | <sub>[CI run 50317910938 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50317910938 "CI run 50317910938 · push on main")</sub> |
+| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:40 UTC</sub> | <sub>in 1m 24s</sub> | <sub>[dev-standards run 50317910431 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50317910431 "dev-standards run 50317910431 · push on main")</sub> |
+| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:40 UTC</sub> | <sub>in 1m 45s</sub> | <sub>[Package run 50317910468 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50317910468 "Package run 50317910468 · push on main")</sub> |
+| <sub>Release</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:40 UTC</sub> | <sub>in 7m 01s</sub> | <sub>[Release run 50317910600 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50317910600 "Release run 50317910600 · push on main")</sub> |
+| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:40 UTC</sub> | <sub>in 29s</sub> | <sub>[Train cleanup run 50317908934 · pull request on LOOK469-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50317908934 "Train cleanup run 50317908934 · pull request on LOOK469-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:16 UTC</sub> | <sub>in 1m 09s</sub> | <sub>[website run 50313415343 · pull request on LOOK469-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50313415343 "website run 50313415343 · pull request on LOOK469-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Fix</sub> | <sub>14:15</sub> | <sub>14:40</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>14:40</sub> | <sub>15:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>14:15</sub> | <sub>14:40</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>14:40</sub> | <sub>15:40</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>15:40</sub> | <sub>15:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`LOOK462`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>RELEASE-175 fix: release CI red (lint + 14 e2e)</sub> | <sub>18 Dec ~16:00</sub> | <sub>CI 3 workflows: 2 passed, 1 cancelled</sub> |
-| <sub>`LOOK469`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port: First job run pages and Open in Pool (LOOK448-449)</sub> | <sub>18 Dec ~16:00</sub> | <sub>CI 4 workflows: 1 running, 3 passed</sub> |
+| <sub>`LOOK462`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>RELEASE-175 fix: release CI red (lint + 14 e2e)</sub> | <sub>18 Dec ~16:00</sub> | <sub>CI 1 workflows: 1 cancelled</sub> |
+| <sub>`LOOK469`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port: First job run pages and Open in Pool (LOOK448-449)</sub> | <sub>18 Dec ~16:00</sub> | <sub>CI 5 workflows: 5 passed</sub> |
 
 </details>
 
@@ -70,17 +72,16 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**18 Dec ~17:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>agents READY ~15:45, join, one CI run ~60 min</sub> |
 
-**RELEASE-177 CI as of 14:28 UTC** · CI 7 workflows: 7 passed
+**RELEASE-177 CI as of 15:23 UTC** · CI 6 workflows: 6 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>01:59 UTC</sub> | <sub>in 26s</sub> | <sub>[CI run 50205644021 · pull request on LOOK465-port-2](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50205644021 "CI run 50205644021 · pull request on LOOK465-port-2")</sub> |
-| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>01:59 UTC</sub> | <sub>in 1s</sub> | <sub>[dev-standards run 50205643891 · pull request on LOOK465-port-2](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50205643891 "dev-standards run 50205643891 · pull request on LOOK465-port-2")</sub> |
-| <sub>Installer packages</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>01:59 UTC</sub> | <sub>in 2s</sub> | <sub>[Installer packages run 50205643858 · pull request on LOOK465-port-2](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50205643858 "Installer packages run 50205643858 · pull request on LOOK465-port-2")</sub> |
-| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>01:59 UTC</sub> | <sub>in 1s</sub> | <sub>[Package run 50205643930 · pull request on LOOK465-port-2](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50205643930 "Package run 50205643930 · pull request on LOOK465-port-2")</sub> |
-| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>01:25 UTC</sub> | <sub>in 1m 12s</sub> | <sub>[Train cleanup run 50200951622 · pull request on LOOK465-port](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50200951622 "Train cleanup run 50200951622 · pull request on LOOK465-port")</sub> |
-| <sub>Tray smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>01:59 UTC</sub> | <sub>in 1s</sub> | <sub>[Tray smoke run 50205643880 · pull request on LOOK465-port-2](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50205643880 "Tray smoke run 50205643880 · pull request on LOOK465-port-2")</sub> |
-| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>01:59 UTC</sub> | <sub>in 1m 34s</sub> | <sub>[website run 50205643902 · pull request on LOOK465-port-2](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50205643902 "website run 50205643902 · pull request on LOOK465-port-2")</sub> |
+| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:06 UTC</sub> | <sub>in 29s</sub> | <sub>[CI run 50322643799 · pull request on LOOK465-port-2](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50322643799 "CI run 50322643799 · pull request on LOOK465-port-2")</sub> |
+| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:06 UTC</sub> | <sub>in 1s</sub> | <sub>[dev-standards run 50322643584 · pull request on LOOK465-port-2](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50322643584 "dev-standards run 50322643584 · pull request on LOOK465-port-2")</sub> |
+| <sub>Installer packages</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:06 UTC</sub> | <sub>in 11s</sub> | <sub>[Installer packages run 50322643601 · pull request on LOOK465-port-2](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50322643601 "Installer packages run 50322643601 · pull request on LOOK465-port-2")</sub> |
+| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:06 UTC</sub> | <sub>in 0s</sub> | <sub>[Package run 50322643754 · pull request on LOOK465-port-2](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50322643754 "Package run 50322643754 · pull request on LOOK465-port-2")</sub> |
+| <sub>Tray smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:06 UTC</sub> | <sub>in 1s</sub> | <sub>[Tray smoke run 50322643581 · pull request on LOOK465-port-2](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50322643581 "Tray smoke run 50322643581 · pull request on LOOK465-port-2")</sub> |
+| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:06 UTC</sub> | <sub>in 1m 11s</sub> | <sub>[website run 50322643600 · pull request on LOOK465-port-2](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50322643600 "website run 50322643600 · pull request on LOOK465-port-2")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
@@ -97,8 +98,8 @@ gantt
 | <sub>`LOOK445`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Where jobs run + hosted labels: rows the contract lacks (T2 gaps)</sub> | <sub>18 Dec ~15:30</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`LOOK430`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Port T4: machine page and list, .wslconfig by the agent</sub> | <sub>18 Dec ~16:00</sub> | <sub>—</sub> |
 | <sub>`LOOK440`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Port T12: First run UI</sub> | <sub>18 Dec ~16:00</sub> | <sub>—</sub> |
-| <sub>`LOOK450`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Port the Motion setting (D793): caret and loops move unless set Off</sub> | <sub>18 Dec ~16:00</sub> | <sub>CI 2 workflows: 2 passed · CI stale: as of 01:30 UTC, 12 h old</sub> |
-| <sub>`LOOK466`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Port: Resource page tabs and facts once (LOOK453-459)</sub> | <sub>18 Dec</sub> | <sub>CI 1 workflows: 1 cancelled</sub> |
+| <sub>`LOOK450`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Port the Motion setting (D793): caret and loops move unless set Off</sub> | <sub>18 Dec ~16:00</sub> | <sub>CI 2 workflows: 2 passed · CI stale: as of 01:30 UTC, 13 h old</sub> |
+| <sub>`LOOK466`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Port: Resource page tabs and facts once (LOOK453-459)</sub> | <sub>18 Dec</sub> | <sub>CI 1 workflows: 1 cancelled · CI stale: as of 14:26 UTC, 58 min old</sub> |
 | <sub>`LOOK467`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Port: Setup Pool: Job sizes tab and off-place Note (LOOK447, LOOK460)</sub> | <sub>18 Dec ~04:00</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`LOOK468`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Port: Runner proposal: crsp suggests, person approves (LOOK461)</sub> | <sub>18 Dec ~04:00</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 
@@ -377,7 +378,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (32)
+## Shipped in the last 48 hours (31)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -415,7 +416,6 @@ gantt
 | <sub>`LOOK403`</sub> | <sub>Job timeout row says it reports, with a Stop the job switch</sub> | <sub>—</sub> | <sub>16 Dec 15:52</sub> |
 | <sub>`LOOK406`</sub> | <sub>Prototype: Doctor without the More fold and the suggestions link</sub> | <sub>—</sub> | <sub>16 Dec 15:52</sub> |
 | <sub>`LOOK405`</sub> | <sub>Research: where jobs run (Mode) and cloud overflow as one feature and setup</sub> | <sub>—</sub> | <sub>16 Dec 15:30</sub> |
-| <sub>`LOOK402`</sub> | <sub>Prototype: setting rows show a parent default only where a parent exists</sub> | <sub>—</sub> | <sub>16 Dec 15:13</sub> |
 
 </details>
 
