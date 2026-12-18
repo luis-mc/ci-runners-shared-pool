@@ -26,7 +26,8 @@ test('a Pool setup row opens its repository page; an unmet need links to #needs'
   );
   // D755: the title is the name, the owner stands under it, and the loading page shows the same title, so wait for
   // the loaded page's own heading before reading anything else.
-  await expect(page.getByRole('heading', { level: 2, name: 'Policy' })).toBeVisible();
+  // D726 (LOOK429): the page is one tab per topic and opens on Overview, whose first pane is Now (Policy is its own tab).
+  await expect(page.getByRole('heading', { level: 2, name: 'Now' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 1, name: 'app' })).toBeVisible();
   await expect(page.locator('.ds-page-header__sub')).toHaveText('octo');
   await page.goBack();
