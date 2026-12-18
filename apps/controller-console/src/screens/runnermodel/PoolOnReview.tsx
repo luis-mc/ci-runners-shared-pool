@@ -32,6 +32,7 @@ import { useLoad } from '../../api/hooks';
 import { Load } from '../common';
 import { allRepositories, type Repository } from '../repositories/plans';
 import { useVersion } from '../../live/LiveProvider';
+import { runPath } from '../crsp/common/paths';
 import { onRepository } from '../doctor/ElementProblems';
 import { problemsOf, type Problem } from '../doctor/problems';
 import { type PoolReview } from './api';
@@ -556,7 +557,13 @@ function FirstJob({
       id: 'open',
       header: '',
       cell: (j) => (
-        <LinkButton to={`/repositories?q=${encodeURIComponent(short(j.repo))}`}>
+        <LinkButton
+          to={
+            j.run_id === undefined
+              ? `/repositories?q=${encodeURIComponent(short(j.repo))}`
+              : runPath(j.run_id)
+          }
+        >
           {W.openInPool}
         </LinkButton>
       ),

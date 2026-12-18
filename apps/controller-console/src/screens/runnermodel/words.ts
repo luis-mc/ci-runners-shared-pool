@@ -13,13 +13,13 @@ export const SYSTEM_WORD: Record<System, string> = {
 
 /** D88: how each system runs its jobs, one plain line, never a Type question. */
 export const HOW_LINE: Record<System, string> = {
-  linux: 'Linux jobs: fresh container each time',
-  windows: 'Windows jobs: persistent runner, cleaned between jobs',
-  macos: 'macOS jobs: persistent runner, cleaned between jobs',
+  linux: 'Linux jobs: a container for each job',
+  windows: 'Windows jobs: cleaned between jobs',
+  macos: 'macOS jobs: cleaned between jobs',
 };
 /** A Linux machine without Docker keeps its runner on the machine itself (no container to start). */
 export const HOW_LINE_NO_DOCKER =
-  'Linux jobs: persistent runner, cleaned between jobs (no Docker here)';
+  'Linux jobs: run on the machine itself, cleaned between jobs (no Docker here)';
 
 /**
  * The size words (RES23 Q2, LOOK372 D647; LOOK394 D720): a Windows or macOS runner's size is the Largest job one of its jobs may
@@ -60,11 +60,11 @@ export const MODEL_WORDS = {
   // Machine page (D89, D92, D95)
   paneTitle: 'Jobs on this machine',
   runsTitle: 'This machine runs',
-  howWord: { container: 'fresh', kept: 'kept', none: 'none yet' } as const,
+  howWord: { container: 'ephemeral', kept: 'persistent', none: 'none yet' } as const,
   budgetName: 'CI budget',
   /** LOOK373 (D651): the Repositories list, column "Runs on", for a repository on the pool. */
-  runsOnFresh: 'Fresh container',
-  runsOnKeptOrFresh: 'Persistent runner or fresh container',
+  runsOnFresh: 'Ephemeral container',
+  runsOnKeptOrFresh: 'Persistent runner or ephemeral container',
   /** D646: the CI budget in CPUs and GB of the machine, never a percent. */
   budget: (cpus: number, totalCpus: number, gb: number, totalGb: number) =>
     `Jobs may use ${cpus} of ${totalCpus} CPUs and ${gb} of ${totalGb} GB`,
@@ -101,8 +101,9 @@ export const MODEL_WORDS = {
   nowDiskLine: (free: string, days: string | undefined) =>
     `${free} free${days ? `, full in about ${days} days` : ''}`,
   nowDiskUnknown: 'not reported',
-  nowRunnersLine: (kept: number, busy: number) => `${kept} kept, ${busy} busy`,
-  nowRunnersNone: 'none kept',
+  nowRunnersLine: (persistent: number, busy: number) =>
+    `${persistent} persistent, ${busy} busy`,
+  nowRunnersNone: 'none',
   factsHardware: 'Hardware',
   factsSoftware: 'Software',
   factsPower: 'Power',
@@ -127,21 +128,20 @@ export const MODEL_WORDS = {
   busyDone: 'You get a notice when it starts. Nothing else to do.',
   linuxUpTo: (n: number) => `up to ${jobsWord(n)} at once`,
   noKeptYet: (os: System) =>
-    `No kept ${SYSTEM_WORD[os]} runner yet: one is added when a repository needs it.`,
-  keptCount: (n: number, size: SizeName) =>
-    `${plural(n, `persistent runner`)}, largest job ${upTo(size)}`,
+    `No persistent ${SYSTEM_WORD[os]} runner yet: one is added when a repository needs it.`,
+  keptCount: (n: number, size: SizeName) => `Largest job ${upTo(size)}`,
   recycleLine: (jobs: number, days: number) =>
-    `Persistent runners start clean again after ${jobsWord(jobs)} or ${plural(days, 'day')}.`,
+    `They start clean again after ${jobsWord(jobs)} or ${plural(days, 'day')}.`,
 
   // Machines list (LOOK372, D651): what each machine runs, one short line per system, and its CI budget (D646).
   colJobsRun: 'Jobs it runs',
   colBudget: 'CI budget',
-  listFresh: (os: System) => `${SYSTEM_WORD[os]}: fresh containers`,
+  listFresh: (os: System) => `${SYSTEM_WORD[os]}: ephemeral containers`,
   listKept: (os: System, n: number) =>
     `${SYSTEM_WORD[os]}: ${plural(n, 'persistent runner')}`,
-  // LOOK426 (R4-5): a Mac runs its jobs in fresh Tart VMs (as Runners and Done say); a Windows machine with no runner yet is the spare.
+  // LOOK426 (R4-5): a Mac runs its jobs in ephemeral Tart VMs (as Runners and Done say); a Windows machine with no runner yet is the spare.
   listFreshVms: (os: System, n: number) =>
-    `${SYSTEM_WORD[os]}: ${plural(n, 'fresh Tart VM')}`,
+    `${SYSTEM_WORD[os]}: ${plural(n, 'ephemeral Tart VM')}`,
   listNoKept: (os: System) =>
     `${SYSTEM_WORD[os]}: spare, takes jobs when the others are busy`,
   // LOOK426 (R4-5): a guest's CI budget names the host whose cores it shares.
@@ -149,7 +149,7 @@ export const MODEL_WORDS = {
     `shares ${host}'s ${cores} cores with ${others}`,
 
   // Add a machine (D91)
-  containersQuestion: 'Run Linux jobs in fresh containers on this machine?',
+  containersQuestion: 'Run Linux jobs in ephemeral containers on this machine?',
   containersYes: 'Yes, a fresh container for each job (recommended)',
   containersNo: 'No, keep a Linux runner on the machine',
   containersNoHelp:
@@ -165,7 +165,7 @@ export const MODEL_WORDS = {
   linuxNoRunners:
     'Linux jobs need no runners: each job gets a fresh container on a machine with Docker, within its CI budget.',
   linuxDisabled: 'Linux jobs need no runners: each job gets a fresh container.',
-  keptOnly: 'Add runners is for kept Windows and macOS runners.',
+  keptOnly: 'Add runners is for persistent Windows and macOS runners.',
   // LOOK384 (D678): no dead end; a Linux-only machine is greyed on the Machine step, and a machine that runs Linux
   // containers says so on the System step.
   linuxOnlyMachine:
@@ -193,9 +193,9 @@ export const MODEL_WORDS = {
   linuxNoMachine: (n: number) =>
     `${jobsWord(n)} on Linux: no machine with Docker runs Linux jobs yet. They wait.`,
   needsKept: (n: number, os: System) =>
-    `${jobsWord(n)} on ${SYSTEM_WORD[os]}: need a kept ${SYSTEM_WORD[os]} runner.`,
+    `${jobsWord(n)} on ${SYSTEM_WORD[os]}: need a persistent ${SYSTEM_WORD[os]} runner.`,
   addKept: (os: System, machine: string, size: SizeName) =>
-    `Add 1 kept ${SYSTEM_WORD[os]} runner on ${machine}, largest job ${upTo(size)}`,
+    `Add 1 persistent ${SYSTEM_WORD[os]} runner on ${machine}, largest job ${upTo(size)}`,
   addKeptHelp: (machines: number) =>
     machines === 1
       ? 'Ticked: this is the one machine that fits.'
@@ -386,8 +386,8 @@ export const MODEL_WORDS = {
   howTitle: 'How jobs run',
   keepCaches: 'Keep caches between jobs (private repositories only)',
   keepCachesHelp:
-    "Linux jobs of this repository use one kept container: tools, dependencies and build output stay. Only this repository's jobs use it.",
-  keepCachesOn: 'Linux jobs: kept container, caches stay between jobs',
+    "Linux jobs of this repository use one persistent container: tools, dependencies and build output stay. Only this repository's jobs use it.",
+  keepCachesOn: 'Linux jobs: persistent container, caches stay between jobs',
   publicNoKeep:
     'Public repository: every Linux job runs in a fresh container, and Windows and macOS jobs never use persistent runners. They wait or run on GitHub-hosted.',
 
@@ -492,13 +492,13 @@ export const BACKEND_WORDS = {
       case 'wsl2':
         return 'WSL 2: where Docker runs on this PC';
       case 'hyperv':
-        return 'Hyper-V: a Windows VM, one kept ready';
+        return 'Hyper-V: a Windows VM, one ready';
       case 'tart':
-        return 'Tart: a macOS VM, one kept ready';
+        return 'Tart: a macOS VM, one ready';
       default:
         return group === 'linux'
-          ? 'This machine itself: a kept Linux runner (no container engine here)'
-          : `This machine itself: kept ${group === 'windows' ? 'Windows' : 'macOS'} runners, cleaned between jobs`;
+          ? 'This machine itself: a persistent Linux runner (no container engine here)'
+          : `This machine itself: persistent ${group === 'windows' ? 'Windows' : 'macOS'} runners, cleaned between jobs`;
     }
   },
   tick: (names: string[]) => `Tick ${names.join(', ')}`,
@@ -518,6 +518,12 @@ export const MACHINE_TAB_WORDS = {
   overview: 'Overview',
   runners: 'Runners',
   events: 'Events',
+  settings: 'Settings',
+  about: 'About',
+  activity: 'Activity',
+  /** LOOK455 (D694): Issues is the last tab of the machine page; its label is `issuesLabel`. */
+  issues: 'Issues',
+  issuesEmpty: (name: string) => `${name} has no setup issue.`,
   /** LOOK413 (D771): Issues moved to Doctor; the Overview has one link. */
   issueLink: (n: number) =>
     n === 1 ? '1 issue · Open in Doctor' : `${n} issues · Open in Doctor`,
@@ -545,7 +551,8 @@ export const MACHINE_ONE_WORDS = {
   remove: 'Remove from pool',
   // The share (D768)
   shareTitle: 'Share of this PC for CI',
-  shareLabel: 'Share of this PC for CI',
+  // LOOK454: the frame says "Share of this PC for CI"; the slider says the short word.
+  shareLabel: 'Share',
   shareHelp:
     'crsp works out the CPUs, the memory and the jobs at once from this share and the sizes of your jobs.',
   shareValue: (n: number) => `${n}%`,
@@ -569,7 +576,7 @@ export const MACHINE_ONE_WORDS = {
   savedShare: (n: number) => `Share of this PC: ${n}%`,
   // When it takes jobs (D771)
   workTitle: 'When it takes jobs',
-  workLabel: 'This machine',
+  workLabel: 'Mode',
   take: 'Take jobs',
   pause: 'Pause until…',
   battery: 'Pause on battery',
@@ -616,7 +623,6 @@ export const MACHINE_ONE_WORDS = {
   linuxContainers: (engine: string) => `Run in a fresh ${engine} container for each job`,
   // Advanced (D768, D771)
   advTitle: 'Advanced',
-  advSummary: 'Override what crsp works out, and the few settings that rarely change',
   advIntro: 'crsp works these out. Change one only when it is wrong for this machine.',
   advColSetting: 'Setting',
   advColNow: 'Now',
@@ -656,15 +662,12 @@ export const KEPT_WORDS = {
     'Repositories that keep caches use the runner below for their Linux jobs. crsp placed it itself.',
   linuxNoDocker:
     'Linux jobs on this machine run on the runners below, which crsp placed itself.',
-  /** D781: a Windows or macOS machine. */
-  placedLine:
-    'crsp placed these runners itself and sizes them from what the machine can do.',
   /** LOOK410 (D754): the Kind column of the runners list, in place of a tag beside the name. */
   kindHeader: 'Kind',
-  kindFresh: 'Fresh',
+  kindFresh: 'Ephemeral',
   kindPersistent: 'Persistent (keeps caches)',
   kindPersistentPlain: 'Persistent',
-  noRunnersYet: 'No runner yet. crsp places one itself when a repository needs it.',
+  noRunnersYet: 'No runner is made on this machine yet.',
   resizing: (size: string) =>
     `Draining, then recycled with largest job ${size}; a running job finishes first`,
   // Links that still point at the old Add runners address (D715)
@@ -672,4 +675,60 @@ export const KEPT_WORDS = {
     `No machine runs ${system} jobs yet. Add one, and its runners come with it.`,
   addMachineFor: (system: string) => `Add a machine for ${system} jobs`,
   placingTitle: 'Finding the machine',
+} as const;
+
+/**
+ * LOOK461 (owner D821, D822): crsp SUGGESTS the runners of a machine and the person looks, changes and approves; nothing is made before
+ * that. The words of the machine's Runners tab and of the Add a machine step "Runners". They go in content.md, "Runner proposal words, LOOK461".
+ */
+export const PROPOSAL_WORDS = {
+  title: 'Runners crsp suggests',
+  stepName: 'Runners',
+  caption: (machine: string) => `Runners crsp suggests for ${machine}`,
+  leadPending: (machine: string) =>
+    `crsp looked at ${machine} and suggests these runners. Nothing is made until you press Make these runners.`,
+  leadMade:
+    'These are the runners made on this machine. Change a count or a size, then press Make these runners. Nothing changes before that.',
+  leadStep:
+    'crsp suggests these runners for the machine, from what it found. Change what you want, then make them. Nothing is made before you press Make these runners.',
+  colSystem: 'System',
+  colKind: 'Kind',
+  colHow: 'How it runs',
+  colCount: 'How many',
+  colSize: 'Size per job',
+  colWhy: 'Why',
+  off: 'Off',
+  upTo: (n: number) => `Up to ${n} at once`,
+  count: (n: number) => String(n),
+  notOffered: 'Not offered',
+  countLabel: (system: string, how: string) => `How many, ${system}, ${how}`,
+  sizeLabel: (system: string, how: string) => `Size per job, ${system}, ${how}`,
+  sizeOption: (name: string, cpus: number, gb: number) =>
+    `${name}: ${cpus} CPUs, ${gb} GB`,
+  sizeTooBig: (cpus: number, gb: number) =>
+    `The share holds ${cpus} CPUs and ${gb} GB, fewer than this size needs.`,
+  roomLeft: (used: { cpus: number; gb: number }, share: { cpus: number; gb: number }) =>
+    `If every runner here ran a job at once, they would use ${used.cpus} of the ${share.cpus} CPUs and ${used.gb} of the ${share.gb} GB of your share.`,
+  roomOver: (need: { cpus: number; gb: number }, share: { cpus: number; gb: number }) =>
+    `If every runner here ran a job at once, they would need ${need.cpus} CPUs and ${need.gb} GB, more than your share holds (${share.cpus} CPUs, ${share.gb} GB). Jobs that do not fit wait for room.`,
+  make: 'Make these runners',
+  makeBusy: (i: number, n: number) => `Making runner ${i} of ${n}`,
+  makeChanges: 'Making the changes',
+  back: 'Back to the suggestion',
+  backSame: 'The numbers are the suggestion already.',
+  nothingChanged: 'Nothing has changed since the runners were made.',
+  chooseOne: 'Choose at least one runner.',
+  differenceTitle: 'crsp suggests a change',
+  makeIt: 'Make it',
+  makeItBusy: 'Making it',
+  keepAsIs: 'Keep as is',
+  keepBusy: 'Keeping',
+  madeLine: (n: number, machine: string) =>
+    `${n} ${n === 1 ? 'runner' : 'runners'} made on ${machine}.`,
+  stepGuide:
+    'Look at the runners crsp suggests for this machine, change what you want, then make them. Nothing is made before that.',
+  stepWait: (machine: string) => `${machine} waits for you to make its runners.`,
+  doneMade: 'Runners made',
+  doneNone: "No runner was made. Make them later on the machine's Runners tab.",
+  loadFailed: 'the suggested runners',
 } as const;
