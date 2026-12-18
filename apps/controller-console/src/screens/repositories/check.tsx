@@ -1,6 +1,6 @@
 // The shared Needs part (CRSP512; CRSP506, web-console 4.1): one repository's needs as rows (Ready, Fixable, Missing
 // a runner, Not served, Can't tell), with a visible next step on every row that is not ready, one press to set a
-// stale runs-on variable (CRSP505), the Add runners wizard prefilled and coming back, Scan again, and the Switch to
+// stale runs-on variable (CRSP505), the Add form of the machine's Runners tab opened and filled (LOOK393), Scan again, and the Switch to
 // crsp runners pane when the workflows name runner labels themselves. Turn on the pool, Change pool and the
 // repository page all draw it; the page passes data only (CORE-1 to CORE-7, UX-4, UX-6, UX-13, UX-30, UX-38). The
 // server does every GitHub call. The words are in content.md, "Repository check words".
@@ -31,7 +31,6 @@ import { TIMING } from '../../timing';
 import { Load } from '../common';
 import { GrantGuide } from '../GrantGuide';
 import {
-  addRunnerPath,
   needText,
   needsPath,
   needsWord,
@@ -40,6 +39,7 @@ import {
   type RepositoryNeeds,
 } from './needs';
 import { LAYER_WORDS, LayerStep, layerBusy } from './layerStep';
+import { WHERE_PATH } from '../crsp/setup/repositories/repoWords';
 import { RunsOnPrPane } from './RunsOnPr';
 import { StuckRunsOffer } from './stuckRuns';
 
@@ -90,24 +90,17 @@ export const whyText = (n: RepositoryNeed): string =>
 /** The words of the next step of each action kind. A Record over the contract enum: a new kind cannot be forgotten. */
 export const NEXT_STEP: Record<NeedAction, (n: RepositoryNeed) => string> = {
   none: () => 'Scan again',
-  add_runner: () => 'Add this runner',
+  // LOOK418 (D781): crsp places and sizes runners itself; the need is a sentence, never a link to an Add form.
+  add_runner: () => 'crsp places this runner itself',
   add_machine: () => 'Add a machine',
   fix_variables: () => 'Fix the labels and variables',
   fix_runner: () => 'Open Runners',
   change_workflow: () => 'Open Switch to crsp runners',
-  hosted_fallback: () => 'Open Hosted fallback',
+  hosted_fallback: () => 'Open Where jobs run',
   set_variable: (n) => `Set ${n.fix?.variable ?? n.variable ?? 'the variable'}`,
   add_layer: (n) => LAYER_WORDS.add(n.layer?.id ?? 'the'),
   rebuild_for_layer: (n) => LAYER_WORDS.rebuild(n.layer?.id ?? 'the'),
 };
-
-/** The address of the Add runners wizard for a missing runner, coming back to `back` when it is done. */
-export function addRunnerAndBack(
-  a: NonNullable<RepositoryNeed['add_runner']>,
-  back: string,
-): string {
-  return `${addRunnerPath(a)}&return=${encodeURIComponent(back)}`;
-}
 
 /** The words of one fix's answer. The fix starts no run; the runs that waited are offered after it (stuckRuns.tsx). */
 export function fixWords(r: NeedFixResult): string {
@@ -220,12 +213,11 @@ export function NextAction({
         />
       ) : null;
     case 'add_runner':
+      // LOOK418 (D781): no Add this runner link: crsp places the runner itself, and the need leaves when it is online.
       return (
-        <LinkButton
-          to={n.add_runner ? addRunnerAndBack(n.add_runner, back) : '/pool/runners/add'}
-        >
-          {word}
-        </LinkButton>
+        <Text tone="muted">
+          crsp places a runner for this job itself. Nothing to add.
+        </Text>
       );
     case 'add_machine':
       return <LinkButton to="/pool/machines/add">{word}</LinkButton>;
@@ -244,20 +236,18 @@ export function NextAction({
     case 'change_workflow':
       return (
         <Button
-          onPress={() =>
-            // LOOK336: the repository page is one page; the pane is on it, so scroll there.
-            document.getElementById(switchId)?.scrollIntoView?.({ block: 'start' })
-          }
+          onPress={() => {
+            // On the Jobs tab the Switch pane is a step of Setup steps (LOOK429, D758): go there.
+            const pane = document.getElementById(switchId);
+            if (pane) pane.scrollIntoView?.({ block: 'start' });
+            else void navigate(`/pool/repositories/${r.fullName}?tab=steps#${switchId}`);
+          }}
         >
           {word}
         </Button>
       );
     case 'hosted_fallback':
-      return (
-        <LinkButton to={`/pool/repositories/${r.fullName}#hosted-fallback`}>
-          {word}
-        </LinkButton>
-      );
+      return <LinkButton to={WHERE_PATH}>{word}</LinkButton>;
     case 'none':
       return (
         <Button
@@ -299,9 +289,21 @@ export function NeedsCheck({
   onChanged,
   scanOnOpen = false,
   asOn = false,
+  title,
+  hideSwitch = false,
+  bare = false,
+  onlyOpen = false,
 }: {
+  /** LOOK411 (D759): list only the jobs that have no runner; with none, the table is not drawn. */
+  onlyOpen?: boolean | undefined;
+  /** LOOK397: drawn inside a step of the repository page, which has its own frame, title and `needs` anchor. */
+  bare?: boolean | undefined;
   repositoryId: number;
   fullName: string;
+  /** LOOK397: the pane's title on the repository page (the Setup steps tab names the pane after what it found). */
+  title?: string | undefined;
+  /** LOOK397: the Switch to crsp runners pane is its own step on the repository page, so this part leaves it out. */
+  hideSwitch?: boolean | undefined;
   /** Where a wizard opened from a row comes back to. */
   back?: string | undefined;
   page?: boolean | undefined;
@@ -495,16 +497,25 @@ export function NeedsCheck({
     },
   ];
   const switchApplies = data?.items.some((n) => n.action === 'change_workflow') ?? false;
-  return (
-    <>
+  const frame = (body: ReactNode) =>
+    bare ? (
+      <>{body}</>
+    ) : (
       <Pane
-        title={page ? 'What this repository needs' : fullName}
+        title={page ? (title ?? 'What this repository needs') : fullName}
         {...(page ? { id: 'needs' } : {})}
       >
+        {body}
+      </Pane>
+    );
+  return (
+    <>
+      {frame(
         <Load result={result} what="what the repository needs" reload={reload}>
           {() => {
             if (!data) return null;
             const rows = data.items.map(checkRow);
+            const shown = onlyOpen ? data.items.filter(openFix) : data.items;
             const allReady =
               rows.length > 0 && rows.every((x) => x === 'ready') && runs.left === 0;
             const open = data.items.filter(openFix);
@@ -513,7 +524,7 @@ export function NeedsCheck({
                 {!scanned ? (
                   <Text tone="muted">{`Reading the workflow files of ${fullName}`}</Text>
                 ) : null}
-                {page ? (
+                {page && !bare ? (
                   <Cluster>
                     <Status {...needsWord(data.status)} />
                     <Text tone="muted">
@@ -522,6 +533,9 @@ export function NeedsCheck({
                         : 'Not checked yet.'}
                     </Text>
                   </Cluster>
+                ) : null}
+                {page && bare && data.scanned_at ? (
+                  <Text tone="muted">{`Checked ${formatPast(data.scanned_at, now)}.`}</Text>
                 ) : null}
                 {data.error ? (
                   <Message tone="problem">
@@ -538,12 +552,12 @@ export function NeedsCheck({
                     }
                   </Message>
                 ) : null}
-                {allReady ? (
+                {allReady && !bare ? (
                   <Message tone="done">
                     Every job of this repository has a runner.
                   </Message>
                 ) : null}
-                {open.length > 0 ? (
+                {open.length > 0 && !bare ? (
                   <Message tone="needs-you">
                     {open.length === 1
                       ? 'The jobs of this repository wait for 1 fix. Its next step is in the row.'
@@ -584,11 +598,15 @@ export function NeedsCheck({
                     {data.items.length === 0 && data.status !== 'not_scanned' ? (
                       <Text>No job in the workflow files asks for a runner.</Text>
                     ) : null}
-                    {data.items.length > 0 ? (
+                    {shown.length > 0 ? (
                       <Table
-                        caption={`What ${data.full_name} needs`}
+                        caption={
+                          onlyOpen
+                            ? `Jobs of ${data.full_name} without a runner`
+                            : `What ${data.full_name} needs`
+                        }
                         columns={cols}
-                        rows={data.items}
+                        rows={shown}
                         rowKey={(n) => n.id}
                       />
                     ) : null}
@@ -605,9 +623,9 @@ export function NeedsCheck({
               </Stack>
             );
           }}
-        </Load>
-      </Pane>
-      {switchApplies ? (
+        </Load>,
+      )}
+      {switchApplies && !hideSwitch ? (
         <RunsOnPrPane
           repositoryId={repositoryId}
           id={switchId}
@@ -637,7 +655,14 @@ export function NeedsPane({
   fullName,
   onScanned,
   onNeeds,
+  title,
+  bare,
+  onlyOpen,
 }: {
+  title?: string | undefined;
+  bare?: boolean | undefined;
+  /** LOOK411 (D759): only the jobs that have no runner. */
+  onlyOpen?: boolean | undefined;
   repositoryId: number;
   fullName: string;
   /** The needs changed (a scan ran): the page may read the repository again. */
@@ -649,6 +674,10 @@ export function NeedsPane({
       repositoryId={repositoryId}
       fullName={fullName}
       page
+      title={title}
+      hideSwitch
+      bare={bare}
+      onlyOpen={onlyOpen ?? false}
       onNeeds={onNeeds}
       onChanged={onScanned}
     />

@@ -63,9 +63,9 @@ function world(n: Needs, r = repo, api: MockApi = signedIn()): MockApi {
     .on('GET', '/api/v1/repositories/:id/needs', n);
 }
 const pane = async () =>
-  (
-    await screen.findByRole('heading', { level: 2, name: 'What this repository needs' })
-  ).closest('.ds-pane') as HTMLElement;
+  (await screen.findByRole('heading', { level: 2, name: 'What the jobs need' })).closest(
+    '.ds-pane',
+  ) as HTMLElement;
 
 describe('the words', () => {
   it('says each status in plain words, and a server that sends none has not scanned', () => {
@@ -89,7 +89,7 @@ describe('the words', () => {
   it('opens Add runners with the system, machine, count and labels', () => {
     expect(
       addRunnerPath({ os: 'windows', machine_id: 'm1', count: 1, labels: ['a', 'b'] }),
-    ).toBe('/pool/runners/add?os=windows&machine=m1&count=1&labels=a%2Cb');
+    ).toBe('/pool/machines/m1?tab=runners&add=1&count=1&labels=a%2Cb');
     expect(repairPath(7, 'octo/app')).toBe(
       '/pool/repositories/change?to=repair&repo=7&return=%2Fpool%2Frepositories%2Focto%2Fapp%23needs',
     );
@@ -117,7 +117,7 @@ describe('the needs pane of a repository', () => {
           ],
         }),
       ),
-      '/pool/repositories/octo/app',
+      '/pool/repositories/octo/app?tab=jobs',
     );
     const p = await pane();
     expect(await within(p).findByText(/^Checked /)).toBeTruthy();
@@ -132,17 +132,21 @@ describe('the needs pane of a repository', () => {
     expect(within(p).getAllByText('Missing a runner').length).toBeGreaterThan(0);
     expect(within(p).getAllByText('Ready').length).toBeGreaterThan(0);
     expect(within(p).getByText('No runner takes Windows jobs.')).toBeTruthy();
-    // The ready row has no button of its own: one next step for the row that needs it.
-    expect(within(p).getAllByRole('button', { name: 'Add this runner' })).toHaveLength(1);
+    // D781: crsp places the runner itself, so the row that needs one has no Add link, only a sentence.
+    expect(within(p).queryByRole('button', { name: 'Add this runner' })).toBeNull();
+    expect(
+      within(p).getAllByText(/crsp places a runner for this job itself/),
+    ).toHaveLength(1);
   });
 
-  it('add_runner opens the Add runners wizard prefilled', async () => {
-    renderApp(world(needs()), '/pool/repositories/octo/app');
+  it('add_runner says crsp places the runner itself and has no Add link (D781)', async () => {
+    renderApp(world(needs()), '/pool/repositories/octo/app?tab=jobs');
     const p = await pane();
-    const a = await within(p).findByRole('button', { name: 'Add this runner' });
-    expect(a.getAttribute('href')).toBe(
-      '/pool/runners/add?os=windows&machine=m1&count=1&labels=self-hosted%2Cwindows&return=%2Fpool%2Frepositories%2Focto%2Fapp%23needs',
-    );
+    expect(
+      await within(p).findByText(/crsp places a runner for this job itself/),
+    ).toBeTruthy();
+    expect(within(p).queryByRole('button', { name: 'Add this runner' })).toBeNull();
+    expect(within(p).queryByRole('link', { name: 'Add this runner' })).toBeNull();
   });
 
   it('add_machine opens Add a machine; fix_runner opens Runners', async () => {
@@ -160,7 +164,7 @@ describe('the needs pane of a repository', () => {
           ],
         }),
       ),
-      '/pool/repositories/octo/app',
+      '/pool/repositories/octo/app?tab=jobs',
     );
     const p = await pane();
     expect(
@@ -228,7 +232,7 @@ describe('the needs pane of a repository', () => {
       })
       .on('GET', '/api/v1/repository-plans/:id', plan('done', 'done'))
       .on('GET', '/api/v1/runners', { items: [] });
-    renderApp(api, '/pool/repositories/octo/app#needs');
+    renderApp(api, '/pool/repositories/octo/app?tab=jobs');
     const p = await pane();
     fireEvent.click(
       await within(p).findByRole('button', { name: 'Fix the labels and variables' }),
@@ -279,7 +283,7 @@ describe('the needs pane of a repository', () => {
           ],
         }),
       ),
-      '/pool/repositories/octo/app',
+      '/pool/repositories/octo/app?tab=jobs',
     );
     const p = await pane();
     expect(
@@ -293,15 +297,37 @@ describe('the needs pane of a repository', () => {
     expect(
       within(p).getByRole('button', { name: 'Open Switch to crsp runners' }),
     ).toBeTruthy();
-    // CRSP772: the controls are in the Rules and runs-on tabs; each button opens its tab.
+    // D781: the hosted fallback is set once for every repository, so its row links to Where jobs run.
+    expect(
+      within(p).getByRole('button', { name: 'Open Where jobs run' }).getAttribute('href'),
+    ).toBe('/pool/configuration');
+    expect(within(p).queryByRole('button', { name: 'Open Hosted fallback' })).toBeNull();
+  });
+
+  // D726/D759: the Switch pane is the third Setup step, so the button of its row has to bring the person to it.
+  it('Open Switch to crsp runners on the Jobs tab brings the person to the Switch pane', async () => {
+    renderApp(
+      world(
+        needs({
+          items: [
+            need({
+              id: 'a',
+              status: 'not_served',
+              action: 'change_workflow',
+              hosted: true,
+              problem: 'The jobs ask for ubuntu-latest, a GitHub-hosted runner.',
+              add_runner: undefined,
+            }),
+          ],
+        }),
+      ),
+      '/pool/repositories/octo/app?tab=jobs',
+    );
+    const p = await pane();
     fireEvent.click(
-      within(p).getByRole('button', { name: 'Open Switch to crsp runners' }),
+      await within(p).findByRole('button', { name: 'Open Switch to crsp runners' }),
     );
     await waitFor(() => expect(document.getElementById('runs-on-pr')).toBeTruthy());
-    fireEvent.click(
-      await within(await pane()).findByRole('button', { name: 'Open Hosted fallback' }),
-    );
-    await waitFor(() => expect(document.getElementById('hosted-fallback')).toBeTruthy());
   });
 
   it('the Switch pane says what the next pull request does and what is fixed in crsp (CRSP709)', async () => {
@@ -322,7 +348,7 @@ describe('the needs pane of a repository', () => {
           ],
         }),
       ),
-      '/pool/repositories/octo/app',
+      '/pool/repositories/octo/app?tab=steps',
     );
     const sw = (
       await screen.findByRole('heading', { name: 'Switch to crsp runners' })
@@ -334,7 +360,9 @@ describe('the needs pane of a repository', () => {
     expect(
       within(sw).getByText(/You fix them in crsp, not in the repository/),
     ).toBeTruthy();
-    expect(within(sw).getAllByText(/Add this runner/).length).toBeGreaterThan(0);
+    expect(
+      within(sw).getAllByText(/crsp places this runner itself/).length,
+    ).toBeGreaterThan(0);
   });
 
   it('reads the needs again by itself, so a rescan the server did shows without a press (CRSP709)', async () => {
@@ -342,7 +370,7 @@ describe('the needs pane of a repository', () => {
     TIMING.needsReadMs = 5;
     try {
       const api = world(needs());
-      renderApp(api, '/pool/repositories/octo/app');
+      renderApp(api, '/pool/repositories/octo/app?tab=jobs');
       const p = await pane();
       await within(p).findByText('No runner takes Windows jobs.');
       api.on(
@@ -385,7 +413,7 @@ describe('the needs pane of a repository', () => {
           ],
         }),
       ),
-      '/pool/repositories/octo/app',
+      '/pool/repositories/octo/app?tab=jobs',
     );
     const p = await pane();
     await within(p).findByText(/^Checked /);
@@ -407,7 +435,7 @@ describe('the needs pane of a repository', () => {
       '/api/v1/repositories/:id/needs/scan',
       () => new Promise((r) => (release = r)),
     );
-    renderApp(api, '/pool/repositories/octo/app');
+    renderApp(api, '/pool/repositories/octo/app?tab=jobs');
     const p = await pane();
     fireEvent.click(await within(p).findByRole('button', { name: 'Scan again' }));
     const busy = await within(p).findByRole<HTMLButtonElement>('button', {
@@ -437,7 +465,7 @@ describe('the needs pane of a repository', () => {
     const api = world(needs()).on('POST', '/api/v1/repositories/:id/needs/scan', () => {
       throw new Error('GitHub did not answer.');
     });
-    renderApp(api, '/pool/repositories/octo/app');
+    renderApp(api, '/pool/repositories/octo/app?tab=jobs');
     const p = await pane();
     fireEvent.click(await within(p).findByRole('button', { name: 'Scan again' }));
     expect(await within(p).findByText(/^Could not scan\./)).toBeTruthy();
@@ -445,7 +473,10 @@ describe('the needs pane of a repository', () => {
   });
 
   it('a viewer cannot scan again, and the button says why', async () => {
-    renderApp(world(needs(), repo, signedIn(viewer)), '/pool/repositories/octo/app');
+    renderApp(
+      world(needs(), repo, signedIn(viewer)),
+      '/pool/repositories/octo/app?tab=jobs',
+    );
     const p = await pane();
     const b = await within(p).findByRole<HTMLButtonElement>('button', {
       name: 'Scan again',
@@ -462,7 +493,7 @@ describe('the needs pane of a repository', () => {
           error: 'The App cannot read contents. Grant it Contents: read.',
         }),
       ),
-      '/pool/repositories/octo/app',
+      '/pool/repositories/octo/app?tab=jobs',
     );
     const p = await pane();
     expect(
@@ -475,7 +506,7 @@ describe('the needs pane of a repository', () => {
   it('not scanned shows an empty state with Scan again as the next step', async () => {
     renderApp(
       world(needs({ status: 'not_scanned', items: [], scanned_at: undefined })),
-      '/pool/repositories/octo/app',
+      '/pool/repositories/octo/app?tab=jobs',
     );
     const p = await pane();
     expect(await within(p).findByText('Not checked yet.')).toBeTruthy();
@@ -572,7 +603,7 @@ describe('Done of Repair says in one sentence whether the jobs run (CRSP514)', (
     renderApp(repair(needs()), '/pool/repositories/change?to=repair&repo=7');
     expect(
       await screen.findByText(
-        /^1 fix is left: Add this runner in octo\/app\. Fix it here/,
+        /^1 fix is left: crsp places this runner itself in octo\/app\. Fix it here/,
       ),
     ).toBeTruthy();
     expect(screen.queryByText(/run on the pool now/)).toBeNull();

@@ -142,6 +142,7 @@ export * from './components/ManualSteps';
 export * from './components/TrendRow';
 export * from './components/QuestionPanes';
 export * from './components/StatusRow';
+export * from './components/RowMenu';
 export * from './components/MeterRow';
 export * from './components/FilterBar';
 export * from './components/RowTimeline';

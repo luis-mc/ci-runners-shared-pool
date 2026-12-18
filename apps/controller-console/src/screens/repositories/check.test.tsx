@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { TIMING } from '../../timing';
 import { renderApp, repository, signedIn, type MockApi } from '../../testing/mock';
 import type { Schemas } from '../../api/api';
-import { addRunnerAndBack, checkRow, fixWords, CHECK_WORDS } from './check';
+import { checkRow, fixWords, CHECK_WORDS } from './check';
 
 afterEach(cleanup);
 
@@ -147,14 +147,6 @@ describe('the words of a row', () => {
     expect(CHECK_WORDS[checkRow(unread)].word).toBe("Can't tell");
   });
 
-  it('opens Add runners prefilled and comes back to the Needs step', () => {
-    expect(
-      addRunnerAndBack(missing.add_runner!, '/pool/repositories/turn-on?plan=p1&check=1'),
-    ).toBe(
-      '/pool/runners/add?os=windows&machine=m1&count=1&return=%2Fpool%2Frepositories%2Fturn-on%3Fplan%3Dp1%26check%3D1',
-    );
-  });
-
   it('says what the fix did', () => {
     const r = {
       outcome: 'fixed',
@@ -178,9 +170,11 @@ describe('the Needs step', () => {
     expect(within(fix).getByRole('button', { name: 'Set CI_RUNS_ON' })).toBeTruthy();
     const add = rowOf(pane, /Windows/);
     expect(within(add).getByText('Missing a runner')).toBeTruthy();
+    // D781: crsp places the runner itself, so the row says so and has no Add link.
+    expect(within(add).queryByRole('button', { name: 'Add this runner' })).toBeNull();
     expect(
-      within(add).getByRole('button', { name: 'Add this runner' }).getAttribute('href'),
-    ).toContain('return=%2Fpool%2Frepositories%2Fchange%3Fto%3Drepair%26repo%3D7');
+      within(add).getByText(/crsp places a runner for this job itself/),
+    ).toBeTruthy();
     expect(within(rowOf(pane, /macos-14/)).getByText('Not served')).toBeTruthy();
     const cant = rowOf(pane, /Could not tell/);
     expect(within(cant).getByText("Can't tell")).toBeTruthy();

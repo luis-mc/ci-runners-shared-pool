@@ -93,7 +93,8 @@ describe('GitHub-hosted runners', () => {
   it('says it is off and points to Where jobs run while the place is off', async () => {
     renderApp(api({}), '/pool/configuration/hosted');
     expect(await screen.findByText(/GitHub-hosted runners are off/)).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Open Where jobs run' })).toBeTruthy();
+    // A link inside the note, not a button: the page has no action of its own (UX-4, UX-8).
+    expect(screen.getByRole('link', { name: 'Where jobs run' })).toBeTruthy();
   });
 
   it('shows the money limit and the systems, and no $20 chosen for you, and no label fields', async () => {

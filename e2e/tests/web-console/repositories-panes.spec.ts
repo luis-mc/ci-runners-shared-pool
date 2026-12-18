@@ -22,21 +22,13 @@ const SCREENS: {
     panes: ['Repositories'],
     primaries: [],
   },
-  // LOOK336: the detail page is one page, every part open; its one primary is the Save of its one form.
+  // LOOK397 (D726), LOOK429: the detail page is one tab per topic; the Overview is the default tab. D737, D763, D776 to D781: no Policy,
+  // Hosted fallback, Extra packages, Job sizes or Cost table pane on it any more (they sit on the other tabs).
   {
     name: 'detail',
     path: '/pool/repositories/octo/app',
-    panes: [
-      'Where its jobs go',
-      'Checked live by crsp',
-      'Its runs',
-      'Job sizes',
-      'Cost table',
-      'Policy',
-      'Hosted fallback',
-      'Extra packages',
-    ],
-    primaries: ['Save'],
+    panes: ['Now', 'Topics', 'Facts', 'Its runs'],
+    primaries: [],
   },
   {
     name: 'turn on the pool',

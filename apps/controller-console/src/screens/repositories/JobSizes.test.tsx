@@ -56,12 +56,17 @@ const sizes = (
 };
 
 const open = async (api: MockApi) => {
-  renderApp(api, '/pool/repositories/octo/app');
+  renderApp(api, '/pool/repositories/octo/app?tab=jobs');
   return screen.findByRole('table', { name: 'Job sizes' });
 };
 
+const menu = async (job: string) => {
+  fireEvent.click((await screen.findAllByRole('button', { name: 'Change size' }))[0]!);
+  return screen.findByRole('group', { name: `Change size: ${job}` });
+};
+
 describe('Job sizes', () => {
-  it('shows a row for each source in words', async () => {
+  it('shows each size with where it came from in one sentence (LOOK411, D762)', async () => {
     const table = await open(
       sizes([
         row({ job: 'a', source: 'override', class: 'heavy' }),
@@ -70,14 +75,24 @@ describe('Job sizes', () => {
         row({ job: 'd', source: 'default' }),
       ]),
     );
-    expect(within(table).getByText('Override')).toBeTruthy();
-    expect(within(table).getByText('Measured')).toBeTruthy();
-    expect(within(table).getByText('Scan, low confidence')).toBeTruthy();
-    expect(within(table).getByText('Default')).toBeTruthy();
-    expect(within(table).getAllByText('CPU 2, memory 4').length).toBeGreaterThan(0);
+    expect(within(table).getByText(/Heavy · CPU 2, memory 4 · set here/)).toBeTruthy();
+    expect(within(table).getByText(/measured from past runs/)).toBeTruthy();
+    expect(
+      within(table).getByText(/guessed from the workflow file, low confidence/),
+    ).toBeTruthy();
+    expect(
+      within(table).getByText(/Normal · CPU 2, memory 4 · the default/),
+    ).toBeTruthy();
   });
 
-  it('shows the file and console overrides side by side and the reset note', async () => {
+  it('is read only: no size buttons and no Copy line (D762)', async () => {
+    await open(sizes([row()]));
+    expect(screen.queryByRole('button', { name: 'Heavy' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Copy line' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Change size' })).toBeTruthy();
+  });
+
+  it('shows the file override and the reset note in the sentence', async () => {
     const table = await open(
       sizes([
         row({
@@ -88,15 +103,16 @@ describe('Job sizes', () => {
         }),
       ]),
     );
-    expect(within(table).getAllByText('Light').length).toBeGreaterThan(0);
-    expect(within(table).getAllByText('Heavy').length).toBeGreaterThan(0);
+    expect(within(table).getByText(/also in \.crsp\.yml: Light/)).toBeTruthy();
     expect(within(table).getByText(/went back to the scan/)).toBeTruthy();
   });
 
-  it('saves an override at once and refreshes', async () => {
+  it('sets an override through the row menu and refreshes', async () => {
     const api = sizes([row()]);
     await open(api);
-    fireEvent.click(screen.getByRole('button', { name: 'Heavy' }));
+    const group = await menu('build');
+    expect(within(group).getByText('Automatic (now)')).toBeTruthy();
+    fireEvent.click(within(group).getByRole('button', { name: 'Heavy' }));
     await waitFor(() => expect(api.count('PUT', '/api/v1/job-sizes')).toBe(1));
     expect(api.calls.find((c) => c.method === 'PUT')?.body).toEqual({
       repository: 'octo/app',
@@ -106,36 +122,22 @@ describe('Job sizes', () => {
     await waitFor(() => expect(api.count('GET', '/api/v1/job-sizes')).toBe(2));
   });
 
-  it('removes an override', async () => {
+  it('removes an override through the row menu with Automatic', async () => {
     const api = sizes([row({ override_console: 'heavy' })]);
     await open(api);
-    fireEvent.click(screen.getByRole('button', { name: 'No override' }));
+    const group = await menu('build');
+    expect(within(group).getByText('Heavy (now)')).toBeTruthy();
+    fireEvent.click(within(group).getByRole('button', { name: 'Automatic' }));
     await waitFor(() => expect(api.count('DELETE', '/api/v1/job-sizes')).toBe(1));
     const call = api.calls.find((c) => c.method === 'DELETE');
     expect(call?.query.get('pattern')).toBe('build');
     expect(call?.query.get('repository')).toBe('octo/app');
+    expect(api.count('PUT', '/api/v1/job-sizes')).toBe(0);
   });
 
-  it('gives a viewer no field and says why', async () => {
+  it('gives a viewer no menu and says why', async () => {
     await open(sizes([row()], {}, signedIn(viewer)));
-    expect(screen.queryByRole('group', { name: 'Size of build' })).toBeNull();
-  });
-
-  it('copies the line to the clipboard and says so', async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
-    await open(sizes([row()]));
-    fireEvent.click(screen.getByRole('button', { name: 'Copy line' }));
-    expect(writeText).toHaveBeenCalledWith('build: heavy');
-    expect(await screen.findByText(/Copied the line for build/)).toBeTruthy();
-  });
-
-  it('says when the copy failed', async () => {
-    const writeText = vi.fn().mockRejectedValue(new Error('no'));
-    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
-    await open(sizes([row()]));
-    fireEvent.click(screen.getByRole('button', { name: 'Copy line' }));
-    expect(await screen.findByText(/Could not copy/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Change size' })).toBeNull();
   });
 
   it('shows the file error', async () => {
@@ -146,7 +148,7 @@ describe('Job sizes', () => {
   });
 
   it('shows an empty sentence', async () => {
-    renderApp(sizes([]), '/pool/repositories/octo/app');
+    renderApp(sizes([]), '/pool/repositories/octo/app?tab=jobs');
     expect(
       await screen.findByText(/No jobs are known for this repository yet/),
     ).toBeTruthy();
@@ -166,19 +168,19 @@ describe('Job sizes', () => {
           },
         ],
       }),
-      '/pool/repositories/octo/app',
+      '/pool/repositories/octo/app?tab=jobs',
     );
     await screen.findByRole('table', { name: 'Job sizes' });
     expect(screen.queryByRole('table', { name: 'Cost table' })).toBeNull();
     expect(screen.queryByText('playwright')).toBeNull();
-    const link = screen.getByRole('button', {
+    const link = screen.getByRole('link', {
       name: 'Open the cost table',
     });
     expect(link.getAttribute('href')).toBe('/pool/configuration/sizes#cost-table');
   });
 
   it('shows loading first', () => {
-    renderApp(sizes([row()]), '/pool/repositories/octo/app');
+    renderApp(sizes([row()]), '/pool/repositories/octo/app?tab=jobs');
     expect(screen.queryByRole('table', { name: 'Job sizes' })).toBeNull();
   });
 });

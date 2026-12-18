@@ -4,7 +4,6 @@ import { cleanup, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { renderApp, repository, signedIn } from '../../testing/mock';
 import type { Schemas } from '../../api/api';
-import { STEP_HELP, STEP_WORDS } from './Rollout';
 import { variableStatus } from './Repositories';
 
 afterEach(cleanup);
@@ -47,37 +46,25 @@ describe('repository page', () => {
     expect(within(trail).getByRole('link', { name: 'Repositories' })).toBeTruthy();
   });
 
-  it('puts What this repository needs first in the Runners tab, before Extra packages', async () => {
-    renderApp(page(), '/pool/repositories/octo/app');
+  it('puts What the jobs need on the Jobs tab, before the job sizes, and no Extra packages pane (D759, D762)', async () => {
+    renderApp(page(), '/pool/repositories/octo/app?tab=jobs');
     const needs = (
-      await screen.findByRole('heading', { name: 'What this repository needs' })
+      await screen.findByRole('heading', { name: 'What the jobs need' })
     ).closest('.ds-pane') as HTMLElement;
-    const packages = (
-      await screen.findByRole('heading', { name: 'Extra packages' })
-    ).closest('.ds-pane')!;
+    const sizes = (await screen.findByRole('heading', { name: /^Job sizes/ })).closest(
+      '.ds-pane',
+    )!;
     expect(
-      needs.compareDocumentPosition(packages) & Node.DOCUMENT_POSITION_FOLLOWING,
+      needs.compareDocumentPosition(sizes) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Extra packages' })).toBeNull();
   });
 
-  it('never says variables ok next to needs a fix', async () => {
-    renderApp(page(), '/pool/repositories/octo/app');
-    const checks = await screen.findByRole('region', {
-      name: 'Checked live by crsp',
-    });
-    await within(checks).findByText(
-      'The variables are saved; a need still waits for a fix.',
-    );
-    expect(within(checks).queryByText('Repository variables are set.')).toBeNull();
+  it('never says variables ok next to needs a fix', () => {
     const r = repository({ pool_on: true, needs_status: 'needs_fix' });
     expect(variableStatus(r)).toEqual({ kind: 'info', word: 'saved' });
     expect(
       variableStatus(repository({ pool_on: true, needs_status: 'ready' })).word,
     ).toBe('variables ok');
-  });
-
-  it('the first rollout step is No trial, never a second meaning of on and off', () => {
-    expect(STEP_WORDS.off).toBe('No trial');
-    expect(STEP_HELP.off).not.toMatch(/No trial/);
   });
 });

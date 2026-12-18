@@ -24,7 +24,6 @@ const SCREENS: {
   stopped?: boolean;
   publicRows?: boolean;
   signedOut?: boolean;
-  policy?: boolean;
   tweak?: (m: ReturnType<typeof signedIn>) => unknown;
 }[] = [
   { name: 'sign-in', path: '/sign-in', ready: 'Sign in', signedOut: true },
@@ -98,14 +97,14 @@ const SCREENS: {
     name: 'repository detail',
     path: '/pool/repositories/octo/app',
     ready: 'app',
-    loaded: 'Policy',
+    loaded: 'Its runs',
   },
   {
+    // D726, D776: Policy is its own tab of the repository page, no longer a pane in the More fold.
     name: 'repository policy',
-    path: '/pool/repositories/octo/app',
+    path: '/pool/repositories/octo/app?tab=policy',
     ready: 'app',
-    loaded: 'Policy',
-    policy: true,
+    loaded: 'Which jobs and how many',
   },
   {
     name: 'turn on the pool',
@@ -438,15 +437,6 @@ for (const screen of SCREENS) {
     if (screen.recovery)
       await expect(page.getByRole('button', { name: 'Recover' })).toBeVisible();
     await page.waitForLoadState('networkidle');
-    if (screen.policy) {
-      // The Policy pane sits in the page's More fold.
-      await page
-        .locator('details')
-        .evaluateAll((els) =>
-          els.forEach((d) => ((d as HTMLDetailsElement).open = true)),
-        );
-      await expect(page.getByRole('heading', { name: 'Policy' })).toBeVisible();
-    }
     // After each width change the page gets two frames to lay out again, as a person sees it after a resize.
     await expectDomLayout(page, screen.name, {
       spaceVar: '--ds-space-',

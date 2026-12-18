@@ -1,4 +1,4 @@
-// CRSP506 (CRSP505): turning on a repository whose runs-on variable is stale stops at the Needs step with a
+// CRSP506 (CRSP505): repairing a repository whose runs-on variable is stale stops at the Needs step with a
 // Fixable row; one press of Set {variable} asks the controller to set it, and the row turns Ready.
 import { expect, test } from '@playwright/test';
 import { repository, signedIn } from './fixtures';
@@ -97,9 +97,9 @@ test('a stale variable is Fixable at Needs, and one press makes it Ready', async
     .on('GET', '/api/v1/repositories/:id/stuck-runs', stuckRuns);
   await mock.install(page);
 
-  await page.goto('/pool/repositories/turn-on?repo=7');
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: /^Turn on 1 repository/ }).click();
+  // D651, D781 (LOOK441): Turn on's Review is the one table of where the jobs run and holds no Needs table or fix button;
+  // the Needs table and its fix are the Review of Repair.
+  await page.goto('/pool/repositories/change?to=repair&repo=7');
 
   const pane = page.locator('.ds-pane', {
     has: page.getByRole('heading', { name: 'octo/app' }),

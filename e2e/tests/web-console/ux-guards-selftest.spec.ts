@@ -151,6 +151,13 @@ const CASES: {
     good: '<span class="ds-page-header__live"><button aria-expanded="false">Live 08:02</button></span>',
   },
   {
+    // LOOK428 (D772, D791): the controls of the setting rows save at once or open a menu, not screen actions; a button outside still is
+    measure: 'primary',
+    needle: 'no primary button although the screen has actions',
+    bad: '<div class="ds-setting-rows"><button>Rename</button></div><button>Retry</button>',
+    good: '<div class="ds-setting-rows"><button>Rename</button><button>Use the default</button></div>',
+  },
+  {
     // LOOK350 (D583): the Full screen button of a view frame is a view control, not a screen action; another button still is
     measure: 'primary',
     needle: 'no primary button although the screen has actions',

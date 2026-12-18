@@ -3,14 +3,6 @@
 import { expect, test } from '@playwright/test';
 import { cache, failure, needingRecovery, runner, signedIn, type Call } from './fixtures';
 
-const join = (state: string, extra: object = {}) => ({
-  id: 'j1',
-  state,
-  created_at: '2026-11-14T10:00:00Z',
-  expires_at: '2099-11-14T10:15:00Z',
-  ...extra,
-});
-
 const found = {
   id: 'f1',
   name: 'win-vm',

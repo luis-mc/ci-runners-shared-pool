@@ -31,8 +31,7 @@ import { useCommand, useLoad, useQuestion } from '../../api/hooks';
 import {} from '../../timing';
 import { useSession } from '../../auth/session';
 import { RunsOnPrPane } from './RunsOnPr';
-import { ImageProfilePane } from './ImageProfile';
-import { RolloutPane } from './Rollout';
+import type { PolicyForm } from './PolicyTab';
 import { useVersion } from '../../live/LiveProvider';
 import { Ask, Load } from '../common';
 import { later } from '../lazy';
@@ -199,6 +198,12 @@ export interface RepositoryParts {
 export interface RepositoryHeadParts {
   /** Stop using pool, or Use pool. */
   poolButton: ReactNode;
+  /** The Use pool button with the words the caller picks (LOOK429: the head and the Overview use the same button). */
+  turnOn: (label: string) => ReactNode;
+  /** The repository is read again (a scan or a fix changed it). */
+  reload: () => void;
+  /** LOOK429 (D777): the two policy values the Policy tab shows, with what differs from what is saved. */
+  policyForm: PolicyForm;
   /** The repository's own problem with its actions, the public-repositories switch and its notes. */
   problem: ReactNode;
   /** The needs table with Scan again and the next step of each need. */
@@ -211,11 +216,9 @@ export interface RepositoryRestParts {
   policy: ReactNode;
   cloud: ReactNode;
   packages: ReactNode;
-  imageProfile: ReactNode;
   ciChecks: ReactNode;
   guardrails: ReactNode;
   jobSlots: ReactNode;
-  rollout: ReactNode;
   runsOnPr: ReactNode;
   jobSizes: ReactNode;
   /** Wraps the fields in the one form that saves them all. */
@@ -510,15 +513,7 @@ function RepositoryBody({
       onNeeds={setNeeds}
     />
   );
-  const poolButton = r.pool_on ? (
-    <Button
-      disabled={!admin}
-      reason={session.whyNot('admin')}
-      onPress={() => void navigate(`/pool/repositories/${r.full_name}/remove`)}
-    >
-      Stop using pool
-    </Button>
-  ) : (
+  const turnOn = (label: string) => (
     <Button
       disabled={!admin || !mayTry(r) || publicOff}
       reason={
@@ -532,9 +527,28 @@ function RepositoryBody({
       }
       onPress={() => void navigate(`/pool/repositories/add?repo=${r.id}`)}
     >
-      Use pool
+      {label}
     </Button>
   );
+  const poolButton = r.pool_on ? (
+    <Button
+      disabled={!admin}
+      reason={session.whyNot('admin')}
+      onPress={() => void navigate(`/pool/repositories/${r.full_name}/remove`)}
+    >
+      Stop using pool
+    </Button>
+  ) : (
+    turnOn('Use pool')
+  );
+  const policyForm: PolicyForm = {
+    max,
+    setMax,
+    priority,
+    setPriority,
+    diff: { max: diff.max, priority: diff.priority },
+    locked: admin ? undefined : session.whyNot('admin'),
+  };
   const head = (
     <>
       <PageHeader
@@ -706,13 +720,9 @@ function RepositoryBody({
     policy: policyPane,
     cloud: <RepoCloud r={r} value={hosted} onChange={setHosted} />,
     packages: packagesPane,
-    imageProfile: <ImageProfilePane repositoryId={r.id} />,
     ciChecks: <CiChecksPane repositoryId={r.id} />,
     guardrails: <GuardrailsPane fullName={r.full_name} />,
     jobSlots: <JobSlotsPane repositoryId={r.id} />,
-    rollout: r.pool_on ? (
-      <RolloutPane repositoryId={r.id} fullName={r.full_name} poolOn={r.pool_on} />
-    ) : null,
     runsOnPr: r.pool_on && !switchUp ? <RunsOnPrPane repositoryId={r.id} /> : null,
     jobSizes: <JobSizesPane fullName={r.full_name} />,
     form: (children) => (
@@ -780,11 +790,9 @@ function RepositoryBody({
           {parts.packages}
         </>,
       )}
-      {parts.imageProfile}
       {parts.ciChecks}
       {parts.guardrails}
       {parts.jobSlots}
-      {parts.rollout}
       {parts.runsOnPr}
       {parts.jobSizes}
       {parts.bar}
@@ -797,7 +805,14 @@ function RepositoryBody({
       rest,
       r,
       parts,
-      heads: { poolButton, problem: problemNotice, needs: needsPane },
+      heads: {
+        poolButton,
+        turnOn,
+        reload: onChanged,
+        policyForm,
+        problem: problemNotice,
+        needs: needsPane,
+      },
     })
   ) : (
     <>
