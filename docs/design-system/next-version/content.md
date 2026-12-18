@@ -5140,3 +5140,11 @@ Owner #414; D812 (checklist and guide bar), D813 (GitHub's way back lands on Poo
 | Turn on a repository, current | "Pick the repository whose jobs crsp runs." · primary "Turn on a repository" (opens Setup > Repositories > Turn on). Opens once one machine is Ready (D807). |
 | Not signed in | "Sign in with GitHub to go on." · "Sign in with GitHub" |
 | Guide bar | "First run: step {n} of 3, {what}." · {what} = "connect GitHub", "add a machine", "turn on a repository", "turn on a repository, when a machine is Ready" · one button named for the page, none when the person is on that page, none while it waits for a Ready machine · link "Open the checklist". Not shown on /setup; gone when the first repository is on. |
+## Job sizes tab and the off place Note, LOOK467 (console port of LOOK460 and LOOK447)
+
+Owner D819 (17 Dec), #415, #416. Setup > Pool gets the tab *Job sizes* at `/pool/configuration/sizes`; the old *Sizes and backends* page is gone. It holds *Size classes* (columns Class, CPU, Memory, Good for; line *Preset: {preset}.*) and *Cost table*, both open, then *Demand*. Backends and Machines are not on it. The page title stays *Pool*.
+
+| Where | Words |
+|---|---|
+| Tab names | Pool · GitHub App · Images · Job sizes · Where jobs run · GitHub-hosted runners · Cloud connectors |
+| GitHub-hosted runners, place off | The page starts with the Note *GitHub-hosted runners are off in Where jobs run, so no job goes to them.* and the button *Open Where jobs run*. The tab is a normal tab. |

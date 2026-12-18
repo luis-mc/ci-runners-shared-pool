@@ -81,6 +81,7 @@ describe('the four Setup tabs', () => {
       'Pool',
       'GitHub App',
       'Images',
+      'Job sizes',
       'Where jobs run',
       'GitHub-hosted runners',
       'Cloud connectors',
