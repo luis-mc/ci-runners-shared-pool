@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 18 Dec 2026, 17:14 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**CI Runners Shared Pool** · last update 18 Dec 2026, 17:20 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
 | Needs you | Built | Waiting | To do |
 |:-:|:-:|:-:|:-:|
@@ -34,7 +34,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**18 Dec ~17:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>agents READY ~15:45, join, one CI run ~60 min</sub> |
 
-**RELEASE-177 CI as of 17:14 UTC** · CI 6 workflows: 6 passed
+**RELEASE-177 CI as of 17:20 UTC** · CI 6 workflows: 6 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -343,7 +343,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (24)
+## Shipped in the last 48 hours (23)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -373,7 +373,6 @@ gantt
 | <sub>`OPS130`</sub> | <sub>Study: public repos on the pool for approved GitHub users only</sub> | <sub>—</sub> | <sub>16 Dec 17:48</sub> |
 | <sub>`LOOK408`</sub> | <sub>Prototype: public repositories shown as not served while the switch is off</sub> | <sub>—</sub> | <sub>16 Dec 17:39</sub> |
 | <sub>`OPS127`</sub> | <sub>Study: cut the release CI time (26-35 min today)</sub> | <sub>—</sub> | <sub>16 Dec 17:24</sub> |
-| <sub>`LOOK409`</sub> | <sub>Prototype: action bar keeps the button at the right; reason sits left of it</sub> | <sub>—</sub> | <sub>16 Dec 17:18</sub> |
 
 </details>
 
