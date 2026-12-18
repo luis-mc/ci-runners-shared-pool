@@ -75,7 +75,11 @@ export function MachineAdvanced({ m, onChanged }: { m: Machine; onChanged: () =>
         pick: (v) =>
           saver.save(
             `${W.advCpus}: ${v === 'auto' ? W.automatic : v}`,
-            { budget_cpu_pct: clampPct(v === 'auto' ? s.budget_memory_pct : pctOf(Number(v), total.cpus)) },
+            {
+              budget_cpu_pct: clampPct(
+                v === 'auto' ? s.budget_memory_pct : pctOf(Number(v), total.cpus),
+              ),
+            },
             { budget_cpu_pct: s.budget_cpu_pct },
           ),
       },
@@ -94,7 +98,11 @@ export function MachineAdvanced({ m, onChanged }: { m: Machine; onChanged: () =>
         pick: (v) =>
           saver.save(
             `${W.advMemory}: ${v === 'auto' ? W.automatic : W.gb(Number(v))}`,
-            { budget_memory_pct: clampPct(v === 'auto' ? s.budget_cpu_pct : pctOf(Number(v), total.gb)) },
+            {
+              budget_memory_pct: clampPct(
+                v === 'auto' ? s.budget_cpu_pct : pctOf(Number(v), total.gb),
+              ),
+            },
             { budget_memory_pct: s.budget_memory_pct },
           ),
       },
@@ -104,17 +112,33 @@ export function MachineAdvanced({ m, onChanged }: { m: Machine; onChanged: () =>
       key: 'drain',
       name: W.advDrain,
       now: W.min(drain),
-      items: withNow(DRAIN, drain).map((n) => ({ value: String(n), label: W.min(n), current: n === drain })),
+      items: withNow(DRAIN, drain).map((n) => ({
+        value: String(n),
+        label: W.min(n),
+        current: n === drain,
+      })),
       pick: (v) =>
-        saver.save(W.savedAdv(W.advDrain, W.min(Number(v))), { drain_timeout_minutes: Number(v) }, { drain_timeout_minutes: drain }),
+        saver.save(
+          W.savedAdv(W.advDrain, W.min(Number(v))),
+          { drain_timeout_minutes: Number(v) },
+          { drain_timeout_minutes: drain },
+        ),
     },
     {
       key: 'hook',
       name: W.advHook,
       now: W.min(hook),
-      items: withNow(HOOK, hook).map((n) => ({ value: String(n), label: W.min(n), current: n === hook })),
+      items: withNow(HOOK, hook).map((n) => ({
+        value: String(n),
+        label: W.min(n),
+        current: n === hook,
+      })),
       pick: (v) =>
-        saver.save(W.savedAdv(W.advHook, W.min(Number(v))), { gate_max_wait_minutes: Number(v) }, { gate_max_wait_minutes: hook }),
+        saver.save(
+          W.savedAdv(W.advHook, W.min(Number(v))),
+          { gate_max_wait_minutes: Number(v) },
+          { gate_max_wait_minutes: hook },
+        ),
     },
     {
       key: 'cap',
@@ -123,16 +147,28 @@ export function MachineAdvanced({ m, onChanged }: { m: Machine; onChanged: () =>
       fixed: capNo,
       items: CAPS.map((n) => ({ value: String(n), label: W.pct(n), current: n === cap })),
       pick: (v) =>
-        saver.save(W.savedAdv(W.advCap, W.pct(Number(v))), { cpu_cap_pct: Number(v) }, { cpu_cap_pct: cap }),
+        saver.save(
+          W.savedAdv(W.advCap, W.pct(Number(v))),
+          { cpu_cap_pct: Number(v) },
+          { cpu_cap_pct: cap },
+        ),
     },
     {
       key: 'floor',
       name: W.advFloor,
       now: floorOff ? W.advFloorOff : W.gb(floor),
       fixed: floorOff,
-      items: withNow(FLOOR, floor).map((n) => ({ value: String(n), label: W.gb(n), current: n === floor })),
+      items: withNow(FLOOR, floor).map((n) => ({
+        value: String(n),
+        label: W.gb(n),
+        current: n === floor,
+      })),
       pick: (v) =>
-        saver.save(W.savedAdv(W.advFloor, W.gb(Number(v))), { disk_floor_gib: Number(v) }, { disk_floor_gib: floor }),
+        saver.save(
+          W.savedAdv(W.advFloor, W.gb(Number(v))),
+          { disk_floor_gib: Number(v) },
+          { disk_floor_gib: floor },
+        ),
     },
   );
   const columns: Column<Row>[] = [
@@ -156,20 +192,29 @@ export function MachineAdvanced({ m, onChanged }: { m: Machine; onChanged: () =>
     },
   ];
   // The Docker disk fields save at once too: each change is sent when it is made.
-  const [mode, setMode] = useState<Schemas['DockerCompactMode']>(s.docker_compact ?? 'auto');
+  const [mode, setMode] = useState<Schemas['DockerCompactMode']>(
+    s.docker_compact ?? 'auto',
+  );
   const [threshold, setThreshold] = useState(s.docker_compact_threshold_gib ?? 30);
   const [idle, setIdle] = useState(s.docker_compact_idle_minutes ?? 30);
   // A number typed in a field is saved when the person stops typing, not on every key.
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  const later = (fn: () => void) => {
-    clearTimeout(timer.current);
-    timer.current = setTimeout(fn, 800);
+  // One timer for each field, so a second field never cancels the first one's save.
+  const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  useEffect(() => () => Object.values(timers.current).forEach(clearTimeout), []);
+  const later = (key: string, fn: () => void) => {
+    clearTimeout(timers.current[key]);
+    timers.current[key] = setTimeout(fn, 800);
   };
   return (
     <Pane title={W.advTitle} id="advanced">
       <Stack>
-        <Table caption={W.advIntro} columns={columns} rows={rows} rowKey={(r) => r.key} rowLabel={(r) => r.name} />
+        <Table
+          caption={W.advIntro}
+          columns={columns}
+          rows={rows}
+          rowKey={(r) => r.key}
+          rowLabel={(r) => r.name}
+        />
         {saver.note}
         <MachineDockerDiskSection
           m={m}
@@ -178,17 +223,33 @@ export function MachineAdvanced({ m, onChanged }: { m: Machine; onChanged: () =>
             mode,
             onMode: (v) => {
               setMode(v);
-              saver.save(W.savedAdv(T.advDocker, v), { docker_compact: v }, { docker_compact: s.docker_compact ?? 'auto' });
+              saver.save(
+                W.savedAdv(T.advDocker, v),
+                { docker_compact: v },
+                { docker_compact: s.docker_compact ?? 'auto' },
+              );
             },
             threshold,
             onThreshold: (n) => {
               setThreshold(n);
-              later(() => saver.save(W.savedAdv(T.advDockerAt, W.gb(n)), { docker_compact_threshold_gib: n }, { docker_compact_threshold_gib: s.docker_compact_threshold_gib ?? 30 }));
+              later('at', () =>
+                saver.save(
+                  W.savedAdv(T.advDockerAt, W.gb(n)),
+                  { docker_compact_threshold_gib: n },
+                  { docker_compact_threshold_gib: s.docker_compact_threshold_gib ?? 30 },
+                ),
+              );
             },
             idle,
             onIdle: (n) => {
               setIdle(n);
-              later(() => saver.save(W.savedAdv(T.advDockerIdle, W.min(n)), { docker_compact_idle_minutes: n }, { docker_compact_idle_minutes: s.docker_compact_idle_minutes ?? 30 }));
+              later('idle', () =>
+                saver.save(
+                  W.savedAdv(T.advDockerIdle, W.min(n)),
+                  { docker_compact_idle_minutes: n },
+                  { docker_compact_idle_minutes: s.docker_compact_idle_minutes ?? 30 },
+                ),
+              );
             },
           }}
         />

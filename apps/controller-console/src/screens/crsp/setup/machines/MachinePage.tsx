@@ -14,10 +14,15 @@ import type { ReactNode } from 'react';
 import { Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { useSession } from '../../../../auth/session';
 import { MachineDetail, type MachineParts } from '../../../machines/Machines';
+import { takingState } from '../../../machines/MachinePolicy';
 import { MachineHead } from '../../../pool/machine/MachineHead';
 import { NeedsALook } from '../../../pool/machine/NeedsALook';
 import { MACHINES_PATH, REPOSITORIES_PATH } from '../../common/links';
-import { MachineDisks, MachineShortFacts, useMachineOwn } from '../../common/machinePanes';
+import {
+  MachineDisks,
+  MachineShortFacts,
+  useMachineOwn,
+} from '../../common/machinePanes';
 import { issuesLabel } from '../../common/pageTabs';
 import {
   MACHINE_TABS,
@@ -52,7 +57,13 @@ export function MachinePage() {
   const old = OLD_MACHINE_TABS[query.get('tab') ?? ''];
   if (old?.to) return <Navigate to={old.to} replace />;
   if (old?.tab) return <Navigate to={machineTabPath(id, old.tab)} replace />;
-  if (old) return <Navigate to={old.spot ? machineSpotPath(id, old.spot) : machineTabPath(id, 'overview')} replace />;
+  if (old)
+    return (
+      <Navigate
+        to={old.spot ? machineSpotPath(id, old.spot) : machineTabPath(id, 'overview')}
+        replace
+      />
+    );
   return (
     <MachineDetail
       compose={(p) => (
@@ -70,7 +81,11 @@ function MachineTabs({ p }: { p: MachineParts }) {
   const { hash } = useLocation();
   const tab: MachineTab =
     MACHINE_TABS.find((t) => t === query.get('tab')) ??
-    (hash.startsWith('#problem-') ? 'issues' : 'overview');
+    (hash.startsWith('#problem-')
+      ? 'issues'
+      : hash === '#gate-max-wait' // the Doctor's link to the hook wait, now a row of Advanced
+        ? 'settings'
+        : 'overview');
   const { own, h } = useMachineOwn(p.m);
   const found = useMachineIssues(
     p.m,
@@ -78,6 +93,7 @@ function MachineTabs({ p }: { p: MachineParts }) {
   );
   const issues = found.issues;
   const admin = useSession().can('admin');
+  const taking = takingState(p.m);
   const kept = own.filter((r) => r.isolation === 'persistent' || r.keeps_state);
   return (
     <>
@@ -113,14 +129,20 @@ function MachineTabs({ p }: { p: MachineParts }) {
           <NeedsALook m={p.m} health={h} />
           <Pane title={W.nowTitle}>
             <Stack>
+              {taking.taking ? null : <Text>{`${taking.word}. ${taking.note}`}</Text>}
               <Text>
                 {kept.length > 0
-                  ? W.nowRunnersLine(kept.length, kept.filter((r) => r.state === 'busy').length)
+                  ? W.nowRunnersLine(
+                      kept.length,
+                      kept.filter((r) => r.state === 'busy').length,
+                    )
                   : W.nowRunnersNone}
               </Text>
               <Text>
                 {W.nowShareLine(p.m.settings.budget_cpu_pct)}
-                <TextLink to={machineSpotPath(p.m.id, 'share')}>{W.nowShareLink}</TextLink>
+                <TextLink to={machineSpotPath(p.m.id, 'share')}>
+                  {W.nowShareLink}
+                </TextLink>
               </Text>
             </Stack>
           </Pane>

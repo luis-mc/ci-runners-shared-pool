@@ -1,12 +1,17 @@
 // CRSP500 (LOOK25, CORE-7, UX-23): the drawn box of every check box or round choice starts on the text column's left
-// edge (within 1 px), and the five Budget and slots boxes of a machine share one top line, at 360, 393 and 1300 px,
+// edge (within 1 px), and the Advanced Change buttons of a machine share one left edge (LOOK430), at 360, 393 and 1300 px,
 // in the Terminal look and in Bulletin (Classic was removed by LOOK175: a saved `classic` reads as Bulletin).
-import { expect, test, type ElementHandle, type Locator } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { signedIn } from './fixtures';
 
 const WIDTHS = [360, 393, 1300];
 const LAYOUTS = ['current', 'bulletin'];
-const ROUTES = ['/pool/machines/m1', '/pool/runners/add', '/settings/console'];
+// LOOK430: the machine's choices (When it takes jobs) are on its Settings tab.
+const ROUTES = [
+  '/pool/machines/m1?tab=settings',
+  '/pool/runners/add',
+  '/settings/console',
+];
 
 for (const layout of LAYOUTS)
   for (const width of WIDTHS)
@@ -93,7 +98,11 @@ for (const layout of LAYOUTS)
           expect(loads, 'the page loaded more than once').toBe(1);
         });
 
-      test('the five Budget and slots boxes share one top line', async ({ page }) => {
+      // LOOK430 (D768, D771): the five Budget and slots boxes are gone; Advanced is a table of rows, each with one Change menu. The
+      // Change buttons of one machine sit in one column: the same left edge and one row each, below one another.
+      test('the Advanced Change buttons of a machine share one left edge', async ({
+        page,
+      }) => {
         const mock = signedIn().on('GET', '/api/v1/me/preferences', {
           layout,
           theme: layout === 'current' ? 'default' : `${layout}-default`,
@@ -102,142 +111,42 @@ for (const layout of LAYOUTS)
           graphs: 'blocks',
         });
         await mock.install(page);
-        await page.goto('/pool/machines/m1');
+        await page.goto('/pool/machines/m1?tab=settings');
         await expect(
           page.getByRole('heading', { level: 1, name: 'build-1' }),
         ).toBeVisible();
-        // One try of a measure: the box if it is drawn now; null when the page has not drawn it.
-        const measure = async (loc: Locator) => {
-          return (await loc.first().isVisible())
-            ? loc
-                .first()
-                .boundingBox({ timeout: 1000 })
-                .catch(() => null)
-            : null;
-        };
-        const names = [
-          'Memory budget',
-          'CPU budget',
-          'Job slots',
-          'Time to finish running jobs',
-          'Wait for the job-started hook',
-        ];
-        const tops: Record<string, number> = {};
-        for (const n of names) {
-          const box = page.getByRole('button', { name: new RegExp(n) });
-          // The page may draw again while it settles and take the box away for a moment. Each try asks at once (no
-          // wait inside a try), so a box the page took away is tried again, not waited for.
-          await expect
-            .poll(
-              async () => {
-                const b = await measure(box);
-                if (!b) return false;
-                // CRSP795: the top is read in page coordinates in one call, so a scroll between two boxes cannot move it.
-                const y = await box
-                  .first()
-                  .evaluate(
-                    (el) => el.getBoundingClientRect().top + window.scrollY,
-                    null,
-                    { timeout: 1000 },
-                  )
-                  .catch(() => null);
-                if (y === null) return false;
-                tops[n] = Math.round(y);
-                return true;
-              },
-              { timeout: 20_000 },
-            )
-            .toBe(true);
-        }
-        // At 1300 px the four sit on one row; on a phone they wrap, so each pair on one row shares a top.
-        const field = (n: string) =>
-          page
-            .getByRole('button', { name: new RegExp(n) })
-            .locator('xpath=ancestor::*[contains(@class,"ds-field")][1]');
-        // a field is measured in one step, and tried again while the page is still drawing its boxes
-        for (const n of names) {
-          await expect
-            .poll(
-              async () => {
-                const f = await measure(field(n));
-                const b = await measure(
-                  page.getByRole('button', { name: new RegExp(n) }),
-                );
-                if (!f || !b) return false;
-                // CRSP795: box and field are read in one call, so a scroll between the two cannot change the answer.
-                return page
-                  .getByRole('button', { name: new RegExp(n) })
-                  .first()
-                  .evaluate(
-                    (el) => {
-                      const fieldEl = el.closest('[class*="ds-field"]');
-                      return (
-                        fieldEl !== null &&
-                        el.getBoundingClientRect().top >=
-                          fieldEl.getBoundingClientRect().top
-                      );
-                    },
-                    null,
-                    { timeout: 1000 },
-                  )
-                  .catch(() => false);
-              },
-              { timeout: 20_000 },
-            )
-            .toBe(true);
-        }
-        // The boxes were found one after the other, and the page may move them between two finds (a section drawn above
-        // them, a fold opened). The tops judged are read again: all boxes in one call, in a page that is at rest (two
-        // reads, a drawn frame apart, give the same tops).
-        const readAll = async (): Promise<number[] | null> => {
-          const handles = await Promise.all(
-            names.map((n) =>
-              page
-                .getByRole('button', { name: new RegExp(n) })
-                .first()
-                .elementHandle({ timeout: 1000 })
-                .catch(() => null),
-            ),
+        const advanced = page.getByRole('region', { name: 'Advanced' });
+        const buttons = advanced.getByRole('button', { name: /Change/ });
+        await expect(buttons.first()).toBeVisible();
+        // Read in one call, in a page at rest (two reads, a drawn frame apart, give the same boxes).
+        const read = () =>
+          buttons.evaluateAll((els) =>
+            els.map((el) => {
+              const r = el.getBoundingClientRect();
+              return { x: Math.round(r.left), y: Math.round(r.top + window.scrollY) };
+            }),
           );
-          if (handles.some((h) => h === null)) return null;
-          return page
-            .evaluate(
-              (els) =>
-                els.every((el) => el.isConnected && el.getClientRects().length > 0)
-                  ? els.map((el) =>
-                      Math.round(el.getBoundingClientRect().top + window.scrollY),
-                    )
-                  : null,
-              handles as ElementHandle<Element>[],
-            )
-            .catch(() => null);
-        };
-        let ys: number[] = [];
+        let boxes = await read();
         await expect
-          .poll(
-            async () => {
-              const first = await readAll();
-              await page.evaluate(
-                () =>
-                  new Promise<void>((done) =>
-                    requestAnimationFrame(() => requestAnimationFrame(() => done())),
-                  ),
-              );
-              const again = await readAll();
-              if (!first || !again || first.join() !== again.join()) return false;
-              ys = again;
-              return true;
-            },
-            { timeout: 20_000 },
-          )
+          .poll(async () => {
+            await page.evaluate(
+              () =>
+                new Promise<void>((done) =>
+                  requestAnimationFrame(() => requestAnimationFrame(() => done())),
+                ),
+            );
+            const again = await read();
+            const same = JSON.stringify(again) === JSON.stringify(boxes);
+            boxes = again;
+            return same;
+          })
           .toBe(true);
-        if (layout === 'bulletin') {
-          // Bulletin sets the machine page in two columns of panes: the five boxes follow each other in reading order (a row of the grid may hold two).
-          if (width === 1300)
-            for (let i = 1; i < ys.length; i++)
-              expect(ys[i]).toBeGreaterThanOrEqual(ys[i - 1] as number);
-        } else if (width === 1300) {
-          expect(Math.max(...ys) - Math.min(...ys)).toBeLessThanOrEqual(1);
-        }
+        // Six rows at least: the CPUs and memory rows show when the machine reports its totals; the other four always do.
+        expect(boxes.length).toBeGreaterThanOrEqual(4);
+        expect(
+          Math.max(...boxes.map((b) => b.x)) - Math.min(...boxes.map((b) => b.x)),
+        ).toBeLessThanOrEqual(1);
+        for (let i = 1; i < boxes.length; i++)
+          expect(boxes[i]!.y).toBeGreaterThan(boxes[i - 1]!.y);
       });
     });

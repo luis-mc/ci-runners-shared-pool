@@ -50,14 +50,17 @@ const uptime = (
   ...over,
 });
 
-const base = () => signedIn().on('GET', '/api/v1/machines/:id', machine());
+const base = () =>
+  signedIn()
+    .on('GET', '/api/v1/machines/:id', machine())
+    .on('GET', '/api/v1/audit', { items: [] });
 
 const page = (u: Schemas['MachineUptime']) =>
   base().on('GET', '/api/v1/machines/:id/uptime', u);
 
 describe('Uptime section', () => {
   it('shows the three windows and the reason of each period', async () => {
-    renderApp(page(uptime()), '/pool/machines/m1');
+    renderApp(page(uptime()), '/pool/machines/m1?tab=activity');
     const head = await screen.findByRole('heading', { name: 'Uptime' });
     const section = within(head.closest('section') as HTMLElement);
     expect(await section.findByText('Last 24 hours')).toBeTruthy();
@@ -75,7 +78,7 @@ describe('Uptime section', () => {
   it('says nothing was watched yet, with no percent', async () => {
     renderApp(
       page(uptime({ watched: false, windows: [], periods: [] })),
-      '/pool/machines/m1',
+      '/pool/machines/m1?tab=activity',
     );
     const head = await screen.findByRole('heading', { name: 'Uptime' });
     const section = within(head.closest('section') as HTMLElement);
@@ -84,7 +87,7 @@ describe('Uptime section', () => {
   });
 
   it('says the machine took jobs the whole time when no period is listed', async () => {
-    renderApp(page(uptime({ periods: [] })), '/pool/machines/m1');
+    renderApp(page(uptime({ periods: [] })), '/pool/machines/m1?tab=activity');
     expect(await screen.findByText(/took jobs the whole time/)).toBeTruthy();
   });
 
@@ -93,7 +96,7 @@ describe('Uptime section', () => {
       base().on('GET', '/api/v1/machines/:id/uptime', () =>
         apiError(500, 'internal', 'internal error'),
       ),
-      '/pool/machines/m1',
+      '/pool/machines/m1?tab=activity',
     );
     const head = await screen.findByRole('heading', { name: 'Uptime' });
     const section = within(head.closest('section') as HTMLElement);

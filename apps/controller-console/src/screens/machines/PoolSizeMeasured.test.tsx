@@ -1,9 +1,8 @@
-// machines R5.68, OPS61: the Pool size block shows what the PC itself uses (measured p95 or "measuring, N h of 24"),
+// machines R5.68, OPS61 (the page tests of the block are deleted, removed by D768/D770: the pool-size room is gone from the machine page). The helpers show what the PC itself uses (measured p95 or "measuring, N h of 24"),
 // the room that follows from it, a warning (not a block) for a Custom size that leaves the PC less than that, and on
 // WSL2 the .wslconfig memory cap with the lines to copy.
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { cleanup } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { machine, renderApp, signedIn } from '../../testing/mock';
 import { liveLine, measuredBasis, roomHow, wslAdvice, wslLines } from './PoolSize';
 
 afterEach(cleanup);
@@ -97,106 +96,5 @@ describe('Pool size, the measured basis', () => {
       'The WSL memory cap (28 GiB) is more than the PC can spare after what it uses (10.2 GiB).',
     );
     expect(wslAdvice(w, 0)).toBeUndefined();
-  });
-});
-
-describe('Machine detail, the measured Pool size block', () => {
-  const api = (check: Record<string, unknown>, m = machine()) =>
-    signedIn()
-      .on('GET', '/api/v1/machines/:id', m)
-      .on('POST', '/api/v1/machines/:id/pool-size-check', check)
-      .on('PATCH', '/api/v1/machines/:id', m);
-
-  it('shows the measured basis and the room', async () => {
-    renderApp(api(measured, machine({ os: 'windows' })), '/pool/machines/m1');
-    expect(
-      await screen.findByText('Windows and your apps use up to 10.2 GiB (p95, 7 days)'),
-    ).toBeTruthy();
-    expect(screen.getByText('16 GiB')).toBeTruthy();
-    expect(screen.getByText(/Room for the pool: 32 GiB of memory/)).toBeTruthy();
-    expect(
-      await screen.findByRole('radio', {
-        name: /half of the free room \(8 GiB, 2 CPUs\)/,
-      }),
-    ).toBeTruthy();
-  });
-
-  it('says it is measuring until 24 h, and keeps the fixed share', async () => {
-    renderApp(
-      api(
-        { ...base, basis: 'measuring', host_span_hours: 5 },
-        machine({ os: 'windows' }),
-      ),
-      '/pool/machines/m1',
-    );
-    expect(await screen.findByText('measuring, 5 h of 24')).toBeTruthy();
-    expect(screen.getByText('19.2 GiB')).toBeTruthy();
-    expect(
-      await screen.findByRole('radio', {
-        name: /half of the free room \(9 GiB, 2 CPUs\)/,
-      }),
-    ).toBeTruthy();
-  });
-
-  it('a Custom size under the PC use shows the warning and Save stays possible', async () => {
-    const warn = {
-      ...measured,
-      leaves_less_than_host: true,
-      leaves_gib: 8,
-      room_gib: 25,
-    };
-    renderApp(api(warn), '/pool/machines/m1');
-    await waitFor(() =>
-      expect(
-        screen.getByRole<HTMLInputElement>('radio', { name: /Custom/ }).disabled,
-      ).toBe(false),
-    );
-    fireEvent.click(screen.getByRole('radio', { name: /Custom/ }));
-    fireEvent.click(await screen.findByRole('button', { name: /Pool memory/ }));
-    const dialog = await screen.findByRole('dialog');
-    for (const k of ['2', '4'])
-      fireEvent.click(within(dialog).getByRole('button', { name: k }));
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Done' }));
-    expect(
-      await screen.findByText(/leaves 8 GiB for this PC, less than the 10.2 GiB/),
-    ).toBeTruthy();
-    await waitFor(() =>
-      expect(
-        screen.getByRole<HTMLButtonElement>('button', { name: 'Save' }).disabled,
-      ).toBe(false),
-    );
-  });
-
-  it('shows the WSL cap and the lines to copy on a WSL2 pool, and never writes the file', async () => {
-    const wsl = {
-      ...measured,
-      wsl_pool: true,
-      wsl_cap_set: true,
-      wsl_cap_gib: 28,
-      wsl_cap_above_pc: true,
-    };
-    const a = api(
-      wsl,
-      machine({
-        os: 'windows',
-        settings: { ...machine().settings, pool_memory_gib: 12, pool_cpus: 4 },
-      }),
-    );
-    renderApp(a, '/pool/machines/m1');
-    expect(await screen.findByText('WSL memory cap now')).toBeTruthy();
-    expect(screen.getByText('28 GiB')).toBeTruthy();
-    expect(screen.getByText('Recommended WSL memory cap')).toBeTruthy();
-    expect(screen.getByLabelText('Recommended .wslconfig lines').textContent).toBe(
-      '[wsl2]\nmemory=12GB',
-    );
-    expect(screen.getByText(/WSL must restart for a change to apply/)).toBeTruthy();
-    expect(screen.getByText(/more than the PC can spare/)).toBeTruthy();
-    expect(a.calls.filter((c) => c.method === 'PATCH')).toHaveLength(0);
-  });
-
-  it('shows no WSL block off WSL2', async () => {
-    renderApp(api(measured), '/pool/machines/m1');
-    await screen.findByText(/use up to 10.2 GiB/);
-    expect(screen.queryByText('WSL memory cap now')).toBeNull();
   });
 });

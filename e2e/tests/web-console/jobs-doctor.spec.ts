@@ -577,8 +577,12 @@ test('Doctor: a machine problem shows on the machine page at its row', async ({
     'href',
     '/pool/machines/m1',
   );
+  // LOOK430: a Doctor link to a problem of this machine (`#problem-...`) opens the Issues tab of the machine page.
   await page.goto('/pool/machines/m1#problem-machine-engine-m1');
-  const needs = page.getByRole('region', { name: 'Needs you', exact: true });
+  const needs = page.getByRole('region', {
+    name: 'Machine and runner setup issues',
+    exact: true,
+  });
   await expect(needs).toContainText('Docker is not running');
   await expect(needs.getByRole('button', { name: 'Start Docker' })).toBeVisible();
 });

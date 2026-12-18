@@ -1,5 +1,5 @@
 // LOOK58c, LOOK168: Pool > Machines as one table, and the machine page (/pool/machines/:machineId), at 360,
-// 393 and 1300 px: no sideways scroll, the list has no live numbers, the title opens the one page (no tabs, LOOK334),
+// 393 and 1300 px: no sideways scroll, the list has no live numbers, the title opens the machine page with its tabs (LOOK430),
 // and the short facts show only what the machine reports (no star, no footnote).
 import { expect, test } from '@playwright/test';
 import { machine, machineHealth, signedIn } from './fixtures';
@@ -60,7 +60,10 @@ for (const width of [360, 393, 1300]) {
       ).toBe(true);
     });
 
-    test('the title opens the one machine page, no tabs', async ({ page }) => {
+    // LOOK430 (D816): the machine page has tabs (Overview, Runners, Settings, About, Activity, Issues); the tab is in the address.
+    test('the title opens the machine page with its tabs, the tab in the address', async ({
+      page,
+    }) => {
       await signedIn().install(page);
       await page.goto('/pool/machines');
       await page.getByRole('link', { name: 'build-1' }).click();
@@ -68,29 +71,50 @@ for (const width of [360, 393, 1300]) {
       await expect(
         page.getByRole('heading', { level: 1, name: 'build-1' }),
       ).toBeVisible();
-      // LOOK334 (D598): one page, every section in view (no tabs, no folded pane), each by its name.
-      await expect(page.getByRole('tablist', { name: 'build-1 sections' })).toHaveCount(
-        0,
-      );
-      expect(new URL(page.url()).search).toBe('');
-      for (const name of [
-        /^Needs a look\d*$/,
-        'Machine facts',
+      const tabs = page.getByRole('tablist', { name: 'Machine sections' });
+      await expect(tabs.getByRole('tab')).toHaveText([
+        'Overview',
         'Runners',
-        'Uptime',
-        /^Disks\d*$/,
-        'When it works',
+        'Settings',
+        'About',
+        'Activity',
+        /^Issues/,
+      ]);
+      // Overview is the default tab: no `?tab=` in the address.
+      expect(new URL(page.url()).search).toBe('');
+      await expect(page.getByRole('region', { name: /^Needs a look/ })).toBeVisible();
+      await expect(page.getByRole('region', { name: 'Now', exact: true })).toBeVisible();
+      const bySection: [string, string, (string | RegExp)[]][] = [
+        [
+          'Settings',
+          'settings',
+          ['Share of this PC for CI', 'When it takes jobs', 'Advanced'],
+        ],
+        ['About', 'about', ['Found on this machine', 'Machine facts', /^Disks\d*$/]],
+        ['Activity', 'activity', ['Uptime', 'Events on this machine']],
+      ];
+      for (const [tab, query, names] of bySection) {
+        await tabs.getByRole('tab', { name: tab, exact: true }).click();
+        expect(new URL(page.url()).searchParams.get('tab')).toBe(query);
+        for (const name of names)
+          await expect(
+            page.getByRole(
+              'region',
+              typeof name === 'string' ? { name, exact: true } : { name },
+            ),
+          ).toBeVisible();
+      }
+      // The old one-page sections are gone (D768, D771): no Budget and slots, no Pool size, no Machine actions pane.
+      for (const gone of [
         'Budget and slots',
+        'Pool size',
         'Machine actions',
+        'When it works',
+        'Job stats',
+        'Running here',
+        'Jobs over time',
+        'Limits',
       ])
-        await expect(
-          page.getByRole(
-            'region',
-            typeof name === 'string' ? { name, exact: true } : { name },
-          ),
-        ).toBeVisible();
-      // LOOK327 (D599): no load, no jobs running here, no job stats, no busy slots.
-      for (const gone of ['Job stats', 'Running here', 'Jobs over time', 'Limits'])
         await expect(page.getByRole('region', { name: gone, exact: true })).toHaveCount(
           0,
         );
@@ -107,8 +131,8 @@ for (const width of [360, 393, 1300]) {
         .on('GET', '/api/v1/machines/:id', machine({ os: 'windows' }))
         .on('GET', '/api/v1/machines/:id/health', unknownWindows);
       await mock.install(page);
-      await page.goto('/pool/machines/m1');
-      // LOOK334: the short Machine facts hold only what is known (no `*`, no footnote, no fold).
+      await page.goto('/pool/machines/m1?tab=about');
+      // LOOK334, LOOK430: the short Machine facts (About tab) hold only what is known (no `*`, no footnote, no fold).
       const facts = page.getByRole('region', { name: 'Machine facts' });
       await expect(facts).toBeVisible();
       await expect(facts.getByText('System')).toBeVisible();
