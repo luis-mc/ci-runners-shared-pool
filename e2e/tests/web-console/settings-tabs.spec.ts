@@ -60,7 +60,7 @@ const TABS: { id: string; label: string; query: string; rows: Row[] }[] = [
       { name: /^Network ports/, to: /\/settings\/port$/ },
       { name: /^Metrics/, to: /\/settings\/metrics$/ },
       { name: /^Defaults for new machines/, to: /\/settings\/budgets$/ },
-      { name: /^Cloud overflow/, to: /\/pool\/configuration\/cloud$/ },
+      { name: /^Cloud overflow/, to: /\/pool\/configuration\/aws$/ },
     ],
   },
 ];
