@@ -1,1 +1,1 @@
-window.FP_VERSION="150c93cf9d76674a";
+window.FP_VERSION="6e80c841eec80e18";
