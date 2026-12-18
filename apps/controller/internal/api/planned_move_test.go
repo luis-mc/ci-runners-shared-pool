@@ -3,8 +3,8 @@ package api
 import (
 	"context"
 	"log/slog"
+	"strings"
 	"testing"
-	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
@@ -91,12 +91,12 @@ func TestPlannedLoopMovesJobsWhenMachineIsReady(t *testing.T) {
 	f.joining = false
 	o.Machines = turnOnMachinesFake{views: f.views()}
 	loopCtx, stop := context.WithCancel(ctx)
+	defer stop()
+	moved := make(chan struct{}, 1)
+	o.Logger = slog.New(&moveSignal{moved: moved})
 	done := make(chan struct{})
 	go func() { defer close(done); RunPlannedRunners(loopCtx, o) }()
-	deadline := time.Now().Add(10 * time.Second)
-	for slotCount(t, f, "planned") == 0 && time.Now().Before(deadline) {
-		time.Sleep(20 * time.Millisecond)
-	}
+	<-moved
 	stop()
 	<-done
 	if slotCount(t, f, "planned") != 1 || slotCount(t, f, "interim") != 1 {
@@ -157,3 +157,19 @@ func TestInterimsAreKeptOncePerRepository(t *testing.T) {
 		t.Fatalf("%+v", in)
 	}
 }
+
+// moveSignal is a log handler that signals when the loop says it moved jobs.
+type moveSignal struct{ moved chan struct{} }
+
+func (h *moveSignal) Enabled(context.Context, slog.Level) bool { return true }
+func (h *moveSignal) Handle(_ context.Context, r slog.Record) error {
+	if strings.Contains(r.Message, "jobs moved") {
+		select {
+		case h.moved <- struct{}{}:
+		default:
+		}
+	}
+	return nil
+}
+func (h *moveSignal) WithAttrs([]slog.Attr) slog.Handler { return h }
+func (h *moveSignal) WithGroup(string) slog.Handler      { return h }
