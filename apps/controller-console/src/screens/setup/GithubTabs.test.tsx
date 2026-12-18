@@ -61,6 +61,7 @@ describe('GitHub App tab', () => {
       'Pool',
       'GitHub App',
       'Images',
+      'Job sizes',
       'Where jobs run',
       'GitHub-hosted runners',
       'Cloud connectors',

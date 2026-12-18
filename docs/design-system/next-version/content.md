@@ -5115,3 +5115,12 @@ The words of the console's Turn on: Review, Apply and Done. Taken from the proto
 | Review, What these jobs need | One fold: "{n} repositories have needs: see each" (one: "1 repository has needs: see each"). Opens the table with Repository and Needs. |
 | Done, First job | A test job that did not pass reads "Failed" in the State column (beside Queued, Running, Passed). |
 | Done, the sticky bar | While Merge them for me or Run a test job now runs, the bar says "Merging" or "Starting the test job". The pane of the action the bar presses does not draw the same button a second time. |
+
+## Job sizes tab and the off place Note, LOOK467 (console port of LOOK460 and LOOK447)
+
+Owner D819 (17 Dec), #415, #416. Setup > Pool gets the tab *Job sizes* at `/pool/configuration/sizes`; the old *Sizes and backends* page is gone. It holds *Size classes* (columns Class, CPU, Memory, Good for; line *Preset: {preset}.*) and *Cost table*, both open, then *Demand*. Backends and Machines are not on it. The page title stays *Pool*.
+
+| Where | Words |
+|---|---|
+| Tab names | Pool · GitHub App · Images · Job sizes · Where jobs run · GitHub-hosted runners · Cloud connectors |
+| GitHub-hosted runners, place off | The page starts with the Note *GitHub-hosted runners are off in Where jobs run, so no job goes to them.* and the button *Open Where jobs run*. The tab is a normal tab. |

@@ -6,7 +6,13 @@
 // The page passes data only; the tabs are the shared `PageTabs` part.
 import { Page, PageHeader } from '@crsp/ui';
 import type { ReactNode } from 'react';
-import { CLOUD_PATH, GITHUB_PATH, IMAGES_PATH, POOL_PATH } from '../../common/paths';
+import {
+  CLOUD_PATH,
+  GITHUB_PATH,
+  IMAGES_PATH,
+  POOL_PATH,
+  SIZES_PATH,
+} from '../../common/paths';
 import { HOSTED_PATH, WHERE_PATH } from './configPaths';
 import { PageTabs, type PageTab } from '../../common/pageTabs';
 import { POOL_WORDS as W } from './words';
@@ -15,6 +21,7 @@ export const POOL_TABS: readonly PageTab[] = [
   { id: 'pool', label: W.tabPool, to: POOL_PATH },
   { id: 'github', label: W.tabGithub, to: GITHUB_PATH },
   { id: 'images', label: W.tabImages, to: IMAGES_PATH },
+  { id: 'sizes', label: W.tabSizes, to: SIZES_PATH },
   { id: 'where', label: W.tabWhere, to: WHERE_PATH },
   { id: 'hosted', label: W.tabHosted, to: HOSTED_PATH },
   { id: 'cloud', label: W.tabCloud, to: CLOUD_PATH },

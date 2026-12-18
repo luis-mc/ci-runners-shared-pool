@@ -6,7 +6,7 @@ import {
   ActionBar,
   Button,
   CheckRow,
-  TextLink,
+  LinkButton,
   Message,
   Meter,
   NumberField,
@@ -34,6 +34,7 @@ import {
   type PlacesAnswer,
 } from './placesApi';
 import { HOSTED_WORDS as W, WHERE_WORDS } from './whereWords';
+import { POOL_WORDS } from './words';
 
 /** What a new GitHub-hosted place starts with (LOOK416, D788: off, and no $20 limit chosen for you). */
 const DEFAULT_LIMIT = 0;
@@ -188,18 +189,20 @@ export function HostedPage() {
   const { result, reload } = useLoad(() => placesGet(client), [client]);
   return (
     <Load result={result} what="GitHub-hosted runners" reload={reload}>
-      {(places) =>
-        // The place is off (the address was opened by hand): the tab says so and points to the switch (D743).
-        placeOf(places, 'hosted').enabled ? (
+      {(places) => (
+        <Stack>
+          {/* LOOK447 (owner #415, #416): the tab is a normal tab; while the place is off its page starts with this Note. */}
+          {placeOf(places, 'hosted').enabled ? null : (
+            <Message
+              tone="note"
+              action={<LinkButton to={WHERE_PATH}>{POOL_WORDS.openWhere}</LinkButton>}
+            >
+              {POOL_WORDS.hostedOff}
+            </Message>
+          )}
           <HostedForm saved={places} reload={reload} />
-        ) : (
-          <Message tone="note">
-            {'GitHub-hosted runners are off. Turn them on in '}
-            <TextLink to={WHERE_PATH}>Where jobs run</TextLink>
-            {' to set them up.'}
-          </Message>
-        )
-      }
+        </Stack>
+      )}
     </Load>
   );
 }

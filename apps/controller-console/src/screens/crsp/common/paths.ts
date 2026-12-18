@@ -25,6 +25,7 @@ export const REPOSITORIES_PATH = '/pool/repositories';
 /** The Issues tab of Repositories: its own address, matched before `/pool/repositories/:owner/:name`. */
 export const REPOSITORIES_ISSUES_PATH = '/pool/repositories/issues';
 export const POOL_PATH = '/pool/configuration';
+/** LOOK460 (D819): the Job sizes tab of Pool (size classes and the cost table); the old Sizes and backends address lands here. */
 export const SIZES_PATH = '/pool/configuration/sizes';
 export const MACHINES_PATH = '/pool/machines';
 export const MACHINES_DEFAULTS_PATH = '/pool/machines/defaults';
