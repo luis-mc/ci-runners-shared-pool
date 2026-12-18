@@ -14,7 +14,7 @@ export const QUEUED_MS = 2_500;
 export const RUNNING_MS = 9_000;
 
 type Prs = Record<string, { number: number; opened: number; merged?: number; blocked?: boolean }>;
-type Jobs = Record<string, { at: number; id: number; machine: string }>;
+type Jobs = Record<string, { at: number; id: number; machine: string; /** LOOK448: the sim second it started, for the job's own page. */ simT?: number }>;
 
 /** D805: the repositories whose branch protection asks for a review, so crsp cannot merge their pull request: the person does it on GitHub. */
 export const NEEDS_REVIEW: readonly string[] = ['luis-mc/build-server'];
@@ -85,16 +85,22 @@ export interface TestJob {
 }
 
 /** The test job runs on the machine the plan picked for the repository (N3): `machineOf` names it from the pool as it is now. */
-export function startTestJobs(ids: readonly number[], machineOf: (id: number) => string): void {
+export function startTestJobs(ids: readonly number[], machineOf: (id: number) => string, simT?: number): void {
   const all = read<Jobs>(JOBS);
   const now = Date.now();
   let seq = Object.keys(all).length;
   for (const id of ids) {
     seq += 1;
-    all[String(id)] = { at: now, id: 90_000 + seq, machine: machineOf(id) };
+    all[String(id)] = { at: now, id: 90_000 + seq, machine: machineOf(id), ...(simT !== undefined ? { simT } : {}) };
   }
   write(JOBS, all);
 }
+
+/** LOOK448: where each test job started on the sim clock, to build its run and job pages (see firstJobRun.ts). */
+export const testJobStarts = (): { repositoryId: number; id: number; simT: number }[] =>
+  Object.entries(read<Jobs>(JOBS)).flatMap(([id, j]) =>
+    j.simT === undefined ? [] : [{ repositoryId: Number(id), id: j.id, simT: j.simT }],
+  );
 
 export function testJobsOf(ids?: readonly number[]): TestJob[] {
   const all = read<Jobs>(JOBS);

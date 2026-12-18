@@ -3,7 +3,7 @@
 // machine. Switches of the shared part; the words are in content.md ("First run words, LOOK416"). The controller side is not in the
 // contract yet (`/api/v1/setup/consents`), so the calls go through an untyped view of the client, as places and AWS do.
 import { useEffect } from 'react';
-import { Button, LinkButton, Message, Pane, Stack, Switch, Text } from '@snap/ui';
+import { Message, Pane, Stack, Switch, Text } from '@snap/ui';
 import type { ApiClient } from '@snap/contract';
 import { unwrap, useClient } from '../../api/api';
 import { useCommand, useLoad } from '../../api/hooks';
@@ -68,37 +68,5 @@ export function FirstRunConsents() {
         {save.error ? <Message tone="problem">{`Could not save. ${save.error}`}</Message> : null}
       </Stack>
     </Pane>
-  );
-}
-
-/** The "This PC" step of the checklist, once GitHub is connected: what the first consent did. */
-export function ThisPcLine({ to }: { to: string }) {
-  const client = useClient();
-  const { value, save } = useConsents();
-  const machines = useLoad(() => unwrap(client.GET('/api/v1/machines')), []);
-  const own = machines.result.state === 'ready' ? machines.result.data.items.find((m) => m.is_controller || m.name.endsWith('(this PC)')) : undefined;
-  const host = own ? (own.facts?.host_name ?? own.name) : undefined;
-  if (value === undefined) return <Text tone="muted">{W.pcReading}</Text>;
-  if (value.this_pc_joined)
-    return (
-      <Message tone="done" action={<LinkButton to={to}>{W.pcOpen}</LinkButton>}>
-        {W.pcJoined(host ?? 'this PC')}
-      </Message>
-    );
-  return (
-    <Message
-      tone="note"
-      action={
-        <Button
-          onPress={() => void save.run({ use_this_pc: true })}
-          busy={save.busy}
-          busyLabel={W.pcJoining}
-        >
-          {W.pcUse}
-        </Button>
-      }
-    >
-      {W.pcNot}
-    </Message>
   );
 }

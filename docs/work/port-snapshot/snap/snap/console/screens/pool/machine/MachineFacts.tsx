@@ -340,7 +340,16 @@ export function MachineFactsShort({ m, health }: { m: Machine; health: Health | 
     <Pane title={MODEL_WORDS.factsMachineTitle}>
       <Stack>
         {FACT_GROUPS.map((g) => {
-          const own = items.filter((f) => (g.names as readonly string[]).includes(f.name));
+          // LOOK454: the group title says Hardware and Power, so the row says what it is; the cores are the CPUs row.
+          const own = items
+            .filter((f) => (g.names as readonly string[]).includes(f.name))
+            .map((f) =>
+              f.name === 'Hardware'
+                ? { ...f, name: 'Processor', value: typeof f.value === 'string' ? f.value.replace(/,\s*\d+\s+cores?$/, '') : f.value }
+                : f.name === 'Power'
+                  ? { ...f, name: 'Source' }
+                  : f,
+            );
           return own.length === 0 ? null : (
             <Stack key={g.title} gap="tight">
               <Text>

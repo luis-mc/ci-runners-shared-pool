@@ -30,6 +30,11 @@ export function sizeOfRunner(name: string, fallback: SizeName): SizeName {
   settle();
   return sizes.get(name) ?? fallback;
 }
+/** LOOK461 (D821): the person approved this size for the runner (a runner made from the proposal starts at it, no drain). */
+export function setRunnerSize(name: string, size: SizeName): void {
+  resizing.delete(name);
+  sizes.set(name, size);
+}
 /** The size a runner is being recycled at, while that is on its way. */
 export function resizeOf(name: string): SizeName | undefined {
   settle();

@@ -1,15 +1,17 @@
 // LOOK397 (owner D726): the words of the repository page in tabs (Overview, Setup steps, Jobs, Image, Policy). Every word here is in
 // `docs/design-system/next-version/content.md` ("Repository page words, LOOK397"); a new word is added to both.
-export const REPO_TABS = ['overview', 'steps', 'jobs', 'image', 'policy'] as const;
+/** LOOK456 (D816): the order every resource page has. Setup steps are on the Overview; Policy and Image are Settings; the facts are About. */
+/** LOOK457 (D817): no Activity tab; its runs live in Pool. */
+export const REPO_TABS = ['overview', 'jobs', 'settings', 'about', 'issues'] as const;
 export type RepoTab = (typeof REPO_TABS)[number];
 
 export const REPO_TAB_WORDS = {
   label: 'Repository sections',
   overview: 'Overview',
-  steps: 'Setup steps',
   jobs: 'Jobs',
-  image: 'Image',
-  policy: 'Policy',
+  settings: 'Settings',
+  about: 'About',
+  issues: 'Issues',
 } as const;
 
 export const REPO_WORDS = {

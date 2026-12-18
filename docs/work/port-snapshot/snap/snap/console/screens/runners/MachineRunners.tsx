@@ -1,5 +1,6 @@
 // Runners of one machine, on the machine's setup page (LOOK185). LOOK388: the list is the Runners list part.
-// LOOK419 (D781): crsp places and sizes the runners itself, so the tab is a read-only list: no Add form, no Change largest job.
+// LOOK461 (D821): crsp does not place runners by itself: the tab opens with the proposal (what crsp suggests, to change and approve),
+// then the list of what is made. No Add form, no Change largest job.
 // The runner page `/pool/runners/:id` stays for what the row does not hold (Q-S9).
 import { Button, Cluster, Message, Pane, Stack, Text } from '@snap/ui';
 import { useEffect } from 'react';
@@ -8,9 +9,9 @@ import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad } from '../../api/hooks';
 import { useVersion } from '../../live/LiveProvider';
 import { Load } from '../common';
-import { useJobsModel } from '../runnermodel/MachineJobsPane';
+import { MachineProposal } from '../runnermodel/RunnerProposal';
 import { KEPT_WORDS as K } from '../runnermodel/words';
-import { RunnerListTable, canPause, forKeepCaches, resizeOf } from './Runners';
+import { RunnerListTable, canPause, resizeOf } from './Runners';
 
 type Machine = Schemas['Machine'];
 type Runner = Schemas['Runner'];
@@ -96,12 +97,12 @@ export function RunnerActions({
 
 /**
  * The runners of one machine. LOOK388 (owner D687): the list is the Setup > Runners list part (`RunnerListTable`), filtered to
- * this machine, so both pages look the same. Windows and macOS: the list, its row actions and the Add runners form. Linux: the
- * fresh-container line, and only the persistent runners crsp placed for Keep caches (read only).
+ * this machine, so both pages look the same. LOOK461 (owner D821): above the list is the proposal, "Runners crsp suggests": what
+ * crsp would make for each system the machine can serve, with the counts and sizes to change, and the button that makes them.
+ * Nothing is made before that, and a change of the share asks again; the list below holds what is made.
  */
 export function MachineRunners({ m }: { m: Machine }) {
   const client = useClient();
-  const model = useJobsModel(m.id).result;
   const v = useVersion('runners');
   const { result, reload } = useLoad(
     (signal) =>
@@ -121,29 +122,23 @@ export function MachineRunners({ m }: { m: Machine }) {
     const t = setInterval(reload, 2000);
     return () => clearInterval(t);
   }, [changing, reload]);
-  const kept = m.os === 'windows' || m.os === 'macos';
-  const slots = model.state === 'ready' ? model.data.slots : undefined;
   return (
-    <Load result={result} what="the runners" reload={reload}>
-      {(data) => {
-        const rows = data.items.filter((r) => r.machine_id === m.id);
-        const cachesOnly = rows.length > 0 && rows.every(forKeepCaches);
-        return (
-          <Pane title="Runners" count={rows.length}>
-            {!kept ? <Text>{slots !== undefined ? K.linuxFresh(slots) : K.linuxFreshPlain}</Text> : null}
-            {rows.length === 0 ? (
-              kept ? (
+    <Stack>
+      <MachineProposal machineId={m.id} onMade={reload} />
+      <Load result={result} what="the runners" reload={reload}>
+        {(data) => {
+          const rows = data.items.filter((r) => r.machine_id === m.id);
+          return (
+            <Pane title="Runners" count={rows.length}>
+              {rows.length === 0 ? (
                 <Text>{K.noRunnersYet}</Text>
-              ) : null
-            ) : (
-              <>
-                <Text tone="muted">{!kept ? (cachesOnly ? K.linuxKept : K.linuxNoDocker) : K.placedLine}</Text>
+              ) : (
                 <RunnerListTable rows={rows} caption={`Runners on ${m.name}`} hideMachine />
-              </>
-            )}
-          </Pane>
-        );
-      }}
-    </Load>
+              )}
+            </Pane>
+          );
+        }}
+      </Load>
+    </Stack>
   );
 }

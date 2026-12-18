@@ -80,12 +80,14 @@ export const runnerByApiId = (id: string): RunnerDef | undefined =>
 const BACKEND: Record<string, Schemas['BackendName']> = {
   container: 'docker',
   'tart-vm': 'tart',
+  'kvm-vm': 'kvm',
   host: 'persistent',
   native: 'persistent',
 };
 const ISOLATION: Record<string, Schemas['Isolation']> = {
   container: 'container',
   'tart-vm': 'VM',
+  'kvm-vm': 'VM',
   host: 'persistent',
   native: 'persistent',
 };
@@ -421,18 +423,19 @@ export { runRec, jobRec, jobAt, runAt };
 const SIZE_CLASS: Record<string, Schemas['Runner']['size_class']> = {
   container: 'medium',
   'tart-vm': 'medium',
+  'kvm-vm': 'medium',
   host: 'medium',
   native: 'medium',
 };
 
 /** The size a persistent runner of this backend starts at (the sizes the runner model has: small, medium, large). */
-function baseSize(backend: string): 'small' | 'medium' | 'large' {
+export function baseSize(backend: string): 'small' | 'medium' | 'large' {
   const s = SIZE_CLASS[backend];
   return s === 'small' || s === 'large' ? s : 'medium';
 }
 
 /** LOOK394 (D720): no runner starts with a Largest job above its machine's whole CI budget; it gets the largest size that fits. */
-function fitSize(size: 'small' | 'medium' | 'large', machineId: string): 'small' | 'medium' | 'large' {
+export function fitSize(size: 'small' | 'medium' | 'large', machineId: string): 'small' | 'medium' | 'large' {
   const m = MACHINES.find((x) => x.id === machineId);
   if (!m) return size;
   const cpus = Math.round((m.cores * cpuBudgetOf(m)) / 100);
@@ -555,7 +558,8 @@ export function apiRunner(r: RunnerDef, t: number): Schemas['Runner'] {
     name: runnerApiName(r),
     machine_id: r.machineId,
     machine_name: m?.name ?? r.machineId,
-    os: m?.os ?? 'linux',
+    // LOOK461: a Windows VM on a Linux host runs Windows jobs: the runner has its own system.
+    os: r.os ?? m?.os ?? 'linux',
     arch: m?.arch === 'arm64' ? 'arm64' : 'x64',
     kind: 'persistent',
     backend: BACKEND[r.backend] ?? 'persistent',

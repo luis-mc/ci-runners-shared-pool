@@ -87,10 +87,10 @@ const turnOn = async (width, name, pub) => {
   ok(/On [A-Za-z0-9 -]+/.test(t) && /Open in Pool/.test(t), `${name}: the job names its machine and links to Pool`);
   ok(await noOverflow(p), `${name}: first job no overflow at ${width}`);
   await p.screenshot({ path: `look418-done-${name}-${width}.png`, fullPage: true });
-  // The link goes to Pool > Repositories, where the repository is
+  // LOOK448 (owner #417, #418): the link opens the job's own page (was: Pool > Repositories filtered to the repository)
   await click(p.getByText('Open in Pool', { exact: true }), p); await W(p, 1000);
   t = await txt(p);
-  ok(new RegExp(name).test(t), `${name}: Open in Pool shows the repository in Pool, Repositories ${width} ` + (new RegExp(name).test(t) ? '' : p.url() + ' :: ' + t.slice(0, 300)));
+  ok(/\/runs\/\d+\/jobs\/\d+/.test(new URL(p.url()).pathname) && !/Could not load/.test(t), `${name}: Open in Pool opens the job page (LOOK448) ` + p.url());
   // The repository page tells the same story
   await goRepo(p, name);
   t = await txt(p);
@@ -156,6 +156,9 @@ const addOne = async (p, name, mode) => {
   await click(p.getByRole('row', { name: new RegExp(name.replace(/[()]/g, '\\$&')) }).getByRole('button', { name: /^Pick/ }), p);
   for (let k = 0; k < 8; k++) {
     const t = await mainText(p);
+    // LOOK461 (D821): the Runners step sits between Check and Done: press Make these runners.
+    const mk = p.getByRole('button', { name: 'Make these runners', exact: true });
+    if (await mk.count() && await mk.first().isEnabled()) { await click(mk.first(), p); continue; }
     if (/passed its check|joined the pool/.test(t) && !/Check again|Restart now/.test(t)) break;
     const pw = p.getByLabel(/^Password of/);
     if (await pw.count() && !(await pw.first().inputValue())) await pw.first().fill('secret');

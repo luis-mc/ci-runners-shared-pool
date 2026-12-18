@@ -26,6 +26,7 @@ import { Load } from '../../../common';
 import { WHERE_PATH } from '../../common/paths';
 import { PLACE_NAME, SYSTEMS, SYSTEM_NAME, money, placeOf, placesGet, placesPut, type PlaceSystem, type PlacesAnswer } from './placesApi';
 import { HOSTED_WORDS as W, WHERE_WORDS } from './whereWords';
+import { POOL_WORDS } from './words';
 
 /** What a new GitHub-hosted place starts with (LOOK416, D788: off, and no $20 limit chosen for you). */
 const DEFAULT_LIMIT = 0;
@@ -218,16 +219,17 @@ export function HostedPage() {
   const { result, reload } = useLoad(() => placesGet(client), [client]);
   return (
     <Load result={result} what="GitHub-hosted runners" reload={reload}>
-      {(places) =>
-        // The place is off (the address was opened by hand): the tab says so and points to the switch (D743).
-        placeOf(places, 'hosted').enabled ? (
+      {(places) => (
+        <Stack>
+          {/* LOOK447 (owner #415, #416): the tab is a normal tab; while the place is off its page starts with this Note, as the AWS page does. */}
+          {placeOf(places, 'hosted').enabled ? null : (
+            <Message tone="note" action={<LinkButton to={WHERE_PATH}>{POOL_WORDS.openWhere}</LinkButton>}>
+              {POOL_WORDS.hostedOff}
+            </Message>
+          )}
           <HostedForm saved={places} reload={reload} />
-        ) : (
-          <Message tone="note" action={<LinkButton to={WHERE_PATH}>Open Where jobs run</LinkButton>}>
-            GitHub-hosted runners are off. Turn them on in Where jobs run to set them up.
-          </Message>
-        )
-      }
+        </Stack>
+      )}
     </Load>
   );
 }

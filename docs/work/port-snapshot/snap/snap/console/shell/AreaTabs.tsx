@@ -29,14 +29,27 @@ export function areaHere(
   );
 }
 
-/** The page of the area the address is in: the longest address wins. */
+/**
+ * The page of the area the address is in: the longest address wins. LOOK449: a run or job page is open only through `also` (it is under
+ * Timeline); it keeps lit the page of the area the person came from (Board, History, Repositories), and Timeline when there is none.
+ */
+let cameFrom: string | undefined;
 export function pageHere(
   pathname: string,
   area: NavItem,
 ): { to: string; label: string; also?: readonly string[] | undefined } | undefined {
-  return [...(area.pages ?? [])]
+  const pages = area.pages ?? [];
+  const direct = [...pages]
+    .filter((p) => isAt(pathname, p.to, (p as PageLike).end))
+    .sort((a, b) => b.to.length - a.to.length)[0];
+  if (direct) {
+    cameFrom = direct.to;
+    return direct;
+  }
+  const also = [...pages]
     .filter((p) => pageIsAt(pathname, p))
     .sort((a, b) => b.to.length - a.to.length)[0];
+  return (cameFrom ? pages.find((p) => p.to === cameFrom) : undefined) ?? also;
 }
 
 export function AreaTabs({ areas }: { areas: readonly NavItem[] }) {

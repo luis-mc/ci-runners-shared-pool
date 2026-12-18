@@ -41,6 +41,7 @@ import { sizeOfRunner } from './runnerState';
 import { limitOf, setLimits } from './runnerLimits';
 import { isReadyMachine } from './machineState';
 import { planRunner, syncPlannedRunners } from './plannedRunners';
+import { HAS_KVM, installRunnerProposal } from './runnerProposal';
 
 type Q = URLSearchParams;
 type P = Record<string, string>;
@@ -144,6 +145,8 @@ function systemsOf(m: MachineDef) {
     if (docker && containersOn) out.push({ os: 'linux', how: 'container' });
     out.push({ os: 'windows', how: 'kept', kept: { count: kept, size } });
   }
+  // LOOK461 (D822): a Mac with Docker (colima) also runs Linux jobs in containers, once the person approved them.
+  if (m.os === 'macos' && docker && containersOn) out.push({ os: 'linux', how: 'container' });
   if (m.os === 'macos') out.push({ os: 'macos', how: 'kept', kept: { count: kept, size } });
   return { docker, out };
 }
@@ -543,7 +546,6 @@ function needsOf(id: number, scan: boolean) {
  */
 // LOOK424 (R3-6): the machines that have /dev/kvm: the Linux server, and the Proxmox VM win-vm once Get ready set its processor type to host
 // (WSL 2 then runs with nested virtualization). A Proxmox container (docker-lxc) has none unless the person turns it on.
-const HAS_KVM = new Set(['linuxsrv', 'added-win-vm']);
 function personaNeeds(id: number, persona: NonNullable<ReturnType<typeof personaOf>>, scannedAt: string) {
   const groups = new Map<string, typeof persona.jobs>();
   for (const j of persona.jobs) {
@@ -729,6 +731,7 @@ const WAIT_REASON: Record<string, Schemas['WaitReason']> = {
 };
 
 export function installRunnerModel(mock: Mock): void {
+  installRunnerProposal(mock);
   mock
     // LOOK372 (D646): the machine page saves the CI budget (sent as shares until the contract takes CPUs and GB).
     .on(
@@ -929,7 +932,7 @@ export function installRunnerModel(mock: Mock): void {
     }))
     // LOOK418 (D800): "Run a test job now": one small job per repository, read again until it has passed.
     .on('POST', '/api/v1/test-jobs', (c: { body?: { repository_ids?: number[] } }) => {
-      startTestJobs(c.body?.repository_ids ?? [], testMachineOf);
+      startTestJobs(c.body?.repository_ids ?? [], testMachineOf, protoClock.t);
       return { items: testJobsOf(c.body?.repository_ids ?? []) };
     })
     .on('GET', '/api/v1/test-jobs', (c: { query: URLSearchParams }) => {

@@ -28,7 +28,10 @@ function valueOf(m: Machine, b: Backend): string {
 }
 
 export function MachineFound({ m }: { m: Machine }) {
-  const items = m.backends.map((b) => ({
+  // LOOK454: how Windows or macOS jobs run on the machine is said once, by the Jobs lines of the Overview.
+  const items = m.backends
+    .filter((b) => b.name !== 'persistent')
+    .map((b) => ({
     name: b.name === 'persistent' ? (m.os === 'windows' ? W.foundWindows : m.os === 'macos' ? W.foundMac : W.foundLinux) : (NAME[b.name] ?? b.name),
     value: valueOf(m, b),
   }));

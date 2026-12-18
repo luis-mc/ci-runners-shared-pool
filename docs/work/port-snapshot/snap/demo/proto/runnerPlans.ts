@@ -60,7 +60,7 @@ export function installRunnerPlans(mock: Mock): void {
         steps: Array.from({ length: count }, (_, i): Step => ({
           id: `s${i + 1}`,
           action: 'add_runner',
-          text: `Add kept ${c.body?.os ?? ''} runner ${i + 1} of ${count} on ${where}`.replace('  ', ' '),
+          text: `Add persistent ${c.body?.os ?? ''} runner ${i + 1} of ${count} on ${where}`.replace('  ', ' '),
           target: where,
           needs_yes: false,
           state: 'planned',

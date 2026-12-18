@@ -27,6 +27,7 @@ import { useEffect, useRef, useState } from 'react';
 import { unwrap, useClient } from '../../api/api';
 import { useCommand, useLoad } from '../../api/hooks';
 import { Load } from '../common';
+import { runPath } from '../crsp/common/paths';
 import { allRepositories, type Repository } from '../repositories/plans';
 import { useRepoIssues } from '../crsp/setup/repositories/repoIssues';
 import { modelGet, modelPost, type PoolReview } from './api';
@@ -388,7 +389,7 @@ function FirstJob({
       id: 'open',
       header: '',
       cell: (j) => (
-        <LinkButton to={`/repositories?q=${encodeURIComponent(name(j.repository_id))}`}>{W.openInPool}</LinkButton>
+        <LinkButton to={runPath(j.job_id, j.job_id)}>{W.openInPool}</LinkButton>
       ),
       line: 2,
     },

@@ -5,7 +5,7 @@
 import { useSyncExternalStore, type ReactNode } from 'react';
 import { Button, SelectField, Tabs } from '@snap/ui';
 import { PRESETS, useSim } from '../sim';
-import { firstRunOn, restartFirstRun, setFirstRun } from './demo/proto/world';
+import { firstRunOn, firstRunWorld, leaveFirstRun, restartFirstRun } from './demo/proto/world';
 import {
   DEFAULT_SCHEME,
   THEME_LAYOUTS,
@@ -103,7 +103,7 @@ function SimBar() {
           if (!p) return;
           // LOOK416: First run starts a fresh install in this tab; any other moment is the full demo pool, so a first run in
           // progress is put away. Both reload, because the pool's machines are read once at load.
-          if (p.id === 'firstrun' || firstRunOn()) {
+          if (p.id === 'firstrun' || firstRunWorld()) {
             const to = new URL(window.location.href);
             to.searchParams.set('preset', p.id);
             const prob = (p as { problem?: string }).problem;
@@ -115,7 +115,7 @@ function SimBar() {
               to.pathname = '/setup';
               to.searchParams.set('wizard', '1');
             } else {
-              setFirstRun({ done: true });
+              leaveFirstRun();
               to.pathname = '/';
             }
             window.location.assign(to);

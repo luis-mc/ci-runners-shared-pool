@@ -16,7 +16,7 @@ export const NO_CAPACITY = 'No ephemeral runner capacity: jobs would wait.';
 export const ANY_RUNNER_WARNING =
   'Jobs from a public repository can then run on a persistent runner, which keeps files between jobs. Anyone who can open a pull request may reach it.';
 
-/** LOOK373 (D651): where a pool repository's jobs run, in the runner model's words: a fresh container, or a persistent runner too. A public repository never uses a persistent runner. */
+/** LOOK373 (D651): where a pool repository's jobs run, in the runner model's words: an ephemeral container, or a persistent runner too. A public repository never uses a persistent runner. */
 export function runnerKindText(r: {
   visibility: string;
   policy: Pick<Policy, 'runner_kinds'>;

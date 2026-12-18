@@ -834,7 +834,7 @@ The words of the first-run fixes (web-console 4.1 and 4.3, CRSP124). The console
 
 | Word | Where and meaning |
 |---|---|
-| First run is not finished. Next: {step}. | The banner. {step} is connect GitHub, add the first machine or turn on the first repository. The action is Open the setup page. |
+| First run: step {n} of 3, {what}. | The guide bar (LOOK446, D812). Replaces "First run is not finished. Next: {step}." See "First run checklist and guide bar, LOOK446". |
 | Add a repository | The button that opens GitHub's install page for the App in a new tab (Repositories, Turn on the pool). Busy word: Opening GitHub. |
 | Install the App on an organization | The same button in Add runners, when the App is on no organization. |
 | GitHub is open in a new tab. Pick the account and the repositories there, then come back to this tab. The list refreshes by itself. | Note under the install button after it opened GitHub. |
@@ -1281,7 +1281,7 @@ The words of the new Jobs section (web-console 4.6, proposed). A wait names what
 | Every job of the run once, with the critical path marked. | Hint of the Jobs pane. |
 | The table under Jobs says the same in words. | Last sentence of the hints of the Job graph and the Timeline: the text alternative of both (UX-41). |
 | This run has 1 job; the job has steps. | Lead of the run page for a run of one job; "This run has {n} jobs; each job has steps." for more. |
-| persistent, state kept between jobs / ephemeral, fresh for every job | Runner type (UX-61). |
+| persistent, keeps state between jobs / ephemeral, fresh for every job | Runner type (UX-61). |
 | warm, the caches were ready / cold, the caches were rebuilt | Cache state of a job. |
 | Run time and wait per day, Jobs per day, Forecast against actual, Busiest hours | Chart pane titles. |
 | {n}% of {m} finished jobs ran inside their forecast range. The aim is about 80%. | Line over Forecast against actual. |
@@ -1532,9 +1532,7 @@ Run insights is a tab of Jobs, placed before Charts. Estimates always say *estim
 | Job page, fact | Runs on: "crsp runner {runner} on {machine}", "Another runner: {name} (group {group}; labels {labels})", "GitHub-hosted runner ({label})", "not known yet" |
 | Run page, pane | Savings |
 | Run page, notes | This run was superseded; This commit ran twice; This code was tested again; This run went on after its first failure |
-| Size and backends, section | Demand; columns Labels, Slots, Busy, Jobs an hour, Wait, middle, Wait, slow end |
-| Size and backends, estimate | {labels}: with {n} more slot(s) the p95 wait would be about {x} (now {y}). An estimate from the last 7 days. |
-| Size and backends, queue grows | The queue grows: at least {n} more slots are needed. |
+| Demand section (Setup › Pool › Job sizes, after the Cost table; LOOK460, D820) | Demand; columns Labels, Slots, Busy, Jobs an hour, Wait, middle, Wait, slow end; the estimate and queue-grows lines. |
 | Repository page, panes | CI checks, Guardrails, Job slots |
 | Repository page, CI checks | ✓ pass, ✕ fix, – skipped; columns Status, Rule, Job, Line, Fix; "Checked {time}." |
 | Repository page, Job slots | No advice: the limit of this repository did not hold jobs back while slots were free. |
@@ -1653,7 +1651,7 @@ The words of the Help page and of the ? beside a term (LOOK44, owner pick I of 2
 | What are labels? | Card 3. Answer: Words on a job and on a runner. A job goes to a runner that has all of its labels. Link: Open Pool > Overview. |
 | What does Run elsewhere mean? | Card 4. Answer: Another runner runs the job, not your pool. Link: Open Analytics > Run elsewhere. |
 | Why is my job waiting? | Card 5. Answer: Open Why waiting on its row. Queue Analysis ranks every waiting job. Link: Open Pool > Queue Analysis. |
-| How big is a slot? | Card 6. Answer: The pool is what is left after the load budget. Link: Open Setup > Size and backends. |
+| How big is a slot? | Card 6. Answer: The pool is what is left after the load budget. Link: Open Setup > Pool > Job sizes. |
 | Where do I see what runs now? | Card 7. Answer: The picture of running and queued jobs. Link: Open Pool > Live. |
 | Something is wrong | Card 8. Answer: Doctor lists what needs you and checks the pool. Link: Open Doctor. |
 | How do I make it faster? | Card 9. Answer: Suggestions are ranked by the time they save. Link: Open Analytics > Suggestions. |
@@ -1676,7 +1674,7 @@ The ten guide sections of the Help side menu, written from how the scheduler rea
 
 | Section | Words |
 |---|---|
-| Pool and load budget | Lead: The pool is the memory and CPUs crsp may use for jobs on a machine. The load budget is the most the whole machine may use. Point 1: The default budget is 85% of memory and 60% of CPU, for everything on the machine, not only jobs. Point 2: You set the pool size on Size and backends. A size that does not fit the budget is refused, and the page names the sizes that do. Point 3: Over the budget, a new job waits until the load is under it. Jobs that already run are never stopped for it. Point 4: When crsp cannot measure the load, a new job waits until it can. Point 5: A machine over its budget while jobs run shows a warning. It clears after a minute under the budget. Link: Open Setup > Size and backends. |
+| Pool and load budget | Lead: The pool is the memory and CPUs crsp may use for jobs on a machine. The load budget is the most the whole machine may use. Point 1: The default budget is 85% of memory and 60% of CPU, for everything on the machine, not only jobs. Point 2: You set the pool size on Size and backends. A size that does not fit the budget is refused, and the page names the sizes that do. Point 3: Over the budget, a new job waits until the load is under it. Jobs that already run are never stopped for it. Point 4: When crsp cannot measure the load, a new job waits until it can. Point 5: A machine over its budget while jobs run shows a warning. It clears after a minute under the budget. Link: Open Setup > Pool > Job sizes. |
 | Runner types | Lead: A runner is persistent or ephemeral. That is its type. Linux, Windows or macOS is its system, not its type. Point 1: Persistent keeps its tools, caches and folder between jobs. It runs on the machine itself, as a service. Point 2: Ephemeral is a fresh container or VM for one job. crsp removes it when the job ends. Point 3: You choose the type when you add a runner. The list shows only the machines that can run that system and type. Point 4: A persistent runner on the machine itself is gated: see Gating. Link: Open Setup > Runners. |
 | Size classes | Lead: A runner has a size class: small, medium, large or xl. The class is the biggest job that runner takes. Point 1: Each class has CPUs and GiB of memory. The Standard preset is small 2 CPUs and 4 GiB, medium 4 and 8, large 8 and 16, xl 16 and 32. Point 2: The classes grow from small to xl, in CPUs and in memory. Point 3: A job that needs more than the class of a runner does not go to that runner. |
 | Admission and passing | Lead: A job is admitted when its CPU and memory fit the free pool and the class ceiling. Lighter jobs may pass a big one that does not fit yet. Point 1: Check 1: class ceiling. Check 2: free CPU. Check 3: free memory. Point 2: A big job can be passed up to 3 times, or for 10 min. Point 3: Then it is reserved (see Reservation). Link: See it live in Pool > Live. |
@@ -1858,8 +1856,7 @@ The top menu, in this order: Overview, Setup, Pool, Doctor, Analytics, Settings,
 | Machines, columns | Machine, System, Pool, Load budget, State |
 | Machines, Pool cell and Load budget cell | {cpu} CPU / {gib} GiB, or not set; {n}% memory, {n}% CPU |
 | Machines, pool size card | Title {name}: pool size. Bars: CPU in the pool ({n} of {total} CPU), Memory in the pool ({n} of {total} GiB). Link: Change the pool size |
-| Size and backends, panes | Size classes (columns Class, CPU, Memory; line Preset: {preset}.), Backends (columns Backend, Allowed, Version), Machines, Demand |
-| Backends, Allowed cell | allowed, allowed on {n} of {m}, off |
+| Job sizes, panes (LOOK460) | Size classes (columns Class, CPU, Memory, Good for; line Preset: {preset}.) and Cost table, both open. Backends, Machines and Demand are gone from this page. |
 | Pool setup, columns | Repository, Pool, Runner type, Fallback label, Jobs now |
 | Pool setup, Pool cell | pool on, pool off, left the installation |
 | Pool setup, Jobs now cell | {n} jobs (running and queued) |
@@ -2663,8 +2660,8 @@ The words of the Needs step of Turn on the pool (between Turning on and Done), o
 | What now?, a repository that waits for a fix (CRSP512) | {repository} waits for a fix before its jobs can start. A push now gives a run that never starts.; {repository} waits for {n} fixes before ... |
 | State pane, a variable a need names (CRSP512) | {variable}: wrong; ok. Variables: wrong variable when one of them is wrong |
 | Switch to crsp runners, when a need asks for it (Needs you) (CRSP512) | The workflows of this repository name runner labels in runs-on, so the pool cannot send their jobs to your runners. Switch to crsp runners to change those lines. |
-| Cost table link on a repository's page (CRSP512) | Open the cost table (it opens Size and backends) |
-| Cost table on Size and backends, load failure noun (CRSP512) | the cost table |
+| Cost table link on a repository's page (CRSP512) | Open the cost table (it opens the Job sizes tab of Pool, LOOK460) |
+| Cost table on Job sizes, load failure noun (CRSP512, LOOK460) | the cost table |
 | Repository insight panes without a service (CRSP512; no Try again) | CI checks are not collected by this controller yet.; Guardrails are not collected by this controller yet.; Job slot advice is not made by this controller yet. |
 ## Turn on and Turn off words (CRSP514)
 
@@ -2770,7 +2767,7 @@ The words of a Needs row whose jobs need a pool layer the pool lacks (the browse
 | Progress, the launch check | Checking that a browser starts. |
 | Done, the row turns Ready | {Layer} layer is on and a browser started. |
 | Rebuild started | The image rebuild started. The row turns Ready when the runners use the new image. |
-| Check failed (Needs you) | {Layer} layer is in place, but the launch check failed: {why}. Press Try again, or rebuild the image from Setup, Size and backends. |
+| Check failed (Needs you) | {Layer} layer is in place, but the launch check failed: {why}. Press Try again, or rebuild the image from Setup, Pool, Images. |
 | Refused | Could not add {layer} layer. {why} |
 | Automatic mode, the image builds (IMG8) | Building image with {layer} layer: the pool switches to it when it is idle. No job is stopped. |
 | Automatic mode, switching (IMG8) | Switching when idle: the pool moves to the new image when no job runs. |
@@ -3000,7 +2997,7 @@ Setup stays one main section and draws three tabs with the shared tab row: Repos
 | Repositories / Pool / Shared services | The three tabs of Setup. |
 | Pool | The title of the Pool tab: "{n} machines, {n} runners, {n} slots." and how many machines need you. |
 | Runners and slots | The pane of the Pool tab that says, for each machine, its runners and how many of its slots are busy. |
-| Sizes | The pane of the Pool tab that links to Sizes and backends (runner sizes small to xl, and the backends). |
+| Sizes | The pane of the Pool tab that links to Job sizes (runner sizes small to xl). |
 | Add runners | The open pane (never folded) to add runners to a machine; its first field, Machine, picks the machine. |
 | Add a machine | The one primary of the Pool tab. |
 | Shared services | The title of the Shared services tab: what every machine and repository uses. |
@@ -3307,16 +3304,16 @@ Prototype only. The words live in `screens/runnermodel/words.ts` (`MODEL_WORDS`)
 | Review guide | Where each job will run, and the answers that need you. |
 | Pane, table caption | Where the jobs run · lead: Each repository gets one setting for each system. Its code and workflows stay as they are. |
 | Columns | System · Repository · Jobs · Runs on · State |
-| Runs on | Fresh container per job on {machine} ({sizes}), up to {n} at once · No machine with Docker runs Linux jobs yet · New kept runner on {machine}, size {size} · Kept runner on {machine} · GitHub-hosted, as today · No machine runs {system} · A public repository never uses kept runners · No kept {system} runner |
+| Runs on | Ephemeral container per job on {machine} ({sizes}), up to {n} at once · No machine with Docker runs Linux jobs yet · New persistent runner on {machine}, size {size} · Persistent runner on {machine} · GitHub-hosted, as today · No machine runs {system} · A public repository never uses persistent runners · No persistent {system} runner |
 | State | ready · adds a runner · not on the pool · waits · runs on the pool · waits for its runner · setting not saved |
 | Pane | Your answers {n} |
 | Answer | {system} jobs of {repository} ({n} jobs) · Add runner · GitHub-hosted · Wait |
-| Answer help | No kept {system} runner yet. Recommended: add one on {machine}. · No kept {system} runner yet. Recommended: add one, on the machine you pick. · No machine runs {system}. Recommended: GitHub-hosted, as today. GitHub bills the minutes to the owner. · A public repository never uses kept runners. Recommended: GitHub-hosted, as today. |
+| Answer help | No persistent {system} runner yet. Recommended: add one on {machine}. · No persistent {system} runner yet. Recommended: add one, on the machine you pick. · No machine runs {system}. Recommended: GitHub-hosted, as today. GitHub bills the minutes to the owner. · A public repository never uses persistent runners. Recommended: GitHub-hosted, as today. |
 | Pane | Not moved to the pool {n} |
 | Not moved lines | {repository}: {n} jobs name {label}, so they stay on GitHub-hosted until the switch pull request is merged. (Open switch pull request) · {repository}: crsp cannot tell where {n} jobs run ({what}). (Open Doctor) |
-| Done sentence | The pool is on for {n} repositories. {n} jobs run on the pool now. · {n} jobs on {system} wait until the kept runner on {machine} is online. (Open Runners) · {n} jobs wait: no machine can take them yet. · The setting of {repository} is not saved yet: its jobs still run on GitHub-hosted. Run Turn on again to save it. |
+| Done sentence | The pool is on for {n} repositories. {n} jobs run on the pool now. · {n} jobs on {system} wait until the persistent runner on {machine} is online. (Open Runners) · {n} jobs wait: no machine can take them yet. · The setting of {repository} is not saved yet: its jobs still run on GitHub-hosted. Run Turn on again to save it. |
 | Done, next | What now? · Push a commit or re-run a job: its jobs that use the pool show in Pool, Queue. · Open the pool queue |
-| Removed (Turn on Review) | What the pool will do (pane, repository list, sentence, Show the details) · What {repository} needs (one pane per repository) · crsp read the workflow files. One Apply does all of this; nothing changes before. · the tick rows Add 1 kept {system} runner on {machine}, size {size} and Run it on GitHub-hosted instead · crsp reads the workflow files of each repository and says what the pool will do. Nothing is written yet. (guide of Turn on) |
+| Removed (Turn on Review) | What the pool will do (pane, repository list, sentence, Show the details) · What {repository} needs (one pane per repository) · crsp read the workflow files. One Apply does all of this; nothing changes before. · the tick rows Add 1 persistent {system} runner on {machine}, size {size} and Run it on GitHub-hosted instead · crsp reads the workflow files of each repository and says what the pool will do. Nothing is written yet. (guide of Turn on) |
 | Removed (Turn on Done) | the per-repository Result list and progress rows, and the Settings / Runner / Labels facts of What now? |
 
 ## Machine page, budget hint (LOOK334)
@@ -3359,16 +3356,16 @@ The words of the runner model (owner D87 to D100, D646 to D652): Linux jobs run 
 |---|---|
 | Sizes (D647) | Small (2 CPUs, 4 GB) · Medium (4 CPUs, 8 GB) · Large (8 CPUs, 16 GB) |
 | Machines list, columns (D651) | Jobs it runs · CI budget |
-| Machines list, one system | Linux: fresh containers · Windows: {n} kept runners · macOS: no kept runner yet |
-| Runner kind (runner page "Runs as", job facts, Pool map) | Kept runner · Fresh container; job facts: kept runner, cleaned between jobs · fresh container for every job |
-| Machine settings, where jobs may run | Docker: fresh containers for Linux jobs · The machine itself: kept runners · Tart VMs: kept macOS runners |
-| Add runners count | Runners to add; help: Each kept runner runs one job at a time. Room line: Room for {n} more {size} runners on {machine} ({g} GB and {c} CPUs each). |
-| Add a machine, Windows with Docker in WSL2 (D650) | Question unchanged: Run Linux jobs in fresh containers on this machine? Help: Docker runs in WSL2 here. Linux jobs run in its containers; Windows jobs keep running on Windows itself. Choices: Yes, a fresh container for each job (recommended) · No, this machine runs only Windows jobs |
+| Machines list, one system | Linux: ephemeral containers · Windows: {n} persistent runners · macOS: no persistent runner yet |
+| Runner kind (runner page "Runs as", job facts, Pool map) | Persistent runner · Ephemeral container; job facts: persistent runner, cleaned between jobs · ephemeral, a container for every job |
+| Machine settings, where jobs may run | Docker: fresh containers for Linux jobs · The machine itself: persistent runners · Tart VMs: persistent macOS runners |
+| Add runners count | Runners to add; help: Each persistent runner runs one job at a time. Room line: Room for {n} more {size} runners on {machine} ({g} GB and {c} CPUs each). |
+| Add a machine, Windows with Docker in WSL2 (D650) | Question unchanged: Run Linux jobs in ephemeral containers on this machine? Help: Docker runs in WSL2 here. Linux jobs run in its containers; Windows jobs keep running on Windows itself. Choices: Yes, a fresh container for each job (recommended) · No, this machine runs only Windows jobs |
 | Review, no machine of the system (D648) | No machine runs {system}. Recommended: GitHub-hosted, as today. GitHub bills the minutes to the owner. Or add a {system} machine; until then the jobs wait. Choices GitHub-hosted (preselected) · Wait; link Add a machine (opens Add a machine with that system picked) |
 | Review, too large (D649) | Label: {system} jobs of {repo}, size {size} ({n} jobs). Help: Size {size} needs {c} CPUs and {g} GB, more than any machine's CI budget. Recommended: GitHub-hosted, as today. Or raise a budget, or add a bigger machine, in Machines. Choices GitHub-hosted (preselected) · Wait; link Open Machines. Table: GitHub-hosted, as today (size {size}) · Size {size} is larger than every CI budget (largest: {c} CPUs and {g} GB on {machine}) |
 | Job waits, too large (D649) | Size {size} ({c} CPUs, {g} GB) does not fit any machine's CI budget: the largest takes {size}. Raise a machine's budget or add a bigger machine, or run it on GitHub-hosted. Buttons Open Machines · Run it on GitHub-hosted |
-| Help, How jobs run, and sizes | Title "How jobs run, and sizes"; sections How jobs run · Sizes · Fresh containers and kept runners. Term "How jobs run" replaces "Runner type". |
-| Repositories list, Runs on (LOOK373, D651) | Fresh container (a public repository) · Kept runner or fresh container (a private one) · GitHub-hosted (the pool is off). Retired: Any runner (default), Ephemeral only. |
+| Help, How jobs run, and sizes | Title "How jobs run, and sizes"; sections How jobs run · Sizes · Ephemeral containers and persistent runners. Term "How jobs run" replaces "Runner type". |
+| Repositories list, Runs on (LOOK373, D651) | Ephemeral container (a public repository) · Persistent runner or ephemeral container (a private one) · GitHub-hosted (the pool is off). Retired: Any runner (default), Ephemeral only. |
 | Machines list, Memory filter (LOOK373, D661) | Label Memory; Every memory; ranges Under 16 GB · 16 to 63 GB · 64 GB and more. It replaces the Size filter: it measures the machine's memory, not a job size. |
 | Sizes (LOOK373, D660) | Only Small, Medium and Large. There is no xl size. |
 | Machine budget (LOOK373, D658) | No pool-wide default budget: each new machine starts on its own measured recommendation (Jobs may use {c} of {C} CPUs and {g} of {G} GB). Help says the limit is set for each machine, never as a percent. |
@@ -3409,7 +3406,7 @@ Two ways to use AWS, drawn so the owner can pick one. Both run in the owner's ow
 | Cloud machine, Stopped | Stopped. The instance is ended in AWS and no machine joined. Start again to try once more. |
 | Add runners, step 1 | Fields in order: Machine (each machine in the pool with its systems, then AWS: Cloud machines in your AWS account; AWS disabled until connected: AWS is not connected. Connect it once, then add cloud machines here. Setup > Pool > Cloud connectors.) · System (only after a machine is picked, only the systems it runs; on AWS Linux and Windows, macOS disabled: macOS needs a dedicated Mac host in AWS, which crsp does not start.) · Size · count. Muted line on AWS: {Size} runs on {type}: {c} CPUs, {g} GB, {price} an hour each. |
 | Add a machine, order (D673) | Steps in order: Where, System, How it joins, Config, Review, Joining, Done; only the steps that apply are listed. Where: Local machine (A computer you run: crsp joins it with a command, an installer file, SSH, or this PC.) or Cloud machine (AWS) (crsp starts it in your AWS account and joins it by itself.); nothing is preselected; Next disabled until a pick: Pick where the machine runs first. Cloud machine disabled until AWS is connected: AWS is not connected. Connect it once, then add cloud machines here. How it joins is only for Local machine and is left out for AWS. Guides: Choose where the machine runs. Nothing is installed yet. · Choose the system of the machine. Nothing is installed yet. · Choose how the machine joins the pool. Nothing is installed yet. |
-| Add runners, order (D674) | Steps: Machine, System, Size and count, Review, Registering, Done. No machine is preselected; Next disabled until a pick: Pick a machine first. Guides: Choose the machine the runners go on. Nothing changes yet. · Choose the system of the runners. Only what this machine runs can be picked. Nothing changes yet. · Choose the size and how many kept runners. Nothing changes yet. |
+| Add runners, order (D674) | Steps: Machine, System, Size and count, Review, Registering, Done. No machine is preselected; Next disabled until a pick: Pick a machine first. Guides: Choose the machine the runners go on. Nothing changes yet. · Choose the system of the runners. Only what this machine runs can be picked. Nothing changes yet. · Choose the size and how many persistent runners. Nothing changes yet. |
 | Add runners, AWS | Review facts Machine · System · Size · Instance · Cost while it runs. Primary Start {n} cloud runner(s). Done: {n} cloud runner(s) starting in AWS. Facts Name · Instance · Cost. |
 | Help topic | Title AWS machines: pay per job, or always on. Intro: Two ways to use AWS. Both run in your own AWS account. Headings AWS overflow: pay per job · Cloud machine: always on. Overflow: crsp starts one machine for one waiting job and ends it when the job ends. Cost: only the minutes a job ran. Nothing runs, and nothing is billed, while no job waits. Caches: none are kept. Every job starts on a clean machine. Best for: a few jobs now and then, when your own machines are full or off. Cloud machine: crsp starts an instance that joins the pool like any machine and stays until you stop it. Cost: by the hour, all the time it exists, with or without jobs. Caches: they stay warm between jobs, so builds start faster. Best for: steady work that needs a bigger or different machine than yours. Links Open Cloud connectors · Add a machine |
 
@@ -3420,7 +3417,7 @@ The tabs of one machine page in Setup (owner D680). One source in the code (`MAC
 | Where | Words |
 |---|---|
 | Tab row (label: Machine sections) | Overview · Runners · Events (LOOK413, owner D771; was Overview, Runners, Settings, Disks, Events, Actions) |
-| Runners tab, a machine that keeps no runners | This machine keeps no runners. Linux jobs run here in a fresh container each, so they need no runners. Windows and macOS machines add: "Windows jobs run on kept runners. Add them with Add runners." Button: Add runners |
+| Runners tab, a machine that keeps no runners | This machine keeps no runners. Linux jobs run here in a fresh container each, so they need no runners. Windows and macOS machines add: "Windows jobs run on persistent runners. Add them with Add runners." Button: Add runners |
 | Overview, issues | "1 issue · Open in Doctor" (links to Doctor); "{n} issues · Open in Doctor" |
 | Events tab | Events on this machine · When · What · "Nothing has been recorded for this machine yet." |
 
@@ -3446,7 +3443,7 @@ Settings tab of a machine page (owner D689). One source in the code (`BACKEND_WO
 |---|---|
 | Section | Where jobs run |
 | Group titles | Linux jobs run in · Windows jobs run on · macOS jobs run on |
-| Choices | Docker: a fresh container for each job · Podman: a fresh container for each job · nerdctl: a fresh container for each job · WSL 2: where Docker runs on this PC · Hyper-V: a Windows VM, one kept ready · Tart: a macOS VM, one kept ready · This machine itself: kept Windows runners, cleaned between jobs · This machine itself: kept macOS runners, cleaned between jobs · This machine itself: a kept Linux runner (no container engine here) |
+| Choices | Docker: a fresh container for each job · Podman: a fresh container for each job · nerdctl: a fresh container for each job · WSL 2: where Docker runs on this PC · Hyper-V: a Windows VM, one ready · Tart: a macOS VM, one ready · This machine itself: persistent Windows runners, cleaned between jobs · This machine itself: persistent macOS runners, cleaned between jobs · This machine itself: a persistent Linux runner (no container engine here) |
 | Help under a choice | Version {n}; or the plain reason it cannot be used (for example "Docker is not installed.") |
 | Needs you line | {names} is installed and works on this machine, but is not turned on. Tick it and press Save so this machine can run its jobs. Button: Tick {names} |
 | Overview line, issues | 1 issue needs a look · {n} issues need a look (links to the Issues tab) |
@@ -3507,14 +3504,14 @@ One source in the code (`JOIN_WORDS` in `screens/machines/joinWords.ts`; the sca
 
 | Where | Words |
 |---|---|
-| Review, container question (D711) | Run Linux jobs in fresh containers on this machine? Yes, a fresh container for each job (recommended) · No, keep a Linux runner on the machine (Windows: No, this machine runs only Windows jobs). With No on Linux: Install Docker too, for jobs that use containers (on by default). The admin-rights list follows the answer: Install Docker Engine from download.docker.com, if it is not there. Get ready does this after the join. (Windows: Install WSL 2 and Docker Engine in it, if they are not there. Get ready does this after the join.) The Runner types row says A Linux runner on the machine with No. |
+| Review, container question (D711) | Run Linux jobs in ephemeral containers on this machine? Yes, a fresh container for each job (recommended) · No, keep a Linux runner on the machine (Windows: No, this machine runs only Windows jobs). With No on Linux: Install Docker too, for jobs that use containers (on by default). The admin-rights list follows the answer: Install Docker Engine from download.docker.com, if it is not there. Get ready does this after the join. (Windows: Install WSL 2 and Docker Engine in it, if they are not there. Get ready does this after the join.) The Runner types row says A Linux runner on the machine with No. |
 | Get ready, per item | Pane titled with the item (Docker engine, WSL 2, Docker in WSL 2, Linux runner). Line: {what and from where}. Version {version}. Steps with Done, {n} s · Running, {n} s ({done} of {total} MB) · Waiting · Failed after {n} s. Docker on Linux: Add Docker's package source · Download · Install the packages · Start the service · Let the runner user use Docker · Test: run a small container. WSL 2: Turn on WSL · Install the Linux kernel update. Docker in WSL 2: Install Docker Engine in WSL 2 · Test: run a small container. Linux runner: Register the Linux runner. |
 | Get ready, progress | The bar is the steps done of all the steps, the download by its bytes, never full before the end. {n} s so far, about {m} min left. Fold Show the output (the last lines of the install output, monospace, scrolls inside its box). Primary Install for me (busy: Installing…). |
 | Get ready, failure | Stopped at "{step}". {reason in plain words} Button Try again (also the primary). |
 | Get ready, nothing to install | Nothing needs installing on {name}. Everything its jobs need is there. |
 | Busy button | A busy button is locked and its glyph is ◐, not a play arrow. |
 | Done, the machine | The facts are the machine just added: Name, System, CPU, Memory, Set up by crsp ({what}, installed by crsp), Backends found. Done never raises a software or job-system message. |
-| Done, Linux | Fresh containers: Linux jobs can run on {name} now: each starts in a fresh container. There is nothing else to set up. Kept runner: 1 Linux runner is ready on {name}. Buttons: Open the machine (primary), Add another machine. |
+| Done, Linux | Containers: Linux jobs can run on {name} now: each starts in a fresh container. There is nothing else to set up. Persistent runner: 1 Linux runner is ready on {name}. Buttons: Open the machine (primary), Add another machine. |
 | Done, Windows or macOS | Buttons: Set up runners (opens Add runners with this machine chosen), Open the machine. |
 | Machine page, more than one job system | crsp uses {name} for these jobs. It is the one Get ready set up. |
 
@@ -3524,11 +3521,11 @@ Owner D712 to D717 (15 Dec). Runners are made on the machine, not in a stand-alo
 
 | Where | Words |
 |---|---|
-| Add a machine, Review (Windows or macOS, D712) | Field Kept runners (about): the number, with the room line under it (Room for {n} more {size} runner on {name} ... Recommended: {n} ...) and the help "About means an estimate from what the scan found. Joining checks the real room on the machine." Field Size (Small, Medium, Large). Tick None for now (help: The machine joins with no kept runner. Add them later on its Runners tab.). The part is the same one the Runners tab uses. |
-| Add a machine, Done | Pane Kept runners: "{n} kept runners made on {name}." and the runners table. When fewer fit: "{asked} asked, {fits} fits: {name} has room for {fits} more {size} runners. Make room, then add the rest on its Runners tab." None made: "No kept runner was made on {name}. Add them on its Runners tab." Buttons: Open the machine (primary), Add another machine. Set up runners is gone. |
-| Machine Runners tab, Windows or macOS | Pane Runners with the table; each row has Change size and Remove. Pane Add runners: Runners to add (Each kept runner runs one job at a time.), the room line, Size, button Add {n} kept runner(s) (busy: Adding runner {i} of {n}). Done: "{n} kept runner(s) added to {name}." A link that fills the form says: "The link filled in the number, the size and the labels. Change them if you like, then press Add." and Labels: {labels}. Disabled: No room for another {size} runner on {name}. Choose a smaller size, or make room on the machine. / Add at least 1 runner. No machine is picked: the page is the machine. |
-| Machine Runners tab, Change size (D716) | Pane "Change the size of {runner}": Size, help "crsp drains the runner, then makes it again at the new size. A running job finishes first.", Save (busy: Saving), Cancel. Save disabled on the same size: It already has this size. The row says "Draining, then recycled at {Size}; a running job finishes first" until it is done; its Change size is disabled meanwhile: Its size is changing. A table whose rows are all kept Linux runners crsp placed has the action column titled Action. |
-| Machine Runners tab, Linux (D712, D717) | No Add form. One line: "Linux jobs run in a fresh container each time, up to {n} at once." Kept Linux runners crsp placed for repositories that keep caches show as read-only rows tagged "For Keep caches" with the words "Placed by crsp" in place of the buttons, and the line "Linux jobs on this machine use the runner below, which crsp placed itself. It has no Add or Remove." |
+| Add a machine, Review (Windows or macOS, D712) | Field Persistent runners (about): the number, with the room line under it (Room for {n} more {size} runner on {name} ... Recommended: {n} ...) and the help "About means an estimate from what the scan found. Joining checks the real room on the machine." Field Size (Small, Medium, Large). Tick None for now (help: The machine joins with no persistent runner. Add them later on its Runners tab.). The part is the same one the Runners tab uses. |
+| Add a machine, Done | Pane Persistent runners: "{n} persistent runners made on {name}." and the runners table. When fewer fit: "{asked} asked, {fits} fits: {name} has room for {fits} more {size} runners. Make room, then add the rest on its Runners tab." None made: "No persistent runner was made on {name}. Add them on its Runners tab." Buttons: Open the machine (primary), Add another machine. Set up runners is gone. |
+| Machine Runners tab, Windows or macOS | Pane Runners with the table; each row has Change size and Remove. Pane Add runners: Runners to add (Each persistent runner runs one job at a time.), the room line, Size, button Add {n} persistent runner(s) (busy: Adding runner {i} of {n}). Done: "{n} persistent runner(s) added to {name}." A link that fills the form says: "The link filled in the number, the size and the labels. Change them if you like, then press Add." and Labels: {labels}. Disabled: No room for another {size} runner on {name}. Choose a smaller size, or make room on the machine. / Add at least 1 runner. No machine is picked: the page is the machine. |
+| Machine Runners tab, Change size (D716) | Pane "Change the size of {runner}": Size, help "crsp drains the runner, then makes it again at the new size. A running job finishes first.", Save (busy: Saving), Cancel. Save disabled on the same size: It already has this size. The row says "Draining, then recycled at {Size}; a running job finishes first" until it is done; its Change size is disabled meanwhile: Its size is changing. A table whose rows are all persistent Linux runners crsp placed has the action column titled Action. |
+| Machine Runners tab, Linux (D712, D717) | No Add form. One line: "Linux jobs run in a fresh container each time, up to {n} at once." Persistent Linux runners crsp placed for repositories that keep caches show as read-only rows tagged "For Keep caches" with the words "Placed by crsp" in place of the buttons, and the line "Linux jobs on this machine use the runner below, which crsp placed itself. It has no Add or Remove." |
 | Setup > Runners, the fleet list (D713, D714) | Read only. Filters State (online, offline, paused), System, Machine, Size; search box "Search runners" (Name or label). The Machine cell opens that machine's Runners tab. Select all {n} and Clear. Bar: status "{n} selected" (else "Tick runners to pause or resume them."), Resume {n} runners, Pause {n} runners. Disabled: None of the ticked runners can be paused. / None of the ticked runners is paused. No Add and no Remove. Empty: "No runners yet. Windows and macOS machines get runners from their machine page. Linux jobs need none." with Open Machines. |
 | Links that opened Add runners (D715) | Repository needs and Doctor fixes open the Runners tab of the machine the controller picks, with the Add form open and filled from the link (number, size, labels). When no machine of that system exists: "No machine runs {system} jobs yet. Add one, and its runners come with it." with the button "Add a machine for {system} jobs". The Repositories no-capacity message has Open Machines. |
 
@@ -3610,11 +3607,11 @@ The Doctor page has two tabs, like the machine and repository pages. The tab is 
 
 ## Where jobs run, LOOK407
 
-Owner D735 to D745 (16 Dec). Prototype only. Setup > Pool configuration tabs: Pool, GitHub App, Images, Where jobs run, GitHub-hosted runners, AWS. "Cloud connectors", "Cloud overflow", "Hosted fallback" and the Mode frame are gone; a repository has no setting for this (every repository follows the pool).
+Owner D735 to D745 (16 Dec). Prototype only. Setup > Pool configuration tabs: Pool, GitHub App, Images, Job sizes (LOOK460), Where jobs run, GitHub-hosted runners, AWS. "Cloud connectors", "Cloud overflow", "Hosted fallback" and the Mode frame are gone; a repository has no setting for this (every repository follows the pool).
 
 | Where | Words |
 |---|---|
-| Tab names | Where jobs run · GitHub-hosted runners · AWS. GitHub-hosted runners and AWS are open only while that place is on in Where jobs run; off, the tab is dimmed and its hover and hidden text say "Turn on {place} in Where jobs run to set it up." |
+| Tab names | Where jobs run · GitHub-hosted runners · AWS. GitHub-hosted runners and AWS are normal tabs whatever the place's state (LOOK447, #415, #416): no tab is dimmed or struck through. A place that is off starts its page with a Note and the button "Open Where jobs run". |
 | Rule (lead) | Your machines first, for $0. When they can't take a job, the next place in the list that is on and has money left. |
 | Pane | When jobs leave your machines |
 | Trigger 1 | Send jobs on when no machine for their system has been up; field "Minutes with no machine up"; default "On, after 3 minutes" |
@@ -3625,8 +3622,8 @@ Owner D735 to D745 (16 Dec). Prototype only. Setup > Pool configuration tabs: Po
 | Money limit | Most money a month. In dollars. 0 means no limit. At the limit crsp skips this place and tries the next one, then waits. Set in each place's own tab (Other runners: its frame). |
 | Where jobs go now | Table: Repository, Jobs go to, Why. Empty: Every job runs on your machines now. Failure row: "Not run, the jobs fail"; why "No machine offers macOS, and the pool is set to not send those jobs away. Change it above, or add a Mac machine." |
 | Save | One bar "Where jobs run": Cancel, Save; "Where jobs run saved." |
-| GitHub-hosted runners tab | Money this month, Most money a month (default $20.00), Systems it runs (default Linux, Windows), Runner labels (Label for Linux / Windows / macOS, empty = ubuntu-latest, windows-latest, macos-latest). Saved: "GitHub-hosted runners saved." Off by address: "GitHub-hosted runners are off. Turn them on in Where jobs run to set them up." + Open Where jobs run. |
-| AWS tab | Connect, Limits (region, machine per size, most machines at once, Most money a month), AWS machines now. No order field. Off by address: "AWS is off. Turn it on in Where jobs run to set it up." |
+| GitHub-hosted runners tab | Money this month, Most money a month (default $20.00), Systems it runs (default Linux, Windows), Runner labels (Label for Linux / Windows / macOS, empty = ubuntu-latest, windows-latest, macos-latest). Saved: "GitHub-hosted runners saved." Off: the page starts with the Note "GitHub-hosted runners are off in Where jobs run, so no job goes to them." + Open Where jobs run (LOOK447). |
+| AWS tab | Connect, Limits (region, machine per size, most machines at once, Most money a month), AWS machines now. No order field. Off: the page starts with the Note "AWS is off in Where jobs run, so no job goes to it. The account stays connected." (no account: "AWS is off and no account is connected. ...") + Open Where jobs run. |
 | Repository Policy | Frame "When no crsp machine can take these jobs": "Every repository follows the pool. Where jobs go, when, and how much money each place may spend is set once for all repositories." + link "Open Where jobs run". |
 | Machine page | Section "How jobs run" (was "Where jobs run"); the repository Jobs tab frame too. |
 | Settings home | Row "Where jobs run" (Network and jobs tab) opens the tab; value "Your machines, then GitHub-hosted runners". |
@@ -3745,11 +3742,11 @@ The Overview of one machine in Setup (owner D768 to D771; prototype). One source
 | Where | Words |
 |---|---|
 | Moment | "First run" |
-| Setup checklist (four steps) | "Connect GitHub" · "This PC" · "Add machines" · "Turn on repositories" |
+| Setup checklist (three lines, LOOK446) | "Connect GitHub" · "Add machines" · "Turn on a repository" (was four steps with "This PC") |
 | First-run consents (one box, both on) | title "Before you connect" · "Use this PC for CI too" · "crsp uses part of this PC for CI. You can change the share on its page." · "Look for other computers on my network" · "crsp only looks. Nothing is installed on a computer until you pick it." |
-| This PC step | "This PC, {name}, is in the pool. Change its share on its page." · "Open this PC" · "This PC is not in the pool. You chose that. Add it when you want." · "Use this PC for CI" · "Joining" · "Reading this PC" |
+| This PC | Not a step (LOOK446, D814): it is the Ready row of the machines list. |
 | Connect GitHub, done | "GitHub is connected. Pick the repositories crsp may see on GitHub's page. All is fine; you turn each one on here." · button "Go on" when already signed in |
-| Add machines | "Pick the other computers you want in the pool. You can add more any time in Setup." · "That is all my computers" |
+| Add machines | see "First run checklist and guide bar, LOOK446" |
 | Pool tab | row "Pool name" (read-only) with the button "Rename" and its menu item "Rename the pool" · "crsp sets the timeout of each job, the order of the queue and the clean-up of each runner by itself, and shows its reason where it matters." |
 | Where jobs run | lead "Your machines first, for $0. When they can't take a job, crsp sends it on by itself to the cheapest place that is on and has money left." · pane "A system no machine offers" · "Your machines are always first, then the cheapest place. crsp warns at 75 and 90 percent of a limit, and skips a place that has reached its limit." · "GitHub-hosted runners are off, and no money is spent there. Turn them on to let jobs that your machines cannot take run on GitHub; set the money limit on its tab." |
 | GitHub-hosted runners | "None set" (default of the limit) · "No money limit is set. Set one, so GitHub-hosted minutes never cost more than you chose." · "Prices are GitHub's published prices for the system of the job, at the standard size." |
@@ -3821,7 +3818,7 @@ The tab lists the runners of the machine and nothing else. Windows and macOS: "c
 - Turn on, a Linux row whose planned machine is still joining: "A fresh container for each job, on docker-lxc (on Mini-PC (this PC) until docker-lxc is ready)". Once the planned machine is Ready the row reads "A fresh container for each job, on docker-lxc".
 - Done, one sentence for each machine that runs another's jobs meanwhile: "Mini-PC (this PC) runs 17 jobs until docker-lxc is ready, then they move there." (1 job: "runs 1 job ... then it moves there".) A machine that runs jobs meanwhile is not named as the spare.
 - A KVM job is never placed on a machine without KVM: with no Ready KVM machine its row keeps "starts when <machine> is ready", or "Stays on GitHub (needs KVM ...)" when no machine has it.
-- Machines list, "Jobs it runs": "macOS: 2 fresh Tart VMs" (a Mac), "Windows: spare, takes jobs when the others are busy" (a Windows machine with no runner yet).
+- Machines list, "Jobs it runs": "macOS: 2 ephemeral Tart VMs" (a Mac), "Windows: spare, takes jobs when the others are busy" (a Windows machine with no runner yet).
 - Machines list, "CI budget" of a guest on a shared host: "2 of 4 CPUs, 7 of 8 GB; shares pve's 4 cores with win-vm".
 
 
@@ -3830,3 +3827,50 @@ The tab lists the runners of the machine and nothing else. Windows and macOS: "c
 - Add machines, a machine's row while its link waits: "Open <link> on <machine> now. Its setup takes about 5 minutes and goes on by itself. You can add the others and turn on repositories meanwhile." Its Next step button: "Copy link".
 - First run, step 2 after Turn on while machines are not Ready: "2 machines need you." / "1 machine needs you." / "1 machine is still joining." (both parts together when both apply), then the line "In the pool: ..." naming only the Ready machines. When every machine is Ready the step reads the done line, "In the pool: ...".
 - "That is all my computers" is gone: Turn on repositories opens from the first Ready machine and closes the step. Once a machine is handed to the table, Add a machine folds into the table: the step shows the table and "Add another machine".
+
+## First run checklist and guide bar, LOOK446
+
+Owner #414; D812 (checklist and guide bar), D813 (GitHub's way back lands on Pool > Machines with Add a machine open), D814 (This PC is not a step). Replaces the journey line, the embedded Add a machine and Turn on wizards, the "This PC" line and "That is all my computers" of LOOK416 to LOOK425.
+
+| Where | Words |
+|---|---|
+| Checklist, line | "Connect GitHub" · "Add machines" · "Turn on a repository" |
+| Checklist, which step | "Step {n} of 3: {line}." · all done: "All 3 steps are done. Your pool is ready." |
+| Checklist, locked line | "This waits for {the line before}." |
+| Add machines, current | "Add the computers that run your jobs. This PC is in the list already, if you chose that." · primary "Add a machine" (opens Setup > Machines > Add a machine) · button "I only use this PC" (busy: "Saving") |
+| Add machines, done | "A machine is in the pool." Done once one machine besides This PC is Ready, or after "I only use this PC". |
+| Turn on a repository, current | "Pick the repository whose jobs crsp runs." · primary "Turn on a repository" (opens Setup > Repositories > Turn on). Opens once one machine is Ready (D807). |
+| Not signed in | "Sign in with GitHub to go on." · "Sign in with GitHub" |
+| Guide bar | "First run: step {n} of 3, {what}." · {what} = "connect GitHub", "add a machine", "turn on a repository", "turn on a repository, when a machine is Ready" · one button named for the page, none when the person is on that page, none while it waits for a Ready machine · link "Open the checklist". Not shown on /setup; gone when the first repository is on. |
+
+## Job sizes tab, LOOK460
+
+Owner D819 (17 Dec), study #431, #432. Prototype only. Setup > Pool gets one more tab, "Job sizes", at /pool/configuration/sizes (the old "Sizes and backends" address lands on it). It holds only Size classes and the Cost table, both open (D818: settings pages never fold). The Backends and Machines parts are gone: the Machines list and each machine's About tab say the same. The page title stays "Pool"; no word "Sizes and backends" remains.
+
+| Where | Words |
+|---|---|
+| Tab names | Pool · GitHub App · Images · Job sizes · Where jobs run · GitHub-hosted runners · AWS |
+| Tab | Job sizes |
+| Size classes, section | Size classes (columns Class, CPU, Memory, Good for); line "Preset: {preset}. Add the label to runs-on, for example size-large." |
+| Cost table, pane | Cost table, with the Note "Every row is an assumption until measured sizes replace it." Columns Kind, Name, Size, CPU units, Memory (GiB), Basis. |
+| Link on a repository's Jobs tab | Open the cost table (opens the Job sizes tab) |
+| Help link | Open Job sizes |
+| Next step of a size suggestion | Open Setup > Pool > Job sizes. |
+
+## Runner proposal words, LOOK461
+
+Owner D821 and D822 (17 Dec). Prototype only. Replaces D781 ("crsp places and sizes the runners itself"): crsp SUGGESTS the runners, the person sees every line, changes it and approves; nothing is made before that. One source in the code: `PROPOSAL_WORDS` in `screens/runnermodel/words.ts`. Kind words stay Persistent and Ephemeral (D748, D757); never "kept" or "fresh". Sizes are Small, Medium, Large (the largest job one runner holds).
+
+| Where | Words |
+|---|---|
+| Machine page, Runners tab | Pane "Runners crsp suggests" above the pane "Runners". Table columns System, How it runs, Kind, How many, Size per job, Why. A machine that has no runner yet reads (needs-you note): "crsp looked at {machine} and suggests these runners. Nothing is made until you press Make these runners." A machine with runners reads: "These are the runners made on this machine. Change a count or a size, then press Make these runners. Nothing changes before that." The pane "Runners" with none: "No runner is made on this machine yet." |
+| How many | A drop-down: Off, then 1, 2, 3 (a runner on the machine) or "Up to 2 at once" (a container or a VM per job). Off switches that system off. |
+| Size per job | "Small: 2 CPUs, 4 GB", "Medium: 4 CPUs, 8 GB", "Large: 8 CPUs, 16 GB". A size the share cannot hold is disabled: "The share holds {n} CPUs and {n} GB, fewer than this size needs." |
+| How it runs | "On the machine" · "On the Mac" · "Container per job (WSL 2)" · "Container per job (Docker)" · "Container per job (Docker, colima)" · "Windows VM per job (KVM)" · "Tart VM per job" |
+| Room line | "If every runner here ran a job at once, they would use {n} of the {n} CPUs and {n} of the {n} GB of your share." Over: "... would need {n} CPUs and {n} GB, more than your share holds ({n} CPUs, {n} GB). Jobs that do not fit wait for room." |
+| Buttons | Make these runners (primary; busy "Making runner {i} of {n}", or "Making the changes" when only counts or sizes change) · Back to the suggestion (disabled, quiet: "The numbers are the suggestion already.") |
+| Make disabled | "Choose at least one runner." (nothing made yet) · "Nothing has changed since the runners were made." · the admin reason |
+| A line the machine cannot run | The row is grey, the count says "Not offered" and Why gives the reason: "macOS runs only on Apple computers." · "Linux needs WSL 2, and it is not installed on this PC." (link Install WSL 2) · "Linux needs WSL 2. WSL 2 is installed but not ready: {reason}" (link Turn on WSL) · "Docker is not installed." / "Docker is not installed on this Mac, so there are no Linux containers." (link Install Docker) · "Windows virtual machines need KVM, and this machine has none." · "crsp does not run Windows on ARM computers." · "Tart is not installed on this Mac." (link Install Tart) |
+| Why, of a line that is offered | "About one runner for every 4 cores. {n} cores and {n} GB, share {n}% ({n} CPUs, {n} GB)." · "WSL 2 and Docker answer. Each Linux job gets its own container. {found}" · "Docker answers. Each Linux job gets its own container. {found}" · "Docker (colima) answers, so Linux jobs get their own container. {found}" · "KVM is on, so each Windows job gets its own virtual machine. {found}" · "KVM is there, but Windows virtual machines are not turned on for this machine. Turn it on here by choosing a count." · "Tart is installed. Each macOS job gets its own VM; an Apple limit allows 2 at a time." · "One persistent runner on the Mac itself, for jobs that need the real desktop or hardware." · "No container engine here, so Linux jobs run on persistent runners on the machine. {found}" · "A repository keeps its caches between jobs, so crsp suggests one persistent Linux runner beside the containers." · "Optional. A persistent Linux runner keeps caches between jobs; crsp suggests one only when a repository asks for it." |
+| The share moved | A needs-you note under the lead: "crsp suggests {n} more {System} runner(s) because the share went from {a}% to {b}%." with Keep as is (busy "Keeping") and Make it (busy "Making it"). crsp never changes a runner by itself. |
+| Add a machine | A step "Runners" between Check and Done. Guide: "Look at the runners crsp suggests for this machine, change what you want, then make them. Nothing is made before that." The step's own primary is Make these runners; Back to the suggestion sits in the body; no Stop while it makes. Reading: "Reading what crsp suggests". Joined list row: "{machine} waits for you to make its runners." Done fact "Runners made": "2 Windows persistent runners; Linux container per job (docker), up to 4 at once", or "No runner was made. Make them later on the machine's Runners tab." |

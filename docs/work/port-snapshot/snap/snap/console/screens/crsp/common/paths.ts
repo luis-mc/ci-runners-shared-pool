@@ -29,6 +29,7 @@ export const REPOSITORIES_PATH = '/pool/repositories';
 /** The Issues tab of Repositories: its own address, matched before `/pool/repositories/:owner/:name`. */
 export const REPOSITORIES_ISSUES_PATH = '/pool/repositories/issues';
 export const POOL_PATH = '/pool/configuration';
+/** LOOK460 (D819): the Job sizes tab of Pool (size classes and the cost table); the old Sizes and backends address lands here. */
 export const SIZES_PATH = '/pool/configuration/sizes';
 export const MACHINES_PATH = '/pool/machines';
 export const MACHINES_DEFAULTS_PATH = '/pool/machines/defaults';
@@ -76,24 +77,27 @@ export const checksPath = (sha: string, repo?: string): string =>
   withQuery(`${RUNS_LIVE}/checks/${sha}`, { repository: repo });
 export const machinePath = (id: string): string => `${MACHINES_PATH}/${id}`;
 /** LOOK385 (D680), LOOK413 (D771): the tabs of one machine page; the tab is in the address (`?tab=`), Overview when it is missing. */
-export const MACHINE_TABS = ['overview', 'runners', 'events'] as const;
+/** LOOK456 (D816): every resource page has the same tab order, Issues always last: Overview, the list it holds, Settings, About, Activity, Issues. */
+export const MACHINE_TABS = ['overview', 'runners', 'settings', 'about', 'activity', 'issues'] as const;
 export type MachineTab = (typeof MACHINE_TABS)[number];
 export const machineTabPath = (id: string, tab: MachineTab): string =>
   tab === 'overview' ? machinePath(id) : `${machinePath(id)}?tab=${tab}`;
 /** The places of the Overview a person can be sent to (a link opens the page at that pane). */
 export type MachineSpot = 'share' | 'when' | 'disk' | 'advanced';
-export const machineSpotPath = (id: string, spot: MachineSpot): string => `${machinePath(id)}#${spot}`;
+/** LOOK456: the tab that holds each place (Share, When it takes jobs and Advanced are Settings; Disk is About). */
+export const SPOT_TAB: Record<MachineSpot, MachineTab> = { share: 'settings', when: 'settings', advanced: 'settings', disk: 'about' };
+export const machineSpotPath = (id: string, spot: MachineSpot): string => `${machineTabPath(id, SPOT_TAB[spot])}#${spot}`;
 /**
  * LOOK413 (D771): the tabs the machine page had before (Budget, Settings, Disks, Actions, Issues). An old link or `?tab=` value lands on
  * the place that took over: Budget and Settings are the share and the pause control of the Overview, Disks is its disk row, Actions
- * is the menu on the title row, and Issues is Doctor.
+ * is the menu on the title row. Issues is the last tab again (LOOK455, D694: issues are the last tab of every resource).
  */
-export const OLD_MACHINE_TABS: Record<string, { spot?: MachineSpot; to?: string }> = {
+export const OLD_MACHINE_TABS: Record<string, { spot?: MachineSpot; to?: string; tab?: MachineTab }> = {
   budget: { spot: 'share' },
-  settings: { spot: 'when' },
   disks: { spot: 'disk' },
   actions: {},
-  issues: { to: '/doctor' },
+  // LOOK456 (D816): the Events tab is Activity.
+  events: { tab: 'activity' },
 };
 export const machineRestartPath = (id: string): string =>
   `${MACHINES_PATH}/${id}/restart`;

@@ -17935,6 +17935,362 @@
       ],
       "chosen": "Not now, name the setting per guest",
       "owner_words": "Taken by D797 (recommended option while owner asleep); owner reviews in the morning"
+    },
+    {
+      "id": "D811",
+      "task": "LOOK439",
+      "status": "decided",
+      "asked": "2026-12-17",
+      "decided": "2026-12-17",
+      "question": "The ported Add a machine makes the WizardScreens chunk 47,656 gzip bytes, over the 40,000 cap per on-demand chunk. What gives?",
+      "options": [
+        {
+          "label": "Add a machine in its own on-demand chunk (Recommended)",
+          "summary": "Lazy-load Add a machine as its own chunk under the same 40,000 cap; no cap raised, no feature dropped"
+        },
+        {
+          "label": "Raise the cap to 48,000",
+          "summary": "SCREEN_CHUNK_CAP 40,000 -> 48,000 for every on-demand chunk"
+        },
+        {
+          "label": "Drop the command and installer ways",
+          "summary": "Smaller Add a machine; loses two ways to add a machine"
+        }
+      ],
+      "chosen": "Add a machine in its own on-demand chunk (Recommended)",
+      "owner_words": "Owner asleep; recommended option taken under D797 (take the recommended option and log it)."
+    },
+    {
+      "id": "D812",
+      "task": "LOOK446",
+      "status": "decided",
+      "asked": "2026-12-17",
+      "decided": "2026-12-17",
+      "question": "After GitHub is connected, which shape does First run take?",
+      "options": [
+        {
+          "label": "Short checklist, one Go",
+          "summary": "/setup is a 3-line checklist; only the current line has a button that opens the real page; no embedded wizard"
+        },
+        {
+          "label": "Guide bar on every page",
+          "summary": "No setup page after GitHub; a one-line bar on the real pages with the step and its one button"
+        },
+        {
+          "label": "Checklist and guide bar",
+          "summary": "Both the /setup checklist and the one-line bar on the real pages while First run is not finished"
+        }
+      ],
+      "chosen": "Checklist and guide bar",
+      "owner_words": "Feedback #414: this all page and steps make the screen too loaded; I can actually pick a machine and repos and have multiple active next buttons; connecting to github is a good first step, but all pages exist in the app, and we can guide user to use what exists"
+    },
+    {
+      "id": "D813",
+      "task": "LOOK446",
+      "status": "decided",
+      "asked": "2026-12-17",
+      "decided": "2026-12-17",
+      "question": "After Connect GitHub finishes, where does the user land?",
+      "options": [
+        {
+          "label": "Machines page, Add a machine open",
+          "summary": "Straight into the real Add a machine on Pool > Machines, This PC listed as Ready"
+        },
+        {
+          "label": "Back to the checklist",
+          "summary": "Return to /setup and press Go on Add machines"
+        }
+      ],
+      "chosen": "Machines page, Add a machine open",
+      "owner_words": "Picked in the #414 dialog."
+    },
+    {
+      "id": "D814",
+      "task": "LOOK446",
+      "status": "decided",
+      "asked": "2026-12-17",
+      "decided": "2026-12-17",
+      "question": "Is This PC a separate First run step?",
+      "options": [
+        {
+          "label": "No step, one row in Machines",
+          "summary": "This PC joins by itself and is the Ready row in Machines; the checklist has 3 lines"
+        },
+        {
+          "label": "Keep it as a step",
+          "summary": "Keep the This PC line with Open this PC"
+        }
+      ],
+      "chosen": "No step, one row in Machines",
+      "owner_words": "Picked in the #414 dialog."
+    },
+    {
+      "id": "D815",
+      "task": "LOOK446",
+      "status": "decided",
+      "asked": "2026-12-17",
+      "decided": "2026-12-17",
+      "question": "What happens to the running port of Add a machine, First run and Turn on?",
+      "options": [
+        {
+          "label": "Keep Add a machine, redo First run",
+          "summary": "T11 and T13 ship in RELEASE-175; T12 First run held, reworked in the prototype first"
+        },
+        {
+          "label": "Hold all three",
+          "summary": "Hold T11, T12, T13 out of RELEASE-175 until the new First run is reviewed"
+        },
+        {
+          "label": "Ship as is, fix later",
+          "summary": "RELEASE-175 ships the current First run; new shape later"
+        }
+      ],
+      "chosen": "Keep Add a machine, redo First run",
+      "owner_words": "Picked in the #414 dialog."
+    },
+    {
+      "id": "D816",
+      "task": "LOOK456",
+      "status": "decided",
+      "asked": "2026-12-17",
+      "decided": "2026-12-17",
+      "question": "Long resource pages (#425): which tab set, same order on every resource page, Issues last?",
+      "options": [
+        {
+          "label": "Overview, its list, Settings, About, Activity, Issues",
+          "summary": "Machine: Overview · Runners · Settings · About · Activity · Issues; repository and runner: Overview · Jobs · Settings · About · Activity · Issues."
+        },
+        {
+          "label": "Overview, Settings, Activity, Issues",
+          "summary": "Four tabs; lists and facts stay as panes on Overview."
+        },
+        {
+          "label": "Keep tabs, fold long panes",
+          "summary": "Today's tabs plus Issues last; long panes folded."
+        }
+      ],
+      "chosen": "Overview, its list, Settings, About, Activity, Issues",
+      "owner_words": "yes, Use this tab pattern in the prototype (after: \"Children\" is a bad name)"
+    },
+    {
+      "id": "D817",
+      "task": "LOOK457",
+      "status": "decided",
+      "asked": "2026-12-17",
+      "decided": "2026-12-17",
+      "question": "Repository Activity tab only links to Pool runs (#428): what should it hold?",
+      "options": [
+        {
+          "label": "Its runs, in place (Recommended)",
+          "summary": "Shared runs table filtered to the repository, one link to Pool."
+        },
+        {
+          "label": "Drop the Activity tab",
+          "summary": "Tabs become Overview, Jobs, Settings, About, Issues; runs stay in Pool."
+        }
+      ],
+      "chosen": "Drop the Activity tab",
+      "owner_words": "Drop the Activity tab"
+    },
+    {
+      "id": "D818",
+      "task": "LOOK459",
+      "status": "decided",
+      "asked": "2026-12-17",
+      "decided": "2026-12-17",
+      "question": "Advanced on the machine Settings tab is folded (#430): keep the fold or not?",
+      "options": [
+        {
+          "label": "Keep it folded (Recommended)",
+          "summary": "Loads closed; one click opens the 6 override rows."
+        },
+        {
+          "label": "No fold: always open",
+          "summary": "Drop the summary line; Advanced shows its rows."
+        },
+        {
+          "label": "It still won't fold for me",
+          "summary": "Dig further into the fold bug."
+        }
+      ],
+      "chosen": "No fold: always open",
+      "owner_words": "Remove folding option in all Settings pages"
+    },
+    {
+      "id": "D819",
+      "task": "LOOK460",
+      "status": "decided",
+      "asked": "2026-12-17",
+      "decided": "2026-12-17",
+      "question": "'Open the cost table' opens Sizes and backends, which no menu reaches (#431, #432): what should it become?",
+      "options": [
+        {
+          "label": "Pool tab 'Job sizes' (Recommended)",
+          "summary": "Size classes + Cost table, no fold; drop Backends and Machines; repo link opens it."
+        },
+        {
+          "label": "Pool tab, page as it is",
+          "summary": "All 4 parts as a Pool tab; only unfold the Cost table."
+        },
+        {
+          "label": "Cost table on the repo Jobs tab",
+          "summary": "Rows that repository uses under Job sizes; size classes go to Where jobs run."
+        }
+      ],
+      "chosen": "Pool tab 'Job sizes' (Recommended)",
+      "owner_words": "Pool tab 'Job sizes' (Recommended)"
+    },
+    {
+      "id": "D820",
+      "task": "LOOK460",
+      "status": "decided",
+      "asked": "2026-12-17",
+      "decided": "2026-12-17",
+      "question": "The old Sizes page also had Demand (slots, busy, jobs an hour, waits, wait with 1 to 4 more slots); it was dropped with the page. Where should it go?",
+      "options": [
+        {
+          "label": "Keep on the Job sizes tab (Recommended)",
+          "summary": "Third part of Setup > Pool > Job sizes, after the Cost table."
+        },
+        {
+          "label": "Move to Analytics",
+          "summary": "A measured insight, shown with the other waits and savings."
+        },
+        {
+          "label": "Drop it",
+          "summary": "Leave it removed; waits show on runs, jobs and Analytics."
+        }
+      ],
+      "chosen": "Keep on the Job sizes tab (Recommended)",
+      "owner_words": "Keep on the Job sizes tab (Recommended)"
+    },
+    {
+      "id": "D821",
+      "task": "LOOK461",
+      "status": "decided",
+      "asked": "2026-12-17",
+      "decided": "2026-12-17",
+      "question": "The prototype never shows how runners get made (D781: crsp places and sizes them). Where should it show what crsp makes for each system?",
+      "options": [
+        {
+          "label": "Machine Runners tab (Recommended)",
+          "summary": "One line per system the machine serves, then the runner table."
+        },
+        {
+          "label": "Add a machine, before and after",
+          "summary": "Review says what crsp will make; Done shows what it made."
+        },
+        {
+          "label": "Live: watch crsp make them",
+          "summary": "A demo moment where runners appear one by one."
+        },
+        {
+          "label": "Help: one topic",
+          "summary": "A Help page on how crsp makes runners."
+        }
+      ],
+      "chosen": "Machine Runners tab (Recommended)",
+      "owner_words": "creating runners, what runners are suggested for a machine system, their Kind, System, sizes, etc, should be clearly displayed to the user, and ask for user input and validation; nothing should happen without user understanding what is happening and having a say"
+    },
+    {
+      "id": "D822",
+      "task": "LOOK461",
+      "status": "decided",
+      "asked": "2026-12-17",
+      "decided": "2026-12-17",
+      "question": "Which extra demo machines should the prototype have so every runner case shows?",
+      "options": [
+        {
+          "label": "Mac with Linux containers",
+          "summary": "macOS Tart + host runner, plus Linux containers."
+        },
+        {
+          "label": "Windows without WSL",
+          "summary": "Linux greyed out with the reason; only Windows runners."
+        },
+        {
+          "label": "Linux with Windows VMs",
+          "summary": "Linux containers plus Windows VM runners."
+        },
+        {
+          "label": "None, current mix is enough",
+          "summary": "Keep the 5 demo machines."
+        }
+      ],
+      "chosen": "Mac with Linux containers",
+      "owner_words": "Mac with Linux containers, Windows without WSL, Linux with Windows VMs, all possible mixes"
+    },
+    {
+      "id": "D823",
+      "task": "LOOK461",
+      "status": "decided",
+      "asked": "2026-12-17",
+      "decided": "2026-12-17",
+      "question": "On the machine Runners tab, what should the Linux ephemeral row let the user set, given an ephemeral container can be sized per job from its history?",
+      "options": [
+        {
+          "label": "Only on or off (Recommended)",
+          "summary": "Size per job and count at once automatic from Job sizes history within the share; row shows the result read-only."
+        },
+        {
+          "label": "On/off + how many at once",
+          "summary": "Size automatic; user keeps a cap on containers at once."
+        },
+        {
+          "label": "Automatic, size override",
+          "summary": "All automatic, with an optional 'never bigger than' size per machine."
+        },
+        {
+          "label": "Option 1 + optional size override + simulation",
+          "summary": "Only on/off with optional size override; add a table simulating how many runners of every configured kind can run at once on the machine."
+        }
+      ],
+      "chosen": "Option 1 + optional size override + simulation",
+      "owner_words": "Option 1 with size override as optional; show a table with simulation of combinations of how many runners (for all configured) could run on the machine"
+    },
+    {
+      "id": "D824",
+      "task": "LOOK463",
+      "status": "decided",
+      "asked": "2026-12-17",
+      "decided": "2026-12-17",
+      "question": "How does the machine Settings tab set the CI share: one Share slider plus CPUs/Memory rows in Advanced, or a slider each for CPUs and memory?",
+      "options": [
+        {
+          "label": "One Share slider + Advanced rows",
+          "summary": "Today: one percent slider, CPUs and Memory repeated as Change rows in Advanced."
+        },
+        {
+          "label": "Slider for CPUs and a slider for memory",
+          "summary": "Two sliders in the Share card; Advanced CPU and Memory rows removed; one source for every tab."
+        }
+      ],
+      "chosen": "Slider for CPUs and a slider for memory",
+      "owner_words": "why a slider to set CPUs and a \"CPUs for jobs\"? slider is good; why not do same for Memory?"
+    },
+    {
+      "id": "D825",
+      "task": "LOOK463",
+      "status": "decided",
+      "asked": "2026-12-17",
+      "decided": "2026-12-17",
+      "question": "Where does a machine page show installed or missing components (Docker, WSL 2, Hyper-V, Tart, Git, runner app) with a way to have crsp set up the missing ones?",
+      "options": [
+        {
+          "label": "New tab 'Components' (Recommended)",
+          "summary": "Tab after Runners: one row per component with state and version; 'Set up what's missing' runs the Get-ready wizard; missing ones also on Issues; blocked Runners rows link there."
+        },
+        {
+          "label": "Section on Overview",
+          "summary": "Compact Components card on Overview under Now; button opens the wizard."
+        },
+        {
+          "label": "Inside the Runners tab",
+          "summary": "Each runner row shows what it needs with state and a Set up button; no separate list."
+        }
+      ],
+      "chosen": "New tab 'Components' (Recommended)",
+      "owner_words": "New tab 'Components' (Recommended)"
     }
   ]
 }

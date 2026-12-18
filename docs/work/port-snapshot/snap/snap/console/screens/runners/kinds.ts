@@ -8,10 +8,10 @@ type OS = Schemas['OS'];
 type Machine = Schemas['Machine'];
 export type Kind = Schemas['RunnerKind'];
 
-/** LOOK372 (D651): the runner model's words: a persistent runner (cleaned between jobs) or a fresh container per job. */
+/** LOOK372 (D651): the runner model's words: a persistent runner (cleaned between jobs) or an ephemeral container per job. */
 export const KIND_NAMES: Record<Kind, string> = {
   persistent: 'Persistent runner',
-  ephemeral: 'Fresh container',
+  ephemeral: 'Ephemeral container',
 };
 
 export const KIND_HELP: Record<Kind, string> = {

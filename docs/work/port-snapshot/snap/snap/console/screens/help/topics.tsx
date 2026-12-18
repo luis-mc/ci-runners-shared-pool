@@ -347,7 +347,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
     title: 'How jobs run, and sizes',
     intro: 'How each system runs its jobs, and how big a job is.',
     keywords:
-      'docker wsl2 tart host native small medium large kept fresh container size label vm backend budget',
+      'docker wsl2 tart host native small medium large persistent ephemeral container size label vm backend budget',
     blocks: [
       h('kinds', 'How jobs run'),
       p('The system of the job decides how it runs. There is no runner type to pick.'),
@@ -374,8 +374,8 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
         'A large Linux job',
         'runs-on: [self-hosted, crsp-pool, linux, x64, size-large]',
       ),
-      go({ to: SIZES_PATH, label: 'Open Size and backends' }),
-      h('types', 'Fresh containers and persistent runners'),
+      go({ to: SIZES_PATH, label: 'Open Job sizes' }),
+      h('types', 'Ephemeral containers and persistent runners'),
       p(
         'A fresh container does one job and is gone. Nothing from the job stays. Every Linux job runs this way.',
       ),

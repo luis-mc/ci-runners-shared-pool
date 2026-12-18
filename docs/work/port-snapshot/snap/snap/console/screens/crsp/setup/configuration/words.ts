@@ -6,13 +6,13 @@ export const POOL_WORDS = {
   tabPool: 'Pool',
   tabGithub: 'GitHub App',
   tabImages: 'Images',
+  tabSizes: 'Job sizes',
   tabWhere: 'Where jobs run',
   tabHosted: 'GitHub-hosted runners',
   tabAws: 'AWS',
-  // LOOK407 (D743): a place's tab is open only while that place is on in Where jobs run.
-  tabOffWhy: (place: string) => `Turn on ${place} in Where jobs run to set it up.`,
-  // LOOK408 (D746): the AWS tab is open while an account is connected, even with AWS off as a place.
-  tabAwsOffWhy: 'Connect an AWS account, or turn on AWS in Where jobs run, to set it up.',
+  // LOOK447: the Note a place's page starts with while the place is off in Where jobs run.
+  hostedOff: 'GitHub-hosted runners are off in Where jobs run, so no job goes to them.',
+  openWhere: 'Open Where jobs run',
   // LOOK416 (D772, D775, D782, D791)
   renameItem: 'Rename the pool',
   automatic:

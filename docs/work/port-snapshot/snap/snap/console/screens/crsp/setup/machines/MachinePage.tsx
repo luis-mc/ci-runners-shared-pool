@@ -3,25 +3,29 @@
 //   Overview: the state and the runners line, how much of the CI budget is in use now, ONE slider for the share of this PC (the CPUs, the
 //             memory and the jobs at once follow from it), ONE pause control, the jobs it runs, the disks as one row each, what crsp found on
 //             the machine (read only), the short facts, the uptime, and Advanced (the few settings crsp works out itself, with a row menu).
-//             One line "1 issue · Open in Doctor" when there are issues.
 //   Runners:  the persistent runners with Add runners, or why there are none.
-//   Events:   what was recorded for the machine, among it every change made on this page and what crsp did by itself.
+//   LOOK456 (D816): Overview, Runners, Settings, About, Activity, Issues, the order of every resource page.
+//   Overview: Now, In use now, the Jobs lines. Settings: the share, When it takes jobs, Advanced. About: found on the machine, facts, disk.
+//   Activity: the uptime and the events (every change made on this page and what crsp did by itself).
+//   Issues:   LOOK455 (D694, owner 17 Dec): the last tab, as on every resource page; its label has the count (`issuesLabel`).
 // The machine's actions (Restart the agent, Remove from the pool) are one menu on the title row. Every change saves at once and says
 // "Saved · Undo" (D770). The tab is in the address (`?tab=`, Overview when it is missing); the old tab names (budget, settings, disks,
 // actions, issues) land on the place that took over (`OLD_MACHINE_TABS`).
-import { Tabs, Text, TextLink } from '@snap/ui';
+import { Tabs } from '@snap/ui';
 import { useState, type ReactNode } from 'react';
-import { Navigate, useParams, useSearchParams } from 'react-router-dom';
+import { Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { MachineDetail, type MachineParts } from '../../../machines/Machines';
 import { usePageCrumbs } from '../../common/crumbs';
 import { MACHINES_PATH, REPOSITORIES_PATH } from '../../common/links';
-import { MACHINE_TABS, OLD_MACHINE_TABS, machineSpotPath, type MachineTab } from '../../common/paths';
+import { MACHINE_TABS, OLD_MACHINE_TABS, machineSpotPath, machineTabPath, type MachineTab } from '../../common/paths';
 import { MachineHead } from '../../../pool/machine/MachineHead';
 import { BudgetNowPane, MachineJobsPane, MachineNowPane, useJobsModel } from '../../../runnermodel/MachineJobsPane';
 import { machineStateOf } from '../../../pool/machine/MachineFacts';
 import { MODEL_WORDS, MACHINE_TAB_WORDS as W } from '../../../runnermodel/words';
 import { MachineShortFacts, useMachineOwn } from '../../common/machinePanes';
-import { useMachineIssues } from './MachineIssues';
+import { issuesLabel } from '../../common/pageTabs';
+import { useSession } from '../../../../auth/session';
+import { MachineIssues, useMachineIssues } from './MachineIssues';
 import { MachineEvents } from './MachineEvents';
 import { MachineShare } from './MachineShare';
 import { MachineWork } from './MachineWork';
@@ -33,7 +37,10 @@ import { MachineMenu } from './MachineMenu';
 const TAB_LABEL: Record<MachineTab, string> = {
   overview: W.overview,
   runners: W.runners,
-  events: W.events,
+  settings: W.settings,
+  about: W.about,
+  activity: W.activity,
+  issues: W.issues,
 };
 
 export function MachinePage() {
@@ -42,6 +49,7 @@ export function MachinePage() {
   // An old link (`?tab=budget`) lands on the place that took over.
   const old = OLD_MACHINE_TABS[query.get('tab') ?? ''];
   if (old?.to) return <Navigate to={old.to} replace />;
+  if (old?.tab) return <Navigate to={machineTabPath(id, old.tab)} replace />;
   if (old) return <Navigate to={old.spot ? machineSpotPath(id, old.spot) : `${MACHINES_PATH}/${id}`} replace />;
   return (
     <MachineDetail
@@ -56,7 +64,10 @@ export function MachinePage() {
 
 function MachineTabs({ id, p }: { id: string; p: MachineParts }) {
   const [query, setQuery] = useSearchParams();
-  const tab: MachineTab = MACHINE_TABS.find((t) => t === query.get('tab')) ?? 'overview';
+  // A Doctor link to a problem of this machine (`#problem-...`) opens the Issues tab.
+  const { hash } = useLocation();
+  const tab: MachineTab =
+    MACHINE_TABS.find((t) => t === query.get('tab')) ?? (hash.startsWith('#problem-') ? 'issues' : 'overview');
   // The jobs model is read again after a save that moves it (the share), so every pane that shows it follows.
   const [rev, setRev] = useState(0);
   const model = useJobsModel(id, rev);
@@ -79,12 +90,17 @@ function MachineTabs({ id, p }: { id: string; p: MachineParts }) {
     own.map((r) => r.name),
   );
   const issues = found.issues;
+  const admin = useSession().can('admin');
   return (
     <>
       <MachineHead m={p.m} switcher={false} action={<MachineMenu m={p.m} />} />
       <Tabs
         label={W.label}
-        tabs={MACHINE_TABS.map((t) => ({ id: t, label: TAB_LABEL[t] }))}
+        tabs={MACHINE_TABS.map((t) =>
+          t === 'issues'
+            ? { id: t, label: issuesLabel(issues.count), tone: issues.count > 0 ? ('problem' as const) : undefined }
+            : { id: t, label: TAB_LABEL[t] },
+        )}
         current={tab}
         onChange={(next) =>
           setQuery(
@@ -102,26 +118,47 @@ function MachineTabs({ id, p }: { id: string; p: MachineParts }) {
         <>
           {p.notices}
           {p.recovery}
-          {issues.count > 0 ? (
-            <Text>
-              <TextLink to="/doctor">{W.issueLink(issues.count)}</TextLink>
-            </Text>
-          ) : null}
           <MachineNowPane machineId={id} lines={nowLines} />
           <BudgetNowPane machineId={id} rev={rev} />
+          <MachineJobsPane machineId={id} rev={rev} />
+        </>
+      ) : null}
+      {/* LOOK456 (D816): Settings holds every control that changes something. */}
+      {tab === 'settings' ? (
+        <>
           <MachineShare m={p.m} model={modelNow} onChanged={changed} />
           <MachineWork m={p.m} onChanged={changed} />
-          <MachineJobsPane machineId={id} rev={rev} />
-          <MachineDiskRow health={h} os={p.m.os} />
+          <MachineAdvanced m={p.m} model={modelNow} onChanged={changed} />
+        </>
+      ) : null}
+      {/* About: the facts that rarely change. */}
+      {tab === 'about' ? (
+        <>
           <MachineFound m={p.m} />
           <MachineShortFacts m={p.m} />
+          <MachineDiskRow health={h} os={p.m.os} />
+        </>
+      ) : null}
+      {/* Activity: what happened, the uptime first and the events after it. */}
+      {tab === 'activity' ? (
+        <>
           {p.uptime}
-          <MachineAdvanced m={p.m} model={modelNow} onChanged={changed} />
+          <MachineEvents machineId={p.m.id} name={p.m.name} />
         </>
       ) : null}
       {/* LOOK393 (D712): runners are made here: the list, Change size and Remove on a row, the Add form; Linux: a line, no form. */}
       {tab === 'runners' ? p.runners : null}
-      {tab === 'events' ? <MachineEvents machineId={p.m.id} name={p.m.name} /> : null}
+      {tab === 'issues' ? (
+        <MachineIssues
+          issues={issues}
+          admin={admin}
+          reload={() => {
+            found.reload();
+            p.reload();
+          }}
+          emptyText={W.issuesEmpty(p.m.name)}
+        />
+      ) : null}
     </>
   );
 }

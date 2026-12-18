@@ -55,7 +55,7 @@ export function typeTag(r: Pick<Runner, 'isolation'>): string {
 /** UX-61: every runner names its isolation; a persistent runner also says its state is kept between jobs. */
 export function isolationText(r: Pick<Runner, 'isolation' | 'keeps_state'>): string {
   return r.isolation === 'persistent' || r.keeps_state
-    ? `${r.isolation}, state kept between jobs`
+    ? `${r.isolation}, keeps state between jobs`
     : r.isolation;
 }
 

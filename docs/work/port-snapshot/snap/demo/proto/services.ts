@@ -210,7 +210,8 @@ function apiCaches(): Schemas['Cache'][] {
   return servicesState().caches.map((c, i) => ({
     id: c.id,
     kind: cacheKind(c.name),
-    machine_id: MACHINES[i % MACHINES.length]?.id ?? 'linuxsrv',
+    // LOOK461: the caches stay on the first five machines of the demo; the later ones are the proposal's mixes.
+    machine_id: MACHINES[i % Math.min(5, MACHINES.length)]?.id ?? 'linuxsrv',
     runner_name: c.name,
     size_bytes: Math.round(c.gb * GIB),
     cap_bytes: Math.round(servicesState().cacheBudget * GIB),

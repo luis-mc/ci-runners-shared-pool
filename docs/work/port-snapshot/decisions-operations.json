@@ -6256,6 +6256,26 @@
       ],
       "chosen": "Use /pool/history and /pool/machines",
       "owner_words": "Taken by D797 (recommended option while owner asleep); owner reviews in the morning"
+    },
+    {
+      "id": "D280",
+      "task": "OPS142",
+      "status": "decided",
+      "asked": "2026-12-17",
+      "decided": "2026-12-17",
+      "question": "How should the orchestrator answer a cloud agent that is stuck, instead of the owner pasting session links?",
+      "options": [
+        {
+          "label": "Inbox file + foreground gate (Recommended)",
+          "summary": "Briefs read docs/work/inbox/<task>.md on every start; orchestrator writes it and re-runs the trigger; the gate runs in the foreground."
+        },
+        {
+          "label": "Keep pasting links",
+          "summary": "Owner pastes the claude.ai/code session link; orchestrator sends a message."
+        }
+      ],
+      "chosen": "Inbox file + foreground gate (Recommended)",
+      "owner_words": "Inbox file + foreground gate (Recommended)"
     }
   ]
 }

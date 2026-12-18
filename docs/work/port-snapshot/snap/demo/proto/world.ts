@@ -133,12 +133,12 @@ export interface FirstRunState {
   usePc: boolean;
   /** Consent 2 (F5): crsp looks for other computers on the network. On by default. */
   scan: boolean;
-  /** The person said "that is all my computers" in Add machines. */
-  skippedMachines: boolean;
+  /** LOOK446 (D814): the person said "I only use this PC" on the checklist: Add machines is done with This PC alone. */
+  onlyPc: boolean;
   /** The first repository is on: the run is over, and its own world stays. */
   done: boolean;
 }
-const FRESH: FirstRunState = { github: false, usePc: true, scan: true, skippedMachines: false, done: false };
+const FRESH: FirstRunState = { github: false, usePc: true, scan: true, onlyPc: false, done: false };
 
 export function firstRun(): FirstRunState | undefined {
   try {
@@ -167,6 +167,15 @@ export function setFirstRun(patch: Partial<FirstRunState>): FirstRunState | unde
     // A tab without storage keeps nothing.
   }
   return next;
+}
+/** Leaves the First run world for good in this tab: another moment is the full demo pool again (#419). */
+export function leaveFirstRun(): void {
+  try {
+    for (const k of Object.keys(window.sessionStorage))
+      if (k.startsWith('crsp-proto-')) window.sessionStorage.removeItem(k);
+  } catch {
+    // A tab without storage keeps nothing.
+  }
 }
 /** Clears everything this tab kept of the demo world, then starts a fresh install. */
 export function restartFirstRun(): void {
