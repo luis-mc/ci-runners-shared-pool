@@ -69,6 +69,39 @@ export const runPath = (id: number, job?: number, attempt?: number): string => {
 export const checksPath = (sha: string, repo?: string): string =>
   withQuery(`${RUNS_ROOT}/checks/${sha}`, { repository: repo });
 export const machinePath = (id: string): string => `${MACHINES_PATH}/${id}`;
+/** LOOK430 (D816): the tabs of one machine page, the order of every resource page, Issues last. The tab is in the address (`?tab=`), Overview when it is missing. */
+export const MACHINE_TABS = [
+  'overview',
+  'runners',
+  'settings',
+  'about',
+  'activity',
+  'issues',
+] as const;
+export type MachineTab = (typeof MACHINE_TABS)[number];
+export const machineTabPath = (id: string, tab: MachineTab): string =>
+  tab === 'overview' ? machinePath(id) : `${machinePath(id)}?tab=${tab}`;
+/** The places of the page a link can open at (`#share`). */
+export type MachineSpot = 'share' | 'when' | 'disk' | 'advanced';
+/** The tab that holds each place: Share, When it takes jobs and Advanced are on Settings; Disk is on About. */
+export const SPOT_TAB: Record<MachineSpot, MachineTab> = {
+  share: 'settings',
+  when: 'settings',
+  advanced: 'settings',
+  disk: 'about',
+};
+export const machineSpotPath = (id: string, spot: MachineSpot): string =>
+  `${machineTabPath(id, SPOT_TAB[spot])}#${spot}`;
+/** The tab names the page had before (budget, settings, disks, actions, events): an old `?tab=` lands on the place that took over. */
+export const OLD_MACHINE_TABS: Record<
+  string,
+  { spot?: MachineSpot; to?: string; tab?: MachineTab }
+> = {
+  budget: { spot: 'share' },
+  disks: { spot: 'disk' },
+  actions: {},
+  events: { tab: 'activity' },
+};
 export const machineRestartPath = (id: string): string =>
   `${MACHINES_PATH}/${id}/restart`;
 export const machineReadyPath = (id: string): string => `${MACHINES_PATH}/${id}/ready`;

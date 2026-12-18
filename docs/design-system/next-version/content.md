@@ -5159,3 +5159,34 @@ Owner D819 (17 Dec), #415, #416. Setup > Pool gets the tab *Job sizes* at `/pool
 | Runner page, tabs | Overview; Settings; About; Issues. Issues is last and its label has the count ("Issues 0" with none). An ephemeral runner has no Settings tab. The row of tabs is named "Runner sections". |
 | Runner page, Issues | Pane "Runner issues". Empty: "This runner has no issue." |
 | Runner page, facts | "System", "Runs as" (Persistent or Ephemeral), "Largest job", "State". The lead under the name: "{system}, persistent." or "{system}, ephemeral." |
+
+## Machine page, one share and no Save (LOOK413, ported by LOOK430)
+
+The Overview of one machine in Setup (owner D768 to D771; prototype). One source in the code (`MACHINE_ONE_WORDS` in `screens/runnermodel/words.ts`). The old Budget, Settings, Disks and Actions tabs, the Save bar, the keypad dialog and the `[wsl2]` snippet are gone.
+
+| Where | Words |
+|---|---|
+| Title row menu | Actions · Restart the agent · Remove from pool (then "Remove {name}?") |
+| Share, heading and slider | Share of this PC for CI · help: "crsp works out the CPUs, the memory and the jobs at once from this share and the sizes of your jobs." · value "{n}%" |
+| Share, result line (read only) | "About {n} Linux and {n} Windows job at once · {n} of {n} CPUs · {n} of {n} GB" (job when 1, jobs otherwise) · "The CPUs or the memory were set by hand under Advanced." |
+| WSL memory cap line | "WSL memory cap set to {n} GB; WSL restarts when the {n} running Linux job ends" · no Linux job running: "WSL memory cap set to {n} GB; WSL restarted, no Linux job was running" |
+| Pause control (heading When it takes jobs, label This machine) | Take jobs: Takes jobs at any time, on battery too. · Pause until…: Takes no new job. The jobs that run finish. · Pause on battery: Takes jobs, and none while it runs on battery. · Pause until: In 1 hour / I resume it |
+| Saved line (shared part Saved and Undo) | "Saved · {what}" with Undo, then "Undone · {what}": Share of this PC: {n}% · Take jobs · Pause on battery · Paused for 1 hour · Paused until you resume · {Setting}: {value} |
+| Problem | Could not save. {error} Try again. |
+| Disk | Disk · "{free} free of {total} ({pct})" · "crsp cleans old images and caches by itself when free space is low." · warning only when cleaning cannot help: "This disk is full in about {n} days and cleaning cannot free enough. Add disk space or remove files you no longer need." · Not reported yet |
+| Found on this machine (read only) | WSL 2 · Docker · Podman · nerdctl · Tart · Windows jobs / macOS jobs / Linux jobs · "Version {v}" · Not installed · "{Version v, }installed, not used" · "Hyper-V off · crsp turns it on when Windows VM jobs start (one restart)" · "Run on persistent runners on this machine, cleaned between jobs" |
+| Advanced (fold) | Advanced · "Override what crsp works out, and the few settings that rarely change" · "crsp works these out. Change one only when it is wrong for this machine." · columns Setting · Now · Change · rows CPUs for jobs, Memory for jobs, Time to finish running jobs, Wait for the job-started hook, CPU cap while someone uses the PC, Free disk to keep · row menu Change with "Follow the share" |
+| Events lines | "crsp set the WSL memory cap on {machine} to {n} GB (.wslconfig saved with a backup). WSL restarts when no Linux job runs." · "Cleaned {n} GB of old images on {machine}, because free space was low." · "{who} set the share of {machine} for CI to {n}% ({n} of {n} CPUs, {n} of {n} GB)" |
+
+## Machine page tabs (LOOK430)
+
+The tabs of one machine page in Setup (owner D816, D694, D818; LOOK454). One source in the code (`MACHINE_TABS_WORDS` in `screens/crsp/setup/machines/machineTabWords.ts`).
+
+| Where | Words |
+|---|---|
+| Tab row (label: Machine sections) | Overview · Runners · Settings · About · Activity · Issues {n} (the last carries its count and the problem mark above 0) |
+| Overview, Now pane | Now · "{n} persistent runner(s), {n} busy" / "{n} persistent runner(s), none busy" · "No persistent runner on this machine." · "{n}% of this PC is for CI · " with the link "Change it in Settings" |
+| Activity, Events pane | Events on this machine · columns When · What · Who · "Nothing has been recorded for this machine yet. It is new: its first events show here." |
+| Issues, empty | "No issue on {name} or its runners." |
+| Settings, pause control | "Paused until {time}." |
+| Settings, Advanced, Docker disk saved lines | Docker disk · Compact the Docker disk above · Compact the Docker disk after idle (as "Saved · {Setting}: {value}") |

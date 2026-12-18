@@ -233,7 +233,7 @@ describe('the machine page (findings 7, 8, 9)', () => {
       { name: 'docker', present: true, usable: true, allowed: false, version: '27' },
       {
         name: 'firecracker',
-        present: false,
+        present: true,
         usable: false,
         allowed: false,
         reason: 'no /dev/kvm',
@@ -242,32 +242,30 @@ describe('the machine page (findings 7, 8, 9)', () => {
     settings: { ...machine().settings, allowed_backends: [] },
   });
 
-  it('writes a backend reason once', async () => {
+  it('writes a backend reason once, in Found on this machine (D771)', async () => {
     renderApp(
       signedIn().on('GET', '/api/v1/machines/m1', m),
-      '/pool/machines/m1?tab=settings',
+      '/pool/machines/m1?tab=about',
     );
     await screen.findByRole('heading', { name: 'build-1' });
+    expect(await screen.findByText('Found on this machine')).toBeTruthy();
     expect(screen.getAllByText(/no \/dev\/kvm/)).toHaveLength(1);
   });
 
-  it('says an installed backend is not turned on and ticks it on request', async () => {
+  it('says an installed backend is not turned on, with no check box to tick it (D771)', async () => {
     renderApp(
       signedIn().on('GET', '/api/v1/machines/m1', m),
-      '/pool/machines/m1?tab=settings',
+      '/pool/machines/m1?tab=about',
     );
-    const tick = await screen.findByRole('button', { name: 'Tick docker' });
-    fireEvent.click(tick);
-    const box = screen.getByRole<HTMLInputElement>('checkbox', { name: /docker/ });
-    expect(box.checked).toBe(true);
+    expect(await screen.findByText('Found on this machine')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Tick docker' })).toBeNull();
+    expect(screen.queryByRole('checkbox')).toBeNull();
   });
 
-  it('keeps Remove from the pool as a row of Machine actions, and never Remove crsp (CRSP496, LOOK185)', async () => {
+  it('keeps Remove from pool in the Actions menu, and never Remove crsp (CRSP496, D771)', async () => {
     renderApp(signedIn().on('GET', '/api/v1/machines/m1', m), '/pool/machines/m1');
-    const section = await screen.findByRole('region', { name: 'Machine actions' });
-    expect(
-      within(section).getByRole('button', { name: 'Remove from pool' }),
-    ).toBeTruthy();
+    fireEvent.click(await screen.findByRole('button', { name: 'Actions' }));
+    expect(screen.getByRole('button', { name: 'Remove from pool' })).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Remove crsp' })).toBeNull();
   });
 });

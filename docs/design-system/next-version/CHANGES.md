@@ -197,3 +197,5 @@ One entry per change, `- C<n>: what changed (file; source)`.
 - C-LOOK467-1 (owner D819, #415, #416; words only): content.md Job sizes tab and the Note of an off GitHub-hosted runners place (console port 2 of LOOK460 and LOOK447; CORE-1, CORE-5)
 
 - C-LOOK466-1 (owner D694, D816, D817, D818; content added, component behaviour changed): the repository page has the tabs Overview, Jobs, Settings, About and Issues (no Activity), the runner page Overview, Settings, About and Issues, Issues last with its count; Settings never fold; a closed Pane fold draws no body (`packages/ui` Pane.tsx). content.md gains Repository and runner page tabs, LOOK466 (content.md, components.md Pane; LOOK466; CORE-1, CORE-5, UX-4, UX-61)
+
+- C353: content.md Machine page words of LOOK413 (one share, one pause control, found list, Advanced; ported) and the new Machine page tabs words (the six tabs, the Now pane, the Events columns, the empty Issues line) (content.md; LOOK430; D768 to D771, D816, D818; CORE-5, UX-61)

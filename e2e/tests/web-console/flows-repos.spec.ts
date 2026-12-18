@@ -60,31 +60,6 @@ test('Turn on the pool: choose, Review, Turning on, Done with what was really do
   await expect(page.getByRole('button', { name: 'Open Repositories' })).toBeVisible();
 });
 
-test('Pause asks first, says running jobs finish first, and pauses the machine on yes', async ({
-  page,
-}) => {
-  const mock = signedIn().on('POST', '/api/v1/machines/:id/drain', {
-    id: 'c1',
-    machine_id: 'm1',
-    kind: 'drain',
-    state: 'waiting',
-    started_at: 'x',
-    waiting_for: [],
-  });
-  await mock.install(page);
-  await page.goto('/pool/machines/m1');
-  await page.getByRole('button', { name: 'Pause', exact: true }).click();
-  // LOOK185: the question is in the row of Machine actions, never in a dialog (prototype MachineActionsPane).
-  const actions = page.getByRole('region', { name: 'Machine actions' });
-  await expect(actions.getByText('Pause build-1?')).toBeVisible();
-  // LOOK339: the question says that running jobs finish first; it names no running job.
-  await expect(actions).toContainText('Running jobs finish first, for up to 30 min.');
-  await expect(actions).not.toContainText('octo/app e2e');
-  expect(mock.count('POST', '/api/v1/machines/m1/drain')).toBe(0);
-  await actions.getByRole('button', { name: 'Pause', exact: true }).click();
-  await expect.poll(() => mock.count('POST', '/api/v1/machines/m1/drain')).toBe(1);
-});
-
 test('Escape closes the question and nothing changes (UX-46)', async ({ page }) => {
   const mock = signedIn().on('DELETE', '/api/v1/machines/:id', (call: Call) => {
     if (!call.query.get('confirm'))
@@ -95,11 +70,12 @@ test('Escape closes the question and nothing changes (UX-46)', async ({ page }) 
   });
   await mock.install(page);
   await page.goto('/pool/machines/m1');
+  // LOOK430 (D771): Remove from pool is an item of the Actions menu; the question card names the machine.
+  await page.getByRole('button', { name: /^Actions/ }).click();
   await page.getByRole('button', { name: 'Remove from pool' }).click();
-  const actions = page.getByRole('region', { name: 'Machine actions' });
-  await expect(actions.getByText(/^Remove build-1\?$/)).toBeVisible();
+  await expect(page.getByText(/^Remove build-1\?$/)).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(actions.getByText(/^Remove build-1\?$/)).toHaveCount(0);
+  await expect(page.getByText(/^Remove build-1\?$/)).toHaveCount(0);
   expect(mock.count('DELETE', '/api/v1/machines/m1')).toBe(1);
 });
 

@@ -46,7 +46,7 @@ describe('CRSP518 shared parts on the screens', () => {
       signedIn()
         .on('GET', '/api/v1/machines', { items: [machine()] })
         .on('GET', '/api/v1/machines/:id', machine()),
-      '/pool/machines/m1',
+      '/pool/machines/m1?tab=about',
     );
     const panes = await screen.findAllByRole('region', { name: 'Machine facts' });
     const pane = panes[0]!;
