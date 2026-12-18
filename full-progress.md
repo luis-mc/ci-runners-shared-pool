@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 18 Dec 2026, 09:28 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**CI Runners Shared Pool** · last update 18 Dec 2026, 12:48 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
 | Needs you | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**27**</sub> | <sub>**197**</sub> | <sub>**4**</sub> | <sub>**6**</sub> | <sub>**13**</sub> |
+| <sub>**27**</sub> | <sub>**197**</sub> | <sub>**4**</sub> | <sub>**6**</sub> | <sub>**11**</sub> |
 
 ![Needs you](https://img.shields.io/badge/27%20need%20you-cf222e?style=flat-square) `LOOK415` Motion setting (On default) + Terminal active tab padding; `LOOK416` Fresh-install start in the prototype (LOOK414 F1) + repair stale walks; `LOOK419` D781 leftovers on Runners tab + repair walks 389/390/391/408/410; `LOOK446` Prototype: First run as checklist + guide bar over real pages (#414); `LOOK447` Prototype: AWS tab shows off like GitHub-hosted when AWS is Off (#415); `LOOK448` Prototype: First job 'Open in Pool' opens that job, not the repo list (#417); `LOOK449` Prototype: runs made in first run open as 'No such run' (recording 07:41); `LOOK452` Setup steps: a done step is one line, no Show fold (#421, #422); `LOOK453` Runner type words: persistent/ephemeral everywhere, no 'kept'/'fresh' (#423); `LOOK454` Machine page and siblings: remove duplicated titles and lines (#424); `LOOK455` Issues is the last tab of every resource page (#423); `LOOK456` One tab order on every resource page: Overview, its list, Settings, About, ...; `LOOK457` Repository page: no Activity tab (#428); `LOOK458` Folded panes stay closed until opened (#429); `LOOK459` Settings pages never fold (#430); `LOOK460` Setup > Pool tab Job sizes: size classes + cost table (#431, #432); `LOOK461` Runner proposals: crsp suggests, user approves; demo has every OS mix; `LOOK462` RELEASE-175 fix: release CI red (lint + 14 e2e); `LOOK463` Machine runners: auto ephemeral sizes, capacity simulation, review fixes; `LOOK464` Console port 2: prototype LOOK446-LOOK461; `LOOK465` Port: First run checklist and guide bar (LOOK446-447, 451-452); `LOOK466` Port: Resource page tabs and facts once (LOOK453-459); `LOOK467` Port: Setup Pool: Job sizes tab and off-place Note (LOOK447, LOOK460); `LOOK468` Port: Runner proposal: crsp suggests, person approves (LOOK461); `LOOK469` Port: First job run pages and Open in Pool (LOOK448-449); `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
 
@@ -49,7 +49,7 @@ gantt
 | <sub>`LOOK466`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Port: Resource page tabs and facts once (LOOK453-459)</sub> | <sub>18 Dec</sub> | <sub>CI 4 workflows: 3 passed, 1 cancelled</sub> |
 | <sub>`LOOK467`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Port: Setup Pool: Job sizes tab and off-place Note (LOOK447, LOOK460)</sub> | <sub>18 Dec ~04:00</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`LOOK468`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Port: Runner proposal: crsp suggests, person approves (LOOK461)</sub> | <sub>18 Dec ~04:00</sub> | <sub>CI 5 workflows: 4 passed, 1 cancelled</sub> |
-| <sub>`LOOK469`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Port: First job run pages and Open in Pool (LOOK448-449)</sub> | <sub>18 Dec ~04:00</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`LOOK469`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Port: First job run pages and Open in Pool (LOOK448-449)</sub> | <sub>18 Dec ~04:00</sub> | <sub>CI 3 workflows: 1 queued, 2 passed</sub> |
 
 </details>
 
@@ -94,9 +94,9 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`CRSP280`</sub> | <sub>Row L: code signing (deferred)</sub> | <sub>31 Jan</sub> | <sub>deferred by owner to 31 Jan</sub> |
-| <sub>`LOOK430`</sub> | <sub>Port T4: machine page and list, .wslconfig by the agent</sub> | <sub>18 Dec ~12:00; machine page ports with D816 tabs in the release you name</sub> | <sub>default ETA, other: 30 min</sub> |
-| <sub>`LOOK440`</sub> | <sub>Port T12: First run UI</sub> | <sub>18 Dec ~12:00</sub> | <sub>default ETA, other: 30 min</sub> |
-| <sub>`LOOK450`</sub> | <sub>Port the Motion setting (D793): caret and loops move unless set Off</sub> | <sub>18 Dec ~12:00; ready, waits for the release you name</sub> | <sub>—</sub> |
+| <sub>`LOOK430`</sub> | <sub>Port T4: machine page and list, .wslconfig by the agent</sub> | <sub>18 Dec ~16:00</sub> | <sub>joins after PR 1092 CI is green (~14:00), then join check</sub> |
+| <sub>`LOOK440`</sub> | <sub>Port T12: First run UI</sub> | <sub>18 Dec ~16:00</sub> | <sub>joins after PR 1092 CI is green (~14:00), then join check</sub> |
+| <sub>`LOOK450`</sub> | <sub>Port the Motion setting (D793): caret and loops move unless set Off</sub> | <sub>18 Dec ~16:00</sub> | <sub>joins after PR 1092 CI is green (~14:00), then join check</sub> |
 
 </details>
 
@@ -323,7 +323,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (45)
+## Shipped in the last 48 hours (43)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -373,8 +373,6 @@ gantt
 | <sub>`LOOK406`</sub> | <sub>Prototype: Doctor without the More fold and the suggestions link</sub> | <sub>—</sub> | <sub>16 Dec 15:52</sub> |
 | <sub>`LOOK405`</sub> | <sub>Research: where jobs run (Mode) and cloud overflow as one feature and setup</sub> | <sub>—</sub> | <sub>16 Dec 15:30</sub> |
 | <sub>`LOOK402`</sub> | <sub>Prototype: setting rows show a parent default only where a parent exists</sub> | <sub>—</sub> | <sub>16 Dec 15:13</sub> |
-| <sub>`LOOK400`</sub> | <sub>Prototype: Settings home as tabs of related groups</sub> | <sub>—</sub> | <sub>16 Dec 12:35</sub> |
-| <sub>`OPS122`</sub> | <sub>Why crsp takes no comics-organizer jobs (queued since 08:39)</sub> | <sub>—</sub> | <sub>16 Dec 09:40</sub> |
 
 </details>
 
