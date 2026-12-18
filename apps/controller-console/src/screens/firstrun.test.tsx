@@ -58,7 +58,28 @@ describe('the banner names the next step (finding 3)', () => {
           first_repository: 'todo',
         },
       }),
-    ).toBe('turn on the first repository');
+    ).toBe(3);
+    // LOOK446 (D812): the step is its number, 1 to 3; the guide bar says the words.
+    expect(
+      firstOpenStep({
+        ...base,
+        steps: {
+          connect_github: 'todo',
+          first_machine: 'todo',
+          first_repository: 'todo',
+        },
+      }),
+    ).toBe(1);
+    expect(
+      firstOpenStep({
+        ...base,
+        steps: {
+          connect_github: 'done',
+          first_machine: 'todo',
+          first_repository: 'todo',
+        },
+      }),
+    ).toBe(2);
     expect(
       firstOpenStep({
         ...base,

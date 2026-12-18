@@ -884,7 +884,7 @@ The words of the first-run fixes (web-console 4.1 and 4.3, CRSP124). The console
 
 | Word | Where and meaning |
 |---|---|
-| First run is not finished. Next: {step}. | The banner. {step} is connect GitHub, add the first machine or turn on the first repository. The action is Open the setup page. |
+| First run: step {n} of 3, {what}. | The guide bar (LOOK446, D812). Replaces "First run is not finished. Next: {step}." See "First run checklist and guide bar, LOOK446". |
 | Add a repository | The button that opens GitHub's install page for the App in a new tab (Repositories, Turn on the pool). Busy word: Opening GitHub. |
 | Install the App on an organization | The same button in Add runners, when the App is on no organization. |
 | GitHub is open in a new tab. Pick the account and the repositories there, then come back to this tab. The list refreshes by itself. | Note under the install button after it opened GitHub. |
@@ -2525,7 +2525,7 @@ The words of the first-run step that names the pool and of the wizard that renam
 
 | Word | Where and meaning |
 |---|---|
-| Name the pool | The first-run step and the wizard name at the first setup. Primary on Review: Name the pool. Busy word: Saving. |
+| Name the pool | No longer a first-run step (LOOK465, D791, D812); the name of the wizard. Primary on Review: Name the pool. Busy word: Saving. |
 | Rename the pool | The wizard name, the Setup, Summary button and the page title. Primary on Review: Rename the pool. Busy word: Renaming. |
 | Name, Review, Saving, Renaming, Done | The steps of the two wizards (Saving for the first setup, Renaming for a rename). |
 | Pool name | The text field and the Setup, Summary section title. Help: Small letters, digits and hyphens, starting with crsp-, like crsp-home. |
@@ -2931,11 +2931,6 @@ The words that tell a person where they are in setup, what a step does and what 
 
 | Place | Word |
 |---|---|
-| First run, header line | Step {n} of {N}: {step}. It takes about {m} minutes. Next: {next step}. |
-| First run, header line, last step | Step {n} of {N}: {step}. It takes about {m} minutes. This is the last step. |
-| First run, every step done | All {N} steps are done. Your pool is ready. |
-| First run, a finished step | GitHub is connected.; The pool has its name.; A machine is in the pool.; This PC, {host}, is in the pool.; The pool is on for a repository. |
-| First run, under the machine step | You can add more machines later, in Setup, Machines. |
 | Connect GitHub, guide | Choose the GitHub account that will own the crsp App. Nothing is made yet.; Check the account, then go to GitHub.; GitHub makes the App and sends you back here. crsp keeps its key in this computer’s secret store. |
 | Add a machine, guide | Choose the computer to add and how it joins. Nothing is installed yet.; Check the machine and how it joins, then go on.; crsp makes a one-time join code and waits for the machine to connect. The code works once and runs out. |
 | Add runners, guide | Choose the machine, the system and how many runners. Nothing changes yet.; Check the runners that will be added, then say yes.; crsp starts the runners on the machine and registers them with GitHub. Your code and workflows are not touched. |
@@ -5120,3 +5115,28 @@ The words of the console's Turn on: Review, Apply and Done. Taken from the proto
 ## Where jobs run rows, LOOK445
 
 Under *A system no machine offers*: the choice *Don't run: those jobs fail* / *Send them to the places at once* (words of `whereWords.ts`). Places table: *GitHub-hosted runners*, *AWS*, *Other runners by label*. A place that is on opens its own pane under the table, titled with its name: *Label*, *Price per minute (USD)*, *Most money a month*, *Runs Linux / Windows / macOS*; line of the AWS pane *Runners crsp keeps on AWS, which carry one label in the workflow. The label is needed while AWS is on.* Table *Where jobs go now*: *Repository*, *Jobs go to*, *Why*; empty line *Every job runs on your machines now.* GitHub-hosted runners, pane *Runner labels*: line *The label a job takes on GitHub-hosted runners. Leave it empty for the default.*, fields *Label for Linux*, *Label for Windows*, *Label for macOS*, defaults *ubuntu-latest*, *windows-latest*, *macos-latest*.
+## First run words, LOOK416
+
+Owner D802; D814 (This PC is not a step). The two consents asked once under Connect GitHub. One source in the code: `FIRST_RUN_WORDS` in `screens/setup/firstRunWords.ts`.
+
+| Where | Words |
+|---|---|
+| First-run consents (one box, both on) | title "Before you connect" · "Use this PC for CI too" · "crsp uses part of this PC for CI. You can change the share on its page." · "Look for other computers on my network" · "crsp only looks. Nothing is installed on a computer until you pick it." |
+| Connect GitHub, done | "GitHub is connected. Pick the repositories crsp may see on GitHub’s page. All is fine; you turn each one on here." · button "Go on" when the person is signed in already |
+| Add machines, done | "A machine is in the pool." |
+| Turn on a repository, done | "The pool is on for the repositories you picked." |
+
+## First run checklist and guide bar, LOOK446
+
+Owner #414; D812 (checklist and guide bar), D813 (GitHub's way back lands on Pool > Machines with Add a machine open), D814 (This PC is not a step). Replaces the journey line, the embedded Add a machine and Turn on wizards, the "This PC" line, the "Name the pool" step (D791) and "That is all my computers".
+
+| Where | Words |
+|---|---|
+| Checklist, line | "Connect GitHub" · "Add machines" · "Turn on a repository" |
+| Checklist, which step | "Step {n} of 3: {line}." · all done: "All 3 steps are done. Your pool is ready." |
+| Checklist, locked line | "This waits for {the line before}." |
+| Add machines, current | "Add the computers that run your jobs. This PC is in the list already, if you chose that." · primary "Add a machine" (opens Setup > Machines > Add a machine) · button "I only use this PC" (busy: "Saving") |
+| Add machines, done | "A machine is in the pool." Done once one machine besides This PC is Ready, or after "I only use this PC". |
+| Turn on a repository, current | "Pick the repository whose jobs crsp runs." · primary "Turn on a repository" (opens Setup > Repositories > Turn on). Opens once one machine is Ready (D807). |
+| Not signed in | "Sign in with GitHub to go on." · "Sign in with GitHub" |
+| Guide bar | "First run: step {n} of 3, {what}." · {what} = "connect GitHub", "add a machine", "turn on a repository", "turn on a repository, when a machine is Ready" · one button named for the page, none when the person is on that page, none while it waits for a Ready machine · link "Open the checklist". Not shown on /setup; gone when the first repository is on. |
