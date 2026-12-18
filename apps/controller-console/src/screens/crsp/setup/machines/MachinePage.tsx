@@ -129,7 +129,11 @@ function MachineTabs({ p }: { p: MachineParts }) {
           <NeedsALook m={p.m} health={h} />
           <Pane title={W.nowTitle}>
             <Stack>
-              {taking.taking ? null : <Text>{`${taking.word}. ${taking.note}`}</Text>}
+              {taking.taking ? null : (
+                <Text>
+                  {taking.note ? `${taking.word}. ${taking.note}` : taking.word}
+                </Text>
+              )}
               <Text>
                 {kept.length > 0
                   ? W.nowRunnersLine(

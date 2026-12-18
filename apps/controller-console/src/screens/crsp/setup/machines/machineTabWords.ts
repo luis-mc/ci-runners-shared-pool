@@ -29,5 +29,8 @@ export const MACHINE_TABS_WORDS = {
   advDocker: 'Docker disk',
   advDockerAt: 'Compact the Docker disk above',
   advDockerIdle: 'Compact the Docker disk after idle',
+  /** The CPU cap while the agent applies it, and when it could not (words of v5 content, Machine policy). */
+  capApplying: 'Setting the CPU cap.',
+  capFailed: (why?: string) => `The CPU cap was not set. ${why ?? ''}`.trim(),
   shareLimits: 'Jobs at once follow from the share and the sizes of your jobs.',
 } as const;

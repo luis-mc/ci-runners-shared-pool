@@ -1,10 +1,13 @@
 // R5.61 to R5.64 (LOOK430, D770, D771): Settings shows the one pause control ("When it takes jobs") and the CPU cap row of Advanced, saves
 // each change at once with "Saved · Undo", and the Machines list says why a machine takes no job.
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { machine, renderApp, signedIn, viewer } from '../../testing/mock';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 const SETTINGS = '/pool/machines/m1?tab=settings';
 
@@ -185,6 +188,63 @@ describe('Machine policy section', () => {
     expect(screen.queryByTitle('Change: CPU cap while someone uses the PC')).toBeNull();
   });
 
+  it('shows a cap that failed and why, in the Advanced row (restored; no decision removed it)', async () => {
+    renderApp(
+      detail(
+        machine({
+          policy: {
+            on_battery: false,
+            battery_known: true,
+            cpu_cap_state: 'failed',
+            cpu_cap_detail: '1 of 2 runner services could not be capped',
+          },
+        }),
+      ),
+      SETTINGS,
+    );
+    expect(
+      await screen.findByText(/The CPU cap was not set\. 1 of 2 runner services/),
+    ).toBeTruthy();
+  });
+
+  it('says Setting the CPU cap while it applies, reads again by itself, and settles', async () => {
+    const pol = (state: string, detail?: string) => ({
+      on_battery: false,
+      battery_known: true,
+      cpu_cap_state: state,
+      ...(detail ? { cpu_cap_detail: detail } : {}),
+    });
+    const api = detail(
+      withSettings({ cpu_cap_pct: 100 }, { policy: pol('failed', 'access denied') }),
+    );
+    renderApp(api, SETTINGS);
+    expect(
+      await screen.findByText(/The CPU cap was not set\. access denied/),
+    ).toBeTruthy();
+    // The controller answers applying (no old error) until the agent reports 50.
+    const applying = withSettings({ cpu_cap_pct: 50 }, { policy: pol('applying') });
+    api
+      .on('GET', '/api/v1/machines/:id', applying)
+      .on('PATCH', '/api/v1/machines/:id', applying);
+    // Only the interval is faked: the page reads again every 2 s while applying.
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    fireEvent.click(screen.getByTitle('Change: CPU cap while someone uses the PC'));
+    fireEvent.click(await screen.findByRole('button', { name: '50%' }));
+    expect(await screen.findByText('Setting the CPU cap.')).toBeTruthy();
+    expect(screen.queryByText(/The CPU cap was not set/)).toBeNull();
+    api.on(
+      'GET',
+      '/api/v1/machines/:id',
+      withSettings({ cpu_cap_pct: 50 }, { policy: pol('applied') }),
+    );
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2000);
+    });
+    vi.useRealTimers();
+    await waitFor(() => expect(screen.queryByText('Setting the CPU cap.')).toBeNull());
+    expect(screen.queryByText(/The CPU cap was not set/)).toBeNull();
+  });
+
   it('shows a viewer the values and the reason the controls are off (UX-38)', async () => {
     renderApp(signedIn(viewer).on('GET', '/api/v1/machines/:id', machine()), SETTINGS);
     await screen.findByRole('heading', { name: 'build-1' });
@@ -222,5 +282,80 @@ describe('Machines list: takes jobs', () => {
     expect(within(table).getByText('Taking jobs')).toBeTruthy();
     expect(within(table).getByText('On battery')).toBeTruthy();
     expect(within(table).getByText('Paused')).toBeTruthy();
+  });
+});
+
+// OPS29, restored (LOOK430, owner 18 Dec): the Overview and the Machines list read one computed state (`taking`); each reason says
+// the same words wherever the page shows them.
+describe('One state for taking jobs', () => {
+  const cases = [
+    [
+      'stopped',
+      'Paused',
+      'You paused it from the console. The jobs that run finish. Resume takes jobs again.',
+    ],
+    [
+      'mode_paused',
+      'Paused',
+      'The mode is Paused. It takes no new job. The jobs that run finish.',
+    ],
+    [
+      'tray_paused',
+      'Paused',
+      'It was paused from the tray. It takes no new job. The jobs that run finish.',
+    ],
+    [
+      'on_battery',
+      'On battery',
+      'It takes no new job while it runs on battery. The jobs that run finish.',
+    ],
+    [
+      'base_image_missing',
+      'Needs a base image',
+      'A backend it may use has no runner base image on the machine.',
+    ],
+    [
+      'disk_low',
+      'Disk low',
+      'Its disk is almost full. It takes no new job until there is room.',
+    ],
+  ] as const;
+  const reasoned = (reason: string) =>
+    machine({
+      state: reason === 'stopped' ? 'drained' : 'active',
+      accepting: false,
+      taking: { taking_jobs: false, reason },
+    });
+
+  it('says why a machine takes no new job, on the Overview', async () => {
+    renderApp(detail(reasoned('on_battery')), '/pool/machines/m1');
+    await screen.findByRole('heading', { name: 'build-1' });
+    expect(
+      await screen.findByText(
+        'On battery. It takes no new job while it runs on battery. The jobs that run finish.',
+      ),
+    ).toBeTruthy();
+  });
+
+  for (const [reason, word, note] of cases) {
+    it(`says ${reason} the same everywhere`, async () => {
+      const m = reasoned(reason);
+      renderApp(detail(m), '/pool/machines/m1');
+      await screen.findByRole('heading', { name: 'build-1' });
+      expect(await screen.findByText(`${word}. ${note}`)).toBeTruthy();
+      expect(screen.queryByText('Taking jobs')).toBeNull();
+      cleanup();
+      const list = signedIn().on('GET', '/api/v1/machines', { items: [m] });
+      renderApp(list, '/pool/machines');
+      const table = await screen.findByRole('table', { name: /Every machine/ });
+      expect(within(table).getByText(word)).toBeTruthy();
+    });
+  }
+
+  it('says Taking jobs in the list and adds no reason line on the Overview', async () => {
+    renderApp(detail(machine({ slots_used: 0 })), '/pool/machines/m1');
+    await screen.findByRole('heading', { name: 'build-1' });
+    expect(screen.queryByText(/It takes no new job/)).toBeNull();
+    expect(screen.queryByText('Paused', { exact: false })).toBeNull();
   });
 });

@@ -2,7 +2,7 @@
 // the exact CPUs and memory for jobs, the time to finish running jobs, the wait for the job-started hook, the CPU cap while someone
 // uses the PC and the free disk to keep. One row each, with a row menu (no number keypad); each change saves at once with
 // "Saved · Undo" (D770). The rows show open on Settings: a Settings page never folds. The Docker disk compaction stays here.
-import { Pane, RowMenu, Stack, Table, type Column } from '@crsp/ui';
+import { Message, Pane, RowMenu, Stack, Table, type Column } from '@crsp/ui';
 import { useEffect, useRef, useState } from 'react';
 import type { Schemas } from '../../../../api/api';
 import { useSession } from '../../../../auth/session';
@@ -52,6 +52,8 @@ export function MachineAdvanced({ m, onChanged }: { m: Machine; onChanged: () =>
   const floor = s.disk_floor_gib || m.policy?.disk_floor_gib || 10;
   const cap = s.cpu_cap_pct ?? m.limits?.cpu_cap_in_use ?? 100;
   const capNo = m.os === 'macos' || m.policy?.cpu_cap_state === 'not_supported';
+  const capApplying = m.policy?.cpu_cap_state === 'applying';
+  const capFailed = m.policy?.cpu_cap_state === 'failed';
   const hook = s.gate_max_wait_minutes ?? HOOK_WAIT_MAX;
   const drain = s.drain_timeout_minutes ?? 30;
   // The controller keeps a budget between 10 and 95 percent.
@@ -143,7 +145,7 @@ export function MachineAdvanced({ m, onChanged }: { m: Machine; onChanged: () =>
     {
       key: 'cap',
       name: W.advCap,
-      now: capNo ? W.advCapNone : W.pct(cap),
+      now: capNo ? W.advCapNone : capApplying ? T.capApplying : W.pct(cap),
       fixed: capNo,
       items: CAPS.map((n) => ({ value: String(n), label: W.pct(n), current: n === cap })),
       pick: (v) =>
@@ -192,6 +194,12 @@ export function MachineAdvanced({ m, onChanged }: { m: Machine; onChanged: () =>
     },
   ];
   // The Docker disk fields save at once too: each change is sent when it is made.
+  // While the agent has not reported the cap, the page reads again by itself every 2 s.
+  useEffect(() => {
+    if (!capApplying) return;
+    const timer = setInterval(onChanged, 2000);
+    return () => clearInterval(timer);
+  }, [capApplying, onChanged]);
   const [mode, setMode] = useState<Schemas['DockerCompactMode']>(
     s.docker_compact ?? 'auto',
   );
@@ -216,6 +224,9 @@ export function MachineAdvanced({ m, onChanged }: { m: Machine; onChanged: () =>
           rowLabel={(r) => r.name}
         />
         {saver.note}
+        {capFailed ? (
+          <Message tone="problem">{T.capFailed(m.policy?.cpu_cap_detail)}</Message>
+        ) : null}
         <MachineDockerDiskSection
           m={m}
           onChanged={onChanged}
