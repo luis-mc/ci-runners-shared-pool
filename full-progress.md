@@ -20,8 +20,8 @@ gantt
   section RELEASE-177
   R177 agents :done, r177p0, 2026-12-18T13:00, 2026-12-18T15:45
   R177 join :done, r177p1, 2026-12-18T15:45, 2026-12-18T16:15
-  R177 ci :active, r177p2, 2026-12-18T16:15, 2026-12-18T17:15
-  R177 merge :r177p3, 2026-12-18T17:15, 2026-12-18T17:30
+  R177 ci :done, r177p2, 2026-12-18T16:15, 2026-12-18T17:15
+  R177 merge :active, r177p3, 2026-12-18T17:15, 2026-12-18T17:30
   R177 Live :milestone, r177m, 2026-12-18T17:30, 0m
 ```
 
@@ -49,8 +49,8 @@ gantt
 |:--|:-:|:-:|:--|
 | <sub>Agents</sub> | <sub>13:00</sub> | <sub>15:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>15:45</sub> | <sub>16:15</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>16:15</sub> | <sub>17:15</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>17:15</sub> | <sub>17:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>16:15</sub> | <sub>17:15</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>17:15</sub> | <sub>17:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
