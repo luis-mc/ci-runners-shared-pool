@@ -79,7 +79,11 @@ const world = (repo = atDefaults) =>
     .on('GET', '/api/v1/repositories/:repositoryId/switch-pr', notBuilt)
     .on('GET', '/api/v1/repositories/:repositoryId/workflow-checks', notBuilt)
     .on('GET', '/api/v1/insights/guardrails', notBuilt)
-    .on('GET', '/api/v1/insights/findings', notBuilt);
+    .on('GET', '/api/v1/insights/findings', notBuilt)
+    .on('GET', '/api/v1/doctor/findings', {
+      items: [],
+      last_run_at: '2026-12-02T09:00:00Z',
+    });
 
 const open = async (path = '') => {
   renderApp(world(), `/pool/repositories/octo/app${path}`);

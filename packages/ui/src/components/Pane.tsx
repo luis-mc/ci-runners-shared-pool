@@ -108,7 +108,8 @@ export function Pane({
           onToggle={(e) => setOpen(e.currentTarget.open)}
         >
           <summary>{fold.summary}</summary>
-          <div className="ds-pane__body">{children}</div>
+          {/* LOOK458 (#429): a closed fold draws no body; some layouts style the body so the browser kept showing it. */}
+          {open ? <div className="ds-pane__body">{children}</div> : null}
         </details>
       ) : (
         <div className="ds-pane__body">{children}</div>
