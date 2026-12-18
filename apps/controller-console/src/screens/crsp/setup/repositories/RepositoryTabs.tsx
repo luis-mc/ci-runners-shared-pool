@@ -1,14 +1,14 @@
-// LOOK397 (owner D726): the repository page as one tab per topic, the rule the machine page follows (D725). The head stays
-// above the tabs on every tab. The tab is in the address (`?tab=`, Overview when it is missing; the old anchors #needs and
-// #runs-on-pr open Setup steps, #hosted-fallback opens Policy). The form state lives in the page body, so a tab switch loses
-// nothing.
-//   Overview:    one plain sentence of the state, the one next step as a button, one line per topic, the facts, its runs.
-//   Setup steps: turn on the pool, check what the jobs need, switch the workflows: a done step is one line (LOOK411, D758).
-//   Jobs:        what the jobs need (the needs table) and the job sizes, read only.
-//   Image:       what the image holds, one row per layer, read only (D765).     Policy: every setting with its default.
+// LOOK397 (owner D726), LOOK456 to LOOK459 (D694, D816, D817, D818): the repository page as one tab per topic, the rule the machine page
+// follows (D725). The head stays above the tabs on every tab. The tab is in the address (`?tab=`, Overview when it is missing; the
+// old tab names steps, image and policy and the anchors #needs, #runs-on-pr and #hosted-fallback open the tab that took them over).
+// The form state lives in the page body, so a tab switch loses nothing.
+//   Overview:  one plain sentence of the state, the one next step as a button, and the setup steps: turn on the pool, check what the
+//              jobs need, switch the workflows (a done step is one line, LOOK411, D758).
+//   Jobs:      what the jobs need (the needs table) and the job sizes, read only.
+//   Settings:  Policy and Image, never folded (D818). About: the facts. No Activity tab (D817): the runs of a repository are in Pool.
+//   Issues:    the last tab (D694); its label has the count (`issuesLabel`).
 import {
   Cluster,
-  Disclosure,
   ExternalButton,
   FactGrid,
   LinkButton,
@@ -28,17 +28,16 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import { unwrap, useClient } from '../../../../api/api';
 import { useLoad } from '../../../../api/hooks';
 import { ElementProblems, onRepository } from '../../../doctor/ElementProblems';
-import { problemAnchor } from '../../../doctor/problems';
-import { ImageTab, useImageLayerCount } from '../../../repositories/ImageTab';
+import { ImageTab } from '../../../repositories/ImageTab';
 import { JobSizesPane } from '../../../repositories/JobSizes';
 import { NeedsPane, switchParts } from '../../../repositories/check';
-import { PolicyTab, changedFromDefault } from '../../../repositories/PolicyTab';
+import { PolicyTab } from '../../../repositories/PolicyTab';
 import {
   poolOffWhy,
   type RepositoryParts as ConsoleParts,
 } from '../../../repositories/Repositories';
 import { RunsOnPrPane } from '../../../repositories/RunsOnPr';
-import { repoRunsPath } from '../../common/paths';
+import { issuesLabel } from '../../common/pageTabs';
 import { useRepoIssues } from './repoIssues';
 import { repoFacts } from './repoFacts';
 import { useRepositoryNeeds } from './repoNeeds';
@@ -94,15 +93,26 @@ function partsOf(c: ConsoleParts, needs: ReturnType<typeof useRepositoryNeeds>) 
   };
 }
 
+/** LOOK456 (D816): the old tab names land on the tab that took them over. */
+const LEGACY_TAB: Record<string, RepoTab> = {
+  steps: 'overview',
+  image: 'settings',
+  policy: 'settings',
+  activity: 'overview',
+};
+
 /** The tab the address names; the old anchors open the tab that holds them. */
 function useRepoTab(): RepoTab {
   const [query] = useSearchParams();
   const { hash } = useLocation();
   const asked = REPO_TABS.find((t) => t === query.get('tab'));
   if (asked) return asked;
-  if (hash === '#runs-on-pr') return 'steps';
+  const old = LEGACY_TAB[query.get('tab') ?? ''];
+  if (old) return old;
+  if (hash.startsWith('#problem-')) return 'issues';
+  if (hash === '#runs-on-pr') return 'overview';
   if (hash === '#needs') return 'jobs';
-  if (hash === '#hosted-fallback') return 'policy';
+  if (hash === '#hosted-fallback') return 'settings';
   return 'overview';
 }
 
@@ -183,7 +193,15 @@ export function RepositoryTabs({ c }: { c: ConsoleParts }) {
       {p.header}
       <Tabs
         label={T.label}
-        tabs={REPO_TABS.map((t) => ({ id: t, label: T[t] }))}
+        tabs={REPO_TABS.map((t) =>
+          t === 'issues'
+            ? {
+                id: t,
+                label: issuesLabel(read.issues.length),
+                tone: read.issues.length > 0 ? ('problem' as const) : undefined,
+              }
+            : { id: t, label: T[t] },
+        )}
         current={tab}
         onChange={(next) =>
           setQuery(
@@ -198,14 +216,26 @@ export function RepositoryTabs({ c }: { c: ConsoleParts }) {
         }
       />
       {tab === 'overview' ? <Overview p={p} read={read} /> : null}
-      {tab === 'steps' ? <SetupSteps p={p} read={read} /> : null}
       {tab === 'jobs' ? <JobsTab p={p} /> : null}
-      {tab === 'image' ? <ImageTab repositoryId={p.r.id} /> : null}
-      {tab === 'policy' ? (
+      {tab === 'settings' ? (
         <Stack>
           {p.policyFrame(<PolicyTab r={p.r} f={p.form} />)}
+          <ImageTab repositoryId={p.r.id} />
           {p.policyBar}
         </Stack>
+      ) : null}
+      {tab === 'about' ? (
+        <Pane title={W.factsTitle}>
+          <FactGrid dense items={p.facts} />
+        </Pane>
+      ) : null}
+      {tab === 'issues' ? (
+        <ElementProblems
+          match={onRepository(p.r.full_name)}
+          repo={p.r.full_name}
+          title={W.issuesTitle}
+          emptyText={W.issuesEmpty}
+        />
       ) : null}
       {p.dialogs}
     </>
@@ -215,37 +245,21 @@ export function RepositoryTabs({ c }: { c: ConsoleParts }) {
 function Overview({ p, read }: { p: RepositoryParts; read: RepoRead }) {
   const { r } = p;
   const o = overviewOf(read);
-  const steps = stepsOf(read);
   const next = o.next;
-  const done = steps.filter((s) => s.state === 'done').length;
-  const left = steps.find((s) => s.state === 'now' || s.state === 'later');
-  const sized = useJobSizeCounts(r.full_name);
-  const layers = useImageLayerCount(r.id);
-  const changed = changedFromDefault(p.form);
   const action: ReactNode =
     o.issues.length > 0 ? (
-      <LinkButton to={`#${problemAnchor(o.issues[0]!.id)}`}>{W.issueFix}</LinkButton>
+      <LinkButton to={repoTabPath(r.full_name, 'issues')}>{W.issueFix}</LinkButton>
     ) : next ? (
       next.id === 'pool' ? (
         p.turnOn(nextLabel(next), 'primary')
       ) : (
-        <LinkButton to={repoTabPath(r.full_name, 'steps')}>
-          {nextLabel(next, read.pr)}
-        </LinkButton>
+        <LinkButton to="#steps">{nextLabel(next, read.pr)}</LinkButton>
       )
     ) : undefined;
-  const topic = (name: string, tab: RepoTab, text: string) => ({
-    name,
-    value: (
-      <Text>
-        {text} <TextLink to={repoTabPath(r.full_name, tab)}>{W.open}</TextLink>
-      </Text>
-    ),
-  });
+  // LOOK456 (D816): the Overview is what is happening now: the state, the one next step, and the setup steps under it.
   return (
     <Stack>
       {p.polling}
-      <ElementProblems match={onRepository(r.full_name)} repo={r.full_name} />
       <Pane title={W.nowTitle}>
         <Stack>
           <Message tone={TONE[o.kind]} action={action}>
@@ -261,58 +275,11 @@ function Overview({ p, read }: { p: RepositoryParts; read: RepoRead }) {
           </Text>
         </Stack>
       </Pane>
-      <Pane title={W.topicsTitle}>
-        <FactGrid
-          items={[
-            topic(
-              T.steps,
-              'steps',
-              `${W.stepsTopic(done, steps.length, left?.title)}${o.issues.length > 0 ? ` ${W.stepsTopicIssues(o.issues.length)}` : ''}`,
-            ),
-            topic(T.jobs, 'jobs', W.jobsTopic(sized.jobs, sized.set)),
-            topic(
-              T.image,
-              'image',
-              layers !== undefined ? W.imageTopic(layers) : W.imageReading,
-            ),
-            topic(
-              T.policy,
-              'policy',
-              changed.length === 0 ? W.policyAllDefault : W.policyChanged(changed),
-            ),
-          ]}
-        />
-      </Pane>
-      <Pane title={W.factsTitle}>
-        <FactGrid dense items={p.facts} />
-      </Pane>
-      <Pane title="Its runs">
-        <Text>
-          <TextLink to={repoRunsPath(r.full_name)}>Runs now</TextLink> and{' '}
-          <TextLink to={repoRunsPath(r.full_name, true)}>finished runs</TextLink> of{' '}
-          {r.name}.
-        </Text>
-      </Pane>
+      <div id="steps">
+        <SetupSteps p={p} read={read} />
+      </div>
     </Stack>
   );
-}
-
-/** How many jobs crsp knows for the repository and how many have a size set by hand. */
-function useJobSizeCounts(fullName: string): { jobs: number; set: number } {
-  const client = useClient();
-  const { result } = useLoad(
-    () =>
-      unwrap(
-        client.GET('/api/v1/job-sizes', { params: { query: { repository: fullName } } }),
-      ),
-    [fullName],
-  );
-  if (result.state !== 'ready') return { jobs: 0, set: 0 };
-  const items = result.data.items;
-  return {
-    jobs: items.length,
-    set: items.filter((j) => j.override_console !== '').length,
-  };
 }
 
 /** The "?" beside a step: why the step is there and what the person does, in the shared tip part (D761). */
@@ -351,14 +318,6 @@ function SetupSteps({ p, read }: { p: RepositoryParts; read: RepoRead }) {
         : read.pr?.state === 'merged'
           ? W.prMergedLine(read.pr.number)
           : W.switchDoneLine;
-  const doneDetail = (s: Step): string =>
-    s.id === 'pool'
-      ? W.poolDone
-      : s.id === 'scan'
-        ? W.scanDone
-        : read.pr?.state === 'merged'
-          ? W.prMergedDetail(read.pr.number)
-          : W.switchDone;
   const anchor: Record<Step['id'], string> = {
     pool: 'pool',
     scan: 'needs',
@@ -408,23 +367,20 @@ function SetupSteps({ p, read }: { p: RepositoryParts; read: RepoRead }) {
   return (
     <Stack>
       {allDone ? <Text>{W.allSet}</Text> : null}
-      {read.issues.length > 0 ? (
-        <ElementProblems match={onRepository(r.full_name)} repo={r.full_name} />
-      ) : null}
       {steps.map((s, i) => {
         const st = STEP_STATUS[s.state];
         if (s.state === 'done')
           return (
-            <Stack key={s.id} gap="tight">
-              <Cluster>
-                <Status kind={st.kind} word={doneLine(s)} />
-                <StepTip s={s} />
-                {s.id === 'scan' ? <TextLink to={jobsPath}>{W.seeJobs}</TextLink> : null}
-              </Cluster>
-              <Disclosure summary={W.show}>
-                <Text>{doneDetail(s)}</Text>
-              </Disclosure>
-            </Stack>
+            // LOOK452 (#421, #422): a done step is one line. The Show fold repeated the line in other words; the ? keeps the
+            // help, and only a merged pull request adds a fact of its own.
+            <Cluster key={s.id}>
+              <Status kind={st.kind} word={doneLine(s)} />
+              <StepTip s={s} />
+              {s.id === 'scan' ? <TextLink to={jobsPath}>{W.seeJobs}</TextLink> : null}
+              {s.id === 'switch' && read.pr?.state === 'merged' ? (
+                <Text>{W.prMergedDetail(read.pr.number)}</Text>
+              ) : null}
+            </Cluster>
           );
         if (s.state === 'later' && !(s.id === 'switch' && asksSwitch))
           return (

@@ -1,39 +1,27 @@
-// LOOK397 (owner D726): the words of the repository page in tabs (Overview, Setup steps, Jobs, Image, Policy). Every word here is in
-// `docs/design-system/next-version/content.md` ("Repository page words, LOOK397"); a new word is added to both.
-export const REPO_TABS = ['overview', 'steps', 'jobs', 'image', 'policy'] as const;
+// LOOK397 (owner D726), LOOK456 (D816), LOOK457 (D817): the words of the repository page in tabs (Overview, Jobs, Settings, About,
+// Issues). Every word here is in `docs/design-system/next-version/content.md` ("Repository page words, LOOK397"); a new word is added to both.
+/** The order every resource page has, Issues last (D694). The setup steps are on the Overview, Policy and Image are Settings, the facts are
+ *  About, and there is no Activity tab (D817): the runs of a repository live in Pool. */
+export const REPO_TABS = ['overview', 'jobs', 'settings', 'about', 'issues'] as const;
 export type RepoTab = (typeof REPO_TABS)[number];
 
 export const REPO_TAB_WORDS = {
   label: 'Repository sections',
   overview: 'Overview',
-  steps: 'Setup steps',
   jobs: 'Jobs',
-  image: 'Image',
-  policy: 'Policy',
+  settings: 'Settings',
+  about: 'About',
+  issues: 'Issues',
 } as const;
 
 export const REPO_WORDS = {
   // Overview.
   nowTitle: 'Now',
+  issuesTitle: 'Repository issues',
+  issuesEmpty: 'This repository has no issue.',
   nextStep: (title: string) => `Next step: ${title}.`,
   allDone: 'Nothing is left to do.',
-  topicsTitle: 'Topics',
   factsTitle: 'Facts',
-  stepsTopic: (done: number, total: number, next: string | undefined) =>
-    next
-      ? `${done} of ${total} steps done. Next: ${next}.`
-      : `All ${total} steps are done.`,
-  jobsTopic: (jobs: number, set: number) =>
-    jobs === 0
-      ? 'No job is known yet. crsp learns them from the workflow files.'
-      : `${jobs} ${jobs === 1 ? 'job' : 'jobs'} sized by crsp; ${set === 0 ? 'none' : set} set by hand.`,
-  imageReading: 'Reading the image.',
-  imageTopic: (layers: number) =>
-    `${layers} ${layers === 1 ? 'layer' : 'layers'}, detected from the repository. Read only.`,
-  policyAllDefault: 'Every setting is at its default.',
-  policyChanged: (names: string[]) =>
-    `${names.length} ${names.length === 1 ? 'setting differs' : 'settings differ'} from the default: ${names.join(', ')}.`,
-  open: 'Open',
   // The sentence of the page, one source (stepsOf).
   offNow: 'Not using crsp yet: its jobs run on GitHub.',
   offLine:
@@ -74,7 +62,6 @@ export const REPO_WORDS = {
   factSecrets:
     'Secrets stay in GitHub. Each job receives them when it starts, and they are gone when it ends.',
   issueNext: 'Next step: fix what needs you.',
-  stepsTopicIssues: (n: number) => `${n} ${n === 1 ? 'issue is' : 'issues are'} open.`,
   prOpenNow: (n: number) =>
     `Pull request #${n} is open: merge it on GitHub so its jobs reach crsp.`,
   prOpenLine: (n: number) =>
@@ -88,7 +75,6 @@ export const REPO_WORDS = {
   runsNowAny: "crsp runs this repository's jobs.",
   // Setup steps (LOOK411): a done step is one line, only a step that needs the person is a box.
   allSet: 'Set up. Nothing to do.',
-  show: 'Show',
   seeJobs: 'See jobs',
   tipLabel: '?',
   stateDone: 'done',
