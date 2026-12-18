@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 18 Dec 2026, 15:49 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**CI Runners Shared Pool** · last update 18 Dec 2026, 15:53 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
 | Needs you | Built | Waiting | To do |
 |:-:|:-:|:-:|:-:|
@@ -34,7 +34,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**18 Dec ~17:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>agents READY ~15:45, join, one CI run ~60 min</sub> |
 
-**RELEASE-177 CI as of 15:49 UTC** · CI 6 workflows: 6 passed
+**RELEASE-177 CI as of 15:53 UTC** · CI 6 workflows: 6 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -343,7 +343,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (30)
+## Shipped in the last 48 hours (28)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -378,8 +378,6 @@ gantt
 | <sub>`LOOK378`</sub> | <sub>Console: plain choice part (no per-option border or tint)</sub> | <sub>RELEASE-169</sub> | <sub>16 Dec 16:08</sub> |
 | <sub>`LOOK379`</sub> | <sub>Console: Add machine Joining guidance + install in command</sub> | <sub>LOOK378</sub> | <sub>16 Dec 16:08</sub> |
 | <sub>`OPS123`</sub> | <sub>Stuck runner heals: Clean up now succeeds on an idle machine; no 65-min job cut</sub> | <sub>RELEASE-170</sub> | <sub>16 Dec 16:08</sub> |
-| <sub>`LOOK403`</sub> | <sub>Job timeout row says it reports, with a Stop the job switch</sub> | <sub>—</sub> | <sub>16 Dec 15:52</sub> |
-| <sub>`LOOK406`</sub> | <sub>Prototype: Doctor without the More fold and the suggestions link</sub> | <sub>—</sub> | <sub>16 Dec 15:52</sub> |
 
 </details>
 
