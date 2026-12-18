@@ -54,7 +54,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`LOOK430`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Port T4: machine page and list, .wslconfig by the agent</sub> | <sub>18 Dec ~16:00</sub> | <sub>—</sub> |
+| <sub>`LOOK430`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Port T4: machine page and list, .wslconfig by the agent</sub> | <sub>18 Dec ~20:00</sub> | <sub>—</sub> |
 | <sub>`LOOK440`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Port T12: First run UI</sub> | <sub>18 Dec ~16:00</sub> | <sub>—</sub> |
 | <sub>`LOOK450`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Port the Motion setting (D793): caret and loops move unless set Off</sub> | <sub>18 Dec ~16:00</sub> | <sub>CI 2 workflows: 2 passed · CI stale: as of 01:30 UTC, 14 h old</sub> |
 | <sub>`LOOK466`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Port: Resource page tabs and facts once (LOOK453-459)</sub> | <sub>18 Dec</sub> | <sub>CI 1 workflows: 1 cancelled · CI stale: as of 14:26 UTC, 1 h old</sub> |
