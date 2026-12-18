@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 18 Dec 2026, 21:28 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**CI Runners Shared Pool** · last update 18 Dec 2026, 21:29 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -34,7 +34,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**18 Dec ~22:20**</sub> | <sub>own run (not opened yet)</sub> | <sub>3 port agents ~2 h, join, 1 h CI</sub> |
 
-**RELEASE-177 CI as of 21:28 UTC** · CI 6 workflows: 6 passed
+**RELEASE-177 CI as of 21:29 UTC** · CI 6 workflows: 6 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -67,7 +67,7 @@ gantt
 | <sub>`LOOK467`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port: Setup Pool: Job sizes tab and off-place Note (LOOK447, LOOK460)</sub> | <sub>18 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`LOOK471`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Parity pass: render LOOK465/467/468 against the prototype at 1300 and 393 px</sub> | <sub>18 Dec</sub> | <sub>—</sub> |
 | <sub>`LOOK472`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Join RELEASE-177 part 1 on Linux: backend + LOOK465/467 ports, e2e gate, push</sub> | <sub>18 Dec</sub> | <sub>—</sub> |
-| <sub>`LOOK450`</sub> | <sub>![Live](https://img.shields.io/badge/Live-1a7f37?style=flat-square)</sub> | <sub>Port the Motion setting (D793): caret and loops move unless set Off</sub> | <sub>18 Dec</sub> | <sub>CI 2 workflows: 2 passed · CI stale: as of 01:30 UTC, 19 h old</sub> |
+| <sub>`LOOK450`</sub> | <sub>![Live](https://img.shields.io/badge/Live-1a7f37?style=flat-square)</sub> | <sub>Port the Motion setting (D793): caret and loops move unless set Off</sub> | <sub>18 Dec</sub> | <sub>CI 2 workflows: 2 passed · CI stale: as of 01:30 UTC, 20 h old</sub> |
 
 </details>
 
