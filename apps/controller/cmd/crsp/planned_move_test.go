@@ -1,4 +1,4 @@
-package api
+package main
 
 import (
 	"context"
@@ -6,11 +6,30 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/api"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/scheduler"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/store"
 )
+
+// plannedMachines answers the machines API from fixed views.
+type plannedMachines struct {
+	api.MachinesService
+	views []machines.View
+}
+
+func (f plannedMachines) List(context.Context) ([]machines.View, error) { return f.views, nil }
+
+func plannedView(id string, joining bool) machines.View {
+	m := machines.Machine{ID: id, Name: id, OS: "linux", Arch: "x64", State: "active", Online: true}
+	m.Facts.Cores, m.Facts.MemoryBytes = 8, 32<<30
+	v := machines.View{Machine: m, Settings: machines.DefaultSettings()}
+	if joining {
+		v.Join = machines.JoinStatus{State: machines.JoinJoining}
+	}
+	return v
+}
 
 // movedFixture is an engine over a real store with two linux machines, "interim" and "planned", whose join state the
 // test flips through the machines API answer; the engine reads the same flag.
@@ -21,7 +40,7 @@ type movedFixture struct {
 	views   func() []machines.View
 }
 
-func newMovedFixture(t *testing.T) (*movedFixture, Options) {
+func newMovedFixture(t *testing.T) (*movedFixture, api.Options) {
 	t.Helper()
 	ctx := context.Background()
 	st, err := store.OpenForTests(ctx, t.TempDir())
@@ -37,14 +56,10 @@ func newMovedFixture(t *testing.T) (*movedFixture, Options) {
 	f := &movedFixture{state: &runners.TurnOnState{}, joining: true}
 	f.eng = scheduler.NewEngine(st, scheduler.WithJoining(func(id string) bool { return id == "planned" && f.joining }))
 	f.views = func() []machines.View {
-		pl := turnOnView("planned", "planned", "linux", 8, 32, false)
-		if f.joining {
-			pl.Join = machines.JoinStatus{State: machines.JoinJoining}
-		}
-		return []machines.View{turnOnView("interim", "interim", "linux", 8, 32, false), pl}
+		return []machines.View{plannedView("interim", false), plannedView("planned", f.joining)}
 	}
-	o := Options{TurnOn: f.state, Slots: f.eng, Logger: slog.New(slog.DiscardHandler)}
-	o.Machines = turnOnMachinesFake{views: f.views()}
+	o := api.Options{TurnOn: f.state, Slots: f.eng, Logger: slog.New(slog.DiscardHandler)}
+	o.Machines = plannedMachines{views: f.views()}
 	return f, o
 }
 
@@ -77,25 +92,24 @@ func TestPlannedLoopMovesJobsWhenMachineIsReady(t *testing.T) {
 	jobOn(f, t, "interim", "alice/app", 1)
 	jobOn(f, t, "interim", "bob/other", 2)
 
-	// While the planned machine joins the loop moves nothing.
-	o.Machines = turnOnMachinesFake{views: f.views()}
-	s := &server{opts: o}
-	if n, err := s.movePlannedJobs(ctx); n != 0 || err != nil {
-		t.Fatalf("while joining: moved %d err %v", n, err)
-	}
+	// While the planned machine joins a pass of the loop moves nothing.
+	o.Machines = plannedMachines{views: f.views()}
+	passCtx, pass := context.WithCancel(ctx)
+	pass()
+	api.RunPlannedRunners(passCtx, o)
 	if slotCount(t, f, "interim") != 2 {
 		t.Fatal("a job left the interim machine while the planned one joins")
 	}
 
 	// The machine becomes Ready; the real loop (RunPlannedRunners) does the move.
 	f.joining = false
-	o.Machines = turnOnMachinesFake{views: f.views()}
+	o.Machines = plannedMachines{views: f.views()}
 	loopCtx, stop := context.WithCancel(ctx)
 	defer stop()
 	moved := make(chan struct{}, 1)
-	o.Logger = slog.New(&moveSignal{moved: moved})
+	o.Logger = slog.New(&moveSignal{moved: moved, match: "jobs moved"})
 	done := make(chan struct{})
-	go func() { defer close(done); RunPlannedRunners(loopCtx, o) }()
+	go func() { defer close(done); api.RunPlannedRunners(loopCtx, o) }()
 	<-moved
 	stop()
 	<-done
@@ -113,7 +127,7 @@ func TestPlannedMoveKeepsJobWhenPlannedMachineIsFull(t *testing.T) {
 	f, o := newMovedFixture(t)
 	ctx := context.Background()
 	f.joining = false
-	o.Machines = turnOnMachinesFake{views: f.views()}
+	o.Machines = plannedMachines{views: f.views()}
 	if err := f.state.SetInterim(ctx, "planned", "interim", "alice/app", "owner"); err != nil {
 		t.Fatal(err)
 	}
@@ -125,10 +139,15 @@ func TestPlannedMoveKeepsJobWhenPlannedMachineIsFull(t *testing.T) {
 	}
 	full := slotCount(t, f, "planned")
 	jobOn(f, t, "interim", "alice/app", 1)
-	s := &server{opts: o}
-	if n, err := s.movePlannedJobs(ctx); n != 0 || err == nil {
-		t.Fatalf("full planned machine: moved %d err %v", n, err)
-	}
+	warned := make(chan struct{}, 1)
+	o.Logger = slog.New(&moveSignal{moved: warned, match: "jobs to the planned machine"})
+	loopCtx, stop := context.WithCancel(ctx)
+	defer stop()
+	done := make(chan struct{})
+	go func() { defer close(done); api.RunPlannedRunners(loopCtx, o) }()
+	<-warned
+	stop()
+	<-done
 	if slotCount(t, f, "interim") != 1 || slotCount(t, f, "planned") != full {
 		t.Fatalf("job not put back: interim %d planned %d", slotCount(t, f, "interim"), slotCount(t, f, "planned"))
 	}
@@ -159,11 +178,14 @@ func TestInterimsAreKeptOncePerRepository(t *testing.T) {
 }
 
 // moveSignal is a log handler that signals when the loop says it moved jobs.
-type moveSignal struct{ moved chan struct{} }
+type moveSignal struct {
+	moved chan struct{}
+	match string
+}
 
 func (h *moveSignal) Enabled(context.Context, slog.Level) bool { return true }
 func (h *moveSignal) Handle(_ context.Context, r slog.Record) error {
-	if strings.Contains(r.Message, "jobs moved") {
+	if strings.Contains(r.Message, h.match) {
 		select {
 		case h.moved <- struct{}{}:
 		default:
