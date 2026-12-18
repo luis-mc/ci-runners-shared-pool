@@ -1,11 +1,11 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 18 Dec 2026, 12:48 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**CI Runners Shared Pool** · last update 18 Dec 2026, 12:53 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
-| Needs you | Built | Waiting | To do | Live in 24 h |
+| Needs you | Running | Built | Waiting | To do |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**27**</sub> | <sub>**197**</sub> | <sub>**4**</sub> | <sub>**6**</sub> | <sub>**11**</sub> |
+| <sub>**35**</sub> | <sub>**7**</sub> | <sub>**197**</sub> | <sub>**4**</sub> | <sub>**2**</sub> |
 
-![Needs you](https://img.shields.io/badge/27%20need%20you-cf222e?style=flat-square) `LOOK415` Motion setting (On default) + Terminal active tab padding; `LOOK416` Fresh-install start in the prototype (LOOK414 F1) + repair stale walks; `LOOK419` D781 leftovers on Runners tab + repair walks 389/390/391/408/410; `LOOK446` Prototype: First run as checklist + guide bar over real pages (#414); `LOOK447` Prototype: AWS tab shows off like GitHub-hosted when AWS is Off (#415); `LOOK448` Prototype: First job 'Open in Pool' opens that job, not the repo list (#417); `LOOK449` Prototype: runs made in first run open as 'No such run' (recording 07:41); `LOOK452` Setup steps: a done step is one line, no Show fold (#421, #422); `LOOK453` Runner type words: persistent/ephemeral everywhere, no 'kept'/'fresh' (#423); `LOOK454` Machine page and siblings: remove duplicated titles and lines (#424); `LOOK455` Issues is the last tab of every resource page (#423); `LOOK456` One tab order on every resource page: Overview, its list, Settings, About, ...; `LOOK457` Repository page: no Activity tab (#428); `LOOK458` Folded panes stay closed until opened (#429); `LOOK459` Settings pages never fold (#430); `LOOK460` Setup > Pool tab Job sizes: size classes + cost table (#431, #432); `LOOK461` Runner proposals: crsp suggests, user approves; demo has every OS mix; `LOOK462` RELEASE-175 fix: release CI red (lint + 14 e2e); `LOOK463` Machine runners: auto ephemeral sizes, capacity simulation, review fixes; `LOOK464` Console port 2: prototype LOOK446-LOOK461; `LOOK465` Port: First run checklist and guide bar (LOOK446-447, 451-452); `LOOK466` Port: Resource page tabs and facts once (LOOK453-459); `LOOK467` Port: Setup Pool: Job sizes tab and off-place Note (LOOK447, LOOK460); `LOOK468` Port: Runner proposal: crsp suggests, person approves (LOOK461); `LOOK469` Port: First job run pages and Open in Pool (LOOK448-449); `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
+![Needs you](https://img.shields.io/badge/35%20need%20you-cf222e?style=flat-square) `LOOK411` Repository page: setup steps as lines, no rollout, read-only job sizes; `LOOK413` Machine page: CI share slider, auto WSL cap, autosave, 3 tabs; `LOOK415` Motion setting (On default) + Terminal active tab padding; `LOOK416` Fresh-install start in the prototype (LOOK414 F1) + repair stale walks; `LOOK417` LOOK414 round 2 A: Add a machine (Proxmox, Mac hint, This PC, review facts); `LOOK418` LOOK414 round 2 C: repositories, Turn on, first job; `LOOK419` D781 leftovers on Runners tab + repair walks 389/390/391/408/410; `LOOK420` LOOK414 round 3 A: first run keeps Add machines open, own world, Done in step 4; `LOOK421` LOOK414 round 3 B: Add a machine fixes + shared Wizard at 393 px; `LOOK422` LOOK414 round 3 C: Turn on plan uses pool machines, lean Review, merge button; `LOOK423` First run R4: background joins, machine table, Turn on after one Ready; `LOOK424` Turn on R4: runners on Ready machines, test jobs as runs, KVM placement; `LOOK425` Polish A: win-vm Copy link, honest step 2, one wizard open, labels (R4.8); `LOOK426` Polish B: interim placement on a Ready machine (D808), machine list words (R4.8); `LOOK446` Prototype: First run as checklist + guide bar over real pages (#414); `LOOK447` Prototype: AWS tab shows off like GitHub-hosted when AWS is Off (#415); `LOOK448` Prototype: First job 'Open in Pool' opens that job, not the repo list (#417); `LOOK449` Prototype: runs made in first run open as 'No such run' (recording 07:41); `LOOK452` Setup steps: a done step is one line, no Show fold (#421, #422); `LOOK453` Runner type words: persistent/ephemeral everywhere, no 'kept'/'fresh' (#423); `LOOK454` Machine page and siblings: remove duplicated titles and lines (#424); `LOOK455` Issues is the last tab of every resource page (#423); `LOOK456` One tab order on every resource page: Overview, its list, Settings, About, ...; `LOOK457` Repository page: no Activity tab (#428); `LOOK458` Folded panes stay closed until opened (#429); `LOOK459` Settings pages never fold (#430); `LOOK460` Setup > Pool tab Job sizes: size classes + cost table (#431, #432); `LOOK461` Runner proposals: crsp suggests, user approves; demo has every OS mix; `LOOK463` Machine runners: auto ephemeral sizes, capacity simulation, review fixes; `LOOK465` Port: First run checklist and guide bar (LOOK446-447, 451-452); `LOOK466` Port: Resource page tabs and facts once (LOOK453-459); `LOOK467` Port: Setup Pool: Job sizes tab and off-place Note (LOOK447, LOOK460); `LOOK468` Port: Runner proposal: crsp suggests, person approves (LOOK461); `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
 
 ## Releases in flight (1)
 
@@ -18,12 +18,9 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-176
-  R176 agents :done, r176p0, 2026-12-18T01:30, 2026-12-18T04:00
-  R176 join :done, r176p1, 2026-12-18T04:15, 2026-12-18T04:45
-  R176 ci :done, r176p2, 2026-12-18T04:45, 2026-12-18T05:40
-  R176 merge :done, r176p3, 2026-12-18T05:40, 2026-12-18T05:45
-  R176 install :done, r176p4, 2026-12-18T05:45, 2026-12-18T06:10
-  R176 Live :milestone, r176m, 2026-12-18T06:10, 0m
+  R176 ci :active, r176p0, 2026-12-18T12:50, 2026-12-18T13:50
+  R176 merge :r176p1, 2026-12-18T13:50, 2026-12-18T14:05
+  R176 Live :milestone, r176m, 2026-12-18T14:05, 0m
 ```
 
 ### RELEASE-176 — Console port 2: prototype LOOK446-LOOK461
@@ -33,38 +30,59 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>**18 Dec ~06:10**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**18 Dec ~14:05**</sub> | <sub>[PR #1092](https://github.com/luis-mc/ci-runners-shared-pool/pull/1092)</sub> | <sub>PR 1092 first full CI run, about 60 min</sub> |
+
+**RELEASE-176 CI as of 12:53 UTC** · CI 3 workflows: 1 running, 2 passed
+
+| CI workflow | State | Started | Time | Run |
+|:--|:--|:-:|--:|:-:|
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>12:40 UTC</sub> | <sub>elapsed 12m 45s</sub> | <sub>[CI run 50297219594 · pull request on LOOK469-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50297219594 "CI run 50297219594 · pull request on LOOK469-integration")</sub> |
+| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>12:40 UTC</sub> | <sub>in 54s</sub> | <sub>[dev-standards run 50297219308 · pull request on LOOK469-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50297219308 "dev-standards run 50297219308 · pull request on LOOK469-integration")</sub> |
+| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>12:40 UTC</sub> | <sub>in 1m 09s</sub> | <sub>[website run 50297219284 · pull request on LOOK469-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50297219284 "website run 50297219284 · pull request on LOOK469-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>01:30</sub> | <sub>04:00</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>04:15</sub> | <sub>04:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>04:45</sub> | <sub>05:40</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>05:40</sub> | <sub>05:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>05:45</sub> | <sub>06:10</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>12:50</sub> | <sub>13:50</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>13:50</sub> | <sub>14:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
+| <sub>`LOOK442`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Live dispatch follows the Turn on plan: interim runs and moves (D808)</sub> | <sub>18 Dec ~15:30</sub> | <sub>—</sub> |
+| <sub>`LOOK443`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Mark a second desktop PC in the pool so placement keeps it light</sub> | <sub>18 Dec ~15:30</sub> | <sub>—</sub> |
+| <sub>`LOOK444`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Wire job databases and caches into runner start (T10 follow-up)</sub> | <sub>18 Dec ~15:30</sub> | <sub>—</sub> |
+| <sub>`LOOK445`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Where jobs run + hosted labels: rows the contract lacks (T2 gaps)</sub> | <sub>18 Dec ~15:30</sub> | <sub>—</sub> |
+| <sub>`LOOK462`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>RELEASE-175 fix: release CI red (lint + 14 e2e)</sub> | <sub>18 Dec ~13:45</sub> | <sub>CI 8 workflows: 7 passed, 1 cancelled</sub> |
+| <sub>`LOOK469`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port: First job run pages and Open in Pool (LOOK448-449)</sub> | <sub>18 Dec ~13:45</sub> | <sub>CI 3 workflows: 1 running, 2 passed</sub> |
 | <sub>`LOOK465`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Port: First run checklist and guide bar (LOOK446-447, 451-452)</sub> | <sub>18 Dec ~04:00</sub> | <sub>CI 7 workflows: 7 passed</sub> |
 | <sub>`LOOK466`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Port: Resource page tabs and facts once (LOOK453-459)</sub> | <sub>18 Dec</sub> | <sub>CI 4 workflows: 3 passed, 1 cancelled</sub> |
 | <sub>`LOOK467`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Port: Setup Pool: Job sizes tab and off-place Note (LOOK447, LOOK460)</sub> | <sub>18 Dec ~04:00</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`LOOK468`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Port: Runner proposal: crsp suggests, person approves (LOOK461)</sub> | <sub>18 Dec ~04:00</sub> | <sub>CI 5 workflows: 4 passed, 1 cancelled</sub> |
-| <sub>`LOOK469`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Port: First job run pages and Open in Pool (LOOK448-449)</sub> | <sub>18 Dec ~04:00</sub> | <sub>CI 3 workflows: 1 running, 2 passed</sub> |
 
 </details>
 
 </details>
 
-## Needs you (21)
+## Needs you (31)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
+| <sub>`LOOK411`</sub> | <sub>Repository page: setup steps as lines, no rollout, read-only job sizes</sub> | <sub>18 Dec</sub> | <sub>—</sub> |
+| <sub>`LOOK413`</sub> | <sub>Machine page: CI share slider, auto WSL cap, autosave, 3 tabs</sub> | <sub>18 Dec</sub> | <sub>—</sub> |
 | <sub>`LOOK415`</sub> | <sub>Motion setting (On default) + Terminal active tab padding</sub> | <sub>16 Dec ~23:20</sub> | <sub>default ETA, other: 30 min</sub> |
 | <sub>`LOOK416`</sub> | <sub>Fresh-install start in the prototype (LOOK414 F1) + repair stale walks</sub> | <sub>16 Dec ~23:35</sub> | <sub>default ETA, other: 30 min</sub> |
+| <sub>`LOOK417`</sub> | <sub>LOOK414 round 2 A: Add a machine (Proxmox, Mac hint, This PC, review facts)</sub> | <sub>18 Dec</sub> | <sub>—</sub> |
+| <sub>`LOOK418`</sub> | <sub>LOOK414 round 2 C: repositories, Turn on, first job</sub> | <sub>18 Dec</sub> | <sub>—</sub> |
 | <sub>`LOOK419`</sub> | <sub>D781 leftovers on Runners tab + repair walks 389/390/391/408/410</sub> | <sub>17 Dec ~00:25</sub> | <sub>default ETA, other: 30 min</sub> |
+| <sub>`LOOK420`</sub> | <sub>LOOK414 round 3 A: first run keeps Add machines open, own world, Done in step 4</sub> | <sub>18 Dec</sub> | <sub>—</sub> |
+| <sub>`LOOK421`</sub> | <sub>LOOK414 round 3 B: Add a machine fixes + shared Wizard at 393 px</sub> | <sub>18 Dec</sub> | <sub>—</sub> |
+| <sub>`LOOK422`</sub> | <sub>LOOK414 round 3 C: Turn on plan uses pool machines, lean Review, merge button</sub> | <sub>18 Dec</sub> | <sub>—</sub> |
+| <sub>`LOOK423`</sub> | <sub>First run R4: background joins, machine table, Turn on after one Ready</sub> | <sub>18 Dec</sub> | <sub>—</sub> |
+| <sub>`LOOK424`</sub> | <sub>Turn on R4: runners on Ready machines, test jobs as runs, KVM placement</sub> | <sub>18 Dec</sub> | <sub>—</sub> |
+| <sub>`LOOK425`</sub> | <sub>Polish A: win-vm Copy link, honest step 2, one wizard open, labels (R4.8)</sub> | <sub>18 Dec</sub> | <sub>—</sub> |
+| <sub>`LOOK426`</sub> | <sub>Polish B: interim placement on a Ready machine (D808), machine list words (R4.8)</sub> | <sub>18 Dec</sub> | <sub>—</sub> |
 | <sub>`LOOK446`</sub> | <sub>Prototype: First run as checklist + guide bar over real pages (#414)</sub> | <sub>17 Dec ~08:30</sub> | <sub>—</sub> |
 | <sub>`LOOK447`</sub> | <sub>Prototype: AWS tab shows off like GitHub-hosted when AWS is Off (#415)</sub> | <sub>17 Dec ~08:30</sub> | <sub>—</sub> |
 | <sub>`LOOK448`</sub> | <sub>Prototype: First job 'Open in Pool' opens that job, not the repo list (#417)</sub> | <sub>17 Dec ~08:45</sub> | <sub>—</sub> |
@@ -79,7 +97,6 @@ gantt
 | <sub>`LOOK459`</sub> | <sub>Settings pages never fold (#430)</sub> | <sub>17 Dec ~12:00; your review</sub> | <sub>—</sub> |
 | <sub>`LOOK460`</sub> | <sub>Setup > Pool tab Job sizes: size classes + cost table (#431, #432)</sub> | <sub>17 Dec ~14:00; your review</sub> | <sub>default ETA, other: 30 min</sub> |
 | <sub>`LOOK461`</sub> | <sub>Runner proposals: crsp suggests, user approves; demo has every OS mix</sub> | <sub>17 Dec ~17:00; owner reviews the prototype</sub> | <sub>default ETA, other: 30 min</sub> |
-| <sub>`LOOK462`</sub> | <sub>RELEASE-175 fix: release CI red (lint + 14 e2e)</sub> | <sub>18 Dec ~02:30</sub> | <sub>round 2: fix 7 repo-page e2e after LOOK429, full gate ~50 min</sub> |
 | <sub>`LOOK463`</sub> | <sub>Machine runners: auto ephemeral sizes, capacity simulation, review fixes</sub> | <sub>18 Dec ~03:15</sub> | <sub>local agent from 01:25: code 60 min, walks when memory <=85%, ~30 min</sub> |
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>18 Dec ~04:30</sub> | <sub>starts when RELEASE-175 is Live (~04:15) and CPU under 60%</sub> |
 | <sub>`OPS124`</sub> | <sub>Doctor's Actions-permission fix leads to the right GitHub page</sub> | <sub>16 Dec ~23:59</sub> | <sub>waits on owner review of the prototype Doctor App-permission fix</sub> |
@@ -100,17 +117,13 @@ gantt
 
 </details>
 
-## To do (6)
+## To do (2)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`LOOK442`</sub> | <sub>Live dispatch follows the Turn on plan: interim runs and moves (D808)</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK443`</sub> | <sub>Mark a second desktop PC in the pool so placement keeps it light</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK444`</sub> | <sub>Wire job databases and caches into runner start (T10 follow-up)</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK445`</sub> | <sub>Where jobs run + hosted labels: rows the contract lacks (T2 gaps)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS132`</sub> | <sub>Public repos on the pool: approved writers, own branches (design B)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS135`</sub> | <sub>Windows job VMs: fresh Hyper-V VM per job, per-repo cache disk</sub> | <sub>—</sub> | <sub>—</sub> |
 
@@ -323,24 +336,13 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (43)
+## Shipped in the last 48 hours (32)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
-| <sub>`LOOK411`</sub> | <sub>Repository page: setup steps as lines, no rollout, read-only job sizes</sub> | <sub>—</sub> | <sub>18 Dec 07:55</sub> |
-| <sub>`LOOK426`</sub> | <sub>Polish B: interim placement on a Ready machine (D808), machine list words (R4.8)</sub> | <sub>—</sub> | <sub>18 Dec 07:55</sub> |
-| <sub>`LOOK413`</sub> | <sub>Machine page: CI share slider, auto WSL cap, autosave, 3 tabs</sub> | <sub>—</sub> | <sub>18 Dec 07:54</sub> |
-| <sub>`LOOK417`</sub> | <sub>LOOK414 round 2 A: Add a machine (Proxmox, Mac hint, This PC, review facts)</sub> | <sub>—</sub> | <sub>18 Dec 07:54</sub> |
-| <sub>`LOOK418`</sub> | <sub>LOOK414 round 2 C: repositories, Turn on, first job</sub> | <sub>—</sub> | <sub>18 Dec 07:54</sub> |
-| <sub>`LOOK420`</sub> | <sub>LOOK414 round 3 A: first run keeps Add machines open, own world, Done in step 4</sub> | <sub>—</sub> | <sub>18 Dec 07:54</sub> |
-| <sub>`LOOK421`</sub> | <sub>LOOK414 round 3 B: Add a machine fixes + shared Wizard at 393 px</sub> | <sub>—</sub> | <sub>18 Dec 07:54</sub> |
-| <sub>`LOOK422`</sub> | <sub>LOOK414 round 3 C: Turn on plan uses pool machines, lean Review, merge button</sub> | <sub>—</sub> | <sub>18 Dec 07:54</sub> |
-| <sub>`LOOK423`</sub> | <sub>First run R4: background joins, machine table, Turn on after one Ready</sub> | <sub>—</sub> | <sub>18 Dec 07:54</sub> |
-| <sub>`LOOK424`</sub> | <sub>Turn on R4: runners on Ready machines, test jobs as runs, KVM placement</sub> | <sub>—</sub> | <sub>18 Dec 07:54</sub> |
-| <sub>`LOOK425`</sub> | <sub>Polish A: win-vm Copy link, honest step 2, one wizard open, labels (R4.8)</sub> | <sub>—</sub> | <sub>18 Dec 07:54</sub> |
 | <sub>`LOOK451`</sub> | <sub>Prototype: another Moment leaves the First run world (#419)</sub> | <sub>—</sub> | <sub>17 Dec 09:49</sub> |
 | <sub>`OPS142`</sub> | <sub>Cloud briefs: inbox file read on every start, long gate in the foreground</sub> | <sub>—</sub> | <sub>17 Dec 09:47</sub> |
 | <sub>`OPS131`</sub> | <sub>Release e2e flake fixes: settled scroll, one ready signal</sub> | <sub>OPS141</sub> | <sub>17 Dec 07:08</sub> |
@@ -384,7 +386,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>659</sub> | <sub>848</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>32</sub> | <sub>65</sub> | <sub>361</sub> | <sub>468</sub> | <sub>79%</sub> |
+| <sub>look</sub> | <sub>43</sub> | <sub>65</sub> | <sub>350</sub> | <sub>468</sub> | <sub>76%</sub> |
 | <sub>operations</sub> | <sub>4</sub> | <sub>1</sub> | <sub>131</sub> | <sub>142</sub> | <sub>96%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
