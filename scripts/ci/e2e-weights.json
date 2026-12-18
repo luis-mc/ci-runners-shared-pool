@@ -48,7 +48,6 @@
     "e2e/tests/web-console/repo-check-fix.spec.ts": 3.8,
     "e2e/tests/web-console/repositories-panes.spec.ts": 38.8,
     "e2e/tests/web-console/repository-github-tabs.spec.ts": 5.6,
-    "e2e/tests/web-console/repository-job-database.spec.ts": 4.3,
     "e2e/tests/web-console/runner-keep-dependencies.spec.ts": 3.7,
     "e2e/tests/web-console/runner-page.spec.ts": 2.9,
     "e2e/tests/web-console/runner-removal-wizard.spec.ts": 6.6,
