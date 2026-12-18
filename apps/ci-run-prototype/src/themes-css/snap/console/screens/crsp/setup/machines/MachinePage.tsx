@@ -32,11 +32,13 @@ import { MachineWork } from './MachineWork';
 import { MachineDiskRow } from './MachineDiskRow';
 import { MachineFound } from './MachineFound';
 import { MachineAdvanced } from './MachineAdvanced';
+import { MachineComponents, componentsOf, wantedOf } from './MachineComponents';
 import { MachineMenu } from './MachineMenu';
 
 const TAB_LABEL: Record<MachineTab, string> = {
   overview: W.overview,
   runners: W.runners,
+  components: W.components,
   settings: W.settings,
   about: W.about,
   activity: W.activity,
@@ -82,7 +84,17 @@ function MachineTabs({ id, p }: { id: string; p: MachineParts }) {
     state: machineStateOf(p.m),
     runners:
       keptRunners.length > 0
-        ? MODEL_WORDS.nowRunnersLine(keptRunners.length, keptRunners.filter((r) => r.state === 'busy').length)
+        ? MODEL_WORDS.nowRunnersLine(
+            keptRunners.length,
+            // A job running on a Windows or macOS machine is a busy runner: the count follows the jobs that run now.
+            Math.min(
+              keptRunners.length,
+              Math.max(
+                keptRunners.filter((r) => r.state === 'busy').length,
+                (['windows', 'macos'] as const).reduce((n, os) => n + (modelNow?.now[os]?.jobs ?? 0), 0),
+              ),
+            ),
+          )
         : MODEL_WORDS.nowRunnersNone,
   };
   const found = useMachineIssues(
@@ -90,7 +102,9 @@ function MachineTabs({ id, p }: { id: string; p: MachineParts }) {
     own.map((r) => r.name),
   );
   const issues = found.issues;
+  const missing = wantedOf(componentsOf(p.m));
   const admin = useSession().can('admin');
+  const whyNot = useSession().whyNot('admin');
   return (
     <>
       <MachineHead m={p.m} switcher={false} action={<MachineMenu m={p.m} />} />
@@ -98,7 +112,7 @@ function MachineTabs({ id, p }: { id: string; p: MachineParts }) {
         label={W.label}
         tabs={MACHINE_TABS.map((t) =>
           t === 'issues'
-            ? { id: t, label: issuesLabel(issues.count), tone: issues.count > 0 ? ('problem' as const) : undefined }
+            ? { id: t, label: issuesLabel(issues.count + missing.length), tone: issues.count + missing.length > 0 ? ('problem' as const) : undefined }
             : { id: t, label: TAB_LABEL[t] },
         )}
         current={tab}
@@ -128,7 +142,7 @@ function MachineTabs({ id, p }: { id: string; p: MachineParts }) {
         <>
           <MachineShare m={p.m} model={modelNow} onChanged={changed} />
           <MachineWork m={p.m} onChanged={changed} />
-          <MachineAdvanced m={p.m} model={modelNow} onChanged={changed} />
+          <MachineAdvanced m={p.m} onChanged={changed} />
         </>
       ) : null}
       {/* About: the facts that rarely change. */}
@@ -148,9 +162,13 @@ function MachineTabs({ id, p }: { id: string; p: MachineParts }) {
       ) : null}
       {/* LOOK393 (D712): runners are made here: the list, Change size and Remove on a row, the Add form; Linux: a line, no form. */}
       {tab === 'runners' ? p.runners : null}
+      {/* LOOK463 (D825): what the machine needs installed, and the way to have crsp set up what is missing. */}
+      {tab === 'components' ? <MachineComponents m={p.m} admin={admin} why={whyNot} /> : null}
       {tab === 'issues' ? (
         <MachineIssues
           issues={issues}
+          missing={missing.map((c) => ({ id: c.id, name: c.name, why: c.why ?? '' }))}
+          machineId={p.m.id}
           admin={admin}
           reload={() => {
             found.reload();

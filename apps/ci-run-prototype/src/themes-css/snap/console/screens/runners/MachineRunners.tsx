@@ -2,15 +2,18 @@
 // LOOK461 (D821): crsp does not place runners by itself: the tab opens with the proposal (what crsp suggests, to change and approve),
 // then the list of what is made. No Add form, no Change largest job.
 // The runner page `/pool/runners/:id` stays for what the row does not hold (Q-S9).
-import { Button, Cluster, Message, Pane, Stack, Text } from '@snap/ui';
+import { Button, Cluster, Message, Pane, Stack, Table, Text } from '@snap/ui';
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad } from '../../api/hooks';
 import { useVersion } from '../../live/LiveProvider';
 import { Load } from '../common';
-import { MachineProposal } from '../runnermodel/RunnerProposal';
-import { KEPT_WORDS as K } from '../runnermodel/words';
+import { budgetInUnits } from '../budgetWords';
+import { modelGet, type ProposalLine, type RunnerProposalData } from '../runnermodel/api';
+import { HOLD } from '../runnermodel/capacity';
+import { ProposalPane, proposalPath } from '../runnermodel/RunnerProposal';
+import { KEPT_WORDS as K, PROPOSAL_WORDS as PW } from '../runnermodel/words';
 import { RunnerListTable, canPause, resizeOf } from './Runners';
 
 type Machine = Schemas['Machine'];
@@ -115,6 +118,12 @@ export function MachineRunners({ m }: { m: Machine }) {
     [m.id],
     [v],
   );
+  // LOOK463 (D823): the share is the one the Settings tab sets (the same two numbers), so the proposal, the verdict and the table follow it.
+  const share = budgetInUnits(m);
+  const proposal = useLoad(
+    (signal) => modelGet<RunnerProposalData>(client, proposalPath(m.id), signal),
+    [m.id, share.cpus, share.gb],
+  );
   // A runner that drains to change size is read again every few seconds, so its row changes without a reload.
   const changing = result.state === 'ready' && result.data.items.some((r) => Boolean(resizeOf(r)));
   useEffect(() => {
@@ -124,16 +133,44 @@ export function MachineRunners({ m }: { m: Machine }) {
   }, [changing, reload]);
   return (
     <Stack>
-      <MachineProposal machineId={m.id} onMade={reload} />
+      <Load result={proposal.result} what={PW.loadFailed} reload={proposal.reload}>
+        {(data) => (
+          <ProposalPane
+            machineId={m.id}
+            data={{ ...data, budget: { cpus: share.cpus, memory_gb: share.gb } }}
+            reload={proposal.reload}
+            onMade={reload}
+          />
+        )}
+      </Load>
       <Load result={result} what="the runners" reload={reload}>
         {(data) => {
           const rows = data.items.filter((r) => r.machine_id === m.id);
+          // The per-job runners (a container, a VM) are not listed one by one: one row each says they exist, per job, as many as fit.
+          const lines = proposal.result.state === 'ready' ? proposal.result.data : undefined;
+          const capacity = (lines?.lines ?? []).filter((l) => l.available && l.kind === 'ephemeral' && l.made.count > 0);
+          const off = lines?.state === 'approved';
           return (
             <Pane title="Runners" count={rows.length}>
-              {rows.length === 0 ? (
-                <Text>{K.noRunnersYet}</Text>
+              {rows.length + capacity.length === 0 ? (
+                <Text>{off ? PW.turnedOff : K.noRunnersYet}</Text>
               ) : (
-                <RunnerListTable rows={rows} caption={`Runners on ${m.name}`} hideMachine />
+                <Stack>
+                  {capacity.length > 0 ? (
+                    <Table
+                      caption={PW.capacityCaption(m.name)}
+                      columns={[
+                        { id: 'name', header: PW.colRunner, cell: (l: ProposalLine) => PW.capacityName(PW.capacityWhat[l.id] ?? l.how), grow: 2 },
+                        { id: 'kind', header: PW.colKind, cell: () => K.kindFresh, kind: 'fit' },
+                        { id: 'size', header: PW.colSize, cell: (l: ProposalLine) => (l.made.cap ? PW.capOption(HOLD[l.made.cap].name, HOLD[l.made.cap].cpus) : PW.capNone), kind: 'fit' },
+                      ]}
+                      rows={capacity}
+                      rowKey={(l) => l.id}
+                      rowLabel={(l) => PW.capacityWhat[l.id] ?? l.how}
+                    />
+                  ) : null}
+                  {rows.length > 0 ? <RunnerListTable rows={rows} caption={`Runners on ${m.name}`} hideMachine /> : null}
+                </Stack>
               )}
             </Pane>
           );

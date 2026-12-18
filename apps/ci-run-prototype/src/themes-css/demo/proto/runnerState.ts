@@ -49,6 +49,17 @@ export function startResize(name: string, to: SizeName, current: SizeName): void
 }
 
 let seq = 0;
+/** LOOK463 (D823): a runner number is never used twice on a machine, so a runner made after others were removed takes the next number, not a free old one. */
+const lastSlot = new Map<string, number>();
+export function nextSlotOf(m: { id: string; runners: readonly { slot: number }[] }): number {
+  const next = Math.max(lastSlot.get(m.id) ?? 0, m.runners.reduce((n, r) => Math.max(n, r.slot), 0)) + 1;
+  lastSlot.set(m.id, next);
+  return next;
+}
+/** The highest runner number each machine had before any runner was made or removed here: numbers go on from it. */
+export function noteSlots(m: { id: string; runners: readonly { slot: number }[] }): void {
+  lastSlot.set(m.id, Math.max(lastSlot.get(m.id) ?? 0, m.runners.reduce((n, r) => Math.max(n, r.slot), 0)));
+}
 const NOTE: Record<string, string> = {
   windows: 'Windows service; D:\\work wiped before each job',
   macos: 'Runs on the host as a launchd service; workspace wiped before each job',
@@ -64,7 +75,7 @@ export function addRunnerDemo(
   const m = MACHINES.find((x) => x.id === machineId);
   if (!m) return undefined;
   seq += 1;
-  const slot = m.runners.reduce((n, r) => Math.max(n, r.slot), 0) + 1;
+  const slot = nextSlotOf(m);
   const kind = m.os === 'windows' ? 'native' : 'host';
   const base = [m.os, m.arch === 'arm64' ? 'arm64' : 'x64'];
   const labels = [...base, ...extraLabels.filter((l) => l && l !== 'self-hosted' && !base.includes(l))];
