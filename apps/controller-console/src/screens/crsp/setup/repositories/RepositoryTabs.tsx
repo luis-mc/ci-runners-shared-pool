@@ -227,7 +227,7 @@ function Overview({ p, read }: { p: RepositoryParts; read: RepoRead }) {
       <LinkButton to={`#${problemAnchor(o.issues[0]!.id)}`}>{W.issueFix}</LinkButton>
     ) : next ? (
       next.id === 'pool' ? (
-        p.turnOn(nextLabel(next))
+        p.turnOn(nextLabel(next), 'primary')
       ) : (
         <LinkButton to={repoTabPath(r.full_name, 'steps')}>
           {nextLabel(next, read.pr)}
