@@ -9269,6 +9269,11 @@ type DependencyStoreEntryOrigin string
 // DependencyStoreEntryState defines model for DependencyStoreEntry.State.
 type DependencyStoreEntryState string
 
+// DesktopUpdate defines model for DesktopUpdate.
+type DesktopUpdate struct {
+	On bool `json:"on"`
+}
+
 // DiskFloorGib The free disk in GiB the machine keeps before it starts a job or a VM, set in the console (runners R5.83, OPS86). The console value wins over config.toml and the agent flag, which stay the first value. 1 to 2000 on a change; 0 in an answer means the console set none. Refused while the floor is off in config.
 type DiskFloorGib = int
 
@@ -11567,6 +11572,9 @@ type Machine struct {
 	// ContainerOs The operating system the machine's container engine runs containers for (machines R5.18, runners R5.47), when the engine answers. A Windows machine with Docker Desktop on WSL2 says `linux`. Absent when the engine does not answer or the agent has not reported.
 	ContainerOs *OS `json:"container_os,omitempty"`
 
+	// Desktop The owner marked this PC as one a person also works at (LOOK443). The controller's own PC always counts as one; this flag is for another PC.
+	Desktop *bool `json:"desktop,omitempty"`
+
 	// DockerCompactStatus The Docker disk compact policy of one machine and what the agent reported about the disk file (caches R5.51 to R5.54). Read only.
 	DockerCompactStatus *DockerCompactStatus `json:"docker_compact_status,omitempty"`
 
@@ -11722,6 +11730,12 @@ type MachineCheckRow struct {
 
 // MachineCheckRowStatus defines model for MachineCheckRow.Status.
 type MachineCheckRowStatus string
+
+// MachineDesktop defines model for MachineDesktop.
+type MachineDesktop struct {
+	MachineId string `json:"machine_id"`
+	On        bool   `json:"on"`
+}
 
 // MachineFacts machines R5.10.
 type MachineFacts struct {
@@ -17366,6 +17380,9 @@ type CheckMachineDependenciesJSONRequestBody = DependencyCheckRequest
 // StartMachineDependencyJobJSONRequestBody defines body for StartMachineDependencyJob for application/json ContentType.
 type StartMachineDependencyJobJSONRequestBody = DependencyJobRequest
 
+// SetMachineDesktopJSONRequestBody defines body for SetMachineDesktop for application/json ContentType.
+type SetMachineDesktopJSONRequestBody = DesktopUpdate
+
 // DrainMachineJSONRequestBody defines body for DrainMachine for application/json ContentType.
 type DrainMachineJSONRequestBody = DrainRequest
 
@@ -19033,6 +19050,24 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/v1/machines/{machineId}/dependencies/jobs/{jobId}/undo (the `UndoMachineDependencyJob` operationId).
 	UndoMachineDependencyJob(ctx context.Context, machineId MachineId, jobId DependencyJobId, params *UndoMachineDependencyJobParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetMachineDesktopWithBody Whether a person also works at this PC
+	//
+	// LOOK443 (D781). A desktop PC keeps to its CI budget and is picked after a machine that only runs CI, the same rule as This PC.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /api/v1/machines/{machineId}/desktop (the `SetMachineDesktop` operationId).
+	SetMachineDesktopWithBody(ctx context.Context, machineId MachineId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetMachineDesktop Whether a person also works at this PC
+	//
+	// LOOK443 (D781). A desktop PC keeps to its CI budget and is picked after a machine that only runs CI, the same rule as This PC.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /api/v1/machines/{machineId}/desktop (the `SetMachineDesktop` operationId).
+	SetMachineDesktop(ctx context.Context, machineId MachineId, body SetMachineDesktopJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// StartDockerCompact Make Docker's disk file smaller now
 	//
@@ -24359,6 +24394,44 @@ func (c *Client) StopMachineDependencyJob(ctx context.Context, machineId Machine
 // Corresponds with POST /api/v1/machines/{machineId}/dependencies/jobs/{jobId}/undo (the `UndoMachineDependencyJob` operationId).
 func (c *Client) UndoMachineDependencyJob(ctx context.Context, machineId MachineId, jobId DependencyJobId, params *UndoMachineDependencyJobParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUndoMachineDependencyJobRequest(c.Server, machineId, jobId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetMachineDesktopWithBody Whether a person also works at this PC
+//
+// LOOK443 (D781). A desktop PC keeps to its CI budget and is picked after a machine that only runs CI, the same rule as This PC.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /api/v1/machines/{machineId}/desktop (the `SetMachineDesktop` operationId).
+func (c *Client) SetMachineDesktopWithBody(ctx context.Context, machineId MachineId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetMachineDesktopRequestWithBody(c.Server, machineId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetMachineDesktop Whether a person also works at this PC
+//
+// LOOK443 (D781). A desktop PC keeps to its CI budget and is picked after a machine that only runs CI, the same rule as This PC.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /api/v1/machines/{machineId}/desktop (the `SetMachineDesktop` operationId).
+func (c *Client) SetMachineDesktop(ctx context.Context, machineId MachineId, body SetMachineDesktopJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetMachineDesktopRequest(c.Server, machineId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -36479,6 +36552,53 @@ func NewUndoMachineDependencyJobRequest(server string, machineId MachineId, jobI
 	return req, nil
 }
 
+// NewSetMachineDesktopRequest calls the generic SetMachineDesktop builder with application/json body
+func NewSetMachineDesktopRequest(server string, machineId MachineId, body SetMachineDesktopJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSetMachineDesktopRequestWithBody(server, machineId, "application/json", bodyReader)
+}
+
+// NewSetMachineDesktopRequestWithBody constructs an http.Request for the SetMachineDesktop method, with any body, and a specified content type
+func NewSetMachineDesktopRequestWithBody(server string, machineId MachineId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "machineId", machineId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/machines/%s/desktop", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewStartDockerCompactRequest constructs an http.Request for the StartDockerCompact method
 func NewStartDockerCompactRequest(server string, machineId MachineId, params *StartDockerCompactParams) (*http.Request, error) {
 	var err error
@@ -46590,6 +46710,24 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /api/v1/machines/{machineId}/dependencies/jobs/{jobId}/undo (the `UndoMachineDependencyJob` operationId).
 	UndoMachineDependencyJobWithResponse(ctx context.Context, machineId MachineId, jobId DependencyJobId, params *UndoMachineDependencyJobParams, reqEditors ...RequestEditorFn) (*UndoMachineDependencyJobResponse, error)
 
+	// SetMachineDesktopWithBodyWithResponse Whether a person also works at this PC
+	//
+	// LOOK443 (D781). A desktop PC keeps to its CI budget and is picked after a machine that only runs CI, the same rule as This PC.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/machines/{machineId}/desktop (the `SetMachineDesktop` operationId).
+	SetMachineDesktopWithBodyWithResponse(ctx context.Context, machineId MachineId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetMachineDesktopResponse, error)
+
+	// SetMachineDesktopWithResponse Whether a person also works at this PC
+	//
+	// LOOK443 (D781). A desktop PC keeps to its CI budget and is picked after a machine that only runs CI, the same rule as This PC.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/machines/{machineId}/desktop (the `SetMachineDesktop` operationId).
+	SetMachineDesktopWithResponse(ctx context.Context, machineId MachineId, body SetMachineDesktopJSONRequestBody, reqEditors ...RequestEditorFn) (*SetMachineDesktopResponse, error)
+
 	// StartDockerCompactWithResponse Make Docker's disk file smaller now
 	//
 	// caches R5.58. The owner starts the compact the policy would start later: the machine is drained (new jobs wait, running jobs finish), Docker's disk file is made smaller, and the machine takes jobs again. Without `confirm=true` it answers 409 needs_confirmation naming the size that can be reclaimed and what happens to jobs. With it the compact starts in the background and answers 202; the machine's `docker_compact_status` shows it running and then its result. Refused with 400 when the agent reports no disk file or has no administrator rights, 409 when the machine is offline or a compact or a change already holds it.
@@ -56227,6 +56365,54 @@ func (r UndoMachineDependencyJobResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r UndoMachineDependencyJobResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SetMachineDesktopResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *MachineDesktop
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SetMachineDesktopResponse) GetJSON200() *MachineDesktop {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r SetMachineDesktopResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r SetMachineDesktopResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SetMachineDesktopResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SetMachineDesktopResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SetMachineDesktopResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -68655,6 +68841,36 @@ func (c *ClientWithResponses) UndoMachineDependencyJobWithResponse(ctx context.C
 	return ParseUndoMachineDependencyJobResponse(rsp)
 }
 
+// SetMachineDesktopWithBodyWithResponse Whether a person also works at this PC
+//
+// LOOK443 (D781). A desktop PC keeps to its CI budget and is picked after a machine that only runs CI, the same rule as This PC.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/machines/{machineId}/desktop (the `SetMachineDesktop` operationId).
+func (c *ClientWithResponses) SetMachineDesktopWithBodyWithResponse(ctx context.Context, machineId MachineId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetMachineDesktopResponse, error) {
+	rsp, err := c.SetMachineDesktopWithBody(ctx, machineId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetMachineDesktopResponse(rsp)
+}
+
+// SetMachineDesktopWithResponse Whether a person also works at this PC
+//
+// LOOK443 (D781). A desktop PC keeps to its CI budget and is picked after a machine that only runs CI, the same rule as This PC.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/machines/{machineId}/desktop (the `SetMachineDesktop` operationId).
+func (c *ClientWithResponses) SetMachineDesktopWithResponse(ctx context.Context, machineId MachineId, body SetMachineDesktopJSONRequestBody, reqEditors ...RequestEditorFn) (*SetMachineDesktopResponse, error) {
+	rsp, err := c.SetMachineDesktop(ctx, machineId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetMachineDesktopResponse(rsp)
+}
+
 // StartDockerCompactWithResponse Make Docker's disk file smaller now
 //
 // caches R5.58. The owner starts the compact the policy would start later: the machine is drained (new jobs wait, running jobs finish), Docker's disk file is made smaller, and the machine takes jobs again. Without `confirm=true` it answers 409 needs_confirmation naming the size that can be reclaimed and what happens to jobs. With it the compact starts in the background and answers 202; the machine's `docker_compact_status` shows it running and then its result. Refused with 400 when the agent reports no disk file or has no administrator rights, 409 when the machine is offline or a compact or a change already holds it.
@@ -77697,6 +77913,39 @@ func ParseUndoMachineDependencyJobResponse(rsp *http.Response) (*UndoMachineDepe
 			return nil, err
 		}
 		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSetMachineDesktopResponse parses an HTTP response from a SetMachineDesktopWithResponse call
+func ParseSetMachineDesktopResponse(rsp *http.Response) (*SetMachineDesktopResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SetMachineDesktopResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest MachineDesktop
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest Error
