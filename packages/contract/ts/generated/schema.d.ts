@@ -10554,8 +10554,11 @@ export interface components {
             name: string;
         };
         OverflowTarget: {
-            /** @enum {string} */
-            kind: "github_hosted" | "aws_ec2";
+            /**
+             * @description labeled (LOOK445) is Other runners by label, any provider, that carry the one label of this target.
+             * @enum {string}
+             */
+            kind: "github_hosted" | "aws_ec2" | "labeled";
             enabled: boolean;
             /** @description The runner label jobs run on at this target. Empty is allowed for github_hosted only (the ubuntu-latest, windows-latest and macos-latest defaults); aws_ec2 needs one while it is on. */
             label?: string;
@@ -10575,6 +10578,21 @@ export interface components {
             price_usd_per_minute?: number;
             /** @description The systems this target serves; empty or absent means all. */
             systems?: ("linux" | "windows" | "macos")[];
+            system_labels?: components["schemas"]["SystemLabels"];
+        };
+        /** @description LOOK445. The runner label a job takes at a target, one per system. Empty means the default of that system (ubuntu-latest, windows-latest, macos-latest at GitHub-hosted). */
+        SystemLabels: {
+            linux?: string;
+            windows?: string;
+            macos?: string;
+        };
+        OverflowGoing: {
+            /** @description The repository, or All repositories when the rule is the pool's. */
+            repo: string;
+            /** @enum {string} */
+            kind: "sent" | "fail";
+            goes_to: string;
+            why: string;
         };
         OverflowUsage: {
             /** @enum {string} */
@@ -10866,6 +10884,13 @@ export interface components {
             overflow_targets?: components["schemas"]["OverflowTarget"][];
             /** @description github-integration R5.115. Read only. The minutes each enabled overflow target took this month across all repositories. */
             readonly overflow_usage?: components["schemas"]["OverflowUsage"][];
+            /**
+             * @description LOOK445. What a job does when no machine in the pool offers its system, for example macOS. fail (the default) fails it at once with a plain reason; send hands it to the places at once. A place that does not run that system is skipped.
+             * @enum {string}
+             */
+            overflow_missing_system?: "fail" | "send";
+            /** @description LOOK445. Read only. Where jobs go now, by the rules saved above (not by live waits). */
+            readonly overflow_going?: components["schemas"]["OverflowGoing"][];
             /** @description operations R5.15. On by default. When on, a newer stable release installs by itself after a drain. When off, the console Review step asks first. */
             auto_update?: boolean;
         };
