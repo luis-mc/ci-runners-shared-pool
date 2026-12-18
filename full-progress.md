@@ -91,7 +91,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`LOOK442`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Live dispatch follows the Turn on plan: interim runs and moves (D808)</sub> | <sub>18 Dec ~15:30</sub> | <sub>CI 6 workflows: 1 running, 5 passed</sub> |
+| <sub>`LOOK442`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Live dispatch follows the Turn on plan: interim runs and moves (D808)</sub> | <sub>18 Dec ~15:30</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`LOOK443`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Mark a second desktop PC in the pool so placement keeps it light</sub> | <sub>18 Dec ~15:30</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`LOOK444`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Wire job databases and caches into runner start (T10 follow-up)</sub> | <sub>18 Dec ~15:30</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`LOOK445`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Where jobs run + hosted labels: rows the contract lacks (T2 gaps)</sub> | <sub>18 Dec ~15:30</sub> | <sub>CI 6 workflows: 6 passed</sub> |
