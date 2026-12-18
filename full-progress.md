@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 18 Dec 2026, 21:04 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**CI Runners Shared Pool** · last update 18 Dec 2026, 21:08 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -34,7 +34,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**18 Dec ~22:20**</sub> | <sub>own run (not opened yet)</sub> | <sub>3 port agents ~2 h, join, 1 h CI</sub> |
 
-**RELEASE-177 CI as of 21:04 UTC** · CI 6 workflows: 6 passed
+**RELEASE-177 CI as of 21:08 UTC** · CI 6 workflows: 6 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -345,7 +345,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (22)
+## Shipped in the last 48 hours (21)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -373,7 +373,6 @@ gantt
 | <sub>`OPS125`</sub> | <sub>Drop warm runners: no extra ready runner, no warm rows</sub> | <sub>LOOK404</sub> | <sub>17 Dec 01:36</sub> |
 | <sub>`OPS126`</sub> | <sub>Clean up now still times out on gameroompc-pool-2 after v0.1.104</sub> | <sub>LOOK404</sub> | <sub>17 Dec 01:36</sub> |
 | <sub>`LOOK412`</sub> | <sub>Audit Setup pages: every hand setting, can crsp decide it</sub> | <sub>—</sub> | <sub>16 Dec 22:29</sub> |
-| <sub>`LOOK410`</sub> | <sub>Doctor and repo issues: one issue per cause, a button per row, counts</sub> | <sub>—</sub> | <sub>16 Dec 21:07</sub> |
 
 </details>
 
