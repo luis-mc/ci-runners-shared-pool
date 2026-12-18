@@ -191,7 +191,7 @@ export function HostedPage() {
     <Load result={result} what="GitHub-hosted runners" reload={reload}>
       {(places) => (
         <Stack>
-          {/* LOOK447 (owner #415, #416): the tab is a normal tab; while the place is off its page starts with this Note. */}
+          {/* LOOK447 (owner study 415 and 416): the tab is a normal tab; while the place is off its page starts with this Note. */}
           {placeOf(places, 'hosted').enabled ? null : (
             <Message
               tone="note"
