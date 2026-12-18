@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 18 Dec 2026, 22:29 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**CI Runners Shared Pool** · last update 18 Dec 2026, 22:30 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
 | Needs you | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -18,11 +18,11 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-177
-  R177 agents :done, r177p0, 2026-12-18T18:35, 2026-12-18T20:35
-  R177 join :done, r177p1, 2026-12-18T20:35, 2026-12-18T21:05
-  R177 ci :done, r177p2, 2026-12-18T21:05, 2026-12-18T22:05
-  R177 merge :done, r177p3, 2026-12-18T22:05, 2026-12-18T22:20
-  R177 Live :milestone, r177m, 2026-12-18T22:20, 0m
+  R177 agents :active, r177p0, 2026-12-18T22:31, 2026-12-19T00:40
+  R177 join :r177p1, 2026-12-19T00:40, 2026-12-19T01:10
+  R177 ci :r177p2, 2026-12-19T01:10, 2026-12-19T02:10
+  R177 merge :r177p3, 2026-12-19T02:10, 2026-12-19T02:25
+  R177 Live :milestone, r177m, 2026-12-19T02:25, 0m
 ```
 
 ### RELEASE-177 — Port: First run checklist and guide bar (LOOK446-447, 451-452)
@@ -32,9 +32,9 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**18 Dec ~22:20**</sub> | <sub>own run (not opened yet)</sub> | <sub>3 port agents ~2 h, join, 1 h CI</sub> |
+| <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**19 Dec ~02:25**</sub> | <sub>own run (not opened yet)</sub> | <sub>LOOK430 round 2 about 2 h, join, 1 h CI</sub> |
 
-**RELEASE-177 CI as of 22:29 UTC** · CI 6 workflows: 6 passed
+**RELEASE-177 CI as of 22:30 UTC** · CI 6 workflows: 6 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -47,10 +47,10 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>18:35</sub> | <sub>20:35</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>20:35</sub> | <sub>21:05</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>21:05</sub> | <sub>22:05</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>22:05</sub> | <sub>22:20</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>22:31</sub> | <sub>00:40</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>00:40</sub> | <sub>01:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>01:10</sub> | <sub>02:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>02:10</sub> | <sub>02:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
