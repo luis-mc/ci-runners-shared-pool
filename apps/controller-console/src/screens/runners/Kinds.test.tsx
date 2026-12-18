@@ -227,10 +227,12 @@ describe('Runner page (runners R5.89, R5.90)', () => {
       '/pool/runners/r2',
     );
     fireEvent.click(within(table).getByRole('link', { name: 'crsp-linux-1' }));
+    // LOOK456 (D816): the kind is a fact of the Overview; the setting is on the Settings tab.
+    expect(await screen.findByText('Persistent')).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Settings' }));
     expect(
       await screen.findByRole('checkbox', { name: /Keep downloaded dependencies/ }),
     ).toBeTruthy();
-    expect(screen.getByText('Persistent')).toBeTruthy();
   });
 
   it('shows gated: offline by design and the weekly wake-up, and no jobs waiting line (runners R5.140, D599)', async () => {
@@ -263,14 +265,14 @@ describe('Runner page (runners R5.89, R5.90)', () => {
       wake_every_days: 7,
       runners: [],
     });
-    renderApp(api, '/pool/runners/r1');
+    renderApp(api, '/pool/runners/r1?tab=settings');
     await screen.findByText('Dependency cache size');
     expect(screen.queryByText('Weekly wake-up')).toBeNull();
   });
 
   it('saves the keep-dependencies setting with the Save bar, not at once (LOOK335)', async () => {
     const api = page({ keep_dependencies: true });
-    renderApp(api, '/pool/runners/r1');
+    renderApp(api, '/pool/runners/r1?tab=settings');
     const box = await screen.findByRole<HTMLInputElement>('checkbox', {
       name: /Keep downloaded dependencies/,
     });
@@ -293,7 +295,7 @@ describe('Runner page (runners R5.89, R5.90)', () => {
 
   it('clears the cache now after one confirmation', async () => {
     const api = page();
-    renderApp(api, '/pool/runners/r1');
+    renderApp(api, '/pool/runners/r1?tab=settings');
     fireEvent.click(await screen.findByRole('button', { name: 'Clear now' }));
     expect(api.count('POST', '/api/v1/runners/r1/clear-cache')).toBe(0);
     const ask = await screen.findByRole('dialog');
@@ -339,10 +341,10 @@ describe('Repositories: runner kind (github-integration R5.60)', () => {
       .on('GET', '/api/v1/repositories/:id', r)
       .on('PATCH', '/api/v1/repositories/:id/policy', r);
 
-  // D781 (crsp places and sizes runners itself), D776 to D781 (Policy tab): the runner-kind radios (default, chosen, Any runner
-  // question, Use the default) are gone from the repository page. What stays is the capacity line, now on the Policy tab.
-  it('says on the Policy tab that no ephemeral runner capacity means jobs wait, with a link to Machines', async () => {
-    renderApp(apiFor(), '/pool/repositories/octo/app?tab=policy');
+  // D781 (crsp places and sizes runners itself), D776 to D781 (Settings tab): the runner-kind radios (default, chosen, Any runner
+  // question, Use the default) are gone from the repository page. What stays is the capacity line, now on the Settings tab.
+  it('says on the Settings tab that no ephemeral runner capacity means jobs wait, with a link to Machines', async () => {
+    renderApp(apiFor(), '/pool/repositories/octo/app?tab=settings');
     const note = await screen.findByText(
       'No ephemeral runner capacity: jobs would wait.',
     );
@@ -356,7 +358,7 @@ describe('Repositories: runner kind (github-integration R5.60)', () => {
   it('has no runner kind choice on the repository page (D781)', async () => {
     renderApp(
       apiFor({ ...pub, visibility: 'private' }),
-      '/pool/repositories/octo/app?tab=policy',
+      '/pool/repositories/octo/app?tab=settings',
     );
     await screen.findByText('No ephemeral runner capacity: jobs would wait.');
     expect(screen.queryByRole('radio', { name: /Any runner/ })).toBeNull();

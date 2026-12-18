@@ -97,12 +97,12 @@ const SCREENS: {
     name: 'repository detail',
     path: '/pool/repositories/octo/app',
     ready: 'app',
-    loaded: 'Its runs',
+    loaded: 'Now',
   },
   {
-    // D726, D776: Policy is its own tab of the repository page, no longer a pane in the More fold.
+    // D726, D776, D816: Policy is on the Settings tab of the repository page, no longer a pane in the More fold.
     name: 'repository policy',
-    path: '/pool/repositories/octo/app?tab=policy',
+    path: '/pool/repositories/octo/app?tab=settings',
     ready: 'app',
     loaded: 'Which jobs and how many',
   },

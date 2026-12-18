@@ -5148,3 +5148,14 @@ Owner D819 (17 Dec), #415, #416. Setup > Pool gets the tab *Job sizes* at `/pool
 |---|---|
 | Tab names | Pool · GitHub App · Images · Job sizes · Where jobs run · GitHub-hosted runners · Cloud connectors |
 | GitHub-hosted runners, place off | The page starts with the Note *GitHub-hosted runners are off in Where jobs run, so no job goes to them.* and the button *Open Where jobs run*. The tab is a normal tab. |
+
+## Repository and runner page tabs, LOOK466 (owner D694, D816, D817, D818)
+
+| Where | Words |
+|---|---|
+| Repository page, tabs | Overview; Jobs; Settings; About; Issues. Issues is last and its label has the count: "Issues 2" ("Issues 0" with none). There is no Activity tab. The row of tabs is named "Repository sections". The old tab names Setup steps, Image and Policy are not shown; their addresses open Overview, Settings and Settings. |
+| Repository page, Issues | Pane "Repository issues". Empty: "This repository has no issue." |
+| Repository page, Overview | The setup steps are on the Overview under the sentence of the state. A done step is one line with no "Show" fold. The one next step is the one button of the page: "Turn on the pool" is not repeated in the step list. |
+| Runner page, tabs | Overview; Settings; About; Issues. Issues is last and its label has the count ("Issues 0" with none). An ephemeral runner has no Settings tab. The row of tabs is named "Runner sections". |
+| Runner page, Issues | Pane "Runner issues". Empty: "This runner has no issue." |
+| Runner page, facts | "System", "Runs as" (Persistent or Ephemeral), "Largest job", "State". The lead under the name: "{system}, persistent." or "{system}, ephemeral." |
