@@ -326,7 +326,8 @@ function SetupSteps({ p, read }: { p: RepositoryParts; read: RepoRead }) {
   const body = (s: Step): ReactNode => {
     switch (s.id) {
       case 'pool':
-        return p.turnOn(W.poolTitle);
+        // UX-4, LOOK454: the Now line above has the one Turn on button; the step says no second one.
+        return null;
       case 'scan':
         return r.pool_on ? (
           <NeedsPane

@@ -194,6 +194,8 @@ describe('Overview', () => {
       ),
     );
     const more = await pane('More');
+    // LOOK458 (#429): a closed fold draws no body; open it to read it.
+    fireEvent.click(within(more).getByText(/^Tests, guardrails, waits by/));
     const t = await within(more).findByRole('table', { name: 'Waits by runner label' });
     const rows = within(t).getAllByRole('row');
     expect(rows[1]?.textContent).toContain('crsp-build-c4a7');

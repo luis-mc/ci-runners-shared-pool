@@ -65,7 +65,7 @@ describe('CRSP518 shared parts on the screens', () => {
         .on('GET', '/api/v1/runners', { items: [runner()] })
         .on('GET', '/api/v1/runners/:id', runner())
         .on('GET', '/api/v1/jobs', { items: [], total: 0 }),
-      '/pool/runners/r1?tab=setup',
+      '/pool/runners/r1?tab=about',
     );
     const pane = await screen.findByRole('region', { name: 'Setup' });
     expect(pane.querySelector('dl.ds-fact-grid')).not.toBeNull();
