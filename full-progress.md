@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 18 Dec 2026, 17:44 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**CI Runners Shared Pool** · last update 18 Dec 2026, 17:47 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
 | Needs you | Built | Waiting | To do |
 |:-:|:-:|:-:|:-:|
@@ -34,7 +34,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**18 Dec ~20:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>parity passes need owner go, then 1 h passes, join, 1 h CI</sub> |
 
-**RELEASE-177 CI as of 17:44 UTC** · CI 6 workflows: 6 passed
+**RELEASE-177 CI as of 17:47 UTC** · CI 6 workflows: 6 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
