@@ -44,7 +44,7 @@ describe('isolationText (UX-61)', () => {
       'container',
     );
     expect(isolationText({ isolation: 'persistent', keeps_state: true })).toBe(
-      'persistent, state kept between jobs',
+      'persistent, keeps state between jobs',
     );
   });
 });

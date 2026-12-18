@@ -183,7 +183,7 @@ test('Runners show their isolation in words', async ({ page }) => {
     page.getByRole('cell', { name: 'Persistent (keeps caches)', exact: true }).first(),
   ).toBeVisible();
   await expect(
-    page.locator('[title*="persistent, state kept between jobs"]').first(),
+    page.locator('[title*="persistent, keeps state between jobs"]').first(),
   ).toBeAttached();
 });
 
