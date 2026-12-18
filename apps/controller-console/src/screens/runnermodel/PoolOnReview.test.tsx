@@ -232,7 +232,9 @@ describe('the Done of Turn on', () => {
     await toDone(api, [{ id: 7 }], /^Turn on 1 repository/);
     fireEvent.click(await screen.findByRole('button', { name: 'Run a test job now' }));
     const table = await screen.findByRole('table', { name: 'Test jobs' });
-    const open = within(table).getByText('Open in Pool').closest('a, button') as HTMLElement;
+    const open = within(table)
+      .getByText('Open in Pool')
+      .closest('a, button') as HTMLElement;
     expect(open.getAttribute('href')).toBe('/runs/200/jobs/100');
   });
 });
