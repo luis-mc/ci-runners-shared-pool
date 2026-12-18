@@ -55,7 +55,7 @@ gantt
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`LOOK462`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>RELEASE-175 fix: release CI red (lint + 14 e2e)</sub> | <sub>18 Dec ~13:45</sub> | <sub>CI 4 workflows: 3 passed, 1 cancelled</sub> |
-| <sub>`LOOK469`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port: First job run pages and Open in Pool (LOOK448-449)</sub> | <sub>18 Dec ~13:45</sub> | <sub>CI 4 workflows: 1 running, 3 passed</sub> |
+| <sub>`LOOK469`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port: First job run pages and Open in Pool (LOOK448-449)</sub> | <sub>18 Dec ~13:45</sub> | <sub>CI 4 workflows: 1 queued, 3 passed</sub> |
 
 </details>
 
