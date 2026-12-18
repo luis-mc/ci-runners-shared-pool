@@ -1,4 +1,4 @@
-// LOOK446 (owner #414; D812, D813): the guide bar of the First run. One Message (the shell's banner slot) on the pages of the app while the
+// LOOK446 (owner feedback 414; D812, D813): the guide bar of the First run. One Message (the shell's banner slot) on the pages of the app while the
 // first repository is not on: "First run: step N of 3, <what to do>", the one button that goes to that page (none when the person is on it)
 // and a link back to the checklist on /setup. It is the shared Message; this file passes words and links only.
 import { LinkButton, Message, TextLink } from '@crsp/ui';

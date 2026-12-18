@@ -1,4 +1,4 @@
-// LOOK416 (F1, F2, F5, owner D802), LOOK446 (owner #414; D812, D813, D814): the words of the First run checklist and of its guide bar. Each one is in
+// LOOK416 (F1, F2, F5, owner D802), LOOK446 (owner feedback 414; D812, D813, D814): the words of the First run checklist and of its guide bar. Each one is in
 // the design system's `next-version/content.md`, section "First run words, LOOK416" and "First run checklist and guide bar, LOOK446".
 export const FIRST_RUN_WORDS = {
   consentTitle: 'Before you connect',
