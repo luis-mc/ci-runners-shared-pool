@@ -5927,6 +5927,93 @@ func (e RunnerPreparedKind) Valid() bool {
 	}
 }
 
+// Defines values for RunnerProposalState.
+const (
+	RunnerProposalStateApproved RunnerProposalState = "approved"
+	RunnerProposalStatePending  RunnerProposalState = "pending"
+)
+
+// Valid indicates whether the value is a known member of the RunnerProposalState enum.
+func (e RunnerProposalState) Valid() bool {
+	switch e {
+	case RunnerProposalStateApproved:
+		return true
+	case RunnerProposalStatePending:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunnerProposalLineId.
+const (
+	LinuxContainer RunnerProposalLineId = "linux-container"
+	LinuxHost      RunnerProposalLineId = "linux-host"
+	MacosHost      RunnerProposalLineId = "macos-host"
+	MacosTart      RunnerProposalLineId = "macos-tart"
+	WindowsHost    RunnerProposalLineId = "windows-host"
+	WindowsVm      RunnerProposalLineId = "windows-vm"
+)
+
+// Valid indicates whether the value is a known member of the RunnerProposalLineId enum.
+func (e RunnerProposalLineId) Valid() bool {
+	switch e {
+	case LinuxContainer:
+		return true
+	case LinuxHost:
+		return true
+	case MacosHost:
+		return true
+	case MacosTart:
+		return true
+	case WindowsHost:
+		return true
+	case WindowsVm:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunnerProposalLineKind.
+const (
+	RunnerProposalLineKindEphemeral  RunnerProposalLineKind = "ephemeral"
+	RunnerProposalLineKindPersistent RunnerProposalLineKind = "persistent"
+)
+
+// Valid indicates whether the value is a known member of the RunnerProposalLineKind enum.
+func (e RunnerProposalLineKind) Valid() bool {
+	switch e {
+	case RunnerProposalLineKindEphemeral:
+		return true
+	case RunnerProposalLineKindPersistent:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunnerProposalSize.
+const (
+	RunnerProposalSizeLarge  RunnerProposalSize = "large"
+	RunnerProposalSizeMedium RunnerProposalSize = "medium"
+	RunnerProposalSizeSmall  RunnerProposalSize = "small"
+)
+
+// Valid indicates whether the value is a known member of the RunnerProposalSize enum.
+func (e RunnerProposalSize) Valid() bool {
+	switch e {
+	case RunnerProposalSizeLarge:
+		return true
+	case RunnerProposalSizeMedium:
+		return true
+	case RunnerProposalSizeSmall:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RunnerRefCache.
 const (
 	RunnerRefCacheCold RunnerRefCache = "cold"
@@ -14888,6 +14975,84 @@ type RunnerPrepared struct {
 // RunnerPreparedKind defines model for RunnerPrepared.Kind.
 type RunnerPreparedKind string
 
+// RunnerProposal LOOK468 (D821, D822). The runners crsp suggests for one machine, and what is made now.
+type RunnerProposal struct {
+	Budget struct {
+		Cpus     int `json:"cpus"`
+		MemoryGb int `json:"memory_gb"`
+	} `json:"budget"`
+
+	// Difference The share moved since the person approved and crsp now suggests another count. Asked again, never changed by itself.
+	Difference  *RunnerProposalDifference `json:"difference,omitempty"`
+	Lines       []RunnerProposalLine      `json:"lines"`
+	MachineId   string                    `json:"machine_id"`
+	MachineName string                    `json:"machine_name"`
+
+	// SharePct The share of the machine's CPUs, in percent.
+	SharePct int                 `json:"share_pct"`
+	State    RunnerProposalState `json:"state"`
+}
+
+// RunnerProposalState defines model for RunnerProposal.State.
+type RunnerProposalState string
+
+// RunnerProposalCount defines model for RunnerProposalCount.
+type RunnerProposalCount struct {
+	Count int `json:"count"`
+
+	// Size LOOK468. One job's size - small 2 CPUs and 4 GB, medium 4 and 8, large 8 and 16.
+	Size RunnerProposalSize `json:"size"`
+}
+
+// RunnerProposalDifference The share moved since the person approved and crsp now suggests another count. Asked again, never changed by itself.
+type RunnerProposalDifference struct {
+	Ids  []string `json:"ids"`
+	Text []string `json:"text"`
+}
+
+// RunnerProposalFix defines model for RunnerProposalFix.
+type RunnerProposalFix struct {
+	Label string `json:"label"`
+
+	// To An address of the console.
+	To string `json:"to"`
+}
+
+// RunnerProposalLine LOOK468 (D821). One line of the proposal. The id is `<system>-<how>`.
+type RunnerProposalLine struct {
+	// Available False - the machine cannot run it; why is then the reason.
+	Available bool               `json:"available"`
+	Fix       *RunnerProposalFix `json:"fix,omitempty"`
+
+	// How How the runner runs - on the machine, a container per job, a VM per job.
+	How       string                 `json:"how"`
+	Id        RunnerProposalLineId   `json:"id"`
+	Kind      RunnerProposalLineKind `json:"kind"`
+	Made      RunnerProposalCount    `json:"made"`
+	Max       int                    `json:"max"`
+	Suggested RunnerProposalCount    `json:"suggested"`
+	System    OS                     `json:"system"`
+
+	// UpTo The count is how many may run at once, not how many exist.
+	UpTo bool   `json:"up_to"`
+	Why  string `json:"why"`
+}
+
+// RunnerProposalLineId defines model for RunnerProposalLine.Id.
+type RunnerProposalLineId string
+
+// RunnerProposalLineKind defines model for RunnerProposalLine.Kind.
+type RunnerProposalLineKind string
+
+// RunnerProposalMake defines model for RunnerProposalMake.
+type RunnerProposalMake struct {
+	// Lines The count and size wanted, by line id.
+	Lines map[string]RunnerProposalCount `json:"lines"`
+}
+
+// RunnerProposalSize LOOK468. One job's size - small 2 CPUs and 4 GB, medium 4 and 8, large 8 and 16.
+type RunnerProposalSize string
+
 // RunnerRef defines model for RunnerRef.
 type RunnerRef struct {
 	Backend     *string         `json:"backend,omitempty"`
@@ -17378,6 +17543,9 @@ type CheckMachinePoolSizeJSONRequestBody = PoolSizeCheckRequest
 // RemoveRunnerLeftoversJSONRequestBody defines body for RemoveRunnerLeftovers for application/json ContentType.
 type RemoveRunnerLeftoversJSONRequestBody = RemoveRunnerLeftoversRequest
 
+// MakeMachineRunnerProposalJSONRequestBody defines body for MakeMachineRunnerProposal for application/json ContentType.
+type MakeMachineRunnerProposalJSONRequestBody = RunnerProposalMake
+
 // FreeStaleSlotsJSONRequestBody defines body for FreeStaleSlots for application/json ContentType.
 type FreeStaleSlotsJSONRequestBody = FreeSlotsRequest
 
@@ -19182,6 +19350,38 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/v1/machines/{machineId}/runner-leftovers/remove (the `RemoveRunnerLeftovers` operationId).
 	RemoveRunnerLeftovers(ctx context.Context, machineId MachineId, body RemoveRunnerLeftoversJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetMachineRunnerProposal The runners crsp suggests for this machine
+	//
+	// LOOK468 (D821, D822). crsp suggests, per machine, the runners it could make; nothing is made before the person approves.
+	//
+	// Corresponds with GET /api/v1/machines/{machineId}/runner-proposal (the `GetMachineRunnerProposal` operationId).
+	GetMachineRunnerProposal(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// KeepMachineRunnerProposal Keep the machine as it is for the share it has now
+	//
+	// LOOK468 (D821). Remembers the share the person answered at, so the difference is not shown again until the share moves.
+	//
+	// Corresponds with POST /api/v1/machines/{machineId}/runner-proposal/keep (the `KeepMachineRunnerProposal` operationId).
+	KeepMachineRunnerProposal(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// MakeMachineRunnerProposalWithBody Make the runners the person approved
+	//
+	// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/machines/{machineId}/runner-proposal/make (the `MakeMachineRunnerProposal` operationId).
+	MakeMachineRunnerProposalWithBody(ctx context.Context, machineId MachineId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// MakeMachineRunnerProposal Make the runners the person approved
+	//
+	// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/machines/{machineId}/runner-proposal/make (the `MakeMachineRunnerProposal` operationId).
+	MakeMachineRunnerProposal(ctx context.Context, machineId MachineId, body MakeMachineRunnerProposalJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListSlots Slot holders and the waiting queue of a machine
 	//
@@ -24698,6 +24898,78 @@ func (c *Client) RemoveRunnerLeftoversWithBody(ctx context.Context, machineId Ma
 // Corresponds with POST /api/v1/machines/{machineId}/runner-leftovers/remove (the `RemoveRunnerLeftovers` operationId).
 func (c *Client) RemoveRunnerLeftovers(ctx context.Context, machineId MachineId, body RemoveRunnerLeftoversJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewRemoveRunnerLeftoversRequest(c.Server, machineId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetMachineRunnerProposal The runners crsp suggests for this machine
+//
+// LOOK468 (D821, D822). crsp suggests, per machine, the runners it could make; nothing is made before the person approves.
+//
+// Corresponds with GET /api/v1/machines/{machineId}/runner-proposal (the `GetMachineRunnerProposal` operationId).
+func (c *Client) GetMachineRunnerProposal(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetMachineRunnerProposalRequest(c.Server, machineId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// KeepMachineRunnerProposal Keep the machine as it is for the share it has now
+//
+// LOOK468 (D821). Remembers the share the person answered at, so the difference is not shown again until the share moves.
+//
+// Corresponds with POST /api/v1/machines/{machineId}/runner-proposal/keep (the `KeepMachineRunnerProposal` operationId).
+func (c *Client) KeepMachineRunnerProposal(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewKeepMachineRunnerProposalRequest(c.Server, machineId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// MakeMachineRunnerProposalWithBody Make the runners the person approved
+//
+// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/machines/{machineId}/runner-proposal/make (the `MakeMachineRunnerProposal` operationId).
+func (c *Client) MakeMachineRunnerProposalWithBody(ctx context.Context, machineId MachineId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewMakeMachineRunnerProposalRequestWithBody(c.Server, machineId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// MakeMachineRunnerProposal Make the runners the person approved
+//
+// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/machines/{machineId}/runner-proposal/make (the `MakeMachineRunnerProposal` operationId).
+func (c *Client) MakeMachineRunnerProposal(ctx context.Context, machineId MachineId, body MakeMachineRunnerProposalJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewMakeMachineRunnerProposalRequest(c.Server, machineId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -37239,6 +37511,121 @@ func NewRemoveRunnerLeftoversRequestWithBody(server string, machineId MachineId,
 	return req, nil
 }
 
+// NewGetMachineRunnerProposalRequest constructs an http.Request for the GetMachineRunnerProposal method
+func NewGetMachineRunnerProposalRequest(server string, machineId MachineId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "machineId", machineId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/machines/%s/runner-proposal", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewKeepMachineRunnerProposalRequest constructs an http.Request for the KeepMachineRunnerProposal method
+func NewKeepMachineRunnerProposalRequest(server string, machineId MachineId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "machineId", machineId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/machines/%s/runner-proposal/keep", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewMakeMachineRunnerProposalRequest calls the generic MakeMachineRunnerProposal builder with application/json body
+func NewMakeMachineRunnerProposalRequest(server string, machineId MachineId, body MakeMachineRunnerProposalJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewMakeMachineRunnerProposalRequestWithBody(server, machineId, "application/json", bodyReader)
+}
+
+// NewMakeMachineRunnerProposalRequestWithBody constructs an http.Request for the MakeMachineRunnerProposal method, with any body, and a specified content type
+func NewMakeMachineRunnerProposalRequestWithBody(server string, machineId MachineId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "machineId", machineId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/machines/%s/runner-proposal/make", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewListSlotsRequest constructs an http.Request for the ListSlots method
 func NewListSlotsRequest(server string, machineId MachineId) (*http.Request, error) {
 	var err error
@@ -46760,6 +47147,42 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /api/v1/machines/{machineId}/runner-leftovers/remove (the `RemoveRunnerLeftovers` operationId).
 	RemoveRunnerLeftoversWithResponse(ctx context.Context, machineId MachineId, body RemoveRunnerLeftoversJSONRequestBody, reqEditors ...RequestEditorFn) (*RemoveRunnerLeftoversResponse, error)
+
+	// GetMachineRunnerProposalWithResponse The runners crsp suggests for this machine
+	//
+	// LOOK468 (D821, D822). crsp suggests, per machine, the runners it could make; nothing is made before the person approves.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/machines/{machineId}/runner-proposal (the `GetMachineRunnerProposal` operationId).
+	GetMachineRunnerProposalWithResponse(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*GetMachineRunnerProposalResponse, error)
+
+	// KeepMachineRunnerProposalWithResponse Keep the machine as it is for the share it has now
+	//
+	// LOOK468 (D821). Remembers the share the person answered at, so the difference is not shown again until the share moves.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/machines/{machineId}/runner-proposal/keep (the `KeepMachineRunnerProposal` operationId).
+	KeepMachineRunnerProposalWithResponse(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*KeepMachineRunnerProposalResponse, error)
+
+	// MakeMachineRunnerProposalWithBodyWithResponse Make the runners the person approved
+	//
+	// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/machines/{machineId}/runner-proposal/make (the `MakeMachineRunnerProposal` operationId).
+	MakeMachineRunnerProposalWithBodyWithResponse(ctx context.Context, machineId MachineId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*MakeMachineRunnerProposalResponse, error)
+
+	// MakeMachineRunnerProposalWithResponse Make the runners the person approved
+	//
+	// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/machines/{machineId}/runner-proposal/make (the `MakeMachineRunnerProposal` operationId).
+	MakeMachineRunnerProposalWithResponse(ctx context.Context, machineId MachineId, body MakeMachineRunnerProposalJSONRequestBody, reqEditors ...RequestEditorFn) (*MakeMachineRunnerProposalResponse, error)
 
 	// ListSlotsWithResponse Slot holders and the waiting queue of a machine
 	//
@@ -56937,6 +57360,150 @@ func (r RemoveRunnerLeftoversResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r RemoveRunnerLeftoversResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetMachineRunnerProposalResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RunnerProposal
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetMachineRunnerProposalResponse) GetJSON200() *RunnerProposal {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetMachineRunnerProposalResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetMachineRunnerProposalResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetMachineRunnerProposalResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetMachineRunnerProposalResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetMachineRunnerProposalResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type KeepMachineRunnerProposalResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RunnerProposal
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r KeepMachineRunnerProposalResponse) GetJSON200() *RunnerProposal {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r KeepMachineRunnerProposalResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r KeepMachineRunnerProposalResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r KeepMachineRunnerProposalResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r KeepMachineRunnerProposalResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r KeepMachineRunnerProposalResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type MakeMachineRunnerProposalResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RunnerProposal
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r MakeMachineRunnerProposalResponse) GetJSON200() *RunnerProposal {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r MakeMachineRunnerProposalResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r MakeMachineRunnerProposalResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r MakeMachineRunnerProposalResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r MakeMachineRunnerProposalResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r MakeMachineRunnerProposalResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -68940,6 +69507,66 @@ func (c *ClientWithResponses) RemoveRunnerLeftoversWithResponse(ctx context.Cont
 	return ParseRemoveRunnerLeftoversResponse(rsp)
 }
 
+// GetMachineRunnerProposalWithResponse The runners crsp suggests for this machine
+//
+// LOOK468 (D821, D822). crsp suggests, per machine, the runners it could make; nothing is made before the person approves.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/machines/{machineId}/runner-proposal (the `GetMachineRunnerProposal` operationId).
+func (c *ClientWithResponses) GetMachineRunnerProposalWithResponse(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*GetMachineRunnerProposalResponse, error) {
+	rsp, err := c.GetMachineRunnerProposal(ctx, machineId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetMachineRunnerProposalResponse(rsp)
+}
+
+// KeepMachineRunnerProposalWithResponse Keep the machine as it is for the share it has now
+//
+// LOOK468 (D821). Remembers the share the person answered at, so the difference is not shown again until the share moves.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/machines/{machineId}/runner-proposal/keep (the `KeepMachineRunnerProposal` operationId).
+func (c *ClientWithResponses) KeepMachineRunnerProposalWithResponse(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*KeepMachineRunnerProposalResponse, error) {
+	rsp, err := c.KeepMachineRunnerProposal(ctx, machineId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseKeepMachineRunnerProposalResponse(rsp)
+}
+
+// MakeMachineRunnerProposalWithBodyWithResponse Make the runners the person approved
+//
+// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/machines/{machineId}/runner-proposal/make (the `MakeMachineRunnerProposal` operationId).
+func (c *ClientWithResponses) MakeMachineRunnerProposalWithBodyWithResponse(ctx context.Context, machineId MachineId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*MakeMachineRunnerProposalResponse, error) {
+	rsp, err := c.MakeMachineRunnerProposalWithBody(ctx, machineId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseMakeMachineRunnerProposalResponse(rsp)
+}
+
+// MakeMachineRunnerProposalWithResponse Make the runners the person approved
+//
+// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/machines/{machineId}/runner-proposal/make (the `MakeMachineRunnerProposal` operationId).
+func (c *ClientWithResponses) MakeMachineRunnerProposalWithResponse(ctx context.Context, machineId MachineId, body MakeMachineRunnerProposalJSONRequestBody, reqEditors ...RequestEditorFn) (*MakeMachineRunnerProposalResponse, error) {
+	rsp, err := c.MakeMachineRunnerProposal(ctx, machineId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseMakeMachineRunnerProposalResponse(rsp)
+}
+
 // ListSlotsWithResponse Slot holders and the waiting queue of a machine
 //
 // scheduling R5.58 (status).
@@ -78182,6 +78809,105 @@ func ParseRemoveRunnerLeftoversResponse(rsp *http.Response) (*RemoveRunnerLeftov
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest RemoveRunnerLeftoversResult
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetMachineRunnerProposalResponse parses an HTTP response from a GetMachineRunnerProposalWithResponse call
+func ParseGetMachineRunnerProposalResponse(rsp *http.Response) (*GetMachineRunnerProposalResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetMachineRunnerProposalResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RunnerProposal
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseKeepMachineRunnerProposalResponse parses an HTTP response from a KeepMachineRunnerProposalWithResponse call
+func ParseKeepMachineRunnerProposalResponse(rsp *http.Response) (*KeepMachineRunnerProposalResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &KeepMachineRunnerProposalResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RunnerProposal
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseMakeMachineRunnerProposalResponse parses an HTTP response from a MakeMachineRunnerProposalWithResponse call
+func ParseMakeMachineRunnerProposalResponse(rsp *http.Response) (*MakeMachineRunnerProposalResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &MakeMachineRunnerProposalResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RunnerProposal
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
