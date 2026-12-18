@@ -20,6 +20,11 @@ describe('the lit tab of a run page', () => {
       expect(litPage('/runs/5/jobs/9', pool())).toBe(from);
     }
   });
+  it('does not keep a tab lit at the address of the area itself', () => {
+    litPage('/pool/board', pool());
+    const setup = areasWithPages(AREAS).find((a) => a.label === 'Setup')!;
+    expect(litPage('/setup', setup)).not.toBe('/pool/board');
+  });
   it('goes back to Timeline once Timeline itself is open', () => {
     litPage('/pool/board', pool());
     expect(litPage('/pool/timeline', pool())).toBe('/pool/timeline');

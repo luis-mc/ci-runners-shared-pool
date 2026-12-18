@@ -55,7 +55,9 @@ export function litPage(pathname: string, area: NavItem): string | undefined {
     rememberCameFrom(direct.to);
     return direct.to;
   }
-  return (cameFromPage(pages) ?? pageHere(pathname, area))?.to;
+  const alsoPage = pageHere(pathname, area);
+  // Only a page that is open through `also` (a run or job page) keeps another tab lit; the area's own address does not.
+  return (alsoPage?.also?.length ? (cameFromPage(pages) ?? alsoPage) : alsoPage)?.to;
 }
 
 export function AreaTabs({ areas }: { areas: readonly NavItem[] }) {
