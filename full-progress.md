@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 18 Dec 2026, 17:53 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**CI Runners Shared Pool** · last update 18 Dec 2026, 18:32 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
 | Needs you | Built | Waiting | To do |
 |:-:|:-:|:-:|:-:|
@@ -34,7 +34,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**18 Dec ~20:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>parity passes need owner go, then 1 h passes, join, 1 h CI</sub> |
 
-**RELEASE-177 CI as of 17:53 UTC** · CI 6 workflows: 6 passed
+**RELEASE-177 CI as of 18:32 UTC** · CI 6 workflows: 6 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -56,8 +56,8 @@ gantt
 |:--|:--|:--|:--|:--|
 | <sub>`LOOK430`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Port T4: machine page and list, .wslconfig by the agent</sub> | <sub>18 Dec ~20:00</sub> | <sub>—</sub> |
 | <sub>`LOOK440`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Port T12: First run UI</sub> | <sub>18 Dec ~20:00</sub> | <sub>—</sub> |
-| <sub>`LOOK450`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Port the Motion setting (D793): caret and loops move unless set Off</sub> | <sub>18 Dec ~20:00</sub> | <sub>CI 2 workflows: 2 passed · CI stale: as of 01:30 UTC, 16 h old</sub> |
-| <sub>`LOOK466`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Port: Resource page tabs and facts once (LOOK453-459)</sub> | <sub>18 Dec</sub> | <sub>CI 1 workflows: 1 cancelled · CI stale: as of 14:26 UTC, 3 h old</sub> |
+| <sub>`LOOK450`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Port the Motion setting (D793): caret and loops move unless set Off</sub> | <sub>18 Dec ~20:00</sub> | <sub>CI 2 workflows: 2 passed · CI stale: as of 01:30 UTC, 17 h old</sub> |
+| <sub>`LOOK466`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Port: Resource page tabs and facts once (LOOK453-459)</sub> | <sub>18 Dec</sub> | <sub>CI 1 workflows: 1 cancelled · CI stale: as of 14:26 UTC, 4 h old</sub> |
 | <sub>`LOOK467`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Port: Setup Pool: Job sizes tab and off-place Note (LOOK447, LOOK460)</sub> | <sub>18 Dec ~04:00</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`LOOK468`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Port: Runner proposal: crsp suggests, person approves (LOOK461)</sub> | <sub>18 Dec ~04:00</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`LOOK442`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Live dispatch follows the Turn on plan: interim runs and moves (D808)</sub> | <sub>18 Dec</sub> | <sub>CI 6 workflows: 6 passed</sub> |
@@ -343,7 +343,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (20)
+## Shipped in the last 48 hours (19)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -369,7 +369,6 @@ gantt
 | <sub>`LOOK412`</sub> | <sub>Audit Setup pages: every hand setting, can crsp decide it</sub> | <sub>—</sub> | <sub>16 Dec 22:29</sub> |
 | <sub>`LOOK410`</sub> | <sub>Doctor and repo issues: one issue per cause, a button per row, counts</sub> | <sub>—</sub> | <sub>16 Dec 21:07</sub> |
 | <sub>`OPS133`</sub> | <sub>Study: Windows VM backend for crsp jobs</sub> | <sub>—</sub> | <sub>16 Dec 20:47</sub> |
-| <sub>`OPS128`</sub> | <sub>Study: why release e2e shards go red (9 of 11 red release runs)</sub> | <sub>—</sub> | <sub>16 Dec 18:00</sub> |
 
 </details>
 
