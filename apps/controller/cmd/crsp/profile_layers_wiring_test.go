@@ -148,10 +148,10 @@ func (n namesWithPolicy) GetPolicy(_ context.Context, id int64) (repos.Policy, e
 	return repos.Policy{JobDatabase: n.on[id]}, nil
 }
 
-// R5.205 (CRSP652, LOOK444): the rule "A database for each job" stays for a
-// native runner (JobDatabase); it no longer opens a database for a job in a
-// container, which gets one from what its workflow asks for (D778).
-func TestJobDatabaseRuleStaysForNativeRunnersOnly(t *testing.T) {
+// R5.205 (CRSP652, LOOK444): the rule "A database for each job" is still given
+// to a native runner (JobDatabase); it no longer opens a database for a job in
+// a container, which gets one from what its workflow asks for (D778).
+func TestJobDatabaseRuleGivesTheRunnerADatabase(t *testing.T) {
 	ctx := context.Background()
 	db, err := store.OpenForTests(ctx, t.TempDir())
 	if err != nil {
