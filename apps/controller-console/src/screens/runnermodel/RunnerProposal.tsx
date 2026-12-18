@@ -319,7 +319,6 @@ export function ProposalTable({ m }: { m: ProposalModel }) {
                 {W.keepAsIs}
               </Button>
               <Button
-                kind="primary"
                 onPress={() => void m.makeLine(p.difference?.ids ?? [])}
                 disabled={m.busy}
                 busy={false}
@@ -409,7 +408,6 @@ function ProposalPane({
         <>
           <BackToSuggestion m={m} />
           <Button
-            kind="primary"
             onPress={() => void m.make()}
             busy={m.busy}
             busyLabel={m.busyLabel}
