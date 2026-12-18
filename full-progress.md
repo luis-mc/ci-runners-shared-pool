@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 18 Dec 2026, 01:24 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
+**CI Runners Shared Pool** · last update 18 Dec 2026, 01:25 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.1
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -48,12 +48,14 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**18 Dec ~04:15**</sub> | <sub>[PR #1082](https://github.com/luis-mc/ci-runners-shared-pool/pull/1082)</sub> | <sub>LOOK462 round 2 ~02:30, join, full CI ~50 min, merge+tag+install</sub> |
 
-**RELEASE-175 CI as of 01:24 UTC** · CI 3 workflows: 3 passed
+**RELEASE-175 CI as of 01:25 UTC** · CI 5 workflows: 3 queued, 1 passed, 1 cancelled
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>01:19 UTC</sub> | <sub>in 28s</sub> | <sub>[CI run 50200069899 · pull request on LOOK468-port](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50200069899 "CI run 50200069899 · pull request on LOOK468-port")</sub> |
-| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>01:19 UTC</sub> | <sub>in 1s</sub> | <sub>[dev-standards run 50200069437 · pull request on LOOK468-port](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50200069437 "dev-standards run 50200069437 · pull request on LOOK468-port")</sub> |
+| <sub>CI</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>01:25 UTC</sub> | <sub>—</sub> | <sub>[CI run 50200949299 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50200949299 "CI run 50200949299 · push on main")</sub> |
+| <sub>dev-standards</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>01:25 UTC</sub> | <sub>—</sub> | <sub>[dev-standards run 50200948961 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50200948961 "dev-standards run 50200948961 · push on main")</sub> |
+| <sub>Release</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>01:25 UTC</sub> | <sub>—</sub> | <sub>[Release run 50200948984 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50200948984 "Release run 50200948984 · push on main")</sub> |
+| <sub>Train cleanup</sub> | <sub>![Dropped](https://img.shields.io/badge/cancelled-6e7781?style=flat-square)</sub> | <sub>01:25 UTC</sub> | <sub>in 1s</sub> | <sub>[Train cleanup run 50200950786 · pull request on LOOK466-port](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50200950786 "Train cleanup run 50200950786 · pull request on LOOK466-port")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>01:19 UTC</sub> | <sub>in 1m 16s</sub> | <sub>[website run 50200069422 · pull request on LOOK468-port](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50200069422 "website run 50200069422 · pull request on LOOK468-port")</sub> |
 
 | Phase | Start | End | State |
