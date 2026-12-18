@@ -320,7 +320,7 @@ describe('One state for taking jobs', () => {
       'Its disk is almost full. It takes no new job until there is room.',
     ],
   ] as const;
-  const reasoned = (reason: string) =>
+  const reasoned = (reason: (typeof cases)[number][0]) =>
     machine({
       state: reason === 'stopped' ? 'drained' : 'active',
       accepting: false,

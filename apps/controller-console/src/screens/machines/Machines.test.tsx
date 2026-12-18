@@ -4,7 +4,6 @@ import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/re
 import { afterEach, describe, expect, it } from 'vitest';
 import { apiError, machine, renderApp, signedIn, viewer } from '../../testing/mock';
 import { MACHINE_ONE_WORDS } from '../runnermodel/words';
-import { currentChoice } from './PoolSize';
 
 afterEach(cleanup);
 
@@ -341,32 +340,5 @@ describe('Machine detail, a drain that waits', () => {
     renderApp(api, '/pool/machines/m1');
     await screen.findByText('Waiting for jobs to finish');
     expect(screen.queryByRole('button', { name: 'Wait longer' })).toBeNull();
-  });
-});
-
-// D768: the "Room for the pool" section is gone; only the pure choice helper stays.
-describe('Machine detail, the pool size helper', () => {
-  const fits = {
-    known: true,
-    ok: true,
-    needs_shrink_confirm: false,
-    nearest: [],
-    total_gib: 32,
-    used_outside_gib: 8,
-    memory_budget_gib: 27.2,
-    room_gib: 19.2,
-    cpu_budget: 4,
-    decided: 'fits',
-    current_memory_gib: 0,
-    current_cpus: 0,
-    recommended_half: { memory_gib: 9, cpus: 2 },
-    recommended_three_quarters: { memory_gib: 14, cpus: 3 },
-  };
-  it('currentChoice: none when no size is set, Custom when the room is unknown', () => {
-    expect(currentChoice(fits, 0, 0)).toBeUndefined();
-    expect(currentChoice(fits, 9, 2)).toBe('half');
-    expect(currentChoice(fits, 14, 3)).toBe('three');
-    expect(currentChoice(undefined, 9, 2)).toBe('custom');
-    expect(currentChoice({ ...fits, known: false }, 9, 2)).toBe('custom');
   });
 });

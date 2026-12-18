@@ -1,36 +1,9 @@
-// When this machine works (machines R5.61 to R5.64): the mode and the battery pause, fields of the machine page's one
-// Save bar (LOOK334, D598), and the pause of an hour, which acts at once. Both follow the tray: they write the same settings.
-import {
-  Button,
-  ChoiceField,
-  Cluster,
-  Facts,
-  Message,
-  Section,
-  Stack,
-  Status,
-  Switch,
-  Text,
-} from '@crsp/ui';
-import { unwrap, useClient, type Schemas } from '../../api/api';
-import { useCommand } from '../../api/hooks';
-import { useSession } from '../../auth/session';
-import { PauseControls } from './MachineLimits';
+// The one state of a machine, taking jobs or why not (OPS29, machines R5.61 to R5.64). LOOK430: the controls (mode, battery, pause)
+// are the Settings tab's pause control; this file keeps the words every part of the page reads.
+import { Status } from '@crsp/ui';
+import type { Schemas } from '../../api/api';
 
 type Machine = Schemas['Machine'];
-type Settings = Schemas['MachineSettingsUpdate'];
-
-const MODES = [
-  { value: 'automatic', label: 'Automatic' },
-  { value: 'always', label: 'Always' },
-  { value: 'paused', label: 'Paused' },
-] as const;
-
-const MODE_HELP: Record<string, string> = {
-  automatic: 'Takes jobs. Pauses on battery and while you have paused it from the tray.',
-  always: 'Takes jobs on battery too. A pause from the tray still holds.',
-  paused: 'Takes no new job. The jobs that run finish.',
-};
 
 type Reason = NonNullable<Machine['taking']['reason']>;
 
@@ -96,108 +69,4 @@ export function takingState(m: Machine): TakingState {
 export function PolicyStatus({ m }: { m: Machine }) {
   const t = takingState(m);
   return <Status kind={t.kind} word={t.word} />;
-}
-
-/** The mode and the battery choice a page holds as fields of its one Save bar (LOOK334, D598). */
-export interface PolicyFields {
-  mode: Schemas['MachineMode'];
-  onMode: (v: Schemas['MachineMode']) => void;
-  battery: boolean;
-  onBattery: (on: boolean) => void;
-}
-
-export function MachinePolicySection({
-  m,
-  onChanged,
-  fields,
-}: {
-  m: Machine;
-  onChanged: () => void;
-  fields: PolicyFields;
-}) {
-  const client = useClient();
-  const session = useSession();
-  const why = session.whyNot('admin');
-  const s = m.settings;
-  const { mode, battery } = fields;
-  const policy = m.policy;
-  const heldByUser = Boolean(s.pause_until_resumed || s.pause_until);
-
-  const resume = useCommand(async () => {
-    const body: Settings = { pause: 'none' };
-    if (mode === 'paused') body.mode = 'automatic';
-    await unwrap(
-      client.PATCH('/api/v1/machines/{machineId}', {
-        params: { path: { machineId: m.id } },
-        body,
-      }),
-    );
-    onChanged();
-  });
-
-  const t = takingState(m);
-  return (
-    <Section title="When it works">
-      <Stack>
-        <Facts
-          items={[
-            { name: 'Now', value: <PolicyStatus m={m} /> },
-            ...(policy?.battery_known
-              ? [
-                  {
-                    name: 'Power',
-                    value: policy.on_battery ? 'On battery' : 'On mains',
-                  },
-                ]
-              : []),
-          ]}
-        />
-        {t.note ? (
-          <Message tone="note" dismissible={false}>
-            {t.note}
-          </Message>
-        ) : null}
-        <ChoiceField
-          label="Mode"
-          help={MODE_HELP[mode]}
-          value={mode}
-          choices={MODES.map((c) => ({
-            ...c,
-            ...(!session.can('admin') ? { disabledReason: why } : {}),
-          }))}
-          onChange={(v) => fields.onMode(v as Schemas['MachineMode'])}
-        />
-        <Switch
-          label="Pause on battery"
-          on={mode === 'always' ? false : battery}
-          disabledReason={mode === 'always' ? 'Always ignores the battery.' : why}
-          onChange={fields.onBattery}
-        />
-        {mode === 'always' ? null : (
-          <Text>
-            {battery === false
-              ? 'Off: the machine keeps taking jobs on battery.'
-              : 'On: Automatic takes no new job while the machine runs on battery.'}
-          </Text>
-        )}
-        {heldByUser || mode === 'paused' ? (
-          <Cluster>
-            <Button
-              onPress={() => void resume.run()}
-              busy={resume.busy}
-              busyLabel="Resuming"
-              disabled={!session.can('admin')}
-              reason={why}
-            >
-              Resume
-            </Button>
-          </Cluster>
-        ) : null}
-        {resume.error ? (
-          <Message tone="problem">Could not resume. {resume.error}</Message>
-        ) : null}
-        <PauseControls m={m} onChanged={onChanged} />
-      </Stack>
-    </Section>
-  );
 }
