@@ -115,7 +115,8 @@ const SCREENS: {
   {
     name: 'setup job sizes',
     path: '/pool/configuration/sizes',
-    ready: 'Size classes',
+    ready: 'Pool',
+    loaded: 'Size classes',
     tweak: (m: ReturnType<typeof signedIn>) =>
       m.on('GET', '/api/v1/runner-classes', {
         preset: 'standard',
