@@ -16,8 +16,9 @@ const WSLConfigScript = `$ErrorActionPreference='SilentlyContinue';` +
 	`if(Test-Path $p){Get-Content -Raw $p}`
 
 // applyWSLConfig fills the WSL facts from `.wslconfig` (machines R5.54). It
-// reads a file and never writes one: changing the file is the owner's call,
-// and a change needs `wsl --shutdown`. Elsewhere than Windows it does nothing.
+// only reads the file. Since D769 the agent also writes the two keys it owns
+// (`memory`, `processors`; see wslcap.go) and leaves every other line alone.
+// Elsewhere than Windows it does nothing.
 func applyWSLConfig(f *agentv1.Facts, sys Sys) {
 	if sys.GOOS() != "windows" {
 		return

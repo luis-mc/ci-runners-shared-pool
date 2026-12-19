@@ -195,6 +195,9 @@ func settingsToAPI(st machines.Settings) gen.MachineSettings {
 	out.PauseOnBattery = machinesPtr(st.PauseOnBattery)
 	out.CpuCapPct = machinesPtr(gen.CpuCapPct(st.EffectiveCPUCap()))
 	out.DiskFloorGib = machinesPtr(st.DiskFloorGiB)
+	if len(st.JobLimits) > 0 {
+		out.JobLimits = jobLimitsToAPI(st.JobLimits)
+	}
 	out.PauseUntilResumed = machinesPtr(st.PausedUntilResumed)
 	mode := gen.DockerCompactModeAuto
 	switch st.CompactMode {
@@ -246,6 +249,22 @@ func machineToAPI(v machines.View, now time.Time) gen.Machine {
 	}
 	if v.Policy.CPUCapDetail != "" {
 		pol.CpuCapDetail = machinesPtr(v.Policy.CPUCapDetail)
+	}
+	if w := v.Policy.WSLCap; w != nil {
+		c := gen.MachineWslCap{
+			State: gen.WslCapState(w.State), DesiredMemoryGib: w.DesiredMemoryGiB, DesiredProcessors: w.DesiredProcessors,
+			RunningLinuxJobs: w.RunningLinuxJobs, RestartedIdle: w.RestartedIdle,
+		}
+		if w.AppliedMemoryGiB > 0 {
+			c.AppliedMemoryGib = machinesPtr(w.AppliedMemoryGiB)
+		}
+		if w.AppliedProcessors > 0 {
+			c.AppliedProcessors = machinesPtr(w.AppliedProcessors)
+		}
+		if w.Detail != "" {
+			c.Detail = machinesPtr(w.Detail)
+		}
+		pol.WslCap = &c
 	}
 	out.Policy = &pol
 	if cs := v.Compact; cs.Disk.Reported {
@@ -611,6 +630,9 @@ func (s *server) UpdateMachine(ctx context.Context, r gen.UpdateMachineRequestOb
 		u.CPUCapPct = machinesPtr(int(*b.CpuCapPct))
 	}
 	u.DiskFloorGiB = b.DiskFloorGib
+	if b.JobLimits != nil {
+		u.JobLimits = machinesPtr(jobLimitsFromAPI(*b.JobLimits))
+	}
 	if b.Pause != nil {
 		u.Pause = machinesPtr(string(*b.Pause))
 	}
@@ -1021,4 +1043,34 @@ func (s *server) StartDockerCompact(ctx context.Context, r gen.StartDockerCompac
 		return fail[gen.StartDockerCompactdefaultJSONResponse](s, err), nil
 	}
 	return gen.StartDockerCompact202JSONResponse{Started: true}, nil
+}
+
+// jobLimitsToAPI writes the saved jobs at once per system.
+func jobLimitsToAPI(l map[string]int) *gen.JobLimits {
+	out := gen.JobLimits{}
+	if v, ok := l["linux"]; ok {
+		out.Linux = machinesPtr(v)
+	}
+	if v, ok := l["windows"]; ok {
+		out.Windows = machinesPtr(v)
+	}
+	if v, ok := l["macos"]; ok {
+		out.Macos = machinesPtr(v)
+	}
+	return &out
+}
+
+// jobLimitsFromAPI reads the systems a request sent; a system left out keeps its saved limit.
+func jobLimitsFromAPI(l gen.JobLimits) map[string]int {
+	out := map[string]int{}
+	if l.Linux != nil {
+		out["linux"] = *l.Linux
+	}
+	if l.Windows != nil {
+		out["windows"] = *l.Windows
+	}
+	if l.Macos != nil {
+		out["macos"] = *l.Macos
+	}
+	return out
 }

@@ -2450,6 +2450,27 @@ func (e JobStatsFailureClass) Valid() bool {
 	}
 }
 
+// Defines values for JobSystem.
+const (
+	JobSystemLinux   JobSystem = "linux"
+	JobSystemMacos   JobSystem = "macos"
+	JobSystemWindows JobSystem = "windows"
+)
+
+// Valid indicates whether the value is a known member of the JobSystem enum.
+func (e JobSystem) Valid() bool {
+	switch e {
+	case JobSystemLinux:
+		return true
+	case JobSystemMacos:
+		return true
+	case JobSystemWindows:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for JobTimerState.
 const (
 	JobTimerStateEnded   JobTimerState = "ended"
@@ -2468,6 +2489,48 @@ func (e JobTimerState) Valid() bool {
 	case JobTimerStateRunning:
 		return true
 	case JobTimerStateStopped:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for JobsModelSystemHow.
+const (
+	JobsModelSystemHowContainer JobsModelSystemHow = "container"
+	JobsModelSystemHowKept      JobsModelSystemHow = "kept"
+)
+
+// Valid indicates whether the value is a known member of the JobsModelSystemHow enum.
+func (e JobsModelSystemHow) Valid() bool {
+	switch e {
+	case JobsModelSystemHowContainer:
+		return true
+	case JobsModelSystemHowKept:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for JobsModelSystemKeptSize.
+const (
+	JobsModelSystemKeptSizeLarge  JobsModelSystemKeptSize = "large"
+	JobsModelSystemKeptSizeMedium JobsModelSystemKeptSize = "medium"
+	JobsModelSystemKeptSizeSmall  JobsModelSystemKeptSize = "small"
+	JobsModelSystemKeptSizeXl     JobsModelSystemKeptSize = "xl"
+)
+
+// Valid indicates whether the value is a known member of the JobsModelSystemKeptSize enum.
+func (e JobsModelSystemKeptSize) Valid() bool {
+	switch e {
+	case JobsModelSystemKeptSizeLarge:
+		return true
+	case JobsModelSystemKeptSizeMedium:
+		return true
+	case JobsModelSystemKeptSizeSmall:
+		return true
+	case JobsModelSystemKeptSizeXl:
 		return true
 	default:
 		return false
@@ -2906,6 +2969,24 @@ func (e MachineJobStatsWindow) Valid() bool {
 	case MachineJobStatsWindowN24h:
 		return true
 	case MachineJobStatsWindowN7d:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MachineJobsModelBudgetBasis.
+const (
+	MachineJobsModelBudgetBasisMeasured  MachineJobsModelBudgetBasis = "measured"
+	MachineJobsModelBudgetBasisMeasuring MachineJobsModelBudgetBasis = "measuring"
+)
+
+// Valid indicates whether the value is a known member of the MachineJobsModelBudgetBasis enum.
+func (e MachineJobsModelBudgetBasis) Valid() bool {
+	switch e {
+	case MachineJobsModelBudgetBasisMeasured:
+		return true
+	case MachineJobsModelBudgetBasisMeasuring:
 		return true
 	default:
 		return false
@@ -5951,6 +6032,138 @@ func (e RunnerPreparedKind) Valid() bool {
 	}
 }
 
+// Defines values for RunnerProposalState.
+const (
+	RunnerProposalStateApproved RunnerProposalState = "approved"
+	RunnerProposalStatePending  RunnerProposalState = "pending"
+)
+
+// Valid indicates whether the value is a known member of the RunnerProposalState enum.
+func (e RunnerProposalState) Valid() bool {
+	switch e {
+	case RunnerProposalStateApproved:
+		return true
+	case RunnerProposalStatePending:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunnerProposalCountCap.
+const (
+	RunnerProposalCountCapEmpty  RunnerProposalCountCap = ""
+	RunnerProposalCountCapLarge  RunnerProposalCountCap = "large"
+	RunnerProposalCountCapMedium RunnerProposalCountCap = "medium"
+	RunnerProposalCountCapSmall  RunnerProposalCountCap = "small"
+)
+
+// Valid indicates whether the value is a known member of the RunnerProposalCountCap enum.
+func (e RunnerProposalCountCap) Valid() bool {
+	switch e {
+	case RunnerProposalCountCapEmpty:
+		return true
+	case RunnerProposalCountCapLarge:
+		return true
+	case RunnerProposalCountCapMedium:
+		return true
+	case RunnerProposalCountCapSmall:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunnerProposalLearnedClassId.
+const (
+	RunnerProposalLearnedClassIdHeavy  RunnerProposalLearnedClassId = "heavy"
+	RunnerProposalLearnedClassIdLight  RunnerProposalLearnedClassId = "light"
+	RunnerProposalLearnedClassIdNormal RunnerProposalLearnedClassId = "normal"
+)
+
+// Valid indicates whether the value is a known member of the RunnerProposalLearnedClassId enum.
+func (e RunnerProposalLearnedClassId) Valid() bool {
+	switch e {
+	case RunnerProposalLearnedClassIdHeavy:
+		return true
+	case RunnerProposalLearnedClassIdLight:
+		return true
+	case RunnerProposalLearnedClassIdNormal:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunnerProposalLineId.
+const (
+	LinuxContainer RunnerProposalLineId = "linux-container"
+	LinuxHost      RunnerProposalLineId = "linux-host"
+	MacosHost      RunnerProposalLineId = "macos-host"
+	MacosTart      RunnerProposalLineId = "macos-tart"
+	WindowsHost    RunnerProposalLineId = "windows-host"
+	WindowsVm      RunnerProposalLineId = "windows-vm"
+)
+
+// Valid indicates whether the value is a known member of the RunnerProposalLineId enum.
+func (e RunnerProposalLineId) Valid() bool {
+	switch e {
+	case LinuxContainer:
+		return true
+	case LinuxHost:
+		return true
+	case MacosHost:
+		return true
+	case MacosTart:
+		return true
+	case WindowsHost:
+		return true
+	case WindowsVm:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunnerProposalLineKind.
+const (
+	RunnerProposalLineKindEphemeral  RunnerProposalLineKind = "ephemeral"
+	RunnerProposalLineKindPersistent RunnerProposalLineKind = "persistent"
+)
+
+// Valid indicates whether the value is a known member of the RunnerProposalLineKind enum.
+func (e RunnerProposalLineKind) Valid() bool {
+	switch e {
+	case RunnerProposalLineKindEphemeral:
+		return true
+	case RunnerProposalLineKindPersistent:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunnerProposalSize.
+const (
+	RunnerProposalSizeLarge  RunnerProposalSize = "large"
+	RunnerProposalSizeMedium RunnerProposalSize = "medium"
+	RunnerProposalSizeSmall  RunnerProposalSize = "small"
+)
+
+// Valid indicates whether the value is a known member of the RunnerProposalSize enum.
+func (e RunnerProposalSize) Valid() bool {
+	switch e {
+	case RunnerProposalSizeLarge:
+		return true
+	case RunnerProposalSizeMedium:
+		return true
+	case RunnerProposalSizeSmall:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RunnerRefCache.
 const (
 	RunnerRefCacheCold RunnerRefCache = "cold"
@@ -7346,6 +7559,30 @@ func (e WorkflowCheckStatus) Valid() bool {
 	case WorkflowCheckStatusOk:
 		return true
 	case WorkflowCheckStatusSkip:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WslCapState.
+const (
+	WslCapStateApplied     WslCapState = "applied"
+	WslCapStateFailed      WslCapState = "failed"
+	WslCapStatePendingIdle WslCapState = "pending_idle"
+	WslCapStateRestarting  WslCapState = "restarting"
+)
+
+// Valid indicates whether the value is a known member of the WslCapState enum.
+func (e WslCapState) Valid() bool {
+	switch e {
+	case WslCapStateApplied:
+		return true
+	case WslCapStateFailed:
+		return true
+	case WslCapStatePendingIdle:
+		return true
+	case WslCapStateRestarting:
 		return true
 	default:
 		return false
@@ -10904,6 +11141,13 @@ type JobKeyMeasured struct {
 	Runs int `json:"runs"`
 }
 
+// JobLimits Jobs at once per system (LOOK475, D718, D721). A system left out has no saved limit. Nothing is reserved by a limit.
+type JobLimits struct {
+	Linux   *int `json:"linux,omitempty"`
+	Macos   *int `json:"macos,omitempty"`
+	Windows *int `json:"windows,omitempty"`
+}
+
 // JobLog Port P6. The log of one job from GitHub, split by step, secrets redacted. Complete only after the job ends (Q-X6, option b): while it runs `available` is false.
 type JobLog struct {
 	Available         bool         `json:"available"`
@@ -11204,6 +11448,9 @@ type JobSummaryList struct {
 	Items []JobSummary `json:"items"`
 }
 
+// JobSystem defines model for JobSystem.
+type JobSystem string
+
 // JobTimer defines model for JobTimer.
 type JobTimer struct {
 	CanExtend  bool `json:"can_extend"`
@@ -11247,6 +11494,50 @@ type JobUsageFacts struct {
 
 	// RunnerPrepared `seconds` is the time from the job taking its slot to GitHub starting it; `kind` says whether the runner was made new for the job (`fresh`, an ephemeral runner) or had served before (`reused`, a persistent runner).
 	RunnerPrepared *RunnerPrepared `json:"runner_prepared,omitempty"`
+}
+
+// JobsModelSystem defines model for JobsModelSystem.
+type JobsModelSystem struct {
+	// How container is a fresh container per job (D87). kept is a persistent runner, cleaned between jobs.
+	How  JobsModelSystemHow `json:"how"`
+	Kept *struct {
+		Count int                     `json:"count"`
+		Size  JobsModelSystemKeptSize `json:"size"`
+	} `json:"kept,omitempty"`
+
+	// NoDocker Linux on a machine without Docker keeps its runner on the machine.
+	NoDocker *bool     `json:"no_docker,omitempty"`
+	Os       JobSystem `json:"os"`
+}
+
+// JobsModelSystemHow container is a fresh container per job (D87). kept is a persistent runner, cleaned between jobs.
+type JobsModelSystemHow string
+
+// JobsModelSystemKeptSize defines model for JobsModelSystem.Kept.Size.
+type JobsModelSystemKeptSize string
+
+// JobsModelUse defines model for JobsModelUse.
+type JobsModelUse struct {
+	Cpus int `json:"cpus"`
+	Gb   int `json:"gb"`
+	Jobs int `json:"jobs"`
+}
+
+// JobsModelUsed defines model for JobsModelUsed.
+type JobsModelUsed struct {
+	Free int `json:"free"`
+	Used int `json:"used"`
+}
+
+// JobsModelWaiting defines model for JobsModelWaiting.
+type JobsModelWaiting struct {
+	// Cpus CPUs one of these jobs needs.
+	Cpus int `json:"cpus"`
+
+	// Gb GB one of these jobs needs.
+	Gb   int       `json:"gb"`
+	Jobs int       `json:"jobs"`
+	Os   JobSystem `json:"os"`
 }
 
 // JoinCode defines model for JoinCode.
@@ -11657,7 +11948,7 @@ type Machine struct {
 	// PendingChange A change that waits for a drain (machines R5.30 to R5.33).
 	PendingChange *MachineChange `json:"pending_change,omitempty"`
 
-	// Policy What the agent last reported about the power source and the CPU cap (machines R5.62 to R5.64).
+	// Policy What the agent last reported about the power source, the CPU cap and the WSL cap (machines R5.62 to R5.64, R5.105).
 	Policy *MachinePolicy `json:"policy,omitempty"`
 
 	// Problem Port P8. The one thing wrong with a machine, for the table.
@@ -11838,6 +12129,64 @@ type MachineJobStats struct {
 // MachineJobStatsWindow defines model for MachineJobStats.Window.
 type MachineJobStatsWindow string
 
+// MachineJobsModel LOOK475. How a machine runs jobs now and what its CI budget holds.
+type MachineJobsModel struct {
+	Budget struct {
+		Basis       MachineJobsModelBudgetBasis `json:"basis"`
+		Cpus        int                         `json:"cpus"`
+		HoursLeft   *int                        `json:"hours_left,omitempty"`
+		MemoryGb    int                         `json:"memory_gb"`
+		Recommended *struct {
+			Cpus     int `json:"cpus"`
+			MemoryGb int `json:"memory_gb"`
+		} `json:"recommended,omitempty"`
+		TotalCpus     int `json:"total_cpus"`
+		TotalMemoryGb int `json:"total_memory_gb"`
+	} `json:"budget"`
+	Capacity struct {
+		Cpus     JobsModelUsed `json:"cpus"`
+		MemoryGb JobsModelUsed `json:"memory_gb"`
+	} `json:"capacity"`
+
+	// Docker Docker answers on the machine.
+	Docker bool `json:"docker"`
+
+	// Limits Jobs at once per system (LOOK475, D718, D721). A system left out has no saved limit. Nothing is reserved by a limit.
+	Limits JobLimits `json:"limits"`
+
+	// LinuxContainers Linux jobs run in containers on the machine (D91).
+	LinuxContainers bool   `json:"linux_containers"`
+	MachineId       string `json:"machine_id"`
+
+	// Now What the jobs running now use of the one budget, by system. A system with no running job is left out.
+	Now struct {
+		Linux   *JobsModelUse `json:"linux,omitempty"`
+		Macos   *JobsModelUse `json:"macos,omitempty"`
+		Windows *JobsModelUse `json:"windows,omitempty"`
+	} `json:"now"`
+	Recycle struct {
+		Days int `json:"days"`
+		Jobs int `json:"jobs"`
+	} `json:"recycle"`
+
+	// Slots The limits added up.
+	Slots   int               `json:"slots"`
+	Systems []JobsModelSystem `json:"systems"`
+
+	// Waiting Jobs that do not fit now and wait for room, one entry per system.
+	Waiting []JobsModelWaiting `json:"waiting"`
+
+	// Wsl A Windows machine whose Linux containers run in WSL 2. cap_gb is left out when .wslconfig sets no memory cap; spare_gb is what the PC can spare for WSL after what it uses (pc_uses_gb).
+	Wsl *struct {
+		CapGb    *int `json:"cap_gb,omitempty"`
+		PcUsesGb int  `json:"pc_uses_gb"`
+		SpareGb  int  `json:"spare_gb"`
+	} `json:"wsl,omitempty"`
+}
+
+// MachineJobsModelBudgetBasis defines model for MachineJobsModel.Budget.Basis.
+type MachineJobsModelBudgetBasis string
+
 // MachineJoinState LOOK438 (D807). Where a machine's join is: joining (the agent joins, Get ready installs or the check runs; nothing is asked of the person), needs_you (something waits for the person, see needs) or ready (the check passed: the machine runs jobs and Turn on may make its runners). It moves on with no page open.
 type MachineJoinState string
 
@@ -11904,7 +12253,7 @@ type MachineNeedAction string
 // MachineNeedKind LOOK438 (D807, D801). What a needs_you machine waits for: check_again (a check failed), proxmox_setting (a Proxmox guest setting, named in text), restart_now (Get ready needs a restart), try_again (a setup step failed), open_link (the join link is made and waits to be opened on the machine).
 type MachineNeedKind string
 
-// MachinePolicy What the agent last reported about the power source and the CPU cap (machines R5.62 to R5.64).
+// MachinePolicy What the agent last reported about the power source, the CPU cap and the WSL cap (machines R5.62 to R5.64, R5.105).
 type MachinePolicy struct {
 	// BatteryKnown False when no battery reading was possible; the machine then counts as on mains.
 	BatteryKnown bool `json:"battery_known"`
@@ -11921,6 +12270,9 @@ type MachinePolicy struct {
 	// DiskFloorOff The floor is off because config.toml or the agent flag says so. The console shows it read-only; a console value is refused.
 	DiskFloorOff *bool `json:"disk_floor_off,omitempty"`
 	OnBattery    bool  `json:"on_battery"`
+
+	// WslCap The WSL memory and processor cap of a Windows machine whose Linux jobs run in WSL 2. Present only for such a machine (machines R5.105).
+	WslCap *MachineWslCap `json:"wsl_cap,omitempty"`
 }
 
 // MachineProblemSummary Port P8. The one thing wrong with a machine, for the table.
@@ -11989,9 +12341,12 @@ type MachineSettings struct {
 	GatePollSeconds    *int                          `json:"gate_poll_seconds,omitempty"`
 	HeavyJobs          *[]string                     `json:"heavy_jobs,omitempty"`
 	HeavySlots         int                           `json:"heavy_slots"`
-	JobSlots           int                           `json:"job_slots"`
-	LightJobs          *[]string                     `json:"light_jobs,omitempty"`
-	LightSlots         int                           `json:"light_slots"`
+
+	// JobLimits Jobs at once per system (LOOK475, D718, D721). A system left out has no saved limit. Nothing is reserved by a limit.
+	JobLimits  *JobLimits `json:"job_limits,omitempty"`
+	JobSlots   int        `json:"job_slots"`
+	LightJobs  *[]string  `json:"light_jobs,omitempty"`
+	LightSlots int        `json:"light_slots"`
 
 	// Mode Automatic (default) takes jobs and pauses on battery and on a pause from the tray; Always ignores the battery; Paused takes no new job and finishes the running ones (machines R5.61).
 	Mode *MachineMode `json:"mode,omitempty"`
@@ -12053,9 +12408,12 @@ type MachineSettingsUpdate struct {
 	GateOnTimeout      *MachineSettingsUpdateGateOnTimeout `json:"gate_on_timeout,omitempty"`
 	HeavyJobs          *[]string                           `json:"heavy_jobs,omitempty"`
 	HeavySlots         *int                                `json:"heavy_slots,omitempty"`
-	JobSlots           *int                                `json:"job_slots,omitempty"`
-	LightJobs          *[]string                           `json:"light_jobs,omitempty"`
-	LightSlots         *int                                `json:"light_slots,omitempty"`
+
+	// JobLimits Jobs at once per system (LOOK475, D718, D721). A system left out has no saved limit. Nothing is reserved by a limit.
+	JobLimits  *JobLimits `json:"job_limits,omitempty"`
+	JobSlots   *int       `json:"job_slots,omitempty"`
+	LightJobs  *[]string  `json:"light_jobs,omitempty"`
+	LightSlots *int       `json:"light_slots,omitempty"`
 
 	// Mode Automatic (default) takes jobs and pauses on battery and on a pause from the tray; Always ignores the battery; Paused takes no new job and finishes the running ones (machines R5.61).
 	Mode *MachineMode `json:"mode,omitempty"`
@@ -12181,6 +12539,33 @@ type MachineUptime struct {
 
 	// Windows The windows 24h, 7d and 30d, in this order.
 	Windows []UptimeWindow `json:"windows"`
+}
+
+// MachineWslCap The WSL memory and processor cap of a Windows machine whose Linux jobs run in WSL 2. Present only for such a machine (machines R5.105).
+type MachineWslCap struct {
+	// AppliedMemoryGib The memory cap `.wslconfig` holds now, in GiB. Absent when the file sets none.
+	AppliedMemoryGib *int `json:"applied_memory_gib,omitempty"`
+
+	// AppliedProcessors The processor cap `.wslconfig` holds now. Absent when the file sets none.
+	AppliedProcessors *int `json:"applied_processors,omitempty"`
+
+	// DesiredMemoryGib The memory cap the share of the PC asks for, in GiB. 0 when the agent has none to ask yet.
+	DesiredMemoryGib int `json:"desired_memory_gib"`
+
+	// DesiredProcessors The processor cap the share of the PC asks for. 0 when none.
+	DesiredProcessors int `json:"desired_processors"`
+
+	// Detail Why the state is failed, in words fit to show.
+	Detail *string `json:"detail,omitempty"`
+
+	// RestartedIdle WSL was restarted for the last change because no Linux job was running.
+	RestartedIdle bool `json:"restarted_idle"`
+
+	// RunningLinuxJobs Linux jobs that run now, which a pending restart waits for.
+	RunningLinuxJobs int `json:"running_linux_jobs"`
+
+	// State What the agent did with the WSL cap in `.wslconfig` (machines R5.105, owner D769). applied is written and WSL runs with it. pending_idle is written or waiting, and WSL restarts when no job runs and nobody uses WSL. restarting is the `wsl --shutdown` now. failed has a reason in `detail`.
+	State WslCapState `json:"state"`
 }
 
 // MetricsSettings defines model for MetricsSettings.
@@ -14962,6 +15347,118 @@ type RunnerPrepared struct {
 // RunnerPreparedKind defines model for RunnerPrepared.Kind.
 type RunnerPreparedKind string
 
+// RunnerProposal LOOK468 (D821, D822). The runners crsp suggests for one machine, and what is made now.
+type RunnerProposal struct {
+	Budget struct {
+		Cpus     int `json:"cpus"`
+		MemoryGb int `json:"memory_gb"`
+	} `json:"budget"`
+
+	// Difference The share moved since the person approved and crsp now suggests another count. Asked again, never changed by itself.
+	Difference *RunnerProposalDifference `json:"difference,omitempty"`
+
+	// Learned LOOK470 (D823). What crsp learned about the jobs (Job sizes): the classes of Linux jobs and the typical job of each system. A system without a learned size is left out: crsp never guesses it.
+	Learned     *RunnerProposalLearned `json:"learned,omitempty"`
+	Lines       []RunnerProposalLine   `json:"lines"`
+	MachineId   string                 `json:"machine_id"`
+	MachineName string                 `json:"machine_name"`
+
+	// SharePct The share of the machine's CPUs, in percent.
+	SharePct int                 `json:"share_pct"`
+	State    RunnerProposalState `json:"state"`
+}
+
+// RunnerProposalState defines model for RunnerProposal.State.
+type RunnerProposalState string
+
+// RunnerProposalCount defines model for RunnerProposalCount.
+type RunnerProposalCount struct {
+	// Cap LOOK470 (D823). Only a per-job line (a container, a VM) has it: "Never bigger than", empty for no limit. A per-job line is On (count 1) or Off (count 0); each job gets the size it needed before. Omitted: no limit.
+	Cap   *RunnerProposalCountCap `json:"cap,omitempty"`
+	Count int                     `json:"count"`
+
+	// Size LOOK468. One job's size - small 2 CPUs and 4 GB, medium 4 and 8, large 8 and 16.
+	Size RunnerProposalSize `json:"size"`
+}
+
+// RunnerProposalCountCap LOOK470 (D823). Only a per-job line (a container, a VM) has it: "Never bigger than", empty for no limit. A per-job line is On (count 1) or Off (count 0); each job gets the size it needed before. Omitted: no limit.
+type RunnerProposalCountCap string
+
+// RunnerProposalDifference The share moved since the person approved and crsp now suggests another count. Asked again, never changed by itself.
+type RunnerProposalDifference struct {
+	Ids  []string `json:"ids"`
+	Text []string `json:"text"`
+}
+
+// RunnerProposalFix defines model for RunnerProposalFix.
+type RunnerProposalFix struct {
+	Label string `json:"label"`
+
+	// To An address of the console.
+	To string `json:"to"`
+}
+
+// RunnerProposalLearned LOOK470 (D823). What crsp learned about the jobs (Job sizes): the classes of Linux jobs and the typical job of each system. A system without a learned size is left out: crsp never guesses it.
+type RunnerProposalLearned struct {
+	Classes []RunnerProposalLearnedClass `json:"classes"`
+	Typical struct {
+		Linux   *RunnerProposalLearnedJob `json:"linux,omitempty"`
+		Macos   *RunnerProposalLearnedJob `json:"macos,omitempty"`
+		Windows *RunnerProposalLearnedJob `json:"windows,omitempty"`
+	} `json:"typical"`
+}
+
+// RunnerProposalLearnedClass LOOK470 (D823). One class of jobs crsp learned, with the CPUs and GB a job of it needs.
+type RunnerProposalLearnedClass struct {
+	Cpus float32                      `json:"cpus"`
+	Gb   float32                      `json:"gb"`
+	Id   RunnerProposalLearnedClassId `json:"id"`
+}
+
+// RunnerProposalLearnedClassId defines model for RunnerProposalLearnedClass.Id.
+type RunnerProposalLearnedClassId string
+
+// RunnerProposalLearnedJob defines model for RunnerProposalLearnedJob.
+type RunnerProposalLearnedJob struct {
+	Cpus float32 `json:"cpus"`
+	Gb   float32 `json:"gb"`
+}
+
+// RunnerProposalLine LOOK468 (D821). One line of the proposal. The id is `<system>-<how>`.
+type RunnerProposalLine struct {
+	// Available False - the machine cannot run it; why is then the reason.
+	Available bool               `json:"available"`
+	Fix       *RunnerProposalFix `json:"fix,omitempty"`
+
+	// How How the runner runs - on the machine, a container per job, a VM per job.
+	How       string                 `json:"how"`
+	Id        RunnerProposalLineId   `json:"id"`
+	Kind      RunnerProposalLineKind `json:"kind"`
+	Made      RunnerProposalCount    `json:"made"`
+	Max       int                    `json:"max"`
+	Suggested RunnerProposalCount    `json:"suggested"`
+	System    OS                     `json:"system"`
+
+	// UpTo The count is how many may run at once, not how many exist.
+	UpTo bool   `json:"up_to"`
+	Why  string `json:"why"`
+}
+
+// RunnerProposalLineId defines model for RunnerProposalLine.Id.
+type RunnerProposalLineId string
+
+// RunnerProposalLineKind defines model for RunnerProposalLine.Kind.
+type RunnerProposalLineKind string
+
+// RunnerProposalMake defines model for RunnerProposalMake.
+type RunnerProposalMake struct {
+	// Lines The count and size wanted, by line id.
+	Lines map[string]RunnerProposalCount `json:"lines"`
+}
+
+// RunnerProposalSize LOOK468. One job's size - small 2 CPUs and 4 GB, medium 4 and 8, large 8 and 16.
+type RunnerProposalSize string
+
 // RunnerRef defines model for RunnerRef.
 type RunnerRef struct {
 	Backend     *string         `json:"backend,omitempty"`
@@ -16419,6 +16916,9 @@ type WorkflowFailures struct {
 	Items      []WorkflowFailure `json:"items"`
 }
 
+// WslCapState What the agent did with the WSL cap in `.wslconfig` (machines R5.105, owner D769). applied is written and WSL runs with it. pending_idle is written or waiting, and WSL restarts when no job runs and nobody uses WSL. restarting is the `wsl --shutdown` now. failed has a reason in `detail`.
+type WslCapState string
+
 // BackupId defines model for BackupId.
 type BackupId = string
 
@@ -17470,6 +17970,9 @@ type CheckMachinePoolSizeJSONRequestBody = PoolSizeCheckRequest
 
 // RemoveRunnerLeftoversJSONRequestBody defines body for RemoveRunnerLeftovers for application/json ContentType.
 type RemoveRunnerLeftoversJSONRequestBody = RemoveRunnerLeftoversRequest
+
+// MakeMachineRunnerProposalJSONRequestBody defines body for MakeMachineRunnerProposal for application/json ContentType.
+type MakeMachineRunnerProposalJSONRequestBody = RunnerProposalMake
 
 // FreeStaleSlotsJSONRequestBody defines body for FreeStaleSlots for application/json ContentType.
 type FreeStaleSlotsJSONRequestBody = FreeSlotsRequest
@@ -19191,6 +19694,13 @@ type ClientInterface interface {
 	// Corresponds with GET /api/v1/machines/{machineId}/job-stats (the `GetMachineJobStats` operationId).
 	GetMachineJobStats(ctx context.Context, machineId MachineId, params *GetMachineJobStatsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetMachineJobsModel How a machine runs jobs now, and what its CI budget holds
+	//
+	// LOOK475 (D87, D91, D646, D718, D721, D768). Read only. The systems the machine runs jobs for, its CI budget with the measured basis, the jobs that may run at once per system, what the running jobs use of the one budget by system, the jobs that wait for room, and the figures the share slider's jobs line shows. 404 when the machine is unknown or removed.
+	//
+	// Corresponds with GET /api/v1/machines/{machineId}/jobs-model (the `GetMachineJobsModel` operationId).
+	GetMachineJobsModel(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// SetMachineLinuxContainersWithBody Whether Linux jobs run in fresh containers on this machine
 	//
 	// LOOK438 (port T7; D87, D91).
@@ -19293,6 +19803,38 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/v1/machines/{machineId}/runner-leftovers/remove (the `RemoveRunnerLeftovers` operationId).
 	RemoveRunnerLeftovers(ctx context.Context, machineId MachineId, body RemoveRunnerLeftoversJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetMachineRunnerProposal The runners crsp suggests for this machine
+	//
+	// LOOK468 (D821, D822). crsp suggests, per machine, the runners it could make; nothing is made before the person approves.
+	//
+	// Corresponds with GET /api/v1/machines/{machineId}/runner-proposal (the `GetMachineRunnerProposal` operationId).
+	GetMachineRunnerProposal(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// KeepMachineRunnerProposal Keep the machine as it is for the share it has now
+	//
+	// LOOK468 (D821). Remembers the share the person answered at, so the difference is not shown again until the share moves.
+	//
+	// Corresponds with POST /api/v1/machines/{machineId}/runner-proposal/keep (the `KeepMachineRunnerProposal` operationId).
+	KeepMachineRunnerProposal(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// MakeMachineRunnerProposalWithBody Make the runners the person approved
+	//
+	// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/machines/{machineId}/runner-proposal/make (the `MakeMachineRunnerProposal` operationId).
+	MakeMachineRunnerProposalWithBody(ctx context.Context, machineId MachineId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// MakeMachineRunnerProposal Make the runners the person approved
+	//
+	// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/machines/{machineId}/runner-proposal/make (the `MakeMachineRunnerProposal` operationId).
+	MakeMachineRunnerProposal(ctx context.Context, machineId MachineId, body MakeMachineRunnerProposalJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListSlots Slot holders and the waiting queue of a machine
 	//
@@ -24624,6 +25166,23 @@ func (c *Client) GetMachineJobStats(ctx context.Context, machineId MachineId, pa
 	return c.Client.Do(req)
 }
 
+// GetMachineJobsModel How a machine runs jobs now, and what its CI budget holds
+//
+// LOOK475 (D87, D91, D646, D718, D721, D768). Read only. The systems the machine runs jobs for, its CI budget with the measured basis, the jobs that may run at once per system, what the running jobs use of the one budget by system, the jobs that wait for room, and the figures the share slider's jobs line shows. 404 when the machine is unknown or removed.
+//
+// Corresponds with GET /api/v1/machines/{machineId}/jobs-model (the `GetMachineJobsModel` operationId).
+func (c *Client) GetMachineJobsModel(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetMachineJobsModelRequest(c.Server, machineId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // SetMachineLinuxContainersWithBody Whether Linux jobs run in fresh containers on this machine
 //
 // LOOK438 (port T7; D87, D91).
@@ -24847,6 +25406,78 @@ func (c *Client) RemoveRunnerLeftoversWithBody(ctx context.Context, machineId Ma
 // Corresponds with POST /api/v1/machines/{machineId}/runner-leftovers/remove (the `RemoveRunnerLeftovers` operationId).
 func (c *Client) RemoveRunnerLeftovers(ctx context.Context, machineId MachineId, body RemoveRunnerLeftoversJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewRemoveRunnerLeftoversRequest(c.Server, machineId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetMachineRunnerProposal The runners crsp suggests for this machine
+//
+// LOOK468 (D821, D822). crsp suggests, per machine, the runners it could make; nothing is made before the person approves.
+//
+// Corresponds with GET /api/v1/machines/{machineId}/runner-proposal (the `GetMachineRunnerProposal` operationId).
+func (c *Client) GetMachineRunnerProposal(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetMachineRunnerProposalRequest(c.Server, machineId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// KeepMachineRunnerProposal Keep the machine as it is for the share it has now
+//
+// LOOK468 (D821). Remembers the share the person answered at, so the difference is not shown again until the share moves.
+//
+// Corresponds with POST /api/v1/machines/{machineId}/runner-proposal/keep (the `KeepMachineRunnerProposal` operationId).
+func (c *Client) KeepMachineRunnerProposal(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewKeepMachineRunnerProposalRequest(c.Server, machineId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// MakeMachineRunnerProposalWithBody Make the runners the person approved
+//
+// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/machines/{machineId}/runner-proposal/make (the `MakeMachineRunnerProposal` operationId).
+func (c *Client) MakeMachineRunnerProposalWithBody(ctx context.Context, machineId MachineId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewMakeMachineRunnerProposalRequestWithBody(c.Server, machineId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// MakeMachineRunnerProposal Make the runners the person approved
+//
+// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/machines/{machineId}/runner-proposal/make (the `MakeMachineRunnerProposal` operationId).
+func (c *Client) MakeMachineRunnerProposal(ctx context.Context, machineId MachineId, body MakeMachineRunnerProposalJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewMakeMachineRunnerProposalRequest(c.Server, machineId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -36912,6 +37543,40 @@ func NewGetMachineJobStatsRequest(server string, machineId MachineId, params *Ge
 	return req, nil
 }
 
+// NewGetMachineJobsModelRequest constructs an http.Request for the GetMachineJobsModel method
+func NewGetMachineJobsModelRequest(server string, machineId MachineId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "machineId", machineId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/machines/%s/jobs-model", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewSetMachineLinuxContainersRequest calls the generic SetMachineLinuxContainers builder with application/json body
 func NewSetMachineLinuxContainersRequest(server string, machineId MachineId, body SetMachineLinuxContainersJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -37416,6 +38081,121 @@ func NewRemoveRunnerLeftoversRequestWithBody(server string, machineId MachineId,
 	}
 
 	operationPath := fmt.Sprintf("/api/v1/machines/%s/runner-leftovers/remove", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGetMachineRunnerProposalRequest constructs an http.Request for the GetMachineRunnerProposal method
+func NewGetMachineRunnerProposalRequest(server string, machineId MachineId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "machineId", machineId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/machines/%s/runner-proposal", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewKeepMachineRunnerProposalRequest constructs an http.Request for the KeepMachineRunnerProposal method
+func NewKeepMachineRunnerProposalRequest(server string, machineId MachineId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "machineId", machineId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/machines/%s/runner-proposal/keep", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewMakeMachineRunnerProposalRequest calls the generic MakeMachineRunnerProposal builder with application/json body
+func NewMakeMachineRunnerProposalRequest(server string, machineId MachineId, body MakeMachineRunnerProposalJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewMakeMachineRunnerProposalRequestWithBody(server, machineId, "application/json", bodyReader)
+}
+
+// NewMakeMachineRunnerProposalRequestWithBody constructs an http.Request for the MakeMachineRunnerProposal method, with any body, and a specified content type
+func NewMakeMachineRunnerProposalRequestWithBody(server string, machineId MachineId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "machineId", machineId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/machines/%s/runner-proposal/make", pathParam0)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -46858,6 +47638,15 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /api/v1/machines/{machineId}/job-stats (the `GetMachineJobStats` operationId).
 	GetMachineJobStatsWithResponse(ctx context.Context, machineId MachineId, params *GetMachineJobStatsParams, reqEditors ...RequestEditorFn) (*GetMachineJobStatsResponse, error)
 
+	// GetMachineJobsModelWithResponse How a machine runs jobs now, and what its CI budget holds
+	//
+	// LOOK475 (D87, D91, D646, D718, D721, D768). Read only. The systems the machine runs jobs for, its CI budget with the measured basis, the jobs that may run at once per system, what the running jobs use of the one budget by system, the jobs that wait for room, and the figures the share slider's jobs line shows. 404 when the machine is unknown or removed.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/machines/{machineId}/jobs-model (the `GetMachineJobsModel` operationId).
+	GetMachineJobsModelWithResponse(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*GetMachineJobsModelResponse, error)
+
 	// SetMachineLinuxContainersWithBodyWithResponse Whether Linux jobs run in fresh containers on this machine
 	//
 	// LOOK438 (port T7; D87, D91).
@@ -46974,6 +47763,42 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /api/v1/machines/{machineId}/runner-leftovers/remove (the `RemoveRunnerLeftovers` operationId).
 	RemoveRunnerLeftoversWithResponse(ctx context.Context, machineId MachineId, body RemoveRunnerLeftoversJSONRequestBody, reqEditors ...RequestEditorFn) (*RemoveRunnerLeftoversResponse, error)
+
+	// GetMachineRunnerProposalWithResponse The runners crsp suggests for this machine
+	//
+	// LOOK468 (D821, D822). crsp suggests, per machine, the runners it could make; nothing is made before the person approves.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/machines/{machineId}/runner-proposal (the `GetMachineRunnerProposal` operationId).
+	GetMachineRunnerProposalWithResponse(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*GetMachineRunnerProposalResponse, error)
+
+	// KeepMachineRunnerProposalWithResponse Keep the machine as it is for the share it has now
+	//
+	// LOOK468 (D821). Remembers the share the person answered at, so the difference is not shown again until the share moves.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/machines/{machineId}/runner-proposal/keep (the `KeepMachineRunnerProposal` operationId).
+	KeepMachineRunnerProposalWithResponse(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*KeepMachineRunnerProposalResponse, error)
+
+	// MakeMachineRunnerProposalWithBodyWithResponse Make the runners the person approved
+	//
+	// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/machines/{machineId}/runner-proposal/make (the `MakeMachineRunnerProposal` operationId).
+	MakeMachineRunnerProposalWithBodyWithResponse(ctx context.Context, machineId MachineId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*MakeMachineRunnerProposalResponse, error)
+
+	// MakeMachineRunnerProposalWithResponse Make the runners the person approved
+	//
+	// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/machines/{machineId}/runner-proposal/make (the `MakeMachineRunnerProposal` operationId).
+	MakeMachineRunnerProposalWithResponse(ctx context.Context, machineId MachineId, body MakeMachineRunnerProposalJSONRequestBody, reqEditors ...RequestEditorFn) (*MakeMachineRunnerProposalResponse, error)
 
 	// ListSlotsWithResponse Slot holders and the waiting queue of a machine
 	//
@@ -56739,6 +57564,54 @@ func (r GetMachineJobStatsResponse) ContentType() string {
 	return ""
 }
 
+type GetMachineJobsModelResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *MachineJobsModel
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetMachineJobsModelResponse) GetJSON200() *MachineJobsModel {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetMachineJobsModelResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetMachineJobsModelResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetMachineJobsModelResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetMachineJobsModelResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetMachineJobsModelResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type SetMachineLinuxContainersResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -57199,6 +58072,150 @@ func (r RemoveRunnerLeftoversResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r RemoveRunnerLeftoversResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetMachineRunnerProposalResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RunnerProposal
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetMachineRunnerProposalResponse) GetJSON200() *RunnerProposal {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetMachineRunnerProposalResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetMachineRunnerProposalResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetMachineRunnerProposalResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetMachineRunnerProposalResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetMachineRunnerProposalResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type KeepMachineRunnerProposalResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RunnerProposal
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r KeepMachineRunnerProposalResponse) GetJSON200() *RunnerProposal {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r KeepMachineRunnerProposalResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r KeepMachineRunnerProposalResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r KeepMachineRunnerProposalResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r KeepMachineRunnerProposalResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r KeepMachineRunnerProposalResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type MakeMachineRunnerProposalResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RunnerProposal
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r MakeMachineRunnerProposalResponse) GetJSON200() *RunnerProposal {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r MakeMachineRunnerProposalResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r MakeMachineRunnerProposalResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r MakeMachineRunnerProposalResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r MakeMachineRunnerProposalResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r MakeMachineRunnerProposalResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -69037,6 +70054,21 @@ func (c *ClientWithResponses) GetMachineJobStatsWithResponse(ctx context.Context
 	return ParseGetMachineJobStatsResponse(rsp)
 }
 
+// GetMachineJobsModelWithResponse How a machine runs jobs now, and what its CI budget holds
+//
+// LOOK475 (D87, D91, D646, D718, D721, D768). Read only. The systems the machine runs jobs for, its CI budget with the measured basis, the jobs that may run at once per system, what the running jobs use of the one budget by system, the jobs that wait for room, and the figures the share slider's jobs line shows. 404 when the machine is unknown or removed.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/machines/{machineId}/jobs-model (the `GetMachineJobsModel` operationId).
+func (c *ClientWithResponses) GetMachineJobsModelWithResponse(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*GetMachineJobsModelResponse, error) {
+	rsp, err := c.GetMachineJobsModel(ctx, machineId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetMachineJobsModelResponse(rsp)
+}
+
 // SetMachineLinuxContainersWithBodyWithResponse Whether Linux jobs run in fresh containers on this machine
 //
 // LOOK438 (port T7; D87, D91).
@@ -69230,6 +70262,66 @@ func (c *ClientWithResponses) RemoveRunnerLeftoversWithResponse(ctx context.Cont
 		return nil, err
 	}
 	return ParseRemoveRunnerLeftoversResponse(rsp)
+}
+
+// GetMachineRunnerProposalWithResponse The runners crsp suggests for this machine
+//
+// LOOK468 (D821, D822). crsp suggests, per machine, the runners it could make; nothing is made before the person approves.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/machines/{machineId}/runner-proposal (the `GetMachineRunnerProposal` operationId).
+func (c *ClientWithResponses) GetMachineRunnerProposalWithResponse(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*GetMachineRunnerProposalResponse, error) {
+	rsp, err := c.GetMachineRunnerProposal(ctx, machineId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetMachineRunnerProposalResponse(rsp)
+}
+
+// KeepMachineRunnerProposalWithResponse Keep the machine as it is for the share it has now
+//
+// LOOK468 (D821). Remembers the share the person answered at, so the difference is not shown again until the share moves.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/machines/{machineId}/runner-proposal/keep (the `KeepMachineRunnerProposal` operationId).
+func (c *ClientWithResponses) KeepMachineRunnerProposalWithResponse(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*KeepMachineRunnerProposalResponse, error) {
+	rsp, err := c.KeepMachineRunnerProposal(ctx, machineId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseKeepMachineRunnerProposalResponse(rsp)
+}
+
+// MakeMachineRunnerProposalWithBodyWithResponse Make the runners the person approved
+//
+// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/machines/{machineId}/runner-proposal/make (the `MakeMachineRunnerProposal` operationId).
+func (c *ClientWithResponses) MakeMachineRunnerProposalWithBodyWithResponse(ctx context.Context, machineId MachineId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*MakeMachineRunnerProposalResponse, error) {
+	rsp, err := c.MakeMachineRunnerProposalWithBody(ctx, machineId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseMakeMachineRunnerProposalResponse(rsp)
+}
+
+// MakeMachineRunnerProposalWithResponse Make the runners the person approved
+//
+// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/machines/{machineId}/runner-proposal/make (the `MakeMachineRunnerProposal` operationId).
+func (c *ClientWithResponses) MakeMachineRunnerProposalWithResponse(ctx context.Context, machineId MachineId, body MakeMachineRunnerProposalJSONRequestBody, reqEditors ...RequestEditorFn) (*MakeMachineRunnerProposalResponse, error) {
+	rsp, err := c.MakeMachineRunnerProposal(ctx, machineId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseMakeMachineRunnerProposalResponse(rsp)
 }
 
 // ListSlotsWithResponse Slot holders and the waiting queue of a machine
@@ -78202,6 +79294,39 @@ func ParseGetMachineJobStatsResponse(rsp *http.Response) (*GetMachineJobStatsRes
 	return response, nil
 }
 
+// ParseGetMachineJobsModelResponse parses an HTTP response from a GetMachineJobsModelWithResponse call
+func ParseGetMachineJobsModelResponse(rsp *http.Response) (*GetMachineJobsModelResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetMachineJobsModelResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest MachineJobsModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseSetMachineLinuxContainersResponse parses an HTTP response from a SetMachineLinuxContainersWithResponse call
 func ParseSetMachineLinuxContainersResponse(rsp *http.Response) (*SetMachineLinuxContainersResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -78507,6 +79632,105 @@ func ParseRemoveRunnerLeftoversResponse(rsp *http.Response) (*RemoveRunnerLeftov
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest RemoveRunnerLeftoversResult
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetMachineRunnerProposalResponse parses an HTTP response from a GetMachineRunnerProposalWithResponse call
+func ParseGetMachineRunnerProposalResponse(rsp *http.Response) (*GetMachineRunnerProposalResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetMachineRunnerProposalResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RunnerProposal
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseKeepMachineRunnerProposalResponse parses an HTTP response from a KeepMachineRunnerProposalWithResponse call
+func ParseKeepMachineRunnerProposalResponse(rsp *http.Response) (*KeepMachineRunnerProposalResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &KeepMachineRunnerProposalResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RunnerProposal
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseMakeMachineRunnerProposalResponse parses an HTTP response from a MakeMachineRunnerProposalWithResponse call
+func ParseMakeMachineRunnerProposalResponse(rsp *http.Response) (*MakeMachineRunnerProposalResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &MakeMachineRunnerProposalResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RunnerProposal
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

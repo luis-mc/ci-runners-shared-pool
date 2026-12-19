@@ -1,8 +1,7 @@
-// LOOK430 (D768): the numbers of a machine's budget the page shows: what the PC has, what the share keeps for CI, and the jobs at
-// once that follow. Pure functions over the machine, so the slider can show the numbers while the handle moves.
+// LOOK430 (D768): the numbers of a machine's budget the page shows: what the PC has, what the share keeps for CI.
+// LOOK463 (D824): two sliders, so the numbers are whole CPUs and GB. Pure functions over the machine.
 import type { Schemas } from '../../../../api/api';
-import { deriveShare, limitsFor, type System } from '../../../runnermodel/shareModel';
-import { MACHINE_ONE_WORDS as W, SYSTEM_WORD } from '../../../runnermodel/words';
+import type { System } from '../../../runnermodel/shareModel';
 
 type Machine = Schemas['Machine'];
 const GIB = 2 ** 30;
@@ -24,18 +23,6 @@ export function systemsOf(m: Machine): System[] {
       : ['macos'];
 }
 
-/** "1 Linux and 1 Windows job", Linux first, from the limits of a share. */
-export function jobsPhrase(limits: Partial<Record<System, number>>): string {
-  const order = (['linux', 'windows', 'macos'] as const).filter(
-    (os) => (limits[os] ?? 0) > 0,
-  );
-  return W.jobsPhrase(order.map((os) => ({ n: limits[os] ?? 0, os: SYSTEM_WORD[os] })));
-}
-
-/** The share's numbers for `pct` of this PC. */
-export const shareOf = (m: Machine, pct: number) =>
-  deriveShare(pct, pcTotals(m), systemsOf(m));
-
 /** CPUs and GB the saved settings keep, each from its own percent (they differ when set by hand under Advanced). */
 export function keptUnits(m: Machine): { cpus: number; gb: number } {
   const t = pcTotals(m);
@@ -46,5 +33,3 @@ export function keptUnits(m: Machine): { cpus: number; gb: number } {
     gb: part(t.gb, m.settings.budget_memory_pct),
   };
 }
-
-export { limitsFor };
