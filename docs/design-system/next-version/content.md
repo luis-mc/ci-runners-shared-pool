@@ -5111,6 +5111,23 @@ The words of the console's Turn on: Review, Apply and Done. Taken from the proto
 | Done, First job | A test job that did not pass reads "Failed" in the State column (beside Queued, Running, Passed). |
 | Done, the sticky bar | While Merge them for me or Run a test job now runs, the bar says "Merging" or "Starting the test job". The pane of the action the bar presses does not draw the same button a second time. |
 
+## Runner proposal words, LOOK461
+
+Owner D821 and D822 (17 Dec). Prototype only. Replaces D781 ("crsp places and sizes the runners itself"): crsp SUGGESTS the runners, the person sees every line, changes it and approves; nothing is made before that. One source in the code: `PROPOSAL_WORDS` in `screens/runnermodel/words.ts`. Kind words stay Persistent and Ephemeral (D748, D757); never "kept" or "fresh". Sizes are Small, Medium, Large (the largest job one runner holds).
+
+| Where | Words |
+|---|---|
+| Machine page, Runners tab | Pane "Runners crsp suggests" above the pane "Runners". Table columns System, How it runs, Kind, How many, Size per job, Why. A machine that has no runner yet reads (needs-you note): "crsp looked at {machine} and suggests these runners. Nothing is made until you press Make these runners." A machine with runners reads: "These are the runners made on this machine. Change a count or a size, then press Make these runners. Nothing changes before that." The pane "Runners" with none: "No runner is made on this machine yet." |
+| How many | A drop-down: Off, then 1, 2, 3 (a runner on the machine) or "Up to 2 at once" (a container or a VM per job). Off switches that system off. |
+| Size per job | "Small: 2 CPUs, 4 GB", "Medium: 4 CPUs, 8 GB", "Large: 8 CPUs, 16 GB". A size the share cannot hold is disabled: "The share holds {n} CPUs and {n} GB, fewer than this size needs." |
+| How it runs | "On the machine" · "On the Mac" · "Container per job (WSL 2)" · "Container per job (Docker)" · "Container per job (Docker, colima)" · "Windows VM per job (KVM)" · "Tart VM per job" |
+| Room line | "If every runner here ran a job at once, they would use {n} of the {n} CPUs and {n} of the {n} GB of your share." Over: "... would need {n} CPUs and {n} GB, more than your share holds ({n} CPUs, {n} GB). Jobs that do not fit wait for room." |
+| Buttons | Make these runners (primary; busy "Making runner {i} of {n}", or "Making the changes" when only counts or sizes change) · Back to the suggestion (disabled, quiet: "The numbers are the suggestion already.") |
+| Make disabled | "Choose at least one runner." (nothing made yet) · "Nothing has changed since the runners were made." · the admin reason |
+| A line the machine cannot run | The row is grey, the count says "Not offered" and Why gives the reason: "macOS runs only on Apple computers." · "Linux needs WSL 2, and it is not installed on this PC." (link Install WSL 2) · "Linux needs WSL 2. WSL 2 is installed but not ready: {reason}" (link Turn on WSL) · "Docker is not installed." / "Docker is not installed on this Mac, so there are no Linux containers." (link Install Docker) · "Windows virtual machines need KVM, and this machine has none." · "crsp does not run Windows on ARM computers." · "Tart is not installed on this Mac." (link Install Tart) |
+| Why, of a line that is offered | "About one runner for every 4 cores. {n} cores and {n} GB, share {n}% ({n} CPUs, {n} GB)." · "WSL 2 and Docker answer. Each Linux job gets its own container. {found}" · "Docker answers. Each Linux job gets its own container. {found}" · "Docker (colima) answers, so Linux jobs get their own container. {found}" · "KVM is on, so each Windows job gets its own virtual machine. {found}" · "KVM is there, but Windows virtual machines are not turned on for this machine. Turn it on here by choosing a count." · "Tart is installed. Each macOS job gets its own VM; an Apple limit allows 2 at a time." · "One persistent runner on the Mac itself, for jobs that need the real desktop or hardware." · "No container engine here, so Linux jobs run on persistent runners on the machine. {found}" · "A repository keeps its caches between jobs, so crsp suggests one persistent Linux runner beside the containers." · "Optional. A persistent Linux runner keeps caches between jobs; crsp suggests one only when a repository asks for it." |
+| The share moved | A needs-you note under the lead: "crsp suggests {n} more {System} runner(s) because the share went from {a}% to {b}%." with Keep as is (busy "Keeping") and Make it (busy "Making it"). crsp never changes a runner by itself. |
+| Add a machine | A step "Runners" between Check and Done. Guide: "Look at the runners crsp suggests for this machine, change what you want, then make them. Nothing is made before that." The step's own primary is Make these runners; Back to the suggestion sits in the body; no Stop while it makes. Reading: "Reading what crsp suggests". Joined list row: "{machine} waits for you to make its runners." Done fact "Runners made": "2 Windows persistent runners; Linux container per job (docker), up to 4 at once", or "No runner was made. Make them later on the machine's Runners tab." |
 
 ## Where jobs run rows, LOOK445
 
@@ -5167,16 +5184,26 @@ The Overview of one machine in Setup (owner D768 to D771; prototype). One source
 | Where | Words |
 |---|---|
 | Title row menu | Actions · Restart the agent · Remove from pool (then "Remove {name}?") |
-| Share, heading and slider | Share of this PC for CI · help: "crsp works out the CPUs, the memory and the jobs at once from this share and the sizes of your jobs." · value "{n}%" |
-| Share, result line (read only) | "About {n} Linux and {n} Windows job at once · {n} of {n} CPUs · {n} of {n} GB" (job when 1, jobs otherwise) · "The CPUs or the memory were set by hand under Advanced." |
-| WSL memory cap line | "WSL memory cap set to {n} GB; WSL restarts when the {n} running Linux job ends" · no Linux job running: "WSL memory cap set to {n} GB; WSL restarted, no Linux job was running" |
+| Share, heading and two sliders (D824) | Share of this PC for CI · sliders "CPUs for jobs" (help: "The most CPUs all CI jobs on this PC may use together.", value "{n} of {total} CPUs") and "Memory for jobs" (help: "The most memory all CI jobs on this PC may use together.", value "{n} of {total} GB") · each saves when let go, as "Saved · CPUs for jobs: {n} of {total}" / "Saved · Memory for jobs: {n} of {total} GB" · the link "See what runs at once" opens the Runners tab · until the machine reports its CPUs and memory: "This machine has not told crsp its CPUs and memory yet. The sliders show when it does." |
+| Share, jobs at once | Not said on Settings: how many jobs fit depends on the sizes of the jobs, and the Runners tab says it once (verdict and table of combinations). |
+| WSL memory cap line | "WSL memory cap set to {n} GB; WSL restarts when the {n} running Linux job ends" · no Linux job running: "WSL memory cap set to {n} GB; WSL restarted, no Linux job was running" · applied: "WSL memory cap is {n} GB" · restarting: "Restarting WSL to set the memory cap to {n} GB." · failed (problem message): "The WSL memory cap was not set. {why}" (jobs end when the count is not 1; the line shows only when the machine reports a WSL cap) |
 | Pause control (heading When it takes jobs, label This machine) | Take jobs: Takes jobs at any time, on battery too. · Pause until…: Takes no new job. The jobs that run finish. · Pause on battery: Takes jobs, and none while it runs on battery. · Pause until: In 1 hour / I resume it |
 | Saved line (shared part Saved and Undo) | "Saved · {what}" with Undo, then "Undone · {what}": Share of this PC: {n}% · Take jobs · Pause on battery · Paused for 1 hour · Paused until you resume · {Setting}: {value} |
 | Problem | Could not save. {error} Try again. |
 | Disk | Disk · "{free} free of {total} ({pct})" · "crsp cleans old images and caches by itself when free space is low." · warning only when cleaning cannot help: "This disk is full in about {n} days and cleaning cannot free enough. Add disk space or remove files you no longer need." · Not reported yet |
 | Found on this machine (read only) | WSL 2 · Docker · Podman · nerdctl · Tart · Windows jobs / macOS jobs / Linux jobs · "Version {v}" · Not installed · "{Version v, }installed, not used" · "Hyper-V off · crsp turns it on when Windows VM jobs start (one restart)" · "Run on persistent runners on this machine, cleaned between jobs" |
-| Advanced (fold) | Advanced · "Override what crsp works out, and the few settings that rarely change" · "crsp works these out. Change one only when it is wrong for this machine." · columns Setting · Now · Change · rows CPUs for jobs, Memory for jobs, Time to finish running jobs, Wait for the job-started hook, CPU cap while someone uses the PC, Free disk to keep · row menu Change with "Follow the share" |
+| Advanced (fold) | Advanced · "Override what crsp works out, and the few settings that rarely change" · "crsp works these out. Change one only when it is wrong for this machine." · columns Setting · Now · Change · rows Time to finish running jobs, Wait for the job-started hook, CPU cap while someone uses the PC, Free disk to keep · row menu Change with "Follow the share" |
 | Events lines | "crsp set the WSL memory cap on {machine} to {n} GB (.wslconfig saved with a backup). WSL restarts when no Linux job runs." · "Cleaned {n} GB of old images on {machine}, because free space was low." · "{who} set the share of {machine} for CI to {n}% ({n} of {n} CPUs, {n} of {n} GB)" |
+
+## Machine page, jobs panes (LOOK475)
+
+The two Overview panes that the machine's jobs model feeds (owner D718, D721, D768; prototype LOOK394, LOOK395). One source in the code (`MODEL_WORDS` in `screens/runnermodel/words.ts`). The jobs line under the share slider is gone since the two sliders (D824, LOOK463): the Runners tab says the jobs at once.
+
+| Where | Words |
+|---|---|
+| Overview, pane In use now | In use now · "{n} of {n} CPUs and {n} of {n} GB of the CI budget in use" · bar named "CI budget in use now" with the legend "Windows jobs (CPUs)" / "macOS jobs (CPUs)" / "Linux jobs (CPUs)" / "Free (CPUs)" · Waiting: "No job waits for room." or "{n} Linux job(s) (needs {n} CPUs)" · "One budget for all jobs. Nothing is reserved for a runner or a system: Windows jobs use the room Linux jobs leave, and the other way round." (one system: "One budget for all jobs. Nothing is reserved for a runner.") |
+| Overview, pane Jobs | Jobs · list named "This machine runs": ephemeral · persistent · none yet, then "Linux jobs: a container for each job" · "Windows jobs: cleaned between jobs" · "macOS jobs: cleaned between jobs" · "Linux jobs: run on the machine itself, cleaned between jobs (no Docker here)" · "No persistent {system} runner yet: one is added when a repository needs it." · "Largest job up to {size}" · "They start clean again after {n} jobs or {n} days." · one line per system: "Linux jobs" / "Windows jobs" / "Linux jobs (WSL 2)" with "up to {n} at once" |
+| Both panes, while the model is read | "Loading how this machine runs jobs" (the shared loading line) · "Could not load how this machine runs jobs" with Try again (the shared could-not-load state) |
 
 ## Machine page tabs (LOOK430)
 
@@ -5184,7 +5211,7 @@ The tabs of one machine page in Setup (owner D816, D694, D818; LOOK454). One sou
 
 | Where | Words |
 |---|---|
-| Tab row (label: Machine sections) | Overview · Runners · Settings · About · Activity · Issues {n} (the last carries its count and the problem mark above 0) |
+| Tab row (label: Machine sections) | Overview · Runners · Components · Settings · About · Activity · Issues {n} (the last carries its count, a missing component counts too, and the problem mark above 0) |
 | Overview, Now pane | Now · "{n} persistent runner(s), {n} busy" / "{n} persistent runner(s), none busy" · "No persistent runner on this machine." · "{n}% of this PC is for CI · " with the link "Change it in Settings" |
 | Activity, Events pane | Events on this machine · columns When · What · Who · "Nothing has been recorded for this machine yet. It is new: its first events show here." |
 | Issues, empty | "No issue on {name} or its runners." |
@@ -5203,3 +5230,39 @@ Owner 18 Dec, all four. Words only; the tab names of Setup > Pool in the table a
 | Public repositories, switch Off | One line above the Public list: *Public repositories are off.* with the link *Change in Pool* (opens the Pool tab, where the switch is). The State of such a row is *Public, off*; its button *Turn on* is disabled with the reason *Public repositories are off.* |
 | Empty tab | *No public repository.* · *No private repository.* |
 | Help, How jobs run, and sizes | The topic *Runner kinds and sizes* is now *How jobs run, and sizes* (`/help/runner-kinds`); the link *Open Job sizes*; the sentence *A job runs only on a machine whose CI budget holds its size.*; *Ephemeral containers and persistent runners*; the sentence *A persistent runner stays and takes job after job; crsp cleans it between jobs and, by default, starts it clean again after 100 jobs or 7 days.* |
+
+## Runner words, LOOK463
+
+Owner D823, D824, D825 and the GameRoomPC recordings (17 Dec). Per-job runners (Linux containers, Windows VMs, Tart VMs) have only On and Off; the size of each job is learned (Job sizes); persistent runners keep a count and a size. Supersedes the LOOK461 words "Up to {n} at once", "Not offered" rows, the room line and the size-too-big line. One source: `PROPOSAL_WORDS` (`screens/runnermodel/words.ts`). The share sliders (D824) and the Components tab (D825) are in "Machine page tabs (LOOK430)" and "Components tab, LOOK463".
+
+| Where | Words |
+|---|---|
+| Count choices | Off, 1..n (n = as many Small runners as the share holds; the same rule for every row). A per-job row: "Off" and "On". |
+| Size choices | "Small 2 CPU", "Medium 4 CPU", "Large 8 CPU". A size the share cannot hold says why in the choice: "Large: needs 8 CPUs; your share is 5" (or "needs 8 GB; your share is 6"). |
+| Per-job size | Column "Size per job" holds a choice "Never bigger than": "Automatic" (default, no limit), "At most Small 2 CPU", "At most Medium 4 CPU", "At most Large 8 CPU". Under the table: "Each job gets the size it needed before, as many at once as fit in your share ({n} CPUs, {g} GB)." with the link "Job sizes". |
+| A system the machine cannot run | One muted line: "{System} is not offered: {why}" and its fix link. No row. |
+| Verdict | OK: "Fits: at most {a} of {b} CPUs and {c} of {d} GB in use when every runner here has a job." Warning: "Over your share by {x} CPUs and {y} GB: some jobs will wait. Lower a count or a size, or raise the share in Settings." The peak is the fullest row of the table of combinations. |
+| Size notes | "Your {System} jobs need {c} CPUs and {g} GB; a {Size} runner holds {c2} CPUs and {g2} GB, so they would not fit. Choose a bigger size." and "Your {System} jobs need {c} CPUs; your share holds {s}, so at most {n} runner(s) of that size." (or "not even 1 runner of that size"). |
+| Combinations | Table "Combinations that fit the share of {machine}", columns "Runners at once", "CPUs", "GB", cells "{used} of {share}". Rows are only mixes that say something, at most 6: "2 Windows (Small) + 2 Linux jobs of 2 CPUs", "no Windows runners + 2 Linux jobs of 2 CPUs", "no Linux jobs". Zero is written in words. With one system on there is no table: "At most {mix} at once, using {a} of {b} CPUs and {c} of {d} GB." Nothing on: no line. |
+| Where sizes come from | "From your jobs' sizes: a typical Linux job needs 2 CPUs and 4 GB; a Windows job needs 4 CPUs and 8 GB." A system with none: "No job sizes learned yet for {System}; crsp sizes after the first runs." Link "Job sizes". crsp never guesses. |
+| Status line | One line under the buttons, always there: "Adding runner {i} of {n}", "Removing runner {i} of {n}", "Making the changes", the reason Make waits, the difference ("Will add 1 Windows runner and remove 2 Windows runners.", "Will turn on Linux containers.") or "Ready to make." The buttons never move; the label of the primary is the same while it works. |
+| Machine Runners tab | Pane "Runners" counts real runners only. A table "Runners on {machine}" has the row "Linux containers · per job · as many as fit" (also "Windows VMs", "macOS Tart VMs") with its limit. After everything is turned off: "The runners on this machine were turned off." (not "No runner is made on this machine yet"). |
+| Buttons of the Runners tab | Secondary: "Use crsp's suggestion" (puts every row back to crsp's values; changes nothing on the machine; disabled while the rows equal the suggestion). Primary says what it will do, from the difference: "Add 1 runner", "Remove 2 runners", "Add 1, remove 2", "Turn on Linux containers", "Turn off Linux containers", "Apply changes" (a size changed), "Make {n} changes" (when the label would be long), "No changes" (disabled, and it looks disabled). |
+| Why column | "{n} cores and {g} GB." and the reason; the share is not repeated here. |
+| Get this machine ready | Steps: Choose, Review, Installing, Verify, Done (Look is crsp's own reading, no step). Line above the states: "Checked {machine} at {time}." with Check again (busy "Checking", stays on the step). Headline "This PC is missing {names}". Choose has the primary "Install {names}" and the quiet "Do it myself"; "Use another machine" is gone. Not now and Back go to the page the person came from. Done: "{machine} is ready. {names} is installed." |
+
+## Components tab, LOOK463
+
+Owner D825 (17 Dec). The machine page has the tab Components, after Runners: what the machine needs to run its systems, what is installed and what is missing, with one action that sets up the missing ones. One source in the code: `COMPONENT_WORDS` (`screens/runnermodel/words.ts`). The rows are what the agent reports; nothing is invented.
+
+| Where | Words |
+|---|---|
+| Pane | Components {n} · caption "Components of {machine}" · columns Component · State · Version · Needed by |
+| State | Installed · Missing |
+| Rows | WSL 2 · Docker engine · Hyper-V (Windows); Tart · Docker engine (macOS); Docker engine · KVM (Linux); crsp agent (every machine, with its version) · version "not installed" when it is not |
+| Needed by | "Linux containers need WSL 2 and Docker engine." · "Linux containers need Docker engine." · "Windows virtual machines need it." · "macOS virtual machines need it." · "Every runner needs it." · when missing, the reason follows ("It is not installed." or what the agent said) |
+| Line above the table | "{machine} has everything it needs." · "{machine} is missing {n} component(s). crsp can set it/them up for you." |
+| Action | "Set up what's missing" (a plain button, UX-4; opens Get this machine ready and brings the person back here) · disabled with "Everything this machine needs is installed." when nothing is missing, or the reason a viewer cannot |
+| Issues tab | A row "{name} is missing" with the reason and the link "Open Components" |
+| Runners tab | A system that is not offered keeps its fix link and gains the link "See Components" |
+

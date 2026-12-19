@@ -115,6 +115,9 @@ type Config struct {
 	// CPUCap sets the CPU cap on the runner processes (machines R5.64); nil uses
 	// the OS applier.
 	CPUCap cpucap.Applier
+	// WSLCapOS is the OS access of the WSL cap (machines R5.99, D769); nil is
+	// the real host. Tests give a fake, so no test reaches a real .wslconfig or wsl.exe.
+	WSLCapOS WSLCapOS
 
 	// Leftovers is the OS access of the runner leftovers scan and removal
 	// (doctor R5.48); nil is the real host. Tests give a fake.
@@ -480,6 +483,8 @@ type link struct {
 	kick  chan struct{}
 	capMu sync.Mutex
 	cap   capState
+	// wsl is the state of the WSL cap (policy.go).
+	wsl wslCapLink
 
 	// pin is the controller CA fingerprint of this session (the dependency files and the
 	// package proxy use it); hub reaches the package proxy at start (caches R5.76). A nil hub uses the real one.

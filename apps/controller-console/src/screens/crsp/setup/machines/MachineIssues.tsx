@@ -13,7 +13,9 @@ import { ProblemLeftovers, useProblemActions } from '../../../doctor/ElementProb
 import type { Finding } from '../../../doctor/fixClient';
 import { ProblemTable } from '../../../doctor/ProblemTable';
 import { machineProblem } from '../../../pool/machineProblems';
+import { COMPONENT_WORDS } from '../../../runnermodel/words';
 import { machinePath } from '../../common/links';
+import { machineTabPath } from '../../common/paths';
 import { machineStatus } from '../../../pool/poolShared';
 
 type Machine = Schemas['Machine'];
@@ -91,12 +93,17 @@ export function MachineIssues({
   admin,
   reload,
   emptyText = ISSUES_EMPTY,
+  missing = [],
+  machineId,
 }: {
   issues: MachineIssueSet;
   admin: boolean;
   reload: () => void;
   /** The words when there is no issue; the machine page names the machine. */
   emptyText?: string;
+  /** LOOK463 (D825): the components the machine lacks; each is a row that opens the Components tab. */
+  missing?: { id: string; name: string; why: string }[];
+  machineId?: string;
 }) {
   const client = useClient();
   const why = useSession().whyNot('admin');
@@ -111,10 +118,29 @@ export function MachineIssues({
     <>
       <Pane
         title={ISSUES_TITLE}
-        count={issues.count}
-        tone={issues.count > 0 ? 'problem' : undefined}
+        count={issues.count + missing.length}
+        tone={issues.count + missing.length > 0 ? 'problem' : undefined}
       >
-        {issues.count === 0 ? <Message tone="note">{emptyText}</Message> : null}
+        {issues.count + missing.length === 0 ? (
+          <Message tone="note">{emptyText}</Message>
+        ) : null}
+        {missing.length > 0 && machineId ? (
+          <ul className="ds-plain-list">
+            {missing.map((c) => (
+              <ProblemRow
+                key={`component:${c.id}`}
+                kind="failed"
+                word="missing"
+                title={COMPONENT_WORDS.issueTitle(c.name)}
+                detail={c.why}
+                link={{
+                  to: machineTabPath(machineId, 'components'),
+                  label: COMPONENT_WORDS.openComponents,
+                }}
+              />
+            ))}
+          </ul>
+        ) : null}
         {issues.findings.length > 0 ? (
           <ProblemTable findings={issues.findings} caption={ISSUES_TITLE} act={act} />
         ) : null}

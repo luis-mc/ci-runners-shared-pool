@@ -6165,6 +6165,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/machines/{machineId}/jobs-model": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * How a machine runs jobs now, and what its CI budget holds
+         * @description LOOK475 (D87, D91, D646, D718, D721, D768). Read only. The systems the machine runs jobs for, its CI budget with the measured basis, the jobs that may run at once per system, what the running jobs use of the one budget by system, the jobs that wait for room, and the figures the share slider's jobs line shows. 404 when the machine is unknown or removed.
+         */
+        get: operations["getMachineJobsModel"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/machines/{machineId}/linux-containers": {
         parameters: {
             query?: never;
@@ -6199,6 +6219,66 @@ export interface paths {
          */
         put: operations["setMachineDesktop"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machines/{machineId}/runner-proposal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The runners crsp suggests for this machine
+         * @description LOOK468 (D821, D822). crsp suggests, per machine, the runners it could make; nothing is made before the person approves.
+         */
+        get: operations["getMachineRunnerProposal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machines/{machineId}/runner-proposal/make": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make the runners the person approved
+         * @description LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+         */
+        post: operations["makeMachineRunnerProposal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machines/{machineId}/runner-proposal/keep": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Keep the machine as it is for the share it has now
+         * @description LOOK468 (D821). Remembers the share the person answered at, so the difference is not shown again until the share moves.
+         */
+        post: operations["keepMachineRunnerProposal"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8773,6 +8853,7 @@ export interface components {
             budget_memory_pct: number;
             budget_cpu_pct: number;
             job_slots: number;
+            job_limits?: components["schemas"]["JobLimits"];
             light_slots: number;
             heavy_slots: number;
             light_jobs?: string[];
@@ -8872,7 +8953,30 @@ export interface components {
          * @enum {string}
          */
         CpuCapState: "applied" | "not_supported" | "failed" | "applying";
-        /** @description What the agent last reported about the power source and the CPU cap (machines R5.62 to R5.64). */
+        /**
+         * @description What the agent did with the WSL cap in `.wslconfig` (machines R5.105, owner D769). applied is written and WSL runs with it. pending_idle is written or waiting, and WSL restarts when no job runs and nobody uses WSL. restarting is the `wsl --shutdown` now. failed has a reason in `detail`.
+         * @enum {string}
+         */
+        WslCapState: "applied" | "pending_idle" | "restarting" | "failed";
+        /** @description The WSL memory and processor cap of a Windows machine whose Linux jobs run in WSL 2. Present only for such a machine (machines R5.105). */
+        MachineWslCap: {
+            state: components["schemas"]["WslCapState"];
+            /** @description The memory cap the share of the PC asks for, in GiB. 0 when the agent has none to ask yet. */
+            desired_memory_gib: number;
+            /** @description The processor cap the share of the PC asks for. 0 when none. */
+            desired_processors: number;
+            /** @description The memory cap `.wslconfig` holds now, in GiB. Absent when the file sets none. */
+            applied_memory_gib?: number;
+            /** @description The processor cap `.wslconfig` holds now. Absent when the file sets none. */
+            applied_processors?: number;
+            /** @description Why the state is failed, in words fit to show. */
+            detail?: string;
+            /** @description Linux jobs that run now, which a pending restart waits for. */
+            running_linux_jobs: number;
+            /** @description WSL was restarted for the last change because no Linux job was running. */
+            restarted_idle: boolean;
+        };
+        /** @description What the agent last reported about the power source, the CPU cap and the WSL cap (machines R5.62 to R5.64, R5.105). */
         MachinePolicy: {
             on_battery: boolean;
             /** @description False when no battery reading was possible; the machine then counts as on mains. */
@@ -8880,6 +8984,7 @@ export interface components {
             cpu_cap_state?: components["schemas"]["CpuCapState"];
             /** @description Why the cap is not applied, in words fit to show. */
             cpu_cap_detail?: string;
+            wsl_cap?: components["schemas"]["MachineWslCap"];
             /** @description The free-disk floor in force on the agent, in GiB (runners R5.83). 0 while it is off or the agent has not reported it. */
             disk_floor_gib?: number;
             /** @description The floor is off because config.toml or the agent flag says so. The console shows it read-only; a console value is refused. */
@@ -9005,6 +9110,7 @@ export interface components {
             budget_memory_pct?: number;
             budget_cpu_pct?: number;
             job_slots?: number;
+            job_limits?: components["schemas"]["JobLimits"];
             light_slots?: number;
             heavy_slots?: number;
             light_jobs?: string[];
@@ -13377,9 +13483,181 @@ export interface components {
         LinuxContainersUpdate: {
             on: boolean;
         };
+        /** @enum {string} */
+        JobSystem: "linux" | "windows" | "macos";
+        /** @description Jobs at once per system (LOOK475, D718, D721). A system left out has no saved limit. Nothing is reserved by a limit. */
+        JobLimits: {
+            linux?: number;
+            windows?: number;
+            macos?: number;
+        };
+        JobsModelSystem: {
+            os: components["schemas"]["JobSystem"];
+            /**
+             * @description container is a fresh container per job (D87). kept is a persistent runner, cleaned between jobs.
+             * @enum {string}
+             */
+            how: "container" | "kept";
+            /** @description Linux on a machine without Docker keeps its runner on the machine. */
+            no_docker?: boolean;
+            kept?: {
+                count: number;
+                /** @enum {string} */
+                size: "small" | "medium" | "large" | "xl";
+            };
+        };
+        JobsModelUse: {
+            jobs: number;
+            cpus: number;
+            gb: number;
+        };
+        JobsModelWaiting: {
+            os: components["schemas"]["JobSystem"];
+            jobs: number;
+            /** @description CPUs one of these jobs needs. */
+            cpus: number;
+            /** @description GB one of these jobs needs. */
+            gb: number;
+        };
+        JobsModelUsed: {
+            used: number;
+            free: number;
+        };
+        /** @description LOOK475. How a machine runs jobs now and what its CI budget holds. */
+        MachineJobsModel: {
+            machine_id: string;
+            systems: components["schemas"]["JobsModelSystem"][];
+            budget: {
+                cpus: number;
+                memory_gb: number;
+                total_cpus: number;
+                total_memory_gb: number;
+                /** @enum {string} */
+                basis: "measured" | "measuring";
+                recommended?: {
+                    cpus: number;
+                    memory_gb: number;
+                };
+                hours_left?: number;
+            };
+            limits: components["schemas"]["JobLimits"];
+            /** @description What the jobs running now use of the one budget, by system. A system with no running job is left out. */
+            now: {
+                linux?: components["schemas"]["JobsModelUse"];
+                windows?: components["schemas"]["JobsModelUse"];
+                macos?: components["schemas"]["JobsModelUse"];
+            };
+            /** @description Jobs that do not fit now and wait for room, one entry per system. */
+            waiting: components["schemas"]["JobsModelWaiting"][];
+            /** @description The limits added up. */
+            slots: number;
+            capacity: {
+                cpus: components["schemas"]["JobsModelUsed"];
+                memory_gb: components["schemas"]["JobsModelUsed"];
+            };
+            /** @description Docker answers on the machine. */
+            docker: boolean;
+            /** @description Linux jobs run in containers on the machine (D91). */
+            linux_containers: boolean;
+            recycle: {
+                jobs: number;
+                days: number;
+            };
+            /** @description A Windows machine whose Linux containers run in WSL 2. cap_gb is left out when .wslconfig sets no memory cap; spare_gb is what the PC can spare for WSL after what it uses (pc_uses_gb). */
+            wsl?: {
+                cap_gb?: number;
+                spare_gb: number;
+                pc_uses_gb: number;
+            };
+        };
         MachineLinuxContainers: {
             machine_id: string;
             on: boolean;
+        };
+        /**
+         * @description LOOK468. One job's size - small 2 CPUs and 4 GB, medium 4 and 8, large 8 and 16.
+         * @enum {string}
+         */
+        RunnerProposalSize: "small" | "medium" | "large";
+        RunnerProposalCount: {
+            count: number;
+            size: components["schemas"]["RunnerProposalSize"];
+            /**
+             * @description LOOK470 (D823). Only a per-job line (a container, a VM) has it: "Never bigger than", empty for no limit. A per-job line is On (count 1) or Off (count 0); each job gets the size it needed before. Omitted: no limit.
+             * @enum {string}
+             */
+            cap?: "" | "small" | "medium" | "large";
+        };
+        /** @description LOOK470 (D823). One class of jobs crsp learned, with the CPUs and GB a job of it needs. */
+        RunnerProposalLearnedClass: {
+            /** @enum {string} */
+            id: "light" | "normal" | "heavy";
+            cpus: number;
+            gb: number;
+        };
+        RunnerProposalLearnedJob: {
+            cpus: number;
+            gb: number;
+        };
+        /** @description LOOK470 (D823). What crsp learned about the jobs (Job sizes): the classes of Linux jobs and the typical job of each system. A system without a learned size is left out: crsp never guesses it. */
+        RunnerProposalLearned: {
+            classes: components["schemas"]["RunnerProposalLearnedClass"][];
+            typical: {
+                linux?: components["schemas"]["RunnerProposalLearnedJob"];
+                windows?: components["schemas"]["RunnerProposalLearnedJob"];
+                macos?: components["schemas"]["RunnerProposalLearnedJob"];
+            };
+        };
+        RunnerProposalFix: {
+            label: string;
+            /** @description An address of the console. */
+            to: string;
+        };
+        /** @description LOOK468 (D821). One line of the proposal. The id is `<system>-<how>`. */
+        RunnerProposalLine: {
+            /** @enum {string} */
+            id: "linux-container" | "linux-host" | "windows-host" | "windows-vm" | "macos-tart" | "macos-host";
+            system: components["schemas"]["OS"];
+            /** @enum {string} */
+            kind: "persistent" | "ephemeral";
+            /** @description How the runner runs - on the machine, a container per job, a VM per job. */
+            how: string;
+            /** @description False - the machine cannot run it; why is then the reason. */
+            available: boolean;
+            why: string;
+            fix?: components["schemas"]["RunnerProposalFix"];
+            max: number;
+            /** @description The count is how many may run at once, not how many exist. */
+            up_to: boolean;
+            suggested: components["schemas"]["RunnerProposalCount"];
+            made: components["schemas"]["RunnerProposalCount"];
+        };
+        /** @description The share moved since the person approved and crsp now suggests another count. Asked again, never changed by itself. */
+        RunnerProposalDifference: {
+            text: string[];
+            ids: string[];
+        };
+        /** @description LOOK468 (D821, D822). The runners crsp suggests for one machine, and what is made now. */
+        RunnerProposal: {
+            machine_id: string;
+            machine_name: string;
+            /** @enum {string} */
+            state: "pending" | "approved";
+            /** @description The share of the machine's CPUs, in percent. */
+            share_pct: number;
+            budget: {
+                cpus: number;
+                memory_gb: number;
+            };
+            lines: components["schemas"]["RunnerProposalLine"][];
+            learned?: components["schemas"]["RunnerProposalLearned"];
+            difference?: components["schemas"]["RunnerProposalDifference"];
+        };
+        RunnerProposalMake: {
+            /** @description The count and size wanted, by line id. */
+            lines: {
+                [key: string]: components["schemas"]["RunnerProposalCount"];
+            };
         };
     };
     responses: {
@@ -22012,6 +22290,29 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    getMachineJobsModel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machineId: components["parameters"]["MachineId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The model now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineJobsModel"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     setMachineLinuxContainers: {
         parameters: {
             query?: never;
@@ -22061,6 +22362,79 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MachineDesktop"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getMachineRunnerProposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machineId: components["parameters"]["MachineId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The proposal now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunnerProposal"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    makeMachineRunnerProposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machineId: components["parameters"]["MachineId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RunnerProposalMake"];
+            };
+        };
+        responses: {
+            /** @description The proposal now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunnerProposal"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    keepMachineRunnerProposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machineId: components["parameters"]["MachineId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The proposal now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunnerProposal"];
                 };
             };
             default: components["responses"]["Error"];

@@ -14,6 +14,7 @@ export type DepEvent = Schemas['DependencyEvent'];
 export type RunnerOS = Schemas['DependencyCheckRequest']['runner_os'];
 export type RunnerKind = Schemas['DependencyCheckRequest']['runner_kind'];
 
+/** LOOK463 (item 28): the wizard starts at Choose: reading the machine is crsp's own work, not a step the person takes. `STEP` keeps the index of Look (0). */
 export const STEPS = [
   'Look',
   'Choose',
@@ -33,7 +34,11 @@ export const STEP = {
 
 /** The first-class item names, when a stored job has no check beside it. */
 export const ITEM_NAMES: Record<string, string> = {
-  wsl2: 'WSL2',
+  wsl2: 'WSL 2',
+  hyperv: 'Hyper-V',
+  kvm: 'KVM',
+  tart: 'Tart',
+  git: 'Git',
   'docker-in-wsl2': 'Docker in WSL2',
   'docker-desktop': 'Docker Desktop',
   'docker-engine': 'Docker Engine',
@@ -92,7 +97,7 @@ export function progressLine(e: ProgressEvent | undefined): string {
 
 /** The percent of the whole job for the bar, or undefined while the phase reports none. */
 export function overallValue(log: readonly DepEvent[]): number | undefined {
-  const events = log.map(toProgressEvent);
+  const events = (log ?? []).map(toProgressEvent);
   if (events.length === 0) return undefined;
   const phases = phasesFromEvents(events);
   const last = events[events.length - 1];
@@ -155,7 +160,9 @@ export const reviewIntro = (machine: string, n: number): string =>
 /** The headline of the first run (spec 4). */
 export function headline(c: DepCheck): string {
   if (c.start_only) return 'Docker is installed but not running.';
-  return `${c.os?.toLowerCase().includes('windows') ? 'This PC' : 'This machine'} cannot run Linux containers yet`;
+  const who = c.os?.toLowerCase().includes('windows') ? 'This PC' : 'This machine';
+  const names = c.items.filter((i) => i.state !== 'ok').map((i) => i.name);
+  return `${who} is missing ${names.join(' and ') || 'something'}`;
 }
 
 const STATE_WORDS: Record<DepItem['state'], string> = {
