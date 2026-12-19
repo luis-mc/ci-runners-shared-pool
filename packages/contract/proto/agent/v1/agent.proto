@@ -1284,6 +1284,30 @@ message AcceptingReport {
   // The floor is off because config.toml or the flag says so; the console shows
   // the field read-only and the agent ignores a console value.
   bool disk_floor_off = 10;
+  // The WSL memory and processor cap of this PC (machines R5.105, owner D769);
+  // absent unless the agent runs on Windows with Linux containers in WSL 2.
+  WslCapReport wsl_cap = 11;
+}
+
+// WslCapReport is what the agent did with `.wslconfig` for the share of the PC
+// (machines R5.105). The agent writes only the keys it owns and restarts WSL
+// only when no job runs and no interactive WSL session is open.
+message WslCapReport {
+  // The cap the share asks for: memory in GiB and processors; 0 means not asked.
+  int32 desired_memory_gib = 1;
+  int32 desired_processors = 2;
+  // The cap in `.wslconfig` now, which WSL runs with only after its restart; 0
+  // when the file sets none.
+  int32 applied_memory_gib = 3;
+  int32 applied_processors = 4;
+  // applied, pending_idle (waits for an idle PC), restarting or failed.
+  string state = 5;
+  // Why it failed, in words fit to show; empty otherwise.
+  string detail = 6;
+  // Linux jobs that run now, which WSL waits for when the state is pending_idle.
+  int32 running_linux_jobs = 7;
+  // True when WSL was restarted for the last change while no Linux job ran.
+  bool restarted_idle = 8;
 }
 
 // ---------------------------------------------------------------- image registry (REG10, protocol version 3)
