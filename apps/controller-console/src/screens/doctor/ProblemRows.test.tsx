@@ -50,7 +50,7 @@ const setup = (items: Finding[]) =>
     });
 
 describe('problem rows with no automatic fix', () => {
-  it('opens the place to fix it when the finding names one', async () => {
+  it('never opens a list page: a group of repositories whose link is the Runners list checks again (LOOK483, UX-126)', async () => {
     renderApp(
       setup(
         ['o/a', 'o/b']
@@ -61,16 +61,20 @@ describe('problem rows with no automatic fix', () => {
     );
     const pane = await screen.findByRole('region', { name: 'To fix' });
     expect(within(pane).getByText(/2 repositories:/)).toBeTruthy();
-    expect(within(pane).getByRole('button', { name: 'Open Runners' })).toBeTruthy();
+    expect(within(pane).queryByRole('button', { name: 'Open Runners' })).toBeNull();
+    expect(
+      within(pane).getAllByRole('button', { name: 'I did this, check again' }),
+    ).toHaveLength(1);
   });
 
-  it('groups the offline runners of one machine and opens the place to fix them', async () => {
+  it('groups the offline runners of one machine and opens that machine, not the Runners list (LOOK483)', async () => {
     const m = { id: 'm1', name: 'GameRoomPC' };
     renderApp(setup([runner('pool-1-r1', m), runner('pool-1-r2', m)]), '/doctor');
     const pane = await screen.findByRole('region', { name: 'To fix' });
     expect(within(pane).getByText(/2 runners/)).toBeTruthy();
     expect(within(pane).getByText(/on GameRoomPC offline on GitHub/)).toBeTruthy();
-    expect(within(pane).getAllByRole('button', { name: /Open Runners/ })).toHaveLength(1);
+    expect(within(pane).getAllByRole('button', { name: /^Open GameRoomPC/ })).toHaveLength(1);
+    expect(within(pane).queryByRole('button', { name: /Open Runners/ })).toBeNull();
   });
 
   it('groups one problem of many repositories into one row with "I did this, check again"', async () => {

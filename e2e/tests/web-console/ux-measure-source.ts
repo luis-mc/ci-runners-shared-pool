@@ -234,7 +234,10 @@ export function rowActionWordsMeasure(allowed: readonly string[]): string {
         const last = Array.from(r.cells).filter(visible).pop();
         for (const b of last ? last.querySelectorAll('button, a[data-button]') : []) {
           const word = (b.textContent || '').trim();
-          if (!word || allowed.includes(word) || seen.has(n + word)) continue;
+          if (!word || seen.has(n + word)) continue;
+          // LOOK483 (UX-126): Open {name} opens the page of the thing the row is about; a list page or Doctor is never the target.
+          const openName = /^Open \S/.test(word) && !/^Open (Runners|Machines|Repositories|Doctor)$/.test(word);
+          if (allowed.includes(word) || openName) continue;
           seen.add(n + word);
           bad.push('table #' + n + ' last-column button "' + word + '" is not a Row action word of content.md');
         }

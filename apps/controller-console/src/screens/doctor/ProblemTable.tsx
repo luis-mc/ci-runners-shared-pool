@@ -23,7 +23,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { errorText, unwrap, useClient } from '../../api/api';
 import { useSession } from '../../auth/session';
-import { MACHINE_ADD_PATH, MACHINES_PATH } from '../crsp/common/paths';
+import { MACHINE_ADD_PATH, MACHINES_PATH, machinePath } from '../crsp/common/paths';
 import { readyAddress } from '../dependencies/ReadyDoor';
 import { DOCTOR_WORDS as W } from './doctorWords';
 import { FIX_WORDS, asksFirst, canFix, type Finding, type useFixes } from './fixClient';
@@ -37,6 +37,7 @@ import {
   type Problem,
 } from './problems';
 import { groupAsks, groupFix, groupProblems, type ProblemGroup } from './problemGroups';
+import { exactTarget } from './rowAction';
 import { consoleAddress } from './serverLinks';
 import type { LeftoversState } from './Leftovers';
 
@@ -59,17 +60,6 @@ type Asking = {
   button: string;
   run: () => Promise<unknown>;
 };
-
-/** The name of the console page a fix link opens, for the row's "Open <page>" (LOOK237). */
-const PLACE_NAME: [RegExp, string][] = [
-  [/^\/pool\/runners/, 'Runners'],
-  [/^\/pool\/machines/, 'Machines'],
-  [/^\/pool\/repositories/, 'Repositories'],
-  [/^\/pool\/configuration/, 'Pool configuration'],
-  [/^\/settings/, 'Settings'],
-];
-const placeName = (to: string): string =>
-  PLACE_NAME.find(([re]) => re.test(to))?.[1] ?? W.open;
 
 const isRegistration = (f: Finding) =>
   (f.action?.id === 'remove_github_runner' || f.action?.id === 'remove_runner_record') &&
@@ -188,7 +178,7 @@ export function ProblemTable({
   const session = useSession();
   const admin = session.can('admin');
   const nav = useNavigate();
-  const { hash } = useLocation();
+  const { hash, pathname } = useLocation();
   const [asking, setAsking] = useState<Asking | null>(null);
   const [busy, setBusy] = useState<Record<string, boolean>>({});
   // LOOK241: the rows whose GitHub page was opened: their button now says Check again.
@@ -342,14 +332,20 @@ export function ProblemTable({
     return placePress(g, f.manual !== undefined && f.manual.length > 0);
   };
 
-  /** A problem crsp cannot fix by itself (LOOK237): the row still has its one action. By hand steps: "I did this, check
-   * again"; else the place where it is fixed ("Open Runners"); else "I did this, check again". */
+  /** A problem crsp cannot fix by itself (LOOK483, UX-126): the row still has its one action. By hand steps: "I did this,
+   * check again"; else the exact page that solves it, by its own name ("Open GameRoomPC"); never a list page, never
+   * the page the row is on; else "Check again". */
   const placePress = (g: ProblemGroup, byHand: boolean): RowPress => {
-    const place = byHand
-      ? undefined
-      : (g.head.to ?? consoleAddress(g.head.f.fix.link ?? ''));
-    if (place && place.startsWith('/') && place !== '/doctor')
-      return { label: W.openPlace(placeName(place)), onPress: () => void nav(place) };
+    const m = g.head.f.machine;
+    const one = g.members.length === 1;
+    // A group of runners of one machine opens that machine's own page; a group of many things has no one page.
+    const grouped =
+      !one && g.by === 'machine' && m
+        ? { to: machinePath(m.id), name: m.name }
+        : undefined;
+    const target = byHand ? undefined : one ? exactTarget(g.head.f, pathname) : grouped;
+    if (target)
+      return { label: W.openPlace(target.name), onPress: () => void nav(target.to) };
     return {
       label: W.checkAgain,
       busy: Boolean(busy[`check:${g.id}`]),
