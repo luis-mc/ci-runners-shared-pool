@@ -354,6 +354,12 @@ export function RunnersList() {
 
   // runners R5.141: Register again, for a runner whose registration the other side deleted.
   const [againId, setAgainId] = useState<string | undefined>(undefined);
+  // LOOK483: the Issues tab's one primary runs the runner checks again (it never sends the person to Doctor).
+  const checkAgain = useCommand(async () => {
+    const checks = [...new Set(runnerFindings.map((f) => f.check))];
+    await unwrap(client.POST('/api/v1/doctor/runs', { body: { scope: { checks } } }));
+    doctor.reload();
+  });
   const again = useCommand(async (id: string) => {
     setAgainId(id);
     try {
@@ -573,7 +579,8 @@ export function RunnersList() {
         disabled: !admin,
         reason: why,
       };
-    return null;
+    // LOOK483 (UX-126): a row always has its one button; nothing to do from the row opens the runner's own page.
+    return { label: `Open ${r.name}`, onPress: () => void navigate(runnerPath(r.id)) };
   };
 
   return (
@@ -744,13 +751,20 @@ export function RunnersList() {
         }}
         onConfirm={() => void cleanup.confirm()}
       />
-      {/* UX-4: Add runners belongs to the list; the Issues tab has its fixes on the rows, and Open Doctor is its one primary. */}
+      {/* UX-4: Add runners belongs to the list; the Issues tab has its fixes on the rows, and Run checks again is its one primary (LOOK483: never Open Doctor on a page that lists the same rows). */}
       {tab === 'issues' && result.state === 'ready' ? (
         <ActionBar
           label="Issues"
           primary={
-            <Button kind="primary" onPress={() => void navigate('/doctor')}>
-              Open Doctor
+            <Button
+              kind="primary"
+              busy={checkAgain.busy}
+              busyLabel="Checking"
+              disabled={!admin || checkAgain.busy}
+              reason={admin ? undefined : why}
+              onPress={() => void checkAgain.run()}
+            >
+              Run checks again
             </Button>
           }
         />

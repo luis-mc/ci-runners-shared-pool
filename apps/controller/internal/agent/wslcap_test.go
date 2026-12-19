@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"unicode/utf16"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/agent"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/load"
@@ -274,5 +275,47 @@ func TestSysWSLCapOS(t *testing.T) {
 	b.cmds = []cmdRule{{[]string{"powershell"}, load.Result{Out: filepath.Join(dir, "other.txt")}, true}}
 	if _, _, err := agent.NewWSLCapOS(&fakeSys{b}, nil).ReadConfig(); err == nil || !strings.Contains(err.Error(), "not known") {
 		t.Fatalf("err = %v", err)
+	}
+}
+
+// utf16LE is what wsl.exe writes: UTF-16 little endian, optionally with a byte order mark.
+func utf16LE(s string, bom bool) string {
+	var b []byte
+	if bom {
+		b = append(b, 0xFF, 0xFE)
+	}
+	for _, u := range utf16.Encode([]rune(s)) {
+		b = append(b, byte(u), byte(u>>8))
+	}
+	return string(b)
+}
+
+// OPS143 D8: the output of wsl.exe is decoded, so no NUL sits between the letters of the error.
+func TestDecodeWSLOutputReadsUTF16(t *testing.T) {
+	for name, in := range map[string]string{
+		"no mark":   utf16LE("The Windows Subsystem for Linux has no installed distributions.", false),
+		"with mark": utf16LE("The Windows Subsystem for Linux has no installed distributions.", true),
+		"plain":     "The Windows Subsystem for Linux has no installed distributions.",
+	} {
+		got := agent.DecodeWSLOutput([]byte(in))
+		if got != "The Windows Subsystem for Linux has no installed distributions." {
+			t.Errorf("%s: %q", name, got)
+		}
+	}
+	if got := agent.DecodeWSLOutput([]byte("a\x00b")); strings.Contains(got, "\x00") {
+		t.Errorf("a stray NUL is kept: %q", got)
+	}
+	if agent.DecodeWSLOutput(nil) != "" {
+		t.Error("empty")
+	}
+}
+
+func TestWSLShutdownTextIsReadable(t *testing.T) {
+	got := agent.WSLShutdownText(4294967295, utf16LE("Wsl/Service/E_UNEXPECTED\r\n", true))
+	if strings.Contains(got, "\x00") || !strings.Contains(got, "exit code -1") || !strings.Contains(got, "Wsl/Service/E_UNEXPECTED") {
+		t.Fatalf("%q", got)
+	}
+	if got := agent.WSLShutdownText(1, ""); got != "wsl --shutdown failed (exit code 1)" {
+		t.Fatalf("%q", got)
 	}
 }

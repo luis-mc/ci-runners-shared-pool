@@ -1401,6 +1401,7 @@ One word set for the button at the end of a table row. The guard reads this tabl
 
 | Word | Where and meaning |
 |---|---|
+| Open {name} | Row action of an Issues or Doctor row that crsp cannot fix by itself (LOOK483, UX-126): opens the page of the thing the row is about, by its own name (*Open GameRoomPC*, *Open moobable*). Never *Open Runners*, *Open Machines*, *Open Repositories* or *Open Doctor* on a page that lists the same rows. A link. |
 | Open run | Row action of a run row (Queue, Running, Done): opens the Run page. |
 | Open | Row action of a group row (By repository, machine, runner, runner type, job type). The group's name is already in the row. |
 | Why | Row action of a job row in the Jobs list (Pool > Jobs): opens the inspector of the job beside the list. A press, not a link. |
@@ -4279,7 +4280,7 @@ The Doctor of the prototype's LOOK214 (`DOCTOR_WORDS`), ported to the console by
 | Fix does, by action | the fix engine's own words as a sentence (Let the machine take jobs again. Start the container engine. ...); Removes the runner from the GitHub runner list. Cannot be undone. / Deletes the crsp record only. The machine and its other runners are not touched. / Stops and deletes the services, deletes the folders. The runners that work now are not touched. / Gives the account the right to log on as a service again and starts the service. |
 | Row buttons other than a fix | Remove {n} (busy Removing {done} of {n}); Start (busy Starting); Add a machine; I did this, check again (busy Checking) |
 | Row of similar problems (LOOK237) | {n} runners on {machine} offline on GitHub; {n} repositories: {problem}; {n} machines {k} leftovers of an older install. Its button names the action and the count: {action} {n} (busy as the action), Remove {k}; its expand lists each one. |
-| Row with no automatic fix (LOOK237) | Open {page} (Runners, Machines, Repositories, Pool configuration, Shared services, Settings) or I did this, check again. |
+| Row with no automatic fix (LOOK237, LOOK483) | Open {name}: the page of the machine, runner or repository the row is about, or the one setting that holds the answer (Row action words); never Open Runners, Open Machines, Open Repositories or Open Doctor. With nothing to open, or when the page is the one the row is on: I did this, check again. |
 | Result of a fix that is done (LOOK237) | {title}: fixed. {message} |
 | The fold of the steps by hand | I'll do it myself |
 | The door into the wizard (container engine problem) | Get this machine ready |
@@ -4787,10 +4788,11 @@ The words of the Remove a runner wizard, the one line of the runner page while a
 
 ## Add runners count words (CRSP813, prototype LOOK365, owner D638)
 
-The words of the runner count on Add runners step 1 (`apps/controller-console/src/screens/runners/fitWords.ts`). `{room}`, `{size}`, `{machine}`, `{memory}`, `{cpus}`, `{recommended}` and `{reason}` come from the controller's answer to `getMachineRunnerFit`; the page asks for the size `medium` until it has a size field.
+The words of the runner count on Add runners step 1 (`apps/controller-console/src/screens/runners/fitWords.ts`). `{room}`, `{size}`, `{machine}`, `{memory}`, `{cpus}`, `{recommended}` and `{reason}` come from the controller's answer to `getMachineRunnerFit`; the page asks for the size the person chose, `medium` first (OPS143).
 
 | Word | Where |
 | --- | --- |
+| Size | Label of the size field of step 1 (OPS143 D5). Help: How much of the machine each runner holds. The choices are the size words of the runner model: Small: up to 2 CPUs, 4 GB, Medium: up to 4 CPUs, 8 GB, Large: up to 8 CPUs, 16 GB (`SIZE_WORD`). |
 | Runners to add | Label of the count for a persistent runner. Help: Each runner runs one job at a time. |
 | Most at once | Label of the count for an ephemeral runner (help in the words of Runners above). |
 | Room for {room} more {size} runners on {machine} ({memory} GiB and {cpus} CPUs each). Recommended: {recommended} — {reason}. | The line under the count. `runner` and `CPU` in the singular for 1. |

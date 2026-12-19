@@ -32,6 +32,7 @@ import {
   type Plan,
   type Repository,
 } from '../repositories/plans';
+import { SIZE_WORD, type SizeName } from '../runnermodel/words';
 import { PullingStep, ReadyMadeLine } from '../registry/PullingStep';
 import { planNotes, planPhases, useLiveLog } from '../liveLog';
 import { ReadyDoor, needsEngine } from '../dependencies/ReadyDoor';
@@ -50,6 +51,8 @@ import {
   FIT_NO_ROOM,
   FIT_POOL_CONFIGURATION,
   FIT_SIZE,
+  FIT_SIZE_HELP,
+  FIT_SIZE_LABEL,
   FIT_UNKNOWN,
   fullText,
   overText,
@@ -149,6 +152,8 @@ export function AddRunnersWizard() {
     { key: string; answer: Schemas['RunnerFit'] } | undefined
   >(undefined);
   const [fitReads, setFitReads] = useState(0);
+  // The size of each runner (OPS143 D5); medium until the person picks another.
+  const [size, setSize] = useState<SizeName>(FIT_SIZE);
   // The kind the user picked; until then the D94(b) default stands. Keep dependencies is for a persistent runner.
   const [kindPick, setKindPick] = useState<Kind | undefined>(undefined);
   const [keepDeps, setKeepDeps] = useState(true);
@@ -306,7 +311,7 @@ export function AddRunnersWizard() {
   const picked = machines.find((m) => m.id === machineId);
   const choice = chooseKind(picked, os, repos, kindPick);
   // Read again when the machine, the system or the type changes, and after a refusal (runners R5.218).
-  const fitKey = `${machineId}|${os}|${choice.kind}`;
+  const fitKey = `${machineId}|${os}|${choice.kind}|${size}`;
   const fitAsked = picked !== undefined && supports(picked);
   useEffect(() => {
     if (!machineId || !fitAsked) {
@@ -318,7 +323,7 @@ export function AddRunnersWizard() {
       client.GET('/api/v1/machines/{machineId}/runner-fit', {
         params: {
           path: { machineId },
-          query: { os, kind: choice.kind, size: FIT_SIZE },
+          query: { os, kind: choice.kind, size },
         },
       }),
     )
@@ -340,7 +345,7 @@ export function AddRunnersWizard() {
   const overRoom = room !== undefined && count > room;
   const over =
     overRoom && room >= 1 && picked
-      ? overText(picked.name, room, answer?.size ?? FIT_SIZE, count)
+      ? overText(picked.name, room, answer?.size ?? size, count)
       : undefined;
   const labelList = labels
     .split(',')
@@ -370,6 +375,7 @@ export function AddRunnersWizard() {
             kind: choice.kind,
             machine_id: machineId,
             count,
+            size,
             labels: labelList,
             ...(choice.kind === 'persistent' ? { keep_dependencies: keepDeps } : {}),
           },
@@ -489,6 +495,7 @@ export function AddRunnersWizard() {
             kind: choice.kind,
             machine_id: machineId,
             count,
+            size,
             labels: labelList,
             ...(choice.kind === 'persistent' ? { keep_dependencies: keepDeps } : {}),
           },
@@ -632,6 +639,16 @@ export function AddRunnersWizard() {
             container backend must be allowed on the machine.
           </Message>
         ) : null}
+        <ChoiceField
+          label={FIT_SIZE_LABEL}
+          help={FIT_SIZE_HELP}
+          value={size}
+          onChange={(v) => setSize(v as SizeName)}
+          choices={(['small', 'medium', 'large'] as const).map((k) => ({
+            value: k,
+            label: SIZE_WORD[k],
+          }))}
+        />
         <NumberField
           label={FIT_LABEL[choice.kind]}
           help={FIT_HELP[choice.kind]}

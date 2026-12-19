@@ -4,6 +4,8 @@
 // machine the controller says needs a look that the Doctor has no finding for yet keeps its one line with the link to
 // the machine (this is where the old "Machine and runner setup issues" pane of the list went).
 import { ActionBar, Button, Message, Pane, ProblemRow } from '@crsp/ui';
+import { useLocation } from 'react-router-dom';
+import { pathOf } from '../../../doctor/rowAction';
 import { unwrap, useClient, type Schemas } from '../../../../api/api';
 import { useCommand, useLoad } from '../../../../api/hooks';
 import { useVersion } from '../../../../live/LiveProvider';
@@ -106,6 +108,7 @@ export function MachineIssues({
   machineId?: string;
 }) {
   const client = useClient();
+  const { pathname } = useLocation();
   const why = useSession().whyNot('admin');
   const act = useProblemActions(issues.findings, reload);
   const check = useCommand(async (scope: Schemas['DoctorScope']) => {
@@ -146,18 +149,36 @@ export function MachineIssues({
         ) : null}
         {issues.flagged.length > 0 ? (
           <ul className="ds-plain-list">
-            {issues.flagged.map(({ m, reason }) => (
-              <ProblemRow
-                key={m.id}
-                kind={machineStatus(m).kind === 'ok' ? 'failed' : machineStatus(m).kind}
-                word={
-                  machineStatus(m).kind === 'ok' ? 'needs a look' : machineStatus(m).word
-                }
-                title={m.name}
-                detail={reason}
-                link={{ to: machinePath(m.id), label: `Open ${m.name}` }}
-              />
-            ))}
+            {issues.flagged.map(({ m, reason }) => {
+              // LOOK483 (UX-126): the row opens the machine's own page; on that page it checks again instead of pointing at itself.
+              const here = pathOf(machinePath(m.id)) === pathOf(pathname);
+              return (
+                <ProblemRow
+                  key={m.id}
+                  kind={machineStatus(m).kind === 'ok' ? 'failed' : machineStatus(m).kind}
+                  word={
+                    machineStatus(m).kind === 'ok'
+                      ? 'needs a look'
+                      : machineStatus(m).word
+                  }
+                  title={m.name}
+                  detail={reason}
+                  {...(here
+                    ? {
+                        action: {
+                          label: 'Check again',
+                          disabled: !admin || check.busy,
+                          onPress: () =>
+                            void check.run({
+                              machines: [m.id],
+                              checks: ['machine.online'],
+                            }),
+                        },
+                      }
+                    : { link: { to: machinePath(m.id), label: `Open ${m.name}` } })}
+                />
+              );
+            })}
           </ul>
         ) : null}
         {check.error ? (

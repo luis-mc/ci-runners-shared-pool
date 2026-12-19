@@ -133,7 +133,7 @@ func TestInsightsAreaWiresTheRepositoryPaneServices(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = db.Close() })
 	a := newInsightsArea(db)
-	if a.Findings == nil || a.Dismiss == nil || a.Guardrails == nil || a.Workflows == nil || a.Tests == nil {
+	if a.Findings == nil || a.Dismiss == nil || a.Guardrails == nil || a.Workflows == nil || a.Tests == nil || a.Demand == nil || a.Estimator == nil {
 		t.Fatalf("unset fields in %+v", a)
 	}
 	ctx := context.Background()

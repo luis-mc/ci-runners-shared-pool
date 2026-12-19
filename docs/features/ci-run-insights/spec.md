@@ -9,7 +9,7 @@ owner: owner
 type: reference
 code: ["apps/controller/internal/insights/**", "apps/controller/internal/jobsdata/reconcile/**", "apps/controller/internal/jobsdata/followup*.go", "apps/controller/internal/store/jobsdata_followups*.go", "apps/controller/internal/agent/jobsample/**", "apps/controller/internal/github/rest_insights*.go", "apps/controller/internal/doctor/checks/workflows*.go", "apps/controller/internal/agentlink/insights*.go", "apps/controller/internal/agent/jobsample*.go", "apps/controller/cmd/crsp/insights*wiring.go", "apps/controller/internal/store/insights*.go", "apps/controller/internal/store/queries/insights_*.sql", "apps/controller/internal/store/migrations/00030_ci_insights.sql", "apps/controller/internal/store/migrations/00031_insight_dismiss.sql", "apps/controller/internal/tray/menu*.go", "apps/controller-console/src/screens/settings/InsightsUpdate*", "apps/controller/internal/api/handlers_insights*.go", "apps/controller-console/src/screens/insights/**"]
 design_system: [UX-4, UX-6, UX-11, UX-14, UX-17, UX-18, UX-19, UX-25, UX-28, UX-29, UX-30, UX-33, UX-38, UX-41, UX-49, UX-52, UX-53, UX-54, UX-58, UX-62, UX-71, UX-72]
-last_verified: 2026-12-10
+last_verified: 2026-12-19
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -188,7 +188,7 @@ Requirement IDs are this spec's own. "Idea n" is the owner's list of 20 Nov 2026
 
 ### Pool sizing (idea 2) and job slots (idea 12)
 
-**R5.15** — **Demand per label set.** For each label set the pool serves: slots that can take it, utilisation (busy slot minutes over available slot minutes, per hour and over the window), jobs per hour, mean and coefficient of variation of the gaps between arrivals and of run plus hold times, and the median and p95 wait. `getPoolSizing` returns them.
+**R5.15** — **Demand per label set.** For each label set the pool serves: slots that can take it, utilisation (busy slot minutes over available slot minutes, per hour and over the window), jobs per hour, mean and coefficient of variation of the gaps between arrivals and of run plus hold times, and the median and p95 wait. `getPoolSizing` returns them. **Wired by OPS143 (D9):** the controller mounts the demand reader (the jobs it keeps, the runners that can take each label set as the slots) and the queue estimate on the insights area, so `GET /insights/pool-sizing` answers from the store and Pool > Job sizes shows the demand instead of *this operation is not built yet*.
 
 **R5.16** — **Estimate with N more slots.** For 1 to 4 more slots, the mean wait is estimated with the Allen-Cunneen approximation for a G/G/c queue, using Sakasegawa's term for the chance of waiting: Wq ≈ (ca² + cs²) / 2 · ρ^(√(2(c+1)) − 1) / (c · (1 − ρ)) · E[S]. The p95 wait is scaled from the mean by the ratio seen now. When ρ ≥ 1 no number is given: the answer is the smallest c with ρ < 0.85. The screens call it an estimate and show its inputs.
 
