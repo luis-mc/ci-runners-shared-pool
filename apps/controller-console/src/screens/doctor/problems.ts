@@ -4,6 +4,7 @@
 import type { StatusKind } from '@crsp/ui';
 import { isProblem, severityStatus } from './areas';
 import { FIX_WORDS, findingId, type Finding } from './fixClient';
+import { exactTarget, type RowActionTarget } from './rowAction';
 import { openTarget } from './serverLinks';
 import { repositoryPath } from '../crsp/common/paths';
 import { DOCTOR_WORDS as W } from './doctorWords';
@@ -19,6 +20,8 @@ export interface Problem {
   to?: string | undefined;
   /** The short what after the object's name. */
   what: string;
+  /** LOOK483 (UX-126): the exact page the row opens when crsp cannot fix it from the row; never a list page. */
+  open?: RowActionTarget | undefined;
   /** The Help guide of this kind of problem. */
   topic?: string | undefined;
   /** CRSP763 (CRSP760 `saw`): the plain fact crsp measured, for the row's expand. */
@@ -148,6 +151,7 @@ export function toProblem(f: Finding): Problem {
     obj: f.subject.name,
     to: target === '/doctor' ? undefined : target,
     what: shortWhat(f.title, f.subject.name),
+    open: exactTarget(f),
     topic: topicOf(f),
     saw: f.saw || undefined,
     blocks: (f.affects ?? [])
