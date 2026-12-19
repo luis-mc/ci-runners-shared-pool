@@ -10,7 +10,6 @@ import {
   Message,
   ArrowNavigation,
   SearchList,
-  LinkButton,
   ShortcutTable,
   TextLink,
   TopMenu,
@@ -29,6 +28,8 @@ import { unwrap, useClient, type Schemas } from '../api/api';
 import { setupSteps } from '../api/setupSteps';
 import { signInUrl, useSession } from '../auth/session';
 import { useMachines, useRefreshTick } from '../api/machines';
+import { machineJoinsOf } from '../api/machineJoins';
+import { FirstRunGuide } from './FirstRunGuide';
 import { useUpdate } from './UpdateBannerHost';
 import { useNewBuild } from './useNewBuild';
 import { useLiveSelect, useLiveState, useVersion } from '../live/LiveProvider';
@@ -60,12 +61,15 @@ import { BUILD_VERSION } from './buildVersion';
 import { useAutoDoctor } from './AutoDoctor';
 import { SHORTCUTS, handleKey, isMac } from './shortcuts';
 
-/** The first first-run step that is still to do, in the words of the setup page; none when all are done. */
-export function firstOpenStep(setup: Schemas['SetupState']): string | undefined {
+/**
+ * The first first-run step that is still to do, 1 to 3 (LOOK446, D812): Connect GitHub, Add machines, Turn on a repository.
+ * None when all are done.
+ */
+export function firstOpenStep(setup: Schemas['SetupState']): 1 | 2 | 3 | undefined {
   const steps = setupSteps(setup);
-  if (steps.connect_github === 'todo') return 'connect GitHub';
-  if (steps.first_machine === 'todo') return 'add the first machine';
-  if (steps.first_repository === 'todo') return 'turn on the first repository';
+  if (steps.connect_github === 'todo') return 1;
+  if (steps.first_machine === 'todo') return 2;
+  if (steps.first_repository === 'todo') return 3;
   return undefined;
 }
 
@@ -162,7 +166,7 @@ const TAB_PATHS = new Set([
   '/pool/configuration/sizes',
   '/pool/configuration/github',
   '/pool/configuration/images',
-  '/pool/configuration/cloud',
+  '/pool/configuration/aws',
   '/pool/machines/defaults',
   '/pool/machines/issues',
   '/pool/runners/issues',
@@ -420,6 +424,11 @@ export function AppShell({ children }: { children?: ReactNode }) {
     parent.split('/').pop() === 'machines' && machineList.result.state !== 'loading'
       ? machineList.result.data?.items.find((m) => m.id === segment)?.name
       : undefined;
+  const open = setup ? firstOpenStep(setup) : undefined;
+  // Turn on opens as soon as one machine is Ready (D807).
+  const oneReady =
+    machineList.result.state === 'ready' &&
+    machineJoinsOf(machineList.result.data).some((m) => m.state === 'ready');
   // The first-run steps change when a machine joins or a repository's pool turns on.
   const machinesVersion = useVersion('machines');
   const repositoriesVersion = useVersion('repositories');
@@ -514,17 +523,16 @@ export function AppShell({ children }: { children?: ReactNode }) {
   if (newBuild) banners.push(newBuild);
   if (update.banner) banners.push(update.banner);
   banners.push(<AppGoneBanner key="app-gone" />);
-  const open = setup ? firstOpenStep(setup) : undefined;
-  // No first-run banner while the service restarts: its machines are not back yet, they are not missing.
+  // LOOK446 (D812): while First run is not finished, one line on the app's own pages says which of the 3 steps is next and takes the person to it.
+  // Not while the service restarts: its machines are not back yet, they are not missing.
   if (open && !machineList.reconnecting)
     banners.push(
-      <Message
+      <FirstRunGuide
         key="first-run"
-        tone="needs-you"
-        action={<LinkButton to="/setup?wizard=1">Open the setup page</LinkButton>}
-      >
-        {`First run is not finished. Next: ${open}.`}
-      </Message>,
+        step={open}
+        where={location.pathname}
+        oneReady={oneReady}
+      />,
     );
   if (onNow && hosted > 0)
     banners.push(

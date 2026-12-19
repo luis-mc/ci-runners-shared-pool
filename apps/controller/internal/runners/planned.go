@@ -82,6 +82,7 @@ const (
 	keyKept            = "turn_on.kept_runners"
 	keyLinuxContainers = "turn_on.linux_containers"
 	keyReviewChoices   = "turn_on.review_choices"
+	keyDesktop         = "turn_on.desktop_machines"
 	keyInterims        = "turn_on.interim_machines"
 )
 
@@ -207,6 +208,27 @@ func (s *TurnOnState) SetLinuxContainers(ctx context.Context, machineID string, 
 	}
 	v[machineID] = on
 	return s.write(ctx, keyLinuxContainers, by, v)
+}
+
+// Desktops is the machines the owner marked as a PC a person also works at (LOOK443); a machine not in the map is not.
+func (s *TurnOnState) Desktops(ctx context.Context) (map[string]bool, error) {
+	v := map[string]bool{}
+	err := s.read(ctx, keyDesktop, &v)
+	return v, err
+}
+
+// SetDesktop marks or unmarks one machine as a desktop PC.
+func (s *TurnOnState) SetDesktop(ctx context.Context, machineID string, on bool, by string) error {
+	v, err := s.Desktops(ctx)
+	if err != nil {
+		return err
+	}
+	if on {
+		v[machineID] = true
+	} else {
+		delete(v, machineID)
+	}
+	return s.write(ctx, keyDesktop, by, v)
 }
 
 // Choices is a repository's kept Review choices; never nil maps.

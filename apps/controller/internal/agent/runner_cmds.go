@@ -6,6 +6,7 @@ import (
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend"
 	agentv1 "github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/gen/agent/v1"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobneed"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/lancache"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/redact"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
@@ -44,7 +45,11 @@ func (l *link) answerAside(id, runnerID string, ok bool, outcome, ref string, as
 
 // SpecFromProto converts the wire runner spec.
 func SpecFromProto(p *agentv1.RunnerSpec) backend.RunnerSpec {
-	return backend.RunnerSpec{
+	var need *jobneed.Need
+	if jn := p.GetJobNeed(); jn != nil {
+		need = &jobneed.Need{Images: jn.GetServiceImages(), Uses: jn.GetUses()}
+	}
+	return backend.RunnerSpec{Need: need,
 		ID: p.GetRunnerId(), Name: p.GetName(), OS: p.GetOs(), Arch: p.GetArch(), Labels: p.GetLabels(),
 		GitHubURL: p.GetGithubUrl(), Group: p.GetRunnerGroup(), RunnerVersion: p.GetRunnerVersion(),
 		RunnerSHA256: p.GetRunnerSha256(), WindowsSymlinkRight: p.GetWindowsSymlinkRight(),

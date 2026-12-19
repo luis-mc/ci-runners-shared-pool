@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobneed"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/sizelabel"
 )
@@ -121,6 +122,10 @@ type Loop struct {
 	// set (github.Job.ScaleSetID is not zero). Without it such a job gets the
 	// repository-level config like any other.
 	ScaleJIT func(j github.Job, runnerName string) func(ctx context.Context) (github.JITConfig, error)
+	// Need reads what the job asks for from its workflow file at the run's
+	// head commit (LOOK444, D778). Nil, or an error, starts the runner with no
+	// need known, as before.
+	Need func(ctx context.Context, j jobneed.Job) (jobneed.Need, error)
 
 	mu      sync.Mutex
 	seen    map[int64]github.Job // open jobs by id
@@ -468,6 +473,7 @@ func (l *Loop) try(ctx context.Context, j github.Job, w *waiting, hosts []Host, 
 		if j.ScaleSetID != 0 && l.ScaleJIT != nil {
 			jr.JIT = l.ScaleJIT(j, name)
 		}
+		jr.Need = l.jobNeed(ctx, j)
 		rec, err := l.Runners.StartJobRunner(ctx, jr, Actor)
 		if err != nil {
 			l.fail(j, w, err)
@@ -696,4 +702,19 @@ func matchPools(jobLabels []string, arch, pool string, pools func() []string, cl
 		}
 	}
 	return nil, sizelabel.Spec{}, first
+}
+
+// jobNeed reads the need of a job before its runner starts. A read that fails
+// is logged and gives nil: the runner starts as it did before the need existed.
+func (l *Loop) jobNeed(ctx context.Context, j github.Job) *jobneed.Need {
+	if l.Need == nil {
+		return nil
+	}
+	n, err := l.Need(ctx, jobneed.Job{Repository: j.Repository, RunID: j.RunID, Name: j.Name,
+		WorkflowPath: j.WorkflowPath, HeadSHA: j.HeadSHA})
+	if err != nil {
+		l.Logger.Warn("read the need of a job from its workflow; the runner starts without it", "job", j.ID, "repository", j.Repository, "err", err)
+		return nil
+	}
+	return &n
 }

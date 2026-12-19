@@ -248,6 +248,7 @@ type apiRun struct {
 	Event        string    `json:"event"`
 	Path         string    `json:"path"`
 	Name         string    `json:"name"`
+	HeadSHA      string    `json:"head_sha"`
 	HeadBranch   string    `json:"head_branch"`
 	Status       string    `json:"status"`
 	Conclusion   string    `json:"conclusion"`

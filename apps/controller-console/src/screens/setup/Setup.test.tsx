@@ -6,7 +6,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { apiError, machine, renderApp, signedIn } from '../../testing/mock';
-import { journeyLine, messageFor } from './Setup';
+import { messageFor } from './Setup';
+import { FIRST_RUN_WORDS as FR } from './firstRunWords';
 
 afterEach(cleanup);
 
@@ -40,10 +41,13 @@ describe('Setup page', () => {
     expect(
       (api.calls.find((c) => c.method === 'POST')?.body as { code: string }).code,
     ).toBe('one-time');
-    // The later wizards are greyed until this one is done (UX-5).
+    // The later lines are locked until the one before is done (UX-5), and say what they wait for (LOOK446).
     expect(screen.getByText('This waits for Connect GitHub.')).toBeTruthy();
-    expect(screen.getByText('This waits for Add the first machine.')).toBeTruthy();
+    expect(screen.getByText('This waits for Add machines.')).toBeTruthy();
     expect(screen.queryByRole('group', { name: 'Add a machine' })).toBeNull();
+    expect(screen.getByText('Step 1 of 3: Connect GitHub.')).toBeTruthy();
+    // D812: Connect GitHub is the one wizard on the page, and its consents sit above it (LOOK416).
+    expect(screen.getByText('Before you connect')).toBeTruthy();
   });
 
   it('says so when the setup link does not work', async () => {
@@ -101,7 +105,7 @@ describe('Setup page', () => {
     expect(await screen.findByText(/App names are unique across GitHub/)).toBeTruthy();
   });
 
-  it('goes on to the machine wizard once the App is connected and the user is signed in', async () => {
+  it('shows a checklist of three lines once the App is connected and the user is signed in (D812)', async () => {
     const api = signedIn()
       .on(
         'GET',
@@ -118,16 +122,73 @@ describe('Setup page', () => {
       )
       .on('GET', '/api/v1/machines', { items: [] });
     renderApp(api, '/setup?wizard=1');
-    expect(await screen.findByRole('group', { name: 'Add a machine' })).toBeTruthy();
-    // CRSP497 D: a finished step is one line with its result, and the header says where the person is.
-    expect(screen.getByText('GitHub is connected.')).toBeTruthy();
-    expect(screen.queryByText(/is done\./)).toBeNull();
+    expect(await screen.findByText('Step 2 of 3: Add machines.')).toBeTruthy();
+    expect(screen.getByText('GitHub is connected.', { exact: false })).toBeTruthy();
+    // The machine and Turn on lines open the pages the app has; no wizard is embedded (D812).
+    expect(screen.queryByRole('group', { name: 'Add a machine' })).toBeNull();
+    expect(screen.getByText('This waits for Add machines.')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Turn on a repository' })).toBeTruthy();
+    const primaries = screen
+      .getAllByRole('button')
+      .filter((b) => b.getAttribute('data-kind') === 'primary');
+    expect(primaries.map((b) => b.textContent)).toEqual(['Add a machine']);
+    fireEvent.click(primaries[0]!);
+    // It opens the page the app has: the page of Add a machine, with its own title.
     expect(
-      screen.getByText(
-        'Step 2 of 3: Add the first machine. It takes about 5 minutes. Next: Turn on the first repository.',
-      ),
+      await screen.findByRole('heading', { level: 1, name: 'Add a machine' }),
     ).toBeTruthy();
-    expect(screen.getByText('This waits for Add the first machine.')).toBeTruthy();
+  });
+
+  it('"I only use this PC" is saved and closes Add machines (D814)', async () => {
+    let only = false;
+    const api = signedIn()
+      .on('GET', '/api/v1/setup', () =>
+        state({
+          has_app: true,
+          setup_link_redeemed: true,
+          steps: {
+            connect_github: 'done',
+            first_machine: only ? 'done' : 'todo',
+            first_repository: 'todo',
+          },
+        }),
+      )
+      .on('POST', '/api/v1/setup/machines-done', () => {
+        only = true;
+        return {};
+      })
+      .on('GET', '/api/v1/machines', { items: [] })
+      .on('GET', '/api/v1/github/repositories', { items: [], stale: { stale: false } });
+    renderApp(api, '/setup?wizard=1');
+    fireEvent.click(await screen.findByRole('button', { name: FR.onlyThisPc }));
+    expect(await screen.findByText('Step 3 of 3: Turn on a repository.')).toBeTruthy();
+    expect(api.count('POST', '/api/v1/setup/machines-done')).toBe(1);
+    expect(screen.getByText('A machine is in the pool.')).toBeTruthy();
+    const turnOn = screen.getByRole('button', { name: 'Turn on a repository' });
+    expect(turnOn.getAttribute('data-kind')).toBe('primary');
+  });
+
+  it('lands on Add a machine when GitHub sends the signed-in person back (D813)', async () => {
+    const api = signedIn()
+      .on(
+        'GET',
+        '/api/v1/setup',
+        state({
+          has_app: true,
+          has_owner: true,
+          setup_link_redeemed: true,
+          steps: {
+            connect_github: 'done',
+            first_machine: 'todo',
+            first_repository: 'todo',
+          },
+        }),
+      )
+      .on('GET', '/api/v1/machines', { items: [] });
+    renderApp(api, '/setup?wizard=1&app=created');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Add a machine' }),
+    ).toBeTruthy();
   });
 
   it('reviews the account step before it goes to GitHub, and says nothing has changed', async () => {
@@ -248,7 +309,7 @@ describe('Setup page when every step is done (UX-6)', () => {
       .on('GET', '/api/v1/machines', { items: [machine()] })
       .on('GET', '/api/v1/github/repositories', { items: [], stale: { stale: false } });
     renderApp(api, '/setup?wizard=1');
-    await screen.findByText('Turn on the first repository');
+    await screen.findByRole('button', { name: 'Turn on a repository' });
     expect(screen.queryByRole('button', { name: 'Open the overview' })).toBeNull();
   });
 
@@ -259,8 +320,8 @@ describe('Setup page when every step is done (UX-6)', () => {
   });
 });
 
-describe('First run banner (R5.15)', () => {
-  it('stays in the banner slot until all three wizards are done', async () => {
+describe('First run guide bar (R5.15, D812)', () => {
+  it('stays in the banner slot until all three steps are done', async () => {
     const api = signedIn().on(
       'GET',
       '/api/v1/setup',
@@ -274,9 +335,14 @@ describe('First run banner (R5.15)', () => {
       }),
     );
     renderApp(api, '/');
-    expect(await screen.findByText(/First run is not finished\./)).toBeTruthy();
     expect(
-      screen.getByRole('button', { name: 'Open the setup page' }).getAttribute('href'),
+      await screen.findByText('First run: step 2 of 3, add a machine.'),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Add a machine' }).getAttribute('href'),
+    ).toBe('/pool/machines/add');
+    expect(
+      screen.getByRole('link', { name: 'Open the checklist' }).getAttribute('href'),
     ).toBe('/setup?wizard=1');
   });
 
@@ -289,7 +355,7 @@ describe('First run banner (R5.15)', () => {
     );
   });
 
-  describe('the first machine step when this PC is in the pool (machines R5.1)', () => {
+  describe('the Add machines line when a machine is in the pool (machines R5.1)', () => {
     const done = () =>
       state({
         has_app: true,
@@ -302,52 +368,6 @@ describe('First run banner (R5.15)', () => {
         },
       });
 
-    it('shows the controller PC as done and sends more machines to the machines screen (CRSP497 D)', async () => {
-      const api = signedIn()
-        .on('GET', '/api/v1/setup', done())
-        .on('GET', '/api/v1/machines', {
-          items: [
-            machine({
-              id: 'own',
-              name: 'office-pc',
-              is_controller: true,
-              facts: { host_name: 'OFFICE-PC' },
-            }),
-          ],
-        });
-      renderApp(api, '/setup?wizard=1');
-      expect(await screen.findByText('This PC, OFFICE-PC, is in the pool.')).toBeTruthy();
-      expect(screen.queryByRole('group', { name: 'Add a machine' })).toBeNull();
-      expect(screen.queryByRole('button', { name: 'Add another machine' })).toBeNull();
-      expect(
-        screen.getByText('You can add more machines later, in Setup, Pool.'),
-      ).toBeTruthy();
-      // The next step is the one in view: Turn on the first repository.
-      expect(await screen.findByRole('group', { name: 'Turn on the pool' })).toBeTruthy();
-    });
-
-    it('shows the Get this machine ready door for another online machine with no engine (DEP13)', async () => {
-      const api = signedIn()
-        .on('GET', '/api/v1/setup', done())
-        .on('GET', '/api/v1/machines', {
-          items: [
-            machine({ id: 'm2', name: 'lab-pc', backends: [] }),
-            machine({ id: 'm3', name: 'old-pc', backends: [], online: false }),
-          ],
-        });
-      renderApp(api, '/setup?wizard=1');
-      expect(
-        await screen.findByText(
-          'No container engine answers on lab-pc. Linux runners need one.',
-        ),
-      ).toBeTruthy();
-      const link = screen.getByRole('button', { name: 'Get this machine ready' });
-      // CRSP738: Machines are under /pool since RELEASE-129.
-      expect(link.getAttribute('href')).toContain('/pool/machines/m2/ready');
-      // An offline machine is not offered an install (DEP12).
-      expect(screen.queryByText(/old-pc/)).toBeNull();
-    });
-
     it('says the step is done when the machine in the pool is not this PC', async () => {
       const api = signedIn()
         .on('GET', '/api/v1/setup', done())
@@ -359,23 +379,12 @@ describe('First run banner (R5.15)', () => {
   });
 });
 
-// CRSP497 D: the header line of the first run.
-describe('journeyLine', () => {
-  const steps = (done: number) =>
-    (
-      [
-        ['connect', 'Connect GitHub'],
-        ['machine', 'Add the first machine'],
-        ['repo', 'Turn on the first repository'],
-      ] as const
-    ).map(([id, title], i) => ({ id, title, done: i < done }));
-  it('says the step, the whole count, the time and what comes next', () => {
-    expect(journeyLine(steps(0))).toBe(
-      'Step 1 of 3: Connect GitHub. It takes about 2 minutes. Next: Add the first machine.',
-    );
-    expect(journeyLine(steps(2))).toBe(
-      'Step 3 of 3: Turn on the first repository. It takes about 2 minutes. This is the last step.',
-    );
-    expect(journeyLine(steps(3))).toBe('All 3 steps are done. Your pool is ready.');
+// LOOK446: the header line of the checklist and the words of the guide bar.
+describe('First run words', () => {
+  it('says the step, the whole count and the line', () => {
+    expect(FR.stepOf(1, FR.stepNames[0])).toBe('Step 1 of 3: Connect GitHub.');
+    expect(FR.stepOf(3, FR.stepNames[2])).toBe('Step 3 of 3: Turn on a repository.');
+    expect(FR.allDone).toBe('All 3 steps are done. Your pool is ready.');
+    expect(FR.guide(2, FR.guideMachine)).toBe('First run: step 2 of 3, add a machine.');
   });
 });

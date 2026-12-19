@@ -31,9 +31,20 @@ func (s *server) turnOnMachines(ctx context.Context) ([]gen.Machine, error) {
 		return nil, err
 	}
 	now := time.Now()
+	desktops := map[string]bool{}
+	if s.opts.TurnOn != nil {
+		if desktops, err = s.opts.TurnOn.Desktops(ctx); err != nil {
+			return nil, err
+		}
+	}
 	out := make([]gen.Machine, 0, len(vs))
 	for _, v := range vs {
-		out = append(out, machineToAPI(v, now))
+		m := machineToAPI(v, now)
+		if desktops[m.Id] {
+			on := true
+			m.Desktop = &on
+		}
+		out = append(out, m)
 	}
 	return out, nil
 }
@@ -89,7 +100,7 @@ func placeMachines(ms []gen.Machine, kept map[string]int, containers map[string]
 		linux := m.Os == gen.OSLinux || (m.Os == gen.OSWindows && m.ContainerOs != nil && *m.ContainerOs == gen.OSLinux)
 		out = append(out, routing.PlaceMachine{
 			ID: m.Id, Name: m.Name, OS: string(m.Os), Ready: machineReady(m),
-			Desktop:         m.IsController, // This PC: a PC a person also works at (D781)
+			Desktop:         m.IsController || (m.Desktop != nil && *m.Desktop), // This PC or a PC the owner marked (D781, LOOK443)
 			KVM:             m.Kvm != nil && *m.Kvm,
 			LinuxContainers: linux && (!set || on),
 			Whole:           routing.Size{CPUs: cpus, GB: gb}, Budget: budget,

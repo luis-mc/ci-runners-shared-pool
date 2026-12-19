@@ -34,6 +34,8 @@ export const WHERE_WORDS = {
   saveFirst: 'Save to set up',
   moveUp: (name: string) => `Move ${name} up`,
   moveDown: (name: string) => `Move ${name} down`,
+  awsLead:
+    'Runners crsp keeps on AWS, which carry one label in the workflow. The label is needed while AWS is on.',
   otherTitle: 'Other runners by label',
   otherLead:
     'Runners you run yourself, in any provider, that carry one label in the workflow.',
@@ -68,7 +70,7 @@ export const HOSTED_WORDS = {
   labelsLead:
     'The label a job takes on GitHub-hosted runners. Leave it empty for the default.',
   labelFor: (os: string) => `Label for ${os}`,
-  labelDefault: (os: string) => `${os}-latest`,
+  labelDefault: (os: string) => (os === 'linux' ? 'ubuntu-latest' : `${os}-latest`),
   moneyTitle: 'Money this month',
   limitDefault: 'None set',
   limitNeeded:

@@ -1676,7 +1676,7 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **States:** as the words and data the page passes; loading, empty and failed are drawn by the page around it (components 19).
 - **Keyboard and screen reader:** every control is a real button or link with a name; state is never colour alone (CORE-5).
 - **Narrow screens:** wraps or stacks under 600 px; no sideways scroll of the page (UX-49).
-- **Props:** `control`, `name`, `defaultText`, `same`, `onUseDefault`, `scope?`.
+- **Props:** `control`, `name`, `defaultText`, `same`, `onUseDefault`, `scope?`, `locked?`, `toggle?` (LOOK445: a switch is its own way back, so its row is the plain field, with no pool default and no Use the default button).
 - **Source:** `packages/ui/src/components/SettingRow.tsx`, `components.css` (`.ds-setting-row`)
 - **Rules:** CORE-3, CORE-5, UX-49, UX-72.
 - **Guard:** `packages/ui/src/components/Look211.test.tsx`

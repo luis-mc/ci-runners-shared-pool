@@ -61,6 +61,7 @@ export function PoolSettingsPane() {
         />
         <SettingRow
           name="Public repositories"
+          toggle
           defaultText="Off"
           same={publicOn !== true}
           locked={owner ? undefined : session.whyNot('owner')}

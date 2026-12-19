@@ -9,7 +9,9 @@ import (
 	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobneed"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsvc"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runnercache"
 )
 
 // svcFake is a container runtime for the job services: it keeps the service
@@ -160,5 +162,85 @@ func TestCleanUpSweepsLeftoversOfACrashedJob(t *testing.T) {
 	}
 	if sf.ctrs["crsp-svc-dead-redis"] {
 		t.Fatal("the leftover of the crashed job was not swept")
+	}
+}
+
+// LOOK444 (D778): the services of a job follow from its workflow's images.
+func TestApplyNeedPlansServicesAndTheDatabaseFromTheImages(t *testing.T) {
+	var none backend.RunnerSpec
+	if got := applyNeed(none); got.Pool.Database != nil || len(got.Pool.Services) != 0 {
+		t.Fatalf("a spec with no need changed: %+v", got.Pool)
+	}
+	r := backend.RunnerSpec{Need: &jobneed.Need{Images: []string{"postgres:16", "docker.io/library/redis:7", "acme/unknown:1"}},
+		Pool: backend.PoolSetup{Services: []jobsvc.Spec{{Name: "mysql"}}}}
+	got := applyNeed(r)
+	var names []string
+	for _, s := range got.Pool.Services {
+		names = append(names, s.Name)
+	}
+	if strings.Join(names, ",") != "mysql,postgres,redis" {
+		t.Fatalf("services = %v", names)
+	}
+	if got.Pool.Database == nil {
+		t.Fatal("a Postgres image did not turn the database on")
+	}
+	if !wantsServices(got) {
+		t.Fatal("redis and mysql need containers")
+	}
+	// A database the repository declared is kept.
+	r.Pool.Database = &backend.PoolDatabase{CreateDB: true}
+	if d := applyNeed(r).Pool.Database; d == nil || !d.CreateDB {
+		t.Fatalf("declared database lost: %+v", d)
+	}
+}
+
+func TestStartedJobGetsTheServicesOfItsNeed(t *testing.T) {
+	sf := newSvcFake(true)
+	r := newRig(t, withServices(sf))
+	s := r.specWith("j9", func(s *backend.RunnerSpec) { s.Need = &jobneed.Need{Images: []string{"redis:7"}} })
+	if _, err := r.startSpec(s); err != nil {
+		t.Fatal(err)
+	}
+	has(t, startCall(r.f), "-e CRSP_SERVICES_ENV_FILE=/home/runner/jobs/j9/services.env")
+	if len(sf.ctrs) != 1 {
+		t.Fatalf("service containers %v", sf.ctrs)
+	}
+}
+
+func TestJobWithNoNeedStartsNoService(t *testing.T) {
+	sf := newSvcFake(true)
+	r := newRig(t, withServices(sf))
+	s := r.specWith("j10", func(s *backend.RunnerSpec) { s.Need = &jobneed.Need{} })
+	if _, err := r.startSpec(s); err != nil {
+		t.Fatal(err)
+	}
+	hasNot(t, startCall(r.f), "CRSP_SERVICES_ENV_FILE")
+	if len(sf.ctrs) != 0 {
+		t.Fatalf("service containers %v", sf.ctrs)
+	}
+}
+
+func TestCacheEnvFollowsTheCacheKindsOfTheNeed(t *testing.T) {
+	keys := func(uses ...string) string {
+		return strings.Join(cacheEnvKeys(backend.RunnerSpec{Need: &jobneed.Need{Uses: uses}}), ",")
+	}
+	if got := len(cacheEnvKeys(backend.RunnerSpec{})); got != 5 {
+		t.Fatalf("unknown need: %d keys, want all 5", got)
+	}
+	if got := keys(); got != "" {
+		t.Fatalf("no cache use: %q", got)
+	}
+	tool := runnercache.EnvToolQuota + "," + runnercache.EnvBudget + "," + runnercache.EnvAlert
+	if got := keys("actions/setup-node@v4"); got != tool {
+		t.Fatalf("setup action: %q, want %q", got, tool)
+	}
+	rust := keys("dtolnay/rust-toolchain@stable")
+	for _, k := range []string{runnercache.EnvToolQuota, runnercache.EnvRustCap, runnercache.EnvRustKeyCap} {
+		if !strings.Contains(rust, k) {
+			t.Fatalf("rust: %q lacks %s", rust, k)
+		}
+	}
+	if got := keys("actions/cache@v4"); got != runnercache.EnvBudget+","+runnercache.EnvAlert {
+		t.Fatalf("actions cache: %q", got)
 	}
 }
