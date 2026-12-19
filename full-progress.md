@@ -266,7 +266,7 @@
 
 </details>
 
-## Shipped in the last 48 hours (52)
+## Shipped in the last 48 hours (51)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -324,7 +324,6 @@
 | <sub>`LOOK469`</sub> | <sub>Port: First job run pages and Open in Pool (LOOK448-449)</sub> | <sub>LOOK464</sub> | <sub>18 Dec 20:51</sub> |
 | <sub>`LOOK450`</sub> | <sub>Port the Motion setting (D793): caret and loops move unless set Off</sub> | <sub>LOOK465</sub> | <sub>18 Dec 19:45</sub> |
 | <sub>`LOOK474`</sub> | <sub>Sweep: prototype vs console menus, tabs, titles, words (find unported rows)</sub> | <sub>—</sub> | <sub>18 Dec 19:43</sub> |
-| <sub>`LOOK451`</sub> | <sub>Prototype: another Moment leaves the First run world (#419)</sub> | <sub>—</sub> | <sub>17 Dec 09:49</sub> |
 
 </details>
 
