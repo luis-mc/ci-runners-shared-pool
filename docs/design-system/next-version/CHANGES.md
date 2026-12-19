@@ -201,3 +201,5 @@ One entry per change, `- C<n>: what changed (file; source)`.
 - C353: content.md Machine page words of LOOK413 (one share, one pause control, found list, Advanced; ported) and the new Machine page tabs words (the six tabs, the Now pane, the Events columns, the empty Issues line) (content.md; LOOK430; D768 to D771, D816, D818; CORE-5, UX-61)
 
 - C-LOOK473-1 (owner 18 Dec; words only): content.md Setup tab labels (LOOK473): Setup menu order Pool first, Private and Public tabs of Repositories, the AWS tab, the Help topic How jobs run, and sizes (CORE-1, CORE-5)
+
+- C-LOOK481-1: ux-rules.md UX-4: a resource page whose actions are the menu on its title row (machine page) or the Runner actions section of the runner Overview needs no primary; the primary guard names those two places (ux-rules.md; LOOK481; D623, D770, D771, D816; UX-4)
