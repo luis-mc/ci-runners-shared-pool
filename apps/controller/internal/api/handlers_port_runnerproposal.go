@@ -8,6 +8,7 @@ package api
 import (
 	"context"
 	"net/http"
+	"sort"
 	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/api/gen"
@@ -51,7 +52,7 @@ func (s *server) proposalMade(ctx context.Context, machineID string) ([]runners.
 	var out []runners.ProposalMade
 	for _, v := range vs {
 		if v.MachineID == machineID && v.PoolRunnerID == "" {
-			out = append(out, runners.ProposalMade{OS: v.OS, Kind: v.Kind, Size: runners.ProposalSizeName(v.SizeClass)})
+			out = append(out, runners.ProposalMade{ID: v.ID, OS: v.OS, Kind: v.Kind, Size: runners.ProposalSizeName(v.SizeClass), Created: v.CreatedAt})
 		}
 	}
 	return out, nil
@@ -88,7 +89,8 @@ func proposalToAPI(p runners.Proposal) gen.RunnerProposal {
 		out.State = gen.RunnerProposalState("approved")
 	}
 	count := func(c runners.LineCount) gen.RunnerProposalCount {
-		return gen.RunnerProposalCount{Count: c.Count, Size: gen.RunnerProposalSize(c.Size)}
+		cp := gen.RunnerProposalCountCap(c.Cap)
+		return gen.RunnerProposalCount{Count: c.Count, Size: gen.RunnerProposalSize(c.Size), Cap: &cp}
 	}
 	for _, l := range p.Lines {
 		gl := gen.RunnerProposalLine{Id: gen.RunnerProposalLineId(l.ID), System: gen.OS(l.System), Kind: gen.RunnerProposalLineKind(l.Kind),
@@ -98,10 +100,47 @@ func proposalToAPI(p runners.Proposal) gen.RunnerProposal {
 		}
 		out.Lines = append(out.Lines, gl)
 	}
+	learned := gen.RunnerProposalLearned{Classes: make([]gen.RunnerProposalLearnedClass, 0, len(p.Learned.Classes))}
+	for _, c := range p.Learned.Classes {
+		learned.Classes = append(learned.Classes, gen.RunnerProposalLearnedClass{Id: gen.RunnerProposalLearnedClassId(c.ID), Cpus: float32(c.CPUs), Gb: float32(c.GB)})
+	}
+	job := func(system string) *gen.RunnerProposalLearnedJob {
+		if j, ok := p.Learned.Typical[system]; ok {
+			return &gen.RunnerProposalLearnedJob{Cpus: float32(j.CPUs), Gb: float32(j.GB)}
+		}
+		return nil
+	}
+	learned.Typical.Linux, learned.Typical.Windows, learned.Typical.Macos = job("linux"), job("windows"), job("macos")
+	out.Learned = &learned
 	if p.Difference != nil {
 		out.Difference = &gen.RunnerProposalDifference{Text: p.Difference.Text, Ids: p.Difference.IDs}
 	}
 	return out
+}
+
+// removeRunners removes n runners of one system and kind from the machine, the newest first, by the safe removal of
+// runners R5.62 (the drain waits for an idle runner and never touches a busy one). D823: a count below what is made
+// removes the difference.
+func (s *server) removeRunners(ctx context.Context, machineID, os, kind string, n int, by string) error {
+	made, err := s.proposalMade(ctx, machineID)
+	if err != nil {
+		return err
+	}
+	var of []runners.ProposalMade
+	for _, r := range made {
+		if r.OS == os && r.Kind == kind {
+			of = append(of, r)
+		}
+	}
+	sort.SliceStable(of, func(i, j int) bool { return of[i].Created.After(of[j].Created) })
+	for i := 0; i < n && i < len(of); i++ {
+		_, finish, err := s.opts.Runners.BeginRemove(ctx, of[i].ID, true, by)
+		if err != nil {
+			return err
+		}
+		s.opts.Runners.StartRemove(ctx, finish)
+	}
+	return nil
 }
 
 func (s *server) proposalOff() bool { return s.opts.TurnOn == nil || s.machinesOff() }
@@ -145,7 +184,7 @@ func (s *server) KeepMachineRunnerProposal(ctx context.Context, r gen.KeepMachin
 }
 
 // MakeMachineRunnerProposal implements POST /api/v1/machines/{machineId}/runner-proposal/make (D821, D822). It adds
-// the runners the counts ask for; a count below what is made on a runner line is refused, never removed here.
+// the runners the counts ask for and removes the ones above a count (D823); a per-job line is On or Off.
 func (s *server) MakeMachineRunnerProposal(ctx context.Context, r gen.MakeMachineRunnerProposalRequestObject) (gen.MakeMachineRunnerProposalResponseObject, error) {
 	if s.proposalOff() || s.opts.Runners == nil {
 		return gen.MakeMachineRunnerProposaldefaultJSONResponse{StatusCode: http.StatusNotImplemented, Body: notImplemented()}, nil
@@ -163,7 +202,11 @@ func (s *server) MakeMachineRunnerProposal(ctx context.Context, r gen.MakeMachin
 	}
 	wanted := make(map[string]runners.LineCount, len(r.Body.Lines))
 	for id, c := range r.Body.Lines {
-		wanted[id] = runners.LineCount{Count: c.Count, Size: string(c.Size)}
+		lc := runners.LineCount{Count: c.Count, Size: string(c.Size)}
+		if c.Cap != nil {
+			lc.Cap = string(*c.Cap)
+		}
+		wanted[id] = lc
 	}
 	changes, err := runners.ProposalChanges(p, wanted)
 	if pe, ok := runners.IsProposalError(err); ok {
@@ -181,7 +224,17 @@ func (s *server) MakeMachineRunnerProposal(ctx context.Context, r gen.MakeMachin
 		st.Sizes = map[string]string{}
 	}
 	for _, c := range changes {
-		st.Sizes[c.ID] = c.Size
+		if l, ok := runners.LineKind(c.ID); ok && l == "persistent" {
+			st.Sizes[c.ID] = c.Size
+		}
+		if c.Cap != "" {
+			if st.Caps == nil {
+				st.Caps = map[string]string{}
+			}
+			st.Caps[c.ID] = c.Cap
+		} else {
+			delete(st.Caps, c.ID)
+		}
 		if c.ID == runners.LineLinuxContainer {
 			st.Containers = c.Count
 			if err := s.opts.TurnOn.SetLinuxContainers(ctx, r.MachineId, c.Count > 0, by); err != nil {
@@ -189,10 +242,15 @@ func (s *server) MakeMachineRunnerProposal(ctx context.Context, r gen.MakeMachin
 			}
 			continue
 		}
+		os, kind, _ := runners.LineSystemKind(c.ID)
+		if c.Remove > 0 {
+			if err := s.removeRunners(ctx, r.MachineId, os, kind, c.Remove, by); err != nil {
+				return fail[gen.MakeMachineRunnerProposaldefaultJSONResponse](s, err), nil
+			}
+		}
 		if c.Add <= 0 {
 			continue
 		}
-		os, kind, _ := runners.LineSystemKind(c.ID)
 		plan, err := s.opts.Runners.PlanAdd(ctx, runners.AddRequest{OS: os, Kind: kind, MachineID: r.MachineId, Count: c.Add, Size: c.Size}, by)
 		if err == nil {
 			ids := make([]string, 0, len(plan.Steps))

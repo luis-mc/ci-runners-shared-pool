@@ -21439,6 +21439,52 @@ components:
           type: integer
         size:
           $ref: '#/components/schemas/RunnerProposalSize'
+        cap:
+          type: string
+          enum: ['', small, medium, large]
+          description: >-
+            LOOK470 (D823). Only a per-job line (a container, a VM) has it: "Never bigger than", empty for no limit. A per-job
+            line is On (count 1) or Off (count 0); each job gets the size it needed before. Omitted: no limit.
+    RunnerProposalLearnedClass:
+      type: object
+      description: LOOK470 (D823). One class of jobs crsp learned, with the CPUs and GB a job of it needs.
+      required: [id, cpus, gb]
+      properties:
+        id:
+          type: string
+          enum: [light, normal, heavy]
+        cpus:
+          type: number
+        gb:
+          type: number
+    RunnerProposalLearnedJob:
+      type: object
+      required: [cpus, gb]
+      properties:
+        cpus:
+          type: number
+        gb:
+          type: number
+    RunnerProposalLearned:
+      type: object
+      description: >-
+        LOOK470 (D823). What crsp learned about the jobs (Job sizes): the classes of Linux jobs and the typical job of each
+        system. A system without a learned size is left out: crsp never guesses it.
+      required: [classes, typical]
+      properties:
+        classes:
+          type: array
+          items:
+            $ref: '#/components/schemas/RunnerProposalLearnedClass'
+        typical:
+          type: object
+          properties:
+            linux:
+              $ref: '#/components/schemas/RunnerProposalLearnedJob'
+            windows:
+              $ref: '#/components/schemas/RunnerProposalLearnedJob'
+            macos:
+              $ref: '#/components/schemas/RunnerProposalLearnedJob'
     RunnerProposalFix:
       type: object
       required: [label, to]
@@ -21528,6 +21574,8 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/RunnerProposalLine'
+        learned:
+          $ref: '#/components/schemas/RunnerProposalLearned'
         difference:
           $ref: '#/components/schemas/RunnerProposalDifference'
     RunnerProposalMake:

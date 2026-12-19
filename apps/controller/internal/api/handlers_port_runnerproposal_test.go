@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/api/gen"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
@@ -16,14 +17,25 @@ import (
 // proposalRunners records each add and makes the runners exist, as the real service does once an add is applied.
 type proposalRunners struct {
 	*fakeRunners
-	adds []runners.AddRequest
+	adds    []runners.AddRequest
+	removes []string
+}
+
+// BeginRemove records the runner and drops it when the removal finishes, as the real drain does.
+func (p *proposalRunners) BeginRemove(ctx context.Context, id string, confirm bool, actor string) (runners.Record, func(context.Context) error, error) {
+	r, _, err := p.fakeRunners.BeginRemove(ctx, id, confirm, actor)
+	if err != nil {
+		return r, nil, err
+	}
+	return r, func(context.Context) error { p.removes = append(p.removes, id); delete(p.recs, id); return nil }, nil
 }
 
 func (p *proposalRunners) PlanAdd(ctx context.Context, req runners.AddRequest, actor string) (runners.Plan, error) {
 	p.adds = append(p.adds, req)
 	for i := 0; i < req.Count; i++ {
 		id := fmt.Sprintf("r%d", len(p.recs)+1)
-		p.recs[id] = runners.Record{ID: id, MachineID: req.MachineID, OS: req.OS, Kind: req.Kind, SizeClass: runners.SizeClass(req.Size), State: "ready"}
+		p.recs[id] = runners.Record{ID: id, MachineID: req.MachineID, OS: req.OS, Kind: req.Kind, SizeClass: runners.SizeClass(req.Size), State: "ready",
+			CreatedAt: time.Unix(int64(1000+len(p.recs)), 0)}
 	}
 	return p.fakeRunners.PlanAdd(ctx, req, actor)
 }
@@ -80,7 +92,8 @@ func proposalLine(t *testing.T, p gen.RunnerProposal, id string) gen.RunnerPropo
 	return gen.RunnerProposalLine{}
 }
 
-// LOOK468 (D821, D822): pending -> make -> approved; nothing is made before the person approves.
+// LOOK468 (D821, D822), LOOK470 (D823): pending -> make -> approved; nothing is made before the person approves. A per-job
+// line is On or Off (the proposal makes as many job slots as the share holds); a persistent line is a count.
 func TestRunnerProposalPendingMakeApproved(t *testing.T) {
 	h, rs, state, owner, hdr := proposalHarness(t)
 	res, b := h.do("GET", "/api/v1/machines/srv/runner-proposal", nil, owner, nil)
@@ -88,57 +101,81 @@ func TestRunnerProposalPendingMakeApproved(t *testing.T) {
 	if p.State != "pending" || p.MachineName != "linuxsrv" || p.SharePct != 60 || p.Budget.Cpus != 10 || len(rs.adds) != 0 {
 		t.Fatalf("pending: %+v adds %v", p, rs.adds)
 	}
-	if l := proposalLine(t, p, "windows-vm"); !l.Available || l.Suggested.Count != 2 || l.Made.Count != 0 {
+	if l := proposalLine(t, p, "windows-vm"); !l.Available || l.Suggested.Count != 1 || l.Made.Count != 0 || l.Made.Cap == nil || *l.Made.Cap != "" {
 		t.Errorf("windows vm: %+v", l)
 	}
-	body := json.RawMessage(`{"lines":{"windows-vm":{"count":2,"size":"large"},"linux-container":{"count":3,"size":"small"},"linux-host":{"count":0,"size":"medium"},"macos-tart":{"count":0,"size":"medium"}}}`)
+	if p.Learned == nil || len(p.Learned.Classes) != 3 || p.Learned.Typical.Linux == nil || p.Learned.Typical.Linux.Cpus != 2 || p.Learned.Typical.Macos != nil {
+		t.Errorf("learned sizes: %+v", p.Learned)
+	}
+	body := json.RawMessage(`{"lines":{"windows-vm":{"count":1,"size":"medium","cap":"large"},"linux-container":{"count":1,"size":"medium","cap":"small"},"linux-host":{"count":0,"size":"medium"},"macos-tart":{"count":0,"size":"medium"}}}`)
 	res, b = h.do("POST", "/api/v1/machines/srv/runner-proposal/make", body, owner, hdr)
 	p = decodeProposal(t, res.StatusCode, b)
 	if p.State != "approved" {
 		t.Fatalf("approved: %+v", p)
 	}
+	// Windows jobs need 4 CPUs and 8 GB: the share (10 CPUs, 54 GB) holds 2 at once.
 	if len(rs.adds) != 1 || rs.adds[0].OS != "windows" || rs.adds[0].Kind != "ephemeral" || rs.adds[0].Count != 2 || rs.adds[0].Size != "large" || rs.adds[0].MachineID != "srv" {
 		t.Errorf("adds: %+v", rs.adds)
 	}
 	if rs.lastActor != "alice" || len(rs.started) != 1 {
 		t.Errorf("applied by %q steps %v", rs.lastActor, rs.started)
 	}
-	if l := proposalLine(t, p, "windows-vm"); l.Made.Count != 2 || l.Made.Size != "large" {
+	if l := proposalLine(t, p, "windows-vm"); l.Made.Count != 1 || *l.Made.Cap != "large" {
 		t.Errorf("windows vm made: %+v", l)
 	}
-	if l := proposalLine(t, p, "linux-container"); l.Made.Count != 3 || l.Made.Size != "small" {
+	if l := proposalLine(t, p, "linux-container"); l.Made.Count != 1 || *l.Made.Cap != "small" {
 		t.Errorf("containers made: %+v", l)
 	}
 	if on, _ := state.LinuxContainers(context.Background()); !on["srv"] {
 		t.Errorf("containers switch: %v", on)
 	}
-	// Asking for the same again adds nothing; a bigger count adds the difference.
-	res, b = h.do("POST", "/api/v1/machines/srv/runner-proposal/make", json.RawMessage(`{"lines":{"windows-vm":{"count":3,"size":"large"}}}`), owner, hdr)
-	decodeProposal(t, res.StatusCode, b)
-	if len(rs.adds) != 2 || rs.adds[1].Count != 1 {
-		t.Errorf("second make: %+v", rs.adds)
+	if st, _ := state.RunnerProposal(context.Background(), "srv"); st.Containers != 5 || st.Caps["linux-container"] != "small" {
+		t.Errorf("state: %+v", st)
 	}
-	// Zero containers turns the switch off.
-	res, b = h.do("POST", "/api/v1/machines/srv/runner-proposal/make", json.RawMessage(`{"lines":{"linux-container":{"count":0,"size":"small"}}}`), owner, hdr)
+	// Asking for the same again adds nothing.
+	res, b = h.do("POST", "/api/v1/machines/srv/runner-proposal/make", json.RawMessage(`{"lines":{"windows-vm":{"count":1,"size":"medium","cap":"large"}}}`), owner, hdr)
+	decodeProposal(t, res.StatusCode, b)
+	if len(rs.adds) != 1 || len(rs.removes) != 0 {
+		t.Errorf("same again: adds %+v removes %v", rs.adds, rs.removes)
+	}
+	// A persistent line adds the difference, and a lower count removes the newest runners (D823).
+	res, b = h.do("POST", "/api/v1/machines/srv/runner-proposal/make", json.RawMessage(`{"lines":{"linux-host":{"count":3,"size":"small"}}}`), owner, hdr)
+	if p = decodeProposal(t, res.StatusCode, b); proposalLine(t, p, "linux-host").Made.Count != 3 || len(rs.adds) != 2 || rs.adds[1].Count != 3 || rs.adds[1].Kind != "persistent" {
+		t.Errorf("persistent add: %+v %+v", rs.adds, proposalLine(t, p, "linux-host"))
+	}
+	res, b = h.do("POST", "/api/v1/machines/srv/runner-proposal/make", json.RawMessage(`{"lines":{"linux-host":{"count":1,"size":"small"}}}`), owner, hdr)
+	if p = decodeProposal(t, res.StatusCode, b); proposalLine(t, p, "linux-host").Made.Count != 1 || len(rs.removes) != 2 {
+		t.Errorf("remove two: removes %v %+v", rs.removes, proposalLine(t, p, "linux-host"))
+	}
+	if rs.removes[0] != "r5" || rs.removes[1] != "r4" {
+		t.Errorf("the newest go first: %v", rs.removes)
+	}
+	// Off removes every Windows VM and turns the Linux containers off, and the limit goes with them.
+	res, b = h.do("POST", "/api/v1/machines/srv/runner-proposal/make", json.RawMessage(`{"lines":{"linux-container":{"count":0,"size":"medium"},"windows-vm":{"count":0,"size":"medium"}}}`), owner, hdr)
 	p = decodeProposal(t, res.StatusCode, b)
-	if on, _ := state.LinuxContainers(context.Background()); on["srv"] || proposalLine(t, p, "linux-container").Made.Count != 0 {
-		t.Errorf("containers off: %v %+v", on, p)
+	if on, _ := state.LinuxContainers(context.Background()); on["srv"] || proposalLine(t, p, "linux-container").Made.Count != 0 || proposalLine(t, p, "windows-vm").Made.Count != 0 || len(rs.removes) != 4 {
+		t.Errorf("off: %v %v %+v", on, rs.removes, p)
+	}
+	if st, _ := state.RunnerProposal(context.Background(), "srv"); st.Containers != 0 || st.Caps["linux-container"] != "" {
+		t.Errorf("state after off: %+v", st)
 	}
 }
 
 func TestRunnerProposalKeepAsIs(t *testing.T) {
 	h, _, _, owner, hdr, views := proposalHarnessViews(t)
-	h.do("POST", "/api/v1/machines/srv/runner-proposal/make", json.RawMessage(`{"lines":{"windows-vm":{"count":2,"size":"medium"}}}`), owner, hdr)
-	// The share moves from 60 to 100: crsp suggests another container and a third Windows VM and asks again; it changes nothing by itself.
+	views[0].Backends = nil // no container engine: Linux jobs run on persistent runners, which the share scales
+	h.do("POST", "/api/v1/machines/srv/runner-proposal/make", json.RawMessage(`{"lines":{"linux-host":{"count":1,"size":"small"}}}`), owner, hdr)
+	// The share moves from 60 to 100: crsp suggests more Linux host runners and asks again; it changes nothing by itself.
 	views[0].Settings.BudgetCPUPct = 100
 	res, b := h.do("GET", "/api/v1/machines/srv/runner-proposal", nil, owner, nil)
 	p := decodeProposal(t, res.StatusCode, b)
-	if p.Difference == nil || len(p.Difference.Ids) != 2 || p.Difference.Ids[1] != "windows-vm" || proposalLine(t, p, "windows-vm").Made.Count != 2 {
+	if p.Difference == nil || len(p.Difference.Ids) != 1 || p.Difference.Ids[0] != "linux-host" || proposalLine(t, p, "linux-host").Made.Count != 1 {
 		t.Fatalf("difference: %+v", p)
 	}
-	if !strings.Contains(p.Difference.Text[1], "1 more Windows VM because the share went from 60% to 100%") {
+	if !strings.Contains(p.Difference.Text[0], "3 more Linux runners because the share went from 60% to 100%") {
 		t.Errorf("text: %v", p.Difference.Text)
 	}
+
 	// Keep as is: the share answered at is remembered, and the difference goes.
 	res, b = h.do("POST", "/api/v1/machines/srv/runner-proposal/keep", nil, owner, hdr)
 	if p = decodeProposal(t, res.StatusCode, b); p.Difference != nil || p.State != "approved" {
@@ -158,13 +195,14 @@ func TestRunnerProposalRefusals(t *testing.T) {
 		res, b := h.do("POST", "/api/v1/machines/srv/runner-proposal/make", json.RawMessage(body), owner, hdr)
 		return res.StatusCode, string(b)
 	}
-	if st, _ := post(`{"lines":{"windows-vm":{"count":2,"size":"small"}}}`); st != 200 {
+	if st, _ := post(`{"lines":{"windows-vm":{"count":1,"size":"small"}}}`); st != 200 {
 		t.Fatalf("setup: %d", st)
 	}
 	cases := []struct{ name, body, want string }{
-		{"below made", `{"lines":{"windows-vm":{"count":1,"size":"small"}}}`, runners.ErrRemoveFromList},
-		{"bad size", `{"lines":{"windows-vm":{"count":3,"size":"huge"}}}`, ""},
-		{"over max", `{"lines":{"windows-vm":{"count":9,"size":"small"}}}`, "from 0 to 8"},
+		{"bad size", `{"lines":{"windows-vm":{"count":1,"size":"huge"}}}`, ""},
+		{"bad limit", `{"lines":{"windows-vm":{"count":1,"size":"small","cap":"huge"}}}`, "limit is one of"},
+		{"per-job over On", `{"lines":{"windows-vm":{"count":9,"size":"small"}}}`, "On (1) or Off (0)"},
+		{"over max", `{"lines":{"linux-host":{"count":9,"size":"small"}}}`, "from 0 to 4"},
 		{"negative", `{"lines":{"windows-vm":{"count":-1,"size":"small"}}}`, ""},
 		{"unavailable", `{"lines":{"macos-tart":{"count":1,"size":"small"}}}`, "macOS runs only on Apple computers."},
 		{"unknown line", `{"lines":{"nope":{"count":1,"size":"small"}}}`, "not a runner line"},
@@ -183,9 +221,9 @@ func TestRunnerProposalRefusals(t *testing.T) {
 	if st, body := post(`{"lines":{"macos-tart":{"count":0,"size":"medium"}}}`); st != 200 {
 		t.Errorf("unavailable at 0: %d %s", st, body)
 	}
-	// Nothing is removed: the runners made are still there.
+	// Nothing is removed by a refused make: the runners made are still there.
 	res, b := h.do("GET", "/api/v1/machines/srv/runner-proposal", nil, owner, nil)
-	if p := decodeProposal(t, res.StatusCode, b); proposalLine(t, p, "windows-vm").Made.Count != 2 {
+	if p := decodeProposal(t, res.StatusCode, b); proposalLine(t, p, "windows-vm").Made.Count != 1 || len(rs.removes) != 0 {
 		t.Errorf("made: %+v", p)
 	}
 }

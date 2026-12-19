@@ -1,29 +1,45 @@
-// LOOK461 (owner D821, D822): the runners crsp SUGGESTS for a machine. crsp never makes runners by itself: the person sees every line (System,
-// Kind, how it runs, how many, the size of a job, and why), changes the counts and sizes, switches a system off with "Off", and presses
-// "Make these runners". A line the machine cannot run is drawn grey with its reason. When the share moves after the person approved,
-// crsp shows what it would change and asks (Make it / Keep as is); it never changes a runner by itself. Shared parts only; the words
-// are `PROPOSAL_WORDS` and are listed in content.md ("Runner proposal words, LOOK461").
-// Two places draw it: the machine's Runners tab (`MachineProposal`, with its own buttons) and the Add a machine step "Runners"
+// LOOK461 (owner D821, D822): the runners crsp SUGGESTS for a machine. crsp never makes runners by itself: the person sees every line,
+// changes it and presses "Make these runners". When the share moves after the person approved, crsp shows what it would change and asks
+// (Make it / Keep as is); it never changes a runner by itself. Shared parts only; the words are `PROPOSAL_WORDS` and are listed in
+// content.md ("Runner proposal words, LOOK461" and "LOOK463").
+// LOOK463 (owner D823): a per-job line (a Linux container, a VM) has only On and Off: each job gets the size it needed before (Job sizes),
+// as many at once as fit in the share, and "Never bigger than" is an optional limit. A persistent line has a count and a size. A verdict
+// (OK or Warning) and a table of the combinations that fit say what the share holds; they follow every change at once.
+// Two places draw it: the machine's Runners tab (`ProposalPane`, with its own buttons) and the Add a machine step "Runners"
 // (`ProposalTable` and `useProposalModel`, the wizard's own primary button makes them).
 import {
   Button,
-  Cluster,
-  Message,
-  Pane,
   SelectField,
   Stack,
-  Tag,
+  Status,
   Table,
+  Tag,
   Text,
   TextLink,
+  Message,
+  Cluster,
+  Pane,
   type Column,
 } from '@crsp/ui';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useClient } from '../../api/api';
-import { useCommand, useLoad } from '../../api/hooks';
+import { useCommand } from '../../api/hooks';
 import { useSession } from '../../auth/session';
-import { Load } from '../common';
-import { modelGet, modelPost, type ProposalLine, type RunnerProposalData } from './api';
+import { SIZES_PATH, machinePath } from '../crsp/common/paths';
+import { modelPost, type ProposalLine, type RunnerProposalData } from './api';
+import {
+  HOLD,
+  SIZES,
+  countLimit,
+  fitNotes,
+  learnedLine,
+  need,
+  simulate,
+  sizeReason,
+  verdictOf,
+  type Draft,
+  type SimRow,
+} from './capacity';
 import {
   PROPOSAL_WORDS as W,
   KEPT_WORDS as K,
@@ -31,21 +47,14 @@ import {
   type SizeName,
 } from './words';
 
+export type { Draft } from './capacity';
+
 export const proposalPath = (machineId: string) =>
   `/api/v1/machines/${encodeURIComponent(machineId)}/runner-proposal`;
 
-const HOLD: Record<SizeName, { cpus: number; gb: number; name: string }> = {
-  small: { cpus: 2, gb: 4, name: 'Small' },
-  medium: { cpus: 4, gb: 8, name: 'Medium' },
-  large: { cpus: 8, gb: 16, name: 'Large' },
-};
-const SIZES: readonly SizeName[] = ['small', 'medium', 'large'];
-
-export type Draft = Record<string, { count: number; size: SizeName }>;
-
-/** A signature of what is made, so the draft starts again from the new numbers after a change. */
+/** A signature of what is made and of the share, so the draft starts again from the new numbers after a change. */
 const sigOf = (p: RunnerProposalData): string =>
-  `${p.state}|${p.share_pct}|${p.lines.map((l) => `${l.id}:${l.made.count}:${l.made.size}:${l.suggested.count}`).join(',')}`;
+  `${p.state}|${p.budget.cpus}|${p.budget.memory_gb}|${p.lines.map((l) => `${l.id}:${l.made.count}:${l.made.size}:${l.made.cap}:${l.suggested.count}:${l.suggested.size}`).join(',')}`;
 
 /** Pending: what crsp suggests. Approved: what is made now. */
 const initialOf = (p: RunnerProposalData): Draft =>
@@ -60,6 +69,7 @@ export interface ProposalModel {
   draft: Draft;
   setCount: (id: string, count: number) => void;
   setSize: (id: string, size: SizeName) => void;
+  setCap: (id: string, cap: SizeName | '') => void;
   back: () => void;
   isSuggestion: boolean;
   make: () => Promise<void>;
@@ -70,8 +80,12 @@ export interface ProposalModel {
   busyLabel: string;
   /** Why Make these runners cannot be pressed, or undefined. */
   reason: string | undefined;
-  /** What the runners could use if all ran a job at once, and the share. */
+  /** What the persistent runners hold when all run a job at once. */
   need: { cpus: number; gb: number };
+  /** What the primary button says it will do, from the difference: "Add 1 runner", "Remove 2 runners", "Add 1, remove 2", "No changes". */
+  makeLabel: string;
+  /** One line that is always there: the progress while it makes, else why Make waits, else "Ready to make." (a fixed place, so no button moves). */
+  status: string;
   error: string | undefined;
   /** Runners made when the last make ended. */
   total: number;
@@ -90,7 +104,9 @@ export function useProposalModel(
   const session = useSession();
   const sig = p ? sigOf(p) : '';
   const [draft, setDraft] = useState<Draft | undefined>(undefined);
-  const [prog, setProg] = useState<{ i: number; n: number } | undefined>(undefined);
+  const [prog, setProg] = useState<
+    { i: number; n: number; verb: 'add' | 'remove' } | undefined
+  >(undefined);
   // The draft starts again from the new numbers when what is made (the signature) or the machine changes.
   const latest = useRef(p);
   latest.current = p;
@@ -98,18 +114,25 @@ export function useProposalModel(
     const now = latest.current;
     setDraft(now ? initialOf(now) : undefined);
   }, [sig, machineId]);
-  const run = useCommand(async (lines: Draft, adds: number) => {
-    const n = Math.max(0, adds);
-    for (let i = 1; i <= n; i++) {
-      setProg({ i, n });
-      await sleep(Math.min(380, 4000 / n));
-    }
-    if (n === 0) setProg({ i: 0, n: 0 });
-    await modelPost(client, `${proposalPath(machineId)}/make`, { lines });
-    setProg(undefined);
-    reload();
-    onMade?.(Object.values(lines).reduce((a, x) => a + x.count, 0));
-  });
+  const run = useCommand(
+    async (lines: Draft, steps: { adds: number; removes: number }, made: number) => {
+      const total = steps.adds + steps.removes;
+      for (let i = 1; i <= total; i++) {
+        const verb = i <= steps.removes ? 'remove' : 'add';
+        setProg(
+          verb === 'remove'
+            ? { i, n: steps.removes, verb }
+            : { i: i - steps.removes, n: steps.adds, verb },
+        );
+        await sleep(Math.min(380, 4000 / total));
+      }
+      if (total === 0) setProg({ i: 0, n: 0, verb: 'add' });
+      await modelPost(client, `${proposalPath(machineId)}/make`, { lines });
+      setProg(undefined);
+      reload();
+      onMade?.(made);
+    },
+  );
   const keepIt = useCommand(async () => {
     await modelPost(client, `${proposalPath(machineId)}/keep`, {});
     reload();
@@ -118,81 +141,154 @@ export function useProposalModel(
   const d = draft ?? initialOf(p);
   const avail = p.lines.filter((l) => l.available);
   const pending = p.state === 'pending';
-  const same = (pick: (l: ProposalLine) => { count: number; size: SizeName }) =>
+  const one = (id: string): Draft[string] =>
+    d[id] ?? { count: 0, size: 'medium', cap: '' };
+  const same = (pick: (l: ProposalLine) => Draft[string]) =>
     avail.every((l) => {
-      const a = d[l.id] ?? { count: 0, size: 'medium' as SizeName };
+      const a = one(l.id);
       const b = pick(l);
-      return a.count === b.count && (a.count === 0 || a.size === b.size);
+      if (a.count !== b.count) return false;
+      if (a.count === 0) return true;
+      return l.kind === 'persistent' ? a.size === b.size : a.cap === b.cap;
     });
-  const total = avail.reduce((n, l) => n + (d[l.id]?.count ?? 0), 0);
-  const need = avail.reduce(
-    (a, l) => {
-      const x = d[l.id] ?? { count: 0, size: 'medium' as SizeName };
-      return {
-        cpus: a.cpus + x.count * HOLD[x.size].cpus,
-        gb: a.gb + x.count * HOLD[x.size].gb,
-      };
-    },
-    { cpus: 0, gb: 0 },
-  );
-  const adds = avail.reduce(
-    (n, l) => n + Math.max(0, (d[l.id]?.count ?? 0) - (pending ? 0 : l.made.count)),
+  const total = avail.reduce(
+    (n, l) => n + (l.kind === 'persistent' ? one(l.id).count : 0),
     0,
   );
-  const unchanged = !pending && same((l) => l.made);
+  const on = avail.reduce((n, l) => n + (one(l.id).count > 0 ? 1 : 0), 0);
+  // Only the runners that are actually added or removed count in the progress: a per-job line makes none.
+  const stepsOf = (lines: Draft, ids?: readonly string[]) =>
+    avail.reduce(
+      (a, l) => {
+        if (l.kind !== 'persistent' || (ids && !ids.includes(l.id))) return a;
+        const delta = (lines[l.id]?.count ?? 0) - l.made.count;
+        return {
+          adds: a.adds + Math.max(0, delta),
+          removes: a.removes + Math.max(0, -delta),
+        };
+      },
+      { adds: 0, removes: 0 },
+    );
+  // The difference between what the rows say and what is made now: it names the primary button and the status line.
+  const diffOf = (lines: Draft) => {
+    const { adds, removes } = stepsOf(lines);
+    const label: string[] = [];
+    const will: string[] = [];
+    let resized = false;
+    for (const l of avail) {
+      const x = lines[l.id] ?? { count: 0, size: 'medium' as SizeName, cap: '' as const };
+      const sys = SYSTEM_WORD[l.system];
+      if (l.kind === 'persistent') {
+        const delta = x.count - l.made.count;
+        if (delta > 0) will.push(W.willAdd(delta, sys));
+        if (delta < 0) will.push(W.willRemove(-delta, sys));
+        if (x.count > 0 && l.made.count > 0 && x.size !== l.made.size) {
+          resized = true;
+          will.push(W.willChange(sys));
+        }
+      } else {
+        const what = W.capacityWhat[l.id] ?? l.how;
+        if (x.count > 0 && l.made.count === 0) {
+          label.push(W.makeOn(what));
+          will.push(W.willOn(what));
+        } else if (x.count === 0 && l.made.count > 0) {
+          label.push(W.makeOff(what));
+          will.push(W.willOff(what));
+        } else if (x.count > 0 && x.cap !== l.made.cap) {
+          resized = true;
+          will.push(W.willChange(what));
+        }
+      }
+    }
+    const runnerPart =
+      adds > 0 && removes > 0
+        ? W.makeBoth(adds, removes)
+        : adds > 0
+          ? W.makeAdd(adds)
+          : removes > 0
+            ? W.makeRemove(removes)
+            : '';
+    const parts = [runnerPart, ...label]
+      .filter(Boolean)
+      .map((t, i) => (i === 0 ? t : t.charAt(0).toLowerCase() + t.slice(1)));
+    const any = parts.length > 0 || resized || will.length > 0;
+    return {
+      any,
+      // A long label would be wider than a phone: three or more changes are counted, and the status line names each one.
+      label:
+        parts.length > 0
+          ? parts.join(', ').length > 30
+            ? W.makeMany(will.length)
+            : parts.join(', ')
+          : any
+            ? W.makeApply
+            : W.makeNone,
+      will:
+        will.length === 0
+          ? ''
+          : W.willLine(
+              will.length > 1
+                ? `${will.slice(0, -1).join(', ')} and ${will[will.length - 1]}`
+                : will[0]!,
+            ),
+    };
+  };
+  const diff = diffOf(d);
+  const unchanged = !diff.any;
   const reason = !session.can('admin')
     ? session.whyNot('admin')
-    : pending && total === 0
+    : pending && on === 0
       ? W.chooseOne
       : unchanged
         ? W.nothingChanged
         : undefined;
   const busy = run.busy;
-  const makeWith = async (lines: Draft, n: number) => void (await run.run(lines, n));
+  const makeWith = async (
+    lines: Draft,
+    steps: { adds: number; removes: number },
+    made: number,
+  ) => void (await run.run(lines, steps, made));
+  const busyLabel =
+    prog && prog.n > 0
+      ? prog.verb === 'remove'
+        ? W.removeBusy(prog.i, prog.n)
+        : W.makeBusy(prog.i, prog.n)
+      : W.makeChanges;
   return {
     p,
     draft: d,
-    setCount: (id, count) =>
-      setDraft({ ...d, [id]: { count, size: d[id]?.size ?? 'medium' } }),
-    setSize: (id, size) => setDraft({ ...d, [id]: { count: d[id]?.count ?? 0, size } }),
+    setCount: (id, count) => setDraft({ ...d, [id]: { ...one(id), count } }),
+    setSize: (id, size) => setDraft({ ...d, [id]: { ...one(id), size } }),
+    setCap: (id, cap) => setDraft({ ...d, [id]: { ...one(id), cap } }),
     back: () =>
       setDraft(Object.fromEntries(avail.map((l) => [l.id, { ...l.suggested }]))),
     isSuggestion: same((l) => l.suggested),
-    make: () => makeWith(d, adds),
+    make: () => makeWith(d, stepsOf(d), total),
     // "Make it" for the lines crsp asked about: the others stay as they are made.
     makeLine: (ids) => {
       const lines: Draft = Object.fromEntries(
         avail.map((l) => [
           l.id,
           ids.includes(l.id)
-            ? { count: l.suggested.count, size: l.made.size }
+            ? { ...l.made, count: l.suggested.count, size: l.suggested.size }
             : { ...l.made },
         ]),
       );
-      return makeWith(
-        lines,
-        avail.reduce(
-          (n, l) =>
-            n + (ids.includes(l.id) ? Math.max(0, l.suggested.count - l.made.count) : 0),
-          0,
-        ),
-      );
+      return makeWith(lines, stepsOf(lines, ids), total);
     },
     keep: async () => void (await keepIt.run()),
     busy: busy || keepIt.busy,
-    busyLabel: prog
-      ? prog.n > 0
-        ? W.makeBusy(prog.i, prog.n)
-        : W.makeChanges
-      : W.makeChanges,
+    busyLabel,
     reason,
-    need,
+    need: need(avail, d),
+    makeLabel: diff.label,
+    status: busy ? busyLabel : (reason ?? (diff.will || W.readyToMake)),
     error: run.error ?? keepIt.error,
     total,
   };
 }
 
-/** What the person made, in one line, for the Done step: "2 Windows persistent runners; Linux container per job, up to 4 at once". */
+/** What the person made, in one line, for the Done step: "2 Windows persistent runners; Linux container per job, as many as fit". */
 export function madeSummary(p: RunnerProposalData, draft: Draft | undefined): string {
   const d = draft ?? initialOf(p);
   const parts = p.lines
@@ -201,20 +297,29 @@ export function madeSummary(p: RunnerProposalData, draft: Draft | undefined): st
       const n = d[l.id]?.count ?? 0;
       return l.kind === 'persistent'
         ? `${n} ${SYSTEM_WORD[l.system]} persistent ${n === 1 ? 'runner' : 'runners'}`
-        : `${SYSTEM_WORD[l.system]} ${l.how.toLowerCase()}, up to ${n} at once`;
+        : `${SYSTEM_WORD[l.system]} ${l.how.toLowerCase()}, as many as fit`;
     });
   return parts.length > 0 ? parts.join('; ') : W.doneNone;
 }
 
-const countChoices = (l: ProposalLine) =>
-  Array.from({ length: l.max + 1 }, (_, n) => ({
+/** The count choices: Off, then 1 up to what the share holds (the same rule for every row); a count above it stays while it is set. */
+const countChoices = (l: ProposalLine, p: RunnerProposalData, now: number) => {
+  if (l.kind === 'ephemeral')
+    return [
+      { value: '0', label: W.off },
+      { value: '1', label: W.on },
+    ];
+  const top = Math.max(countLimit(l, p.budget), now);
+  return Array.from({ length: top + 1 }, (_, n) => ({
     value: String(n),
-    label: n === 0 ? W.off : l.up_to ? W.upTo(n) : W.count(n),
+    label: n === 0 ? W.off : W.count(n),
   }));
+};
 
-/** The table of lines, the room line and the question about a change; the buttons are the caller's. */
+/** The table of lines, the lines the machine cannot run, the verdict, the combinations and the question about a change; the buttons are the caller's. */
 export function ProposalTable({ m }: { m: ProposalModel }) {
   const { p, draft } = m;
+  const avail = p.lines.filter((l) => l.available);
   const columns: Column<ProposalLine>[] = [
     {
       id: 'system',
@@ -222,13 +327,7 @@ export function ProposalTable({ m }: { m: ProposalModel }) {
       cell: (l) => <Tag>{SYSTEM_WORD[l.system]}</Tag>,
       line: 1,
     },
-    {
-      id: 'how',
-      header: W.colHow,
-      cell: (l) => l.how,
-      line: 1,
-      grow: 1,
-    },
+    { id: 'how', header: W.colHow, cell: (l) => l.how, line: 1, grow: 1 },
     {
       id: 'kind',
       header: W.colKind,
@@ -238,51 +337,63 @@ export function ProposalTable({ m }: { m: ProposalModel }) {
     {
       id: 'count',
       header: W.colCount,
-      cell: (l) =>
-        l.available ? (
-          <SelectField
-            compact
-            label={W.countLabel(SYSTEM_WORD[l.system], l.how)}
-            value={String(draft[l.id]?.count ?? 0)}
-            choices={countChoices(l)}
-            onChange={(v) => m.setCount(l.id, Number(v))}
-          />
-        ) : (
-          W.notOffered
-        ),
+      grow: 1,
+      cell: (l) => (
+        <SelectField
+          compact
+          label={W.countLabel(SYSTEM_WORD[l.system], l.how)}
+          value={String(draft[l.id]?.count ?? 0)}
+          choices={countChoices(l, p, draft[l.id]?.count ?? 0)}
+          onChange={(v) => m.setCount(l.id, Number(v))}
+        />
+      ),
       line: 2,
     },
     {
       id: 'size',
       header: W.colSize,
+      grow: 3,
       cell: (l) =>
-        l.available ? (
+        l.kind === 'persistent' ? (
           <SelectField
             compact
             label={W.sizeLabel(SYSTEM_WORD[l.system], l.how)}
             value={draft[l.id]?.size ?? 'medium'}
             choices={SIZES.map((s) => {
-              const tooBig =
-                HOLD[s].cpus > p.budget.cpus || HOLD[s].gb > p.budget.memory_gb;
+              const why = sizeReason(s, p.budget);
               return {
                 value: s,
-                label: W.sizeOption(HOLD[s].name, HOLD[s].cpus, HOLD[s].gb),
-                ...(tooBig
-                  ? { disabledReason: W.sizeTooBig(p.budget.cpus, p.budget.memory_gb) }
-                  : {}),
+                label: why ?? W.sizeOption(HOLD[s].name, HOLD[s].cpus, HOLD[s].gb),
+                ...(why ? { disabledReason: why } : {}),
               };
             })}
             onChange={(v) => m.setSize(l.id, v as SizeName)}
           />
         ) : (
-          ''
+          <SelectField
+            compact
+            label={W.capLabel(SYSTEM_WORD[l.system], l.how)}
+            value={draft[l.id]?.cap ?? ''}
+            choices={[
+              { value: '', label: W.capNone },
+              ...SIZES.map((s) => {
+                const why = sizeReason(s, p.budget);
+                return {
+                  value: s,
+                  label: why ?? W.capOption(HOLD[s].name, HOLD[s].cpus),
+                  ...(why ? { disabledReason: why } : {}),
+                };
+              }),
+            ]}
+            onChange={(v) => m.setCap(l.id, v as SizeName | '')}
+          />
         ),
       line: 2,
     },
     {
       id: 'why',
       header: W.colWhy,
-      grow: 2,
+      grow: 3,
       wrap: true,
       cell: (l) => (
         <>
@@ -298,8 +409,11 @@ export function ProposalTable({ m }: { m: ProposalModel }) {
       line: 3,
     },
   ];
-  const over = m.need.cpus > p.budget.cpus || m.need.gb > p.budget.memory_gb;
-  const share = { cpus: p.budget.cpus, gb: p.budget.memory_gb };
+  const rows: SimRow[] = simulate(avail, draft, p.learned, p.budget);
+  const verdict = verdictOf(avail, draft, p.budget, rows[0]);
+  const notes = fitNotes(avail, draft, p.learned, p.budget);
+  const learned = learnedLine(avail, draft, p.learned);
+  const away = p.lines.filter((l) => !l.available);
   return (
     <Stack>
       {p.state === 'pending' ? (
@@ -334,14 +448,88 @@ export function ProposalTable({ m }: { m: ProposalModel }) {
       <Table
         caption={W.caption(p.machine_name)}
         columns={columns}
-        rows={p.lines}
+        rows={avail}
         rowKey={(l) => l.id}
-        inactive={(l) => !l.available}
         rowLabel={(l) => `${SYSTEM_WORD[l.system]}, ${l.how}`}
         fold="lines"
       />
+      {away.map((l) => (
+        <Text key={l.id} tone="muted">
+          {W.notOfferedLine(SYSTEM_WORD[l.system], l.why)}
+          {l.fix ? (
+            <>
+              {' '}
+              <TextLink to={l.fix.to}>{l.fix.label}</TextLink>
+            </>
+          ) : null}
+        </Text>
+      ))}
+      <Text>
+        <Status kind={verdict.ok ? 'ok' : 'waiting'} word={verdict.word} /> {verdict.text}
+        {verdict.action ? (
+          <>
+            {' '}
+            <TextLink to={machinePath(p.machine_id)}>{verdict.action}</TextLink>.
+          </>
+        ) : null}
+      </Text>
+      {notes.map((n) => (
+        <Message key={n} tone="note" dismissible={false}>
+          {n}
+        </Message>
+      ))}
+      {rows.length === 1 ? (
+        <Text>
+          {W.simOne(
+            rows[0]!.text,
+            rows[0]!.cpus,
+            p.budget.cpus,
+            rows[0]!.gb,
+            p.budget.memory_gb,
+          )}
+        </Text>
+      ) : null}
+      {rows.length > 1 ? (
+        <Table
+          caption={W.simCaption(p.machine_name)}
+          columns={[
+            {
+              id: 'text',
+              header: W.simColRunners,
+              cell: (r: SimRow) => r.text,
+              grow: 3,
+              wrap: true,
+              line: 1,
+            },
+            {
+              id: 'cpus',
+              header: W.simColCpus,
+              cell: (r: SimRow) => W.simUsed(r.cpus, p.budget.cpus),
+              kind: 'fit',
+              line: 2,
+            },
+            {
+              id: 'gb',
+              header: W.simColGb,
+              cell: (r: SimRow) => W.simUsed(r.gb, p.budget.memory_gb),
+              kind: 'fit',
+              line: 2,
+            },
+          ]}
+          rows={rows}
+          rowKey={(r) => r.key}
+          rowLabel={(r) => r.text}
+        />
+      ) : null}
       <Text tone="muted">
-        {over ? W.roomOver(m.need, share) : W.roomLeft(m.need, share)}
+        {avail.some((l) => l.kind === 'ephemeral')
+          ? `${W.autoSize(p.budget.cpus, p.budget.memory_gb)} `
+          : ''}
+        {learned.known}
+        {learned.known ? ' ' : ''}
+        {learned.missing.join(' ')}
+        {learned.known || learned.missing.length ? ' ' : ''}
+        <TextLink to={SIZES_PATH}>{W.jobSizesLink}</TextLink>
       </Text>
       {m.error ? <Message tone="problem">{m.error}</Message> : null}
     </Stack>
@@ -361,34 +549,12 @@ export function BackToSuggestion({ m }: { m: ProposalModel }) {
   );
 }
 
-/** The machine's Runners tab: the proposal in its pane, with Back to the suggestion and Make these runners. */
-export function MachineProposal({
-  machineId,
-  onMade,
-}: {
-  machineId: string;
-  onMade?: () => void;
-}): ReactNode {
-  const client = useClient();
-  const { result, reload } = useLoad(
-    (signal) => modelGet<RunnerProposalData>(client, proposalPath(machineId), signal),
-    [machineId],
-  );
-  return (
-    <Load result={result} what={W.loadFailed} reload={reload}>
-      {(data) => (
-        <ProposalPane
-          machineId={machineId}
-          data={data}
-          reload={reload}
-          {...(onMade ? { onMade } : {})}
-        />
-      )}
-    </Load>
-  );
-}
-
-function ProposalPane({
+/**
+ * The machine's Runners tab: the proposal in its pane, with Back to the suggestion and Make these runners. LOOK463: the buttons never move.
+ * Their reason is spoken but never drawn beside them (`reasonQuiet`), the label is the same while it works (the button is only disabled),
+ * and the one status line sits under them (the pane footer), so a longer sentence never pushes them.
+ */
+export function ProposalPane({
   machineId,
   data,
   reload,
@@ -405,19 +571,19 @@ function ProposalPane({
     <Pane
       title={W.title}
       actions={
-        <>
+        <Cluster>
           <BackToSuggestion m={m} />
           <Button
             onPress={() => void m.make()}
-            busy={m.busy}
-            busyLabel={m.busyLabel}
-            disabled={Boolean(m.reason)}
-            {...(m.reason ? { reason: m.reason } : {})}
+            disabled={m.busy || Boolean(m.reason)}
+            reason={m.busy ? m.busyLabel : (m.reason ?? W.readyToMake)}
+            reasonQuiet
           >
-            {W.make}
+            {m.makeLabel}
           </Button>
-        </>
+        </Cluster>
       }
+      footer={<Text tone="muted">{m.status}</Text>}
     >
       <ProposalTable m={m} />
     </Pane>

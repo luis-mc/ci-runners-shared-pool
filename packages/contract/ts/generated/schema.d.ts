@@ -13395,6 +13395,31 @@ export interface components {
         RunnerProposalCount: {
             count: number;
             size: components["schemas"]["RunnerProposalSize"];
+            /**
+             * @description LOOK470 (D823). Only a per-job line (a container, a VM) has it: "Never bigger than", empty for no limit. A per-job line is On (count 1) or Off (count 0); each job gets the size it needed before. Omitted: no limit.
+             * @enum {string}
+             */
+            cap?: "" | "small" | "medium" | "large";
+        };
+        /** @description LOOK470 (D823). One class of jobs crsp learned, with the CPUs and GB a job of it needs. */
+        RunnerProposalLearnedClass: {
+            /** @enum {string} */
+            id: "light" | "normal" | "heavy";
+            cpus: number;
+            gb: number;
+        };
+        RunnerProposalLearnedJob: {
+            cpus: number;
+            gb: number;
+        };
+        /** @description LOOK470 (D823). What crsp learned about the jobs (Job sizes): the classes of Linux jobs and the typical job of each system. A system without a learned size is left out: crsp never guesses it. */
+        RunnerProposalLearned: {
+            classes: components["schemas"]["RunnerProposalLearnedClass"][];
+            typical: {
+                linux?: components["schemas"]["RunnerProposalLearnedJob"];
+                windows?: components["schemas"]["RunnerProposalLearnedJob"];
+                macos?: components["schemas"]["RunnerProposalLearnedJob"];
+            };
         };
         RunnerProposalFix: {
             label: string;
@@ -13438,6 +13463,7 @@ export interface components {
                 memory_gb: number;
             };
             lines: components["schemas"]["RunnerProposalLine"][];
+            learned?: components["schemas"]["RunnerProposalLearned"];
             difference?: components["schemas"]["RunnerProposalDifference"];
         };
         RunnerProposalMake: {
