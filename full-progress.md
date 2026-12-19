@@ -24,7 +24,7 @@ gantt
   R177 merge :r177p3, 2026-12-19T02:50, 2026-12-19T03:05
   R177 Live :milestone, r177m, 2026-12-19T03:05, 0m
   section RELEASE-178
-  R178 agents :r178p0, 2026-12-19T01:00, 2026-12-19T04:00
+  R178 agents :active, r178p0, 2026-12-19T01:00, 2026-12-19T04:00
   R178 join :r178p1, 2026-12-19T04:00, 2026-12-19T04:30
   R178 ci :r178p2, 2026-12-19T04:30, 2026-12-19T05:30
   R178 merge :r178p3, 2026-12-19T05:30, 2026-12-19T05:45
@@ -97,7 +97,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>01:00</sub> | <sub>04:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>01:00</sub> | <sub>04:00</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>04:00</sub> | <sub>04:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>04:30</sub> | <sub>05:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>05:30</sub> | <sub>05:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
