@@ -251,7 +251,8 @@ test('Add runners: an empty pool has room, the size picker shows and the size go
   const mock = signedIn()
     .on('GET', '/api/v1/machines', { items: [winMachine(true)] })
     .on('GET', '/api/v1/github/repositories', emptyRepos)
-    .on('GET', '/api/v1/machines/:id/runner-fit', (call) => fit(call.query.get('size') ?? 'medium', 3),
+    .on('GET', '/api/v1/machines/:id/runner-fit', (call) =>
+      fit(call.query.get('size') ?? 'medium', 3),
     )
     .on('POST', '/api/v1/runner-plans', poolPlan('planned', 'planned'));
   await mock.install(page);
@@ -263,7 +264,9 @@ test('Add runners: an empty pool has room, the size picker shows and the size go
   await expect(page.getByRole('button', { name: 'Next' })).toBeEnabled();
   await page.getByRole('button', { name: 'Next' }).click();
   await expect.poll(() => mock.count('POST', '/api/v1/runner-plans')).toBe(1);
-  const post = mock.calls.find((c) => c.method === 'POST' && c.path === '/api/v1/runner-plans');
+  const post = mock.calls.find(
+    (c) => c.method === 'POST' && c.path === '/api/v1/runner-plans',
+  );
   expect(post?.body).toMatchObject({ size: 'small', count: 2 });
 });
 

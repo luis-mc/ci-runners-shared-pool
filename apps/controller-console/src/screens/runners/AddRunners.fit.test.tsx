@@ -132,7 +132,9 @@ describe('Add runners: the size picker', () => {
       screen.getByRole<HTMLInputElement>('radio', { name: /Medium: up to 4 CPUs, 8 GB/ })
         .checked,
     ).toBe(true);
-    expect(screen.getByRole('radio', { name: /Large: up to 8 CPUs, 16 GB/ })).toBeTruthy();
+    expect(
+      screen.getByRole('radio', { name: /Large: up to 8 CPUs, 16 GB/ }),
+    ).toBeTruthy();
     expect(next().disabled).toBe(false);
   });
 
