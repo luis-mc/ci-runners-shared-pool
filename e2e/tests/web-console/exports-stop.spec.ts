@@ -227,6 +227,46 @@ test('Add runners: Linux on a Windows machine is planned and added to the pool',
   expect(mock.count('POST', '/api/v1/runner-plans')).toBe(1);
 });
 
+// OPS143 D5: an empty pool on a machine whose share is free adds a runner; the page has a size picker.
+test('Add runners: an empty pool has room, the size picker shows and the size goes with the plan', async ({
+  page,
+}) => {
+  const fit = (size: string, fits: number) => ({
+    known: true,
+    size,
+    os: 'windows',
+    kind: 'persistent',
+    basis: 'measured',
+    need: size === 'small' ? { cpus: 2, memory_gib: 4 } : { cpus: 4, memory_gib: 8 },
+    held: [],
+    reserved_cpus: 0,
+    reserved_memory_gib: 0,
+    capacity_cpus: 14,
+    capacity_memory_gib: 27,
+    fits_more: fits,
+    recommended: 2,
+    reason: 'no job history yet',
+    reason_code: 'no_job_history',
+  });
+  const mock = signedIn()
+    .on('GET', '/api/v1/machines', { items: [winMachine(true)] })
+    .on('GET', '/api/v1/github/repositories', emptyRepos)
+    .on('GET', '/api/v1/machines/:id/runner-fit', (call) => fit(call.query.get('size') ?? 'medium', 3),
+    )
+    .on('POST', '/api/v1/runner-plans', poolPlan('planned', 'planned'));
+  await mock.install(page);
+  await page.goto('/pool/runners/add');
+  await expect(page.getByText(/^Room for 3 more medium runners/)).toBeVisible();
+  await expect(page.getByRole('radio', { name: /^Medium/ })).toBeChecked();
+  await page.getByRole('radio', { name: /^Small/ }).check();
+  await expect(page.getByText(/^Room for 3 more small runners/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Next' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect.poll(() => mock.count('POST', '/api/v1/runner-plans')).toBe(1);
+  const post = mock.calls.find((c) => c.method === 'POST' && c.path === '/api/v1/runner-plans');
+  expect(post?.body).toMatchObject({ size: 'small', count: 2 });
+});
+
 // OPS60 (runners R5.100, R5.101; core UX-30): a runner whose image build failed never ends at "The runners are added".
 test('Add runners: a failed runner ends at Done with its reason and a next step', async ({
   page,

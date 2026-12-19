@@ -5,8 +5,11 @@ import type { Schemas } from '../../api/api';
 type Fit = Schemas['RunnerFit'];
 type Kind = Schemas['RunnerKind'];
 
-/** The runner size the page asks about; the page has no size field yet. */
+/** The runner size the page asks about until the person picks another (OPS143 D5: the page has a size field). */
 export const FIT_SIZE = 'medium';
+/** The size field of step 1; its choices are the size words of the runner model (`SIZE_WORD`). */
+export const FIT_SIZE_LABEL = 'Size';
+export const FIT_SIZE_HELP = 'How much of the machine each runner holds.';
 
 export const FIT_LABEL: Record<Kind, string> = {
   persistent: 'Runners to add',
