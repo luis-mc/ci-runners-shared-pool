@@ -73,7 +73,9 @@ describe('problem rows with no automatic fix', () => {
     const pane = await screen.findByRole('region', { name: 'To fix' });
     expect(within(pane).getByText(/2 runners/)).toBeTruthy();
     expect(within(pane).getByText(/on GameRoomPC offline on GitHub/)).toBeTruthy();
-    expect(within(pane).getAllByRole('button', { name: /^Open GameRoomPC/ })).toHaveLength(1);
+    expect(
+      within(pane).getAllByRole('button', { name: /^Open GameRoomPC/ }),
+    ).toHaveLength(1);
     expect(within(pane).queryByRole('button', { name: /Open Runners/ })).toBeNull();
   });
 
