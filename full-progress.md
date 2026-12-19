@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 19 Dec 2026, 13:21 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**CI Runners Shared Pool** · last update 19 Dec 2026, 13:22 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -36,11 +36,11 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**19 Dec ~15:10**</sub> | <sub>[PR #1106](https://github.com/luis-mc/ci-runners-shared-pool/pull/1106)</sub> | <sub>CI red on one doc guard 12:28; LOOK485 fix about 1 h 25 from 12:45, CI rerun</sub> |
 
-**RELEASE-179 CI as of 13:21 UTC** · CI 6 workflows: 1 running, 5 passed
+**RELEASE-179 CI as of 13:22 UTC** · CI 6 workflows: 1 running, 5 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>13:12 UTC</sub> | <sub>elapsed 8m 22s</sub> | <sub>[CI run 50491613864 · pull request on LOOK484-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50491613864 "CI run 50491613864 · pull request on LOOK484-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>13:12 UTC</sub> | <sub>elapsed 9m 22s</sub> | <sub>[CI run 50491613864 · pull request on LOOK484-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50491613864 "CI run 50491613864 · pull request on LOOK484-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>13:12 UTC</sub> | <sub>in 1m 00s</sub> | <sub>[dev-standards run 50491613795 · pull request on LOOK484-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50491613795 "dev-standards run 50491613795 · pull request on LOOK484-integration")</sub> |
 | <sub>Installer packages</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>13:12 UTC</sub> | <sub>in 4m 47s</sub> | <sub>[Installer packages run 50491613762 · pull request on LOOK484-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50491613762 "Installer packages run 50491613762 · pull request on LOOK484-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>13:12 UTC</sub> | <sub>in 1m 27s</sub> | <sub>[Package run 50491613748 · pull request on LOOK484-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50491613748 "Package run 50491613748 · pull request on LOOK484-integration")</sub> |
