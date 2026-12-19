@@ -181,6 +181,7 @@ func (l *link) acceptingReport(ctx context.Context) *agentv1.AcceptingReport {
 		Accepting: acc.Accepting, PauseReason: acc.Reason, OnBattery: acc.Power.OnBattery, BatteryKnown: acc.Power.Known,
 		CpuCapPct: int32(applied), CpuCapState: res.State, CpuCapDetail: res.Detail, //nolint:gosec // 25 to 100
 	}
+	r.WslCap = l.syncWSLCap(set)
 	if !acc.PauseUntil.IsZero() {
 		r.PauseUntilUnixMs = acc.PauseUntil.UnixMilli()
 	}
@@ -225,5 +226,16 @@ func sameReport(a, b *agentv1.AcceptingReport) bool {
 		a.GetOnBattery() == b.GetOnBattery() && a.GetBatteryKnown() == b.GetBatteryKnown() &&
 		a.GetCpuCapPct() == b.GetCpuCapPct() && a.GetCpuCapState() == b.GetCpuCapState() &&
 		a.GetCpuCapDetail() == b.GetCpuCapDetail() && a.GetPauseUntilUnixMs() == b.GetPauseUntilUnixMs() &&
-		a.GetDiskFloorGib() == b.GetDiskFloorGib() && a.GetDiskFloorOff() == b.GetDiskFloorOff()
+		a.GetDiskFloorGib() == b.GetDiskFloorGib() && a.GetDiskFloorOff() == b.GetDiskFloorOff() &&
+		sameWSLCap(a.GetWslCap(), b.GetWslCap())
+}
+
+func sameWSLCap(a, b *agentv1.WslCapReport) bool {
+	if a == nil || b == nil {
+		return a == b
+	}
+	return a.GetDesiredMemoryGib() == b.GetDesiredMemoryGib() && a.GetDesiredProcessors() == b.GetDesiredProcessors() &&
+		a.GetAppliedMemoryGib() == b.GetAppliedMemoryGib() && a.GetAppliedProcessors() == b.GetAppliedProcessors() &&
+		a.GetState() == b.GetState() && a.GetDetail() == b.GetDetail() &&
+		a.GetRunningLinuxJobs() == b.GetRunningLinuxJobs() && a.GetRestartedIdle() == b.GetRestartedIdle()
 }

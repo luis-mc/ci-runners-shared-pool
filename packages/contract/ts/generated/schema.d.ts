@@ -6285,26 +6285,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/machines/{machineId}/desktop": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Whether a person also works at this PC
-         * @description LOOK443 (D781). A desktop PC keeps to its CI budget and is picked after a machine that only runs CI, the same rule as This PC.
-         */
-        put: operations["setMachineDesktop"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -8973,7 +8953,30 @@ export interface components {
          * @enum {string}
          */
         CpuCapState: "applied" | "not_supported" | "failed" | "applying";
-        /** @description What the agent last reported about the power source and the CPU cap (machines R5.62 to R5.64). */
+        /**
+         * @description What the agent did with the WSL cap in `.wslconfig` (machines R5.105, owner D769). applied is written and WSL runs with it. pending_idle is written or waiting, and WSL restarts when no job runs and nobody uses WSL. restarting is the `wsl --shutdown` now. failed has a reason in `detail`.
+         * @enum {string}
+         */
+        WslCapState: "applied" | "pending_idle" | "restarting" | "failed";
+        /** @description The WSL memory and processor cap of a Windows machine whose Linux jobs run in WSL 2. Present only for such a machine (machines R5.105). */
+        MachineWslCap: {
+            state: components["schemas"]["WslCapState"];
+            /** @description The memory cap the share of the PC asks for, in GiB. 0 when the agent has none to ask yet. */
+            desired_memory_gib: number;
+            /** @description The processor cap the share of the PC asks for. 0 when none. */
+            desired_processors: number;
+            /** @description The memory cap `.wslconfig` holds now, in GiB. Absent when the file sets none. */
+            applied_memory_gib?: number;
+            /** @description The processor cap `.wslconfig` holds now. Absent when the file sets none. */
+            applied_processors?: number;
+            /** @description Why the state is failed, in words fit to show. */
+            detail?: string;
+            /** @description Linux jobs that run now, which a pending restart waits for. */
+            running_linux_jobs: number;
+            /** @description WSL was restarted for the last change because no Linux job was running. */
+            restarted_idle: boolean;
+        };
+        /** @description What the agent last reported about the power source, the CPU cap and the WSL cap (machines R5.62 to R5.64, R5.105). */
         MachinePolicy: {
             on_battery: boolean;
             /** @description False when no battery reading was possible; the machine then counts as on mains. */
@@ -8981,6 +8984,7 @@ export interface components {
             cpu_cap_state?: components["schemas"]["CpuCapState"];
             /** @description Why the cap is not applied, in words fit to show. */
             cpu_cap_detail?: string;
+            wsl_cap?: components["schemas"]["MachineWslCap"];
             /** @description The free-disk floor in force on the agent, in GiB (runners R5.83). 0 while it is off or the agent has not reported it. */
             disk_floor_gib?: number;
             /** @description The floor is off because config.toml or the agent flag says so. The console shows it read-only; a console value is refused. */
@@ -22431,33 +22435,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RunnerProposal"];
-                };
-            };
-            default: components["responses"]["Error"];
-        };
-    };
-    setMachineDesktop: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                machineId: components["parameters"]["MachineId"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DesktopUpdate"];
-            };
-        };
-        responses: {
-            /** @description The mark now. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MachineDesktop"];
                 };
             };
             default: components["responses"]["Error"];

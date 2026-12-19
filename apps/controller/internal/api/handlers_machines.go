@@ -250,6 +250,22 @@ func machineToAPI(v machines.View, now time.Time) gen.Machine {
 	if v.Policy.CPUCapDetail != "" {
 		pol.CpuCapDetail = machinesPtr(v.Policy.CPUCapDetail)
 	}
+	if w := v.Policy.WSLCap; w != nil {
+		c := gen.MachineWslCap{
+			State: gen.WslCapState(w.State), DesiredMemoryGib: w.DesiredMemoryGiB, DesiredProcessors: w.DesiredProcessors,
+			RunningLinuxJobs: w.RunningLinuxJobs, RestartedIdle: w.RestartedIdle,
+		}
+		if w.AppliedMemoryGiB > 0 {
+			c.AppliedMemoryGib = machinesPtr(w.AppliedMemoryGiB)
+		}
+		if w.AppliedProcessors > 0 {
+			c.AppliedProcessors = machinesPtr(w.AppliedProcessors)
+		}
+		if w.Detail != "" {
+			c.Detail = machinesPtr(w.Detail)
+		}
+		pol.WslCap = &c
+	}
 	out.Policy = &pol
 	if cs := v.Compact; cs.Disk.Reported {
 		d := gen.DockerCompactStatus{Enabled: cs.Enabled, Running: cs.Running, DiskPresent: cs.Disk.Present, CanCompact: cs.Disk.CanCompact}

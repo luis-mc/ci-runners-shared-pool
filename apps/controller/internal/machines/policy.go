@@ -28,6 +28,9 @@ type Policy struct {
 	CPUCapPct    int
 	CPUCapState  string
 	CPUCapDetail string
+	// WSLCap is the WSL memory and processor cap the agent reported (machines
+	// R5.99); nil on a machine that has none.
+	WSLCap *WSLCap
 	// DiskFloorGiB is the free-disk floor in force on the agent; DiskFloorOff
 	// says config.toml or the flag turned it off (runners R5.83).
 	DiskFloorGiB int
@@ -35,6 +38,36 @@ type Policy struct {
 	// PauseUntil is the end of a timed pause from the tray; zero when none.
 	PauseUntil time.Time
 	ReportedAt time.Time
+}
+
+// WSL cap states an agent reports (machines R5.105).
+const (
+	WSLCapApplied     = "applied"
+	WSLCapPendingIdle = "pending_idle"
+	WSLCapRestarting  = "restarting"
+	WSLCapFailed      = "failed"
+)
+
+// WSLCap is what the agent did with `.wslconfig` for the share of the PC.
+type WSLCap struct {
+	State                               string
+	Detail                              string
+	DesiredMemoryGiB, DesiredProcessors int
+	AppliedMemoryGiB, AppliedProcessors int
+	RunningLinuxJobs                    int
+	RestartedIdle                       bool
+}
+
+func wslCapFromReport(r *agentv1.WslCapReport) *WSLCap {
+	if r == nil {
+		return nil
+	}
+	return &WSLCap{
+		State: r.GetState(), Detail: r.GetDetail(),
+		DesiredMemoryGiB: int(r.GetDesiredMemoryGib()), DesiredProcessors: int(r.GetDesiredProcessors()),
+		AppliedMemoryGiB: int(r.GetAppliedMemoryGib()), AppliedProcessors: int(r.GetAppliedProcessors()),
+		RunningLinuxJobs: int(r.GetRunningLinuxJobs()), RestartedIdle: r.GetRestartedIdle(),
+	}
 }
 
 // defaultPolicy is the answer for a machine that has reported nothing: it
@@ -47,7 +80,7 @@ func (s *Service) HandleAccepting(_ context.Context, machineID string, r *agentv
 	p := Policy{
 		Accepting: r.GetAccepting(), PauseReason: r.GetPauseReason(), OnBattery: r.GetOnBattery(), BatteryKnown: r.GetBatteryKnown(),
 		CPUCapPct: int(r.GetCpuCapPct()), CPUCapState: r.GetCpuCapState(), CPUCapDetail: r.GetCpuCapDetail(), ReportedAt: s.now(),
-		DiskFloorGiB: int(r.GetDiskFloorGib()), DiskFloorOff: r.GetDiskFloorOff(),
+		DiskFloorGiB: int(r.GetDiskFloorGib()), DiskFloorOff: r.GetDiskFloorOff(), WSLCap: wslCapFromReport(r.GetWslCap()),
 	}
 	if p.Accepting {
 		p.PauseReason = ""
@@ -61,7 +94,8 @@ func (s *Service) HandleAccepting(_ context.Context, machineID string, r *agentv
 	s.mu.Unlock()
 	if !had || old.Accepting != p.Accepting || old.PauseReason != p.PauseReason || old.OnBattery != p.OnBattery ||
 		old.CPUCapState != p.CPUCapState || old.CPUCapPct != p.CPUCapPct ||
-		old.DiskFloorGiB != p.DiskFloorGiB || old.DiskFloorOff != p.DiskFloorOff {
+		old.DiskFloorGiB != p.DiskFloorGiB || old.DiskFloorOff != p.DiskFloorOff ||
+		!wslCapEqual(old.WSLCap, p.WSLCap) {
 		s.notifyMachine(machineID)
 	}
 }
@@ -173,4 +207,11 @@ func capFor(p Policy, wanted int) Policy {
 	}
 	p.CPUCapState, p.CPUCapDetail = CapApplying, ""
 	return p
+}
+
+func wslCapEqual(a, b *WSLCap) bool {
+	if a == nil || b == nil {
+		return a == b
+	}
+	return *a == *b
 }

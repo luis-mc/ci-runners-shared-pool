@@ -541,6 +541,13 @@ export const MACHINE_ONE_WORDS = {
     'This machine has not told crsp its CPUs and memory yet. The sliders show when it does.',
   shareHelp:
     'crsp works out the CPUs, the memory and the jobs at once from this share and the sizes of your jobs.',
+  wslPending: (cap: number, running: number) =>
+    `WSL memory cap set to ${cap} GB; WSL restarts when the ${running} running Linux ${running === 1 ? 'job ends' : 'jobs end'}`,
+  wslRestarted: (cap: number) =>
+    `WSL memory cap set to ${cap} GB; WSL restarted, no Linux job was running`,
+  wslApplied: (cap: number) => `WSL memory cap is ${cap} GB`,
+  wslRestarting: (cap: number) => `Restarting WSL to set the memory cap to ${cap} GB.`,
+  wslFailed: (why?: string) => `The WSL memory cap was not set. ${why ?? ''}`.trim(),
   workTitle: 'When it takes jobs',
   workLabel: 'Mode',
   take: 'Take jobs',

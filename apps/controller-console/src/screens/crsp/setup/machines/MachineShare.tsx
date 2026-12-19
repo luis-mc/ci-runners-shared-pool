@@ -2,7 +2,7 @@
 // (GB). The jobs at once follow from them and from the sizes of the jobs crsp measured; they are said once, on the Runners tab ("See what
 // runs at once"), not here. Each slider saves when the person lets go, with "Saved · Undo" (D770). Shared parts only; the words are in
 // content.md.
-import { Pane, Slider, Stack, Text, TextLink } from '@crsp/ui';
+import { Message, Pane, Slider, Stack, Text, TextLink } from '@crsp/ui';
 import { useEffect, useState } from 'react';
 import type { Schemas } from '../../../../api/api';
 import { useSession } from '../../../../auth/session';
@@ -62,6 +62,14 @@ export function MachineShare({
     budget_memory_pct: m.settings.budget_memory_pct,
     ...(loaded ? { job_limits: limitsOf(loaded) } : {}),
   };
+  // D769: crsp writes `.wslconfig` and restarts WSL when no Linux job runs; the page says what it did.
+  const wsl = m.policy?.wsl_cap;
+  const wslBusy = wsl?.state === 'restarting' || wsl?.state === 'pending_idle';
+  useEffect(() => {
+    if (!wslBusy) return;
+    const timer = setInterval(onChanged, 2000);
+    return () => clearInterval(timer);
+  }, [wslBusy, onChanged]);
   if (total.cpus <= 0 || total.gb <= 0)
     return (
       <Pane title={W.shareTitle} id="share">
@@ -118,8 +126,36 @@ export function MachineShare({
         <Text>
           <TextLink to={machineTabPath(m.id, 'runners')}>{W.seeRunsAtOnce}</TextLink>
         </Text>
+        {wsl ? <WslLine cap={wsl} /> : null}
         {saver.note}
       </Stack>
     </Pane>
   );
+}
+
+function WslLine({
+  cap,
+}: {
+  cap: NonNullable<NonNullable<Machine['policy']>['wsl_cap']>;
+}) {
+  switch (cap.state) {
+    case 'pending_idle':
+      return (
+        <Text tone="muted">
+          {W.wslPending(cap.desired_memory_gib, cap.running_linux_jobs)}
+        </Text>
+      );
+    case 'restarting':
+      return <Text tone="muted">{W.wslRestarting(cap.desired_memory_gib)}</Text>;
+    case 'failed':
+      return <Message tone="problem">{W.wslFailed(cap.detail)}</Message>;
+    default:
+      return (
+        <Text tone="muted">
+          {cap.restarted_idle
+            ? W.wslRestarted(cap.desired_memory_gib)
+            : W.wslApplied(cap.applied_memory_gib ?? cap.desired_memory_gib)}
+        </Text>
+      );
+  }
 }
