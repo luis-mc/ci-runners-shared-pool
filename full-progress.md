@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 19 Dec 2026, 13:08 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**CI Runners Shared Pool** · last update 19 Dec 2026, 13:11 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -36,7 +36,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**19 Dec ~15:10**</sub> | <sub>[PR #1106](https://github.com/luis-mc/ci-runners-shared-pool/pull/1106)</sub> | <sub>CI red on one doc guard 12:28; LOOK485 fix about 1 h 25 from 12:45, CI rerun</sub> |
 
-**RELEASE-179 CI as of 13:08 UTC** · CI 6 workflows: 1 failed, 5 passed
+**RELEASE-179 CI as of 13:11 UTC** · CI 6 workflows: 1 failed, 5 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -86,7 +86,7 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`CRSP280`</sub> | <sub>Row L: code signing (deferred)</sub> | <sub>31 Jan</sub> | <sub>deferred by owner to 31 Jan</sub> |
-| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>19 Dec ~13:00</sub> | <sub>waits on OPS143, then rerun</sub> |
+| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>19 Dec ~16:00</sub> | <sub>waits on RELEASE-179 install about 15:10, then rerun</sub> |
 
 </details>
 
