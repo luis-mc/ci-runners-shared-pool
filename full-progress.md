@@ -94,14 +94,14 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**19 Dec ~07:00**</sub> | <sub>[PR #1103](https://github.com/luis-mc/ci-runners-shared-pool/pull/1103)</sub> | <sub>PR 1103 opened 05:25; CI about 70 min</sub> |
 
-**RELEASE-178 CI as of 05:24 UTC** · CI 4 workflows: 2 running, 2 passed
+**RELEASE-178 CI as of 05:24 UTC** · CI 4 workflows: 1 queued, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>05:23 UTC</sub> | <sub>elapsed 42s</sub> | <sub>[CI run 50448548384 · pull request on LOOK470-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50448548384 "CI run 50448548384 · pull request on LOOK470-integration")</sub> |
+| <sub>CI</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>05:23 UTC</sub> | <sub>—</sub> | <sub>[CI run 50448548384 · pull request on LOOK470-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50448548384 "CI run 50448548384 · pull request on LOOK470-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>05:23 UTC</sub> | <sub>in 56s</sub> | <sub>[dev-standards run 50448548304 · pull request on LOOK470-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50448548304 "dev-standards run 50448548304 · pull request on LOOK470-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>05:23 UTC</sub> | <sub>in 1m 07s</sub> | <sub>[Package run 50448548251 · pull request on LOOK470-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50448548251 "Package run 50448548251 · pull request on LOOK470-integration")</sub> |
-| <sub>website</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>05:23 UTC</sub> | <sub>elapsed 42s</sub> | <sub>[website run 50448548276 · pull request on LOOK470-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50448548276 "website run 50448548276 · pull request on LOOK470-integration")</sub> |
+| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>05:23 UTC</sub> | <sub>in 1m 27s</sub> | <sub>[website run 50448548276 · pull request on LOOK470-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50448548276 "website run 50448548276 · pull request on LOOK470-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
