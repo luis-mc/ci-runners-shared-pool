@@ -2,7 +2,6 @@ package agent
 
 import (
 	"errors"
-	"fmt"
 	"math"
 	"os"
 	"path/filepath"
@@ -10,6 +9,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf16"
 
 	agentv1 "github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/gen/agent/v1"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
@@ -413,9 +413,53 @@ func (o sysWSLCapOS) RemoveConfig() error {
 func (o sysWSLCapOS) Shutdown() error {
 	res, ok := o.sys.Run([]string{"wsl", "--shutdown"})
 	if !ok || res.Code != 0 {
-		return fmt.Errorf("wsl --shutdown failed (exit %d) %s", res.Code, strings.TrimSpace(res.Out))
+		return errors.New(WSLShutdownText(res.Code, res.Out))
 	}
 	return nil
+}
+
+// WSLShutdownText is the reason `wsl --shutdown` failed, in words: wsl.exe writes UTF-16, which is decoded here
+// (OPS143 D8), and an exit code of -1 that came as 4294967295 is shown as the signed number.
+func WSLShutdownText(code int, out string) string {
+	if code > math.MaxInt32 {
+		code = int(int32(uint32(code))) //nolint:gosec // exit codes are 32-bit
+	}
+	text := "wsl --shutdown failed (exit code " + strconv.Itoa(code) + ")"
+	if d := strings.TrimSpace(DecodeWSLOutput([]byte(out))); d != "" {
+		text += ": " + d
+	}
+	return text
+}
+
+// DecodeWSLOutput turns what wsl.exe wrote into text. It writes UTF-16LE (with or without a byte order mark); a
+// reader that takes the bytes as UTF-8 shows a NUL byte between the letters. Text that is not UTF-16 only loses
+// its NULs.
+func DecodeWSLOutput(b []byte) string {
+	if len(b) >= 2 && b[0] == 0xFF && b[1] == 0xFE {
+		b = b[2:]
+	} else if !looksUTF16LE(b) {
+		return strings.ReplaceAll(string(b), "\x00", "")
+	}
+	u := make([]uint16, 0, len(b)/2)
+	for i := 0; i+1 < len(b); i += 2 {
+		u = append(u, uint16(b[i])|uint16(b[i+1])<<8)
+	}
+	return strings.ReplaceAll(string(utf16.Decode(u)), "\x00", "")
+}
+
+// looksUTF16LE is true when every second byte of a text of at least 2 bytes is a NUL for most of it (letters
+// of the Latin range, as wsl.exe writes them).
+func looksUTF16LE(b []byte) bool {
+	if len(b) < 2 {
+		return false
+	}
+	zeros := 0
+	for i := 1; i < len(b); i += 2 {
+		if b[i] == 0 {
+			zeros++
+		}
+	}
+	return zeros*2 >= len(b)/2
 }
 
 func (o sysWSLCapOS) RunningLinuxJobs() int {

@@ -12,6 +12,7 @@ import (
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/api"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/capacity"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/digest"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/tests"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/trends"
@@ -37,7 +38,12 @@ type insightsDeps struct {
 // the job facts the controller keeps (LOOK66, ci-run-insights R5.46), the findings, guardrails, workflow checks
 // and test insights. Fields still nil (plans, timeline, demand, digests, runs) answer 501 on their routes.
 func newInsightsArea(db *store.Store) *api.InsightsArea {
+	slots := runnerSlots{load: db.RunnerPersister().LoadRunners}
 	return &api.InsightsArea{
+		// Demand and the queue estimate behind Pool > Job sizes (OPS143 D9): the jobs the controller keeps and
+		// the runners that can take each label set.
+		Demand:    capacity.Demand{Jobs: db.InsightJobSource(), Slots: slots},
+		Estimator: capacity.AllenCunneen{},
 		Resources: db.Resources(), Peaks: db.Resources(),
 		Waits:  waits.NewReader(db.InsightJobSource(), nil, time.Now),
 		Trends: trends.NewReader(db.InsightJobSource(), time.Now),

@@ -122,6 +122,52 @@ describe('Add runners count: room', () => {
   });
 });
 
+// OPS143 D5: an empty pool on a machine with a free share adds a runner, and the size is a field of the page.
+describe('Add runners: the size picker', () => {
+  it('shows the size words, medium chosen, and Next enabled on an empty pool', async () => {
+    renderApp(api(fit({ fits_more: 3, held: [] })), '/pool/runners/add');
+    await screen.findByText(/^Room for 3 more medium/);
+    expect(screen.getByRole('radio', { name: /Small: up to 2 CPUs, 4 GB/ })).toBeTruthy();
+    expect(
+      screen.getByRole<HTMLInputElement>('radio', { name: /Medium: up to 4 CPUs, 8 GB/ })
+        .checked,
+    ).toBe(true);
+    expect(
+      screen.getByRole('radio', { name: /Large: up to 8 CPUs, 16 GB/ }),
+    ).toBeTruthy();
+    expect(next().disabled).toBe(false);
+  });
+
+  it('asks again for the size picked, and sends it with the plan', async () => {
+    const a = api(fit()).on('POST', '/api/v1/runner-plans', () =>
+      apiError(409, 'runners_do_not_fit', 'stop here'),
+    );
+    renderApp(a, '/pool/runners/add');
+    await screen.findByText(/^Room for 3 more/);
+    fireEvent.click(screen.getByRole('radio', { name: /Small/ }));
+    await waitFor(() =>
+      expect(
+        a.calls
+          .filter((c) => c.path === '/api/v1/machines/m1/runner-fit')
+          .map((c) => c.query.get('size')),
+      ).toEqual(['medium', 'small']),
+    );
+    await waitFor(() => expect(next().disabled).toBe(false));
+    fireEvent.click(next());
+    await waitFor(() =>
+      expect(a.calls.find((c) => c.path === '/api/v1/runner-plans')?.body).toMatchObject({
+        size: 'small',
+      }),
+    );
+  });
+
+  it('offers the smaller size when the medium one does not fit', async () => {
+    renderApp(api(FULL), '/pool/runners/add');
+    await screen.findByText(/has no room for another medium runner/);
+    expect(screen.getByRole('radio', { name: /Small/ })).toBeTruthy();
+  });
+});
+
 describe('Add runners count: above the room', () => {
   it('disables Next with the reason when the count is above fits_more', async () => {
     renderApp(

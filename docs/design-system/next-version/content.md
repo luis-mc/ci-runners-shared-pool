@@ -4787,10 +4787,11 @@ The words of the Remove a runner wizard, the one line of the runner page while a
 
 ## Add runners count words (CRSP813, prototype LOOK365, owner D638)
 
-The words of the runner count on Add runners step 1 (`apps/controller-console/src/screens/runners/fitWords.ts`). `{room}`, `{size}`, `{machine}`, `{memory}`, `{cpus}`, `{recommended}` and `{reason}` come from the controller's answer to `getMachineRunnerFit`; the page asks for the size `medium` until it has a size field.
+The words of the runner count on Add runners step 1 (`apps/controller-console/src/screens/runners/fitWords.ts`). `{room}`, `{size}`, `{machine}`, `{memory}`, `{cpus}`, `{recommended}` and `{reason}` come from the controller's answer to `getMachineRunnerFit`; the page asks for the size the person chose, `medium` first (OPS143).
 
 | Word | Where |
 | --- | --- |
+| Size | Label of the size field of step 1 (OPS143 D5). Help: How much of the machine each runner holds. The choices are the size words of the runner model: Small: up to 2 CPUs, 4 GB, Medium: up to 4 CPUs, 8 GB, Large: up to 8 CPUs, 16 GB (`SIZE_WORD`). |
 | Runners to add | Label of the count for a persistent runner. Help: Each runner runs one job at a time. |
 | Most at once | Label of the count for an ephemeral runner (help in the words of Runners above). |
 | Room for {room} more {size} runners on {machine} ({memory} GiB and {cpus} CPUs each). Recommended: {recommended} — {reason}. | The line under the count. `runner` and `CPU` in the singular for 1. |
