@@ -13955,7 +13955,14 @@ components:
     MachineWslCap:
       type: object
       description: The WSL memory and processor cap of a Windows machine whose Linux jobs run in WSL 2. Present only for such a machine (machines R5.105).
-      required: [state, desired_memory_gib, desired_processors, running_linux_jobs, restarted_idle]
+      required:
+        [
+          state,
+          desired_memory_gib,
+          desired_processors,
+          running_linux_jobs,
+          restarted_idle,
+        ]
       properties:
         state:
           $ref: '#/components/schemas/WslCapState'
