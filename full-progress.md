@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 19 Dec 2026, 09:46 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**CI Runners Shared Pool** · last update 19 Dec 2026, 09:47 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -266,7 +266,7 @@
 
 </details>
 
-## Shipped in the last 48 hours (53)
+## Shipped in the last 48 hours (52)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -325,7 +325,6 @@
 | <sub>`LOOK450`</sub> | <sub>Port the Motion setting (D793): caret and loops move unless set Off</sub> | <sub>LOOK465</sub> | <sub>18 Dec 19:45</sub> |
 | <sub>`LOOK474`</sub> | <sub>Sweep: prototype vs console menus, tabs, titles, words (find unported rows)</sub> | <sub>—</sub> | <sub>18 Dec 19:43</sub> |
 | <sub>`LOOK451`</sub> | <sub>Prototype: another Moment leaves the First run world (#419)</sub> | <sub>—</sub> | <sub>17 Dec 09:49</sub> |
-| <sub>`OPS142`</sub> | <sub>Cloud briefs: inbox file read on every start, long gate in the foreground</sub> | <sub>—</sub> | <sub>17 Dec 09:47</sub> |
 
 </details>
 
