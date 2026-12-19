@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 19 Dec 2026, 01:08 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**CI Runners Shared Pool** · last update 19 Dec 2026, 01:13 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**33**</sub> | <sub>**3**</sub> | <sub>**208**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**4**</sub> |
+| <sub>**33**</sub> | <sub>**3**</sub> | <sub>**209**</sub> | <sub>**2**</sub> | <sub>**2**</sub> | <sub>**4**</sub> |
 
 ![Needs you](https://img.shields.io/badge/33%20need%20you-cf222e?style=flat-square) `LOOK411` Repository page: setup steps as lines, no rollout, read-only job sizes; `LOOK413` Machine page: CI share slider, auto WSL cap, autosave, 3 tabs; `LOOK415` Motion setting (On default) + Terminal active tab padding; `LOOK416` Fresh-install start in the prototype (LOOK414 F1) + repair stale walks; `LOOK417` LOOK414 round 2 A: Add a machine (Proxmox, Mac hint, This PC, review facts); `LOOK418` LOOK414 round 2 C: repositories, Turn on, first job; `LOOK419` D781 leftovers on Runners tab + repair walks 389/390/391/408/410; `LOOK420` LOOK414 round 3 A: first run keeps Add machines open, own world, Done in step 4; `LOOK421` LOOK414 round 3 B: Add a machine fixes + shared Wizard at 393 px; `LOOK422` LOOK414 round 3 C: Turn on plan uses pool machines, lean Review, merge button; `LOOK423` First run R4: background joins, machine table, Turn on after one Ready; `LOOK424` Turn on R4: runners on Ready machines, test jobs as runs, KVM placement; `LOOK425` Polish A: win-vm Copy link, honest step 2, one wizard open, labels (R4.8); `LOOK426` Polish B: interim placement on a Ready machine (D808), machine list words (R4.8); `LOOK440` Port T12: First run UI; `LOOK446` Prototype: First run as checklist + guide bar over real pages (#414); `LOOK447` Prototype: AWS tab shows off like GitHub-hosted when AWS is Off (#415); `LOOK448` Prototype: First job 'Open in Pool' opens that job, not the repo list (#417); `LOOK449` Prototype: runs made in first run open as 'No such run' (recording 07:41); `LOOK452` Setup steps: a done step is one line, no Show fold (#421, #422); `LOOK453` Runner type words: persistent/ephemeral everywhere, no 'kept'/'fresh' (#423); `LOOK454` Machine page and siblings: remove duplicated titles and lines (#424); `LOOK455` Issues is the last tab of every resource page (#423); `LOOK456` One tab order on every resource page: Overview, its list, Settings, About, ...; `LOOK457` Repository page: no Activity tab (#428); `LOOK458` Folded panes stay closed until opened (#429); `LOOK459` Settings pages never fold (#430); `LOOK460` Setup > Pool tab Job sizes: size classes + cost table (#431, #432); `LOOK461` Runner proposals: crsp suggests, user approves; demo has every OS mix; `LOOK463` Machine runners: auto ephemeral sizes, capacity simulation, review fixes; `LOOK468` Port: Runner proposal: crsp suggests, person approves (LOOK461); `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
 
@@ -18,11 +18,12 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-177
-  R177 agents :active, r177p0, 2026-12-18T22:31, 2026-12-19T01:35
-  R177 join :r177p1, 2026-12-19T01:35, 2026-12-19T01:50
-  R177 ci :r177p2, 2026-12-19T01:50, 2026-12-19T02:50
-  R177 merge :r177p3, 2026-12-19T02:50, 2026-12-19T03:05
-  R177 Live :milestone, r177m, 2026-12-19T03:05, 0m
+  R177 agents :done, r177p0, 2026-12-18T22:31, 2026-12-19T00:31
+  R177 join :done, r177p1, 2026-12-19T00:31, 2026-12-19T00:50
+  R177 ci :r177p2, 2026-12-19T01:15, 2026-12-19T02:30
+  R177 merge :r177p3, 2026-12-19T02:30, 2026-12-19T02:45
+  R177 install :r177p4, 2026-12-19T02:45, 2026-12-19T03:15
+  R177 Live :milestone, r177m, 2026-12-19T03:15, 0m
   section RELEASE-178
   R178 agents :active, r178p0, 2026-12-19T01:00, 2026-12-19T04:00
   R178 join :r178p1, 2026-12-19T04:00, 2026-12-19T04:30
@@ -39,29 +40,29 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**19 Dec ~03:05**</sub> | <sub>own run (not opened yet)</sub> | <sub>join agent to 01:35, CI 1 h</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**19 Dec ~03:15**</sub> | <sub>[PR #1100](https://github.com/luis-mc/ci-runners-shared-pool/pull/1100)</sub> | <sub>PR 1100 opened 01:15; CI about 75 min</sub> |
 
-**RELEASE-177 CI as of 01:08 UTC** · CI 6 workflows: 6 passed
+**RELEASE-177 CI as of 01:13 UTC** · CI 6 workflows: 5 running, 1 queued
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:06 UTC</sub> | <sub>in 29s</sub> | <sub>[CI run 50322643799 · pull request on LOOK465-port-2](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50322643799 "CI run 50322643799 · pull request on LOOK465-port-2")</sub> |
-| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:06 UTC</sub> | <sub>in 1s</sub> | <sub>[dev-standards run 50322643584 · pull request on LOOK465-port-2](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50322643584 "dev-standards run 50322643584 · pull request on LOOK465-port-2")</sub> |
-| <sub>Installer packages</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:06 UTC</sub> | <sub>in 11s</sub> | <sub>[Installer packages run 50322643601 · pull request on LOOK465-port-2](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50322643601 "Installer packages run 50322643601 · pull request on LOOK465-port-2")</sub> |
-| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:06 UTC</sub> | <sub>in 0s</sub> | <sub>[Package run 50322643754 · pull request on LOOK465-port-2](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50322643754 "Package run 50322643754 · pull request on LOOK465-port-2")</sub> |
-| <sub>Tray smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:06 UTC</sub> | <sub>in 1s</sub> | <sub>[Tray smoke run 50322643581 · pull request on LOOK465-port-2](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50322643581 "Tray smoke run 50322643581 · pull request on LOOK465-port-2")</sub> |
-| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:06 UTC</sub> | <sub>in 1m 11s</sub> | <sub>[website run 50322643600 · pull request on LOOK465-port-2](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50322643600 "website run 50322643600 · pull request on LOOK465-port-2")</sub> |
+| <sub>CI</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>01:13 UTC</sub> | <sub>—</sub> | <sub>[CI run 50423737461 · pull request on LOOK465-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50423737461 "CI run 50423737461 · pull request on LOOK465-integration")</sub> |
+| <sub>dev-standards</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>01:13 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[dev-standards run 50423737423 · pull request on LOOK465-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50423737423 "dev-standards run 50423737423 · pull request on LOOK465-integration")</sub> |
+| <sub>Installer packages</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>01:13 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[Installer packages run 50423737426 · pull request on LOOK465-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50423737426 "Installer packages run 50423737426 · pull request on LOOK465-integration")</sub> |
+| <sub>Package</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>01:13 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[Package run 50423737309 · pull request on LOOK465-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50423737309 "Package run 50423737309 · pull request on LOOK465-integration")</sub> |
+| <sub>Tray smoke</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>01:13 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[Tray smoke run 50423737436 · pull request on LOOK465-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50423737436 "Tray smoke run 50423737436 · pull request on LOOK465-integration")</sub> |
+| <sub>website</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>01:13 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[website run 50423737379 · pull request on LOOK465-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50423737379 "website run 50423737379 · pull request on LOOK465-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>22:31</sub> | <sub>01:35</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>01:35</sub> | <sub>01:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>01:50</sub> | <sub>02:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>02:50</sub> | <sub>03:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>22:31</sub> | <sub>00:31</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>00:31</sub> | <sub>00:50</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>01:15</sub> | <sub>02:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>02:30</sub> | <sub>02:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>02:45</sub> | <sub>03:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`LOOK477`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>AWS machines Help topic (LOOK380) once persistent AWS machine is ported</sub> | <sub>19 Dec ~01:35</sub> | <sub>—</sub> |
 | <sub>`LOOK440`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Port T12: First run UI</sub> | <sub>18 Dec ~23:30</sub> | <sub>—</sub> |
 | <sub>`LOOK468`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Port: Runner proposal: crsp suggests, person approves (LOOK461)</sub> | <sub>18 Dec ~21:00</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`LOOK430`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port T4: machine page and list, .wslconfig by the agent</sub> | <sub>18 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
@@ -74,6 +75,7 @@ gantt
 | <sub>`LOOK471`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Parity pass: render LOOK465/467/468 against the prototype at 1300 and 393 px</sub> | <sub>18 Dec</sub> | <sub>—</sub> |
 | <sub>`LOOK472`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Join RELEASE-177 part 1 on Linux: backend + LOOK465/467 ports, e2e gate, push</sub> | <sub>18 Dec</sub> | <sub>—</sub> |
 | <sub>`LOOK473`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port: Setup tab order Pool first, named Pool (LOOK374 missed the console)</sub> | <sub>18 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
+| <sub>`LOOK477`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>AWS machines Help topic (LOOK380) once persistent AWS machine is ported</sub> | <sub>19 Dec</sub> | <sub>—</sub> |
 | <sub>`LOOK450`</sub> | <sub>![Live](https://img.shields.io/badge/Live-1a7f37?style=flat-square)</sub> | <sub>Port the Motion setting (D793): caret and loops move unless set Off</sub> | <sub>18 Dec</sub> | <sub>CI 2 workflows: 2 passed · CI stale: as of 01:30 UTC, 23 h old</sub> |
 
 </details>
@@ -87,7 +89,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**19 Dec ~06:15**</sub> | <sub>own run (not opened yet)</sub> | <sub>LOOK470 2 h 20, LOOK475/476 after join ~01:35, 1 h CI</sub> |
 
-**RELEASE-178 CI as of 01:08 UTC** · CI 3 workflows: 3 passed
+**RELEASE-178 CI as of 01:13 UTC** · CI 3 workflows: 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -422,7 +424,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>659</sub> | <sub>848</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>36</sub> | <sub>76</sub> | <sub>354</sub> | <sub>476</sub> | <sub>76%</sub> |
+| <sub>look</sub> | <sub>35</sub> | <sub>77</sub> | <sub>354</sub> | <sub>476</sub> | <sub>76%</sub> |
 | <sub>operations</sub> | <sub>4</sub> | <sub>1</sub> | <sub>131</sub> | <sub>142</sub> | <sub>96%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
