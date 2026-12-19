@@ -267,6 +267,7 @@ func (b *Backend) Start(ctx context.Context, r backend.RunnerSpec, cfg backend.S
 	if err != nil {
 		return backend.Handle{}, err
 	}
+	r = applyNeed(r)
 	pool := PoolName(owner, repo)
 	h := backend.Handle{RunnerID: r.ID, Ref: pool + ":" + r.Name}
 

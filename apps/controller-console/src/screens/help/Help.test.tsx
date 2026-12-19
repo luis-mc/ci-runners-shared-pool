@@ -156,7 +156,7 @@ describe('Help (CRSP740)', () => {
     );
     expect(
       screen.getByRole('link', { name: 'Cloud overflow' }).getAttribute('href'),
-    ).toBe('/pool/configuration/cloud');
+    ).toBe('/pool/configuration/aws');
     expect(screen.getByRole('link', { name: 'Network ports' }).getAttribute('href')).toBe(
       '/settings/port',
     );

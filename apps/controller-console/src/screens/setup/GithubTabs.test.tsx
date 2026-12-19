@@ -61,9 +61,10 @@ describe('GitHub App tab', () => {
       'Pool',
       'GitHub App',
       'Images',
+      'Job sizes',
       'Where jobs run',
       'GitHub-hosted runners',
-      'Cloud connectors',
+      'AWS',
     ]);
     expect(screen.queryByRole('tablist', { name: 'GitHub App sections' })).toBeNull();
   });

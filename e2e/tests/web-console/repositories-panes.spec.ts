@@ -22,12 +22,12 @@ const SCREENS: {
     panes: ['Repositories'],
     primaries: [],
   },
-  // LOOK397 (D726), LOOK429: the detail page is one tab per topic; the Overview is the default tab. D737, D763, D776 to D781: no Policy,
+  // LOOK397 (D726), LOOK429, LOOK456 (D816): the detail page is one tab per topic; the Overview (Now and the setup steps) is the default tab. D737, D763, D776 to D781: no Policy,
   // Hosted fallback, Extra packages, Job sizes or Cost table pane on it any more (they sit on the other tabs).
   {
     name: 'detail',
     path: '/pool/repositories/octo/app',
-    panes: ['Now', 'Topics', 'Facts', 'Its runs'],
+    panes: ['Now', '1\\. Turn on the pool'],
     // UX-4: the Overview's next step is its one primary button (owner decision, 18 Dec 2026).
     primaries: ['Turn on the pool'],
   },

@@ -15,6 +15,11 @@ export const RUNNER_WORDS = {
   tabs: 'Runners sections',
   issuesTitle: 'Runner setup issues',
   issuesEmpty: 'No runner has a setup issue.',
+  /** LOOK455, LOOK456 (D694, D816): the tabs of the runner page, Issues last. */
+  sections: 'Runner sections',
+  tab: { overview: 'Overview', settings: 'Settings', about: 'About' },
+  issuesPane: 'Runner issues',
+  issuesNone: 'This runner has no issue.',
   tickHint: 'Tick runners to pause, resume or remove them.',
 } as const;
 

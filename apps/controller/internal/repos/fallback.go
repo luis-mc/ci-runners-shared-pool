@@ -575,6 +575,11 @@ func (s *Service) labelKinds(pol Policy) map[string]string {
 		out[strings.ToLower(s.hostedLabelFor(pol, os))] = kindOther
 	}
 	for _, t := range s.targets() {
+		for _, sl := range t.SystemLabels {
+			if sl = strings.TrimSpace(sl); sl != "" {
+				out[strings.ToLower(sl)] = t.Kind // LOOK445
+			}
+		}
 		if t.Label != "" {
 			out[strings.ToLower(t.Label)] = t.Kind
 		} else if t.Kind == "github_hosted" {
@@ -615,6 +620,8 @@ type OverflowTarget struct {
 	// none: GitHub-hosted then uses the rate table, AWS EC2 has no rate.
 	PriceUSDPerMinute float64
 	Systems           []string
+	// SystemLabels is the label of each system at this target (LOOK445); empty entries use Label or the default.
+	SystemLabels map[string]string
 }
 
 func (s *Service) targets() []OverflowTarget {
@@ -643,6 +650,9 @@ func (s *Service) pickTarget(ctx context.Context, r Repository, pol Policy, os s
 			continue
 		}
 		l := strings.TrimSpace(t.Label)
+		if sl := strings.TrimSpace(t.SystemLabels[os]); sl != "" {
+			l = sl // LOOK445: the label of this system at this target
+		}
 		if l == "" && t.Kind == "github_hosted" {
 			l = DefaultHostedLabels[os]
 		}

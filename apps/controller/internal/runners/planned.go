@@ -82,6 +82,8 @@ const (
 	keyKept            = "turn_on.kept_runners"
 	keyLinuxContainers = "turn_on.linux_containers"
 	keyReviewChoices   = "turn_on.review_choices"
+	keyDesktop         = "turn_on.desktop_machines"
+	keyInterims        = "turn_on.interim_machines"
 )
 
 // ReviewChoices is the Review's ticks and picked machines of one repository (D90).
@@ -208,6 +210,27 @@ func (s *TurnOnState) SetLinuxContainers(ctx context.Context, machineID string, 
 	return s.write(ctx, keyLinuxContainers, by, v)
 }
 
+// Desktops is the machines the owner marked as a PC a person also works at (LOOK443); a machine not in the map is not.
+func (s *TurnOnState) Desktops(ctx context.Context) (map[string]bool, error) {
+	v := map[string]bool{}
+	err := s.read(ctx, keyDesktop, &v)
+	return v, err
+}
+
+// SetDesktop marks or unmarks one machine as a desktop PC.
+func (s *TurnOnState) SetDesktop(ctx context.Context, machineID string, on bool, by string) error {
+	v, err := s.Desktops(ctx)
+	if err != nil {
+		return err
+	}
+	if on {
+		v[machineID] = true
+	} else {
+		delete(v, machineID)
+	}
+	return s.write(ctx, keyDesktop, by, v)
+}
+
 // Choices is a repository's kept Review choices; never nil maps.
 func (s *TurnOnState) Choices(ctx context.Context, repoID int64) (ReviewChoices, error) {
 	all := map[string]ReviewChoices{}
@@ -246,6 +269,54 @@ func (s *TurnOnState) MergeChoices(ctx context.Context, repoID int64, in ReviewC
 	}
 	all[fmt.Sprint(repoID)] = c
 	return c, s.write(ctx, keyReviewChoices, by, all)
+}
+
+// Interim is the Ready machine that runs the jobs of some repositories until their planned machine is Ready (D808),
+// kept when the Turn on plan is applied.
+type Interim struct {
+	Machine      string   `json:"machine"`
+	Repositories []string `json:"repositories"`
+}
+
+// Interims is the interim machine of each planned machine, by the planned machine's id.
+func (s *TurnOnState) Interims(ctx context.Context) (map[string]Interim, error) {
+	v := map[string]Interim{}
+	err := s.read(ctx, keyInterims, &v)
+	return v, err
+}
+
+// SetInterim records that the jobs of a repository run on interim until planned is Ready. A planned machine has one
+// interim machine: a later one replaces it and keeps the repositories.
+func (s *TurnOnState) SetInterim(ctx context.Context, planned, interim, repository, by string) error {
+	all, err := s.Interims(ctx)
+	if err != nil {
+		return err
+	}
+	cur := all[planned]
+	cur.Machine = interim
+	have := false
+	for _, r := range cur.Repositories {
+		have = have || r == repository
+	}
+	if !have {
+		cur.Repositories = append(cur.Repositories, repository)
+		sort.Strings(cur.Repositories)
+	}
+	all[planned] = cur
+	return s.write(ctx, keyInterims, by, all)
+}
+
+// ClearInterim forgets the interim machine of a planned machine, once its jobs have moved.
+func (s *TurnOnState) ClearInterim(ctx context.Context, planned, by string) error {
+	all, err := s.Interims(ctx)
+	if err != nil {
+		return err
+	}
+	if _, ok := all[planned]; !ok {
+		return nil
+	}
+	delete(all, planned)
+	return s.write(ctx, keyInterims, by, all)
 }
 
 // RunnerMaker makes the planned runners of one machine (the wiring plans and applies an add through the runners

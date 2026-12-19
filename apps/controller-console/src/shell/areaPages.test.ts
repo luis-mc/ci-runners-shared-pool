@@ -19,8 +19,8 @@ describe('the sub-pages of the areas', () => {
       ['/pool/history', 'History'],
     ]);
     expect(words(AREA_PAGES['/pool'])).toEqual([
+      ['/pool/configuration', 'Pool'],
       ['/pool/repositories', 'Repositories'],
-      ['/pool/configuration', 'Pool configuration'],
       ['/pool/machines', 'Machines'],
       ['/pool/runners', 'Runners'],
     ]);

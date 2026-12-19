@@ -23,6 +23,8 @@ type Engine struct {
 	alert func(Alert)
 	// accepting says whether a machine takes new jobs and why not (machines R5.62).
 	accepting func(machineID string) (ok bool, reason string)
+	// joining says a machine is still joining the pool: it gets no job (LOOK442, D808).
+	joining func(machineID string) bool
 	// unclean gives the reason a runner is unclean after a failed clean-up, or
 	// "" (runners R5.91). Nil means every runner is clean.
 	unclean func(machineID, runnerName string) string
@@ -61,6 +63,12 @@ func WithAlerts(f func(Alert)) Option { return func(e *Engine) { e.alert = f } }
 func WithAccepting(f func(machineID string) (ok bool, reason string)) Option {
 	return func(e *Engine) { e.accepting = f }
 }
+
+// WithJoining sets where the engine reads whether a machine is still joining (Machine join_state not ready). A joining
+// machine gets no job: its gate holds new jobs and Place refuses it, so the jobs stay on the Ready interim machine the
+// Turn on plan names until the planned machine is Ready (LOOK442, D808). A machine the callback knows nothing about is
+// not joining.
+func WithJoining(f func(machineID string) bool) Option { return func(e *Engine) { e.joining = f } }
 
 // SetUncleanLookup sets where the gate reads whether a runner is unclean: the
 // reason its last clean-up failed, "" when it is clean. An unclean runner takes

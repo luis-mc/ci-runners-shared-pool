@@ -272,8 +272,8 @@ test('Pool and Analytics: the tabs are in one order', async ({ page }) => {
     'true',
   );
   expect(await setup.getByRole('tab').allTextContents()).toEqual([
+    'Pool',
     'Repositories',
-    'Pool configuration',
     'Machines',
     'Runners',
   ]);
@@ -577,8 +577,12 @@ test('Doctor: a machine problem shows on the machine page at its row', async ({
     'href',
     '/pool/machines/m1',
   );
+  // LOOK430: a Doctor link to a problem of this machine (`#problem-...`) opens the Issues tab of the machine page.
   await page.goto('/pool/machines/m1#problem-machine-engine-m1');
-  const needs = page.getByRole('region', { name: 'Needs you', exact: true });
+  const needs = page.getByRole('region', {
+    name: 'Machine and runner setup issues',
+    exact: true,
+  });
   await expect(needs).toContainText('Docker is not running');
   await expect(needs.getByRole('button', { name: 'Start Docker' })).toBeVisible();
 });

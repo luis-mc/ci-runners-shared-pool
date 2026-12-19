@@ -17,7 +17,7 @@ import {
 } from '@crsp/ui';
 import type { Schemas } from '../../api/api';
 import { Load } from '../common';
-import { CLOUD_PATH } from '../crsp/common/paths';
+import { AWS_PATH } from '../crsp/setup/configuration/configPaths';
 import { repoPath } from '../jobs/words';
 import { money } from '../savings/words';
 import { ANALYTICS_WORDS as W, plural } from './analyticsWords';
@@ -61,7 +61,7 @@ export function elsewhereLead(count: number, days: number, cost: number): string
 }
 
 function ElsewhereAction({ x }: { x: Item }) {
-  if (x.why === 'cloud') return <LinkButton to={CLOUD_PATH}>{W.keepOnPool}</LinkButton>;
+  if (x.why === 'cloud') return <LinkButton to={AWS_PATH}>{W.keepOnPool}</LinkButton>;
   return (
     <RowPressAction
       label={W.moveToPool}

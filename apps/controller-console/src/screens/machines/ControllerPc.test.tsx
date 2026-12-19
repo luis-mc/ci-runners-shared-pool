@@ -1,6 +1,6 @@
 // D681, D682 (LOOK386): the controller's own PC is paused and removed like any other machine and comes back with Add
 // this PC to the pool; the agent installers show only as a notice when one is missing.
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { apiError, machine, renderApp, signedIn } from '../../testing/mock';
 import { installerLine } from '../settings/installerStatus';
@@ -25,20 +25,21 @@ const installers = (...list: ReturnType<typeof installer>[]) => ({
 describe('The controller PC (D681)', () => {
   const hub = () => machine({ id: 'm1', name: 'hub', is_controller: true });
 
-  it('offers Pause and Remove from the pool on its own page', async () => {
+  it('offers Restart the agent and Remove from pool in the Actions menu on its own page (D771)', async () => {
     const api = signedIn().on('GET', '/api/v1/machines/:id', hub());
     renderApp(api, '/pool/machines/m1');
-    const actions = await screen.findByRole('region', { name: 'Machine actions' });
-    expect(within(actions).getByRole('button', { name: 'Pause' })).toBeTruthy();
-    expect(
-      within(actions).getByRole('button', { name: 'Remove from pool' }),
-    ).toBeTruthy();
-    expect(within(actions).queryByText(/stays in the pool/)).toBeNull();
+    fireEvent.click(await screen.findByRole('button', { name: 'Actions' }));
+    expect(screen.getByRole('button', { name: 'Restart the agent' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Remove from pool' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Pause' })).toBeNull();
+    expect(screen.queryByText(/stays in the pool/)).toBeNull();
   });
 
-  it('asks what goes, says the controller keeps running, and removes on yes', async () => {
-    const api = signedIn()
+  const removeApi = () =>
+    signedIn()
       .on('GET', '/api/v1/machines/:id', hub())
+      .on('GET', '/api/v1/machines', { items: [hub()] })
+      .on('GET', '/api/v1/runners', { items: [] })
       .on('DELETE', '/api/v1/machines/:id', (c) =>
         c.query.get('confirm')
           ? {
@@ -51,12 +52,23 @@ describe('The controller PC (D681)', () => {
             }
           : apiError(409, 'needs_confirmation', 'removing hub drains it first'),
       );
+
+  it('asks what goes and removes on yes', async () => {
+    const api = removeApi();
     renderApp(api, '/pool/machines/m1');
-    fireEvent.click(await screen.findByRole('button', { name: 'Remove from pool' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Actions' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove from pool' }));
     expect(await screen.findByText('Remove hub?')).toBeTruthy();
-    expect(screen.getByText(/The controller keeps running on this PC/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
     await waitFor(() => expect(api.count('DELETE', '/api/v1/machines/m1')).toBe(2));
+  });
+
+  it('says the controller keeps running in the Remove question of its own PC (D681)', async () => {
+    renderApp(removeApi(), '/pool/machines/m1');
+    fireEvent.click(await screen.findByRole('button', { name: 'Actions' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove from pool' }));
+    expect(await screen.findByText('Remove hub?')).toBeTruthy();
+    expect(screen.getByText(/The controller keeps running on this PC/)).toBeTruthy();
   });
 });
 

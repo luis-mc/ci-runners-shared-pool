@@ -14,6 +14,12 @@ export const PUBLIC_SETTING_PATH = '/pool/configuration';
 export const PUBLIC_OFF_REASON =
   'Public repositories are off, so the pool does not serve this one.';
 
+/** LOOK473 (LOOK408, D747): what a public repository reads while the Public repositories switch is Off (content.md, Public repositories words). */
+export const PUBLIC_WORDS = {
+  reason: 'Public repositories are off.',
+  change: 'Change in Pool',
+} as const;
+
 /** The active repository types, in the words the Repositories page shows. */
 export function activeTypes(enabled: boolean): string {
   return enabled ? 'Private & Public' : 'Private (default)';

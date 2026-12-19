@@ -26,7 +26,7 @@ describe('Machine under Bulletin', () => {
   it('draws the plain page in Terminal', async () => {
     const api = signedIn().on('GET', '/api/v1/machines/:id', machine());
     const { container } = renderApp(api, '/pool/machines/m1');
-    await screen.findByRole('button', { name: 'Pause' });
+    await screen.findByRole('button', { name: 'Actions' });
     expect(container.querySelector('.bulletin-grid--machine')).toBeNull();
   });
 });
