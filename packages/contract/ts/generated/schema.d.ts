@@ -8851,11 +8851,11 @@ export interface components {
          */
         CpuCapState: "applied" | "not_supported" | "failed" | "applying";
         /**
-         * @description What the agent did with the WSL cap in `.wslconfig` (machines R5.99, owner D769). applied is written and WSL runs with it. pending_idle is written or waiting, and WSL restarts when no job runs and nobody uses WSL. restarting is the `wsl --shutdown` now. failed has a reason in `detail`.
+         * @description What the agent did with the WSL cap in `.wslconfig` (machines R5.105, owner D769). applied is written and WSL runs with it. pending_idle is written or waiting, and WSL restarts when no job runs and nobody uses WSL. restarting is the `wsl --shutdown` now. failed has a reason in `detail`.
          * @enum {string}
          */
         WslCapState: "applied" | "pending_idle" | "restarting" | "failed";
-        /** @description The WSL memory and processor cap of a Windows machine whose Linux jobs run in WSL 2. Present only for such a machine (machines R5.99). */
+        /** @description The WSL memory and processor cap of a Windows machine whose Linux jobs run in WSL 2. Present only for such a machine (machines R5.105). */
         MachineWslCap: {
             state: components["schemas"]["WslCapState"];
             /** @description The memory cap the share of the PC asks for, in GiB. 0 when the agent has none to ask yet. */
@@ -8873,7 +8873,7 @@ export interface components {
             /** @description WSL was restarted for the last change because no Linux job was running. */
             restarted_idle: boolean;
         };
-        /** @description What the agent last reported about the power source, the CPU cap and the WSL cap (machines R5.62 to R5.64, R5.99). */
+        /** @description What the agent last reported about the power source, the CPU cap and the WSL cap (machines R5.62 to R5.64, R5.105). */
         MachinePolicy: {
             on_battery: boolean;
             /** @description False when no battery reading was possible; the machine then counts as on mains. */

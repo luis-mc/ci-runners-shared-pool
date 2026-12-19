@@ -11631,7 +11631,7 @@ type Machine struct {
 	// PendingChange A change that waits for a drain (machines R5.30 to R5.33).
 	PendingChange *MachineChange `json:"pending_change,omitempty"`
 
-	// Policy What the agent last reported about the power source, the CPU cap and the WSL cap (machines R5.62 to R5.64, R5.99).
+	// Policy What the agent last reported about the power source, the CPU cap and the WSL cap (machines R5.62 to R5.64, R5.105).
 	Policy *MachinePolicy `json:"policy,omitempty"`
 
 	// Problem Port P8. The one thing wrong with a machine, for the table.
@@ -11872,7 +11872,7 @@ type MachineNeedAction string
 // MachineNeedKind LOOK438 (D807, D801). What a needs_you machine waits for: check_again (a check failed), proxmox_setting (a Proxmox guest setting, named in text), restart_now (Get ready needs a restart), try_again (a setup step failed), open_link (the join link is made and waits to be opened on the machine).
 type MachineNeedKind string
 
-// MachinePolicy What the agent last reported about the power source, the CPU cap and the WSL cap (machines R5.62 to R5.64, R5.99).
+// MachinePolicy What the agent last reported about the power source, the CPU cap and the WSL cap (machines R5.62 to R5.64, R5.105).
 type MachinePolicy struct {
 	// BatteryKnown False when no battery reading was possible; the machine then counts as on mains.
 	BatteryKnown bool `json:"battery_known"`
@@ -11890,7 +11890,7 @@ type MachinePolicy struct {
 	DiskFloorOff *bool `json:"disk_floor_off,omitempty"`
 	OnBattery    bool  `json:"on_battery"`
 
-	// WslCap The WSL memory and processor cap of a Windows machine whose Linux jobs run in WSL 2. Present only for such a machine (machines R5.99).
+	// WslCap The WSL memory and processor cap of a Windows machine whose Linux jobs run in WSL 2. Present only for such a machine (machines R5.105).
 	WslCap *MachineWslCap `json:"wsl_cap,omitempty"`
 }
 
@@ -12154,7 +12154,7 @@ type MachineUptime struct {
 	Windows []UptimeWindow `json:"windows"`
 }
 
-// MachineWslCap The WSL memory and processor cap of a Windows machine whose Linux jobs run in WSL 2. Present only for such a machine (machines R5.99).
+// MachineWslCap The WSL memory and processor cap of a Windows machine whose Linux jobs run in WSL 2. Present only for such a machine (machines R5.105).
 type MachineWslCap struct {
 	// AppliedMemoryGib The memory cap `.wslconfig` holds now, in GiB. Absent when the file sets none.
 	AppliedMemoryGib *int `json:"applied_memory_gib,omitempty"`
@@ -12177,7 +12177,7 @@ type MachineWslCap struct {
 	// RunningLinuxJobs Linux jobs that run now, which a pending restart waits for.
 	RunningLinuxJobs int `json:"running_linux_jobs"`
 
-	// State What the agent did with the WSL cap in `.wslconfig` (machines R5.99, owner D769). applied is written and WSL runs with it. pending_idle is written or waiting, and WSL restarts when no job runs and nobody uses WSL. restarting is the `wsl --shutdown` now. failed has a reason in `detail`.
+	// State What the agent did with the WSL cap in `.wslconfig` (machines R5.105, owner D769). applied is written and WSL runs with it. pending_idle is written or waiting, and WSL restarts when no job runs and nobody uses WSL. restarting is the `wsl --shutdown` now. failed has a reason in `detail`.
 	State WslCapState `json:"state"`
 }
 
@@ -16383,7 +16383,7 @@ type WorkflowFailures struct {
 	Items      []WorkflowFailure `json:"items"`
 }
 
-// WslCapState What the agent did with the WSL cap in `.wslconfig` (machines R5.99, owner D769). applied is written and WSL runs with it. pending_idle is written or waiting, and WSL restarts when no job runs and nobody uses WSL. restarting is the `wsl --shutdown` now. failed has a reason in `detail`.
+// WslCapState What the agent did with the WSL cap in `.wslconfig` (machines R5.105, owner D769). applied is written and WSL runs with it. pending_idle is written or waiting, and WSL restarts when no job runs and nobody uses WSL. restarting is the `wsl --shutdown` now. failed has a reason in `detail`.
 type WslCapState string
 
 // BackupId defines model for BackupId.

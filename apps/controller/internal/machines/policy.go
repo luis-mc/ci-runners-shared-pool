@@ -40,7 +40,7 @@ type Policy struct {
 	ReportedAt time.Time
 }
 
-// WSL cap states an agent reports (machines R5.99).
+// WSL cap states an agent reports (machines R5.105).
 const (
 	WSLCapApplied     = "applied"
 	WSLCapPendingIdle = "pending_idle"

@@ -562,10 +562,13 @@ export const MACHINE_ONE_WORDS = {
     totalGb: number,
   ) => `About ${jobs} at once · ${cpus} of ${totalCpus} CPUs · ${gb} of ${totalGb} GB`,
   shareByHand: 'The CPUs or the memory were set by hand under Advanced.',
-  wslLine: (cap: number, running: number) =>
-    running > 0
-      ? `WSL memory cap set to ${cap} GB; WSL restarts when the ${running} running Linux ${running === 1 ? 'job ends' : 'jobs end'}`
-      : `WSL memory cap set to ${cap} GB; WSL restarted, no Linux job was running`,
+  wslPending: (cap: number, running: number) =>
+    `WSL memory cap set to ${cap} GB; WSL restarts when the ${running} running Linux ${running === 1 ? 'job ends' : 'jobs end'}`,
+  wslRestarted: (cap: number) =>
+    `WSL memory cap set to ${cap} GB; WSL restarted, no Linux job was running`,
+  wslApplied: (cap: number) => `WSL memory cap is ${cap} GB`,
+  wslRestarting: (cap: number) => `Restarting WSL to set the memory cap to ${cap} GB.`,
+  wslFailed: (why?: string) => `The WSL memory cap was not set. ${why ?? ''}`.trim(),
   savedShare: (n: number) => `Share of this PC: ${n}%`,
   // When it takes jobs (D771)
   workTitle: 'When it takes jobs',
