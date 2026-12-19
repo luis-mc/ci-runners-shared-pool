@@ -1,6 +1,6 @@
 // LOOK430 (owner D768 to D771, D816, D694): Setup > Machines > one machine, with the tabs of every resource page, in this order:
 // Overview, Runners, Settings, About, Activity, Issues (the last one carries its count).
-//   Overview: what needs a look, the notices, the runners line and the share in one line.
+//   Overview: what needs a look, the notices, the Now lines, then In use now and Jobs (the jobs model, LOOK475).
 //   Runners:  the machine's runners with Add runners, or why there are none.
 //   Settings: Share of this PC for CI (ONE slider), When it takes jobs (ONE control), Advanced (its rows open).
 //   About:    what crsp found on the machine (read only), the short facts, the disks.
