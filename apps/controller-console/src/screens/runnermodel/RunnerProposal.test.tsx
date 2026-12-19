@@ -59,7 +59,7 @@ const world = (p: RunnerProposalData) => {
 describe('Runner proposal (D821)', () => {
   it('shows what crsp suggests, with the reason, and makes nothing before the press', async () => {
     const api = world(proposal());
-    renderApp(api, '/pool/machines/m1');
+    renderApp(api, '/pool/machines/m1?tab=runners');
     expect(await screen.findByText('Runners crsp suggests')).toBeTruthy();
     expect(
       screen.getByText(/Nothing is made until you press Make these runners/),
@@ -77,7 +77,7 @@ describe('Runner proposal (D821)', () => {
       '/api/v1/machines/:id/runner-proposal/make',
       () => proposal({ state: 'approved' }),
     );
-    renderApp(api, '/pool/machines/m1');
+    renderApp(api, '/pool/machines/m1?tab=runners');
     const count = await screen.findByRole('combobox', {
       name: /How many, Linux, Container per job/,
     });
@@ -107,7 +107,7 @@ describe('Runner proposal (D821)', () => {
       ...p,
       difference: undefined,
     }));
-    renderApp(api, '/pool/machines/m1');
+    renderApp(api, '/pool/machines/m1?tab=runners');
     const ask = await screen.findByText(/crsp suggests 2 more Linux containers/);
     expect(
       within(ask.closest('[role]') ?? document.body).getByRole('button', {
@@ -123,7 +123,7 @@ describe('Runner proposal (D821)', () => {
 
   it('locks Make these runners with its reason when every count is Off', async () => {
     const p = proposal({ lines: [line({ suggested: { count: 0, size: 'medium' } })] });
-    renderApp(world(p), '/pool/machines/m1');
+    renderApp(world(p), '/pool/machines/m1?tab=runners');
     const b = await screen.findByRole<HTMLButtonElement>('button', {
       name: 'Make these runners',
     });

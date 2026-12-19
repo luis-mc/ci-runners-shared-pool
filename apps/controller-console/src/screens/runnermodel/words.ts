@@ -552,7 +552,7 @@ export const MACHINE_ONE_WORDS = {
   // The share (D768)
   shareTitle: 'Share of this PC for CI',
   // LOOK454: the frame says "Share of this PC for CI"; the slider says the short word.
-  shareLabel: 'Share',
+  shareLabel: 'Share of this PC for CI',
   shareHelp:
     'crsp works out the CPUs, the memory and the jobs at once from this share and the sizes of your jobs.',
   shareValue: (n: number) => `${n}%`,
