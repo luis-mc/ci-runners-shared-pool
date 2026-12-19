@@ -84,6 +84,14 @@ for (const width of [360, 393, 1300]) {
       expect(new URL(page.url()).search).toBe('');
       await expect(page.getByRole('region', { name: /^Needs a look/ })).toBeVisible();
       await expect(page.getByRole('region', { name: 'Now', exact: true })).toBeVisible();
+      // LOOK475: the two panes the machine's jobs model feeds.
+      await expect(
+        page.getByRole('region', { name: 'In use now', exact: true }),
+      ).toBeVisible();
+      await expect(page.getByRole('region', { name: 'Jobs', exact: true })).toBeVisible();
+      await expect(
+        page.getByText('2 of 6 CPUs and 4 of 12 GB of the CI budget in use'),
+      ).toBeVisible();
       const bySection: [string, string, (string | RegExp)[]][] = [
         [
           'Settings',

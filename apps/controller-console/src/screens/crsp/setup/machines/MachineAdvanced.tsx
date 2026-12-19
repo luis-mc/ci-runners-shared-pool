@@ -8,9 +8,13 @@ import type { Schemas } from '../../../../api/api';
 import { useSession } from '../../../../auth/session';
 import { CAPS, HOOK_WAIT_MAX } from '../../../machines/MachineLimits';
 import { MachineDockerDiskSection } from '../../../machines/MachineDockerDisk';
-import { pctOf } from '../../../runnermodel/shareModel';
+import {
+  limitSystemsOf,
+  type MachineJobsModel,
+} from '../../../runnermodel/MachineJobsPane';
+import { limitsFor, pctOf } from '../../../runnermodel/shareModel';
 import { MACHINE_ONE_WORDS as W } from '../../../runnermodel/words';
-import { keptUnits, pcTotals } from './machineBudget';
+import { keptUnits, pcTotals, systemsOf } from './machineBudget';
 import { MACHINE_TABS_WORDS as T } from './machineTabWords';
 import { useMachineSave } from './useMachineSave';
 
@@ -41,7 +45,16 @@ function spread(max: number, now: number): number[] {
 const withNow = (list: number[], now: number) =>
   list.includes(now) ? list : [...list, now].sort((a, b) => a - b);
 
-export function MachineAdvanced({ m, onChanged }: { m: Machine; onChanged: () => void }) {
+export function MachineAdvanced({
+  m,
+  model,
+  onChanged,
+}: {
+  m: Machine;
+  /** The jobs model, when it is read: what to put back on Undo, and the systems the limits are worked out for. */
+  model: MachineJobsModel | undefined;
+  onChanged: () => void;
+}) {
   const session = useSession();
   const saver = useMachineSave(m, onChanged);
   const total = pcTotals(m);
@@ -58,6 +71,20 @@ export function MachineAdvanced({ m, onChanged }: { m: Machine; onChanged: () =>
   const drain = s.drain_timeout_minutes ?? 30;
   // The controller keeps a budget between 10 and 95 percent.
   const clampPct = (n: number) => Math.min(95, Math.max(10, n));
+  // LOOK475: a change of the CPUs or the memory moves the jobs at once, so the limits are saved with it.
+  const systems = model ? limitSystemsOf(model) : systemsOf(m);
+  const part = (all: number, pct: number) => Math.max(1, Math.round((all * pct) / 100));
+  const limitsWith = (pctCpu: number, pctMem: number) =>
+    total.cpus > 0 && total.gb > 0
+      ? {
+          job_limits: limitsFor(
+            part(total.cpus, pctCpu),
+            part(total.gb, pctMem),
+            systems,
+          ),
+        }
+      : {};
+  const undoLimits = model ? { job_limits: model.limits } : {};
   const rows: Row[] = [];
   if (total.cpus > 0)
     rows.push(
@@ -81,8 +108,14 @@ export function MachineAdvanced({ m, onChanged }: { m: Machine; onChanged: () =>
               budget_cpu_pct: clampPct(
                 v === 'auto' ? s.budget_memory_pct : pctOf(Number(v), total.cpus),
               ),
+              ...limitsWith(
+                clampPct(
+                  v === 'auto' ? s.budget_memory_pct : pctOf(Number(v), total.cpus),
+                ),
+                s.budget_memory_pct,
+              ),
             },
-            { budget_cpu_pct: s.budget_cpu_pct },
+            { budget_cpu_pct: s.budget_cpu_pct, ...undoLimits },
           ),
       },
       {
@@ -104,8 +137,12 @@ export function MachineAdvanced({ m, onChanged }: { m: Machine; onChanged: () =>
               budget_memory_pct: clampPct(
                 v === 'auto' ? s.budget_cpu_pct : pctOf(Number(v), total.gb),
               ),
+              ...limitsWith(
+                s.budget_cpu_pct,
+                clampPct(v === 'auto' ? s.budget_cpu_pct : pctOf(Number(v), total.gb)),
+              ),
             },
-            { budget_memory_pct: s.budget_memory_pct },
+            { budget_memory_pct: s.budget_memory_pct, ...undoLimits },
           ),
       },
     );

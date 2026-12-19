@@ -234,6 +234,28 @@ export const timeline = () => {
   };
 };
 
+/** The jobs model of machine m1 (LOOK475, D718, D721): a Linux machine with Docker, one job running, one waiting for room. */
+export const jobsModel = (over: Record<string, unknown> = {}) => ({
+  machine_id: 'm1',
+  systems: [{ os: 'linux', how: 'container' }],
+  budget: {
+    cpus: 6,
+    memory_gb: 12,
+    total_cpus: 8,
+    total_memory_gb: 16,
+    basis: 'measured',
+  },
+  limits: { linux: 3 },
+  now: { linux: { jobs: 1, cpus: 2, gb: 4 } },
+  waiting: [{ os: 'linux', jobs: 1, cpus: 4, gb: 8 }],
+  slots: 3,
+  capacity: { cpus: { used: 2, free: 4 }, memory_gb: { used: 4, free: 8 } },
+  docker: true,
+  linux_containers: true,
+  recycle: { jobs: 100, days: 7 },
+  ...over,
+});
+
 /** The health a machine reports (LOOK58c, machines R5.72 to R5.79): everything known, or a Windows machine that could not say. */
 export const machineHealth = (over: Record<string, unknown> = {}) => ({
   machine_id: 'm1',
@@ -649,6 +671,7 @@ function signedInBase(user: unknown): Mock {
       .on('GET', '/api/v1/machines/:id/dependencies/jobs', [])
       .on('GET', '/api/v1/timeline', timeline())
       .on('GET', '/api/v1/machines/:id/health', machineHealth())
+      .on('GET', '/api/v1/machines/:id/jobs-model', jobsModel())
       .on('GET', '/api/v1/machines/:id/job-stats', (c: { query: URLSearchParams }) =>
         machineStats(c.query.get('window') ?? '24h'),
       )

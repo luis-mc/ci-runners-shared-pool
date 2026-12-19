@@ -562,6 +562,8 @@ export const MACHINE_ONE_WORDS = {
     totalGb: number,
   ) => `About ${jobs} at once · ${cpus} of ${totalCpus} CPUs · ${gb} of ${totalGb} GB`,
   shareByHand: 'The CPUs or the memory were set by hand under Advanced.',
+  /** LOOK475: said in "Loading {what}" and "Could not load {what}" under the slider while the jobs model is read. */
+  shareLineWhat: 'the jobs at once',
   wslLine: (cap: number, running: number) =>
     running > 0
       ? `WSL memory cap set to ${cap} GB; WSL restarts when the ${running} running Linux ${running === 1 ? 'job ends' : 'jobs end'}`

@@ -110,7 +110,12 @@ describe('Setup machine page settings', () => {
     expect(await screen.findByText(/^Saved · Share of this PC: 60%/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
     await waitFor(() => expect(api.count('PATCH', '/api/v1/machines/m1')).toBe(2));
-    expect(patches(api)[1]).toEqual({ budget_cpu_pct: 80, budget_memory_pct: 80 });
+    // LOOK475: Undo also puts back the jobs at once the controller reported (its jobs model).
+    expect(patches(api)[1]).toEqual({
+      budget_cpu_pct: 80,
+      budget_memory_pct: 80,
+      job_limits: { linux: 3 },
+    });
     expect(await screen.findByText(/^Undone/)).toBeTruthy();
   });
 
