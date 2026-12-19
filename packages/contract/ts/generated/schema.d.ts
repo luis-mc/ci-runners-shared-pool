@@ -6205,6 +6205,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/machines/{machineId}/runner-proposal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The runners crsp suggests for this machine
+         * @description LOOK468 (D821, D822). crsp suggests, per machine, the runners it could make; nothing is made before the person approves.
+         */
+        get: operations["getMachineRunnerProposal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machines/{machineId}/runner-proposal/make": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make the runners the person approved
+         * @description LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+         */
+        post: operations["makeMachineRunnerProposal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machines/{machineId}/runner-proposal/keep": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Keep the machine as it is for the share it has now
+         * @description LOOK468 (D821). Remembers the share the person answered at, so the difference is not shown again until the share moves.
+         */
+        post: operations["keepMachineRunnerProposal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -13380,6 +13440,65 @@ export interface components {
         MachineLinuxContainers: {
             machine_id: string;
             on: boolean;
+        };
+        /**
+         * @description LOOK468. One job's size - small 2 CPUs and 4 GB, medium 4 and 8, large 8 and 16.
+         * @enum {string}
+         */
+        RunnerProposalSize: "small" | "medium" | "large";
+        RunnerProposalCount: {
+            count: number;
+            size: components["schemas"]["RunnerProposalSize"];
+        };
+        RunnerProposalFix: {
+            label: string;
+            /** @description An address of the console. */
+            to: string;
+        };
+        /** @description LOOK468 (D821). One line of the proposal. The id is `<system>-<how>`. */
+        RunnerProposalLine: {
+            /** @enum {string} */
+            id: "linux-container" | "linux-host" | "windows-host" | "windows-vm" | "macos-tart" | "macos-host";
+            system: components["schemas"]["OS"];
+            /** @enum {string} */
+            kind: "persistent" | "ephemeral";
+            /** @description How the runner runs - on the machine, a container per job, a VM per job. */
+            how: string;
+            /** @description False - the machine cannot run it; why is then the reason. */
+            available: boolean;
+            why: string;
+            fix?: components["schemas"]["RunnerProposalFix"];
+            max: number;
+            /** @description The count is how many may run at once, not how many exist. */
+            up_to: boolean;
+            suggested: components["schemas"]["RunnerProposalCount"];
+            made: components["schemas"]["RunnerProposalCount"];
+        };
+        /** @description The share moved since the person approved and crsp now suggests another count. Asked again, never changed by itself. */
+        RunnerProposalDifference: {
+            text: string[];
+            ids: string[];
+        };
+        /** @description LOOK468 (D821, D822). The runners crsp suggests for one machine, and what is made now. */
+        RunnerProposal: {
+            machine_id: string;
+            machine_name: string;
+            /** @enum {string} */
+            state: "pending" | "approved";
+            /** @description The share of the machine's CPUs, in percent. */
+            share_pct: number;
+            budget: {
+                cpus: number;
+                memory_gb: number;
+            };
+            lines: components["schemas"]["RunnerProposalLine"][];
+            difference?: components["schemas"]["RunnerProposalDifference"];
+        };
+        RunnerProposalMake: {
+            /** @description The count and size wanted, by line id. */
+            lines: {
+                [key: string]: components["schemas"]["RunnerProposalCount"];
+            };
         };
     };
     responses: {
@@ -22061,6 +22180,79 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MachineDesktop"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getMachineRunnerProposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machineId: components["parameters"]["MachineId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The proposal now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunnerProposal"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    makeMachineRunnerProposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machineId: components["parameters"]["MachineId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RunnerProposalMake"];
+            };
+        };
+        responses: {
+            /** @description The proposal now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunnerProposal"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    keepMachineRunnerProposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machineId: components["parameters"]["MachineId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The proposal now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunnerProposal"];
                 };
             };
             default: components["responses"]["Error"];

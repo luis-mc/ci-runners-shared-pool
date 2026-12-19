@@ -27,6 +27,7 @@ import { TIMING } from '../../timing';
 import { Load } from '../common';
 import { needsYes, type Plan } from '../repositories/plans';
 import { RUNNERS_PATH } from '../crsp/common/paths';
+import { MachineProposal } from '../runnermodel/RunnerProposal';
 import { REMOVE_WORDS as RW } from '../crsp/setup/runners/words';
 import { canPause, runnerStatus } from './Runners';
 
@@ -336,6 +337,8 @@ export function MachineRunners({ m, flat = false }: { m: Machine; flat?: boolean
   );
   return (
     <>
+      {/* LOOK461 (D821): crsp suggests, the person changes and approves; nothing is made before. */}
+      <MachineProposal machineId={m.id} onMade={reload} />
       <Load result={result} what="the runners" reload={reload}>
         {(data) => {
           const rows = data.items.filter((r) => r.machine_id === m.id);

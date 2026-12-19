@@ -49,6 +49,33 @@ export interface MachineJobsModel {
   wsl?: { cap_gb?: number; spare_gb: number; pc_uses_gb: number };
 }
 
+/** LOOK461 (D821): one line of the runners crsp suggests for a machine. GET /api/v1/machines/{id}/runner-proposal. */
+export interface ProposalLine {
+  id: string;
+  system: System;
+  kind: 'persistent' | 'ephemeral';
+  how: string;
+  available: boolean;
+  why: string;
+  fix?: { label: string; to: string };
+  max: number;
+  up_to: boolean;
+  suggested: { count: number; size: SizeName };
+  made: { count: number; size: SizeName };
+}
+
+export interface RunnerProposalData {
+  machine_id: string;
+  machine_name: string;
+  /** pending: nothing is made yet; approved: the person made runners, the lines hold what is made. */
+  state: 'pending' | 'approved';
+  share_pct: number;
+  budget: { cpus: number; memory_gb: number };
+  lines: ProposalLine[];
+  /** The share moved since the person approved, and crsp suggests another count: asked again, never changed by itself. */
+  difference?: { text: string[]; ids: string[] };
+}
+
 /** One line of the Review of Turn on (D90, D96, D807, D808): the contract's `PoolReviewItem`; each kind sets the fields it names. */
 export type ReviewItem = Schemas['PoolReviewItem'];
 
