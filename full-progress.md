@@ -109,7 +109,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`LOOK476`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Agent writes .wslconfig and restarts WSL when idle (D769)</sub> | <sub>19 Dec ~03:25</sub> | <sub>CI 4 workflows: 1 running, 1 queued, 2 passed</sub> |
+| <sub>`LOOK476`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Agent writes .wslconfig and restarts WSL when idle (D769)</sub> | <sub>19 Dec ~03:25</sub> | <sub>CI 4 workflows: 1 running, 3 passed</sub> |
 | <sub>`LOOK475`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Machine jobs-model endpoint: jobs and budget-in-use panes, job_limits saved</sub> | <sub>19 Dec ~04:00</sub> | <sub>—</sub> |
 
 </details>
