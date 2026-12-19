@@ -63,8 +63,9 @@ func (s *Service) PutSetupConsents(ctx context.Context, actor string, useThisPC,
 	return s.SetupConsents(ctx)
 }
 
-// FinishSetupMachines records that the person added every computer (D804).
-// Turn on does not wait for it (D807).
+// FinishSetupMachines records that the person only uses this PC (LOOK446,
+// D814): the first run's Add machines line is done with the controller's own
+// PC alone. Turn on does not wait for it (D807).
 func (s *Service) FinishSetupMachines(_ context.Context, _ string) error {
 	s.port.mu.Lock()
 	s.port.done = true
@@ -72,9 +73,25 @@ func (s *Service) FinishSetupMachines(_ context.Context, _ string) error {
 	return nil
 }
 
-// SetupMachinesDone answers whether the person said every computer is added.
+// SetupMachinesDone answers whether the person said they only use this PC.
 func (s *Service) SetupMachinesDone() bool {
 	s.port.mu.Lock()
 	defer s.port.mu.Unlock()
 	return s.port.done
+}
+
+// OtherMachineReady reports whether a machine besides the controller's own PC
+// is Ready (LOOK446, D814). That, or "I only use this PC", closes the first
+// run's Add machines line: This PC alone joins by itself and does not. A machine
+// whose join is not tracked reads Ready (JoinStatusOf).
+func OtherMachineReady(vs []View) bool {
+	for _, v := range vs {
+		if v.Machine.IsController || !v.Machine.RemovedAt.IsZero() {
+			continue
+		}
+		if v.Join.State == JoinReady || v.Join.State == "" {
+			return true
+		}
+	}
+	return false
 }

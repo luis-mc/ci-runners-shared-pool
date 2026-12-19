@@ -101,3 +101,20 @@ func TestKeptRunnerSettingsAndChoices(t *testing.T) {
 		t.Fatalf("other repository %+v", c)
 	}
 }
+
+func TestDesktopMark(t *testing.T) {
+	ctx := context.Background()
+	s := &TurnOnState{}
+	if err := s.SetDesktop(ctx, "office", true, "owner"); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := s.Desktops(ctx); !got["office"] || got["other"] {
+		t.Fatalf("office marked, other not: %v", got)
+	}
+	if err := s.SetDesktop(ctx, "office", false, "owner"); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := s.Desktops(ctx); len(got) != 0 {
+		t.Fatalf("unmarked: %v", got)
+	}
+}

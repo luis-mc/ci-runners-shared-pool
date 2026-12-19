@@ -10,6 +10,7 @@ import (
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend"
 	agentv1 "github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/gen/agent/v1"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobneed"
 )
 
 type sendFn func(string, *agentv1.SessionResponse) error
@@ -88,5 +89,27 @@ func TestHostCommandOnlyToAnAgentThatCan(t *testing.T) {
 	defer mu.Unlock()
 	if got := sent.GetArgv(); len(got) != 3 || got[0] != "docker" || got[2] != "df" || sent.GetTimeoutSeconds() != 5 {
 		t.Fatalf("sent %v", sent)
+	}
+}
+
+// LOOK444: the job's need rides in the runner spec; no need sends no field.
+func TestAddRunnerSendsTheJobNeed(t *testing.T) {
+	var got *agentv1.RunnerSpec
+	l2 := New(sendFn(func(_ string, m *agentv1.SessionResponse) error {
+		got = m.GetAddRunner().GetRunner()
+		return errors.New("offline")
+	}))
+	for _, c := range []struct {
+		need *jobneed.Need
+		want bool
+	}{{nil, false}, {&jobneed.Need{}, true}, {&jobneed.Need{Images: []string{"postgres:16"}, Uses: []string{"actions/cache@v4"}}, true}} {
+		got = nil
+		_, _ = (&Agent{L: l2}).AddRunner(context.Background(), "m", backend.RunnerSpec{Name: "n", Need: c.need}, backend.StartConfig{JITConfig: "x"})
+		if got == nil || (got.GetJobNeed() != nil) != c.want {
+			t.Fatalf("need %+v: field set = %v, want %v", c.need, got.GetJobNeed() != nil, c.want)
+		}
+		if c.need != nil && len(c.need.Images) > 0 && got.GetJobNeed().GetServiceImages()[0] != "postgres:16" {
+			t.Fatalf("need = %+v", got.GetJobNeed())
+		}
 	}
 }

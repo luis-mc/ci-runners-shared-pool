@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobneed"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsvc"
 )
 
@@ -232,5 +233,24 @@ func TestPersistentRunnerSpecCarriesTheJobDatabaseRule(t *testing.T) {
 	a.Scope = Scope{Kind: "repository", RepositoryID: 7}
 	if r.svc.runnerSpec(context.Background(), "id", a, Target{}, Pin{}).JobDatabase {
 		t.Fatal("no settings, no rule")
+	}
+}
+
+// LOOK444: the job's need reaches the agent in the runner spec.
+func TestJitRunnerCarriesTheJobNeed(t *testing.T) {
+	r := newRig(machine("linux", "x64", true))
+	j := jobRunner()
+	j.Need = &jobneed.Need{Images: []string{"redis:7"}, Uses: []string{"actions/cache@v4"}}
+	if _, err := r.svc.StartJobRunner(context.Background(), j, "luis-mc"); err != nil {
+		t.Fatal(err)
+	}
+	if got := r.ag.added[0].Need; got == nil || got.Images[0] != "redis:7" || got.Uses[0] != "actions/cache@v4" {
+		t.Fatalf("need = %+v", got)
+	}
+	if _, err := r.svc.StartJobRunner(context.Background(), jobRunner(), "luis-mc"); err != nil {
+		t.Fatal(err)
+	}
+	if r.ag.added[1].Need != nil {
+		t.Fatalf("a job with no need read has %+v", r.ag.added[1].Need)
 	}
 }

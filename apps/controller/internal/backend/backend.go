@@ -18,6 +18,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobneed"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsvc"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/lancache"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runnercache"
@@ -149,6 +150,10 @@ type RunnerSpec struct {
 	// R5.205). A native runner gets it in its environment; its hooks then ask
 	// the agent for one database for each job.
 	JobDatabase bool
+	// Need is what the job of this runner asks for, read from its workflow
+	// file (LOOK444, D778). Nil means it is not known: the container start then
+	// plans no service from images and keeps every cache kind on.
+	Need *jobneed.Need
 }
 
 // PoolSetup is the part of a repository's pool settings the container backend

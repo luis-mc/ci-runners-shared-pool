@@ -21,7 +21,7 @@ type TurnOnRunner struct {
 // makes them when the machine is Ready. The wiring gives it over the Review of the machines API.
 type TurnOnPlacer interface {
 	NewRunners(ctx context.Context, r Repository) ([]TurnOnRunner, error)
-	PlanRunners(ctx context.Context, machineID, by string) error
+	PlanRunners(ctx context.Context, r Repository, machineID, by string) error
 }
 
 // SetTurnOn sets the placement of Turn on; nil plans no runner step.
@@ -68,10 +68,10 @@ func (s *Service) turnOnSteps(ctx context.Context, r Repository) []Step {
 }
 
 // runTurnOnStep records the machine of an add_runner step; its runners are made when it is Ready.
-func (s *Service) runTurnOnStep(ctx context.Context, by string, st Step) error {
+func (s *Service) runTurnOnStep(ctx context.Context, r Repository, by string, st Step) error {
 	p := s.turnOnPlacer()
 	if p == nil {
 		return fmt.Errorf("unknown step %q", st.Action)
 	}
-	return p.PlanRunners(ctx, st.Target, by)
+	return p.PlanRunners(ctx, r, st.Target, by)
 }

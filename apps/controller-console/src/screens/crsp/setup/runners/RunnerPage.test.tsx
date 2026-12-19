@@ -1,5 +1,6 @@
-// CRSP735 WP-C2, LOOK335: the runner page is ONE page (no tabs): the head, Setup, Dependencies with the keep setting
-// saved by the page's Save bar, the actions, and no live data (LOOK327, D599).
+// CRSP735 WP-C2, LOOK335, LOOK455, LOOK456 (D694, D816): the runner page is tabs, Issues last and no Activity: Overview (facts,
+// actions), Settings (Dependencies with the keep setting saved by the page's Save bar, persistent runners only), About (Setup),
+// and no live data (LOOK327, D599).
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { renderApp, runner, signedIn } from '../../../../testing/mock';
@@ -12,17 +13,27 @@ const withRunner = (over = {}) =>
     .on('GET', '/api/v1/jobs', { items: [], total: 0 });
 
 describe('Runner page', () => {
-  it('is one page: the head, Setup and Dependencies, no tabs, no Now pane and no last jobs', async () => {
+  it('has the tabs Overview, Settings, About and Issues last, Setup on About and Dependencies on Settings, no Now pane and no last jobs', async () => {
     renderApp(withRunner(), '/pool/runners/r1');
     expect(
       await screen.findByRole('heading', { level: 1, name: 'crsp-linux-1' }),
     ).toBeTruthy();
+    const list = await screen.findByRole('tablist', { name: 'Runner sections' });
+    expect(
+      within(list)
+        .getAllByRole('tab')
+        .map((t) => t.textContent),
+    ).toEqual(['Overview', 'Settings', 'About', 'Issues 0']);
+    for (const tab of ['Activity', 'Health', 'Events'])
+      expect(screen.queryByRole('tab', { name: tab })).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'About' }));
     const setup = await screen.findByRole('region', { name: /^Setup/ });
     expect(within(setup).getByText('Labels (runs-on)')).toBeTruthy();
     expect(within(setup).getByText('Backend')).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Settings' }));
     expect(await screen.findByRole('region', { name: /^Dependencies/ })).toBeTruthy();
-    for (const tab of ['Overview', 'Health', 'Events'])
-      expect(screen.queryByRole('tab', { name: tab })).toBeNull();
+    // D818: Settings never fold.
+    expect(document.querySelector('details')).toBeNull();
     expect(screen.queryByRole('region', { name: /^Now/ })).toBeNull();
     expect(screen.queryByRole('region', { name: /^Last 10 jobs/ })).toBeNull();
     expect(screen.queryByText('Current job')).toBeNull();
@@ -35,7 +46,7 @@ describe('Runner page', () => {
       '/api/v1/runners/r1/settings',
       {},
     );
-    renderApp(api, '/pool/runners/r1');
+    renderApp(api, '/pool/runners/r1?tab=settings');
     const bar = await screen.findByRole('region', { name: 'Runner' });
     const save = within(bar).getByRole('button', { name: 'Save' });
     expect((save as HTMLButtonElement).disabled).toBe(true);
@@ -59,6 +70,9 @@ describe('Runner page', () => {
     expect(within(actions).getByRole('button', { name: 'Drain' })).toBeTruthy();
     expect(within(actions).getByRole('button', { name: 'Remove' })).toBeTruthy();
     expect(within(actions).queryByRole('button', { name: 'Restart' })).toBeNull();
+    // Save is on Settings, the one primary of that tab; the Overview has none.
+    expect(screen.queryByRole('region', { name: 'Runner' })).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'Settings' }));
     const bar = await screen.findByRole('region', { name: 'Runner' });
     expect(within(bar).getAllByRole('button')).toHaveLength(1);
     cleanup();
@@ -76,7 +90,7 @@ describe('Runner page', () => {
       '/api/v1/runners/r1/clear-cache',
       {},
     );
-    renderApp(api, '/pool/runners/r1');
+    renderApp(api, '/pool/runners/r1?tab=settings');
     expect(await screen.findByText('Dependency cache size')).toBeTruthy();
     fireEvent.click(await screen.findByRole('button', { name: 'Clear now' }));
     expect(await screen.findByText(/The next job downloads them again/)).toBeTruthy();
@@ -86,7 +100,10 @@ describe('Runner page', () => {
   });
 
   it('shows no cache size while it is not measured', async () => {
-    renderApp(withRunner({ dependency_cache_bytes: undefined }), '/pool/runners/r1');
+    renderApp(
+      withRunner({ dependency_cache_bytes: undefined }),
+      '/pool/runners/r1?tab=settings',
+    );
     await screen.findByRole('region', { name: /^Dependencies/ });
     expect(screen.queryByText('Dependency cache size')).toBeNull();
     expect(screen.queryByText('Not measured yet')).toBeNull();
@@ -136,6 +153,13 @@ describe('Runner page', () => {
   it('has no dependency setting for an ephemeral runner', async () => {
     renderApp(withRunner({ kind: 'ephemeral', keeps_state: false }), '/pool/runners/r1');
     await screen.findByRole('heading', { level: 1, name: 'crsp-linux-1' });
+    // No controls on an ephemeral runner: no Settings tab (D816), and Issues stays last.
+    const list = await screen.findByRole('tablist', { name: 'Runner sections' });
+    expect(
+      within(list)
+        .getAllByRole('tab')
+        .map((t) => t.textContent),
+    ).toEqual(['Overview', 'About', 'Issues 0']);
     expect(screen.queryByText('Keep downloaded dependencies')).toBeNull();
   });
 

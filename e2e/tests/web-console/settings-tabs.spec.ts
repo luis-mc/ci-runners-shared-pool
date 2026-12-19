@@ -60,7 +60,7 @@ const TABS: { id: string; label: string; query: string; rows: Row[] }[] = [
       { name: /^Network ports/, to: /\/settings\/port$/ },
       { name: /^Metrics/, to: /\/settings\/metrics$/ },
       { name: /^Defaults for new machines/, to: /\/settings\/budgets$/ },
-      { name: /^Cloud overflow/, to: /\/pool\/configuration\/cloud$/ },
+      { name: /^Cloud overflow/, to: /\/pool\/configuration\/aws$/ },
     ],
   },
 ];
@@ -107,12 +107,10 @@ test.describe('LOOK401: Settings home tabs', () => {
       }
     });
 
-  test('the old Cloud overflow address goes to Pool configuration, Cloud connectors', async ({
-    page,
-  }) => {
+  test('the old Cloud overflow address goes to Pool, AWS', async ({ page }) => {
     await signedIn().install(page);
     await page.goto('/settings/cloud');
-    await expect(page).toHaveURL(/\/pool\/configuration\/cloud$/);
+    await expect(page).toHaveURL(/\/pool\/configuration\/aws$/);
   });
 });
 

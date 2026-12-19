@@ -1,4 +1,4 @@
-// CRSP161: the machines screens are panes, the detail has one primary and one page foot, Remove is in its pane,
+// CRSP161: the machines screens are panes, the detail has one Actions menu and no Save bar (LOOK430),
 // and a machine that cannot load keeps its h1 (UX-4, UX-10, UX-17, UX-24, UX-37). At 360, 393 and 1300 px.
 import { expect, test } from '@playwright/test';
 import { failure, signedIn } from './fixtures';
@@ -29,8 +29,9 @@ for (const width of [360, 393, 1300]) {
       ).toBe(true);
     });
 
-    // LOOK185, prototype MachineActionsPane: Remove is a row of the Machine actions pane, not a pane of its own.
-    test('the detail has one primary, one foot and Remove in Machine actions', async ({
+    // LOOK430 (D770, D771): the machine's actions are one Actions menu on the title row (Restart the agent, Remove from pool); the
+    // page has no Save bar, no Cancel and no Machine actions pane. A tab is in the address.
+    test('the detail has one Actions menu with Remove, and no Save bar', async ({
       page,
     }) => {
       await signedIn().install(page);
@@ -38,17 +39,18 @@ for (const width of [360, 393, 1300]) {
       await expect(
         page.getByRole('heading', { level: 1, name: 'build-1' }),
       ).toBeVisible();
-      await expect(page.getByRole('button', { name: 'Save' })).toHaveCount(1);
-      await expect(page.getByRole('button', { name: 'Cancel' })).toHaveCount(1);
-      // LOOK334 (D598): one page, no folded pane: Machine actions is in view at once.
-      await expect(
-        page
-          .getByRole('region', { name: 'Machine actions' })
-          .getByRole('button', { name: 'Remove from pool' }),
-      ).toBeVisible();
-      await expect(
-        page.locator('button[data-primary]').filter({ hasText: 'Save' }),
-      ).toHaveCount(1);
+      await expect(page.getByRole('button', { name: 'Save', exact: true })).toHaveCount(
+        0,
+      );
+      await expect(page.getByRole('button', { name: 'Cancel' })).toHaveCount(0);
+      await expect(page.getByRole('region', { name: 'Machine actions' })).toHaveCount(0);
+      await expect(page.locator('button[data-primary]')).toHaveCount(0);
+      await expect(page.getByRole('tab', { name: 'Overview' })).toBeVisible();
+      const actions = page.getByRole('button', { name: /^Actions/ });
+      await expect(actions).toHaveCount(1);
+      await actions.click();
+      await expect(page.getByRole('button', { name: 'Remove from pool' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Restart the agent' })).toBeVisible();
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       ).toBe(true);

@@ -11,6 +11,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/addresses"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend/sys"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/caches"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/poolsize"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runnercache"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
@@ -155,8 +156,7 @@ func PlanPool(cfg Config, r backend.RunnerSpec, owner, repo string, kvm KVMFacts
 	}
 	if wantLane {
 		q := runnercache.Env("", r.CacheQuota)
-		for _, k := range []string{runnercache.EnvToolQuota, runnercache.EnvRustCap, runnercache.EnvRustKeyCap,
-			runnercache.EnvBudget, runnercache.EnvAlert} {
+		for _, k := range cacheEnvKeys(r) {
 			plan.RunnerEnv[k] = q[k]
 		}
 	}
@@ -362,4 +362,30 @@ func (b *Backend) takeLane(pool, repoID string) (runnercache.LaneDirs, error) {
 	// The lock stays for the life of the container; a restart of the agent
 	// finds the same holder and takes it over.
 	return l.LaneDirs, nil
+}
+
+// cacheEnvKeys lists the cache variables one job gets. A job whose need is
+// known gets those of the cache kinds it uses (caches.KindsFor, D778): the
+// tool quota for the tool cache, the Rust caps for the Rust build cache, and
+// the pool-wide budget and alert when it keeps any cache. A job whose need is
+// not known gets them all, as before.
+func cacheEnvKeys(r backend.RunnerSpec) []string {
+	all := []string{runnercache.EnvToolQuota, runnercache.EnvRustCap, runnercache.EnvRustKeyCap,
+		runnercache.EnvBudget, runnercache.EnvAlert}
+	if r.Need == nil {
+		return all
+	}
+	var keys []string
+	for _, k := range caches.KindsFor(caches.Need{Uses: r.Need.Uses}) {
+		switch k {
+		case caches.KindTool:
+			keys = append(keys, runnercache.EnvToolQuota)
+		case caches.KindRust:
+			keys = append(keys, runnercache.EnvRustCap, runnercache.EnvRustKeyCap)
+		}
+	}
+	if caches.Keeps(caches.Need{Uses: r.Need.Uses}) {
+		keys = append(keys, runnercache.EnvBudget, runnercache.EnvAlert)
+	}
+	return keys
 }

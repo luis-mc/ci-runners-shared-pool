@@ -1,12 +1,12 @@
 // LOOK407 (owner D743): Setup > Pool configuration > GitHub-hosted runners. The place's own setup: the systems it runs, the label
 // a job takes on GitHub, and the one money limit of the place (D738, in dollars a month). Whether the place is on, and where it
 // stands in the order, is set once in Where jobs run; this tab is open only while the place is on, and says so when its address
-// is opened by hand. LOOK428: the label of each system has nothing behind it in the contract yet, so its pane is not shown. Plain setting rows with a reset line (LOOK402). Shared parts only (UX-2, UX-22, UX-71).
+// is opened by hand. LOOK445: the Runner labels pane (one label for each system) is a row of the contract now. Plain setting rows with a reset line (LOOK402). Shared parts only (UX-2, UX-22, UX-71).
 import {
   ActionBar,
   Button,
   CheckRow,
-  TextLink,
+  LinkButton,
   Message,
   Meter,
   NumberField,
@@ -15,6 +15,7 @@ import {
   SettingRows,
   Stack,
   Text,
+  TextField,
 } from '@crsp/ui';
 import { useState } from 'react';
 import { useClient } from '../../../../api/api';
@@ -34,6 +35,7 @@ import {
   type PlacesAnswer,
 } from './placesApi';
 import { HOSTED_WORDS as W, WHERE_WORDS } from './whereWords';
+import { POOL_WORDS } from './words';
 
 /** What a new GitHub-hosted place starts with (LOOK416, D788: off, and no $20 limit chosen for you). */
 const DEFAULT_LIMIT = 0;
@@ -42,10 +44,12 @@ const DEFAULT_SYSTEMS: readonly PlaceSystem[] = ['linux', 'windows'];
 interface Draft {
   systems: PlaceSystem[];
   limit: number;
+  /** The label a job takes for each system; empty is the default of that system (LOOK445). */
+  labels: Record<PlaceSystem, string>;
 }
 const startOf = (a: PlacesAnswer): Draft => {
   const p = placeOf(a, 'hosted');
-  return { systems: [...p.systems], limit: p.limit_usd };
+  return { systems: [...p.systems], limit: p.limit_usd, labels: { ...a.hosted_labels } };
 };
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -65,6 +69,11 @@ function HostedForm({ saved, reload }: { saved: PlacesAnswer; reload: () => void
   const save = useCommand(async () => {
     await placesPut(client, {
       places: { hosted: { systems: draft.systems, limit_usd: draft.limit } },
+      hosted_labels: {
+        linux: draft.labels.linux.trim(),
+        windows: draft.labels.windows.trim(),
+        macos: draft.labels.macos.trim(),
+      },
     });
     setDone(true);
     reload();
@@ -148,6 +157,34 @@ function HostedForm({ saved, reload }: { saved: PlacesAnswer; reload: () => void
           />
         </SettingRows>
       </Pane>
+      <Pane title={W.labelsTitle} count={SYSTEMS.length}>
+        <Stack>
+          <Text tone="muted">{W.labelsLead}</Text>
+          <SettingRows>
+            {SYSTEMS.map((s) => (
+              <SettingRow
+                key={s}
+                name={W.labelFor(SYSTEM_NAME[s])}
+                defaultText={W.labelDefault(s)}
+                same={draft.labels[s] === ''}
+                locked={blocked}
+                onUseDefault={() => set({ labels: { ...draft.labels, [s]: '' } })}
+                control={
+                  <TextField
+                    label={W.labelFor(SYSTEM_NAME[s])}
+                    help={W.labelDefault(s)}
+                    value={draft.labels[s]}
+                    mono
+                    readOnly={Boolean(blocked)}
+                    changed={draft.labels[s] !== start.labels[s]}
+                    onChange={(v) => set({ labels: { ...draft.labels, [s]: v } })}
+                  />
+                }
+              />
+            ))}
+          </SettingRows>
+        </Stack>
+      </Pane>
       {done && !pending ? <Message tone="done">{W.saved}</Message> : null}
       {save.error ? <Message tone="problem">Could not save. {save.error}</Message> : null}
       <ActionBar
@@ -188,18 +225,20 @@ export function HostedPage() {
   const { result, reload } = useLoad(() => placesGet(client), [client]);
   return (
     <Load result={result} what="GitHub-hosted runners" reload={reload}>
-      {(places) =>
-        // The place is off (the address was opened by hand): the tab says so and points to the switch (D743).
-        placeOf(places, 'hosted').enabled ? (
+      {(places) => (
+        <Stack>
+          {/* LOOK447 (owner study 415 and 416): the tab is a normal tab; while the place is off its page starts with this Note. */}
+          {placeOf(places, 'hosted').enabled ? null : (
+            <Message
+              tone="note"
+              action={<LinkButton to={WHERE_PATH}>{POOL_WORDS.openWhere}</LinkButton>}
+            >
+              {POOL_WORDS.hostedOff}
+            </Message>
+          )}
           <HostedForm saved={places} reload={reload} />
-        ) : (
-          <Message tone="note">
-            {'GitHub-hosted runners are off. Turn them on in '}
-            <TextLink to={WHERE_PATH}>Where jobs run</TextLink>
-            {' to set them up.'}
-          </Message>
-        )
-      }
+        </Stack>
+      )}
     </Load>
   );
 }

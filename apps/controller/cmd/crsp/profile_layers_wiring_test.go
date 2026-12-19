@@ -148,8 +148,9 @@ func (n namesWithPolicy) GetPolicy(_ context.Context, id int64) (repos.Policy, e
 	return repos.Policy{JobDatabase: n.on[id]}, nil
 }
 
-// R5.205 (CRSP652): the rule "A database for each job" gives the runner of that
-// repository a database of its own; a repository without the rule gets none.
+// R5.205 (CRSP652, LOOK444): the rule "A database for each job" is still given
+// to a native runner (JobDatabase); it no longer opens a database for a job in
+// a container, which gets one from what its workflow asks for (D778).
 func TestJobDatabaseRuleGivesTheRunnerADatabase(t *testing.T) {
 	ctx := context.Background()
 	db, err := store.OpenForTests(ctx, t.TempDir())
@@ -163,11 +164,11 @@ func TestJobDatabaseRuleGivesTheRunnerADatabase(t *testing.T) {
 	pool := profilePoolSettings(&profiles.Resolver{Store: db.Profiles()},
 		namesWithPolicy{namesByID{1: "luis-mc/lan-link", 2: "luis-mc/app"}, map[int64]bool{1: true}})
 	on, err := pool(ctx, runners.Scope{Kind: "repository", RepositoryID: 1})
-	if err != nil || on.Database == nil {
+	if err != nil || !on.JobDatabase || on.Database != nil {
 		t.Fatalf("rule on: %+v %v", on, err)
 	}
 	off, err := pool(ctx, runners.Scope{Kind: "repository", RepositoryID: 2})
-	if err != nil || off.Database != nil {
+	if err != nil || off.JobDatabase || off.Database != nil {
 		t.Fatalf("rule off: %+v %v", off, err)
 	}
 }

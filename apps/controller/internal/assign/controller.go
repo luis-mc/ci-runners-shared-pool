@@ -3,12 +3,14 @@ package assign
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"sort"
 	"strings"
 	"sync"
 	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobneed"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/scheduler"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/scheduler/admit"
@@ -53,6 +55,12 @@ type Controller struct {
 	Now      func() time.Time
 	// NewID makes the suffix of a runner name; the default counts from the clock.
 	NewID func() string
+	// Need reads what the job asks for from its workflow file at the run's
+	// head commit (LOOK444, D778). Nil, or an error, starts the runner with no
+	// need known, as before.
+	Need func(ctx context.Context, j jobneed.Job) (jobneed.Need, error)
+	// Logger tells why a need could not be read; nil logs nothing.
+	Logger *slog.Logger
 
 	mu  sync.Mutex
 	seq int
@@ -541,7 +549,7 @@ func (c *Controller) launch(ctx context.Context, l *Lease, v *machineView, now t
 	}
 	l.State, l.MachineID, l.RunnerName, l.StartedAt = Starting, v.m.ID, name, now
 	rec, err := c.Runners.StartJobRunner(ctx, runners.JobRunner{Name: name, MachineID: v.m.ID, Arch: v.m.Arch, OS: v.m.OS,
-		Labels: withLabel(l.Labels, l.JobLabel), Scope: repo.Scope, ExtraPackages: repo.ExtraPackages}, Actor)
+		Labels: withLabel(l.Labels, l.JobLabel), Scope: repo.Scope, ExtraPackages: repo.ExtraPackages, Need: c.jobNeed(ctx, *l)}, Actor)
 	if err != nil {
 		l.State, l.RunnerName, l.MachineID, l.StartedAt = Waiting, "", "", time.Time{}
 		l.Fails++
@@ -586,4 +594,20 @@ func withLabel(labels []string, extra string) []string {
 		}
 	}
 	return append(out, extra)
+}
+
+// jobNeed reads the need of a job before its runner starts. A read that fails
+// gives nil: the runner starts as it did before the need existed.
+func (c *Controller) jobNeed(ctx context.Context, l Lease) *jobneed.Need {
+	if c.Need == nil || l.OS == "windows" || l.OS == "macos" {
+		return nil
+	}
+	n, err := c.Need(ctx, jobneed.Job{Repository: l.Repository, RunID: l.RunID, Name: l.JobName})
+	if err != nil {
+		if c.Logger != nil {
+			c.Logger.Warn("read the need of a job from its workflow; the runner starts without it", "job", l.JobID, "repository", l.Repository, "err", err)
+		}
+		return nil
+	}
+	return &n
 }
