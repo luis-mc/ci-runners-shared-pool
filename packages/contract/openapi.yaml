@@ -21460,7 +21460,20 @@ components:
     MachineJobsModel:
       type: object
       description: LOOK475. How a machine runs jobs now and what its CI budget holds.
-      required: [machine_id, systems, budget, limits, now, waiting, slots, capacity, docker, linux_containers, recycle]
+      required:
+        [
+          machine_id,
+          systems,
+          budget,
+          limits,
+          now,
+          waiting,
+          slots,
+          capacity,
+          docker,
+          linux_containers,
+          recycle,
+        ]
       properties:
         machine_id:
           type: string
