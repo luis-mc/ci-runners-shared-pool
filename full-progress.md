@@ -1,73 +1,13 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 19 Dec 2026, 16:24 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**CI Runners Shared Pool** · last update 19 Dec 2026, 16:30 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
-| Needs you | Running | Built | Waiting | To do | Live in 24 h |
-|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**3**</sub> | <sub>**1**</sub> | <sub>**200**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**52**</sub> |
+| Needs you | Built | Waiting | To do | Live in 24 h |
+|:-:|:-:|:-:|:-:|:-:|
+| <sub>**4**</sub> | <sub>**201**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**52**</sub> |
 
-![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `LOOK419` D781 leftovers on Runners tab + repair walks 389/390/391/408/410; `LOOK447` Prototype: AWS tab shows off like GitHub-hosted when AWS is Off (#415); `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
+![Needs you](https://img.shields.io/badge/4%20need%20you-cf222e?style=flat-square) `LOOK419` D781 leftovers on Runners tab + repair walks 389/390/391/408/410; `LOOK447` Prototype: AWS tab shows off like GitHub-hosted when AWS is Off (#415); `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
 
-## Releases in flight (1)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'doneTaskBkgColor': '#DCEFE4', 'doneTaskBorderColor': '#17784A', 'activeTaskBkgColor': '#FBEBC8', 'activeTaskBorderColor': '#B26A00', 'taskBkgColor': '#DDE6FA', 'taskBorderColor': '#2D46C8', 'taskTextColor': '#141A23', 'taskTextDarkColor': '#141A23', 'taskTextOutsideColor': '#141A23', 'taskTextLightColor': '#141A23', 'todayLineColor': '#C0352B', 'gridColor': '#D5DAE1', 'sectionBkgColor': '#3D63DD', 'altSectionBkgColor': '#9A6BE8', 'sectionBkgColor2': '#3D63DD', 'fontSize': '12px'}, 'gantt': {'barHeight': 18, 'fontSize': 12, 'sectionFontSize': 12}}}%%
-gantt
-  dateFormat YYYY-MM-DDTHH:mm
-  axisFormat %H:%M
-  section RELEASE-179
-  R179 agents :done, r179p0, 2026-12-19T09:30, 2026-12-19T10:55
-  R179 join :done, r179p1, 2026-12-19T10:55, 2026-12-19T12:10
-  R179 ci :done, r179p2, 2026-12-19T12:10, 2026-12-19T12:30
-  R179 fix :done, r179p3, 2026-12-19T12:45, 2026-12-19T14:15
-  R179 merge :done, r179p4, 2026-12-19T14:15, 2026-12-19T14:25
-  R179 install :done, r179p5, 2026-12-19T14:25, 2026-12-19T15:10
-  R179 Live :milestone, r179m, 2026-12-19T15:10, 0m
-```
-
-### RELEASE-179 — Join RELEASE-179: OPS143 and LOOK483 on main
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**19 Dec ~15:10**</sub> | <sub>[PR #1106](https://github.com/luis-mc/ci-runners-shared-pool/pull/1106)</sub> | <sub>CI red on one doc guard 12:28; LOOK485 fix about 1 h 25 from 12:45, CI rerun</sub> |
-
-**RELEASE-179 CI as of 16:24 UTC** · CI 8 workflows: 8 passed
-
-| CI workflow | State | Started | Time | Run |
-|:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:02 UTC</sub> | <sub>in 55s</sub> | <sub>[CI run 50496367218 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50496367218 "CI run 50496367218 · push on main")</sub> |
-| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:02 UTC</sub> | <sub>in 1m 29s</sub> | <sub>[dev-standards run 50496367104 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50496367104 "dev-standards run 50496367104 · push on main")</sub> |
-| <sub>Installer packages</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>13:12 UTC</sub> | <sub>in 4m 47s</sub> | <sub>[Installer packages run 50491613762 · pull request on LOOK484-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50491613762 "Installer packages run 50491613762 · pull request on LOOK484-integration")</sub> |
-| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:02 UTC</sub> | <sub>in 1m 46s</sub> | <sub>[Package run 50496367112 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50496367112 "Package run 50496367112 · push on main")</sub> |
-| <sub>Release</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:03 UTC</sub> | <sub>in 8m 02s</sub> | <sub>[Release run 50496467283 · push on v0.1.112](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50496467283 "Release run 50496467283 · push on v0.1.112")</sub> |
-| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:02 UTC</sub> | <sub>in 42s</sub> | <sub>[Train cleanup run 50496366314 · pull request on LOOK484-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50496366314 "Train cleanup run 50496366314 · pull request on LOOK484-integration")</sub> |
-| <sub>Tray smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>14:02 UTC</sub> | <sub>in 4m 18s</sub> | <sub>[Tray smoke run 50496367167 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50496367167 "Tray smoke run 50496367167 · push on main")</sub> |
-| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>13:12 UTC</sub> | <sub>in 1m 16s</sub> | <sub>[website run 50491613761 · pull request on LOOK484-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50491613761 "website run 50491613761 · pull request on LOOK484-integration")</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>09:30</sub> | <sub>10:55</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>10:55</sub> | <sub>12:10</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>12:10</sub> | <sub>12:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Fix</sub> | <sub>12:45</sub> | <sub>14:15</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>14:15</sub> | <sub>14:25</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>14:25</sub> | <sub>15:10</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`LOOK483`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port: Issues and Doctor rows, one exact action each</sub> | <sub>19 Dec</sub> | <sub>CI 4 workflows: 3 passed, 1 cancelled</sub> |
-| <sub>`OPS143`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Fix OPS102 defects D5, D8, D9: Add runners, WSL error, Job sizes</sub> | <sub>19 Dec</sub> | <sub>CI 7 workflows: 7 passed</sub> |
-
-</details>
-
-</details>
-
-## Needs you (3)
+## Needs you (4)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -76,11 +16,12 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`LOOK419`</sub> | <sub>D781 leftovers on Runners tab + repair walks 389/390/391/408/410</sub> | <sub>17 Dec ~00:25</sub> | <sub>default ETA, other: 30 min</sub> |
 | <sub>`LOOK447`</sub> | <sub>Prototype: AWS tab shows off like GitHub-hosted when AWS is Off (#415)</sub> | <sub>17 Dec ~08:30</sub> | <sub>—</sub> |
+| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>19 Dec ~16:00</sub> | <sub>waits on RELEASE-179 install about 15:10, then rerun</sub> |
 | <sub>`OPS124`</sub> | <sub>Doctor's Actions-permission fix leads to the right GitHub page</sub> | <sub>16 Dec ~23:59</sub> | <sub>waits on owner review of the prototype Doctor App-permission fix</sub> |
 
 </details>
 
-## Waiting and on hold (2)
+## Waiting and on hold (1)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -88,7 +29,6 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`CRSP280`</sub> | <sub>Row L: code signing (deferred)</sub> | <sub>31 Jan</sub> | <sub>deferred by owner to 31 Jan</sub> |
-| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>19 Dec ~16:00</sub> | <sub>waits on RELEASE-179 install about 15:10, then rerun</sub> |
 
 </details>
 
@@ -105,7 +45,7 @@ gantt
 
 </details>
 
-## Built, not released (198)
+## Built, not released (201)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -309,7 +249,10 @@ gantt
 | <sub>`LOOK439`</sub> | <sub>Port T11: Add a machine UI</sub> | <sub>17 Dec</sub> | <sub>—</sub> |
 | <sub>`LOOK441`</sub> | <sub>Port T13: Turn on, Review and Done UI</sub> | <sub>17 Dec</sub> | <sub>—</sub> |
 | <sub>`LOOK464`</sub> | <sub>Console port 2: prototype LOOK446-LOOK461</sub> | <sub>18 Dec</sub> | <sub>—</sub> |
+| <sub>`LOOK483`</sub> | <sub>Port: Issues and Doctor rows, one exact action each</sub> | <sub>19 Dec</sub> | <sub>—</sub> |
+| <sub>`LOOK484`</sub> | <sub>Join RELEASE-179: OPS143 and LOOK483 on main</sub> | <sub>19 Dec</sub> | <sub>—</sub> |
 | <sub>`OPS117`</sub> | <sub>Idle Runner.Listener and pool-supervisor spin at ~100% CPU with no jobs</sub> | <sub>13 Dec</sub> | <sub>—</sub> |
+| <sub>`OPS143`</sub> | <sub>Fix OPS102 defects D5, D8, D9: Add runners, WSL error, Job sizes</sub> | <sub>19 Dec</sub> | <sub>—</sub> |
 
 </details>
 
@@ -383,7 +326,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>659</sub> | <sub>848</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>4</sub> | <sub>67</sub> | <sub>402</sub> | <sub>483</sub> | <sub>85%</sub> |
+| <sub>look</sub> | <sub>3</sub> | <sub>68</sub> | <sub>402</sub> | <sub>483</sub> | <sub>85%</sub> |
 | <sub>operations</sub> | <sub>4</sub> | <sub>2</sub> | <sub>131</sub> | <sub>143</sub> | <sub>95%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
