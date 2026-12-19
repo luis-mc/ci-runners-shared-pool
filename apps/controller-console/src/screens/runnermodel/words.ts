@@ -513,32 +513,6 @@ export const BACKEND_WORDS = {
  * LOOK385 (owner D680): the words of the machine page tabs. They go in content.md, "Machine page tab words".
  * Overview shows, Runners lists the persistent runners, Settings and Disks hold the fields (each saves its own), Events is the log.
  */
-export const MACHINE_TAB_WORDS = {
-  label: 'Machine sections',
-  overview: 'Overview',
-  runners: 'Runners',
-  events: 'Events',
-  settings: 'Settings',
-  about: 'About',
-  activity: 'Activity',
-  /** LOOK455 (D694): Issues is the last tab of the machine page; its label is `issuesLabel`. */
-  issues: 'Issues',
-  issuesEmpty: (name: string) => `${name} has no setup issue.`,
-  /** LOOK413 (D771): Issues moved to Doctor; the Overview has one link. */
-  issueLink: (n: number) =>
-    n === 1 ? '1 issue · Open in Doctor' : `${n} issues · Open in Doctor`,
-  eventsTitle: 'Events on this machine',
-  eventsEmpty:
-    'Nothing has been recorded for this machine yet. It is new: its first events show here.',
-  eventsWhen: 'When',
-  eventsWhat: 'What',
-  eventsLasted: 'Lasted',
-  eventsWhy: 'Why / Who',
-  eventsNote:
-    'The newest 50 times of the last 30 days, and what was done on this machine:',
-  uptimeSeeAll: 'See every time it took no jobs',
-  eventsCaption: (name: string) => `Events on ${name}`,
-} as const;
 
 /**
  * LOOK413 (owner D768 to D771): the words of the simplified machine page: one slider for the share of the PC, one pause control,
@@ -552,29 +526,21 @@ export const MACHINE_ONE_WORDS = {
   // The share (D768)
   shareTitle: 'Share of this PC for CI',
   // LOOK454: the frame says "Share of this PC for CI"; the slider says the short word.
-  shareLabel: 'Share of this PC for CI',
+  shareLabel: 'Share',
+  /** LOOK463 (D824): two sliders, the CPUs and the memory the jobs may use; the jobs at once are said on the Runners tab only. */
+  shareCpusLabel: 'CPUs for jobs',
+  shareMemoryLabel: 'Memory for jobs',
+  shareCpusValue: (n: number, total: number) => `${n} of ${total} CPUs`,
+  shareMemoryValue: (n: number, total: number) => `${n} of ${total} GB`,
+  shareCpusHelp: 'The most CPUs all CI jobs on this PC may use together.',
+  shareMemoryHelp: 'The most memory all CI jobs on this PC may use together.',
+  savedCpus: (n: number, total: number) => `CPUs for jobs: ${n} of ${total}`,
+  savedMemory: (n: number, total: number) => `Memory for jobs: ${n} of ${total} GB`,
+  seeRunsAtOnce: 'See what runs at once',
+  shareUnknown:
+    'This machine has not told crsp its CPUs and memory yet. The sliders show when it does.',
   shareHelp:
     'crsp works out the CPUs, the memory and the jobs at once from this share and the sizes of your jobs.',
-  shareValue: (n: number) => `${n}%`,
-  jobsPhrase: (parts: readonly { n: number; os: string }[]) => {
-    const list = parts.filter((p) => p.n > 0).map((p) => `${p.n} ${p.os}`);
-    const last = parts.filter((p) => p.n > 0).pop()?.n ?? 0;
-    return `${list.join(' and ')} ${last === 1 ? 'job' : 'jobs'}`;
-  },
-  shareLine: (
-    jobs: string,
-    cpus: number,
-    totalCpus: number,
-    gb: number,
-    totalGb: number,
-  ) => `About ${jobs} at once · ${cpus} of ${totalCpus} CPUs · ${gb} of ${totalGb} GB`,
-  shareByHand: 'The CPUs or the memory were set by hand under Advanced.',
-  wslLine: (cap: number, running: number) =>
-    running > 0
-      ? `WSL memory cap set to ${cap} GB; WSL restarts when the ${running} running Linux ${running === 1 ? 'job ends' : 'jobs end'}`
-      : `WSL memory cap set to ${cap} GB; WSL restarted, no Linux job was running`,
-  savedShare: (n: number) => `Share of this PC: ${n}%`,
-  // When it takes jobs (D771)
   workTitle: 'When it takes jobs',
   workLabel: 'Mode',
   take: 'Take jobs',
@@ -629,24 +595,49 @@ export const MACHINE_ONE_WORDS = {
   advColChange: 'Change',
   advChange: 'Change',
   automatic: 'Automatic',
-  advCpus: 'CPUs for jobs',
-  advMemory: 'Memory for jobs',
   advDrain: 'Time to finish running jobs',
   advHook: 'Wait for the job-started hook',
   advCap: 'CPU cap while someone uses the PC',
   advFloor: 'Free disk to keep',
   advCapNone: 'Not supported on macOS yet',
   advFloorOff: 'Off in config.toml on this machine',
-  advCpusNow: (n: number, total: number, hand: boolean) =>
-    `${n} of ${total}${hand ? ' (by hand)' : ''}`,
-  advMemoryNow: (n: number, total: number, hand: boolean) =>
-    `${n} of ${total} GB${hand ? ' (by hand)' : ''}`,
   min: (n: number) => `${n} min`,
   pct: (n: number) => `${n}%`,
   gb: (n: number) => `${n} GB`,
-  followShare: 'Automatic (follow the share)',
   savedAdv: (what: string, now: string) => `${what}: ${now}`,
   undoneAdv: 'Put back',
+} as const;
+
+/** LOOK463 (owner D825): the Components tab of a machine. Words in content.md, "Components tab, LOOK463". */
+export const COMPONENT_WORDS = {
+  title: 'Components',
+  caption: (machine: string) => `Components of ${machine}`,
+  colName: 'Component',
+  colState: 'State',
+  colVersion: 'Version',
+  colNeeds: 'Needed by',
+  state: { installed: 'Installed', missing: 'Missing' },
+  wsl2: 'WSL 2',
+  docker: 'Docker engine',
+  podman: 'Podman',
+  hyperv: 'Hyper-V',
+  tart: 'Tart',
+  kvm: 'KVM',
+  agent: 'crsp agent',
+  needsLinux: (what: string) => `Linux containers need ${what}.`,
+  needsWindowsVm: 'Windows virtual machines need it.',
+  needsMacVm: 'macOS virtual machines need it.',
+  needsAll: 'Every runner needs it.',
+  missingWhy: 'It is not installed.',
+  noVersion: 'not installed',
+  setUp: "Set up what's missing",
+  nothingMissing: 'Everything this machine needs is installed.',
+  allReady: (machine: string) => `${machine} has everything it needs.`,
+  someMissing: (machine: string, n: number) =>
+    `${machine} is missing ${n} ${n === 1 ? 'component' : 'components'}. crsp can set ${n === 1 ? 'it' : 'them'} up for you.`,
+  issueTitle: (name: string) => `${name} is missing`,
+  openComponents: 'Open Components',
+  seeComponents: 'See Components',
 } as const;
 
 /**
@@ -703,18 +694,89 @@ export const PROPOSAL_WORDS = {
   notOffered: 'Not offered',
   countLabel: (system: string, how: string) => `How many, ${system}, ${how}`,
   sizeLabel: (system: string, how: string) => `Size per job, ${system}, ${how}`,
-  sizeOption: (name: string, cpus: number, gb: number) =>
-    `${name}: ${cpus} CPUs, ${gb} GB`,
-  sizeTooBig: (cpus: number, gb: number) =>
-    `The share holds ${cpus} CPUs and ${gb} GB, fewer than this size needs.`,
-  roomLeft: (used: { cpus: number; gb: number }, share: { cpus: number; gb: number }) =>
-    `If every runner here ran a job at once, they would use ${used.cpus} of the ${share.cpus} CPUs and ${used.gb} of the ${share.gb} GB of your share.`,
-  roomOver: (need: { cpus: number; gb: number }, share: { cpus: number; gb: number }) =>
-    `If every runner here ran a job at once, they would need ${need.cpus} CPUs and ${need.gb} GB, more than your share holds (${share.cpus} CPUs, ${share.gb} GB). Jobs that do not fit wait for room.`,
+  sizeOption: (name: string, cpus: number) => `${name} ${cpus} CPU`,
+  /** LOOK463 (D823): a size the share cannot hold says why in its own label, for example "Large: needs 8 CPUs; your share is 5". */
+  sizeNeedsCpus: (name: string, need: number, share: number) =>
+    `${name}: needs ${need} CPUs; your share is ${share}`,
+  sizeNeedsGb: (name: string, need: number, share: number) =>
+    `${name}: needs ${need} GB; your share is ${share}`,
+  on: 'On',
+  capLabel: (system: string, how: string) => `Never bigger than, ${system}, ${how}`,
+  capNone: 'Automatic',
+  capOption: (name: string, cpus: number) => `At most ${name} ${cpus} CPU`,
+  autoSize: (cpus: number, gb: number) =>
+    `Each job gets the size it needed before, as many at once as fit in your share (${cpus} CPUs, ${gb} GB).`,
+  jobSizesLink: 'Job sizes',
+  notOfferedLine: (system: string, why: string) => `${system} is not offered: ${why}`,
+  verdictOkWord: 'OK',
+  verdictOverWord: 'Warning',
+  verdictOk: (cpus: number, shareCpus: number, gb: number, shareGb: number) =>
+    `Fits: at most ${cpus} of ${shareCpus} CPUs and ${gb} of ${shareGb} GB in use when every runner here has a job.`,
+  verdictOver: (cpus: number, gb: number) =>
+    `Over your share by ${[cpus > 0 ? `${cpus} ${cpus === 1 ? 'CPU' : 'CPUs'}` : '', gb > 0 ? `${gb} GB` : ''].filter(Boolean).join(' and ')}: some jobs will wait. Lower a count or a size, or`,
+  verdictAction: 'raise the share in Settings',
+  simTitle: 'What can run at once',
+  simCaption: (machine: string) => `Combinations that fit the share of ${machine}`,
+  simColRunners: 'Runners at once',
+  simColCpus: 'CPUs',
+  simColGb: 'GB',
+  simUsed: (used: number, share: number) => `${used} of ${share}`,
+  simKind: (n: number, system: string, size: string) => `${n} ${system} (${size})`,
+  simVm: (n: number, system: string) => `${n} ${system} VM ${n === 1 ? 'job' : 'jobs'}`,
+  simLinux: (n: number, cpus: string) =>
+    `${n} Linux ${n === 1 ? 'job' : 'jobs'} of ${cpus}`,
+  simNoLinux: 'no Linux jobs',
+  simNone: (system: string) => `no ${system} runners`,
+  simOne: (text: string, cpus: number, cpuShare: number, gb: number, gbShare: number) =>
+    `At most ${text} at once, using ${cpus} of ${cpuShare} CPUs and ${gb} of ${gbShare} GB.`,
+  jobTooBig: (
+    system: string,
+    cpus: number,
+    gb: number,
+    size: string,
+    hCpus: number,
+    hGb: number,
+  ) =>
+    `Your ${system} jobs need ${cpus} CPUs and ${gb} GB; a ${size} runner holds ${hCpus} CPUs and ${hGb} GB, so they would not fit. Choose a bigger size.`,
+  jobShareHolds: (system: string, cpus: number, share: number, runners: number) =>
+    `Your ${system} jobs need ${cpus} CPUs; your share holds ${share}, so ${runners === 0 ? 'not even 1 runner of that size' : `at most ${runners} ${runners === 1 ? 'runner' : 'runners'} of that size`}.`,
+  simLead:
+    'Every row fits your share. The numbers change when you change a count, a size or the share.',
+  learnedFrom: (list: readonly { system: string; cpus: number; gb: number }[]) =>
+    `From your jobs' sizes: ${list.map((x, i) => `${i === 0 ? 'a typical' : 'a'} ${x.system} job needs ${x.cpus} CPUs and ${x.gb} GB`).join('; ')}.`,
+  learnedNone: (system: string) =>
+    `No job sizes learned yet for ${system}; crsp sizes after the first runs.`,
+  readyToMake: 'Ready to make.',
+  capacityWhat: {
+    'linux-container': 'Linux containers',
+    'windows-vm': 'Windows VMs',
+    'macos-tart': 'macOS Tart VMs',
+  } as Record<string, string>,
+  colRunner: 'Runner',
+  turnedOff: 'The runners on this machine were turned off.',
+  capacityName: (what: string) => `${what} \u00b7 per job \u00b7 as many as fit`,
+  capacityCaption: (machine: string) => `Runners on ${machine}`,
   make: 'Make these runners',
-  makeBusy: (i: number, n: number) => `Making runner ${i} of ${n}`,
+  makeBusy: (i: number, n: number) => `Adding runner ${i} of ${n}`,
   makeChanges: 'Making the changes',
-  back: 'Back to the suggestion',
+  back: "Use crsp's suggestion",
+  makeAdd: (n: number) => `Add ${n} ${n === 1 ? 'runner' : 'runners'}`,
+  makeRemove: (n: number) => `Remove ${n} ${n === 1 ? 'runner' : 'runners'}`,
+  makeBoth: (a: number, r: number) => `Add ${a}, remove ${r}`,
+  makeOn: (what: string) => `Turn on ${what}`,
+  makeOff: (what: string) => `Turn off ${what}`,
+  makeApply: 'Apply changes',
+  makeMany: (n: number) => `Make ${n} changes`,
+  makeNone: 'No changes',
+  willAdd: (n: number, system: string) =>
+    `add ${n} ${system} ${n === 1 ? 'runner' : 'runners'}`,
+  willRemove: (n: number, system: string) =>
+    `remove ${n} ${system} ${n === 1 ? 'runner' : 'runners'}`,
+  willOn: (what: string) => `turn on ${what}`,
+  willOff: (what: string) => `turn off ${what}`,
+  willChange: (system: string) => `change the size of ${system} runners`,
+  willLine: (list: string) => `Will ${list}.`,
+  removeBusy: (i: number, n: number) => `Removing runner ${i} of ${n}`,
   backSame: 'The numbers are the suggestion already.',
   nothingChanged: 'Nothing has changed since the runners were made.',
   chooseOne: 'Choose at least one runner.',

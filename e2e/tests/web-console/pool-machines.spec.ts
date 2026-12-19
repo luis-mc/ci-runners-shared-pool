@@ -60,7 +60,7 @@ for (const width of [360, 393, 1300]) {
       ).toBe(true);
     });
 
-    // LOOK430 (D816): the machine page has tabs (Overview, Runners, Settings, About, Activity, Issues); the tab is in the address.
+    // LOOK430 (D816): the machine page has tabs (Overview, Runners, Components, Settings, About, Activity, Issues); the tab is in the address.
     test('the title opens the machine page with its tabs, the tab in the address', async ({
       page,
     }) => {
@@ -75,6 +75,7 @@ for (const width of [360, 393, 1300]) {
       await expect(tabs.getByRole('tab')).toHaveText([
         'Overview',
         'Runners',
+        'Components',
         'Settings',
         'About',
         'Activity',
@@ -85,6 +86,8 @@ for (const width of [360, 393, 1300]) {
       await expect(page.getByRole('region', { name: /^Needs a look/ })).toBeVisible();
       await expect(page.getByRole('region', { name: 'Now', exact: true })).toBeVisible();
       const bySection: [string, string, (string | RegExp)[]][] = [
+        // LOOK470 (D825): what the machine needs installed.
+        ['Components', 'components', [/^Components\d*$/]],
         [
           'Settings',
           'settings',

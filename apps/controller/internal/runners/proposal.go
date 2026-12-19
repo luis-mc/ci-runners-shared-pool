@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+	"time"
 )
 
 // Proposal line ids: `<system>-<how>`.
@@ -30,7 +31,6 @@ const ProposalBaseShare = 60
 // Messages a person reads.
 const (
 	WinArmReason       = "crsp does not run Windows on ARM computers."
-	ErrRemoveFromList  = "Remove runners from the list on this page, one by one."
 	macOnlyAppleReason = "macOS runs only on Apple computers."
 )
 
@@ -61,12 +61,48 @@ type ProposalMachine struct {
 	// ContainerLinux is true when the machine's container engine answers and runs Linux containers.
 	ContainerLinux bool
 	Backends       map[string]ProposalBackend
+	// Learned is what crsp learned about the jobs; nil reads DefaultLearned.
+	Learned *Learned
 }
 
-// LineCount is a count and a size.
+func (m ProposalMachine) learned() Learned {
+	if m.Learned != nil {
+		return *m.Learned
+	}
+	return DefaultLearned()
+}
+
+// LineCount is a count and a size. LOOK470 (D823): a per-job line (a container, a VM) has Count 1 (On) or 0 (Off), takes the
+// size each job needed before and has no size of its own; Cap is its "Never bigger than" ("" is no limit).
 type LineCount struct {
 	Count int    `json:"count"`
 	Size  string `json:"size"`
+	Cap   string `json:"cap,omitempty"`
+}
+
+// LearnedClass is a class of jobs crsp learned (Job sizes) and what one job of it needs.
+type LearnedClass struct {
+	ID       string
+	CPUs, GB float64
+}
+
+// LearnedJob is the typical job of a system.
+type LearnedJob struct{ CPUs, GB float64 }
+
+// Learned is what crsp learned about the jobs (LOOK470, D823): the classes of Linux jobs and the typical job of each
+// system. A system without a learned size is absent from Typical: crsp never guesses it.
+type Learned struct {
+	Classes []LearnedClass
+	Typical map[string]LearnedJob
+}
+
+// DefaultLearned is the learned sizes until a measured source replaces them: light, normal and heavy Linux jobs, and a
+// typical Linux and Windows job. macOS has none yet.
+func DefaultLearned() Learned {
+	return Learned{
+		Classes: []LearnedClass{{"light", 1, 2}, {"normal", 2, 4}, {"heavy", 4, 8}},
+		Typical: map[string]LearnedJob{"linux": {2, 4}, "windows": {4, 8}},
+	}
 }
 
 // ProposalFix is what fixes a reason: a label and an address of the console.
@@ -81,6 +117,8 @@ type ProposalLine struct {
 	Max                   int
 	UpTo                  bool
 	Suggested, Made       LineCount
+	// MadeSlots is how many runner records (or containers at once) stand behind a per-job line; Made.Count is only On or Off.
+	MadeSlots int
 }
 
 // ProposalDifference is what changed since the person approved: asked again, never changed by itself.
@@ -96,12 +134,15 @@ type Proposal struct {
 	SharePct               int
 	CPUs, MemoryGB         int
 	Lines                  []ProposalLine
+	Learned                Learned
 	Difference             *ProposalDifference
 }
 
 // ProposalMade is what exists on the machine now: a runner's line is read from its system and kind.
 type ProposalMade struct {
-	OS, Kind, Size string
+	ID, OS, Kind, Size string
+	// Created orders the runners of a line: a lower count removes the newest first.
+	Created time.Time
 }
 
 // ProposalState is what the person decided on one machine: kept in TurnOnState.
@@ -113,6 +154,8 @@ type ProposalState struct {
 	Containers int `json:"containers,omitempty"`
 	// Sizes is the size chosen for each line, by line id; a line with runners reads its size from them.
 	Sizes map[string]string `json:"sizes,omitempty"`
+	// Caps is "Never bigger than" of each per-job line, by line id (LOOK470, D823); a missing line has no limit.
+	Caps map[string]string `json:"caps,omitempty"`
 }
 
 type lineTemplate struct {
@@ -149,28 +192,10 @@ func budgetAt(m ProposalMachine, pct int) (cpus, gb int) {
 	return cpus, gb
 }
 
-// fitAt is the largest size, from want down, that one job of the machine's share holds.
-func fitAt(m ProposalMachine, want string, pct int) string {
-	cpus, gb := budgetAt(m, pct)
-	from := 0
-	for i, s := range proposalSizeOrder {
-		if s == want {
-			from = i
-		}
-	}
-	for i := from; i >= 0; i-- {
-		sz := ProposalSizes[proposalSizeOrder[i]]
-		if sz.CPUs <= cpus && sz.GB <= gb {
-			return proposalSizeOrder[i]
-		}
-	}
-	return "small"
-}
-
 // found is what crsp found, in one line: the cores and memory and the share they are measured against.
 func found(m ProposalMachine, pct int) string {
-	cpus, gb := budgetAt(m, pct)
-	return fmt.Sprintf("%d cores and %d GB, share %d%% (%d CPUs, %d GB).", m.Cores, int(m.MemoryGB+0.5), pct, cpus, gb)
+	_ = pct // LOOK470 (D823): the share is not repeated here; the sliders are the one place
+	return fmt.Sprintf("%d cores and %d GB.", m.Cores, int(m.MemoryGB+0.5))
 }
 
 type spec struct {
@@ -302,20 +327,82 @@ func specsOf(m ProposalMachine) []spec {
 	return append(avail, gone...)
 }
 
-// suggestAt is what crsp suggests for a line at a share of the machine's CPUs.
-func suggestAt(m ProposalMachine, s spec, pct int) LineCount {
-	if !s.available {
-		return LineCount{Size: "medium"}
+// sizeForSystem is the smallest size that holds a typical job of the system (Medium when nothing is learned, Large when none holds it).
+func sizeForSystem(l Learned, system string) string {
+	t, ok := l.Typical[system]
+	if !ok {
+		return "medium"
 	}
-	count := 0
-	if s.base > 0 {
-		n := s.base
-		if s.scales {
-			n = roundDiv(s.base*pct, ProposalBaseShare)
+	for _, name := range proposalSizeOrder {
+		if sz := ProposalSizes[name]; float64(sz.CPUs) >= t.CPUs && float64(sz.GB) >= t.GB {
+			return name
 		}
-		count = clampInt(n, 1, s.t.max)
 	}
-	return LineCount{Count: count, Size: fitAt(m, "medium", pct)}
+	return "large"
+}
+
+// suggestMap is what crsp suggests at a share, always within it (D823): a per-job line is On or Off (each job gets its
+// learned size); a persistent line is a count of runners of the learned size of its system, fewer when they would not
+// all fit, and the lines in order share what is left. Only when not even one fits at the learned size does a smaller
+// size come in.
+func suggestMap(m ProposalMachine, specs []spec, pct int) map[string]LineCount {
+	cpus, gb := budgetAt(m, pct)
+	learned := m.learned()
+	out := map[string]LineCount{}
+	for _, s := range specs {
+		switch {
+		case !s.available:
+			out[s.t.id] = LineCount{Size: "medium"}
+			continue
+		case s.t.kind == "ephemeral":
+			c := LineCount{Size: "medium"}
+			if s.base > 0 {
+				c.Count = 1
+			}
+			out[s.t.id] = c
+			continue
+		}
+		want := 0
+		if s.base > 0 {
+			n := s.base
+			if s.scales {
+				n = roundDiv(s.base*pct, ProposalBaseShare)
+			}
+			want = clampInt(n, 1, s.t.max)
+		}
+		first := 0
+		for i, name := range proposalSizeOrder {
+			if name == sizeForSystem(learned, s.t.system) {
+				first = i
+			}
+		}
+		got := LineCount{Size: sizeForSystem(learned, s.t.system)}
+		if want > 0 {
+			for i := first; i >= 0; i-- {
+				h := ProposalSizes[proposalSizeOrder[i]]
+				if n := min(want, cpus/h.CPUs, gb/h.GB); n >= 1 {
+					got = LineCount{Count: n, Size: proposalSizeOrder[i]}
+					break
+				}
+			}
+		}
+		h := ProposalSizes[got.Size]
+		cpus -= got.Count * h.CPUs
+		gb -= got.Count * h.GB
+		out[s.t.id] = got
+	}
+	return out
+}
+
+// PerJobSlots is how many jobs of a per-job line may run at once while it is On: as many as the share holds at the
+// typical learned job of its system (2 CPUs and 4 GB when none is learned), at least 1, at most the line's own limit.
+func PerJobSlots(l ProposalLine, p Proposal) int {
+	t, ok := p.Learned.Typical[l.System]
+	if !ok {
+		t = LearnedJob{2, 4}
+	}
+	n := min(int(float64(p.CPUs)/t.CPUs), int(float64(p.MemoryGB)/t.GB))
+	return clampInt(n, 1, l.Max)
 }
 
 // LineOfRunner is the proposal line a runner of the machine belongs to, or "" (a Linux container is not a runner
@@ -360,26 +447,43 @@ func BuildProposal(m ProposalMachine, made []ProposalMade, st ProposalState, con
 			byLine[id] = append(byLine[id], r.Size)
 		}
 	}
-	p := Proposal{MachineID: m.ID, MachineName: m.Name, SharePct: pct, CPUs: cpus, MemoryGB: gb}
+	p := Proposal{MachineID: m.ID, MachineName: m.Name, SharePct: pct, CPUs: cpus, MemoryGB: gb, Learned: m.learned()}
+	sugs := suggestMap(m, specs, pct)
 	total := 0
 	for _, s := range specs {
-		sug := suggestAt(m, s, pct)
+		sug := sugs[s.t.id]
 		mc := LineCount{Size: sug.Size}
+		slots := 0
 		if s.available {
 			if sz, ok := st.Sizes[s.t.id]; ok && validSize(sz) {
 				mc.Size = sz
 			}
-			if s.t.id == LineLinuxContainer {
+			switch {
+			case s.t.id == LineLinuxContainer:
 				if containersOn {
-					mc.Count = st.Containers
+					slots = st.Containers
 				}
-			} else if sizes := byLine[s.t.id]; len(sizes) > 0 {
-				mc.Count, mc.Size = len(sizes), sizes[0]
+			case s.t.kind == "ephemeral":
+				slots = len(byLine[s.t.id])
+			default:
+				if sizes := byLine[s.t.id]; len(sizes) > 0 {
+					mc.Count, mc.Size = len(sizes), sizes[0]
+				}
+			}
+			if s.t.kind == "ephemeral" {
+				// A per-job line is On or Off and has no size of its own (D823).
+				mc.Size = "medium"
+				if slots > 0 {
+					mc.Count = 1
+				}
+				if c, ok := st.Caps[s.t.id]; ok && validSize(c) {
+					mc.Cap = c
+				}
 			}
 		}
 		total += mc.Count
 		l := ProposalLine{ID: s.t.id, System: s.t.system, Kind: s.t.kind, How: s.t.how, Available: s.available,
-			Why: s.why(pct), Fix: s.fix, Max: s.t.max, UpTo: s.t.upTo, Suggested: sug, Made: mc}
+			Why: s.why(pct), Fix: s.fix, Max: s.t.max, UpTo: s.t.upTo, Suggested: sug, Made: mc, MadeSlots: slots}
 		p.Lines = append(p.Lines, l)
 	}
 	// Runners that exist count as approved even when the person never used this page.
@@ -398,11 +502,12 @@ func BuildProposal(m ProposalMachine, made []ProposalMade, st ProposalState, con
 		return p
 	}
 	var d ProposalDifference
+	beforeMap := suggestMap(m, specs, ref)
 	for i, s := range specs {
 		if !s.available {
 			continue
 		}
-		before, now, madeNow := suggestAt(m, s, ref).Count, p.Lines[i].Suggested.Count, p.Lines[i].Made.Count
+		before, now, madeNow := beforeMap[s.t.id].Count, p.Lines[i].Suggested.Count, p.Lines[i].Made.Count
 		if before == now || now == madeNow {
 			continue
 		}
@@ -438,19 +543,22 @@ type ProposalError struct{ Msg string }
 
 func (e *ProposalError) Error() string { return e.Msg }
 
-// ErrProposalBelowMade is a count under what is made on a runner line: runners are removed one by one, never here.
-var ErrProposalBelowMade = &ProposalError{Msg: ErrRemoveFromList}
-
 // ProposalChange is what a make does on one line.
 type ProposalChange struct {
-	ID    string
-	Add   int // runners to add (persistent and ephemeral lines)
-	Count int // the wanted count
+	ID string
+	// Add and Remove are runners to add and remove (a persistent line, or the VMs of a per-job line).
+	Add, Remove int
+	// Count is the wanted count; for a per-job line the wanted slots at once (0 is Off).
+	Count int
 	Size  string
+	// Cap is "Never bigger than" of a per-job line ("" is no limit).
+	Cap string
 }
 
 // ProposalChanges checks the wanted counts against the proposal and says what to do. Nothing is done when it returns
-// an error. Lines are in the proposal's order; a line left out of wanted is not changed.
+// an error. Lines are in the proposal's order; a line left out of wanted is not changed. A persistent count below what
+// is made removes the difference (D823); a per-job line is On (1) or Off (0) and, while On, is made as many job slots
+// as the share holds at the typical learned job (PerJobSlots).
 func ProposalChanges(p Proposal, wanted map[string]LineCount) ([]ProposalChange, error) {
 	known := map[string]ProposalLine{}
 	for _, l := range p.Lines {
@@ -481,16 +589,30 @@ func ProposalChanges(p Proposal, wanted map[string]LineCount) ([]ProposalChange,
 		if !validSize(w.Size) {
 			return nil, &ProposalError{Msg: "The size is one of small, medium and large."}
 		}
+		if w.Cap != "" && !validSize(w.Cap) {
+			return nil, &ProposalError{Msg: "The limit is one of small, medium and large, or none."}
+		}
+		c := ProposalChange{ID: l.ID, Size: w.Size}
+		if l.Kind == "ephemeral" {
+			if w.Count < 0 || w.Count > 1 {
+				return nil, &ProposalError{Msg: fmt.Sprintf("%s is On (1) or Off (0).", l.ID)}
+			}
+			// The runners of a per-job line take no size of their own: the limit is the largest they may be (empty: the default class).
+			c.Cap, c.Size = w.Cap, w.Cap
+			if w.Count == 1 {
+				c.Count = PerJobSlots(l, p)
+			}
+			if l.ID != LineLinuxContainer {
+				c.Add, c.Remove = max(0, c.Count-l.MadeSlots), max(0, l.MadeSlots-c.Count)
+			}
+			out = append(out, c)
+			continue
+		}
 		if w.Count < 0 || w.Count > l.Max {
 			return nil, &ProposalError{Msg: fmt.Sprintf("The count of %s is from 0 to %d.", l.ID, l.Max)}
 		}
-		if l.ID != LineLinuxContainer && w.Count < l.Made.Count {
-			return nil, ErrProposalBelowMade
-		}
-		c := ProposalChange{ID: l.ID, Count: w.Count, Size: w.Size}
-		if l.ID != LineLinuxContainer {
-			c.Add = w.Count - l.Made.Count
-		}
+		c.Count = w.Count
+		c.Add, c.Remove = max(0, w.Count-l.Made.Count), max(0, l.Made.Count-w.Count)
 		out = append(out, c)
 	}
 	return out, nil
@@ -509,4 +631,10 @@ func IsProposalError(err error) (*ProposalError, bool) {
 func LineSystemKind(id string) (os, kind string, ok bool) {
 	t, ok := lineTemplates[id]
 	return t.system, t.kind, ok && id != LineLinuxContainer
+}
+
+// LineKind is the runner kind of a line (persistent or ephemeral).
+func LineKind(id string) (string, bool) {
+	t, ok := lineTemplates[id]
+	return t.kind, ok
 }

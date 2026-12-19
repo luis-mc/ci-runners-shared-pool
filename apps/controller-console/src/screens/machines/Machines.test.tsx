@@ -7,6 +7,9 @@ import { MACHINE_ONE_WORDS } from '../runnermodel/words';
 
 afterEach(cleanup);
 
+/** What the agent reports of the PC: 8 CPUs and 16 GB, so the share sliders have a range. */
+const SPEC = { cores: 8, memory_bytes: 16 * 2 ** 30 };
+
 const running = [
   {
     id: 9,
@@ -28,8 +31,8 @@ const rowOf = async (name: string) =>
 describe('Machine detail', () => {
   const base = () =>
     signedIn()
-      .on('GET', '/api/v1/machines/:id', machine({ running_jobs: running }))
-      .on('PATCH', '/api/v1/machines/:id', machine());
+      .on('GET', '/api/v1/machines/:id', machine({ running_jobs: running, facts: SPEC }))
+      .on('PATCH', '/api/v1/machines/:id', machine({ facts: SPEC }));
 
   // D771: the backend check boxes are gone; About lists what crsp found, read only. D768: the share is one slider in Settings.
   it('shows what was found on About (no check boxes) and the share slider on Settings', async () => {
@@ -42,12 +45,17 @@ describe('Machine detail', () => {
     expect(screen.queryByRole('checkbox')).toBeNull();
     cleanup();
     renderApp(base(), '/pool/machines/m1?tab=settings');
-    const slider = await screen.findByRole<HTMLInputElement>('slider', {
-      name: MACHINE_ONE_WORDS.shareLabel,
+    // D824: two sliders, the CPUs and the memory (80% of 8 CPUs and 16 GB).
+    const cpus = await screen.findByRole<HTMLInputElement>('slider', {
+      name: MACHINE_ONE_WORDS.shareCpusLabel,
     });
-    expect(slider.value).toBe('80');
-    expect(screen.getByText('80%')).toBeTruthy();
-    expect(screen.getByText(MACHINE_ONE_WORDS.shareHelp)).toBeTruthy();
+    expect(cpus.value).toBe('6');
+    expect(screen.getByText(MACHINE_ONE_WORDS.shareCpusValue(6, 8))).toBeTruthy();
+    expect(screen.getByText(MACHINE_ONE_WORDS.shareCpusHelp)).toBeTruthy();
+    const memory = screen.getByRole<HTMLInputElement>('slider', {
+      name: MACHINE_ONE_WORDS.shareMemoryLabel,
+    });
+    expect(memory.value).toBe('13');
   });
 
   it('writes the reason a backend cannot be used once, not twice', async () => {
@@ -66,16 +74,16 @@ describe('Machine detail', () => {
     expect(await screen.findAllByText(why)).toHaveLength(1);
   });
 
-  it('saves the share at once when the slider is let go, sends both budgets, and says Saved', async () => {
+  it('saves a slider at once when it is let go, sends its own budget, and says Saved', async () => {
     const api = base();
     renderApp(api, '/pool/machines/m1?tab=settings');
     const slider = await screen.findByRole<HTMLInputElement>('slider', {
-      name: MACHINE_ONE_WORDS.shareLabel,
+      name: MACHINE_ONE_WORDS.shareCpusLabel,
     });
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
-    fireEvent.change(slider, { target: { value: '60' } });
+    fireEvent.change(slider, { target: { value: '4' } });
     await waitFor(() => expect(api.count('PATCH', '/api/v1/machines/m1')).toBe(1));
-    expect(bodyOf(api)).toEqual({ budget_cpu_pct: 60, budget_memory_pct: 60 });
+    expect(bodyOf(api)).toEqual({ budget_cpu_pct: 50 });
     expect(await screen.findByText(/^Saved/)).toBeTruthy();
     expect(screen.getByRole('button', { name: /Undo/ })).toBeTruthy();
   });
@@ -201,13 +209,18 @@ describe('Machine detail', () => {
 
   it('shows the viewer the settings locked, with no Save, and says why', async () => {
     renderApp(
-      signedIn(viewer).on('GET', '/api/v1/machines/:id', machine()),
+      signedIn(viewer).on('GET', '/api/v1/machines/:id', machine({ facts: SPEC })),
       '/pool/machines/m1?tab=settings',
     );
     const slider = await screen.findByRole<HTMLInputElement>('slider', {
-      name: MACHINE_ONE_WORDS.shareLabel,
+      name: MACHINE_ONE_WORDS.shareCpusLabel,
     });
     expect(slider.disabled).toBe(true);
+    expect(
+      screen.getByRole<HTMLInputElement>('slider', {
+        name: MACHINE_ONE_WORDS.shareMemoryLabel,
+      }).disabled,
+    ).toBe(true);
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
     expect(
       screen.getByRole<HTMLInputElement>('radio', { name: /Take jobs/ }).disabled,
@@ -220,7 +233,11 @@ describe('Machine detail', () => {
 
 describe('Machine detail, one page', () => {
   const base = () =>
-    signedIn().on('GET', '/api/v1/machines/:id', machine({ running_jobs: running }));
+    signedIn().on(
+      'GET',
+      '/api/v1/machines/:id',
+      machine({ running_jobs: running, facts: SPEC }),
+    );
   it('has tabs, no Save bar and no Cancel (D770), and Remove in the Actions menu', async () => {
     renderApp(base(), '/pool/machines/m1');
     await screen.findByRole('heading', { level: 1, name: 'build-1' });

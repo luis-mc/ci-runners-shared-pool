@@ -27,7 +27,10 @@ import { TIMING } from '../../timing';
 import { Load } from '../common';
 import { needsYes, type Plan } from '../repositories/plans';
 import { RUNNERS_PATH } from '../crsp/common/paths';
-import { MachineProposal } from '../runnermodel/RunnerProposal';
+import { modelGet, type ProposalLine, type RunnerProposalData } from '../runnermodel/api';
+import { HOLD } from '../runnermodel/capacity';
+import { ProposalPane, proposalPath } from '../runnermodel/RunnerProposal';
+import { KEPT_WORDS as K, PROPOSAL_WORDS as PW } from '../runnermodel/words';
 import { REMOVE_WORDS as RW } from '../crsp/setup/runners/words';
 import { canPause, runnerStatus } from './Runners';
 
@@ -335,14 +338,37 @@ export function MachineRunners({ m, flat = false }: { m: Machine; flat?: boolean
     [m.id],
     [v],
   );
+  const proposal = useLoad(
+    (signal) => modelGet<RunnerProposalData>(client, proposalPath(m.id), signal),
+    [m.id],
+  );
   return (
     <>
       {/* LOOK461 (D821): crsp suggests, the person changes and approves; nothing is made before. */}
-      <MachineProposal machineId={m.id} onMade={reload} />
+      <Load result={proposal.result} what={PW.loadFailed} reload={proposal.reload}>
+        {(data) => (
+          <ProposalPane
+            machineId={m.id}
+            data={data}
+            reload={() => {
+              proposal.reload();
+              reload();
+            }}
+            onMade={reload}
+          />
+        )}
+      </Load>
       <Load result={result} what="the runners" reload={reload}>
         {(data) => {
           const rows = data.items.filter((r) => r.machine_id === m.id);
           const labels = rows[0]?.labels ?? [];
+          // LOOK463 (D823): the per-job runners (a container, a VM) are not listed one by one: one row each says they exist, per job, as many as fit.
+          const lines =
+            proposal.result.state === 'ready' ? proposal.result.data : undefined;
+          const capacity = (lines?.lines ?? []).filter(
+            (l) => l.available && l.kind === 'ephemeral' && l.made.count > 0,
+          );
+          const off = lines?.state === 'approved';
           return (
             <>
               <Pane
@@ -352,16 +378,55 @@ export function MachineRunners({ m, flat = false }: { m: Machine; flat?: boolean
                   ? { fold: { summary: `${rows.length} runners` } }
                   : {})}
               >
-                {rows.length === 0 ? (
-                  <Text>No runners yet. Add runners below.</Text>
+                {rows.length + capacity.length === 0 ? (
+                  <Text>{off ? PW.turnedOff : 'No runners yet. Add runners below.'}</Text>
                 ) : (
-                  <Table
-                    caption={`Runners on ${m.name}`}
-                    columns={columns()}
-                    rows={rows}
-                    rowKey={(r) => r.id}
-                    rowLabel={(r) => r.name}
-                  />
+                  <>
+                    {capacity.length > 0 ? (
+                      <Table
+                        caption={PW.capacityCaption(m.name)}
+                        columns={[
+                          {
+                            id: 'name',
+                            header: PW.colRunner,
+                            cell: (l: ProposalLine) =>
+                              PW.capacityName(PW.capacityWhat[l.id] ?? l.how),
+                            grow: 2,
+                          },
+                          {
+                            id: 'kind',
+                            header: PW.colKind,
+                            cell: () => K.kindFresh,
+                            kind: 'fit',
+                          },
+                          {
+                            id: 'size',
+                            header: PW.colSize,
+                            cell: (l: ProposalLine) =>
+                              l.made.cap
+                                ? PW.capOption(
+                                    HOLD[l.made.cap].name,
+                                    HOLD[l.made.cap].cpus,
+                                  )
+                                : PW.capNone,
+                            kind: 'fit',
+                          },
+                        ]}
+                        rows={capacity}
+                        rowKey={(l) => l.id}
+                        rowLabel={(l) => PW.capacityWhat[l.id] ?? l.how}
+                      />
+                    ) : null}
+                    {rows.length > 0 ? (
+                      <Table
+                        caption={`Runners on ${m.name}`}
+                        columns={columns()}
+                        rows={rows}
+                        rowKey={(r) => r.id}
+                        rowLabel={(r) => r.name}
+                      />
+                    ) : null}
+                  </>
                 )}
                 <Text tone="muted">
                   Open a runner to pause it, drain it or remove it.

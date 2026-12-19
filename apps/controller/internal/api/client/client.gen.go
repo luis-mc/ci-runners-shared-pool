@@ -5969,6 +5969,51 @@ func (e RunnerProposalState) Valid() bool {
 	}
 }
 
+// Defines values for RunnerProposalCountCap.
+const (
+	RunnerProposalCountCapEmpty  RunnerProposalCountCap = ""
+	RunnerProposalCountCapLarge  RunnerProposalCountCap = "large"
+	RunnerProposalCountCapMedium RunnerProposalCountCap = "medium"
+	RunnerProposalCountCapSmall  RunnerProposalCountCap = "small"
+)
+
+// Valid indicates whether the value is a known member of the RunnerProposalCountCap enum.
+func (e RunnerProposalCountCap) Valid() bool {
+	switch e {
+	case RunnerProposalCountCapEmpty:
+		return true
+	case RunnerProposalCountCapLarge:
+		return true
+	case RunnerProposalCountCapMedium:
+		return true
+	case RunnerProposalCountCapSmall:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunnerProposalLearnedClassId.
+const (
+	RunnerProposalLearnedClassIdHeavy  RunnerProposalLearnedClassId = "heavy"
+	RunnerProposalLearnedClassIdLight  RunnerProposalLearnedClassId = "light"
+	RunnerProposalLearnedClassIdNormal RunnerProposalLearnedClassId = "normal"
+)
+
+// Valid indicates whether the value is a known member of the RunnerProposalLearnedClassId enum.
+func (e RunnerProposalLearnedClassId) Valid() bool {
+	switch e {
+	case RunnerProposalLearnedClassIdHeavy:
+		return true
+	case RunnerProposalLearnedClassIdLight:
+		return true
+	case RunnerProposalLearnedClassIdNormal:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RunnerProposalLineId.
 const (
 	LinuxContainer RunnerProposalLineId = "linux-container"
@@ -15057,10 +15102,13 @@ type RunnerProposal struct {
 	} `json:"budget"`
 
 	// Difference The share moved since the person approved and crsp now suggests another count. Asked again, never changed by itself.
-	Difference  *RunnerProposalDifference `json:"difference,omitempty"`
-	Lines       []RunnerProposalLine      `json:"lines"`
-	MachineId   string                    `json:"machine_id"`
-	MachineName string                    `json:"machine_name"`
+	Difference *RunnerProposalDifference `json:"difference,omitempty"`
+
+	// Learned LOOK470 (D823). What crsp learned about the jobs (Job sizes): the classes of Linux jobs and the typical job of each system. A system without a learned size is left out: crsp never guesses it.
+	Learned     *RunnerProposalLearned `json:"learned,omitempty"`
+	Lines       []RunnerProposalLine   `json:"lines"`
+	MachineId   string                 `json:"machine_id"`
+	MachineName string                 `json:"machine_name"`
 
 	// SharePct The share of the machine's CPUs, in percent.
 	SharePct int                 `json:"share_pct"`
@@ -15072,11 +15120,16 @@ type RunnerProposalState string
 
 // RunnerProposalCount defines model for RunnerProposalCount.
 type RunnerProposalCount struct {
-	Count int `json:"count"`
+	// Cap LOOK470 (D823). Only a per-job line (a container, a VM) has it: "Never bigger than", empty for no limit. A per-job line is On (count 1) or Off (count 0); each job gets the size it needed before. Omitted: no limit.
+	Cap   *RunnerProposalCountCap `json:"cap,omitempty"`
+	Count int                     `json:"count"`
 
 	// Size LOOK468. One job's size - small 2 CPUs and 4 GB, medium 4 and 8, large 8 and 16.
 	Size RunnerProposalSize `json:"size"`
 }
+
+// RunnerProposalCountCap LOOK470 (D823). Only a per-job line (a container, a VM) has it: "Never bigger than", empty for no limit. A per-job line is On (count 1) or Off (count 0); each job gets the size it needed before. Omitted: no limit.
+type RunnerProposalCountCap string
 
 // RunnerProposalDifference The share moved since the person approved and crsp now suggests another count. Asked again, never changed by itself.
 type RunnerProposalDifference struct {
@@ -15090,6 +15143,32 @@ type RunnerProposalFix struct {
 
 	// To An address of the console.
 	To string `json:"to"`
+}
+
+// RunnerProposalLearned LOOK470 (D823). What crsp learned about the jobs (Job sizes): the classes of Linux jobs and the typical job of each system. A system without a learned size is left out: crsp never guesses it.
+type RunnerProposalLearned struct {
+	Classes []RunnerProposalLearnedClass `json:"classes"`
+	Typical struct {
+		Linux   *RunnerProposalLearnedJob `json:"linux,omitempty"`
+		Macos   *RunnerProposalLearnedJob `json:"macos,omitempty"`
+		Windows *RunnerProposalLearnedJob `json:"windows,omitempty"`
+	} `json:"typical"`
+}
+
+// RunnerProposalLearnedClass LOOK470 (D823). One class of jobs crsp learned, with the CPUs and GB a job of it needs.
+type RunnerProposalLearnedClass struct {
+	Cpus float32                      `json:"cpus"`
+	Gb   float32                      `json:"gb"`
+	Id   RunnerProposalLearnedClassId `json:"id"`
+}
+
+// RunnerProposalLearnedClassId defines model for RunnerProposalLearnedClass.Id.
+type RunnerProposalLearnedClassId string
+
+// RunnerProposalLearnedJob defines model for RunnerProposalLearnedJob.
+type RunnerProposalLearnedJob struct {
+	Cpus float32 `json:"cpus"`
+	Gb   float32 `json:"gb"`
 }
 
 // RunnerProposalLine LOOK468 (D821). One line of the proposal. The id is `<system>-<how>`.
