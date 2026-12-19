@@ -3,7 +3,7 @@
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**16**</sub> | <sub>**3**</sub> | <sub>**198**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**39**</sub> |
+| <sub>**16**</sub> | <sub>**4**</sub> | <sub>**198**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**38**</sub> |
 
 ![Needs you](https://img.shields.io/badge/16%20need%20you-cf222e?style=flat-square) `LOOK411` Repository page: setup steps as lines, no rollout, read-only job sizes; `LOOK413` Machine page: CI share slider, auto WSL cap, autosave, 3 tabs; `LOOK415` Motion setting (On default) + Terminal active tab padding; `LOOK416` Fresh-install start in the prototype (LOOK414 F1) + repair stale walks; `LOOK417` LOOK414 round 2 A: Add a machine (Proxmox, Mac hint, This PC, review facts); `LOOK418` LOOK414 round 2 C: repositories, Turn on, first job; `LOOK419` D781 leftovers on Runners tab + repair walks 389/390/391/408/410; `LOOK420` LOOK414 round 3 A: first run keeps Add machines open, own world, Done in step 4; `LOOK421` LOOK414 round 3 B: Add a machine fixes + shared Wizard at 393 px; `LOOK422` LOOK414 round 3 C: Turn on plan uses pool machines, lean Review, merge button; `LOOK423` First run R4: background joins, machine table, Turn on after one Ready; `LOOK424` Turn on R4: runners on Ready machines, test jobs as runs, KVM placement; `LOOK425` Polish A: win-vm Copy link, honest step 2, one wizard open, labels (R4.8); `LOOK426` Polish B: interim placement on a Ready machine (D808), machine list words (R4.8); `LOOK447` Prototype: AWS tab shows off like GitHub-hosted when AWS is Off (#415); `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
 
@@ -33,13 +33,14 @@
 
 </details>
 
-## Running outside a release (3)
+## Running outside a release (4)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
+| <sub>`LOOK482`</sub> | <sub>Console vs prototype page-by-page report, full-page shots</sub> | <sub>19 Dec ~11:00</sub> | <sub>Settings pages recaptured after owner review</sub> |
 | <sub>`LOOK483`</sub> | <sub>Port: Issues and Doctor rows, one exact action each</sub> | <sub>19 Dec ~12:15</sub> | <sub>cloud port agent about 2 h 40 from 09:35 UTC</sub> |
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>19 Dec ~15:00</sub> | <sub>resumed 09:10 UTC after WSL fix, 6 h time box</sub> |
 | <sub>`OPS143`</sub> | <sub>Fix OPS102 defects D5, D8, D9: Add runners, WSL error, Job sizes</sub> | <sub>19 Dec ~12:10</sub> | <sub>cloud agent starts 09:31, about 2 h 35</sub> |
@@ -278,7 +279,7 @@
 
 </details>
 
-## Shipped in the last 48 hours (41)
+## Shipped in the last 48 hours (40)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -302,7 +303,6 @@
 | <sub>`LOOK452`</sub> | <sub>Setup steps: a done step is one line, no Show fold (#421, #422)</sub> | <sub>—</sub> | <sub>19 Dec 09:24</sub> |
 | <sub>`LOOK478`</sub> | <sub>Fix RELEASE-177 e2e: Cloud overflow URL, primary button on machine page</sub> | <sub>—</sub> | <sub>19 Dec 09:24</sub> |
 | <sub>`LOOK481`</sub> | <sub>Issues and Doctor: one action per row, same on every page</sub> | <sub>—</sub> | <sub>19 Dec 09:24</sub> |
-| <sub>`LOOK482`</sub> | <sub>Console vs prototype page-by-page report, full-page shots</sub> | <sub>—</sub> | <sub>19 Dec 09:24</sub> |
 | <sub>`LOOK465`</sub> | <sub>Port: First run checklist and guide bar (LOOK446-447, 451-452)</sub> | <sub>RELEASE-177</sub> | <sub>19 Dec 08:15</sub> |
 | <sub>`LOOK468`</sub> | <sub>Port: Runner proposal: crsp suggests, person approves (LOOK461)</sub> | <sub>LOOK470</sub> | <sub>19 Dec 08:15</sub> |
 | <sub>`LOOK470`</sub> | <sub>Port: machine runners auto sizes and review fixes (LOOK463)</sub> | <sub>RELEASE-178</sub> | <sub>19 Dec 08:15</sub> |
@@ -337,7 +337,7 @@
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>659</sub> | <sub>848</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>17</sub> | <sub>66</sub> | <sub>389</sub> | <sub>482</sub> | <sub>82%</sub> |
+| <sub>look</sub> | <sub>18</sub> | <sub>66</sub> | <sub>388</sub> | <sub>482</sub> | <sub>82%</sub> |
 | <sub>operations</sub> | <sub>5</sub> | <sub>1</sub> | <sub>131</sub> | <sub>143</sub> | <sub>95%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
