@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobneed"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
 )
 
@@ -502,5 +503,40 @@ func TestRetryLimitHoldsAndFailedRowsClear(t *testing.T) {
 	l.Observe(ctx, github.Job{ID: 6, Repository: "alice/demo", Status: "completed"})
 	if len(fr.cleared) != 1 || fr.cleared[0] != "crsp-job-6-" {
 		t.Fatalf("cleared = %v", fr.cleared)
+	}
+}
+
+// LOOK444 (D778): the loop reads the need of a job from its workflow at the
+// run's head commit and hands it to the runner request; a read that fails
+// still starts the runner, with no need known.
+func TestRunnerRequestCarriesTheNeedOfTheJob(t *testing.T) {
+	l, fr, _ := newLoop(2)
+	var asked []jobneed.Job
+	l.Need = func(_ context.Context, j jobneed.Job) (jobneed.Need, error) {
+		asked = append(asked, j)
+		return jobneed.Need{Images: []string{"postgres:16"}, Uses: []string{"actions/setup-go@v5"}}, nil
+	}
+	ctx := context.Background()
+	j := queued(1, linuxLabels...)
+	j.RunID, j.Name, j.HeadSHA, j.WorkflowPath = 55, "test (1.27)", "abc123", ".github/workflows/ci.yml"
+	l.Observe(ctx, j)
+	l.Dispatch(ctx)
+	if len(fr.started) != 1 || fr.started[0].Need == nil || !reflect.DeepEqual(fr.started[0].Need.Images, []string{"postgres:16"}) {
+		t.Fatalf("started %+v", fr.started)
+	}
+	want := jobneed.Job{Repository: "alice/demo", RunID: 55, Name: "test (1.27)", WorkflowPath: ".github/workflows/ci.yml", HeadSHA: "abc123"}
+	if len(asked) != 1 || asked[0] != want {
+		t.Fatalf("asked %+v, want %+v", asked, want)
+	}
+}
+
+func TestUnreadableWorkflowStartsTheRunnerWithNoNeed(t *testing.T) {
+	l, fr, _ := newLoop(2)
+	l.Need = func(context.Context, jobneed.Job) (jobneed.Need, error) { return jobneed.Need{}, errors.New("404") }
+	ctx := context.Background()
+	l.Observe(ctx, queued(2, linuxLabels...))
+	l.Dispatch(ctx)
+	if len(fr.started) != 1 || fr.started[0].Need != nil {
+		t.Fatalf("started %+v", fr.started)
 	}
 }

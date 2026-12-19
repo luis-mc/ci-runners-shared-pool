@@ -6185,6 +6185,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/machines/{machineId}/desktop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Whether a person also works at this PC
+         * @description LOOK443 (D781). A desktop PC keeps to its CI budget and is picked after a machine that only runs CI, the same rule as This PC.
+         */
+        put: operations["setMachineDesktop"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -8677,6 +8697,8 @@ export interface components {
             policy?: components["schemas"]["MachinePolicy"];
             /** @description The controller's own machine (machines R5.1); it has no special path. */
             is_controller: boolean;
+            /** @description The owner marked this PC as one a person also works at (LOOK443). The controller's own PC always counts as one; this flag is for another PC. */
+            desktop?: boolean;
             /** @description The operating system the machine's container engine runs containers for (machines R5.18, runners R5.47), when the engine answers. A Windows machine with Docker Desktop on WSL2 says `linux`. Absent when the engine does not answer or the agent has not reported. */
             container_os?: components["schemas"]["OS"];
             facts?: components["schemas"]["MachineFacts"];
@@ -10554,8 +10576,11 @@ export interface components {
             name: string;
         };
         OverflowTarget: {
-            /** @enum {string} */
-            kind: "github_hosted" | "aws_ec2";
+            /**
+             * @description labeled (LOOK445) is Other runners by label, any provider, that carry the one label of this target.
+             * @enum {string}
+             */
+            kind: "github_hosted" | "aws_ec2" | "labeled";
             enabled: boolean;
             /** @description The runner label jobs run on at this target. Empty is allowed for github_hosted only (the ubuntu-latest, windows-latest and macos-latest defaults); aws_ec2 needs one while it is on. */
             label?: string;
@@ -10575,10 +10600,25 @@ export interface components {
             price_usd_per_minute?: number;
             /** @description The systems this target serves; empty or absent means all. */
             systems?: ("linux" | "windows" | "macos")[];
+            system_labels?: components["schemas"]["SystemLabels"];
+        };
+        /** @description LOOK445. The runner label a job takes at a target, one per system. Empty means the default of that system (ubuntu-latest, windows-latest, macos-latest at GitHub-hosted). */
+        SystemLabels: {
+            linux?: string;
+            windows?: string;
+            macos?: string;
+        };
+        OverflowGoing: {
+            /** @description The repository, or All repositories when the rule is the pool's. */
+            repo: string;
+            /** @enum {string} */
+            kind: "sent" | "fail";
+            goes_to: string;
+            why: string;
         };
         OverflowUsage: {
             /** @enum {string} */
-            kind: "github_hosted" | "aws_ec2";
+            kind: "github_hosted" | "aws_ec2" | "labeled";
             /** @description Minutes this target took this month (UTC) across all repositories, best effort. */
             used_minutes: number;
             /**
@@ -10866,6 +10906,13 @@ export interface components {
             overflow_targets?: components["schemas"]["OverflowTarget"][];
             /** @description github-integration R5.115. Read only. The minutes each enabled overflow target took this month across all repositories. */
             readonly overflow_usage?: components["schemas"]["OverflowUsage"][];
+            /**
+             * @description LOOK445. What a job does when no machine in the pool offers its system, for example macOS. fail (the default) fails it at once with a plain reason; send hands it to the places at once. A place that does not run that system is skipped.
+             * @enum {string}
+             */
+            overflow_missing_system?: "fail" | "send";
+            /** @description LOOK445. Read only. Where jobs go now, by the rules saved above (not by live waits). */
+            readonly overflow_going?: components["schemas"]["OverflowGoing"][];
             /** @description operations R5.15. On by default. When on, a newer stable release installs by itself after a drain. When off, the console Review step asks first. */
             auto_update?: boolean;
         };
@@ -13319,6 +13366,13 @@ export interface components {
         KeptRunnerSettingsUpdate: {
             recycle_jobs?: number;
             recycle_days?: number;
+        };
+        DesktopUpdate: {
+            on: boolean;
+        };
+        MachineDesktop: {
+            machine_id: string;
+            on: boolean;
         };
         LinuxContainersUpdate: {
             on: boolean;
@@ -21980,6 +22034,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MachineLinuxContainers"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    setMachineDesktop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machineId: components["parameters"]["MachineId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DesktopUpdate"];
+            };
+        };
+        responses: {
+            /** @description The mark now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineDesktop"];
                 };
             };
             default: components["responses"]["Error"];

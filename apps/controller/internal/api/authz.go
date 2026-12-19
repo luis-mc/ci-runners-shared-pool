@@ -102,7 +102,7 @@ var otherAreaAuth = map[string]string{
 	"startTestJobs": authAdmin, "listTestJobs": authUser, // T8 testjobs
 	"getRepositorySwitchPr": authUser, "mergeSwitchPrs": authAdmin, // T8 switchprs
 	"getRepositoryPoolReview": authUser, "putRepositoryPoolReviewChoices": authAdmin, // T7 poolreview
-	"getKeptRunnerSettings": authUser, "putKeptRunnerSettings": authAdmin, "setMachineLinuxContainers": authAdmin, // T7 runnermodel
+	"getKeptRunnerSettings": authUser, "putKeptRunnerSettings": authAdmin, "setMachineLinuxContainers": authAdmin, "setMachineDesktop": authAdmin, // T7 runnermodel
 
 	"restoreBackup": authOwner, "removeCrsp": authOwner, "runMachineCommand": authOwner, "removeRunnerLeftovers": authAdmin, "removeRegistration": authAdmin, "startDockerCompact": authAdmin, "updateSettings": authOwner,
 }

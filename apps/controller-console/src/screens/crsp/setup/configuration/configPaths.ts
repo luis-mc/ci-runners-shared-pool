@@ -4,3 +4,5 @@ import { POOL_PATH } from '../../common/paths';
 
 export const WHERE_PATH = `${POOL_PATH}/where`;
 export const HOSTED_PATH = `${POOL_PATH}/hosted`;
+/** LOOK473 (LOOK407): the AWS tab. It holds the form the Cloud connectors tab held (the wait before a job goes away, the targets and their caps); the old `/pool/configuration/cloud` address now opens Where jobs run. */
+export const AWS_PATH = `${POOL_PATH}/aws`;

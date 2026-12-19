@@ -89,7 +89,7 @@ describe('the shell (R5.3)', () => {
     act(() => void window.dispatchEvent(new Event('focus')));
     await waitFor(() => expect(api.count('GET', '/api/v1/machines')).toBeGreaterThan(2));
     await waitFor(() => expect(api.count('GET', '/api/v1/setup')).toBeGreaterThan(2));
-    expect(screen.queryByText(/First run is not finished\./)).toBeNull();
+    expect(screen.queryByText(/First run: step/)).toBeNull();
 
     // The machine joins again.
     phase = 'back';
@@ -101,7 +101,7 @@ describe('the shell (R5.3)', () => {
     renderApp(signedIn(), '/');
     await screen.findByRole('heading', { name: 'CRSP' });
     await screen.findByText(/^1 of 1 online,/);
-    expect(screen.queryByText(/First run is not finished\./)).toBeNull();
+    expect(screen.queryByText(/First run: step/)).toBeNull();
   });
 
   it('shows the first-run banner while a step is todo', async () => {
@@ -113,7 +113,7 @@ describe('the shell (R5.3)', () => {
     });
     renderApp(api, '/');
     expect(
-      await screen.findByText('First run is not finished. Next: add the first machine.'),
+      await screen.findByText('First run: step 2 of 3, add a machine.'),
     ).toBeTruthy();
   });
 
@@ -138,7 +138,7 @@ describe('the shell (R5.3)', () => {
     await waitFor(() =>
       expect(api.count('GET', '/api/v1/github/repositories')).toBeGreaterThan(0),
     );
-    expect(screen.queryByText(/Next: turn on the first repository/)).toBeNull();
+    expect(screen.queryByText(/First run: step/)).toBeNull();
   });
 
   it('keeps the banner when no repository has the pool on', async () => {
@@ -156,10 +156,39 @@ describe('the shell (R5.3)', () => {
       .on('GET', '/api/v1/github/repositories', { items: [], stale: { stale: false } });
     renderApp(api, '/');
     expect(
+      await screen.findByText('First run: step 3 of 3, turn on a repository.'),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Turn on a repository' }).getAttribute('href'),
+    ).toBe('/pool/repositories/turn-on');
+  });
+
+  it('waits for a Ready machine before it offers Turn on (D807, LOOK446)', async () => {
+    const api = signedIn()
+      .on('GET', '/api/v1/machines', {
+        items: [machine({ join_state: 'joining' })],
+      })
+      .on('GET', '/api/v1/setup', {
+        has_app: true,
+        has_owner: true,
+        setup_link_redeemed: true,
+        steps: {
+          connect_github: 'done',
+          first_machine: 'done',
+          first_repository: 'todo',
+        },
+      })
+      .on('GET', '/api/v1/github/repositories', { items: [], stale: { stale: false } });
+    renderApp(api, '/');
+    expect(
       await screen.findByText(
-        'First run is not finished. Next: turn on the first repository.',
+        'First run: step 3 of 3, turn on a repository, when a machine is Ready.',
       ),
     ).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Turn on a repository' })).toBeNull();
+    expect(
+      screen.getByRole('link', { name: 'Open the checklist' }).getAttribute('href'),
+    ).toBe('/setup?wizard=1');
   });
 
   it('says Live updates paused and keeps the last data (R5.7)', async () => {
