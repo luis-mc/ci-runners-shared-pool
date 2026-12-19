@@ -6165,6 +6165,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/machines/{machineId}/jobs-model": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * How a machine runs jobs now, and what its CI budget holds
+         * @description LOOK475 (D87, D91, D646, D718, D721, D768). Read only. The systems the machine runs jobs for, its CI budget with the measured basis, the jobs that may run at once per system, what the running jobs use of the one budget by system, the jobs that wait for room, and the figures the share slider's jobs line shows. 404 when the machine is unknown or removed.
+         */
+        get: operations["getMachineJobsModel"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/machines/{machineId}/linux-containers": {
         parameters: {
             query?: never;
@@ -8853,6 +8873,7 @@ export interface components {
             budget_memory_pct: number;
             budget_cpu_pct: number;
             job_slots: number;
+            job_limits?: components["schemas"]["JobLimits"];
             light_slots: number;
             heavy_slots: number;
             light_jobs?: string[];
@@ -9085,6 +9106,7 @@ export interface components {
             budget_memory_pct?: number;
             budget_cpu_pct?: number;
             job_slots?: number;
+            job_limits?: components["schemas"]["JobLimits"];
             light_slots?: number;
             heavy_slots?: number;
             light_jobs?: string[];
@@ -13456,6 +13478,93 @@ export interface components {
         };
         LinuxContainersUpdate: {
             on: boolean;
+        };
+        /** @enum {string} */
+        JobSystem: "linux" | "windows" | "macos";
+        /** @description Jobs at once per system (LOOK475, D718, D721). A system left out has no saved limit. Nothing is reserved by a limit. */
+        JobLimits: {
+            linux?: number;
+            windows?: number;
+            macos?: number;
+        };
+        JobsModelSystem: {
+            os: components["schemas"]["JobSystem"];
+            /**
+             * @description container is a fresh container per job (D87). kept is a persistent runner, cleaned between jobs.
+             * @enum {string}
+             */
+            how: "container" | "kept";
+            /** @description Linux on a machine without Docker keeps its runner on the machine. */
+            no_docker?: boolean;
+            kept?: {
+                count: number;
+                /** @enum {string} */
+                size: "small" | "medium" | "large" | "xl";
+            };
+        };
+        JobsModelUse: {
+            jobs: number;
+            cpus: number;
+            gb: number;
+        };
+        JobsModelWaiting: {
+            os: components["schemas"]["JobSystem"];
+            jobs: number;
+            /** @description CPUs one of these jobs needs. */
+            cpus: number;
+            /** @description GB one of these jobs needs. */
+            gb: number;
+        };
+        JobsModelUsed: {
+            used: number;
+            free: number;
+        };
+        /** @description LOOK475. How a machine runs jobs now and what its CI budget holds. */
+        MachineJobsModel: {
+            machine_id: string;
+            systems: components["schemas"]["JobsModelSystem"][];
+            budget: {
+                cpus: number;
+                memory_gb: number;
+                total_cpus: number;
+                total_memory_gb: number;
+                /** @enum {string} */
+                basis: "measured" | "measuring";
+                recommended?: {
+                    cpus: number;
+                    memory_gb: number;
+                };
+                hours_left?: number;
+            };
+            limits: components["schemas"]["JobLimits"];
+            /** @description What the jobs running now use of the one budget, by system. A system with no running job is left out. */
+            now: {
+                linux?: components["schemas"]["JobsModelUse"];
+                windows?: components["schemas"]["JobsModelUse"];
+                macos?: components["schemas"]["JobsModelUse"];
+            };
+            /** @description Jobs that do not fit now and wait for room, one entry per system. */
+            waiting: components["schemas"]["JobsModelWaiting"][];
+            /** @description The limits added up. */
+            slots: number;
+            capacity: {
+                cpus: components["schemas"]["JobsModelUsed"];
+                memory_gb: components["schemas"]["JobsModelUsed"];
+            };
+            /** @description Docker answers on the machine. */
+            docker: boolean;
+            /** @description Linux jobs run in containers on the machine (D91). */
+            linux_containers: boolean;
+            recycle: {
+                jobs: number;
+                days: number;
+            };
+            /** @description A Windows machine whose Linux containers run in WSL 2. cap_gb is left out when .wslconfig sets no memory cap; spare_gb is what the PC can spare for WSL after what it uses (pc_uses_gb). */
+            wsl?: {
+                cap_gb?: number;
+                spare_gb: number;
+                pc_uses_gb: number;
+            };
         };
         MachineLinuxContainers: {
             machine_id: string;
@@ -22172,6 +22281,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["KeptRunnerSettings"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getMachineJobsModel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machineId: components["parameters"]["MachineId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The model now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineJobsModel"];
                 };
             };
             default: components["responses"]["Error"];

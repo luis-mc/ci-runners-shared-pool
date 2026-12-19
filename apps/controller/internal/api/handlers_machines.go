@@ -195,6 +195,9 @@ func settingsToAPI(st machines.Settings) gen.MachineSettings {
 	out.PauseOnBattery = machinesPtr(st.PauseOnBattery)
 	out.CpuCapPct = machinesPtr(gen.CpuCapPct(st.EffectiveCPUCap()))
 	out.DiskFloorGib = machinesPtr(st.DiskFloorGiB)
+	if len(st.JobLimits) > 0 {
+		out.JobLimits = jobLimitsToAPI(st.JobLimits)
+	}
 	out.PauseUntilResumed = machinesPtr(st.PausedUntilResumed)
 	mode := gen.DockerCompactModeAuto
 	switch st.CompactMode {
@@ -611,6 +614,9 @@ func (s *server) UpdateMachine(ctx context.Context, r gen.UpdateMachineRequestOb
 		u.CPUCapPct = machinesPtr(int(*b.CpuCapPct))
 	}
 	u.DiskFloorGiB = b.DiskFloorGib
+	if b.JobLimits != nil {
+		u.JobLimits = machinesPtr(jobLimitsFromAPI(*b.JobLimits))
+	}
 	if b.Pause != nil {
 		u.Pause = machinesPtr(string(*b.Pause))
 	}
@@ -1021,4 +1027,34 @@ func (s *server) StartDockerCompact(ctx context.Context, r gen.StartDockerCompac
 		return fail[gen.StartDockerCompactdefaultJSONResponse](s, err), nil
 	}
 	return gen.StartDockerCompact202JSONResponse{Started: true}, nil
+}
+
+// jobLimitsToAPI writes the saved jobs at once per system.
+func jobLimitsToAPI(l map[string]int) *gen.JobLimits {
+	out := gen.JobLimits{}
+	if v, ok := l["linux"]; ok {
+		out.Linux = machinesPtr(v)
+	}
+	if v, ok := l["windows"]; ok {
+		out.Windows = machinesPtr(v)
+	}
+	if v, ok := l["macos"]; ok {
+		out.Macos = machinesPtr(v)
+	}
+	return &out
+}
+
+// jobLimitsFromAPI reads the systems a request sent; a system left out keeps its saved limit.
+func jobLimitsFromAPI(l gen.JobLimits) map[string]int {
+	out := map[string]int{}
+	if l.Linux != nil {
+		out["linux"] = *l.Linux
+	}
+	if l.Windows != nil {
+		out["windows"] = *l.Windows
+	}
+	if l.Macos != nil {
+		out["macos"] = *l.Macos
+	}
+	return out
 }

@@ -1,6 +1,6 @@
 // LOOK430 (owner D768 to D771, D816, D694): Setup > Machines > one machine, with the tabs of every resource page, in this order:
 // Overview, Runners, Components, Settings, About, Activity, Issues (the last one carries its count; a missing component counts too).
-//   Overview: what needs a look, the notices, the runners line and the share in one line.
+//   Overview: what needs a look, the notices, the Now lines, then In use now and Jobs (the jobs model, LOOK475).
 //   Runners:  the machine's runners with Add runners, or why there are none.
 //   Components: LOOK463 (D825) what the machine needs installed, with Set up what's missing.
 //   Settings: Share of this PC for CI (two sliders: CPUs and memory, D824), When it takes jobs (ONE control), Advanced (its rows open).
@@ -17,6 +17,11 @@ import { useSession } from '../../../../auth/session';
 import { MachineDetail, type MachineParts } from '../../../machines/Machines';
 import { takingState } from '../../../machines/MachinePolicy';
 import { MachineHead } from '../../../pool/machine/MachineHead';
+import {
+  MachineInUsePane,
+  MachineJobsPane,
+  useJobsModel,
+} from '../../../runnermodel/MachineJobsPane';
 import { NeedsALook } from '../../../pool/machine/NeedsALook';
 import { MACHINES_PATH, REPOSITORIES_PATH } from '../../common/links';
 import {
@@ -89,6 +94,13 @@ function MachineTabs({ p }: { p: MachineParts }) {
       : hash === '#gate-max-wait' // the Doctor's link to the hook wait, now a row of Advanced
         ? 'settings'
         : 'overview');
+  // The jobs model is read again after a save that moves it (the share), so every pane and the slider's jobs line follow it.
+  const model = useJobsModel(p.m.id, [p.m.slots_used]);
+  const modelNow = model.result.state === 'ready' ? model.result.data : undefined;
+  const changed = () => {
+    model.reload();
+    p.reload();
+  };
   const { own, h } = useMachineOwn(p.m);
   const found = useMachineIssues(
     p.m,
@@ -156,14 +168,16 @@ function MachineTabs({ p }: { p: MachineParts }) {
               </Text>
             </Stack>
           </Pane>
+          <MachineInUsePane model={model} />
+          <MachineJobsPane model={model} />
         </Stack>
       ) : null}
       {/* Settings holds every control that changes something. */}
       {tab === 'settings' ? (
         <Stack gap="section">
-          <MachineShare m={p.m} onChanged={p.reload} />
+          <MachineShare m={p.m} model={model} onChanged={changed} />
           <MachineWork m={p.m} onChanged={p.reload} />
-          <MachineAdvanced m={p.m} onChanged={p.reload} />
+          <MachineAdvanced m={p.m} onChanged={changed} />
         </Stack>
       ) : null}
       {/* About: the facts that rarely change. */}

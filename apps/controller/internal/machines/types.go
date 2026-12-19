@@ -186,6 +186,10 @@ type Settings struct {
 	CompactMode         string
 	CompactThresholdGiB int
 	CompactIdleMinutes  int
+	// JobLimits is how many jobs of each system (linux, windows, macos) may run at
+	// once on the machine (LOOK475, D718, D721). A system left out has no saved
+	// limit; the jobs model then works the default out from the share.
+	JobLimits map[string]int `json:",omitempty"`
 }
 
 // Machine modes (R5.61).
@@ -209,6 +213,12 @@ const (
 	PauseUntilResumedValue = "until_resumed"
 	PauseNone              = "none"
 )
+
+// MaxJobLimit is the top of one system's jobs at once (the contract's job slots top, LOOK475).
+const MaxJobLimit = 64
+
+// JobLimitSystems are the systems a job limit may name.
+var JobLimitSystems = []string{"linux", "windows", "macos"}
 
 // MaxDiskFloorGiB is the top of the disk floor the console accepts (runners R5.83).
 const MaxDiskFloorGiB = 2000
@@ -287,6 +297,9 @@ type SettingsUpdate struct {
 	CompactIdleMinutes  *int
 	// Pause is one_hour, until_resumed or none: a pause from the tray (R5.61).
 	Pause *string
+	// JobLimits is the jobs at once per system, 1 to MaxJobLimit each (LOOK475).
+	// The systems sent replace those saved; the ones left out keep their value.
+	JobLimits *map[string]int
 	// ConfirmShrink is the explicit yes to a pool size below the current one
 	// (R5.58). It is never implied by Confirm.
 	ConfirmShrink bool

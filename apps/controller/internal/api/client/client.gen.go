@@ -2450,6 +2450,27 @@ func (e JobStatsFailureClass) Valid() bool {
 	}
 }
 
+// Defines values for JobSystem.
+const (
+	JobSystemLinux   JobSystem = "linux"
+	JobSystemMacos   JobSystem = "macos"
+	JobSystemWindows JobSystem = "windows"
+)
+
+// Valid indicates whether the value is a known member of the JobSystem enum.
+func (e JobSystem) Valid() bool {
+	switch e {
+	case JobSystemLinux:
+		return true
+	case JobSystemMacos:
+		return true
+	case JobSystemWindows:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for JobTimerState.
 const (
 	JobTimerStateEnded   JobTimerState = "ended"
@@ -2468,6 +2489,48 @@ func (e JobTimerState) Valid() bool {
 	case JobTimerStateRunning:
 		return true
 	case JobTimerStateStopped:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for JobsModelSystemHow.
+const (
+	JobsModelSystemHowContainer JobsModelSystemHow = "container"
+	JobsModelSystemHowKept      JobsModelSystemHow = "kept"
+)
+
+// Valid indicates whether the value is a known member of the JobsModelSystemHow enum.
+func (e JobsModelSystemHow) Valid() bool {
+	switch e {
+	case JobsModelSystemHowContainer:
+		return true
+	case JobsModelSystemHowKept:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for JobsModelSystemKeptSize.
+const (
+	JobsModelSystemKeptSizeLarge  JobsModelSystemKeptSize = "large"
+	JobsModelSystemKeptSizeMedium JobsModelSystemKeptSize = "medium"
+	JobsModelSystemKeptSizeSmall  JobsModelSystemKeptSize = "small"
+	JobsModelSystemKeptSizeXl     JobsModelSystemKeptSize = "xl"
+)
+
+// Valid indicates whether the value is a known member of the JobsModelSystemKeptSize enum.
+func (e JobsModelSystemKeptSize) Valid() bool {
+	switch e {
+	case JobsModelSystemKeptSizeLarge:
+		return true
+	case JobsModelSystemKeptSizeMedium:
+		return true
+	case JobsModelSystemKeptSizeSmall:
+		return true
+	case JobsModelSystemKeptSizeXl:
 		return true
 	default:
 		return false
@@ -2906,6 +2969,24 @@ func (e MachineJobStatsWindow) Valid() bool {
 	case MachineJobStatsWindowN24h:
 		return true
 	case MachineJobStatsWindowN7d:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MachineJobsModelBudgetBasis.
+const (
+	MachineJobsModelBudgetBasisMeasured  MachineJobsModelBudgetBasis = "measured"
+	MachineJobsModelBudgetBasisMeasuring MachineJobsModelBudgetBasis = "measuring"
+)
+
+// Valid indicates whether the value is a known member of the MachineJobsModelBudgetBasis enum.
+func (e MachineJobsModelBudgetBasis) Valid() bool {
+	switch e {
+	case MachineJobsModelBudgetBasisMeasured:
+		return true
+	case MachineJobsModelBudgetBasisMeasuring:
 		return true
 	default:
 		return false
@@ -11036,6 +11117,13 @@ type JobKeyMeasured struct {
 	Runs int `json:"runs"`
 }
 
+// JobLimits Jobs at once per system (LOOK475, D718, D721). A system left out has no saved limit. Nothing is reserved by a limit.
+type JobLimits struct {
+	Linux   *int `json:"linux,omitempty"`
+	Macos   *int `json:"macos,omitempty"`
+	Windows *int `json:"windows,omitempty"`
+}
+
 // JobLog Port P6. The log of one job from GitHub, split by step, secrets redacted. Complete only after the job ends (Q-X6, option b): while it runs `available` is false.
 type JobLog struct {
 	Available         bool         `json:"available"`
@@ -11336,6 +11424,9 @@ type JobSummaryList struct {
 	Items []JobSummary `json:"items"`
 }
 
+// JobSystem defines model for JobSystem.
+type JobSystem string
+
 // JobTimer defines model for JobTimer.
 type JobTimer struct {
 	CanExtend  bool `json:"can_extend"`
@@ -11379,6 +11470,50 @@ type JobUsageFacts struct {
 
 	// RunnerPrepared `seconds` is the time from the job taking its slot to GitHub starting it; `kind` says whether the runner was made new for the job (`fresh`, an ephemeral runner) or had served before (`reused`, a persistent runner).
 	RunnerPrepared *RunnerPrepared `json:"runner_prepared,omitempty"`
+}
+
+// JobsModelSystem defines model for JobsModelSystem.
+type JobsModelSystem struct {
+	// How container is a fresh container per job (D87). kept is a persistent runner, cleaned between jobs.
+	How  JobsModelSystemHow `json:"how"`
+	Kept *struct {
+		Count int                     `json:"count"`
+		Size  JobsModelSystemKeptSize `json:"size"`
+	} `json:"kept,omitempty"`
+
+	// NoDocker Linux on a machine without Docker keeps its runner on the machine.
+	NoDocker *bool     `json:"no_docker,omitempty"`
+	Os       JobSystem `json:"os"`
+}
+
+// JobsModelSystemHow container is a fresh container per job (D87). kept is a persistent runner, cleaned between jobs.
+type JobsModelSystemHow string
+
+// JobsModelSystemKeptSize defines model for JobsModelSystem.Kept.Size.
+type JobsModelSystemKeptSize string
+
+// JobsModelUse defines model for JobsModelUse.
+type JobsModelUse struct {
+	Cpus int `json:"cpus"`
+	Gb   int `json:"gb"`
+	Jobs int `json:"jobs"`
+}
+
+// JobsModelUsed defines model for JobsModelUsed.
+type JobsModelUsed struct {
+	Free int `json:"free"`
+	Used int `json:"used"`
+}
+
+// JobsModelWaiting defines model for JobsModelWaiting.
+type JobsModelWaiting struct {
+	// Cpus CPUs one of these jobs needs.
+	Cpus int `json:"cpus"`
+
+	// Gb GB one of these jobs needs.
+	Gb   int       `json:"gb"`
+	Jobs int       `json:"jobs"`
+	Os   JobSystem `json:"os"`
 }
 
 // JoinCode defines model for JoinCode.
@@ -11970,6 +12105,64 @@ type MachineJobStats struct {
 // MachineJobStatsWindow defines model for MachineJobStats.Window.
 type MachineJobStatsWindow string
 
+// MachineJobsModel LOOK475. How a machine runs jobs now and what its CI budget holds.
+type MachineJobsModel struct {
+	Budget struct {
+		Basis       MachineJobsModelBudgetBasis `json:"basis"`
+		Cpus        int                         `json:"cpus"`
+		HoursLeft   *int                        `json:"hours_left,omitempty"`
+		MemoryGb    int                         `json:"memory_gb"`
+		Recommended *struct {
+			Cpus     int `json:"cpus"`
+			MemoryGb int `json:"memory_gb"`
+		} `json:"recommended,omitempty"`
+		TotalCpus     int `json:"total_cpus"`
+		TotalMemoryGb int `json:"total_memory_gb"`
+	} `json:"budget"`
+	Capacity struct {
+		Cpus     JobsModelUsed `json:"cpus"`
+		MemoryGb JobsModelUsed `json:"memory_gb"`
+	} `json:"capacity"`
+
+	// Docker Docker answers on the machine.
+	Docker bool `json:"docker"`
+
+	// Limits Jobs at once per system (LOOK475, D718, D721). A system left out has no saved limit. Nothing is reserved by a limit.
+	Limits JobLimits `json:"limits"`
+
+	// LinuxContainers Linux jobs run in containers on the machine (D91).
+	LinuxContainers bool   `json:"linux_containers"`
+	MachineId       string `json:"machine_id"`
+
+	// Now What the jobs running now use of the one budget, by system. A system with no running job is left out.
+	Now struct {
+		Linux   *JobsModelUse `json:"linux,omitempty"`
+		Macos   *JobsModelUse `json:"macos,omitempty"`
+		Windows *JobsModelUse `json:"windows,omitempty"`
+	} `json:"now"`
+	Recycle struct {
+		Days int `json:"days"`
+		Jobs int `json:"jobs"`
+	} `json:"recycle"`
+
+	// Slots The limits added up.
+	Slots   int               `json:"slots"`
+	Systems []JobsModelSystem `json:"systems"`
+
+	// Waiting Jobs that do not fit now and wait for room, one entry per system.
+	Waiting []JobsModelWaiting `json:"waiting"`
+
+	// Wsl A Windows machine whose Linux containers run in WSL 2. cap_gb is left out when .wslconfig sets no memory cap; spare_gb is what the PC can spare for WSL after what it uses (pc_uses_gb).
+	Wsl *struct {
+		CapGb    *int `json:"cap_gb,omitempty"`
+		PcUsesGb int  `json:"pc_uses_gb"`
+		SpareGb  int  `json:"spare_gb"`
+	} `json:"wsl,omitempty"`
+}
+
+// MachineJobsModelBudgetBasis defines model for MachineJobsModel.Budget.Basis.
+type MachineJobsModelBudgetBasis string
+
 // MachineJoinState LOOK438 (D807). Where a machine's join is: joining (the agent joins, Get ready installs or the check runs; nothing is asked of the person), needs_you (something waits for the person, see needs) or ready (the check passed: the machine runs jobs and Turn on may make its runners). It moves on with no page open.
 type MachineJoinState string
 
@@ -12121,9 +12314,12 @@ type MachineSettings struct {
 	GatePollSeconds    *int                          `json:"gate_poll_seconds,omitempty"`
 	HeavyJobs          *[]string                     `json:"heavy_jobs,omitempty"`
 	HeavySlots         int                           `json:"heavy_slots"`
-	JobSlots           int                           `json:"job_slots"`
-	LightJobs          *[]string                     `json:"light_jobs,omitempty"`
-	LightSlots         int                           `json:"light_slots"`
+
+	// JobLimits Jobs at once per system (LOOK475, D718, D721). A system left out has no saved limit. Nothing is reserved by a limit.
+	JobLimits  *JobLimits `json:"job_limits,omitempty"`
+	JobSlots   int        `json:"job_slots"`
+	LightJobs  *[]string  `json:"light_jobs,omitempty"`
+	LightSlots int        `json:"light_slots"`
 
 	// Mode Automatic (default) takes jobs and pauses on battery and on a pause from the tray; Always ignores the battery; Paused takes no new job and finishes the running ones (machines R5.61).
 	Mode *MachineMode `json:"mode,omitempty"`
@@ -12185,9 +12381,12 @@ type MachineSettingsUpdate struct {
 	GateOnTimeout      *MachineSettingsUpdateGateOnTimeout `json:"gate_on_timeout,omitempty"`
 	HeavyJobs          *[]string                           `json:"heavy_jobs,omitempty"`
 	HeavySlots         *int                                `json:"heavy_slots,omitempty"`
-	JobSlots           *int                                `json:"job_slots,omitempty"`
-	LightJobs          *[]string                           `json:"light_jobs,omitempty"`
-	LightSlots         *int                                `json:"light_slots,omitempty"`
+
+	// JobLimits Jobs at once per system (LOOK475, D718, D721). A system left out has no saved limit. Nothing is reserved by a limit.
+	JobLimits  *JobLimits `json:"job_limits,omitempty"`
+	JobSlots   *int       `json:"job_slots,omitempty"`
+	LightJobs  *[]string  `json:"light_jobs,omitempty"`
+	LightSlots *int       `json:"light_slots,omitempty"`
 
 	// Mode Automatic (default) takes jobs and pauses on battery and on a pause from the tray; Always ignores the battery; Paused takes no new job and finishes the running ones (machines R5.61).
 	Mode *MachineMode `json:"mode,omitempty"`
@@ -19438,6 +19637,13 @@ type ClientInterface interface {
 	// Corresponds with GET /api/v1/machines/{machineId}/job-stats (the `GetMachineJobStats` operationId).
 	GetMachineJobStats(ctx context.Context, machineId MachineId, params *GetMachineJobStatsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetMachineJobsModel How a machine runs jobs now, and what its CI budget holds
+	//
+	// LOOK475 (D87, D91, D646, D718, D721, D768). Read only. The systems the machine runs jobs for, its CI budget with the measured basis, the jobs that may run at once per system, what the running jobs use of the one budget by system, the jobs that wait for room, and the figures the share slider's jobs line shows. 404 when the machine is unknown or removed.
+	//
+	// Corresponds with GET /api/v1/machines/{machineId}/jobs-model (the `GetMachineJobsModel` operationId).
+	GetMachineJobsModel(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// SetMachineLinuxContainersWithBody Whether Linux jobs run in fresh containers on this machine
 	//
 	// LOOK438 (port T7; D87, D91).
@@ -24893,6 +25099,23 @@ func (c *Client) GetMachineHealth(ctx context.Context, machineId MachineId, reqE
 // Corresponds with GET /api/v1/machines/{machineId}/job-stats (the `GetMachineJobStats` operationId).
 func (c *Client) GetMachineJobStats(ctx context.Context, machineId MachineId, params *GetMachineJobStatsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetMachineJobStatsRequest(c.Server, machineId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetMachineJobsModel How a machine runs jobs now, and what its CI budget holds
+//
+// LOOK475 (D87, D91, D646, D718, D721, D768). Read only. The systems the machine runs jobs for, its CI budget with the measured basis, the jobs that may run at once per system, what the running jobs use of the one budget by system, the jobs that wait for room, and the figures the share slider's jobs line shows. 404 when the machine is unknown or removed.
+//
+// Corresponds with GET /api/v1/machines/{machineId}/jobs-model (the `GetMachineJobsModel` operationId).
+func (c *Client) GetMachineJobsModel(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetMachineJobsModelRequest(c.Server, machineId)
 	if err != nil {
 		return nil, err
 	}
@@ -37263,6 +37486,40 @@ func NewGetMachineJobStatsRequest(server string, machineId MachineId, params *Ge
 	return req, nil
 }
 
+// NewGetMachineJobsModelRequest constructs an http.Request for the GetMachineJobsModel method
+func NewGetMachineJobsModelRequest(server string, machineId MachineId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "machineId", machineId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/machines/%s/jobs-model", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewSetMachineLinuxContainersRequest calls the generic SetMachineLinuxContainers builder with application/json body
 func NewSetMachineLinuxContainersRequest(server string, machineId MachineId, body SetMachineLinuxContainersJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -47324,6 +47581,15 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /api/v1/machines/{machineId}/job-stats (the `GetMachineJobStats` operationId).
 	GetMachineJobStatsWithResponse(ctx context.Context, machineId MachineId, params *GetMachineJobStatsParams, reqEditors ...RequestEditorFn) (*GetMachineJobStatsResponse, error)
 
+	// GetMachineJobsModelWithResponse How a machine runs jobs now, and what its CI budget holds
+	//
+	// LOOK475 (D87, D91, D646, D718, D721, D768). Read only. The systems the machine runs jobs for, its CI budget with the measured basis, the jobs that may run at once per system, what the running jobs use of the one budget by system, the jobs that wait for room, and the figures the share slider's jobs line shows. 404 when the machine is unknown or removed.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/machines/{machineId}/jobs-model (the `GetMachineJobsModel` operationId).
+	GetMachineJobsModelWithResponse(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*GetMachineJobsModelResponse, error)
+
 	// SetMachineLinuxContainersWithBodyWithResponse Whether Linux jobs run in fresh containers on this machine
 	//
 	// LOOK438 (port T7; D87, D91).
@@ -57235,6 +57501,54 @@ func (r GetMachineJobStatsResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetMachineJobStatsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetMachineJobsModelResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *MachineJobsModel
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetMachineJobsModelResponse) GetJSON200() *MachineJobsModel {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetMachineJobsModelResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetMachineJobsModelResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetMachineJobsModelResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetMachineJobsModelResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetMachineJobsModelResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -69683,6 +69997,21 @@ func (c *ClientWithResponses) GetMachineJobStatsWithResponse(ctx context.Context
 	return ParseGetMachineJobStatsResponse(rsp)
 }
 
+// GetMachineJobsModelWithResponse How a machine runs jobs now, and what its CI budget holds
+//
+// LOOK475 (D87, D91, D646, D718, D721, D768). Read only. The systems the machine runs jobs for, its CI budget with the measured basis, the jobs that may run at once per system, what the running jobs use of the one budget by system, the jobs that wait for room, and the figures the share slider's jobs line shows. 404 when the machine is unknown or removed.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/machines/{machineId}/jobs-model (the `GetMachineJobsModel` operationId).
+func (c *ClientWithResponses) GetMachineJobsModelWithResponse(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*GetMachineJobsModelResponse, error) {
+	rsp, err := c.GetMachineJobsModel(ctx, machineId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetMachineJobsModelResponse(rsp)
+}
+
 // SetMachineLinuxContainersWithBodyWithResponse Whether Linux jobs run in fresh containers on this machine
 //
 // LOOK438 (port T7; D87, D91).
@@ -78891,6 +79220,39 @@ func ParseGetMachineJobStatsResponse(rsp *http.Response) (*GetMachineJobStatsRes
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest MachineJobStats
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetMachineJobsModelResponse parses an HTTP response from a GetMachineJobsModelWithResponse call
+func ParseGetMachineJobsModelResponse(rsp *http.Response) (*GetMachineJobsModelResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetMachineJobsModelResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest MachineJobsModel
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

@@ -5195,6 +5195,16 @@ The Overview of one machine in Setup (owner D768 to D771; prototype). One source
 | Advanced (fold) | Advanced · "Override what crsp works out, and the few settings that rarely change" · "crsp works these out. Change one only when it is wrong for this machine." · columns Setting · Now · Change · rows Time to finish running jobs, Wait for the job-started hook, CPU cap while someone uses the PC, Free disk to keep · row menu Change with "Follow the share" |
 | Events lines | "crsp set the WSL memory cap on {machine} to {n} GB (.wslconfig saved with a backup). WSL restarts when no Linux job runs." · "Cleaned {n} GB of old images on {machine}, because free space was low." · "{who} set the share of {machine} for CI to {n}% ({n} of {n} CPUs, {n} of {n} GB)" |
 
+## Machine page, jobs panes (LOOK475)
+
+The two Overview panes that the machine's jobs model feeds (owner D718, D721, D768; prototype LOOK394, LOOK395). One source in the code (`MODEL_WORDS` in `screens/runnermodel/words.ts`). The jobs line under the share slider is gone since the two sliders (D824, LOOK463): the Runners tab says the jobs at once.
+
+| Where | Words |
+|---|---|
+| Overview, pane In use now | In use now · "{n} of {n} CPUs and {n} of {n} GB of the CI budget in use" · bar named "CI budget in use now" with the legend "Windows jobs (CPUs)" / "macOS jobs (CPUs)" / "Linux jobs (CPUs)" / "Free (CPUs)" · Waiting: "No job waits for room." or "{n} Linux job(s) (needs {n} CPUs)" · "One budget for all jobs. Nothing is reserved for a runner or a system: Windows jobs use the room Linux jobs leave, and the other way round." (one system: "One budget for all jobs. Nothing is reserved for a runner.") |
+| Overview, pane Jobs | Jobs · list named "This machine runs": fresh · kept · none yet, then "Linux jobs: fresh container each time" · "Windows jobs: persistent runner, cleaned between jobs" · "macOS jobs: persistent runner, cleaned between jobs" · "Linux jobs: persistent runner, cleaned between jobs (no Docker here)" · "No kept {system} runner yet: one is added when a repository needs it." · "{n} persistent runner(s), largest job up to {size}. Persistent runners start clean again after {n} jobs or {n} days." · one line per system: "Linux jobs" / "Windows jobs" / "Linux jobs (WSL 2)" with "up to {n} at once" |
+| Both panes, while the model is read | "Loading how this machine runs jobs" (the shared loading line) · "Could not load how this machine runs jobs" with Try again (the shared could-not-load state) |
+
 ## Machine page tabs (LOOK430)
 
 The tabs of one machine page in Setup (owner D816, D694, D818; LOOK454). One source in the code (`MACHINE_TABS_WORDS` in `screens/crsp/setup/machines/machineTabWords.ts`).

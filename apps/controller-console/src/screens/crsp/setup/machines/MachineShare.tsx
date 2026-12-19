@@ -6,10 +6,15 @@ import { Pane, Slider, Stack, Text, TextLink } from '@crsp/ui';
 import { useEffect, useState } from 'react';
 import type { Schemas } from '../../../../api/api';
 import { useSession } from '../../../../auth/session';
-import { pctOf } from '../../../runnermodel/shareModel';
+import {
+  limitSystemsOf,
+  type JobsModelState,
+  type MachineJobsModel,
+} from '../../../runnermodel/MachineJobsPane';
+import { limitsFor, pctOf } from '../../../runnermodel/shareModel';
 import { MACHINE_ONE_WORDS as W } from '../../../runnermodel/words';
 import { machineTabPath } from '../../common/paths';
-import { keptUnits, pcTotals } from './machineBudget';
+import { keptUnits, pcTotals, systemsOf } from './machineBudget';
 import { useMachineSave } from './useMachineSave';
 
 type Machine = Schemas['Machine'];
@@ -24,7 +29,23 @@ const range = (total: number) => {
   return { min, max: Math.max(min, Math.floor((total * SHARE_MAX) / 100)) };
 };
 
-export function MachineShare({ m, onChanged }: { m: Machine; onChanged: () => void }) {
+/** What the controller will run at once of each system: its own answer (`limits`), the saved or default ones. A system the machine does not run is left out (a limit is 1 or more). */
+const limitsOf = (model: MachineJobsModel) => ({ ...model.limits });
+
+/**
+ * LOOK475 + LOOK463: the jobs at once come from the controller's jobs model and are not said here (D824: the Runners tab says them once).
+ * A change of the CPUs or the memory moves them, so the slider saves the limits worked out for the new share (`limitsFor`, which the
+ * controller uses too) with it (`job_limits`), and Undo puts the saved ones back.
+ */
+export function MachineShare({
+  m,
+  model,
+  onChanged,
+}: {
+  m: Machine;
+  model: JobsModelState;
+  onChanged: () => void;
+}) {
   const session = useSession();
   const saver = useMachineSave(m, onChanged);
   const total = pcTotals(m);
@@ -34,9 +55,12 @@ export function MachineShare({ m, onChanged }: { m: Machine; onChanged: () => vo
   useEffect(() => setCpus(now.cpus), [now.cpus]);
   useEffect(() => setGb(now.gb), [now.gb]);
   const off = session.can('admin') ? undefined : session.whyNot('admin');
+  const loaded = model.result.state === 'ready' ? model.result.data : undefined;
+  const systems = loaded ? limitSystemsOf(loaded) : systemsOf(m);
   const undo = {
     budget_cpu_pct: m.settings.budget_cpu_pct,
     budget_memory_pct: m.settings.budget_memory_pct,
+    ...(loaded ? { job_limits: limitsOf(loaded) } : {}),
   };
   if (total.cpus <= 0 || total.gb <= 0)
     return (
@@ -61,7 +85,10 @@ export function MachineShare({ m, onChanged }: { m: Machine; onChanged: () => vo
           onCommit={(n) =>
             saver.save(
               W.savedCpus(n, total.cpus),
-              { budget_cpu_pct: clampPct(pctOf(n, total.cpus)) },
+              {
+                budget_cpu_pct: clampPct(pctOf(n, total.cpus)),
+                job_limits: limitsFor(n, gb, systems),
+              },
               undo,
             )
           }
@@ -79,7 +106,10 @@ export function MachineShare({ m, onChanged }: { m: Machine; onChanged: () => vo
           onCommit={(n) =>
             saver.save(
               W.savedMemory(n, total.gb),
-              { budget_memory_pct: clampPct(pctOf(n, total.gb)) },
+              {
+                budget_memory_pct: clampPct(pctOf(n, total.gb)),
+                job_limits: limitsFor(cpus, n, systems),
+              },
               undo,
             )
           }

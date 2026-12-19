@@ -3,6 +3,7 @@ package machines
 import (
 	"context"
 	"fmt"
+	"slices"
 	"sort"
 	"time"
 
@@ -254,6 +255,16 @@ func apply(set Settings, u SettingsUpdate) Settings {
 	if u.WindowsSymlinkRight != nil {
 		set.WindowsSymlinkRight = *u.WindowsSymlinkRight
 	}
+	if u.JobLimits != nil {
+		merged := make(map[string]int, len(set.JobLimits)+len(*u.JobLimits))
+		for k, v := range set.JobLimits {
+			merged[k] = v
+		}
+		for k, v := range *u.JobLimits {
+			merged[k] = v
+		}
+		set.JobLimits = merged
+	}
 	if u.PoolMemoryGiB != nil {
 		set.PoolMemoryGiB = *u.PoolMemoryGiB
 	}
@@ -285,6 +296,11 @@ func (s *Service) UpdateSettings(ctx context.Context, actor, id string, u Settin
 	}
 	next := apply(cur, u)
 	next = applyCompact(next, u)
+	if u.JobLimits != nil {
+		if err := validateJobLimits(*u.JobLimits); err != nil {
+			return View{}, nil, err
+		}
+	}
 	next, err = applyPolicy(next, u, s.now())
 	if err != nil {
 		return View{}, nil, err
@@ -367,6 +383,7 @@ func settingsDiff(a, b Settings) string {
 	add("symlink right", a.WindowsSymlinkRight, b.WindowsSymlinkRight)
 	add("pool memory GiB", a.PoolMemoryGiB, b.PoolMemoryGiB)
 	add("pool CPUs", a.PoolCPUs, b.PoolCPUs)
+	add("job limits", limitsText(a.JobLimits), limitsText(b.JobLimits))
 	add("mode", a.EffectiveMode(), b.EffectiveMode())
 	add("pause on battery", a.PauseOnBattery, b.PauseOnBattery)
 	add("CPU cap", a.EffectiveCPUCap(), b.EffectiveCPUCap())
@@ -377,6 +394,30 @@ func settingsDiff(a, b Settings) string {
 	add("pause until", a.PauseUntil, b.PauseUntil)
 	add("pause until resumed", a.PausedUntilResumed, b.PausedUntilResumed)
 	return out
+}
+
+// limitsText writes job limits in a fixed order, for the audit line.
+func limitsText(l map[string]int) string {
+	out := ""
+	for _, os := range JobLimitSystems {
+		if v, ok := l[os]; ok {
+			out += fmt.Sprintf("%s=%d ", os, v)
+		}
+	}
+	return out
+}
+
+// validateJobLimits refuses a system that is not linux, windows or macos and a limit outside 1 to MaxJobLimit.
+func validateJobLimits(l map[string]int) error {
+	for k, v := range l {
+		if !slices.Contains(JobLimitSystems, k) {
+			return fmt.Errorf("%w: job limits name linux, windows or macos, not %q", ErrInvalid, k)
+		}
+		if v < 1 || v > MaxJobLimit {
+			return fmt.Errorf("%w: the jobs at once of %s are 1 to %d", ErrInvalid, k, MaxJobLimit)
+		}
+	}
+	return nil
 }
 
 // ProtoSettings converts settings to the wire message.
