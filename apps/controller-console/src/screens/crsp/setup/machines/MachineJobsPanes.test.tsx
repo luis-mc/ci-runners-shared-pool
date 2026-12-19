@@ -1,5 +1,5 @@
-// LOOK475 (D718, D721, D768, D770): the Overview panes "In use now" and "Jobs" that the machine's jobs model feeds, the share slider's
-// jobs line from the same model, and the slider and Advanced saving `job_limits`. Each pane has its loading, error, empty and data state.
+// LOOK475 (D718, D721, D768, D770): the Overview panes "In use now" and "Jobs" that the machine's jobs model feeds, and the share
+// sliders saving `job_limits` (the jobs line under the slider and the Advanced CPUs and Memory rows went with D824). Each pane has its loading, error, empty and data state.
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
@@ -45,7 +45,7 @@ describe('Overview, In use now and Jobs panes', () => {
     expect(use.getByText('No job waits for room.')).toBeTruthy();
     expect(use.getByText(/Nothing is reserved for a runner/)).toBeTruthy();
     const jobs = await pane('Jobs');
-    expect(await jobs.findByText('Linux jobs: fresh container each time')).toBeTruthy();
+    expect(await jobs.findByText('Linux jobs: a container for each job')).toBeTruthy();
     expect(jobs.getByText('up to 3 at once')).toBeTruthy();
   });
 
@@ -65,10 +65,8 @@ describe('Overview, In use now and Jobs panes', () => {
     const use = await pane('In use now');
     expect(await use.findByText('1 Linux job (needs 4 CPUs)')).toBeTruthy();
     const jobs = await pane('Jobs');
-    expect(
-      await jobs.findByText('Windows jobs: persistent runner, cleaned between jobs'),
-    ).toBeTruthy();
-    expect(jobs.getByText(/2 persistent runners, largest job up to/)).toBeTruthy();
+    expect(await jobs.findByText('Windows jobs: cleaned between jobs')).toBeTruthy();
+    expect(jobs.getByText(/Largest job up to/)).toBeTruthy();
     expect(jobs.getByText('Windows jobs')).toBeTruthy();
   });
 
@@ -122,57 +120,35 @@ describe('Overview, In use now and Jobs panes', () => {
   });
 });
 
-describe('Settings, the share slider and the jobs at once', () => {
-  it('takes the jobs line from the model: what the controller runs, not a figure worked out in the page', async () => {
-    // The model says 5 Linux jobs at once; the page rule would say 2 for 4 CPUs and 8 GB.
+describe('Settings, the share sliders and the jobs at once', () => {
+  // D824 (LOOK463): the share is two sliders and Settings does not say the jobs at once; the Runners tab says them once.
+  it('does not say the jobs at once under the sliders, and links to the Runners tab', async () => {
     renderApp(
       base(pc(), jobsModel({ limits: { linux: 5 }, slots: 5 })),
       '/pool/machines/m1?tab=settings',
     );
-    expect(
-      await screen.findByText('About 5 Linux jobs at once · 4 of 8 CPUs · 8 of 16 GB'),
-    ).toBeTruthy();
+    await screen.findByRole('slider', { name: 'CPUs for jobs' });
+    expect(screen.queryByText(/jobs at once/)).toBeNull();
+    expect(screen.getByRole('link', { name: 'See what runs at once' })).toBeTruthy();
   });
 
-  it('shows the same rule for the new share while the handle moves, then the model after the save', async () => {
+  it('saves job_limits with a slider, reads the model again, and Undo puts the old limits back', async () => {
     const api = base(pc(), jobsModel({ limits: { linux: 5 }, slots: 5 }));
     renderApp(api, '/pool/machines/m1?tab=settings');
     const slider = await screen.findByRole<HTMLInputElement>('slider', {
-      name: 'Share of this PC for CI',
+      name: 'CPUs for jobs',
     });
-    await screen.findByText(/About 5 Linux jobs at once/);
-    fireEvent.input(slider, { target: { value: '80' } });
-    expect(
-      await screen.findByText('About 3 Linux jobs at once · 6 of 8 CPUs · 13 of 16 GB'),
-    ).toBeTruthy();
-    expect(api.count('PATCH', '/api/v1/machines/m1')).toBe(0);
-  });
-
-  it('says it is loading and could not load in place of the jobs line, with Try again', async () => {
-    const api = base();
-    api.on('GET', '/api/v1/machines/:id/jobs-model', () =>
-      apiError(500, 'internal', 'x'),
+    await waitFor(() =>
+      expect(api.count('GET', '/api/v1/machines/m1/jobs-model')).toBeGreaterThan(0),
     );
-    renderApp(api, '/pool/machines/m1?tab=settings');
-    expect(await screen.findByText(/Could not load the jobs at once/)).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
-  });
-
-  it('saves job_limits with the share, reads the model again, and Undo puts the old limits back', async () => {
-    const api = base(pc(), jobsModel({ limits: { linux: 5 }, slots: 5 }));
-    renderApp(api, '/pool/machines/m1?tab=settings');
-    const slider = await screen.findByRole<HTMLInputElement>('slider', {
-      name: 'Share of this PC for CI',
-    });
-    await screen.findByText(/About 5 Linux jobs at once/);
     const reads = api.count('GET', '/api/v1/machines/m1/jobs-model');
-    fireEvent.change(slider, { target: { value: '80' } });
+    // 6 of 8 CPUs, with the 8 GB the memory slider holds: the jobs at once the controller's rule gives (2).
+    fireEvent.change(slider, { target: { value: '6' } });
     await waitFor(() => expect(api.count('PATCH', '/api/v1/machines/m1')).toBe(1));
     const patches = api.calls.filter((c) => c.method === 'PATCH').map((c) => c.body);
     expect(patches[0]).toEqual({
-      budget_cpu_pct: 80,
-      budget_memory_pct: 80,
-      job_limits: { linux: 3 },
+      budget_cpu_pct: 75,
+      job_limits: { linux: 2 },
     });
     await waitFor(() =>
       expect(api.count('GET', '/api/v1/machines/m1/jobs-model')).toBeGreaterThan(reads),
@@ -186,18 +162,13 @@ describe('Settings, the share slider and the jobs at once', () => {
     });
   });
 
-  it('saves no job_limits when the agent has not reported the size of the PC', async () => {
+  it('shows no slider, and saves nothing, when the agent has not reported the size of the PC', async () => {
     const api = base(machine());
     renderApp(api, '/pool/machines/m1?tab=settings');
-    const slider = await screen.findByRole<HTMLInputElement>('slider', {
-      name: 'Share of this PC for CI',
-    });
-    fireEvent.change(slider, { target: { value: '60' } });
-    await waitFor(() => expect(api.count('PATCH', '/api/v1/machines/m1')).toBe(1));
-    const body = api.calls.find((c) => c.method === 'PATCH')!.body as Record<
-      string,
-      unknown
-    >;
-    expect(body).not.toHaveProperty('job_limits');
+    expect(
+      await screen.findByText(/has not told crsp its CPUs and memory yet/),
+    ).toBeTruthy();
+    expect(screen.queryByRole('slider', { name: 'CPUs for jobs' })).toBeNull();
+    expect(api.count('PATCH', '/api/v1/machines/m1')).toBe(0);
   });
 });

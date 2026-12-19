@@ -96,7 +96,6 @@ function MachineTabs({ p }: { p: MachineParts }) {
         : 'overview');
   // The jobs model is read again after a save that moves it (the share), so every pane and the slider's jobs line follow it.
   const model = useJobsModel(p.m.id, [p.m.slots_used]);
-  const modelNow = model.result.state === 'ready' ? model.result.data : undefined;
   const changed = () => {
     model.reload();
     p.reload();

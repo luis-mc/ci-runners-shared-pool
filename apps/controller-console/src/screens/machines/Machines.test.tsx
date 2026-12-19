@@ -83,7 +83,7 @@ describe('Machine detail', () => {
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
     fireEvent.change(slider, { target: { value: '4' } });
     await waitFor(() => expect(api.count('PATCH', '/api/v1/machines/m1')).toBe(1));
-    expect(bodyOf(api)).toEqual({ budget_cpu_pct: 50 });
+    expect(bodyOf(api)).toEqual({ budget_cpu_pct: 50, job_limits: { linux: 2 } });
     expect(await screen.findByText(/^Saved/)).toBeTruthy();
     expect(screen.getByRole('button', { name: /Undo/ })).toBeTruthy();
   });

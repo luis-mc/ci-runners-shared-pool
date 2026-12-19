@@ -2,7 +2,7 @@
 // model (`MachineJobsModel`, LOOK475) are typed by the contract; the few calls that are not go through an untyped view of the client.
 import type { ApiClient } from '@crsp/contract';
 import { unwrap, type Schemas } from '../../api/api';
-import type { ModelWait } from './words';
+import type { ModelWait, SizeName, System } from './words';
 
 /**
  * GET /api/v1/machines/{id}/jobs-model (LOOK475): how this machine runs each system's jobs, what its CI budget holds, what runs now

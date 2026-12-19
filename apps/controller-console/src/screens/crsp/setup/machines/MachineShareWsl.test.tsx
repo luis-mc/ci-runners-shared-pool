@@ -10,9 +10,10 @@ afterEach(cleanup);
 type Cap = NonNullable<NonNullable<Schemas['Machine']['policy']>['wsl_cap']>;
 
 const page = (wsl_cap?: Cap) => {
-  const m = machine({ policy: wsl_cap ? { wsl_cap } : {} } as Partial<
-    Schemas['Machine']
-  >);
+  const m = machine({
+    facts: { cores: 8, memory_bytes: 16 * 2 ** 30 },
+    policy: wsl_cap ? { wsl_cap } : {},
+  } as Partial<Schemas['Machine']>);
   const api = signedIn()
     .on('GET', '/api/v1/machines/:id', m)
     .on('GET', '/api/v1/machines', { items: [m] })
@@ -89,7 +90,7 @@ describe('Machine page WSL memory cap line (D769)', () => {
 
   it('shows no line when the machine reports no WSL cap', async () => {
     page();
-    await screen.findByRole('slider', { name: 'Share of this PC for CI' });
+    await screen.findByRole('slider', { name: 'CPUs for jobs' });
     expect(screen.queryByText(/WSL/)).toBeNull();
   });
 });

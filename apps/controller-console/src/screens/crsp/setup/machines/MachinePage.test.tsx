@@ -114,7 +114,7 @@ describe('Setup machine page settings', () => {
     expect(api.count('PATCH', '/api/v1/machines/m1')).toBe(0);
     fireEvent.change(cpus, { target: { value: '4' } });
     await waitFor(() => expect(api.count('PATCH', '/api/v1/machines/m1')).toBe(1));
-    expect(patches(api)[0]).toEqual({ budget_cpu_pct: 50 });
+    expect(patches(api)[0]).toEqual({ budget_cpu_pct: 50, job_limits: { linux: 2 } });
     expect(await screen.findByText(/^Saved · CPUs for jobs: 4 of 8/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
     await waitFor(() => expect(api.count('PATCH', '/api/v1/machines/m1')).toBe(2));
@@ -127,7 +127,7 @@ describe('Setup machine page settings', () => {
     expect(await screen.findByText(/^Undone/)).toBeTruthy();
     fireEvent.change(memory, { target: { value: '8' } });
     await waitFor(() => expect(api.count('PATCH', '/api/v1/machines/m1')).toBe(3));
-    expect(patches(api)[2]).toEqual({ budget_memory_pct: 50 });
+    expect(patches(api)[2]).toEqual({ budget_memory_pct: 50, job_limits: { linux: 2 } });
     expect(await screen.findByText(/^Saved · Memory for jobs: 8 of 16 GB/)).toBeTruthy();
   });
 

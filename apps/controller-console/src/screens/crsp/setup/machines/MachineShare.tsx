@@ -3,7 +3,7 @@
 // runs at once"), not here. Each slider saves when the person lets go, with "Saved · Undo" (D770). Shared parts only; the words are in
 // content.md.
 import { Message, Pane, Slider, Stack, Text, TextLink } from '@crsp/ui';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Schemas } from '../../../../api/api';
 import { useSession } from '../../../../auth/session';
 import {
@@ -65,15 +65,21 @@ export function MachineShare({
   // D769: crsp writes `.wslconfig` and restarts WSL when no Linux job runs; the page says what it did.
   const wsl = m.policy?.wsl_cap;
   const wslBusy = wsl?.state === 'restarting' || wsl?.state === 'pending_idle';
+  // The page hands a new `onChanged` on every render; the timer keeps the latest one and is not reset by it.
+  const again = useRef(onChanged);
+  again.current = onChanged;
   useEffect(() => {
     if (!wslBusy) return;
-    const timer = setInterval(onChanged, 2000);
+    const timer = setInterval(() => again.current(), 2000);
     return () => clearInterval(timer);
-  }, [wslBusy, onChanged]);
+  }, [wslBusy]);
   if (total.cpus <= 0 || total.gb <= 0)
     return (
       <Pane title={W.shareTitle} id="share">
-        <Text tone="muted">{W.shareUnknown}</Text>
+        <Stack>
+          <Text tone="muted">{W.shareUnknown}</Text>
+          {wsl ? <WslLine cap={wsl} /> : null}
+        </Stack>
       </Pane>
     );
   const cr = range(total.cpus);
