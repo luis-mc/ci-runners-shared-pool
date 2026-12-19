@@ -42,11 +42,11 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**19 Dec ~03:15**</sub> | <sub>[PR #1100](https://github.com/luis-mc/ci-runners-shared-pool/pull/1100)</sub> | <sub>PR 1100 opened 01:15; CI about 75 min</sub> |
 
-**RELEASE-177 CI as of 01:20 UTC** · CI 6 workflows: 1 running, 5 passed
+**RELEASE-177 CI as of 01:20 UTC** · CI 6 workflows: 1 queued, 5 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>01:13 UTC</sub> | <sub>elapsed 6m 27s</sub> | <sub>[CI run 50423737461 · pull request on LOOK465-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50423737461 "CI run 50423737461 · pull request on LOOK465-integration")</sub> |
+| <sub>CI</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>01:13 UTC</sub> | <sub>—</sub> | <sub>[CI run 50423737461 · pull request on LOOK465-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50423737461 "CI run 50423737461 · pull request on LOOK465-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>01:13 UTC</sub> | <sub>in 56s</sub> | <sub>[dev-standards run 50423737423 · pull request on LOOK465-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50423737423 "dev-standards run 50423737423 · pull request on LOOK465-integration")</sub> |
 | <sub>Installer packages</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>01:13 UTC</sub> | <sub>in 5m 52s</sub> | <sub>[Installer packages run 50423737426 · pull request on LOOK465-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50423737426 "Installer packages run 50423737426 · pull request on LOOK465-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>01:13 UTC</sub> | <sub>in 1m 19s</sub> | <sub>[Package run 50423737309 · pull request on LOOK465-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50423737309 "Package run 50423737309 · pull request on LOOK465-integration")</sub> |
