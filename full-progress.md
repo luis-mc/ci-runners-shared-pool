@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 19 Dec 2026, 01:35 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**CI Runners Shared Pool** · last update 19 Dec 2026, 01:38 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -43,7 +43,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**19 Dec ~04:00**</sub> | <sub>[PR #1100](https://github.com/luis-mc/ci-runners-shared-pool/pull/1100)</sub> | <sub>e2e red on 1100, fix agent to 03:15, then CI rerun of failed jobs</sub> |
 
-**RELEASE-177 CI as of 01:35 UTC** · CI 6 workflows: 1 failed, 5 passed
+**RELEASE-177 CI as of 01:38 UTC** · CI 6 workflows: 1 failed, 5 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -91,7 +91,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**19 Dec ~06:15**</sub> | <sub>own run (not opened yet)</sub> | <sub>LOOK470 2 h 20, LOOK475/476 after join ~01:35, 1 h CI</sub> |
 
-**RELEASE-178 CI as of 01:35 UTC** · CI 3 workflows: 3 passed
+**RELEASE-178 CI as of 01:38 UTC** · CI 3 workflows: 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -390,7 +390,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (20)
+## Shipped in the last 48 hours (16)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -413,10 +413,6 @@ gantt
 | <sub>`OPS136`</sub> | <sub>RELEASE-172: Windows Go tests, faster release CI (OPS134, OPS129)</sub> | <sub>RELEASE-172</sub> | <sub>17 Dec 02:55</sub> |
 | <sub>`OPS137`</sub> | <sub>Pre-push generated-docs check: no false stale on Windows CRLF builds</sub> | <sub>OPS136</sub> | <sub>17 Dec 02:55</sub> |
 | <sub>`OPS140`</sub> | <sub>Verify cli and dependency-setup specs after RELEASE-171 code</sub> | <sub>OPS136</sub> | <sub>17 Dec 02:55</sub> |
-| <sub>`LOOK404`</sub> | <sub>RELEASE-171: Settings home tabs, drop warm runners (LOOK401, OPS125)</sub> | <sub>RELEASE-171</sub> | <sub>17 Dec 01:37</sub> |
-| <sub>`LOOK401`</sub> | <sub>Console: Settings home as five tabs of topic groups (port of LOOK399, LOOK400)</sub> | <sub>LOOK404</sub> | <sub>17 Dec 01:36</sub> |
-| <sub>`OPS125`</sub> | <sub>Drop warm runners: no extra ready runner, no warm rows</sub> | <sub>LOOK404</sub> | <sub>17 Dec 01:36</sub> |
-| <sub>`OPS126`</sub> | <sub>Clean up now still times out on gameroompc-pool-2 after v0.1.104</sub> | <sub>LOOK404</sub> | <sub>17 Dec 01:36</sub> |
 
 </details>
 
