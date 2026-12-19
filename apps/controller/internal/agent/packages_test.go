@@ -61,3 +61,18 @@ func TestSpecFromProtoCarriesTheJobDatabaseRule(t *testing.T) {
 		t.Fatal("the rule is on by default")
 	}
 }
+
+// LOOK444: the job's need crosses the agent link; an unset field stays unknown.
+func TestSpecFromProtoCarriesTheJobNeed(t *testing.T) {
+	if SpecFromProto(&agentv1.RunnerSpec{}).Need != nil {
+		t.Fatal("an older controller sent no need, which means unknown")
+	}
+	got := SpecFromProto(&agentv1.RunnerSpec{JobNeed: &agentv1.JobNeed{ServiceImages: []string{"postgres:16"}, Uses: []string{"actions/cache@v4"}}}).Need
+	if got == nil || len(got.Images) != 1 || got.Images[0] != "postgres:16" || len(got.Uses) != 1 {
+		t.Fatalf("need = %+v", got)
+	}
+	empty := SpecFromProto(&agentv1.RunnerSpec{JobNeed: &agentv1.JobNeed{}}).Need
+	if empty == nil || !empty.Empty() {
+		t.Fatalf("a job that needs nothing is known: %+v", empty)
+	}
+}

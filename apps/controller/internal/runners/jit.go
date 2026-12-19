@@ -10,6 +10,7 @@ import (
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobneed"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsvc"
 )
 
@@ -35,6 +36,9 @@ type JobRunner struct {
 	// first removes the failed record an earlier try of the key left, so a job
 	// shows one failed row, not one for each try. A name starts with it.
 	JobKey string
+	// Need is what the job asks for, read from its workflow at the head commit
+	// (LOOK444, D778). Nil when the workflow could not be read.
+	Need *jobneed.Need
 }
 
 // ClearFailedStarts removes the failed records of the tries for one job. The
@@ -127,7 +131,7 @@ func (s *Service) StartJobRunner(ctx context.Context, j JobRunner, actor string)
 		return fail(err)
 	}
 	spec := backend.RunnerSpec{ID: id, Name: j.Name, OS: j.OS, Arch: j.Arch, Labels: j.Labels, GitHubURL: t.URL, Group: t.Group,
-		RunnerVersion: pin.Version, RunnerSHA256: pin.SHA256, CacheQuota: s.CacheQuota, ExtraPackages: j.ExtraPackages}
+		RunnerVersion: pin.Version, RunnerSHA256: pin.SHA256, CacheQuota: s.CacheQuota, ExtraPackages: j.ExtraPackages, Need: j.Need}
 	if m, err := s.Machines.GetMachine(ctx, j.MachineID); err == nil {
 		// The pool size of the machine caps the pool container (R5.27). A
 		// machine with no pool size set leaves the container uncapped.

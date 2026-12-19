@@ -1,4 +1,5 @@
-// R5.61 to R5.64: the Machines screen shows the mode, the battery pause and the CPU cap and saves them with the page's one Save bar (LOOK334), and says why a machine takes no job.
+// R5.61 to R5.64 (LOOK430, D770, D771): Settings shows the one pause control ("When it takes jobs") and the CPU cap row of Advanced, saves
+// each change at once with "Saved · Undo", and the Machines list says why a machine takes no job.
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { machine, renderApp, signedIn, viewer } from '../../testing/mock';
@@ -7,6 +8,8 @@ afterEach(() => {
   cleanup();
   vi.useRealTimers();
 });
+
+const SETTINGS = '/pool/machines/m1?tab=settings';
 
 const withSettings = (over: Record<string, unknown>, rest = {}) => {
   const m = machine(rest);
@@ -19,75 +22,87 @@ const detail = (m = machine()) =>
 const lastPatch = (api: ReturnType<typeof detail>) =>
   api.calls.filter((c) => c.method === 'PATCH').pop()?.body as Record<string, unknown>;
 
+const radio = (name: RegExp) => screen.getByRole<HTMLInputElement>('radio', { name });
+const capRow = async () =>
+  within(
+    (await screen.findByText('CPU cap while someone uses the PC')).closest(
+      'tr',
+    ) as HTMLElement,
+  );
+
 describe('Machine policy section', () => {
-  it('shows the mode, the battery switch and the CPU cap of the machine', async () => {
-    renderApp(
-      detail(withSettings({ mode: 'always', pause_on_battery: false, cpu_cap_pct: 50 })),
-      '/pool/machines/m1',
-    );
-    await screen.findByRole('heading', { name: 'build-1' });
-    expect(screen.getByRole<HTMLInputElement>('radio', { name: /Always/ }).checked).toBe(
-      true,
-    );
-    expect(screen.getByRole('switch', { name: 'Pause on battery' }).ariaChecked).toBe(
-      'false',
-    );
-    expect(screen.getByRole<HTMLInputElement>('radio', { name: '50%' }).checked).toBe(
-      true,
-    );
-    expect(screen.getByText('Always ignores the battery.')).toBeTruthy();
-  });
-
-  it('holds a mode until Save, then sends only the mode among the policy fields', async () => {
-    const api = detail();
-    renderApp(api, '/pool/machines/m1');
-    await screen.findByRole('heading', { name: 'build-1' });
-    fireEvent.click(screen.getByRole('radio', { name: /Paused/ }));
-    expect(api.count('PATCH', '/api/v1/machines/m1')).toBe(0);
-    fireEvent.click(await screen.findByRole('button', { name: 'Save' }));
-    await waitFor(() => expect(api.count('PATCH', '/api/v1/machines/m1')).toBe(1));
-    const body = lastPatch(api);
-    expect(body).toMatchObject({ mode: 'paused' });
-    for (const k of ['pause_on_battery', 'cpu_cap_pct', 'gate_max_wait_minutes'])
-      expect(body).not.toHaveProperty(k);
-  });
-
-  it('holds the battery switch and the CPU cap for the one Save, and sends both in one PATCH', async () => {
-    const api = detail();
-    renderApp(api, '/pool/machines/m1');
-    await screen.findByRole('heading', { name: 'build-1' });
-    fireEvent.click(screen.getByRole('switch', { name: 'Pause on battery' }));
-    fireEvent.click(screen.getByRole('radio', { name: '25%' }));
-    expect(api.count('PATCH', '/api/v1/machines/m1')).toBe(0);
-    expect(screen.queryByRole('button', { name: 'Save CPU cap' })).toBeNull();
-    fireEvent.click(await screen.findByRole('button', { name: 'Save' }));
-    await waitFor(() => expect(api.count('PATCH', '/api/v1/machines/m1')).toBe(1));
-    const body = lastPatch(api);
-    expect(body).toMatchObject({ pause_on_battery: false, cpu_cap_pct: 25 });
-    expect(body).not.toHaveProperty('mode');
-  });
-
-  it('says why a machine takes no new job', async () => {
+  it('shows the pause control and the CPU cap of the machine in Settings', async () => {
     renderApp(
       detail(
-        machine({
-          accepting: false,
-          pause_reason: 'on_battery',
-          taking: { taking_jobs: false, reason: 'on_battery' },
-          policy: { on_battery: true, battery_known: true },
-        }),
+        withSettings({ mode: 'automatic', pause_on_battery: false, cpu_cap_pct: 50 }),
       ),
-      '/pool/machines/m1',
+      SETTINGS,
     );
     await screen.findByRole('heading', { name: 'build-1' });
-    expect(screen.getAllByText('On battery').length).toBeGreaterThan(0);
-    expect(screen.getByText(/takes no new job while it runs on battery/)).toBeTruthy();
+    expect(radio(/^Take jobs/).checked).toBe(true);
+    expect(radio(/^Pause on battery/).checked).toBe(false);
+    expect((await capRow()).getByText('50%')).toBeTruthy();
+    // D770: nothing is held for a Save bar.
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
   });
 
-  it('names the pause from the tray and Resume ends it', async () => {
+  it('pauses at once for an hour, sending only the pause, and says Saved', async () => {
+    const api = detail();
+    renderApp(api, SETTINGS);
+    await screen.findByRole('heading', { name: 'build-1' });
+    fireEvent.click(radio(/^Pause until/));
+    await waitFor(() => expect(api.count('PATCH', '/api/v1/machines/m1')).toBe(1));
+    const body = lastPatch(api);
+    expect(body).toEqual({ mode: 'automatic', pause: 'one_hour' });
+    for (const k of ['pause_on_battery', 'cpu_cap_pct', 'gate_max_wait_minutes'])
+      expect(body).not.toHaveProperty(k);
+    expect(await screen.findByText('Saved · Paused for 1 hour')).toBeTruthy();
+  });
+
+  it('saves the pause control and the CPU cap each at once, in their own PATCH', async () => {
+    const api = detail();
+    renderApp(api, SETTINGS);
+    await screen.findByRole('heading', { name: 'build-1' });
+    fireEvent.click(radio(/^Take jobs/));
+    await waitFor(() => expect(api.count('PATCH', '/api/v1/machines/m1')).toBe(1));
+    expect(lastPatch(api)).toEqual({
+      mode: 'automatic',
+      pause_on_battery: false,
+      pause: 'none',
+    });
+    fireEvent.click(screen.getByTitle('Change: CPU cap while someone uses the PC'));
+    fireEvent.click(await screen.findByRole('button', { name: '25%' }));
+    await waitFor(() => expect(api.count('PATCH', '/api/v1/machines/m1')).toBe(2));
+    expect(lastPatch(api)).toEqual({ cpu_cap_pct: 25 });
+    expect(
+      await screen.findByText('Saved · CPU cap while someone uses the PC: 25%'),
+    ).toBeTruthy();
+  });
+
+  it('puts Pause on battery on and takes the pause back with Undo', async () => {
+    const api = detail(withSettings({ pause_on_battery: false }));
+    renderApp(api, SETTINGS);
+    await screen.findByRole('heading', { name: 'build-1' });
+    fireEvent.click(radio(/^Pause on battery/));
+    await waitFor(() => expect(api.count('PATCH', '/api/v1/machines/m1')).toBe(1));
+    expect(lastPatch(api)).toEqual({
+      mode: 'automatic',
+      pause_on_battery: true,
+      pause: 'none',
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+    await waitFor(() => expect(api.count('PATCH', '/api/v1/machines/m1')).toBe(2));
+    expect(lastPatch(api)).toEqual({
+      mode: 'automatic',
+      pause_on_battery: false,
+      pause: 'none',
+    });
+  });
+
+  it('names the pause until a time and Take jobs ends it', async () => {
     const api = detail(
       withSettings(
-        { pause_until: '2026-11-15T13:00:00Z' },
+        { pause_until: new Date(Date.now() + 3_600_000).toISOString() },
         {
           accepting: false,
           pause_reason: 'paused',
@@ -95,15 +110,20 @@ describe('Machine policy section', () => {
         },
       ),
     );
-    renderApp(api, '/pool/machines/m1');
+    renderApp(api, SETTINGS);
     await screen.findByRole('heading', { name: 'build-1' });
-    expect(screen.getByText('Paused until')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Resume' }));
+    expect(radio(/^Pause until/).checked).toBe(true);
+    expect(screen.getByText(/^Paused until /)).toBeTruthy();
+    fireEvent.click(radio(/^Take jobs/));
     await waitFor(() => expect(api.count('PATCH', '/api/v1/machines/m1')).toBe(1));
-    expect(lastPatch(api)).toEqual({ pause: 'none' });
+    expect(lastPatch(api)).toEqual({
+      mode: 'automatic',
+      pause_on_battery: false,
+      pause: 'none',
+    });
   });
 
-  it('Resume also returns the Paused mode to Automatic', async () => {
+  it('shows the Paused mode as a pause until the person resumes, and Take jobs returns it to Automatic', async () => {
     const api = detail(
       withSettings(
         { mode: 'paused' },
@@ -114,11 +134,39 @@ describe('Machine policy section', () => {
         },
       ),
     );
-    renderApp(api, '/pool/machines/m1');
+    renderApp(api, SETTINGS);
     await screen.findByRole('heading', { name: 'build-1' });
-    fireEvent.click(screen.getByRole('button', { name: 'Resume' }));
+    expect(radio(/^Pause until/).checked).toBe(true);
+    expect(screen.getByText('I resume it')).toBeTruthy();
+    fireEvent.click(radio(/^Take jobs/));
     await waitFor(() => expect(api.count('PATCH', '/api/v1/machines/m1')).toBe(1));
-    expect(lastPatch(api)).toEqual({ pause: 'none', mode: 'automatic' });
+    expect(lastPatch(api)).toMatchObject({ mode: 'automatic', pause: 'none' });
+  });
+
+  it('reads Pause on battery from a machine that reports a battery, Take jobs from one that does not', async () => {
+    renderApp(
+      detail(
+        withSettings(
+          { pause_on_battery: undefined },
+          { policy: { on_battery: false, battery_known: true } },
+        ),
+      ),
+      SETTINGS,
+    );
+    await screen.findByRole('heading', { name: 'build-1' });
+    expect(radio(/^Pause on battery/).checked).toBe(true);
+    cleanup();
+    renderApp(
+      detail(
+        withSettings(
+          { pause_on_battery: undefined },
+          { policy: { on_battery: false, battery_known: false } },
+        ),
+      ),
+      SETTINGS,
+    );
+    await screen.findByRole('heading', { name: 'build-1' });
+    expect(radio(/^Take jobs/).checked).toBe(true);
   });
 
   it('says the CPU cap is not supported on macOS and offers no value', async () => {
@@ -133,28 +181,43 @@ describe('Machine policy section', () => {
           },
         }),
       ),
-      '/pool/machines/m1',
+      SETTINGS,
     );
     await screen.findByRole('heading', { name: 'build-1' });
-    expect(screen.getAllByText(/Not supported on macOS yet/).length).toBeGreaterThan(0);
-    expect(screen.getByRole<HTMLInputElement>('radio', { name: /^50%/ }).disabled).toBe(
-      true,
-    );
+    expect((await capRow()).getByText('Not supported on macOS yet')).toBeTruthy();
+    expect(screen.queryByTitle('Change: CPU cap while someone uses the PC')).toBeNull();
   });
 
-  it('follows the chosen cap: 100 fails, 50 waits, then settles', async () => {
+  it('shows a cap that failed and why, in the Advanced row (restored; no decision removed it)', async () => {
+    renderApp(
+      detail(
+        machine({
+          policy: {
+            on_battery: false,
+            battery_known: true,
+            cpu_cap_state: 'failed',
+            cpu_cap_detail: '1 of 2 runner services could not be capped',
+          },
+        }),
+      ),
+      SETTINGS,
+    );
+    expect(
+      await screen.findByText(/The CPU cap was not set\. 1 of 2 runner services/),
+    ).toBeTruthy();
+  });
+
+  it('says Setting the CPU cap while it applies, reads again by itself, and settles', async () => {
     const pol = (state: string, detail?: string) => ({
       on_battery: false,
       battery_known: true,
       cpu_cap_state: state,
       ...(detail ? { cpu_cap_detail: detail } : {}),
     });
-    const failed = withSettings(
-      { cpu_cap_pct: 100 },
-      { policy: pol('failed', 'access denied') },
+    const api = detail(
+      withSettings({ cpu_cap_pct: 100 }, { policy: pol('failed', 'access denied') }),
     );
-    const api = detail(failed);
-    renderApp(api, '/pool/machines/m1');
+    renderApp(api, SETTINGS);
     expect(
       await screen.findByText(/The CPU cap was not set\. access denied/),
     ).toBeTruthy();
@@ -165,11 +228,10 @@ describe('Machine policy section', () => {
       .on('PATCH', '/api/v1/machines/:id', applying);
     // Only the interval is faked: the page reads again every 2 s while applying.
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
-    fireEvent.click(screen.getByRole('radio', { name: '50%' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    fireEvent.click(screen.getByTitle('Change: CPU cap while someone uses the PC'));
+    fireEvent.click(await screen.findByRole('button', { name: '50%' }));
     expect(await screen.findByText('Setting the CPU cap.')).toBeTruthy();
     expect(screen.queryByText(/The CPU cap was not set/)).toBeNull();
-    // The page reads again by itself and shows the result for 50.
     api.on(
       'GET',
       '/api/v1/machines/:id',
@@ -183,38 +245,14 @@ describe('Machine policy section', () => {
     expect(screen.queryByText(/The CPU cap was not set/)).toBeNull();
   });
 
-  it('shows a cap that failed and why', async () => {
-    renderApp(
-      detail(
-        machine({
-          policy: {
-            on_battery: false,
-            battery_known: true,
-            cpu_cap_state: 'failed',
-            cpu_cap_detail: '1 of 2 runner services could not be capped',
-          },
-        }),
-      ),
-      '/pool/machines/m1',
-    );
-    expect(
-      await screen.findByText(/The CPU cap was not set\. 1 of 2 runner services/),
-    ).toBeTruthy();
-  });
-
   it('shows a viewer the values and the reason the controls are off (UX-38)', async () => {
-    renderApp(
-      signedIn(viewer).on('GET', '/api/v1/machines/:id', machine()),
-      '/pool/machines/m1',
-    );
+    renderApp(signedIn(viewer).on('GET', '/api/v1/machines/:id', machine()), SETTINGS);
     await screen.findByRole('heading', { name: 'build-1' });
-    expect(
-      screen.getByRole<HTMLButtonElement>('switch', { name: 'Pause on battery' })
-        .disabled,
-    ).toBe(true);
-    expect(screen.getByRole<HTMLInputElement>('radio', { name: /Paused/ }).disabled).toBe(
-      true,
-    );
+    expect(radio(/^Pause until/).disabled).toBe(true);
+    expect(radio(/^Take jobs/).disabled).toBe(true);
+    const changes = screen.getAllByRole<HTMLButtonElement>('button', { name: 'Change' });
+    expect(changes.length).toBeGreaterThan(0);
+    for (const c of changes) expect(c.disabled).toBe(true);
   });
 });
 
@@ -247,98 +285,77 @@ describe('Machines list: takes jobs', () => {
   });
 });
 
-// OPS29: the State fact, the Now line, its note and the header button read one computed state (`taking`).
+// OPS29, restored (LOOK430, owner 18 Dec): the Overview and the Machines list read one computed state (`taking`); each reason says
+// the same words wherever the page shows them.
 describe('One state for taking jobs', () => {
   const cases = [
-    ['stopped', 'Paused', /You paused it from the console/, 'Resume'],
-    ['mode_paused', 'Paused', /The mode is Paused/, 'Pause'],
-    ['tray_paused', 'Paused', /paused from the tray/, 'Pause'],
-    ['on_battery', 'On battery', /while it runs on battery/, 'Pause'],
-    ['base_image_missing', 'Needs a base image', /no runner base image/, 'Pause'],
-    ['disk_low', 'Disk low', /disk is almost full/, 'Pause'],
+    [
+      'stopped',
+      'Paused',
+      'You paused it from the console. The jobs that run finish. Resume takes jobs again.',
+    ],
+    [
+      'mode_paused',
+      'Paused',
+      'The mode is Paused. It takes no new job. The jobs that run finish.',
+    ],
+    [
+      'tray_paused',
+      'Paused',
+      'It was paused from the tray. It takes no new job. The jobs that run finish.',
+    ],
+    [
+      'on_battery',
+      'On battery',
+      'It takes no new job while it runs on battery. The jobs that run finish.',
+    ],
+    [
+      'base_image_missing',
+      'Needs a base image',
+      'A backend it may use has no runner base image on the machine.',
+    ],
+    [
+      'disk_low',
+      'Disk low',
+      'Its disk is almost full. It takes no new job until there is room.',
+    ],
   ] as const;
-  for (const [reason, word, note, button] of cases) {
+  const reasoned = (reason: (typeof cases)[number][0]) =>
+    machine({
+      state: reason === 'stopped' ? 'drained' : 'active',
+      accepting: false,
+      taking: { taking_jobs: false, reason },
+    });
+
+  it('says why a machine takes no new job, on the Overview', async () => {
+    renderApp(detail(reasoned('on_battery')), '/pool/machines/m1');
+    await screen.findByRole('heading', { name: 'build-1' });
+    expect(
+      await screen.findByText(
+        'On battery. It takes no new job while it runs on battery. The jobs that run finish.',
+      ),
+    ).toBeTruthy();
+  });
+
+  for (const [reason, word, note] of cases) {
     it(`says ${reason} the same everywhere`, async () => {
-      renderApp(
-        detail(
-          machine({
-            state: reason === 'stopped' ? 'drained' : 'active',
-            accepting: false,
-            taking: { taking_jobs: false, reason },
-          }),
-        ),
-        '/pool/machines/m1',
-      );
+      const m = reasoned(reason);
+      renderApp(detail(m), '/pool/machines/m1');
       await screen.findByRole('heading', { name: 'build-1' });
-      // LOOK334: the machine page has no State fact any more; the Now line of "When it works" is the one place of the word.
-      const now = screen.getAllByText(word, { selector: '.ds-status__word' });
-      expect(now).toHaveLength(1);
-      expect(now[0]?.closest('section')?.getAttribute('aria-label')).toBe(
-        'When it works',
-      );
-      // A taking word never shows beside it.
+      expect(await screen.findByText(`${word}. ${note}`)).toBeTruthy();
       expect(screen.queryByText('Taking jobs')).toBeNull();
-      expect(screen.getByText(note)).toBeTruthy();
-      expect(screen.getByRole('button', { name: button })).toBeTruthy();
+      cleanup();
+      const list = signedIn().on('GET', '/api/v1/machines', { items: [m] });
+      renderApp(list, '/pool/machines');
+      const table = await screen.findByRole('table', { name: /Every machine/ });
+      expect(within(table).getByText(word)).toBeTruthy();
     });
   }
 
-  it('says Taking jobs in the Now line, with the button Pause', async () => {
+  it('says Taking jobs in the list and adds no reason line on the Overview', async () => {
     renderApp(detail(machine({ slots_used: 0 })), '/pool/machines/m1');
     await screen.findByRole('heading', { name: 'build-1' });
-    expect(screen.getAllByText('Taking jobs')).toHaveLength(1);
-    expect(screen.queryByText('Paused', { selector: '.ds-status__word' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Pause' })).toBeTruthy();
-  });
-
-  it('says Taking jobs, never Busy, while the machine runs jobs, and over its budget (LOOK339)', async () => {
-    for (const m of [
-      machine({ slots_used: 2 }),
-      machine({
-        accepting: false,
-        taking: { taking_jobs: false, reason: 'busy' },
-      }),
-    ]) {
-      renderApp(detail(m), '/pool/machines/m1');
-      await screen.findByRole('heading', { name: 'build-1' });
-      expect(screen.getAllByText('Taking jobs')).toHaveLength(1);
-      expect(screen.queryByText('Busy')).toBeNull();
-      expect(screen.queryByText(/load is over the budget/)).toBeNull();
-      expect(screen.getByRole('button', { name: 'Pause' })).toBeTruthy();
-      cleanup();
-    }
-  });
-
-  it('shows a stopped machine as one picture, and Resume', async () => {
-    renderApp(detail(machine({ state: 'drained' })), '/pool/machines/m1');
-    await screen.findByRole('heading', { name: 'build-1' });
-    expect(screen.getByRole('button', { name: 'Resume' })).toBeTruthy();
-    expect(screen.queryByText('Taking jobs')).toBeNull();
-    expect(screen.getAllByText('Paused').length).toBeGreaterThanOrEqual(2);
-  });
-
-  it('shows the battery switch as not applying under Always, with the reason', async () => {
-    renderApp(
-      detail(withSettings({ mode: 'always', pause_on_battery: true })),
-      '/pool/machines/m1',
-    );
-    await screen.findByRole('heading', { name: 'build-1' });
-    const sw = screen.getByRole<HTMLButtonElement>('switch', {
-      name: 'Pause on battery',
-    });
-    expect(sw.disabled).toBe(true);
-    expect(sw.getAttribute('aria-checked')).toBe('false');
-    expect(sw.textContent).toBe('Off');
-    expect(screen.getAllByText('Always ignores the battery.')).toHaveLength(1);
-  });
-
-  it('shows the battery switch as On under Automatic', async () => {
-    renderApp(detail(), '/pool/machines/m1');
-    await screen.findByRole('heading', { name: 'build-1' });
-    const sw = screen.getByRole<HTMLButtonElement>('switch', {
-      name: 'Pause on battery',
-    });
-    expect(sw.disabled).toBe(false);
-    expect(sw.getAttribute('aria-checked')).toBe('true');
+    expect(screen.queryByText(/It takes no new job/)).toBeNull();
+    expect(screen.queryByText('Paused', { exact: false })).toBeNull();
   });
 });

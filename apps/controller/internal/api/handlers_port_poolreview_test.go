@@ -47,6 +47,7 @@ func TestPlaceMachinesReadsJoinStateAndKVM(t *testing.T) {
 		{Id: "b", Name: "new", Os: gen.OSLinux, JoinState: &joining, Kvm: &yes},
 		{Id: "c", Name: "pc", Os: gen.OSWindows, JoinState: &ready, IsController: true, ContainerOs: &linux},
 		{Id: "d", Name: "win", Os: gen.OSWindows},
+		{Id: "e", Name: "office", Os: gen.OSWindows, Desktop: &yes},
 	}
 	got := placeMachines(ms, map[string]int{"d": 1}, map[string]bool{"a": false})
 	if !got[0].Ready || got[0].LinuxContainers || got[0].Budget.CPUs != 8 || got[0].Whole.GB != 64 || got[0].Slots != 3 {
@@ -57,6 +58,9 @@ func TestPlaceMachinesReadsJoinStateAndKVM(t *testing.T) {
 	}
 	if !got[2].Ready || !got[2].Desktop || !got[2].LinuxContainers {
 		t.Errorf("c (This PC, Linux containers in WSL2): %+v", got[2])
+	}
+	if got[3].Desktop || !got[4].Desktop {
+		t.Errorf("d is CI-only, e is a marked desktop PC (LOOK443): %+v %+v", got[3], got[4])
 	}
 	if got[3].LinuxContainers || got[3].KeptRunners != 1 {
 		t.Errorf("d (Windows, one runner): %+v", got[3])

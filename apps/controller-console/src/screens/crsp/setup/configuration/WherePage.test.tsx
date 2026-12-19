@@ -90,11 +90,11 @@ describe('Where jobs run', () => {
 });
 
 describe('GitHub-hosted runners', () => {
-  it('says it is off and points to Where jobs run while the place is off', async () => {
+  it('starts with a Note that says it is off and points to Where jobs run while the place is off', async () => {
     renderApp(api({}), '/pool/configuration/hosted');
     expect(await screen.findByText(/GitHub-hosted runners are off/)).toBeTruthy();
-    // A link inside the note, not a button: the page has no action of its own (UX-4, UX-8).
-    expect(screen.getByRole('link', { name: 'Where jobs run' })).toBeTruthy();
+    // LOOK447 (owner #415, #416): a normal tab with a Note at the top and a button to Where jobs run.
+    expect(screen.getByRole('button', { name: 'Open Where jobs run' })).toBeTruthy();
   });
 
   it('shows the money limit, the systems and the Runner labels, and no $20 chosen for you', async () => {

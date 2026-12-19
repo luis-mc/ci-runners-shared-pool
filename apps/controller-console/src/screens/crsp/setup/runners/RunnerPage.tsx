@@ -1,8 +1,10 @@
-// CRSP735 WP-C2, LOOK335 (owner D564, D565): Setup > Runners > one runner, ONE page, nothing collapsible: the head with
-// its facts (system, type, size, state), what needs the person, Setup (labels, isolation, backend, machine, registered,
-// runner version, GitHub runner id), Dependencies (the keep setting with its pool default, the cache size when measured,
-// Clear now with one confirmation), the recommendations and the actions. The one primary is Save in the bottom bar for
-// the keep setting; it says nothing until the setting changed. No Now pane, no last jobs (LOOK327, D599).
+// CRSP735 WP-C2, LOOK335 (owner D564, D565): Setup > Runners > one runner, nothing collapsible: the head with its facts
+// (system, type, size, state), what needs the person, Setup (labels, isolation, backend, machine, registered, runner version,
+// GitHub runner id), Dependencies (the keep setting with its pool default, the cache size when measured, Clear now with one
+// confirmation), the recommendations and the actions. The one primary is Save in the bottom bar for the keep setting; it says
+// nothing until the setting changed. No Now pane, no last jobs (LOOK327, D599).
+// LOOK455, LOOK456 (D694, D816): the page is tabs: Overview, Settings (the keep setting, persistent runners only), About (Setup)
+// and Issues, always last. There is no Activity tab: no job or event is kept for a runner. The tab is in the address (`?tab=`).
 import {
   ActionBar,
   Button,
@@ -15,17 +17,24 @@ import {
   SettingRows,
   Stack,
   Status,
+  Tabs,
   Text,
   TextLink,
 } from '@crsp/ui';
 import { useEffect, useState, type ReactNode } from 'react';
-import { useParams } from 'react-router-dom';
+import { useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../../../api/api';
 import { usePageCrumbs } from '../../../../shell/pageCrumbs';
-import { ElementProblems, onRunner } from '../../../doctor/ElementProblems';
+import {
+  ElementProblems,
+  onRunner,
+  useProblemCount,
+} from '../../../doctor/ElementProblems';
 import { KIND_NAMES, OS_WORD } from '../../../runners/kinds';
+import { LARGEST_JOB, SIZE_WORD, type SizeName } from '../../../runnermodel/words';
 import { RunnerDetail, TEMP_LINE, type RunnerParts } from '../../../runners/RunnerPage';
 import { isolationText, runnerStatus } from '../../../runners/Runners';
+import { issuesLabel } from '../../common/pageTabs';
 import { MACHINES_PATH, RUNNERS_PATH } from '../../common/paths';
 import { Recommendations } from '../../common/runnerParts';
 import { useRecommendations } from '../../common/model/seams';
@@ -83,13 +92,34 @@ function RunnerBodyView({
     { label: 'Runners', to: RUNNERS_PATH },
     { label: r.name },
   ]);
+  const [query, setQuery] = useSearchParams();
+  const { hash } = useLocation();
+  const issueCount = useProblemCount(onRunner(r.name));
   const recommendations = useRecommendations({ runner: r.id });
   const s = runnerStatus(r);
   const persistent = r.kind === 'persistent';
+  // LOOK456 (D816): a tab with nothing to show is left out (no controls on an ephemeral runner); the order of the rest stays and
+  // Issues is always last.
+  const tabIds: readonly ('overview' | 'settings' | 'about' | 'issues')[] = [
+    'overview',
+    ...(persistent ? (['settings'] as const) : []),
+    'about',
+    'issues',
+  ];
+  const tab =
+    tabIds.find((t) => t === query.get('tab')) ??
+    (hash.startsWith('#problem-') ? 'issues' : 'overview');
   const facts: FactItem[] = [
     { name: 'System', value: SYSTEM(r) },
-    { name: 'Type', value: KIND_NAMES[r.kind] },
-    ...(r.size_class ? [{ name: 'Size', value: r.size_class }] : []),
+    { name: 'Runs as', value: KIND_NAMES[r.kind] },
+    ...(r.size_class
+      ? [
+          {
+            name: LARGEST_JOB,
+            value: SIZE_WORD[r.size_class as SizeName] ?? r.size_class,
+          },
+        ]
+      : []),
     { name: 'State', value: <Status kind={s.kind} word={s.word} /> },
   ];
   const setup: FactItem[] = [
@@ -112,66 +142,105 @@ function RunnerBodyView({
   ];
   return (
     <>
-      <PageHeader title={r.name} lead={`${SYSTEM(r)}, ${KIND_NAMES[r.kind]}.`} />
-      <FactGrid dense items={facts} />
-      <ElementProblems match={onRunner(r.name)} />
-      {problems}
-      <Pane title="Setup">
-        <FactGrid dense items={setup} />
-      </Pane>
-      {persistent ? (
-        <Pane title="Dependencies">
-          <Stack>
-            <SettingRows>
-              <SettingRow
-                name={W.keepName}
-                scope={W.keepScope}
-                defaultText={W.keepDefault}
-                same={keeps}
-                onUseDefault={() => setKeeps(true)}
-                control={keepControl}
-              />
-            </SettingRows>
-            <Text>
-              {keeps
-                ? `${TEMP_LINE} Downloaded dependencies stay for the next job.`
-                : `${TEMP_LINE} Downloaded dependencies are removed after each job too.`}
-            </Text>
-            {cache}
-          </Stack>
-        </Pane>
-      ) : null}
-      {recommendations && recommendations.length > 0 ? (
-        <Pane title="Recommendations" count={recommendations.length}>
-          <Recommendations items={recommendations} />
-        </Pane>
-      ) : null}
-      {gate}
-      {actions}
-      {saveError ? (
-        <Message tone="problem">{`Could not save. ${saveError}`}</Message>
-      ) : null}
-      {persistent ? (
-        <ActionBar
-          label="Runner"
-          status={
-            keeps !== keepSaved
-              ? `Keep downloaded dependencies: ${keeps ? 'Yes' : 'No'}`
-              : ''
-          }
-          primary={
-            <Button
-              kind="primary"
-              busy={saving}
-              busyLabel="Saving"
-              disabled={!admin || keeps === keepSaved}
-              reason={admin ? undefined : why}
-              onPress={saveDraft}
-            >
-              Save
-            </Button>
-          }
+      <PageHeader
+        title={r.name}
+        lead={`${SYSTEM(r)}, ${KIND_NAMES[r.kind].toLowerCase()}.`}
+      />
+      <Tabs
+        label={W.sections}
+        tabs={tabIds.map((t) =>
+          t === 'issues'
+            ? {
+                id: t,
+                label: issuesLabel(issueCount),
+                tone: issueCount > 0 ? ('problem' as const) : undefined,
+              }
+            : { id: t, label: W.tab[t] },
+        )}
+        current={tab}
+        onChange={(next) =>
+          setQuery(
+            (q) => {
+              const n = new URLSearchParams(q);
+              if (next === 'overview') n.delete('tab');
+              else n.set('tab', next);
+              return n;
+            },
+            { replace: true },
+          )
+        }
+      />
+      {tab === 'issues' ? (
+        <ElementProblems
+          match={onRunner(r.name)}
+          title={W.issuesPane}
+          emptyText={W.issuesNone}
         />
+      ) : null}
+      {tab === 'overview' ? (
+        <>
+          <FactGrid dense items={facts} />
+          {problems}
+          {recommendations && recommendations.length > 0 ? (
+            <Pane title="Recommendations" count={recommendations.length}>
+              <Recommendations items={recommendations} />
+            </Pane>
+          ) : null}
+          {gate}
+          {actions}
+        </>
+      ) : null}
+      {tab === 'about' ? (
+        <Pane title="Setup">
+          <FactGrid dense items={setup} />
+        </Pane>
+      ) : null}
+      {tab === 'settings' && persistent ? (
+        <>
+          <Pane title="Dependencies">
+            <Stack>
+              <SettingRows>
+                <SettingRow
+                  name={W.keepName}
+                  scope={W.keepScope}
+                  defaultText={W.keepDefault}
+                  same={keeps}
+                  onUseDefault={() => setKeeps(true)}
+                  control={keepControl}
+                />
+              </SettingRows>
+              <Text>
+                {keeps
+                  ? `${TEMP_LINE} Downloaded dependencies stay for the next job.`
+                  : `${TEMP_LINE} Downloaded dependencies are removed after each job too.`}
+              </Text>
+              {cache}
+            </Stack>
+          </Pane>
+          {saveError ? (
+            <Message tone="problem">{`Could not save. ${saveError}`}</Message>
+          ) : null}
+          <ActionBar
+            label="Runner"
+            status={
+              keeps !== keepSaved
+                ? `Keep downloaded dependencies: ${keeps ? 'Yes' : 'No'}`
+                : ''
+            }
+            primary={
+              <Button
+                kind="primary"
+                busy={saving}
+                busyLabel="Saving"
+                disabled={!admin || keeps === keepSaved}
+                reason={admin ? undefined : why}
+                onPress={saveDraft}
+              >
+                Save
+              </Button>
+            }
+          />
+        </>
       ) : null}
     </>
   );

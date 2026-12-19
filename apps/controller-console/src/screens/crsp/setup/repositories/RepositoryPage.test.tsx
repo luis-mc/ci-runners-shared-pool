@@ -79,7 +79,11 @@ const world = (repo = atDefaults) =>
     .on('GET', '/api/v1/repositories/:repositoryId/switch-pr', notBuilt)
     .on('GET', '/api/v1/repositories/:repositoryId/workflow-checks', notBuilt)
     .on('GET', '/api/v1/insights/guardrails', notBuilt)
-    .on('GET', '/api/v1/insights/findings', notBuilt);
+    .on('GET', '/api/v1/insights/findings', notBuilt)
+    .on('GET', '/api/v1/doctor/findings', {
+      items: [],
+      last_run_at: '2026-12-02T09:00:00Z',
+    });
 
 const open = async (path = '') => {
   renderApp(world(), `/pool/repositories/octo/app${path}`);
@@ -111,26 +115,30 @@ describe('repository page, tabs', () => {
     expect(head?.querySelector('.ds-page-header__sub')?.textContent).toBe('octo');
   });
 
-  it('has the five tabs, Overview selected when the address names none (D726)', async () => {
+  it('has the five tabs, Issues last and no Activity, Overview selected when the address names none (D726, D816, D817)', async () => {
     await open();
     expect(tabs().map((t) => t.textContent)).toEqual([
       T.overview,
-      T.steps,
       T.jobs,
-      T.image,
-      T.policy,
+      T.settings,
+      T.about,
+      'Issues 0',
     ]);
     expect(selected()).toEqual([T.overview]);
     expect(await h2('Now')).toBeTruthy();
-    expect(await h2('Topics')).toBeTruthy();
+    expect(screen.queryByRole('tab', { name: /Activity/ })).toBeNull();
+    // D816: the setup steps are on the Overview; the Topics list and the runs pane are gone.
+    expect(await h2(/^3\. Switch to crsp runners/)).toBeTruthy();
+    expect(screen.queryByRole('heading', { level: 2, name: 'Topics' })).toBeNull();
+    expect(screen.queryByRole('heading', { level: 2, name: 'Its runs' })).toBeNull();
   });
 
   it('opens each tab by its ?tab= address', async () => {
     const cases: [string, string, () => Promise<unknown>][] = [
-      ['steps', T.steps, () => h2(/^3\. Switch to crsp runners/)],
       ['jobs', T.jobs, () => h2(/^Job sizes/)],
-      ['image', T.image, () => h2(/^What the image holds/)],
-      ['policy', T.policy, () => h2('Which jobs and how many')],
+      ['settings', T.settings, () => h2('Which jobs and how many')],
+      ['about', T.about, () => h2('Facts')],
+      ['issues', 'Issues 0', () => h2(/^Repository issues/)],
     ];
     for (const [id, label, see] of cases) {
       cleanup();
@@ -151,6 +159,20 @@ describe('repository page, tabs', () => {
     expect(selected()).toEqual([T.overview]);
   });
 
+  it('the old tab names land on the tab that took them over (D816)', async () => {
+    for (const [id, label, see] of [
+      ['steps', T.overview, () => h2(/^3\. Switch to crsp runners/)],
+      ['image', T.settings, () => h2(/^What the image holds/)],
+      ['policy', T.settings, () => h2('Which jobs and how many')],
+      ['activity', T.overview, () => h2('Now')],
+    ] as const) {
+      cleanup();
+      await open(`?tab=${id}`);
+      expect(selected()).toEqual([label]);
+      expect(await see()).toBeTruthy();
+    }
+  });
+
   it('an unknown ?tab= falls back to Overview', async () => {
     await open('?tab=rules');
     expect(selected()).toEqual([T.overview]);
@@ -160,8 +182,9 @@ describe('repository page, tabs', () => {
   it('the old anchors open the tab that holds them', async () => {
     for (const [hash, label] of [
       ['#needs', T.jobs],
-      ['#runs-on-pr', T.steps],
-      ['#hosted-fallback', T.policy],
+      ['#runs-on-pr', T.overview],
+      ['#hosted-fallback', T.settings],
+      ['#problem-x', 'Issues 0'],
     ] as const) {
       cleanup();
       await open(hash);
@@ -195,9 +218,9 @@ describe('repository page, tabs', () => {
   });
 });
 
-describe('Setup steps tab', () => {
+describe('Setup steps on the Overview', () => {
   it('shows a done step as one line and the step that needs the person as a box (D758, D779)', async () => {
-    await open('?tab=steps');
+    await open();
     // D758: the done steps are one line; only the step that needs the person is a box.
     expect(await screen.findByText('Pool on')).toBeTruthy();
     expect(await h2(/^3\. Switch to crsp runners/)).toBeTruthy();
@@ -233,9 +256,9 @@ describe('Jobs tab', () => {
   });
 });
 
-describe('Image tab', () => {
+describe('Image on the Settings tab', () => {
   it('shows the layers from the image profile, read only (D765)', async () => {
-    await open('?tab=image');
+    await open('?tab=settings');
     const table = await screen.findByRole('table', { name: 'What the image holds' });
     expect(within(table).getByText('Rust toolchain layer')).toBeTruthy();
     expect(within(table).getByText('Compiler and cargo')).toBeTruthy();
@@ -243,16 +266,22 @@ describe('Image tab', () => {
     expect(
       within(table).getAllByText('Detected from the repository: Rust.').length,
     ).toBeGreaterThan(0);
-    // Nothing to pick or press: the tab has no form control.
-    expect(screen.queryByRole('combobox')).toBeNull();
-    expect(screen.queryByRole('textbox')).toBeNull();
-    expect(screen.queryByRole('button', { name: /^Save/ })).toBeNull();
+    // Nothing to pick or press in the table: it has no form control.
+    expect(within(table).queryByRole('combobox')).toBeNull();
+    expect(within(table).queryByRole('textbox')).toBeNull();
+    // D818: Settings never fold, and the image comes after the policy.
+    expect(document.querySelector('details')).toBeNull();
+    expect(
+      (await h2('Which jobs and how many')).compareDocumentPosition(
+        table.closest('.ds-pane') as HTMLElement,
+      ) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 });
 
-describe('Policy tab', () => {
+describe('Policy on the Settings tab', () => {
   it('has Maximum parallel jobs and Priority as rows with a row menu, no Labels or Runner groups (D776 to D781)', async () => {
-    await open('?tab=policy');
+    await open('?tab=settings');
     expect(
       await screen.findByText(/^Maximum parallel jobs: the pool shares/),
     ).toBeTruthy();
@@ -273,7 +302,7 @@ describe('Policy tab', () => {
   });
 
   it('says the rest as facts and points to Where jobs run for the hosted fallback (D737, D781)', async () => {
-    await open('?tab=policy');
+    await open('?tab=settings');
     expect(await h2('How the jobs run')).toBeTruthy();
     expect(screen.getByText(/^A database for each job:/)).toBeTruthy();
     expect(screen.getByText(/^Caches: crsp keeps them/)).toBeTruthy();
@@ -284,7 +313,7 @@ describe('Policy tab', () => {
   });
 
   it('an override from the row menu shows the field; Save and Cancel come with the change, and Cancel puts it back', async () => {
-    await open('?tab=policy');
+    await open('?tab=settings');
     const save = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Save' });
     expect(save().disabled).toBe(true);
     expect(screen.queryByText(/Unsaved changes/)).toBeNull();
@@ -299,7 +328,7 @@ describe('Policy tab', () => {
     // The form state lives in the page body: a trip through another tab loses nothing.
     fireEvent.click(screen.getByRole('tab', { name: T.jobs }));
     await h2(/^Job sizes/);
-    fireEvent.click(screen.getByRole('tab', { name: T.policy }));
+    fireEvent.click(screen.getByRole('tab', { name: T.settings }));
     expect(await screen.findByText('Unsaved changes (1)')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(screen.queryByText(/Unsaved changes/)).toBeNull());
@@ -308,7 +337,7 @@ describe('Policy tab', () => {
 
   it('saves the override with one PATCH of the policy', async () => {
     const a = world().on('PATCH', '/api/v1/repositories/:id/policy', atDefaults.policy);
-    renderApp(a, '/pool/repositories/octo/app?tab=policy');
+    renderApp(a, '/pool/repositories/octo/app?tab=settings');
     fireEvent.click((await screen.findAllByRole('button', { name: 'Override' }))[1]!);
     fireEvent.click(await screen.findByRole('button', { name: 'Override priority' }));
     await typeNumber(/^Priority/, ['2', '0']);

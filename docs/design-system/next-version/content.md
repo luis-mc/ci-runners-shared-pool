@@ -884,7 +884,7 @@ The words of the first-run fixes (web-console 4.1 and 4.3, CRSP124). The console
 
 | Word | Where and meaning |
 |---|---|
-| First run is not finished. Next: {step}. | The banner. {step} is connect GitHub, add the first machine or turn on the first repository. The action is Open the setup page. |
+| First run: step {n} of 3, {what}. | The guide bar (LOOK446, D812). Replaces "First run is not finished. Next: {step}." See "First run checklist and guide bar, LOOK446". |
 | Add a repository | The button that opens GitHub's install page for the App in a new tab (Repositories, Turn on the pool). Busy word: Opening GitHub. |
 | Install the App on an organization | The same button in Add runners, when the App is on no organization. |
 | GitHub is open in a new tab. Pick the account and the repositories there, then come back to this tab. The list refreshes by itself. | Note under the install button after it opened GitHub. |
@@ -2525,7 +2525,7 @@ The words of the first-run step that names the pool and of the wizard that renam
 
 | Word | Where and meaning |
 |---|---|
-| Name the pool | The first-run step and the wizard name at the first setup. Primary on Review: Name the pool. Busy word: Saving. |
+| Name the pool | No longer a first-run step (LOOK465, D791, D812); the name of the wizard. Primary on Review: Name the pool. Busy word: Saving. |
 | Rename the pool | The wizard name, the Setup, Summary button and the page title. Primary on Review: Rename the pool. Busy word: Renaming. |
 | Name, Review, Saving, Renaming, Done | The steps of the two wizards (Saving for the first setup, Renaming for a rename). |
 | Pool name | The text field and the Setup, Summary section title. Help: Small letters, digits and hyphens, starting with crsp-, like crsp-home. |
@@ -2931,11 +2931,6 @@ The words that tell a person where they are in setup, what a step does and what 
 
 | Place | Word |
 |---|---|
-| First run, header line | Step {n} of {N}: {step}. It takes about {m} minutes. Next: {next step}. |
-| First run, header line, last step | Step {n} of {N}: {step}. It takes about {m} minutes. This is the last step. |
-| First run, every step done | All {N} steps are done. Your pool is ready. |
-| First run, a finished step | GitHub is connected.; The pool has its name.; A machine is in the pool.; This PC, {host}, is in the pool.; The pool is on for a repository. |
-| First run, under the machine step | You can add more machines later, in Setup, Machines. |
 | Connect GitHub, guide | Choose the GitHub account that will own the crsp App. Nothing is made yet.; Check the account, then go to GitHub.; GitHub makes the App and sends you back here. crsp keeps its key in this computer’s secret store. |
 | Add a machine, guide | Choose the computer to add and how it joins. Nothing is installed yet.; Check the machine and how it joins, then go on.; crsp makes a one-time join code and waits for the machine to connect. The code works once and runs out. |
 | Add runners, guide | Choose the machine, the system and how many runners. Nothing changes yet.; Check the runners that will be added, then say yes.; crsp starts the runners on the machine and registers them with GitHub. Your code and workflows are not touched. |
@@ -5120,3 +5115,91 @@ The words of the console's Turn on: Review, Apply and Done. Taken from the proto
 ## Where jobs run rows, LOOK445
 
 Under *A system no machine offers*: the choice *Don't run: those jobs fail* / *Send them to the places at once* (words of `whereWords.ts`). Places table: *GitHub-hosted runners*, *AWS*, *Other runners by label*. A place that is on opens its own pane under the table, titled with its name: *Label*, *Price per minute (USD)*, *Most money a month*, *Runs Linux / Windows / macOS*; line of the AWS pane *Runners crsp keeps on AWS, which carry one label in the workflow. The label is needed while AWS is on.* Table *Where jobs go now*: *Repository*, *Jobs go to*, *Why*; empty line *Every job runs on your machines now.* GitHub-hosted runners, pane *Runner labels*: line *The label a job takes on GitHub-hosted runners. Leave it empty for the default.*, fields *Label for Linux*, *Label for Windows*, *Label for macOS*, defaults *ubuntu-latest*, *windows-latest*, *macos-latest*.
+## First run words, LOOK416
+
+Owner D802; D814 (This PC is not a step). The two consents asked once under Connect GitHub. One source in the code: `FIRST_RUN_WORDS` in `screens/setup/firstRunWords.ts`.
+
+| Where | Words |
+|---|---|
+| First-run consents (one box, both on) | title "Before you connect" · "Use this PC for CI too" · "crsp uses part of this PC for CI. You can change the share on its page." · "Look for other computers on my network" · "crsp only looks. Nothing is installed on a computer until you pick it." |
+| Connect GitHub, done | "GitHub is connected. Pick the repositories crsp may see on GitHub’s page. All is fine; you turn each one on here." · button "Go on" when the person is signed in already |
+| Add machines, done | "A machine is in the pool." |
+| Turn on a repository, done | "The pool is on for the repositories you picked." |
+
+## First run checklist and guide bar, LOOK446
+
+Owner #414; D812 (checklist and guide bar), D813 (GitHub's way back lands on Pool > Machines with Add a machine open), D814 (This PC is not a step). Replaces the journey line, the embedded Add a machine and Turn on wizards, the "This PC" line, the "Name the pool" step (D791) and "That is all my computers".
+
+| Where | Words |
+|---|---|
+| Checklist, line | "Connect GitHub" · "Add machines" · "Turn on a repository" |
+| Checklist, which step | "Step {n} of 3: {line}." · all done: "All 3 steps are done. Your pool is ready." |
+| Checklist, locked line | "This waits for {the line before}." |
+| Add machines, current | "Add the computers that run your jobs. This PC is in the list already, if you chose that." · primary "Add a machine" (opens Setup > Machines > Add a machine) · button "I only use this PC" (busy: "Saving") |
+| Add machines, done | "A machine is in the pool." Done once one machine besides This PC is Ready, or after "I only use this PC". |
+| Turn on a repository, current | "Pick the repository whose jobs crsp runs." · primary "Turn on a repository" (opens Setup > Repositories > Turn on). Opens once one machine is Ready (D807). |
+| Not signed in | "Sign in with GitHub to go on." · "Sign in with GitHub" |
+| Guide bar | "First run: step {n} of 3, {what}." · {what} = "connect GitHub", "add a machine", "turn on a repository", "turn on a repository, when a machine is Ready" · one button named for the page, none when the person is on that page, none while it waits for a Ready machine · link "Open the checklist". Not shown on /setup; gone when the first repository is on. |
+## Job sizes tab and the off place Note, LOOK467 (console port of LOOK460 and LOOK447)
+
+Owner D819 (17 Dec), #415, #416. Setup > Pool gets the tab *Job sizes* at `/pool/configuration/sizes`; the old *Sizes and backends* page is gone. It holds *Size classes* (columns Class, CPU, Memory, Good for; line *Preset: {preset}.*) and *Cost table*, both open, then *Demand*. Backends and Machines are not on it. The page title stays *Pool*.
+
+| Where | Words |
+|---|---|
+| Tab names | Pool · GitHub App · Images · Job sizes · Where jobs run · GitHub-hosted runners · Cloud connectors |
+| GitHub-hosted runners, place off | The page starts with the Note *GitHub-hosted runners are off in Where jobs run, so no job goes to them.* and the button *Open Where jobs run*. The tab is a normal tab. |
+
+## Repository and runner page tabs, LOOK466 (owner D694, D816, D817, D818)
+
+| Where | Words |
+|---|---|
+| Repository page, tabs | Overview; Jobs; Settings; About; Issues. Issues is last and its label has the count: "Issues 2" ("Issues 0" with none). There is no Activity tab. The row of tabs is named "Repository sections". The old tab names Setup steps, Image and Policy are not shown; their addresses open Overview, Settings and Settings. |
+| Repository page, Issues | Pane "Repository issues". Empty: "This repository has no issue." |
+| Repository page, Overview | The setup steps are on the Overview under the sentence of the state. A done step is one line with no "Show" fold. The one next step is the one button of the page: "Turn on the pool" is not repeated in the step list. |
+| Runner page, tabs | Overview; Settings; About; Issues. Issues is last and its label has the count ("Issues 0" with none). An ephemeral runner has no Settings tab. The row of tabs is named "Runner sections". |
+| Runner page, Issues | Pane "Runner issues". Empty: "This runner has no issue." |
+| Runner page, facts | "System", "Runs as" (Persistent or Ephemeral), "Largest job", "State". The lead under the name: "{system}, persistent." or "{system}, ephemeral." |
+
+## Machine page, one share and no Save (LOOK413, ported by LOOK430)
+
+The Overview of one machine in Setup (owner D768 to D771; prototype). One source in the code (`MACHINE_ONE_WORDS` in `screens/runnermodel/words.ts`). The old Budget, Settings, Disks and Actions tabs, the Save bar, the keypad dialog and the `[wsl2]` snippet are gone.
+
+| Where | Words |
+|---|---|
+| Title row menu | Actions · Restart the agent · Remove from pool (then "Remove {name}?") |
+| Share, heading and slider | Share of this PC for CI · help: "crsp works out the CPUs, the memory and the jobs at once from this share and the sizes of your jobs." · value "{n}%" |
+| Share, result line (read only) | "About {n} Linux and {n} Windows job at once · {n} of {n} CPUs · {n} of {n} GB" (job when 1, jobs otherwise) · "The CPUs or the memory were set by hand under Advanced." |
+| WSL memory cap line | "WSL memory cap set to {n} GB; WSL restarts when the {n} running Linux job ends" · no Linux job running: "WSL memory cap set to {n} GB; WSL restarted, no Linux job was running" |
+| Pause control (heading When it takes jobs, label This machine) | Take jobs: Takes jobs at any time, on battery too. · Pause until…: Takes no new job. The jobs that run finish. · Pause on battery: Takes jobs, and none while it runs on battery. · Pause until: In 1 hour / I resume it |
+| Saved line (shared part Saved and Undo) | "Saved · {what}" with Undo, then "Undone · {what}": Share of this PC: {n}% · Take jobs · Pause on battery · Paused for 1 hour · Paused until you resume · {Setting}: {value} |
+| Problem | Could not save. {error} Try again. |
+| Disk | Disk · "{free} free of {total} ({pct})" · "crsp cleans old images and caches by itself when free space is low." · warning only when cleaning cannot help: "This disk is full in about {n} days and cleaning cannot free enough. Add disk space or remove files you no longer need." · Not reported yet |
+| Found on this machine (read only) | WSL 2 · Docker · Podman · nerdctl · Tart · Windows jobs / macOS jobs / Linux jobs · "Version {v}" · Not installed · "{Version v, }installed, not used" · "Hyper-V off · crsp turns it on when Windows VM jobs start (one restart)" · "Run on persistent runners on this machine, cleaned between jobs" |
+| Advanced (fold) | Advanced · "Override what crsp works out, and the few settings that rarely change" · "crsp works these out. Change one only when it is wrong for this machine." · columns Setting · Now · Change · rows CPUs for jobs, Memory for jobs, Time to finish running jobs, Wait for the job-started hook, CPU cap while someone uses the PC, Free disk to keep · row menu Change with "Follow the share" |
+| Events lines | "crsp set the WSL memory cap on {machine} to {n} GB (.wslconfig saved with a backup). WSL restarts when no Linux job runs." · "Cleaned {n} GB of old images on {machine}, because free space was low." · "{who} set the share of {machine} for CI to {n}% ({n} of {n} CPUs, {n} of {n} GB)" |
+
+## Machine page tabs (LOOK430)
+
+The tabs of one machine page in Setup (owner D816, D694, D818; LOOK454). One source in the code (`MACHINE_TABS_WORDS` in `screens/crsp/setup/machines/machineTabWords.ts`).
+
+| Where | Words |
+|---|---|
+| Tab row (label: Machine sections) | Overview · Runners · Settings · About · Activity · Issues {n} (the last carries its count and the problem mark above 0) |
+| Overview, Now pane | Now · "{n} persistent runner(s), {n} busy" / "{n} persistent runner(s), none busy" · "No persistent runner on this machine." · "{n}% of this PC is for CI · " with the link "Change it in Settings" |
+| Activity, Events pane | Events on this machine · columns When · What · Who · "Nothing has been recorded for this machine yet. It is new: its first events show here." |
+| Issues, empty | "No issue on {name} or its runners." |
+| Settings, pause control | "Paused until {time}." |
+| Settings, Advanced, Docker disk saved lines | Docker disk · Compact the Docker disk above · Compact the Docker disk after idle (as "Saved · {Setting}: {value}") |
+
+## Setup tab labels, LOOK473 (console port of LOOK374, LOOK408, LOOK407, LOOK372)
+
+Owner 18 Dec, all four. Words only; the tab names of Setup > Pool in the table above are replaced by the line below.
+
+| Where | Words |
+|---|---|
+| Setup menu | Pool · Repositories · Machines · Runners (Pool first; the page title and the route heading are *Pool*, no longer *Pool configuration*) |
+| Pool tab names | Pool · GitHub App · Images · Job sizes · Where jobs run · GitHub-hosted runners · AWS. The tab *Cloud connectors* is renamed *AWS* and holds the same form at `/pool/configuration/aws`; the old address `/pool/configuration/cloud` opens Where jobs run. |
+| Repositories tabs | Private {n} · Public {n} · Issues {n} (*Issues* alone at 0). They were *List* and *Issues*. Public is at `/pool/repositories?tab=public`. |
+| Public repositories, switch Off | One line above the Public list: *Public repositories are off.* with the link *Change in Pool* (opens the Pool tab, where the switch is). The State of such a row is *Public, off*; its button *Turn on* is disabled with the reason *Public repositories are off.* |
+| Empty tab | *No public repository.* · *No private repository.* |
+| Help, How jobs run, and sizes | The topic *Runner kinds and sizes* is now *How jobs run, and sizes* (`/help/runner-kinds`); the link *Open Job sizes*; the sentence *A job runs only on a machine whose CI budget holds its size.*; *Ephemeral containers and persistent runners*; the sentence *A persistent runner stays and takes job after job; crsp cleans it between jobs and, by default, starts it clean again after 100 jobs or 7 days.* |

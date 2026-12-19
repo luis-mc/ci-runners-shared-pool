@@ -403,6 +403,18 @@ message RunnerSpec {
   // The repository's rule "A database for each job" is on (runners R5.205).
   // The runner's hooks then ask the agent for one database for each job.
   bool job_database = 16;
+  // What the job of this runner asks for, read from its workflow file at the
+  // job's head commit (LOOK444, D778). Unset means the workflow could not be
+  // read: the agent then starts the runner as it did before this field.
+  JobNeed job_need = 17;
+}
+
+// JobNeed is what one job's workflow asks for: the images of its services and
+// the `uses:` references of its steps. The container backend turns the images
+// into the job's services and the references into its cache kinds.
+message JobNeed {
+  repeated string service_images = 1;
+  repeated string uses = 2;
 }
 
 // PackageProxy names one repository's package proxy address on the controller

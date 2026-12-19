@@ -6185,6 +6185,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/machines/{machineId}/desktop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Whether a person also works at this PC
+         * @description LOOK443 (D781). A desktop PC keeps to its CI budget and is picked after a machine that only runs CI, the same rule as This PC.
+         */
+        put: operations["setMachineDesktop"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -8677,6 +8697,8 @@ export interface components {
             policy?: components["schemas"]["MachinePolicy"];
             /** @description The controller's own machine (machines R5.1); it has no special path. */
             is_controller: boolean;
+            /** @description The owner marked this PC as one a person also works at (LOOK443). The controller's own PC always counts as one; this flag is for another PC. */
+            desktop?: boolean;
             /** @description The operating system the machine's container engine runs containers for (machines R5.18, runners R5.47), when the engine answers. A Windows machine with Docker Desktop on WSL2 says `linux`. Absent when the engine does not answer or the agent has not reported. */
             container_os?: components["schemas"]["OS"];
             facts?: components["schemas"]["MachineFacts"];
@@ -13344,6 +13366,13 @@ export interface components {
         KeptRunnerSettingsUpdate: {
             recycle_jobs?: number;
             recycle_days?: number;
+        };
+        DesktopUpdate: {
+            on: boolean;
+        };
+        MachineDesktop: {
+            machine_id: string;
+            on: boolean;
         };
         LinuxContainersUpdate: {
             on: boolean;
@@ -22005,6 +22034,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MachineLinuxContainers"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    setMachineDesktop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machineId: components["parameters"]["MachineId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DesktopUpdate"];
+            };
+        };
+        responses: {
+            /** @description The mark now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineDesktop"];
                 };
             };
             default: components["responses"]["Error"];

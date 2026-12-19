@@ -9310,6 +9310,11 @@ type DependencyStoreEntryOrigin string
 // DependencyStoreEntryState defines model for DependencyStoreEntry.State.
 type DependencyStoreEntryState string
 
+// DesktopUpdate defines model for DesktopUpdate.
+type DesktopUpdate struct {
+	On bool `json:"on"`
+}
+
 // DiskFloorGib The free disk in GiB the machine keeps before it starts a job or a VM, set in the console (runners R5.83, OPS86). The console value wins over config.toml and the agent flag, which stay the first value. 1 to 2000 on a change; 0 in an answer means the console set none. Refused while the floor is off in config.
 type DiskFloorGib = int
 
@@ -11608,6 +11613,9 @@ type Machine struct {
 	// ContainerOs The operating system the machine's container engine runs containers for (machines R5.18, runners R5.47), when the engine answers. A Windows machine with Docker Desktop on WSL2 says `linux`. Absent when the engine does not answer or the agent has not reported.
 	ContainerOs *OS `json:"container_os,omitempty"`
 
+	// Desktop The owner marked this PC as one a person also works at (LOOK443). The controller's own PC always counts as one; this flag is for another PC.
+	Desktop *bool `json:"desktop,omitempty"`
+
 	// DockerCompactStatus The Docker disk compact policy of one machine and what the agent reported about the disk file (caches R5.51 to R5.54). Read only.
 	DockerCompactStatus *DockerCompactStatus `json:"docker_compact_status,omitempty"`
 
@@ -11763,6 +11771,12 @@ type MachineCheckRow struct {
 
 // MachineCheckRowStatus defines model for MachineCheckRow.Status.
 type MachineCheckRowStatus string
+
+// MachineDesktop defines model for MachineDesktop.
+type MachineDesktop struct {
+	MachineId string `json:"machine_id"`
+	On        bool   `json:"on"`
+}
 
 // MachineFacts machines R5.10.
 type MachineFacts struct {
@@ -17441,6 +17455,9 @@ type CheckMachineDependenciesJSONRequestBody = DependencyCheckRequest
 // StartMachineDependencyJobJSONRequestBody defines body for StartMachineDependencyJob for application/json ContentType.
 type StartMachineDependencyJobJSONRequestBody = DependencyJobRequest
 
+// SetMachineDesktopJSONRequestBody defines body for SetMachineDesktop for application/json ContentType.
+type SetMachineDesktopJSONRequestBody = DesktopUpdate
+
 // DrainMachineJSONRequestBody defines body for DrainMachine for application/json ContentType.
 type DrainMachineJSONRequestBody = DrainRequest
 
@@ -18088,6 +18105,9 @@ type ServerInterface interface {
 	// UndoMachineDependencyJob Remove only what this job added
 	// (POST /api/v1/machines/{machineId}/dependencies/jobs/{jobId}/undo)
 	UndoMachineDependencyJob(w http.ResponseWriter, r *http.Request, machineId MachineId, jobId DependencyJobId, params UndoMachineDependencyJobParams)
+	// SetMachineDesktop Whether a person also works at this PC
+	// (PUT /api/v1/machines/{machineId}/desktop)
+	SetMachineDesktop(w http.ResponseWriter, r *http.Request, machineId MachineId)
 	// StartDockerCompact Make Docker's disk file smaller now
 	// (POST /api/v1/machines/{machineId}/docker-compact)
 	StartDockerCompact(w http.ResponseWriter, r *http.Request, machineId MachineId, params StartDockerCompactParams)
@@ -23706,6 +23726,32 @@ func (siw *ServerInterfaceWrapper) UndoMachineDependencyJob(w http.ResponseWrite
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.UndoMachineDependencyJob(w, r, machineId, jobId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SetMachineDesktop operation middleware
+func (siw *ServerInterfaceWrapper) SetMachineDesktop(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "machineId" -------------
+	var machineId MachineId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "machineId", r.PathValue("machineId"), &machineId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "machineId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SetMachineDesktop(w, r, machineId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -29387,6 +29433,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/settings/kept-runners", wrapper.GetKeptRunnerSettings)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/settings/kept-runners", wrapper.PutKeptRunnerSettings)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/machines/{machineId}/linux-containers", wrapper.SetMachineLinuxContainers)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/machines/{machineId}/desktop", wrapper.SetMachineDesktop)
 
 	return m
 }
@@ -35548,6 +35595,46 @@ type UndoMachineDependencyJobdefaultJSONResponse struct {
 }
 
 func (response UndoMachineDependencyJobdefaultJSONResponse) VisitUndoMachineDependencyJobResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SetMachineDesktopRequestObject struct {
+	MachineId MachineId `json:"machineId"`
+	Body      *SetMachineDesktopJSONRequestBody
+}
+
+type SetMachineDesktopResponseObject interface {
+	VisitSetMachineDesktopResponse(w http.ResponseWriter) error
+}
+
+type SetMachineDesktop200JSONResponse MachineDesktop
+
+func (response SetMachineDesktop200JSONResponse) VisitSetMachineDesktopResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SetMachineDesktopdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response SetMachineDesktopdefaultJSONResponse) VisitSetMachineDesktopResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
@@ -43931,6 +44018,9 @@ type StrictServerInterface interface {
 	// UndoMachineDependencyJob Remove only what this job added
 	// (POST /api/v1/machines/{machineId}/dependencies/jobs/{jobId}/undo)
 	UndoMachineDependencyJob(ctx context.Context, request UndoMachineDependencyJobRequestObject) (UndoMachineDependencyJobResponseObject, error)
+	// SetMachineDesktop Whether a person also works at this PC
+	// (PUT /api/v1/machines/{machineId}/desktop)
+	SetMachineDesktop(ctx context.Context, request SetMachineDesktopRequestObject) (SetMachineDesktopResponseObject, error)
 	// StartDockerCompact Make Docker's disk file smaller now
 	// (POST /api/v1/machines/{machineId}/docker-compact)
 	StartDockerCompact(ctx context.Context, request StartDockerCompactRequestObject) (StartDockerCompactResponseObject, error)
@@ -48658,6 +48748,39 @@ func (sh *strictHandler) UndoMachineDependencyJob(w http.ResponseWriter, r *http
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(UndoMachineDependencyJobResponseObject); ok {
 		if err := validResponse.VisitUndoMachineDependencyJobResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SetMachineDesktop operation middleware
+func (sh *strictHandler) SetMachineDesktop(w http.ResponseWriter, r *http.Request, machineId MachineId) {
+	var request SetMachineDesktopRequestObject
+
+	request.MachineId = machineId
+
+	var body SetMachineDesktopJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.SetMachineDesktop(ctx, request.(SetMachineDesktopRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SetMachineDesktop")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SetMachineDesktopResponseObject); ok {
+		if err := validResponse.VisitSetMachineDesktopResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
