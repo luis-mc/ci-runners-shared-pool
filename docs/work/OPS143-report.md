@@ -18,4 +18,6 @@ Branch OPS143-add-runners, base origin/main c5909a941 (v0.1.111).
 - D8 second half (how a hung `wsl --shutdown` is recovered from the console) is D2: a Doctor "Restart WSL" fix; not built here.
 - The agent reports the error text; an older agent that already stored a text with NULs still shows them until it re-reports.
 
-Status: NOT READY: gate not finished yet
+PR: https://github.com/luis-mc/ci-runners-shared-pool/pull/1104 (draft). Gate PASS on 97f170dd8b (code); head a5ea93df01 adds only the pinned-tool rebuild of generated docs, e2e-only gate PASS on it.
+
+Status: READY (gate PASS on a5ea93df01)
