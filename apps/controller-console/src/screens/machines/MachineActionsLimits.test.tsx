@@ -24,7 +24,7 @@ const page = (m = machine()) =>
     });
 
 describe('Machine actions', () => {
-  it('removes inline: reads what goes, asks in the row, then removes', async () => {
+  it('removes: asks in the question card, says what goes, then removes (D771)', async () => {
     const api = page().on('DELETE', '/api/v1/machines/:id', (call) =>
       call.query.get('confirm') === 'true'
         ? {}
@@ -33,9 +33,10 @@ describe('Machine actions', () => {
           ]),
     );
     renderApp(api, '/pool/machines/m1');
-    fireEvent.click(await screen.findByRole('button', { name: 'Remove from pool' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Actions' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove from pool' }));
     expect(await screen.findByText('Remove build-1?')).toBeTruthy();
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('dialog', { name: 'Remove build-1?' })).toBeTruthy();
     // LOOK339: the question says what goes, in fixed words, and never names a running job.
     expect(
       screen.getByText('Running jobs finish first. A running job is never cut.'),
@@ -44,36 +45,34 @@ describe('Machine actions', () => {
       screen.getByText('Its runners, images, caches, settings and key go.'),
     ).toBeTruthy();
     expect(screen.queryByText('crsp-2 is running a job.')).toBeNull();
+    expect(api.count('DELETE', '/api/v1/machines/m1')).toBe(1);
   });
 
-  it('locks the actions for a viewer and says why', async () => {
+  it('locks the Actions menu for a viewer and says why', async () => {
     const api = signedIn(viewer)
       .on('GET', '/api/v1/machines/:id', machine())
       .on('GET', '/api/v1/runners', { items: [] });
     renderApp(api, '/pool/machines/m1');
-    const actions = await screen.findByRole('region', { name: 'Machine actions' });
-    expect(
-      within(actions).getByRole<HTMLButtonElement>('button', { name: 'Remove from pool' })
-        .disabled,
-    ).toBe(true);
-    expect(
-      within(actions).getByRole<HTMLButtonElement>('button', { name: 'Pause' }).disabled,
-    ).toBe(true);
+    const actions = await screen.findByRole<HTMLButtonElement>('button', {
+      name: 'Actions',
+    });
+    expect(actions.disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: 'Pause' })).toBeNull();
   });
 });
 
-describe('Limits in the one Save bar', () => {
-  it('saves the CPU cap with the one Save, sending only that field of the limits', async () => {
+describe('Limits save at once (D770)', () => {
+  it('saves the CPU cap from its Advanced row at once, sending only that field', async () => {
     const api = page();
-    renderApp(api, '/pool/machines/m1');
-    const save = await screen.findByRole<HTMLButtonElement>('button', { name: 'Save' });
-    expect(save.disabled).toBe(true);
-    expect(screen.queryByRole('button', { name: 'Save CPU cap' })).toBeNull();
-    fireEvent.click(screen.getByRole('radio', { name: '25%' }));
-    // Nothing is sent before Save is pressed.
+    renderApp(api, '/pool/machines/m1?tab=settings');
+    const row = (await screen.findByText('CPU cap while someone uses the PC')).closest(
+      'tr',
+    ) as HTMLElement;
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
+    fireEvent.click(within(row).getByRole('button', { name: 'Change' }));
+    // Nothing is sent before a choice is pressed.
     expect(api.count('PATCH', '/api/v1/machines/m1')).toBe(0);
-    await waitFor(() => expect(save.disabled).toBe(false));
-    fireEvent.click(save);
+    fireEvent.click(screen.getByRole('button', { name: '25%' }));
     await waitFor(() => expect(api.count('PATCH', '/api/v1/machines/m1')).toBe(1));
     const body = api.calls.find((c) => c.method === 'PATCH')?.body as Record<
       string,
@@ -82,11 +81,12 @@ describe('Limits in the one Save bar', () => {
     expect(body).toMatchObject({ cpu_cap_pct: 25 });
     for (const k of ['mode', 'pause_on_battery', 'gate_max_wait_minutes'])
       expect(body).not.toHaveProperty(k);
+    expect(await screen.findByText(/^Saved/)).toBeTruthy();
   });
 
   it('has no Limits pane and no runner limit any more (LOOK327)', async () => {
     const m = { ...machine(), limits: { runner_limit: 8 } };
-    renderApp(page(m), '/pool/machines/m1');
+    renderApp(page(m), '/pool/machines/m1?tab=settings');
     await screen.findByRole('heading', { level: 1, name: 'build-1' });
     expect(screen.queryByText('8 runners at most')).toBeNull();
     expect(screen.queryByText('Runner limit')).toBeNull();
@@ -101,7 +101,7 @@ describe('Runners of the machine', () => {
       '/api/v1/runners/:id',
       runner({ id: 'r1', name: 'crsp-1', machine_id: 'm1', state: 'idle' }),
     );
-    renderApp(api, '/pool/machines/m1');
+    renderApp(api, '/pool/machines/m1?tab=runners');
     const row = (await screen.findByText('crsp-1')).closest('tr') as HTMLElement;
     expect(within(row).getByRole('button', { name: 'Open' })).toBeTruthy();
     expect(within(row).queryByRole('button', { name: 'Pause' })).toBeNull();
@@ -125,7 +125,7 @@ describe('Runners of the machine', () => {
       ],
     };
     const api = page().on('POST', '/api/v1/runner-plans', plan);
-    renderApp(api, '/pool/machines/m1');
+    renderApp(api, '/pool/machines/m1?tab=runners');
     fireEvent.click(await screen.findByRole('button', { name: /^Review 1 runner/ }));
     expect(await screen.findByText('Add runner crsp-3')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Create 1 runner' })).toBeTruthy();

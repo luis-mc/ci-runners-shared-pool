@@ -6,7 +6,7 @@ import { unwrap, useClient } from '../../api/api';
 import { useLoad } from '../../api/hooks';
 import { useVersion } from '../../live/LiveProvider';
 import { useFixes, type Finding } from './fixClient';
-import { blocksRepository } from './problems';
+import { blocksRepository, problemsOf } from './problems';
 import { useLeftovers, LeftoverPane } from './Leftovers';
 import { checkScope } from './ManualFold';
 import { ProblemsPane, type ProblemActions } from './ProblemTable';
@@ -80,6 +80,19 @@ export function ProblemLeftovers({
       viewerReason={W.viewer}
     />
   );
+}
+
+/** LOOK455: how many problems the Doctor reports for an element, the number its Issues tab label carries (0 while they load). */
+export function useProblemCount(match: FindingMatch): number {
+  const client = useClient();
+  const v = useVersion('doctor');
+  const { result } = useLoad(
+    () => unwrap(client.GET('/api/v1/doctor/findings', { params: { query: {} } })),
+    [client, v],
+  );
+  return result.state === 'ready'
+    ? problemsOf(result.data.items.filter(match)).length
+    : 0;
 }
 
 export function ElementProblems({

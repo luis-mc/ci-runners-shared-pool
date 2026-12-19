@@ -7,7 +7,7 @@
 // `e2e/tests/web-console/routes.ts` reads this file. Each page loads on its own, so the first JavaScript stays within
 // its budget (R6.12). The page files are owned by the packages in `docs/work/CRSP724/wp0-report.md`.
 import { ClockProvider } from '@crsp/ui';
-import { Outlet, Route } from 'react-router-dom';
+import { Navigate, Outlet, Route } from 'react-router-dom';
 import { later, onDemand } from '../lazy';
 import { OldAddress } from './common/OldAddress';
 import { ImagesRedirect } from '../images/ImagesRedirect';
@@ -68,7 +68,7 @@ const PoolConfigurationPage = later(
     import('./setup/configuration/PoolConfigurationPage').then(
       (m) => m.PoolConfigurationPage,
     ),
-  { heading: 'Pool configuration' },
+  { heading: 'Pool' },
 );
 const SizesPage = later(
   () => import('./setup/configuration/SizesPage').then((m) => m.SizesPage),
@@ -216,7 +216,8 @@ export const crspRoutes = (
     <Route path="runs/checks/:sha" element={<ChecksPage />} />
     <Route path="runs/:runId" element={<RunPage />} />
     <Route path="runs/:runId/jobs/:jobId" element={<RunPage />} />
-    <Route path="pool" element={<RepositoriesPage />} />
+    {/* LOOK473 (LOOK374): Setup opens on Pool, its first tab; the address /pool alone opens it. */}
+    <Route path="pool" element={<Navigate to="/pool/configuration" replace />} />
     <Route path="pool/repositories" element={<RepositoriesPage />} />
     <Route path="pool/repositories/issues" element={<RepositoriesPage />} />
     <Route path="pool/repositories/add" element={<AddRepositoryPage />} />

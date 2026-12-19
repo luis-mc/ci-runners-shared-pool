@@ -16,8 +16,9 @@ export const setupArea: NavItem = {
   label: 'Setup',
   icon: 'setup',
   pages: [
+    // Owner 14 Dec (LOOK374, LOOK473): the pool's own settings come first, named Pool; then the repositories that use it.
+    { to: POOL_PATH, label: 'Pool' },
     { to: REPOSITORIES_PATH, label: 'Repositories' },
-    { to: POOL_PATH, label: 'Pool configuration' },
     { to: MACHINES_PATH, label: 'Machines' },
     { to: RUNNERS_PATH, label: 'Runners' },
   ],

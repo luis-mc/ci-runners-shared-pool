@@ -217,6 +217,10 @@ func runController() error {
 	queue := scheduler.NewEngine(db, scheduler.WithLogger(logger), scheduler.WithAccepting(func(id string) (bool, string) {
 		p := mr.Service.Policy(id)
 		return p.Accepting, p.PauseReason
+	}), scheduler.WithJoining(func(id string) bool {
+		// D808: a machine still joining (join_state not ready) gets no job; the Turn on plan keeps its jobs on the interim machine.
+		v, err := mr.Service.Get(ctx, id)
+		return err == nil && mr.Service.JoinStatusOf(ctx, v.Machine).State != machines.JoinReady
 	}), scheduler.WithOrder((&queueorder.Source{Queue: ops.Settings, Data: db.Jobs()}).Options))
 	go scheduler.RunSweeper(ctx, queue, logger, 30*time.Second)
 	// The agent's holder report is the heartbeat of the slot leases of its running jobs (scheduling R5.70).

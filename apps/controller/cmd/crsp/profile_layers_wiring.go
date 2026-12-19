@@ -39,11 +39,12 @@ func profilePoolSettings(r *profiles.Resolver, names repositoryNamer) func(ctx c
 		case !errors.Is(err, profiles.ErrNotFound):
 			return backend.PoolSetup{}, err
 		}
-		// The rule "A database for each job" (runners R5.205): the runner of the
-		// repository gets a database of its own and the old pool's db.env.
+		// The rule "A database for each job" (runners R5.205) stays for a native
+		// runner, which reads it through JobDatabase. A job in a container gets
+		// its database from what its workflow asks for (jobsvc.Provision,
+		// LOOK444, D778), so the rule no longer opens one here.
 		if pr, ok := names.(policyReader); ok {
 			if pol, err := pr.GetPolicy(ctx, sc.RepositoryID); err == nil && pol.JobDatabase {
-				setup.Database = &backend.PoolDatabase{}
 				setup.JobDatabase = true
 			}
 		}

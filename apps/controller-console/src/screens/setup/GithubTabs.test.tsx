@@ -64,7 +64,7 @@ describe('GitHub App tab', () => {
       'Job sizes',
       'Where jobs run',
       'GitHub-hosted runners',
-      'Cloud connectors',
+      'AWS',
     ]);
     expect(screen.queryByRole('tablist', { name: 'GitHub App sections' })).toBeNull();
   });

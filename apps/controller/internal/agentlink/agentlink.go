@@ -228,6 +228,9 @@ func (a *Agent) AddRunner(ctx context.Context, machineID string, spec backend.Ru
 			RunnerVersion: spec.RunnerVersion, RunnerSha256: spec.RunnerSHA256, WindowsSymlinkRight: spec.WindowsSymlinkRight,
 			ExtraPackages: spec.ExtraPackages, KeepDependencies: &spec.KeepDependencies, JobDatabase: spec.JobDatabase,
 		}}
+		if spec.Need != nil {
+			add.Runner.JobNeed = &agentv1.JobNeed{ServiceImages: spec.Need.Images, Uses: spec.Need.Uses}
+		}
 		if spec.PackageProxy.On() {
 			add.Runner.PackageProxy = &agentv1.PackageProxy{Repo: spec.PackageProxy.Repo, Token: spec.PackageProxy.Token}
 		}

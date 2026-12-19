@@ -1,5 +1,6 @@
 // LOOK177: the head of the machine page: crumbs, title, one lead by state and the line that switches to another
 // machine (prototype `MachineScreen`). Q-M1: the crumbs read Machines > name.
+import type { ReactNode } from 'react';
 import { machinePath } from '../../crsp/common/paths';
 import { PageHeader, Strong, Text, TextLink, formatTime } from '@crsp/ui';
 import type { Schemas } from '../../../api/api';
@@ -15,7 +16,17 @@ function plannedBack(m: Machine): string | undefined {
   return !m.online && c?.deadline_at ? formatTime(c.deadline_at) : undefined;
 }
 
-export function MachineHead({ m }: { m: Machine }) {
+/** `action` is the page's menu at the end of the title row (LOOK430: Restart the agent, Remove from the pool). LOOK387 (owner, 15 Dec):
+ * the Setup machine page shows no switch line (`switcher={false}`). */
+export function MachineHead({
+  m,
+  switcher = true,
+  action,
+}: {
+  m: Machine;
+  switcher?: boolean;
+  action?: ReactNode;
+}) {
   const machines = useMachines();
   const others =
     machines.result.state === 'ready' || machines.result.state === 'failed'
@@ -24,8 +35,12 @@ export function MachineHead({ m }: { m: Machine }) {
   const host = m.os_label ?? OS_NAME[m.os] ?? m.os;
   return (
     <>
-      <PageHeader title={m.name} lead={leadOf(m, host, formatTime, plannedBack(m))} />
-      {others.length > 1 ? (
+      <PageHeader
+        title={m.name}
+        lead={leadOf(m, host, formatTime, plannedBack(m))}
+        action={action}
+      />
+      {switcher && others.length > 1 ? (
         <Text>
           Machines:{' '}
           {switchLine(others, m.id).map((o, i) => (

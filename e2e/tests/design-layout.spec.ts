@@ -97,12 +97,12 @@ const SCREENS: {
     name: 'repository detail',
     path: '/pool/repositories/octo/app',
     ready: 'app',
-    loaded: 'Its runs',
+    loaded: 'Now',
   },
   {
-    // D726, D776: Policy is its own tab of the repository page, no longer a pane in the More fold.
+    // D726, D776, D816: Policy is on the Settings tab of the repository page, no longer a pane in the More fold.
     name: 'repository policy',
-    path: '/pool/repositories/octo/app?tab=policy',
+    path: '/pool/repositories/octo/app?tab=settings',
     ready: 'app',
     loaded: 'Which jobs and how many',
   },
@@ -151,6 +151,10 @@ const SCREENS: {
   },
   { name: 'machines', path: '/pool/machines', ready: 'Machines' },
   { name: 'machine detail', path: '/pool/machines/m1', ready: 'build-1' },
+  // LOOK430: the tabs of the machine page.
+  { name: 'machine settings', path: '/pool/machines/m1?tab=settings', ready: 'build-1' },
+  { name: 'machine about', path: '/pool/machines/m1?tab=about', ready: 'build-1' },
+  { name: 'machine activity', path: '/pool/machines/m1?tab=activity', ready: 'build-1' },
   {
     name: 'machine detail stopped',
     path: '/pool/machines/m1',
@@ -452,40 +456,37 @@ for (const screen of SCREENS) {
   });
 }
 
-// LOOK185 (prototype MachineActionsPane): Pause and Resume are one row of the Machine actions pane; the
-// button is at the end of its row and the Facts box does not move between the two states.
+// LOOK430 (D771): the machine's actions are one Actions menu at the end of the title row; the title row and the tab row under it
+// do not move between a machine that takes jobs and a stopped one (the Pause and Resume buttons are gone).
 for (const width of [1300, 393, 360]) {
-  test(`machine header: action at the end, same height in both states at ${width} px`, async ({
+  test(`machine header: Actions at the end, same height in both states at ${width} px`, async ({
     page,
   }) => {
     const mock = jobsAndDoctor(signedIn());
     await mock.install(page);
     await page.setViewportSize({ width, height: 900 });
-    const measure = async (word: string) => {
+    const measure = async () => {
       await page.goto('/pool/machines/m1');
-      const button = page.getByRole('button', { name: word, exact: true });
+      const button = page.getByRole('button', { name: /^Actions/ });
       await expect(button).toBeVisible();
       const header = (await page.locator('.ds-page-header').boundingBox())!;
       const b = (await button.boundingBox())!;
-      // The Facts pane is measured from the block before it, so the box is judged by its gap to that block.
-      const facts = await page
-        .getByRole('region', { name: 'Machine facts' })
-        .evaluate((el) => {
-          const prev = el.previousElementSibling as HTMLElement;
-          return {
-            y: el.getBoundingClientRect().top - prev.getBoundingClientRect().bottom,
-          };
-        });
-      return { header, b, facts };
+      // The tab row is judged by its gap to the title row above it.
+      const tabs = await page
+        .getByRole('tablist', { name: 'Machine sections' })
+        .evaluate((el) => ({
+          y: el.getBoundingClientRect().top,
+        }));
+      return { header, b, tabsGap: tabs.y - (header.y + header.height) };
     };
-    const before = await measure('Pause');
+    const before = await measure();
     mock.on('GET', '/api/v1/machines/:id', stoppedMachine());
-    const after = await measure('Resume');
+    const after = await measure();
     for (const m of [before, after]) {
       expect(m.b.x + m.b.width).toBeLessThanOrEqual(m.header.x + m.header.width + 1);
     }
     expect(Math.abs(after.header.height - before.header.height)).toBeLessThan(1);
-    expect(Math.abs(after.facts.y - before.facts.y)).toBeLessThan(1);
+    expect(Math.abs(after.tabsGap - before.tabsGap)).toBeLessThan(1);
   });
 }
 
@@ -778,32 +779,24 @@ for (const width of [1300, 393, 360]) {
   });
 }
 
-// LOOK49: the fields of Budget and slots top-align with their boxes on one line, however long a name or help is.
+// LOOK49, LOOK430 (D768): the five Budget and slots fields are gone; the Change buttons of the Advanced rows sit in one column
+// (the same left edge), and the Settings tab passes the DOM layout checks.
 for (const width of [1300, 393, 360]) {
-  test(`machine page: Budget and slots fields top-align at ${width} px`, async ({
+  test(`machine page: Advanced Change buttons share one left edge at ${width} px`, async ({
     page,
   }) => {
     const mock = jobsAndDoctor(signedIn());
     await mock.install(page);
     await page.setViewportSize({ width, height: 900 });
-    // LOOK334 (D598): one page, no tabs and no fold; Budget and slots is a section of it.
-    await page.goto('/pool/machines/m1');
+    await page.goto('/pool/machines/m1?tab=settings');
     await expect(page.getByRole('heading', { level: 1, name: 'build-1' })).toBeVisible();
     await expect(page.getByText('Time to finish running jobs')).toBeVisible();
-    const rows = await page.evaluate(() => {
-      const grid = document.querySelector('.ds-field-grid');
-      const fields = Array.from(grid?.querySelectorAll(':scope > .ds-field') ?? []);
-      return fields.map((f) => ({
-        top: Math.round(f.getBoundingClientRect().top),
-        box: Math.round(f.querySelector('.ds-number')?.getBoundingClientRect().top ?? -1),
-      }));
-    });
-    // CRSP500, LOOK336: five fields; the job-started hook wait is in this grid again, saved by the page Save bar
-    // (judged by machine-restart-gate.spec.ts).
-    expect(rows.length).toBe(5);
-    const byTop = new Map<number, number[]>();
-    for (const r of rows) byTop.set(r.top, [...(byTop.get(r.top) ?? []), r.box]);
-    for (const boxes of byTop.values()) expect(new Set(boxes).size).toBe(1);
-    await expectDomLayout(page, 'machine detail', { spaceVar: '--ds-space-' });
+    const lefts = await page
+      .getByRole('region', { name: 'Advanced' })
+      .getByRole('button', { name: /Change/ })
+      .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)));
+    expect(lefts.length).toBeGreaterThanOrEqual(4);
+    expect(new Set(lefts).size).toBe(1);
+    await expectDomLayout(page, 'machine settings', { spaceVar: '--ds-space-' });
   });
 }

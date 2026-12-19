@@ -22,6 +22,7 @@ for (const path of ['/settings/sign-in']) {
   });
 }
 
+// LOOK481 (D693, LOOK473 owner 18 Dec): the Cloud connectors tab is named AWS, at /pool/configuration/aws.
 // LOOK193 (port P39), prototype detail (settings6.tsx Group): the Cloud overflow row opens Setup > Pool configuration, so
 // Settings has no page of its own with a bar for it; the list ends with the last change of a person, as a sentence.
 test('Cloud overflow row opens Setup, and the list ends with the last person change', async ({
@@ -48,5 +49,5 @@ test('Cloud overflow row opens Setup, and the list ends with the last person cha
   // LOOK401 (D727): Cloud overflow is in Jobs, on the Network and jobs tab.
   await page.goto('/settings?tab=network');
   await page.getByRole('button', { name: /^Cloud overflow/ }).click();
-  await expect(page).toHaveURL(/\/pool\/configuration\/cloud$/);
+  await expect(page).toHaveURL(/\/pool\/configuration\/aws$/);
 });

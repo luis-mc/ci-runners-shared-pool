@@ -97,7 +97,7 @@ describe('GitHub-hosted runners', () => {
     expect(screen.getByRole('button', { name: 'Open Where jobs run' })).toBeTruthy();
   });
 
-  it('shows the money limit and the systems, and no $20 chosen for you, and no label fields', async () => {
+  it('shows the money limit, the systems and the Runner labels, and no $20 chosen for you', async () => {
     renderApp(
       api({ overflow_targets: [hosted({ budget_usd: 0 })] }),
       '/pool/configuration/hosted',
@@ -105,7 +105,23 @@ describe('GitHub-hosted runners', () => {
     expect(await screen.findByText('Money this month')).toBeTruthy();
     expect(screen.getByText(/No money limit is set/)).toBeTruthy();
     expect(screen.getByText(/published prices/)).toBeTruthy();
-    expect(screen.queryByText('Runner labels')).toBeNull();
+    // LOOK445: the label of each system is a row of the contract now, so its pane is shown (three labels).
+    expect(screen.getByText('Runner labels')).toBeTruthy();
+    for (const os of ['Linux', 'Windows', 'macOS'])
+      expect(screen.getByLabelText(`Label for ${os}`)).toBeTruthy();
+  });
+
+  it('saves a label of a system into the target and leaves the other two empty', async () => {
+    const a = api({ overflow_targets: [hosted()] });
+    renderApp(a, '/pool/configuration/hosted');
+    fireEvent.change(await screen.findByLabelText('Label for Linux'), {
+      target: { value: 'linux-big' },
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(a.count('PATCH', '/api/v1/settings')).toBe(1));
+    expect(a.calls.find((c) => c.method === 'PATCH')?.body).toEqual({
+      overflow_targets: [hosted({ system_labels: { linux: 'linux-big' } })],
+    });
   });
 
   it('saves the ticked systems into the target and keeps its limit', async () => {
@@ -117,5 +133,65 @@ describe('GitHub-hosted runners', () => {
     expect(a.calls.find((c) => c.method === 'PATCH')?.body).toEqual({
       overflow_targets: [hosted({ systems: ['linux'] })],
     });
+  });
+});
+
+// LOOK445: the AWS place, Other runners by label, the rule for a system no machine offers and where jobs go now.
+describe('Where jobs run, the rows the contract has now', () => {
+  it('lists AWS and Other runners by label off, and says where jobs go now', async () => {
+    renderApp(
+      api({
+        overflow_missing_system: 'fail',
+        overflow_going: [
+          {
+            repo: 'All repositories',
+            kind: 'fail',
+            goes_to: 'Not run, the jobs fail',
+            why: 'No machine offers a system the job needs.',
+          },
+        ],
+      }),
+      '/pool/configuration/where',
+    );
+    expect(await screen.findByRole('switch', { name: 'AWS' })).toBeTruthy();
+    expect(screen.getByRole('switch', { name: 'Other runners by label' })).toBeTruthy();
+    expect(
+      screen.getByText('A system no machine in the pool offers, for example macOS'),
+    ).toBeTruthy();
+    expect(screen.getAllByText('Where jobs go now').length).toBeGreaterThan(0);
+    expect(screen.getByText('Not run, the jobs fail')).toBeTruthy();
+  });
+
+  it('saves the rule for a missing system and an Other runners place with its label', async () => {
+    const a = api({});
+    renderApp(a, '/pool/configuration/where');
+    fireEvent.click(
+      await screen.findByRole('switch', { name: 'Other runners by label' }),
+    );
+    fireEvent.change(await screen.findByLabelText(/Other runners by label: Label/), {
+      target: { value: 'linux-big' },
+    });
+    fireEvent.click(
+      screen.getByRole('radio', { name: /Send them to the places at once/ }),
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(a.count('PATCH', '/api/v1/settings')).toBe(1));
+    const body = a.calls.find((c) => c.method === 'PATCH')?.body as {
+      overflow_missing_system: string;
+      overflow_targets: { kind: string; label: string; enabled: boolean }[];
+    };
+    expect(body.overflow_missing_system).toBe('send');
+    expect(body.overflow_targets).toMatchObject([
+      { kind: 'labeled', enabled: true, label: 'linux-big' },
+    ]);
+  });
+
+  it('refuses an Other runners place that is on without a label', async () => {
+    const a = api({});
+    renderApp(a, '/pool/configuration/where');
+    fireEvent.click(await screen.findByRole('switch', { name: 'AWS' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Save' }));
+    expect(await screen.findByText(/need a label while they are on/)).toBeTruthy();
+    expect(a.count('PATCH', '/api/v1/settings')).toBe(0);
   });
 });
