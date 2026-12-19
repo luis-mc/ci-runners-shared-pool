@@ -17,6 +17,8 @@ import { leadFindings } from '../../../doctor/problems';
 import { machineProblem } from '../../../pool/machineProblems';
 import { machineStatus } from '../../../pool/poolShared';
 import { machinePath } from '../../common/links';
+import { machineTabPath } from '../../common/paths';
+import { COMPONENT_WORDS } from '../../../runnermodel/words';
 
 type Machine = Schemas['Machine'];
 type LeftoverResult = Schemas['RemoveRunnerLeftoversResult']['results'][number];
@@ -103,7 +105,12 @@ export function MachineIssues({
   admin,
   reload,
   emptyText = 'No machine or runner has a setup issue.',
+  missing = [],
+  machineId,
 }: {
+  /** LOOK463 (D825): the components the machine lacks; each is a row that opens the Components tab. */
+  missing?: { id: string; name: string; why: string }[];
+  machineId?: string;
   issues: MachineIssueSet;
   admin: boolean;
   reload: () => void;
@@ -139,11 +146,21 @@ export function MachineIssues({
   const checks = [...new Set(issues.findings.map((f) => f.check))];
   return (
     <>
-      <Pane title="Machine and runner setup issues" count={issues.count}>
-        {issues.count === 0 ? (
+      <Pane title="Machine and runner setup issues" count={issues.count + missing.length}>
+        {issues.count + missing.length === 0 ? (
           <Message tone="done">{emptyText}</Message>
         ) : (
           <ul className="ds-plain-list">
+            {missing.map((c) => (
+              <ProblemRow
+                key={`component:${c.id}`}
+                kind="failed"
+                word="missing"
+                title={COMPONENT_WORDS.issueTitle(c.name)}
+                detail={c.why}
+                link={{ to: machineTabPath(machineId ?? '', 'components'), label: COMPONENT_WORDS.openComponents }}
+              />
+            ))}
             {issues.findings.map((f) => (
               <FindingRow
                 key={`${f.check}:${f.subject.id}`}

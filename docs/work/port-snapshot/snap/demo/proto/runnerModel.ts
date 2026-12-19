@@ -42,6 +42,7 @@ import { limitOf, setLimits } from './runnerLimits';
 import { isReadyMachine } from './machineState';
 import { planRunner, syncPlannedRunners } from './plannedRunners';
 import { HAS_KVM, installRunnerProposal } from './runnerProposal';
+import { installDependencies } from './dependencies';
 
 type Q = URLSearchParams;
 type P = Record<string, string>;
@@ -732,6 +733,7 @@ const WAIT_REASON: Record<string, Schemas['WaitReason']> = {
 
 export function installRunnerModel(mock: Mock): void {
   installRunnerProposal(mock);
+  installDependencies(mock, (id) => MACHINES.find((x) => x.id === id)?.name ?? id);
   mock
     // LOOK372 (D646): the machine page saves the CI budget (sent as shares until the contract takes CPUs and GB).
     .on(

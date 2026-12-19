@@ -50,8 +50,33 @@ const SETS: Record<string, [Backend, boolean][]> = {
   rpi5: [no('docker', 'Docker is not installed.'), ok('podman', '5.4', false), kept()],
 };
 
+/** LOOK463 (D825, item 27): what the Get-ready wizard installed, kept for the tab (a reload keeps it), so Components and the wizard read one source. */
+const KEY = 'crsp-demo-installed';
+const VERSION: Partial<Record<Name, string>> = { wsl2: '2.4.8', docker: '27.1.1', hyperv: '10.0', tart: '2.20', kvm: '/dev/kvm' };
+export function installedNames(id: string): string[] {
+  try {
+    return (JSON.parse(sessionStorage.getItem(KEY) ?? '{}') as Record<string, string[]>)[id] ?? [];
+  } catch {
+    return [];
+  }
+}
+export function setInstalled(id: string, names: string[]): void {
+  try {
+    const all = JSON.parse(sessionStorage.getItem(KEY) ?? '{}') as Record<string, string[]>;
+    all[id] = names;
+    sessionStorage.setItem(KEY, JSON.stringify(all));
+  } catch {
+    /* no storage: the change lasts until the page reloads */
+  }
+}
+/** The places of a machine before anything was installed here (without the wizard's changes). */
+export const baseBackends = (id: string): Backend[] => (SETS[id] ?? []).map(([b]) => b);
+
 export function backendsOf(id: string): { backends: Backend[]; allowed: Name[] } {
-  const set = SETS[id] ?? [];
+  const done = installedNames(id);
+  const set = (SETS[id] ?? []).map(([b, a]): [Backend, boolean] =>
+    done.includes(b.name) ? [{ name: b.name, present: true, usable: true, allowed: a, version: VERSION[b.name] ?? '1.0' }, a] : [b, a],
+  );
   return {
     backends: set.map(([b, allowed]) => ({ ...b, allowed })),
     allowed: set.filter(([, a]) => a).map(([b]) => b.name),

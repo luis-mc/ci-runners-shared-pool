@@ -9,9 +9,9 @@
 import { MACHINES, type MachineDef, type RunnerDef } from '../../../fleet';
 import type { Mock } from '../fixtures';
 import { backendsOf } from './backends';
-import { baseSize, cpuBudgetOf, fitSize, memoryBudgetOf } from './build';
+import { cpuBudgetOf, memoryBudgetOf } from './build';
 import { addedDocker } from './added';
-import { setRunnerSize, sizeOfRunner, type SizeName } from './runnerState';
+import { nextSlotOf, noteSlots, setRunnerSize, sizeOfRunner, type SizeName } from './runnerState';
 
 type System = 'linux' | 'windows' | 'macos';
 type Kind = 'persistent' | 'ephemeral';
@@ -38,9 +38,20 @@ export interface ProposalLine {
   /** The most it can be set to; `up_to`: the count is how many may run at once, not how many exist. */
   max: number;
   up_to: boolean;
-  suggested: { count: number; size: SizeName };
-  made: { count: number; size: SizeName };
+  /** A per-job line (ephemeral) has count 1 (On) or 0 (Off), takes the learned size of each job and has no size of its own; `cap` is "Never bigger than" ('' = no limit). */
+  suggested: { count: number; size: SizeName; cap: SizeName | '' };
+  made: { count: number; size: SizeName; cap: SizeName | '' };
 }
+
+/** What crsp learned about the jobs (the demo's Job sizes tab: light 1 CPU and 2 GB, normal 2 and 4, heavy 4 and 8). macOS has none yet: crsp never guesses it. */
+export const LEARNED = {
+  classes: [
+    { id: 'light' as const, cpus: 1, gb: 2 },
+    { id: 'normal' as const, cpus: 2, gb: 4 },
+    { id: 'heavy' as const, cpus: 4, gb: 8 },
+  ],
+  typical: { linux: { cpus: 2, gb: 4 }, windows: { cpus: 4, gb: 8 } } as Partial<Record<System, { cpus: number; gb: number }>>,
+};
 
 export interface RunnerProposal {
   machine_id: string;
@@ -50,6 +61,7 @@ export interface RunnerProposal {
   share_pct: number;
   budget: { cpus: number; memory_gb: number };
   lines: ProposalLine[];
+  learned: typeof LEARNED;
   /** The share moved since the person approved and crsp now suggests another count: asked again, never changed by itself. */
   difference?: { text: string[]; ids: string[] };
 }
@@ -64,22 +76,14 @@ const ORDER: readonly SizeName[] = ['small', 'medium', 'large'];
 /** The share (percent of the machine's CPUs) at which the person last approved, and the share they said "Keep as is" at. */
 const approvedAt = new Map<string, number>();
 const keptAt = new Map<string, number>();
-/** The size of the containers of a machine (they are not runner objects with a size of their own). */
-const containerSize = new Map<string, SizeName>();
-let seq = 0;
+/** "Never bigger than" of a per-job line, by machine and line ('' or missing: no limit). */
+const capOf = new Map<string, SizeName | ''>();
 
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
 const SYSTEM_WORD: Record<System, string> = { linux: 'Linux', windows: 'Windows', macos: 'macOS' };
 
 function budgetAt(m: MachineDef, pct: number): { cpus: number; gb: number } {
   return { cpus: Math.round((m.cores * pct) / 100), gb: Math.round((m.memoryGb * memoryBudgetOf(m)) / 100) };
-}
-
-/** The largest size, from `want` down, that one job of the machine's share holds. */
-function fitAt(m: MachineDef, want: SizeName, pct: number): SizeName {
-  const b = budgetAt(m, pct);
-  const from = ORDER.indexOf(want);
-  return [...ORDER].slice(0, from + 1).reverse().find((s) => SIZES[s].cpus <= b.cpus && SIZES[s].gb <= b.gb) ?? 'small';
 }
 
 interface Caps {
@@ -155,8 +159,8 @@ const TEMPLATES: Record<string, Template> = {
 
 /** What crsp found, in one line: the cores and memory and the share they are measured against. */
 const found = (m: MachineDef, pct: number): string => {
-  const b = budgetAt(m, pct);
-  return `${m.cores} cores and ${m.memoryGb} GB, share ${pct}% (${b.cpus} CPUs, ${b.gb} GB).`;
+  void pct;
+  return `${m.cores} cores and ${m.memoryGb} GB.`;
 };
 
 interface Spec {
@@ -286,27 +290,60 @@ function specsOf(m: MachineDef): Spec[] {
   return [...out.filter((s) => s.available), ...out.filter((s) => !s.available)];
 }
 
-/** What crsp suggests for a line at a share of the machine's CPUs. */
-function suggestAt(m: MachineDef, s: Spec, pct: number): { count: number; size: SizeName } {
-  if (!s.available) return { count: 0, size: 'medium' };
+const HOLD: Record<SizeName, { cpus: number; gb: number }> = SIZES;
+
+/** The smallest size that holds a typical job of the system (Medium when nothing is learned). */
+function sizeForSystem(system: System): SizeName {
+  const t = LEARNED.typical[system];
+  if (!t) return 'medium';
+  return ORDER.find((s) => HOLD[s].cpus >= t.cpus && HOLD[s].gb >= t.gb) ?? 'large';
+}
+
+/**
+ * What crsp suggests at a share of the machine's CPUs, always within that share (D823): a per-job line is On or Off (each job gets its learned
+ * size); a persistent line is a count of runners of the learned size of its system, fewer when they would not all fit, and the lines in order
+ * share what is left. Only when not even one fits at the learned size does a smaller size come in.
+ */
+function suggestMap(m: MachineDef, specs: Spec[], pct: number): Record<string, { count: number; size: SizeName; cap: SizeName | '' }> {
   const factor = pct / m.cpuBudget;
-  const count = s.base === 0 ? 0 : clamp(Math.round(s.scales ? s.base * factor : s.base), 1, s.t.max);
-  return { count, size: fitAt(m, 'medium', pct) };
+  const room = { ...budgetAt(m, pct) };
+  const out: Record<string, { count: number; size: SizeName; cap: SizeName | '' }> = {};
+  for (const s of specs) {
+    if (!s.available) {
+      out[s.t.id] = { count: 0, size: 'medium', cap: '' };
+      continue;
+    }
+    if (s.t.kind === 'ephemeral') {
+      out[s.t.id] = { count: s.base === 0 ? 0 : 1, size: 'medium', cap: '' };
+      continue;
+    }
+    const want = s.base === 0 ? 0 : clamp(Math.round(s.scales ? s.base * factor : s.base), 1, s.t.max);
+    const first = ORDER.indexOf(sizeForSystem(s.t.system));
+    let pick: { count: number; size: SizeName } | undefined;
+    for (const size of [...ORDER.slice(0, first + 1)].reverse()) {
+      const h = HOLD[size];
+      const count = Math.min(want, Math.floor(room.cpus / h.cpus), Math.floor(room.gb / h.gb));
+      if (count >= 1) {
+        pick = { count, size };
+        break;
+      }
+    }
+    const got = want === 0 || !pick ? { count: 0, size: sizeForSystem(s.t.system) } : pick;
+    room.cpus -= got.count * HOLD[got.size].cpus;
+    room.gb -= got.count * HOLD[got.size].gb;
+    out[s.t.id] = { ...got, cap: '' };
+  }
+  return out;
 }
 
 /** The approved state: nothing made yet and never approved is pending. */
 const isApproved = (m: MachineDef): boolean => approvedAt.has(m.id) || m.runners.length > 0;
 
-function madeOf(m: MachineDef, s: Spec): { count: number; size: SizeName } {
+function madeOf(m: MachineDef, s: Spec, suggested: SizeName): { count: number; size: SizeName; cap: SizeName | '' } {
   const objs = ofLine(m, s.t.id);
   const first = objs[0];
-  const size: SizeName =
-    s.t.id === 'linux-container'
-      ? (containerSize.get(m.id) ?? fitSize('medium', m.id))
-      : first
-        ? fitSize(sizeOfRunner(first.name, baseSize(first.backend)), m.id)
-        : fitSize('medium', m.id);
-  return { count: objs.length, size };
+  if (s.t.kind === 'ephemeral') return { count: objs.length > 0 ? 1 : 0, size: 'medium', cap: capOf.get(`${m.id}|${s.t.id}`) ?? '' };
+  return { count: objs.length, size: first ? sizeOfRunner(first.name, suggested) : suggested, cap: '' };
 }
 
 export function proposalOf(id: string): RunnerProposal | undefined {
@@ -315,6 +352,7 @@ export function proposalOf(id: string): RunnerProposal | undefined {
   const pct = cpuBudgetOf(m);
   const specs = specsOf(m);
   const approved = isApproved(m);
+  const sug = suggestMap(m, specs, pct);
   const lines: ProposalLine[] = specs.map((s) => ({
     id: s.t.id,
     system: s.t.system,
@@ -325,8 +363,8 @@ export function proposalOf(id: string): RunnerProposal | undefined {
     ...(s.fix ? { fix: s.fix } : {}),
     max: s.t.max,
     up_to: s.t.up_to,
-    suggested: suggestAt(m, s, pct),
-    made: s.available ? madeOf(m, s) : { count: 0, size: 'medium' },
+    suggested: sug[s.t.id]!,
+    made: s.available ? madeOf(m, s, sug[s.t.id]!.size) : { count: 0, size: 'medium', cap: '' },
   }));
   const out: RunnerProposal = {
     machine_id: m.id,
@@ -335,18 +373,20 @@ export function proposalOf(id: string): RunnerProposal | undefined {
     share_pct: pct,
     budget: { cpus: budgetAt(m, pct).cpus, memory_gb: budgetAt(m, pct).gb },
     lines,
+    learned: LEARNED,
   };
   if (approved) {
     // The share the person approved or answered at: when the share moved, crsp asks again where its suggestion changed.
     const ref = keptAt.get(m.id) ?? approvedAt.get(m.id) ?? m.cpuBudget;
     if (ref !== pct) {
+      const before = suggestMap(m, specs, ref);
       const text: string[] = [];
       const ids: string[] = [];
       specs.forEach((s, i) => {
         if (!s.available) return;
-        const before = suggestAt(m, s, ref).count;
+        const was = before[s.t.id]!.count;
         const now = lines[i]!.suggested.count;
-        if (before === now || now === lines[i]!.made.count) return;
+        if (was === now || now === lines[i]!.made.count) return;
         const diff = now - lines[i]!.made.count;
         const what = `${Math.abs(diff)} ${diff > 0 ? 'more' : 'fewer'} ${SYSTEM_WORD[s.t.system]} ${s.t.kind === 'persistent' ? 'runner' : s.t.how.toLowerCase().startsWith('container') ? 'container' : 'VM'}${Math.abs(diff) === 1 ? '' : 's'}`;
         ids.push(s.t.id);
@@ -361,7 +401,7 @@ export function proposalOf(id: string): RunnerProposal | undefined {
 let unit = 0;
 function newRunner(m: MachineDef, s: Spec): RunnerDef {
   unit += 1;
-  const slot = m.runners.reduce((n, r) => Math.max(n, r.slot), 0) + 1;
+  const slot = nextSlotOf(m);
   const arch = m.arch === 'arm64' ? 'arm64' : 'x64';
   const backend: Record<string, RunnerDef['backend']> = {
     'linux-container': 'container',
@@ -391,7 +431,7 @@ function newRunner(m: MachineDef, s: Spec): RunnerDef {
   };
 }
 
-type Wanted = Record<string, { count: number; size: SizeName }>;
+type Wanted = Record<string, { count: number; size: SizeName; cap?: SizeName | '' }>;
 
 /** Makes the runners the person approved: adds the missing ones, removes the extra ones, sets the sizes. */
 export function makeRunners(id: string, wanted: Wanted): RunnerProposal | undefined {
@@ -401,7 +441,14 @@ export function makeRunners(id: string, wanted: Wanted): RunnerProposal | undefi
   for (const s of specsOf(m)) {
     const w = wanted[s.t.id];
     if (!s.available || !w) continue;
-    const count = clamp(Math.round(w.count), 0, s.t.max);
+    // A per-job line is On or Off: while On, as many job slots as the share holds at a typical learned job (2 CPUs, 4 GB); a persistent line is its count.
+    const b = budgetAt(m, cpuBudgetOf(m));
+    const count =
+      s.t.kind === 'ephemeral'
+        ? w.count > 0
+          ? clamp(Math.min(Math.floor(b.cpus / 2), Math.floor(b.gb / 4)), 1, s.t.max)
+          : 0
+        : clamp(Math.round(w.count), 0, s.t.max);
     const size = ORDER.includes(w.size) ? w.size : 'medium';
     let list = ofLine(m, s.t.id);
     if (list.length > count) {
@@ -414,7 +461,7 @@ export function makeRunners(id: string, wanted: Wanted): RunnerProposal | undefi
       (m as { runners: MachineDef['runners'] }).runners = [...m.runners, r];
       list = ofLine(m, s.t.id);
     }
-    if (s.t.id === 'linux-container') containerSize.set(m.id, size);
+    if (s.t.kind === 'ephemeral') capOf.set(`${m.id}|${s.t.id}`, w.cap && ORDER.includes(w.cap) ? w.cap : '');
     else for (const r of list) setRunnerSize(r.name, size);
   }
   // The job slots are the runners that start fresh per job (Tart VMs, Windows VMs); a persistent host runner is one more, not a slot of its own.
@@ -437,7 +484,25 @@ export function keepAsIs(id: string): RunnerProposal | undefined {
 /** Whether Linux containers are made on the machine (the runner model counts the Linux system of a Mac or a PC from it). */
 export const containersMade = (m: MachineDef): boolean => m.runners.some((r) => r.backend === 'container');
 
+/** The demo's runners that were there before any proposal are sized so that all of them fit the share (the largest size that does, down to Small). */
+function seedSizes(): void {
+  for (const m of MACHINES) {
+    noteSlots(m);
+    const specs = specsOf(m);
+    const b = budgetAt(m, cpuBudgetOf(m));
+    for (const s of specs) {
+      if (!s.available || s.t.kind !== 'persistent') continue;
+      const list = ofLine(m, s.t.id);
+      if (list.length === 0) continue;
+      const want = ORDER.indexOf(sizeForSystem(s.t.system));
+      const size = [...ORDER.slice(0, want + 1)].reverse().find((z) => list.length * HOLD[z].cpus <= b.cpus && list.length * HOLD[z].gb <= b.gb) ?? 'small';
+      for (const r of list) setRunnerSize(r.name, size);
+    }
+  }
+}
+
 export function installRunnerProposal(mock: Mock): void {
+  seedSizes();
   const idOf = (p: P) => decodeURIComponent(p.id ?? '');
   const gone = { status: 404, error: { code: 'not_found', message: 'No such machine' } };
   mock

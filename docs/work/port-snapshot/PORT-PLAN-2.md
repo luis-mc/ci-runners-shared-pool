@@ -4,7 +4,7 @@ The snapshot here (snap/, design-system-next/, decisions-*.json up to D825, chec
 PORT-RULES.md applies, with these overrides:
 - Base: `git checkout -b <ID>-port origin/LOOK462-integration` (RELEASE-175 + its fixes). Gate: `branch_gate.py --base-ref origin/LOOK462-integration --no-publish --timeout-minutes 80`, in the foreground.
 - D815 is lifted: First run is the redone checklist and guide bar (D812–D814) and is ported now by LOOK465.
-- Ignore LOOK463 and D823–D825; they come in a later port.
+- LOOK463 and D823–D825 are now in the snapshot (prototype commit b23e69a9b on review-1207, on top of 9b8efc3b8): LOOK470 ports them. Files changed since 9b8efc3b8: snap/ runnermodel/RunnerProposal.tsx, api.ts, words.ts, new capacity.ts, runners/MachineRunners.tsx, crsp/setup/machines/* (MachineAdvanced, MachineIssues, MachinePage, MachineShare, new MachineComponents), dependencies/GetReady.tsx, plan.ts, ui/components.css, demo/proto/ runnerModel.ts, runnerProposal.ts, runnerState.ts, backends.ts, new dependencies.ts; design-system-next CHANGES.md, content.md.
 - Draft PR title: '<ID>: port 2 <title>'. Open it as soon as the branch is pushed.
 
 Ownership (edit only your files; add new files freely; a shared file not listed: add, don't rewrite):

@@ -61,8 +61,9 @@ export interface ProposalLine {
   fix?: { label: string; to: string };
   max: number;
   up_to: boolean;
-  suggested: { count: number; size: SizeName };
-  made: { count: number; size: SizeName };
+  /** A per-job line (ephemeral) has count 1 (On) or 0 (Off) and no size of its own: `cap` is "Never bigger than" ('' = no limit). */
+  suggested: { count: number; size: SizeName; cap: SizeName | '' };
+  made: { count: number; size: SizeName; cap: SizeName | '' };
 }
 
 export interface RunnerProposalData {
@@ -73,6 +74,11 @@ export interface RunnerProposalData {
   share_pct: number;
   budget: { cpus: number; memory_gb: number };
   lines: ProposalLine[];
+  /** LOOK463 (D823): the job sizes crsp learned (Job sizes): Linux job classes and the typical job of each system; a system without one has none. */
+  learned: {
+    classes: { id: 'light' | 'normal' | 'heavy'; cpus: number; gb: number }[];
+    typical: Partial<Record<System, { cpus: number; gb: number }>>;
+  };
   /** The share moved since the person approved, and crsp suggests another count: asked again, never changed by itself. */
   difference?: { text: string[]; ids: string[] };
 }

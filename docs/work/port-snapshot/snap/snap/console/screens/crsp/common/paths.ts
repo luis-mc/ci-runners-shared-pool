@@ -78,7 +78,7 @@ export const checksPath = (sha: string, repo?: string): string =>
 export const machinePath = (id: string): string => `${MACHINES_PATH}/${id}`;
 /** LOOK385 (D680), LOOK413 (D771): the tabs of one machine page; the tab is in the address (`?tab=`), Overview when it is missing. */
 /** LOOK456 (D816): every resource page has the same tab order, Issues always last: Overview, the list it holds, Settings, About, Activity, Issues. */
-export const MACHINE_TABS = ['overview', 'runners', 'settings', 'about', 'activity', 'issues'] as const;
+export const MACHINE_TABS = ['overview', 'runners', 'components', 'settings', 'about', 'activity', 'issues'] as const;
 export type MachineTab = (typeof MACHINE_TABS)[number];
 export const machineTabPath = (id: string, tab: MachineTab): string =>
   tab === 'overview' ? machinePath(id) : `${machinePath(id)}?tab=${tab}`;

@@ -5,6 +5,7 @@
 import {
   Button,
   Card,
+  Cluster,
   CardGrid,
   CheckRow,
   ChoiceField,
@@ -43,6 +44,7 @@ import {
   reviewIntro,
   itemFacts,
   itemWords,
+  itemName,
   jobActive,
   overallValue,
   progressLine,
@@ -105,6 +107,10 @@ export function GetReadyWizard(p: GetReadyProps) {
   const [stopError, setStopError] = useState<string | undefined>(undefined);
   const [lost, setLost] = useState(false);
   const [doing, setDoing] = useState<Doing>('install');
+  // LOOK463 (item 28): when the states below were read, and the in-place "Check again".
+  const [checkedAt, setCheckedAt] = useState<string>('');
+  const [rechecking, setRechecking] = useState(false);
+  const clock = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   // The stored job is read once; the address changing to the job this page starts is not a reload.
   const stored = useRef(p.jobId).current;
 
@@ -206,6 +212,7 @@ export function GetReadyWizard(p: GetReadyProps) {
       }
       setOffline(false);
       setCheck(c);
+      setCheckedAt(clock());
       setPick(recommended(c)?.id);
       setLicence(false);
       setStep(STEP.choose);
@@ -227,6 +234,31 @@ export function GetReadyWizard(p: GetReadyProps) {
       setFailedAt(STEP.check);
       setStep(STEP.check);
       setPhase('failed');
+    }
+  };
+
+  /** Read the machine again where the person is: no step changes, the line says it works. */
+  const recheck = async () => {
+    setRechecking(true);
+    try {
+      const c = await unwrap(
+        client.POST('/api/v1/machines/{machineId}/dependencies/check', {
+          params: { path },
+          body: { runner_os: p.runnerOs, runner_kind: p.runnerKind },
+        }),
+      );
+      if (!mounted.current) return;
+      if (c.ready) {
+        onDoneRef.current();
+        return;
+      }
+      setCheck(c);
+      setCheckedAt(clock());
+      setPick(recommended(c)?.id);
+    } catch {
+      /* the old states stay on the screen */
+    } finally {
+      setRechecking(false);
     }
   };
 
@@ -429,6 +461,12 @@ export function GetReadyWizard(p: GetReadyProps) {
     const startOnly = check.start_only === true;
     body = (
       <Stack>
+        <Cluster>
+          <Text tone="muted">{`Checked ${machine} at ${checkedAt}.`}</Text>
+          <Button onPress={() => void recheck()} busy={rechecking} busyLabel="Checking">
+            Check again
+          </Button>
+        </Cluster>
         <Facts items={itemFacts(items)} />
         {blocked ? <Message tone="needs-you">{blocked}</Message> : null}
         {choice && !startOnly && installNote(choice) ? (
@@ -456,7 +494,6 @@ export function GetReadyWizard(p: GetReadyProps) {
                 <Button onPress={() => void runCheck(false)}>Try again</Button>
               </Stack>
             ) : null}
-            <Button onPress={p.onUseAnother}>Use another machine</Button>
           </Stack>
         )}
       </Stack>
@@ -651,7 +688,7 @@ export function GetReadyWizard(p: GetReadyProps) {
     title = 'Result';
     body = (
       <Stack>
-        <Message tone="done">{`${machine} is ready. Docker runs and its Linux runners take jobs again.`}</Message>
+        <Message tone="done">{`${machine} is ready. ${job?.item_ids.length ? `${job.item_ids.map((i) => itemName(i, items)).join(' and ')} ${job.item_ids.length === 1 ? 'is' : 'are'} installed.` : 'What it needed is installed.'}`}</Message>
         <Facts items={job ? doneRows(job, items) : []} />
         {added.length > 0 ? (
           <Text>
@@ -687,12 +724,12 @@ export function GetReadyWizard(p: GetReadyProps) {
   const wizard = (
     <Wizard
       name="Get this machine ready"
-      steps={STEPS}
-      current={step}
-      firstStep={STEP.choose}
+      steps={STEPS.slice(1)}
+      current={Math.max(0, step - 1)}
+      firstStep={0}
       phase={phase}
       reading="Reading the machine"
-      live={job ? job.log.map(toProgressEvent) : undefined}
+      live={job ? (job.log ?? []).map(toProgressEvent) : undefined}
       progress={
         phase === 'running'
           ? { text: line, ...(value !== undefined ? { value, max: 100 } : {}) }
@@ -708,13 +745,9 @@ export function GetReadyWizard(p: GetReadyProps) {
       backLabel={
         phase === 'ready-to-review' ? 'Not now' : phase === 'paused' ? 'Later' : undefined
       }
-      onBack={() => {
-        if (phase === 'ready-to-review') {
-          setStep(STEP.choose);
-          setPhase('first-run');
-        } else p.onLeave?.();
-      }}
-      onStep={(i) => {
+      onBack={() => p.onLeave?.()}
+      onStep={(shown) => {
+        const i = shown + 1;
         if (i === STEP.check) again();
         else if (i === STEP.choose && check) {
           setStep(STEP.choose);
@@ -726,7 +759,7 @@ export function GetReadyWizard(p: GetReadyProps) {
       review={phase === 'ready-to-review'}
       embedded={p.embedded}
       guide={phase === 'ready-to-review' ? readyGuide(machine) : undefined}
-      failedAt={failedAt}
+      failedAt={failedAt === undefined ? undefined : Math.max(0, failedAt - 1)}
       onTryAgain={again}
       donePrimary={{ label: p.doneLabel ?? 'Continue', onPress: p.onDone }}
     >
