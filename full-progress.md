@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 19 Dec 2026, 03:45 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**CI Runners Shared Pool** · last update 19 Dec 2026, 03:46 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -43,7 +43,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**20 Dec ~03:15**</sub> | <sub>[PR #1100](https://github.com/luis-mc/ci-runners-shared-pool/pull/1100)</sub> | <sub>merged 02:43 as 2f75e5757, v0.1.110 tagged, install check next</sub> |
 
-**RELEASE-177 CI as of 03:45 UTC** · CI 10 workflows: 1 failed, 9 passed
+**RELEASE-177 CI as of 03:46 UTC** · CI 10 workflows: 1 failed, 9 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -95,7 +95,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**19 Dec ~06:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>LOOK470 round 3 about 2 h 05 from 02:26 UTC, then join and 1 h CI</sub> |
 
-**RELEASE-178 CI as of 03:45 UTC** · CI 4 workflows: 4 passed
+**RELEASE-178 CI as of 03:46 UTC** · CI 4 workflows: 4 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -395,7 +395,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (11)
+## Shipped in the last 48 hours (9)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -411,8 +411,6 @@ gantt
 | <sub>`OPS131`</sub> | <sub>Release e2e flake fixes: settled scroll, one ready signal</sub> | <sub>OPS141</sub> | <sub>17 Dec 07:08</sub> |
 | <sub>`OPS141`</sub> | <sub>RELEASE-174: release e2e flake fixes (OPS131)</sub> | <sub>RELEASE-174</sub> | <sub>17 Dec 07:08</sub> |
 | <sub>`LOOK414`</sub> | <sub>Fresh-user journey under 10 min: test, fix, repeat in the prototype</sub> | <sub>—</sub> | <sub>17 Dec 04:06</sub> |
-| <sub>`OPS138`</sub> | <sub>macOS pkg smoke: wait for launchd unload after uninstall</sub> | <sub>OPS139</sub> | <sub>17 Dec 03:45</sub> |
-| <sub>`OPS139`</sub> | <sub>RELEASE-173: macOS uninstall wait, release e2e flake fixes (OPS138, OPS131)</sub> | <sub>RELEASE-173</sub> | <sub>17 Dec 03:45</sub> |
 
 </details>
 
