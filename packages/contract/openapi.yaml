@@ -13948,9 +13948,46 @@ components:
       type: string
       description: What the agent did with the CPU cap. not_supported is macOS (machines R5.64). applying is the wait until the agent reports the result for the chosen percent.
       enum: [applied, not_supported, failed, applying]
+    WslCapState:
+      type: string
+      description: What the agent did with the WSL cap in `.wslconfig` (machines R5.99, owner D769). applied is written and WSL runs with it. pending_idle is written or waiting, and WSL restarts when no job runs and nobody uses WSL. restarting is the `wsl --shutdown` now. failed has a reason in `detail`.
+      enum: [applied, pending_idle, restarting, failed]
+    MachineWslCap:
+      type: object
+      description: The WSL memory and processor cap of a Windows machine whose Linux jobs run in WSL 2. Present only for such a machine (machines R5.99).
+      required: [state, desired_memory_gib, desired_processors, running_linux_jobs, restarted_idle]
+      properties:
+        state:
+          $ref: '#/components/schemas/WslCapState'
+        desired_memory_gib:
+          type: integer
+          minimum: 0
+          description: The memory cap the share of the PC asks for, in GiB. 0 when the agent has none to ask yet.
+        desired_processors:
+          type: integer
+          minimum: 0
+          description: The processor cap the share of the PC asks for. 0 when none.
+        applied_memory_gib:
+          type: integer
+          minimum: 0
+          description: The memory cap `.wslconfig` holds now, in GiB. Absent when the file sets none.
+        applied_processors:
+          type: integer
+          minimum: 0
+          description: The processor cap `.wslconfig` holds now. Absent when the file sets none.
+        detail:
+          type: string
+          description: Why the state is failed, in words fit to show.
+        running_linux_jobs:
+          type: integer
+          minimum: 0
+          description: Linux jobs that run now, which a pending restart waits for.
+        restarted_idle:
+          type: boolean
+          description: WSL was restarted for the last change because no Linux job was running.
     MachinePolicy:
       type: object
-      description: What the agent last reported about the power source and the CPU cap (machines R5.62 to R5.64).
+      description: What the agent last reported about the power source, the CPU cap and the WSL cap (machines R5.62 to R5.64, R5.99).
       required: [battery_known, on_battery]
       properties:
         on_battery:
@@ -13963,6 +14000,8 @@ components:
         cpu_cap_detail:
           type: string
           description: Why the cap is not applied, in words fit to show.
+        wsl_cap:
+          $ref: '#/components/schemas/MachineWslCap'
         disk_floor_gib:
           type: integer
           minimum: 0

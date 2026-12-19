@@ -7309,6 +7309,30 @@ func (e WorkflowCheckStatus) Valid() bool {
 	}
 }
 
+// Defines values for WslCapState.
+const (
+	WslCapStateApplied     WslCapState = "applied"
+	WslCapStateFailed      WslCapState = "failed"
+	WslCapStatePendingIdle WslCapState = "pending_idle"
+	WslCapStateRestarting  WslCapState = "restarting"
+)
+
+// Valid indicates whether the value is a known member of the WslCapState enum.
+func (e WslCapState) Valid() bool {
+	switch e {
+	case WslCapStateApplied:
+		return true
+	case WslCapStateFailed:
+		return true
+	case WslCapStatePendingIdle:
+		return true
+	case WslCapStateRestarting:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for Days.
 const (
 	DaysN1  Days = 1
@@ -11606,7 +11630,7 @@ type Machine struct {
 	// PendingChange A change that waits for a drain (machines R5.30 to R5.33).
 	PendingChange *MachineChange `json:"pending_change,omitempty"`
 
-	// Policy What the agent last reported about the power source and the CPU cap (machines R5.62 to R5.64).
+	// Policy What the agent last reported about the power source, the CPU cap and the WSL cap (machines R5.62 to R5.64, R5.99).
 	Policy *MachinePolicy `json:"policy,omitempty"`
 
 	// Problem Port P8. The one thing wrong with a machine, for the table.
@@ -11847,7 +11871,7 @@ type MachineNeedAction string
 // MachineNeedKind LOOK438 (D807, D801). What a needs_you machine waits for: check_again (a check failed), proxmox_setting (a Proxmox guest setting, named in text), restart_now (Get ready needs a restart), try_again (a setup step failed), open_link (the join link is made and waits to be opened on the machine).
 type MachineNeedKind string
 
-// MachinePolicy What the agent last reported about the power source and the CPU cap (machines R5.62 to R5.64).
+// MachinePolicy What the agent last reported about the power source, the CPU cap and the WSL cap (machines R5.62 to R5.64, R5.99).
 type MachinePolicy struct {
 	// BatteryKnown False when no battery reading was possible; the machine then counts as on mains.
 	BatteryKnown bool `json:"battery_known"`
@@ -11864,6 +11888,9 @@ type MachinePolicy struct {
 	// DiskFloorOff The floor is off because config.toml or the agent flag says so. The console shows it read-only; a console value is refused.
 	DiskFloorOff *bool `json:"disk_floor_off,omitempty"`
 	OnBattery    bool  `json:"on_battery"`
+
+	// WslCap The WSL memory and processor cap of a Windows machine whose Linux jobs run in WSL 2. Present only for such a machine (machines R5.99).
+	WslCap *MachineWslCap `json:"wsl_cap,omitempty"`
 }
 
 // MachineProblemSummary Port P8. The one thing wrong with a machine, for the table.
@@ -12124,6 +12151,33 @@ type MachineUptime struct {
 
 	// Windows The windows 24h, 7d and 30d, in this order.
 	Windows []UptimeWindow `json:"windows"`
+}
+
+// MachineWslCap The WSL memory and processor cap of a Windows machine whose Linux jobs run in WSL 2. Present only for such a machine (machines R5.99).
+type MachineWslCap struct {
+	// AppliedMemoryGib The memory cap `.wslconfig` holds now, in GiB. Absent when the file sets none.
+	AppliedMemoryGib *int `json:"applied_memory_gib,omitempty"`
+
+	// AppliedProcessors The processor cap `.wslconfig` holds now. Absent when the file sets none.
+	AppliedProcessors *int `json:"applied_processors,omitempty"`
+
+	// DesiredMemoryGib The memory cap the share of the PC asks for, in GiB. 0 when the agent has none to ask yet.
+	DesiredMemoryGib int `json:"desired_memory_gib"`
+
+	// DesiredProcessors The processor cap the share of the PC asks for. 0 when none.
+	DesiredProcessors int `json:"desired_processors"`
+
+	// Detail Why the state is failed, in words fit to show.
+	Detail *string `json:"detail,omitempty"`
+
+	// RestartedIdle WSL was restarted for the last change because no Linux job was running.
+	RestartedIdle bool `json:"restarted_idle"`
+
+	// RunningLinuxJobs Linux jobs that run now, which a pending restart waits for.
+	RunningLinuxJobs int `json:"running_linux_jobs"`
+
+	// State What the agent did with the WSL cap in `.wslconfig` (machines R5.99, owner D769). applied is written and WSL runs with it. pending_idle is written or waiting, and WSL restarts when no job runs and nobody uses WSL. restarting is the `wsl --shutdown` now. failed has a reason in `detail`.
+	State WslCapState `json:"state"`
 }
 
 // MetricsSettings defines model for MetricsSettings.
@@ -16327,6 +16381,9 @@ type WorkflowFailures struct {
 	FlakeTrend *[]DayValue       `json:"flake_trend,omitempty"`
 	Items      []WorkflowFailure `json:"items"`
 }
+
+// WslCapState What the agent did with the WSL cap in `.wslconfig` (machines R5.99, owner D769). applied is written and WSL runs with it. pending_idle is written or waiting, and WSL restarts when no job runs and nobody uses WSL. restarting is the `wsl --shutdown` now. failed has a reason in `detail`.
+type WslCapState string
 
 // BackupId defines model for BackupId.
 type BackupId = string
