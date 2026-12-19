@@ -1,11 +1,62 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 19 Dec 2026, 12:07 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**CI Runners Shared Pool** · last update 19 Dec 2026, 12:08 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
 | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**198**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**52**</sub> |
 
 ![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `LOOK419` D781 leftovers on Runners tab + repair walks 389/390/391/408/410; `LOOK447` Prototype: AWS tab shows off like GitHub-hosted when AWS is Off (#415); `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
+
+## Releases in flight (1)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'doneTaskBkgColor': '#DCEFE4', 'doneTaskBorderColor': '#17784A', 'activeTaskBkgColor': '#FBEBC8', 'activeTaskBorderColor': '#B26A00', 'taskBkgColor': '#DDE6FA', 'taskBorderColor': '#2D46C8', 'taskTextColor': '#141A23', 'taskTextDarkColor': '#141A23', 'taskTextOutsideColor': '#141A23', 'taskTextLightColor': '#141A23', 'todayLineColor': '#C0352B', 'gridColor': '#D5DAE1', 'sectionBkgColor': '#3D63DD', 'altSectionBkgColor': '#9A6BE8', 'sectionBkgColor2': '#3D63DD', 'fontSize': '12px'}, 'gantt': {'barHeight': 18, 'fontSize': 12, 'sectionFontSize': 12}}}%%
+gantt
+  dateFormat YYYY-MM-DDTHH:mm
+  axisFormat %H:%M
+  section RELEASE-179
+  R179 agents :done, r179p0, 2026-12-19T09:30, 2026-12-19T10:55
+  R179 join :active, r179p1, 2026-12-19T10:55, 2026-12-19T12:10
+  R179 ci :r179p2, 2026-12-19T12:10, 2026-12-19T13:10
+  R179 merge :r179p3, 2026-12-19T13:10, 2026-12-19T13:15
+  R179 install :r179p4, 2026-12-19T13:15, 2026-12-19T13:30
+  R179 Live :milestone, r179m, 2026-12-19T13:30, 0m
+```
+
+### RELEASE-179 — Join RELEASE-179: OPS143 and LOOK483 on main
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**19 Dec ~13:30**</sub> | <sub>[PR #1106](https://github.com/luis-mc/ci-runners-shared-pool/pull/1106)</sub> | <sub>PR 1106 opened 12:10 UTC; CI about 1 h</sub> |
+
+**RELEASE-179 CI as of 12:08 UTC** · CI 6 workflows: 1 failed, 3 running, 2 passed
+
+| CI workflow | State | Started | Time | Run |
+|:--|:--|:-:|--:|:-:|
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>12:07 UTC</sub> | <sub>elapsed 59s</sub> | <sub>[CI run 50485340296 · pull request on LOOK484-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50485340296 "CI run 50485340296 · pull request on LOOK484-integration")</sub> |
+| <sub>dev-standards</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>12:07 UTC</sub> | <sub>in 1m 00s</sub> | <sub>[dev-standards run 50485340270 · pull request on LOOK484-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50485340270 "dev-standards run 50485340270 · pull request on LOOK484-integration")</sub> |
+| <sub>Installer packages</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>12:07 UTC</sub> | <sub>elapsed 59s</sub> | <sub>[Installer packages run 50485340259 · pull request on LOOK484-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50485340259 "Installer packages run 50485340259 · pull request on LOOK484-integration")</sub> |
+| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>12:07 UTC</sub> | <sub>in 1m 24s</sub> | <sub>[Package run 50485340173 · pull request on LOOK484-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50485340173 "Package run 50485340173 · pull request on LOOK484-integration")</sub> |
+| <sub>Tray smoke</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>12:07 UTC</sub> | <sub>elapsed 59s</sub> | <sub>[Tray smoke run 50485340172 · pull request on LOOK484-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50485340172 "Tray smoke run 50485340172 · pull request on LOOK484-integration")</sub> |
+| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>12:07 UTC</sub> | <sub>in 1m 24s</sub> | <sub>[website run 50485340226 · pull request on LOOK484-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50485340226 "website run 50485340226 · pull request on LOOK484-integration")</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Agents</sub> | <sub>09:30</sub> | <sub>10:55</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>10:55</sub> | <sub>12:10</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>12:10</sub> | <sub>13:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>13:10</sub> | <sub>13:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>13:15</sub> | <sub>13:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+
+</details>
+
+</details>
 
 ## Needs you (3)
 
@@ -20,7 +71,7 @@
 
 </details>
 
-## Running outside a release (3)
+## Running outside a release (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -28,7 +79,6 @@
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`LOOK483`</sub> | <sub>Port: Issues and Doctor rows, one exact action each</sub> | <sub>19 Dec ~12:15</sub> | <sub>cloud port agent about 2 h 40 from 09:35 UTC</sub> |
-| <sub>`LOOK484`</sub> | <sub>Join RELEASE-179: OPS143 and LOOK483 on main</sub> | <sub>19 Dec ~12:45</sub> | <sub>join about 1 h 35 from 10:55 UTC</sub> |
 | <sub>`OPS143`</sub> | <sub>Fix OPS102 defects D5, D8, D9: Add runners, WSL error, Job sizes</sub> | <sub>19 Dec ~12:10</sub> | <sub>cloud agent starts 09:31, about 2 h 35</sub> |
 
 </details>
