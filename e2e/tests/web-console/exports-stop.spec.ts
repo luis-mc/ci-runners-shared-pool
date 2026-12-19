@@ -1,7 +1,14 @@
 // CRSP37 part C against the mocked API: the audit log export, the config export and Stop on an applying plan
 // (web-console 11, UX-30, UX-39, R5.29).
 import { expect, test } from '@playwright/test';
-import { machine, poolOnRoutes, repository, signedIn, viewer } from './fixtures';
+import {
+  machine,
+  poolOnRoutes,
+  repository,
+  signedIn,
+  viewer,
+  type Call,
+} from './fixtures';
 
 const event = (id: number, action: string) => ({
   id,
@@ -251,7 +258,7 @@ test('Add runners: an empty pool has room, the size picker shows and the size go
   const mock = signedIn()
     .on('GET', '/api/v1/machines', { items: [winMachine(true)] })
     .on('GET', '/api/v1/github/repositories', emptyRepos)
-    .on('GET', '/api/v1/machines/:id/runner-fit', (call) =>
+    .on('GET', '/api/v1/machines/:id/runner-fit', (call: Call) =>
       fit(call.query.get('size') ?? 'medium', 3),
     )
     .on('POST', '/api/v1/runner-plans', poolPlan('planned', 'planned'));
