@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 19 Dec 2026, 10:03 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**CI Runners Shared Pool** · last update 19 Dec 2026, 10:05 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**3**</sub> | <sub>**3**</sub> | <sub>**198**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**52**</sub> |
+| <sub>**3**</sub> | <sub>**2**</sub> | <sub>**198**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**52**</sub> |
 
 ![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `LOOK419` D781 leftovers on Runners tab + repair walks 389/390/391/408/410; `LOOK447` Prototype: AWS tab shows off like GitHub-hosted when AWS is Off (#415); `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
 
@@ -20,7 +20,7 @@
 
 </details>
 
-## Running outside a release (3)
+## Running outside a release (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -28,12 +28,11 @@
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`LOOK483`</sub> | <sub>Port: Issues and Doctor rows, one exact action each</sub> | <sub>19 Dec ~12:15</sub> | <sub>cloud port agent about 2 h 40 from 09:35 UTC</sub> |
-| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>19 Dec ~15:00</sub> | <sub>resumed 09:10 UTC after WSL fix, 6 h time box</sub> |
 | <sub>`OPS143`</sub> | <sub>Fix OPS102 defects D5, D8, D9: Add runners, WSL error, Job sizes</sub> | <sub>19 Dec ~12:10</sub> | <sub>cloud agent starts 09:31, about 2 h 35</sub> |
 
 </details>
 
-## Waiting and on hold (1)
+## Waiting and on hold (2)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -41,6 +40,7 @@
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`CRSP280`</sub> | <sub>Row L: code signing (deferred)</sub> | <sub>31 Jan</sub> | <sub>deferred by owner to 31 Jan</sub> |
+| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>19 Dec ~13:00</sub> | <sub>waits on OPS143, then rerun</sub> |
 
 </details>
 
