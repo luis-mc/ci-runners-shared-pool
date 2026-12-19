@@ -14,6 +14,13 @@ import (
 // slot is freed (scheduling R5.50).
 var ErrNoFreeSlot = errors.New("no free job slot on this machine")
 
+// ErrMachineJoining is returned by Place for a machine that is still joining: it gets no job until it is Ready
+// (LOOK442, D808). Nothing was recorded.
+var ErrMachineJoining = errors.New("machine is still joining")
+
+// JoiningWaitText is the wait text of a job held because its machine is still joining.
+const JoiningWaitText = "this machine is still joining"
+
 // StartRunnerWork is the job_queue kind of the work that tells the machine's
 // agent to start the ephemeral runner for a placed job.
 const StartRunnerWork = "start_runner"
@@ -50,6 +57,9 @@ type startRunnerPayload struct {
 func (e *Engine) Place(ctx context.Context, machineID string, job JobRef) (Placement, error) {
 	if machineID == "" {
 		return Placement{}, errNoMachine
+	}
+	if e.isJoining(machineID) {
+		return Placement{}, ErrMachineJoining
 	}
 	var out Placement
 	var freed []Freed

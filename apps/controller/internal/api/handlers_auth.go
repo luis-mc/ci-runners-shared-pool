@@ -15,6 +15,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/api/gen"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/auth"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/repos"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/secrets"
 )
@@ -38,8 +39,9 @@ type GitHubArea struct {
 	// AppHealth is the last answer of the hourly GET /app (R5.6); nil means
 	// the App is never reported gone.
 	AppHealth AppHealthSource
-	// HasMachine reports whether any machine is in the pool, the controller's own
-	// included; it makes the first-machine step of the setup done (machines R5.1).
+	// HasMachine reports whether the first run's Add machines line is done: a
+	// machine besides the controller's own PC is Ready, or the person only uses
+	// this PC (LOOK446, D814). It makes the first-machine step of the setup done.
 	// Nil leaves the step to do.
 	HasMachine func(ctx context.Context) bool
 }
@@ -276,9 +278,11 @@ func signedIn(ctx context.Context) bool {
 	return ok
 }
 
-// machineJoined is true when at least one machine has joined, in any state.
-// It reads the same store as GET /api/v1/machines. A failed read is logged and
-// counts as not yet joined.
+// machineJoined is true when the first run's Add machines line is done: a
+// machine besides the controller's own PC is Ready, or the person said "I only
+// use this PC" (LOOK446, D814). This PC alone does not close it. It reads the
+// same store as GET /api/v1/machines. A failed read is logged and counts as
+// not yet done.
 func (s *server) machineJoined(ctx context.Context, a *GitHubArea) bool {
 	if s.machinesOff() {
 		return false
@@ -288,7 +292,11 @@ func (s *server) machineJoined(ctx context.Context, a *GitHubArea) bool {
 		a.log().Warn("setup state: listing machines failed", "err", err)
 		return false
 	}
-	return len(vs) > 0
+	if machines.OtherMachineReady(vs) {
+		return true
+	}
+	done, ok := s.opts.Machines.(interface{ SetupMachinesDone() bool })
+	return ok && done.SetupMachinesDone()
 }
 
 func (a *GitHubArea) setupState(ctx context.Context, r *http.Request, st auth.SetupState, machineJoined bool) gen.SetupState {
@@ -317,6 +325,8 @@ func (a *GitHubArea) setupState(ctx context.Context, r *http.Request, st auth.Se
 		}
 		if hasPool {
 			repo = "done"
+			// LOOK446 (D807): once a repository is on, Add machines is over whatever the machines do.
+			machine = "done"
 		}
 	}
 	out.Steps = &struct {

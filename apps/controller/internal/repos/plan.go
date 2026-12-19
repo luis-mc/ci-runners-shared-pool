@@ -485,7 +485,7 @@ func (s *Service) runStep(ctx context.Context, p auth.Principal, r Repository, s
 			return err
 		}
 	case ActAddRunner:
-		if err := s.runTurnOnStep(ctx, p.Login, st); err != nil {
+		if err := s.runTurnOnStep(ctx, r, p.Login, st); err != nil {
 			return err
 		}
 	case ActDeleteVariable:

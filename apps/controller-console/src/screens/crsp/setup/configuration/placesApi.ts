@@ -61,10 +61,19 @@ export const PLACES_DEFAULTS = {
 type Target = Schemas['OverflowTarget'];
 type Settings = Schemas['Settings'];
 const ALL: readonly PlaceSystem[] = ['linux', 'windows', 'macos'];
-const KIND: Record<'hosted' | 'aws', Target['kind']> = {
+const KIND: Record<PlaceId, Target['kind']> = {
   hosted: 'github_hosted',
   aws: 'aws_ec2',
+  other: 'labeled',
 };
+const IDS: readonly PlaceId[] = ['hosted', 'aws', 'other'];
+const idOf = (k: Target['kind']): PlaceId =>
+  k === 'github_hosted' ? 'hosted' : k === 'labeled' ? 'other' : 'aws';
+const labelsOf = (t: Target | undefined): Record<PlaceSystem, string> => ({
+  linux: t?.system_labels?.linux ?? '',
+  windows: t?.system_labels?.windows ?? '',
+  macos: t?.system_labels?.macos ?? '',
+});
 
 let last: PlacesAnswer | undefined;
 const listeners = new Set<() => void>();
@@ -74,11 +83,10 @@ const keep = (a: PlacesAnswer): PlacesAnswer => {
   return a;
 };
 
-// LOOK428: the places are the console's own view of the settings the controller already has (`overflow_targets`, with the money
-// they cost this month in `overflow_usage`), so no new route is needed. "Other runners by label", the rule for a system no machine
-// offers, the labels of each system and the list of where jobs go now have nothing behind them in the contract yet; the
-// answer carries them empty and the pages do not show them.
-const place = (id: 'hosted' | 'aws', s: Settings): Place => {
+// LOOK445: the places are the console's own view of the settings the controller keeps: `overflow_targets` (GitHub-hosted runners,
+// AWS and Other runners by label, with the money they cost this month in `overflow_usage`), `overflow_missing_system` (the rule
+// for a system no machine offers) and `overflow_going` (where jobs go now). No other route is needed.
+const place = (id: PlaceId, s: Settings): Place => {
   const kind = KIND[id];
   const t = (s.overflow_targets ?? []).find((x) => x.kind === kind);
   const u = (s.overflow_usage ?? []).find((x) => x.kind === kind);
@@ -89,7 +97,9 @@ const place = (id: 'hosted' | 'aws', s: Settings): Place => {
       ? [...t.systems]
       : id === 'hosted' && !t
         ? ['linux', 'windows']
-        : [...ALL],
+        : id === 'other' && !t
+          ? ['linux']
+          : [...ALL],
     limit_usd: t?.budget_usd ?? 0,
     spent_usd: u?.used_usd ?? 0,
     spent_minutes: u?.used_minutes ?? 0,
@@ -97,36 +107,31 @@ const place = (id: 'hosted' | 'aws', s: Settings): Place => {
     price_usd_per_minute: t?.price_usd_per_minute ?? 0,
   };
 };
-const other: Place = {
-  id: 'other',
-  enabled: false,
-  systems: ['linux'],
-  limit_usd: 0,
-  spent_usd: 0,
-  spent_minutes: 0,
-  label: '',
-  price_usd_per_minute: 0,
-};
-
 export const placesFrom = (
   s: Settings,
   machines: { count: number; slots: number },
 ): PlacesAnswer => {
-  const have = (s.overflow_targets ?? []).map(
-    (t) => (t.kind === 'github_hosted' ? 'hosted' : 'aws') as PlaceId,
-  );
-  const order: PlaceId[] = [...new Set<PlaceId>([...have, 'hosted', 'aws'])];
+  const have = (s.overflow_targets ?? []).map((t) => idOf(t.kind));
+  const order: PlaceId[] = [...new Set<PlaceId>([...have, ...IDS])];
   return {
     triggers: {
       no_machine: { on: true, minutes: PLACES_DEFAULTS.noMachine.minutes },
       waited: { on: true, minutes: PLACES_DEFAULTS.waited.minutes },
     },
-    missing_system: PLACES_DEFAULTS.missing,
+    missing_system:
+      s.overflow_missing_system === 'send' ? 'send' : PLACES_DEFAULTS.missing,
     order,
-    places: order.map((id) => (id === 'other' ? other : place(id, s))),
-    hosted_labels: { linux: '', windows: '', macos: '' },
+    places: order.map((id) => place(id, s)),
+    hosted_labels: labelsOf(
+      (s.overflow_targets ?? []).find((t) => t.kind === KIND.hosted),
+    ),
     machines,
-    going: [],
+    going: (s.overflow_going ?? []).map((g) => ({
+      repo: g.repo,
+      kind: g.kind,
+      goes_to: g.goes_to,
+      why: g.why,
+    })),
   };
 };
 
@@ -149,25 +154,47 @@ export const placesGet = async (client: ApiClient): Promise<PlacesAnswer> =>
     placesFrom(await unwrap(client.GET('/api/v1/settings')), await machinesOf(client)),
   );
 
-/** Saves the GitHub-hosted place into `overflow_targets` and leaves every other target as it was. */
+/** Saves the places into `overflow_targets` and the rule for a missing system; every target the body does not name stays as it was. */
 export const placesPut = async (
   client: ApiClient,
   body: PlacesPut,
 ): Promise<PlacesAnswer> => {
   const s = await unwrap(client.GET('/api/v1/settings'));
   const targets: Target[] = [...(s.overflow_targets ?? [])];
-  const patch = body.places?.hosted;
-  if (patch) {
-    const i = targets.findIndex((t) => t.kind === 'github_hosted');
-    const was: Target = targets[i] ?? { kind: 'github_hosted', enabled: false };
+  const patches: Partial<Record<PlaceId, Partial<Place>>> = { ...body.places };
+  const labels = body.hosted_labels;
+  if (labels && !patches.hosted) patches.hosted = {};
+  for (const id of IDS) {
+    const patch = patches[id];
+    if (!patch) continue;
+    const i = targets.findIndex((t) => t.kind === KIND[id]);
+    const was: Target = targets[i] ?? { kind: KIND[id], enabled: false };
     const next: Target = { ...was };
     if (patch.enabled !== undefined) next.enabled = patch.enabled;
     if (patch.systems) next.systems = [...patch.systems];
     if (patch.limit_usd !== undefined) next.budget_usd = patch.limit_usd;
+    if (patch.label !== undefined) next.label = patch.label;
+    if (patch.price_usd_per_minute !== undefined)
+      next.price_usd_per_minute = patch.price_usd_per_minute;
+    if (id === 'hosted' && labels) {
+      const merged = { ...labelsOf(was), ...labels };
+      const given = SYSTEMS.filter((x) => merged[x] !== '');
+      if (given.length)
+        next.system_labels = Object.fromEntries(given.map((x) => [x, merged[x]]));
+      else delete next.system_labels;
+    }
     if (i >= 0) targets[i] = next;
-    else targets.unshift(next);
+    else if (id === 'hosted') targets.unshift(next);
+    else targets.push(next);
   }
-  await unwrap(client.PATCH('/api/v1/settings', { body: { overflow_targets: targets } }));
+  await unwrap(
+    client.PATCH('/api/v1/settings', {
+      body: {
+        overflow_targets: targets,
+        ...(body.missing_system ? { overflow_missing_system: body.missing_system } : {}),
+      },
+    }),
+  );
   return placesGet(client);
 };
 

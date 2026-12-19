@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { renderApp as baseRenderApp } from '../../testing/mock';
 import { job, jobsApi } from '../../testing/jobsData';
 import { overview } from '../../testing/mock';
-import { CLOUD_PATH } from '../crsp/common/paths';
+import { AWS_PATH } from '../crsp/setup/configuration/configPaths';
 
 // LOOK94: Terminal lists one row per job; this file tests the list of runs the other layouts keep.
 const renderApp: typeof baseRenderApp = (api, path, opts = {}) =>
@@ -102,7 +102,7 @@ describe('Run elsewhere', () => {
     await screen.findByRole('table', { name: 'Run elsewhere' });
     expect(
       screen.getByRole('button', { name: /Keep on the pool/ }).getAttribute('href'),
-    ).toBe(CLOUD_PATH);
+    ).toBe(AWS_PATH);
     const move = screen.getByRole('button', { name: /Move to the pool/ });
     expect(
       move.hasAttribute('disabled') || move.getAttribute('aria-disabled') === 'true',

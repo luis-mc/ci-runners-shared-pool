@@ -59,8 +59,10 @@ test('Start on a stopped container runner brings the pool up and the page shows 
     });
   await mock.install(page);
   await page.goto('/pool/runners/r9');
-  // The Setup pane says the isolation word the list shows (D1).
+  // The Setup pane (About tab, D816) says the isolation word the list shows (D1).
+  await page.getByRole('tab', { name: 'About', exact: true }).click();
   await expect(page.getByText('Isolation', { exact: true }).first()).toBeVisible();
+  await page.getByRole('tab', { name: 'Overview', exact: true }).click();
   await page.getByRole('button', { name: 'Start', exact: true }).click();
   await expect.poll(() => mock.count('POST', '/api/v1/runners/r9/start')).toBe(1);
   await expect(page.getByRole('button', { name: 'Start', exact: true })).toHaveCount(0);

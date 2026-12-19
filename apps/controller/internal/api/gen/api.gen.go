@@ -3520,10 +3520,29 @@ func (e OptionalPermissionGrantPermission) Valid() bool {
 	}
 }
 
+// Defines values for OverflowGoingKind.
+const (
+	OverflowGoingKindFail OverflowGoingKind = "fail"
+	OverflowGoingKindSent OverflowGoingKind = "sent"
+)
+
+// Valid indicates whether the value is a known member of the OverflowGoingKind enum.
+func (e OverflowGoingKind) Valid() bool {
+	switch e {
+	case OverflowGoingKindFail:
+		return true
+	case OverflowGoingKindSent:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for OverflowTargetKind.
 const (
 	OverflowTargetKindAwsEc2       OverflowTargetKind = "aws_ec2"
 	OverflowTargetKindGithubHosted OverflowTargetKind = "github_hosted"
+	OverflowTargetKindLabeled      OverflowTargetKind = "labeled"
 )
 
 // Valid indicates whether the value is a known member of the OverflowTargetKind enum.
@@ -3532,6 +3551,8 @@ func (e OverflowTargetKind) Valid() bool {
 	case OverflowTargetKindAwsEc2:
 		return true
 	case OverflowTargetKindGithubHosted:
+		return true
+	case OverflowTargetKindLabeled:
 		return true
 	default:
 		return false
@@ -3563,6 +3584,7 @@ func (e OverflowTargetSystems) Valid() bool {
 const (
 	OverflowUsageKindAwsEc2       OverflowUsageKind = "aws_ec2"
 	OverflowUsageKindGithubHosted OverflowUsageKind = "github_hosted"
+	OverflowUsageKindLabeled      OverflowUsageKind = "labeled"
 )
 
 // Valid indicates whether the value is a known member of the OverflowUsageKind enum.
@@ -3571,6 +3593,8 @@ func (e OverflowUsageKind) Valid() bool {
 	case OverflowUsageKindAwsEc2:
 		return true
 	case OverflowUsageKindGithubHosted:
+		return true
+	case OverflowUsageKindLabeled:
 		return true
 	default:
 		return false
@@ -6358,6 +6382,24 @@ func (e SettingsInsightsUpdatePeriod) Valid() bool {
 	case EveryRun:
 		return true
 	case Hourly:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SettingsOverflowMissingSystem.
+const (
+	SettingsOverflowMissingSystemFail SettingsOverflowMissingSystem = "fail"
+	SettingsOverflowMissingSystemSend SettingsOverflowMissingSystem = "send"
+)
+
+// Valid indicates whether the value is a known member of the SettingsOverflowMissingSystem enum.
+func (e SettingsOverflowMissingSystem) Valid() bool {
+	switch e {
+	case SettingsOverflowMissingSystemFail:
+		return true
+	case SettingsOverflowMissingSystemSend:
 		return true
 	default:
 		return false
@@ -9400,6 +9442,11 @@ type DependencyStoreEntryOrigin string
 // DependencyStoreEntryState defines model for DependencyStoreEntry.State.
 type DependencyStoreEntryState string
 
+// DesktopUpdate defines model for DesktopUpdate.
+type DesktopUpdate struct {
+	On bool `json:"on"`
+}
+
 // DiskFloorGib The free disk in GiB the machine keeps before it starts a job or a VM, set in the console (runners R5.83, OPS86). The console value wins over config.toml and the agent flag, which stay the first value. 1 to 2000 on a change; 0 in an answer means the console set none. Refused while the floor is off in config.
 type DiskFloorGib = int
 
@@ -11698,6 +11745,9 @@ type Machine struct {
 	// ContainerOs The operating system the machine's container engine runs containers for (machines R5.18, runners R5.47), when the engine answers. A Windows machine with Docker Desktop on WSL2 says `linux`. Absent when the engine does not answer or the agent has not reported.
 	ContainerOs *OS `json:"container_os,omitempty"`
 
+	// Desktop The owner marked this PC as one a person also works at (LOOK443). The controller's own PC always counts as one; this flag is for another PC.
+	Desktop *bool `json:"desktop,omitempty"`
+
 	// DockerCompactStatus The Docker disk compact policy of one machine and what the agent reported about the disk file (caches R5.51 to R5.54). Read only.
 	DockerCompactStatus *DockerCompactStatus `json:"docker_compact_status,omitempty"`
 
@@ -11853,6 +11903,12 @@ type MachineCheckRow struct {
 
 // MachineCheckRowStatus defines model for MachineCheckRow.Status.
 type MachineCheckRowStatus string
+
+// MachineDesktop defines model for MachineDesktop.
+type MachineDesktop struct {
+	MachineId string `json:"machine_id"`
+	On        bool   `json:"on"`
+}
 
 // MachineFacts machines R5.10.
 type MachineFacts struct {
@@ -12617,21 +12673,39 @@ type OrgPoolSet struct {
 	Enabled bool `json:"enabled"`
 }
 
+// OverflowGoing defines model for OverflowGoing.
+type OverflowGoing struct {
+	GoesTo string            `json:"goes_to"`
+	Kind   OverflowGoingKind `json:"kind"`
+
+	// Repo The repository, or All repositories when the rule is the pool's.
+	Repo string `json:"repo"`
+	Why  string `json:"why"`
+}
+
+// OverflowGoingKind defines model for OverflowGoing.Kind.
+type OverflowGoingKind string
+
 // OverflowTarget defines model for OverflowTarget.
 type OverflowTarget struct {
 	// BudgetUsd Money in US dollars per month this target may cost across all repositories together (R5.115); 0 or absent means no budget. Money used is the minutes used times the per-minute rate savings keeps. A target is used only while its minute caps and its budget have room; a target with no rate (AWS EC2 without a price per minute) does not enforce it.
 	BudgetUsd *float64 `json:"budget_usd,omitempty"`
 
 	// CapMinutes Minutes per repository and month this target may take; 0 or absent means no cap. When used up the next target is tried.
-	CapMinutes *int               `json:"cap_minutes,omitempty"`
-	Enabled    bool               `json:"enabled"`
-	Kind       OverflowTargetKind `json:"kind"`
+	CapMinutes *int `json:"cap_minutes,omitempty"`
+	Enabled    bool `json:"enabled"`
+
+	// Kind labeled (LOOK445) is Other runners by label, any provider, that carry the one label of this target.
+	Kind OverflowTargetKind `json:"kind"`
 
 	// Label The runner label jobs run on at this target. Empty is allowed for github_hosted only (the ubuntu-latest, windows-latest and macos-latest defaults); aws_ec2 needs one while it is on.
 	Label *string `json:"label,omitempty"`
 
 	// PriceUsdPerMinute Price in US dollars of one minute at this target (R5.115, CRSP372); 0 or absent means none. A set price is what the budget counts at this target. GitHub-hosted without a price uses the savings rate table; AWS EC2 needs a price for its budget to be enforced.
 	PriceUsdPerMinute *float64 `json:"price_usd_per_minute,omitempty"`
+
+	// SystemLabels LOOK445. The runner label a job takes at a target, one per system. Empty means the default of that system (ubuntu-latest, windows-latest, macos-latest at GitHub-hosted).
+	SystemLabels *SystemLabels `json:"system_labels,omitempty"`
 
 	// Systems The systems this target serves; empty or absent means all.
 	Systems *[]OverflowTargetSystems `json:"systems,omitempty"`
@@ -12640,7 +12714,7 @@ type OverflowTarget struct {
 	TotalCapMinutes *int `json:"total_cap_minutes,omitempty"`
 }
 
-// OverflowTargetKind defines model for OverflowTarget.Kind.
+// OverflowTargetKind labeled (LOOK445) is Other runners by label, any provider, that carry the one label of this target.
 type OverflowTargetKind string
 
 // OverflowTargetSystems defines model for OverflowTarget.Systems.
@@ -15391,8 +15465,14 @@ type Settings struct {
 	// OverflowAfterMinutes Port P11. Send a waiting job to the cloud after this many minutes of waiting. 0 means off.
 	OverflowAfterMinutes *int `json:"overflow_after_minutes,omitempty"`
 
+	// OverflowGoing LOOK445. Read only. Where jobs go now, by the rules saved above (not by live waits).
+	OverflowGoing *[]OverflowGoing `json:"overflow_going,omitempty"`
+
 	// OverflowLabel github-integration R5.42 (CRSP261). One runner label of any cloud, such as a GitHub-hosted label or a third-party one, that a repository with the fallback on runs on while no crsp machine is up and its own policy names no label for the system. Empty means the GitHub-hosted defaults (ubuntu-latest, windows-latest, macos-latest).
 	OverflowLabel *string `json:"overflow_label,omitempty"`
+
+	// OverflowMissingSystem LOOK445. What a job does when no machine in the pool offers its system, for example macOS. fail (the default) fails it at once with a plain reason; send hands it to the places at once. A place that does not run that system is skipped.
+	OverflowMissingSystem *SettingsOverflowMissingSystem `json:"overflow_missing_system,omitempty"`
 
 	// OverflowTargets github-integration R5.114 (CRSP281). The owner's priority rules for cloud overflow, first target first. Each of github_hosted and aws_ec2 may appear once. When a repository with the fallback on has no crsp machine up, its jobs go to the first target that is on, serves the system and has not used its monthly cap for that repository. An empty list keeps the single overflow_label rule.
 	OverflowTargets *[]OverflowTarget `json:"overflow_targets,omitempty"`
@@ -15408,6 +15488,9 @@ type Settings struct {
 
 // SettingsInsightsUpdatePeriod ci-run-insights R5.44 (owner decisions D18, D19). How often insights are re-analysed. every_run (the default) analyses after each CI run; every_nth_run after every Nth run; hourly once an hour. The cost warning recommends a slower one.
 type SettingsInsightsUpdatePeriod string
+
+// SettingsOverflowMissingSystem LOOK445. What a job does when no machine in the pool offers its system, for example macOS. fail (the default) fails it at once with a plain reason; send hands it to the places at once. A place that does not run that system is skipped.
+type SettingsOverflowMissingSystem string
 
 // SetupConsents defines model for SetupConsents.
 type SetupConsents struct {
@@ -15758,6 +15841,13 @@ type SwitchPrMergeResultList struct {
 
 // SwitchPrState defines model for SwitchPrState.
 type SwitchPrState string
+
+// SystemLabels LOOK445. The runner label a job takes at a target, one per system. Empty means the default of that system (ubuntu-latest, windows-latest, macos-latest at GitHub-hosted).
+type SystemLabels struct {
+	Linux   *string `json:"linux,omitempty"`
+	Macos   *string `json:"macos,omitempty"`
+	Windows *string `json:"windows,omitempty"`
+}
 
 // TestInsight defines model for TestInsight.
 type TestInsight struct {
@@ -17609,6 +17699,9 @@ type CheckMachineDependenciesJSONRequestBody = DependencyCheckRequest
 // StartMachineDependencyJobJSONRequestBody defines body for StartMachineDependencyJob for application/json ContentType.
 type StartMachineDependencyJobJSONRequestBody = DependencyJobRequest
 
+// SetMachineDesktopJSONRequestBody defines body for SetMachineDesktop for application/json ContentType.
+type SetMachineDesktopJSONRequestBody = DesktopUpdate
+
 // DrainMachineJSONRequestBody defines body for DrainMachine for application/json ContentType.
 type DrainMachineJSONRequestBody = DrainRequest
 
@@ -18259,6 +18352,9 @@ type ServerInterface interface {
 	// UndoMachineDependencyJob Remove only what this job added
 	// (POST /api/v1/machines/{machineId}/dependencies/jobs/{jobId}/undo)
 	UndoMachineDependencyJob(w http.ResponseWriter, r *http.Request, machineId MachineId, jobId DependencyJobId, params UndoMachineDependencyJobParams)
+	// SetMachineDesktop Whether a person also works at this PC
+	// (PUT /api/v1/machines/{machineId}/desktop)
+	SetMachineDesktop(w http.ResponseWriter, r *http.Request, machineId MachineId)
 	// StartDockerCompact Make Docker's disk file smaller now
 	// (POST /api/v1/machines/{machineId}/docker-compact)
 	StartDockerCompact(w http.ResponseWriter, r *http.Request, machineId MachineId, params StartDockerCompactParams)
@@ -23886,6 +23982,32 @@ func (siw *ServerInterfaceWrapper) UndoMachineDependencyJob(w http.ResponseWrite
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.UndoMachineDependencyJob(w, r, machineId, jobId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SetMachineDesktop operation middleware
+func (siw *ServerInterfaceWrapper) SetMachineDesktop(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "machineId" -------------
+	var machineId MachineId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "machineId", r.PathValue("machineId"), &machineId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "machineId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SetMachineDesktop(w, r, machineId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -29648,6 +29770,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/machines/{machineId}/runner-proposal", wrapper.GetMachineRunnerProposal)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/machines/{machineId}/runner-proposal/make", wrapper.MakeMachineRunnerProposal)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/machines/{machineId}/runner-proposal/keep", wrapper.KeepMachineRunnerProposal)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/machines/{machineId}/desktop", wrapper.SetMachineDesktop)
 
 	return m
 }
@@ -35809,6 +35932,46 @@ type UndoMachineDependencyJobdefaultJSONResponse struct {
 }
 
 func (response UndoMachineDependencyJobdefaultJSONResponse) VisitUndoMachineDependencyJobResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SetMachineDesktopRequestObject struct {
+	MachineId MachineId `json:"machineId"`
+	Body      *SetMachineDesktopJSONRequestBody
+}
+
+type SetMachineDesktopResponseObject interface {
+	VisitSetMachineDesktopResponse(w http.ResponseWriter) error
+}
+
+type SetMachineDesktop200JSONResponse MachineDesktop
+
+func (response SetMachineDesktop200JSONResponse) VisitSetMachineDesktopResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SetMachineDesktopdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response SetMachineDesktopdefaultJSONResponse) VisitSetMachineDesktopResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
@@ -44310,6 +44473,9 @@ type StrictServerInterface interface {
 	// UndoMachineDependencyJob Remove only what this job added
 	// (POST /api/v1/machines/{machineId}/dependencies/jobs/{jobId}/undo)
 	UndoMachineDependencyJob(ctx context.Context, request UndoMachineDependencyJobRequestObject) (UndoMachineDependencyJobResponseObject, error)
+	// SetMachineDesktop Whether a person also works at this PC
+	// (PUT /api/v1/machines/{machineId}/desktop)
+	SetMachineDesktop(ctx context.Context, request SetMachineDesktopRequestObject) (SetMachineDesktopResponseObject, error)
 	// StartDockerCompact Make Docker's disk file smaller now
 	// (POST /api/v1/machines/{machineId}/docker-compact)
 	StartDockerCompact(ctx context.Context, request StartDockerCompactRequestObject) (StartDockerCompactResponseObject, error)
@@ -49046,6 +49212,39 @@ func (sh *strictHandler) UndoMachineDependencyJob(w http.ResponseWriter, r *http
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(UndoMachineDependencyJobResponseObject); ok {
 		if err := validResponse.VisitUndoMachineDependencyJobResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SetMachineDesktop operation middleware
+func (sh *strictHandler) SetMachineDesktop(w http.ResponseWriter, r *http.Request, machineId MachineId) {
+	var request SetMachineDesktopRequestObject
+
+	request.MachineId = machineId
+
+	var body SetMachineDesktopJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.SetMachineDesktop(ctx, request.(SetMachineDesktopRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SetMachineDesktop")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SetMachineDesktopResponseObject); ok {
+		if err := validResponse.VisitSetMachineDesktopResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

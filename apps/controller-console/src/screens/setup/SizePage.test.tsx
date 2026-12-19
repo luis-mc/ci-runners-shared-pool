@@ -34,19 +34,26 @@ describe('backendRows', () => {
 });
 
 describe('Size and backends', () => {
-  it('shows the Size classes and the Backends tables above Demand', async () => {
-    const api = withInsights(signedIn()).on('GET', '/api/v1/runner-classes', {
-      preset: 'standard',
-      presets: ['standard', 'compact', 'memory-heavy', 'custom'],
-      classes: [
-        { class: 'small', cpus: 2, memory_gib: 4, good_for: 'Linting and small tests' },
-        { class: 'xl', cpus: 16, memory_gib: 32 },
-      ],
-      hints: [],
-      unheld: [],
-      reserve_after_passes: 3,
-      reserve_after_minutes: 10,
-    });
+  it('shows the Size classes and the Cost table above Demand, and no Backends table', async () => {
+    const api = withInsights(signedIn())
+      .on('GET', '/api/v1/job-sizes', {
+        repository: '',
+        items: [],
+        cost_table: [],
+        file_error: '',
+      })
+      .on('GET', '/api/v1/runner-classes', {
+        preset: 'standard',
+        presets: ['standard', 'compact', 'memory-heavy', 'custom'],
+        classes: [
+          { class: 'small', cpus: 2, memory_gib: 4, good_for: 'Linting and small tests' },
+          { class: 'xl', cpus: 16, memory_gib: 32 },
+        ],
+        hints: [],
+        unheld: [],
+        reserve_after_passes: 3,
+        reserve_after_minutes: 10,
+      });
     renderApp(api, '/pool/configuration/sizes');
     const sizes = await screen.findByRole('table', { name: 'Size classes' });
     expect(
@@ -57,15 +64,11 @@ describe('Size and backends', () => {
     expect(within(sizes).getByText('Linting and small tests')).toBeTruthy();
     expect(within(sizes).getByText('16')).toBeTruthy();
     expect(within(sizes).getByText('32 GiB')).toBeTruthy();
-    const backends = await screen.findByRole('table', { name: 'Backends' });
-    expect(
-      within(backends)
-        .getAllByRole('columnheader')
-        .map((h) => headName(h)),
-    ).toEqual(['Backend', 'Allowed', 'Version']);
+    // LOOK460 (D819): the backends and the machines are on each machine's page, not on Job sizes.
+    expect(screen.queryByRole('table', { name: 'Backends' })).toBeNull();
     const order = [
       sizes,
-      backends,
+      await screen.findByRole('region', { name: 'Cost table' }),
       await screen.findByRole('region', { name: 'Demand' }),
     ];
     for (let i = 1; i < order.length; i++)
@@ -93,7 +96,7 @@ describe('Size and backends', () => {
     renderApp(api, '/pool/configuration/sizes');
     // LOOK188 (Q-S6): the cost table is a folded pane; the link #cost-table opens it.
     window.location.hash = '#cost-table';
-    const t = await screen.findByRole('table', { name: 'Cost table' });
+    const t = await screen.findByRole('region', { name: 'Cost table' });
     for (const k of ['kafka', 'redis', 'postgres'])
       expect(within(t).getByText(k)).toBeTruthy();
     expect(within(t).getAllByRole('row')).toHaveLength(4);

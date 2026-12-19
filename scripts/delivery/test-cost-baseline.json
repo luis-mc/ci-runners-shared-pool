@@ -450,11 +450,6 @@
       "fingerprint": "e5d3a7d1ab32bdb3"
     },
     {
-      "file": "e2e/tests/web-console/ux-pool-size.spec.ts",
-      "rule": "TC-1",
-      "fingerprint": "32cd240e9f1315c7"
-    },
-    {
       "file": "e2e/tests/web-console/ux-queue-rows.spec.ts",
       "rule": "TC-2",
       "fingerprint": "8e8cf10f913afe08"

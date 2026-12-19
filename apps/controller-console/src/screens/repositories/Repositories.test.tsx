@@ -62,13 +62,13 @@ describe('Repository detail', () => {
       p.id === '8' ? on : repository(),
     );
 
-  it('shows state and variables on Overview and the policy rows on the Policy tab', async () => {
-    renderApp(api(), '/pool/repositories/octo/site');
+  it('shows state and variables on About and the policy rows on the Settings tab', async () => {
+    renderApp(api(), '/pool/repositories/octo/site?tab=about');
     expect(await repoHeading('site')).toBeTruthy();
     expect(await screen.findByText('CRSP_RUNS_ON_LINUX')).toBeTruthy();
     // D776: no Labels box in the policy; D777: Maximum parallel jobs and Priority are rows.
     expect(screen.queryByRole('textbox', { name: 'Labels' })).toBeNull();
-    fireEvent.click(screen.getByRole('tab', { name: 'Policy' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Settings' }));
     expect(await screen.findByText(/^Maximum parallel jobs:/)).toBeTruthy();
     expect(screen.queryByRole('textbox', { name: 'Labels' })).toBeNull();
   });
@@ -99,7 +99,7 @@ describe('Repository detail', () => {
         '/api/v1/repositories/:id',
         hosted,
       ),
-      '/pool/repositories/octo/live',
+      '/pool/repositories/octo/live?tab=about',
     );
     expect(await screen.findByText('GitHub-hosted runners')).toBeTruthy();
   });
@@ -116,7 +116,7 @@ describe('Repository detail', () => {
     });
     renderApp(
       withRepos(signedIn(), [wait]).on('GET', '/api/v1/repositories/:id', wait),
-      '/pool/repositories/octo/app',
+      '/pool/repositories/octo/app?tab=about',
     );
     await repoHeading('app');
     expect(
@@ -144,7 +144,7 @@ describe('Repository detail', () => {
       name: 'Use pool',
     });
     expect(button.disabled).toBe(true);
-    // D726: the Overview repeats the next step as a second Turn on button; both say why they are off.
+    // D726, UX-4: the Overview has the next step as its one Turn on button (the step list adds none); both say why they are off.
     expect(
       screen.getByRole<HTMLButtonElement>('button', { name: 'Turn on the pool' })
         .disabled,
@@ -162,8 +162,8 @@ describe('Repository detail', () => {
     );
     renderApp(a, '/pool/repositories/octo/app');
     await repoHeading('app');
-    // Save lives on the Policy tab (D726).
-    fireEvent.click(screen.getByRole('tab', { name: 'Policy' }));
+    // Save lives on the Settings tab (D726, D816).
+    fireEvent.click(screen.getByRole('tab', { name: 'Settings' }));
     expect(
       (await screen.findByRole<HTMLButtonElement>('button', { name: 'Save' })).disabled,
     ).toBe(true);
@@ -271,7 +271,7 @@ describe('Webhook health (RES14)', () => {
       '/api/v1/repositories/:id',
       healthy,
     );
-    renderApp(a, '/pool/repositories/octo/fine');
+    renderApp(a, '/pool/repositories/octo/fine?tab=about');
     await repoHeading('fine');
     expect(screen.queryByText(/now polls GitHub/)).toBeNull();
     expect(await screen.findByText('Last webhook delivery')).toBeTruthy();

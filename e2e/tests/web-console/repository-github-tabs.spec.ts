@@ -40,18 +40,20 @@ async function noSideScroll(page: Page) {
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
-// LOOK429 (D726, D758 to D766, D776 to D781): the repository page is one tab per topic again, as machines are: Overview (the default),
-// Setup steps, Jobs, Image and Policy. An old `?tab=` address opens the Overview; an address with a part (`#needs`,
-// `#hosted-fallback`) opens the tab that holds it.
-const TABS = ['Overview', 'Setup steps', 'Jobs', 'Image', 'Policy'];
+// LOOK429, LOOK456, LOOK457 (D726, D758 to D766, D776 to D781, D816, D817): the repository page is one tab per topic, as machines
+// are: Overview (the default), Jobs, Settings, About and Issues last, no Activity. An unknown `?tab=` address opens the Overview; an
+// address with a part (`#needs`, `#hosted-fallback`) opens the tab that holds it.
+const TABS = ['Overview', 'Jobs', 'Settings', 'About', 'Issues 0'];
 const PARTS: Record<string, (string | RegExp)[]> = {
-  Overview: ['Now', 'Topics', 'Facts', 'Its runs'],
+  Overview: ['Now'],
   Jobs: ['What the jobs need', 'Job sizes'],
-  Policy: [
+  Settings: [
     'Which jobs and how many',
     'How the jobs run',
     'When no crsp machine can take these jobs',
+    'What the image holds',
   ],
+  About: ['Facts'],
 };
 
 for (const width of WIDTHS) {
@@ -67,9 +69,10 @@ for (const width of WIDTHS) {
         await expect(page.getByRole('tab', { name, exact: true })).toBeVisible();
       for (const name of PARTS['Overview'] ?? [])
         await expect(page.getByRole('region', { name, exact: true })).toBeVisible();
+      await expect(page.getByRole('tab', { name: /Activity/ })).toHaveCount(0);
       await noSideScroll(page);
     }
-    for (const tab of ['Jobs', 'Policy']) {
+    for (const tab of ['Jobs', 'Settings', 'About']) {
       await page.getByRole('tab', { name: tab, exact: true }).click();
       for (const name of PARTS[tab] ?? [])
         await expect(page.getByRole('region', { name, exact: true })).toBeVisible();

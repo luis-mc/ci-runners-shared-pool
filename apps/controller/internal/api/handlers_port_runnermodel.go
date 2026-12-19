@@ -69,3 +69,23 @@ func (s *server) SetMachineLinuxContainers(ctx context.Context, r gen.SetMachine
 	}
 	return gen.SetMachineLinuxContainers200JSONResponse{MachineId: r.MachineId, On: r.Body.On}, nil
 }
+
+// SetMachineDesktop implements PUT /api/v1/machines/{machineId}/desktop (LOOK443, D781). On, placement keeps the
+// machine light, the same as This PC.
+func (s *server) SetMachineDesktop(ctx context.Context, r gen.SetMachineDesktopRequestObject) (gen.SetMachineDesktopResponseObject, error) {
+	if s.opts.TurnOn == nil || s.machinesOff() {
+		return gen.SetMachineDesktopdefaultJSONResponse{StatusCode: http.StatusNotImplemented, Body: notImplemented()}, nil
+	}
+	if r.Body == nil {
+		return gen.SetMachineDesktopdefaultJSONResponse{StatusCode: http.StatusBadRequest,
+			Body: gen.ErrorEnvelope{Error: gen.ErrorBody{Code: CodeBadRequest, Message: "the request is not valid"}}}, nil
+	}
+	if _, err := s.opts.Machines.Get(ctx, r.MachineId); err != nil {
+		return fail[gen.SetMachineDesktopdefaultJSONResponse](s, err), nil
+	}
+	if err := s.opts.TurnOn.SetDesktop(ctx, r.MachineId, r.Body.On, s.principal(ctx).Login); err != nil {
+		code, body := turnOnFail(err)
+		return gen.SetMachineDesktopdefaultJSONResponse{StatusCode: code, Body: body}, nil
+	}
+	return gen.SetMachineDesktop200JSONResponse{MachineId: r.MachineId, On: r.Body.On}, nil
+}

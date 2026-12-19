@@ -9322,6 +9322,33 @@ paths:
                 $ref: '#/components/schemas/RunnerProposal'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/machines/{machineId}/desktop:
+    put:
+      operationId: setMachineDesktop
+      x-cli: none
+      x-cli-reason: 'Console control (LOOK443): a machine page switch.'
+      tags: [machines]
+      summary: Whether a person also works at this PC
+      description: LOOK443 (D781). A desktop PC keeps to its CI budget and is picked after a machine that only runs CI, the same rule as This PC.
+      x-auth: admin
+      x-rate-limit: 60/minute/user
+      parameters:
+        - $ref: '#/components/parameters/MachineId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DesktopUpdate'
+      responses:
+        '200':
+          description: The mark now.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MachineDesktop'
+        default:
+          $ref: '#/components/responses/Error'
 components:
   parameters:
     # LOOK438 (port T0): path ids of the console port routes.
@@ -13671,6 +13698,9 @@ components:
         is_controller:
           type: boolean
           description: The controller's own machine (machines R5.1); it has no special path.
+        desktop:
+          type: boolean
+          description: The owner marked this PC as one a person also works at (LOOK443). The controller's own PC always counts as one; this flag is for another PC.
         container_os:
           $ref: '#/components/schemas/OS'
           description: The operating system the machine's container engine runs containers for (machines R5.18, runners R5.47), when the engine answers. A Windows machine with Docker Desktop on WSL2 says `linux`. Absent when the engine does not answer or the agent has not reported.
@@ -17021,7 +17051,8 @@ components:
       properties:
         kind:
           type: string
-          enum: [github_hosted, aws_ec2]
+          enum: [github_hosted, aws_ec2, labeled]
+          description: labeled (LOOK445) is Other runners by label, any provider, that carry the one label of this target.
         enabled:
           type: boolean
         label:
@@ -17057,13 +17088,45 @@ components:
             type: string
             enum: [linux, windows, macos]
           description: The systems this target serves; empty or absent means all.
+        system_labels:
+          $ref: '#/components/schemas/SystemLabels'
+    SystemLabels:
+      type: object
+      description: LOOK445. The runner label a job takes at a target, one per system. Empty means the default of that system (ubuntu-latest, windows-latest, macos-latest at GitHub-hosted).
+      properties:
+        linux:
+          type: string
+          maxLength: 100
+          pattern: '^[^\s,"\\]*$'
+        windows:
+          type: string
+          maxLength: 100
+          pattern: '^[^\s,"\\]*$'
+        macos:
+          type: string
+          maxLength: 100
+          pattern: '^[^\s,"\\]*$'
+    OverflowGoing:
+      type: object
+      required: [repo, kind, goes_to, why]
+      properties:
+        repo:
+          type: string
+          description: The repository, or All repositories when the rule is the pool's.
+        kind:
+          type: string
+          enum: [sent, fail]
+        goes_to:
+          type: string
+        why:
+          type: string
     OverflowUsage:
       type: object
       required: [kind, used_minutes]
       properties:
         kind:
           type: string
-          enum: [github_hosted, aws_ec2]
+          enum: [github_hosted, aws_ec2, labeled]
         used_minutes:
           type: integer
           description: Minutes this target took this month (UTC) across all repositories, best effort.
@@ -17570,7 +17633,7 @@ components:
           description: github-integration R5.42 (CRSP261). One runner label of any cloud, such as a GitHub-hosted label or a third-party one, that a repository with the fallback on runs on while no crsp machine is up and its own policy names no label for the system. Empty means the GitHub-hosted defaults (ubuntu-latest, windows-latest, macos-latest).
         overflow_targets:
           type: array
-          maxItems: 2
+          maxItems: 3
           items:
             $ref: '#/components/schemas/OverflowTarget'
           description: github-integration R5.114 (CRSP281). The owner's priority rules for cloud overflow, first target first. Each of github_hosted and aws_ec2 may appear once. When a repository with the fallback on has no crsp machine up, its jobs go to the first target that is on, serves the system and has not used its monthly cap for that repository. An empty list keeps the single overflow_label rule.
@@ -17580,6 +17643,16 @@ components:
           items:
             $ref: '#/components/schemas/OverflowUsage'
           description: github-integration R5.115. Read only. The minutes each enabled overflow target took this month across all repositories.
+        overflow_missing_system:
+          type: string
+          enum: [fail, send]
+          description: LOOK445. What a job does when no machine in the pool offers its system, for example macOS. fail (the default) fails it at once with a plain reason; send hands it to the places at once. A place that does not run that system is skipped.
+        overflow_going:
+          type: array
+          readOnly: true
+          items:
+            $ref: '#/components/schemas/OverflowGoing'
+          description: LOOK445. Read only. Where jobs go now, by the rules saved above (not by live waits).
         auto_update:
           type: boolean
           description: operations R5.15. On by default. When on, a newer stable release installs by itself after a drain. When off, the console Review step asks first.
@@ -21413,6 +21486,20 @@ components:
           type: integer
         recycle_days:
           type: integer
+    DesktopUpdate:
+      type: object
+      required: ['on']
+      properties:
+        'on':
+          type: boolean
+    MachineDesktop:
+      type: object
+      required: [machine_id, 'on']
+      properties:
+        machine_id:
+          type: string
+        'on':
+          type: boolean
     LinuxContainersUpdate:
       type: object
       required: ['on']
