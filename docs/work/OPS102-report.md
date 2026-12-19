@@ -1,10 +1,17 @@
-# OPS102 report (19 Dec 08:40 UTC)
-Result: blocked at the start. No comics-organizer CI job could run.
+# OPS102 report (19 Dec 09:50 UTC)
+Result: blocked on crsp defects; no comics-organizer job ran on the pool.
 
-- Done: new worktree C:\github\crsp-ops102 (branch OPS102-sweep). In the console I opened Setup > Runners and started Remove on the only runner (gameroompc-pool-2). GitHub registrations were deleted; the service stop failed because Docker Desktop was hung ("Docker is stuck: restart Docker Desktop").
-- Docker restart (allowed once, logged): docker desktop restart timed out; I stopped the Docker Desktop processes and started it at 08:31. It now says "Docker Desktop is unable to start" and `wsl -l -v` hangs: WSL is hung. Fixing needs `wsl --shutdown`, which stops every WSL session on this PC. I held that for the owner.
-- comics-organizer: Nightly full integration 50445028781 pending 3.5 h, Linux package and others queued 4-6 h with no runner. Only 2 offline registrations remain on GitHub (gameroompc-pool-2-r1378816711, gameroompc-pool-4-r1378816711). No comics fix needed yet.
-- Defects D1-D4 in docs/work/OPS102-crsp-defects.md. Log in OPS102-log.md.
-- Next when the owner OKs `wsl --shutdown` (or reboots): Docker up, finish Remove (Try again), Add runners from the console, run comics CI.
+Done
+- Owner fixed WSL (wsl --shutdown, killed the Hyper-V holder); Docker Desktop started 09:09 (owner-approved, once). Docker answers.
+- Remove wizard "Try again": gameroompc-pool-2 and its 5 registrations fully removed (26 steps done).
+- Doctor "Run checks again" cleared the container-engine issue; machine shows "Taking jobs, Windows, Linux containers".
 
-Status: NOT READY: D1 (remove wizard needs Docker), D2 (no console recovery for hung Docker/WSL), D3
+Blocker
+- Setup > Runners > Add runners cannot add any runner: "GameRoomPC has no room for another medium runner" with 0 runners and a 14 CPU / 27 GB share, no size picker, Next disabled (D5). Console has no other way to make a runner, so Linux and Windows jobs cannot run on this pool.
+- Other defects D6-D10 in OPS102-crsp-defects.md (stale rows, WSL error text unreadable, Job sizes "not built yet", rate-limit note).
+
+comics-organizer: nothing to fix yet; its queued runs (nightly 50445028781, Linux package) still wait for a runner.
+
+Next: crsp fix for D5 (and D8/D9 if they cause it), release, install, then rerun this sweep from "Add runners".
+
+Status: NOT READY: D5 (Add runners reports no room, no size picker), D8, D9

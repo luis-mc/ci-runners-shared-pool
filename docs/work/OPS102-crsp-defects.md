@@ -15,3 +15,23 @@ The remove page for the single runner gameroompc-pool-2 lists 5 GitHub registrat
 
 ## D4 Doctor shows stale/derived error text
 "GameRoomPC takes no Linux job: all 1 Linux runners are failed" and "No online runner carries the labels of CRSP_RUNS_ON_LINUX (5)" follow from the single failed runner; fine, but the Doctor fix for these should be "Rebuild the runner" in one click (it is not clear from the console it can be made again while Docker is down).
+
+## D5 (blocker) Add runners says "no room" with an empty pool and no way to pick a smaller size
+Repro (v0.1.111, GameRoomPC 24 CPUs/32 GB, share 14 CPUs/27 GB, 0 runners, Docker up): Setup > Runners > Add runners, Linux or Windows, Persistent, 1.
+Actual: note "no room for another medium runner: short of memory and CPUs ... choose a smaller size: small needs 2 CPUs and 4 GiB and fits 1". The page has no size control; Next stays disabled "No room for another runner on this machine."
+Expected: room is computed from the share (14 CPUs, 27 GB minus running runners), a medium runner fits, Next enabled; if the note offers a smaller size, a size picker exists. No runner can be added from the console, so no CI can run.
+Suspects: room uses live free memory or the WSL cap that failed (D8), or the demand call in D9.
+
+## D6 Machine capability stale after Docker returns (resolved by Doctor "Run checks again")
+Add runners disabled GameRoomPC for Linux ("This machine runs windows, not linux") and Doctor kept "The container engine is not usable / Start Docker" while docker answered. Expected: the console re-checks the engine on its own when Docker comes back.
+
+## D7 Doctor/Machine Issues keep rows for removed registrations
+5 "gameroompc-pool-2-rNNN not registered on GitHub  [Remove]" rows stay after the runner and registrations were removed (wizard said Done); Remove does nothing visible; "Run checks again" does not clear them.
+
+## D8 WSL cap error: not decoded and cap not applied
+Machine > Settings shows "The WSL memory cap was not set... wsl --shutdown failed (exit 4294967295)" with a NUL byte between letters (wsl.exe writes UTF-16; decode it). Also decide how a failed wsl --shutdown (WSL hung by a Hyper-V process) is shown and recovered from the console.
+
+## D9 Pool > Job sizes: "Could not load the demand. this operation is not built yet"
+The demand call returns "not built yet"; the page shows an error and Try again that cannot work.
+
+## D10 (check) "The job poller waits for the GitHub rate limit to reset" shown in Doctor; confirm whether the controller really is rate limited (the gh CLI was fine) and when it resets.
