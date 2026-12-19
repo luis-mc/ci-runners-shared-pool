@@ -137,6 +137,18 @@ func (e *Engine) evaluate(tx slots.Tx, req GateRequest, create bool, now time.Ti
 		}
 	}
 
+	if e.isJoining(req.MachineID) {
+		// D808: a machine still joining gets no job. The wait reason is machine_drained: the machine takes no new job.
+		if tk, ok, err := tx.Ticket(req.GateID); err != nil {
+			return Decision{}, err
+		} else if ok {
+			if err := tx.SetTicketWait(tk.ID, string(WaitMachineDrained)); err != nil {
+				return Decision{}, err
+			}
+		}
+		return Decision{Wait: []WaitReason{WaitMachineDrained}, WaitText: JoiningWaitText}, nil
+	}
+
 	if r, text, hold := e.notAccepting(req.MachineID); hold {
 		// R5.68: a machine that does not accept holds the job, whatever slot is free.
 		if tk, ok, err := tx.Ticket(req.GateID); err != nil {

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"slices"
 	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/api/gen"
@@ -90,6 +91,8 @@ func toGenSettings(st settings.Settings) gen.Settings {
 		OverflowAfterMinutes:       intPtr(st.OverflowAfterMinutes),
 		OverflowLabel:              &st.OverflowLabel,
 		OverflowTargets:            toGenTargets(st.OverflowTargets),
+		OverflowMissingSystem:      (*gen.SettingsOverflowMissingSystem)(&st.OverflowMissingSystem),
+		OverflowGoing:              overflowGoing(st),
 		AutoUpdate:                 &st.AutoUpdate,
 
 		InsightsUpdatePeriod:     (*gen.SettingsInsightsUpdatePeriod)(&st.InsightsUpdatePeriod),
@@ -154,6 +157,7 @@ func (s *server) UpdateSettings(ctx context.Context, req gen.UpdateSettingsReque
 		OverflowAfterMinutes:       b.OverflowAfterMinutes,
 		OverflowLabel:              b.OverflowLabel,
 		OverflowTargets:            fromGenTargets(b.OverflowTargets),
+		OverflowMissingSystem:      (*string)(b.OverflowMissingSystem),
 		AutoUpdate:                 b.AutoUpdate,
 
 		InsightsUpdatePeriod:       (*string)(b.InsightsUpdatePeriod),
@@ -347,6 +351,18 @@ func toGenTargets(in []settings.OverflowTarget) *[]gen.OverflowTarget {
 			systems = append(systems, gen.OverflowTargetSystems(s))
 		}
 		g.Systems = &systems
+		if len(t.SystemLabels) > 0 {
+			g.SystemLabels = &gen.SystemLabels{}
+			if v, ok := t.SystemLabels["linux"]; ok {
+				g.SystemLabels.Linux = &v
+			}
+			if v, ok := t.SystemLabels["windows"]; ok {
+				g.SystemLabels.Windows = &v
+			}
+			if v, ok := t.SystemLabels["macos"]; ok {
+				g.SystemLabels.Macos = &v
+			}
+		}
 		out = append(out, g)
 	}
 	return &out
@@ -379,7 +395,50 @@ func fromGenTargets(in *[]gen.OverflowTarget) *[]settings.OverflowTarget {
 				t.Systems = append(t.Systems, string(s))
 			}
 		}
+		if l := g.SystemLabels; l != nil {
+			t.SystemLabels = map[string]string{}
+			for k, v := range map[string]*string{"linux": l.Linux, "windows": l.Windows, "macos": l.Macos} {
+				if v != nil {
+					t.SystemLabels[k] = *v
+				}
+			}
+		}
 		out = append(out, t)
+	}
+	return &out
+}
+
+var targetName = map[string]string{
+	settings.TargetGitHubHosted: "GitHub-hosted runners",
+	settings.TargetAWSEC2:       "AWS",
+	settings.TargetLabeled:      "Other runners by label",
+}
+
+// overflowGoing says where jobs go now by the saved rules (LOOK445): the places that are on, in order, and what a system no
+// machine offers does. It reads the settings only, never a live wait.
+func overflowGoing(st settings.Settings) *[]gen.OverflowGoing {
+	out := []gen.OverflowGoing{}
+	on := []string{}
+	macPlace := ""
+	for _, t := range st.OverflowTargets {
+		if !t.Enabled {
+			continue
+		}
+		on = append(on, targetName[t.Kind])
+		if macPlace == "" && (len(t.Systems) == 0 || slices.Contains(t.Systems, "macos")) {
+			macPlace = targetName[t.Kind]
+		}
+	}
+	if len(on) > 0 {
+		out = append(out, gen.OverflowGoing{Repo: "All repositories", Kind: gen.OverflowGoingKindSent, GoesTo: on[0], Why: "Your machines cannot take the job, so it goes to the first place that is on and has money left."})
+	}
+	switch {
+	case st.OverflowMissingSystem == settings.MissingSend && macPlace != "":
+		out = append(out, gen.OverflowGoing{Repo: "All repositories", Kind: gen.OverflowGoingKindSent, GoesTo: macPlace, Why: "No machine offers a system the job needs, so it goes to the places at once."})
+	case st.OverflowMissingSystem == settings.MissingSend:
+		out = append(out, gen.OverflowGoing{Repo: "All repositories", Kind: gen.OverflowGoingKindFail, GoesTo: "Not run, the jobs fail", Why: "No machine offers a system the job needs and no place in the list runs it."})
+	default:
+		out = append(out, gen.OverflowGoing{Repo: "All repositories", Kind: gen.OverflowGoingKindFail, GoesTo: "Not run, the jobs fail", Why: "No machine offers a system the job needs, and the pool is set to not send those jobs away."})
 	}
 	return &out
 }

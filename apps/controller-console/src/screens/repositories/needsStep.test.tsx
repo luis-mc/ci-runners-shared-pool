@@ -390,8 +390,8 @@ describe('routing facts and the Switch pane', () => {
       .on('GET', '/api/v1/github/repositories', { items: [r], stale: { stale: false } })
       .on('GET', '/api/v1/repositories/:id', r)
       .on('GET', '/api/v1/repositories/:id/needs', needsOf([stale]));
-    // D726: the routing facts are the Facts of the Overview tab.
-    renderApp(api, '/pool/repositories/octo/app');
+    // D726, D816: the routing facts are the Facts of the About tab.
+    renderApp(api, '/pool/repositories/octo/app?tab=about');
     const state = (await screen.findByRole('heading', { name: 'Facts' })).closest(
       '.ds-pane',
     ) as HTMLElement;

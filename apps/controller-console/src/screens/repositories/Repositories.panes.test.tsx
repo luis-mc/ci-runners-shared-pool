@@ -52,8 +52,8 @@ describe('Repository detail in panes', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'app' })).toBeTruthy();
   });
 
-  /** LOOK429: the form is the Policy tab (D726). */
-  const policyTab = '/pool/repositories/octo/app?tab=policy';
+  /** LOOK429, LOOK456 (D726, D816): the form is on the Settings tab. */
+  const policyTab = '/pool/repositories/octo/app?tab=settings';
   /** A number is set on the keypad of its field: the first key replaces the value, Done closes it. */
   async function typeNumber(field: RegExp, keys: string[]) {
     fireEvent.click(await screen.findByRole('button', { name: field }));
@@ -64,14 +64,17 @@ describe('Repository detail in panes', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   }
 
-  it('puts the facts on Overview and Policy, the facts of how jobs run and the pool pointer on the Policy tab in panes', async () => {
-    // LOOK429 (D726, D737, D776 to D781): Overview holds Now, Topics, Facts; Policy holds the two overrides, the facts of how the jobs
-    // run and the pointer to the pool's Where jobs run. No Hosted fallback and no Extra packages pane.
+  it('puts Now on Overview, the facts on About, the facts of how jobs run and the pool pointer on the Settings tab in panes', async () => {
+    // LOOK429, LOOK456 (D726, D737, D776 to D781, D816): Overview holds Now and the setup steps (no Topics); About holds Facts;
+    // Settings holds the two overrides, the facts of how the jobs run and the pointer to the pool's Where jobs run. No Hosted
+    // fallback and no Extra packages pane.
     renderApp(detail(), '/pool/repositories/octo/app');
     await repoHeading('app');
-    for (const t of ['Now', 'Topics', 'Facts'])
-      expect(screen.getByRole('heading', { level: 2, name: t })).toBeTruthy();
-    fireEvent.click(screen.getByRole('tab', { name: 'Policy' }));
+    expect(screen.getByRole('heading', { level: 2, name: 'Now' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { level: 2, name: 'Topics' })).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'About' }));
+    expect(await screen.findByRole('heading', { level: 2, name: 'Facts' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Settings' }));
     for (const t of [
       'Which jobs and how many',
       'How the jobs run',

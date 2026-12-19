@@ -47,6 +47,9 @@ type Settings struct {
 	// target first (github-integration R5.114, CRSP281). Empty means the single
 	// OverflowLabel rule above.
 	OverflowTargets []OverflowTarget
+	// OverflowMissingSystem is what a job does when no machine in the pool offers
+	// its system: "fail" (default) or "send" (LOOK445).
+	OverflowMissingSystem string
 	// AutoUpdate is operations R5.15: on by default; a newer stable release
 	// installs by itself after a drain.
 	AutoUpdate bool
@@ -77,6 +80,7 @@ type Patch struct {
 	OverflowAfterMinutes       *int
 	OverflowLabel              *string
 	OverflowTargets            *[]OverflowTarget
+	OverflowMissingSystem      *string
 	AutoUpdate                 *bool
 
 	InsightsKeepCIData             *bool
@@ -101,6 +105,7 @@ var Defaults = Settings{
 	BackupKeepDays:             14,
 	MaxEventStreams:            50,
 	FallbackGraceMinutes:       3,
+	OverflowMissingSystem:      MissingFail,
 	AutoUpdate:                 true,
 
 	InsightsKeepCIData:             true,
@@ -202,6 +207,11 @@ func (s *Service) Get(ctx context.Context) (Settings, error) {
 			var v []OverflowTarget
 			if json.Unmarshal([]byte(r.Value), &v) == nil && validOverflowTargets(v) == nil {
 				out.OverflowTargets = v
+			}
+		case "overflow_missing_system":
+			var v string
+			if json.Unmarshal([]byte(r.Value), &v) == nil && validMissingSystem(v) {
+				out.OverflowMissingSystem = v
 			}
 		case "backup_time_local":
 			var v string
@@ -344,6 +354,18 @@ func (s *Service) Update(ctx context.Context, actor audit.Actor, p Patch) (Setti
 			writes["overflow_targets"] = string(b)
 		}
 	}
+	if p.OverflowMissingSystem != nil {
+		v := *p.OverflowMissingSystem
+		switch {
+		case !validMissingSystem(v):
+			problems = append(problems, "overflow_missing_system must be fail or send")
+		case v != before.OverflowMissingSystem:
+			after.OverflowMissingSystem = v
+			changes["overflow_missing_system"] = before.OverflowMissingSystem + " -> " + v
+			b, _ := json.Marshal(v)
+			writes["overflow_missing_system"] = string(b)
+		}
+	}
 	if p.AutoUpdate != nil && *p.AutoUpdate != before.AutoUpdate {
 		after.AutoUpdate = *p.AutoUpdate
 		changes["auto_update"] = strconv.FormatBool(before.AutoUpdate) + " -> " + strconv.FormatBool(*p.AutoUpdate)
@@ -429,7 +451,17 @@ func validOverflowLabel(v string) bool {
 const (
 	TargetGitHubHosted = "github_hosted"
 	TargetAWSEC2       = "aws_ec2"
+	// TargetLabeled is Other runners by label, any provider (LOOK445).
+	TargetLabeled = "labeled"
 )
+
+// What a job does when no machine in the pool offers its system (LOOK445).
+const (
+	MissingFail = "fail"
+	MissingSend = "send"
+)
+
+func validMissingSystem(v string) bool { return v == MissingFail || v == MissingSend }
 
 // MaxOverflowCapMinutes bounds a target's monthly cap per repository.
 const MaxOverflowCapMinutes = 1000000
@@ -468,6 +500,10 @@ type OverflowTarget struct {
 	// Systems are the operating systems this target serves ("linux", "windows",
 	// "macos"); empty means all.
 	Systems []string
+	// SystemLabels is the runner label a job takes at this target, by system
+	// ("linux", "windows", "macos"); an empty or missing entry is the default of
+	// that system (LOOK445).
+	SystemLabels map[string]string
 }
 
 var targetSystems = map[string]bool{"linux": true, "windows": true, "macos": true}
@@ -475,8 +511,8 @@ var targetSystems = map[string]bool{"linux": true, "windows": true, "macos": tru
 func validOverflowTargets(v []OverflowTarget) error {
 	seen := map[string]bool{}
 	for _, t := range v {
-		if t.Kind != TargetGitHubHosted && t.Kind != TargetAWSEC2 {
-			return fmt.Errorf("kind %q is not github_hosted or aws_ec2", t.Kind)
+		if t.Kind != TargetGitHubHosted && t.Kind != TargetAWSEC2 && t.Kind != TargetLabeled {
+			return fmt.Errorf("kind %q is not github_hosted, aws_ec2 or labeled", t.Kind)
 		}
 		if seen[t.Kind] {
 			return fmt.Errorf("%s is listed twice", t.Kind)
@@ -486,8 +522,16 @@ func validOverflowTargets(v []OverflowTarget) error {
 		if !validOverflowLabel(t.Label) {
 			return fmt.Errorf("the label of %s must be one runner label of up to %d characters without spaces, commas or quotes", t.Kind, MaxOverflowLabelLen)
 		}
-		if t.Kind == TargetAWSEC2 && t.Enabled && t.Label == "" {
-			return fmt.Errorf("aws_ec2 needs a runner label while it is on")
+		if (t.Kind == TargetAWSEC2 || t.Kind == TargetLabeled) && t.Enabled && t.Label == "" {
+			return fmt.Errorf("%s needs a runner label while it is on", t.Kind)
+		}
+		for sys, l := range t.SystemLabels {
+			if !targetSystems[sys] {
+				return fmt.Errorf("system %q is not linux, windows or macos", sys)
+			}
+			if !validOverflowLabel(strings.TrimSpace(l)) {
+				return fmt.Errorf("the %s label of %s must be one runner label of up to %d characters without spaces, commas or quotes", sys, t.Kind, MaxOverflowLabelLen)
+			}
 		}
 		if t.CapMinutes < 0 || t.CapMinutes > MaxOverflowCapMinutes {
 			return fmt.Errorf("the cap of %s must be from 0 to %d minutes", t.Kind, MaxOverflowCapMinutes)
@@ -526,6 +570,18 @@ func normalizeTargets(in []OverflowTarget) []OverflowTarget {
 	out := make([]OverflowTarget, len(in))
 	for i, t := range in {
 		t.Label = strings.TrimSpace(t.Label)
+		if len(t.SystemLabels) > 0 {
+			m := map[string]string{}
+			for k, l := range t.SystemLabels {
+				if l = strings.TrimSpace(l); l != "" {
+					m[k] = l
+				}
+			}
+			t.SystemLabels = m
+			if len(m) == 0 {
+				t.SystemLabels = nil
+			}
+		}
 		out[i] = t
 	}
 	return out

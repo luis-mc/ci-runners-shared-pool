@@ -124,7 +124,8 @@ describe('Connect GitHub: an App made earlier', () => {
     await press('Check and use the App');
     expect(await screen.findByText('The GitHub App is connected.')).toBeTruthy();
     expect(screen.getByText('crsp-home')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Sign in with GitHub' })).toBeTruthy();
+    // LOOK416: a person who is signed in already goes on, with no second trip to GitHub.
+    expect(screen.getByRole('button', { name: 'Go on' })).toBeTruthy();
     const sent = api.calls.find((c) => c.path === '/api/v1/setup/github-app/existing')
       ?.body as Record<string, unknown>;
     expect(sent).toMatchObject({

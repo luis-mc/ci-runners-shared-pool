@@ -244,7 +244,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
         <>
           For a Mac use <code>runs-on: [self-hosted, macos, arm64]</code>. For a larger
           runner add a size label, see{' '}
-          {to('runner-kinds', 'Runner kinds and sizes', 'sizes')}.
+          {to('runner-kinds', 'How jobs run, and sizes', 'sizes')}.
         </>,
       ),
       h('public', 'Public repositories'),
@@ -322,7 +322,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
         <>{b('Slot')}: room for one job on a machine.</>,
         <>
           {b('Runner')}: the program that takes one job at a time. crsp makes them, see{' '}
-          {to('runner-kinds', 'Runner kinds and sizes')}.
+          {to('runner-kinds', 'How jobs run, and sizes')}.
         </>,
       ]),
       h('label', 'The pool label'),
@@ -344,43 +344,43 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
   'runner-kinds': {
     id: 'runner-kinds',
     section: 'concepts',
-    title: 'Runner kinds and sizes',
-    intro: 'How a runner is made, how big it is, and whether it lives on.',
+    title: 'How jobs run, and sizes',
+    intro: 'How each system runs its jobs, and how big a job is.',
     keywords:
-      'docker tart host native small medium large persistent ephemeral size label vm container backend',
+      'docker wsl2 tart host native small medium large persistent ephemeral container size label vm backend budget',
     blocks: [
-      h('kinds', 'Kinds'),
-      p('The kind says where a job runs on the machine.'),
+      h('kinds', 'How jobs run'),
+      p('The system of the job decides how it runs. There is no runner type to pick.'),
       list([
-        <>{b('Docker')}: a Linux container. Each job gets a new one.</>,
         <>
-          {b('Tart')}: a macOS virtual machine on a Mac with Apple silicon. Each job gets
-          a clone.
+          {b('Linux')}: a fresh container for each job, on a machine with Docker (on
+          Windows, Docker in WSL2). Nothing to add: there are no Linux runners.
         </>,
         <>
-          {b('Host')}: a runner that lives on the machine itself, for work that needs the
-          real computer.
+          {b('Windows')}: a persistent runner on the machine itself, cleaned between jobs.
         </>,
-        <>{b('Native')}: a Windows runner that runs in its own folder.</>,
+        <>{b('macOS')}: a persistent runner on a Mac, cleaned between jobs.</>,
       ]),
       h('sizes', 'Sizes'),
-      p('A size is a label in runs-on. A job without one gets medium.'),
+      p(
+        'A size is a label in runs-on. A job without one gets medium. A job runs only on a machine whose CI budget holds its size.',
+      ),
       list([
-        <>{b('small')}: 1 CPU, 2 GB. For lint and small tests.</>,
-        <>{b('medium')}: 2 CPU, 4 GB. For most builds (the default).</>,
-        <>{b('large')}: 4 CPU, 8 GB. For end-to-end tests and bundling.</>,
+        <>{b('small')}: 2 CPUs, 4 GB. For lint and small tests.</>,
+        <>{b('medium')}: 4 CPUs, 8 GB. For most builds (the default).</>,
+        <>{b('large')}: 8 CPUs, 16 GB. For end-to-end tests and bundling.</>,
       ]),
       code(
         'A large Linux job',
         'runs-on: [self-hosted, crsp-pool, linux, x64, size-large]',
       ),
-      go({ to: SIZES_PATH, label: 'Open Size and backends' }),
-      h('types', 'Persistent and ephemeral'),
+      go({ to: SIZES_PATH, label: 'Open Job sizes' }),
+      h('types', 'Ephemeral containers and persistent runners'),
       p(
-        'An ephemeral runner does one job and is gone. Nothing from the job stays. Docker and Tart runners are ephemeral.',
+        'A fresh container does one job and is gone. Nothing from the job stays. Every Linux job runs this way.',
       ),
       p(
-        'A persistent runner stays and takes job after job. Its downloaded files stay, so jobs start faster. Host and native runners are persistent.',
+        'A persistent runner stays and takes job after job; crsp cleans it between jobs and, by default, starts it clean again after 100 jobs or 7 days. Windows and macOS jobs run on persistent runners. A public repository never uses one.',
       ),
       go({ to: RUNNERS_PATH, label: 'Open Runners' }),
     ],

@@ -4,9 +4,10 @@
 // LOOK328: the quiet GitHub access link under the list. LOOK331: the search, the filter and the list share the frame
 // of the Pool views. LOOK357 (D608, D612, D665): no More section and no Add a repository button, exactly the prototype; a repository is
 // added only through the GitHub App (the empty list says so, and the quiet link under the list opens GitHub). The notice
-// after an install ("GitHub saved the App installation...") is at the top of this page. LOOK367 (prototype LOOK366): two tabs, List and Issues N, each at
+// after an install ("GitHub saved the App installation...") is at the top of this page. LOOK367 (prototype LOOK366), LOOK473 (LOOK408): three tabs, Private N, Public N and Issues N, each at
 // its own address (like Machines); the "Repository issues" box is the Issues tab.
 import {
+  Button,
   Empty,
   FilterBar,
   LinkButton,
@@ -36,6 +37,12 @@ import { Load } from '../../../common';
 import { InstallAppButton } from '../../../repositories/InstallApp';
 import { needNotMet, needsPath } from '../../../repositories/needs';
 import { allRepositories, type Repository } from '../../../repositories/plans';
+import {
+  PUBLIC_SETTING_PATH,
+  PUBLIC_WORDS,
+  publicWhileOff,
+  usePublicRepositories,
+} from '../../../repositories/publicRepositories';
 import { runnerKindText } from '../../../repositories/runnerKinds';
 import { repoShort } from '../../common/format';
 import { PageTabs, usePageTab, type PageTab } from '../../common/pageTabs';
@@ -61,19 +68,29 @@ interface Row {
   filter: Exclude<Filter, ''>;
   runsOn: string;
   needsYou: boolean;
+  /** LOOK473 (LOOK408, D747): a public repository the pool does not serve because Public repositories is Off. It cannot be turned on. */
+  publicOff: boolean;
 }
 
 /** One row of the table: the state in words, and whether the repository needs the person. */
-export function rowOf(r: Repository): Row {
+export function rowOf(r: Repository, publicEnabled?: boolean): Row {
   const needsYou = r.pool_on && (r.problem !== undefined || needNotMet(r));
+  const publicOff = !r.pool_on && publicWhileOff(r, publicEnabled);
   const filter = needsYou ? 'needs' : r.pool_on ? 'using' : 'off';
   return {
     repo: r,
     name: repoShort(r.full_name),
     needsYou,
+    publicOff,
     filter,
     kind: needsYou ? 'failed' : r.pool_on ? 'ok' : 'off',
-    word: needsYou ? W.stateNeeds : r.pool_on ? W.stateUsing : W.stateOff,
+    word: needsYou
+      ? W.stateNeeds
+      : r.pool_on
+        ? W.stateUsing
+        : publicOff
+          ? W.statePublicOff
+          : W.stateOff,
     runsOn: r.pool_on ? runnerKindText(r.policy) : 'GitHub-hosted',
   };
 }
@@ -153,9 +170,20 @@ export function RepositoriesPage() {
     reload();
     // Read once on arrival.
   }, []);
+  const { enabled: publicEnabled } = usePublicRepositories();
   const issueCount = useRepositoryIssueCount();
+  const all = result.state === 'ready' ? result.data.items : undefined;
+  const nPublic = all?.filter((r) => r.visibility === 'public').length;
+  const nPrivate = all && nPublic !== undefined ? all.length - nPublic : undefined;
+  const count = (label: string, n: number | undefined) =>
+    n === undefined ? label : `${label} ${n}`;
   const tabs: PageTab[] = [
-    { id: 'list', label: 'List', to: REPOSITORIES_PATH },
+    { id: 'private', label: count(W.tabPrivate, nPrivate), to: REPOSITORIES_PATH },
+    {
+      id: 'public',
+      label: count(W.tabPublic, nPublic),
+      to: `${REPOSITORIES_PATH}?tab=public`,
+    },
     {
       id: 'issues',
       label: issueCount > 0 ? `Issues ${issueCount}` : 'Issues',
@@ -174,9 +202,14 @@ export function RepositoriesPage() {
       {result.state === 'ready' ? null : <PageHeader title={W.listTitle} />}
       <Load result={result} what="repositories" reload={reload}>
         {(data) => {
-          const rows = sortRows(data.items.map(rowOf));
-          const need = rows.filter((r) => r.needsYou).length;
-          const using = rows.filter((r) => r.repo.pool_on).length;
+          const everyRow = sortRows(data.items.map((r) => rowOf(r, publicEnabled)));
+          // LOOK473 (LOOK408, owner 16 Dec): Private and Public are two tabs; each has its own list and filters.
+          const rows = everyRow.filter(
+            (r) => (r.repo.visibility === 'public') === (tab === 'public'),
+          );
+          const publicOffTab = tab === 'public' && publicEnabled === false;
+          const need = everyRow.filter((r) => r.needsYou).length;
+          const using = everyRow.filter((r) => r.repo.pool_on).length;
           const shown = rows.filter(
             (r) => (!f || r.filter === f) && r.name.toLowerCase().includes(q),
           );
@@ -220,6 +253,17 @@ export function RepositoriesPage() {
               cell: (r) =>
                 r.needsYou ? (
                   <LinkButton to={needsPath(r.repo.full_name)}>{W.fix}</LinkButton>
+                ) : r.publicOff ? (
+                  // LOOK473 (LOOK408, D747): not offered while Public repositories is Off: the shared disabled-with-reason button; the reason is
+                  // read out, not drawn, so the row stays one line. The one visible line and the link sit above the Public list.
+                  <Button
+                    disabled
+                    reason={PUBLIC_WORDS.reason}
+                    reasonQuiet
+                    title={`${W.turnOn}: ${r.name}. ${PUBLIC_WORDS.reason}`}
+                  >
+                    {W.turnOn}
+                  </Button>
                 ) : !r.repo.pool_on ? (
                   <LinkButton
                     to={withQuery(REPOSITORY_CHANGE_PATH, { to: 'on', repo: r.repo.id })}
@@ -253,9 +297,19 @@ export function RepositoriesPage() {
                 <RepositoryIssues />
               ) : (
                 <>
+                  {publicOffTab ? (
+                    <Text>
+                      {W.publicOffLine}{' '}
+                      <TextLink to={PUBLIC_SETTING_PATH}>{PUBLIC_WORDS.change}</TextLink>
+                    </Text>
+                  ) : null}
                   {rows.length === 0 && syncing ? (
                     <Pane title={W.listTitle}>
                       <Empty title="Reading the list from GitHub." />
+                    </Pane>
+                  ) : rows.length === 0 && everyRow.length > 0 ? (
+                    <Pane title={W.listTitle}>
+                      <Empty title={tab === 'public' ? W.noPublic : W.noPrivate} />
                     </Pane>
                   ) : rows.length === 0 ? (
                     <Pane title={W.listTitle}>
