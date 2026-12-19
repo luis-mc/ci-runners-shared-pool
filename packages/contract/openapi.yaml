@@ -9226,6 +9226,27 @@ paths:
                 $ref: '#/components/schemas/KeptRunnerSettings'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/machines/{machineId}/jobs-model:
+    get:
+      operationId: getMachineJobsModel
+      x-cli: none
+      x-cli-reason: 'Console port (LOOK475): the machine page Overview and the share slider.'
+      tags: [machines]
+      summary: How a machine runs jobs now, and what its CI budget holds
+      description: LOOK475 (D87, D91, D646, D718, D721, D768). Read only. The systems the machine runs jobs for, its CI budget with the measured basis, the jobs that may run at once per system, what the running jobs use of the one budget by system, the jobs that wait for room, and the figures the share slider's jobs line shows. 404 when the machine is unknown or removed.
+      x-auth: user
+      x-rate-limit: 600/minute/user
+      parameters:
+        - $ref: '#/components/parameters/MachineId'
+      responses:
+        '200':
+          description: The model now.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MachineJobsModel'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/machines/{machineId}/linux-containers:
     put:
       operationId: setMachineLinuxContainers
@@ -13787,6 +13808,8 @@ components:
           type: integer
           minimum: 0
           maximum: 64
+        job_limits:
+          $ref: '#/components/schemas/JobLimits'
         light_slots:
           type: integer
           minimum: 0
@@ -14121,6 +14144,8 @@ components:
           type: integer
           minimum: 0
           maximum: 64
+        job_limits:
+          $ref: '#/components/schemas/JobLimits'
         light_slots:
           type: integer
           minimum: 0
@@ -21350,6 +21375,183 @@ components:
       properties:
         'on':
           type: boolean
+    JobSystem:
+      type: string
+      enum: [linux, windows, macos]
+    JobLimits:
+      type: object
+      description: Jobs at once per system (LOOK475, D718, D721). A system left out has no saved limit. Nothing is reserved by a limit.
+      properties:
+        linux:
+          type: integer
+          minimum: 1
+          maximum: 64
+        windows:
+          type: integer
+          minimum: 1
+          maximum: 64
+        macos:
+          type: integer
+          minimum: 1
+          maximum: 64
+    JobsModelSystem:
+      type: object
+      required: [os, how]
+      properties:
+        os:
+          $ref: '#/components/schemas/JobSystem'
+        how:
+          type: string
+          enum: [container, kept]
+          description: container is a fresh container per job (D87). kept is a persistent runner, cleaned between jobs.
+        no_docker:
+          type: boolean
+          description: Linux on a machine without Docker keeps its runner on the machine.
+        kept:
+          type: object
+          required: [count, size]
+          properties:
+            count:
+              type: integer
+              minimum: 0
+            size:
+              type: string
+              enum: [small, medium, large, xl]
+    JobsModelUse:
+      type: object
+      required: [jobs, cpus, gb]
+      properties:
+        jobs:
+          type: integer
+          minimum: 0
+        cpus:
+          type: integer
+          minimum: 0
+        gb:
+          type: integer
+          minimum: 0
+    JobsModelWaiting:
+      type: object
+      required: [os, jobs, cpus, gb]
+      properties:
+        os:
+          $ref: '#/components/schemas/JobSystem'
+        jobs:
+          type: integer
+          minimum: 1
+        cpus:
+          type: integer
+          minimum: 0
+          description: CPUs one of these jobs needs.
+        gb:
+          type: integer
+          minimum: 0
+          description: GB one of these jobs needs.
+    JobsModelUsed:
+      type: object
+      required: [used, free]
+      properties:
+        used:
+          type: integer
+          minimum: 0
+        free:
+          type: integer
+          minimum: 0
+    MachineJobsModel:
+      type: object
+      description: LOOK475. How a machine runs jobs now and what its CI budget holds.
+      required: [machine_id, systems, budget, limits, now, waiting, slots, capacity, docker, linux_containers, recycle]
+      properties:
+        machine_id:
+          type: string
+        systems:
+          type: array
+          items:
+            $ref: '#/components/schemas/JobsModelSystem'
+        budget:
+          type: object
+          required: [cpus, memory_gb, total_cpus, total_memory_gb, basis]
+          properties:
+            cpus:
+              type: integer
+              minimum: 0
+            memory_gb:
+              type: integer
+              minimum: 0
+            total_cpus:
+              type: integer
+              minimum: 0
+            total_memory_gb:
+              type: integer
+              minimum: 0
+            basis:
+              type: string
+              enum: [measured, measuring]
+            recommended:
+              type: object
+              required: [cpus, memory_gb]
+              properties:
+                cpus:
+                  type: integer
+                memory_gb:
+                  type: integer
+            hours_left:
+              type: integer
+              minimum: 0
+        limits:
+          $ref: '#/components/schemas/JobLimits'
+        now:
+          type: object
+          description: What the jobs running now use of the one budget, by system. A system with no running job is left out.
+          properties:
+            linux:
+              $ref: '#/components/schemas/JobsModelUse'
+            windows:
+              $ref: '#/components/schemas/JobsModelUse'
+            macos:
+              $ref: '#/components/schemas/JobsModelUse'
+        waiting:
+          type: array
+          description: Jobs that do not fit now and wait for room, one entry per system.
+          items:
+            $ref: '#/components/schemas/JobsModelWaiting'
+        slots:
+          type: integer
+          minimum: 0
+          description: The limits added up.
+        capacity:
+          type: object
+          required: [cpus, memory_gb]
+          properties:
+            cpus:
+              $ref: '#/components/schemas/JobsModelUsed'
+            memory_gb:
+              $ref: '#/components/schemas/JobsModelUsed'
+        docker:
+          type: boolean
+          description: Docker answers on the machine.
+        linux_containers:
+          type: boolean
+          description: Linux jobs run in containers on the machine (D91).
+        recycle:
+          type: object
+          required: [jobs, days]
+          properties:
+            jobs:
+              type: integer
+            days:
+              type: integer
+        wsl:
+          type: object
+          description: A Windows machine whose Linux containers run in WSL 2. cap_gb is left out when .wslconfig sets no memory cap; spare_gb is what the PC can spare for WSL after what it uses (pc_uses_gb).
+          required: [spare_gb, pc_uses_gb]
+          properties:
+            cap_gb:
+              type: integer
+            spare_gb:
+              type: integer
+            pc_uses_gb:
+              type: integer
     MachineLinuxContainers:
       type: object
       required: [machine_id, 'on']
