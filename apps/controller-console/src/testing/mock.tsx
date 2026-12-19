@@ -161,6 +161,32 @@ function stoppedOrTaking(state: string | undefined): Schemas['Machine']['taking'
     : { taking_jobs: true };
 }
 
+/** LOOK475: the jobs model of the default machine: a Linux machine with Docker, one job running, none waiting. */
+export function jobsModel(
+  over: Partial<Schemas['MachineJobsModel']> = {},
+): Schemas['MachineJobsModel'] {
+  return {
+    machine_id: 'm1',
+    systems: [{ os: 'linux', how: 'container' }],
+    budget: {
+      cpus: 6,
+      memory_gb: 12,
+      total_cpus: 8,
+      total_memory_gb: 16,
+      basis: 'measured',
+    },
+    limits: { linux: 3 },
+    now: { linux: { jobs: 1, cpus: 2, gb: 4 } },
+    waiting: [],
+    slots: 3,
+    capacity: { cpus: { used: 2, free: 4 }, memory_gb: { used: 4, free: 8 } },
+    docker: true,
+    linux_containers: true,
+    recycle: { jobs: 100, days: 7 },
+    ...over,
+  };
+}
+
 export function machine(over: Partial<Schemas['Machine']> = {}): Schemas['Machine'] {
   return {
     id: 'm1',
@@ -286,6 +312,7 @@ export function signedIn(user: Schemas['User'] = owner): MockApi {
     })
     .on('GET', '/api/v1/overview', overview())
     .on('GET', '/api/v1/machines', { items: [machine()] })
+    .on('GET', '/api/v1/machines/:id/jobs-model', jobsModel())
     .on('GET', '/api/v1/machines/:id/uptime', {
       machine_id: 'm1',
       watched: false,
