@@ -1,4 +1,4 @@
-// CRSP735, CRSP763, LOOK430: the ONE machine page of Setup: six tabs (the tab in `?tab=`), settings that save at once with
+// CRSP735, CRSP763, LOOK430, LOOK470: the ONE machine page of Setup: seven tabs (the tab in `?tab=`), settings that save at once with
 // "Saved · Undo" (D770), one pause control and one Actions menu (D771), the found list read only (D771).
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -18,7 +18,10 @@ const finding = {
   checked_at: '2026-12-08T10:00:00Z',
 };
 
-const base = (m = machine(), findings: unknown[] = []): MockApi =>
+/** What the agent reports of the PC: 8 CPUs and 16 GB, so the share sliders have a range. */
+const spec = { cores: 8, memory_bytes: 16 * 2 ** 30 };
+
+const base = (m = machine({ facts: spec }), findings: unknown[] = []): MockApi =>
   signedIn()
     .on('GET', '/api/v1/machines/:id', m)
     .on('PATCH', '/api/v1/machines/:id', m)
@@ -41,8 +44,8 @@ const selected = () =>
     .map((t) => t.textContent);
 
 describe('Setup machine page tabs', () => {
-  it('has six tabs in order with Issues last and its count, and no Save bar (D770)', async () => {
-    renderApp(base(machine(), [finding]), '/pool/machines/m1');
+  it('has seven tabs in order, Components after Runners and Issues last with its count, and no Save bar (D770, D825)', async () => {
+    renderApp(base(machine({ facts: spec }), [finding]), '/pool/machines/m1');
     expect(
       await screen.findByRole('heading', { level: 1, name: 'build-1' }),
     ).toBeTruthy();
@@ -50,6 +53,7 @@ describe('Setup machine page tabs', () => {
       expect(tabs().map((t) => t.textContent?.replace(/^✕ /, ''))).toEqual([
         'Overview',
         'Runners',
+        'Components',
         'Settings',
         'About',
         'Activity',
@@ -74,18 +78,14 @@ describe('Setup machine page tabs', () => {
   it('opens the tab when it is pressed', async () => {
     renderApp(base(), '/pool/machines/m1');
     await screen.findByRole('tablist', { name: 'Machine sections' });
-    fireEvent.click(tabs()[2]!);
-    expect(
-      await screen.findByRole('slider', { name: 'Share of this PC for CI' }),
-    ).toBeTruthy();
+    fireEvent.click(tabs()[3]!);
+    expect(await screen.findByRole('slider', { name: 'CPUs for jobs' })).toBeTruthy();
     expect(selected()).toEqual(['Settings']);
   });
 
   it('sends an old ?tab=budget to Settings, at the share, and ?tab=events to Activity', async () => {
     renderApp(base(), '/pool/machines/m1?tab=budget');
-    expect(
-      await screen.findByRole('slider', { name: 'Share of this PC for CI' }),
-    ).toBeTruthy();
+    expect(await screen.findByRole('slider', { name: 'CPUs for jobs' })).toBeTruthy();
     expect(selected()).toEqual(['Settings']);
     cleanup();
     renderApp(base(), '/pool/machines/m1?tab=events');
@@ -95,23 +95,58 @@ describe('Setup machine page tabs', () => {
 });
 
 describe('Setup machine page settings', () => {
-  it('saves the share on release as budget_cpu_pct and budget_memory_pct, says Saved, and Undo puts the old values back', async () => {
+  it('has two sliders, CPUs and memory; each saves its own budget on release, says Saved, and Undo puts the old values back (D824)', async () => {
     const api = base();
     renderApp(api, '/pool/machines/m1?tab=settings');
-    const slider = await screen.findByRole<HTMLInputElement>('slider', {
-      name: 'Share of this PC for CI',
+    const cpus = await screen.findByRole<HTMLInputElement>('slider', {
+      name: 'CPUs for jobs',
     });
+    const memory = screen.getByRole<HTMLInputElement>('slider', {
+      name: 'Memory for jobs',
+    });
+    // 80% of 8 CPUs and 16 GB.
+    expect(cpus.value).toBe('6');
+    expect(memory.value).toBe('13');
+    expect(screen.getByText('6 of 8 CPUs')).toBeTruthy();
+    expect(screen.getByText('13 of 16 GB')).toBeTruthy();
     // Moving the handle sends nothing; letting go does.
-    fireEvent.input(slider, { target: { value: '60' } });
+    fireEvent.input(cpus, { target: { value: '4' } });
     expect(api.count('PATCH', '/api/v1/machines/m1')).toBe(0);
-    fireEvent.change(slider, { target: { value: '60' } });
+    fireEvent.change(cpus, { target: { value: '4' } });
     await waitFor(() => expect(api.count('PATCH', '/api/v1/machines/m1')).toBe(1));
-    expect(patches(api)[0]).toEqual({ budget_cpu_pct: 60, budget_memory_pct: 60 });
-    expect(await screen.findByText(/^Saved · Share of this PC: 60%/)).toBeTruthy();
+    expect(patches(api)[0]).toEqual({ budget_cpu_pct: 50 });
+    expect(await screen.findByText(/^Saved · CPUs for jobs: 4 of 8/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
     await waitFor(() => expect(api.count('PATCH', '/api/v1/machines/m1')).toBe(2));
     expect(patches(api)[1]).toEqual({ budget_cpu_pct: 80, budget_memory_pct: 80 });
     expect(await screen.findByText(/^Undone/)).toBeTruthy();
+    fireEvent.change(memory, { target: { value: '8' } });
+    await waitFor(() => expect(api.count('PATCH', '/api/v1/machines/m1')).toBe(3));
+    expect(patches(api)[2]).toEqual({ budget_memory_pct: 50 });
+    expect(await screen.findByText(/^Saved · Memory for jobs: 8 of 16 GB/)).toBeTruthy();
+  });
+
+  it('keeps a slider inside what the controller accepts (10 to 95 percent) and links to what runs at once (D824)', async () => {
+    renderApp(
+      base(machine({ facts: { cores: 32, memory_bytes: 64 * 2 ** 30 } })),
+      '/pool/machines/m1?tab=settings',
+    );
+    const cpus = await screen.findByRole<HTMLInputElement>('slider', {
+      name: 'CPUs for jobs',
+    });
+    expect(cpus.min).toBe('4'); // 10% of 32, rounded up
+    expect(cpus.max).toBe('30'); // 95% of 32, rounded down
+    expect(
+      screen.getByRole('link', { name: 'See what runs at once' }).getAttribute('href'),
+    ).toBe('/pool/machines/m1?tab=runners');
+  });
+
+  it('says the sliders wait when the machine has not reported its CPUs and memory (D824)', async () => {
+    renderApp(base(machine()), '/pool/machines/m1?tab=settings');
+    expect(
+      await screen.findByText(/has not told crsp its CPUs and memory yet/),
+    ).toBeTruthy();
+    expect(screen.queryByRole('slider', { name: 'CPUs for jobs' })).toBeNull();
   });
 
   it('sends the pause choice at once, and Take jobs after it', async () => {
@@ -163,6 +198,87 @@ describe('Setup machine page settings', () => {
     expect(patches(api)[0]).toEqual({ drain_timeout_minutes: 60 });
     expect(await screen.findByText(/^Saved/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
+  });
+
+  it('no longer repeats the CPUs and the memory as rows of Advanced (D824)', async () => {
+    renderApp(base(), '/pool/machines/m1?tab=settings');
+    await screen.findByText('Advanced');
+    const adv = screen
+      .getByText('Time to finish running jobs')
+      .closest('table') as HTMLElement;
+    expect(within(adv).queryByText('CPUs for jobs')).toBeNull();
+    expect(within(adv).queryByText('Memory for jobs')).toBeNull();
+  });
+});
+
+describe('Setup machine page Components (D825)', () => {
+  const windows = (usable: boolean) =>
+    machine({
+      os: 'windows',
+      facts: spec,
+      agent_version: '0.1.108',
+      backends: [
+        { name: 'wsl2', present: true, usable: true, allowed: true, version: '2.3.26' },
+        usable
+          ? {
+              name: 'docker',
+              present: true,
+              usable: true,
+              allowed: true,
+              version: '27.1',
+            }
+          : {
+              name: 'docker',
+              present: false,
+              usable: false,
+              allowed: false,
+              reason: 'Docker is not installed.',
+            },
+      ],
+    });
+
+  it('lists what the agent reports, with state and version, and Set up what is missing opens Get ready', async () => {
+    renderApp(base(windows(false)), '/pool/machines/m1?tab=components');
+    expect(await screen.findByText('Components of build-1')).toBeTruthy();
+    expect(screen.getByText('WSL 2')).toBeTruthy();
+    expect(screen.getByText('2.3.26')).toBeTruthy();
+    expect(screen.getByText('Docker engine')).toBeTruthy();
+    expect(screen.getByText('crsp agent')).toBeTruthy();
+    expect(screen.getByText('0.1.108')).toBeTruthy();
+    expect(
+      screen.getByText('build-1 is missing 1 component. crsp can set it up for you.'),
+    ).toBeTruthy();
+    const set = screen.getByRole('button', { name: "Set up what's missing" });
+    const href = set.getAttribute('href') ?? '';
+    expect(href).toContain('/pool/machines/m1/ready?');
+    expect(decodeURIComponent(href)).toContain('return=/pool/machines/m1?tab=components');
+  });
+
+  it('says everything is installed and disables the primary with the reason when nothing is missing', async () => {
+    renderApp(base(windows(true)), '/pool/machines/m1?tab=components');
+    expect(await screen.findByText('build-1 has everything it needs.')).toBeTruthy();
+    const btn = screen.getByRole('button', { name: "Set up what's missing" });
+    expect(btn.getAttribute('href')).toBeNull();
+    expect(
+      btn.hasAttribute('disabled') || btn.getAttribute('aria-disabled') === 'true',
+    ).toBe(true);
+  });
+
+  it('puts a missing component on Issues as a row that opens Components, and the Issues tab counts it', async () => {
+    renderApp(base(windows(false), [finding]), '/pool/machines/m1?tab=issues');
+    expect(await screen.findByText('Docker engine is missing')).toBeTruthy();
+    expect(
+      screen.getByRole('link', { name: 'Open Components' }).getAttribute('href'),
+    ).toBe('/pool/machines/m1?tab=components');
+    await waitFor(() =>
+      expect(tabs().map((t) => t.textContent?.replace(/^✕ /, ''))).toContain('Issues 2'),
+    );
+  });
+
+  it('shows no Issues row and no count for components when none is missing', async () => {
+    renderApp(base(windows(true)), '/pool/machines/m1?tab=issues');
+    expect(await screen.findByText('No issue on build-1 or its runners.')).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Open Components' })).toBeNull();
   });
 });
 

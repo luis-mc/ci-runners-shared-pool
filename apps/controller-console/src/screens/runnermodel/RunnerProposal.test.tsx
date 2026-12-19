@@ -91,7 +91,7 @@ const pick = async (name: RegExp, value: string) =>
 describe('Runner proposal (D821, D823)', () => {
   it('shows what crsp suggests, with the reason, and makes nothing before the press', async () => {
     const api = world(proposal());
-    renderApp(api, '/pool/machines/m1');
+    renderApp(api, '/pool/machines/m1?tab=runners');
     expect(await screen.findByText('Runners crsp suggests')).toBeTruthy();
     expect(
       screen.getByText(/Nothing is made until you press Make these runners/),
@@ -111,7 +111,7 @@ describe('Runner proposal (D821, D823)', () => {
     ).on('POST', '/api/v1/machines/:id/runner-proposal/make', () =>
       proposal({ state: 'approved' }),
     );
-    renderApp(api, '/pool/machines/m1');
+    renderApp(api, '/pool/machines/m1?tab=runners');
     const count = await screen.findByRole<HTMLSelectElement>('combobox', {
       name: /How many, Linux, Container per job/,
     });
@@ -147,7 +147,7 @@ describe('Runner proposal (D821, D823)', () => {
     const api = world(
       proposal({ budget: { cpus: 5, memory_gb: 12 }, lines: [winHost()] }),
     );
-    renderApp(api, '/pool/machines/m1');
+    renderApp(api, '/pool/machines/m1?tab=runners');
     const count = await screen.findByRole<HTMLSelectElement>('combobox', {
       name: /How many, Windows, On the machine/,
     });
@@ -169,7 +169,7 @@ describe('Runner proposal (D821, D823)', () => {
         lines: [winHost({ made: { count: 3, size: 'small', cap: '' } })],
       }),
     );
-    renderApp(api, '/pool/machines/m1');
+    renderApp(api, '/pool/machines/m1?tab=runners');
     await screen.findByText('Runners crsp suggests');
     // Nothing changed: "No changes", disabled, and it looks disabled (the shared button is only disabled).
     expect(primary().textContent).toBe('No changes');
@@ -196,7 +196,7 @@ describe('Runner proposal (D821, D823)', () => {
       lines: [winHost({ made: { count: 3, size: 'small', cap: '' } })],
     });
     const api = world(p).on('POST', '/api/v1/machines/:id/runner-proposal/make', () => p);
-    renderApp(api, '/pool/machines/m1');
+    renderApp(api, '/pool/machines/m1?tab=runners');
     await pick(/How many, Windows/, '1');
     fireEvent.click(primary());
     // The label of the button is the same while it works; the status line carries the progress.
@@ -221,7 +221,7 @@ describe('Runner proposal (D821, D823)', () => {
         lines: [winHost({ made: { count: 3, size: 'small', cap: '' } })],
       }),
     );
-    renderApp(api, '/pool/machines/m1');
+    renderApp(api, '/pool/machines/m1?tab=runners');
     const back = await screen.findByRole<HTMLButtonElement>('button', {
       name: "Use crsp's suggestion",
     });
@@ -252,7 +252,7 @@ describe('Runner proposal (D821, D823)', () => {
       ...p,
       difference: undefined,
     }));
-    renderApp(api, '/pool/machines/m1');
+    renderApp(api, '/pool/machines/m1?tab=runners');
     const ask = await screen.findByText(/crsp suggests 2 more Linux containers/);
     // The question is not a second primary button on the page (UX-4).
     const makeIt = within(ask.closest('[role]') ?? document.body).getByRole('button', {
@@ -270,7 +270,7 @@ describe('Runner proposal (D821, D823)', () => {
     const p = proposal({
       lines: [line({ suggested: { count: 0, size: 'medium', cap: '' } })],
     });
-    renderApp(world(p), '/pool/machines/m1');
+    renderApp(world(p), '/pool/machines/m1?tab=runners');
     await screen.findByText('Runners crsp suggests');
     expect(primary().disabled).toBe(true);
     expect(screen.getAllByText('Choose at least one runner.').length).toBeGreaterThan(0);
@@ -282,7 +282,7 @@ describe('Runner proposal (D821, D823)', () => {
     const fits = proposal({
       lines: [winHost({ suggested: { count: 2, size: 'small', cap: '' } }), line({})],
     });
-    const { unmount } = renderApp(world(fits), '/pool/machines/m1');
+    const { unmount } = renderApp(world(fits), '/pool/machines/m1?tab=runners');
     expect(
       await screen.findByText(
         /Fits: at most \d+ of 8 CPUs and \d+ of 16 GB in use when every runner here has a job\./,
@@ -294,13 +294,39 @@ describe('Runner proposal (D821, D823)', () => {
       budget: { cpus: 4, memory_gb: 8 },
       lines: [winHost({ suggested: { count: 3, size: 'small', cap: '' } })],
     });
-    renderApp(world(over), '/pool/machines/m1');
+    renderApp(world(over), '/pool/machines/m1?tab=runners');
     expect(
       await screen.findByText(/Over your share by 2 CPUs and 4 GB: some jobs will wait/),
     ).toBeTruthy();
+    // D824: the link goes to the share sliders on Settings.
     expect(
-      screen.getByRole('link', { name: 'raise the share in Settings' }),
-    ).toBeTruthy();
+      screen
+        .getByRole('link', { name: 'raise the share in Settings' })
+        .getAttribute('href'),
+    ).toBe('/pool/machines/m1?tab=settings#share');
+  });
+
+  it('a line that is not offered and has a fix links to the fix and to the Components tab (D825)', async () => {
+    const p = proposal({
+      lines: [
+        line({}),
+        line({
+          id: 'windows-vm',
+          system: 'windows',
+          how: 'Windows VM per job (KVM)',
+          available: false,
+          why: 'Windows virtual machines need KVM, and this machine has none.',
+          fix: { label: 'Get this machine ready', to: '/pool/machines/m1/ready' },
+          suggested: { count: 0, size: 'medium', cap: '' },
+        }),
+      ],
+    });
+    renderApp(world(p), '/pool/machines/m1?tab=runners');
+    await screen.findByText('Runners crsp suggests');
+    expect(screen.getByRole('link', { name: 'Get this machine ready' })).toBeTruthy();
+    expect(
+      screen.getByRole('link', { name: 'See Components' }).getAttribute('href'),
+    ).toBe('/pool/machines/m1?tab=components');
   });
 
   it('shows the combinations that fit and where the sizes come from, and never guesses a system', async () => {
@@ -317,7 +343,7 @@ describe('Runner proposal (D821, D823)', () => {
         }),
       ],
     });
-    renderApp(world(p), '/pool/machines/m1');
+    renderApp(world(p), '/pool/machines/m1?tab=runners');
     expect(
       await screen.findByText('Combinations that fit the share of build-1'),
     ).toBeTruthy();
@@ -345,7 +371,7 @@ describe('Runner proposal (D821, D823)', () => {
       state: 'approved',
       lines: [line({ made: { count: 0, size: 'medium', cap: '' } })],
     });
-    renderApp(world(p), '/pool/machines/m1');
+    renderApp(world(p), '/pool/machines/m1?tab=runners');
     expect(
       await screen.findByText('The runners on this machine were turned off.'),
     ).toBeTruthy();
@@ -356,7 +382,7 @@ describe('Runner proposal (D821, D823)', () => {
       state: 'approved',
       lines: [line({ made: { count: 1, size: 'medium', cap: 'small' } })],
     });
-    renderApp(world(p), '/pool/machines/m1');
+    renderApp(world(p), '/pool/machines/m1?tab=runners');
     expect(
       await screen.findByText('Linux containers · per job · as many as fit'),
     ).toBeTruthy();

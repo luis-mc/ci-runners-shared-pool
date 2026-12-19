@@ -1,8 +1,9 @@
 // LOOK430 (owner D768 to D771, D816, D694): Setup > Machines > one machine, with the tabs of every resource page, in this order:
-// Overview, Runners, Settings, About, Activity, Issues (the last one carries its count).
+// Overview, Runners, Components, Settings, About, Activity, Issues (the last one carries its count; a missing component counts too).
 //   Overview: what needs a look, the notices, the runners line and the share in one line.
 //   Runners:  the machine's runners with Add runners, or why there are none.
-//   Settings: Share of this PC for CI (ONE slider), When it takes jobs (ONE control), Advanced (its rows open).
+//   Components: LOOK463 (D825) what the machine needs installed, with Set up what's missing.
+//   Settings: Share of this PC for CI (two sliders: CPUs and memory, D824), When it takes jobs (ONE control), Advanced (its rows open).
 //   About:    what crsp found on the machine (read only), the short facts, the disks.
 //   Activity: the uptime and the events (every change made on this page and what crsp did by itself).
 //   Issues:   the Doctor's problems about this machine and its runners.
@@ -33,6 +34,7 @@ import {
 } from '../../common/paths';
 import { usePageCrumbs } from '../../../../shell/pageCrumbs';
 import { MachineAdvanced } from './MachineAdvanced';
+import { MachineComponents, componentsOf, wantedOf } from './MachineComponents';
 import { MachineEvents } from './MachineEvents';
 import { MachineFound } from './MachineFound';
 import { MachineIssues, useMachineIssues } from './MachineIssues';
@@ -44,6 +46,7 @@ import { MACHINE_TABS_WORDS as W } from './machineTabWords';
 const TAB_LABEL: Record<MachineTab, string> = {
   overview: W.overview,
   runners: W.runners,
+  components: W.components,
   settings: W.settings,
   about: W.about,
   activity: W.activity,
@@ -94,6 +97,8 @@ function MachineTabs({ p }: { p: MachineParts }) {
   const issues = found.issues;
   const admin = useSession().can('admin');
   const taking = takingState(p.m);
+  const missing = wantedOf(componentsOf(p.m));
+  const whyNot = useSession().whyNot('admin');
   const kept = own.filter((r) => r.isolation === 'persistent' || r.keeps_state);
   return (
     <>
@@ -104,8 +109,9 @@ function MachineTabs({ p }: { p: MachineParts }) {
           t === 'issues'
             ? {
                 id: t,
-                label: issuesLabel(issues.count),
-                tone: issues.count > 0 ? ('problem' as const) : undefined,
+                label: issuesLabel(issues.count + missing.length),
+                tone:
+                  issues.count + missing.length > 0 ? ('problem' as const) : undefined,
               }
             : { id: t, label: TAB_LABEL[t], tone: undefined },
         )}
@@ -176,6 +182,10 @@ function MachineTabs({ p }: { p: MachineParts }) {
         </Stack>
       ) : null}
       {tab === 'runners' ? p.runners : null}
+      {/* LOOK463 (D825): what the machine needs installed, and the way to have crsp set up what is missing. */}
+      {tab === 'components' ? (
+        <MachineComponents m={p.m} admin={admin} why={whyNot} />
+      ) : null}
       {tab === 'issues' ? (
         <MachineIssues
           issues={issues}
@@ -185,6 +195,8 @@ function MachineTabs({ p }: { p: MachineParts }) {
             p.reload();
           }}
           emptyText={W.issuesEmpty(p.m.name)}
+          missing={missing.map((c) => ({ id: c.id, name: c.name, why: c.why ?? '' }))}
+          machineId={p.m.id}
         />
       ) : null}
     </>

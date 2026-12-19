@@ -25,7 +25,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useClient } from '../../api/api';
 import { useCommand } from '../../api/hooks';
 import { useSession } from '../../auth/session';
-import { SIZES_PATH, machinePath } from '../crsp/common/paths';
+import { SIZES_PATH, machineSpotPath, machineTabPath } from '../crsp/common/paths';
 import { modelPost, type ProposalLine, type RunnerProposalData } from './api';
 import {
   HOLD,
@@ -41,6 +41,7 @@ import {
   type SimRow,
 } from './capacity';
 import {
+  COMPONENT_WORDS,
   PROPOSAL_WORDS as W,
   KEPT_WORDS as K,
   SYSTEM_WORD,
@@ -459,7 +460,10 @@ export function ProposalTable({ m }: { m: ProposalModel }) {
           {l.fix ? (
             <>
               {' '}
-              <TextLink to={l.fix.to}>{l.fix.label}</TextLink>
+              <TextLink to={l.fix.to}>{l.fix.label}</TextLink>{' '}
+              <TextLink to={machineTabPath(p.machine_id, 'components')}>
+                {COMPONENT_WORDS.seeComponents}
+              </TextLink>
             </>
           ) : null}
         </Text>
@@ -469,7 +473,10 @@ export function ProposalTable({ m }: { m: ProposalModel }) {
         {verdict.action ? (
           <>
             {' '}
-            <TextLink to={machinePath(p.machine_id)}>{verdict.action}</TextLink>.
+            <TextLink to={machineSpotPath(p.machine_id, 'share')}>
+              {verdict.action}
+            </TextLink>
+            .
           </>
         ) : null}
       </Text>

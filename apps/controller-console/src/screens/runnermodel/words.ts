@@ -537,28 +537,10 @@ export const MACHINE_ONE_WORDS = {
   savedCpus: (n: number, total: number) => `CPUs for jobs: ${n} of ${total}`,
   savedMemory: (n: number, total: number) => `Memory for jobs: ${n} of ${total} GB`,
   seeRunsAtOnce: 'See what runs at once',
+  shareUnknown:
+    'This machine has not told crsp its CPUs and memory yet. The sliders show when it does.',
   shareHelp:
     'crsp works out the CPUs, the memory and the jobs at once from this share and the sizes of your jobs.',
-  shareValue: (n: number) => `${n}%`,
-  jobsPhrase: (parts: readonly { n: number; os: string }[]) => {
-    const list = parts.filter((p) => p.n > 0).map((p) => `${p.n} ${p.os}`);
-    const last = parts.filter((p) => p.n > 0).pop()?.n ?? 0;
-    return `${list.join(' and ')} ${last === 1 ? 'job' : 'jobs'}`;
-  },
-  shareLine: (
-    jobs: string,
-    cpus: number,
-    totalCpus: number,
-    gb: number,
-    totalGb: number,
-  ) => `About ${jobs} at once · ${cpus} of ${totalCpus} CPUs · ${gb} of ${totalGb} GB`,
-  shareByHand: 'The CPUs or the memory were set by hand under Advanced.',
-  wslLine: (cap: number, running: number) =>
-    running > 0
-      ? `WSL memory cap set to ${cap} GB; WSL restarts when the ${running} running Linux ${running === 1 ? 'job ends' : 'jobs end'}`
-      : `WSL memory cap set to ${cap} GB; WSL restarted, no Linux job was running`,
-  savedShare: (n: number) => `Share of this PC: ${n}%`,
-  // When it takes jobs (D771)
   workTitle: 'When it takes jobs',
   workLabel: 'Mode',
   take: 'Take jobs',
@@ -613,24 +595,49 @@ export const MACHINE_ONE_WORDS = {
   advColChange: 'Change',
   advChange: 'Change',
   automatic: 'Automatic',
-  advCpus: 'CPUs for jobs',
-  advMemory: 'Memory for jobs',
   advDrain: 'Time to finish running jobs',
   advHook: 'Wait for the job-started hook',
   advCap: 'CPU cap while someone uses the PC',
   advFloor: 'Free disk to keep',
   advCapNone: 'Not supported on macOS yet',
   advFloorOff: 'Off in config.toml on this machine',
-  advCpusNow: (n: number, total: number, hand: boolean) =>
-    `${n} of ${total}${hand ? ' (by hand)' : ''}`,
-  advMemoryNow: (n: number, total: number, hand: boolean) =>
-    `${n} of ${total} GB${hand ? ' (by hand)' : ''}`,
   min: (n: number) => `${n} min`,
   pct: (n: number) => `${n}%`,
   gb: (n: number) => `${n} GB`,
-  followShare: 'Automatic (follow the share)',
   savedAdv: (what: string, now: string) => `${what}: ${now}`,
   undoneAdv: 'Put back',
+} as const;
+
+/** LOOK463 (owner D825): the Components tab of a machine. Words in content.md, "Components tab, LOOK463". */
+export const COMPONENT_WORDS = {
+  title: 'Components',
+  caption: (machine: string) => `Components of ${machine}`,
+  colName: 'Component',
+  colState: 'State',
+  colVersion: 'Version',
+  colNeeds: 'Needed by',
+  state: { installed: 'Installed', missing: 'Missing' },
+  wsl2: 'WSL 2',
+  docker: 'Docker engine',
+  podman: 'Podman',
+  hyperv: 'Hyper-V',
+  tart: 'Tart',
+  kvm: 'KVM',
+  agent: 'crsp agent',
+  needsLinux: (what: string) => `Linux containers need ${what}.`,
+  needsWindowsVm: 'Windows virtual machines need it.',
+  needsMacVm: 'macOS virtual machines need it.',
+  needsAll: 'Every runner needs it.',
+  missingWhy: 'It is not installed.',
+  noVersion: 'not installed',
+  setUp: "Set up what's missing",
+  nothingMissing: 'Everything this machine needs is installed.',
+  allReady: (machine: string) => `${machine} has everything it needs.`,
+  someMissing: (machine: string, n: number) =>
+    `${machine} is missing ${n} ${n === 1 ? 'component' : 'components'}. crsp can set ${n === 1 ? 'it' : 'them'} up for you.`,
+  issueTitle: (name: string) => `${name} is missing`,
+  openComponents: 'Open Components',
+  seeComponents: 'See Components',
 } as const;
 
 /**

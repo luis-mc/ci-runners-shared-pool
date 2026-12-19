@@ -5167,15 +5167,15 @@ The Overview of one machine in Setup (owner D768 to D771; prototype). One source
 | Where | Words |
 |---|---|
 | Title row menu | Actions · Restart the agent · Remove from pool (then "Remove {name}?") |
-| Share, heading and slider | Share of this PC for CI · help: "crsp works out the CPUs, the memory and the jobs at once from this share and the sizes of your jobs." · value "{n}%" |
-| Share, result line (read only) | "About {n} Linux and {n} Windows job at once · {n} of {n} CPUs · {n} of {n} GB" (job when 1, jobs otherwise) · "The CPUs or the memory were set by hand under Advanced." |
+| Share, heading and two sliders (D824) | Share of this PC for CI · sliders "CPUs for jobs" (help: "The most CPUs all CI jobs on this PC may use together.", value "{n} of {total} CPUs") and "Memory for jobs" (help: "The most memory all CI jobs on this PC may use together.", value "{n} of {total} GB") · each saves when let go, as "Saved · CPUs for jobs: {n} of {total}" / "Saved · Memory for jobs: {n} of {total} GB" · the link "See what runs at once" opens the Runners tab · until the machine reports its CPUs and memory: "This machine has not told crsp its CPUs and memory yet. The sliders show when it does." |
+| Share, jobs at once | Not said on Settings: how many jobs fit depends on the sizes of the jobs, and the Runners tab says it once (verdict and table of combinations). |
 | WSL memory cap line | "WSL memory cap set to {n} GB; WSL restarts when the {n} running Linux job ends" · no Linux job running: "WSL memory cap set to {n} GB; WSL restarted, no Linux job was running" |
 | Pause control (heading When it takes jobs, label This machine) | Take jobs: Takes jobs at any time, on battery too. · Pause until…: Takes no new job. The jobs that run finish. · Pause on battery: Takes jobs, and none while it runs on battery. · Pause until: In 1 hour / I resume it |
 | Saved line (shared part Saved and Undo) | "Saved · {what}" with Undo, then "Undone · {what}": Share of this PC: {n}% · Take jobs · Pause on battery · Paused for 1 hour · Paused until you resume · {Setting}: {value} |
 | Problem | Could not save. {error} Try again. |
 | Disk | Disk · "{free} free of {total} ({pct})" · "crsp cleans old images and caches by itself when free space is low." · warning only when cleaning cannot help: "This disk is full in about {n} days and cleaning cannot free enough. Add disk space or remove files you no longer need." · Not reported yet |
 | Found on this machine (read only) | WSL 2 · Docker · Podman · nerdctl · Tart · Windows jobs / macOS jobs / Linux jobs · "Version {v}" · Not installed · "{Version v, }installed, not used" · "Hyper-V off · crsp turns it on when Windows VM jobs start (one restart)" · "Run on persistent runners on this machine, cleaned between jobs" |
-| Advanced (fold) | Advanced · "Override what crsp works out, and the few settings that rarely change" · "crsp works these out. Change one only when it is wrong for this machine." · columns Setting · Now · Change · rows CPUs for jobs, Memory for jobs, Time to finish running jobs, Wait for the job-started hook, CPU cap while someone uses the PC, Free disk to keep · row menu Change with "Follow the share" |
+| Advanced (fold) | Advanced · "Override what crsp works out, and the few settings that rarely change" · "crsp works these out. Change one only when it is wrong for this machine." · columns Setting · Now · Change · rows Time to finish running jobs, Wait for the job-started hook, CPU cap while someone uses the PC, Free disk to keep · row menu Change with "Follow the share" |
 | Events lines | "crsp set the WSL memory cap on {machine} to {n} GB (.wslconfig saved with a backup). WSL restarts when no Linux job runs." · "Cleaned {n} GB of old images on {machine}, because free space was low." · "{who} set the share of {machine} for CI to {n}% ({n} of {n} CPUs, {n} of {n} GB)" |
 
 ## Machine page tabs (LOOK430)
@@ -5184,7 +5184,7 @@ The tabs of one machine page in Setup (owner D816, D694, D818; LOOK454). One sou
 
 | Where | Words |
 |---|---|
-| Tab row (label: Machine sections) | Overview · Runners · Settings · About · Activity · Issues {n} (the last carries its count and the problem mark above 0) |
+| Tab row (label: Machine sections) | Overview · Runners · Components · Settings · About · Activity · Issues {n} (the last carries its count, a missing component counts too, and the problem mark above 0) |
 | Overview, Now pane | Now · "{n} persistent runner(s), {n} busy" / "{n} persistent runner(s), none busy" · "No persistent runner on this machine." · "{n}% of this PC is for CI · " with the link "Change it in Settings" |
 | Activity, Events pane | Events on this machine · columns When · What · Who · "Nothing has been recorded for this machine yet. It is new: its first events show here." |
 | Issues, empty | "No issue on {name} or its runners." |
@@ -5224,7 +5224,7 @@ Owner D821 and D822 (17 Dec). Prototype only. Replaces D781 ("crsp places and si
 
 ## Runner words, LOOK463
 
-Owner D823, D824, D825 and the GameRoomPC recordings (17 Dec). Per-job runners (Linux containers, Windows VMs, Tart VMs) have only On and Off; the size of each job is learned (Job sizes); persistent runners keep a count and a size. Supersedes the LOOK461 words "Up to {n} at once", "Not offered" rows, the room line and the size-too-big line. One source: `PROPOSAL_WORDS` (`screens/runnermodel/words.ts`). The share sliders (D824) and the Components tab (D825) come with the machine page tabs port; their words are not here yet.
+Owner D823, D824, D825 and the GameRoomPC recordings (17 Dec). Per-job runners (Linux containers, Windows VMs, Tart VMs) have only On and Off; the size of each job is learned (Job sizes); persistent runners keep a count and a size. Supersedes the LOOK461 words "Up to {n} at once", "Not offered" rows, the room line and the size-too-big line. One source: `PROPOSAL_WORDS` (`screens/runnermodel/words.ts`). The share sliders (D824) and the Components tab (D825) are in "Machine page tabs (LOOK430)" and "Components tab, LOOK463".
 
 | Where | Words |
 |---|---|
@@ -5241,4 +5241,19 @@ Owner D823, D824, D825 and the GameRoomPC recordings (17 Dec). Per-job runners (
 | Buttons of the Runners tab | Secondary: "Use crsp's suggestion" (puts every row back to crsp's values; changes nothing on the machine; disabled while the rows equal the suggestion). Primary says what it will do, from the difference: "Add 1 runner", "Remove 2 runners", "Add 1, remove 2", "Turn on Linux containers", "Turn off Linux containers", "Apply changes" (a size changed), "Make {n} changes" (when the label would be long), "No changes" (disabled, and it looks disabled). |
 | Why column | "{n} cores and {g} GB." and the reason; the share is not repeated here. |
 | Get this machine ready | Steps: Choose, Review, Installing, Verify, Done (Look is crsp's own reading, no step). Line above the states: "Checked {machine} at {time}." with Check again (busy "Checking", stays on the step). Headline "This PC is missing {names}". Choose has the primary "Install {names}" and the quiet "Do it myself"; "Use another machine" is gone. Not now and Back go to the page the person came from. Done: "{machine} is ready. {names} is installed." |
+
+## Components tab, LOOK463
+
+Owner D825 (17 Dec). The machine page has the tab Components, after Runners: what the machine needs to run its systems, what is installed and what is missing, with one action that sets up the missing ones. One source in the code: `COMPONENT_WORDS` (`screens/runnermodel/words.ts`). The rows are what the agent reports; nothing is invented.
+
+| Where | Words |
+|---|---|
+| Pane | Components {n} · caption "Components of {machine}" · columns Component · State · Version · Needed by |
+| State | Installed · Missing |
+| Rows | WSL 2 · Docker engine · Hyper-V (Windows); Tart · Docker engine (macOS); Docker engine · KVM (Linux); crsp agent (every machine, with its version) · version "not installed" when it is not |
+| Needed by | "Linux containers need WSL 2 and Docker engine." · "Linux containers need Docker engine." · "Windows virtual machines need it." · "macOS virtual machines need it." · "Every runner needs it." · when missing, the reason follows ("It is not installed." or what the agent said) |
+| Line above the table | "{machine} has everything it needs." · "{machine} is missing {n} component(s). crsp can set it/them up for you." |
+| Primary | "Set up what's missing" (opens Get this machine ready and brings the person back here) · disabled with "Everything this machine needs is installed." when nothing is missing, or the reason a viewer cannot |
+| Issues tab | A row "{name} is missing" with the reason and the link "Open Components" |
+| Runners tab | A system that is not offered keeps its fix link and gains the link "See Components" |
 

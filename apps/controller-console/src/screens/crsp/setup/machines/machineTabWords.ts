@@ -5,6 +5,7 @@ export const MACHINE_TABS_WORDS = {
   label: 'Machine sections',
   overview: 'Overview',
   runners: 'Runners',
+  components: 'Components',
   settings: 'Settings',
   about: 'About',
   activity: 'Activity',

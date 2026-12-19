@@ -74,6 +74,7 @@ export const machinePath = (id: string): string => `${MACHINES_PATH}/${id}`;
 export const MACHINE_TABS = [
   'overview',
   'runners',
+  'components',
   'settings',
   'about',
   'activity',
