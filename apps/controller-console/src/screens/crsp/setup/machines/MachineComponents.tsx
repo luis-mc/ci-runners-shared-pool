@@ -1,5 +1,5 @@
 // LOOK463 (owner D825): the machine's Components tab: what the machine needs to run its systems, what is installed and what is missing,
-// with one primary action, "Set up what's missing", which is the existing Get-ready wizard (it brings the person back here).
+// with one action, "Set up what's missing" (not a primary: a resource page has none, UX-4), which is the existing Get-ready wizard (it brings the person back here).
 // The rows come from what the agent reports (`Machine.backends`, `Machine.agent_version`); nothing is invented. Shared parts only:
 // Pane, Table, Status, Tag, Button / LinkButton, Text. The words are `COMPONENT_WORDS` (content.md, "Components tab, LOOK463").
 import {
@@ -119,7 +119,6 @@ export function MachineComponents({
       actions={
         wanted.length > 0 && admin ? (
           <LinkButton
-            kind="primary"
             to={readyAddress(
               m.id,
               m.os === 'windows' ? 'windows' : m.os === 'macos' ? 'macos' : 'linux',
@@ -130,12 +129,7 @@ export function MachineComponents({
             {W.setUp}
           </LinkButton>
         ) : (
-          <Button
-            kind="primary"
-            disabled
-            reason={admin ? W.nothingMissing : why}
-            reasonQuiet
-          >
+          <Button disabled reason={admin ? W.nothingMissing : why} reasonQuiet>
             {W.setUp}
           </Button>
         )

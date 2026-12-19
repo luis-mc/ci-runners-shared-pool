@@ -5253,7 +5253,7 @@ Owner D825 (17 Dec). The machine page has the tab Components, after Runners: wha
 | Rows | WSL 2 · Docker engine · Hyper-V (Windows); Tart · Docker engine (macOS); Docker engine · KVM (Linux); crsp agent (every machine, with its version) · version "not installed" when it is not |
 | Needed by | "Linux containers need WSL 2 and Docker engine." · "Linux containers need Docker engine." · "Windows virtual machines need it." · "macOS virtual machines need it." · "Every runner needs it." · when missing, the reason follows ("It is not installed." or what the agent said) |
 | Line above the table | "{machine} has everything it needs." · "{machine} is missing {n} component(s). crsp can set it/them up for you." |
-| Primary | "Set up what's missing" (opens Get this machine ready and brings the person back here) · disabled with "Everything this machine needs is installed." when nothing is missing, or the reason a viewer cannot |
+| Action | "Set up what's missing" (a plain button, UX-4; opens Get this machine ready and brings the person back here) · disabled with "Everything this machine needs is installed." when nothing is missing, or the reason a viewer cannot |
 | Issues tab | A row "{name} is missing" with the reason and the link "Open Components" |
 | Runners tab | A system that is not offered keeps its fix link and gains the link "See Components" |
 
