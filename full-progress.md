@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 19 Dec 2026, 09:48 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**CI Runners Shared Pool** · last update 19 Dec 2026, 10:00 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**3**</sub> | <sub>**4**</sub> | <sub>**198**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**51**</sub> |
+| <sub>**3**</sub> | <sub>**3**</sub> | <sub>**198**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**52**</sub> |
 
 ![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `LOOK419` D781 leftovers on Runners tab + repair walks 389/390/391/408/410; `LOOK447` Prototype: AWS tab shows off like GitHub-hosted when AWS is Off (#415); `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
 
@@ -20,14 +20,13 @@
 
 </details>
 
-## Running outside a release (4)
+## Running outside a release (3)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`LOOK482`</sub> | <sub>Console vs prototype page-by-page report, full-page shots</sub> | <sub>19 Dec ~11:00</sub> | <sub>Settings pages recaptured after owner review</sub> |
 | <sub>`LOOK483`</sub> | <sub>Port: Issues and Doctor rows, one exact action each</sub> | <sub>19 Dec ~12:15</sub> | <sub>cloud port agent about 2 h 40 from 09:35 UTC</sub> |
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>19 Dec ~15:00</sub> | <sub>resumed 09:10 UTC after WSL fix, 6 h time box</sub> |
 | <sub>`OPS143`</sub> | <sub>Fix OPS102 defects D5, D8, D9: Add runners, WSL error, Job sizes</sub> | <sub>19 Dec ~12:10</sub> | <sub>cloud agent starts 09:31, about 2 h 35</sub> |
@@ -266,13 +265,14 @@
 
 </details>
 
-## Shipped in the last 48 hours (51)
+## Shipped in the last 48 hours (52)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK482`</sub> | <sub>Console vs prototype page-by-page report, full-page shots</sub> | <sub>—</sub> | <sub>19 Dec 10:00</sub> |
 | <sub>`LOOK426`</sub> | <sub>Polish B: interim placement on a Ready machine (D808), machine list words (R4.8)</sub> | <sub>—</sub> | <sub>19 Dec 09:46</sub> |
 | <sub>`LOOK424`</sub> | <sub>Turn on R4: runners on Ready machines, test jobs as runs, KVM placement</sub> | <sub>—</sub> | <sub>19 Dec 09:45</sub> |
 | <sub>`LOOK425`</sub> | <sub>Polish A: win-vm Copy link, honest step 2, one wizard open, labels (R4.8)</sub> | <sub>—</sub> | <sub>19 Dec 09:45</sub> |
@@ -335,7 +335,7 @@
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>659</sub> | <sub>848</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>5</sub> | <sub>66</sub> | <sub>401</sub> | <sub>482</sub> | <sub>85%</sub> |
+| <sub>look</sub> | <sub>4</sub> | <sub>66</sub> | <sub>402</sub> | <sub>482</sub> | <sub>85%</sub> |
 | <sub>operations</sub> | <sub>5</sub> | <sub>1</sub> | <sub>131</sub> | <sub>143</sub> | <sub>95%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
