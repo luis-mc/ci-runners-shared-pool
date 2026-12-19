@@ -172,18 +172,35 @@ func (s *Service) RunnerBudget(ctx context.Context, id string) (RunnerBudget, er
 	if err != nil {
 		return RunnerBudget{}, err
 	}
-	in, why := s.poolSizeInputs(id, v.Machine.Facts, v.Settings)
-	if why != "" {
-		return RunnerBudget{Why: why}, nil
+	f := v.Machine.Facts
+	if f.MemoryBytes <= 0 || f.Threads <= 0 {
+		return RunnerBudget{Why: "the memory and CPUs of this machine are not known yet"}, nil
 	}
-	res := poolsize.Check(in, poolsize.Request{})
-	out := RunnerBudget{Known: true, CPUs: res.CPUBudget, MemoryGiB: res.PresetRoomGiB, Basis: res.Basis}
-	if p := v.Settings; p.PoolMemoryGiB > 0 && p.PoolCPUs > 0 {
-		out.MemoryGiB = math.Min(out.MemoryGiB, p.PoolMemoryGiB)
-		out.CPUs = min(out.CPUs, p.PoolCPUs)
+	// OPS143 D5: the room is the owner's share (the two sliders of D824, kept as percents), whole CPUs and whole
+	// GB as the sliders show them. It is not cut by the memory the PC uses at this moment, and not by the old
+	// pool size rows that D824 removed: both made an empty pool say "no room". What the runners already hold is
+	// taken off later, by the fit answer.
+	memPct, cpuPct := v.Settings.BudgetMemoryPct, v.Settings.BudgetCPUPct
+	if memPct <= 0 {
+		memPct = poolsize.DefaultMemPc
 	}
-	if res.WSLCapSet {
-		out.DockerMemoryGiB = res.WSLCapGiB
+	if cpuPct <= 0 {
+		cpuPct = poolsize.DefaultCPUPc
+	}
+	out := RunnerBudget{
+		Known:     true,
+		CPUs:      max(1, int(math.Round(float64(f.Threads)*float64(cpuPct)/100))),
+		MemoryGiB: float64(max(1, int(math.Round(float64(f.MemoryBytes)/float64(poolsize.GiB)*float64(memPct)/100)))),
+		Basis:     poolsize.BasisMeasuring,
+	}
+	if in, why := s.poolSizeInputs(id, f, v.Settings); why == "" {
+		res := poolsize.Check(in, poolsize.Request{})
+		out.Basis = res.Basis
+		if res.WSLCapSet {
+			out.DockerMemoryGiB = res.WSLCapGiB
+		}
+	} else if f.WSL.MemoryBytes > 0 {
+		out.DockerMemoryGiB = float64(f.WSL.MemoryBytes) / float64(poolsize.GiB)
 	}
 	return out, nil
 }
