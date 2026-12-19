@@ -182,6 +182,8 @@ export function simulate(
   limit = 6,
 ): SimRow[] {
   const on = onLines(lines, d);
+  // Nothing is on: no combination to show (the table and the "At most ... at once" line would be empty words).
+  if (on.length === 0) return [];
   const linux = on.find((l) => l.id === 'linux-container' && learned.classes.length > 0);
   // A Linux job has the size crsp learned for it (the typical one), no bigger than "Never bigger than"; the largest learned job is a row of its own.
   const lt = learned.typical.linux ?? { cpus: 2, gb: 4 };

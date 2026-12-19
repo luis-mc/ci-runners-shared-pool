@@ -238,19 +238,18 @@ describe('Get this machine ready (spec 4)', () => {
     });
   });
 
-  it('first run on Windows: headline, facts, one primary, Do it myself, Use another machine', async () => {
+  // LOOK463 (D825, item 28): Use another machine is gone; the headline names what is missing.
+  it('first run on Windows: headline, facts, one primary, Do it myself, no Use another machine', async () => {
     const a = api();
-    const another = vi.fn();
-    mount(a, { onUseAnother: another });
-    await screen.findByText('This PC cannot run Linux containers yet');
+    mount(a);
+    await screen.findByText('This PC is missing WSL2 and Docker');
     expect(screen.getByText(/containers need Docker/)).toBeTruthy();
     await screen.findByRole('button', { name: 'Install WSL2 and Docker' });
     expect(screen.getByText('About 10 minutes, one restart.')).toBeTruthy();
     expect(jobPosts(a)).toBe(0);
     await press('Do it myself');
     expect(await screen.findByText(/wsl --install --no-distribution/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Use another machine' }));
-    expect(another).toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: 'Use another machine' })).toBeNull();
     const before = a.count('POST', `${BASE}/check`);
     await press('Try again');
     await waitFor(() => expect(a.count('POST', `${BASE}/check`)).toBe(before + 1));
@@ -326,12 +325,14 @@ describe('Get this machine ready (spec 4)', () => {
     });
   });
 
-  it('Cancel on Review goes back and still changes nothing', async () => {
+  // LOOK463 (D825): Not now goes to the address in `return=` (the page the person came from), not back to a Look step.
+  it('Not now on Review leaves to where the person came from and still changes nothing', async () => {
     const a = api();
-    mount(a);
+    const left = vi.fn();
+    mount(a, { onLeave: left });
     await press(/^Install WSL2 and Docker(?!ing)/);
     await press('Not now');
-    await screen.findByText('This PC cannot run Linux containers yet');
+    expect(left).toHaveBeenCalled();
     expect(jobPosts(a)).toBe(0);
   });
 
@@ -396,7 +397,7 @@ describe('Get this machine ready (spec 4)', () => {
 
   it('later steps cannot be pressed', async () => {
     mount(api());
-    await screen.findByText('This PC cannot run Linux containers yet');
+    await screen.findByText('This PC is missing WSL2 and Docker');
     const group = screen.getByRole('group', { name: 'Get this machine ready' });
     const later = Array.from(
       group.querySelectorAll<HTMLElement>('[data-standing="later"] button'),
@@ -462,7 +463,7 @@ describe('Get this machine ready (spec 4)', () => {
     mount(a, { jobId: 'j1' });
     await screen.findByText(/Stopped before the next step\. 2 items were installed/);
     await press('Undo what was installed');
-    await screen.findByText(/WSL2 2\.3: windows-feature WSL/);
+    await screen.findByText(/WSL 2 2\.3: windows-feature WSL/);
     expect(screen.getByText(/Docker in WSL2 27\.3\.1: package docker-ce/)).toBeTruthy();
     expect(a.count('POST', `${BASE}/jobs/j1/undo`)).toBe(0);
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
@@ -547,7 +548,7 @@ describe('Get this machine ready (spec 4)', () => {
     expect(screen.queryByRole('button', { name: /^Install(?!ing)/ })).toBeNull();
     offline = false;
     await press('Try again');
-    await screen.findByText('This PC cannot run Linux containers yet');
+    await screen.findByText('This PC is missing WSL2 and Docker');
   });
 });
 
@@ -638,7 +639,7 @@ const driver: WizardDriver = {
       );
       return snap();
     }
-    await screen.findByText('This PC cannot run Linux containers yet');
+    await screen.findByText('This PC is missing WSL2 and Docker');
     if (state === 'first-run') return snap();
     if (state === 'planning') {
       a.on('POST', `${BASE}/check`, never);

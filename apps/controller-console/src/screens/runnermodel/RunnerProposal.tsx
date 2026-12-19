@@ -21,7 +21,7 @@ import {
   Pane,
   type Column,
 } from '@crsp/ui';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useClient } from '../../api/api';
 import { useCommand } from '../../api/hooks';
 import { useSession } from '../../auth/session';
@@ -363,7 +363,7 @@ export function ProposalTable({ m }: { m: ProposalModel }) {
               const why = sizeReason(s, p.budget);
               return {
                 value: s,
-                label: why ?? W.sizeOption(HOLD[s].name, HOLD[s].cpus, HOLD[s].gb),
+                label: why ?? W.sizeOption(HOLD[s].name, HOLD[s].cpus),
                 ...(why ? { disabledReason: why } : {}),
               };
             })}

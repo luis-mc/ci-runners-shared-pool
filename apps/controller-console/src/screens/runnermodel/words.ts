@@ -513,66 +513,6 @@ export const BACKEND_WORDS = {
  * LOOK385 (owner D680): the words of the machine page tabs. They go in content.md, "Machine page tab words".
  * Overview shows, Runners lists the persistent runners, Settings and Disks hold the fields (each saves its own), Events is the log.
  */
-/** LOOK463 (owner D825): the Components tab of a machine. */
-export const COMPONENT_WORDS = {
-  title: 'Components',
-  caption: (machine: string) => `Components of ${machine}`,
-  colName: 'Component',
-  colState: 'State',
-  colVersion: 'Version',
-  colNeeds: 'Needed by',
-  state: { installed: 'Installed', missing: 'Missing', update: 'Needs update' },
-  wsl2: 'WSL 2',
-  docker: 'Docker engine',
-  hyperv: 'Hyper-V',
-  tart: 'Tart',
-  kvm: 'KVM',
-  git: 'Git',
-  runnerApp: 'GitHub runner app',
-  agent: 'crsp agent',
-  needsLinux: (what: string) => `Linux containers need ${what}.`,
-  needsWindowsVm: 'Windows virtual machines need it.',
-  needsMacVm: 'macOS virtual machines need it.',
-  needsAll: 'Every runner needs it.',
-  gitOld: 'A newer Git is needed for fresh checkouts.',
-  missingWhy: 'It is not installed.',
-  noVersion: 'not installed',
-  setUp: "Set up what's missing",
-  nothingMissing: 'Everything this machine needs is installed.',
-  allReady: (machine: string) => `${machine} has everything it needs.`,
-  someMissing: (machine: string, n: number) =>
-    `${machine} is missing ${n} ${n === 1 ? 'component' : 'components'}. crsp can set them up for you.`,
-  issueTitle: (name: string) => `${name} is missing`,
-  openComponents: 'Open Components',
-  seeComponents: 'See Components',
-};
-
-export const MACHINE_TAB_WORDS = {
-  label: 'Machine sections',
-  overview: 'Overview',
-  runners: 'Runners',
-  events: 'Events',
-  settings: 'Settings',
-  about: 'About',
-  activity: 'Activity',
-  /** LOOK455 (D694): Issues is the last tab of the machine page; its label is `issuesLabel`. */
-  issues: 'Issues',
-  issuesEmpty: (name: string) => `${name} has no setup issue.`,
-  /** LOOK413 (D771): Issues moved to Doctor; the Overview has one link. */
-  issueLink: (n: number) =>
-    n === 1 ? '1 issue · Open in Doctor' : `${n} issues · Open in Doctor`,
-  eventsTitle: 'Events on this machine',
-  eventsEmpty:
-    'Nothing has been recorded for this machine yet. It is new: its first events show here.',
-  eventsWhen: 'When',
-  eventsWhat: 'What',
-  eventsLasted: 'Lasted',
-  eventsWhy: 'Why / Who',
-  eventsNote:
-    'The newest 50 times of the last 30 days, and what was done on this machine:',
-  uptimeSeeAll: 'See every time it took no jobs',
-  eventsCaption: (name: string) => `Events on ${name}`,
-} as const;
 
 /**
  * LOOK413 (owner D768 to D771): the words of the simplified machine page: one slider for the share of the PC, one pause control,
@@ -747,7 +687,7 @@ export const PROPOSAL_WORDS = {
   notOffered: 'Not offered',
   countLabel: (system: string, how: string) => `How many, ${system}, ${how}`,
   sizeLabel: (system: string, how: string) => `Size per job, ${system}, ${how}`,
-  sizeOption: (name: string, cpus: number, gb: number) => `${name} ${cpus} CPU`,
+  sizeOption: (name: string, cpus: number) => `${name} ${cpus} CPU`,
   /** LOOK463 (D823): a size the share cannot hold says why in its own label, for example "Large: needs 8 CPUs; your share is 5". */
   sizeNeedsCpus: (name: string, need: number, share: number) =>
     `${name}: needs ${need} CPUs; your share is ${share}`,
