@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 19 Dec 2026, 12:08 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**CI Runners Shared Pool** · last update 19 Dec 2026, 12:09 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**3**</sub> | <sub>**3**</sub> | <sub>**198**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**52**</sub> |
+| <sub>**3**</sub> | <sub>**2**</sub> | <sub>**199**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**52**</sub> |
 
 ![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `LOOK419` D781 leftovers on Runners tab + repair walks 389/390/391/408/410; `LOOK447` Prototype: AWS tab shows off like GitHub-hosted when AWS is Off (#415); `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
 
@@ -19,8 +19,8 @@ gantt
   axisFormat %H:%M
   section RELEASE-179
   R179 agents :done, r179p0, 2026-12-19T09:30, 2026-12-19T10:55
-  R179 join :active, r179p1, 2026-12-19T10:55, 2026-12-19T12:10
-  R179 ci :r179p2, 2026-12-19T12:10, 2026-12-19T13:10
+  R179 join :done, r179p1, 2026-12-19T10:55, 2026-12-19T12:10
+  R179 ci :active, r179p2, 2026-12-19T12:10, 2026-12-19T13:10
   R179 merge :r179p3, 2026-12-19T13:10, 2026-12-19T13:15
   R179 install :r179p4, 2026-12-19T13:15, 2026-12-19T13:30
   R179 Live :milestone, r179m, 2026-12-19T13:30, 0m
@@ -35,24 +35,28 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**19 Dec ~13:30**</sub> | <sub>[PR #1106](https://github.com/luis-mc/ci-runners-shared-pool/pull/1106)</sub> | <sub>PR 1106 opened 12:10 UTC; CI about 1 h</sub> |
 
-**RELEASE-179 CI as of 12:08 UTC** · CI 6 workflows: 1 failed, 2 running, 1 queued, 2 passed
+**RELEASE-179 CI as of 12:09 UTC** · CI 6 workflows: 1 failed, 2 running, 1 queued, 2 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
 | <sub>CI</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>12:07 UTC</sub> | <sub>—</sub> | <sub>[CI run 50485340296 · pull request on LOOK484-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50485340296 "CI run 50485340296 · pull request on LOOK484-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>12:07 UTC</sub> | <sub>in 1m 00s</sub> | <sub>[dev-standards run 50485340270 · pull request on LOOK484-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50485340270 "dev-standards run 50485340270 · pull request on LOOK484-integration")</sub> |
-| <sub>Installer packages</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>12:07 UTC</sub> | <sub>elapsed 59s</sub> | <sub>[Installer packages run 50485340259 · pull request on LOOK484-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50485340259 "Installer packages run 50485340259 · pull request on LOOK484-integration")</sub> |
+| <sub>Installer packages</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>12:07 UTC</sub> | <sub>elapsed 1m 59s</sub> | <sub>[Installer packages run 50485340259 · pull request on LOOK484-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50485340259 "Installer packages run 50485340259 · pull request on LOOK484-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>12:07 UTC</sub> | <sub>in 1m 24s</sub> | <sub>[Package run 50485340173 · pull request on LOOK484-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50485340173 "Package run 50485340173 · pull request on LOOK484-integration")</sub> |
-| <sub>Tray smoke</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>12:07 UTC</sub> | <sub>elapsed 59s</sub> | <sub>[Tray smoke run 50485340172 · pull request on LOOK484-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50485340172 "Tray smoke run 50485340172 · pull request on LOOK484-integration")</sub> |
+| <sub>Tray smoke</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>12:07 UTC</sub> | <sub>elapsed 1m 59s</sub> | <sub>[Tray smoke run 50485340172 · pull request on LOOK484-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50485340172 "Tray smoke run 50485340172 · pull request on LOOK484-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>12:07 UTC</sub> | <sub>in 1m 24s</sub> | <sub>[website run 50485340226 · pull request on LOOK484-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50485340226 "website run 50485340226 · pull request on LOOK484-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Agents</sub> | <sub>09:30</sub> | <sub>10:55</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>10:55</sub> | <sub>12:10</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>12:10</sub> | <sub>13:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>10:55</sub> | <sub>12:10</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>12:10</sub> | <sub>13:10</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>13:10</sub> | <sub>13:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Install</sub> | <sub>13:15</sub> | <sub>13:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`OPS143`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Fix OPS102 defects D5, D8, D9: Add runners, WSL error, Job sizes</sub> | <sub>19 Dec</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 
 </details>
 
@@ -71,7 +75,7 @@ gantt
 
 </details>
 
-## Running outside a release (2)
+## Running outside a release (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -79,7 +83,6 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`LOOK483`</sub> | <sub>Port: Issues and Doctor rows, one exact action each</sub> | <sub>19 Dec ~12:15</sub> | <sub>cloud port agent about 2 h 40 from 09:35 UTC</sub> |
-| <sub>`OPS143`</sub> | <sub>Fix OPS102 defects D5, D8, D9: Add runners, WSL error, Job sizes</sub> | <sub>19 Dec ~12:10</sub> | <sub>cloud agent starts 09:31, about 2 h 35</sub> |
 
 </details>
 
@@ -387,7 +390,7 @@ gantt
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>659</sub> | <sub>848</sub> | <sub>84%</sub> |
 | <sub>look</sub> | <sub>5</sub> | <sub>66</sub> | <sub>402</sub> | <sub>483</sub> | <sub>85%</sub> |
-| <sub>operations</sub> | <sub>5</sub> | <sub>1</sub> | <sub>131</sub> | <sub>143</sub> | <sub>95%</sub> |
+| <sub>operations</sub> | <sub>4</sub> | <sub>2</sub> | <sub>131</sub> | <sub>143</sub> | <sub>95%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
