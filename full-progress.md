@@ -57,7 +57,7 @@
 |:--|:--|:--|:--|
 | <sub>`LOOK482`</sub> | <sub>Console vs prototype page-by-page report, full-page shots</sub> | <sub>19 Dec ~09:30</sub> | <sub>report finished 09:22 UTC</sub> |
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>19 Dec ~15:00</sub> | <sub>resumed 09:10 UTC after WSL fix, 6 h time box</sub> |
-| <sub>`OPS143`</sub> | <sub>Fix OPS102 defects D5, D8, D9: Add runners, WSL error, Job sizes</sub> | <sub>19 Dec ~11:45</sub> | <sub>cloud agent about 2 h 20 from 09:27 UTC</sub> |
+| <sub>`OPS143`</sub> | <sub>Fix OPS102 defects D5, D8, D9: Add runners, WSL error, Job sizes</sub> | <sub>19 Dec ~12:10</sub> | <sub>cloud agent starts 09:31, about 2 h 35</sub> |
 
 </details>
 
