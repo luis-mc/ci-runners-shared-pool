@@ -1401,6 +1401,8 @@ One word set for the button at the end of a table row. The guard reads this tabl
 
 | Word | Where and meaning |
 |---|---|
+| Open {name} | Row action of an Issues or Doctor row that crsp cannot fix by itself (LOOK483, UX-126): opens the page of the thing the row is about, by its own name (*Open GameRoomPC*, *Open moobable*). Never *Open Runners*, *Open Machines*, *Open Repositories* or *Open Doctor* on a page that lists the same rows. A link. |
+| Check again | Row action of an Issues or Doctor row with nothing to open: runs the one check again. A press (busy word: Checking). |
 | Open run | Row action of a run row (Queue, Running, Done): opens the Run page. |
 | Open | Row action of a group row (By repository, machine, runner, runner type, job type). The group's name is already in the row. |
 | Why | Row action of a job row in the Jobs list (Pool > Jobs): opens the inspector of the job beside the list. A press, not a link. |
