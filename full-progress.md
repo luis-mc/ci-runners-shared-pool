@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 19 Dec 2026, 03:28 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**CI Runners Shared Pool** · last update 19 Dec 2026, 03:29 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -43,11 +43,11 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**20 Dec ~03:15**</sub> | <sub>[PR #1100](https://github.com/luis-mc/ci-runners-shared-pool/pull/1100)</sub> | <sub>merged 02:43 as 2f75e5757, v0.1.110 tagged, install check next</sub> |
 
-**RELEASE-177 CI as of 03:28 UTC** · CI 10 workflows: 1 failed, 1 running, 8 passed
+**RELEASE-177 CI as of 03:29 UTC** · CI 10 workflows: 1 failed, 1 running, 8 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>Artifact prune</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>03:25 UTC</sub> | <sub>elapsed 2m 02s</sub> | <sub>[Artifact prune run 50437543931 · schedule on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50437543931 "Artifact prune run 50437543931 · schedule on main")</sub> |
+| <sub>Artifact prune</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>03:25 UTC</sub> | <sub>elapsed 3m 02s</sub> | <sub>[Artifact prune run 50437543931 · schedule on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50437543931 "Artifact prune run 50437543931 · schedule on main")</sub> |
 | <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>02:40 UTC</sub> | <sub>in 59s</sub> | <sub>[CI run 50433024697 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50433024697 "CI run 50433024697 · push on main")</sub> |
 | <sub>dev-standards</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>02:40 UTC</sub> | <sub>in 42s</sub> | <sub>[dev-standards run 50433024542 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50433024542 "dev-standards run 50433024542 · push on main")</sub> |
 | <sub>Installer packages</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>02:01 UTC</sub> | <sub>in 5m 27s</sub> | <sub>[Installer packages run 50428929751 · pull request on LOOK465-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/50428929751 "Installer packages run 50428929751 · pull request on LOOK465-integration")</sub> |
@@ -95,7 +95,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**19 Dec ~06:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>LOOK470 round 3 about 2 h 05 from 02:26 UTC, then join and 1 h CI</sub> |
 
-**RELEASE-178 CI as of 03:28 UTC** · CI 4 workflows: 4 passed
+**RELEASE-178 CI as of 03:29 UTC** · CI 4 workflows: 4 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
