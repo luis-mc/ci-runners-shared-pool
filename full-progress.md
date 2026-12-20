@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 20 Dec 2026, 09:24 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**CI Runners Shared Pool** · last update 20 Dec 2026, 09:29 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
 | Needs you | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**4**</sub> | <sub>**198**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**20**</sub> |
+| <sub>**4**</sub> | <sub>**198**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**17**</sub> |
 
 ![Needs you](https://img.shields.io/badge/4%20need%20you-cf222e?style=flat-square) `LOOK419` D781 leftovers on Runners tab + repair walks 389/390/391/408/410; `LOOK447` Prototype: AWS tab shows off like GitHub-hosted when AWS is Off (#415); `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
 
