@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 20 Dec 2026, 09:03 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
+**CI Runners Shared Pool** · last update 20 Dec 2026, 09:07 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.2
 
 | Needs you | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**4**</sub> | <sub>**201**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**31**</sub> |
+| <sub>**4**</sub> | <sub>**198**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**34**</sub> |
 
 ![Needs you](https://img.shields.io/badge/4%20need%20you-cf222e?style=flat-square) `LOOK419` D781 leftovers on Runners tab + repair walks 389/390/391/408/410; `LOOK447` Prototype: AWS tab shows off like GitHub-hosted when AWS is Off (#415); `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS124` Doctor's Actions-permission fix leads to the right GitHub page
 
@@ -45,7 +45,7 @@
 
 </details>
 
-## Built, not released (201)
+## Built, not released (198)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -249,20 +249,20 @@
 | <sub>`LOOK439`</sub> | <sub>Port T11: Add a machine UI</sub> | <sub>17 Dec</sub> | <sub>—</sub> |
 | <sub>`LOOK441`</sub> | <sub>Port T13: Turn on, Review and Done UI</sub> | <sub>17 Dec</sub> | <sub>—</sub> |
 | <sub>`LOOK464`</sub> | <sub>Console port 2: prototype LOOK446-LOOK461</sub> | <sub>18 Dec</sub> | <sub>—</sub> |
-| <sub>`LOOK483`</sub> | <sub>Port: Issues and Doctor rows, one exact action each</sub> | <sub>19 Dec</sub> | <sub>—</sub> |
-| <sub>`LOOK484`</sub> | <sub>Join RELEASE-179: OPS143 and LOOK483 on main</sub> | <sub>19 Dec</sub> | <sub>—</sub> |
 | <sub>`OPS117`</sub> | <sub>Idle Runner.Listener and pool-supervisor spin at ~100% CPU with no jobs</sub> | <sub>13 Dec</sub> | <sub>—</sub> |
-| <sub>`OPS143`</sub> | <sub>Fix OPS102 defects D5, D8, D9: Add runners, WSL error, Job sizes</sub> | <sub>19 Dec</sub> | <sub>—</sub> |
 
 </details>
 
-## Shipped in the last 48 hours (52)
+## Shipped in the last 48 hours (55)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK483`</sub> | <sub>Port: Issues and Doctor rows, one exact action each</sub> | <sub>LOOK484</sub> | <sub>20 Dec 09:07</sub> |
+| <sub>`LOOK484`</sub> | <sub>Join RELEASE-179: OPS143 and LOOK483 on main</sub> | <sub>RELEASE-179</sub> | <sub>20 Dec 09:07</sub> |
+| <sub>`OPS143`</sub> | <sub>Fix OPS102 defects D5, D8, D9: Add runners, WSL error, Job sizes</sub> | <sub>LOOK484</sub> | <sub>20 Dec 09:07</sub> |
 | <sub>`LOOK482`</sub> | <sub>Console vs prototype page-by-page report, full-page shots</sub> | <sub>—</sub> | <sub>19 Dec 10:00</sub> |
 | <sub>`LOOK426`</sub> | <sub>Polish B: interim placement on a Ready machine (D808), machine list words (R4.8)</sub> | <sub>—</sub> | <sub>19 Dec 09:46</sub> |
 | <sub>`LOOK424`</sub> | <sub>Turn on R4: runners on Ready machines, test jobs as runs, KVM placement</sub> | <sub>—</sub> | <sub>19 Dec 09:45</sub> |
@@ -326,8 +326,8 @@
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>659</sub> | <sub>848</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>3</sub> | <sub>68</sub> | <sub>402</sub> | <sub>483</sub> | <sub>85%</sub> |
-| <sub>operations</sub> | <sub>4</sub> | <sub>2</sub> | <sub>131</sub> | <sub>143</sub> | <sub>95%</sub> |
+| <sub>look</sub> | <sub>3</sub> | <sub>66</sub> | <sub>404</sub> | <sub>483</sub> | <sub>85%</sub> |
+| <sub>operations</sub> | <sub>4</sub> | <sub>1</sub> | <sub>132</sub> | <sub>143</sub> | <sub>96%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
