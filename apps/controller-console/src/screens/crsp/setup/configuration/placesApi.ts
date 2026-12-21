@@ -20,6 +20,9 @@ export interface Place {
   /** Other runners by label only. */
   label: string;
   price_usd_per_minute: number;
+  /** Minutes a month for one repository, and for all together; 0 means no limit (the AWS tab edits them). */
+  cap_minutes: number;
+  total_cap_minutes: number;
 }
 export interface Triggers {
   no_machine: { on: boolean; minutes: number };
@@ -105,6 +108,8 @@ const place = (id: PlaceId, s: Settings): Place => {
     spent_minutes: u?.used_minutes ?? 0,
     label: t?.label ?? '',
     price_usd_per_minute: t?.price_usd_per_minute ?? 0,
+    cap_minutes: t?.cap_minutes ?? 0,
+    total_cap_minutes: t?.total_cap_minutes ?? 0,
   };
 };
 export const placesFrom = (
@@ -176,6 +181,9 @@ export const placesPut = async (
     if (patch.label !== undefined) next.label = patch.label;
     if (patch.price_usd_per_minute !== undefined)
       next.price_usd_per_minute = patch.price_usd_per_minute;
+    if (patch.cap_minutes !== undefined) next.cap_minutes = patch.cap_minutes;
+    if (patch.total_cap_minutes !== undefined)
+      next.total_cap_minutes = patch.total_cap_minutes;
     if (id === 'hosted' && labels) {
       const merged = { ...labelsOf(was), ...labels };
       const given = SYSTEMS.filter((x) => merged[x] !== '');

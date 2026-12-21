@@ -14,6 +14,30 @@ const aws = (over: object = {}) => ({
 });
 
 describe('AWS tab', () => {
+  it('shows the minute limits and keeps them when it saves', async () => {
+    const a = signedIn()
+      .on('GET', '/api/v1/settings', aws({ cap_minutes: 100, total_cap_minutes: 500 }))
+      .on('PATCH', '/api/v1/settings', (c) => c.body);
+    renderApp(a, '/pool/configuration/aws');
+    expect(await screen.findByText(/Minutes for one repository a month/)).toBeTruthy();
+    expect(screen.getByText(/Minutes for all repositories a month/)).toBeTruthy();
+    fireEvent.change(await screen.findByLabelText(/^Label/), {
+      target: { value: 'ec2-big' },
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(a.count('PATCH', '/api/v1/settings')).toBe(1));
+    const body = a.calls.find((c) => c.method === 'PATCH')?.body as {
+      overflow_targets: {
+        kind: string;
+        cap_minutes?: number;
+        total_cap_minutes?: number;
+      }[];
+    };
+    const t = body.overflow_targets.find((x) => x.kind === 'aws_ec2');
+    expect(t?.cap_minutes).toBe(100);
+    expect(t?.total_cap_minutes).toBe(500);
+  });
+
   it('sends the old Settings address to the AWS tab, under the one Pool title', async () => {
     renderApp(signedIn().on('GET', '/api/v1/settings', aws()), '/settings/cloud');
     expect(await screen.findByRole('heading', { name: 'Pool', level: 1 })).toBeTruthy();

@@ -102,6 +102,12 @@ export const AWS_WORDS = {
   limitHelp:
     'In dollars. 0 means no limit. At the limit crsp starts no new machine and tries the next place, then waits. It warns at 75 and 90 percent.',
   runs: 'Runs',
+  repoMinutes: 'Minutes for one repository a month',
+  repoMinutesHelp:
+    '0 means no limit. When a repository has used them, the next place is tried.',
+  totalMinutes: 'Minutes for all repositories a month',
+  totalMinutesHelp:
+    '0 means no limit. Counted over all repositories together. When they are used, the next place is tried.',
   nowTitle: 'AWS machines now',
   nowEmpty: 'No job runs on AWS now.',
   colRepo: 'Repository',

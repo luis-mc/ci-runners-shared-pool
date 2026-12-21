@@ -45,6 +45,8 @@ interface Draft {
   label: string;
   price: number;
   limit: number;
+  repoMinutes: number;
+  totalMinutes: number;
   systems: PlaceSystem[];
 }
 const startOf = (a: PlacesAnswer): Draft => {
@@ -53,6 +55,8 @@ const startOf = (a: PlacesAnswer): Draft => {
     label: p.label,
     price: p.price_usd_per_minute,
     limit: p.limit_usd,
+    repoMinutes: p.cap_minutes,
+    totalMinutes: p.total_cap_minutes,
     systems: [...p.systems],
   };
 };
@@ -115,6 +119,8 @@ function AwsForm({ saved, reload }: { saved: PlacesAnswer; reload: () => void })
           label,
           price_usd_per_minute: draft.price,
           limit_usd: draft.limit,
+          cap_minutes: draft.repoMinutes,
+          total_cap_minutes: draft.totalMinutes,
           systems: draft.systems,
         },
       },
@@ -176,6 +182,26 @@ function AwsForm({ saved, reload }: { saved: PlacesAnswer; reload: () => void })
               decimals={2}
               changed={draft.limit !== start.limit}
               onChange={(limit) => set({ limit })}
+            />
+            <NumberField
+              label={W.repoMinutes}
+              help={W.repoMinutesHelp}
+              value={draft.repoMinutes}
+              unit=" min"
+              min={0}
+              max={1000000}
+              changed={draft.repoMinutes !== start.repoMinutes}
+              onChange={(repoMinutes) => set({ repoMinutes })}
+            />
+            <NumberField
+              label={W.totalMinutes}
+              help={W.totalMinutesHelp}
+              value={draft.totalMinutes}
+              unit=" min"
+              min={0}
+              max={1000000}
+              changed={draft.totalMinutes !== start.totalMinutes}
+              onChange={(totalMinutes) => set({ totalMinutes })}
             />
           </FieldGrid>
           {SYSTEMS.map((s) => (
