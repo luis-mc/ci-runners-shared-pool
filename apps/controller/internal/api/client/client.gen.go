@@ -9649,6 +9649,9 @@ type DoctorFinding struct {
 		// Admin True when the fix needs administrator rights on the machine.
 		Admin *bool `json:"admin,omitempty"`
 
+		// Button LOOK492. The words of the one button that opens `link`, when the page is a place of its own ("Open GameRoomPC runners"). Without it the console names the button after the object.
+		Button *string `json:"button,omitempty"`
+
 		// Command The crsp command that does the fix, when there is one.
 		Command *string `json:"command,omitempty"`
 		Link    *string `json:"link,omitempty"`

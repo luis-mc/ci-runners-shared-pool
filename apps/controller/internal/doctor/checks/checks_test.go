@@ -584,6 +584,30 @@ func TestRepoVarsRunner(t *testing.T) {
 	}
 }
 
+// LOOK492: the missing-runner finding opens the Runners tab of the machine that can make the runner, or says Add a machine.
+func TestRepoVarsRunnerOpensTheMachineRunnersTab(t *testing.T) {
+	g := newGH()
+	g.vars["o/r"] = []github.Variable{{Name: "CRSP_RUNS_ON_WINDOWS", Value: `["self-hosted","windows"]`}}
+	find := func(machines []doctor.Machine) doctor.Finding {
+		fs := run(t, doctor.Env{GitHub: g, Fleet: &fleet{machines: machines, repos: []doctor.Repository{repo(1, "o/r", nil)}}}, "repo.vars.runner")
+		for _, f := range fs {
+			if f.Severity == doctor.Fail {
+				return f
+			}
+		}
+		t.Fatalf("no failed finding: %+v", fs)
+		return doctor.Finding{}
+	}
+	f := find([]doctor.Machine{{ID: "m1", Name: "GameRoomPC", OS: "windows", Online: true}})
+	if f.Fix.Button != "Open GameRoomPC runners" || !strings.HasPrefix(f.Fix.Link, "/pool/machines/m1?tab=runners&add=1") {
+		t.Fatalf("fix = %+v", f.Fix)
+	}
+	f = find([]doctor.Machine{{ID: "m2", Name: "mac", OS: "macos", Online: true}})
+	if f.Fix.Button != "Add a machine" || f.Fix.Link != "/pool/machines/add" {
+		t.Fatalf("fix = %+v", f.Fix)
+	}
+}
+
 const ci = `name: ci
 on: push
 jobs:

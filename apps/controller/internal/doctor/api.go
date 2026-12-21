@@ -69,6 +69,10 @@ func (f Finding) API() gen.DoctorFinding {
 		l := f.Fix.Link
 		out.Fix.Link = &l
 	}
+	if f.Fix.Button != "" {
+		b := f.Fix.Button
+		out.Fix.Button = &b
+	}
 	if f.Fix.What != "" {
 		w := f.Fix.What
 		out.Fix.What = &w

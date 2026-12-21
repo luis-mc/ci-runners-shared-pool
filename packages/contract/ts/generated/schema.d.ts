@@ -10840,6 +10840,8 @@ export interface components {
                 /** @description The crsp command that does the fix, when there is one. */
                 command?: string;
                 link?: string;
+                /** @description LOOK492. The words of the one button that opens `link`, when the page is a place of its own ("Open GameRoomPC runners"). Without it the console names the button after the object. */
+                button?: string;
                 /** @description What the fix does, one sentence. */
                 what?: string;
                 /** @description The object the fix changes, for example a machine, a runner or a repository name. */

@@ -82,6 +82,8 @@ type Fix struct {
 	Text    string `json:"text"`
 	Command string `json:"command,omitempty"`
 	Link    string `json:"link,omitempty"`
+	// Button is the words of the one button that opens Link, when the page is a place of its own (LOOK492).
+	Button string `json:"button,omitempty"`
 	// What is what the fix does, one sentence. Target is the object it changes.
 	// Admin is true when the fix needs administrator rights. All three are
 	// optional; Normalize fills What and Target from the finding when empty.
