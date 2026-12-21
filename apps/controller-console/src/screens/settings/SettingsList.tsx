@@ -135,6 +135,7 @@ export function SettingPage() {
     if (moved) return <Navigate to={`/settings/${moved}`} replace />;
     return (
       <Page>
+        <PageHeader title="Settings" />
         <Message tone="note">This setting is not in the list.</Message>
       </Page>
     );

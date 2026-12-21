@@ -30,6 +30,9 @@ import { SignInLengthSettings } from './SignInLength';
 import { TrayLinksSettings } from './TrayLinks';
 import { WebhooksSettings } from './Webhooks';
 import { later } from '../lazy';
+import { ScanNetworkSettings } from './ScanNetwork';
+import { SCAN_WORDS } from '../machines/scanWords';
+import { scanSettingGet } from '../machines/scanApi';
 
 const UpdatesSettings = later(
   () => import('./UpdatesLifecycle').then((m) => m.UpdatesSettings),
@@ -64,7 +67,7 @@ const GROUP_ORDER: Record<SettingGroup, readonly string[]> = {
   Notices: ['notices'],
   GitHub: ['app-key', 'webhooks'],
   'Data and history': ['history', 'logs', 'backups', 'export'],
-  Network: ['port', 'metrics'],
+  Network: ['port', 'scan-network', 'metrics'],
   Jobs: ['budgets', 'cloud'],
 };
 export const rowsOf = (group: SettingGroup): SettingRow[] =>
@@ -247,6 +250,18 @@ export const SETTING_ROWS: readonly SettingRow[] = [
     form: () => <Navigate to={AWS_PATH} replace />,
   },
   {
+    key: 'scan-network',
+    anchor: 'scan-network',
+    group: 'Network',
+    name: SCAN_WORDS.settingName,
+    why: SCAN_WORDS.settingWhy,
+    effect: SCAN_WORDS.settingEffect,
+    aside: 'Change',
+    fallback: SCAN_WORDS.settingOff,
+    form: (reload) => <ScanNetworkSettings onSaved={reload} />,
+    savesAtOnce: true,
+  },
+  {
     key: 'port',
     anchor: 'network',
     group: 'Network',
@@ -392,6 +407,7 @@ export function useSettingValues(): { values: Values; reload: () => void } {
       webhook,
       setup,
       installers,
+      scan,
     ] = await Promise.allSettled([
       unwrap(client.GET('/api/v1/settings/pool')),
       unwrap(client.GET('/api/v1/settings/queue')),
@@ -411,6 +427,7 @@ export function useSettingValues(): { values: Values; reload: () => void } {
       unwrap(client.GET('/api/v1/app/webhook')),
       unwrap(client.GET('/api/v1/setup')),
       unwrap(client.GET('/api/v1/agent-installers')),
+      scanSettingGet(client),
     ]);
     const v: Values = {};
     const ok = <T,>(r: PromiseSettledResult<T>) =>
@@ -488,6 +505,8 @@ export function useSettingValues(): { values: Values; reload: () => void } {
           : `${w.state === 'failing' ? 'Failing' : 'On'}${w.address ? `, ${w.address}` : ''}`;
     const ai = ok(installers);
     if (ai) v['agent-installers'] = installerLine(ai.installers);
+    const sc = ok(scan);
+    if (sc) v['scan-network'] = sc.enabled ? SCAN_WORDS.settingOn : SCAN_WORDS.settingOff;
     const app = ok(setup)?.app;
     if (app) v['app-key'] = `App ${app.slug}, key in use`;
     return v;
