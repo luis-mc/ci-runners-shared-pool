@@ -109,7 +109,6 @@ export function useAppPermission(
       live = false;
       clearInterval(timer);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target, step === 3, tick]);
 
   // GitHub has both: show done, then run the doctor's check once so the issue leaves its list.
@@ -123,7 +122,6 @@ export function useAppPermission(
       });
     }, PERM_DONE_MS);
     return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, target]);
 
   return {
