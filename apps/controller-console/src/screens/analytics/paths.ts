@@ -15,3 +15,5 @@ export const GUARDRAILS_PATH = '/analytics/guardrails';
 export const INSIGHTS_PATH = '/analytics/insights';
 export const suggestionPath = (id: number | string): string =>
   `${SUGGESTIONS_PATH}/${id}`;
+/** LOOK176: Queue analysis answers here; it is a tab of the Analytics row (compare 112) as well as a Legacy row. */
+export const QUEUE_ANALYSIS_PATH = '/analytics/queue';

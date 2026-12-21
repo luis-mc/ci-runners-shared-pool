@@ -40,7 +40,7 @@ describe('Budgets (R5.27)', () => {
     expect(
       await screen.findByRole('heading', { name: 'Defaults for new machines', level: 1 }),
     ).toBeTruthy();
-    expect(await screen.findByRole('button', { name: /Memory budget/ })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /Job slots/ })).toBeTruthy();
     expect(
       screen.getByRole('button', { name: /Time to finish running jobs/ }).textContent,
     ).toContain('60');
@@ -49,14 +49,17 @@ describe('Budgets (R5.27)', () => {
   });
 
   // CRSP500: Machines and Settings, Budgets use the same names and help for the same fields.
-  it('uses the same names and help as the machine page for memory, CPU and slots', async () => {
+  it('uses the same name and help as the machine page for slots, and has no memory or CPU share (LOOK372)', async () => {
     renderApp(api(), '/settings/budgets');
-    for (const w of [BUDGET_WORDS.memory, BUDGET_WORDS.cpu, BUDGET_WORDS.slots]) {
+    for (const w of [BUDGET_WORDS.slots]) {
       const field = (
         await screen.findByRole('button', { name: new RegExp(w.label) })
       ).closest('.ds-field');
       expect(field?.querySelector('.ds-field__help')?.textContent).toBe(w.help);
     }
+    expect(screen.queryByRole('button', { name: /Memory budget/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /CPU budget/ })).toBeNull();
+    expect(screen.getByText(/set on its own page, in CPUs and GB/)).toBeTruthy();
   });
 
   it('saves both, in the order the page shows them, with Cancel and Save', async () => {
@@ -64,7 +67,7 @@ describe('Budgets (R5.27)', () => {
       .on('PUT', '/api/v1/settings/pool', pool)
       .on('PUT', '/api/v1/settings/queue', queue);
     renderApp(a, '/settings/budgets');
-    await screen.findByRole('button', { name: /Memory budget/ });
+    await screen.findByRole('button', { name: /Job slots/ });
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy();
     fireEvent.click(screen.getByRole('checkbox', { name: /Size the slots/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
@@ -80,7 +83,7 @@ describe('Budgets (R5.27)', () => {
       .on('PUT', '/api/v1/settings/pool', pool)
       .on('PUT', '/api/v1/settings/queue', queue);
     renderApp(a, '/settings/budgets');
-    await screen.findByRole('button', { name: /Memory budget/ });
+    await screen.findByRole('button', { name: /Job slots/ });
     expect(
       screen.getByRole<HTMLButtonElement>('button', {
         name: 'Move Repository priority up',
@@ -106,7 +109,7 @@ describe('Budgets (R5.27)', () => {
         order: ['queued_at', 'queued_at', 'priority', 'priority'],
       });
     renderApp(a, '/settings/budgets');
-    await screen.findByRole('button', { name: /Memory budget/ });
+    await screen.findByRole('button', { name: /Job slots/ });
     expect(rowNames()).toEqual([
       'Time queued',
       'Repository priority',
@@ -117,7 +120,7 @@ describe('Budgets (R5.27)', () => {
 
   it('Cancel puts the saved values back', async () => {
     renderApp(api(), '/settings/budgets');
-    await screen.findByRole('button', { name: /Memory budget/ });
+    await screen.findByRole('button', { name: /Job slots/ });
     const box = screen.getByRole<HTMLInputElement>('checkbox', {
       name: /Size the slots/,
     });
@@ -144,7 +147,7 @@ describe('Budgets (R5.27)', () => {
       ),
     );
     renderApp(a, '/settings/budgets');
-    await screen.findByRole('button', { name: /Memory budget/ });
+    await screen.findByRole('button', { name: /Job slots/ });
     fireEvent.click(screen.getByRole('checkbox', { name: /Size the slots/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByText(/Could not save\. .*between 5 and 1440/)).toBeTruthy();
@@ -152,7 +155,7 @@ describe('Budgets (R5.27)', () => {
 
   it('a viewer cannot save and is told why', async () => {
     renderApp(api(viewer), '/settings/budgets');
-    await screen.findByRole('button', { name: /Memory budget/ });
+    await screen.findByRole('button', { name: /Job slots/ });
     const save = screen.getByRole<HTMLButtonElement>('button', { name: /Save/ });
     expect(save.disabled || save.getAttribute('aria-disabled') === 'true').toBe(true);
   });
@@ -165,8 +168,6 @@ describe('budgetProblems', () => {
       budgetProblems(
         {
           ...pool,
-          budget_memory_pct: 10,
-          budget_cpu_pct: 95,
           default_job_slots: 0,
           drain_timeout_minutes: 1440,
         },
@@ -178,13 +179,11 @@ describe('budgetProblems', () => {
     const out = budgetProblems(
       {
         ...pool,
-        budget_memory_pct: 9,
-        budget_cpu_pct: 96,
         default_job_slots: 65,
         drain_timeout_minutes: 4,
       },
       { ...queue, no_runner_wait_minutes: 0 },
     );
-    expect(out).toHaveLength(5);
+    expect(out).toHaveLength(3);
   });
 });

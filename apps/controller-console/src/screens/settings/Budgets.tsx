@@ -55,6 +55,10 @@ export const normaliseQueue = (queue: Queue): Queue => ({
   order: normaliseOrder(queue.order, KEY_ORDER) as Queue['order'],
 });
 
+/** What a new machine's CI budget is until its own page sets it (LOOK372, D646). */
+const NEW_MACHINE_BUDGET =
+  "A new machine's CI budget is set on its own page, in CPUs and GB. Until crsp has measured the machine's own use for 24 hours, new jobs keep to 2 CPUs and 4 GB.";
+
 /** The mistakes of a form, each in one sentence, before anything is sent. */
 export function budgetProblems(pool: Pool, queue: Queue): string[] {
   const out: string[] = [];
@@ -62,8 +66,6 @@ export function budgetProblems(pool: Pool, queue: Queue): string[] {
     if (!Number.isInteger(v) || v < min || v > max)
       out.push(`${name} must be from ${min}${unit} to ${max}${unit}.`);
   };
-  within(BUDGET_WORDS.memory.label, pool.budget_memory_pct, 10, 95, '%');
-  within(BUDGET_WORDS.cpu.label, pool.budget_cpu_pct, 10, 95, '%');
   within(BUDGET_WORDS.slots.label, pool.default_job_slots, 0, 64, '');
   within('Time to finish running jobs', pool.drain_timeout_minutes, 5, 1440, ' min');
   within('Wait before "no runner"', queue.no_runner_wait_minutes, 1, 60, ' min');
@@ -149,31 +151,13 @@ function BudgetsForm({
         <Section title="Defaults for new machines">
           <Stack>
             <Text>
-              crsp uses these when a machine is added. Each machine&apos;s Budget tab
+              crsp uses these when a machine is added. Each machine&apos;s Overview
               overrides them for that machine. A machine that already joined keeps its
               own, so no runner restarts and no running job is waited for.
             </Text>
+            {/* LOOK372 (D646): no share of a machine here: each machine's CI budget is set in CPUs and GB on its page. */}
+            <Text tone="muted">{NEW_MACHINE_BUDGET}</Text>
             <FieldGrid>
-              <NumberField
-                label={BUDGET_WORDS.memory.label}
-                help={BUDGET_WORDS.memory.help}
-                value={p.budget_memory_pct}
-                changed={poolChanged('budget_memory_pct')}
-                unit="%"
-                min={10}
-                max={95}
-                onChange={(v) => setP({ ...p, budget_memory_pct: v })}
-              />
-              <NumberField
-                label={BUDGET_WORDS.cpu.label}
-                help={BUDGET_WORDS.cpu.help}
-                value={p.budget_cpu_pct}
-                changed={poolChanged('budget_cpu_pct')}
-                unit="%"
-                min={10}
-                max={95}
-                onChange={(v) => setP({ ...p, budget_cpu_pct: v })}
-              />
               <NumberField
                 label={BUDGET_WORDS.slots.label}
                 help={BUDGET_WORDS.slots.help}

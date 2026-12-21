@@ -11,9 +11,11 @@ import (
 	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/api"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/history"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/capacity"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/digest"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/elsewhere"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/tests"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/trends"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/waits"
@@ -52,6 +54,18 @@ func newInsightsArea(db *store.Store) *api.InsightsArea {
 		Findings: db.InsightFindings(), Dismiss: db.InsightFindings(),
 		Guardrails: db.GuardrailReports(), Workflows: db.WorkflowChecks(),
 		Tests: &tests.Service{Store: db.InsightTests(), Jobs: db.InsightJobSource()},
+		// Jobs that ran elsewhere, priced at the savings rates (port P9). It was left unwired, so Analytics > Run
+		// elsewhere answered 501 "not built yet" (compare 112).
+		Elsewhere: elsewhere.NewReader(db.InsightJobSource(), elsewhere.Options{
+			Now: time.Now,
+			PerMinute: func(ctx context.Context, system string) (float64, bool) {
+				t, err := (&history.Rates{DB: db}).Get(ctx)
+				if err != nil {
+					return 0, false
+				}
+				return t.PerMinute(system, "")
+			},
+		}),
 	}
 }
 

@@ -27,7 +27,7 @@ const SCREENS = [
   '/pool/machines/m1',
   '/analytics/queue',
   '/analytics/insights',
-  '/settings/appearance',
+  '/settings/look?tab=display',
 ];
 
 // LOOK88: phosphor and terminal are looks of the Terminal layout; Bulletin has the one look, so its run uses its own name.

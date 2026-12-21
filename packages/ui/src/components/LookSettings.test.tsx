@@ -118,16 +118,24 @@ describe('Look settings', () => {
   it('lists the layout, colour scheme, graphs, text size and mode in that order, one change per pick', () => {
     const onChange = vi.fn();
     render(<LookSettings look={look} layouts={two} onChange={onChange} />);
-    const names = ['Layout', 'Colour scheme', 'Graphs', 'Text size', 'Mode'];
+    // Compare 112 (LOOK396): three tabs, Layout, Colour scheme and Display; each holds its sections in this order.
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual([
+      'Layout',
+      'Colour scheme',
+      'Display',
+    ]);
+    fireEvent.click(screen.getByRole('button', { name: /Neon/ }));
+    expect(onChange).toHaveBeenLastCalledWith({ layout: 'neon', theme: 'neon-default' });
+    fireEvent.click(screen.getByRole('tab', { name: 'Colour scheme' }));
+    fireEvent.click(screen.getByRole('radio', { name: /^Nord/ }));
+    expect(onChange).toHaveBeenLastCalledWith({ theme: 'nord' });
+    fireEvent.click(screen.getByRole('tab', { name: 'Display' }));
+    const names = ['Graphs', 'Text size', 'Mode'];
     const els = names.map((n) => screen.getByRole('group', { name: n }));
     for (let i = 1; i < els.length; i++)
       expect(
         els[i - 1]!.compareDocumentPosition(els[i]!) & Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /Neon/ }));
-    expect(onChange).toHaveBeenLastCalledWith({ layout: 'neon', theme: 'neon-default' });
-    fireEvent.click(screen.getByRole('radio', { name: /^Nord/ }));
-    expect(onChange).toHaveBeenLastCalledWith({ theme: 'nord' });
     fireEvent.click(screen.getByRole('button', { name: 'Dots' }));
     expect(onChange).toHaveBeenLastCalledWith({ graphs: 'dots' });
     fireEvent.click(screen.getByRole('button', { name: '80%' }));
@@ -144,7 +152,12 @@ describe('Look settings', () => {
     for (const layout of ['current', 'neon']) {
       cleanup();
       render(
-        <LookSettings look={{ ...look, layout }} layouts={two} onChange={() => {}} />,
+        <LookSettings
+          tab="scheme"
+          look={{ ...look, layout }}
+          layouts={two}
+          onChange={() => {}}
+        />,
       );
       expect(screen.queryByRole('group', { name: 'Colour themes' })).toBeNull();
       expect(screen.queryByRole('group', { name: 'Terminal palettes' })).toBeNull();
@@ -185,8 +198,10 @@ describe('Look settings', () => {
   it('picking a layout sends the layout with its own scheme, picking a scheme sends the scheme only (LOOK286)', () => {
     const onChange = vi.fn();
     render(<LookSettings look={look} layouts={two} onChange={onChange} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Colour scheme' }));
     fireEvent.click(screen.getByRole('radio', { name: /^Radar palette/ }));
     expect(onChange).toHaveBeenLastCalledWith({ theme: 'radar-default' });
+    fireEvent.click(screen.getByRole('tab', { name: 'Layout' }));
     fireEvent.click(screen.getByRole('button', { name: /Neon/ }));
     expect(onChange).toHaveBeenLastCalledWith({ layout: 'neon', theme: 'neon-default' });
   });
@@ -195,7 +210,12 @@ describe('Look settings', () => {
     for (const theme of ['default', 'current-default']) {
       cleanup();
       render(
-        <LookSettings look={{ ...look, theme }} layouts={two} onChange={() => {}} />,
+        <LookSettings
+          tab="scheme"
+          look={{ ...look, theme }}
+          layouts={two}
+          onChange={() => {}}
+        />,
       );
       expect(
         screen.getByRole<HTMLInputElement>('radio', { name: /^Dracula/ }).checked,
@@ -205,11 +225,12 @@ describe('Look settings', () => {
 
   it('names the Theme under the list: layout · scheme', () => {
     const { rerender } = render(
-      <LookSettings look={look} layouts={two} onChange={() => {}} />,
+      <LookSettings tab="scheme" look={look} layouts={two} onChange={() => {}} />,
     );
     expect(screen.getByText('Theme: Terminal · Dracula')).toBeTruthy();
     rerender(
       <LookSettings
+        tab="scheme"
         look={{ ...look, layout: 'sheet', theme: 'radar-default' }}
         layouts={two}
         onChange={() => {}}
@@ -218,6 +239,7 @@ describe('Look settings', () => {
     expect(screen.getByText('Theme: Worksheet · Radar palette')).toBeTruthy();
     rerender(
       <LookSettings
+        tab="scheme"
         look={{ ...look, theme: 'nord' }}
         layouts={two}
         onChange={() => {}}
@@ -228,7 +250,7 @@ describe('Look settings', () => {
 
   it('shows a dark and a light swatch on every scheme card', () => {
     const { container } = render(
-      <LookSettings look={look} layouts={two} onChange={() => {}} />,
+      <LookSettings tab="scheme" look={look} layouts={two} onChange={() => {}} />,
     );
     expect(
       container.querySelectorAll('.ds-theme-swatch[data-theme="dark"]'),
@@ -244,9 +266,15 @@ describe('Look settings frames (CRSP658)', () => {
     const { container } = render(
       <LookSettings look={look} layouts={two} onChange={() => undefined} />,
     );
-    const titles = [
-      ...container.querySelectorAll('.ds-pane > .ds-pane__head h2, .ds-pane h2'),
-    ].map((h) => h.textContent);
+    const titles: (string | null)[] = [];
+    for (const tab of ['Layout', 'Colour scheme', 'Display']) {
+      fireEvent.click(screen.getByRole('tab', { name: tab }));
+      titles.push(
+        ...[
+          ...container.querySelectorAll('.ds-pane > .ds-pane__head h2, .ds-pane h2'),
+        ].map((h) => h.textContent),
+      );
+    }
     expect(titles).toEqual(['Layout', 'Colour scheme', 'Display']);
     expect(container.querySelectorAll('.ds-pane .ds-pane').length).toBe(0);
     expect(screen.queryByRole('heading', { name: 'Look' })).toBeNull();
@@ -263,9 +291,11 @@ describe('Look settings frames (CRSP658)', () => {
     expect(
       screen.getByText('How the console is drawn. Every layout shows the same pages.'),
     ).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Colour scheme' }));
     expect(
       screen.getByText('The colours. Any scheme works with any layout.'),
     ).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Layout' }));
     const marks = screen.getAllByText('✓ Current');
     expect(marks.length).toBe(1);
     expect(marks[0]!.closest('button')!.getAttribute('data-slug')).toBe('neon');
@@ -314,6 +344,7 @@ describe('Look settings: Motion (LOOK415, D793)', () => {
     const onChange = vi.fn();
     render(
       <LookSettings
+        tab="display"
         look={look}
         layouts={two}
         onChange={() => undefined}

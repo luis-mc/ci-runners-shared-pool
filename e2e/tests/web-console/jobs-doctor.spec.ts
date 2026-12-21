@@ -300,6 +300,8 @@ test('Analytics: the tabs are in one order and the Range is in the page top', as
     'Charts',
     'Run elsewhere',
     'Run failures',
+    'Queue',
+    'Insights',
     'Legacy',
   ]);
   await expect(

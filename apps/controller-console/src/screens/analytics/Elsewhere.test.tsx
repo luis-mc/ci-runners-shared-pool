@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { renderApp as baseRenderApp } from '../../testing/mock';
 import { job, jobsApi } from '../../testing/jobsData';
 import { overview } from '../../testing/mock';
-import { AWS_PATH } from '../crsp/setup/configuration/configPaths';
+import { WHERE_PATH } from '../crsp/setup/configuration/configPaths';
 
 // LOOK94: Terminal lists one row per job; this file tests the list of runs the other layouts keep.
 const renderApp: typeof baseRenderApp = (api, path, opts = {}) =>
@@ -91,18 +91,18 @@ describe('Run elsewhere', () => {
     const table = await screen.findByRole('table', { name: 'Run elsewhere' });
     expect(within(table).getByText('$4.20')).toBeTruthy();
     expect(within(table).getByText('no crsp label')).toBeTruthy();
-    expect(within(table).getByText('Cloud overflow')).toBeTruthy();
+    expect(within(table).getByText('Where jobs run')).toBeTruthy();
     expect(mock.calls.some((c) => c.path === PATH && c.query.get('days') === '14')).toBe(
       true,
     );
   });
 
-  it('offers Keep on the pool for Cloud overflow, and a disabled Move to the pool otherwise', async () => {
+  it('offers Keep on the pool for Where jobs run, and a disabled Move to the pool otherwise', async () => {
     renderApp(jobsApi().on('GET', PATH, answer), '/analytics/elsewhere');
     await screen.findByRole('table', { name: 'Run elsewhere' });
     expect(
       screen.getByRole('button', { name: /Keep on the pool/ }).getAttribute('href'),
-    ).toBe(AWS_PATH);
+    ).toBe(WHERE_PATH);
     const move = screen.getByRole('button', { name: /Move to the pool/ });
     expect(
       move.hasAttribute('disabled') || move.getAttribute('aria-disabled') === 'true',
@@ -119,14 +119,14 @@ describe('Run elsewhere', () => {
     await screen.findByRole('table', { name: 'Run elsewhere' });
     expect(screen.getByRole('button', { name: 'no crsp label 1' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'not on the pool 0' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Cloud overflow 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Where jobs run 1' }));
     const table = await screen.findByRole('table', { name: 'Run elsewhere' });
     await waitFor(() => expect(within(table).queryByText('no crsp label')).toBeNull());
-    expect(within(table).getByText('Cloud overflow')).toBeTruthy();
+    expect(within(table).getByText('Where jobs run')).toBeTruthy();
     expect(screen.getByText('1 job')).toBeTruthy();
   });
 
-  it('shows why and the runs-on line in the row detail, and none for Cloud overflow', async () => {
+  it('shows why and the runs-on line in the row detail, and none for Where jobs run', async () => {
     renderApp(jobsApi().on('GET', PATH, answer), '/analytics/elsewhere');
     const table = await screen.findByRole('table', { name: 'Run elsewhere' });
     const details = within(table).getAllByRole('button', { name: /Details/ });
@@ -137,7 +137,7 @@ describe('Run elsewhere', () => {
     ).toBeTruthy();
     fireEvent.click(details[1]!);
     expect(
-      await screen.findByText(/Cloud overflow sent it to GitHub-hosted runners/),
+      await screen.findByText(/Where jobs run sent it to GitHub-hosted runners/),
     ).toBeTruthy();
     expect(
       screen.getAllByText('runs-on: [self-hosted, crsp-pool, linux, x64]'),

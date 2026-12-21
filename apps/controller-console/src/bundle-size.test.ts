@@ -52,7 +52,9 @@ const ON_DEMAND = [
   // D811: RepositoryWizard (with its Review and Done) is shared by Turn on, Add a repository and Change the pool, so it is a chunk of its own.
   'RepositoryWizard',
   // LOOK439 (D811): the file save helper is shared by the Settings chunk and AddMachineScreens, so the bundler cuts it as a chunk of its own, off the first page.
-  'download',
+  // Compare 112: the Scan the local network setting shares the scan words and calls with AddMachineScreens, so the bundler now
+  // names the shared chunk by them (the save helper above is in it).
+  'scanWords',
   'visual',
   'liveLog',
   // LOOK176: the savings words, shared by the Analytics and the Settings chunks since the Overview no longer loads them.

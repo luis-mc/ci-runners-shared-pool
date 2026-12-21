@@ -21,7 +21,7 @@ import {
 } from '@crsp/ui';
 import type { Schemas } from '../../api/api';
 import { Load } from '../common';
-import { JOBS_HISTORY, MACHINES_PATH } from '../crsp/common/paths';
+import { JOBS_HISTORY, MACHINES_PATH, POOL_TIMELINE } from '../crsp/common/paths';
 import { useFindings } from '../insights/api';
 import { ranked, type Finding } from '../insights/words';
 import { repoPath } from '../jobs/words';
@@ -197,7 +197,7 @@ function Tiles({ days, minutes }: { days: RangeDays; minutes: number | undefined
         label={W.poolBusy}
         {...(slots === undefined ? {} : { value: `${busy ?? 0} of ${slots}` })}
         tone="info"
-        to="/runs"
+        to={POOL_TIMELINE}
       />
     </StatGrid>
   );

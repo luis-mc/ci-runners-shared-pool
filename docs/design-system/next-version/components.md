@@ -1125,6 +1125,7 @@ Where several layouts hand-roll the same part, the NEW or EXTEND row names the o
 
 - **Status:** built (CRSP470).
 - **Used for:** the whole of Settings, Look (the tab named Look, D152) in every layout: Layout picker (94), Theme choice (42 with 95), one Display section of Segmented rows (CRT, Graphs, Text size component 105 D159, Mode; LOOK361), in that order, each saved at once.
+- **Tabs (compare 112, LOOK396):** the part is three tabs, *Layout*, *Colour scheme* and *Display* (shared Tabs, label *Look sections*), one frame on screen at a time; the page may keep the tab in the address (`?tab=scheme|display`, Layout without one). The one status line sits right under the tabs and is always drawn, so a screen reader hears each change.
 - **Props:** none from a page; it reads and writes the one preference record per user on the server (`/api/v1/me/preferences`, D153, D154; tokens.md "Theme keys and layouts"); `layoutPreviews` comes from the layout registry.
 - **States:** loading, saving (a passing message), save failed (the Failure words), offline (choices kept locally until saved), signed out or no record (the browser uses the defaults: Terminal, its default theme, System, 100 %, Blocks; D155).
 - **Text size row:** component 105 replaces every form the layouts draw today: the radio list (Terminal), the stepper and slider forms (Gate Board, Neon, Pixel) and the plain row (D160).
