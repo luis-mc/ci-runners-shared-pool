@@ -24,7 +24,7 @@ const STATES: {
     path: '/pool/runners',
     h1: 'Runners',
     pane: 'All runners',
-    primaries: 0, // LOOK-RUNNERS: no Add runners primary; runners are made on a machine
+    primaries: 1, // LOOK-RUNNERS: the Pause and Resume bar of the ticked runners; no Add runners
   },
   {
     name: 'runners empty',
@@ -130,16 +130,16 @@ for (const width of WIDTHS) {
   }
 }
 
-// CRSP767 (prototype): the Runners list has no row tick, no Select all and no Pause, Resume, Remove bar; the filter row
-// holds the State chips and the Machine select, and the table carries the Kind column (D754: it was Type).
-test('runners: no row tick or Select all, State chips and the Kind column (CRSP767, LOOK410 D754)', async ({
+// LOOK-RUNNERS (prototype Setup > Runners): the list has a row tick, Select all and the Pause and Resume bar; the filter row
+// holds the State select and the Machine select, and the table carries the Kind column (D754: it was Type).
+test('runners: row ticks, Select all, State select and the Kind column (LOOK-RUNNERS, LOOK410 D754)', async ({
   page,
 }) => {
   const mock = jobsAndDoctor(signedIn());
   await mock.install(page);
   await page.goto('/pool/runners');
   await expect(page.getByRole('columnheader', { name: /Kind$/ }).first()).toBeVisible();
-  await expect(page.getByRole('button', { name: /^Select all/ })).toHaveCount(0);
-  await expect(page.getByRole('checkbox')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Every state' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Select all/ })).toHaveCount(1);
+  await expect(page.getByRole('checkbox').first()).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'State' })).toBeVisible();
 });
