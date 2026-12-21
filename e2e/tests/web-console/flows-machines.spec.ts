@@ -36,6 +36,33 @@ const link = (state: string, extra: object = {}) => ({
   ...extra,
 });
 
+// LOOK461 (D821): what crsp suggests for the machine that joined (Runners step).
+const proposal = (state: string) => ({
+  machine_id: 'm1',
+  machine_name: 'win-vm',
+  state,
+  share_pct: 50,
+  budget: { cpus: 8, memory_gb: 16 },
+  lines: [
+    {
+      id: 'linux-container',
+      system: 'linux',
+      kind: 'ephemeral',
+      how: 'Container per job (Docker)',
+      available: true,
+      why: 'Docker answers. Each Linux job gets its own container.',
+      max: 24,
+      up_to: true,
+      suggested: { count: 1, size: 'medium', cap: '' },
+      made: { count: state === 'approved' ? 1 : 0, size: 'medium', cap: '' },
+    },
+  ],
+  learned: {
+    classes: [{ id: 'normal', cpus: 2, gb: 4 }],
+    typical: { linux: { cpus: 2, gb: 4 }, windows: { cpus: 4, gb: 8 } },
+  },
+});
+
 // LOOK439 (D794, D806, D807): Add a machine finds the machine first (a scan), Pick goes on to the link, and the join folds into the table.
 const addMachineMock = (linkNow: () => object) =>
   signedIn()
@@ -71,6 +98,8 @@ const addMachineMock = (linkNow: () => object) =>
       rows: [],
       job: { repo: 'octo/app', workflow: 'check', to: 'win-vm' },
     })
+    .on('GET', '/api/v1/machines/:id/runner-proposal', proposal('pending'))
+    .on('POST', '/api/v1/machines/:id/runner-proposal/make', proposal('approved'))
     .on('POST', '/api/v1/join-links', () => linkNow())
     .on('GET', '/api/v1/join-links/:id', () => linkNow());
 
@@ -95,6 +124,10 @@ test('Add a machine: Find, Pick, Joining with a link, then Done with the machine
   await expect(page.locator('[data-primary][aria-busy="true"]')).toBeDisabled();
   expect(page.url()).not.toContain('ABC-2MD');
   joined = true;
+  // LOOK461 (D821): after Verify the Runners step shows crsp's suggestion; nothing is made until the person presses the primary.
+  await page
+    .getByRole('button', { name: 'Make these runners' })
+    .click({ timeout: 10_000 });
   await expect(
     page.getByText('win-vm joined the pool and passed its check.'),
   ).toBeVisible({

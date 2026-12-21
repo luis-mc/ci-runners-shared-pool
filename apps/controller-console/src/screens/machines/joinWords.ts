@@ -6,7 +6,7 @@ import type { OsName } from './addApi';
 export const JOIN_WORDS = {
   // Steps
   stepSignIn: 'Sign in',
-  stepOpen: 'Open on that computer',
+  stepOpen: 'Open it there',
   stepReady: 'Get ready',
   stepCheck: 'Verify',
   guideSignIn: 'Sign in once so crsp can install its agent. Nothing is installed yet.',
