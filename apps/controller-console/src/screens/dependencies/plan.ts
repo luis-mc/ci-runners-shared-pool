@@ -164,7 +164,8 @@ export function headline(c: DepCheck): string {
   const names = c.items.filter((i) => i.state === 'missing').map((i) => i.name);
   const stopped = c.items.filter((i) => i.state === 'stopped').map((i) => i.name);
   const other = c.items.filter((i) => i.state === 'wrong_kind').map((i) => i.name);
-  if (names.length === 0 && stopped.length === 0 && other.length === 0) return `${who} is missing something`;
+  if (names.length === 0 && stopped.length === 0 && other.length === 0)
+    return `${who} is missing something`;
   const parts: string[] = [];
   if (names.length) parts.push(`${who} is missing ${names.join(' and ')}`);
   if (stopped.length) parts.push(`${stopped.join(' and ')} is installed but not running`);
