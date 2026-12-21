@@ -12,7 +12,13 @@ describe('Legacy', () => {
   it('is the last page of the Analytics tab row', () => {
     const pages = analyticsArea.pages ?? [];
     expect(pages.at(-1)).toEqual({ to: '/analytics/legacy', label: 'Legacy' });
-    expect(pages).toHaveLength(8);
+    expect(pages).toHaveLength(10);
+  });
+
+  it('has Queue analysis and Insights as tabs, reachable without typing the address (compare 112)', () => {
+    const to = (analyticsArea.pages ?? []).map((p) => p.to);
+    expect(to).toContain('/analytics/queue');
+    expect(to).toContain('/analytics/insights');
   });
 
   it('lists Tests, Guardrails, Insights and Queue analysis, one row each', async () => {

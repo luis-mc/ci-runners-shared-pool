@@ -133,7 +133,7 @@ func TestInsightsAreaWiresTheRepositoryPaneServices(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = db.Close() })
 	a := newInsightsArea(db)
-	if a.Findings == nil || a.Dismiss == nil || a.Guardrails == nil || a.Workflows == nil || a.Tests == nil || a.Demand == nil || a.Estimator == nil {
+	if a.Findings == nil || a.Dismiss == nil || a.Guardrails == nil || a.Workflows == nil || a.Tests == nil || a.Demand == nil || a.Estimator == nil || a.Elsewhere == nil {
 		t.Fatalf("unset fields in %+v", a)
 	}
 	ctx := context.Background()
@@ -145,6 +145,10 @@ func TestInsightsAreaWiresTheRepositoryPaneServices(t *testing.T) {
 	}
 	if _, _, _, err := a.Findings.List(ctx, insights.Filter{Limit: 10}); err != nil {
 		t.Fatalf("findings: %v", err)
+	}
+	// Compare 112: Analytics > Run elsewhere was 501 "not built yet" because this reader was not mounted.
+	if _, err := a.Elsewhere.Elsewhere(ctx, 7); err != nil {
+		t.Fatalf("elsewhere: %v", err)
 	}
 }
 

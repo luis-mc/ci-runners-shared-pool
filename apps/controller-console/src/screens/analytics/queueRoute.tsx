@@ -3,6 +3,7 @@
 import { Page, PageHeader } from '@crsp/ui';
 import { Route } from 'react-router-dom';
 import { later } from '../lazy';
+import { QUEUE_ANALYSIS_PATH } from './paths';
 
 const QueuePlan = later(() => import('../pool/QueuePlan').then((m) => m.QueuePlan));
 
@@ -19,5 +20,5 @@ function QueueAnalysis() {
   );
 }
 
-export const QUEUE_ANALYSIS_PATH = '/analytics/queue';
+export { QUEUE_ANALYSIS_PATH };
 export const queueRoute = <Route path="analytics/queue" element={<QueueAnalysis />} />;
