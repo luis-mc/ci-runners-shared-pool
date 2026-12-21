@@ -196,5 +196,4 @@ describe('Turn on the pool and Add runners while public repositories are off', (
     expect(screen.getByRole('checkbox', { name: 'Select octo/app' })).toBeTruthy();
     expect(screen.queryByRole('checkbox', { name: 'Select octo/site' })).toBeNull();
   });
-
 });

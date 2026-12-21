@@ -78,7 +78,9 @@ describe('Setup machines list', () => {
       within(table).getByRole('link', { name: 'build-1' }).getAttribute('href'),
     ).toBe('/pool/machines/m1');
     // LOOK372 (D651): each machine says how its jobs run, and its CI budget; the runners are on its own page.
-    expect(within(table).getAllByText(/spare|persistent runner|ephemeral/).length).toBeGreaterThan(0);
+    expect(
+      within(table).getAllByText(/spare|persistent runner|ephemeral/).length,
+    ).toBeGreaterThan(0);
     expect(within(table).queryByRole('link', { name: 'run-a' })).toBeNull();
   });
 

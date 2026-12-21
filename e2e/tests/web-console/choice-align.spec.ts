@@ -7,10 +7,7 @@ import { signedIn } from './fixtures';
 const WIDTHS = [360, 393, 1300];
 const LAYOUTS = ['current', 'bulletin'];
 // LOOK430: the machine's choices (When it takes jobs) are on its Settings tab.
-const ROUTES = [
-  '/pool/machines/m1?tab=settings',
-  '/settings/console',
-];
+const ROUTES = ['/pool/machines/m1?tab=settings', '/settings/console'];
 
 for (const layout of LAYOUTS)
   for (const width of WIDTHS)

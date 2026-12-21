@@ -490,10 +490,7 @@ for (const width of [1300, 393, 360]) {
 }
 
 // UX-15: on a wide screen the step bar of a wizard is one row, not a wrapped narrow column (CRSP124).
-for (const path of [
-  '/pool/repositories/turn-on',
-  '/pool/machines/add',
-]) {
+for (const path of ['/pool/repositories/turn-on', '/pool/machines/add']) {
   test(`step bar is one row at 1300 px: ${path}`, async ({ page }) => {
     const mock = jobsAndDoctor(signedIn());
     await mock.install(page);
