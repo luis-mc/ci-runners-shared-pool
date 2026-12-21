@@ -17896,7 +17896,7 @@ components:
         last_check:
           type: [object, 'null']
           description: The last time crsp looked for an update (CRSP368), read from the update audit rows; null when it never did. Absent from the answers to a policy change, a check or an install.
-          required: [at, by, kind]
+          required: [at, by, kind, result]
           properties:
             at:
               type: string
@@ -17907,6 +17907,10 @@ components:
             kind:
               type: string
               enum: [manual, automatic]
+            result:
+              type: string
+              enum: [ok, failed]
+              description: failed when GitHub did not answer, so "up to date" is not known; crsp tries again soon.
         progress:
           $ref: '#/components/schemas/UpdateProgress'
         refusal:

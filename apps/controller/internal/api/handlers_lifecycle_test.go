@@ -183,3 +183,20 @@ func TestLifecycleStatusLastCheck(t *testing.T) {
 		t.Fatalf("last check: %d %s", rec.Code, rec.Body)
 	}
 }
+
+// A check that did not reach GitHub is reported as failed, so the console never calls the version the newest.
+func TestLifecycleStatusLastCheckFailed(t *testing.T) {
+	l := &fakeLifecycle{status: update.LifecycleStatus{State: "up_to_date", Current: "1.4.0"}, rows: []update.HistoryRow{
+		{At: time.Unix(20, 0).UTC(), Actor: "updater", Action: "check", Result: "failed"},
+		{At: time.Unix(10, 0).UTC(), Actor: "updater", Action: "check", Result: "ok"},
+	}}
+	rec := doReq(lifecycleMux(l, &fakeFleet{}, &fakeRemove{}), "GET", "/api/v1/update/status")
+	if rec.Code != 200 || !strings.Contains(rec.Body.String(), `"result":"failed"`) {
+		t.Fatalf("last check: %d %s", rec.Code, rec.Body)
+	}
+	l.rows = l.rows[1:]
+	rec = doReq(lifecycleMux(l, &fakeFleet{}, &fakeRemove{}), "GET", "/api/v1/update/status")
+	if !strings.Contains(rec.Body.String(), `"result":"ok"`) {
+		t.Fatalf("a good check: %s", rec.Body)
+	}
+}

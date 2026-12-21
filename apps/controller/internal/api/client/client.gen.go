@@ -2717,6 +2717,24 @@ func (e LifecycleStatusLastCheckKind) Valid() bool {
 	}
 }
 
+// Defines values for LifecycleStatusLastCheckResult.
+const (
+	LifecycleStatusLastCheckResultFailed LifecycleStatusLastCheckResult = "failed"
+	LifecycleStatusLastCheckResultOk     LifecycleStatusLastCheckResult = "ok"
+)
+
+// Valid indicates whether the value is a known member of the LifecycleStatusLastCheckResult enum.
+func (e LifecycleStatusLastCheckResult) Valid() bool {
+	switch e {
+	case LifecycleStatusLastCheckResultFailed:
+		return true
+	case LifecycleStatusLastCheckResultOk:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for LifecycleStatusPolicy.
 const (
 	LifecycleStatusPolicyAskFirst          LifecycleStatusPolicy = "ask_first"
@@ -11768,6 +11786,9 @@ type LifecycleStatus struct {
 		// By Who asked for the check; updater when crsp looked by itself.
 		By   string                       `json:"by"`
 		Kind LifecycleStatusLastCheckKind `json:"kind"`
+
+		// Result failed when GitHub did not answer, so "up to date" is not known; crsp tries again soon.
+		Result LifecycleStatusLastCheckResult `json:"result"`
 	} `json:"last_check,omitempty"`
 
 	// LogLines With `cause`, the last relevant lines of the controller's own logs (CRSP418).
@@ -11805,6 +11826,9 @@ type LifecycleStatusChoice string
 
 // LifecycleStatusLastCheckKind defines model for LifecycleStatus.LastCheck.Kind.
 type LifecycleStatusLastCheckKind string
+
+// LifecycleStatusLastCheckResult failed when GitHub did not answer, so "up to date" is not known; crsp tries again soon.
+type LifecycleStatusLastCheckResult string
 
 // LifecycleStatusPolicy defines model for LifecycleStatus.Policy.
 type LifecycleStatusPolicy string
