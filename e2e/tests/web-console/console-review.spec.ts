@@ -52,8 +52,8 @@ for (const { width, height } of WIDTHS) {
     }) => {
       await open(page, '/pool/machines/add', width, height);
       const n = await page.locator('.ds-steps__item').count();
-      // D794, D806, D807 (LOOK439): Add a machine is Find, Open on that computer, Joining, Get ready, Verify, Done.
-      expect(n).toBe(6);
+      // D794, D806, D807 (LOOK439): Add a machine is Find, Open it there, Joining, Get ready, Verify, Runners, Done.
+      expect(n).toBe(7);
       expect(await rows(page, '.ds-steps__item')).toBeLessThan(n);
     });
 

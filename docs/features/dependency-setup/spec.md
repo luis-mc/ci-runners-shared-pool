@@ -52,7 +52,7 @@ Owner question: if Docker is uninstalled, will crsp install it and make the imag
 | WSL2 | yes: `wsl --status`, `wsl --version`; reasons `wsl.exe is not installed`, `WSL is installed but not ready; run wsl --install` | **no** | reason text only |
 | Podman, nerdctl, Hyper-V, KVM, Tart, Firecracker | yes (`backends.go`) | no | reason text only |
 | Doctor check `machine.engine` | yes | no; "never starts or changes an engine" | Warning with a **text** fix (`engineFix`: start Docker Desktop, `sudo service docker start`, or "install Docker"); a link to the machine page |
-| Add runners page | yes (`AddRunners.tsx`, `kinds.ts`) | no | Persistent greyed with the reason; note "The container backend must be allowed on the machine" |
+| Add runners page | gone: the old address redirects (`AddRunnersRedirect.tsx`) | no | Persistent greyed with the reason; note "The container backend must be allowed on the machine" |
 | Image `crsp-pool:<key>` | yes (local engine) | **yes, once an engine answers**: ensure-image order is local, then registry by digest, then a local build from the embedded `images/` Dockerfiles (registry R5.13; `apps/controller/internal/backend/container/ensure.go`) | job waits for the controller; build is local |
 | Container `crsp-persistent-pool` and its two volumes | yes | **yes, once an engine answers**: `StartPersistent` makes the pool container run, with `docker run` and checked arguments (runners R5.93, `persistent.go`) | start fails with a crsp error |
 | `pool-refresh` | not a crsp command; it is the dev-standards script. Open task OPS95 records that it built the image but did not make a missing container | n/a | lesson: crsp's own path must create a missing container, never assume it exists |

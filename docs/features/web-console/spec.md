@@ -1045,7 +1045,7 @@ Source: apps/controller-console/src/screens/repositories/TurnOnPool.tsx
 Source: apps/controller-console/src/screens/machines/Machines.tsx
 Source: apps/controller-console/src/screens/machines/AddMachine.tsx
 Source: apps/controller-console/src/screens/runners/Runners.tsx
-Source: apps/controller-console/src/screens/runners/AddRunners.tsx
+Source: apps/controller-console/src/screens/runners/AddRunnersRedirect.tsx
 Source: apps/controller-console/src/screens/crsp/routes.tsx
 Source: apps/controller-console/src/screens/settings/routes.tsx
 Source: apps/controller-console/src/screens/doctor/routes.tsx

@@ -2,141 +2,14 @@
 // default, the keep-dependencies choice, the runner page, and the runner kind of a repository.
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import {
-  machine,
-  renderApp,
-  repository,
-  runner,
-  signedIn,
-  type MockApi,
-} from '../../testing/mock';
+import { machine, renderApp, repository, runner, signedIn } from '../../testing/mock';
 import { PERSISTENT_ELSEWHERE, chooseKind, kindReasons } from './kinds';
 
 afterEach(cleanup);
 
-const plan = {
-  id: 'rp1',
-  area: 'runners',
-  state: 'planned',
-  created_at: 'x',
-  created_by: 'octo',
-  steps: [
-    {
-      id: 's1',
-      action: 'add_runner',
-      text: 'Add runner',
-      needs_yes: false,
-      state: 'planned',
-    },
-  ],
-};
-const noDocker = machine({
-  backends: [{ name: 'docker', present: true, usable: true, allowed: false }],
-});
 const list = (items: unknown[]) => ({ items, stale: { stale: false } });
 
-function addApi(machines: unknown[], repos: unknown[]): MockApi {
-  return signedIn()
-    .on('GET', '/api/v1/machines', { items: machines })
-    .on('GET', '/api/v1/github/repositories', list(repos))
-    .on('POST', '/api/v1/runner-plans', plan);
-}
-const radio = (name: RegExp) => screen.findByRole<HTMLInputElement>('radio', { name });
-const next = async () => {
-  fireEvent.click(await screen.findByRole('button', { name: 'Next' }));
-};
-const planBody = (api: MockApi) =>
-  api.calls.find((c) => c.method === 'POST' && c.path === '/api/v1/runner-plans')?.body;
-
 describe('Add runners: kind (D93, D94(b))', () => {
-  it('chooses Persistent while no public repository uses the pool, and says why', async () => {
-    const api = addApi(
-      [machine()],
-      [repository({ visibility: 'private', pool_on: true })],
-    );
-    renderApp(api, '/pool/runners/add');
-    expect((await radio(/^Persistent/)).checked).toBe(true);
-    expect((await radio(/^Ephemeral/)).checked).toBe(false);
-    expect(
-      screen.getByText(
-        'Persistent is chosen because no public repository uses the pool.',
-      ),
-    ).toBeTruthy();
-    await next();
-    await screen.findByText(/1 persistent runner on build-1/);
-    expect(planBody(api)).toMatchObject({ kind: 'persistent', keep_dependencies: true });
-  });
-
-  it('chooses Ephemeral while a public repository uses the pool, with the ceiling', async () => {
-    const api = addApi(
-      [machine()],
-      [repository({ visibility: 'public', pool_on: true })],
-    );
-    renderApp(api, '/pool/runners/add');
-    expect((await radio(/^Ephemeral/)).checked).toBe(true);
-    expect(
-      screen.getByText('Ephemeral is chosen because a public repository uses the pool.'),
-    ).toBeTruthy();
-    expect(screen.getByLabelText('Most at once')).toBeTruthy();
-    expect(
-      screen.queryByRole('checkbox', { name: /Keep downloaded dependencies/ }),
-    ).toBeNull();
-    await next();
-    await screen.findByText(/Up to 1 ephemeral runner at once on build-1/);
-    const body = planBody(api) as Record<string, unknown>;
-    expect(body.kind).toBe('ephemeral');
-    expect('keep_dependencies' in body).toBe(false);
-  });
-
-  it('keeps downloaded dependencies by default and sends the choice', async () => {
-    const api = addApi([machine()], []);
-    renderApp(api, '/pool/runners/add');
-    const keep = await screen.findByRole<HTMLInputElement>('checkbox', {
-      name: /Keep downloaded dependencies/,
-    });
-    expect(keep.checked).toBe(true);
-    expect(
-      screen.getByText(/Temporary files of each job are always removed\./),
-    ).toBeTruthy();
-    fireEvent.click(keep);
-    await next();
-    await screen.findByText(/Downloaded dependencies are removed after each job too/);
-    expect(planBody(api)).toMatchObject({ kind: 'persistent', keep_dependencies: false });
-  });
-
-  it('a pick of the user stands over the default', async () => {
-    const api = addApi(
-      [machine()],
-      [repository({ visibility: 'public', pool_on: true })],
-    );
-    renderApp(api, '/pool/runners/add');
-    fireEvent.click(await radio(/^Persistent/));
-    expect((await radio(/^Persistent/)).checked).toBe(true);
-    expect(screen.queryByText(/is chosen because/)).toBeNull();
-  });
-
-  it('greys Ephemeral without the container backend, with the reason and a link', async () => {
-    const api = addApi([noDocker], [repository({ visibility: 'public', pool_on: true })]);
-    renderApp(api, '/pool/runners/add');
-    const eph = await radio(/^Ephemeral/);
-    expect(eph.disabled).toBe(true);
-    expect(
-      screen.getByText(
-        'Ephemeral needs the container backend, which is not allowed on this machine.',
-      ),
-    ).toBeTruthy();
-    // The preselected kind is not offered: the other one stands, with its reason.
-    expect((await radio(/^Persistent/)).checked).toBe(true);
-    expect(
-      screen.getByText('Persistent is chosen because Ephemeral is not offered here.'),
-    ).toBeTruthy();
-    expect(
-      screen
-        .getByRole('button', { name: 'Allow it on the machine' })
-        .getAttribute('href'),
-    ).toBe('/pool/machines/m1');
-  });
-
   it('greys Ephemeral for Windows and for macOS', () => {
     const win = machine({ os: 'windows' });
     const mac = machine({ os: 'macos' });
@@ -150,18 +23,6 @@ describe('Add runners: kind (D93, D94(b))', () => {
     expect(
       chooseKind(mac, 'macos', [{ visibility: 'public', pool_on: true }], undefined).kind,
     ).toBe('persistent');
-  });
-
-  it('shows the Windows reason on the page', async () => {
-    const api = addApi([machine({ os: 'windows' })], []);
-    renderApp(api, '/pool/runners/add');
-    fireEvent.click(await radio(/^Windows/));
-    expect(
-      await screen.findByText(
-        'Ephemeral runners are not available for Windows yet. Windows runners are persistent.',
-      ),
-    ).toBeTruthy();
-    expect((await radio(/^Ephemeral/)).disabled).toBe(true);
   });
 
   it('offers Persistent Linux on a Windows machine when the container backend is ready (runners R5.93, R5.139)', () => {

@@ -95,7 +95,7 @@ describe('Limits save at once (D770)', () => {
 });
 
 describe('Runners of the machine', () => {
-  it('lists the runners with one row action, Open (Pause, Drain and Remove are on the runner page)', async () => {
+  it('lists the runners in the shared runner table, the name opening the runner page (LOOK388)', async () => {
     const api = page().on(
       'GET',
       '/api/v1/runners/:id',
@@ -103,32 +103,17 @@ describe('Runners of the machine', () => {
     );
     renderApp(api, '/pool/machines/m1?tab=runners');
     const row = (await screen.findByText('crsp-1')).closest('tr') as HTMLElement;
-    expect(within(row).getByRole('button', { name: 'Open' })).toBeTruthy();
+    expect(within(row).getByRole('link', { name: 'crsp-1' }).getAttribute('href')).toBe(
+      '/pool/runners/r1',
+    );
     expect(within(row).queryByRole('button', { name: 'Pause' })).toBeNull();
   });
 
-  it('reviews the steps inside the pane before it creates runners', async () => {
-    const plan = {
-      id: 'p1',
-      area: 'runners',
-      state: 'planned',
-      created_at: 'x',
-      created_by: 'luis-mc',
-      steps: [
-        {
-          id: 's1',
-          action: 'add_runner',
-          text: 'Add runner crsp-3',
-          needs_yes: false,
-          state: 'planned',
-        },
-      ],
-    };
-    const api = page().on('POST', '/api/v1/runner-plans', plan);
-    renderApp(api, '/pool/machines/m1?tab=runners');
-    fireEvent.click(await screen.findByRole('button', { name: /^Review 1 runner/ }));
-    expect(await screen.findByText('Add runner crsp-3')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Create 1 runner' })).toBeTruthy();
-    expect(api.count('POST', '/api/v1/runner-plans/p1/apply')).toBe(0);
+  // LOOK-RUNNERS: no Add form; the tab holds crsp's suggestion and the list.
+  it('has no Add runners form on the Runners tab', async () => {
+    renderApp(page(), '/pool/machines/m1?tab=runners');
+    await screen.findByRole('region', { name: 'Runners' });
+    expect(screen.queryByRole('button', { name: /^Review \d runner/ })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Add runners' })).toBeNull();
   });
 });

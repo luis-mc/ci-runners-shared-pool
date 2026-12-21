@@ -1,4 +1,4 @@
-// UX-5, UX-30, UX-54, R5.19: every wizard (Connect GitHub, Add a machine, Turn on the pool, Add runners) is driven
+// UX-5, UX-30, UX-54, R5.19: every wizard (Connect GitHub, Add a machine, Turn on the pool) is driven
 // through the ten states of the wizard harness. The page passes data only; the shared wizard owns the step bar,
 // the locks, Stop, busy and Done. The harness reads each state from the DOM and judges it.
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
@@ -188,6 +188,36 @@ async function primaryReady(name: string): Promise<void> {
 const STORED =
   /Start again|Try again|Continue|Open the machine|Open Runners|Back to Turn on the pool|Open Repositories|Open Machines|Back to Pool|Sign in with GitHub/;
 
+const suggestion = (state: string) => ({
+  machine_id: 'm1',
+  machine_name: 'win-vm',
+  state,
+  share_pct: 50,
+  budget: { cpus: 8, memory_gb: 16 },
+  lines: [
+    {
+      id: 'linux-container',
+      system: 'linux',
+      kind: 'ephemeral',
+      how: 'Container per job (Docker)',
+      available: true,
+      why: 'Docker answers. Each Linux job gets its own container.',
+      max: 24,
+      up_to: true,
+      suggested: { count: 1, size: 'medium', cap: '' },
+      made: { count: state === 'approved' ? 1 : 0, size: 'medium', cap: '' },
+    },
+  ],
+  learned: {
+    classes: [
+      { id: 'light', cpus: 1, gb: 2 },
+      { id: 'normal', cpus: 2, gb: 4 },
+      { id: 'heavy', cpus: 4, gb: 8 },
+    ],
+    typical: { linux: { cpus: 2, gb: 4 }, windows: { cpus: 4, gb: 8 } },
+  },
+});
+
 const machineDriver: WizardDriver = {
   id: 'add-machine',
   async open(state) {
@@ -201,7 +231,10 @@ const machineDriver: WizardDriver = {
         .on('POST', '/api/v1/machine-setups', setupOf('ready'))
         .on('GET', '/api/v1/machine-setups/:id', setupOf('ready'))
         .on('POST', '/api/v1/machine-checks', checkOf('running'))
-        .on('GET', '/api/v1/machine-checks/:id', checkOf('passed'));
+        .on('GET', '/api/v1/machine-checks/:id', checkOf('passed'))
+        // LOOK461 (D821): the Runners step after Check: crsp's suggestion, made by the person.
+        .on('GET', '/api/v1/machines/:id/runner-proposal', suggestion('pending'))
+        .on('POST', '/api/v1/machines/:id/runner-proposal/make', suggestion('approved'));
     }
     if (['paused', 'stopped', 'failed', 'done-after-reload'].includes(state)) {
       path += '?join=j1';
@@ -259,6 +292,16 @@ const machineDriver: WizardDriver = {
     if (state === 'running') {
       await screen.findByText(/Waiting for win-vm to open the link/);
       return snap();
+    }
+    if (state === 'done') {
+      // The suggestion loads first; the primary is disabled until it has.
+      await waitFor(() =>
+        expect(
+          screen.getByRole<HTMLButtonElement>('button', { name: 'Make these runners' })
+            .disabled,
+        ).toBe(false),
+      );
+      await press('Make these runners');
     }
     await screen.findByRole('button', { name: 'Open the machine' });
     return snap();
@@ -353,61 +396,6 @@ const poolDriver: WizardDriver = {
     }
     // D779: Done of Turn on says in one sentence that the pool is on, then the pull request and the first job.
     await screen.findByText(/^The pool is on for 1 repository\./);
-    return snap();
-  },
-};
-
-// ---------------------------------------------------------------------------------------------------- Add runners
-const rplan = (state: string) => ({ ...plan(state), id: 'rp1', area: 'runners' });
-
-const runnersDriver: WizardDriver = {
-  id: 'add-runners',
-  async open(state) {
-    const api = signedIn()
-      .on('GET', '/api/v1/machines', { items: [machine()] })
-      .on('GET', '/api/v1/github/repositories', {
-        items: [repository({ pool_on: true })],
-        stale: { stale: false },
-      })
-      .on('POST', '/api/v1/runner-plans', rplan('planned'))
-      .on('POST', '/api/v1/runner-plans/:id/apply', rplan('applying'))
-      .on('GET', '/api/v1/runner-plans/:id', rplan('done'));
-    let path = '/pool/runners/add';
-    if (state === 'loading') api.on('GET', '/api/v1/machines', never);
-    if (state === 'planning') api.on('POST', '/api/v1/runner-plans', never);
-    if (state === 'running') api.on('GET', '/api/v1/runner-plans/:id', rplan('applying'));
-    if (['paused', 'stopped', 'failed', 'done-after-reload'].includes(state)) {
-      path += '?plan=rp1';
-      api.on(
-        'GET',
-        '/api/v1/runner-plans/:id',
-        rplan(
-          { paused: 'applying', stopped: 'stopped', failed: 'failed' }[
-            state as 'paused'
-          ] ?? 'done',
-        ),
-      );
-    }
-    renderApp(api, path);
-    await step('Add runners');
-    const snap = () => read(state, 'Add runners', state === 'running');
-    if (state === 'loading') return snap();
-    if (path.includes('plan=')) {
-      await screen.findByRole('button', { name: STORED });
-      return snap();
-    }
-    await screen.findByRole('textbox', { name: /Labels/ });
-    if (state === 'first-run') return snap();
-    await press('Next');
-    if (state === 'planning') return snap();
-    await screen.findByText(/Nothing has changed yet/);
-    if (state === 'ready-to-review') return snap();
-    await press('Add 1 runner');
-    if (state === 'running') {
-      await screen.findByText(/Registering/, { selector: 'p' });
-      return snap();
-    }
-    await screen.findByText(/The runners are added/);
     return snap();
   },
 };
@@ -878,7 +866,6 @@ describe('wizard harness (UX-5, UX-30, UX-54, R5.19)', () => {
     connectDriver,
     machineDriver,
     poolDriver,
-    runnersDriver,
     updateDriver,
     updatePageDriver,
     restartDriver,
@@ -920,26 +907,8 @@ describe('wizard harness (UX-5, UX-30, UX-54, R5.19)', () => {
         },
       ]);
       expect(problems.join('\n')).toBe('');
-    }, 5_000); // measured: slowest wizard 0.7 s
+    }, 20_000); // Add a machine now also walks the Runners step; slow under a loaded full run
   }
-
-  it('Add runners opened from the Needs step goes back there at Done (CRSP506)', async () => {
-    const api = signedIn()
-      .on('GET', '/api/v1/machines', { items: [machine()] })
-      .on('GET', '/api/v1/github/repositories', {
-        items: [repository({ pool_on: true })],
-        stale: { stale: false },
-      })
-      .on('GET', '/api/v1/runner-plans/:id', rplan('done'));
-    renderApp(
-      api,
-      `/pool/runners/add?plan=rp1&return=${encodeURIComponent('/pool/repositories/turn-on?plan=p1&check=1')}`,
-    );
-    expect(
-      await screen.findByRole('button', { name: 'Back to Turn on the pool' }),
-    ).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Open Runners' })).toBeNull();
-  });
 
   it('a failed run offers Try again and says what failed (UX-30)', async () => {
     await poolDriver.open('failed');
@@ -974,7 +943,7 @@ describe('wizard harness (UX-5, UX-30, UX-54, R5.19)', () => {
 
   // web-console 11, UX-30: Stop on an applying plan. The step that runs finishes, the plan ends `stopped`,
   // and the wizard still ends at Done saying what was done and what is left.
-  for (const area of ['repository', 'runner'] as const) {
+  for (const area of ['repository'] as const) {
     it(`Stop on a ${area} plan that is applying ends at Done with what is left`, async () => {
       const repo = area === 'repository';
       const prefix = repo ? '/api/v1/repository-plans' : '/api/v1/runner-plans';
@@ -996,7 +965,7 @@ describe('wizard harness (UX-5, UX-30, UX-54, R5.19)', () => {
         },
       ];
       const mk = (state: string) => ({
-        ...(repo ? plan(state) : rplan(state)),
+        ...plan(state),
         steps: steps(state),
       });
       const api = mockPoolOn(signedIn())
@@ -1032,26 +1001,6 @@ describe('wizard harness (UX-5, UX-30, UX-54, R5.19)', () => {
       else expect(screen.getByText('First step')).toBeTruthy();
     });
   }
-
-  it('Review counts again after a change to an earlier step', async () => {
-    const api = signedIn()
-      .on('GET', '/api/v1/machines', { items: [machine()] })
-      .on('GET', '/api/v1/github/repositories', {
-        items: [repository({ pool_on: true })],
-        stale: { stale: false },
-      })
-      .on('POST', '/api/v1/runner-plans', (c) => ({
-        ...rplan('planned'),
-        created_by: String((c.body as { count: number }).count),
-      }));
-    renderApp(api, '/pool/runners/add');
-    await screen.findByRole('textbox', { name: /Labels/ });
-    await press('Next');
-    await screen.findByText(/1 persistent runner on build-1/);
-    fireEvent.click(screen.getByRole('button', { name: /Runners$/ }));
-    await press('Next');
-    await waitFor(() => expect(api.count('POST', '/api/v1/runner-plans')).toBe(2));
-  });
 
   it('a later step cannot be pressed and the busy primary says it is running', async () => {
     const snap = await poolDriver.open('first-run');

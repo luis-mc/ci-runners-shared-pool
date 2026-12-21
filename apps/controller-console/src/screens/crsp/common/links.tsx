@@ -9,7 +9,14 @@ import type { ReactNode } from 'react';
 import { repoShort, runnerShort } from './format';
 import { GITHUB_HOSTED } from './model/types';
 import { runWord } from './words';
-import { machinePath, repoRunsPath, runPath, runnerPath } from './paths';
+import {
+  machinePath,
+  machineTabPath,
+  repoRunsPath,
+  runPath,
+  runnerPath,
+  type MachineTab,
+} from './paths';
 
 export * from './paths';
 // ------------------------------------------------------------------------------------------ links
@@ -45,14 +52,19 @@ export function MachineLink({
   id,
   name,
   children,
+  tab,
 }: {
   id: string;
   name?: string | undefined;
   children?: ReactNode;
+  /** LOOK393 (D713): the tab of the machine page the link opens (the fleet list opens the Runners tab). */
+  tab?: MachineTab | undefined;
 }) {
   const label = children ?? name ?? id;
   if (id === GITHUB_HOSTED) return <>{children ?? name ?? 'GitHub-hosted'}</>;
-  return <TextLink to={machinePath(id)}>{label}</TextLink>;
+  return (
+    <TextLink to={tab ? machineTabPath(id, tab) : machinePath(id)}>{label}</TextLink>
+  );
 }
 
 /** A runner by its id and name; text when no runner took the job or it ran on GitHub-hosted. */

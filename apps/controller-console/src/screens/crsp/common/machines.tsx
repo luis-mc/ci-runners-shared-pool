@@ -6,6 +6,8 @@
 import { PercentMeter, Status, type StatusKind } from '@crsp/ui';
 import type { ReactNode } from 'react';
 import type { Schemas } from '../../../api/api';
+import { budgetText } from '../../budgetWords';
+import { MODEL_WORDS } from '../../runnermodel/words';
 import { PolicyStatus } from '../../machines/MachinePolicy';
 import { machineProblem, machineRank } from '../../pool/machineProblems';
 import { machineStatus } from '../../pool/poolShared';
@@ -97,4 +99,17 @@ export function systemText(m: Machine): string {
   if (m.container_os && m.container_os !== m.os)
     return `${OS_WORD[m.os] ?? m.os}, runs ${OS_WORD[m.container_os] ?? m.container_os} containers`;
   return `${OS_WORD[m.os] ?? m.os} ${m.arch}`;
+}
+
+/**
+ * LOOK426 (R4-5): the CI budget cell of the machine list. A guest on a shared host (a Proxmox container or VM) says whose cores it
+ * shares, so two guests that each show "2 of 4 CPUs" do not read as two machines of 4 cores.
+ */
+export function budgetCell(m: Machine): string {
+  const text = budgetText(m);
+  const shared = /shared with (.+) on (\S+)$/.exec(m.hardware ?? '');
+  const cores = m.facts?.cores;
+  return shared && cores
+    ? `${text}; ${MODEL_WORDS.budgetShares(shared[2] as string, cores, shared[1] as string)}`
+    : text;
 }

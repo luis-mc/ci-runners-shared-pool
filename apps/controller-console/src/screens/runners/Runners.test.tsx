@@ -9,7 +9,6 @@ import {
   renderApp,
   runner,
   signedIn,
-  viewer,
 } from '../../testing/mock';
 import {
   isolationText,
@@ -20,7 +19,6 @@ import {
   canResume,
   canRemove,
 } from './Runners';
-import { containerBackendAllowed, machineSupports, sentence } from './AddRunners';
 import { headName } from '../../testing/table';
 
 afterEach(cleanup);
@@ -130,10 +128,10 @@ describe('Runners list', () => {
     });
     renderApp(api, '/pool/runners');
     const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
-    for (const h of ['Kind', 'Size', 'System'])
+    for (const h of ['Kind', 'Largest job', 'System'])
       expect(within(table).getByRole('columnheader', { name: h })).toBeTruthy();
     expect(within(table).queryByRole('columnheader', { name: 'Isolation' })).toBeNull();
-    expect(within(table).getByText('medium').className).toContain('ds-tag');
+    expect(within(table).getByText('up to 4 CPUs, 8 GB')).toBeTruthy();
     expect(within(table).getByText('Windows').className).toContain('ds-tag');
   });
 
@@ -161,16 +159,22 @@ describe('Runners list', () => {
   it('says what to do when there is no runner', async () => {
     renderApp(signedIn().on('GET', '/api/v1/runners', { items: [] }), '/pool/runners');
     expect(
-      await screen.findByText('No runners yet. Use Add runners at the top to start.'),
+      await screen.findByText(
+        'No runners yet. Runners are made on a machine. Open a machine.',
+      ),
     ).toBeTruthy();
-    // One Add runners action; the page title is Runners; the empty state sits in a pane.
-    expect(screen.getAllByRole('button', { name: 'Add runners' }).length).toBe(1);
+    // LOOK-RUNNERS: no Add runners button; the empty state points to Machines.
+    expect(screen.queryByRole('button', { name: 'Add runners' })).toBeNull();
+    expect(
+      screen.getByRole('button', { name: 'Open Machines' }).getAttribute('href'),
+    ).toBe('/pool/machines');
     expect(screen.getByRole('heading', { level: 1, name: 'Runners' })).toBeTruthy();
     expect(screen.getByRole('region', { name: 'All runners' })).toBeTruthy();
   });
 
-  // CRSP767: no row checkbox and no Pause, Resume, Remove bar; the one primary is Add runners.
-  it('has no checkbox on a row and only Add runners in the action bar', async () => {
+  // CRSP767: no row checkbox and no Pause, Resume, Remove bar; LOOK-RUNNERS: no Add runners either.
+  // LOOK393 (D714): rows tick; the foot bar offers Pause and Resume of the ticked ones, and never Add runners.
+  it('ticks rows for Pause and Resume, with Select all and Clear, and has no Add runners', async () => {
     renderApp(
       signedIn().on('GET', '/api/v1/runners', {
         items: [runner(), runner({ id: 'r2', name: 'crsp-2' })],
@@ -178,14 +182,12 @@ describe('Runners list', () => {
       '/pool/runners',
     );
     const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
-    expect(within(table).queryAllByRole('checkbox')).toHaveLength(0);
-    const bar = screen.getByRole('region', { name: 'Actions' });
-    expect(
-      within(bar)
-        .getAllByRole('button')
-        .map((b) => b.textContent),
-    ).toEqual(['Add runners']);
-    expect(bar.querySelectorAll('[data-primary]')).toHaveLength(1);
+    expect(within(table).queryAllByRole('checkbox').length).toBe(2);
+    expect(screen.getByRole('button', { name: 'Select all 2' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Clear' })).toBeTruthy();
+    fireEvent.click(within(table).getByRole('checkbox', { name: 'Tick crsp-2' }));
+    expect(await screen.findByRole('button', { name: 'Pause 1 runner' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Add runners' })).toBeNull();
   });
 
   // CRSP767 (prototype `RunnersScreen`): title line with the counts, tabs List / Issues N, no stat tiles, no banner.
@@ -225,11 +227,11 @@ describe('Runners list', () => {
       within(table)
         .getAllByRole('columnheader')
         .map((h) => headName(h)),
-    ).toEqual(['Status', 'Runner', 'Machine', 'Kind', 'System', 'Size']);
+    ).toEqual(['', 'Status', 'Runner', 'Machine', 'Kind', 'System', 'Largest job']);
   });
 
-  // LOOK327: State chips (Every state, online, offline, paused) and a Machine select.
-  it('filters by state chips and machine with the shared filter bar', async () => {
+  // LOOK393 (D713): State, System, Machine and Largest job are boxes in one row with a search.
+  it('filters by state, system and machine, and searches by name', async () => {
     const api = signedIn()
       .on('GET', '/api/v1/machines', { items: [machine()] })
       .on('GET', '/api/v1/runners', {
@@ -243,20 +245,25 @@ describe('Runners list', () => {
     renderApp(api, '/pool/runners');
     await screen.findByRole('table', { name: 'Every runner of the pool' });
     expect(screen.getByRole('combobox', { name: 'Machine' })).toBeTruthy();
-    expect(screen.queryByRole('combobox', { name: 'System' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'offline' }));
+    expect(screen.getByRole('combobox', { name: 'System' })).toBeTruthy();
+    expect(screen.getByRole('combobox', { name: 'Largest job' })).toBeTruthy();
+    const state = screen.getByRole('combobox', { name: 'State' });
+    fireEvent.change(state, { target: { value: 'offline' } });
     expect(screen.getByText('lx-off')).toBeTruthy();
     expect(screen.queryByText('lx-idle')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'paused' }));
+    fireEvent.change(state, { target: { value: 'paused' } });
     expect(screen.getByText('lx-pau')).toBeTruthy();
     expect(screen.queryByText('lx-off')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'online' }));
+    fireEvent.change(state, { target: { value: 'online' } });
     expect(screen.getByText('lx-idle')).toBeTruthy();
     expect(screen.getByText('lx-busy')).toBeTruthy();
     expect(screen.queryByText('lx-pau')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Every state' }));
-    expect(screen.getByText('lx-idle')).toBeTruthy();
+    fireEvent.change(state, { target: { value: '' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Search runners' }), {
+      target: { value: 'lx-busy' },
+    });
     expect(screen.getByText('lx-busy')).toBeTruthy();
+    expect(screen.queryByText('lx-idle')).toBeNull();
   });
 
   // CRSP763 (D410, prototype `pool11.RunnersScreen`): the Doctor's runner problems sit in the Issues tab in the Doctor's
@@ -522,66 +529,6 @@ describe('Runners list', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Register again' }));
     await screen.findByText(/Could not register again\./);
   });
-
-  it('keeps a viewer from adding or deleting, and says why', async () => {
-    renderApp(
-      signedIn(viewer).on('GET', '/api/v1/runners', { items: [runner()] }),
-      '/pool/runners',
-    );
-    const add = await screen.findByRole<HTMLButtonElement>('button', {
-      name: 'Add runners',
-    });
-    expect(add.disabled).toBe(true);
-  });
-});
-
-describe('Add runners', () => {
-  it('greys machines that do not run the chosen system, with the reason (UX-38)', async () => {
-    const api = signedIn()
-      .on('GET', '/api/v1/machines', {
-        items: [machine(), machine({ id: 'm2', name: 'win-1', os: 'windows' })],
-      })
-      .on('GET', '/api/v1/github/repositories', { items: [], stale: { stale: false } });
-    renderApp(api, '/pool/runners/add');
-    await screen.findByRole('group', { name: 'Add runners' });
-    const win = await screen.findByRole('radio', { name: /win-1/ });
-    expect((win as HTMLInputElement).disabled).toBe(true);
-    expect(screen.getByText('This machine runs windows, not linux.')).toBeTruthy();
-  });
-
-  it('offers Linux on a Windows machine whose engine runs Linux containers (R5.47)', async () => {
-    const api = signedIn()
-      .on('GET', '/api/v1/machines', {
-        items: [
-          machine({ id: 'm2', name: 'win-1', os: 'windows', container_os: 'linux' }),
-          machine({ id: 'm3', name: 'win-2', os: 'windows' }),
-        ],
-      })
-      .on('GET', '/api/v1/github/repositories', { items: [], stale: { stale: false } });
-    renderApp(api, '/pool/runners/add');
-    await screen.findByRole('group', { name: 'Add runners' });
-    const ok = await screen.findByRole('radio', { name: /win-1/ });
-    expect((ok as HTMLInputElement).disabled).toBe(false);
-    const no = await screen.findByRole<HTMLInputElement>('radio', { name: /win-2/ });
-    expect(no.disabled).toBe(true);
-    expect(screen.getByText('This machine runs windows, not linux.')).toBeTruthy();
-    // OPS87 (runners R5.93, R5.139): Persistent Linux is offered on a Windows machine whose container backend is ready.
-    expect(
-      (await screen.findByRole<HTMLInputElement>('radio', { name: /^Persistent/ }))
-        .disabled,
-    ).toBe(false);
-    expect(screen.queryByText(/Persistent runners run on the machine itself/)).toBeNull();
-  });
-
-  it('knows which systems a machine can run', () => {
-    const win = machine({ os: 'windows', container_os: 'linux' });
-    expect(machineSupports(win, 'linux')).toBe(true);
-    expect(machineSupports(win, 'windows')).toBe(true);
-    expect(machineSupports(machine({ os: 'windows' }), 'linux')).toBe(false);
-    expect(
-      machineSupports(machine({ os: 'windows', container_os: 'windows' }), 'linux'),
-    ).toBe(false);
-  });
 });
 
 describe('Management states (LOOK327)', () => {
@@ -613,7 +560,7 @@ describe('Runners list truth (UX-1, UX-6, UX-19)', () => {
     renderApp(api, '/pool/runners');
     const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
     const link = within(table).getByRole('link', { name: 'GameRoomPC' });
-    expect(link.getAttribute('href')).toBe('/pool/machines/m9');
+    expect(link.getAttribute('href')).toBe('/pool/machines/m9?tab=runners');
     expect(within(table).queryByText('m9')).toBeNull();
   });
 
@@ -693,194 +640,5 @@ describe('Runner state words (CRSP639, CRSP712)', () => {
     expect(canResume(runner({ state: 'paused' }))).toBe(true);
     expect(canResume(runner({ state: 'stopped' }))).toBe(false);
     expect(canRemove(runner({ state: 'draining' }))).toBe(false);
-  });
-});
-
-describe('Add runners: Linux on a Windows machine (OPS27)', () => {
-  const win = (docker: boolean) =>
-    machine({
-      id: 'm2',
-      name: 'GameRoomPC',
-      os: 'windows',
-      container_os: 'linux',
-      backends: [
-        { name: 'persistent', present: true, usable: true, allowed: true },
-        { name: 'docker', present: true, usable: true, allowed: docker },
-      ],
-    });
-  const repos = { items: [], stale: { stale: false } };
-  const planOf = (steps: unknown[]) => ({
-    id: 'rp1',
-    area: 'runners',
-    state: 'planned',
-    created_at: 'x',
-    created_by: 'octo',
-    steps,
-  });
-  const step = (state: string, error?: string) => ({
-    id: 's1',
-    action: 'add_runner',
-    text: 'Add ephemeral runner crsp-pool-1',
-    needs_yes: false,
-    state,
-    ...(error ? { error } : {}),
-  });
-
-  it('asks the controller for the container runner of the pool, and knows the backend', () => {
-    expect(containerBackendAllowed(win(true))).toBe(true);
-    expect(containerBackendAllowed(win(false))).toBe(false);
-    expect(sentence('No way')).toBe('No way.');
-    expect(sentence('No way.')).toBe('No way.');
-    expect(sentence('No way..')).toBe('No way.');
-    expect(sentence('Really?')).toBe('Really?');
-  });
-
-  it('says on step 1 that the container backend is off, links to the machine and locks Next', async () => {
-    const api = signedIn()
-      .on('GET', '/api/v1/machines', { items: [win(false)] })
-      .on('GET', '/api/v1/github/repositories', repos);
-    renderApp(api, '/pool/runners/add');
-    await screen.findByRole('group', { name: 'Add runners' });
-    expect(
-      (await screen.findAllByText(/The container backend is not allowed on this machine/))
-        .length,
-    ).toBeGreaterThan(0);
-    const link = screen.getByRole('button', { name: 'Allow it on the machine' });
-    expect(link.getAttribute('href')).toBe('/pool/machines/m2');
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Next' }).disabled).toBe(
-      true,
-    );
-    expect(api.count('POST', '/api/v1/runner-plans')).toBe(0);
-  });
-
-  it('shows a refusal of the plan on step 1 with its reason, not at Done', async () => {
-    const api = signedIn()
-      .on('GET', '/api/v1/machines', { items: [win(true)] })
-      .on('GET', '/api/v1/github/repositories', repos)
-      .on('POST', '/api/v1/runner-plans', () =>
-        apiError(422, 'refused', 'machine GameRoomPC: not possible'),
-      );
-    renderApp(api, '/pool/runners/add');
-    await screen.findByRole('group', { name: 'Add runners' });
-    fireEvent.click(await screen.findByRole('button', { name: 'Next' }));
-    expect(await screen.findByText('machine GameRoomPC: not possible.')).toBeTruthy();
-    expect(screen.queryByText('Nothing has changed yet.')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Next' })).toBeTruthy();
-  });
-
-  it('never reaches Review with no step', async () => {
-    const api = signedIn()
-      .on('GET', '/api/v1/machines', { items: [win(true)] })
-      .on('GET', '/api/v1/github/repositories', repos)
-      .on('POST', '/api/v1/runner-plans', planOf([]));
-    renderApp(api, '/pool/runners/add');
-    await screen.findByRole('group', { name: 'Add runners' });
-    fireEvent.click(await screen.findByRole('button', { name: 'Next' }));
-    expect(
-      await screen.findByText(/Nothing would be added with these choices/),
-    ).toBeTruthy();
-    expect(screen.queryByText(/These steps run/)).toBeNull();
-  });
-
-  it('shows a failed step as failed, ends the text with a full stop, and Try again goes back to step 1', async () => {
-    const failed = planOf([step('failed', 'registration was refused')]);
-    const api = signedIn()
-      .on('GET', '/api/v1/machines', { items: [win(true)] })
-      .on('GET', '/api/v1/github/repositories', repos)
-      .on('POST', '/api/v1/runner-plans', planOf([step('planned')]))
-      .on('POST', '/api/v1/runner-plans/:id/apply', { ...failed, state: 'failed' })
-      .on('GET', '/api/v1/runner-plans/:id', { ...failed, state: 'failed' });
-    renderApp(api, '/pool/runners/add');
-    await screen.findByRole('group', { name: 'Add runners' });
-    fireEvent.click(await screen.findByRole('radio', { name: /^Ephemeral/ }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Next' }));
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Allow 1 ephemeral runner' }),
-    );
-    const text = await screen.findByText(/1 failed, 0 done\./);
-    expect(text.textContent).toContain('1 failed, 0 done. registration was refused.');
-    expect(text.textContent).not.toContain('remove it');
-    expect(screen.queryByRole('button', { name: 'Repair and try again' })).toBeNull();
-    const strip = screen.getByRole('list', { name: 'Steps' });
-    expect(
-      within(strip).getByRole('button', { name: /Registering/ }).textContent,
-    ).toContain('✕');
-    expect(strip.textContent).not.toMatch(/✓ Registering/);
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByRole('button', { name: 'Next' })).toBeTruthy();
-    expect(screen.getByText('registration was refused.')).toBeTruthy();
-    expect(api.count('POST', '/api/v1/runner-plans/rp1/apply')).toBe(1);
-  });
-
-  // CRSP635: the failure of the pool volumes step is one plain sentence and one button.
-  const raw =
-    'runner gameroompc-pool-4 was added but is failed: pool volumes failed (exit 1): chown: cannot read directory /state/x: Bad message';
-  const storagePlan = (state: string, error?: string) =>
-    planOf([
-      {
-        id: 's1',
-        action: 'add_runner',
-        text: 'Add persistent runner gameroompc-pool-4',
-        needs_yes: false,
-        state,
-        ...(error ? { error } : {}),
-      },
-    ]);
-
-  it('says a failed storage step once in plain words, with one Repair and try again button', async () => {
-    const failed = { ...storagePlan('failed', raw), state: 'failed' };
-    const api = signedIn()
-      .on('GET', '/api/v1/machines', { items: [win(true)] })
-      .on('GET', '/api/v1/github/repositories', repos)
-      .on('POST', '/api/v1/runner-plans', storagePlan('planned'))
-      .on('POST', '/api/v1/runner-plans/:id/apply', failed)
-      .on('GET', '/api/v1/runner-plans/:id', failed);
-    renderApp(api, '/pool/runners/add');
-    await screen.findByRole('group', { name: 'Add runners' });
-    fireEvent.click(await screen.findByRole('button', { name: 'Next' }));
-    fireEvent.click(await screen.findByRole('button', { name: /^Add 1 runner/ }));
-    const sentenceText =
-      'crsp could not prepare its storage for Linux runners on GameRoomPC.';
-    const box = await screen.findByText(/1 failed, 0 done\./);
-    expect(box.textContent).toContain(sentenceText);
-    expect(box.textContent).not.toMatch(/Bad message|chown|pool volumes|remove it/);
-    // the result list shows "failed" and the same sentence, not the raw text
-    const list = document.body.textContent ?? '';
-    expect(list).toContain('failed: ' + sentenceText);
-    expect(list.split(sentenceText).length - 1).toBe(2); // the box and the one result row
-    expect(screen.getAllByRole('button', { name: 'Repair and try again' })).toHaveLength(
-      1,
-    );
-  });
-
-  it('Repair and try again removes the failed runner, plans the same request again and applies it', async () => {
-    const failed = { ...storagePlan('failed', raw), state: 'failed' };
-    const fresh = { ...storagePlan('done'), id: 'rp2', state: 'done' };
-    let applied = 0;
-    let removed = 0;
-    const api = signedIn()
-      .on('GET', '/api/v1/machines', { items: [win(true)] })
-      .on('GET', '/api/v1/github/repositories', repos)
-      .on('POST', '/api/v1/runner-plans', storagePlan('planned'))
-      .on('POST', '/api/v1/runner-plans/:id/apply', () =>
-        applied++ === 0 ? failed : fresh,
-      )
-      .on('GET', '/api/v1/runner-plans/:id', fresh)
-      .on('GET', '/api/v1/runners', {
-        items: [runner({ id: 'r9', name: 'gameroompc-pool-4', state: 'idle' })],
-      })
-      .on('DELETE', '/api/v1/runners/:id', () => {
-        removed++;
-        return runner({ id: 'r9', name: 'gameroompc-pool-4', state: 'removing' });
-      });
-    renderApp(api, '/pool/runners/add');
-    await screen.findByRole('group', { name: 'Add runners' });
-    fireEvent.click(await screen.findByRole('button', { name: 'Next' }));
-    fireEvent.click(await screen.findByRole('button', { name: /^Add 1 runner/ }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Repair and try again' }));
-    expect(await screen.findByText(/steps? done\. The runners are added\./)).toBeTruthy();
-    expect(removed).toBe(1);
-    expect(applied).toBe(2);
-    expect(api.count('POST', '/api/v1/runner-plans')).toBe(2);
   });
 });
