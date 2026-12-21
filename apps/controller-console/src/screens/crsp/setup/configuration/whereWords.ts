@@ -81,3 +81,41 @@ export const HOSTED_WORDS = {
   saved: 'GitHub-hosted runners saved.',
   barLabel: 'GitHub-hosted runners',
 } as const;
+
+/** LOOK-compare112 (prototype AWS tab): the words of the AWS tab. Listed in design system `next-version/content.md`, section "AWS tab words". */
+export const AWS_WORDS = {
+  lead: 'When a job leaves your machines and AWS is the next place, crsp starts one AWS machine for that job. The machine takes the job, then it is ended: nothing is kept and nothing runs while there is no job. You pay AWS for the minutes it ran.',
+  awsTitle: 'AWS',
+  status: 'Status',
+  on: 'on',
+  off: 'off',
+  label: 'Label',
+  noLabel: 'none yet',
+  spent: 'Spent this month',
+  limitsTitle: 'Limits',
+  labelHelp:
+    'The label the AWS machines carry in the workflow. One label, without spaces, commas or quotes. It is needed while AWS is on.',
+  price: 'Price per minute (USD)',
+  priceHelp:
+    'What a minute of an AWS machine costs you. Without a price the money limit cannot be counted.',
+  limit: 'Most money a month',
+  limitHelp:
+    'In dollars. 0 means no limit. At the limit crsp starts no new machine and tries the next place, then waits. It warns at 75 and 90 percent.',
+  runs: 'Runs',
+  repoMinutes: 'Minutes for one repository a month',
+  repoMinutesHelp:
+    '0 means no limit. When a repository has used them, the next place is tried.',
+  totalMinutes: 'Minutes for all repositories a month',
+  totalMinutesHelp:
+    '0 means no limit. Counted over all repositories together. When they are used, the next place is tried.',
+  nowTitle: 'AWS machines now',
+  nowEmpty: 'No job runs on AWS now.',
+  colRepo: 'Repository',
+  colState: 'Jobs go to',
+  colWhy: 'Why',
+  labelProblem:
+    'The label must be one label of up to 100 characters, without spaces, commas or quotes.',
+  labelNeeded: 'AWS needs a label while it is on.',
+  saved: 'AWS saved.',
+  barLabel: 'AWS settings',
+} as const;

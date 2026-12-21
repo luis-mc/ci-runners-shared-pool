@@ -248,7 +248,7 @@ function AppPane({ items }: { items: readonly Repository[] }) {
   const health = useLoad(() => unwrap(client.GET('/api/v1/github/app-health')), []);
   const owners = [...new Set(items.map((r) => r.owner))].sort();
   return (
-    <Pane title="The App">
+    <Pane title="GitHub App">
       <Facts
         items={[
           {
