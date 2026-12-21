@@ -17,7 +17,7 @@ test('AWS tab: the old Settings address opens it, Save sends the label', async (
   await expect(page.getByRole('heading', { name: 'Pool', level: 1 })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Limits' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'AWS machines now' })).toBeVisible();
-  const bar = page.getByRole('region', { name: 'AWS' });
+  const bar = page.getByRole('region', { name: 'AWS settings' });
   await expect(bar.getByRole('button', { name: 'Save' })).toBeDisabled();
   await page.getByLabel(/^Label/).fill('ec2-big');
   await expect(bar.getByText('Unsaved change')).toBeVisible();

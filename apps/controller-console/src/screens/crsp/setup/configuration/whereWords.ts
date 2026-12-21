@@ -111,5 +111,5 @@ export const AWS_WORDS = {
     'The label must be one label of up to 100 characters, without spaces, commas or quotes.',
   labelNeeded: 'AWS needs a label while it is on.',
   saved: 'AWS saved.',
-  barLabel: 'AWS',
+  barLabel: 'AWS settings',
 } as const;

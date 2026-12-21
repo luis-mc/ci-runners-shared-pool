@@ -55,7 +55,7 @@ test('AWS page keeps its bar in view (LOOK190, LOOK-compare112, prototype detail
     .on('GET', '/api/v1/settings', () => ({}))
     .install(page);
   await page.goto('/pool/configuration/aws');
-  const bar = page.getByRole('region', { name: 'AWS' });
+  const bar = page.getByRole('region', { name: 'AWS settings' });
   await expect(bar).toBeInViewport();
   await expect(bar.getByRole('button', { name: 'Save' })).toBeDisabled();
 });
