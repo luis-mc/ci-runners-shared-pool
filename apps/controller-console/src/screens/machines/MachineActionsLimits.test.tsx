@@ -107,28 +107,11 @@ describe('Runners of the machine', () => {
     expect(within(row).queryByRole('button', { name: 'Pause' })).toBeNull();
   });
 
-  it('reviews the steps inside the pane before it creates runners', async () => {
-    const plan = {
-      id: 'p1',
-      area: 'runners',
-      state: 'planned',
-      created_at: 'x',
-      created_by: 'luis-mc',
-      steps: [
-        {
-          id: 's1',
-          action: 'add_runner',
-          text: 'Add runner crsp-3',
-          needs_yes: false,
-          state: 'planned',
-        },
-      ],
-    };
-    const api = page().on('POST', '/api/v1/runner-plans', plan);
-    renderApp(api, '/pool/machines/m1?tab=runners');
-    fireEvent.click(await screen.findByRole('button', { name: /^Review 1 runner/ }));
-    expect(await screen.findByText('Add runner crsp-3')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Create 1 runner' })).toBeTruthy();
-    expect(api.count('POST', '/api/v1/runner-plans/p1/apply')).toBe(0);
+  // LOOK-RUNNERS: no Add form; the tab holds crsp's suggestion and the list.
+  it('has no Add runners form on the Runners tab', async () => {
+    renderApp(page(), '/pool/machines/m1?tab=runners');
+    await screen.findByRole('region', { name: 'Runners' });
+    expect(screen.queryByRole('button', { name: /^Review \d runner/ })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Add runners' })).toBeNull();
   });
 });

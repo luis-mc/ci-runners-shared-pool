@@ -86,10 +86,10 @@ describe('the words', () => {
     );
   });
 
-  it('opens Add runners with the system, machine, count and labels', () => {
+  it('opens a machine Runners tab with the count and labels', () => {
     expect(
       addRunnerPath({ os: 'windows', machine_id: 'm1', count: 1, labels: ['a', 'b'] }),
-    ).toBe('/pool/machines/m1?tab=runners&add=1&count=1&labels=a%2Cb');
+    ).toBe('/pool/machines/m1?tab=runners&count=1&labels=a%2Cb');
     expect(repairPath(7, 'octo/app')).toBe(
       '/pool/repositories/change?to=repair&repo=7&return=%2Fpool%2Frepositories%2Focto%2Fapp%23needs',
     );
@@ -516,43 +516,31 @@ describe('the needs pane of a repository', () => {
   });
 });
 
-describe('Add runners opens with the need filled in', () => {
-  it('takes the system, machine, count and labels from the address, and the user may change them', async () => {
+describe('The old Add runners address lands on the machine Runners tab (LOOK-RUNNERS)', () => {
+  it("with a machine in the address opens that machine's Runners tab", async () => {
     const win = machine({ id: 'w1', name: 'win-1', os: 'windows' });
-    const api = signedIn()
-      .on('GET', '/api/v1/machines', { items: [machine(), win] })
-      .on('GET', '/api/v1/github/repositories', list(repository({ pool_on: true })));
-    renderApp(
-      api,
-      '/pool/runners/add?os=windows&machine=w1&count=1&labels=self-hosted%2Cwindows%2Cgpu',
+    const api = signedIn().on('GET', '/api/v1/machines', { items: [machine(), win] });
+    renderApp(api, '/pool/runners/add?os=windows&machine=w1&count=1');
+    await waitFor(() =>
+      expect(api.calls.some((c) => c.path.includes('/machines/w1'))).toBe(true),
     );
-    const labels = await screen.findByRole<HTMLInputElement>('textbox', {
-      name: /^Labels/,
-    });
-    expect(labels.value).toBe('self-hosted,windows,gpu');
-    expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Windows' }).checked).toBe(
-      true,
-    );
-    expect(screen.getByRole<HTMLInputElement>('radio', { name: 'win-1' }).checked).toBe(
-      true,
-    );
-    fireEvent.change(labels, { target: { value: 'self-hosted' } });
-    expect(labels.value).toBe('self-hosted');
   });
 
-  it('without a machine takes the first machine that runs the system', async () => {
+  it('without a machine finds the first machine that runs the system', async () => {
     const win = machine({ id: 'w1', name: 'win-1', os: 'windows' });
-    const api = signedIn()
-      .on('GET', '/api/v1/machines', { items: [machine(), win] })
-      .on('GET', '/api/v1/github/repositories', list());
+    const api = signedIn().on('GET', '/api/v1/machines', { items: [machine(), win] });
     renderApp(api, '/pool/runners/add?os=windows&count=1');
-    await screen.findByRole('textbox', { name: /^Labels/ });
-    expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Windows' }).checked).toBe(
-      true,
+    await waitFor(() =>
+      expect(api.calls.some((c) => c.path.includes('/machines/w1'))).toBe(true),
     );
-    expect(screen.getByRole<HTMLInputElement>('radio', { name: 'win-1' }).checked).toBe(
-      true,
-    );
+  });
+
+  it('with no machine for the system offers Add a machine for it', async () => {
+    const api = signedIn().on('GET', '/api/v1/machines', { items: [machine()] });
+    renderApp(api, '/pool/runners/add?os=windows');
+    expect(
+      await screen.findByRole('button', { name: 'Add a machine for Windows jobs' }),
+    ).toBeTruthy();
   });
 });
 

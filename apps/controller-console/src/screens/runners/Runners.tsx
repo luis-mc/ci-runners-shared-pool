@@ -19,6 +19,7 @@ import {
   type Column,
   type StatusKind,
   ActionBar,
+  LinkButton,
   type RowPress,
 } from '@crsp/ui';
 import { useEffect, useState } from 'react';
@@ -31,8 +32,8 @@ import { Ask, Load } from '../common';
 import { needsYes } from '../repositories/plans';
 import { OS_WORD, engineCause, oneStop } from './kinds';
 import { useMachines } from '../../api/machines';
-import { MachineLink, RUNNER_ADD_PATH, runnerPath } from '../crsp/common/links';
-import { RUNNERS_ISSUES_PATH, RUNNERS_PATH } from '../crsp/common/paths';
+import { MachineLink, runnerPath } from '../crsp/common/links';
+import { MACHINES_PATH, RUNNERS_ISSUES_PATH, RUNNERS_PATH } from '../crsp/common/paths';
 import { PageTabs, issuesLabel, usePageTab, type PageTab } from '../crsp/common/pageTabs';
 import { FRAME_WORDS } from '../crsp/common/listParts';
 import { REMOVE_WORDS as RW, RUNNER_WORDS as W } from '../crsp/setup/runners/words';
@@ -668,7 +669,10 @@ export function RunnersList() {
                 </Pane>
               ) : data.items.length === 0 ? (
                 <Pane title={W.allRunners} count={0}>
-                  <Empty title="No runners yet. Use Add runners at the top to start." />
+                  <Empty
+                    title={W.empty}
+                    action={<LinkButton to={MACHINES_PATH}>{W.openMachines}</LinkButton>}
+                  />
                 </Pane>
               ) : (
                 // LOOK331: the filters and the list share the frame of the Pool views.
@@ -751,7 +755,7 @@ export function RunnersList() {
         }}
         onConfirm={() => void cleanup.confirm()}
       />
-      {/* UX-4: Add runners belongs to the list; the Issues tab has its fixes on the rows, and Run checks again is its one primary (LOOK483: never Open Doctor on a page that lists the same rows). */}
+      {/* UX-4: The Issues tab has its fixes on the rows, and Run checks again is its one primary (LOOK483: never Open Doctor on a page that lists the same rows). */}
       {tab === 'issues' && result.state === 'ready' ? (
         <ActionBar
           label="Issues"
@@ -765,20 +769,6 @@ export function RunnersList() {
               onPress={() => void checkAgain.run()}
             >
               Run checks again
-            </Button>
-          }
-        />
-      ) : null}
-      {tab === 'list' ? (
-        <ActionBar
-          primary={
-            <Button
-              kind="primary"
-              disabled={!admin}
-              reason={admin ? undefined : why}
-              onPress={() => void navigate(RUNNER_ADD_PATH)}
-            >
-              Add runners
             </Button>
           }
         />

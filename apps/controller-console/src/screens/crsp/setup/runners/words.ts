@@ -11,7 +11,9 @@ export const RUNNER_WORDS = {
   keepName: 'Keep downloaded dependencies',
   keepScope: 'Pool default',
   keepDefault: 'Yes',
-  addRunners: 'Add runners',
+  // LOOK393 (D713): the fleet list is read only for making runners; they are made on the machine's Runners tab.
+  empty: 'No runners yet. Runners are made on a machine. Open a machine.',
+  openMachines: 'Open Machines',
   tabs: 'Runners sections',
   issuesTitle: 'Runner setup issues',
   issuesEmpty: 'No runner has a setup issue.',

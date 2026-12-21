@@ -9,6 +9,7 @@
 import { ClockProvider } from '@crsp/ui';
 import { Navigate, Outlet, Route } from 'react-router-dom';
 import { later, onDemand } from '../lazy';
+import { AddRunnersRedirect } from '../runners/AddRunnersRedirect';
 import { OldAddress } from './common/OldAddress';
 import { ImagesRedirect } from '../images/ImagesRedirect';
 import { PoolServiceFrame } from './setup/configuration/PoolServiceFrame';
@@ -173,9 +174,6 @@ const PoolRenamePage = onDemand(() => loadWizards().then((m) => m.PoolRenamePage
 const TurnOnPoolPage = onDemand(() => loadTurnOn().then((m) => m.TurnOnPoolPage), {
   heading: 'Turn on the pool',
 });
-const AddRunnersPage = onDemand(() => loadWizards().then((m) => m.AddRunnersPage), {
-  heading: 'Add runners',
-});
 
 /** The run, job, machine and checks pages count their timers every second (R5.150). */
 function EverySecond() {
@@ -238,7 +236,8 @@ export const crspRoutes = (
     <Route path="pool/machines/:id/restart" element={<MachineRestartPage />} />
     <Route path="pool/machines/:id/ready" element={<GetReadyPage />} />
     <Route path="pool/runners" element={<RunnersPage />} />
-    <Route path="pool/runners/add" element={<AddRunnersPage />} />
+    {/* LOOK-RUNNERS: the stand-alone Add runners wizard is gone; its address finds the machine's Runners tab. */}
+    <Route path="pool/runners/add" element={<AddRunnersRedirect />} />
     <Route path="pool/runners/issues" element={<RunnersPage />} />
     <Route path="pool/runners/:id" element={<RunnerPage />} />
     <Route path="pool/runners/:id/remove" element={<RemoveRunnerPage />} />

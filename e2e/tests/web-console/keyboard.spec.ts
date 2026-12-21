@@ -12,7 +12,7 @@ test('Ctrl+K opens the palette, finds an area and goes to it', async ({ page }) 
   await dialog.getByRole('textbox').fill('runn');
   await page.keyboard.press('Enter');
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Add runners' }),
+    page.getByRole('heading', { level: 1, name: 'Machines' }),
   ).toBeVisible();
 });
 

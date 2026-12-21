@@ -9,7 +9,6 @@ const LAYOUTS = ['current', 'bulletin'];
 // LOOK430: the machine's choices (When it takes jobs) are on its Settings tab.
 const ROUTES = [
   '/pool/machines/m1?tab=settings',
-  '/pool/runners/add',
   '/settings/console',
 ];
 
