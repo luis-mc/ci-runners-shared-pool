@@ -2,7 +2,9 @@ import { test, expect } from '@playwright/test';
 import { signedIn } from './fixtures';
 // LOOK190 (port P37), LOOK473, LOOK-compare112 (prototype AwsScreen): Setup > Pool > AWS holds the AWS pane, the Limits pane
 // and the AWS machines now; the wait before a job goes away is crsp's own (Where jobs run), so the page has no wait control.
-test('AWS tab: the old Settings address opens it, Save sends the label', async ({ page }) => {
+test('AWS tab: the old Settings address opens it, Save sends the label', async ({
+  page,
+}) => {
   let saved: object = {
     overflow_targets: [{ kind: 'aws_ec2', enabled: true, label: 'ec2-pool' }],
   };
