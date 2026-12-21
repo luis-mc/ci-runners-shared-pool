@@ -111,6 +111,28 @@ describe('Find', () => {
     ).toBeGreaterThanOrEqual(2);
   });
 
+  it('lists the AWS machine as the last row, with its Pick off and the reason next to it (compare 112)', async () => {
+    renderApp(api([found()]), '/pool/machines/add');
+    await screen.findByText('build-box');
+    const row = (await screen.findByText('AWS machine')).closest('tr') as HTMLElement;
+    expect(within(row).getByText('Your AWS account')).toBeTruthy();
+    expect(within(row).getByText('Linux or Windows')).toBeTruthy();
+    expect(within(row).getByText('crsp starts an EC2 instance for you')).toBeTruthy();
+    expect(within(row).getByRole('button', { name: /Pick/ })).toHaveProperty(
+      'disabled',
+      true,
+    );
+    expect(
+      within(row).getByText('This controller cannot start AWS machines.'),
+    ).toBeTruthy();
+    const names = screen
+      .getAllByRole('row')
+      .map((r) => r.textContent ?? '')
+      .filter((t) => /build-box|AWS machine/.test(t));
+    expect(names[0]).toMatch(/build-box/);
+    expect(names[names.length - 1]).toMatch(/AWS machine/);
+  });
+
   it('says so when no machine can run crsp', async () => {
     renderApp(api([]), '/pool/machines/add');
     await screen.findByText(/No machine on your network can run crsp yet/);

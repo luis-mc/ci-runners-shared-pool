@@ -159,6 +159,26 @@ export const placesGet = async (client: ApiClient): Promise<PlacesAnswer> =>
     placesFrom(await unwrap(client.GET('/api/v1/settings')), await machinesOf(client)),
   );
 
+const START_SYSTEMS: Record<PlaceId, PlaceSystem[]> = {
+  hosted: ['linux', 'windows'],
+  aws: [...ALL],
+  other: ['linux'],
+};
+
+/** The targets in the given order of places; a place with no target yet gets an off one. Targets the order does not name keep their place after. */
+export const orderTargets = (
+  targets: readonly Target[],
+  order: readonly PlaceId[],
+): Target[] => {
+  const out: Target[] = [];
+  for (const id of order) {
+    const t = targets.find((x) => x.kind === KIND[id]);
+    out.push(t ?? { kind: KIND[id], enabled: false, systems: [...START_SYSTEMS[id]] });
+  }
+  for (const t of targets) if (!out.includes(t)) out.push(t);
+  return out;
+};
+
 /** Saves the places into `overflow_targets` and the rule for a missing system; every target the body does not name stays as it was. */
 export const placesPut = async (
   client: ApiClient,
@@ -195,10 +215,13 @@ export const placesPut = async (
     else if (id === 'hosted') targets.unshift(next);
     else targets.push(next);
   }
+  // The order of the places is the order of `overflow_targets`, first first. A place that has no target yet is created off
+  // (with the systems it shows by default) so its position is kept.
+  const sorted = body.order ? orderTargets(targets, body.order) : targets;
   await unwrap(
     client.PATCH('/api/v1/settings', {
       body: {
-        overflow_targets: targets,
+        overflow_targets: sorted,
         ...(body.missing_system ? { overflow_missing_system: body.missing_system } : {}),
       },
     }),

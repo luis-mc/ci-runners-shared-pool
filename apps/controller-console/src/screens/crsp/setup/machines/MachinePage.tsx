@@ -10,13 +10,14 @@
 // The machine's actions (Restart the agent, Remove from the pool) are one menu on the title row. Every change saves at once and
 // says "Saved · Undo" (D770); there is no Save bar. The tab is in the address (`?tab=`, Overview when it is missing); the old tab
 // names land on the place that took over (`OLD_MACHINE_TABS`). The page passes data only: the tabs are the shared `Tabs`.
-import { Pane, Stack, Tabs, Text, TextLink } from '@crsp/ui';
+import { FactGrid, Pane, Stack, Tabs, Text, TextLink } from '@crsp/ui';
 import type { ReactNode } from 'react';
 import { Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { useSession } from '../../../../auth/session';
 import { MachineDetail, type MachineParts } from '../../../machines/Machines';
 import { takingState } from '../../../machines/MachinePolicy';
 import { MachineHead } from '../../../pool/machine/MachineHead';
+import { MODEL_WORDS } from '../../../runnermodel/words';
 import {
   MachineInUsePane,
   MachineJobsPane,
@@ -57,6 +58,15 @@ const TAB_LABEL: Record<MachineTab, string> = {
   activity: W.activity,
   issues: W.issues,
 };
+
+/** The state of a machine as one fact for the Now pane: online, the other state, or offline with its reason. */
+export function machineStateOf(m: MachineParts['m']): string {
+  return m.online
+    ? m.state === 'active'
+      ? 'online'
+      : m.state
+    : `offline${m.state_reason ? `: ${m.state_reason}` : ''}`;
+}
 
 export function MachinePage() {
   const { id = '' } = useParams();
@@ -146,25 +156,30 @@ function MachineTabs({ p }: { p: MachineParts }) {
           <NeedsALook m={p.m} health={h} />
           <Pane title={W.nowTitle}>
             <Stack>
+              <FactGrid
+                dense
+                items={[
+                  { name: MODEL_WORDS.nowStatus, value: machineStateOf(p.m) },
+                  {
+                    name: MODEL_WORDS.nowRunners,
+                    value: (
+                      <TextLink to={machineTabPath(p.m.id, 'runners')}>
+                        {kept.length > 0
+                          ? MODEL_WORDS.nowRunnersLine(
+                              kept.length,
+                              kept.filter((r) => r.state === 'busy').length,
+                            )
+                          : MODEL_WORDS.nowRunnersNone}
+                      </TextLink>
+                    ),
+                  },
+                ]}
+              />
               {taking.taking ? null : (
                 <Text>
                   {taking.note ? `${taking.word}. ${taking.note}` : taking.word}
                 </Text>
               )}
-              <Text>
-                {kept.length > 0
-                  ? W.nowRunnersLine(
-                      kept.length,
-                      kept.filter((r) => r.state === 'busy').length,
-                    )
-                  : W.nowRunnersNone}
-              </Text>
-              <Text>
-                {W.nowShareLine(p.m.settings.budget_cpu_pct)}
-                <TextLink to={machineSpotPath(p.m.id, 'share')}>
-                  {W.nowShareLink}
-                </TextLink>
-              </Text>
             </Stack>
           </Pane>
           <MachineInUsePane model={model} />
