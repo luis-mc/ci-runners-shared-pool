@@ -10,7 +10,7 @@ const LAYOUTS = ['current', 'bulletin'];
 const ROUTES = [
   '/pool/machines/m1?tab=settings',
   '/pool/runners/add',
-  '/settings/console',
+  '/settings/look?tab=scheme',
 ];
 
 for (const layout of LAYOUTS)

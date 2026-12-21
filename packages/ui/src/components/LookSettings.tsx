@@ -159,20 +159,22 @@ export function LookSettings({
   // One frame per section, none inside another (CRSP658): Layout, Colour scheme and Display (LOOK360), each with its help line.
   return (
     <Stack gap="section">
-      <Tabs
-        label={W.tabs}
-        tabs={LOOK_TABS.map((t) => ({ id: t, label: TAB_LABEL[t] }))}
-        current={tab}
-        onChange={(id) => {
-          const t = LOOK_TABS.find((x) => x === id) ?? 'layout';
-          if (onTab) onTab(t);
-          else setOwn(t);
-        }}
-      />
-      {/* LOOK398: one live region right under the tabs, always drawn so a screen reader hears each change. */}
-      <p className="ds-field__help" role="status" aria-live="polite" data-look-status>
-        {status}
-      </p>
+      <Stack gap="tight">
+        <Tabs
+          label={W.tabs}
+          tabs={LOOK_TABS.map((t) => ({ id: t, label: TAB_LABEL[t] }))}
+          current={tab}
+          onChange={(id) => {
+            const t = LOOK_TABS.find((x) => x === id) ?? 'layout';
+            if (onTab) onTab(t);
+            else setOwn(t);
+          }}
+        />
+        {/* LOOK398: one live region right under the tabs, always drawn so a screen reader hears each change. */}
+        <p className="ds-field__help" role="status" aria-live="polite" data-look-status>
+          {status}
+        </p>
+      </Stack>
       {tab === 'layout' ? (
         <Section title={W.layout}>
           <div className="ds-field" data-width="full">

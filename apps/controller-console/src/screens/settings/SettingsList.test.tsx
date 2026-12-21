@@ -303,7 +303,7 @@ describe('Look page and row values (CRSP658)', () => {
     await text(
       'network',
       /^Defaults for new machines/,
-      "Job slots 4, longest wait 10 min; each machine's Budget tab can change it",
+      "Job slots 4, longest wait 10 min; each machine's Overview can change it",
     );
   });
 

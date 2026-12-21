@@ -286,9 +286,9 @@ export const SETTING_ROWS: readonly SettingRow[] = [
     anchor: 'budgets',
     group: 'Jobs',
     name: 'Defaults for new machines',
-    why: "Used when a machine is added: how many jobs run at once and the longest a job waits for a slot. Each machine's Budget tab overrides it.",
+    why: "Used when a machine is added: how many jobs run at once and the longest a job waits for a slot. Each machine's Overview overrides it.",
     effect:
-      'Applies to machines added after you save; a machine keeps its own on its Budget tab.',
+      'Applies to machines added after you save; a machine keeps its own on its Overview.',
     aside: 'Change',
     fallback: 'Open to see',
     form: () => (
@@ -447,7 +447,7 @@ export function useSettingValues(): { values: Values; reload: () => void } {
     const p = ok(pool);
     if (p) {
       v['budgets'] =
-        `Job slots ${p.default_job_slots}, longest wait ${ok(queue)?.no_runner_wait_minutes ?? '?'} min; each machine's Budget tab can change it`;
+        `Job slots ${p.default_job_slots}, longest wait ${ok(queue)?.no_runner_wait_minutes ?? '?'} min; each machine's Overview can change it`;
     }
     const s = ok(settings);
     if (s) {

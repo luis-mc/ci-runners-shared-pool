@@ -368,7 +368,7 @@ for (const width of [360, 393, 1300]) {
       await frame(page, 'Run elsewhere', 'Run elsewhere');
       await filters(page, 'Run elsewhere');
       const chips = page.getByRole('group', { name: 'Reason' });
-      for (const chip of ['no crsp label 1', 'Cloud overflow 1', 'not on the pool 0'])
+      for (const chip of ['no crsp label 1', 'Where jobs run 1', 'not on the pool 0'])
         await expect(chips.getByText(chip, { exact: true })).toBeVisible();
       const pane = page.getByRole('region', { name: 'Run elsewhere', exact: true });
       await expect(pane.getByRole('table', { name: 'Run elsewhere' })).toBeVisible();
@@ -376,12 +376,12 @@ for (const width of [360, 393, 1300]) {
         for (const col of ['Job', 'Ran on', 'Reason', 'Cost', 'Action'])
           await expect(pane.getByRole('columnheader', { name: col })).toBeVisible();
       await expect(pane.getByText('$4.20')).toBeVisible();
-      // Move to the pool cannot be pressed yet, and says why; Cloud overflow's row keeps it on the pool.
+      // Move to the pool cannot be pressed yet, and says why; Where jobs run's row keeps it on the pool.
       await expect(
         pane.getByRole('button', { name: /^Move to the pool/ }),
       ).toBeDisabled();
       await expect(pane.getByRole('button', { name: /^Keep on the pool/ })).toBeVisible();
-      await chips.getByText('Cloud overflow 1', { exact: true }).click();
+      await chips.getByText('Where jobs run 1', { exact: true }).click();
       await expect(pane.getByText('deploy of docs')).toBeVisible();
       await expect(pane.getByText('build of app')).toHaveCount(0);
       await noSideways(page);
@@ -407,14 +407,13 @@ for (const width of [360, 393, 1300]) {
       await noSideways(page);
     });
 
-    test('Tests, Guardrails and Insights answer by address and are not in the tab row', async ({
+    test('Tests and Guardrails answer by address and are not in the tab row; Insights is a tab', async ({
       page,
     }) => {
       await analyticsApi().install(page);
       for (const [path, heading] of [
         ['/analytics/tests', 'Tests'],
         ['/analytics/guardrails', 'Guardrails'],
-        ['/analytics/insights', 'Insights'],
       ] as const) {
         await page.goto(path);
         await expect(
