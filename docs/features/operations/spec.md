@@ -72,7 +72,7 @@ flowchart TD
   healthy -- no --> rollback[Put the old binary back,<br/>restore the backup, restart,<br/>mark the build bad]
 ```
 
-1. Every 6 hours the controller asks GitHub Releases for the newest build on its channel: `edge` (built from every merge to `main`) or stable (`v*` tags).
+1. Every 10 minutes (plus or minus 10 percent) the controller asks GitHub Releases for the newest build on its channel: `edge` (built from every merge to `main`) or stable (`v*` tags).
 2. A newer build is downloaded. Its SHA-256 must match `SHA256SUMS`, and its build provenance attestation must name this repository's release workflow. Any mismatch stops the update.
 3. With the policy `ask` (the default), the tray or the console asks first. The question names the jobs the update waits for.
 4. The machine drains: it takes no new jobs and waits for running jobs to end. Past the drain timeout it keeps waiting and warns; only an automatic update postpones instead (R5.33 on CRSP19). The idle check runs right before the restart (learning 1).
