@@ -134,7 +134,7 @@ export function ProblemTable({
   const session = useSession();
   const admin = session.can('admin');
   const nav = useNavigate();
-  const { hash } = useLocation();
+  const { hash, pathname } = useLocation();
   const [asking, setAsking] = useState<Asking | null>(null);
   const [permFix, setPermFix] = useState<Finding | null>(null);
   const [busy, setBusy] = useState<Record<string, boolean>>({});
@@ -268,6 +268,10 @@ export function ProblemTable({
         onPress: () => void check(p),
         ...off,
       };
+    // UX-126 (compare 112): a problem crsp cannot fix by itself still has its one action: the exact page that solves it, by its own name.
+    const to = f.fix.link?.startsWith('/') ? consoleAddress(f.fix.link) : p.to;
+    if (to && to.split(/[?#]/)[0] !== pathname)
+      return { label: W.openPlace(f.subject.name), onPress: () => void nav(to) };
     return null;
   };
 

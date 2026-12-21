@@ -507,6 +507,19 @@ const INITIAL_AUDIT: readonly AuditEntry[] = [
     text: 'Raspberry Pi 5 joined the pool.',
     code: 'agent.join machine=rpi5 os=linux evt=evt_9840',
   },
+  // LOOK470 (compare 112): the console names who made a change: agent, controller, recovery and tray, and keeps going past one page.
+  { id: 'evt_9b01', at: 'Yesterday 21:40:00', who: 'agent', kind: 'machine', text: 'The agent on GameRoomPC reported 6 runners online.', code: 'agent.report machine=gameroompc runners=6 actor=agent evt=evt_9b01' },
+  { id: 'evt_9b02', at: 'Yesterday 21:12:00', who: 'controller', kind: 'machine', text: 'crsp restored a variable: CRSP_RUNS_ON_LINUX was missing.', code: 'variable.restore key=CRSP_RUNS_ON_LINUX actor=controller evt=evt_9b02' },
+  { id: 'evt_9b03', at: 'Yesterday 20:55:00', who: 'recovery', kind: 'machine', text: 'Recovery put a lost job back in the line after its runner went away.', code: 'job.requeue reason=runner_lost actor=recovery evt=evt_9b03' },
+  { id: 'evt_9b04', at: 'Yesterday 20:30:00', who: 'tray', kind: 'machine', text: 'The tray on GameRoomPC paused taking jobs for 10 minutes.', code: 'machine.pause machine=gameroompc actor=tray evt=evt_9b04' },
+  ...Array.from({ length: 104 }, (_, i): AuditEntry => ({
+    id: `evt_8f${String(i).padStart(2, '0')}`,
+    at: `Yesterday ${String(19 - Math.floor(i / 12)).padStart(2, '0')}:${String(59 - ((i * 5) % 60)).padStart(2, '0')}:00`,
+    who: 'luis-mc',
+    kind: 'person',
+    text: `luis-mc ran an update step: check ${i + 1} ok.`,
+    code: `update.step n=${i + 1} actor=luis-mc evt=evt_8f${i}`,
+  })),
 ];
 
 // ---------------------------------------------------------------------------------------------------------------

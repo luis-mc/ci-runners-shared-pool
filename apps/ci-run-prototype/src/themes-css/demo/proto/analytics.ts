@@ -18,7 +18,7 @@ import {
 import type { RangeId } from '../../../store';
 import type { Mock } from '../fixtures';
 import { isoOf, protoClock } from './clock';
-import { exact, repoId, type Schemas } from './build';
+import { apiJob, exact, jobsNow, repoId, type Schemas } from './build';
 
 const RANGE_OF_DAYS: Record<number, RangeId> = {
   1: '24h',
@@ -341,6 +341,31 @@ export function installAnalytics(mock: Mock): void {
         covered_days: days,
         items: [],
       } satisfies Schemas['WorkflowFailures'];
+    })
+    // The Insights page reads the busiest repositories here; without it "groups" is read as the job id of /jobs/:id.
+    .on('GET', '/api/v1/jobs/groups', (c: { query: URLSearchParams }) => {
+      const by = c.query.get('by') ?? 'repository';
+      const rows = new Map<string, Schemas['Job'][]>();
+      for (const j of jobsNow(protoClock.t).map(apiJob)) {
+        const key = by === 'machine' ? (j.machine_id ?? '') : by === 'runner' ? (j.runner?.name ?? '') : j.repository;
+        if (!key) continue;
+        rows.set(key, [...(rows.get(key) ?? []), j]);
+      }
+      return {
+        items: [...rows.entries()].map(([name, js]) => ({
+          name,
+          filter: `${by}=${name}`,
+          running: js.filter((j) => j.state === 'running').length,
+          queued: js.filter((j) => j.state === 'queued').length,
+          done: js.filter((j) => j.state === 'done').length,
+          failed: js.filter((j) => j.result === 'failure').length,
+          wait_p50: 20,
+          wait_p90: 60,
+          run_p50: 270,
+          run_p90: 330,
+          trend: [250, 260, 270, 280],
+        })),
+      };
     })
     .on('GET', '/api/v1/jobs/stats', (c: { query: URLSearchParams }) => {
       const { id, days } = rangeOf(c.query);

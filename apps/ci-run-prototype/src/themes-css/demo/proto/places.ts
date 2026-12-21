@@ -15,6 +15,9 @@ interface Place {
   enabled: boolean;
   systems: System[];
   limit_usd: number;
+  /** Minutes a month for one repository, and for all together; 0 means no limit. */
+  cap_minutes?: number;
+  total_cap_minutes?: number;
   spent_usd: number;
   spent_minutes: number;
   /** Other runners by label only. */
@@ -53,6 +56,8 @@ const fresh = (): State => ({
       enabled: false,
       systems: ['linux', 'windows'],
       limit_usd: 40,
+      cap_minutes: 0,
+      total_cap_minutes: 0,
       spent_usd: 0,
       spent_minutes: 0,
       label: '',

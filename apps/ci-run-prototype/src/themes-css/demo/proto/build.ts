@@ -70,12 +70,25 @@ const RUNNER_BY_NAME = new Map(
   MACHINES.flatMap((m) => m.runners.map((r) => [r.name, r] as const)),
 );
 /** A runner id of the API is the runner's name in the API. */
-export const runnerIdOf = (name: string): string => {
+export const runnerIdOf = (name: string, machineId?: string): string => {
   const r = RUNNER_BY_NAME.get(name);
-  return r ? runnerApiName(r) : name;
+  if (r) return runnerApiName(r);
+  // A job names the runner it ran on; an old name that the fleet no longer has opens one runner of the same machine, so the link always lands on a runner page.
+  const own = machineId ? (machineOf(machineId)?.runners ?? []) : [];
+  if (own.length > 0) {
+    const sum = [...name].reduce((n, c) => n + c.charCodeAt(0), 0);
+    return runnerApiName(own[sum % own.length] as RunnerDef);
+  }
+  return name;
 };
-export const runnerByApiId = (id: string): RunnerDef | undefined =>
-  MACHINES.flatMap((m) => m.runners).find((r) => runnerApiName(r) === id);
+export const runnerByApiId = (id: string): RunnerDef | undefined => {
+  const all = MACHINES.flatMap((m) => m.runners);
+  const hit = all.find((r) => runnerApiName(r) === id);
+  if (hit) return hit;
+  // A finding or a job may name a runner the fleet has renamed (`gameroompc-pool-2-r1298239042`): the link opens a runner of the same machine.
+  const m = MACHINES.find((x) => id.toLowerCase().startsWith(`${x.id.toLowerCase()}-`));
+  return m ? all.find((r) => runnerApiName(r) === runnerIdOf(id, m.id)) : undefined;
+};
 
 const BACKEND: Record<string, Schemas['BackendName']> = {
   container: 'docker',
@@ -127,8 +140,8 @@ export function runnerRef(v: JobView): Schemas['RunnerRef'] | undefined {
   const r = RUNNER_BY_NAME.get(d.runner);
   const m = machineOf(d.machine);
   return exact<Schemas['RunnerRef']>({
-    id: runnerIdOf(d.runner),
-    name: runnerIdOf(d.runner),
+    id: runnerIdOf(d.runner, d.machine),
+    name: runnerIdOf(d.runner, d.machine),
     kind: 'persistent',
     machine_id: d.machine,
     machine_name: m?.name ?? d.machine,

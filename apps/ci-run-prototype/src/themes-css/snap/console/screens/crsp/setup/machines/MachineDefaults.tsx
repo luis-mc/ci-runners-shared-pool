@@ -3,7 +3,7 @@
 // all machines, which asks first when some machines differ. A machine keeps its own value until the default is applied.
 // The defaults are the pool's (`settings/pool`: Keep free on disk); applying one is a change of each machine
 // (`PATCH machines/{id}`). LOOK372 (D646): no CPU or memory budget row: a budget is CPUs and GB of one machine, set on
-// its own page, so a share for every machine is not offered. "Clean the workspace" has no setting in the controller yet: the row says so.
+// its own page, so a share for every machine is not offered. "Clean the workspace" is demo data kept in the browser.
 import {
   CheckRow,
   Dialog,
@@ -19,7 +19,6 @@ import { unwrap, useClient, type Schemas } from '../../../../api/api';
 import { useCommand, useLoad } from '../../../../api/hooks';
 import { useSession } from '../../../../auth/session';
 import { Load } from '../../../common';
-import { WORDS } from '../../common/words';
 
 type Machine = Schemas['Machine'];
 type Pool = Schemas['PoolSettings'];
@@ -42,9 +41,12 @@ interface DefaultDef {
   poolBody: (p: Pool, v: string) => Pool;
   /** The change that writes the value into one machine. */
   machineBody: (v: string) => Schemas['MachineSettingsUpdate'];
-  /** The setting does not exist in the controller yet. */
-  notBuilt?: boolean;
+  /** The prototype keeps this setting in the browser (demo data): no call to the controller. */
+  local?: boolean;
 }
+
+/** Demo data for "Clean the workspace": the pool default and what each machine has. */
+const cleanStore = { def: 'every', own: new Map<string, string>() };
 
 const gb = (n: number): Choice => ({
   value: String(n),
@@ -70,11 +72,11 @@ export const DEFAULT_DEFS: readonly DefaultDef[] = [
       { value: 'every', label: 'After every job' },
       { value: 'idle', label: 'When the runner is idle' },
     ],
-    defaultOf: () => 'every',
-    ownOf: () => 'every',
+    defaultOf: () => cleanStore.def,
+    ownOf: (m) => cleanStore.own.get(m.id) ?? 'every',
     poolBody: (p) => p,
     machineBody: () => ({}),
-    notBuilt: true,
+    local: true,
   },
 ];
 
@@ -111,23 +113,34 @@ export function MachineDefaults({
     [],
   );
   const [said, setSaid] = useState('');
+  const [, setTick] = useState(0);
   const [ask, setAsk] = useState<DefaultDef | undefined>(undefined);
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
 
   const save = useCommand(async (pool: Pool, d: DefaultDef, v: string) => {
     setSaid('');
+    if (d.local) {
+      cleanStore.def = v;
+      setTick((n) => n + 1);
+      return;
+    }
     await unwrap(client.PUT('/api/v1/settings/pool', { body: d.poolBody(pool, v) }));
     reload();
   });
   const apply = useCommand(
     async (d: DefaultDef, value: string, ids: readonly string[]) => {
-      for (const id of ids)
+      for (const id of ids) {
+        if (d.local) {
+          cleanStore.own.set(id, value);
+          continue;
+        }
         await unwrap(
           client.PATCH('/api/v1/machines/{machineId}', {
             params: { path: { machineId: id } },
             body: d.machineBody(value),
           }),
         );
+      }
       setSaid(
         `${d.name} is now ${labelOf(d, value)} on ${ids.length} ${ids.length === 1 ? 'machine' : 'machines'}.`,
       );
@@ -140,7 +153,7 @@ export function MachineDefaults({
       <Load result={result} what="the default settings" reload={reload}>
         {(pool) => {
           const differing = (d: DefaultDef) =>
-            d.notBuilt ? [] : machines.filter((m) => d.ownOf(m) !== d.defaultOf(pool));
+            machines.filter((m) => d.ownOf(m) !== d.defaultOf(pool));
           const press = (d: DefaultDef) => {
             const diff = differing(d);
             if (diff.length === 0) {
@@ -160,11 +173,11 @@ export function MachineDefaults({
               header: 'Default for every machine',
               grow: 2,
               cell: (d) =>
-                d.notBuilt || !admin ? (
+                !admin ? (
                   // A value that cannot be changed is a select with only its own value: the row keeps the same box and height.
                   <SelectField
                     label={d.name}
-                    help={d.notBuilt ? `${d.help} ${WORDS.notBuilt}.` : d.help}
+                    help={d.help}
                     value={d.defaultOf(pool)}
                     choices={[
                       { value: d.defaultOf(pool), label: labelOf(d, d.defaultOf(pool)) },
@@ -187,11 +200,8 @@ export function MachineDefaults({
             {
               id: 'same',
               header: 'Machines with this value',
-              cell: (d) =>
-                d.notBuilt
-                  ? WORDS.notBuilt
-                  : `${machines.length - differing(d).length} of ${machines.length}`,
-              sort: (d) => (d.notBuilt ? -1 : machines.length - differing(d).length),
+              cell: (d) => `${machines.length - differing(d).length} of ${machines.length}`,
+              sort: (d) => machines.length - differing(d).length,
             },
             {
               id: 'apply',
@@ -206,14 +216,9 @@ export function MachineDefaults({
                     busyLabel: 'Applying',
                     disabled:
                       !admin ||
-                      d.notBuilt === true ||
                       machines.length === 0 ||
                       nothingToApply(d, pool),
-                    reason: d.notBuilt
-                      ? WORDS.notBuilt
-                      : nothingToApply(d, pool)
-                        ? 'Choose a default first.'
-                        : why,
+                    reason: nothingToApply(d, pool) ? 'Choose a default first.' : why,
                   }}
                 />
               ),

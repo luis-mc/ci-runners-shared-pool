@@ -15,6 +15,9 @@ export interface Place {
   systems: PlaceSystem[];
   /** Dollars a month; 0 means no limit. */
   limit_usd: number;
+  /** Minutes a month for one repository, and for all together; 0 means no limit. */
+  cap_minutes?: number;
+  total_cap_minutes?: number;
   spent_usd: number;
   /** Minutes used this month, shown as information. */
   spent_minutes: number;

@@ -69,6 +69,12 @@ export const AWS_OVERFLOW_WORDS = {
   maxAtOnce: 'Most machines at once',
   maxHelp: 'When this many are running, a job goes to the next place.',
   monthlyCap: 'Most money a month',
+  repoMinutes: 'Minutes for one repository a month',
+  repoMinutesHelp:
+    '0 means no limit. When a repository has used them, the next place is tried.',
+  totalMinutes: 'Minutes for all repositories a month',
+  totalMinutesHelp:
+    '0 means no limit. Counted over all repositories together. When they are used, the next place is tried.',
   capHelp: 'In dollars. 0 means no limit. At the limit crsp starts no new machine and tries the next place, then waits. It warns at 75 and 90 percent.',
   nowTitle: 'AWS machines now',
   empty: 'No AWS machine is running.',
@@ -194,12 +200,15 @@ export function Connection({ data, onChanged }: { data: AwsOverflow; onChanged: 
 function Limits({
   saved,
   savedCap,
+  savedMinutes,
   catalog,
   onSaved,
 }: {
   saved: AwsOverflowSettings;
   /** The money limit of the AWS place, in dollars a month (the place's, set here; D738). */
   savedCap: number;
+  /** Minutes a month for one repository and for all together; 0 means no limit. */
+  savedMinutes: { repo: number; total: number };
   catalog: AwsCatalog;
   onSaved: () => void;
 }) {
@@ -207,13 +216,20 @@ function Limits({
   const session = useSession();
   const [draft, setDraft] = useState<AwsOverflowSettings>(saved);
   const [cap, setCap] = useState(savedCap);
+  const [repoMin, setRepoMin] = useState(savedMinutes.repo);
+  const [totalMin, setTotalMin] = useState(savedMinutes.total);
   const [done, setDone] = useState(false);
-  const pending = JSON.stringify(draft) !== JSON.stringify(saved) || cap !== savedCap;
+  const pending = JSON.stringify(draft) !== JSON.stringify(saved) ||
+    cap !== savedCap ||
+    repoMin !== savedMinutes.repo ||
+    totalMin !== savedMinutes.total;
   const blocked = session.can('owner') ? undefined : session.whyNot('owner');
   const save = useCommand(async () => {
     setDone(false);
     await awsPut(client, '/api/v1/aws/overflow', draft);
-    await placesPut(client, { places: { aws: { limit_usd: cap } } });
+    await placesPut(client, {
+      places: { aws: { limit_usd: cap, cap_minutes: repoMin, total_cap_minutes: totalMin } },
+    });
     setDone(true);
     onSaved();
   });
@@ -261,6 +277,26 @@ function Limits({
           decimals={2}
           onChange={setCap}
         />
+        <NumberField
+          label={AWS_OVERFLOW_WORDS.repoMinutes}
+          help={AWS_OVERFLOW_WORDS.repoMinutesHelp}
+          value={repoMin}
+          changed={repoMin !== savedMinutes.repo}
+          unit=" min"
+          min={0}
+          max={1000000}
+          onChange={setRepoMin}
+        />
+        <NumberField
+          label={AWS_OVERFLOW_WORDS.totalMinutes}
+          help={AWS_OVERFLOW_WORDS.totalMinutesHelp}
+          value={totalMin}
+          changed={totalMin !== savedMinutes.total}
+          unit=" min"
+          min={0}
+          max={1000000}
+          onChange={setTotalMin}
+        />
       </FieldGrid>
       {done && !pending ? <Message tone="done">AWS saved.</Message> : null}
       {save.error ? <Message tone="problem">Could not save. {save.error}</Message> : null}
@@ -274,6 +310,8 @@ function Limits({
             onPress={() => {
               setDraft(saved);
               setCap(savedCap);
+              setRepoMin(savedMinutes.repo);
+              setTotalMin(savedMinutes.total);
               setDone(false);
               save.clear();
             }}
@@ -352,6 +390,10 @@ export function AwsOverflowSection() {
                   <Limits
                     saved={data.settings}
                     savedCap={placeOf(p, 'aws').limit_usd}
+                    savedMinutes={{
+                      repo: placeOf(p, 'aws').cap_minutes ?? 0,
+                      total: placeOf(p, 'aws').total_cap_minutes ?? 0,
+                    }}
                     catalog={catalog}
                     onSaved={reload}
                   />

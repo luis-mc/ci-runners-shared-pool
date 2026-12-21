@@ -1,22 +1,16 @@
-// Setup > Pool configuration > GitHub App tab (LOOK192, prototype `GithubScreen`; LOOK329 made it a tab): the App with
-// its webhooks and owners. LOOK329 (owner): the pool name and its rename are in the Pool tab only. The page draws its
-// body; the frame of the tabs (PoolServiceFrame) gives the title and the tab row.
+// Setup > Pool configuration > GitHub App tab (LOOK192, LOOK357 D597): the App, the repositories it sees, the webhooks, the
+// permissions, the people, the CLI tokens and the App key as open panes, with no second tab row (compare 112: taken from the
+// console). The page draws its body; the frame of the tabs (PoolServiceFrame) gives the title and the tab row.
 import { Text } from '@snap/ui';
-import { useClient } from '../../api/api';
-import { useLoad } from '../../api/hooks';
-import { Load } from '../common';
-import { GithubAppPane } from '../repositories/Repositories';
-import { allRepositories } from '../repositories/plans';
+import { GithubTabBody } from './GithubMore';
 
 export function GithubPage() {
-  const client = useClient();
-  const { result, reload } = useLoad(() => allRepositories(client), []);
   return (
     <>
-      <Text tone="muted">The crsp App and whether its webhooks deliver.</Text>
-      <Load result={result} what="the repositories" reload={reload}>
-        {(data) => <GithubAppPane items={data.items} />}
-      </Load>
+      <Text tone="muted">
+        The crsp App, whether its webhooks deliver, and who may sign in.
+      </Text>
+      <GithubTabBody />
     </>
   );
 }
