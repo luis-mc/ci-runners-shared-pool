@@ -1422,6 +1422,7 @@ One word set for the button at the end of a table row. The guard reads this tabl
 | Build again | Row action of an image build that is done or failed (Images, Builds tab): rebuilds the image of its machine after a question. A press. Admin only (busy word: Building). |
 | Clear | Row action of a cache of a machine (Images, Caches tab): empties it after a question. A press, danger. Admin only (busy word: Clearing). |
 | Why, Details | Button inside a cell that has a long text, to read it whole. Not a row action. |
+| Pick | Row action of a place in the Find list of Add a machine (This PC, a network machine, the AWS machine row): chooses where the new machine will be. A press. Off with a reason when it cannot be chosen. |
 | Apply | Row action of an open suggestion whose change crsp can make (Analytics, Suggestions; CRSP746): starts the plan of the change. A press. Admin only (busy word: Applying). |
 | Show again | Row action of a hidden suggestion (Analytics, Suggestions; CRSP746): it comes back now. A press. Admin only (busy word: Showing). |
 | Keep on the pool | Row action of a job that Cloud overflow sent to GitHub-hosted runners (Analytics, Run elsewhere; CRSP746): opens the Cloud overflow settings. |
