@@ -12,6 +12,8 @@ export interface PageTab {
   tone?: 'problem' | undefined;
   /** LOOK407 (D743): the reason the tab is off now; the tab is shown disabled with it. */
   disabled?: string | undefined;
+  /** LOOK447: the word of a place that is Off (`Off`); the tab is struck through and says it. The tab still opens. */
+  off?: string | undefined;
 }
 
 /** The label of every Issues tab (Repositories, Machines, Runners): the word, and its count only when there is one (owner 14 Dec, LOOK375: no "Issues 0"). */
@@ -36,7 +38,7 @@ export function PageTabs({ label, tabs }: { label: string; tabs: readonly PageTa
   return (
     <Tabs
       label={label}
-      tabs={tabs.map(({ id, label: l, tone, disabled }) => ({ id, label: l, tone, disabled }))}
+      tabs={tabs.map(({ id, label: l, tone, disabled, off }) => ({ id, label: l, tone, disabled, off }))}
       current={current}
       onChange={(id) => {
         const to = tabs.find((t) => t.id === id)?.to;

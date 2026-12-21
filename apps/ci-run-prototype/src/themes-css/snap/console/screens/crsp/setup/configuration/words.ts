@@ -12,6 +12,8 @@ export const POOL_WORDS = {
   tabAws: 'AWS',
   // LOOK447: the Note a place's page starts with while the place is off in Where jobs run.
   hostedOff: 'GitHub-hosted runners are off in Where jobs run, so no job goes to them.',
+  // LOOK447 (owner 21 Dec): the word after the struck-through tab of a place that is off.
+  tabOff: 'Off',
   openWhere: 'Open Where jobs run',
   // LOOK416 (D772, D775, D782, D791)
   renameItem: 'Rename the pool',

@@ -465,6 +465,9 @@ export function Tabs({
     tone?: 'problem' | undefined;
     /** LOOK407 (D743): a tab that is not available now. The reason shows on hover and is read by a screen reader; the tab cannot be opened. */
     disabled?: string | undefined;
+    /** LOOK447 (owner 21 Dec): a tab of a place that is Off. The label is struck through and the word given here (`Off`)
+     * stands after it, so the state is a word, not a line alone (UX-58). The tab can still be opened. */
+    off?: string | undefined;
   }[];
   current: string;
   onChange: (id: string) => void;
@@ -518,6 +521,7 @@ export function Tabs({
           className="ds-tab"
           data-tone={t.tone}
           data-disabled={t.disabled ? '' : undefined}
+          data-off={t.off ? '' : undefined}
           aria-disabled={t.disabled ? true : undefined}
           title={t.disabled}
           aria-selected={current === t.id}
@@ -531,7 +535,8 @@ export function Tabs({
               ✕{' '}
             </span>
           ) : null}
-          {t.label}
+          {t.off ? <span className="ds-tab__label">{t.label}</span> : t.label}
+          {t.off ? <span className="ds-tab__off">{` ${t.off}`}</span> : null}
           {t.disabled ? <span className="ds-visually-hidden">{` (${t.disabled})`}</span> : null}
         </button>
       ))}
