@@ -2,6 +2,7 @@ package doctor
 
 import (
 	"context"
+	"runtime"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -213,7 +214,7 @@ func TestRunCarriesProgressAndPlan(t *testing.T) {
 		if len(r.Findings) == 1 {
 			break
 		}
-		time.Sleep(10 * time.Millisecond)
+		runtime.Gosched()
 	}
 	api := r.API()
 	if api.Progress == nil || api.Progress.Total != 2 || api.Progress.Done != 1 || api.Checks == nil || len(*api.Checks) != 2 {
@@ -239,11 +240,11 @@ func TestCancelKeepsFinishedChecksOnly(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for i := 0; i < 200; i++ {
+	for end := time.Now().Add(2 * time.Second); time.Now().Before(end); {
 		if r, _, _ := e.View(context.Background(), id); len(r.Findings) == 1 {
 			break
 		}
-		time.Sleep(10 * time.Millisecond)
+		runtime.Gosched()
 	}
 	if !e.Cancel(id) {
 		t.Fatal("run was not going")

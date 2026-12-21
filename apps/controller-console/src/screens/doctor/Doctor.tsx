@@ -526,22 +526,24 @@ export function DoctorScreen() {
               />
             ) : null}
             {noRun || tab !== 'issues' ? null : (
-              <Stale on={checking} label={W.toFix}>
-                {toFix === 0 ? (
-                  <Text tone="muted">{W.nothingToFix}</Text>
-                ) : (
-                  <ProblemTable findings={items} caption={W.toFix} act={act} />
-                )}
-                {lo.phase !== 'idle' &&
-                !(lo.phase === 'gone' && lo.error === undefined) ? (
-                  <LeftoverPane
-                    lo={lo}
-                    findings={items}
-                    admin={admin}
-                    viewerReason={W.viewer}
-                  />
-                ) : null}
-              </Stale>
+              <Pane title={W.toFix} count={toFix} tone="problem">
+                <Stale on={checking}>
+                  {toFix === 0 ? (
+                    <Text tone="muted">{W.nothingToFix}</Text>
+                  ) : (
+                    <ProblemTable findings={items} caption={W.toFix} act={act} />
+                  )}
+                  {lo.phase !== 'idle' &&
+                  !(lo.phase === 'gone' && lo.error === undefined) ? (
+                    <LeftoverPane
+                      lo={lo}
+                      findings={items}
+                      admin={admin}
+                      viewerReason={W.viewer}
+                    />
+                  ) : null}
+                </Stale>
+              </Pane>
             )}
             {readyId ? (
               <GetReadyWizard
@@ -562,24 +564,26 @@ export function DoctorScreen() {
               />
             ) : null}
             {noRun || tab === 'issues' || showLive ? null : (
-              <Stale on={checking} label={tabCaption}>
-                <Text tone="muted">{tabNote}</Text>
-                <Text>
-                  {W.checksCounts(failing, checkWarnings, passing)} · {W.lastRun(at)}
-                </Text>
-                {tabRows(tab).length === 0 ? (
-                  <Text tone="muted">{tabNone}</Text>
-                ) : (
-                  <Table<CheckRow>
-                    caption={tabCaption}
-                    columns={checkColumns}
-                    rows={tabRows(tab)}
-                    rowKey={(r) => planKey(r.f)}
-                    compact
-                    oneLine
-                  />
-                )}
-              </Stale>
+              <Pane title={tabCaption}>
+                <Stale on={checking}>
+                  <Text tone="muted">{tabNote}</Text>
+                  <Text>
+                    {W.checksCounts(failing, checkWarnings, passing)} · {W.lastRun(at)}
+                  </Text>
+                  {tabRows(tab).length === 0 ? (
+                    <Text tone="muted">{tabNone}</Text>
+                  ) : (
+                    <Table<CheckRow>
+                      caption={tabCaption}
+                      columns={checkColumns}
+                      rows={tabRows(tab)}
+                      rowKey={(r) => planKey(r.f)}
+                      compact
+                      oneLine
+                    />
+                  )}
+                </Stale>
+              </Pane>
             )}
           </>
         )}

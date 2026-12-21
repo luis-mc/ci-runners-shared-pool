@@ -87,12 +87,12 @@ describe('the checking state', () => {
       .on('GET', '/api/v1/doctor/runs/:id', running());
     renderApp(api, '/doctor');
     const pane = await screen.findByRole('region', { name: 'To fix' });
-    expect(pane.hasAttribute('data-stale')).toBe(false);
+    expect(pane.querySelector('[data-stale]')).toBeNull();
     fireEvent.click(await screen.findByRole('button', { name: 'Run checks again' }));
     await screen.findByRole('button', { name: 'Stop checking' });
     expect(
-      screen.getByRole('region', { name: 'To fix' }).hasAttribute('data-stale'),
-    ).toBe(true);
+      screen.getByRole('region', { name: 'To fix' }).querySelector('[data-stale]'),
+    ).not.toBeNull();
     const all = screen.queryByRole<HTMLButtonElement>('button', { name: /^Fix all/ });
     if (all) expect(all.disabled).toBe(true);
   });

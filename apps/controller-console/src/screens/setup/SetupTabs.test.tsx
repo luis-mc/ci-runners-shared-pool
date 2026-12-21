@@ -74,7 +74,7 @@ describe('the four Setup tabs', () => {
     expect(
       within(tabs)
         .getAllByRole('tab')
-        .map((t) => t.textContent),
+        .map((t) => t.querySelector('.ds-tab__label')?.textContent ?? t.textContent),
     ).toEqual([
       'Pool',
       'GitHub App',
