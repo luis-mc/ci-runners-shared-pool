@@ -1,10 +1,9 @@
 // Similar problems in one row (LOOK237, prototype `doctor214.tsx`): the offline runners of one machine, the leftovers of
 // an older install on several machines, one problem that many repositories share. A row of a group acts on all its
 // members; the members are listed in its expand. Pure data, no React. A problem alone stays its own row.
-import type { Finding } from './fixClient';
 import { canFix, asksFirst } from './fixClient';
 import { MACHINES_PATH, machinePath } from '../crsp/common/paths';
-import type { Problem } from './problems';
+import { isLeftovers, isOfflineRunner, type Problem } from './problems';
 
 export interface ProblemGroup {
   /** The id of the row: the id of its first member when it is alone, else `group:<key>`. */
@@ -35,19 +34,6 @@ export const count = (n: number, kind: string): string => {
 const lcFirst = (t: string): string =>
   /^[A-Z][a-z]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t;
 
-/** The offline runners of one machine: a runner GitHub lists as offline, with the machine it runs on. */
-const isOfflineRunner = (f: Finding): boolean =>
-  f.check === 'runner.registered' &&
-  f.machine !== undefined &&
-  !f.action &&
-  /is offline on GitHub$/i.test(f.title);
-
-const isLeftovers = (f: Finding): boolean => f.action?.id === 'remove_runner_leftovers';
-
-/** Members can run together only when they would run the same fix, or none (the row then opens a place or checks). */
-const sameFix = (f: Finding): string =>
-  f.action ? (f.action.args ? `${f.action.id}:${f.subject.id}` : f.action.id) : '';
-
 function keyOf(
   p: Problem,
 ): { key: string; by: NonNullable<ProblemGroup['by']> } | undefined {
@@ -55,12 +41,22 @@ function keyOf(
   if (isLeftovers(f)) return { key: 'leftovers', by: 'leftovers' };
   if (isOfflineRunner(f) && f.machine)
     return { key: `machine:${f.machine.id}`, by: 'machine' };
-  // A destructive fix with arguments (a registration) is one row a thing: it asks about that thing.
-  if (f.action?.args) return undefined;
-  return { key: `same:${f.check}:${sameFix(f)}:${f.title}`, by: 'same' };
+  // The same problem on many objects was merged by `problemsOf` (LOOK493); a registration is one row a thing.
+  return undefined;
 }
 
 function single(p: Problem): ProblemGroup {
+  // LOOK493: a problem `problemsOf` merged is a row of its members (one fix for all, the list in its expand).
+  if (p.members && p.members.length > 1)
+    return {
+      id: p.id,
+      head: p,
+      members: p.members,
+      by: 'same',
+      obj: p.obj,
+      to: p.to,
+      what: lcFirst(p.what),
+    };
   return { id: p.id, head: p, members: [p], obj: p.obj, to: p.to, what: p.what };
 }
 
@@ -127,7 +123,7 @@ function groupOf(
     members,
     by,
     obj: `${count(n, head.f.subject.kind)}:`,
-    what: lcFirst(head.f.title.replace(/\.$/, '')),
+    what: lcFirst(head.what),
   };
 }
 

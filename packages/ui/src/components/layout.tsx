@@ -308,13 +308,13 @@ export function BulletList({
   items,
   label,
 }: {
-  items: readonly string[];
+  items: readonly ReactNode[];
   label?: string;
 }) {
   return (
     <ul className="ds-list" aria-label={label}>
-      {items.map((i) => (
-        <li key={i}>{i}</li>
+      {items.map((i, n) => (
+        <li key={typeof i === 'string' ? i : n}>{i}</li>
       ))}
     </ul>
   );

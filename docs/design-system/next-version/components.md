@@ -1928,3 +1928,16 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **129 Row timeline:** a run header (a group with `bar`) has a caret that folds its jobs, Expand all and Collapse all in the empty left cell of the ruler row (`rulerStart`, by default its own pair), and `oneLine` makes a header one line like a step row (D543, D544). A row with nothing to open is a plain line, not a button; a row opens details (`detail`), a log (`log`, `logKey`, with the timeline's `logs`), or picks (`onPress`, `selected`). A line may carry a second line `sub` and a third `where`; a bar waiting is hatched. `flat` draws the rows as a plain list of steps without an axis. Added props: `startFolded`, `logs`, `rulerStart`, `oneLine`, `flat`. Words of the log tools (Search logs, Timestamps, Follow, Expand all, Collapse all) are in content.md.
 - **130 Job log:** the lines (`LogLines`) and the log tools (`useRowLogs`, `findLogHits`) are their own parts: a timeline row with a `log` opens to its numbered lines, groups fold, a search of two characters or more marks every match, Enter goes to the next. `JobLog` keeps its props; the flat form of the prototype is the timeline's `flat` mode.
 - **97 Step board:** `rich` draws one lane per repository (`group`, a foldable header with counts), six step columns with one sticky header, cards that carry their own lines (`lines`) and an `action`, a crowded cell with a Show N more button, and no detail pane; `noSwitch` hides the Board / Tree / Table switch. The default `more` word is `+N more`.
+
+## 152. Stale result
+
+- **Status:** built (LOOK492, from the prototype's Doctor checking state).
+- **Used for:** the last answer of a list kept on screen while a new one is on its way: a Doctor tab while the checks run. The page never goes blank and never shows the old answer as if it were new.
+- **Anatomy and looks:** one box around the old content; while `on` the content is dimmed (opacity .5, a short fade, tokens only) and keeps its place. Dimming alone says nothing (UX-58): the words that say it is old (*Each check keeps its result of {time} until its new result arrives.*, *last result*) sit beside it.
+- **States:** fresh, stale (`on`).
+- **Keyboard and screen reader:** content stays readable and focusable; with a `label` the box is a named region (the tab's name).
+- **Narrow screens:** adds no layout (UX-49).
+- **Props:** `on`, `label?`, `children`.
+- **Source:** `packages/ui/src/components/Stale.tsx`, `packages/ui/src/components.css` (`.ds-stale`)
+- **Rules:** UX-35, UX-58, CORE-1, CORE-5.
+- **Guard:** `packages/ui/src/components/Stale.test.tsx`

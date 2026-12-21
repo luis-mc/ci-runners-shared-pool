@@ -11,4 +11,13 @@ describe('Stale', () => {
     rerender(<Stale on={false}>last result</Stale>);
     expect(container.querySelector('.ds-stale')?.hasAttribute('data-stale')).toBe(false);
   });
+
+  it('is a named region when it has a label', () => {
+    const { getByRole } = render(
+      <Stale on={false} label="To fix">
+        rows
+      </Stale>,
+    );
+    expect(getByRole('region', { name: 'To fix' }).textContent).toBe('rows');
+  });
 });

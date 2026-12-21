@@ -71,7 +71,7 @@ var otherAreaAuth = map[string]string{
 	"drainMachine": authAdmin, "freeStaleSlots": authAdmin, "getInstallCommand": authAdmin, "getJoinCode": authAdmin,
 	"listBackups": authAdmin, "searchLogs": authAdmin, "planRunnerReplacement": authAdmin, "planRunners": authAdmin, "redetectMachine": authAdmin, "recoverMachine": authAdmin, "checkMachinePoolSize": authAdmin, "getMachineRunnerFit": authAdmin,
 	"removeMachine": authAdmin, "resumeMachine": authAdmin, "restartMachineService": authAdmin, "revokeJoinCode": authAdmin, "runBackup": authAdmin,
-	"runBackupDrill": authAdmin, "runDoctor": authAdmin, "updateMachine": authAdmin, "updatePoolSettings": authAdmin,
+	"runBackupDrill": authAdmin, "runDoctor": authAdmin, "cancelDoctorRun": authAdmin, "updateMachine": authAdmin, "updatePoolSettings": authAdmin,
 	"updateQueueSettings": authAdmin, "putEnvSet": authAdmin, "putJobSizeOverride": authAdmin, "putRunnerClasses": authAdmin, "deleteJobSizeOverride": authAdmin, "deleteEnvSet": authAdmin, "getRegistrySettings": authAdmin,
 	"putRegistryLogin": authAdmin, "deleteRegistryLogin": authAdmin, "putRegistryCaBundle": authAdmin, "deleteRegistryCaBundle": authAdmin,
 

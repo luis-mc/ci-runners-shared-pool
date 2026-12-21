@@ -22,6 +22,8 @@ export interface RowActionTarget {
   to: string;
   /** What it opens, by its own name: the label is `Open <name>` (content.md Row action words). */
   name: string;
+  /** The server's own words for the button (`fix.button`: "Open GameRoomPC runners"), when it has them (LOOK492). */
+  label?: string | undefined;
 }
 
 /** The pages that only LIST things: a row never opens one (the person came from it, or it is a loop). */
@@ -90,12 +92,13 @@ export function exactTarget(f: Finding, here?: string): RowActionTarget | undefi
     const setting = SETTING_NAME.find(([re]) => re.test(to))?.[1];
     const name =
       to === own || pathOf(to) === pathOf(own ?? '') ? f.subject.name : setting;
-    if (name) return { to, name };
+    const label = f.fix.button || undefined;
+    if (name) return { to, name, ...(label ? { label } : {}) };
     // A page of one of the subject's own things (a machine's tab, a runner's wizard): named by the subject.
     if (own && pathOf(to).startsWith(`${pathOf(own)}/`))
-      return { to, name: f.subject.name };
+      return { to, name: f.subject.name, ...(label ? { label } : {}) };
     if (/^\/pool\/(?:machines|runners|repositories)\/[^/]+/.test(to))
-      return { to, name: f.subject.name };
+      return { to, name: f.subject.name, ...(label ? { label } : {}) };
   }
   return undefined;
 }
