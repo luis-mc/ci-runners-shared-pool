@@ -188,6 +188,36 @@ async function primaryReady(name: string): Promise<void> {
 const STORED =
   /Start again|Try again|Continue|Open the machine|Open Runners|Back to Turn on the pool|Open Repositories|Open Machines|Back to Pool|Sign in with GitHub/;
 
+const suggestion = (state: string) => ({
+  machine_id: 'm1',
+  machine_name: 'win-vm',
+  state,
+  share_pct: 50,
+  budget: { cpus: 8, memory_gb: 16 },
+  lines: [
+    {
+      id: 'linux-container',
+      system: 'linux',
+      kind: 'ephemeral',
+      how: 'Container per job (Docker)',
+      available: true,
+      why: 'Docker answers. Each Linux job gets its own container.',
+      max: 24,
+      up_to: true,
+      suggested: { count: 1, size: 'medium', cap: '' },
+      made: { count: state === 'approved' ? 1 : 0, size: 'medium', cap: '' },
+    },
+  ],
+  learned: {
+    classes: [
+      { id: 'light', cpus: 1, gb: 2 },
+      { id: 'normal', cpus: 2, gb: 4 },
+      { id: 'heavy', cpus: 4, gb: 8 },
+    ],
+    typical: { linux: { cpus: 2, gb: 4 }, windows: { cpus: 4, gb: 8 } },
+  },
+});
+
 const machineDriver: WizardDriver = {
   id: 'add-machine',
   async open(state) {
@@ -201,7 +231,10 @@ const machineDriver: WizardDriver = {
         .on('POST', '/api/v1/machine-setups', setupOf('ready'))
         .on('GET', '/api/v1/machine-setups/:id', setupOf('ready'))
         .on('POST', '/api/v1/machine-checks', checkOf('running'))
-        .on('GET', '/api/v1/machine-checks/:id', checkOf('passed'));
+        .on('GET', '/api/v1/machine-checks/:id', checkOf('passed'))
+        // LOOK461 (D821): the Runners step after Check: crsp's suggestion, made by the person.
+        .on('GET', '/api/v1/machines/:id/runner-proposal', suggestion('pending'))
+        .on('POST', '/api/v1/machines/:id/runner-proposal/make', suggestion('approved'));
     }
     if (['paused', 'stopped', 'failed', 'done-after-reload'].includes(state)) {
       path += '?join=j1';
@@ -259,6 +292,16 @@ const machineDriver: WizardDriver = {
     if (state === 'running') {
       await screen.findByText(/Waiting for win-vm to open the link/);
       return snap();
+    }
+    if (state === 'done') {
+      // The suggestion loads first; the primary is disabled until it has.
+      await waitFor(() =>
+        expect(
+          screen.getByRole<HTMLButtonElement>('button', { name: 'Make these runners' })
+            .disabled,
+        ).toBe(false),
+      );
+      await press('Make these runners');
     }
     await screen.findByRole('button', { name: 'Open the machine' });
     return snap();

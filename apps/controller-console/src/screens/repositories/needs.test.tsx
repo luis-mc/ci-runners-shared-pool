@@ -522,7 +522,7 @@ describe('The old Add runners address lands on the machine Runners tab (LOOK-RUN
     const api = signedIn().on('GET', '/api/v1/machines', { items: [machine(), win] });
     renderApp(api, '/pool/runners/add?os=windows&machine=w1&count=1');
     await waitFor(() =>
-      expect(api.calls.some((c) => c.path.includes('/machines/w1'))).toBe(true),
+      expect(api.calls.some((c) => c.path.split('/').includes('w1'))).toBe(true),
     );
   });
 
@@ -531,7 +531,7 @@ describe('The old Add runners address lands on the machine Runners tab (LOOK-RUN
     const api = signedIn().on('GET', '/api/v1/machines', { items: [machine(), win] });
     renderApp(api, '/pool/runners/add?os=windows&count=1');
     await waitFor(() =>
-      expect(api.calls.some((c) => c.path.includes('/machines/w1'))).toBe(true),
+      expect(api.calls.some((c) => c.path.split('/').includes('w1'))).toBe(true),
     );
   });
 

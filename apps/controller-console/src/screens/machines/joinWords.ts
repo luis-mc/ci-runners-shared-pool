@@ -8,7 +8,7 @@ export const JOIN_WORDS = {
   stepSignIn: 'Sign in',
   stepOpen: 'Open on that computer',
   stepReady: 'Get ready',
-  stepCheck: 'Check',
+  stepCheck: 'Verify',
   guideSignIn: 'Sign in once so crsp can install its agent. Nothing is installed yet.',
   guideOpen:
     'This machine has no remote sign-in. You open a short link on it. Nothing is installed yet.',
