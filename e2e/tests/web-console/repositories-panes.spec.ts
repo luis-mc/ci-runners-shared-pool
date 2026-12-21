@@ -20,7 +20,9 @@ const SCREENS: {
     path: '/pool/repositories',
     // LOOK357 (D608, D625): the old groups Using the pool and Not using the pool went with the list; the one pane is Repositories.
     panes: ['Repositories'],
-    primaries: [],
+    // LOOK370 (UX-4): rows that do not use the pool have a tick; the action bar's Turn on N is the page's one primary
+    // (disabled, reading plain "Turn on", while nothing is ticked).
+    primaries: ['Turn on'],
   },
   // LOOK397 (D726), LOOK429, LOOK456 (D816): the detail page is one tab per topic; the Overview (Now and the setup steps) is the default tab. D737, D763, D776 to D781: no Policy,
   // Hosted fallback, Extra packages, Job sizes or Cost table pane on it any more (they sit on the other tabs).

@@ -6,10 +6,10 @@ import { signedIn } from './fixtures';
 
 const WIDTHS = [360, 393, 1300];
 const LAYOUTS = ['current', 'bulletin'];
-// LOOK430: the machine's choices (When it takes jobs) are on its Settings tab.
+// LOOK430: the machine's choices (When it takes jobs) are on its Settings tab. /settings/console now opens Look (LOOK-compare112:
+// its Layout tab is a row of buttons, not choice rows), so the choice rows of Look are the Colour scheme tab.
 const ROUTES = [
   '/pool/machines/m1?tab=settings',
-  '/settings/console',
   '/settings/look?tab=scheme',
 ];
 
