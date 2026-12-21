@@ -131,6 +131,12 @@ const checkColumns: Column<CheckRow>[] = [
     line: 2,
   },
   {
+    id: 'when',
+    header: W.colChecked,
+    cell: (r) => clockOf(r.f.checked_at),
+    sort: (r) => r.f.checked_at ?? '',
+  },
+  {
     id: 'issue',
     header: W.colIssue,
     cell: (r) =>
@@ -173,6 +179,8 @@ const liveColumns: Column<LiveRow>[] = [
   },
 ];
 
+type Tab = 'issues' | 'checks' | 'failed' | 'warnings' | 'ok';
+
 export function DoctorScreen() {
   const client = useClient();
   const session = useSession();
@@ -194,7 +202,12 @@ export function DoctorScreen() {
   });
   const fixes = useFixes(reload);
   const [query, setQuery] = useSearchParams();
-  const tab = query.get('tab') === 'checks' ? 'checks' : 'issues';
+  // LOOK493: To fix first, then Checks (all of them), Failed, Warnings and OK (one list of checks each).
+  const tabParam = query.get('tab');
+  const tab: Tab =
+    tabParam === 'checks' || tabParam === 'failed' || tabParam === 'warnings' || tabParam === 'ok'
+      ? tabParam
+      : 'issues';
   const running = run?.state === 'running';
   const stop = useCallback(() => {
     if (!run) return;
@@ -293,23 +306,35 @@ export function DoctorScreen() {
   const showLive = checking && liveRows.length > 0 && (noRun || tab === 'checks');
   const justDone = !checking && run?.state === 'done' && run.progress;
   const justStopped = !checking && run?.state === 'cancelled' && run.progress;
+  // LOOK493: a check links to the ROW of its issue, which is the shared row when many objects have the same problem.
+  const issueRow = new Map<string, string>();
+  for (const p of problems)
+    for (const m of p.members ?? [p]) for (const c of m.checks) issueRow.set(keyOf(c), p.id);
   const rows = items
     .map(checkRow)
+    .map((r) => (r.issue ? { ...r, issue: issueRow.get(r.issue) ?? r.issue } : r))
     .sort(
       (x, y) =>
         (RANK[x.f.severity] ?? 9) - (RANK[y.f.severity] ?? 9) ||
         areaOrder(x.area, y.area) ||
         x.what.localeCompare(y.what),
     );
-  // D752: the header counts issues (to fix = the red ones, then the warnings); the Checks tab counts checks.
-  const toFix = problems.filter((p) => p.f.severity === 'fail').length;
-  const warnings = problems.length - toFix;
+  // LOOK493: every header count is the count of its tab: To fix counts issues (one row a problem), the other tabs count checks.
+  const toFix = problems.length;
   const failing = items.filter((f) => f.severity === 'fail').length;
   const checkWarnings = items.filter((f) => f.severity === 'warn').length;
   const passing = items.filter((f) => f.severity === 'ok').length;
+  const tabRows = (t: Tab): CheckRow[] =>
+    t === 'failed'
+      ? rows.filter((r) => r.f.severity === 'fail')
+      : t === 'warnings'
+        ? rows.filter((r) => r.f.severity === 'warn')
+        : t === 'ok'
+          ? rows.filter((r) => r.f.severity === 'ok')
+          : rows;
 
   // Fix all is the action bar's primary while two or more safe fixes wait or fixes run.
-  const fixBar = safe.length >= 2 || busyFixes > 0 || fixes.all.running;
+  const fixBar = tab === 'issues' && (safe.length >= 2 || busyFixes > 0 || fixes.all.running);
 
   const stopButton =
     checking && run?.progress ? (
@@ -341,14 +366,15 @@ export function DoctorScreen() {
           data && !noRun
             ? [
                 { count: toFix, word: W.toFixCount, tone: toFix > 0 ? 'danger' : undefined },
-                ...(warnings > 0 ? [{ count: warnings, word: 'warning', plural: W.warningCount }] : []),
-                { count: items.length, word: 'check', plural: W.checksCount },
+                { count: failing, word: W.failedCount },
+                { count: checkWarnings, word: 'warning', plural: W.warningCount },
+                { count: passing, word: W.passCount },
               ]
             : undefined
         }
         live={
           data && !noRun && at
-            ? { at, text: `${W.status(toFix, warnings, items.length)} · ${at}` }
+            ? { at, text: `${W.status(toFix, failing, checkWarnings, passing)} · ${at}` }
             : undefined
         }
       />
@@ -401,9 +427,12 @@ export function DoctorScreen() {
                     tone: problems.length > 0 ? 'problem' : undefined,
                   },
                   { id: 'checks', label: W.tabChecks(items.length) },
+                  { id: 'failed', label: W.tabFailed(failing), tone: failing > 0 ? 'problem' : undefined },
+                  { id: 'warnings', label: W.tabWarnings(checkWarnings) },
+                  { id: 'ok', label: W.tabOk(passing) },
                 ]}
                 current={tab}
-                onChange={(next) =>
+                onChange={(next: string) =>
                   setQuery((q) => {
                     const n = new URLSearchParams(q);
                     if (next === 'issues') n.delete('tab');
@@ -440,19 +469,25 @@ export function DoctorScreen() {
                 ) : null}
               </Stale>
             )}
-            {noRun || tab !== 'checks' || showLive ? null : (
-              <>
-                <Text tone="muted">{W.checksNote}</Text>
-                <Text>{W.checksCounts(failing, checkWarnings, passing)}</Text>
-                <Table<CheckRow>
-                  caption={W.checksCaption}
-                  columns={checkColumns}
-                  rows={rows}
-                  rowKey={(r) => `${r.f.check}:${r.f.subject.id}`}
-                  compact
-                  oneLine
-                />
-              </>
+            {noRun || tab === 'issues' || showLive ? null : (
+              <Stale on={checking}>
+                <Text tone="muted">{
+                  tab === 'failed' ? W.failedTabNote : tab === 'warnings' ? W.warningsTabNote : tab === 'ok' ? W.okTabNote : W.checksTabNote
+                }</Text>
+                <Text>{W.checksCounts(failing, checkWarnings, passing)} · {W.lastRun(at)}</Text>
+                {tabRows(tab).length === 0 ? (
+                  <Text tone="muted">{tab === 'failed' ? W.noneFailed : tab === 'warnings' ? W.noneWarning : W.noneOk}</Text>
+                ) : (
+                  <Table<CheckRow>
+                    caption={tab === 'failed' ? W.tabFailed(failing) : tab === 'warnings' ? W.tabWarnings(checkWarnings) : tab === 'ok' ? W.tabOk(passing) : W.checksCaption}
+                    columns={checkColumns}
+                    rows={tabRows(tab)}
+                    rowKey={(r) => `${r.f.check}:${r.f.subject.id}`}
+                    compact
+                    oneLine
+                  />
+                )}
+              </Stale>
             )}
           </>
         )}

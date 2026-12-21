@@ -10,8 +10,8 @@ export const DOCTOR_WORDS = {
   fixing: (n: number) => `Fixing ${n}`,
   safe: (n: number) => `${n} safe to fix at once.`,
   /** LOOK410 (D752): issues first (to fix = the red ones, then the warnings), then the checks that ran. */
-  status: (fix: number, warnings: number, checks: number) =>
-    `${fix ? `${fix} to fix` : 'Nothing to fix'}${warnings ? ` · ${warnings} ${warnings === 1 ? 'warning' : 'warnings'}` : ''} · ${checks} checks`,
+  status: (fix: number, failed: number, warnings: number, passed: number) =>
+    `${fix ? `${fix} to fix` : 'Nothing to fix'} · ${failed} failed · ${warnings} ${warnings === 1 ? 'warning' : 'warnings'} · ${passed} pass`,
   /** The line over the Checks table: its own counts of checks, not of issues. */
   checksCounts: (failed: number, warnings: number, passed: number) =>
     `${failed} failed · ${warnings} ${warnings === 1 ? 'warning' : 'warnings'} · ${passed} passed`,
@@ -19,6 +19,28 @@ export const DOCTOR_WORDS = {
   tabLabel: 'Doctor',
   tabToFix: (n: number) => (n > 0 ? `To fix ${n}` : 'To fix'),
   tabChecks: (n: number) => `Checks ${n}`,
+  /** LOOK493: the four tabs after To fix, each a list of checks with its count. */
+  tabFailed: (n: number) => `Failed ${n}`,
+  tabWarnings: (n: number) => `Warnings ${n}`,
+  tabOk: (n: number) => `OK ${n}`,
+  noneFailed: 'No check failed.',
+  noneWarning: 'No check gives a warning.',
+  noneOk: 'No check passed yet.',
+  colChecked: 'Last checked',
+  failedCount: 'failed',
+  passCount: 'pass',
+  checksTabNote:
+    'Every check crsp runs, each with its last status and the time it ran. While a run is going, each row shows its own state.',
+  failedTabNote: 'The checks that failed, each with its own result. The To fix tab says what to do.',
+  warningsTabNote: 'The checks that give a warning. Nothing stops, but each needs a look.',
+  okTabNote: 'The checks that passed at the last run.',
+  lastRun: (at: string) => (at ? `Last run ${at}` : 'Last run: none yet'),
+  /** LOOK493: a problem that many repositories share is one row; the list of them opens under it. */
+  repoCount: (n: number) => `${n} repositories`,
+  affects: 'Repositories',
+  openRepo: (name: string) => `Open ${name}`,
+  openRunners: (machine: string) => `Open ${machine} runners`,
+  checkNow: 'Check now',
   nothingToFix: 'Nothing to fix. Every check passes or only gives a note.',
   fromChecks: (n: number) => `(from ${n} checks)`,
   /** The Checks table. */
@@ -70,7 +92,7 @@ export const DOCTOR_WORDS = {
   adminNo: 'no',
   command: 'Command',
   byHand: "I'll do it myself",
-  checkAgain: 'I did this, check again',
+  checkAgain: 'Check again',
   ready: 'Get this machine ready',
   cause: 'Caused by',
   help: 'Help',
@@ -108,28 +130,31 @@ export const DOCTOR_WORDS = {
   startDoes:
     'Gives the account the right to log on as a service again and starts the service.',
   removing: 'Removing',
-  /** OPS124: the guided fix of "The App needs the new Actions permission". */
+  /** OPS124, LOOK493: the guided fix of "The App needs the new Actions permission". Two links, then crsp waits and checks by itself. */
+  permFix: 'Give the App the permission',
   permTitle: 'Give the App the Actions permission',
   permLead: (owner: string) =>
-    `crsp needs the Actions permission, Read and write, on its GitHub App for ${owner}, to cancel and re-run jobs. GitHub asks for it in two places. Do step 1, then step 2, then check again. Nothing is lost if you stop in between.`,
+    `crsp needs the permission "Actions: Read and write" on its GitHub App for ${owner}, to cancel and re-run jobs. GitHub asks for it in two places. Do step 1, then step 2. crsp checks GitHub by itself every few seconds and shows done here; you press nothing to check.`,
   permStep1: "1. Change the App's permission",
   permStep1Text:
-    'On the App page open Permissions & events. Under Repository permissions find Actions and choose Read and write. Press Save changes at the bottom.',
-  permStep1Button: "Open the App's permissions",
+    'On the App page open Permissions & events. Under Repository permissions set Actions to "Read and write". Press Save changes at the bottom.',
+  permStep1Button: "Open the App's permissions page",
   permStep2: '2. Accept it on the installation',
   permStep2Text:
-    'The installation page shows a banner from GitHub: "Review request" with the App\'s new permission. Press Review request, then Accept new permissions.',
-  permStep2Button: 'Open the installation',
-  permStep3: '3. Check again',
-  permStep3Text: 'crsp asks GitHub once more and tells you which step it still sees open.',
+    'The installation page shows "Review request" from GitHub with the new permission. Press Review request, then Accept new permissions. This only works after step 1 is saved.',
+  permStep2Button: 'Open the installation page',
   permNewTab: 'Opens GitHub in a new tab.',
   permClose: 'Close',
   permDone: 'done',
-  permMissing: 'open',
-  permNotChanged:
-    "GitHub still shows the App without Actions: Read and write. Step 1 is not done: on the App's permissions page choose Read and write for Actions and press Save changes.",
-  permNotAccepted:
-    'The App now asks for Actions, but the installation has not accepted it. Step 2 is not done: on the installation page press Review request, then Accept new permissions.',
+  permMissing: 'waiting',
+  permNow: 'do this now',
+  permLater: 'after step 1',
+  /** The line that says what crsp waits on, and the button label of the row while it waits. */
+  permWaiting1: 'Waiting for GitHub to show Actions: Read and write on the App (step 1).',
+  permWaiting2: 'Waiting for GitHub to show the new permission accepted on the installation (step 2).',
+  permWaitRow1: 'Waiting for step 1: App permission',
+  permWaitRow2: 'Waiting for step 2: accept it',
+  permChecking: 'Checking GitHub',
   permPassed: 'The App has the Actions permission. The issue is gone.',
-  permCheckFailed: (why: string) => `Could not check GitHub. ${why} Try again.`,
+  permCheckFailed: (why: string) => `Could not check GitHub. ${why} crsp tries again.`,
 } as const;

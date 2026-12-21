@@ -258,8 +258,11 @@ const fixJobs = new Map<string, { findingId: string; action: string; at: number;
 let appPermChecks = 0;
 const DEMO_INSTALLATION_ID = 4455667;
 const DEMO_APP_SLUG = 'crsp-home';
-const appPermAsked = () => appPermChecks >= 2;
-const appPermAccepted = () => appPermChecks >= 3;
+// LOOK493: crsp waits and asks by itself, so the demo plays GitHub by the clock: the App page is saved 7 s after the steps first opened,
+// the installation accepts it 14 s after.
+let appPermOpenedAt = 0;
+const appPermAsked = () => appPermChecks >= 2 || (appPermOpenedAt > 0 && Date.now() - appPermOpenedAt >= 7000);
+const appPermAccepted = () => appPermChecks >= 3 || (appPermOpenedAt > 0 && Date.now() - appPermOpenedAt >= 14000);
 /** How long a demo fix shows as running. */
 const FIX_RUN_MS = 3500;
 
@@ -412,6 +415,26 @@ function seededFindings(): Finding[] {
         result: k === 'labels' ? '1 line has no runner' : k === 'vars' ? 'missing' : 'none for 3 h',
       }),
     ),
+    // LOOK493: ONE problem on five repositories ("no online runner carries the labels of X") is five findings with their own ids; the Doctor
+    // draws one row for them. Its one action opens the Runners tab of the machine that can make the runner.
+    ...REPOS.slice(1, 6).map((full) => {
+      const rs = full.replace(/^[^/]+\//, '');
+      return finding({
+        check: 'repo.runner_labels',
+        kind: 'repository',
+        id: full,
+        name: rs,
+        severity: 'fail',
+        title: `${rs}: no online runner carries the labels of CRSP_RUNS_ON_WINDOWS`,
+        detail:
+          'The jobs of this repository ask for a Windows runner. No Windows runner is online, so they wait. Make one on GameRoomPC, the machine that can run it.',
+        link: '/pool/machines/gameroompc?tab=runners&add=1&count=1&labels=windows,x64',
+        button: 'Open GameRoomPC runners',
+        findingId: `runlabels-${rs}`,
+        checkName: `${rs}: a Windows runner is online`,
+        result: 'no online runner has windows, x64',
+      });
+    }),
     // LOOK411 (D766): crsp could not heal a failed job by itself: no package was found for the missing command. The button opens the job log.
     finding({
       check: 'image-heal-padevia',
@@ -627,7 +650,7 @@ function apiFindings(): Finding[] {
   // A seeded check replaces the passing one of the same id, or is added when there is none.
   const out = [...base];
   for (const s of seededFindings()) {
-    const i = out.findIndex((f) => f.check === s.check);
+    const i = out.findIndex((f) => f.check === s.check && (s.check !== 'repo.runner_labels' || f.subject.id === s.subject.id));
     const done =
       resolvedFindings.has(s.finding_id ?? s.check) ||
       (s.check === 'github.app.permissions' && appPermAccepted()) ||
@@ -865,6 +888,7 @@ export function installServices(mock: Mock): void {
       };
     })
     .on('GET', '/api/v1/github/grant', () => {
+      if (appPermOpenedAt === 0) appPermOpenedAt = Date.now();
       const web = 'https://github.com';
       const askDone = appPermAsked();
       const acceptDone = appPermAccepted();

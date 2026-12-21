@@ -5,6 +5,7 @@
 // with it; `ProblemsPane` is what an element page shows. The page passes data; busy and disabled states come from the
 // shared parts.
 import {
+  BulletList,
   Button,
   CodeBlock,
   Dialog,
@@ -27,7 +28,7 @@ import { MACHINE_ADD_PATH, MACHINES_PATH } from '../crsp/common/paths';
 import { readyAddress } from '../dependencies/ReadyDoor';
 import { DOCTOR_WORDS as W } from './doctorWords';
 import { FIX_WORDS, asksFirst, canFix, type Finding, type useFixes } from './fixClient';
-import { AppPermissionFix, isAppActionsFinding } from './AppPermissionFix';
+import { AppPermissionFix, isAppActionsFinding, useAppPermission } from './AppPermissionFix';
 import { manualContent } from './ManualFold';
 import { doesSentence, problemAnchor, problemsOf, type Problem } from './problems';
 import { consoleAddress } from './serverLinks';
@@ -77,7 +78,23 @@ function FixDetail({
       ? p.checks.map((c) => ({ name: c.check_name ?? c.title, value: c.result ?? c.detail ?? '' }))
       : []),
     ...(does ? [{ name: W.does, value: does }] : []),
-    { name: W.target, value: f.subject.name },
+    ...(p.members
+      ? [
+          {
+            name: W.affects,
+            value: (
+              <BulletList
+                label={W.affects}
+                items={p.members.map((m) => (
+                  <TextLink key={m.id} to={m.f.subject.kind === 'repository' ? `/pool/repositories/${m.f.subject.id}` : (m.to ?? '/doctor')}>
+                    {m.obj}
+                  </TextLink>
+                ))}
+              />
+            ),
+          },
+        ]
+      : [{ name: W.target, value: f.subject.name }]),
     { name: W.admin, value: f.needs_admin ? W.adminYes : W.adminNo },
     ...(p.topic
       ? [{ name: W.help, value: <TextLink to={`/help/${p.topic}`}>{W.guide}</TextLink> }]
@@ -123,10 +140,13 @@ export function ProblemTable({
   caption,
   act,
   repo,
+  level,
 }: {
   findings: readonly Finding[];
   caption: string;
   act: ProblemActions;
+  /** LOOK493: only the failed or only the warning problems. */
+  level?: 'fail' | 'warn' | undefined;
   /** Drawn on a repository page: a problem a machine causes names that machine. */
   repo?: string | undefined;
 }) {
@@ -136,10 +156,10 @@ export function ProblemTable({
   const nav = useNavigate();
   const { hash, pathname } = useLocation();
   const [asking, setAsking] = useState<Asking | null>(null);
-  const [permFix, setPermFix] = useState<Finding | null>(null);
+  const perm = useAppPermission((x) => act.check(x).finally(act.changed));
   const [busy, setBusy] = useState<Record<string, boolean>>({});
   const [failed, setFailed] = useState<Record<string, string>>({});
-  const problems = problemsOf(findings);
+  const problems = problemsOf(findings, level);
   const ids = problems.map((p) => p.id).join();
   useEffect(() => {
     if (hash.startsWith('#problem-'))
@@ -215,8 +235,21 @@ export function ProblemTable({
         ...off,
       };
     }
-    if (isAppActionsFinding(f))
-      return { label: W.fix, onPress: () => setPermFix(f), ...off };
+    // LOOK493: the one action opens the two steps and starts the wait; while it waits the label says what for.
+    if (isAppActionsFinding(f)) {
+      const waiting = perm.target !== null && perm.step !== undefined;
+      return {
+        label: waiting
+          ? perm.step === 3
+            ? W.permDone
+            : perm.step === 1
+              ? W.permWaitRow1
+              : W.permWaitRow2
+          : W.permFix,
+        onPress: () => (perm.target ? perm.show() : perm.start(f)),
+        ...off,
+      };
+    }
     if (isRegistration(f)) {
       const name = f.action?.args?.name ?? f.subject.name;
       const record = id === 'remove_runner_record';
@@ -260,6 +293,7 @@ export function ProblemTable({
       return { label: f.fix.button, onPress: () => void nav(consoleAddress(f.fix.link ?? '')), ...off };
     if (f.capacity_hint)
       return { label: W.addMachine, onPress: () => void nav(MACHINE_ADD_PATH) };
+    // The owner does the step elsewhere (by hand): the row keeps one quiet Check again.
     if (f.manual && f.manual.length > 0)
       return {
         label: W.checkAgain,
@@ -271,7 +305,7 @@ export function ProblemTable({
     // UX-126 (compare 112): a problem crsp cannot fix by itself still has its one action: the exact page that solves it, by its own name.
     const to = f.fix.link?.startsWith('/') ? consoleAddress(f.fix.link) : p.to;
     if (to && to.split(/[?#]/)[0] !== pathname)
-      return { label: W.openPlace(f.subject.name), onPress: () => void nav(to) };
+      return { label: W.openRepo(f.subject.name), onPress: () => void nav(to) };
     return null;
   };
 
@@ -327,13 +361,7 @@ export function ProblemTable({
         }}
         action={{ label: W.fix, name: (p) => `${p.obj} ${p.what}`, press, wide: true }}
       />
-      {permFix ? (
-        <AppPermissionFix
-          f={permFix}
-          onClose={() => setPermFix(null)}
-          onCheck={(x) => act.check(x).finally(act.changed)}
-        />
-      ) : null}
+      <AppPermissionFix p={perm} />
       {asking ? (
         <Dialog
           title={asking.button}

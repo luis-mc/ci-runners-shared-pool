@@ -58,7 +58,7 @@ export type NeedsWhy = Schemas['RepositoryNeedsWhy'];
 /** The words of the link of each next step in a Pool setup row; those of check.tsx NEXT_STEP, one for every action. */
 const WHY_STEP: Record<NeedsWhy['action'], string> = {
   none: 'Open what this repository needs',
-  add_runner: 'crsp places this runner itself',
+  add_runner: 'Open the machine runners',
   add_machine: 'Add a machine',
   fix_variables: 'Fix the labels and variables',
   fix_runner: 'Open Runners',

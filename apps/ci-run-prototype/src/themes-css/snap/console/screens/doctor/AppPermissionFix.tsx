@@ -5,6 +5,7 @@
 // GitHub address of its own. Check again runs this one check, then reads the grant to say which step GitHub still shows
 // open. The page passes data; busy and disabled states come from the shared parts.
 import {
+  Button,
   Dialog,
   ExternalButton,
   Facts,
@@ -28,116 +29,135 @@ export const isAppActionsFinding = (f: Finding): boolean =>
   f.severity !== 'ok' &&
   f.title.startsWith('The App needs the new Actions permission');
 
-type Outcome =
-  | { kind: 'none' }
-  | { kind: 'not_changed' }
-  | { kind: 'not_accepted' }
-  | { kind: 'passed' }
-  | { kind: 'error'; why: string };
+/** How often crsp asks GitHub while it waits for the permission (LOOK493). */
+export const PERM_POLL_MS = 3000;
+/** How long "done" shows before the issue is read again and its row goes. */
+const PERM_DONE_MS = 2500;
 
 interface Pages {
   ask?: string | undefined;
   accept?: string | undefined;
 }
 
-export function AppPermissionFix({
-  f,
-  onClose,
-  onCheck,
-}: {
-  f: Finding;
-  onClose: () => void;
-  /** Runs this one check again (the Doctor's scoped run) and reads the findings. */
-  onCheck: (f: Finding) => Promise<unknown>;
-}) {
+/** Where the wait is: 1 = the App page still lacks the permission, 2 = the installation has not accepted it, 3 = done. */
+export type PermStep = 1 | 2 | 3;
+
+export interface AppPermission {
+  /** The finding being waited on, none when nobody started the fix. */
+  target: Finding | null;
+  step: PermStep | undefined;
+  open: boolean;
+  checking: boolean;
+  error: string | undefined;
+  pages: Pages;
+  start: (f: Finding) => void;
+  show: () => void;
+  hide: () => void;
+  checkNow: () => void;
+}
+
+/**
+ * The state of the guided fix (LOOK493): pressing the row's button opens the two steps AND starts the wait. crsp asks GitHub
+ * by itself every few seconds (`GET /github/grant`), says which step it still sees open, shows done when GitHub has both, and then
+ * reads the issue again. Closing the dialog keeps the wait: the row says what it waits on. Nothing needs a press to check.
+ */
+export function useAppPermission(onCheck: (f: Finding) => Promise<unknown>): AppPermission {
   const client = useClient();
-  const [busy, setBusy] = useState(false);
-  const [outcome, setOutcome] = useState<Outcome>({ kind: 'none' });
+  const [target, setTarget] = useState<Finding | null>(null);
+  const [open, setOpen] = useState(false);
+  const [step, setStep] = useState<PermStep | undefined>(undefined);
   const [pages, setPages] = useState<Pages>({});
-  const [asked, setAsked] = useState(false);
-  const installationId = Number(f.subject.id);
+  const [checking, setChecking] = useState(false);
+  const [error, setError] = useState<string | undefined>(undefined);
+  const [tick, setTick] = useState(0);
+  const installationId = Number(target?.subject.id);
 
-  const readGrant = () =>
-    unwrap(
-      client.GET('/api/v1/github/grant', {
-        params: {
-          query: {
-            permissions: ACTIONS_WRITE,
-            ...(Number.isFinite(installationId) ? { installation_id: installationId } : {}),
-          },
-        },
-      }),
-    );
-
-  // The two pages are read once, when the dialog opens; the check reads them again.
   useEffect(() => {
+    if (!target || step === 3) return;
     let live = true;
-    readGrant()
-      .then((g) => {
-        if (live)
-          setPages({
-            ask: g.steps.find((s) => s.id === 'ask')?.url,
-            accept: g.steps.find((s) => s.id === 'accept')?.url,
-          });
-      })
-      .catch((e) => live && setOutcome({ kind: 'error', why: errorText(e) }));
+    const ask = async () => {
+      setChecking(true);
+      try {
+        const g = await unwrap(
+          client.GET('/api/v1/github/grant', {
+            params: {
+              query: {
+                permissions: ACTIONS_WRITE,
+                ...(Number.isFinite(installationId) ? { installation_id: installationId } : {}),
+              },
+            },
+          }),
+        );
+        if (!live) return;
+        const a = g.steps.find((x) => x.id === 'ask');
+        setPages({ ask: a?.url, accept: g.steps.find((x) => x.id === 'accept')?.url });
+        setError(undefined);
+        setStep(g.ready ? 3 : a && !a.done ? 1 : 2);
+      } catch (e) {
+        if (live) setError(errorText(e));
+      } finally {
+        if (live) setChecking(false);
+      }
+    };
+    void ask();
+    const timer = setInterval(() => void ask(), PERM_POLL_MS);
     return () => {
       live = false;
+      clearInterval(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [target, step === 3, tick]);
 
-  const check = async () => {
-    setBusy(true);
-    setAsked(true);
-    try {
-      await onCheck(f);
-      const g = await readGrant();
-      const ask = g.steps.find((s) => s.id === 'ask');
-      const accept = g.steps.find((s) => s.id === 'accept');
-      setPages({ ask: ask?.url, accept: accept?.url });
-      if (g.ready) {
-        setOutcome({ kind: 'passed' });
-      } else if (ask && !ask.done) {
-        setOutcome({ kind: 'not_changed' });
-      } else {
-        setOutcome({ kind: 'not_accepted' });
-      }
-    } catch (e) {
-      setOutcome({ kind: 'error', why: errorText(e) });
-    } finally {
-      setBusy(false);
-    }
+  // GitHub has both: show done, then run the doctor's check once so the issue leaves its list.
+  useEffect(() => {
+    if (step !== 3 || !target) return;
+    const t = setTimeout(() => {
+      void onCheck(target).finally(() => {
+        setTarget(null);
+        setStep(undefined);
+        setOpen(false);
+      });
+    }, PERM_DONE_MS);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, target]);
+
+  return {
+    target,
+    step,
+    open,
+    checking,
+    error,
+    pages,
+    start: (f) => {
+      setTarget((t) => t ?? f);
+      setOpen(true);
+    },
+    show: () => setOpen(true),
+    hide: () => setOpen(false),
+    checkNow: () => setTick((n) => n + 1),
   };
+}
 
-  const passed = outcome.kind === 'passed';
-  const step = (n: 1 | 2): ReactStatus => {
-    if (!asked || outcome.kind === 'error' || outcome.kind === 'none') return undefined;
-    const done =
-      passed || (n === 1 ? outcome.kind === 'not_accepted' : false);
-    return { kind: done ? 'ok' : 'failed', word: done ? W.permDone : W.permMissing };
-  };
-  const s1 = step(1);
-  const s2 = step(2);
-  const askHref = githubPage(pages.ask);
-  const acceptHref = githubPage(pages.accept);
+type StepStatus = { kind: 'ok' | 'running' | 'waiting'; word: string };
 
+/** The two steps and what crsp waits on (LOOK493). Closing it keeps the wait. */
+export function AppPermissionFix({ p }: { p: AppPermission }) {
+  const f = p.target;
+  if (!f || !p.open) return null;
+  const step = p.step ?? 1;
+  const s1: StepStatus =
+    step >= 2 ? { kind: 'ok', word: W.permDone } : { kind: 'running', word: W.permNow };
+  const s2: StepStatus =
+    step === 3
+      ? { kind: 'ok', word: W.permDone }
+      : step === 2
+        ? { kind: 'running', word: W.permNow }
+        : { kind: 'waiting', word: W.permLater };
+  const askHref = githubPage(p.pages.ask);
+  const acceptHref = githubPage(p.pages.accept);
   return (
-    <Dialog
-      title={W.permTitle}
-      onClose={onClose}
-      cancelLabel={W.permClose}
-      {...(passed
-        ? {}
-        : {
-            primary: {
-              label: W.checkAgain,
-              busyLabel: W.checking,
-              busy,
-              onPress: () => void check(),
-            },
-          })}
-    >
+    <Dialog title={W.permTitle} onClose={p.hide} cancelLabel={W.permClose}>
       <Stack gap="tight">
         <Text>{W.permLead(f.subject.name)}</Text>
         <Facts
@@ -146,11 +166,9 @@ export function AppPermissionFix({
               name: W.permStep1,
               value: (
                 <Stack gap="tight">
-                  {s1 ? <Status kind={s1.kind} word={s1.word} /> : null}
+                  <Status kind={s1.kind} word={s1.word} />
                   <Text>{W.permStep1Text}</Text>
-                  {askHref ? (
-                    <ExternalButton href={askHref}>{W.permStep1Button}</ExternalButton>
-                  ) : null}
+                  {askHref ? <ExternalButton href={askHref}>{W.permStep1Button}</ExternalButton> : null}
                   <Text tone="muted">{W.permNewTab}</Text>
                 </Stack>
               ),
@@ -159,7 +177,7 @@ export function AppPermissionFix({
               name: W.permStep2,
               value: (
                 <Stack gap="tight">
-                  {s2 ? <Status kind={s2.kind} word={s2.word} /> : null}
+                  <Status kind={s2.kind} word={s2.word} />
                   <Text>{W.permStep2Text}</Text>
                   {acceptHref ? (
                     <ExternalButton href={acceptHref}>{W.permStep2Button}</ExternalButton>
@@ -168,22 +186,21 @@ export function AppPermissionFix({
                 </Stack>
               ),
             },
-            { name: W.permStep3, value: <Text>{W.permStep3Text}</Text> },
           ]}
         />
-        {outcome.kind === 'not_changed' ? (
-          <Message tone="problem">{W.permNotChanged}</Message>
-        ) : null}
-        {outcome.kind === 'not_accepted' ? (
-          <Message tone="problem">{W.permNotAccepted}</Message>
-        ) : null}
-        {outcome.kind === 'passed' ? <Message tone="done">{W.permPassed}</Message> : null}
-        {outcome.kind === 'error' ? (
-          <Message tone="problem">{W.permCheckFailed(outcome.why)}</Message>
-        ) : null}
+        {step === 3 ? (
+          <Message tone="done">{W.permPassed}</Message>
+        ) : (
+          <Stack gap="tight">
+            <Status kind="running" word={W.permMissing} />
+            <Text>{step === 1 ? W.permWaiting1 : W.permWaiting2}</Text>
+            <Button busy={p.checking} busyLabel={W.permChecking} onPress={p.checkNow}>
+              {W.checkNow}
+            </Button>
+          </Stack>
+        )}
+        {p.error ? <Message tone="problem">{W.permCheckFailed(p.error)}</Message> : null}
       </Stack>
     </Dialog>
   );
 }
-
-type ReactStatus = { kind: 'ok' | 'failed'; word: string } | undefined;

@@ -22,6 +22,8 @@ export interface Problem {
   topic?: string | undefined;
   /** LOOK410 (D750): every failed or warning check that feeds this one issue (the lead one first); one when it has a cause of its own. */
   checks: Finding[];
+  /** LOOK493: the same problem on several objects (the same check, level and words) is ONE row; each object is a member here. */
+  members?: Problem[] | undefined;
 }
 
 /** The status word of a problem: what is wrong in one word (prototype), else the severity word (UX-58). */
@@ -175,11 +177,41 @@ export function issueGroups(items: readonly Finding[]): { lead: Finding; checks:
 export const leadFindings = (items: readonly Finding[]): Finding[] =>
   issueGroups(items).map((g) => g.lead);
 
-/** The problems of a list of findings, one per issue, worst first, the order of the doctor kept within a level. */
-export function problemsOf(items: readonly Finding[]): Problem[] {
-  return issueGroups(items)
+/**
+ * The problems of a list of findings, one per issue, worst first, the order of the doctor kept within a level.
+ * LOOK493: the same problem on several objects ("no online runner carries the labels of X" on five repositories) is one row,
+ * so a recheck never adds rows; its `members` are the objects. `level` keeps only the failed or only the warning ones.
+ */
+export function problemsOf(items: readonly Finding[], level?: 'fail' | 'warn'): Problem[] {
+  const all = issueGroups(items)
     .map((g) => toProblem(g.lead, g.checks))
-    .sort((a, b) => Number(b.kind === 'failed') - Number(a.kind === 'failed'));
+    .filter((p) => !level || (level === 'fail' ? p.f.severity === 'fail' : p.f.severity !== 'fail'));
+  const by = new Map<string, Problem[]>();
+  for (const p of all) {
+    const k = `${p.f.check}|${p.f.severity}|${p.what}`;
+    by.set(k, [...(by.get(k) ?? []), p]);
+  }
+  const merged: Problem[] = [];
+  const seen = new Set<string>();
+  for (const p of all) {
+    const k = `${p.f.check}|${p.f.severity}|${p.what}`;
+    const group = by.get(k) ?? [p];
+    if (group.length < 2 || new Set(group.map((g) => g.obj)).size < 2) {
+      merged.push(p);
+      continue;
+    }
+    if (seen.has(k)) continue;
+    seen.add(k);
+    const lead = group[0]!;
+    merged.push({
+      ...lead,
+      id: `${lead.f.check}:all-${lead.what.replace(/\W+/g, '-').slice(0, 40)}`,
+      obj: `${group.length} ${lead.f.subject.kind === 'repository' ? 'repositories' : `${lead.f.subject.kind}s`}:`,
+      to: undefined,
+      members: group,
+    });
+  }
+  return merged.sort((a, b) => Number(b.kind === 'failed') - Number(a.kind === 'failed'));
 }
 
 /** The address of a problem's row: Doctor scrolls to it. */
