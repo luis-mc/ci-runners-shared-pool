@@ -30,6 +30,13 @@ export const SCAN_WORDS = {
   // LOOK417 (F5): This PC is a row of the list, not a second question.
   thisPcAddress: 'This computer',
   addThisPc: 'Add this PC',
+  // LOOK-addmachine-order (compare 112): the AWS machine is a row of the list. This controller cannot start one yet: the row is
+  // there, its button is off and says why.
+  cloudName: 'AWS machine',
+  cloudAddress: 'Your AWS account',
+  cloudSystem: 'Linux or Windows',
+  cloudJoin: 'crsp starts an EC2 instance for you',
+  cloudUnavailable: 'This controller cannot start AWS machines.',
   // LOOK417 (D801, F7): what the scan says about a Proxmox host or guest, and a Mac with Remote Login off.
   proxmoxHostPick: 'Not on the host',
   proxmoxContainer: 'Proxmox container. SSH is open',
@@ -50,7 +57,9 @@ export const SCAN_WORDS = {
         ? 'Windows remote access is open (crsp does not use it)'
         : j === 'this-pc'
           ? 'Joins by itself, no sign-in needed'
-          : 'No remote sign-in: open a link on that computer',
+          : j === 'cloud_machine'
+            ? 'crsp starts an EC2 instance for you'
+            : 'No remote sign-in: open a link on that computer',
   /** The "How it can join" text of one found machine (Proxmox and a Mac with Remote Login off say more). */
   joinOf: (f: {
     join: FoundJoin;
@@ -71,7 +80,9 @@ export const SCAN_WORDS = {
                 ? 'Windows remote access is open (crsp does not use it)'
                 : f.join === 'this-pc'
                   ? 'Joins by itself, no sign-in needed'
-                  : 'No remote sign-in: open a link on that computer',
+                  : f.join === 'cloud_machine'
+                    ? 'crsp starts an EC2 instance for you'
+                    : 'No remote sign-in: open a link on that computer',
   // LOOK390 (D701, D702, D703, D709)
   sourceController: 'Scanned by the controller',
   sourceMachine: (name: string, network: string) => `Scanned by ${name} on ${network}`,

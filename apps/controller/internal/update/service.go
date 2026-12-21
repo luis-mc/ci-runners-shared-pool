@@ -390,6 +390,7 @@ func (s *Service) SetPolicy(ctx context.Context, policy string, w *lifecycle.Win
 	s.u.Policy, s.u.Window = policy, w
 	s.refresh(ctx)
 	s.u.Reeval()
+	s.u.CheckSoon() // the next tick looks for a release, so the new choice acts at once
 	return s.statusLocked(), nil
 }
 

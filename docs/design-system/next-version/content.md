@@ -1422,6 +1422,7 @@ One word set for the button at the end of a table row. The guard reads this tabl
 | Build again | Row action of an image build that is done or failed (Images, Builds tab): rebuilds the image of its machine after a question. A press. Admin only (busy word: Building). |
 | Clear | Row action of a cache of a machine (Images, Caches tab): empties it after a question. A press, danger. Admin only (busy word: Clearing). |
 | Why, Details | Button inside a cell that has a long text, to read it whole. Not a row action. |
+| Pick | Row action of a place in the Find list of Add a machine (This PC, a network machine, the AWS machine row): chooses where the new machine will be. A press. Off with a reason when it cannot be chosen. |
 | Apply | Row action of an open suggestion whose change crsp can make (Analytics, Suggestions; CRSP746): starts the plan of the change. A press. Admin only (busy word: Applying). |
 | Show again | Row action of a hidden suggestion (Analytics, Suggestions; CRSP746): it comes back now. A press. Admin only (busy word: Showing). |
 | Keep on the pool | Row action of a job that Cloud overflow sent to GitHub-hosted runners (Analytics, Run elsewhere; CRSP746): opens the Cloud overflow settings. |
@@ -5079,6 +5080,7 @@ The words of the console's Turn on: Review, Apply and Done. Taken from the proto
 | Machines in the pool, lead | "Machines go on joining while you add the next one. A machine that needs you has its button in its row." |
 | Add a machine, after a hand-off | The wizard folds into the table. One button, "Add another machine", opens the next wizard; only one wizard is open at a time. |
 | Add a machine, step name | The step after Get ready is named "Verify", not "Check": Check is a retired word, as in the Turn on wizard. |
+| Add a machine, AWS machine row | The last row of the Find list: Name "AWS machine", Address "Your AWS account", System "Linux or Windows", How it can join "crsp starts an EC2 instance for you". Its button "Pick" is off, and its reason sits next to it: "This controller cannot start AWS machines." (until the controller can start one). |
 
 ## Repository page words, LOOK397 (owner D726)
 

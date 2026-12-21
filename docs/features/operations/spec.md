@@ -9,7 +9,7 @@ owner: owner
 type: reference
 code: [apps/controller/internal/agentinstallers/**, installer/agent/**, apps/controller/internal/addresses/**, apps/controller/internal/update/**, apps/controller/internal/recovery/**, apps/controller/internal/backup/**, apps/controller/internal/configio/**, apps/controller/internal/install/**, installer/**, apps/controller/cmd/crsp/service_*.go]
 design_system: [components 4, components 9, components 16, components 18, components 34, UX-5, UX-6, UX-9, UX-13, UX-26, UX-29, UX-30, UX-34, UX-38, UX-62]
-last_verified: 2026-12-17
+last_verified: 2026-12-21
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -72,7 +72,7 @@ flowchart TD
   healthy -- no --> rollback[Put the old binary back,<br/>restore the backup, restart,<br/>mark the build bad]
 ```
 
-1. Every 6 hours the controller asks GitHub Releases for the newest build on its channel: `edge` (built from every merge to `main`) or stable (`v*` tags).
+1. Every 10 minutes (plus or minus 10 percent) the controller asks GitHub Releases for the newest build on its channel: `edge` (built from every merge to `main`) or stable (`v*` tags).
 2. A newer build is downloaded. Its SHA-256 must match `SHA256SUMS`, and its build provenance attestation must name this repository's release workflow. Any mismatch stops the update.
 3. With the policy `ask` (the default), the tray or the console asks first. The question names the jobs the update waits for.
 4. The machine drains: it takes no new jobs and waits for running jobs to end. Past the drain timeout it keeps waiting and warns; only an automatic update postpones instead (R5.33 on CRSP19). The idle check runs right before the restart (learning 1).
@@ -211,7 +211,7 @@ The data folder holds the database, `backups/`, `logs/` and `updates/`. It is re
 
 ### Self-update
 
-**R5.11** (M3) — The controller checks GitHub Releases every 6 hours for the newest build on its channel. The channel is `stable` (the newest `v*` release that is not a pre-release) or `edge` (the `edge` pre-release). The default is `stable`.
+**R5.11** (M3) — The controller checks GitHub Releases every 10 minutes (a conditional request with the release's ETag, so an unchanged release costs no rate limit) for the newest build on its channel. The channel is `stable` (the newest `v*` release that is not a pre-release) or `edge` (the `edge` pre-release). The default is `stable`.
 
 **R5.12** (M3) — A downloaded archive is used only if its SHA-256 matches `SHA256SUMS` and its build provenance attestation is valid and names `.github/workflows/release.yml` of this repository. Any failure refuses the build, keeps the running one, and shows a Problem message that says which check failed.
 
@@ -233,7 +233,7 @@ These rules narrow R5.11 to R5.18 for the controller's machine, on Windows, macO
 
 **R5.31** (M1) — Automatic updates is the controller setting `auto_update`, ON by default. With it on, the regular check (R5.32) installs a newer stable release with no question after the drain; a check a person asks for (`POST /api/v1/update/check`, the tray's Look for updates, `crsp update check`) only looks and never installs (R5.87). With it off, `update/apply` needs `confirmed=true` from the console Review step. The pre-release `edge` is never offered, and a development or edge build is never replaced.
 
-**R5.32** (M1) — The controller checks every 6 hours (first check one minute after start) and installs any time the drain allows. Agent-only machines do not check GitHub for the latest release; they follow the controller's version (R5.39 to R5.41).
+**R5.32** (M1) — The controller checks every 10 minutes (first check one to ten minutes after start; also at once after "When to update" changes) and installs any time the drain allows. Agent-only machines do not check GitHub for the latest release; they follow the controller's version (R5.39 to R5.41).
 
 **R5.33** (M1) — An automatic update drains this machine (no new jobs) and waits up to 60 minutes for running jobs. If a job still runs then, the drain is cancelled, the machine takes jobs again, and the next check retries. Right before the install the manager checks again that no job runs. A running job is never cut.
 
@@ -386,7 +386,7 @@ Not built: a copyable reinstall command with a one-time token in the console, an
 
 **R5.126** (OPS68) — **The update follows the lifecycle contract.** Code: `apps/controller/internal/update/lifecycle` (the state machine), `apps/controller/internal/update/service.go` (the real clock, policy, audit), `apps/controller/internal/lifecycletest` and `apps/controller/cmd/crsp-lifecycle-test` (the test interface, never in a release build). The states are `unpaired`, `up_to_date`, `available`, `review`, `waiting`, `downloading`, `verifying`, `refused`, `installing`, `testing`, `updated`, `rolling_back`, `rolled_back`, `skipped`.
 - No check runs before this machine has joined the pool (LC-28). A check by hand before that says so.
-- The first check comes 1 to 10 minutes after start, then every 6 hours plus or minus 20 percent. A failed check waits 1 min, 5 min, 30 min, then 2 h (LC-5).
+- The first check comes 1 to 10 minutes after start, then every 10 minutes plus or minus 10 percent, and at the next tick after the policy or its window is saved. Under `automatic_when_idle` a release found installs when the pool is idle, so it lands soon after it is published without a click. A failed check waits 1 min, 5 min, 30 min, then 2 h (LC-5).
 - Policies (LC-6): `automatic_when_idle` (the default) installs when no job runs on this machine, inside the daily window when one is set, and waits otherwise; `ask_first` installs only after the owner's click. A required update installs under both.
 - After a failed self-test the old version runs again, and the retry comes after 1 h, then 4 h. The third failure ends in `skipped` until a newer version is offered (LC-7).
 - The manifest is signed with Ed25519 (key committed as `apps/controller/internal/update/keys/release-ed25519.pub`, PEM). A missing key, a missing or bad signature, an expired manifest, an older version or a SHA-256 that does not match each end in `refused` and the installed version stays (LC-4). This is in addition to SHA256SUMS and the build provenance of R5.34. The MSI stays unsigned. The release publishes one `manifest.json` and its hex signature `manifest.json.sig` (R5.124); its `assets` table lists `win-x64` and `win-arm64` with a URL and SHA-256 each. The updater joins the two files into the signed envelope, and a machine takes the package of its own target: an arm64 machine never installs the x64 file, and a target that is not listed is refused. A release that has no shared manifest still works with the per-asset `<asset>.manifest.json`.
@@ -479,7 +479,7 @@ flowchart LR
 
 **Interfaces (planned).** HTTP API: `GET /api/v1/updates`, `POST /api/v1/updates/{part}/approve`, `GET /api/v1/backups`, `POST /api/v1/backups`, `POST /api/v1/config/plans`, `POST /api/v1/config/plans/{id}/apply`. Agent link: `Drain`, `Update` and `UpdateResult` messages in `agent.proto`. CLI: `install`, `uninstall`, `config check|export|plan|apply`, `backup [list|drill]`, `restore`, `update [check|apply]`, `self-check`.
 
-**Jobs.** Update check every 6 hours; runner version check daily; backup daily; prune after each backup.
+**Jobs.** Update check every 10 minutes; runner version check daily; backup daily; prune after each backup.
 
 ### Design note CRSP267 (M3: the runner pin that follows GitHub, and the rollout steps)
 

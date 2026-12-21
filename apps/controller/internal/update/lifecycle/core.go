@@ -15,6 +15,11 @@ import (
 
 const day = 86400.0
 
+// CheckEvery is the time between two checks for a release, in seconds. A release is found about
+// 10 minutes after it is published, so "whenever the pool is idle" installs it soon after (CRSP-auto-update).
+// The check is a conditional request, so a release that did not change costs no GitHub rate limit.
+const CheckEvery = 600.0
+
 // WaitLimit is how long an automatic update waits for running jobs (seconds).
 const WaitLimit = 3600.0
 
@@ -283,7 +288,7 @@ func (u *Updater) doCheck() {
 		return
 	}
 	u.backoffStep = 0
-	u.NextCheckAt = ptr(u.Now + 21600*(0.8+0.4*u.rng.Float64()))
+	u.NextCheckAt = ptr(u.Now + CheckEvery*(0.9+0.2*u.rng.Float64()))
 	u.row("check", "ok", u.who(), "", false)
 	m, bad := ParseManifest(raw, u.Pub, u.Product, u.Now, u.Version)
 	if bad != "" {
@@ -353,6 +358,14 @@ func (u *Updater) WaitedTooLong() bool {
 
 // WaitingForJobs says the update waits for running work on this machine.
 func (u *Updater) WaitingForJobs() bool { return u.State == "waiting" && !u.Idle }
+
+// CheckSoon makes the next check due now, so a changed setting is looked at without waiting for the
+// timer. It does nothing before the machine has joined the pool (LC-28).
+func (u *Updater) CheckSoon() {
+	if u.Paired {
+		u.NextCheckAt = ptr(u.Now)
+	}
+}
 
 // Reeval runs the policy again after idle, policy or pairing changed.
 func (u *Updater) Reeval() {

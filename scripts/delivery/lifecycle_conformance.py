@@ -380,7 +380,7 @@ def lc5(h):
         h.advance_to(h.st["next_check_at"])
         need(h.srv.manifest_requests == before + 1, f"cycle {i}: expected one manifest request")
         gap = h.st["next_check_at"] - h.st["now"]
-        need(0.8 * 6 * 3600 <= gap <= 1.2 * 6 * 3600, f"cycle {i}: gap {gap} s outside 6 h +/- 20%")
+        need(0.9 * 600 <= gap <= 1.1 * 600, f"cycle {i}: gap {gap} s outside 10 min +/- 10%")
     h.srv.down = True
     for want in (60, 300, 1800, 7200, 7200):
         h.advance_to(h.st["next_check_at"])
@@ -389,7 +389,7 @@ def lc5(h):
     h.srv.down = False
     h.advance_to(h.st["next_check_at"])
     gap = h.st["next_check_at"] - h.st["now"]
-    need(0.8 * 6 * 3600 <= gap <= 1.2 * 6 * 3600, f"after a good check the gap is {gap} s")
+    need(0.9 * 600 <= gap <= 1.1 * 600, f"after a good check the gap is {gap} s")
     return "interval and 1 min, 5 min, 30 min, 2 h backoff"
 
 
@@ -415,7 +415,9 @@ def lc6(h):
     h.expect("one hour later, still outside the window", "waiting")
     need(h.st["version"] == "1.0.0", "installed outside the window")
     h.advance_to(T0 + 15 * 3600)  # 03:00 UTC
-    h.expect("inside the window", "updated")
+    # the 10-minute checks settle at up_to_date after the install
+    need(h.st["state"] in ("updated", "up_to_date"), f"inside the window: got {h.st['state']!r}")
+    need(h.st["version"] == "2.0.0", "not installed inside the window")
 
     h.reset(policy="ask_first")
     h.srv.version = "2.0.0"

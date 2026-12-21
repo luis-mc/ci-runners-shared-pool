@@ -21,6 +21,7 @@ export const WHERE_WORDS = {
   colRuns: 'Runs',
   colMoney: 'Money this month',
   colMove: 'Move',
+  orderLabel: 'Order of the places after your machines',
   machines: 'Your machines',
   machinesRuns: (n: number, slots: number) => `${n} machines, ${slots} job slots`,
   machinesMoney: '$0, always',
