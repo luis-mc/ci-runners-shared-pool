@@ -2544,6 +2544,16 @@ legend > .ds-field__changed {
     );
   }
 }
+/* LOOK447 (owner 21 Dec): a tab of a place that is Off: the label is struck through and the word Off stands after it, not struck. */
+.ds-tab[data-off] {
+  color: var(--ds-color-text-muted);
+}
+.ds-tab[data-off] .ds-tab__label {
+  text-decoration: line-through;
+}
+.ds-tab[data-off][aria-selected='true'] {
+  color: inherit;
+}
 /* LOOK216: a tab that holds problems: the problem sign and colour (the count is in its label). */
 .ds-tab[data-tone='problem'] {
   color: var(--ds-color-problem);

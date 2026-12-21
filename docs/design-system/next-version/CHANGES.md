@@ -226,3 +226,5 @@ One entry per change, `- C<n>: what changed (file; source)`.
 - C-LOOK-compare112-2 (words only): content.md Settings Look tabs and the Defaults for new machines line (no memory or CPU share) (CORE-1, CORE-5)
 - C-LOOK-addmachine-1 (owner compare 112; words only, no rule or token changed): content.md Add a machine, AWS machine row: the last row of the Find list, its Pick off with the reason "This controller cannot start AWS machines." (CORE-1, CORE-5)
 - C-LOOK-addmachine-2 (words only, no rule or token changed): content.md Row action words gain *Pick* (the Find list of Add a machine) (CORE-1, CORE-5, UX-72)
+- C-LOOK447-1 (owner 21 Dec; component behaviour, no new token): components.md 3 Tabs gains the Off state (`off`): the label is struck through and the word Off stands after it; the tab still opens; one rule for every place tab (CORE-1, CORE-5, UX-58)
+- C-LOOK447-2 (words only): content.md Place tab that is Off, LOOK447: the word Off (CORE-1, CORE-5)

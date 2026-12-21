@@ -21,8 +21,11 @@ describe('Pool configuration, the Pool pane', () => {
     renderApp(poolApi(), '/pool/configuration');
     expect(await screen.findByRole('heading', { level: 1, name: 'Pool' })).toBeTruthy();
     const tabs = screen.getByRole('tablist', { name: 'Pool sections' });
+    // LOOK447: a place tab that is off carries the word Off after its struck-through label; the label is what is listed here.
     expect(
-      Array.from(tabs.querySelectorAll('[role=tab]')).map((t) => t.textContent),
+      Array.from(tabs.querySelectorAll('[role=tab]')).map(
+        (t) => t.querySelector('.ds-tab__label')?.textContent ?? t.textContent,
+      ),
     ).toEqual([
       'Pool',
       'GitHub App',
