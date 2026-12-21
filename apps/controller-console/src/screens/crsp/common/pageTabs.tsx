@@ -10,6 +10,8 @@ export interface PageTab {
   /** The tab's own address. A tab may differ only by `?tab=` (LOOK473, from LOOK408: Repositories, Private and Public); other filters stay with the tab. */
   to: string;
   tone?: 'problem' | undefined;
+  /** LOOK447: the word of a place that is Off (`Off`); the tab is struck through and says it. The tab still opens. */
+  off?: string | undefined;
 }
 
 /** The label of an Issues tab: the word and its count. */
@@ -36,7 +38,7 @@ export function PageTabs({ label, tabs }: { label: string; tabs: readonly PageTa
   return (
     <Tabs
       label={label}
-      tabs={tabs.map(({ id, label: l, tone }) => ({ id, label: l, tone }))}
+      tabs={tabs.map(({ id, label: l, tone, off }) => ({ id, label: l, tone, off }))}
       current={current}
       onChange={(id) => {
         const to = tabs.find((t) => t.id === id)?.to;

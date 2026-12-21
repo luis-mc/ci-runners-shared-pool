@@ -15,6 +15,8 @@ export const POOL_WORDS = {
   hostedOff: 'GitHub-hosted runners are off in Where jobs run, so no job goes to them.',
   // LOOK-compare112 (prototype AWS tab): the Note the AWS page starts with while the place is off in Where jobs run.
   awsOff: 'AWS is off in Where jobs run, so no job goes to it.',
+  // LOOK447 (owner 21 Dec): the word after the struck-through tab of a place that is off.
+  tabOff: 'Off',
   openWhere: 'Open Where jobs run',
   // LOOK407 (D743): a place's tab is open only while that place is on in Where jobs run.
   tabOffWhy: (place: string) => `Turn on ${place} in Where jobs run to set it up.`,

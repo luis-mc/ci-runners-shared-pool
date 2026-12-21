@@ -459,7 +459,14 @@ export function Tabs({
   label: string;
   /** `tone: 'problem'` (LOOK216): a tab that holds problems (Issues with a count above 0) shows the problem sign and
    * colour, so it reads as a problem by sign and word, not colour alone (UX-58). */
-  tabs: readonly { id: string; label: string; tone?: 'problem' | undefined }[];
+  tabs: readonly {
+    id: string;
+    label: string;
+    tone?: 'problem' | undefined;
+    /** LOOK447 (owner 21 Dec): a tab of a place that is Off. The label is struck through and the word given here (`Off`)
+     * stands after it, so the state is a word, not a line alone (UX-58). The tab can still be opened. */
+    off?: string | undefined;
+  }[];
   current: string;
   onChange: (id: string) => void;
   /** The row is the area's sections: a frame that has a place for it (`FrameExtras.sectionSlot`) draws it there. */
@@ -511,6 +518,7 @@ export function Tabs({
           type="button"
           className="ds-tab"
           data-tone={t.tone}
+          data-off={t.off ? '' : undefined}
           aria-selected={current === t.id}
           tabIndex={current === t.id ? 0 : -1}
           onClick={() => onChange(t.id)}
@@ -520,7 +528,8 @@ export function Tabs({
               ✕{' '}
             </span>
           ) : null}
-          {t.label}
+          {t.off ? <span className="ds-tab__label">{t.label}</span> : t.label}
+          {t.off ? <span className="ds-tab__off">{` ${t.off}`}</span> : null}
         </button>
       ))}
     </div>

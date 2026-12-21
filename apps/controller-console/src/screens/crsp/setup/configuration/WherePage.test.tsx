@@ -145,6 +145,35 @@ describe('the order of the places (owner decision 21 Dec)', () => {
   });
 });
 
+describe('Place tabs that are Off (LOOK447, owner 21 Dec)', () => {
+  it('strikes through the tab of every place that is off and says Off; a place that is on has a plain tab', async () => {
+    renderApp(
+      api({ overflow_targets: [hosted(), { kind: 'aws_ec2', enabled: false }] }),
+      '/pool/configuration/where',
+    );
+    await screen.findByText('Your machines');
+    const tabs = screen.getByRole('tablist', { name: 'Pool sections' });
+    await waitFor(() =>
+      expect(tabs.querySelector('[data-off]')?.textContent).toBe('AWS Off'),
+    );
+    expect(tabs.querySelectorAll('[data-off]').length).toBe(1);
+    expect(
+      Array.from(tabs.querySelectorAll('[role=tab]')).map((t) => t.textContent),
+    ).toContain('GitHub-hosted runners');
+  });
+
+  it('does the same for GitHub-hosted runners when it is off', async () => {
+    renderApp(api({}), '/pool/configuration/where');
+    await screen.findByText('Your machines');
+    const tabs = screen.getByRole('tablist', { name: 'Pool sections' });
+    await waitFor(() =>
+      expect(
+        Array.from(tabs.querySelectorAll('[data-off]')).map((t) => t.textContent),
+      ).toEqual(['GitHub-hosted runners Off', 'AWS Off']),
+    );
+  });
+});
+
 describe('GitHub-hosted runners', () => {
   it('starts with a Note that says it is off and points to Where jobs run while the place is off', async () => {
     renderApp(api({}), '/pool/configuration/hosted');
