@@ -54,10 +54,11 @@ const TABS: { id: string; label: string; query: string; rows: Row[] }[] = [
   },
   {
     id: 'network',
-    label: 'Network and jobs 4',
+    label: 'Network and jobs 5',
     query: '?tab=network',
     rows: [
       { name: /^Network ports/, to: /\/settings\/port$/ },
+      { name: /^Scan the local network/, to: /\/settings\/scan-network$/ },
       { name: /^Metrics/, to: /\/settings\/metrics$/ },
       { name: /^Defaults for new machines/, to: /\/settings\/budgets$/ },
       { name: /^Cloud overflow/, to: /\/pool\/configuration\/aws$/ },

@@ -1,4 +1,4 @@
-// LOOK265 (D459, D461, D469), LOOK286, LOOK287: Settings > Look has two pickers, Layout and Colour scheme (one list).
+// LOOK265 (D459, D461, D469), LOOK286, LOOK287: Settings > Look has three tabs (compare 112): Layout, Colour scheme and Display; each step opens its tab first.
 // Each pick shows on the whole page at once and is saved; picking a layout applies the layout's own scheme, a scheme
 // picked after it stays, and a scheme never changes the layout; a reload keeps both; a mirror from before version 2 is
 // ignored; the Theme line names both.
@@ -51,6 +51,7 @@ const open = async (page: Page) => {
   await page.goto('/settings/appearance');
   await headingShown(page);
 };
+const tab = (page: Page, name: string) => page.getByRole('tab', { name }).click();
 const layoutCard = (page: Page, slug: string) =>
   page.getByRole('group', { name: 'Layout' }).locator(`button[data-slug="${slug}"]`);
 const scheme = (page: Page, name: RegExp) => page.getByRole('radio', { name });
@@ -62,14 +63,19 @@ test.describe('look picker', () => {
     const puts = await install(page);
     await open(page);
     const root = page.locator('html');
+    await tab(page, 'Colour scheme');
     await scheme(page, /^Nord/).check({ force: true });
     await expect(root).toHaveAttribute('data-theme-id', 'nord');
     for (const [slug, name, schemeId, schemeName] of [...LAYOUTS.slice(1), LAYOUTS[0]!]) {
+      await tab(page, 'Layout');
       await layoutCard(page, slug).click();
       await expect(root).toHaveAttribute('data-layout', slug);
       await expect(root).toHaveAttribute('data-theme-id', schemeId);
+      await tab(page, 'Colour scheme');
       await expect(page.getByText(`Theme: ${name} · ${schemeName}`)).toBeVisible();
+      await tab(page, 'Layout');
       await expect(layoutCard(page, slug)).toHaveAttribute('aria-pressed', 'true');
+      await tab(page, 'Colour scheme');
       await expect(
         scheme(page, new RegExp(`^${schemeName.replace(/[()]/g, '\\$&')}`)),
       ).toBeChecked();
@@ -85,6 +91,7 @@ test.describe('look picker', () => {
     const puts = await install(page);
     await open(page);
     const root = page.locator('html');
+    await tab(page, 'Layout');
     await layoutCard(page, 'neon').click();
     await expect(root).toHaveAttribute('data-layout', 'neon');
     for (const [name, id] of [
@@ -92,10 +99,12 @@ test.describe('look picker', () => {
       [/^Radar palette/, 'radar-default'],
       [/^Gruvbox/, 'gruvbox'],
     ] as const) {
+      await tab(page, 'Colour scheme');
       await scheme(page, name).check({ force: true });
       await expect(root).toHaveAttribute('data-theme-id', id);
       await expect(root).toHaveAttribute('data-layout', 'neon');
     }
+    await tab(page, 'Colour scheme');
     await expect(page.getByText('Theme: Neon · Gruvbox')).toBeVisible();
     for (const body of puts.filter((b) => !('layout' in b)))
       expect(Object.keys(body)).toEqual(['theme']);
@@ -109,14 +118,18 @@ test.describe('look picker', () => {
     await install(page);
     await open(page);
     const root = page.locator('html');
+    await tab(page, 'Layout');
     await layoutCard(page, 'radar').click();
+    await tab(page, 'Colour scheme');
     await scheme(page, /^Mocha/).check({ force: true });
     await expect(root).toHaveAttribute('data-theme-id', 'terminal-mocha');
     await page.reload();
     await headingShown(page);
     await expect(root).toHaveAttribute('data-layout', 'radar');
     await expect(root).toHaveAttribute('data-theme-id', 'terminal-mocha');
+    await tab(page, 'Colour scheme');
     await expect(scheme(page, /^Mocha/)).toBeChecked();
+    await tab(page, 'Colour scheme');
     await expect(page.getByText('Theme: Radar · Mocha')).toBeVisible();
   });
 
@@ -125,6 +138,7 @@ test.describe('look picker', () => {
   }) => {
     await install(page);
     await open(page);
+    await tab(page, 'Colour scheme');
     const list = page.getByRole('group', { name: 'Colour scheme' });
     await expect(list.getByRole('radio')).toHaveCount(24);
     await expect(page.getByRole('radio', { name: /^Default colours/ })).toHaveCount(0);
@@ -148,15 +162,20 @@ test.describe('look picker', () => {
   test('a reload keeps both', async ({ page }) => {
     await install(page);
     await open(page);
+    await tab(page, 'Layout');
     await layoutCard(page, 'pixel').click();
+    await tab(page, 'Colour scheme');
     await scheme(page, /^Phosphor CRT palette/).check({ force: true });
+    await tab(page, 'Colour scheme');
     await expect(page.getByText('Theme: Pixel · Phosphor CRT palette')).toBeVisible();
     await page.reload();
     await headingShown(page);
     const root = page.locator('html');
     await expect(root).toHaveAttribute('data-layout', 'pixel');
     await expect(root).toHaveAttribute('data-theme-id', 'phosphor-default');
+    await tab(page, 'Layout');
     await expect(layoutCard(page, 'pixel')).toHaveAttribute('aria-pressed', 'true');
+    await tab(page, 'Colour scheme');
     await expect(scheme(page, /^Phosphor CRT palette/)).toBeChecked();
   });
 
@@ -188,6 +207,7 @@ test.describe('look picker', () => {
     const root = page.locator('html');
     await expect(root).toHaveAttribute('data-layout', 'gates');
     await expect(root).toHaveAttribute('data-pal', 'ice');
+    await tab(page, 'Colour scheme');
     await expect(page.getByText('Theme: Gate Board · Ice')).toBeVisible();
   });
 });

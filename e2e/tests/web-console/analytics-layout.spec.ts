@@ -15,6 +15,9 @@ const TABS = [
   'Charts',
   'Run elsewhere',
   'Run failures',
+  // LOOK-compare112: Queue analysis and Insights are tabs of the row, as in the prototype.
+  'Queue',
+  'Insights',
   // CRSP754 (owner decision D394): the last tab lists the console pages the prototype has no tab for.
   'Legacy',
 ];
