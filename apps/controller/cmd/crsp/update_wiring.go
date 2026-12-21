@@ -158,7 +158,7 @@ func healthURL(listen string) string {
 }
 
 // startUpdates builds the update manager, binds it to the machines drain and
-// starts the 6-hourly check (operations R5.11).
+// starts the 10-minute check (operations R5.11).
 func startUpdates(ctx context.Context, cfg config.Config, logger *slog.Logger, mr *machinesRuntime, set *settings.Service, idle *idleHook, log *audit.Log) (*update.Manager, *update.Service) {
 	exe, err := update.ExecutablePath()
 	if err != nil {
@@ -172,7 +172,7 @@ func startUpdates(ctx context.Context, cfg config.Config, logger *slog.Logger, m
 	m := update.New(update.Options{
 		Key: key, RequireManifest: true,
 		Current:  version,
-		Source:   update.GitHubSource{Base: cfg.Addresses.GitHubAPIURL},
+		Source:   update.GitHubSource{Base: cfg.Addresses.GitHubAPIURL, Cache: &update.ReleaseCache{}},
 		Attester: update.SigstoreAttester{APIBase: cfg.Addresses.GitHubAPIURL},
 		Drainer:  machineDrainer{svc: mr.Service},
 		AutoUpdate: func(ctx context.Context) bool {
@@ -247,7 +247,7 @@ func startUpdates(ctx context.Context, cfg config.Config, logger *slog.Logger, m
 	}
 	idle.cancel.Store(&cancelFn)
 	go m.Watch(ctx, 15*time.Second)
-	// The state machine checks every 6 h +/- 20%, the first 1 to 10 min after start, and backs off after a failed check.
+	// The state machine checks every 10 min +/- 10%, right after the update setting changes, the first 1 to 10 min after start, and backs off after a failed check.
 	go svc.Run(ctx, 15*time.Second)
 	// Connected agent machines follow the controller's version (operations R5.39).
 	fol := &update.Follower{Fleet: machineFleet{svc: mr.Service}, Current: version, Logger: logger.With("component", "follow")}
