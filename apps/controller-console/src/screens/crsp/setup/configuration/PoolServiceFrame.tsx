@@ -30,7 +30,9 @@ export function PoolHead() {
   const places = usePlaces();
   const tabs = POOL_TABS.map((t) => {
     const place = PLACE_TAB[t.id];
-    return places && place && !placeOf(places, place).enabled ? { ...t, off: W.tabOff } : t;
+    return places && place && !placeOf(places, place).enabled
+      ? { ...t, off: W.tabOff }
+      : t;
   });
 
   return (

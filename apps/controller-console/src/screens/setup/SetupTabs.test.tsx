@@ -109,8 +109,12 @@ describe('the four Setup tabs', () => {
     );
     // LOOK447: the AWS tab of a place that is off reads "AWS Off" (struck through, with the word).
     expect(
-      (await screen.findAllByRole('tab', { name: (n) => n.startsWith(tab), selected: true }))
-        .length,
+      (
+        await screen.findAllByRole('tab', {
+          name: (n) => n.startsWith(tab),
+          selected: true,
+        })
+      ).length,
     ).toBeGreaterThan(0);
     expect(
       screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent),
