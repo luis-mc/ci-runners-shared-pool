@@ -3997,6 +3997,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/doctor/runs/{runId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stop a doctor run that is going
+         * @description LOOK492. The checks that finished keep their new result; the others keep the result of the last run. The run ends with the state cancelled.
+         */
+        post: operations["cancelDoctorRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/doctor/findings": {
         parameters: {
             query?: never;
@@ -10634,8 +10654,15 @@ export interface components {
             /** @enum {string} */
             trigger: "web" | "cli" | "schedule" | "system";
             /** @enum {string} */
-            state: "running" | "done" | "failed";
+            state: "running" | "done" | "failed" | "cancelled";
             scope?: components["schemas"]["DoctorScope"];
+            /** @description LOOK492. How many of the run's checks have ended. */
+            progress?: {
+                done: number;
+                total: number;
+            };
+            /** @description LOOK492. The plan, one entry a check of the run with its own state. A check that has run for a while carries `running_ms`. */
+            checks?: components["schemas"]["DoctorPlanCheck"][];
             /** Format: date-time */
             started_at: string;
             /** Format: date-time */
@@ -10645,6 +10672,19 @@ export interface components {
                 [key: string]: number;
             };
             findings: components["schemas"]["DoctorFinding"][];
+        };
+        /** @description LOOK492. One check of a doctor run and where it is. */
+        DoctorPlanCheck: {
+            /** @example runner.registered */
+            check: string;
+            /** @description What the check checks, in words. */
+            name: string;
+            /** @description The group of the check (machine, runner, github, repo, workflow, controller). */
+            area: string;
+            /** @enum {string} */
+            state: "pending" | "running" | "done";
+            /** @description How long the check has been running; set while it is running. */
+            running_ms?: number;
         };
         /** @enum {string} */
         RunnerLeftoverKind: "service" | "folder" | "account" | "download";
@@ -10788,6 +10828,8 @@ export interface components {
             };
             severity: components["schemas"]["Severity"];
             title: string;
+            /** @description LOOK492. What the check checks, in words (the Checks tab). `title` is its result. */
+            check_name?: string;
             detail?: string;
             /** @description The plain fact crsp measured, with its value and time, for example "disk 94% full, 6 GB free". Set by every check that is not ok and measured something; never invented. */
             saw?: string;
@@ -19413,6 +19455,29 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description The run. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoctorRun"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    cancelDoctorRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runId: components["parameters"]["RunId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The run after the stop was asked for. */
             200: {
                 headers: {
                     [name: string]: unknown;

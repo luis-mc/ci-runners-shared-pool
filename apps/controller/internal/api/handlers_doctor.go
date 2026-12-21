@@ -14,6 +14,8 @@ type DoctorService interface {
 	// Run starts a run, or joins one of the same scope that is going (R5.8).
 	Run(ctx context.Context, scope *gen.DoctorScope, trigger, startedBy string) (gen.DoctorRun, error)
 	GetRun(ctx context.Context, id string) (gen.DoctorRun, error)
+	// Cancel stops a run that is going; the checks that ended keep their result (LOOK492).
+	Cancel(ctx context.Context, id string) (gen.DoctorRun, error)
 	Findings(ctx context.Context, severity, group string) (gen.DoctorFindingList, error)
 	// IsNotFound says whether err means the run does not exist.
 	IsNotFound(err error) bool
@@ -55,6 +57,22 @@ func (s *server) GetDoctorRun(ctx context.Context, req gen.GetDoctorRunRequestOb
 	}
 	s.opts.Logger.Error("doctor run read", "err", err)
 	return gen.GetDoctorRundefaultJSONResponse{StatusCode: http.StatusInternalServerError, Body: errEnvelope(CodeInternal, "the doctor run could not be read")}, nil
+}
+
+// CancelDoctorRun implements POST /api/v1/doctor/runs/{runId}/cancel (LOOK492).
+func (s *server) CancelDoctorRun(ctx context.Context, req gen.CancelDoctorRunRequestObject) (gen.CancelDoctorRunResponseObject, error) {
+	if s.opts.Doctor == nil {
+		return gen.CancelDoctorRundefaultJSONResponse{StatusCode: http.StatusNotImplemented, Body: notImplemented()}, nil
+	}
+	run, err := s.opts.Doctor.Cancel(ctx, string(req.RunId))
+	switch {
+	case err == nil:
+		return gen.CancelDoctorRun200JSONResponse(run), nil
+	case s.opts.Doctor.IsNotFound(err):
+		return gen.CancelDoctorRundefaultJSONResponse{StatusCode: http.StatusNotFound, Body: errEnvelope(CodeNotFound, "no such doctor run")}, nil
+	}
+	s.opts.Logger.Error("doctor run cancel", "err", err)
+	return gen.CancelDoctorRundefaultJSONResponse{StatusCode: http.StatusInternalServerError, Body: errEnvelope(CodeInternal, "the doctor run could not be stopped")}, nil
 }
 
 // ListDoctorFindings implements GET /api/v1/doctor/findings.

@@ -1312,16 +1312,40 @@ func (e DoctorManualStepsOs) Valid() bool {
 	}
 }
 
+// Defines values for DoctorPlanCheckState.
+const (
+	DoctorPlanCheckStateDone    DoctorPlanCheckState = "done"
+	DoctorPlanCheckStatePending DoctorPlanCheckState = "pending"
+	DoctorPlanCheckStateRunning DoctorPlanCheckState = "running"
+)
+
+// Valid indicates whether the value is a known member of the DoctorPlanCheckState enum.
+func (e DoctorPlanCheckState) Valid() bool {
+	switch e {
+	case DoctorPlanCheckStateDone:
+		return true
+	case DoctorPlanCheckStatePending:
+		return true
+	case DoctorPlanCheckStateRunning:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for DoctorRunState.
 const (
-	DoctorRunStateDone    DoctorRunState = "done"
-	DoctorRunStateFailed  DoctorRunState = "failed"
-	DoctorRunStateRunning DoctorRunState = "running"
+	DoctorRunStateCancelled DoctorRunState = "cancelled"
+	DoctorRunStateDone      DoctorRunState = "done"
+	DoctorRunStateFailed    DoctorRunState = "failed"
+	DoctorRunStateRunning   DoctorRunState = "running"
 )
 
 // Valid indicates whether the value is a known member of the DoctorRunState enum.
 func (e DoctorRunState) Valid() bool {
 	switch e {
+	case DoctorRunStateCancelled:
+		return true
 	case DoctorRunStateDone:
 		return true
 	case DoctorRunStateFailed:
@@ -9612,8 +9636,11 @@ type DoctorFinding struct {
 	// CapacityHint Present only while jobs wait. Says what the finding costs in waiting jobs.
 	CapacityHint *DoctorCapacityHint `json:"capacity_hint,omitempty"`
 	Check        string              `json:"check"`
-	CheckedAt    time.Time           `json:"checked_at"`
-	Detail       *string             `json:"detail,omitempty"`
+
+	// CheckName LOOK492. What the check checks, in words (the Checks tab). `title` is its result.
+	CheckName *string   `json:"check_name,omitempty"`
+	CheckedAt time.Time `json:"checked_at"`
+	Detail    *string   `json:"detail,omitempty"`
 
 	// FindingId The id POST /api/v1/doctor/fixes takes (`check` and `subject.id` joined by `:`).
 	FindingId *string `json:"finding_id,omitempty"`
@@ -9716,17 +9743,42 @@ type DoctorManualSteps struct {
 // DoctorManualStepsOs defines model for DoctorManualSteps.Os.
 type DoctorManualStepsOs string
 
+// DoctorPlanCheck LOOK492. One check of a doctor run and where it is.
+type DoctorPlanCheck struct {
+	// Area The group of the check (machine, runner, github, repo, workflow, controller).
+	Area  string `json:"area"`
+	Check string `json:"check"`
+
+	// Name What the check checks, in words.
+	Name string `json:"name"`
+
+	// RunningMs How long the check has been running; set while it is running.
+	RunningMs *int                 `json:"running_ms,omitempty"`
+	State     DoctorPlanCheckState `json:"state"`
+}
+
+// DoctorPlanCheckState defines model for DoctorPlanCheck.State.
+type DoctorPlanCheckState string
+
 // DoctorRun doctor 7.4.
 type DoctorRun struct {
-	Counts     map[string]int   `json:"counts"`
-	Findings   []DoctorFinding  `json:"findings"`
-	FinishedAt *time.Time       `json:"finished_at,omitempty"`
-	Id         string           `json:"id"`
-	Scope      *DoctorScope     `json:"scope,omitempty"`
-	StartedAt  time.Time        `json:"started_at"`
-	State      DoctorRunState   `json:"state"`
-	Trigger    DoctorRunTrigger `json:"trigger"`
-	Worst      *Severity        `json:"worst,omitempty"`
+	// Checks LOOK492. The plan, one entry a check of the run with its own state. A check that has run for a while carries `running_ms`.
+	Checks     *[]DoctorPlanCheck `json:"checks,omitempty"`
+	Counts     map[string]int     `json:"counts"`
+	Findings   []DoctorFinding    `json:"findings"`
+	FinishedAt *time.Time         `json:"finished_at,omitempty"`
+	Id         string             `json:"id"`
+
+	// Progress LOOK492. How many of the run's checks have ended.
+	Progress *struct {
+		Done  int `json:"done"`
+		Total int `json:"total"`
+	} `json:"progress,omitempty"`
+	Scope     *DoctorScope     `json:"scope,omitempty"`
+	StartedAt time.Time        `json:"started_at"`
+	State     DoctorRunState   `json:"state"`
+	Trigger   DoctorRunTrigger `json:"trigger"`
+	Worst     *Severity        `json:"worst,omitempty"`
 }
 
 // DoctorRunState defines model for DoctorRun.State.
@@ -18329,6 +18381,9 @@ type ServerInterface interface {
 	// GetDoctorRun A doctor run with its findings
 	// (GET /api/v1/doctor/runs/{runId})
 	GetDoctorRun(w http.ResponseWriter, r *http.Request, runId RunId)
+	// CancelDoctorRun Stop a doctor run that is going
+	// (POST /api/v1/doctor/runs/{runId}/cancel)
+	CancelDoctorRun(w http.ResponseWriter, r *http.Request, runId RunId)
 	// ListEnvSets Every named environment set
 	// (GET /api/v1/env-sets)
 	ListEnvSets(w http.ResponseWriter, r *http.Request)
@@ -20687,6 +20742,32 @@ func (siw *ServerInterfaceWrapper) GetDoctorRun(w http.ResponseWriter, r *http.R
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetDoctorRun(w, r, runId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CancelDoctorRun operation middleware
+func (siw *ServerInterfaceWrapper) CancelDoctorRun(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "runId" -------------
+	var runId RunId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "runId", r.PathValue("runId"), &runId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "runId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CancelDoctorRun(w, r, runId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -29930,6 +30011,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/events", wrapper.StreamEvents)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/doctor/runs", wrapper.RunDoctor)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/doctor/runs/{runId}", wrapper.GetDoctorRun)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/doctor/runs/{runId}/cancel", wrapper.CancelDoctorRun)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/doctor/findings", wrapper.ListDoctorFindings)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/settings", wrapper.GetSettings)
 	m.HandleFunc(http.MethodPatch+" "+options.BaseURL+"/api/v1/settings", wrapper.UpdateSettings)
@@ -32359,6 +32441,45 @@ type GetDoctorRundefaultJSONResponse struct {
 }
 
 func (response GetDoctorRundefaultJSONResponse) VisitGetDoctorRunResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CancelDoctorRunRequestObject struct {
+	RunId RunId `json:"runId"`
+}
+
+type CancelDoctorRunResponseObject interface {
+	VisitCancelDoctorRunResponse(w http.ResponseWriter) error
+}
+
+type CancelDoctorRun200JSONResponse DoctorRun
+
+func (response CancelDoctorRun200JSONResponse) VisitCancelDoctorRunResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CancelDoctorRundefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response CancelDoctorRundefaultJSONResponse) VisitCancelDoctorRunResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
@@ -44519,6 +44640,9 @@ type StrictServerInterface interface {
 	// GetDoctorRun A doctor run with its findings
 	// (GET /api/v1/doctor/runs/{runId})
 	GetDoctorRun(ctx context.Context, request GetDoctorRunRequestObject) (GetDoctorRunResponseObject, error)
+	// CancelDoctorRun Stop a doctor run that is going
+	// (POST /api/v1/doctor/runs/{runId}/cancel)
+	CancelDoctorRun(ctx context.Context, request CancelDoctorRunRequestObject) (CancelDoctorRunResponseObject, error)
 	// ListEnvSets Every named environment set
 	// (GET /api/v1/env-sets)
 	ListEnvSets(ctx context.Context, request ListEnvSetsRequestObject) (ListEnvSetsResponseObject, error)
@@ -47010,6 +47134,32 @@ func (sh *strictHandler) GetDoctorRun(w http.ResponseWriter, r *http.Request, ru
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GetDoctorRunResponseObject); ok {
 		if err := validResponse.VisitGetDoctorRunResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CancelDoctorRun operation middleware
+func (sh *strictHandler) CancelDoctorRun(w http.ResponseWriter, r *http.Request, runId RunId) {
+	var request CancelDoctorRunRequestObject
+
+	request.RunId = runId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.CancelDoctorRun(ctx, request.(CancelDoctorRunRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CancelDoctorRun")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CancelDoctorRunResponseObject); ok {
+		if err := validResponse.VisitCancelDoctorRunResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

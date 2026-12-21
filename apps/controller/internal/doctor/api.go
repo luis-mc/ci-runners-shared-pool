@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/api/gen"
@@ -14,6 +15,9 @@ func (f Finding) API() gen.DoctorFinding {
 	out := gen.DoctorFinding{
 		Check: f.Check, CheckedAt: f.CheckedAt, Milestone: f.Milestone, NeedsAdmin: f.NeedsAdmin,
 		Severity: gen.Severity(f.Severity), Title: f.Title,
+	}
+	if name := CheckName(f.Check); name != "" {
+		out.CheckName = &name
 	}
 	out.Subject.Kind, out.Subject.Id, out.Subject.Name = f.Subject.Kind, f.Subject.ID, f.Subject.Name
 	if f.Subject.ID != "" {
@@ -204,6 +208,26 @@ func (r Run) API() gen.DoctorRun {
 	for s, n := range r.Counts {
 		out.Counts[string(s)] = n
 	}
+	if len(r.Plan) > 0 {
+		done := 0
+		plan := make([]gen.DoctorPlanCheck, 0, len(r.Plan))
+		for _, p := range r.Plan {
+			if p.State == "done" {
+				done++
+			}
+			item := gen.DoctorPlanCheck{Check: p.ID, Name: CheckName(p.ID), Area: string(GroupOf(p.ID)), State: gen.DoctorPlanCheckState(p.State)}
+			if p.State == "running" {
+				ms := int(p.RunningMS)
+				item.RunningMs = &ms
+			}
+			plan = append(plan, item)
+		}
+		out.Progress = &struct {
+			Done  int `json:"done"`
+			Total int `json:"total"`
+		}{Done: done, Total: len(r.Plan)}
+		out.Checks = &plan
+	}
 	fs := append([]Finding(nil), r.Findings...)
 	SortFindings(fs)
 	for _, f := range fs {
@@ -229,7 +253,7 @@ func (s *Service) Run(ctx context.Context, scope *gen.DoctorScope, trigger, by s
 	if err != nil {
 		return gen.DoctorRun{}, err
 	}
-	r, ok, err := s.Engine.Store.GetRun(ctx, id)
+	r, ok, err := s.Engine.View(ctx, id)
 	if err != nil {
 		return gen.DoctorRun{}, err
 	}
@@ -239,9 +263,47 @@ func (s *Service) Run(ctx context.Context, scope *gen.DoctorScope, trigger, by s
 	return r.API(), nil
 }
 
+// Cancel stops a run that is going (operation cancelDoctorRun) and returns it as it is now.
+func (s *Service) Cancel(ctx context.Context, id string) (gen.DoctorRun, error) {
+	if !s.Engine.Cancel(id) {
+		// Not going any more: the run as it ended, or not found.
+		return s.GetRun(ctx, id)
+	}
+	// Give the run a moment to end so the answer says cancelled.
+	deadline := time.Now().Add(2 * time.Second)
+	for time.Now().Before(deadline) {
+		r, ok, err := s.Engine.View(ctx, id)
+		if err != nil {
+			return gen.DoctorRun{}, err
+		}
+		if ok && r.State != Running {
+			return r.API(), nil
+		}
+		time.Sleep(25 * time.Millisecond)
+	}
+	return s.GetRun(ctx, id)
+}
+
+// CheckName is what a check checks, in words, made from its id: "runner.labels.expected" is "Runner labels expected".
+func CheckName(id string) string {
+	if id == "" {
+		return ""
+	}
+	words := strings.Fields(strings.NewReplacer(".", " ", "_", " ", "-", " ").Replace(id))
+	if len(words) > 1 && len(words[0]) > 0 {
+		// The group is the area column; the name starts after it.
+		words = words[1:]
+	}
+	out := strings.Join(words, " ")
+	if out == "" {
+		return id
+	}
+	return strings.ToUpper(out[:1]) + out[1:]
+}
+
 // GetRun returns a run with its findings (operation getDoctorRun).
 func (s *Service) GetRun(ctx context.Context, id string) (gen.DoctorRun, error) {
-	r, ok, err := s.Engine.Store.GetRun(ctx, id)
+	r, ok, err := s.Engine.View(ctx, id)
 	if err != nil {
 		return gen.DoctorRun{}, err
 	}

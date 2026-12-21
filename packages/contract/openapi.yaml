@@ -6141,6 +6141,27 @@ paths:
                 $ref: '#/components/schemas/DoctorRun'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/doctor/runs/{runId}/cancel:
+    post:
+      operationId: cancelDoctorRun
+      tags: [doctor]
+      summary: Stop a doctor run that is going
+      description: LOOK492. The checks that finished keep their new result; the others keep the result of the last run. The run ends with the state cancelled.
+      x-auth: admin
+      x-rate-limit: 60/minute/user
+      x-cli: none
+      x-cli-reason: 'Later: remaining console screens get commands in their own task (cli open question 7).'
+      parameters:
+        - $ref: '#/components/parameters/RunId'
+      responses:
+        '200':
+          description: The run after the stop was asked for.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DoctorRun'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/doctor/findings:
     get:
       operationId: listDoctorFindings
@@ -17037,9 +17058,23 @@ components:
           enum: [web, cli, schedule, system]
         state:
           type: string
-          enum: [running, done, failed]
+          enum: [running, done, failed, cancelled]
         scope:
           $ref: '#/components/schemas/DoctorScope'
+        progress:
+          type: object
+          description: LOOK492. How many of the run's checks have ended.
+          required: [done, total]
+          properties:
+            done:
+              type: integer
+            total:
+              type: integer
+        checks:
+          type: array
+          description: LOOK492. The plan, one entry a check of the run with its own state. A check that has run for a while carries `running_ms`.
+          items:
+            $ref: '#/components/schemas/DoctorPlanCheck'
         started_at:
           type: string
           format: date-time
@@ -17056,6 +17091,26 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/DoctorFinding'
+    DoctorPlanCheck:
+      type: object
+      description: LOOK492. One check of a doctor run and where it is.
+      required: [check, name, area, state]
+      properties:
+        check:
+          type: string
+          example: runner.registered
+        name:
+          type: string
+          description: What the check checks, in words.
+        area:
+          type: string
+          description: The group of the check (machine, runner, github, repo, workflow, controller).
+        state:
+          type: string
+          enum: [pending, running, done]
+        running_ms:
+          type: integer
+          description: How long the check has been running; set while it is running.
     RunnerLeftoverKind:
       type: string
       enum: [service, folder, account, download]
@@ -17280,6 +17335,9 @@ components:
           $ref: '#/components/schemas/Severity'
         title:
           type: string
+        check_name:
+          type: string
+          description: LOOK492. What the check checks, in words (the Checks tab). `title` is its result.
         detail:
           type: string
         saw:
