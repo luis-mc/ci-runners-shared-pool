@@ -289,9 +289,85 @@ func (s *Service) Cancel(ctx context.Context, id string) (gen.DoctorRun, error) 
 }
 
 // CheckName is what a check checks, in words, made from its id: "runner.labels.expected" is "Runner labels expected".
+// checkNames are the names the Checks tab shows (LOOK493, curated); a check id without one gets a name made from the id.
+var checkNames = map[string]string{
+	"cache.cap":                "Cache size within its cap",
+	"cache.disk":               "Disk for the caches",
+	"container.engine":         "Container engine answers",
+	"container.image.current":  "Container image is current",
+	"container.layer.tools":    "Image layers have their tools",
+	"container.records":        "Container records match the engine",
+	"container.toolcache":      "Tool cache is in place",
+	"demand.quiet":             "Quiet while the pool changes",
+	"github.app.installation":  "GitHub App is installed",
+	"github.app.permissions":   "GitHub App has the permissions it needs",
+	"github.webhook":           "GitHub webhook is delivering",
+	"kvm.container":            "KVM reaches containers",
+	"kvm.host":                 "KVM is available",
+	"kvm.label":                "KVM label matches",
+	"kvm.module":               "KVM module is loaded",
+	"kvm.wslconfig":            "WSL config allows KVM",
+	"listener.gate":            "Job gate accepts jobs",
+	"machine.container.dns":    "Container DNS works",
+	"machine.disk":             "Free disk",
+	"machine.docker.compact":   "Docker disk is compact",
+	"machine.engine":           "Container engine is running",
+	"machine.floor.disk":       "Disk stays above its floor",
+	"machine.guard.disk":       "Disk guard is on",
+	"machine.load.budget":      "Load within budget",
+	"machine.load.fresh":       "Load figures are fresh",
+	"machine.load.measured":    "Load can be measured",
+	"machine.online":           "Machine is online",
+	"machine.pool.memory":      "Memory for the pool",
+	"machine.reset":            "Machine reset is clean",
+	"machine.runner_leftovers": "No runner leftovers of an older install",
+	"repo.coverage":            "Every runs-on line has a runner",
+	"repo.ephemeral_capacity":  "Capacity for ephemeral runners",
+	"repo.fallback":            "Fallback to GitHub-hosted is set",
+	"repo.vars":                "Repository variables are set",
+	"repo.vars.runner":         "A runner carries the labels of the variable",
+	"repo.waiting":             "Jobs are not stuck waiting",
+	"runner.cachewrite":        "Runner can write its cache",
+	"runner.detected":          "Runners are found on the machine",
+	"runner.hookrun":           "Runner hooks run",
+	"runner.hooks":             "Runner hooks are installed",
+	"runner.labels.generic":    "Runner labels are generic",
+	"runner.light_leftover":    "No light runner leftovers",
+	"runner.linux":             "Linux runner is ready",
+	"runner.listener":          "Runner listener answers",
+	"runner.logon":             "Runner service can sign in",
+	"runner.orphan":            "No runner known only to GitHub",
+	"runner.packages":          "Runner packages are present",
+	"runner.pin_age":           "Runner version is recent",
+	"runner.postgres_logins":   "Postgres logins work",
+	"runner.registered":        "Runner is registered on GitHub",
+	"runner.registrations":     "Registrations match the runners",
+	"runner.service":           "Runner service runs",
+	"runner.slots":             "Runner slots are free",
+	"runner.symlink":           "Symlink right is set",
+	"runner.toolcache":         "Runner tool cache",
+	"runner.unclean":           "Runner folder is clean",
+	"security.reach":           "Jobs cannot reach what they must not",
+	"timers.mode":              "Timers run in the right mode",
+	"vm.accel":                 "VM acceleration is on",
+	"vm.basedisk":              "VM base disk is built",
+	"vm.disk":                  "Disk for VM images",
+	"vm.network":               "VM network works",
+	"vm.packages":              "VM packages are present",
+	"vm.seedtool":              "VM seed tool is present",
+	"vm.tools":                 "VM tools are present",
+	"workflow.generic":         "Workflow uses generic labels",
+	"workflow.labels":          "A runner carries the workflow labels",
+	"workflow.perjob":          "Each job has its runner",
+	"workflow.unresolved":      "Workflow labels are resolved",
+}
+
 func CheckName(id string) string {
 	if id == "" {
 		return ""
+	}
+	if n, ok := checkNames[id]; ok {
+		return n
 	}
 	words := strings.Fields(strings.NewReplacer(".", " ", "_", " ", "-", " ").Replace(id))
 	if len(words) > 1 && len(words[0]) > 0 {
