@@ -5268,3 +5268,10 @@ Owner D825 (17 Dec). The machine page has the tab Components, after Runners: wha
 | Issues tab | A row "{name} is missing" with the reason and the link "Open Components" |
 | Runners tab | A system that is not offered keeps its fix link and gains the link "See Components" |
 
+
+## Repository list tick words and AWS tab words (LOOK370, LOOK-compare112)
+
+| Where | Words |
+|---|---|
+| Repository list, bar under the list (a row that does not use the pool has a tick) | Nothing selected; {n} selected; the primary Turn on, or Turn on {n}; disabled reason: Tick at least one repository under Not using the pool.; tick label: Tick {name} to turn it on |
+| AWS tab (Setup > Pool configuration) | Note: AWS is off in Where jobs run, so no job goes to it. (Open Where jobs run); lead: When a job leaves your machines and AWS is the next place, crsp starts one AWS machine for that job...; panes AWS (Status on or off, Label, Spent this month), Limits (Label, Price per minute (USD), Most money a month, Runs {system}) and AWS machines now (empty line: No job runs on AWS now.); errors: AWS needs a label while it is on.; saved: AWS saved. |

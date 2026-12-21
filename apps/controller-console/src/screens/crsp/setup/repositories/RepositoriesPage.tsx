@@ -7,6 +7,7 @@
 // after an install ("GitHub saved the App installation...") is at the top of this page. LOOK367 (prototype LOOK366), LOOK473 (LOOK408): three tabs, Private N, Public N and Issues N, each at
 // its own address (like Machines); the "Repository issues" box is the Issues tab.
 import {
+  ActionBar,
   Button,
   Empty,
   FilterBar,
@@ -172,6 +173,9 @@ export function RepositoriesPage() {
   }, []);
   const { enabled: publicEnabled } = usePublicRepositories();
   const issueCount = useRepositoryIssueCount();
+  // LOOK370 (compare 112): several repositories at once. A row that does not use the pool has a tick; the bar's one Turn on
+  // opens the Turn on wizard at Review with every ticked repository (?repo= once for each).
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const all = result.state === 'ready' ? result.data.items : undefined;
   const nPublic = all?.filter((r) => r.visibility === 'public').length;
   const nPrivate = all && nPublic !== undefined ? all.length - nPublic : undefined;
@@ -207,6 +211,9 @@ export function RepositoriesPage() {
           const rows = everyRow.filter(
             (r) => (r.repo.visibility === 'public') === (tab === 'public'),
           );
+          const tickable = (r: Row) => !r.repo.pool_on && !r.publicOff;
+          const canTick = rows.some(tickable);
+          const ticked = rows.filter((r) => tickable(r) && picked.has(r.repo.full_name));
           const publicOffTab = tab === 'public' && publicEnabled === false;
           const need = everyRow.filter((r) => r.needsYou).length;
           const using = everyRow.filter((r) => r.repo.pool_on).length;
@@ -347,10 +354,43 @@ export function RepositoriesPage() {
                         columns={columns}
                         rows={shown}
                         rowKey={(r) => r.repo.full_name}
+                        {...(canTick
+                          ? {
+                              selected: picked,
+                              onToggle: (k: string) =>
+                                setPicked((p) => {
+                                  const n = new Set(p);
+                                  if (!n.delete(k)) n.add(k);
+                                  return n;
+                                }),
+                              pickable: tickable,
+                              toggleLabel: (r: Row) => W.tickTo(r.name),
+                            }
+                          : {})}
                       />
                     </ViewFrame>
                   )}
                   <AccessLink admin={admin} onReturn={reload} />
+                  {canTick ? (
+                    <ActionBar
+                      label={W.listTitle}
+                      status={W.selected(ticked.length)}
+                      primary={
+                        <Button
+                          kind="primary"
+                          disabled={!admin || ticked.length === 0}
+                          reason={session.whyNot('admin') ?? W.turnOnReason}
+                          onPress={() =>
+                            void navigate(
+                              `${REPOSITORY_CHANGE_PATH}?to=on&${ticked.map((r) => `repo=${r.repo.id}`).join('&')}`,
+                            )
+                          }
+                        >
+                          {W.turnOnN(ticked.length)}
+                        </Button>
+                      }
+                    />
+                  ) : null}
                 </>
               )}
             </>

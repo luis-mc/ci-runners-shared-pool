@@ -47,7 +47,7 @@ test('settings save bar stays in view and is stable after save', async ({ page }
   expect(after?.y).toBeCloseTo(before!.y, 0);
 });
 
-test('cloud overflow page keeps its bar in view (LOOK190, prototype detail: one Save, disabled with a reason)', async ({
+test('AWS page keeps its bar in view (LOOK190, LOOK-compare112, prototype detail: one Save, disabled with a reason)', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 393, height: 600 });
@@ -55,7 +55,7 @@ test('cloud overflow page keeps its bar in view (LOOK190, prototype detail: one 
     .on('GET', '/api/v1/settings', () => ({}))
     .install(page);
   await page.goto('/pool/configuration/aws');
-  const bar = page.getByRole('region', { name: 'Cloud overflow' });
+  const bar = page.getByRole('region', { name: 'AWS' });
   await expect(bar).toBeInViewport();
   await expect(bar.getByRole('button', { name: 'Save' })).toBeDisabled();
 });

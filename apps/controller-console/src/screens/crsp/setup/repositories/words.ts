@@ -45,6 +45,11 @@ export const SETUP_WORDS = {
   noPrivate: 'No private repository.',
   fix: 'Fix',
   turnOn: 'Turn on',
+  // LOOK370 (compare 112): tick several repositories that do not use the pool, then one Turn on opens the wizard at Review.
+  tickTo: (name: string) => `Tick ${name} to turn it on`,
+  selected: (n: number) => (n === 0 ? 'Nothing selected' : `${n} selected`),
+  turnOnN: (n: number) => (n === 0 ? 'Turn on' : `Turn on ${n}`),
+  turnOnReason: 'Tick at least one repository under Not using the pool.',
   turnOff: 'Turn off',
   installSaved:
     'GitHub saved the App installation. The list below is read again. Tick the repositories you want and press Turn on.',

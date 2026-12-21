@@ -38,6 +38,32 @@ describe('Setup repositories list', () => {
     expect(screen.queryByRole('button', { name: /Full screen/ })).toBeNull();
   });
 
+  it('ticks several repositories off the pool and turns them on at once (LOOK370, compare 112)', async () => {
+    const api = signedIn().on('GET', '/api/v1/github/repositories', {
+      items: [...items, repository({ id: 3, full_name: 'octo/more', name: 'more' })],
+      stale: { stale: false },
+    });
+    renderApp(api, '/pool/repositories');
+    const table = await screen.findByRole('table', { name: 'Repositories' });
+    // Only a row that does not use the pool has a box.
+    expect(within(table).getAllByRole('checkbox')).toHaveLength(2);
+    expect(within(table).queryByRole('checkbox', { name: /live/ })).toBeNull();
+    expect(screen.getByText('Nothing selected')).toBeTruthy();
+    const bar = screen
+      .getAllByRole('button', { name: /^Turn on$/ })
+      .find((b) => !table.contains(b)) as HTMLButtonElement;
+    expect(bar.disabled).toBe(true);
+    fireEvent.click(
+      within(table).getByRole('checkbox', { name: 'Tick app to turn it on' }),
+    );
+    fireEvent.click(
+      within(table).getByRole('checkbox', { name: 'Tick more to turn it on' }),
+    );
+    expect(screen.getByText('2 selected')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Turn on 2' }));
+    expect(await screen.findByText('Review')).toBeTruthy();
+  });
+
   it('opens the Turn off wizard from a row on the pool', async () => {
     renderApp(withList(), '/pool/repositories');
     const table = await screen.findByRole('table', { name: 'Repositories' });
