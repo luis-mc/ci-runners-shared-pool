@@ -62,9 +62,7 @@ describe('problem rows with no automatic fix', () => {
     const pane = await screen.findByRole('region', { name: 'To fix' });
     expect(within(pane).getByText(/2 repositories:/)).toBeTruthy();
     expect(within(pane).queryByRole('button', { name: 'Open Runners' })).toBeNull();
-    expect(
-      within(pane).getAllByRole('button', { name: 'I did this, check again' }),
-    ).toHaveLength(1);
+    expect(within(pane).getAllByRole('button', { name: 'Check again' })).toHaveLength(1);
   });
 
   it('groups the offline runners of one machine and opens that machine, not the Runners list (LOOK483)', async () => {
@@ -79,7 +77,7 @@ describe('problem rows with no automatic fix', () => {
     expect(within(pane).queryByRole('button', { name: /Open Runners/ })).toBeNull();
   });
 
-  it('groups one problem of many repositories into one row with "I did this, check again"', async () => {
+  it('groups one problem of many repositories into one row with "Check again"', async () => {
     // An area with no page of its own and no link: the row can only check again.
     const items = ['o/a', 'o/b', 'o/c'].map((r) => ({
       ...repoVar(r),
@@ -89,12 +87,8 @@ describe('problem rows with no automatic fix', () => {
     renderApp(api, '/doctor');
     const pane = await screen.findByRole('region', { name: 'To fix' });
     expect(within(pane).getByText(/3 repositories:/)).toBeTruthy();
-    expect(
-      within(pane).getAllByRole('button', { name: 'I did this, check again' }),
-    ).toHaveLength(1);
-    fireEvent.click(
-      within(pane).getByRole('button', { name: 'I did this, check again' }),
-    );
+    expect(within(pane).getAllByRole('button', { name: 'Check again' })).toHaveLength(1);
+    fireEvent.click(within(pane).getByRole('button', { name: 'Check again' }));
     await waitFor(() =>
       expect(api.calls.filter((c) => c.path === '/api/v1/doctor/runs')).toHaveLength(1),
     );

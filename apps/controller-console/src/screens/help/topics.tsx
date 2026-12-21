@@ -751,7 +751,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
         'Check that the power supply and the network cable are plugged in.',
         'From your computer, connect and restart the agent with the first command below.',
         'Wait up to 30 seconds. If it still shows offline, read the agent log with the second command.',
-        'Press I did this, check again in Doctor.',
+        'Press Check again in Doctor.',
       ]),
       code('Restart the agent', "ssh pi@rpi5.local 'sudo systemctl restart crsp-agent'"),
       code(

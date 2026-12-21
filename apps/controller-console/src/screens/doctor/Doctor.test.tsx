@@ -110,7 +110,7 @@ describe('Doctor header', () => {
     });
     renderApp(api, '/doctor');
     const mark = await screen.findByRole('button', {
-      name: `live ${clock}. 1 to fix, 1 warning, 1 pass · ${clock}`,
+      name: `live ${clock}. 2 to fix · 1 failed · 1 warning · 1 pass · ${clock}`,
     });
     const line = screen.getByRole('heading', { level: 1, name: 'Doctor' })
       .parentElement as HTMLElement;
@@ -119,8 +119,9 @@ describe('Doctor header', () => {
     const header = document.querySelector('header.ds-header') as HTMLElement;
     expect(header.querySelector('.ds-header__live')?.contains(mark)).toBe(true);
     expect(line.contains(mark)).toBe(false);
-    // LOOK410 (D756): to fix counts the red issues; the warning is counted on its own.
-    expect(line.textContent).toMatch(/1\s*to fix/);
+    // LOOK493: to fix counts the rows of the To fix tab; failed, warnings and pass count the checks of their tabs.
+    expect(line.textContent).toMatch(/2\s*to fix/);
+    expect(line.textContent).toMatch(/1\s*failed/);
     expect(line.textContent).toMatch(/1\s*warning/);
     expect(line.textContent).toMatch(/1\s*pass/);
   });
@@ -133,11 +134,11 @@ describe('Doctor header', () => {
     renderApp(api, '/doctor');
     expect(
       await screen.findByRole('button', {
-        name: `live ${clock}. Nothing to fix, 1 pass · ${clock}`,
+        name: `live ${clock}. Nothing to fix · 0 failed · 0 warnings · 1 pass · ${clock}`,
       }),
     ).toBeTruthy();
-    expect(screen.queryByRole('region', { name: 'To fix' })).toBeNull();
-    expect(screen.getByRole('region', { name: 'Passing' })).toBeTruthy();
+    expect(screen.getByText(/^Nothing to fix\./)).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'OK 1' })).toBeTruthy();
   });
 
   it('says no check has run yet and offers Run checks', async () => {
@@ -185,7 +186,7 @@ describe('Doctor header', () => {
       last_run_at: new Date().toISOString(),
     });
     renderApp(api, '/doctor');
-    await screen.findByRole('region', { name: 'Passing' });
+    await screen.findByRole('tab', { name: /^OK/ });
     expect(api.count('POST', '/api/v1/doctor/runs')).toBe(0);
   });
 
@@ -214,8 +215,8 @@ describe('To fix pane', () => {
     });
     renderApp(api, '/doctor');
     const pane = await screen.findByRole('region', { name: 'To fix' });
-    // LOOK410 (D756): the pane counts the red issue; the warning row sits below it.
-    expect(within(pane).getByText('1')).toBeTruthy();
+    // LOOK493: the tab counts the rows of the pane, the red issue and the warning below it.
+    expect(screen.getByRole('tab', { name: /To fix 2/ })).toBeTruthy();
     const rows = within(pane).getAllByRole('row').slice(1);
     expect(rows).toHaveLength(2);
     // The failure (octo/app) comes before the warning (build-2).
@@ -298,9 +299,7 @@ describe('To fix pane', () => {
     renderApp(api, '/doctor');
     const pane = await screen.findByRole('region', { name: 'To fix' });
     expect(within(pane).queryByRole('button', { name: 'Start' })).toBeNull();
-    expect(
-      within(pane).queryByRole('button', { name: 'I did this, check again' }),
-    ).toBeNull();
+    expect(within(pane).queryByRole('button', { name: 'Check again' })).toBeNull();
   });
 });
 
@@ -366,22 +365,19 @@ describe('Passing pane and Run checks again', () => {
     }),
   ];
 
-  it('folds the passing checks per area with their count', async () => {
+  it('lists the passing checks in the OK tab and keeps the problem in To fix', async () => {
     const api = signedIn().on('GET', '/api/v1/doctor/findings', {
       items: many(),
       last_run_at: lastRun,
     });
-    renderApp(api, '/doctor');
-    const pane = await screen.findByRole('region', { name: 'Passing' });
-    expect(within(pane).getByText('3')).toBeTruthy();
-    expect(within(pane).getByText('Machines 2 pass')).toBeTruthy();
-    expect(within(pane).getByText('GitHub and webhook 1 pass')).toBeTruthy();
-    // The problem is above, not in the passing pane.
+    renderApp(api, '/doctor?tab=ok');
+    const pane = await screen.findByRole('region', { name: 'OK 3' });
+    expect(screen.getByRole('tab', { name: 'OK 3' })).toBeTruthy();
+    expect(within(pane).getAllByText('Disk fine').length).toBeGreaterThan(0);
+    expect(within(pane).getAllByText('Clock fine').length).toBeGreaterThan(0);
+    expect(within(pane).getAllByText('App fine').length).toBeGreaterThan(0);
+    // The problem is in the Warnings tab, not in the OK one.
     expect(within(pane).queryByText('build-2 is offline')).toBeNull();
-    fireEvent.click(within(pane).getByText('Machines 2 pass'));
-    const table = within(pane).getByRole('table', { name: 'Machines' });
-    expect(within(table).getByText('Disk fine')).toBeTruthy();
-    expect(within(table).getByText('Clock fine')).toBeTruthy();
   });
 
   it('runs the doctor: busy Checking, findings reload when it ends (UX-13)', async () => {
@@ -395,7 +391,7 @@ describe('Passing pane and Run checks again', () => {
       .on('POST', '/api/v1/doctor/runs', () => run({ state: 'running' }))
       .on('GET', '/api/v1/doctor/runs/:id', () => run({ state }));
     renderApp(api, '/doctor');
-    await screen.findByRole('region', { name: 'Passing' });
+    await screen.findByRole('tab', { name: /^OK/ });
     fireEvent.click(screen.getByRole('button', { name: 'Run checks again' }));
     const busy = await screen.findByRole<HTMLButtonElement>('button', {
       name: 'Checking',
@@ -462,69 +458,55 @@ describe('Passing pane and Run checks again', () => {
   });
 });
 
-describe('More and suggestions', () => {
-  const base = () => ({ items: [okClock()], last_run_at: lastRun });
+describe('the five tabs (LOOK493)', () => {
+  const all = () => [finding(), offlineMachine(), okClock()];
+  const load = (path: string) =>
+    renderApp(
+      signedIn().on('GET', '/api/v1/doctor/findings', {
+        items: all(),
+        last_run_at: lastRun,
+      }),
+      path,
+    );
 
-  it('shows the last full check and, for an admin, the webhook address and events', async () => {
-    const api = signedIn()
-      .on('GET', '/api/v1/doctor/findings', base())
-      .on('GET', '/api/v1/app/webhook', {
-        state: 'failing',
-        address: 'https://crsp.example/hook',
-      });
-    renderApp(api, '/doctor');
-    fireEvent.click(await screen.findByText('More'));
-    expect(await screen.findByText('Last full check')).toBeTruthy();
-    expect(await screen.findByText('https://crsp.example/hook')).toBeTruthy();
-    expect(screen.getByText('Events')).toBeTruthy();
-    expect(
-      screen.getByText('webhooks failing, polling every 15 s until they answer'),
-    ).toBeTruthy();
+  it('has To fix, Checks, Failed, Warnings and OK, each with its count', async () => {
+    load('/doctor');
+    const tabs = await screen.findAllByRole('tab');
+    expect(tabs.map((t) => (t.textContent ?? '').replace(/^✕\s*/, ''))).toEqual([
+      'To fix 2',
+      'Checks 3',
+      'Failed 1',
+      'Warnings 1',
+      'OK 1',
+    ]);
   });
 
-  it('says webhooks on and off in words', async () => {
-    const api = signedIn()
-      .on('GET', '/api/v1/doctor/findings', base())
-      .on('GET', '/api/v1/app/webhook', { state: 'on', address: 'https://x.test/h' });
-    renderApp(api, '/doctor');
-    fireEvent.click(await screen.findByText('More'));
-    expect(
-      await screen.findByText('webhooks on, polling every 15 s as a fallback'),
-    ).toBeTruthy();
+  it('Checks lists every check with its last status', async () => {
+    load('/doctor?tab=checks');
+    const pane = await screen.findByRole('region', { name: 'All checks' });
+    const rows = within(pane).getAllByRole('row').slice(1);
+    expect(rows).toHaveLength(3);
+    expect(within(pane).getByText('failed')).toBeTruthy();
+    expect(within(pane).getByText('warning')).toBeTruthy();
+    expect(within(pane).getByText('pass')).toBeTruthy();
+  });
+
+  it('Failed and Warnings list only their own level, and each has a See issue link', async () => {
+    load('/doctor?tab=failed');
+    const failed = await screen.findByRole('region', { name: 'Failed 1' });
+    expect(within(failed).getAllByRole('row').slice(1)).toHaveLength(1);
+    expect(within(failed).getByText(/No online runner carries/)).toBeTruthy();
+    expect(within(failed).getByRole('link', { name: 'See issue' })).toBeTruthy();
     cleanup();
-    renderApp(signedIn().on('GET', '/api/v1/doctor/findings', base()), '/doctor');
-    fireEvent.click(await screen.findByText('More'));
-    expect(await screen.findByText('webhooks off, polling every 15 s')).toBeTruthy();
+    load('/doctor?tab=warnings');
+    const warn = await screen.findByRole('region', { name: 'Warnings 1' });
+    expect(within(warn).getAllByRole('row').slice(1)).toHaveLength(1);
+    expect(within(warn).getByText(/build-2 is offline/)).toBeTruthy();
   });
 
-  it('shows a viewer the last check only, without the webhook', async () => {
-    const api = signedIn(viewer).on('GET', '/api/v1/doctor/findings', base());
-    renderApp(api, '/doctor');
-    fireEvent.click(await screen.findByText('More'));
-    expect(await screen.findByText('Last full check')).toBeTruthy();
-    expect(screen.queryByText('Webhook address')).toBeNull();
-    expect(screen.queryByText('Events')).toBeNull();
-    expect(api.count('GET', '/api/v1/app/webhook')).toBe(0);
-  });
-
-  it('links the suggestions line when some are open', async () => {
-    const api = signedIn()
-      .on('GET', '/api/v1/doctor/findings', base())
-      .on('GET', '/api/v1/insights/summary', { open: 3, minutes_saved_week: 42 });
-    renderApp(api, '/doctor');
-    const link = await screen.findByRole('link', {
-      name: '3 suggestions could save 42 min a week',
-    });
-    expect(link.getAttribute('href')).toBe('/analytics/suggestions');
-  });
-
-  it('shows no suggestions line when none are open', async () => {
-    const api = signedIn()
-      .on('GET', '/api/v1/doctor/findings', base())
-      .on('GET', '/api/v1/insights/summary', { open: 0, minutes_saved_week: 0 });
-    renderApp(api, '/doctor');
-    await screen.findByRole('region', { name: 'Passing' });
-    await waitFor(() => expect(api.count('GET', '/api/v1/insights/summary')).toBe(1));
-    expect(screen.queryByRole('link', { name: /suggestion/ })).toBeNull();
+  it('the Fix all bar belongs to To fix only', async () => {
+    load('/doctor?tab=checks');
+    await screen.findByRole('region', { name: 'All checks' });
+    expect(screen.queryByRole('button', { name: /^Fix all/ })).toBeNull();
   });
 });

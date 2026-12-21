@@ -33,7 +33,7 @@ describe('the four Setup tabs', () => {
     expect(
       within(tabs)
         .getAllByRole('tab')
-        .map((t) => t.textContent),
+        .map((t) => t.querySelector('.ds-tab__label')?.textContent ?? t.textContent),
     ).toEqual(['Pool', 'Repositories', 'Machines', 'Runners']);
     const first = within(tabs).getByRole('tab', { name: 'Pool' });
     first.focus();
@@ -74,7 +74,7 @@ describe('the four Setup tabs', () => {
     expect(
       within(tabs)
         .getAllByRole('tab')
-        .map((t) => t.textContent),
+        .map((t) => t.querySelector('.ds-tab__label')?.textContent ?? t.textContent),
     ).toEqual([
       'Pool',
       'GitHub App',
@@ -107,8 +107,14 @@ describe('the four Setup tabs', () => {
         .on('GET', '/api/v1/settings', { overflow_after_minutes: 0 }),
       path,
     );
+    // LOOK447: the AWS tab of a place that is off reads "AWS Off" (struck through, with the word).
     expect(
-      (await screen.findAllByRole('tab', { name: tab, selected: true })).length,
+      (
+        await screen.findAllByRole('tab', {
+          name: (n) => n.startsWith(tab),
+          selected: true,
+        })
+      ).length,
     ).toBeGreaterThan(0);
     expect(
       screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent),

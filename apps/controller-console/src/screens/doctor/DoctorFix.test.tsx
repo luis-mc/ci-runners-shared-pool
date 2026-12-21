@@ -1,6 +1,6 @@
 // LOOK171 (port P23), CRSP745 (LOOK214 rows): the fix on the row of the To fix table, ask first for a fix that removes
 // or restarts something (Q-D1), the busy word per action, a failed fix as a problem, registration removals,
-// "I'll do it myself" with the steps per system, "I did this, check again" and Fix all one by one (Q-D11).
+// "I'll do it myself" with the steps per system, "Check again" and Fix all one by one (Q-D11).
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Schemas } from '../../api/api';
@@ -169,9 +169,7 @@ describe('Fix it on the row (UX-116)', () => {
     expect(within(pane).getByText('Windows')).toBeTruthy();
     expect(within(pane).getByText('Open Docker Desktop.')).toBeTruthy();
     // crsp can fix it, so the fold has no second check button.
-    expect(
-      within(pane).queryByRole('button', { name: 'I did this, check again' }),
-    ).toBeNull();
+    expect(within(pane).queryByRole('button', { name: 'Check again' })).toBeNull();
   });
 
   it('starts the fix, says it is busy, reads it until it is done and sends confirm false', async () => {
@@ -214,9 +212,7 @@ describe('Fix it on the row (UX-116)', () => {
     renderApp(setup([offline()]), '/doctor');
     const { pane } = await rowOf(/rpi5/);
     expect(within(pane).queryByRole('button', { name: 'Start Docker' })).toBeNull();
-    expect(
-      within(pane).getByRole('button', { name: 'I did this, check again' }),
-    ).toBeTruthy();
+    expect(within(pane).getByRole('button', { name: 'Check again' })).toBeTruthy();
   });
 
   it('asks first for a fix that removes something and sends confirm only after the yes (Q-D1)', async () => {
@@ -368,13 +364,11 @@ describe('Start on a runner whose account lost the logon right', () => {
   });
 });
 
-describe('I did this, check again', () => {
+describe('Check again', () => {
   it('runs the check scoped to the machine and the check', async () => {
     const api = setup([offline()]);
     renderApp(api, '/doctor');
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'I did this, check again' }),
-    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Check again' }));
     await waitFor(() => expect(api.count('POST', '/api/v1/doctor/runs')).toBe(1));
     expect(api.calls.find((c) => c.path === '/api/v1/doctor/runs')?.body).toEqual({
       scope: { machines: ['m3'], checks: ['machine.online'] },
@@ -386,9 +380,7 @@ describe('I did this, check again', () => {
     const { pane, row } = await rowOf(/rpi5/);
     fireEvent.click(row);
     fireEvent.click(within(pane).getByText("I'll do it myself"));
-    expect(
-      within(pane).getAllByRole('button', { name: 'I did this, check again' }),
-    ).toHaveLength(2);
+    expect(within(pane).getAllByRole('button', { name: 'Check again' })).toHaveLength(2);
   });
 });
 

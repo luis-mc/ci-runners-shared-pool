@@ -132,6 +132,30 @@ describe('Tabs problem tone (LOOK216)', () => {
   });
 });
 
+describe('Tabs of a place that is Off (LOOK447)', () => {
+  it('strikes the label through, says the word after it, and still opens', () => {
+    const seen: string[] = [];
+    render(
+      <Tabs
+        label="Pool sections"
+        tabs={[
+          { id: 'where', label: 'Where jobs run' },
+          { id: 'aws', label: 'AWS', off: 'Off' },
+        ]}
+        current="where"
+        onChange={(id) => seen.push(id)}
+      />,
+    );
+    const [where, aws] = screen.getAllByRole('tab');
+    expect(where?.hasAttribute('data-off')).toBe(false);
+    expect(aws?.hasAttribute('data-off')).toBe(true);
+    expect(aws?.querySelector('.ds-tab__label')?.textContent).toBe('AWS');
+    expect(aws?.textContent).toBe('AWS Off');
+    fireEvent.click(aws as HTMLElement);
+    expect(seen).toEqual(['aws']);
+  });
+});
+
 describe('Tabs', () => {
   const tabs = [
     { id: 'a', label: 'One' },

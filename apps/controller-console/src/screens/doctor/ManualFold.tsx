@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 import type { Finding } from './fixClient';
 
 export const MANUAL_SUMMARY = "I'll do it myself";
-export const CHECK_AGAIN = 'I did this, check again';
+export const CHECK_AGAIN = 'Check again';
 
 /** The steps of a finding per system, in the shape the shared part takes; `commands` become the line to copy. */
 export function manualBody(f: Finding): Partial<Record<OsId, ManualOs>> {

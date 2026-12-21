@@ -56,7 +56,7 @@ describe('GitHub App tab', () => {
     expect(
       within(screen.getByRole('tablist', { name: 'Pool sections' }))
         .getAllByRole('tab')
-        .map((t) => t.textContent),
+        .map((t) => t.querySelector('.ds-tab__label')?.textContent ?? t.textContent),
     ).toEqual([
       'Pool',
       'GitHub App',

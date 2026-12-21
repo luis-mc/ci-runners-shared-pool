@@ -143,12 +143,12 @@ test('Doctor: opens with a run of its own (CRSP665), then Run checks again is bu
   await mock.install(page);
   await page.goto('/doctor');
   // CRSP745 (prototype LOOK214): one To fix table holds every problem, worst first, the object as a link and its fix
-  // on the row; Passing folds the checks that pass by area.
+  // on the row; the OK tab lists the checks that pass (LOOK493).
   const toFix = page.getByRole('region', { name: 'To fix', exact: true });
   await expect(toFix).toContainText('build-2');
   await expect(toFix).toContainText('offline');
   await expect(toFix).toContainText('No online runner carries');
-  await expect(page.getByRole('region', { name: 'Passing', exact: true })).toBeVisible();
+  await expect(page.getByRole('tab', { name: /^OK/ })).toBeVisible();
   // The run the page started on open: Run checks again is busy.
   await expect(page.getByRole('button', { name: /Checking/ })).toBeDisabled();
   expect(mock.count('POST', '/api/v1/doctor/runs')).toBe(1);

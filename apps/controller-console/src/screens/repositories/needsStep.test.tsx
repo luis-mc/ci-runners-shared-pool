@@ -161,14 +161,8 @@ describe('every action kind has a next step', () => {
         .find((r) => r.textContent?.includes(`kind-${k}`)) as HTMLElement;
       expect(row, k).toBeTruthy();
       const word = NEXT_STEP[k as Need['action']](items[i]!);
-      // D781: crsp places the runner itself, so that row says so and has no button.
-      if (k === 'add_runner') {
-        expect(within(row).queryByRole('button'), k).toBeNull();
-        expect(
-          within(row).getByText(/crsp places a runner for this job itself/),
-          k,
-        ).toBeTruthy();
-      } else expect(within(row).getByRole('button', { name: word }), k).toBeTruthy();
+      // LOOK493: add_runner opens the machine Runners tab (or Add a machine): a button named by the next step like the others.
+      expect(within(row).getByRole('button', { name: word }), k).toBeTruthy();
     }
   });
 

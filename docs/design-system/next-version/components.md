@@ -30,6 +30,7 @@ One numbered section per shared component. A part that nearly fits is extended w
 
 - **Used for:** switching between views of the same thing. A tab never starts work. Tabs keep their panels mounted, so a tab keeps its state when the user comes back.
 - **Looks:** labels over one panel. When the labels do not fit the width the row wraps onto as many rows as it needs; it never scrolls sideways (UX-68, owner decision LOOK D6). The first label starts on the frame's left edge, where the page title and the top menu start (UX-69): a tab has no side padding, and the gap between labels is `--ds-space-5`. A short label keeps the touch target: a tab is at least `--ds-target-min` wide (UX-16). A label is never cut: one that does not fit goes to the next row whole (only a label wider than the whole row breaks, at its spaces), so at 360 and 393 px the row is two or three lines. The page header or the first pane under the row is one page gap (`--ds-space-5`) below it (LOOK36). The chosen tab is bold, in the primary colour, with a 3 px underline, so colour is not the only sign. The row is a tab list with arrow-key movement. The top menu wraps the same way.
+- **Off state (LOOK447, owner 21 Dec):** a tab may carry `off`, the word of a place that is Off (`Off`, content.md, Pool configuration tab words). Its label is struck through (`.ds-tab[data-off] .ds-tab__label`), muted, and the word stands after it, not struck, so the state is a word and not a line alone (UX-58). The tab can still be opened, and its page says why it is off. One rule for every place tab; no tab draws its own strike.
 - **Source:** `packages/ui/src/components/Controls.tsx` (`Tabs`)
 - **Rules:** UX-1, UX-8, UX-17, UX-68.
 - **Guard:** `packages/ui/src/components/Pane.test.tsx` (Tabs); `e2e/tests/web-console/ux-routes.spec.ts` (`tabEdges`, `tabGap`); `e2e/tests/design-layout.spec.ts` (tab row, title gap and left edges).
@@ -1928,3 +1929,16 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **129 Row timeline:** a run header (a group with `bar`) has a caret that folds its jobs, Expand all and Collapse all in the empty left cell of the ruler row (`rulerStart`, by default its own pair), and `oneLine` makes a header one line like a step row (D543, D544). A row with nothing to open is a plain line, not a button; a row opens details (`detail`), a log (`log`, `logKey`, with the timeline's `logs`), or picks (`onPress`, `selected`). A line may carry a second line `sub` and a third `where`; a bar waiting is hatched. `flat` draws the rows as a plain list of steps without an axis. Added props: `startFolded`, `logs`, `rulerStart`, `oneLine`, `flat`. Words of the log tools (Search logs, Timestamps, Follow, Expand all, Collapse all) are in content.md.
 - **130 Job log:** the lines (`LogLines`) and the log tools (`useRowLogs`, `findLogHits`) are their own parts: a timeline row with a `log` opens to its numbered lines, groups fold, a search of two characters or more marks every match, Enter goes to the next. `JobLog` keeps its props; the flat form of the prototype is the timeline's `flat` mode.
 - **97 Step board:** `rich` draws one lane per repository (`group`, a foldable header with counts), six step columns with one sticky header, cards that carry their own lines (`lines`) and an `action`, a crowded cell with a Show N more button, and no detail pane; `noSwitch` hides the Board / Tree / Table switch. The default `more` word is `+N more`.
+
+## 152. Stale result
+
+- **Status:** built (LOOK492, from the prototype's Doctor checking state).
+- **Used for:** the last answer of a list kept on screen while a new one is on its way: a Doctor tab while the checks run. The page never goes blank and never shows the old answer as if it were new.
+- **Anatomy and looks:** one box around the old content; while `on` the content is dimmed (opacity .5, a short fade, tokens only) and keeps its place. Dimming alone says nothing (UX-58): the words that say it is old (*Each check keeps its result of {time} until its new result arrives.*, *last result*) sit beside it.
+- **States:** fresh, stale (`on`).
+- **Keyboard and screen reader:** content stays readable and focusable; with a `label` the box is a named region (the tab's name).
+- **Narrow screens:** adds no layout (UX-49).
+- **Props:** `on`, `label?`, `children`.
+- **Source:** `packages/ui/src/components/Stale.tsx`, `packages/ui/src/components.css` (`.ds-stale`)
+- **Rules:** UX-35, UX-58, CORE-1, CORE-5.
+- **Guard:** `packages/ui/src/components/Stale.test.tsx`

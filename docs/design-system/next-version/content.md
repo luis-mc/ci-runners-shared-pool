@@ -4915,6 +4915,10 @@ Settings home is five tabs, like the machine page, the repository page and Setti
 | Help, Settings topic | Intro "Settings has five tabs. Each setting has its own page. Press its name to change it there." One heading per tab; under it each group's name in bold and its settings, one line each. |
 
 
+## Place tab that is Off, LOOK447
+
+The tab of a place that is off in Where jobs run (*GitHub-hosted runners*, *AWS*) has its label struck through and the word *Off* after it (owner 21 Dec).
+
 ## Pool settings, LOOK428
 
 Page title *Pool*; tab row *Pool sections*; tabs *Pool*, *GitHub App*, *Images*, *Where jobs run*, *GitHub-hosted runners*, *Cloud connectors*. Pool pane: *Rename* (row menu), *Rename the pool*. Line under the pane: *crsp sets the timeout of each job, the order of the queue and the clean-up of each runner by itself, and shows its reason where it matters.* Where jobs run and GitHub-hosted runners: the words of `whereWords.ts` (lead *Your machines first, for $0. When they can't take a job, crsp sends it on by itself to the cheapest place that is on and has money left.*; *Places, in order*; *Always first*; *Most money a month*; *GitHub-hosted runners are off, and no money is spent there...*). Images: *N of M images up to date. crsp keeps images and caches in X of the controller's disk and removes the least used first.*; row menu *More*: *Clean up unused images*, *Wipe this image*.
@@ -5279,3 +5283,22 @@ Owner D825 (17 Dec). The machine page has the tab Components, after Runners: wha
 |---|---|
 | Repository list, bar under the list (a row that does not use the pool has a tick) | Nothing selected; {n} selected; the primary Turn on, or Turn on {n}; disabled reason: Tick at least one repository under Not using the pool.; tick label: Tick {name} to turn it on |
 | AWS tab (Setup > Pool configuration) | Note: AWS is off in Where jobs run, so no job goes to it. (Open Where jobs run); lead: When a job leaves your machines and AWS is the next place, crsp starts one AWS machine for that job...; panes AWS (Status on or off, Label, Spent this month), Limits (Label, Price per minute (USD), Most money a month, Minutes for one repository a month, Minutes for all repositories a month, Runs {system}) and AWS machines now (empty line: No job runs on AWS now.); errors: AWS needs a label while it is on.; saved: AWS saved. |
+
+## Doctor words (LOOK492, LOOK493)
+
+The words the port of the prototype's Doctor adds or changes (owner 21 Dec 2026). One source in the code: `apps/controller-console/src/screens/doctor/doctorWords.ts`. They replace the CRSP745 rows where both say the same thing.
+
+| Where | Words |
+|---|---|
+| Title line counts | {n} to fix · {f} failed · {w} warnings · {p} pass (to fix = the rows of the To fix tab) |
+| Live mark sentence | {n} to fix · {f} failed · {w} warnings · {p} pass · {time} / Nothing to fix · 0 failed · {w} warnings · {p} pass · {time} |
+| Tabs of the page (label Doctor) | To fix {n} (To fix when none) / Checks {n} / Failed {n} / Warnings {n} / OK {n} |
+| Empty tabs | Nothing to fix. Every check passes or only gives a note. / No check failed. / No check gives a warning. / No check passed yet. |
+| Tab notes | Every check crsp runs, each with its last status and the time it ran. While a run is going, each row shows its own state. / The checks that failed, each with its own result. The To fix tab says what to do. / The checks that give a warning. Nothing stops, but each needs a look. / The checks that passed at the last run. |
+| Checks table | Last checked, Status, Area, Machine or item, Issue; link See issue; caption All checks; line {f} failed · {w} warnings · {p} passed · Last run {time} |
+| Checking | Checking {done} of {total} (button and header); Starting the checks; Stop checking (busy Stopping); Checks done (the Progress bar) |
+| While it checks | Each check keeps its result of {time} until its new result arrives. / Each result appears as its check ends.; Waiting on {check} ({s} s) / Waiting on {check} ({s} s) and {n} more; row states waiting, checking, last result, no result yet |
+| After it | Checked {total} checks at {time}, in {s} s. / Stopped after {done} of {total}. The other checks keep their result of {time}. |
+| Row button, nothing for the owner to press here | Check again (busy Checking); it replaces I did this, check again |
+| Missing-runner finding | Open {machine} runners / Add a machine |
+| App permission row and dialog | Give the App the permission; title Give the App the Actions permission; step 1 the App's permissions page, toggle Actions: Read and write; step 2 accept on the installation page; status words done, now, later; Close; line while it waits; Done, the permission is on |

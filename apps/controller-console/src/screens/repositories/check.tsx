@@ -31,6 +31,7 @@ import { TIMING } from '../../timing';
 import { Load } from '../common';
 import { GrantGuide } from '../GrantGuide';
 import {
+  addRunnerPath,
   needText,
   needsPath,
   needsWord,
@@ -91,7 +92,11 @@ export const whyText = (n: RepositoryNeed): string =>
 export const NEXT_STEP: Record<NeedAction, (n: RepositoryNeed) => string> = {
   none: () => 'Scan again',
   // LOOK418 (D781): crsp places and sizes runners itself; the need is a sentence, never a link to an Add form.
-  add_runner: () => 'crsp places this runner itself',
+  // LOOK493: a runner is made on the machine's Runners tab (its suggestion panel), so the one step names that machine.
+  add_runner: (n) =>
+    n.add_runner?.machine_name
+      ? `Open ${n.add_runner.machine_name} runners`
+      : 'Add a machine',
   add_machine: () => 'Add a machine',
   fix_variables: () => 'Fix the labels and variables',
   fix_runner: () => 'Open Runners',
@@ -213,11 +218,15 @@ export function NextAction({
         />
       ) : null;
     case 'add_runner':
-      // LOOK418 (D781): no Add this runner link: crsp places the runner itself, and the need leaves when it is online.
+      // LOOK493: the one step is the machine's Runners tab, where its suggestion panel makes the runner; no machine yet: Add a machine.
       return (
-        <Text tone="muted">
-          crsp places a runner for this job itself. Nothing to add.
-        </Text>
+        <LinkButton
+          to={
+            n.add_runner?.machine_id ? addRunnerPath(n.add_runner) : '/pool/machines/add'
+          }
+        >
+          {word}
+        </LinkButton>
       );
     case 'add_machine':
       return <LinkButton to="/pool/machines/add">{word}</LinkButton>;
