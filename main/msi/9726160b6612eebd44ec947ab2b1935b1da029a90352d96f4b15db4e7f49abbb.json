@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "shard": "msi",
+  "key": "9726160b6612eebd44ec947ab2b1935b1da029a90352d96f4b15db4e7f49abbb",
+  "state": "success",
+  "sha": "888a45df01dc373b7c97bc62c3e388ec26071867",
+  "branch": "main",
+  "seconds": 0.0,
+  "at": "2026-12-21T06:11:59Z",
+  "copied_from": "LOOK485-integration"
+}
