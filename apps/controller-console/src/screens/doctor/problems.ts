@@ -28,6 +28,8 @@ export interface Problem {
   saw?: string | undefined;
   /** CRSP763 (CRSP760 `affects`): the repositories this problem blocks, each a link to its page. */
   blocks: { name: string; to: string }[];
+  /** LOOK493: the same problem on several objects (the same check, level and words) is ONE row; each object is a member here. */
+  members?: Problem[] | undefined;
 }
 
 /** The status word of a problem: what is wrong in one word (prototype), else the severity word (UX-58). */
@@ -168,20 +170,84 @@ export const blocksRepository = (f: Finding, fullName: string): boolean =>
     (a) => a.kind === 'repository' && (a.name === fullName || a.id === fullName),
   );
 
-/** The problems of a list of findings, worst first, the order of the doctor kept within a level. */
-export function problemsOf(items: readonly Finding[]): Problem[] {
+/** The offline runners of one machine: a runner GitHub lists as offline, with the machine it runs on (LOOK237 group). */
+export const isOfflineRunner = (f: Finding): boolean =>
+  f.check === 'runner.registered' &&
+  f.machine !== undefined &&
+  !f.action &&
+  /is offline on GitHub$/i.test(f.title);
+
+/** The leftovers of an older install (LOOK237 group): one row of many machines, with its own Remove. */
+export const isLeftovers = (f: Finding): boolean =>
+  f.action?.id === 'remove_runner_leftovers';
+
+/** Findings the row can say once for many objects: not a registration (it names one thing) and not the two LOOK237 groups. */
+const mergeable = (f: Finding): boolean =>
+  !f.action?.args && !isLeftovers(f) && !isOfflineRunner(f);
+
+const plural = (n: number, kind: string): string => {
+  const noun =
+    kind === 'repository' || kind === 'variable'
+      ? 'repositories'
+      : kind === 'machine'
+        ? 'machines'
+        : kind === 'runner'
+          ? 'runners'
+          : 'items';
+  return `${n} ${noun}`;
+};
+
+/**
+ * The problems of a list of findings, worst first, the order of the doctor kept within a level.
+ * LOOK493: the same problem on several objects ("no online runner carries the labels of X" on five repositories) is ONE row,
+ * so a recheck never adds rows. The key is the check, the level, the words and the fix; the titles may differ only in the
+ * object's name. The merged row's `members` are the objects. `level` keeps only the failed or only the warning ones.
+ */
+export function problemsOf(
+  items: readonly Finding[],
+  level?: 'fail' | 'warn',
+): Problem[] {
   // A failed repair says the same thing again for the same object: one row (CRSP786).
   const seen = new Set<string>();
-  return items
+  const all = items
     .filter(isProblem)
+    .filter((f) => !level || f.severity === level)
     .map(toProblem)
     .filter((p) => {
       const key = [p.kind, p.obj, p.what, p.saw ?? ''].join('\u0000');
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
-    })
-    .sort((a, b) => Number(b.kind === 'failed') - Number(a.kind === 'failed'));
+    });
+  const keyOf = (p: Problem): string =>
+    [p.f.check, p.f.severity, p.what, p.f.action?.id ?? ''].join('|');
+  const by = new Map<string, Problem[]>();
+  for (const p of all) {
+    if (!mergeable(p.f)) continue;
+    by.set(keyOf(p), [...(by.get(keyOf(p)) ?? []), p]);
+  }
+  const merged: Problem[] = [];
+  const done = new Set<string>();
+  for (const p of all) {
+    const group = mergeable(p.f) ? (by.get(keyOf(p)) ?? [p]) : [p];
+    if (group.length < 2 || new Set(group.map((g) => g.obj)).size < 2) {
+      merged.push(p);
+      continue;
+    }
+    const k = keyOf(p);
+    if (done.has(k)) continue;
+    done.add(k);
+    const lead = group[0]!;
+    merged.push({
+      ...lead,
+      id: `${lead.f.check}:all-${lead.what.replace(/\W+/g, '-').slice(0, 40)}`,
+      obj: `${plural(group.length, lead.f.subject.kind)}:`,
+      to: undefined,
+      blocks: [],
+      members: group,
+    });
+  }
+  return merged.sort((a, b) => Number(b.kind === 'failed') - Number(a.kind === 'failed'));
 }
 
 /** The address of a problem's row: Doctor scrolls to it. */

@@ -57,7 +57,13 @@ const missing = need({
   served_by: [],
   action: 'add_runner',
   problem: 'No Windows runner can take these jobs. Add one on box.',
-  add_runner: { os: 'windows', machine_id: 'm1', count: 1, labels: [] },
+  add_runner: {
+    os: 'windows',
+    machine_id: 'm1',
+    machine_name: 'GameRoomPC',
+    count: 1,
+    labels: [],
+  },
 });
 const hosted = need({
   id: 'mac',
@@ -170,10 +176,10 @@ describe('the Needs step', () => {
     expect(within(fix).getByRole('button', { name: 'Set CI_RUNS_ON' })).toBeTruthy();
     const add = rowOf(pane, /Windows/);
     expect(within(add).getByText('Missing a runner')).toBeTruthy();
-    // D781: crsp places the runner itself, so the row says so and has no Add link.
+    // LOOK493: the one step opens the Runners tab of the machine that can make the runner.
     expect(within(add).queryByRole('button', { name: 'Add this runner' })).toBeNull();
     expect(
-      within(add).getByText(/crsp places a runner for this job itself/),
+      within(add).getByRole('button', { name: 'Open GameRoomPC runners' }),
     ).toBeTruthy();
     expect(within(rowOf(pane, /macos-14/)).getByText('Not served')).toBeTruthy();
     const cant = rowOf(pane, /Could not tell/);

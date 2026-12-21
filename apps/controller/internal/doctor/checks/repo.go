@@ -3,6 +3,7 @@ package checks
 import (
 	"context"
 	"fmt"
+	"net/url"
 	"path"
 	"sort"
 	"strings"
@@ -281,11 +282,47 @@ func repoVarsRunner(ctx context.Context, env doctor.Env) []doctor.Finding {
 				f.Saw = fmt.Sprintf("%d online runners checked on %s; none carries %s.", len(runners), r.FullName, quote(labels))
 				f.Detail = n + " is " + quote(labels) + " on " + r.FullName + ". Jobs that use it would queue forever."
 				f.Fix = doctor.Fix{Text: "Add or start a runner for " + osTitle(runson.OSOfVariable(n)) + " with these labels, or turn the pool off for the repository.", Link: consolepath.PoolRunners}
+				// LOOK492: the one step is the Runners tab of the machine that can make this runner; no such machine: Add a machine.
+				if m, ok := runnerMachine(ctx, env, runson.OSOfVariable(n)); ok {
+					f.Fix.Link = consolepath.Machine(m.ID) + "?tab=runners&add=1&count=1&labels=" + url.QueryEscape(strings.Join(labels, ","))
+					f.Fix.Button = "Open " + m.Name + " runners"
+				} else {
+					f.Fix.Link = consolepath.AddMachine
+					f.Fix.Button = "Add a machine"
+				}
 			}
 			out = append(out, f)
 		}
 	}
 	return out
+}
+
+// runnerMachine is the machine that can make a runner of this OS: an online one first, else any that is not leaving.
+func runnerMachine(ctx context.Context, env doctor.Env, os string) (doctor.Machine, bool) {
+	if env.Fleet == nil {
+		return doctor.Machine{}, false
+	}
+	ms, err := env.Fleet.Machines(ctx)
+	if err != nil {
+		return doctor.Machine{}, false
+	}
+	var any *doctor.Machine
+	for i := range ms {
+		m := ms[i]
+		if !strings.EqualFold(m.OS, os) || m.State == "removing" {
+			continue
+		}
+		if m.Online {
+			return m, true
+		}
+		if any == nil {
+			any = &ms[i]
+		}
+	}
+	if any != nil {
+		return *any, true
+	}
+	return doctor.Machine{}, false
 }
 
 // jobsWithRunners resolves every job of a repository.

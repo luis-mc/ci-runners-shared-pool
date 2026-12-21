@@ -16,6 +16,9 @@ const (
 	Running RunState = "running"
 	Done    RunState = "done"
 	Failed  RunState = "failed"
+	// Cancelled is a run the person stopped (LOOK492). The store keeps it as done with the checks that finished; only the
+	// API and the engine's recent list say cancelled.
+	Cancelled RunState = "cancelled"
 )
 
 // Trigger is what started a run.
@@ -44,6 +47,16 @@ type Run struct {
 	// Checks are the ids of the checks the run covered (the scope's selection), so
 	// a store can tell a check that reported nothing from one that was not run.
 	Checks []string
+	// Plan is the live view of the checks of the run, one entry a check with its own state (LOOK492). Not stored.
+	Plan []PlanCheck
+}
+
+// PlanCheck is one check of a run and where it is.
+type PlanCheck struct {
+	ID    string
+	State string // pending, running, done
+	// RunningMS is how long a running check has run, set when the plan is read.
+	RunningMS int64
 }
 
 // Store keeps runs and the latest finding per check and subject (spec 7.5).

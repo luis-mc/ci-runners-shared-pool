@@ -186,3 +186,5 @@ export * from './components/RowTimelineNote';
 
 // BEGIN LOOK351 exports (B5 layouts, themes and leftover part CSS); only LOOK351 writes between these markers
 // END LOOK351
+
+export * from './components/Stale';

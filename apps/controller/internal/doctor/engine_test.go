@@ -194,3 +194,72 @@ func TestRegistryReplacesSameID(t *testing.T) {
 		t.Fatalf("ids = %v", got)
 	}
 }
+
+func TestRunCarriesProgressAndPlan(t *testing.T) {
+	gate := make(chan struct{})
+	slow := NewCheck("runner.slow", GroupRunner, 1, false, func(ctx context.Context, _ Env) []Finding {
+		<-gate
+		return []Finding{{Subject: Subject{Kind: "runner", ID: "r1", Name: "r1"}, Severity: OK, Title: "slow ok"}}
+	})
+	e, _ := newEngine(one("machine.online", OK, ""), slow)
+	id, _, err := e.Start(context.Background(), Scope{}, TriggerWeb, "t")
+	if err != nil {
+		t.Fatal(err)
+	}
+	deadline := time.Now().Add(2 * time.Second)
+	var r Run
+	for time.Now().Before(deadline) {
+		r, _, _ = e.View(context.Background(), id)
+		if len(r.Findings) == 1 {
+			break
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	api := r.API()
+	if api.Progress == nil || api.Progress.Total != 2 || api.Progress.Done != 1 || api.Checks == nil || len(*api.Checks) != 2 {
+		t.Fatalf("progress = %+v checks = %+v", api.Progress, api.Checks)
+	}
+	if r.State != Running {
+		t.Fatalf("state = %s", r.State)
+	}
+	close(gate)
+	end, err := e.Wait(context.Background(), id)
+	if err != nil || end.State != Done || len(end.Findings) != 2 {
+		t.Fatalf("end = %+v err = %v", end, err)
+	}
+}
+
+func TestCancelKeepsFinishedChecksOnly(t *testing.T) {
+	block := NewCheck("runner.block", GroupRunner, 1, false, func(ctx context.Context, _ Env) []Finding {
+		<-ctx.Done()
+		return nil
+	})
+	e, st := newEngine(one("machine.online", OK, ""), block)
+	id, _, err := e.Start(context.Background(), Scope{}, TriggerWeb, "t")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 200; i++ {
+		if r, _, _ := e.View(context.Background(), id); len(r.Findings) == 1 {
+			break
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	if !e.Cancel(id) {
+		t.Fatal("run was not going")
+	}
+	if _, err := e.Wait(context.Background(), id); err != nil {
+		t.Fatal(err)
+	}
+	r, ok, _ := e.View(context.Background(), id)
+	if !ok || r.State != Cancelled || len(r.Findings) != 1 || r.Findings[0].Check != "machine.online" {
+		t.Fatalf("stopped run = %+v", r)
+	}
+	latest, _, _ := st.Latest(context.Background(), "", "")
+	if len(latest) != 1 {
+		t.Fatalf("the finished check keeps its new result; latest = %+v", latest)
+	}
+	if e.Cancel(id) {
+		t.Fatal("a stopped run cannot be stopped again")
+	}
+}

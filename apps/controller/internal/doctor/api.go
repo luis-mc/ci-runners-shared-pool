@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/api/gen"
@@ -14,6 +15,9 @@ func (f Finding) API() gen.DoctorFinding {
 	out := gen.DoctorFinding{
 		Check: f.Check, CheckedAt: f.CheckedAt, Milestone: f.Milestone, NeedsAdmin: f.NeedsAdmin,
 		Severity: gen.Severity(f.Severity), Title: f.Title,
+	}
+	if name := CheckName(f.Check); name != "" {
+		out.CheckName = &name
 	}
 	out.Subject.Kind, out.Subject.Id, out.Subject.Name = f.Subject.Kind, f.Subject.ID, f.Subject.Name
 	if f.Subject.ID != "" {
@@ -64,6 +68,10 @@ func (f Finding) API() gen.DoctorFinding {
 	if f.Fix.Link != "" {
 		l := f.Fix.Link
 		out.Fix.Link = &l
+	}
+	if f.Fix.Button != "" {
+		b := f.Fix.Button
+		out.Fix.Button = &b
 	}
 	if f.Fix.What != "" {
 		w := f.Fix.What
@@ -204,6 +212,26 @@ func (r Run) API() gen.DoctorRun {
 	for s, n := range r.Counts {
 		out.Counts[string(s)] = n
 	}
+	if len(r.Plan) > 0 {
+		done := 0
+		plan := make([]gen.DoctorPlanCheck, 0, len(r.Plan))
+		for _, p := range r.Plan {
+			if p.State == "done" {
+				done++
+			}
+			item := gen.DoctorPlanCheck{Check: p.ID, Name: CheckName(p.ID), Area: string(GroupOf(p.ID)), State: gen.DoctorPlanCheckState(p.State)}
+			if p.State == "running" {
+				ms := int(p.RunningMS)
+				item.RunningMs = &ms
+			}
+			plan = append(plan, item)
+		}
+		out.Progress = &struct {
+			Done  int `json:"done"`
+			Total int `json:"total"`
+		}{Done: done, Total: len(r.Plan)}
+		out.Checks = &plan
+	}
 	fs := append([]Finding(nil), r.Findings...)
 	SortFindings(fs)
 	for _, f := range fs {
@@ -229,7 +257,7 @@ func (s *Service) Run(ctx context.Context, scope *gen.DoctorScope, trigger, by s
 	if err != nil {
 		return gen.DoctorRun{}, err
 	}
-	r, ok, err := s.Engine.Store.GetRun(ctx, id)
+	r, ok, err := s.Engine.View(ctx, id)
 	if err != nil {
 		return gen.DoctorRun{}, err
 	}
@@ -239,9 +267,123 @@ func (s *Service) Run(ctx context.Context, scope *gen.DoctorScope, trigger, by s
 	return r.API(), nil
 }
 
+// Cancel stops a run that is going (operation cancelDoctorRun) and returns it as it is now.
+func (s *Service) Cancel(ctx context.Context, id string) (gen.DoctorRun, error) {
+	if !s.Engine.Cancel(id) {
+		// Not going any more: the run as it ended, or not found.
+		return s.GetRun(ctx, id)
+	}
+	// Give the run a moment to end so the answer says cancelled.
+	deadline := time.Now().Add(2 * time.Second)
+	for time.Now().Before(deadline) {
+		r, ok, err := s.Engine.View(ctx, id)
+		if err != nil {
+			return gen.DoctorRun{}, err
+		}
+		if ok && r.State != Running {
+			return r.API(), nil
+		}
+		time.Sleep(25 * time.Millisecond)
+	}
+	return s.GetRun(ctx, id)
+}
+
+// CheckName is what a check checks, in words, made from its id: "runner.labels.expected" is "Runner labels expected".
+// checkNames are the names the Checks tab shows (LOOK493, curated); a check id without one gets a name made from the id.
+var checkNames = map[string]string{
+	"cache.cap":                "Cache size within its cap",
+	"cache.disk":               "Disk for the caches",
+	"container.engine":         "Container engine answers",
+	"container.image.current":  "Container image is current",
+	"container.layer.tools":    "Image layers have their tools",
+	"container.records":        "Container records match the engine",
+	"container.toolcache":      "Tool cache is in place",
+	"demand.quiet":             "Quiet while the pool changes",
+	"github.app.installation":  "GitHub App is installed",
+	"github.app.permissions":   "GitHub App has the permissions it needs",
+	"github.webhook":           "GitHub webhook is delivering",
+	"kvm.container":            "KVM reaches containers",
+	"kvm.host":                 "KVM is available",
+	"kvm.label":                "KVM label matches",
+	"kvm.module":               "KVM module is loaded",
+	"kvm.wslconfig":            "WSL config allows KVM",
+	"listener.gate":            "Job gate accepts jobs",
+	"machine.container.dns":    "Container DNS works",
+	"machine.disk":             "Free disk",
+	"machine.docker.compact":   "Docker disk is compact",
+	"machine.engine":           "Container engine is running",
+	"machine.floor.disk":       "Disk stays above its floor",
+	"machine.guard.disk":       "Disk guard is on",
+	"machine.load.budget":      "Load within budget",
+	"machine.load.fresh":       "Load figures are fresh",
+	"machine.load.measured":    "Load can be measured",
+	"machine.online":           "Machine is online",
+	"machine.pool.memory":      "Memory for the pool",
+	"machine.reset":            "Machine reset is clean",
+	"machine.runner_leftovers": "No runner leftovers of an older install",
+	"repo.coverage":            "Every runs-on line has a runner",
+	"repo.ephemeral_capacity":  "Capacity for ephemeral runners",
+	"repo.fallback":            "Fallback to GitHub-hosted is set",
+	"repo.vars":                "Repository variables are set",
+	"repo.vars.runner":         "A runner carries the labels of the variable",
+	"repo.waiting":             "Jobs are not stuck waiting",
+	"runner.cachewrite":        "Runner can write its cache",
+	"runner.detected":          "Runners are found on the machine",
+	"runner.hookrun":           "Runner hooks run",
+	"runner.hooks":             "Runner hooks are installed",
+	"runner.labels.generic":    "Runner labels are generic",
+	"runner.light_leftover":    "No light runner leftovers",
+	"runner.linux":             "Linux runner is ready",
+	"runner.listener":          "Runner listener answers",
+	"runner.logon":             "Runner service can sign in",
+	"runner.orphan":            "No runner known only to GitHub",
+	"runner.packages":          "Runner packages are present",
+	"runner.pin_age":           "Runner version is recent",
+	"runner.postgres_logins":   "Postgres logins work",
+	"runner.registered":        "Runner is registered on GitHub",
+	"runner.registrations":     "Registrations match the runners",
+	"runner.service":           "Runner service runs",
+	"runner.slots":             "Runner slots are free",
+	"runner.symlink":           "Symlink right is set",
+	"runner.toolcache":         "Runner tool cache",
+	"runner.unclean":           "Runner folder is clean",
+	"security.reach":           "Jobs cannot reach what they must not",
+	"timers.mode":              "Timers run in the right mode",
+	"vm.accel":                 "VM acceleration is on",
+	"vm.basedisk":              "VM base disk is built",
+	"vm.disk":                  "Disk for VM images",
+	"vm.network":               "VM network works",
+	"vm.packages":              "VM packages are present",
+	"vm.seedtool":              "VM seed tool is present",
+	"vm.tools":                 "VM tools are present",
+	"workflow.generic":         "Workflow uses generic labels",
+	"workflow.labels":          "A runner carries the workflow labels",
+	"workflow.perjob":          "Each job has its runner",
+	"workflow.unresolved":      "Workflow labels are resolved",
+}
+
+func CheckName(id string) string {
+	if id == "" {
+		return ""
+	}
+	if n, ok := checkNames[id]; ok {
+		return n
+	}
+	words := strings.Fields(strings.NewReplacer(".", " ", "_", " ", "-", " ").Replace(id))
+	if len(words) > 1 && len(words[0]) > 0 {
+		// The group is the area column; the name starts after it.
+		words = words[1:]
+	}
+	out := strings.Join(words, " ")
+	if out == "" {
+		return id
+	}
+	return strings.ToUpper(out[:1]) + out[1:]
+}
+
 // GetRun returns a run with its findings (operation getDoctorRun).
 func (s *Service) GetRun(ctx context.Context, id string) (gen.DoctorRun, error) {
-	r, ok, err := s.Engine.Store.GetRun(ctx, id)
+	r, ok, err := s.Engine.View(ctx, id)
 	if err != nil {
 		return gen.DoctorRun{}, err
 	}

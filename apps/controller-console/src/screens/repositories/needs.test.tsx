@@ -38,6 +38,7 @@ const need = (over: Loose<Need> = {}): Need =>
     add_runner: {
       os: 'windows',
       machine_id: 'm1',
+      machine_name: 'GameRoomPC',
       count: 1,
       labels: ['self-hosted', 'windows'],
     },
@@ -132,18 +133,20 @@ describe('the needs pane of a repository', () => {
     expect(within(p).getAllByText('Missing a runner').length).toBeGreaterThan(0);
     expect(within(p).getAllByText('Ready').length).toBeGreaterThan(0);
     expect(within(p).getByText('No runner takes Windows jobs.')).toBeTruthy();
-    // D781: crsp places the runner itself, so the row that needs one has no Add link, only a sentence.
+    // LOOK493: the one next step opens the Runners tab of the machine that can make the runner.
     expect(within(p).queryByRole('button', { name: 'Add this runner' })).toBeNull();
     expect(
-      within(p).getAllByText(/crsp places a runner for this job itself/),
-    ).toHaveLength(1);
+      within(p)
+        .getByRole('button', { name: 'Open GameRoomPC runners' })
+        .getAttribute('href'),
+    ).toContain('/pool/machines/m1?tab=runners');
   });
 
-  it('add_runner says crsp places the runner itself and has no Add link (D781)', async () => {
+  it('add_runner opens the machine Runners tab, not an Add form (LOOK493)', async () => {
     renderApp(world(needs()), '/pool/repositories/octo/app?tab=jobs');
     const p = await pane();
     expect(
-      await within(p).findByText(/crsp places a runner for this job itself/),
+      await within(p).findByRole('button', { name: 'Open GameRoomPC runners' }),
     ).toBeTruthy();
     expect(within(p).queryByRole('button', { name: 'Add this runner' })).toBeNull();
     expect(within(p).queryByRole('link', { name: 'Add this runner' })).toBeNull();
@@ -360,9 +363,7 @@ describe('the needs pane of a repository', () => {
     expect(
       within(sw).getByText(/You fix them in crsp, not in the repository/),
     ).toBeTruthy();
-    expect(
-      within(sw).getAllByText(/crsp places this runner itself/).length,
-    ).toBeGreaterThan(0);
+    expect(within(sw).getAllByText(/Open GameRoomPC runners/).length).toBeGreaterThan(0);
   });
 
   it('reads the needs again by itself, so a rescan the server did shows without a press (CRSP709)', async () => {
@@ -591,7 +592,7 @@ describe('Done of Repair says in one sentence whether the jobs run (CRSP514)', (
     renderApp(repair(needs()), '/pool/repositories/change?to=repair&repo=7');
     expect(
       await screen.findByText(
-        /^1 fix is left: crsp places this runner itself in octo\/app\. Fix it here/,
+        /^1 fix is left: Open GameRoomPC runners in octo\/app\. Fix it here/,
       ),
     ).toBeTruthy();
     expect(screen.queryByText(/run on the pool now/)).toBeNull();

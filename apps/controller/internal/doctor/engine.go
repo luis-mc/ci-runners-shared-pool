@@ -44,6 +44,80 @@ type Engine struct {
 	mu      sync.Mutex
 	active  map[string]string // scope key -> run id
 	waiters map[string]chan struct{}
+	live    map[string]*liveRun
+	// recent keeps the last stopped runs, which the store holds as done (LOOK492).
+	recent      map[string]Run
+	recentOrder []string
+}
+
+// liveRun is a run that is going: its plan, its findings so far and how to stop it.
+type liveRun struct {
+	mu        sync.Mutex
+	run       Run
+	started   map[string]time.Time
+	cancel    context.CancelFunc
+	cancelled bool
+}
+
+// snapshot is the run as it is now, with its plan and the findings that ended.
+func (l *liveRun) snapshot(now time.Time) Run {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	r := l.run
+	r.Findings = append([]Finding(nil), l.run.Findings...)
+	r.Plan = append([]PlanCheck(nil), l.run.Plan...)
+	for i := range r.Plan {
+		if r.Plan[i].State == "running" {
+			if t, ok := l.started[r.Plan[i].ID]; ok {
+				r.Plan[i].RunningMS = now.Sub(t).Milliseconds()
+			}
+		}
+	}
+	return r
+}
+
+func (l *liveRun) setState(id, state string, at time.Time) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	for i := range l.run.Plan {
+		if l.run.Plan[i].ID == id {
+			l.run.Plan[i].State = state
+		}
+	}
+	if state == "running" {
+		l.started[id] = at
+	}
+}
+
+// View is a run as the API shows it: a run that is going with its plan, a stopped run, or the stored run.
+func (e *Engine) View(ctx context.Context, id string) (Run, bool, error) {
+	e.mu.Lock()
+	l := e.live[id]
+	rec, stopped := e.recent[id]
+	e.mu.Unlock()
+	if l != nil {
+		return l.snapshot(time.Now()), true, nil
+	}
+	if stopped {
+		return rec, true, nil
+	}
+	return e.Store.GetRun(ctx, id)
+}
+
+// Cancel stops a run that is going (LOOK492): the checks that ended keep their result, the others are not run. It reports
+// whether the run was going.
+func (e *Engine) Cancel(id string) bool {
+	e.mu.Lock()
+	l := e.live[id]
+	e.mu.Unlock()
+	if l == nil {
+		return false
+	}
+	l.mu.Lock()
+	l.cancelled = true
+	l.mu.Unlock()
+	l.cancel()
+	return true
 }
 
 func (e *Engine) now() time.Time {
@@ -97,15 +171,29 @@ func (e *Engine) Start(ctx context.Context, scope Scope, trig Trigger, by string
 	e.mu.Unlock()
 
 	run := Run{ID: id, Trigger: trig, State: Running, Scope: scope, StartedBy: by, StartedAt: e.now(), Counts: map[Severity]int{}}
+	// The plan is known before the first check starts: the page shows "Checking 0 of N" at once (LOOK492).
+	for _, c := range e.Registry.Selected(scope) {
+		run.Checks = append(run.Checks, c.ID())
+		run.Plan = append(run.Plan, PlanCheck{ID: c.ID(), State: "pending"})
+	}
 	if err := e.Store.SaveRun(ctx, run); err != nil {
 		e.finish(key, id)
 		return "", false, fmt.Errorf("save doctor run: %w", err)
 	}
-	e.publish(run)
 	// The run outlives the request that started it.
+	runCtx, cancel := context.WithCancel(context.WithoutCancel(ctx))
+	l := &liveRun{run: run, started: map[string]time.Time{}, cancel: cancel}
+	e.mu.Lock()
+	if e.live == nil {
+		e.live = map[string]*liveRun{}
+	}
+	e.live[id] = l
+	e.mu.Unlock()
+	e.publish(l.snapshot(time.Now()))
 	go func() {
 		defer e.finish(key, id)
-		e.execute(context.WithoutCancel(ctx), run)
+		defer cancel()
+		e.execute(runCtx, l)
 	}()
 	return id, false, nil
 }
@@ -114,6 +202,7 @@ func (e *Engine) finish(key, id string) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	delete(e.active, key)
+	delete(e.live, id)
 	if ch, ok := e.waiters[id]; ok {
 		close(ch)
 		delete(e.waiters, id)
@@ -152,7 +241,8 @@ func (e *Engine) Run(ctx context.Context, scope Scope, trig Trigger, by string) 
 	return e.Wait(ctx, id)
 }
 
-func (e *Engine) execute(ctx context.Context, run Run) {
+func (e *Engine) execute(ctx context.Context, l *liveRun) {
+	run := l.run
 	env, err := e.Env(ctx)
 	if err != nil {
 		e.log().Error("doctor: env", "err", err)
@@ -165,33 +255,63 @@ func (e *Engine) execute(ctx context.Context, run Run) {
 	env.Now = run.StartedAt
 	env.memo = &memo{m: map[string]*memoEntry{}}
 	checks := e.Registry.Selected(run.Scope)
-	for _, c := range checks {
-		run.Checks = append(run.Checks, c.ID())
-	}
 
 	var (
-		mu  sync.Mutex
 		wg  sync.WaitGroup
 		sem = make(chan struct{}, maxParallel)
 	)
+launch:
 	for _, c := range checks {
+		select {
+		case sem <- struct{}{}:
+		case <-ctx.Done():
+			break launch
+		}
+		if ctx.Err() != nil {
+			<-sem
+			break
+		}
 		wg.Add(1)
-		sem <- struct{}{}
 		go func() {
 			defer wg.Done()
 			defer func() { <-sem }()
+			l.setState(c.ID(), "running", time.Now())
 			fs := e.runCheck(ctx, c, env)
-			mu.Lock()
-			run.Findings = append(run.Findings, fs...)
-			part := run
-			part.Findings = append([]Finding(nil), run.Findings...)
-			mu.Unlock()
-			e.publish(part)
+			if ctx.Err() != nil {
+				// Stopped while this check ran: its result is not kept (LOOK492).
+				l.setState(c.ID(), "pending", time.Now())
+				return
+			}
+			l.mu.Lock()
+			l.run.Findings = append(l.run.Findings, fs...)
+			for i := range l.run.Plan {
+				if l.run.Plan[i].ID == c.ID() {
+					l.run.Plan[i].State = "done"
+				}
+			}
+			l.mu.Unlock()
+			e.publish(l.snapshot(time.Now()))
 		}()
 	}
 	wg.Wait()
 
-	run.Findings = ComputeAffects(ctx, env, run.Findings)
+	l.mu.Lock()
+	cancelled := l.cancelled
+	run = l.run
+	run.Findings = append([]Finding(nil), l.run.Findings...)
+	run.Plan = append([]PlanCheck(nil), l.run.Plan...)
+	l.mu.Unlock()
+	if cancelled {
+		// Only the checks that ended count as covered by this run.
+		var ended []string
+		for _, p := range run.Plan {
+			if p.State == "done" {
+				ended = append(ended, p.ID)
+			}
+		}
+		run.Checks = ended
+	}
+	run.Findings = ComputeAffects(context.WithoutCancel(ctx), env, run.Findings)
 	SortFindings(run.Findings)
 	run.Counts = map[Severity]int{}
 	run.Worst = OK
@@ -200,10 +320,34 @@ func (e *Engine) execute(ctx context.Context, run Run) {
 		run.Worst = Worst(run.Worst, f.Severity)
 	}
 	run.State, run.FinishedAt = Done, e.now()
-	if err := e.Store.SaveRun(ctx, run); err != nil {
+	// The store keeps a stopped run as done, with the checks that ended; the API says cancelled.
+	stopped := run
+	stopped.State = Cancelled
+	if cancelled {
+		e.keepRecent(stopped)
+	}
+	if err := e.Store.SaveRun(context.WithoutCancel(ctx), run); err != nil {
 		e.log().Error("doctor: save run", "err", err, "run", run.ID)
 	}
+	if cancelled {
+		run = stopped
+	}
 	e.publish(run)
+}
+
+// keepRecent remembers a stopped run so the page can read its end state.
+func (e *Engine) keepRecent(r Run) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if e.recent == nil {
+		e.recent = map[string]Run{}
+	}
+	e.recent[r.ID] = r
+	e.recentOrder = append(e.recentOrder, r.ID)
+	if len(e.recentOrder) > 20 {
+		delete(e.recent, e.recentOrder[0])
+		e.recentOrder = e.recentOrder[1:]
+	}
 }
 
 // runCheck runs one check with a deadline and crash isolation (R5.5, R5.6, R6.1).

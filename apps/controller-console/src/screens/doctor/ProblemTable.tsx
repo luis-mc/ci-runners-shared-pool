@@ -5,6 +5,7 @@
 // with it; `ProblemsPane` is what an element page shows. The page passes data; busy and disabled states come from the
 // shared parts.
 import {
+  BulletList,
   Button,
   CodeBlock,
   Dialog,
@@ -25,6 +26,11 @@ import { errorText, unwrap, useClient } from '../../api/api';
 import { useSession } from '../../auth/session';
 import { MACHINE_ADD_PATH, MACHINES_PATH, machinePath } from '../crsp/common/paths';
 import { readyAddress } from '../dependencies/ReadyDoor';
+import {
+  AppPermissionFix,
+  isAppActionsFinding,
+  useAppPermission,
+} from './AppPermissionFix';
 import { DOCTOR_WORDS as W } from './doctorWords';
 import { FIX_WORDS, asksFirst, canFix, type Finding, type useFixes } from './fixClient';
 import { checkScope, manualContent } from './ManualFold';
@@ -37,7 +43,8 @@ import {
   type Problem,
 } from './problems';
 import { groupAsks, groupFix, groupProblems, type ProblemGroup } from './problemGroups';
-import { exactTarget } from './rowAction';
+import { exactTarget, type RowActionTarget } from './rowAction';
+import { repositoryPath } from '../crsp/common/paths';
 import { consoleAddress } from './serverLinks';
 import type { LeftoversState } from './Leftovers';
 
@@ -67,6 +74,14 @@ const isRegistration = (f: Finding) =>
 const isLogon = (f: Finding) =>
   f.check === 'runner.logon' && f.severity === 'fail' && Boolean(f.fix.link);
 
+/** The page of one member of a shared problem: its repository when it is about one, else where its fix goes. */
+const memberPath = (m: Problem): string =>
+  m.f.subject.kind === 'repository' || m.f.subject.kind === 'variable'
+    ? repositoryPath(m.f.subject.name.split(' ')[0] ?? m.f.subject.name)
+    : (m.to ?? doctorProblemPath(m.id));
+const memberName = (m: Problem): string =>
+  m.f.subject.kind === 'variable' ? (m.f.subject.name.split(' ')[0] ?? m.obj) : m.obj;
+
 /** The row's expand: why, what the fix does, the target, the command, the steps by hand. Never shown by default. */
 function FixDetail({
   g,
@@ -93,6 +108,7 @@ function FixDetail({
     ...(why ? [{ name: W.why, value: why }] : []),
     ...(p.saw ? [{ name: W.saw, value: p.saw }] : []),
     ...(does ? [{ name: W.does, value: does }] : []),
+    // LOOK493: the objects of one shared problem are listed once, as links, under Repositories (or what they are).
     ...(together ? [] : [{ name: W.target, value: f.subject.name }]),
     { name: W.admin, value: f.needs_admin ? W.adminYes : W.adminNo },
     ...(p.topic
@@ -118,13 +134,29 @@ function FixDetail({
           },
         ]
       : []),
-    // LOOK237: the members of a group, one fact each, only here in the expand.
-    ...(together
-      ? g.members.map((m) => ({
-          name: m.obj,
-          value: m.to ? <TextLink to={m.to}>{m.what}</TextLink> : m.what,
-        }))
-      : []),
+    // LOOK237, LOOK493: the members of a group, only here in the expand.
+    ...(together && g.by === 'same'
+      ? [
+          {
+            name: W.affects,
+            value: (
+              <BulletList
+                label={W.affects}
+                items={g.members.map((m) => (
+                  <TextLink key={m.id} to={memberPath(m)}>
+                    {memberName(m)}
+                  </TextLink>
+                ))}
+              />
+            ),
+          },
+        ]
+      : together
+        ? g.members.map((m) => ({
+            name: m.obj,
+            value: m.to ? <TextLink to={m.to}>{m.what}</TextLink> : m.what,
+          }))
+        : []),
   ];
   const manual = manualContent(f);
   return (
@@ -167,10 +199,13 @@ export function ProblemTable({
   caption,
   act,
   repo,
+  level,
 }: {
   findings: readonly Finding[];
   caption: string;
   act: ProblemActions;
+  /** LOOK493: only the failed or only the warning problems. */
+  level?: 'fail' | 'warn' | undefined;
   /** Drawn on a repository page: a problem a machine causes names that machine. */
   repo?: string | undefined;
 }) {
@@ -181,10 +216,12 @@ export function ProblemTable({
   const { hash, pathname } = useLocation();
   const [asking, setAsking] = useState<Asking | null>(null);
   const [busy, setBusy] = useState<Record<string, boolean>>({});
-  // LOOK241: the rows whose GitHub page was opened: their button now says Check again.
+  // LOOK241: the rows whose GitHub page was opened: their button now says Check again. (Other permissions than Actions.)
   const [opened, setOpened] = useState<Record<string, boolean>>({});
+  // LOOK493: the Actions permission is a guided wait: two steps, crsp asks GitHub by itself and the row leaves when done.
+  const perm = useAppPermission((x) => act.check(x).finally(act.changed));
   const [failed, setFailed] = useState<Record<string, string>>({});
-  const problems = problemsOf(findings);
+  const problems = problemsOf(findings, level);
   const ids = problems.map((p) => p.id).join();
   useEffect(() => {
     if (hash.startsWith('#problem-'))
@@ -249,6 +286,22 @@ export function ProblemTable({
     const f = p.f;
     const id = f.action?.id;
     if (g.members.length > 1) return groupPress(g);
+    // LOOK493: the new Actions permission is two steps on GitHub; the one action opens them and starts the wait. While it
+    // waits the label says what for.
+    if (isAppActionsFinding(f)) {
+      const waiting = perm.target !== null && perm.step !== undefined;
+      return {
+        label: waiting
+          ? perm.step === 3
+            ? W.permDone
+            : perm.step === 1
+              ? W.permWaitRow1
+              : W.permWaitRow2
+          : W.permFix,
+        onPress: () => (perm.target ? perm.show() : perm.start(f)),
+        ...off,
+      };
+    }
     // LOOK241: a missing App permission is allowed on GitHub by the owner: open the page, then check again.
     if (id === 'open_url' && f.action?.url) {
       const url = f.action.url;
@@ -339,13 +392,25 @@ export function ProblemTable({
     const m = g.head.f.machine;
     const one = g.members.length === 1;
     // A group of runners of one machine opens that machine's own page; a group of many things has no one page.
-    const grouped =
+    const grouped: RowActionTarget | undefined =
       !one && g.by === 'machine' && m
         ? { to: machinePath(m.id), name: m.name }
         : undefined;
-    const target = byHand ? undefined : one ? exactTarget(g.head.f, pathname) : grouped;
+    // LOOK493: one problem on many objects opens the one place all of them share (the machine that can make the runner).
+    const head = exactTarget(g.head.f, pathname);
+    const shared: RowActionTarget | undefined =
+      !one &&
+      g.by === 'same' &&
+      head &&
+      g.members.every((x) => exactTarget(x.f, pathname)?.to === head.to)
+        ? head
+        : undefined;
+    const target = byHand ? undefined : one ? head : (grouped ?? shared);
     if (target)
-      return { label: W.openPlace(target.name), onPress: () => void nav(target.to) };
+      return {
+        label: target.label ?? W.openPlace(target.name),
+        onPress: () => void nav(target.to),
+      };
     return {
       label: W.checkAgain,
       busy: Boolean(busy[`check:${g.id}`]),
@@ -460,6 +525,7 @@ export function ProblemTable({
         }}
         action={{ label: W.fix, name: (g) => `${g.obj} ${g.what}`, press, wide: true }}
       />
+      <AppPermissionFix p={perm} />
       {asking ? (
         <Dialog
           title={asking.button}
@@ -503,7 +569,7 @@ export function ProblemsPane({
   title?: string | undefined;
   emptyText?: string | undefined;
 }) {
-  const count = problemsOf(findings).length;
+  const count = groupProblems(problemsOf(findings)).length;
   if (count === 0)
     return emptyText ? (
       <Pane title={title} count={0}>
