@@ -65,6 +65,15 @@ describe('Setup machine page tabs', () => {
     expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
   });
 
+  it('says the state in the Now pane as Status, with the runners as a link to the Runners tab', async () => {
+    renderApp(base(), '/pool/machines/m1');
+    const now = (await screen.findByText('Now')).closest('section') as HTMLElement;
+    expect(within(now).getByText('Status')).toBeTruthy();
+    expect(within(now).getByText('online')).toBeTruthy();
+    expect(within(now).getByText('Runners')).toBeTruthy();
+    expect(within(now).getByRole('link', { name: 'none' })).toBeTruthy();
+  });
+
   it('selects the tab named by ?tab=', async () => {
     renderApp(base(), '/pool/machines/m1?tab=about');
     expect(await screen.findByText('Found on this machine')).toBeTruthy();

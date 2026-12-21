@@ -48,7 +48,7 @@ describe('places from settings', () => {
 });
 
 describe('Where jobs run', () => {
-  it('lists your machines first and GitHub-hosted runners off, with no minutes and an order list', async () => {
+  it('lists your machines first and GitHub-hosted runners off, with no minutes and no arrows', async () => {
     renderApp(api({}), '/pool/configuration/where');
     expect(await screen.findByText('Your machines')).toBeTruthy();
     expect(screen.getByText(/Your machines first, for \$0/)).toBeTruthy();
