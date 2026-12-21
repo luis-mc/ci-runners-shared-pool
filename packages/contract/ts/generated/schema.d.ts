@@ -11119,6 +11119,11 @@ export interface components {
                 by: string;
                 /** @enum {string} */
                 kind: "manual" | "automatic";
+                /**
+                 * @description failed when GitHub did not answer, so "up to date" is not known; crsp tries again soon.
+                 * @enum {string}
+                 */
+                result: "ok" | "failed";
             } | null;
             progress?: components["schemas"]["UpdateProgress"];
             /** @description state refused only (CRSP421): why nothing was installed. busy, no_update, locked, drain_refused and no_drain mean the update did not start (no rollback, no failure counted); anything else is a download or signature check that did not pass. */

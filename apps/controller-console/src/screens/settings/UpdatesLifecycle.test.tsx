@@ -61,6 +61,28 @@ describe('Settings > Updates (lifecycle)', () => {
     expect((name.parentElement as HTMLElement).textContent).toMatch(/Not recorded/);
   });
 
+  it('never says Up to date after a check that did not reach GitHub', async () => {
+    renderApp(
+      api(
+        status({
+          last_check: {
+            at: '2026-12-21T13:54:52.629Z',
+            by: 'updater',
+            kind: 'automatic',
+            result: 'failed',
+          },
+        }),
+      ),
+      '/settings/updates',
+    );
+    expect(await screen.findByText(/^Could not look for updates at /)).toBeTruthy();
+    expect(
+      screen.getByText(/GitHub did not answer\. Version 1\.4\.0 is installed/),
+    ).toBeTruthy();
+    expect(screen.queryByText(/is the newest/)).toBeNull();
+    expect(screen.queryByText(/^Last checked /)).toBeNull();
+  });
+
   it('shows the Updates card, the last check and the machines, no history table (CRSP368)', async () => {
     renderApp(
       api(

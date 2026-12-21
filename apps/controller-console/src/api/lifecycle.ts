@@ -153,7 +153,14 @@ export interface UpdateStatusV2 {
   /** With `cause`: the last lines of the controller's log (CRSP418). */
   log_lines?: string[] | undefined;
   /** The last time crsp looked for an update, when the controller says (CRSP368). */
-  last_check?: { at: string; by: string; kind: 'manual' | 'automatic' } | undefined;
+  last_check?:
+    | {
+        at: string;
+        by: string;
+        kind: 'manual' | 'automatic';
+        result?: 'ok' | 'failed' | undefined;
+      }
+    | undefined;
   /** 0 to 100 while a step runs. */
   percent?: number | undefined;
   /** Where crsp keeps its data and how big it is, when the controller says (for the Remove question). */
