@@ -2,13 +2,7 @@
 // default, the keep-dependencies choice, the runner page, and the runner kind of a repository.
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import {
-  machine,
-  renderApp,
-  repository,
-  runner,
-  signedIn,
-} from '../../testing/mock';
+import { machine, renderApp, repository, runner, signedIn } from '../../testing/mock';
 import { PERSISTENT_ELSEWHERE, chooseKind, kindReasons } from './kinds';
 
 afterEach(cleanup);

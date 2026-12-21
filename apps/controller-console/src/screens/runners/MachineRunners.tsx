@@ -1,19 +1,8 @@
 // Runners of one machine, on the machine's setup page (LOOK185, prototype `RunnersScreen` row and `AddRunners` pane).
 // LOOK-RUNNERS (owner 21 Dec 2026): runners are made only here, by the "Runners crsp suggests" pane; there is no Add form.
 // The list rows open the runner page, which pauses, drains or removes it. The runner page `/pool/runners/:id` stays for what the row does not hold (Q-S9).
-import {
-  Button,
-  Cluster,
-  LinkButton,
-  Message,
-  Pane,
-  Stack,
-  Status,
-  Table,
-  Text,
-  TextLink,
-  type Column,
-} from '@crsp/ui';
+import { Button, Cluster, Message, Pane, Stack, Table, Text } from '@crsp/ui';
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad } from '../../api/hooks';
@@ -25,7 +14,7 @@ import { HOLD } from '../runnermodel/capacity';
 import { ProposalPane, proposalPath } from '../runnermodel/RunnerProposal';
 import { KEPT_WORDS as K, PROPOSAL_WORDS as PW } from '../runnermodel/words';
 import { REMOVE_WORDS as RW } from '../crsp/setup/runners/words';
-import { canPause, runnerStatus } from './Runners';
+import { RunnerListTable, canPause, resizeOf } from './Runners';
 
 type Machine = Schemas['Machine'];
 type Runner = Schemas['Runner'];
@@ -113,42 +102,6 @@ export function RunnerActions({
   );
 }
 
-function columns(): Column<Runner>[] {
-  return [
-    {
-      id: 'state',
-      header: 'State',
-      cell: (r) => {
-        const s = runnerStatus(r);
-        return <Status kind={s.kind} word={s.word} />;
-      },
-      kind: 'fit',
-      sort: (r) => r.state,
-    },
-    {
-      id: 'name',
-      header: 'Runner',
-      cell: (r) => (
-        <Stack gap="tight">
-          <TextLink to={`/pool/runners/${r.id}`}>{r.name}</TextLink>
-          <Text tone="muted">{runnerLine(r)}</Text>
-        </Stack>
-      ),
-      // The runner's reason can be a long engine message with a path in it: the table cuts it to one line and offers the
-      // whole text under the row (a path inside a narrow line is never broken between its letters).
-      long: (r) => (r.reason ? { full: r.reason } : null),
-      title: (r) => r.name,
-      sort: (r) => r.name,
-    },
-    {
-      id: 'act',
-      header: 'Actions',
-      // The row opens the runner's own page; Pause, Drain and Remove are there (design system, Row action words: Open).
-      cell: (r) => <LinkButton to={`/pool/runners/${r.id}`}>Open</LinkButton>,
-    },
-  ];
-}
-
 /** The runners of one machine under crsp's suggestion. */
 export function MachineRunners({ m, flat = false }: { m: Machine; flat?: boolean }) {
   const client = useClient();
@@ -164,6 +117,14 @@ export function MachineRunners({ m, flat = false }: { m: Machine; flat?: boolean
     [m.id],
     [v],
   );
+  // A runner that drains to change size is read again every few seconds, so its row changes without a reload.
+  const changing =
+    result.state === 'ready' && result.data.items.some((r) => Boolean(resizeOf(r)));
+  useEffect(() => {
+    if (!changing) return;
+    const t = setInterval(reload, 2000);
+    return () => clearInterval(t);
+  }, [changing, reload]);
   const proposal = useLoad(
     (signal) => modelGet<RunnerProposalData>(client, proposalPath(m.id), signal),
     [m.id],
@@ -243,12 +204,10 @@ export function MachineRunners({ m, flat = false }: { m: Machine; flat?: boolean
                       />
                     ) : null}
                     {rows.length > 0 ? (
-                      <Table
-                        caption={`Runners on ${m.name}`}
-                        columns={columns()}
+                      <RunnerListTable
                         rows={rows}
-                        rowKey={(r) => r.id}
-                        rowLabel={(r) => r.name}
+                        caption={`Runners on ${m.name}`}
+                        hideMachine
                       />
                     ) : null}
                   </>

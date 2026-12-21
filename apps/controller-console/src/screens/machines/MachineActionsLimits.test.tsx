@@ -95,7 +95,7 @@ describe('Limits save at once (D770)', () => {
 });
 
 describe('Runners of the machine', () => {
-  it('lists the runners with one row action, Open (Pause, Drain and Remove are on the runner page)', async () => {
+  it('lists the runners in the shared runner table, the name opening the runner page (LOOK388)', async () => {
     const api = page().on(
       'GET',
       '/api/v1/runners/:id',
@@ -103,7 +103,9 @@ describe('Runners of the machine', () => {
     );
     renderApp(api, '/pool/machines/m1?tab=runners');
     const row = (await screen.findByText('crsp-1')).closest('tr') as HTMLElement;
-    expect(within(row).getByRole('button', { name: 'Open' })).toBeTruthy();
+    expect(within(row).getByRole('link', { name: 'crsp-1' }).getAttribute('href')).toBe(
+      '/pool/runners/r1',
+    );
     expect(within(row).queryByRole('button', { name: 'Pause' })).toBeNull();
   });
 

@@ -128,10 +128,10 @@ describe('Runners list', () => {
     });
     renderApp(api, '/pool/runners');
     const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
-    for (const h of ['Kind', 'Size', 'System'])
+    for (const h of ['Kind', 'Largest job', 'System'])
       expect(within(table).getByRole('columnheader', { name: h })).toBeTruthy();
     expect(within(table).queryByRole('columnheader', { name: 'Isolation' })).toBeNull();
-    expect(within(table).getByText('medium').className).toContain('ds-tag');
+    expect(within(table).getByText('up to 4 CPUs, 8 GB')).toBeTruthy();
     expect(within(table).getByText('Windows').className).toContain('ds-tag');
   });
 
@@ -173,7 +173,8 @@ describe('Runners list', () => {
   });
 
   // CRSP767: no row checkbox and no Pause, Resume, Remove bar; LOOK-RUNNERS: no Add runners either.
-  it('has no checkbox on a row and no action bar on the list', async () => {
+  // LOOK393 (D714): rows tick; the foot bar offers Pause and Resume of the ticked ones, and never Add runners.
+  it('ticks rows for Pause and Resume, with Select all and Clear, and has no Add runners', async () => {
     renderApp(
       signedIn().on('GET', '/api/v1/runners', {
         items: [runner(), runner({ id: 'r2', name: 'crsp-2' })],
@@ -181,8 +182,11 @@ describe('Runners list', () => {
       '/pool/runners',
     );
     const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
-    expect(within(table).queryAllByRole('checkbox')).toHaveLength(0);
-    expect(screen.queryByRole('region', { name: 'Actions' })).toBeNull();
+    expect(within(table).queryAllByRole('checkbox').length).toBe(2);
+    expect(screen.getByRole('button', { name: 'Select all 2' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Clear' })).toBeTruthy();
+    fireEvent.click(within(table).getByRole('checkbox', { name: 'Tick crsp-2' }));
+    expect(await screen.findByRole('button', { name: 'Pause 1 runner' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Add runners' })).toBeNull();
   });
 
@@ -223,11 +227,11 @@ describe('Runners list', () => {
       within(table)
         .getAllByRole('columnheader')
         .map((h) => headName(h)),
-    ).toEqual(['Status', 'Runner', 'Machine', 'Kind', 'System', 'Size']);
+    ).toEqual(['', 'Status', 'Runner', 'Machine', 'Kind', 'System', 'Largest job']);
   });
 
-  // LOOK327: State chips (Every state, online, offline, paused) and a Machine select.
-  it('filters by state chips and machine with the shared filter bar', async () => {
+  // LOOK393 (D713): State, System, Machine and Largest job are boxes in one row with a search.
+  it('filters by state, system and machine, and searches by name', async () => {
     const api = signedIn()
       .on('GET', '/api/v1/machines', { items: [machine()] })
       .on('GET', '/api/v1/runners', {
@@ -241,20 +245,25 @@ describe('Runners list', () => {
     renderApp(api, '/pool/runners');
     await screen.findByRole('table', { name: 'Every runner of the pool' });
     expect(screen.getByRole('combobox', { name: 'Machine' })).toBeTruthy();
-    expect(screen.queryByRole('combobox', { name: 'System' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'offline' }));
+    expect(screen.getByRole('combobox', { name: 'System' })).toBeTruthy();
+    expect(screen.getByRole('combobox', { name: 'Largest job' })).toBeTruthy();
+    const state = screen.getByRole('combobox', { name: 'State' });
+    fireEvent.change(state, { target: { value: 'offline' } });
     expect(screen.getByText('lx-off')).toBeTruthy();
     expect(screen.queryByText('lx-idle')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'paused' }));
+    fireEvent.change(state, { target: { value: 'paused' } });
     expect(screen.getByText('lx-pau')).toBeTruthy();
     expect(screen.queryByText('lx-off')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'online' }));
+    fireEvent.change(state, { target: { value: 'online' } });
     expect(screen.getByText('lx-idle')).toBeTruthy();
     expect(screen.getByText('lx-busy')).toBeTruthy();
     expect(screen.queryByText('lx-pau')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Every state' }));
-    expect(screen.getByText('lx-idle')).toBeTruthy();
+    fireEvent.change(state, { target: { value: '' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Search runners' }), {
+      target: { value: 'lx-busy' },
+    });
     expect(screen.getByText('lx-busy')).toBeTruthy();
+    expect(screen.queryByText('lx-idle')).toBeNull();
   });
 
   // CRSP763 (D410, prototype `pool11.RunnersScreen`): the Doctor's runner problems sit in the Issues tab in the Doctor's
@@ -551,7 +560,7 @@ describe('Runners list truth (UX-1, UX-6, UX-19)', () => {
     renderApp(api, '/pool/runners');
     const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
     const link = within(table).getByRole('link', { name: 'GameRoomPC' });
-    expect(link.getAttribute('href')).toBe('/pool/machines/m9');
+    expect(link.getAttribute('href')).toBe('/pool/machines/m9?tab=runners');
     expect(within(table).queryByText('m9')).toBeNull();
   });
 
