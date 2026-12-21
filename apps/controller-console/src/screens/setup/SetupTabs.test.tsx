@@ -33,7 +33,7 @@ describe('the four Setup tabs', () => {
     expect(
       within(tabs)
         .getAllByRole('tab')
-        .map((t) => t.textContent),
+        .map((t) => t.querySelector('.ds-tab__label')?.textContent ?? t.textContent),
     ).toEqual(['Pool', 'Repositories', 'Machines', 'Runners']);
     const first = within(tabs).getByRole('tab', { name: 'Pool' });
     first.focus();
