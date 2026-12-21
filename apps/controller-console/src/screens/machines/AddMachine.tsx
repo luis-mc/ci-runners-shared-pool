@@ -1165,7 +1165,7 @@ export function AddMachineWizard({ onDone }: Props) {
       },
       { value: 'manual', label: pool.manual, description: pool.manualHelp },
     ];
-    // LOOK417 (F5): This PC (only while it is not in the pool) is a row of the list. The AWS machine row is left out: the contract has no AWS routes yet.
+    // LOOK417 (F5): This PC (only while it is not in the pool) is a row of the list; the AWS machine row follows the found machines.
     const thisPcRow: FoundMachine[] =
       thisPc?.can_add && !noSource
         ? [
@@ -1179,7 +1179,21 @@ export function AddMachineWizard({ onDone }: Props) {
             },
           ]
         : [];
-    const listRows: FoundMachine[] = [...thisPcRow, ...foundRows];
+    // The AWS machine row, last, once the scan answered: the contract has no AWS routes yet, so its button is off and says why.
+    const cloudRow: FoundMachine[] =
+      scanSetting !== undefined && !scanning
+        ? [
+            {
+              id: 'cloud',
+              name: pool.cloudName,
+              address: pool.cloudAddress,
+              os: 'linux',
+              arch: 'x64',
+              join: 'cloud_machine',
+            },
+          ]
+        : [];
+    const listRows: FoundMachine[] = [...thisPcRow, ...foundRows, ...cloudRow];
     const sourceLine = !scan
       ? null
       : scan.source.kind === 'controller'
@@ -1274,9 +1288,11 @@ export function AddMachineWizard({ onDone }: Props) {
                     id: 'system',
                     header: 'System',
                     cell: (f: FoundMachine) =>
-                      f.join === 'this-pc'
-                        ? OS_LABEL[f.os]
-                        : `${OS_LABEL[f.os]} ${f.arch}`,
+                      f.join === 'cloud_machine'
+                        ? pool.cloudSystem
+                        : f.join === 'this-pc'
+                          ? OS_LABEL[f.os]
+                          : `${OS_LABEL[f.os]} ${f.arch}`,
                   },
                   {
                     id: 'join',
@@ -1294,20 +1310,26 @@ export function AddMachineWizard({ onDone }: Props) {
                   label: 'Pick',
                   name: (f: FoundMachine) => f.name,
                   press: (f: FoundMachine) =>
-                    f.machine_id
-                      ? { text: pool.inPool, onPress: () => undefined }
-                      : f.proxmox === 'host'
-                        ? { text: pool.proxmoxHostPick, onPress: () => undefined }
-                        : f.join === 'this-pc'
-                          ? { label: pool.addThisPc, onPress: addThisPcNow }
-                          : {
-                              label: 'Pick',
-                              onPress: () => pickFound(f),
-                              then: {
-                                label: pool.ignore,
-                                onPress: () => void ignoreFound(f),
+                    f.join === 'cloud_machine'
+                      ? {
+                          onPress: () => undefined,
+                          disabled: true,
+                          reason: pool.cloudUnavailable,
+                        }
+                      : f.machine_id
+                        ? { text: pool.inPool, onPress: () => undefined }
+                        : f.proxmox === 'host'
+                          ? { text: pool.proxmoxHostPick, onPress: () => undefined }
+                          : f.join === 'this-pc'
+                            ? { label: pool.addThisPc, onPress: addThisPcNow }
+                            : {
+                                label: 'Pick',
+                                onPress: () => pickFound(f),
+                                then: {
+                                  label: pool.ignore,
+                                  onPress: () => void ignoreFound(f),
+                                },
                               },
-                            },
                 }}
               />
             ) : null}
