@@ -89,7 +89,7 @@ export const DOCTOR_WORDS = {
   command: 'Command',
   byHand: "I'll do it myself",
   checkAgain: 'Check again',
-  checkNow: 'Check now',
+  checkNow: 'Try again',
   ready: 'Get this machine ready',
   /** CRSP763 (prototype `ready6.tsx`): the Done primary of the wizard inside Doctor; the checks run again. */
   readyDone: 'Back to Doctor',
