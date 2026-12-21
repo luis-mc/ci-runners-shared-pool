@@ -17,7 +17,7 @@ import {
 } from '@crsp/ui';
 import type { Schemas } from '../../api/api';
 import { Load } from '../common';
-import { AWS_PATH } from '../crsp/setup/configuration/configPaths';
+import { WHERE_PATH } from '../crsp/setup/configuration/configPaths';
 import { repoPath } from '../jobs/words';
 import { money } from '../savings/words';
 import { ANALYTICS_WORDS as W, plural } from './analyticsWords';
@@ -31,13 +31,13 @@ type Why = Item['why'];
 
 export const REASON_WORD: Record<Why, string> = {
   labels: 'no crsp label',
-  cloud: 'Cloud overflow',
+  cloud: 'Where jobs run',
   new: 'not on the pool',
 };
 
 export const WHY: Record<Why, string> = {
   labels: 'Its runs-on has no crsp label, so GitHub gave the job to its own runner.',
-  cloud: 'It waited over 10 minutes and Cloud overflow sent it to GitHub-hosted runners.',
+  cloud: 'It waited over 10 minutes, so Where jobs run sent it to GitHub-hosted runners.',
   new: 'The repository is not on the pool yet.',
 };
 
@@ -61,7 +61,7 @@ export function elsewhereLead(count: number, days: number, cost: number): string
 }
 
 function ElsewhereAction({ x }: { x: Item }) {
-  if (x.why === 'cloud') return <LinkButton to={AWS_PATH}>{W.keepOnPool}</LinkButton>;
+  if (x.why === 'cloud') return <LinkButton to={WHERE_PATH}>{W.keepOnPool}</LinkButton>;
   return (
     <RowPressAction
       label={W.moveToPool}

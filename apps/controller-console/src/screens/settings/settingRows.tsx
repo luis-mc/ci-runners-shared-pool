@@ -8,7 +8,16 @@ import { useLifecycle } from '../../api/lifecycle';
 import { installerLine } from './installerStatus';
 import { useLoad } from '../../api/hooks';
 import { useLook } from '../../shell/lookPreferences';
-import { Cluster, LAYOUT_WORDS, LinkButton, Section, Stack, Text } from '@crsp/ui';
+import {
+  Cluster,
+  LAYOUT_WORDS,
+  LinkButton,
+  SCHEME_CHOICES,
+  Section,
+  Stack,
+  Text,
+  resolveSchemeId,
+} from '@crsp/ui';
 import { NIGHT_FROM, NIGHT_UNTIL, lw } from '@crsp/ui/lifecycle';
 import {
   AppKeySettings,
@@ -107,7 +116,7 @@ export const SETTING_ROWS: readonly SettingRow[] = [
     why: 'The colours of this console on this computer.',
     effect: 'The console changes at once for you only.',
     aside: 'Change',
-    fallback: 'Radar, dark',
+    fallback: 'Radar \u00B7 Radar palette \u00B7 system',
     form: () => <LookPageSettings />,
     savesAtOnce: true,
   },
@@ -355,8 +364,11 @@ const days = (n: number | undefined, fallback: string) =>
   n === undefined ? fallback : `${n} days`;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** The Look row and the page's Now say the same words: the layout's name and the mode (CRSP658). */
-export const lookLine = (slug: string, mode: string) =>
-  `${LAYOUT_WORDS[slug]?.name ?? cap(slug)}, ${mode}`;
+export const lookLine = (slug: string, themeId: string, mode: string) => {
+  const scheme = resolveSchemeId(themeId);
+  const schemeName = SCHEME_CHOICES.find((t) => t.id === scheme)?.name ?? scheme;
+  return `${LAYOUT_WORDS[slug]?.name ?? cap(slug)} \u00B7 ${schemeName} \u00B7 ${mode}`;
+};
 
 /** The agent port is fixed in the installer (the Network ports row says so). */
 const AGENT_PORT = 8444;
@@ -512,7 +524,7 @@ export function useSettingValues(): { values: Values; reload: () => void } {
     return v;
   }, []);
   const values: Values = {
-    look: lookLine(look.layout.slug, look.mode),
+    look: lookLine(look.layout.slug, look.themeId, look.mode),
     ...(result.state === 'ready' ? result.data : {}),
   };
   return { values, reload };

@@ -36,7 +36,7 @@ describe('Settings list (settings6.tsx SettingsScreen)', () => {
       'Access 6',
       'Updates and notices 3',
       'Data 5',
-      'Network and jobs 4',
+      'Network and jobs 5',
     ]);
     expect([...SETTING_TABS]).toEqual(['you', 'access', 'updates', 'data', 'network']);
     expect(GROUPS).toEqual(SETTING_TABS.flatMap((t) => TAB_GROUPS[t]));
@@ -49,7 +49,9 @@ describe('Settings list (settings6.tsx SettingsScreen)', () => {
   it('shows the name on line 1 and the value under it, with Change or Open at the end', async () => {
     renderApp(api(), '/settings');
     const row = await screen.findByRole('button', { name: /^Look/ });
-    await waitFor(() => expect(row.textContent).toMatch(/Terminal, (dark|light|system)/));
+    await waitFor(() =>
+      expect(row.textContent).toMatch(/Terminal · .+ · (dark|light|system)/),
+    );
     expect(row.textContent).toContain('Change ›');
     cleanup();
     renderApp(api(), '/settings?tab=data');
@@ -98,7 +100,11 @@ describe('Settings list (settings6.tsx SettingsScreen)', () => {
       'Backups',
       'Config export',
     ]);
-    expect(names('Network')).toEqual(['Network ports', 'Metrics']);
+    expect(names('Network')).toEqual([
+      'Network ports',
+      'Scan the local network',
+      'Metrics',
+    ]);
     expect(names('Jobs')).toEqual(['Defaults for new machines', 'Cloud overflow']);
     expect(SETTING_ROWS.some((r) => /Update channel/i.test(r.name))).toBe(false);
     expect(SETTING_ROWS.map((r) => r.key).sort()).toEqual(
@@ -119,7 +125,7 @@ describe('Settings list (settings6.tsx SettingsScreen)', () => {
       await screen.findByRole('button', { name: /Defaults for new machines/ }),
     ).toBeTruthy();
     expect(screen.getByRole('tab', { selected: true }).textContent).toBe(
-      'Network and jobs 4',
+      'Network and jobs 5',
     );
     fireEvent.click(screen.getByRole('tab', { name: /^You/ }));
     expect(await screen.findByRole('button', { name: /^Look/ })).toBeTruthy();
@@ -213,15 +219,23 @@ describe('Look page and row values (CRSP658)', () => {
     expect(screen.queryByRole('region', { name: 'Actions' })).toBeNull();
     expect(screen.queryByText('Nothing changed yet.')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
+    // Compare 112 (LOOK396): Layout, Colour scheme and Display are three tabs, one section on screen.
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual([
+      'Layout',
+      'Colour scheme',
+      'Display',
+    ]);
     expect(
       screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent),
-    ).toEqual(['Layout', 'Colour scheme', 'Display']);
+    ).toEqual(['Layout']);
   });
 
   it('Now says the layout name and mode, the same words as the list row; Current marks the layout in use only', async () => {
     const row = renderApp(api(), '/settings');
     const listRow = await screen.findByRole('button', { name: /^Look/ });
-    const line = /Terminal, (dark|light|system)/.exec(listRow.textContent ?? '')?.[0];
+    const line = /Terminal · .+ · (dark|light|system)/.exec(
+      listRow.textContent ?? '',
+    )?.[0];
     expect(line).toBeTruthy();
     row.unmount();
     renderApp(api(), '/settings/look');
@@ -234,7 +248,7 @@ describe('Look page and row values (CRSP658)', () => {
 
   it('says a change in one status line', async () => {
     const a = api().on('PUT', '/api/v1/me/preferences', (c) => c.body);
-    renderApp(a, '/settings/look');
+    renderApp(a, '/settings/look?tab=display');
     fireEvent.click(await screen.findByRole('button', { name: /^Light/ }));
     await waitFor(() =>
       expect(screen.getByRole('status').textContent).toBe('Saved the mode.'),
@@ -332,5 +346,47 @@ describe('Look page and row values (CRSP658)', () => {
           String(c.query ?? c.path).includes('person'),
       ),
     ).toBe(true);
+  });
+});
+
+describe('Scan the local network and the old GitHub address (compare 112)', () => {
+  it('/settings/scan-network is a page: the switch, saved at once, and the ignored machines', async () => {
+    const a = api()
+      .on('GET', '/api/v1/settings/network-scan', { enabled: false })
+      .on('PUT', '/api/v1/settings/network-scan', { enabled: true })
+      .on('GET', '/api/v1/network-scan/ignored', { items: [] });
+    renderApp(a, '/settings/scan-network');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Scan the local network' }),
+    ).toBeTruthy();
+    fireEvent.click(
+      await screen.findByRole('checkbox', {
+        name: /Scan the local network for machines/,
+      }),
+    );
+    await waitFor(() => expect(a.count('PUT', '/api/v1/settings/network-scan')).toBe(1));
+    expect(await screen.findByText(/No machine is ignored/)).toBeTruthy();
+  });
+
+  it('lists Scan the local network under Network and jobs, with its value', async () => {
+    const a = api().on('GET', '/api/v1/settings/network-scan', { enabled: false });
+    renderApp(a, '/settings?tab=network');
+    const row = await screen.findByRole('button', { name: /^Scan the local network/ });
+    await waitFor(() => expect(row.textContent).toContain('Off, not allowed yet'));
+  });
+
+  it('/settings/github opens the GitHub App key, not a blank page', async () => {
+    renderApp(api(), '/settings/github');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'GitHub App key' }),
+    ).toBeTruthy();
+  });
+
+  it('an address that is no setting still has its heading and says so', async () => {
+    renderApp(api(), '/settings/nothing-here');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Settings' }),
+    ).toBeTruthy();
+    expect(screen.getByText('This setting is not in the list.')).toBeTruthy();
   });
 });

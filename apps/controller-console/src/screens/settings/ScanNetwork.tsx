@@ -46,7 +46,11 @@ export function ScanNetworkSettings({ onSaved }: { onSaved: () => void }) {
             {s.firewall_blocked ? (
               <Message tone="needs-you">{SCAN_WORDS.firewall}</Message>
             ) : null}
-            <Load result={ignored.result} what="the ignored machines" reload={ignored.reload}>
+            <Load
+              result={ignored.result}
+              what="the ignored machines"
+              reload={ignored.reload}
+            >
               {(l) =>
                 l.items.length === 0 ? (
                   <Text>{SCAN_WORDS.ignoredNone}</Text>
@@ -57,7 +61,11 @@ export function ScanNetworkSettings({ onSaved }: { onSaved: () => void }) {
                       caption={SCAN_WORDS.ignoredSetting}
                       columns={[
                         { id: 'name', header: 'Name', cell: (f: FoundMachine) => f.name },
-                        { id: 'address', header: 'Address', cell: (f: FoundMachine) => f.address },
+                        {
+                          id: 'address',
+                          header: 'Address',
+                          cell: (f: FoundMachine) => f.address,
+                        },
                         {
                           id: 'system',
                           header: 'System',
@@ -70,7 +78,9 @@ export function ScanNetworkSettings({ onSaved }: { onSaved: () => void }) {
                       action={{
                         label: SCAN_WORDS.remove,
                         name: (f: FoundMachine) => f.name,
-                        press: (f: FoundMachine) => ({ onPress: () => void unignore.run(f.id) }),
+                        press: (f: FoundMachine) => ({
+                          onPress: () => void unignore.run(f.id),
+                        }),
                       }}
                     />
                   </Stack>

@@ -8,6 +8,9 @@ import { LAYOUT_ORDER } from '@crsp/ui';
 
 afterEach(cleanup);
 
+// Compare 112 (LOOK396): Settings, Look is three tabs; a test opens the one it needs.
+const openTab = (name: string) => fireEvent.click(screen.getByRole('tab', { name }));
+
 const alice = {
   id: 3,
   login: 'alice',
@@ -99,7 +102,7 @@ beforeEach(() => {
 describe('Appearance (UX-60)', () => {
   it('saves the mode at once and applies it', async () => {
     const a = signedIn().on('PUT', '/api/v1/me/preferences', (c) => c.body);
-    renderApp(a, '/settings/look');
+    renderApp(a, '/settings/look?tab=display');
     const light = await screen.findByRole('button', { name: 'Light' });
     fireEvent.click(light);
     await waitFor(() => expect(a.count('PUT', '/api/v1/me/preferences')).toBe(1));
@@ -114,7 +117,7 @@ describe('Colour themes (UX-60)', () => {
   it('has the Colour scheme as one list of 24 cards, no Default entry, no "Terminal" before a palette, Micro (C64) by default (LOOK287, LOOK359)', async () => {
     window.localStorage.clear();
     document.documentElement.removeAttribute('data-theme-name');
-    renderApp(signedIn(), '/settings/look');
+    renderApp(signedIn(), '/settings/look?tab=scheme');
     const list = await screen.findByRole('group', { name: 'Colour scheme' });
     for (const gone of [
       'Look',
@@ -177,7 +180,7 @@ describe('Colour themes (UX-60)', () => {
   it('applies a Terminal card at once: theme terminal and its palette', async () => {
     window.localStorage.clear();
     document.documentElement.removeAttribute('data-pal');
-    renderApp(signedIn(), '/settings/look');
+    renderApp(signedIn(), '/settings/look?tab=scheme');
     fireEvent.click(await screen.findByRole('radio', { name: /^Amber/ }));
     expect(document.documentElement.getAttribute('data-theme-name')).toBe('terminal');
     expect(document.documentElement.getAttribute('data-pal')).toBe('amber');
@@ -197,7 +200,7 @@ describe('Colour themes (UX-60)', () => {
       textSize: 100,
       graphs: 'blocks',
     });
-    renderApp(a, '/settings/look');
+    renderApp(a, '/settings/look?tab=scheme');
     expect(
       (await screen.findByRole<HTMLInputElement>('radio', { name: /^Ice/ })).checked,
     ).toBe(true);
@@ -212,7 +215,7 @@ describe('Colour themes (UX-60)', () => {
       textSize: 100,
       graphs: 'blocks',
     });
-    renderApp(a, '/settings/look');
+    renderApp(a, '/settings/look?tab=scheme');
     expect(
       (await screen.findByRole<HTMLInputElement>('radio', { name: /^Nord/ })).checked,
     ).toBe(true);
@@ -221,8 +224,8 @@ describe('Colour themes (UX-60)', () => {
   it('offers the graph style as its own setting in every theme and keeps it in this browser (CRSP398)', async () => {
     window.localStorage.clear();
     document.documentElement.removeAttribute('data-graphs');
-    renderApp(signedIn(), '/settings/look');
-    await screen.findByRole('group', { name: 'Colour scheme' });
+    renderApp(signedIn(), '/settings/look?tab=display');
+    await screen.findByRole('group', { name: 'Graphs' });
     // A colour theme shows it, and Blocks is the default.
     const graphs = screen.getByRole('group', { name: 'Graphs' });
     expect(
@@ -235,11 +238,15 @@ describe('Colour themes (UX-60)', () => {
     expect(document.documentElement.getAttribute('data-graphs')).toBe('dotted');
     expect(mirror().graphs).toBe('dots');
     // The choice stays when the theme changes, to a Terminal theme and to another colour theme.
+    openTab('Colour scheme');
     fireEvent.click(screen.getByRole('radio', { name: /^Mocha/ }));
+    openTab('Display');
     expect(screen.getByRole('group', { name: 'Graphs' })).toBeTruthy();
     expect(document.documentElement.getAttribute('data-graphs')).toBe('dotted');
+    openTab('Colour scheme');
     fireEvent.click(screen.getByRole('radio', { name: /^Nord/ }));
     expect(document.documentElement.getAttribute('data-graphs')).toBe('dotted');
+    openTab('Display');
     fireEvent.click(
       within(screen.getByRole('group', { name: 'Graphs' })).getByRole('button', {
         name: /^Blocks/,
@@ -251,7 +258,7 @@ describe('Colour themes (UX-60)', () => {
   it('applies the new Terminal palettes at once: btop, Dracula and Mocha (CRSP397)', async () => {
     window.localStorage.clear();
     document.documentElement.removeAttribute('data-pal');
-    renderApp(signedIn(), '/settings/look');
+    renderApp(signedIn(), '/settings/look?tab=scheme');
     for (const [name, pal] of [
       ['btop', 'btop'],
       ['Dracula', 'dracula'],
@@ -271,7 +278,16 @@ describe('Colour themes (UX-60)', () => {
   it('shows Layout, Colour scheme, Graphs, Text size and Mode in that order, Graphs and Mode one row each (UX-100)', async () => {
     renderApp(signedIn(), '/settings/look');
     await screen.findByRole('group', { name: 'Layout' });
-    const order = ['Layout', 'Colour scheme', 'Graphs', 'Text size', 'Mode'].map((n) =>
+    // The tabs come in that order and each holds its own sections: Layout, Colour scheme, then Display with Graphs, Text size, Mode.
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual([
+      'Layout',
+      'Colour scheme',
+      'Display',
+    ]);
+    openTab('Colour scheme');
+    await screen.findByRole('group', { name: 'Colour scheme' });
+    openTab('Display');
+    const order = ['Graphs', 'Text size', 'Mode'].map((n) =>
       screen.getByRole('group', { name: n }),
     );
     for (let i = 1; i < order.length; i++)
@@ -305,7 +321,7 @@ describe('Colour themes (UX-60)', () => {
     const a = signedIn().on('PUT', '/api/v1/me/preferences', () => {
       throw new Error('no');
     });
-    renderApp(a, '/settings/look');
+    renderApp(a, '/settings/look?tab=scheme');
     fireEvent.click(await screen.findByRole('radio', { name: /^Nord/ }));
     await waitFor(() => expect(a.count('PUT', '/api/v1/me/preferences')).toBe(1));
     expect(screen.getByRole<HTMLInputElement>('radio', { name: /^Nord/ }).checked).toBe(
@@ -317,7 +333,7 @@ describe('Colour themes (UX-60)', () => {
   it('offers the text size as seven equal buttons, applies it at once and saves it (CRSP399, CRSP469, component 105)', async () => {
     document.documentElement.removeAttribute('data-text-size');
     const a = signedIn().on('PUT', '/api/v1/me/preferences', (c) => c.body);
-    renderApp(a, '/settings/look');
+    renderApp(a, '/settings/look?tab=display');
     const group = await screen.findByRole('group', { name: 'Text size' });
     const buttons = within(group).getAllByRole('button');
     expect(buttons.map((b) => b.textContent)).toEqual([
@@ -346,8 +362,9 @@ describe('Colour themes (UX-60)', () => {
 
   it("changing the layout keeps the route and applies the layout's own scheme (LOOK286)", async () => {
     const a = signedIn().on('PUT', '/api/v1/me/preferences', (c) => c.body);
-    renderApp(a, '/settings/look');
+    renderApp(a, '/settings/look?tab=scheme');
     fireEvent.click(await screen.findByRole('radio', { name: /^Nord/ }));
+    openTab('Layout');
     const layout = screen.getByRole('group', { name: 'Layout' });
     fireEvent.click(within(layout).getByRole('button', { name: /^Terminal/ })); // the current layout: no change, no call
     fireEvent.click(within(layout).getByRole('button', { name: /^Prompt/ }));
@@ -365,7 +382,7 @@ describe('Colour themes (UX-60)', () => {
 
   it('picks a theme, applies it at once and saves it for the user', async () => {
     const a = signedIn().on('PUT', '/api/v1/me/preferences', (c) => c.body);
-    renderApp(a, '/settings/look');
+    renderApp(a, '/settings/look?tab=scheme');
     fireEvent.click(await screen.findByRole('radio', { name: /^Nord/ }));
     expect(document.documentElement.getAttribute('data-theme-name')).toBe('nord');
     expect(mirror().theme).toBe('nord');
@@ -387,9 +404,10 @@ describe('Colour themes (UX-60)', () => {
       textSize: 100,
       graphs: 'blocks',
     });
-    renderApp(a, '/settings/look');
+    renderApp(a, '/settings/look?tab=scheme');
     await screen.findByRole('radio', { name: /^Gruvbox/ });
     expect(document.documentElement.getAttribute('data-theme-name')).toBe('gruvbox');
+    openTab('Display');
     expect(screen.getByRole('group', { name: 'Mode' })).toBeTruthy();
   });
 });
@@ -517,10 +535,12 @@ describe('Default layout (CRSP558)', () => {
 
   it("picking a layout applies the layout's own scheme, and a scheme picked after it stays with the layout (LOOK286)", async () => {
     const a = look().on('PUT', '/api/v1/me/preferences', (c) => c.body);
-    renderApp(a, '/settings/look', fresh);
-    const layout = await screen.findByRole('group', { name: 'Layout' });
+    renderApp(a, '/settings/look?tab=scheme', fresh);
     fireEvent.click(await screen.findByRole('radio', { name: /^Nord/ }));
+    openTab('Layout');
+    const layout = screen.getByRole('group', { name: 'Layout' });
     fireEvent.click(within(layout).getByRole('button', { name: /^Neon/ }));
+    openTab('Colour scheme');
     const root = document.documentElement;
     expect(root.getAttribute('data-layout')).toBe('neon');
     expect(root.getAttribute('data-theme-id')).toBe('neon-default');

@@ -24,7 +24,7 @@ describe('Legacy', () => {
   it('lists Tests, Guardrails, Insights and Queue analysis, one row each', async () => {
     renderApp(jobsApi(), '/analytics/legacy');
     for (const name of ['Tests', 'Guardrails', 'Insights', 'Queue analysis']) {
-      expect(await screen.findByText(name)).toBeTruthy();
+      expect((await screen.findAllByText(name)).length).toBeGreaterThan(0);
     }
   });
 

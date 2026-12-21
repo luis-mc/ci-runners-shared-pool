@@ -27,6 +27,7 @@ const routePaths = (): string[] => [
   '/pool/machines/defaults',
   '/pool/configuration',
   '/pool/configuration/sizes',
+  '/pool/configuration/where',
   '/pool/runners',
   '/pool/machines/add',
   '/pool/repositories',
@@ -176,6 +177,11 @@ describe('Help (CRSP740)', () => {
       }
     }
     expect(bad).toEqual([]);
+  });
+
+  it('has the AWS article of the prototype: two ways to use AWS (compare 112)', () => {
+    expect(HELP_TOPIC_IDS).toContain('aws-two-ways');
+    expect(TOPICS['aws-two-ways'].title).toBe('AWS machines: pay per job, or persistent');
   });
 
   it('names the guide of a Doctor problem', () => {

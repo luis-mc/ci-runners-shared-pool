@@ -5,11 +5,11 @@
 // shows on the whole page at once. Picking a layout applies the layout's own scheme (LOOK286); a scheme picked after it
 // stays. The part holds no server call: the page gives it the look on screen and takes each change as one patch
 // (`lookPreferences`). The words are the "Layout words" and "Look picker words (LOOK259)" of content.md.
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ChoiceField } from './Fields';
 import { LayoutPicker } from './LayoutPicker';
 import { TextSizeChoice } from './TextSizeChoice';
-import { Segmented } from './Controls';
+import { Segmented, Tabs } from './Controls';
 import type { MotionChoice } from '../motion';
 import { Section, Stack, Text } from './layout';
 
@@ -86,7 +86,19 @@ export const LAYOUT_WORDS: Readonly<Record<string, { name: string; line: string 
   },
 };
 
+/** The three tabs of Settings, Look (LOOK396, compare 112); the page keeps the tab in the address (`?tab=`). */
+export const LOOK_TABS = ['layout', 'scheme', 'display'] as const;
+export type LookTab = (typeof LOOK_TABS)[number];
+const TAB_LABEL: Record<LookTab, string> = {
+  layout: 'Layout',
+  scheme: 'Colour scheme',
+  display: 'Display',
+};
+
 export interface LookSettingsProps {
+  /** The tab on screen and how to change it; left out, the part keeps the tab itself (opens on Layout). */
+  tab?: LookTab | undefined;
+  onTab?: ((tab: LookTab) => void) | undefined;
   look: LookValue;
   /** The registered layouts only (a layout that is not built is not listed). */
   layouts: readonly LookLayout[];
@@ -103,6 +115,7 @@ export interface LookSettingsProps {
 const W = {
   title: 'Look',
   lead: 'The layout, the colours and the size of the text. Each choice is saved at once.',
+  tabs: 'Look sections',
   layout: 'Layout',
   layoutHelp: 'How the console is drawn. Every layout shows the same pages.',
   current: 'Current',
@@ -123,6 +136,8 @@ const W = {
 const sample = (machine: string) => `Sample: ${machine} is running 8 jobs, 3 waiting.`;
 
 export function LookSettings({
+  tab: tabProp,
+  onTab,
   look,
   layouts,
   onChange,
@@ -130,6 +145,8 @@ export function LookSettings({
   sampleMachine = 'home-pc',
   motion,
 }: LookSettingsProps) {
+  const [own, setOwn] = useState<LookTab>('layout');
+  const tab = tabProp ?? own;
   const nameOf = (slug: string) => LAYOUT_WORDS[slug]?.name ?? slug;
   // The one scheme list (LOOK287): no `default` entry; `default` and `current-default` show as the scheme they paint.
   const schemes = SCHEME_CHOICES.map((t) => ({
@@ -142,125 +159,140 @@ export function LookSettings({
   // One frame per section, none inside another (CRSP658): Layout, Colour scheme and Display (LOOK360), each with its help line.
   return (
     <Stack gap="section">
-      <Section title={W.layout}>
-        <div className="ds-field" data-width="full">
-          <p className="ds-field__help">{W.layoutHelp}</p>
-          <LayoutPicker
-            label={W.layout}
-            currentLabel={W.current}
-            current={look.layout}
-            onPick={(slug) => {
-              // The layout brings its own scheme (LOOK286).
-              const own = layouts.find((l) => l.slug === slug)?.theme;
-              onChange(own ? { layout: slug, theme: own } : { layout: slug });
-            }}
-            layouts={layouts.map((l) => ({
-              slug: l.slug,
-              name: nameOf(l.slug),
-              description: LAYOUT_WORDS[l.slug]?.line ?? '',
-              preview: l.preview,
-            }))}
+      <Tabs
+        label={W.tabs}
+        tabs={LOOK_TABS.map((t) => ({ id: t, label: TAB_LABEL[t] }))}
+        current={tab}
+        onChange={(id) => {
+          const t = LOOK_TABS.find((x) => x === id) ?? 'layout';
+          if (onTab) onTab(t);
+          else setOwn(t);
+        }}
+      />
+      {/* LOOK398: one live region right under the tabs, always drawn so a screen reader hears each change. */}
+      <p className="ds-field__help" role="status" aria-live="polite" data-look-status>
+        {status}
+      </p>
+      {tab === 'layout' ? (
+        <Section title={W.layout}>
+          <div className="ds-field" data-width="full">
+            <p className="ds-field__help">{W.layoutHelp}</p>
+            <LayoutPicker
+              label={W.layout}
+              currentLabel={W.current}
+              current={look.layout}
+              onPick={(slug) => {
+                // The layout brings its own scheme (LOOK286).
+                const own = layouts.find((l) => l.slug === slug)?.theme;
+                onChange(own ? { layout: slug, theme: own } : { layout: slug });
+              }}
+              layouts={layouts.map((l) => ({
+                slug: l.slug,
+                name: nameOf(l.slug),
+                description: LAYOUT_WORDS[l.slug]?.line ?? '',
+                preview: l.preview,
+              }))}
+            />
+          </div>
+        </Section>
+      ) : null}
+      {tab === 'scheme' ? (
+        <Section title={W.scheme} hint={W.schemeHelp}>
+          <ChoiceField
+            label={W.scheme}
+            hideLabel
+            value={schemeId}
+            onChange={(v) => onChange({ theme: v })}
+            choices={schemes}
           />
-        </div>
-      </Section>
-      <Section title={W.scheme} hint={W.schemeHelp}>
-        <ChoiceField
-          label={W.scheme}
-          hideLabel
-          value={schemeId}
-          onChange={(v) => onChange({ theme: v })}
-          choices={schemes}
-        />
-        <Text tone="muted">
-          {W.theme}: {nameOf(look.layout)} · {schemeName}
-        </Text>
-      </Section>
-      <Section title={W.display} hint={W.displayHelp}>
-        <div className="ds-setting-grid">
-          {look.crt ? (
+          <Text tone="muted">
+            {W.theme}: {nameOf(look.layout)} · {schemeName}
+          </Text>
+        </Section>
+      ) : null}
+      {tab === 'display' ? (
+        <Section title={W.display} hint={W.displayHelp}>
+          <div className="ds-setting-grid">
+            {look.crt ? (
+              <div className="ds-setting">
+                <span className="ds-setting__label">{W.crt}</span>
+                <div className="ds-setting__control">
+                  <Segmented<CrtStrength>
+                    label={W.crt}
+                    allLabel={null}
+                    options={[
+                      { value: 'off', label: 'Off' },
+                      { value: 'subtle', label: 'Subtle' },
+                      { value: 'full', label: 'Full' },
+                    ]}
+                    value={look.crt}
+                    onChange={(v) => v && onChange({ crt: v })}
+                  />
+                </div>
+              </div>
+            ) : null}
+            {motion ? (
+              <div className="ds-setting">
+                <span className="ds-setting__label">{W.motion}</span>
+                <div className="ds-setting__control">
+                  <Segmented<MotionChoice>
+                    label={W.motion}
+                    allLabel={null}
+                    options={[
+                      { value: 'on', label: 'On' },
+                      { value: 'off', label: 'Off' },
+                      { value: 'follow', label: 'Follow system' },
+                    ]}
+                    value={motion.value}
+                    onChange={(v) => v && motion.onChange(v)}
+                  />
+                </div>
+              </div>
+            ) : null}
             <div className="ds-setting">
-              <span className="ds-setting__label">{W.crt}</span>
+              <span className="ds-setting__label">{W.graphs}</span>
               <div className="ds-setting__control">
-                <Segmented<CrtStrength>
-                  label={W.crt}
+                <Segmented<'blocks' | 'dots'>
+                  label={W.graphs}
                   allLabel={null}
                   options={[
-                    { value: 'off', label: 'Off' },
-                    { value: 'subtle', label: 'Subtle' },
-                    { value: 'full', label: 'Full' },
+                    { value: 'blocks', label: 'Blocks' },
+                    { value: 'dots', label: 'Dots' },
                   ]}
-                  value={look.crt}
-                  onChange={(v) => v && onChange({ crt: v })}
+                  value={look.graphs}
+                  onChange={(v) => v && onChange({ graphs: v })}
                 />
               </div>
             </div>
-          ) : null}
-          {motion ? (
             <div className="ds-setting">
-              <span className="ds-setting__label">{W.motion}</span>
+              <span className="ds-setting__label">{W.textSize}</span>
               <div className="ds-setting__control">
-                <Segmented<MotionChoice>
-                  label={W.motion}
-                  allLabel={null}
-                  options={[
-                    { value: 'on', label: 'On' },
-                    { value: 'off', label: 'Off' },
-                    { value: 'follow', label: 'Follow system' },
-                  ]}
-                  value={motion.value}
-                  onChange={(v) => v && motion.onChange(v)}
+                <TextSizeChoice
+                  label={W.textSize}
+                  value={look.textSize}
+                  onChange={(v) => onChange({ textSize: v })}
+                  sample={sample(sampleMachine)}
                 />
               </div>
             </div>
-          ) : null}
-          <div className="ds-setting">
-            <span className="ds-setting__label">{W.graphs}</span>
-            <div className="ds-setting__control">
-              <Segmented<'blocks' | 'dots'>
-                label={W.graphs}
-                allLabel={null}
-                options={[
-                  { value: 'blocks', label: 'Blocks' },
-                  { value: 'dots', label: 'Dots' },
-                ]}
-                value={look.graphs}
-                onChange={(v) => v && onChange({ graphs: v })}
-              />
+            <div className="ds-setting">
+              <span className="ds-setting__label">{W.mode}</span>
+              <div className="ds-setting__control">
+                <Segmented<LookValue['mode']>
+                  label={W.mode}
+                  allLabel={null}
+                  options={[
+                    { value: 'system', label: 'System' },
+                    { value: 'dark', label: 'Dark' },
+                    { value: 'light', label: 'Light' },
+                  ]}
+                  value={look.mode}
+                  onChange={(v) => v && onChange({ mode: v })}
+                />
+              </div>
             </div>
           </div>
-          <div className="ds-setting">
-            <span className="ds-setting__label">{W.textSize}</span>
-            <div className="ds-setting__control">
-              <TextSizeChoice
-                label={W.textSize}
-                value={look.textSize}
-                onChange={(v) => onChange({ textSize: v })}
-                sample={sample(sampleMachine)}
-              />
-            </div>
-          </div>
-          <div className="ds-setting">
-            <span className="ds-setting__label">{W.mode}</span>
-            <div className="ds-setting__control">
-              <Segmented<LookValue['mode']>
-                label={W.mode}
-                allLabel={null}
-                options={[
-                  { value: 'system', label: 'System' },
-                  { value: 'dark', label: 'Dark' },
-                  { value: 'light', label: 'Light' },
-                ]}
-                value={look.mode}
-                onChange={(v) => v && onChange({ mode: v })}
-              />
-            </div>
-          </div>
-        </div>
-      </Section>
-      {status ? (
-        <p className="ds-field__help" role="status">
-          {status}
-        </p>
+        </Section>
       ) : null}
     </Stack>
   );
