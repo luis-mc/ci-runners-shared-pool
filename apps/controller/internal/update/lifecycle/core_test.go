@@ -146,8 +146,9 @@ func TestWindowOpensTheInstall(t *testing.T) {
 		t.Fatalf("outside the window: %s", u.State)
 	}
 	u.Advance(2 * 3600)
-	if u.State != "updated" {
-		t.Fatalf("the window opened: %s", u.State)
+	// The checks every 10 minutes then see the new version and settle at up_to_date.
+	if u.Version != "1.1.0" || (u.State != "updated" && u.State != "up_to_date") {
+		t.Fatalf("the window opened: %s %s", u.State, u.Version)
 	}
 }
 
@@ -212,5 +213,30 @@ func TestAbortBeforeInstallGoesBackToReview(t *testing.T) {
 	u.Abort() // nothing runs: no change
 	if u.State != "review" {
 		t.Fatalf("second abort moved to %s", u.State)
+	}
+}
+
+func TestCheckRepeatsEveryAboutTenMinutes(t *testing.T) {
+	u, e, _, priv := fixture(t)
+	e.manifest = signed(t, priv, "1.0.0", 1e12, "aa")
+	u.Advance(601)
+	if u.NextCheckAt == nil {
+		t.Fatal("no next check")
+	}
+	if d := *u.NextCheckAt - *u.LastCheck; d < 540 || d > 660 {
+		t.Fatalf("next check in %v s", d)
+	}
+}
+
+func TestCheckSoonMakesTheNextCheckDueNowOnlyWhenPaired(t *testing.T) {
+	u, _, _, _ := fixture(t)
+	u.CheckSoon()
+	if u.NextCheckAt == nil || *u.NextCheckAt != u.Now {
+		t.Fatalf("next check %v", u.NextCheckAt)
+	}
+	u.SetPaired(false)
+	u.CheckSoon()
+	if u.NextCheckAt != nil {
+		t.Fatal("an unpaired machine must not check")
 	}
 }

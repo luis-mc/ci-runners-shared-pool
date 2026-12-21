@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -44,6 +45,32 @@ type GitHubSource struct {
 	// Version, when set, looks up that release by its tag (a follower pins the
 	// controller's version) instead of the latest one.
 	Version string
+	// Cache, when set, makes the lookup a conditional request: GitHub answers 304 for a release that
+	// did not change, and that answer costs no rate limit.
+	Cache *ReleaseCache
+}
+
+// ReleaseCache keeps the last answer of /releases/latest with its ETag.
+type ReleaseCache struct {
+	mu   sync.Mutex
+	path string
+	etag string
+	rel  Release
+}
+
+func (c *ReleaseCache) get(path string) (etag string, rel Release, ok bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.etag == "" || c.path != path {
+		return "", Release{}, false
+	}
+	return c.etag, c.rel, true
+}
+
+func (c *ReleaseCache) put(path, etag string, rel Release) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.path, c.etag, c.rel = path, etag, rel
 }
 
 type ghRelease struct {
@@ -88,11 +115,21 @@ func (g GitHubSource) Latest(ctx context.Context) (Release, error) {
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
 	req.Header.Set("User-Agent", "crsp-updater")
+	if g.Cache != nil {
+		if etag, _, ok := g.Cache.get(g.releasePath()); ok {
+			req.Header.Set("If-None-Match", etag)
+		}
+	}
 	resp, err := c.Do(req)
 	if err != nil {
 		return Release{}, fmt.Errorf("could not reach GitHub: %w", err)
 	}
 	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode == http.StatusNotModified && g.Cache != nil {
+		if _, rel, ok := g.Cache.get(g.releasePath()); ok {
+			return rel, nil
+		}
+	}
 	if resp.StatusCode == http.StatusNotFound {
 		return Release{}, ErrNoRelease
 	}
@@ -112,6 +149,11 @@ func (g GitHubSource) Latest(ctx context.Context) (Release, error) {
 	}
 	if _, ok := ParseVersion(out.Version); !ok {
 		return Release{}, ErrNoRelease
+	}
+	if g.Cache != nil {
+		if etag := resp.Header.Get("ETag"); etag != "" {
+			g.Cache.put(g.releasePath(), etag, out)
+		}
 	}
 	return out, nil
 }
