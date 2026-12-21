@@ -24,7 +24,7 @@ const STATES: {
     path: '/pool/runners',
     h1: 'Runners',
     pane: 'All runners',
-    primaries: 1,
+    primaries: 0, // LOOK-RUNNERS: no Add runners primary; runners are made on a machine
   },
   {
     name: 'runners empty',
@@ -32,14 +32,14 @@ const STATES: {
     h1: 'Runners',
     pane: 'All runners',
     empty: ['/api/v1/runners', { items: [] }],
-    primaries: 1,
+    primaries: 0, // LOOK-RUNNERS: no Add runners primary; runners are made on a machine
   },
   {
     name: 'runners failed',
     path: '/pool/runners',
     h1: 'Runners',
     failed: '/api/v1/runners',
-    primaries: 1,
+    primaries: 0, // LOOK-RUNNERS: no Add runners primary; runners are made on a machine
   },
   {
     // CRSP768 (D346): one Images page at /pool/configuration/images, h1 'Pool'; the machine images are on Builds.
