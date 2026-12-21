@@ -144,3 +144,4 @@ export * from './components/DocsLayout';
 export * from './components/CardLines';
 export * from './components/Slider';
 export * from './components/SavedUndo';
+export * from './components/Stale';

@@ -11,6 +11,8 @@ import {
   Page,
   PageHeader,
   Pane,
+  Progress,
+  Stale,
   Status,
   Table,
   Tabs,
@@ -42,6 +44,44 @@ export { areaOf, severityStatus, openTarget };
 
 /** How often a running run is asked again when no live event came. */
 export const POLL_MS = 3000;
+/** While a run reports its progress, it is asked this often (a live event makes it faster still). */
+export const LIVE_POLL_MS = 700;
+/** A check that has run this long is slow: the page names it as what the run waits for. */
+export const SLOW_MS = 5000;
+
+/**
+ * The run as the checking state needs it (LOOK-doctor-checking): how many checks are done, and the plan, one entry a check
+ * with its own state. The findings of the finished checks arrive in `findings` as they end. `cancelled` is a run the person
+ * stopped. The server's DoctorRun has to carry these (port list in the report).
+ */
+interface PlanItem {
+  check: string;
+  subject_id: string;
+  name: string;
+  area: string;
+  item: string;
+  state: 'pending' | 'running' | 'done';
+  running_ms?: number;
+}
+type LiveRun = Omit<Run, 'state'> & {
+  state: Run['state'] | 'cancelled';
+  progress?: { done: number; total: number };
+  checks?: PlanItem[];
+};
+
+/** One row of the checking table: the check with its own state and the result it shows now (new, or the old one dimmed). */
+interface LiveRow {
+  key: string;
+  area: string;
+  what: string;
+  item: string;
+  state: PlanItem['state'];
+  /** The new result when the check is done, else the one of the last run. */
+  f?: Finding | undefined;
+  slow: boolean;
+}
+
+const secs = (ms: number) => Math.round(ms / 1000);
 
 const clockOf = (iso: string | undefined): string =>
   iso ? formatTime(Date.parse(iso)) : '';
@@ -98,6 +138,41 @@ const checkColumns: Column<CheckRow>[] = [
   },
 ];
 
+const liveColumns: Column<LiveRow>[] = [
+  {
+    id: 'state',
+    header: W.colStatus,
+    cell: (r) => {
+      if (r.state === 'running')
+        return <Status kind="running" word={W.stateRunning} />;
+      if (r.state === 'pending') return <Status kind="waiting" word={W.stateWaiting} />;
+      const f = r.f;
+      if (!f) return <Status kind="off" word={W.noResultYet} />;
+      const s = severityStatus(f.severity);
+      return (
+        <Status
+          kind={s.kind}
+          word={f.severity === 'ok' ? W.pass : f.severity === 'warn' ? W.warn : f.severity === 'fail' ? W.fail : s.word}
+        />
+      );
+    },
+  },
+  { id: 'area', header: W.colArea, cell: (r) => r.area },
+  { id: 'what', header: W.check, grow: 3, cell: (r) => r.what },
+  { id: 'item', header: W.colItem, grow: 2, cell: (r) => r.item },
+  {
+    id: 'fact',
+    header: W.fact,
+    grow: 3,
+    cell: (r) => {
+      const text = r.f ? (r.f.result ?? r.f.detail ?? r.f.subject.name) : '';
+      if (r.state === 'done') return text;
+      return text ? <Text tone="muted">{`${text} (${W.stateOld})`}</Text> : <Text tone="muted">-</Text>;
+    },
+    line: 2,
+  },
+];
+
 export function DoctorScreen() {
   const client = useClient();
   const session = useSession();
@@ -107,18 +182,25 @@ export function DoctorScreen() {
     () => unwrap(client.GET('/api/v1/doctor/findings', { params: { query: {} } })),
     [v],
   );
-  const [run, setRun] = useState<Run | undefined>(undefined);
+  const [run, setRun] = useState<LiveRun | undefined>(undefined);
+  const [stopping, setStopping] = useState(false);
   const start = useCommand(async (scope?: Schemas['DoctorScope']) => {
+    setStopping(false);
     const r = await unwrap(
       client.POST('/api/v1/doctor/runs', { body: scope ? { scope } : {} }),
     );
-    setRun(r);
+    setRun(r as LiveRun);
     return r;
   });
   const fixes = useFixes(reload);
   const [query, setQuery] = useSearchParams();
   const tab = query.get('tab') === 'checks' ? 'checks' : 'issues';
   const running = run?.state === 'running';
+  const stop = useCallback(() => {
+    if (!run) return;
+    setStopping(true);
+    void fetch(`/api/v1/doctor/runs/${run.id}/cancel`, { method: 'POST' }).catch(() => setStopping(false));
+  }, [run]);
   const data = result.state === 'ready' ? result.data : undefined;
   const items = data?.items ?? [];
 
@@ -141,12 +223,12 @@ export function DoctorScreen() {
       unwrap(client.GET('/api/v1/doctor/runs/{runId}', { params: { path: { runId } } }))
         .then((r) => {
           if (!live) return;
-          setRun(r);
+          setRun(r as LiveRun);
           if (r.state !== 'running') reload();
         })
         .catch(() => undefined);
     void ask();
-    const timer = setInterval(() => void ask(), POLL_MS);
+    const timer = setInterval(() => void ask(), run?.progress ? LIVE_POLL_MS : POLL_MS);
     return () => {
       live = false;
       clearInterval(timer);
@@ -168,6 +250,18 @@ export function DoctorScreen() {
   };
 
   const checking = running || start.busy;
+  // The checking state (LOOK-doctor-checking): the count, the plan with each check's own state, and what a slow check waits on.
+  const plan = checking ? (run?.checks ?? []) : [];
+  const total = run?.progress?.total ?? 0;
+  const doneCount = run?.progress?.done ?? 0;
+  const countWord = total > 0 ? W.checkingCount(doneCount, total) : W.checkingStart;
+  const slowNow = plan.filter((p) => p.state === 'running' && (p.running_ms ?? 0) >= SLOW_MS);
+  const slowFirst = slowNow[0];
+  const waitLine = slowFirst
+    ? slowNow.length === 1
+      ? W.slowOne(slowFirst.name, secs(slowFirst.running_ms ?? 0))
+      : W.slowMany(slowFirst.name, secs(slowFirst.running_ms ?? 0), slowNow.length - 1)
+    : '';
   const noRun = data !== undefined && !data.last_run_at && items.length === 0;
   // LOOK410 (D750): one issue can come from several failed checks; `problemsOf` is the one grouping rule of every issues list.
   const problems = problemsOf(items);
@@ -178,6 +272,27 @@ export function DoctorScreen() {
     (s) => s.phase === 'running',
   ).length;
   const at = clockOf(data?.last_run_at);
+  const planKey = (f: Finding) => `${f.check}:${f.subject.id}`;
+  const oldBy = new Map(items.map((f) => [planKey(f), f]));
+  const newBy = new Map((run?.findings ?? []).map((f) => [planKey(f), f]));
+  const liveRows: LiveRow[] = plan
+    .map((p) => {
+      const key = `${p.check}:${p.subject_id}`;
+      const f = p.state === 'done' ? (newBy.get(key) ?? oldBy.get(key)) : oldBy.get(key);
+      return {
+        key,
+        area: p.area,
+        what: p.name,
+        item: p.item === p.area || p.item === p.name ? '-' : p.item,
+        state: p.state,
+        f,
+        slow: p.state === 'running' && (p.running_ms ?? 0) >= SLOW_MS,
+      };
+    })
+    .sort((x, y) => Number(y.slow) - Number(x.slow));
+  const showLive = checking && liveRows.length > 0 && (noRun || tab === 'checks');
+  const justDone = !checking && run?.state === 'done' && run.progress;
+  const justStopped = !checking && run?.state === 'cancelled' && run.progress;
   const rows = items
     .map(checkRow)
     .sort(
@@ -196,10 +311,18 @@ export function DoctorScreen() {
   // Fix all is the action bar's primary while two or more safe fixes wait or fixes run.
   const fixBar = safe.length >= 2 || busyFixes > 0 || fixes.all.running;
 
+  const stopButton =
+    checking && run?.progress ? (
+      <Button kind="stop" part="stop" busy={stopping} busyLabel={W.stopping} onPress={stop}>
+        {W.stop}
+      </Button>
+    ) : undefined;
+  const checkingStatus = checking ? waitLine || W.keepsOld(at) : undefined;
+
   const runButton = (word: string) => (
     <Button
       busy={checking}
-      busyLabel={W.checking}
+      busyLabel={checking && total > 0 ? countWord : W.checking}
       disabled={!admin}
       reason={admin ? undefined : W.viewer}
       onPress={() => void start.run()}
@@ -232,6 +355,28 @@ export function DoctorScreen() {
       <Load result={result} what="the doctor findings" reload={reload}>
         {() => (
           <>
+            {checking ? (
+              <Pane title={countWord}>
+                <Progress label={W.progressLabel} value={doneCount} max={total} />
+                {!showLive && liveRows.length > 0 && !noRun ? (
+                  <Text tone="muted">
+                    <TextLink to="?tab=checks">{W.showChecks}</TextLink>
+                  </Text>
+                ) : null}
+              </Pane>
+            ) : null}
+            {justStopped && run?.progress ? (
+              <Message tone="note">{W.stopped(run.progress.done, run.progress.total, at)}</Message>
+            ) : null}
+            {justDone && run?.progress ? (
+              <Text tone="muted">
+                {W.finished(
+                  run.progress.total,
+                  clockOf(run.finished_at),
+                  Math.max(1, Math.round((Date.parse(run.finished_at ?? '') - Date.parse(run.started_at)) / 1000)),
+                )}
+              </Text>
+            ) : null}
             {start.error ? (
               <Message tone="problem">{W.runError(start.error)}</Message>
             ) : null}
@@ -268,8 +413,18 @@ export function DoctorScreen() {
                 }
               />
             )}
+            {showLive ? (
+              <Table<LiveRow>
+                caption={W.checksCaption}
+                columns={liveColumns}
+                rows={liveRows}
+                rowKey={(r) => r.key}
+                compact
+                oneLine
+              />
+            ) : null}
             {noRun || tab !== 'issues' ? null : (
-              <>
+              <Stale on={checking}>
                 {problems.length === 0 ? (
                   <Text tone="muted">{W.nothingToFix}</Text>
                 ) : (
@@ -283,9 +438,9 @@ export function DoctorScreen() {
                     viewerReason={W.viewer}
                   />
                 ) : null}
-              </>
+              </Stale>
             )}
-            {noRun || tab !== 'checks' ? null : (
+            {noRun || tab !== 'checks' || showLive ? null : (
               <>
                 <Text tone="muted">{W.checksNote}</Text>
                 <Text>{W.checksCounts(failing, checkWarnings, passing)}</Text>
@@ -305,17 +460,18 @@ export function DoctorScreen() {
       {fixBar ? (
         <ActionBar
           label={W.title}
+          secondary={stopButton}
           status={
             busyFixes > 0 || fixes.all.running
               ? W.fixing(Math.max(busyFixes, 1))
-              : W.safe(safe.length)
+              : (checkingStatus ?? W.safe(safe.length))
           }
           primary={
             <Button
               kind="primary"
               busy={fixes.all.running || (busyFixes > 0 && safe.length === 0)}
               busyLabel={W.fixing(Math.max(busyFixes, 1))}
-              disabled={!admin || safe.length === 0}
+              disabled={!admin || safe.length === 0 || checking}
               reason={admin ? undefined : W.viewer}
               onPress={() => void fixes.startAll(safe)}
             >
@@ -328,11 +484,13 @@ export function DoctorScreen() {
       noRun || result.state === 'failed' || data !== undefined ? (
         <ActionBar
           label={W.title}
+          secondary={stopButton}
+          status={checkingStatus}
           primary={
             <Button
               kind="primary"
               busy={checking}
-              busyLabel={W.checking}
+              busyLabel={checking && total > 0 ? countWord : W.checking}
               disabled={!admin}
               reason={admin ? undefined : W.viewer}
               onPress={() => void start.run()}

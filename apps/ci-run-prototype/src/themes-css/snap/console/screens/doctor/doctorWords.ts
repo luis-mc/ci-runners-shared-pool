@@ -36,6 +36,27 @@ export const DOCTOR_WORDS = {
   runAgain: 'Run checks again',
   runFirst: 'Run checks',
   checking: 'Checking',
+  /** LOOK-doctor-checking: the checking state. The count is the button's busy word, the header of the progress and the status line. */
+  checkingCount: (done: number, total: number) => `Checking ${done} of ${total}`,
+  checkingStart: 'Starting the checks',
+  stop: 'Stop checking',
+  stopping: 'Stopping',
+  /** The line that says why the button is locked and what the run waits for. */
+  keepsOld: (at: string) =>
+    at ? `Each check keeps its result of ${at} until its new result arrives.` : 'Each result appears as its check ends.',
+  slowOne: (name: string, secs: number) => `Waiting on ${name} (${secs} s)`,
+  slowMany: (first: string, secs: number, more: number) =>
+    `Waiting on ${first} (${secs} s) and ${more} more`,
+  stateWaiting: 'waiting',
+  stateRunning: 'checking',
+  stateOld: 'last result',
+  progressLabel: 'Checks done',
+  showChecks: 'Show the checks',
+  stopped: (done: number, total: number, at: string) =>
+    `Stopped after ${done} of ${total}. The other checks keep their result${at ? ` of ${at}` : ''}.`,
+  finished: (total: number, at: string, secs: number) =>
+    `Checked ${total} checks at ${at}, in ${secs} s.`,
+  noResultYet: 'no result yet',
   noRun: 'No check has run yet.',
   check: 'What it checks',
   fact: 'Result',

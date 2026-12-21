@@ -10240,3 +10240,9 @@ button.ds-stepboard__more {
     grid-column: 2;
   }
 }
+
+/* LOOK-doctor-checking: the last result stays visible and dimmed until the new result of that check arrives. */
+.ds-stale[data-stale] {
+  opacity: 0.5;
+  transition: opacity 0.2s ease;
+}

@@ -511,6 +511,75 @@ const passedResult = (check: string): string =>
               ? 'event 2 min ago'
               : 'ok');
 
+
+// ----------------------------------------------------------------------------------------- the checking run (LOOK-doctor-checking)
+/**
+ * The demo plays a full run of about 8 s: every check starts 1/n of 6 s after the one before it and takes 150 ms, except
+ * three slow ones (the server waits on a machine or on GitHub) that end at about 7.7, 7.9 and 8.3 s. The run answers with a
+ * `progress` count, the `checks` plan (each one pending, running or done, with how long a running one has run) and the
+ * `findings` of the checks that are done. `?show=firstrun` starts the demo with no run yet.
+ */
+const RUN_FAST_MS = 150;
+const RUN_SPREAD_MS = 6000;
+const RUN_SLOW_ENDS = [7700, 7900, 8300];
+interface DemoRun {
+  id: string;
+  at: number;
+  cancelledAt?: number;
+}
+const demoRuns = new Map<string, DemoRun>();
+let lastRunIso: string | undefined;
+let ranOnce = false;
+const firstRun = () => demoOn('firstrun') && !ranOnce;
+const slowIndexes = (n: number) => [0.06, 0.2, 0.43].map((x) => Math.floor(n * x));
+
+function planAt(findings: Finding[], ms: number) {
+  const n = findings.length;
+  const slow = slowIndexes(n);
+  return findings.map((f, i) => {
+    const start = Math.round((i / n) * RUN_SPREAD_MS);
+    const k = slow.indexOf(i);
+    const end = k >= 0 ? (RUN_SLOW_ENDS[k] ?? 8000) : start + RUN_FAST_MS;
+    const state = ms >= end ? ('done' as const) : ms >= start ? ('running' as const) : ('pending' as const);
+    return {
+      check: f.check,
+      subject_id: f.subject.id,
+      name: f.check_name ?? f.title,
+      area: f.subject.kind,
+      item: f.fix?.target ?? f.subject.name,
+      state,
+      ...(state === 'running' ? { running_ms: ms - start } : {}),
+      finding: f,
+    };
+  });
+}
+
+function runSnapshot(r: DemoRun) {
+  const all = apiFindings();
+  const cancelled = r.cancelledAt !== undefined;
+  const ms = (r.cancelledAt ?? performance.now()) - r.at;
+  const plan = planAt(all, ms);
+  const done = plan.filter((p) => p.state === 'done');
+  const over = plan.every((p) => p.state === 'done');
+  if (over && !cancelled) {
+    ranOnce = true;
+    lastRunIso = isoOf(t());
+  }
+  const counts: Record<string, number> = {};
+  for (const p of done) counts[p.finding.severity] = (counts[p.finding.severity] ?? 0) + 1;
+  return {
+    id: r.id,
+    trigger: 'web' as const,
+    state: cancelled ? ('cancelled' as const) : over ? ('done' as const) : ('running' as const),
+    started_at: isoOf(t() - ms / 1000),
+    ...(over || cancelled ? { finished_at: isoOf(t()) } : {}),
+    counts,
+    progress: { done: done.length, total: plan.length },
+    checks: plan.map(({ finding: _f, ...p }) => p),
+    findings: done.map((p) => p.finding),
+  };
+}
+
 function apiFindings(): Finding[] {
   const checks = [
     ...serverChecks().filter((c) => c.id !== 'webhook'),
@@ -734,9 +803,20 @@ export function installServices(mock: Mock): void {
       last_result: demoOn('webhook') ? 'failed' : 'ok',
     }))
     .on('GET', '/api/v1/doctor/findings', () => ({
-      items: apiFindings(),
-      last_run_at: isoOf(t() - 30),
+      items: firstRun() ? [] : apiFindings(),
+      ...(firstRun() ? {} : { last_run_at: lastRunIso ?? isoOf(t() - 30) }),
     }))
+    .on('GET', '/api/v1/doctor/runs/:runId', (_c: unknown, p: Record<string, string>) => {
+      const r = demoRuns.get(p.runId ?? '');
+      if (!r) throw new Error('Unknown run.');
+      return runSnapshot(r);
+    })
+    .on('POST', '/api/v1/doctor/runs/:runId/cancel', (_c: unknown, p: Record<string, string>) => {
+      const r = demoRuns.get(p.runId ?? '');
+      if (!r) throw new Error('Unknown run.');
+      r.cancelledAt ??= performance.now();
+      return runSnapshot(r);
+    })
     .on(
       'POST',
       '/api/v1/doctor/fixes',
@@ -815,6 +895,11 @@ export function installServices(mock: Mock): void {
         // The demo asks GitHub: a short wait, so the busy state shows.
         await new Promise((r) => setTimeout(r, 1200));
         appPermChecks += 1;
+      }
+      if (!c.body?.scope?.checks) {
+        const r: DemoRun = { id: `run-${Math.round(performance.now())}`, at: performance.now() };
+        demoRuns.set(r.id, r);
+        return runSnapshot(r);
       }
       const findings = apiFindings();
       const counts: Record<string, number> = {};
