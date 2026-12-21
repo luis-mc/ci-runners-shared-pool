@@ -21,7 +21,9 @@ import {
   Status,
   Table,
   LAYOUTS,
+  LOOK_TABS,
   LookSettings,
+  type LookTab,
   type LookChange,
   setMotion,
   useMotionChoice,
@@ -32,6 +34,7 @@ import {
   type Column,
 } from '@crsp/ui';
 import { useState } from 'react';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad, useQuestion } from '../../api/hooks';
 import { useSession } from '../../auth/session';
@@ -279,6 +282,30 @@ export function LookPageSettings() {
   const client = useClient();
   const look = useLook();
   const [status, setStatus] = useState<string | undefined>();
+  // LOOK396: the three tabs each have their own address (`?tab=scheme`, `?tab=display`; Layout when missing). An old link to
+  // the sections (`#theme`, `#display`) opens the matching tab.
+  const [query, setQuery] = useSearchParams();
+  const { hash } = useLocation();
+  const asked = LOOK_TABS.find((t) => t === query.get('tab'));
+  const tab: LookTab =
+    asked ??
+    (/^#(theme|colou?r-?scheme|scheme)/.test(hash)
+      ? 'scheme'
+      : /^#(display|crt|text-size|graphs|mode)/.test(hash)
+        ? 'display'
+        : 'layout');
+  const setTab = (next: LookTab) => {
+    setStatus(undefined);
+    setQuery(
+      (q) => {
+        const n = new URLSearchParams(q);
+        if (next === 'layout') n.delete('tab');
+        else n.set('tab', next);
+        return n;
+      },
+      { replace: true },
+    );
+  };
   const change = (patch: LookChange) => {
     const what = patch.layout
       ? 'the layout'
@@ -308,6 +335,8 @@ export function LookPageSettings() {
   };
   return (
     <LookSettings
+      tab={tab}
+      onTab={setTab}
       look={value}
       layouts={LAYOUTS.map((l) => ({
         slug: l.slug,

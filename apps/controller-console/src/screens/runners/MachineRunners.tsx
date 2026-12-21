@@ -1,55 +1,28 @@
 // Runners of one machine, on the machine's setup page (LOOK185, prototype `RunnersScreen` row and `AddRunners` pane).
-// The list rows pause, drain or remove a runner; Add runners is one inline form with a real Review inside the pane
-// (Q-S1). The runner page `/pool/runners/:id` stays for what the row does not hold (Q-S9).
-import {
-  BulletList,
-  Button,
-  CheckRow,
-  Cluster,
-  LinkButton,
-  Message,
-  Pane,
-  Segmented,
-  Stack,
-  Status,
-  Table,
-  Text,
-  TextLink,
-  type Column,
-} from '@crsp/ui';
-import { useEffect, useState } from 'react';
+// LOOK-RUNNERS (owner 21 Dec 2026): runners are made only here, by the "Runners crsp suggests" pane; there is no Add form.
+// The list rows open the runner page, which pauses, drains or removes it. The runner page `/pool/runners/:id` stays for what the row does not hold (Q-S9).
+import { Button, Cluster, Message, Pane, Stack, Table, Text } from '@crsp/ui';
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad } from '../../api/hooks';
-import { useSession } from '../../auth/session';
 import { useVersion } from '../../live/LiveProvider';
-import { TIMING } from '../../timing';
 import { Load } from '../common';
-import { needsYes, type Plan } from '../repositories/plans';
 import { RUNNERS_PATH } from '../crsp/common/paths';
 import { modelGet, type ProposalLine, type RunnerProposalData } from '../runnermodel/api';
 import { HOLD } from '../runnermodel/capacity';
 import { ProposalPane, proposalPath } from '../runnermodel/RunnerProposal';
 import { KEPT_WORDS as K, PROPOSAL_WORDS as PW } from '../runnermodel/words';
 import { REMOVE_WORDS as RW } from '../crsp/setup/runners/words';
-import { canPause, runnerStatus } from './Runners';
+import { RunnerListTable, canPause, resizeOf } from './Runners';
 
 type Machine = Schemas['Machine'];
 type Runner = Schemas['Runner'];
-
-/** A machine takes at most this many runners (prototype `MAX_RUNNERS`); the controller refuses a plan over it. */
-export const MAX_RUNNERS = 8;
-type Count = '1' | '2' | '3' | '4';
 
 /** The words of a runner row: what it is, in one line under its name. */
 export function runnerLine(r: Runner): string {
   const labels = r.labels.length > 0 ? `, labels ${r.labels.join(', ')}` : '';
   return `${r.backend}${labels}.`;
-}
-
-/** Room for more runners on a machine, never below 0. */
-export function roomFor(count: number): number {
-  return Math.max(MAX_RUNNERS - count, 0);
 }
 
 /** Pause or resume, drain and remove one runner; Remove opens the removal wizard (CRSP809, D626). */
@@ -129,201 +102,7 @@ export function RunnerActions({
   );
 }
 
-/** Add runners inline: how many, which labels, Review the steps, then Create. */
-export function AddRunnersInline({
-  m,
-  count,
-  baseLabels,
-  onChanged,
-  flat = false,
-}: {
-  m: Machine;
-  count: number;
-  baseLabels: readonly string[];
-  onChanged: () => void;
-  /** No fold: the pane is always open. */
-  flat?: boolean;
-}) {
-  const client = useClient();
-  const session = useSession();
-  const admin = session.can('admin');
-  const why = session.whyNot('admin');
-  const all = [...new Set([...baseLabels, ...(m.os === 'linux' ? ['gpu'] : [])])];
-  const [n, setN] = useState<Count>('1');
-  const [labels, setLabels] = useState<readonly string[]>(baseLabels);
-  const [plan, setPlan] = useState<Plan | undefined>(undefined);
-  const [state, setState] = useState<'form' | 'review' | 'working' | 'done'>('form');
-  const room = roomFor(count);
-  const over = Number(n) > room;
-  const refusal = over
-    ? `Only ${room} more fit on this machine.`
-    : labels.length === 0
-      ? 'Pick at least one label.'
-      : !admin
-        ? why
-        : undefined;
-  const review = useCommand(async () => {
-    const p = await unwrap(
-      client.POST('/api/v1/runner-plans', {
-        body: {
-          os: m.os,
-          kind: 'ephemeral',
-          machine_id: m.id,
-          count: Number(n),
-          labels: [...labels],
-        },
-      }),
-    );
-    if (p.steps.length === 0)
-      throw new Error('Nothing would be added with these choices.');
-    setPlan(p);
-    setState('review');
-  });
-  const create = useCommand(async () => {
-    if (!plan) return;
-    setState('working');
-    let p = await unwrap(
-      client.POST('/api/v1/runner-plans/{planId}/apply', {
-        params: { path: { planId: plan.id } },
-        body: { approved_steps: needsYes(plan) },
-      }),
-    );
-    for (
-      let i = 0;
-      i < 600 && (p.state === 'applying' || p.state === 'planned');
-      i += 1
-    ) {
-      await new Promise((r) => setTimeout(r, TIMING.planPollMs));
-      p = await unwrap(
-        client.GET('/api/v1/runner-plans/{planId}', {
-          params: { path: { planId: p.id } },
-        }),
-      );
-    }
-    setPlan(p);
-    if (p.state !== 'done')
-      throw new Error('The runners were not all added. Try Add runners again.');
-    setState('done');
-    onChanged();
-  });
-  useEffect(() => {
-    // A failed create returns the form's Review so the person can press it again.
-    if (create.error && state === 'working') setState('review');
-  }, [create.error, state]);
-  return (
-    <Pane
-      title="Add runners"
-      {...(flat ? {} : { fold: { summary: `Room for ${room} more on ${m.name}` } })}
-    >
-      <Text tone="muted">{`Room for ${room} more on ${m.name}.`}</Text>
-      {state === 'form' ? (
-        <>
-          <Segmented<Count>
-            label="How many runners"
-            allLabel={null}
-            value={n}
-            onChange={(v) => v && setN(v)}
-            options={(['1', '2', '3', '4'] as const).map((v) => ({
-              value: v,
-              label: `${v} ${v === '1' ? 'runner' : 'runners'}`,
-            }))}
-          />
-          {all.map((l) => (
-            <CheckRow
-              key={l}
-              label={l}
-              checked={labels.includes(l)}
-              onChange={(on) =>
-                setLabels(on ? [...labels, l] : labels.filter((x) => x !== l))
-              }
-              {...(l === 'gpu' ? { help: 'Only jobs that ask for gpu use it.' } : {})}
-            />
-          ))}
-          <Text tone="muted">
-            {`crsp makes the runner, registers it with GitHub and keeps it clean after each job. A machine takes at most ${MAX_RUNNERS} runners; its ${m.settings.job_slots} slots decide how many jobs run at once.`}
-          </Text>
-          <Button
-            onPress={() => void review.run()}
-            busy={review.busy}
-            busyLabel="Reading the steps"
-            disabled={refusal !== undefined}
-            reason={refusal}
-          >
-            {`Review ${n} ${n === '1' ? 'runner' : 'runners'}`}
-          </Button>
-        </>
-      ) : null}
-      {state === 'review' || state === 'working' ? (
-        <>
-          <Text>
-            Review: these steps run on {m.name}. Your code and workflows are not touched.
-          </Text>
-          <BulletList items={(plan?.steps ?? []).map((s) => s.text)} />
-          <Button
-            onPress={() => void create.run()}
-            busy={state === 'working'}
-            busyLabel="Creating"
-          >
-            {`Create ${n} ${n === '1' ? 'runner' : 'runners'}`}
-          </Button>
-          <Button onPress={() => setState('form')} disabled={state === 'working'}>
-            Back
-          </Button>
-        </>
-      ) : null}
-      {state === 'done' ? (
-        <>
-          <Message tone="done">The runners are added and registered with GitHub.</Message>
-          <Button onPress={() => setState('form')}>Add more</Button>
-        </>
-      ) : null}
-      {review.error ? (
-        <Message tone="problem">{`Could not plan the runners. ${review.error}`}</Message>
-      ) : null}
-      {create.error ? (
-        <Message tone="problem">{`Could not add the runners. ${create.error}`}</Message>
-      ) : null}
-    </Pane>
-  );
-}
-
-function columns(): Column<Runner>[] {
-  return [
-    {
-      id: 'state',
-      header: 'State',
-      cell: (r) => {
-        const s = runnerStatus(r);
-        return <Status kind={s.kind} word={s.word} />;
-      },
-      kind: 'fit',
-      sort: (r) => r.state,
-    },
-    {
-      id: 'name',
-      header: 'Runner',
-      cell: (r) => (
-        <Stack gap="tight">
-          <TextLink to={`/pool/runners/${r.id}`}>{r.name}</TextLink>
-          <Text tone="muted">{runnerLine(r)}</Text>
-        </Stack>
-      ),
-      // The runner's reason can be a long engine message with a path in it: the table cuts it to one line and offers the
-      // whole text under the row (a path inside a narrow line is never broken between its letters).
-      long: (r) => (r.reason ? { full: r.reason } : null),
-      title: (r) => r.name,
-      sort: (r) => r.name,
-    },
-    {
-      id: 'act',
-      header: 'Actions',
-      // The row opens the runner's own page; Pause, Drain and Remove are there (design system, Row action words: Open).
-      cell: (r) => <LinkButton to={`/pool/runners/${r.id}`}>Open</LinkButton>,
-    },
-  ];
-}
-
-/** The runners of one machine and the inline Add runners pane. */
+/** The runners of one machine under crsp's suggestion. */
 export function MachineRunners({ m, flat = false }: { m: Machine; flat?: boolean }) {
   const client = useClient();
   const v = useVersion('runners');
@@ -338,6 +117,14 @@ export function MachineRunners({ m, flat = false }: { m: Machine; flat?: boolean
     [m.id],
     [v],
   );
+  // A runner that drains to change size is read again every few seconds, so its row changes without a reload.
+  const changing =
+    result.state === 'ready' && result.data.items.some((r) => Boolean(resizeOf(r)));
+  useEffect(() => {
+    if (!changing) return;
+    const t = setInterval(reload, 2000);
+    return () => clearInterval(t);
+  }, [changing, reload]);
   const proposal = useLoad(
     (signal) => modelGet<RunnerProposalData>(client, proposalPath(m.id), signal),
     [m.id],
@@ -361,7 +148,6 @@ export function MachineRunners({ m, flat = false }: { m: Machine; flat?: boolean
       <Load result={result} what="the runners" reload={reload}>
         {(data) => {
           const rows = data.items.filter((r) => r.machine_id === m.id);
-          const labels = rows[0]?.labels ?? [];
           // LOOK463 (D823): the per-job runners (a container, a VM) are not listed one by one: one row each says they exist, per job, as many as fit.
           const lines =
             proposal.result.state === 'ready' ? proposal.result.data : undefined;
@@ -379,7 +165,7 @@ export function MachineRunners({ m, flat = false }: { m: Machine; flat?: boolean
                   : {})}
               >
                 {rows.length + capacity.length === 0 ? (
-                  <Text>{off ? PW.turnedOff : 'No runners yet. Add runners below.'}</Text>
+                  <Text>{off ? PW.turnedOff : K.noRunnersYet}</Text>
                 ) : (
                   <>
                     {capacity.length > 0 ? (
@@ -418,30 +204,15 @@ export function MachineRunners({ m, flat = false }: { m: Machine; flat?: boolean
                       />
                     ) : null}
                     {rows.length > 0 ? (
-                      <Table
-                        caption={`Runners on ${m.name}`}
-                        columns={columns()}
+                      <RunnerListTable
                         rows={rows}
-                        rowKey={(r) => r.id}
-                        rowLabel={(r) => r.name}
+                        caption={`Runners on ${m.name}`}
+                        hideMachine
                       />
                     ) : null}
                   </>
                 )}
-                <Text tone="muted">
-                  Open a runner to pause it, drain it or remove it.
-                </Text>
-                <LinkButton to={`/pool/runners?machine=${m.id}`}>
-                  See this machine&apos;s runners
-                </LinkButton>
               </Pane>
-              <AddRunnersInline
-                m={m}
-                count={rows.length}
-                baseLabels={labels}
-                onChanged={reload}
-                flat={flat}
-              />
             </>
           );
         }}

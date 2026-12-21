@@ -8,7 +8,16 @@ import { useLifecycle } from '../../api/lifecycle';
 import { installerLine } from './installerStatus';
 import { useLoad } from '../../api/hooks';
 import { useLook } from '../../shell/lookPreferences';
-import { Cluster, LAYOUT_WORDS, LinkButton, Section, Stack, Text } from '@crsp/ui';
+import {
+  Cluster,
+  LAYOUT_WORDS,
+  LinkButton,
+  SCHEME_CHOICES,
+  Section,
+  Stack,
+  Text,
+  resolveSchemeId,
+} from '@crsp/ui';
 import { NIGHT_FROM, NIGHT_UNTIL, lw } from '@crsp/ui/lifecycle';
 import {
   AppKeySettings,
@@ -30,6 +39,9 @@ import { SignInLengthSettings } from './SignInLength';
 import { TrayLinksSettings } from './TrayLinks';
 import { WebhooksSettings } from './Webhooks';
 import { later } from '../lazy';
+import { ScanNetworkSettings } from './ScanNetwork';
+import { SCAN_WORDS } from '../machines/scanWords';
+import { scanSettingGet } from '../machines/scanApi';
 
 const UpdatesSettings = later(
   () => import('./UpdatesLifecycle').then((m) => m.UpdatesSettings),
@@ -64,7 +76,7 @@ const GROUP_ORDER: Record<SettingGroup, readonly string[]> = {
   Notices: ['notices'],
   GitHub: ['app-key', 'webhooks'],
   'Data and history': ['history', 'logs', 'backups', 'export'],
-  Network: ['port', 'metrics'],
+  Network: ['port', 'scan-network', 'metrics'],
   Jobs: ['budgets', 'cloud'],
 };
 export const rowsOf = (group: SettingGroup): SettingRow[] =>
@@ -104,7 +116,7 @@ export const SETTING_ROWS: readonly SettingRow[] = [
     why: 'The colours of this console on this computer.',
     effect: 'The console changes at once for you only.',
     aside: 'Change',
-    fallback: 'Radar, dark',
+    fallback: 'Radar \u00B7 Radar palette \u00B7 system',
     form: () => <LookPageSettings />,
     savesAtOnce: true,
   },
@@ -247,6 +259,18 @@ export const SETTING_ROWS: readonly SettingRow[] = [
     form: () => <Navigate to={AWS_PATH} replace />,
   },
   {
+    key: 'scan-network',
+    anchor: 'scan-network',
+    group: 'Network',
+    name: SCAN_WORDS.settingName,
+    why: SCAN_WORDS.settingWhy,
+    effect: SCAN_WORDS.settingEffect,
+    aside: 'Change',
+    fallback: SCAN_WORDS.settingOff,
+    form: (reload) => <ScanNetworkSettings onSaved={reload} />,
+    savesAtOnce: true,
+  },
+  {
     key: 'port',
     anchor: 'network',
     group: 'Network',
@@ -262,9 +286,9 @@ export const SETTING_ROWS: readonly SettingRow[] = [
     anchor: 'budgets',
     group: 'Jobs',
     name: 'Defaults for new machines',
-    why: "Used when a machine is added: how many jobs run at once and the longest a job waits for a slot. Each machine's Budget tab overrides it.",
+    why: "Used when a machine is added: how many jobs run at once and the longest a job waits for a slot. Each machine's Overview overrides it.",
     effect:
-      'Applies to machines added after you save; a machine keeps its own on its Budget tab.',
+      'Applies to machines added after you save; a machine keeps its own on its Overview.',
     aside: 'Change',
     fallback: 'Open to see',
     form: () => (
@@ -340,8 +364,11 @@ const days = (n: number | undefined, fallback: string) =>
   n === undefined ? fallback : `${n} days`;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** The Look row and the page's Now say the same words: the layout's name and the mode (CRSP658). */
-export const lookLine = (slug: string, mode: string) =>
-  `${LAYOUT_WORDS[slug]?.name ?? cap(slug)}, ${mode}`;
+export const lookLine = (slug: string, themeId: string, mode: string) => {
+  const scheme = resolveSchemeId(themeId);
+  const schemeName = SCHEME_CHOICES.find((t) => t.id === scheme)?.name ?? scheme;
+  return `${LAYOUT_WORDS[slug]?.name ?? cap(slug)} \u00B7 ${schemeName} \u00B7 ${mode}`;
+};
 
 /** The agent port is fixed in the installer (the Network ports row says so). */
 const AGENT_PORT = 8444;
@@ -392,6 +419,7 @@ export function useSettingValues(): { values: Values; reload: () => void } {
       webhook,
       setup,
       installers,
+      scan,
     ] = await Promise.allSettled([
       unwrap(client.GET('/api/v1/settings/pool')),
       unwrap(client.GET('/api/v1/settings/queue')),
@@ -411,6 +439,7 @@ export function useSettingValues(): { values: Values; reload: () => void } {
       unwrap(client.GET('/api/v1/app/webhook')),
       unwrap(client.GET('/api/v1/setup')),
       unwrap(client.GET('/api/v1/agent-installers')),
+      scanSettingGet(client),
     ]);
     const v: Values = {};
     const ok = <T,>(r: PromiseSettledResult<T>) =>
@@ -418,7 +447,7 @@ export function useSettingValues(): { values: Values; reload: () => void } {
     const p = ok(pool);
     if (p) {
       v['budgets'] =
-        `Job slots ${p.default_job_slots}, longest wait ${ok(queue)?.no_runner_wait_minutes ?? '?'} min; each machine's Budget tab can change it`;
+        `Job slots ${p.default_job_slots}, longest wait ${ok(queue)?.no_runner_wait_minutes ?? '?'} min; each machine's Overview can change it`;
     }
     const s = ok(settings);
     if (s) {
@@ -488,12 +517,14 @@ export function useSettingValues(): { values: Values; reload: () => void } {
           : `${w.state === 'failing' ? 'Failing' : 'On'}${w.address ? `, ${w.address}` : ''}`;
     const ai = ok(installers);
     if (ai) v['agent-installers'] = installerLine(ai.installers);
+    const sc = ok(scan);
+    if (sc) v['scan-network'] = sc.enabled ? SCAN_WORDS.settingOn : SCAN_WORDS.settingOff;
     const app = ok(setup)?.app;
     if (app) v['app-key'] = `App ${app.slug}, key in use`;
     return v;
   }, []);
   const values: Values = {
-    look: lookLine(look.layout.slug, look.mode),
+    look: lookLine(look.layout.slug, look.themeId, look.mode),
     ...(result.state === 'ready' ? result.data : {}),
   };
   return { values, reload };

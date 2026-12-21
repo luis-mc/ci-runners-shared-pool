@@ -1,5 +1,5 @@
 // The nav item of Analytics and its pages (CRSP746, prototype LOOK215): the pages are a second row, as Pool and Setup.
-// Tests, Guardrails, Insights and Queue analysis are listed on the last tab, Legacy (CRSP754, D394). One module per area
+// Queue analysis and Insights are tabs of their own (compare 112); Tests and Guardrails are listed on the last tab, Legacy (CRSP754, D394). One module per area
 // (LOOK129).
 import type { NavItem } from '@crsp/ui';
 import {
@@ -8,6 +8,8 @@ import {
   COMPARE_PATH,
   ELSEWHERE_PATH,
   FAILURES_PATH,
+  INSIGHTS_PATH,
+  QUEUE_ANALYSIS_PATH,
   LEGACY_PATH,
   SAVINGS_PATH,
   SUGGESTIONS_PATH,
@@ -25,6 +27,8 @@ export const analyticsArea: NavItem = {
     { to: CHARTS_PATH, label: 'Charts' },
     { to: ELSEWHERE_PATH, label: 'Run elsewhere' },
     { to: FAILURES_PATH, label: 'Run failures' },
+    { to: QUEUE_ANALYSIS_PATH, label: 'Queue' },
+    { to: INSIGHTS_PATH, label: 'Insights' },
     { to: LEGACY_PATH, label: 'Legacy' },
   ],
 };

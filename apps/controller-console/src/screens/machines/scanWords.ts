@@ -95,5 +95,18 @@ export const SCAN_WORDS = {
   ignoredLine: (n: number) => `${n} ignored`,
   ignoredCaption: 'Machines you ignored',
   undo: 'Undo',
+  ignoredSetting: 'Ignored machines',
+  ignoredNone: 'No machine is ignored. Add a machine lists every machine it finds.',
+  ignoredHelp: 'Add a machine does not list these. Remove one to see it again.',
+  settingName: 'Scan the local network',
+  settingWhy:
+    'Lets the controller look for computers on your network when you add a machine.',
+  settingEffect:
+    'Add a machine lists the compatible machines it finds. Nothing is installed by a scan.',
+  settingCheck: 'Scan the local network for machines to add',
+  settingCheckHelp:
+    'The controller sends a short question to each address on your network and lists the computers crsp can run on. Off until you allow it.',
+  settingOn: 'On',
+  settingOff: 'Off, not allowed yet',
   remove: 'Remove',
 } as const;

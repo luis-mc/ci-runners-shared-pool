@@ -30,7 +30,7 @@ for (const width of [360, 393, 1300]) {
         .install(page);
       await page.goto('/pool/machines');
       // LOOK331: one sortable Table inside the pane "All machines"; the columns are Status, Machine, System, Version,
-      // Last seen and Runners (no live line, no Slots busy, CPU, Memory or Disk used column).
+      // Last seen, Jobs it runs and CI budget (no live line, no Slots busy, CPU, Memory or Disk used column).
       const table = page.getByRole('table', {
         name: 'Every machine of the pool, problems first',
       });
@@ -43,7 +43,8 @@ for (const width of [360, 393, 1300]) {
         /^System/,
         /^Version$/,
         /^Last seen/,
-        /^Runners$/,
+        /^Jobs it runs/,
+        /^CI budget/,
       ]);
       const first = table.getByRole('row').nth(1);
       await expect(first).toContainText('GameRoomPC');

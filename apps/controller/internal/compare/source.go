@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -152,26 +153,66 @@ func (a *API) Jobs(ctx context.Context, owner, repo string, since time.Time) ([]
 			break
 		}
 	}
+	// One request per run, up to 200 of them: asked one after the other they passed the console's 60 seconds
+	// (compare 112), so a few at a time, each answer kept at its run's place.
+	const workers = 8
+	perRun := make([][]Job, len(ids))
+	var (
+		wg       sync.WaitGroup
+		mu       sync.Mutex
+		firstErr error
+	)
+	next := make(chan int)
+	for w := 0; w < workers; w++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for i := range next {
+				js, err := a.runJobs(ctx, owner, repo, ids[i])
+				mu.Lock()
+				if err != nil && firstErr == nil {
+					firstErr = err
+				}
+				perRun[i] = js
+				mu.Unlock()
+			}
+		}()
+	}
+	for i := range ids {
+		next <- i
+	}
+	close(next)
+	wg.Wait()
+	if firstErr != nil {
+		return nil, firstErr
+	}
 	var out []Job
-	for _, id := range ids {
-		var jobs struct {
-			Jobs []struct {
-				Name        string    `json:"name"`
-				Labels      []string  `json:"labels"`
-				Conclusion  string    `json:"conclusion"`
-				CreatedAt   time.Time `json:"created_at"`
-				StartedAt   time.Time `json:"started_at"`
-				CompletedAt time.Time `json:"completed_at"`
-			} `json:"jobs"`
-		}
-		q := url.Values{"filter": {"latest"}, "per_page": {"100"}}
-		if err := a.get(ctx, owner, repo, fmt.Sprintf("/repos/%s/%s/actions/runs/%d/jobs", owner, repo, id), q, &jobs); err != nil {
-			return nil, err
-		}
-		for _, j := range jobs.Jobs {
-			out = append(out, Job{Name: j.Name, Labels: j.Labels, Conclusion: j.Conclusion,
-				CreatedAt: j.CreatedAt, StartedAt: j.StartedAt, CompletedAt: j.CompletedAt})
-		}
+	for _, js := range perRun {
+		out = append(out, js...)
+	}
+	return out, nil
+}
+
+// runJobs reads the latest jobs of one workflow run.
+func (a *API) runJobs(ctx context.Context, owner, repo string, id int64) ([]Job, error) {
+	var jobs struct {
+		Jobs []struct {
+			Name        string    `json:"name"`
+			Labels      []string  `json:"labels"`
+			Conclusion  string    `json:"conclusion"`
+			CreatedAt   time.Time `json:"created_at"`
+			StartedAt   time.Time `json:"started_at"`
+			CompletedAt time.Time `json:"completed_at"`
+		} `json:"jobs"`
+	}
+	q := url.Values{"filter": {"latest"}, "per_page": {"100"}}
+	if err := a.get(ctx, owner, repo, fmt.Sprintf("/repos/%s/%s/actions/runs/%d/jobs", owner, repo, id), q, &jobs); err != nil {
+		return nil, err
+	}
+	out := make([]Job, 0, len(jobs.Jobs))
+	for _, j := range jobs.Jobs {
+		out = append(out, Job{Name: j.Name, Labels: j.Labels, Conclusion: j.Conclusion,
+			CreatedAt: j.CreatedAt, StartedAt: j.StartedAt, CompletedAt: j.CompletedAt})
 	}
 	return out, nil
 }

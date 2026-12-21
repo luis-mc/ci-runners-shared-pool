@@ -3,7 +3,7 @@
 // keeps its address and works as before.
 import { Page, PageHeader, RowList, type RowItem } from '@crsp/ui';
 import { INSIGHTS_PATH, TESTS_PATH, GUARDRAILS_PATH } from './paths';
-import { QUEUE_ANALYSIS_PATH } from './queueRoute';
+import { QUEUE_ANALYSIS_PATH } from './paths';
 import { LEGACY_WORDS } from './analyticsWords';
 
 const ITEMS: readonly RowItem[] = [

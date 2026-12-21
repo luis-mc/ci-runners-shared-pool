@@ -21,7 +21,7 @@ test.describe('default theme', () => {
     await signedIn().on('GET', '/api/v1/me/preferences', { theme: 'dark' }).install(page);
     // A new user: no mirror at all (the config mirrors Terminal for every page; a new browser has none).
     await page.addInitScript(() => window.localStorage.removeItem('crsp.look'));
-    await page.goto('/settings/appearance');
+    await page.goto('/settings/look?tab=scheme');
     await headingShown(page);
     const root = page.locator('html');
     await expect(root).toHaveAttribute('data-layout', 'current');
@@ -35,7 +35,7 @@ test.describe('default theme', () => {
 
   test('a saved colour theme keeps winning', async ({ page }) => {
     await signedIn().on('GET', '/api/v1/me/preferences', saved('nord')).install(page);
-    await page.goto('/settings/appearance');
+    await page.goto('/settings/look?tab=scheme');
     await headingShown(page);
     await expect(page.locator('html')).toHaveAttribute('data-theme-name', 'nord');
     await expect(page.locator('html')).not.toHaveAttribute('data-pal', /.*/);
@@ -46,7 +46,7 @@ test.describe('default theme', () => {
     await signedIn()
       .on('GET', '/api/v1/me/preferences', saved('terminal-green'))
       .install(page);
-    await page.goto('/settings/appearance');
+    await page.goto('/settings/look?tab=scheme');
     await headingShown(page);
     await expect(page.locator('html')).not.toHaveAttribute('data-pal', /.*/);
     await expect(page.getByRole('radio', { name: /^Green/ })).toBeChecked();
@@ -64,7 +64,7 @@ test.describe('default theme', () => {
       window.localStorage.setItem('crsp.theme-name', 'nord');
       window.localStorage.setItem('crsp.theme-palette', 'amber');
     });
-    await page.goto('/settings/appearance');
+    await page.goto('/settings/look?tab=scheme');
     await headingShown(page);
     await expect(page.locator('html')).toHaveAttribute('data-theme-name', 'terminal');
     await expect(page.locator('html')).toHaveAttribute('data-theme-id', 'micro-c64');

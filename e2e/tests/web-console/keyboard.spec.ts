@@ -11,9 +11,7 @@ test('Ctrl+K opens the palette, finds an area and goes to it', async ({ page }) 
   await expect(dialog).toBeVisible();
   await dialog.getByRole('textbox').fill('runn');
   await page.keyboard.press('Enter');
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Add runners' }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Machines' })).toBeVisible();
 });
 
 test('the palette lists a command only to a role that may use it', async ({ page }) => {
@@ -66,8 +64,8 @@ test('Down and j move through the page to a machine link, Up and k come back, En
     page.getByRole('table', { name: /Every machine of the pool/ }),
   ).toBeVisible();
   // CRSP767: the Machines list has no search (prototype). Down and Up in a native select change its value, so the walk
-  // starts after the Size and Type selects of the filter row.
-  await page.getByRole('combobox', { name: 'Type' }).focus();
+  // starts after the Memory select of the filter row.
+  await page.getByRole('combobox', { name: 'Memory' }).focus();
   await page.keyboard.press('Tab');
   // Down goes through the controls in page order until it reaches the first machine.
   // LOOK331: the list has no row-open detail; the machine's name is the link that takes focus and opens the page.

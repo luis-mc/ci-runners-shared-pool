@@ -110,7 +110,7 @@ test.describe('Settings > Appearance', () => {
       });
     });
     await page.emulateMedia({ colorScheme: 'dark' });
-    await page.goto('/settings/appearance');
+    await page.goto('/settings/look?tab=display');
     await headingShown(page);
     const root = page.locator('html');
     // The default (Terminal Micro (C64), D627) already shows the Graphs choice, with Blocks chosen.
@@ -129,12 +129,14 @@ test.describe('Settings > Appearance', () => {
     await graphs.getByRole('button', { name: /^Dots/ }).click();
     await expect(root).toHaveAttribute('data-graphs', 'dotted');
     // A Terminal palette applies at once and the Graphs choice stays (UX-109, CRSP494, D459).
+    await page.getByRole('tab', { name: 'Colour scheme' }).click();
     await page.getByRole('radio', { name: /^Dracula/ }).check({ force: true });
     await expect(root).toHaveAttribute('data-theme-name', 'terminal');
     await expect(root).toHaveAttribute('data-pal', 'dracula');
     await expect(root).toHaveAttribute('data-graphs', 'dotted');
     await page.reload();
     await headingShown(page);
+    await page.getByRole('tab', { name: 'Colour scheme' }).click();
     await expect(root).toHaveAttribute('data-pal', 'dracula');
     await expect(root).toHaveAttribute('data-graphs', 'dotted');
     await expect(page.getByRole('radio', { name: /^Dracula/ })).toBeChecked();

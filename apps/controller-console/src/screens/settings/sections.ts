@@ -22,6 +22,7 @@ export const OLD_ADDRESS: Record<string, string> = {
   'savings-rates': 'budgets',
   'insights-update': 'history',
   'config-as-code': 'export',
+  github: 'app-key',
 };
 
 /** The old one-page addresses that now redirect. */

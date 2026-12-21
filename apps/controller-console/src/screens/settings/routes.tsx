@@ -27,9 +27,9 @@ const SettingsListPage = onDemand(() => loadSettings().then((m) => m.SettingsLis
 const SettingPage = onDemand(() => loadSettings().then((m) => m.SettingPage), {
   heading: 'Settings',
 });
-// LOOK190 (Q-S2), LOOK473: cloud overflow is the AWS tab of Setup > Pool; its old Settings address answers with it.
-export const CloudOverflowPage = onDemand(
-  () => import('../setup/CloudOverflow').then((m) => m.CloudOverflowPage),
+// LOOK190 (Q-S2), LOOK473, LOOK-compare112: the AWS tab of Setup > Pool is the AWS page of the prototype; the old Settings address answers with it.
+export const AwsTabPage = onDemand(
+  () => import('../crsp/setup/configuration/AwsPage').then((m) => m.AwsPage),
   { loading: 'Loading' },
 );
 const AuditPage = onDemand(() => loadSettings().then((m) => m.AuditPage), {
@@ -71,7 +71,7 @@ export const settingsRoutes = (
       path={AWS_PATH.slice(1)}
       element={
         <PoolServiceFrame>
-          <CloudOverflowPage />
+          <AwsTabPage />
         </PoolServiceFrame>
       }
     />

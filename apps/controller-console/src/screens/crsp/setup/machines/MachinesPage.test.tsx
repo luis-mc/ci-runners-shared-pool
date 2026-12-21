@@ -7,7 +7,7 @@ import { machine, renderApp, runner, signedIn, viewer } from '../../../../testin
 import { headName } from '../../../../testing/table';
 import { DEFAULT_DEFS } from './MachineDefaults';
 import { isSetupIssue, machineIssues } from './MachineIssues';
-import { kindOf, sizeOf } from './MachinesPage';
+import { sizeOf } from './MachinesPage';
 
 afterEach(cleanup);
 
@@ -56,10 +56,17 @@ describe('Setup machines list', () => {
     const heads = within(table)
       .getAllByRole('columnheader')
       .map((h) => headName(h));
-    for (const h of ['Status', 'Machine', 'System', 'Version', 'Last seen', 'Runners'])
+    for (const h of [
+      'Status',
+      'Machine',
+      'System',
+      'Version',
+      'Last seen',
+      'Jobs it runs',
+      'CI budget',
+    ])
       expect(heads).toContain(h);
-    for (const h of ['Slots busy', 'CPU', 'Memory', 'Disk used'])
-      expect(heads).not.toContain(h);
+    for (const h of ['Slots busy', 'CPU', 'Disk used']) expect(heads).not.toContain(h);
     expect(within(table).queryByRole('meter')).toBeNull();
     expect(screen.getAllByText('2 machines').length).toBeGreaterThan(0);
     expect(screen.getByText('1 needs a look')).toBeTruthy();
@@ -70,12 +77,11 @@ describe('Setup machines list', () => {
     expect(
       within(table).getByRole('link', { name: 'build-1' }).getAttribute('href'),
     ).toBe('/pool/machines/m1');
-    // The runners of a machine are links with their state word; a machine without one says so.
-    expect(within(table).getByRole('link', { name: 'run-a' }).getAttribute('href')).toBe(
-      '/pool/runners/r1',
-    );
-    expect(within(table).getByText(/\(online\)/)).toBeTruthy();
-    expect(within(table).getByText('No runner is on win-1.')).toBeTruthy();
+    // LOOK372 (D651): each machine says how its jobs run, and its CI budget; the runners are on its own page.
+    expect(
+      within(table).getAllByText(/spare|persistent runner|ephemeral/).length,
+    ).toBeGreaterThan(0);
+    expect(within(table).queryByRole('link', { name: 'run-a' })).toBeNull();
   });
 
   it('has no row ticks and no search box any more (Pause, Resume and Remove are on the machine page)', async () => {
@@ -130,15 +136,12 @@ describe('Setup machines list', () => {
     expect(await screen.findByText(/No machines yet/)).toBeTruthy();
   });
 
-  it('sorts a machine into the prototype Size and Type words', () => {
+  it('sorts a machine into the Memory words', () => {
     const gib = 2 ** 30;
     expect(sizeOf(machine({ facts: { memory_bytes: 8 * gib } }))).toBe('small');
     expect(sizeOf(machine({ facts: { memory_bytes: 32 * gib } }))).toBe('medium');
     expect(sizeOf(machine({ facts: { memory_bytes: 128 * gib } }))).toBe('large');
     expect(sizeOf(machine())).toBeUndefined();
-    expect(kindOf('docker')).toBe('docker');
-    expect(kindOf('tart')).toBe('tart');
-    expect(kindOf('persistent')).toBe('host');
   });
 });
 
@@ -156,7 +159,7 @@ describe('Machines tabs', () => {
       await screen.findByText('No machine or runner has a setup issue.'),
     ).toBeTruthy();
     expect(
-      screen.getByRole('tab', { name: 'Issues' }).getAttribute('aria-selected'),
+      screen.getByRole('tab', { name: 'Issues 0' }).getAttribute('aria-selected'),
     ).toBe('true');
   });
 });

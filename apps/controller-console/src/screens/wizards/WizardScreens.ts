@@ -1,5 +1,4 @@
 // The setup wizards load on demand as one chunk (web-console R6.14, CRSP501): fetched the first time one of their routes renders.
-export { AddRunnersPage } from '../runners/AddRunners';
 export { MachineRestartPage } from '../machines/MachineRestart';
 export { GetReadyPage } from '../dependencies/GetReady';
 export { ChangePoolWizard } from '../repositories/ChangePool';

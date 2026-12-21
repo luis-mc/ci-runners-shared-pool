@@ -1,7 +1,6 @@
 // CRSP124: the first run in the console. Each test names the finding it covers.
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { defaultLabels } from './runners/AddRunners';
 import { firstOpenStep } from '../shell/Shell';
 import {
   apiError,
@@ -15,32 +14,6 @@ import {
 afterEach(cleanup);
 
 const page = (items: unknown[]) => ({ items, stale: { stale: false } });
-const org = {
-  id: 2,
-  account_login: 'acme',
-  account_type: 'Organization',
-  suspended: false,
-  repository_selection: 'all',
-};
-
-describe('default labels (finding 12)', () => {
-  const repo = repository({
-    variables: [
-      {
-        name: 'CRSP_RUNS_ON_LINUX',
-        status: 'ok',
-        value: '["self-hosted","linux","crsp-home"]',
-      },
-    ],
-  });
-  it('follow the repository variable of the system, pool label included', () => {
-    expect(defaultLabels(repo, 'linux')).toBe('self-hosted, linux, crsp-home');
-  });
-  it('fall back to the policy labels, then to self-hosted', () => {
-    expect(defaultLabels(repo, 'windows')).toBe('self-hosted');
-    expect(defaultLabels(undefined, 'linux')).toBe('self-hosted');
-  });
-});
 
 describe('the banner names the next step (finding 3)', () => {
   it('says which step is open, and none when all are done', () => {
@@ -94,82 +67,6 @@ describe('the banner names the next step (finding 3)', () => {
 });
 
 // CRSP738: Setup moved under /pool (OLD_TO_NEW), so every address below starts with /pool.
-describe('Add runners (findings 10, 11, 12)', () => {
-  const api = (installs: unknown[], repos: unknown[]) =>
-    signedIn()
-      .on('GET', '/api/v1/github/installations', page(installs))
-      .on('GET', '/api/v1/github/repositories', page(repos));
-
-  it('asks System, Machine, Number and Labels, and no repository (D31)', async () => {
-    renderApp(api([org], [repository({ pool_on: true })]), '/pool/runners/add');
-    await screen.findByRole('group', { name: 'Add runners' });
-    await screen.findByRole('textbox', { name: /Labels/ });
-    expect(screen.getByText('System')).toBeTruthy();
-    // The step's section is titled the same, so the label is the second match.
-    expect(screen.getAllByText('Runners to add')).toHaveLength(2);
-    for (const name of ['Repository', 'Organization', 'Scope'])
-      expect(screen.queryByText(name)).toBeNull();
-    expect(screen.queryByRole('radio', { name: 'octo/app' })).toBeNull();
-    expect(screen.queryByRole('radio', { name: 'An organization' })).toBeNull();
-    expect(
-      screen.getByText('Runners serve every repository that uses the pool.'),
-    ).toBeTruthy();
-  });
-
-  it('plans the runners with no scope', async () => {
-    const plan = {
-      id: 'rp1',
-      area: 'runners',
-      state: 'planned',
-      steps: [],
-      created_at: '2026-11-18T00:00:00Z',
-    };
-    const a = api([], [repository({ pool_on: true })]).on(
-      'POST',
-      '/api/v1/runner-plans',
-      plan,
-    );
-    renderApp(a, '/pool/runners/add');
-    await screen.findByRole('textbox', { name: /Labels/ });
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-    await waitFor(() => expect(a.count('POST', '/api/v1/runner-plans')).toBe(1));
-    const body = a.calls.find(
-      (c) => c.method === 'POST' && c.path === '/api/v1/runner-plans',
-    )?.body as Record<string, unknown>;
-    expect(body).toBeDefined();
-    expect('scope' in body).toBe(false);
-    expect(body.count).toBe(1);
-  });
-
-  it('fills the labels the first pool repository asks for', async () => {
-    const repo = repository({
-      pool_on: true,
-      variables: [
-        {
-          name: 'CRSP_RUNS_ON_LINUX',
-          status: 'ok',
-          value: '["self-hosted","crsp-home"]',
-        },
-      ],
-    });
-    renderApp(api([], [repo]), '/pool/runners/add');
-    await waitFor(() =>
-      expect(
-        screen.getByRole<HTMLInputElement>('textbox', { name: /Labels/ }).value,
-      ).toBe('self-hosted, crsp-home'),
-    );
-  });
-
-  it('keeps labels the user wrote', async () => {
-    renderApp(api([], [repository({ pool_on: true })]), '/pool/runners/add');
-    const labels = await screen.findByRole<HTMLInputElement>('textbox', {
-      name: /Labels/,
-    });
-    fireEvent.change(labels, { target: { value: 'mine' } });
-    await waitFor(() => expect(labels.value).toBe('mine'));
-  });
-});
-
 describe('Turn on the pool (findings 11, 14)', () => {
   it('ticks the only repository', async () => {
     const api = signedIn().on('GET', '/api/v1/github/repositories', page([repository()]));

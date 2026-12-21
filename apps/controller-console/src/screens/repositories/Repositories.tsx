@@ -1,5 +1,6 @@
 // Repositories (web-console 4.3, R5.21): list with search and filters, selection, turn the pool on or off,
 // and the policy of one repository.
+import { MACHINES_PATH } from '../crsp/common/paths';
 import {
   Button,
   CheckRow,
@@ -680,7 +681,7 @@ function RepositoryBody({
         {r.pool_on && r.ephemeral_capacity === false ? (
           <Message
             tone="needs-you"
-            action={<LinkButton to="/pool/runners/add">Add runners</LinkButton>}
+            action={<LinkButton to={MACHINES_PATH}>Open Machines</LinkButton>}
           >
             {NO_CAPACITY}
           </Message>

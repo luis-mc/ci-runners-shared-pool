@@ -33,6 +33,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
+import { useLoad } from '../../api/hooks';
 import { fileNameOf, saveBlob } from '../../api/download';
 import {
   ignoredAdd,
@@ -67,6 +68,15 @@ import {
   type SetupAction,
 } from './addApi';
 import { JOIN_TABLE_LABELS, JOIN_WORDS as JW } from './joinWords';
+import {
+  BackToSuggestion,
+  ProposalTable,
+  madeSummary,
+  proposalPath,
+  useProposalModel,
+} from '../runnermodel/RunnerProposal';
+import { modelGet, type RunnerProposalData } from '../runnermodel/api';
+import { PROPOSAL_WORDS as PW } from '../runnermodel/words';
 import { JoinReview } from './JoinReview';
 import {
   LinkWait,
@@ -126,7 +136,16 @@ const OS_LABEL: Record<OS, string> = {
 
 /** The six steps of Add a machine, whatever is picked (LOOK417, F5): Find, Sign in or Open, Joining, Get ready, Check, Done. */
 function stepNames(joinName: string): string[] {
-  return [SCAN_WORDS.stepName, joinName, 'Joining', JW.stepReady, JW.stepCheck, 'Done'];
+  // LOOK461 (D821): Runners, between Check and Done: crsp suggests the machine's runners; they are made only when the person presses Make these runners.
+  return [
+    SCAN_WORDS.stepName,
+    joinName,
+    'Joining',
+    JW.stepReady,
+    JW.stepCheck,
+    PW.stepName,
+    'Done',
+  ];
 }
 
 const TTL_MINUTES = 15;
@@ -646,7 +665,7 @@ export function AddMachineWizard({ onDone }: Props) {
           if (g !== gen.current) return;
           setCheck(c);
           if (c.state === 'passed') {
-            void completeLocal();
+            toRunners();
           } else if (c.state === 'failed') setPhase('ready-to-review');
         })
         .catch(() => undefined);
@@ -879,7 +898,16 @@ export function AddMachineWizard({ onDone }: Props) {
       failAfterJoin(e);
     }
   };
-  /** Both the self-test and the GitHub job passed: Done. */
+  /** LOOK461 (D821): the self-test and the GitHub job passed: crsp suggests the machine's runners and waits for the person. */
+  const toRunners = () => {
+    if (!joinedId) {
+      void completeLocal();
+      return;
+    }
+    setStep(7);
+    setPhase('ready-to-review');
+  };
+  /** Both the self-test and the GitHub job passed and the runners are made (or there is nothing to make): Done. */
   const completeLocal = async () => {
     await finish(
       {
@@ -893,6 +921,36 @@ export function AddMachineWizard({ onDone }: Props) {
     );
     if (onDone) onDone(undefined);
   };
+
+  // LOOK461 (D821): the Runners step reads what crsp suggests for the machine that joined; the wizard's primary makes them.
+  const proposalFor = step === 7 ? joinedId : undefined;
+  const proposal = useLoad(
+    (signal) =>
+      proposalFor
+        ? modelGet<RunnerProposalData>(client, proposalPath(proposalFor), signal)
+        : Promise.resolve(undefined as RunnerProposalData | undefined),
+    [proposalFor],
+  );
+  const proposalData =
+    proposal.result.state === 'ready' ? proposal.result.data : undefined;
+  const [madeText, setMadeText] = useState<string | undefined>(undefined);
+  const runnerModelRef = useRef<ReturnType<typeof useProposalModel> | undefined>(
+    undefined,
+  );
+  const runnerModel = useProposalModel(
+    proposalFor ?? '',
+    proposalData,
+    proposal.reload,
+    () => {
+      setMadeText(
+        proposalData
+          ? madeSummary(proposalData, runnerModelRef.current?.draft)
+          : undefined,
+      );
+      void completeLocal();
+    },
+  );
+  runnerModelRef.current = runnerModel;
 
   useEffect(() => {
     if (phase !== 'running' || !created) return;
@@ -1049,6 +1107,7 @@ export function AddMachineWizard({ onDone }: Props) {
     4: 'Done',
     5: JW.stepReady,
     6: JW.stepCheck,
+    7: PW.stepName,
   };
   const shown = Math.max(
     0,
@@ -1478,6 +1537,18 @@ export function AddMachineWizard({ onDone }: Props) {
         onRetry={() => void setupDo('retry')}
       />
     );
+  } else if (step === 7) {
+    // LOOK461 (D821): what crsp suggests for the machine, with the counts and sizes to change. Nothing is made until the primary is pressed.
+    body = runnerModel ? (
+      <Stack>
+        <ProposalTable m={runnerModel} />
+        <Cluster>
+          <BackToSuggestion m={runnerModel} />
+        </Cluster>
+      </Stack>
+    ) : (
+      <Text>{PW.stepGuide}</Text>
+    );
   } else if (step === 6) {
     body = (
       <Stack>
@@ -1582,6 +1653,10 @@ export function AddMachineWizard({ onDone }: Props) {
                   ];
                 })(),
                 // LOOK417 (F3, D780): what it runs, as a fact; the share is an estimate until the machine has been measured.
+                // LOOK461 (D821): what the person made at the Runners step.
+                ...(target === 'other' && !addingThisPc
+                  ? [{ name: PW.doneMade, value: madeText ?? PW.doneNone }]
+                  : []),
                 { name: JW.doneRuns, value: JW.runsOf(machine.os) },
                 {
                   name: JW.doneShare,
@@ -1618,7 +1693,7 @@ export function AddMachineWizard({ onDone }: Props) {
       !embedded ||
       target !== 'other' ||
       step < 3 ||
-      step > 6 ||
+      step > 7 ||
       phase === 'stopped' ||
       phase === 'failed'
     )
@@ -1662,6 +1737,7 @@ export function AddMachineWizard({ onDone }: Props) {
         onAct: () => void retryCheck(),
       };
     if (step === 6) return { detail: JW.checkRunning(nameOf) };
+    if (step === 7) return { detail: PW.stepWait(nameOf) };
     return undefined;
   };
   /** A row's own button: the controller does the action on the ids its need carries; the list is read again. */
@@ -1733,12 +1809,26 @@ export function AddMachineWizard({ onDone }: Props) {
                 ? JW.guideReady
                 : step === 6
                   ? JW.guideCheck
-                  : step === 4
-                    ? undefined
+                  : step === 7
+                    ? PW.stepGuide
                     : undefined
       }
-      phase={phase}
-      reading={step === 5 ? 'Looking at what the machine has' : 'Reading the controller'}
+      phase={
+        step === 7
+          ? !runnerModel
+            ? 'loading'
+            : runnerModel.busy
+              ? 'running'
+              : 'ready-to-review'
+          : phase
+      }
+      reading={
+        step === 5
+          ? 'Looking at what the machine has'
+          : step === 7
+            ? 'Reading what crsp suggests'
+            : 'Reading the controller'
+      }
       progress={
         phase === 'running' && step === 5 && setup
           ? {
@@ -1795,7 +1885,7 @@ export function AddMachineWizard({ onDone }: Props) {
             }))
           : undefined
       }
-      canStop
+      canStop={step !== 7}
       stopping={stopping}
       onStop={() => void stop()}
       // LOOK369: Joining and Done have no Back: a join in progress is stopped, not left, and Done is the end. The shared wizard hides Back
@@ -1838,40 +1928,48 @@ export function AddMachineWizard({ onDone }: Props) {
                   onPress: () => void setupDo('restart_now'),
                 }
               : setup.phase === 'later'
-                ? { label: 'Finish', onPress: () => void completeLocal() }
+                ? { label: 'Finish', onPress: () => toRunners() }
                 : { label: 'Next', onPress: () => void startCheck() }
-          : step === 6
+          : step === 7
             ? {
-                label: JW.checkAgain,
-                busyLabel: JW.checkAgainBusy,
-                onPress: () => void retryCheck(),
+                label: PW.make,
+                busyLabel: runnerModel?.busyLabel ?? PW.makeChanges,
+                onPress: () => void runnerModel?.make(),
+                disabled: !runnerModel || Boolean(runnerModel.reason),
+                ...(runnerModel?.reason ? { reason: runnerModel.reason } : {}),
               }
-            : step === 0 && kind === 'join' && hostChanged
-              ? { label: JW.rescan, busyLabel: JW.rescanBusy, onPress: () => rescan() }
-              : step === 0 && kind === 'join'
-                ? {
-                    label: usingSsh
-                      ? JW.start.ssh
-                      : method === 'link'
-                        ? JW.start.link
-                        : method === 'download'
-                          ? JW.start.installer
-                          : JW.start.command,
-                    busyLabel: 'Waiting for the machine',
-                    onPress: () => void next(),
-                  }
-                : {
-                    label: 'Next',
-                    busyLabel: 'Checking',
-                    onPress: () => void next(),
-                    disabled:
-                      kind === 'scan' &&
-                      (scanPick === '' || scanPick === 'address' || looking),
-                    reason:
-                      scanPick === 'address'
-                        ? SCAN_WORDS.lookFirst
-                        : SCAN_WORDS.pickFirst,
-                  }
+            : step === 6
+              ? {
+                  label: JW.checkAgain,
+                  busyLabel: JW.checkAgainBusy,
+                  onPress: () => void retryCheck(),
+                }
+              : step === 0 && kind === 'join' && hostChanged
+                ? { label: JW.rescan, busyLabel: JW.rescanBusy, onPress: () => rescan() }
+                : step === 0 && kind === 'join'
+                  ? {
+                      label: usingSsh
+                        ? JW.start.ssh
+                        : method === 'link'
+                          ? JW.start.link
+                          : method === 'download'
+                            ? JW.start.installer
+                            : JW.start.command,
+                      busyLabel: 'Waiting for the machine',
+                      onPress: () => void next(),
+                    }
+                  : {
+                      label: 'Next',
+                      busyLabel: 'Checking',
+                      onPress: () => void next(),
+                      disabled:
+                        kind === 'scan' &&
+                        (scanPick === '' || scanPick === 'address' || looking),
+                      reason:
+                        scanPick === 'address'
+                          ? SCAN_WORDS.lookFirst
+                          : SCAN_WORDS.pickFirst,
+                    }
       }
       onStartAgain={startAgain}
       onTryAgain={startAgain}
