@@ -1,6 +1,7 @@
 // LOOK407 (owner D735 to D745), LOOK416 (D773, D774, D783, D788): Setup > Pool configuration > Where jobs run. One tab, one rule, one
 // Save. The rule said once: your machines first, for $0; when they cannot take a job, the next place in the list that is on and
-// has money left. No minutes (crsp decides the timing, D773) and no arrows (cheapest first, by itself, D774); GitHub-hosted runners
+// has money left. No minutes (crsp decides the timing, D773); the order of the places is the owner's again (D21 Dec: Move up and
+// Move down, saved in `overflow_targets`); GitHub-hosted runners
 // are off until turned on (D788). Above the places: what the pool does for a system no machine offers. Then the places in order
 // (your machines, GitHub-hosted runners, AWS, other runners by label), each with On/Off, the systems it runs, its money this month
 // against its monthly limit, and a link to its own tab where it has one. Last, where jobs go now. LOOK445: the AWS place, Other
@@ -16,6 +17,7 @@ import {
   Message,
   Meter,
   NumberField,
+  OrderList,
   Pane,
   SettingRow,
   SettingRows,
@@ -64,6 +66,8 @@ interface Own {
 }
 interface Draft {
   missing: MissingSystem;
+  /** The places after your machines, first first (D21 Dec: the owner sets it here). */
+  order: PlaceId[];
   enabled: Record<PlaceId, boolean>;
   aws: Own;
   other: Own;
@@ -80,6 +84,7 @@ const ownOf = (a: PlacesAnswer, id: 'aws' | 'other'): Own => {
 };
 const startOf = (a: PlacesAnswer): Draft => ({
   missing: a.missing_system,
+  order: a.order.filter((id) => SHOWN.includes(id)),
   enabled: {
     hosted: placeOf(a, 'hosted').enabled,
     aws: placeOf(a, 'aws').enabled,
@@ -245,6 +250,7 @@ function WhereForm({ saved, reload }: { saved: PlacesAnswer; reload: () => void 
     const other = own('other');
     if (other) places.other = other;
     await placesPut(client, {
+      ...(!same(draft.order, start.order) ? { order: draft.order } : {}),
       ...(draft.missing !== start.missing ? { missing_system: draft.missing } : {}),
       places,
     });
@@ -261,9 +267,7 @@ function WhereForm({ saved, reload }: { saved: PlacesAnswer; reload: () => void 
 
   const rows: Row[] = [
     { kind: 'machines' },
-    ...saved.order
-      .filter((id) => SHOWN.includes(id))
-      .map((id): Row => ({ kind: 'place', id })),
+    ...draft.order.map((id): Row => ({ kind: 'place', id })),
   ];
   const systemsOf = (id: PlaceId) =>
     id === 'aws' || id === 'other' ? draft[id].systems : placeOf(saved, id).systems;
@@ -372,6 +376,13 @@ function WhereForm({ saved, reload }: { saved: PlacesAnswer; reload: () => void 
         <Stack>
           <Text tone="muted">{W.placesLead}</Text>
           {!draft.enabled.hosted ? <Text tone="muted">{W.hostedOff}</Text> : null}
+          <OrderList
+            label={W.orderLabel}
+            items={SHOWN.map((id) => ({ id, label: PLACE_NAME[id] }))}
+            value={draft.order}
+            disabled={Boolean(blocked)}
+            onChange={(order) => set({ order: order as PlaceId[] })}
+          />
           <Table
             caption={W.placesCaption}
             columns={columns}

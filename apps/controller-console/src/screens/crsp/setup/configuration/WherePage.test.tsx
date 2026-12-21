@@ -1,9 +1,9 @@
 // LOOK428 (LOOK407, LOOK416: D773, D774, D788, D790): Where jobs run and GitHub-hosted runners, kept in the controller's own
-// `overflow_targets`. GitHub-hosted is off until turned on; no minutes, no arrows; money is the published price table's business.
+// `overflow_targets`. GitHub-hosted is off until turned on; no minutes; the order of the places is editable (owner decision 21 Dec); money is the published price table's business.
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { renderApp, signedIn } from '../../../../testing/mock';
-import { placesFrom } from './placesApi';
+import { orderTargets, placesFrom } from './placesApi';
 
 afterEach(cleanup);
 
@@ -48,14 +48,20 @@ describe('places from settings', () => {
 });
 
 describe('Where jobs run', () => {
-  it('lists your machines first and GitHub-hosted runners off, with no minutes and no arrows', async () => {
+  it('lists your machines first and GitHub-hosted runners off, with no minutes and an order list', async () => {
     renderApp(api({}), '/pool/configuration/where');
     expect(await screen.findByText('Your machines')).toBeTruthy();
     expect(screen.getByText(/Your machines first, for \$0/)).toBeTruthy();
     expect(
       screen.getByRole('switch', { name: 'GitHub-hosted runners' }).textContent,
     ).toMatch(/Off/);
-    expect(screen.queryByRole('button', { name: /^Move/ })).toBeNull();
+    // The first place cannot move up, the last cannot move down.
+    expect(
+      screen.getByRole('button', { name: 'Move GitHub-hosted runners up' }),
+    ).toHaveProperty('disabled', true);
+    expect(
+      screen.getByRole('button', { name: 'Move Other runners by label down' }),
+    ).toHaveProperty('disabled', true);
     expect(screen.queryByText(/minutes/i)).toBeNull();
   });
 
@@ -86,6 +92,56 @@ describe('Where jobs run', () => {
       overflow_targets: object[];
     };
     expect(body.overflow_targets).toEqual([hosted({ enabled: true }), aws]);
+  });
+});
+
+describe('the order of the places (owner decision 21 Dec)', () => {
+  const aws = { kind: 'aws_ec2', enabled: true, label: 'aws-big' };
+  it('orderTargets follows the order, makes an off target for a place with none and keeps the rest', () => {
+    const out = orderTargets([hosted()] as never, ['aws', 'hosted', 'other']);
+    expect(out.map((t) => t.kind)).toEqual(['aws_ec2', 'github_hosted', 'labeled']);
+    expect(out[0]).toMatchObject({
+      enabled: false,
+      systems: ['linux', 'windows', 'macos'],
+    });
+    expect(out[1]).toEqual(hosted());
+    expect(orderTargets([hosted(), aws] as never, ['aws']).map((t) => t.kind)).toEqual([
+      'aws_ec2',
+      'github_hosted',
+    ]);
+  });
+
+  it('moves AWS above GitHub-hosted runners and saves the order into overflow_targets', async () => {
+    const a = api({ overflow_targets: [hosted(), aws] });
+    renderApp(a, '/pool/configuration/where');
+    fireEvent.click(await screen.findByRole('button', { name: 'Move AWS up' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(a.count('PATCH', '/api/v1/settings')).toBe(1));
+    const body = a.calls.find((c) => c.method === 'PATCH')?.body as {
+      overflow_targets: { kind: string }[];
+    };
+    expect(body.overflow_targets.map((t) => t.kind)).toEqual([
+      'aws_ec2',
+      'github_hosted',
+      'labeled',
+    ]);
+    expect(body.overflow_targets[0]).toEqual(aws);
+    expect(body.overflow_targets[1]).toEqual(hosted());
+  });
+
+  it('sends no order when nobody moved a place', async () => {
+    const a = api({ overflow_targets: [hosted(), aws] });
+    renderApp(a, '/pool/configuration/where');
+    fireEvent.click(await screen.findByRole('switch', { name: 'GitHub-hosted runners' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(a.count('PATCH', '/api/v1/settings')).toBe(1));
+    const body = a.calls.find((c) => c.method === 'PATCH')?.body as {
+      overflow_targets: { kind: string }[];
+    };
+    expect(body.overflow_targets.map((t) => t.kind)).toEqual([
+      'github_hosted',
+      'aws_ec2',
+    ]);
   });
 });
 
