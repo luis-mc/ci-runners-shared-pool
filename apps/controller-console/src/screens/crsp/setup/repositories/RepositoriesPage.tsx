@@ -345,6 +345,35 @@ export function RepositoriesPage() {
                           filters={filterDefs}
                           onChange={(_id, x) => setFv('state', x)}
                           fold={false}
+                          // UX-12: where rows can be ticked, Select all N and Clear sit in the toolbar.
+                          extra={
+                            canTick ? (
+                              <>
+                                <Button
+                                  onPress={() =>
+                                    setPicked(
+                                      new Set(
+                                        shown
+                                          .filter(tickable)
+                                          .map((r) => r.repo.full_name),
+                                      ),
+                                    )
+                                  }
+                                  disabled={!shown.some(tickable)}
+                                  title="Nothing here can be ticked."
+                                >
+                                  {W.selectAll(shown.filter(tickable).length)}
+                                </Button>
+                                <Button
+                                  onPress={() => setPicked(new Set())}
+                                  disabled={ticked.length === 0}
+                                  title="Nothing is ticked."
+                                >
+                                  {W.clearTicks}
+                                </Button>
+                              </>
+                            ) : undefined
+                          }
                           count={`${shown.length} ${shown.length === 1 ? 'repository' : 'repositories'}`}
                         />
                       }
