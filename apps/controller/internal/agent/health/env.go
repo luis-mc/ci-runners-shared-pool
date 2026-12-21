@@ -12,6 +12,7 @@ package health
 import (
 	"context"
 	"errors"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/userexec"
 	"net"
 	"net/http"
 	"os"
@@ -117,7 +118,10 @@ func (o osEnv) RunTimeout(argv []string, d time.Duration) (Result, bool) {
 func ExecTimeout(argv []string, d time.Duration) (Result, bool) {
 	ctx, cancel := context.WithTimeout(context.Background(), d)
 	defer cancel()
-	out, err := exec.CommandContext(ctx, argv[0], argv[1:]...).Output() //nolint:gosec // fixed argv, no user input
+	cmd := exec.CommandContext(ctx, argv[0], argv[1:]...) //nolint:gosec // fixed argv, no user input
+	release, _ := userexec.Apply(cmd)                     // wsl runs as the signed-in user, not as the service account
+	defer release()
+	out, err := cmd.Output()
 	if err != nil {
 		var ee *exec.ExitError
 		if errors.As(err, &ee) {
