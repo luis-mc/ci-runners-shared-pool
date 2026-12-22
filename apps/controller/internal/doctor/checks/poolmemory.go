@@ -18,6 +18,18 @@ func machinePoolMemory(ctx context.Context, env doctor.Env) []doctor.Finding {
 	ms, out := scopedMachines(ctx, env, "machine.pool.memory")
 	for _, m := range ms {
 		p := m.PoolMemory
+		if p.Verdict != nil {
+			// LOOK496: the controller's own pool-size check decides, the same as the Runners tab.
+			if p.TotalBytes <= 0 || p.PoolGiB <= 0 || !p.Verdict.Known {
+				continue
+			}
+			if !isOnline(env, m) {
+				out = append(out, offlineSkip("machine.pool.memory", m))
+				continue
+			}
+			out = append(out, poolVerdictFinding(m, p))
+			continue
+		}
 		if p.TotalBytes <= 0 || !p.HostReady || (p.PoolGiB <= 0 && p.WSLCapBytes <= 0) {
 			continue
 		}
@@ -53,6 +65,26 @@ func machinePoolMemory(ctx context.Context, env doctor.Env) []doctor.Finding {
 		out = append(out, f)
 	}
 	return out
+}
+
+// poolVerdictFinding is the finding of the controller's pool-size verdict. Its one action opens the machine's
+// settings, where the pool size is set.
+func poolVerdictFinding(m doctor.Machine, p doctor.PoolMemory) doctor.Finding {
+	f := doctor.Finding{Check: "machine.pool.memory", Subject: machineSubject(m)}
+	if p.Verdict.OK {
+		f.Severity, f.Title = doctor.OK, "The pool on "+m.Name+" leaves room for the PC"
+		return f
+	}
+	f.Severity = doctor.Warn
+	f.Title = "The pool on " + m.Name + " is bigger than the PC can spare"
+	f.Saw = fmt.Sprintf("%s: the pool is %.1f GiB, and the PC can spare %.1f GiB.", m.Name, p.PoolGiB, p.Verdict.RoomGiB)
+	f.Detail = p.Verdict.Reason
+	f.Fix = doctor.Fix{
+		Text:   "Open the machine settings: the Pool size section shows the recommended size.",
+		Link:   machineLink(m) + "?tab=settings",
+		Button: "Open " + m.Name + " settings",
+	}
+	return f
 }
 
 func joinAnd(xs []string) string {

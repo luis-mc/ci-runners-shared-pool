@@ -68,8 +68,9 @@ export const DOCTOR_WORDS = {
   showChecks: 'Show the checks',
   stopped: (done: number, total: number, at: string) =>
     `Stopped after ${done} of ${total}. The other checks keep their result${at ? ` of ${at}` : ''}.`,
-  finished: (total: number, at: string, secs: number) =>
-    `Checked ${total} checks at ${at}, in ${secs} s.`,
+  /** LOOK496: one count, the findings: the sum of the header's counts and the number on the Checks tab. */
+  finished: (results: number, at: string, secs: number) =>
+    `Checked at ${at}, in ${secs} s: ${results} results.`,
   noResultYet: 'no result yet',
   noRun: 'No check has run yet.',
   check: 'What it checks',
@@ -88,7 +89,7 @@ export const DOCTOR_WORDS = {
   adminNo: 'no',
   command: 'Command',
   byHand: "I'll do it myself",
-  checkAgain: 'Check again',
+  checkAgain: 'Try again',
   checkNow: 'Try again',
   ready: 'Get this machine ready',
   /** CRSP763 (prototype `ready6.tsx`): the Done primary of the wizard inside Doctor; the checks run again. */
@@ -102,6 +103,8 @@ export const DOCTOR_WORDS = {
   /** The count words of the page header's title line. */
   toFixCount: 'to fix',
   passCount: 'pass',
+  /** LOOK496: the notes and the checks that did not apply, so the header adds up to the Checks tab. */
+  otherCount: 'other',
   warningCount: 'warnings',
   /** Messages the page shows above the table. */
   runError: (reason: string) => `Could not run the checks. ${reason} Try again.`,

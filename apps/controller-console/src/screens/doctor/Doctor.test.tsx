@@ -299,7 +299,7 @@ describe('To fix pane', () => {
     renderApp(api, '/doctor');
     const pane = await screen.findByRole('region', { name: 'To fix' });
     expect(within(pane).queryByRole('button', { name: 'Start' })).toBeNull();
-    expect(within(pane).queryByRole('button', { name: 'Check again' })).toBeNull();
+    expect(within(pane).queryByRole('button', { name: 'Try again' })).toBeNull();
   });
 });
 

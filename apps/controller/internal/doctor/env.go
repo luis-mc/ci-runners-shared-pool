@@ -231,6 +231,20 @@ type PoolMemory struct {
 	// HostReady is true once the agent has 24 hours of samples.
 	HostP95Bytes int64
 	HostReady    bool
+	// Verdict is the controller's own pool-size check (machines R5.58, R5.68) for the saved size: the same answer the
+	// Runners tab shows (LOOK496). Nil only in a test that has no controller behind it.
+	Verdict *PoolVerdict
+}
+
+// PoolVerdict is the result of the controller's pool-size check for the size a machine has now.
+type PoolVerdict struct {
+	// Known is false while the controller lacks the figures (no facts or no load yet); the check then says nothing.
+	Known bool
+	// OK is true when the size fits. Reason says why not, in the controller's words.
+	OK     bool
+	Reason string
+	// RoomGiB is what the PC can spare for the pool.
+	RoomGiB float64
 }
 
 // DockerCompact is what the machine.docker.compact check reads (caches R5.51 to R5.54).
