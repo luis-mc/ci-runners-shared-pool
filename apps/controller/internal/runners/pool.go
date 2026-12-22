@@ -691,15 +691,15 @@ func githubNameOf(p Record, kids []View) string {
 	var first *View
 	for i := range kids {
 		k := &kids[i]
-		if k.Record.State == Removing || k.Record.Name == "" {
+		if k.Record.State == Removing || k.Name == "" {
 			continue
 		}
-		if first == nil || k.CreatedAt.Before(first.CreatedAt) || (k.CreatedAt.Equal(first.CreatedAt) && k.Record.Name < first.Record.Name) {
+		if first == nil || k.CreatedAt.Before(first.CreatedAt) || (k.CreatedAt.Equal(first.CreatedAt) && k.Name < first.Name) {
 			first = k
 		}
 	}
 	if first == nil {
 		return p.Name
 	}
-	return first.Record.Name
+	return first.Name
 }
