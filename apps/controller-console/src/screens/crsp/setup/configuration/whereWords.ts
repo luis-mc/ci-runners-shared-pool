@@ -60,6 +60,14 @@ export const WHERE_WORDS = {
   labelProblem:
     'The label of Other runners must be one label of up to 100 characters, without spaces, commas or quotes.',
   labelNeeded: 'Other runners by label need a label while they are on.',
+  /** LOOK497: Save did not save; the page says so and goes to the field. */
+  notSaved: 'Nothing was saved. Fix the field marked below.',
+  /** LOOK497: a place is on, but a system no machine offers still fails, so it never reaches that place. */
+  missingFailsNote:
+    'Jobs for a system no machine offers still fail, so turning a place on changes nothing for them.',
+  missingFailsButton: 'Send them to the places at once',
+  /** LOOK497: why the On switch of AWS cannot be pressed (the same sentence as the Add a machine row). */
+  awsUnavailable: 'This controller cannot start AWS machines.',
 } as const;
 
 export const HOSTED_WORDS = {
@@ -117,6 +125,8 @@ export const AWS_WORDS = {
   labelProblem:
     'The label must be one label of up to 100 characters, without spaces, commas or quotes.',
   labelNeeded: 'AWS needs a label while it is on.',
+  /** LOOK497: why the On switch of AWS cannot be pressed (the same sentence as the Add a machine row). */
+  unavailable: 'This controller cannot start AWS machines.',
   saved: 'AWS saved.',
   barLabel: 'AWS settings',
 } as const;

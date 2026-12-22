@@ -4926,6 +4926,8 @@ Settings home is five tabs, like the machine page, the repository page and Setti
 
 The tab of a place that is off in Where jobs run (*GitHub-hosted runners*, *AWS*) has its label struck through and the word *Off* after it (owner 21 Dec).
 
+The tab of a place that is Off opens and starts with that place's On switch (LOOK497, owner 22 Dec): the line under it is *GitHub-hosted runners are off, so no job goes to them. Turn them on here, or in Where jobs run.* or *AWS is off, so no job goes to it. It is turned on here, or in Where jobs run.* The AWS switch cannot be pressed to On and says *This controller cannot start AWS machines.* (the same sentence as the Add a machine row). Save in Where jobs run that finds a place on without its label says *Nothing was saved. Fix the field marked below.* and, for the place, *AWS needs a label while it is on.* or *Other runners by label need a label while they are on.*; the field is marked and has the cursor. A system no machine offers that still fails: *Jobs for a system no machine offers still fail, so turning a place on changes nothing for them.* with the button *Send them to the places at once*.
+
 ## Pool settings, LOOK428
 
 Page title *Pool*; tab row *Pool sections*; tabs *Pool*, *GitHub App*, *Images*, *Where jobs run*, *GitHub-hosted runners*, *Cloud connectors*. Pool pane: *Rename* (row menu), *Rename the pool*. Line under the pane: *crsp sets the timeout of each job, the order of the queue and the clean-up of each runner by itself, and shows its reason where it matters.* Where jobs run and GitHub-hosted runners: the words of `whereWords.ts` (lead *Your machines first, for $0. When they can't take a job, crsp sends it on by itself to the cheapest place that is on and has money left.*; *Places, in order*; *Always first*; *Most money a month*; *GitHub-hosted runners are off, and no money is spent there...*). Images: *N of M images up to date. crsp keeps images and caches in X of the controller's disk and removes the least used first.*; row menu *More*: *Clean up unused images*, *Wipe this image*.
@@ -5197,7 +5199,7 @@ Owner D819 (17 Dec), #415, #416. Setup > Pool gets the tab *Job sizes* at `/pool
 | Where | Words |
 |---|---|
 | Tab names | Pool · GitHub App · Images · Job sizes · Where jobs run · GitHub-hosted runners · Cloud connectors |
-| GitHub-hosted runners, place off | The page starts with the Note *GitHub-hosted runners are off in Where jobs run, so no job goes to them.* and the button *Open Where jobs run*. The tab is a normal tab. |
+| GitHub-hosted runners, place off | The page starts with the Note the On switch of the place and *GitHub-hosted runners are off, so no job goes to them. Turn them on here, or in Where jobs run.* (LOOK497). The tab is a normal tab. |
 
 ## Repository and runner page tabs, LOOK466 (owner D694, D816, D817, D818)
 

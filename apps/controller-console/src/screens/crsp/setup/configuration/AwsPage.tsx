@@ -9,7 +9,6 @@ import {
   CheckRow,
   Facts,
   FieldGrid,
-  LinkButton,
   Message,
   NumberField,
   Pane,
@@ -25,7 +24,7 @@ import { useClient } from '../../../../api/api';
 import { useCommand, useLoad } from '../../../../api/hooks';
 import { useSession } from '../../../../auth/session';
 import { Load } from '../../../common';
-import { WHERE_PATH } from './configPaths';
+import { PlaceSwitch } from './PlaceSwitch';
 import {
   PLACE_NAME,
   SYSTEMS,
@@ -269,14 +268,14 @@ export function AwsPage() {
     <Load result={result} what={PLACE_NAME.aws} reload={reload}>
       {(places) => (
         <Stack>
-          {placeOf(places, 'aws').enabled ? null : (
-            <Message
-              tone="note"
-              action={<LinkButton to={WHERE_PATH}>{POOL_WORDS.openWhere}</LinkButton>}
-            >
-              {POOL_WORDS.awsOff}
-            </Message>
-          )}
+          {/* LOOK497 (owner 22 Dec): the tab of an Off place opens, and starts with its On switch. */}
+          <PlaceSwitch
+            id="aws"
+            saved={places}
+            offText={POOL_WORDS.awsOff}
+            cannotTurnOn={W.unavailable}
+            reload={reload}
+          />
           <AwsForm saved={places} reload={reload} />
         </Stack>
       )}
