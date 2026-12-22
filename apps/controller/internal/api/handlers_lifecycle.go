@@ -114,6 +114,10 @@ func (s *server) GetLifecycleStatus(ctx context.Context, _ gen.GetLifecycleStatu
 			if r.Action != "check" {
 				continue
 			}
+			result := gen.LifecycleStatusLastCheckResultOk
+			if r.Result == "failed" {
+				result = gen.LifecycleStatusLastCheckResultFailed
+			}
 			kind := gen.LifecycleStatusLastCheckKindManual
 			if r.Actor == "updater" {
 				kind = gen.LifecycleStatusLastCheckKindAutomatic
@@ -124,7 +128,10 @@ func (s *server) GetLifecycleStatus(ctx context.Context, _ gen.GetLifecycleStatu
 				// By Who asked for the check; updater when crsp looked by itself.
 				By   string                           `json:"by"`
 				Kind gen.LifecycleStatusLastCheckKind `json:"kind"`
-			}{At: r.At, By: r.Actor, Kind: kind}
+
+				// Result failed when GitHub did not answer: the state then says nothing about a newer release.
+				Result gen.LifecycleStatusLastCheckResult `json:"result"`
+			}{At: r.At, By: r.Actor, Kind: kind, Result: result}
 			break
 		}
 	}

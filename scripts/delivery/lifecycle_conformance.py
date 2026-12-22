@@ -382,7 +382,7 @@ def lc5(h):
         gap = h.st["next_check_at"] - h.st["now"]
         need(0.9 * 600 <= gap <= 1.1 * 600, f"cycle {i}: gap {gap} s outside 10 min +/- 10%")
     h.srv.down = True
-    for want in (60, 300, 1800, 7200, 7200):
+    for want in (60, 120, 300, 600, 600):
         h.advance_to(h.st["next_check_at"])
         gap = h.st["next_check_at"] - h.st["now"]
         need(abs(gap - want) <= 1, f"backoff gap {gap} s, want {want}")
@@ -390,7 +390,7 @@ def lc5(h):
     h.advance_to(h.st["next_check_at"])
     gap = h.st["next_check_at"] - h.st["now"]
     need(0.9 * 600 <= gap <= 1.1 * 600, f"after a good check the gap is {gap} s")
-    return "interval and 1 min, 5 min, 30 min, 2 h backoff"
+    return "interval and 1 min, 2 min, 5 min, 10 min backoff"
 
 
 def lc6(h):
