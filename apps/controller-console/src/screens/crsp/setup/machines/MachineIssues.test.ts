@@ -12,7 +12,14 @@ const machine = (id: string, usable: boolean): Schemas['Machine'] =>
     online: true,
     state: 'active',
     agent_version: '1',
-    backends: [{ name: 'docker', present: usable, usable, reason: usable ? undefined : 'not installed' }],
+    backends: [
+      {
+        name: 'docker',
+        present: usable,
+        usable,
+        reason: usable ? undefined : 'not installed',
+      },
+    ],
   }) as unknown as Schemas['Machine'];
 
 describe('setup issue count', () => {

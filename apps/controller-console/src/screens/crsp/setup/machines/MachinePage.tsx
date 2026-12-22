@@ -130,8 +130,7 @@ function MachineTabs({ p }: { p: MachineParts }) {
             ? {
                 id: t,
                 label: issuesLabel(issues.count),
-                tone:
-                  issues.count > 0 ? ('problem' as const) : undefined,
+                tone: issues.count > 0 ? ('problem' as const) : undefined,
               }
             : { id: t, label: TAB_LABEL[t], tone: undefined },
         )}

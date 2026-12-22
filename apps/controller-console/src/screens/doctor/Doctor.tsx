@@ -437,7 +437,10 @@ export function DoctorScreen() {
         }
         live={
           data && !noRun && at
-            ? { at, text: `${W.status(toFix, failing, checkWarnings, passing, other)} · ${at}` }
+            ? {
+                at,
+                text: `${W.status(toFix, failing, checkWarnings, passing, other)} · ${at}`,
+              }
             : undefined
         }
       />

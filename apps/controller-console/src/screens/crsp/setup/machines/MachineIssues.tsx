@@ -140,9 +140,7 @@ export function MachineIssues({
         count={issues.count}
         tone={issues.count > 0 ? 'problem' : undefined}
       >
-        {issues.count === 0 ? (
-          <Message tone="note">{emptyText}</Message>
-        ) : null}
+        {issues.count === 0 ? <Message tone="note">{emptyText}</Message> : null}
         {issues.missing.length > 0 ? (
           <ul className="ds-plain-list">
             {issues.missing.map((c) => (
