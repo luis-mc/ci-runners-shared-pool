@@ -175,11 +175,20 @@ describe('Place tabs that are Off (LOOK447, owner 21 Dec)', () => {
 });
 
 describe('GitHub-hosted runners', () => {
-  it('starts with a Note that says it is off and points to Where jobs run while the place is off', async () => {
-    renderApp(api({}), '/pool/configuration/hosted');
+  it('opens while the place is off and starts with its On switch, which turns it on at once (LOOK497)', async () => {
+    const a = api({});
+    renderApp(a, '/pool/configuration/hosted');
     expect(await screen.findByText(/GitHub-hosted runners are off/)).toBeTruthy();
-    // LOOK447 (owner #415, #416): a normal tab with a Note at the top and a button to Where jobs run.
-    expect(screen.getByRole('button', { name: 'Open Where jobs run' })).toBeTruthy();
+    const on = screen.getByRole('switch', { name: 'GitHub-hosted runners' });
+    expect(on.getAttribute('aria-checked')).toBe('false');
+    fireEvent.click(on);
+    await waitFor(() => expect(a.count('PATCH', '/api/v1/settings')).toBe(1));
+    const body = a.calls.find((c) => c.method === 'PATCH')?.body as {
+      overflow_targets: { kind: string; enabled: boolean }[];
+    };
+    expect(body.overflow_targets.find((t) => t.kind === 'github_hosted')?.enabled).toBe(
+      true,
+    );
   });
 
   it('shows the money limit, the systems and the Runner labels, and no $20 chosen for you', async () => {
@@ -271,12 +280,72 @@ describe('Where jobs run, the rows the contract has now', () => {
     ]);
   });
 
-  it('refuses an Other runners place that is on without a label', async () => {
+  it('refuses an Other runners place that is on without a label, marks that field and goes to it', async () => {
     const a = api({});
     renderApp(a, '/pool/configuration/where');
-    fireEvent.click(await screen.findByRole('switch', { name: 'AWS' }));
+    fireEvent.click(
+      await screen.findByRole('switch', { name: 'Other runners by label' }),
+    );
     fireEvent.click(await screen.findByRole('button', { name: 'Save' }));
-    expect(await screen.findByText(/need a label while they are on/)).toBeTruthy();
+    expect(
+      await screen.findAllByText(/Other runners by label need a label while they are on/),
+    ).toBeTruthy();
     expect(a.count('PATCH', '/api/v1/settings')).toBe(0);
+    const field = screen.getByLabelText(/Other runners by label: Label/);
+    expect(field.getAttribute('aria-invalid')).toBe('true');
+    expect(document.activeElement).toBe(field);
+  });
+
+  // LOOK497: Save with AWS on and no label told the owner about the wrong place and left the field unmarked.
+  it('names AWS, marks its field and goes to it when AWS is on without a label', async () => {
+    const a = api({
+      overflow_targets: [
+        hosted({ enabled: false }),
+        { kind: 'aws_ec2', enabled: true, label: '' },
+      ],
+    });
+    renderApp(a, '/pool/configuration/where');
+    // Something else changed, so Save can be pressed.
+    fireEvent.click(await screen.findByRole('switch', { name: 'GitHub-hosted runners' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Save' }));
+    expect(
+      (await screen.findAllByText('AWS needs a label while it is on.')).length,
+    ).toBeGreaterThan(0);
+    expect(screen.queryByText(/Other runners by label need a label/)).toBeNull();
+    expect(a.count('PATCH', '/api/v1/settings')).toBe(0);
+    const field = screen.getByLabelText(/AWS: Label/);
+    expect(field.getAttribute('aria-invalid')).toBe('true');
+    expect(document.activeElement).toBe(field);
+  });
+
+  it('does not let AWS be turned on, and says why; a place that is on can be turned off', async () => {
+    renderApp(api({}), '/pool/configuration/where');
+    const aws = await screen.findByRole('switch', { name: 'AWS' });
+    expect((aws as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText('This controller cannot start AWS machines.')).toBeTruthy();
+  });
+
+  it('says that turning a place on changes nothing for a system no machine offers while those jobs fail, with the button for that setting', async () => {
+    renderApp(api({}), '/pool/configuration/where');
+    expect(
+      screen.queryByText(/still fail, so turning a place on changes nothing/),
+    ).toBeNull();
+    fireEvent.click(await screen.findByRole('switch', { name: 'GitHub-hosted runners' }));
+    expect(
+      await screen.findByText(/still fail, so turning a place on changes nothing/),
+    ).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Send them to the places at once' }),
+    );
+    expect(
+      screen.queryByText(/still fail, so turning a place on changes nothing/),
+    ).toBeNull();
+    expect(
+      (
+        screen.getByRole('radio', {
+          name: /Send them to the places at once/,
+        }) as HTMLInputElement
+      ).checked,
+    ).toBe(true);
   });
 });
