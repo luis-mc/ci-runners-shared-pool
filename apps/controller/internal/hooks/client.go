@@ -49,6 +49,11 @@ const (
 // reach the controller. The gate then waits on local load only (R5.23).
 var ErrUnreachable = errors.New("agent not reachable")
 
+// ErrNoQueue is the agent's answer when it serves only the job database and
+// keeps no link to the queue. It is not a failure to reach the agent: the gate
+// then waits on local load only, and nothing is reported to the owner (LOOK502).
+var ErrNoQueue = errors.New("this agent keeps no queue link")
+
 // envelope is one JSON line of the hook and agent protocol.
 type envelope struct {
 	Op        string                 `json:"op"`
@@ -101,6 +106,9 @@ func (c *SocketClient) call(ctx context.Context, env envelope) (reply, error) {
 	var r reply
 	if err := json.NewDecoder(bufio.NewReader(conn)).Decode(&r); err != nil {
 		return reply{}, fmt.Errorf("%w: %v", ErrUnreachable, err)
+	}
+	if r.Error == ErrNoQueue.Error() {
+		return r, ErrNoQueue
 	}
 	if r.Error != "" {
 		return r, fmt.Errorf("%w: %s", ErrUnreachable, r.Error)

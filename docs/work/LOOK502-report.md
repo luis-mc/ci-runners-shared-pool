@@ -1,0 +1,4 @@
+# LOOK502 report
+Cause 1: hookAgent (apps/controller/internal/agent/hookserver.go) answers Hello/Gate/Beat/Cancel/Release with ErrUnreachable by design (it serves only the job database). The socket C:\ProgramData\crsp\hook\agent.sock exists and answers; the hook text "agent not reachable: agent not reachable" is the agent's own answer, so every job got a false warning. Not a LocalSystem/address/port/auth defect. Fix: hooks.ErrNoQueue, quiet load-only wait, no warning.
+Cause 2 (reasoned, not observed): the runner starts hooks with the job folder as working folder; the hook's powershell and crsp.exe hold _work\comics-organizer, so RemoveAll leaves that one folder (5 removed, 1 stays; Restart Manager finds no file holder; Windows proc list has no cwd). Fix: wrappers Set-Location + SetCurrentDirectory to the hook folder; Cleaner.leave chdirs to the runner folder.
+Tests: go test hooks, agent, packaging/hooks (327 pass).
