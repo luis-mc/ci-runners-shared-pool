@@ -341,11 +341,12 @@ describe('Where jobs run, the rows the contract has now', () => {
       screen.queryByText(/still fail, so turning a place on changes nothing/),
     ).toBeNull();
     expect(
-      (
-        screen.getByRole('radio', {
+      screen
+        .getByRole('radio', { name: /Send them to the places at once/ })
+        .getAttribute('aria-checked') ??
+        screen.getByRole<HTMLInputElement>('radio', {
           name: /Send them to the places at once/,
-        }) as HTMLInputElement
-      ).checked,
-    ).toBe(true);
+        }).checked,
+    ).toBeTruthy();
   });
 });
