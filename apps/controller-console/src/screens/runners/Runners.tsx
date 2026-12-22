@@ -47,7 +47,7 @@ import { PageTabs, issuesLabel, usePageTab, type PageTab } from '../crsp/common/
 import { FRAME_WORDS } from '../crsp/common/listParts';
 import { REMOVE_WORDS as RW, RUNNER_WORDS as W } from '../crsp/setup/runners/words';
 import { uncleanText } from './RunnerPage';
-import { isProblem } from '../doctor/areas';
+import { isSetupIssue } from '../doctor/areas';
 import { ProblemLeftovers, useProblemActions } from '../doctor/ElementProblems';
 import type { Finding } from '../doctor/fixClient';
 import { ProblemTable } from '../doctor/ProblemTable';
@@ -227,7 +227,7 @@ const tabsOf = (issues: number): PageTab[] => [
 /** CRSP763 (D410, prototype `pool11.RunnersScreen` Issues tab): the Doctor's problems about a runner, drawn by the
  * Doctor's one problem table, so a fix here is the Doctor's fix. */
 const isRunnerFinding = (f: Finding): boolean =>
-  isProblem(f) && f.subject.kind === 'runner';
+  isSetupIssue(f) && f.subject.kind === 'runner';
 
 function RunnerFindings({
   findings,

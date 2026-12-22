@@ -356,6 +356,7 @@ export function DoctorScreen() {
   const failing = items.filter((f) => f.severity === 'fail').length;
   const checkWarnings = items.filter((f) => f.severity === 'warn').length;
   const passing = items.filter((f) => f.severity === 'ok').length;
+  const other = items.length - failing - checkWarnings - passing;
   const tabRows = (t: Tab): CheckRow[] =>
     t === 'failed'
       ? rows.filter((r) => r.f.severity === 'fail')
@@ -430,12 +431,16 @@ export function DoctorScreen() {
                 { count: failing, word: W.failedCount },
                 { count: checkWarnings, word: 'warning', plural: W.warningCount },
                 { count: passing, word: W.passCount },
+                ...(other > 0 ? [{ count: other, word: W.otherCount }] : []),
               ]
             : undefined
         }
         live={
           data && !noRun && at
-            ? { at, text: `${W.status(toFix, failing, checkWarnings, passing)} · ${at}` }
+            ? {
+                at,
+                text: `${W.status(toFix, failing, checkWarnings, passing, other)} · ${at}`,
+              }
             : undefined
         }
       />
@@ -460,7 +465,7 @@ export function DoctorScreen() {
             {justDone && run?.progress ? (
               <Text tone="muted">
                 {W.finished(
-                  run.progress.total,
+                  items.length,
                   clockOf(run.finished_at),
                   Math.max(
                     1,

@@ -435,6 +435,13 @@ func (f doctorFleet) Machines(ctx context.Context) ([]doctor.Machine, error) {
 			m.State = v.Machine.State
 		}
 		m.PoolMemory = doctor.PoolMemory{TotalBytes: v.Machine.Facts.MemoryBytes, PoolGiB: v.Settings.PoolMemoryGiB, WSLCapBytes: v.Machine.Facts.WSL.MemoryBytes}
+		if v.Settings.PoolMemoryGiB > 0 && v.Settings.PoolCPUs > 0 {
+			// LOOK496: the one pool-size check of the controller, so Doctor and the Runners tab say the same.
+			if c, err := f.machines.PoolSizeCheck(ctx, v.Machine.ID, v.Settings.PoolMemoryGiB, v.Settings.PoolCPUs); err == nil {
+				m.PoolMemory.Verdict = &doctor.PoolVerdict{Known: c.Known, OK: c.Result.OK || c.Result.NeedsShrinkConfirm,
+					Reason: c.Result.Reason, RoomGiB: c.Result.RoomGiB}
+			}
+		}
 		if v.Load != nil {
 			m.PoolMemory.HostP95Bytes = v.Load.HostUseP95Bytes
 			m.PoolMemory.HostReady = v.Load.HostMeasured()
@@ -522,7 +529,7 @@ func (f doctorFleet) Runners(ctx context.Context) ([]doctor.Runner, error) {
 		dr := doctor.Runner{
 			ID: r.ID, Name: r.Name, MachineID: r.MachineID, MachineName: names[r.MachineID], OS: r.OS, Kind: r.Kind, State: string(r.State),
 			Labels: r.Labels, GitHubRunnerID: r.GitHubRunnerID, ServiceName: r.ServiceName, FolderReadable: true, UncleanReason: r.UncleanReason,
-			LegacyLight: runners.IsLegacyLight(r),
+			LegacyLight: runners.IsLegacyLight(r), CreatedAt: r.CreatedAt,
 		}
 		if dr.LegacyLight && r.State != runners.Draining && r.State != runners.Removing {
 			dr.LightRemovalProblem = r.Reason

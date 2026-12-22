@@ -2,7 +2,7 @@
 // places on GitHub, so the Fix opens this dialog: step 1 the App's permissions page, step 2 the installation page, step 3
 // "check again". The two pages come from GET /github/grant (github-integration R5.86: the `ask` and `accept` steps carry
 // their `url`, built by the controller from the App slug, the owner type and the installation id), so the page holds no
-// GitHub address of its own. Check again runs this one check, then reads the grant to say which step GitHub still shows
+// GitHub address of its own. Try again runs this one check, then reads the grant to say which step GitHub still shows
 // open. The page passes data; busy and disabled states come from the shared parts.
 import {
   Button,

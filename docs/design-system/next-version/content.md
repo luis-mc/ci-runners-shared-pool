@@ -4285,6 +4285,10 @@ The Doctor of the prototype's LOOK214 (`DOCTOR_WORDS`), ported to the console by
 | Row buttons other than a fix | Remove {n} (busy Removing {done} of {n}); Start (busy Starting); Add a machine; I did this, check again (busy Checking) |
 | Row of similar problems (LOOK237) | {n} runners on {machine} offline on GitHub; {n} repositories: {problem}; {n} machines {k} leftovers of an older install. Its button names the action and the count: {action} {n} (busy as the action), Remove {k}; its expand lists each one. |
 | Row with no automatic fix (LOOK237, LOOK483) | Open {name}: the page of the machine, runner or repository the row is about, or the one setting that holds the answer (Row action words); never Open Runners, Open Machines, Open Repositories or Open Doctor. With nothing to open, or when the page is the one the row is on: I did this, check again. |
+| Counts that add up (LOOK496) | Title line and live mark: {n} to fix · {f} failed · {w} warnings · {p} pass · {o} other. other counts the notes and the checks that did not apply, so failed + warnings + pass + other is the number on the Checks tab. The line after a run: Checked at {time}, in {s} s: {n} results. |
+| A runner GitHub does not list yet (LOOK496) | {runner}: waiting for GitHub to see it (for 5 minutes after crsp made it; no button), then {runner} is not registered on GitHub with Remove. |
+| Row that opens the machine to size or add runners (LOOK496) | Open {machine} runners; Open {machine} settings (the pool size is too big for the PC). Same answer as the Runners tab. |
+| Step 1 of the Actions permission (LOOK496) | On the App's Permissions page, expand "Repository permissions", set Actions to "Read and write", then press Save changes at the bottom. |
 | Result of a fix that is done (LOOK237) | {title}: fixed. {message} |
 | The fold of the steps by hand | I'll do it myself |
 | The door into the wizard (container engine problem) | Get this machine ready |

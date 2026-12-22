@@ -216,7 +216,7 @@ export function ProblemTable({
   const { hash, pathname } = useLocation();
   const [asking, setAsking] = useState<Asking | null>(null);
   const [busy, setBusy] = useState<Record<string, boolean>>({});
-  // LOOK241: the rows whose GitHub page was opened: their button now says Check again. (Other permissions than Actions.)
+  // LOOK241: the rows whose GitHub page was opened: their button now says Try again. (Other permissions than Actions.)
   const [opened, setOpened] = useState<Record<string, boolean>>({});
   // LOOK493: the Actions permission is a guided wait: two steps, crsp asks GitHub by itself and the row leaves when done.
   const perm = useAppPermission((x) => act.check(x).finally(act.changed));
@@ -387,7 +387,7 @@ export function ProblemTable({
 
   /** A problem crsp cannot fix by itself (LOOK483, UX-126): the row still has its one action. By hand steps: "I did this,
    * check again"; else the exact page that solves it, by its own name ("Open GameRoomPC"); never a list page, never
-   * the page the row is on; else "Check again". */
+   * the page the row is on; else "Try again". */
   const placePress = (g: ProblemGroup, byHand: boolean): RowPress => {
     const m = g.head.f.machine;
     const one = g.members.length === 1;

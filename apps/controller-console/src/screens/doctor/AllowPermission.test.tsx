@@ -1,5 +1,5 @@
 // LOOK241: a finding about a missing App permission has one row action, "Allow <permission>": it opens the GitHub page
-// in a new tab, then the row says Check again, which runs that check. It is not a fix of the engine, so Fix all skips it.
+// in a new tab, then the row says Try again, which runs that check. It is not a fix of the engine, so Fix all skips it.
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Schemas } from '../../api/api';
@@ -61,7 +61,7 @@ describe('Allow <permission> row action', () => {
     expect(canFix(lacking([{ name: 'actions', level: 'write' }]))).toBe(false);
   });
 
-  it('opens the GitHub page in a new tab, then offers Check again that runs the check', async () => {
+  it('opens the GitHub page in a new tab, then offers Try again that runs the check', async () => {
     const open = vi.spyOn(window, 'open').mockReturnValue(null);
     const api = setup([lacking([{ name: 'actions', level: 'write' }])]);
     renderApp(api, '/doctor');

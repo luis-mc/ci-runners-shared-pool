@@ -56,3 +56,29 @@ func TestPoolMemoryOfflineMachineIsSkipped(t *testing.T) {
 		t.Fatalf("%+v", fs)
 	}
 }
+
+// LOOK496: with the controller's own verdict, Doctor says what the Runners tab says, and the row opens the settings.
+func TestPoolMemoryUsesControllerVerdict(t *testing.T) {
+	mk := func(id string, v *doctor.PoolVerdict) doctor.Machine {
+		m := healthyMachine()
+		m.ID, m.Name = id, id
+		m.PoolMemory = doctor.PoolMemory{TotalBytes: 27 * gib, PoolGiB: 16, HostP95Bytes: 20 * gib, HostReady: true, Verdict: v}
+		return m
+	}
+	fl := &fleet{machines: []doctor.Machine{
+		mk("fits", &doctor.PoolVerdict{Known: true, OK: true, RoomGiB: 18}),
+		mk("over", &doctor.PoolVerdict{Known: true, OK: false, Reason: "the pool needs more memory than the PC can spare", RoomGiB: 6}),
+		mk("unknown", &doctor.PoolVerdict{}),
+	}}
+	got := map[string]doctor.Finding{}
+	for _, f := range run(t, doctor.Env{Fleet: fl}, "machine.pool.memory") {
+		got[f.Subject.Name] = f
+	}
+	if len(got) != 2 || got["fits"].Severity != doctor.OK {
+		t.Fatalf("fits says OK, unknown says nothing: %+v", got)
+	}
+	o := got["over"]
+	if o.Severity != doctor.Warn || o.Fix.Link != "/pool/machines/over?tab=settings" || o.Fix.Button != "Open over settings" {
+		t.Fatalf("over: %+v", o)
+	}
+}

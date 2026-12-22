@@ -10,26 +10,28 @@ import { unwrap, useClient, type Schemas } from '../../../../api/api';
 import { useCommand, useLoad } from '../../../../api/hooks';
 import { useVersion } from '../../../../live/LiveProvider';
 import { useSession } from '../../../../auth/session';
-import { isProblem } from '../../../doctor/areas';
+import { isSetupIssue } from '../../../doctor/areas';
 import { ProblemLeftovers, useProblemActions } from '../../../doctor/ElementProblems';
 import type { Finding } from '../../../doctor/fixClient';
 import { ProblemTable } from '../../../doctor/ProblemTable';
 import { machineProblem } from '../../../pool/machineProblems';
 import { COMPONENT_WORDS } from '../../../runnermodel/words';
 import { machinePath } from '../../common/links';
+import { componentsOf, wantedOf } from './MachineComponents';
 import { machineTabPath } from '../../common/paths';
 import { machineStatus } from '../../../pool/poolShared';
 
 type Machine = Schemas['Machine'];
 
 /** The Doctor's problems about a machine or a runner. */
-export const isSetupIssue = (f: Finding): boolean =>
-  isProblem(f) && (f.check.startsWith('machine.') || f.check.startsWith('runner.'));
+export { isSetupIssue };
 
 export interface MachineIssueSet {
   findings: Finding[];
   /** Machines the controller flags that no finding names. */
   flagged: { m: Machine; reason: string }[];
+  /** LOOK496 (D825): the components a machine lacks; each is an issue, so the Machines list, the machine page and the tab agree. */
+  missing: { machineId: string; id: string; name: string; why: string }[];
   count: number;
 }
 
@@ -46,7 +48,20 @@ export function machineIssues(
       const p = machineProblem(m);
       return p ? [{ m, reason: p.reason }] : [];
     });
-  return { findings: list, flagged, count: list.length + flagged.length };
+  const missing = machines.flatMap((m) =>
+    wantedOf(componentsOf(m)).map((c) => ({
+      machineId: m.id,
+      id: c.id,
+      name: c.name,
+      why: c.why ?? '',
+    })),
+  );
+  return {
+    findings: list,
+    flagged,
+    missing,
+    count: list.length + flagged.length + missing.length,
+  };
 }
 
 /**
@@ -64,7 +79,13 @@ export function issuesOfMachine(
       (f.subject.kind === 'runner' && runnerNames.includes(f.subject.name)),
   );
   const flagged = all.flagged.filter((x) => x.m.id === m.id);
-  return { findings, flagged, count: findings.length + flagged.length };
+  const missing = all.missing.filter((x) => x.machineId === m.id);
+  return {
+    findings,
+    flagged,
+    missing,
+    count: findings.length + flagged.length + missing.length,
+  };
 }
 
 /** The issues of one machine, read the way the Machines page reads them. */
@@ -95,17 +116,12 @@ export function MachineIssues({
   admin,
   reload,
   emptyText = ISSUES_EMPTY,
-  missing = [],
-  machineId,
 }: {
   issues: MachineIssueSet;
   admin: boolean;
   reload: () => void;
   /** The words when there is no issue; the machine page names the machine. */
   emptyText?: string;
-  /** LOOK463 (D825): the components the machine lacks; each is a row that opens the Components tab. */
-  missing?: { id: string; name: string; why: string }[];
-  machineId?: string;
 }) {
   const client = useClient();
   const { pathname } = useLocation();
@@ -121,23 +137,21 @@ export function MachineIssues({
     <>
       <Pane
         title={ISSUES_TITLE}
-        count={issues.count + missing.length}
-        tone={issues.count + missing.length > 0 ? 'problem' : undefined}
+        count={issues.count}
+        tone={issues.count > 0 ? 'problem' : undefined}
       >
-        {issues.count + missing.length === 0 ? (
-          <Message tone="note">{emptyText}</Message>
-        ) : null}
-        {missing.length > 0 && machineId ? (
+        {issues.count === 0 ? <Message tone="note">{emptyText}</Message> : null}
+        {issues.missing.length > 0 ? (
           <ul className="ds-plain-list">
-            {missing.map((c) => (
+            {issues.missing.map((c) => (
               <ProblemRow
-                key={`component:${c.id}`}
+                key={`component:${c.machineId}:${c.id}`}
                 kind="failed"
                 word="missing"
                 title={COMPONENT_WORDS.issueTitle(c.name)}
                 detail={c.why}
                 link={{
-                  to: machineTabPath(machineId, 'components'),
+                  to: machineTabPath(c.machineId, 'components'),
                   label: COMPONENT_WORDS.openComponents,
                 }}
               />
@@ -166,7 +180,7 @@ export function MachineIssues({
                   {...(here
                     ? {
                         action: {
-                          label: 'Check again',
+                          label: 'Try again',
                           disabled: !admin || check.busy,
                           onPress: () =>
                             void check.run({
