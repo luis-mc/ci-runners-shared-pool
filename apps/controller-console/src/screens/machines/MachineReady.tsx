@@ -41,7 +41,10 @@ export function readyNeed(
   const needed = runners.filter((r) => r.backend !== 'persistent' && !usable(r.backend));
   const names = new Set(needed.map((r) => r.backend));
   // No backend that runs Linux answers: name each one the machine reports, else say no engine answers.
-  const noLinux = !LINUX_BACKENDS.some(usable);
+  // LOOK498: a machine whose runners are all Windows or macOS (on the machine itself) needs no engine; Windows runners run on the machine itself and need none.
+  const noLinux =
+    (runners.length === 0 || runners.some((r) => r.os === 'linux')) &&
+    !LINUX_BACKENDS.some(usable);
   if (noLinux)
     for (const b of m.backends) if (LINUX_BACKENDS.includes(b.name)) names.add(b.name);
   if (names.size === 0 && !noLinux) return undefined;

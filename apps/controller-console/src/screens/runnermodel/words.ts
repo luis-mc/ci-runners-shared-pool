@@ -681,12 +681,24 @@ export const KEPT_WORDS = {
  */
 export const PROPOSAL_WORDS = {
   title: 'Runners crsp suggests',
+  /** LOOK498: once runners are made the pane is no longer a suggestion: one heading that fits the lead under it. */
+  titleMade: 'Change the runners',
   stepName: 'Runners',
   caption: (machine: string) => `Runners crsp suggests for ${machine}`,
-  leadPending: (machine: string) =>
-    `crsp looked at ${machine} and suggests these runners. Nothing is made until you press Make these runners.`,
-  leadMade:
-    'These are the runners made on this machine. Change a count or a size, then press Make these runners. Nothing changes before that.',
+  /** LOOK498: the lead names the button that is really there ("Add 2 runners"), never one that is not. */
+  leadPending: (machine: string, button: string) =>
+    `crsp looked at ${machine} and suggests these runners. Nothing is made until you press ${button}.`,
+  leadMade: (button: string) =>
+    button === 'No changes'
+      ? 'These are the runners made on this machine. Change a count or a size and the button in the title of this pane says what it will do. Nothing changes before you press it.'
+      : `These are the runners made on this machine. Press ${button} to make your changes. Nothing changes before that.`,
+  countOver: (fits: number, size: string) =>
+    fits === 0
+      ? `no ${size} runner fits your share`
+      : `your share holds ${fits} ${size} ${fits === 1 ? 'runner' : 'runners'}`,
+  /** The reason of the button while a runner is not online: the numbers are the made ones, but the runners are not settled. */
+  notSettled: (n: number) =>
+    `${n} ${n === 1 ? 'runner is' : 'runners are'} not online yet. Nothing else has changed.`,
   leadStep:
     'crsp suggests these runners for the machine, from what it found. Change what you want, then make them. Nothing is made before you press Make these runners.',
   colSystem: 'System',

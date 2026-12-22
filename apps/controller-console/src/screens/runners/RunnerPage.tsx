@@ -18,7 +18,7 @@ import {
   formatSize,
 } from '@crsp/ui';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad, useQuestion } from '../../api/hooks';
 import { useSession } from '../../auth/session';
@@ -35,6 +35,7 @@ import {
 import { REMOVE_WORDS as RW } from '../crsp/setup/runners/words';
 import { stateWord, typeText } from './kinds';
 import { RunnerActions } from './MachineRunners';
+import { WAITING_WORDS, GRACE_MS, waitingMs } from './waiting';
 
 type Runner = Schemas['Runner'];
 
@@ -158,6 +159,7 @@ function RunnerBody({
   const session = useSession();
   const admin = session.can('admin');
   const why = session.whyNot('admin');
+  const navigate = useNavigate();
   const persistent = r.kind === 'persistent';
   const saved = r.keep_dependencies !== false;
   const [keeps, setKeeps] = useState(saved);
@@ -298,6 +300,8 @@ function RunnerBody({
   // CRSP809: while a removal is on its way the page says so in one line and points to the wizard. No banner that asks
   // for a press, no Start: the removal owns the runner until it is done, stopped or failed (runners R5.218).
   const removal = r.removal && r.removal.state !== 'done' ? r.removal : undefined;
+  // LOOK498: a runner that GitHub has not seen yet is waiting; Remove is offered as the fix only after the grace.
+  const waiting = waitingMs(r);
   const problems = removal ? (
     <Message tone={removal.state === 'failed' ? 'problem' : 'note'} dismissible={false}>
       {removal.state === 'failed'
@@ -312,6 +316,31 @@ function RunnerBody({
     </Message>
   ) : (
     <>
+      {waiting !== undefined ? (
+        <Message
+          tone={waiting >= GRACE_MS ? 'needs-you' : 'note'}
+          dismissible={false}
+          {...(waiting >= GRACE_MS
+            ? {
+                action: (
+                  <Button
+                    onPress={() =>
+                      void navigate(`${RUNNERS_PATH}/${encodeURIComponent(r.id)}/remove`)
+                    }
+                    disabled={!admin}
+                    reason={why}
+                  >
+                    Remove
+                  </Button>
+                ),
+              }
+            : {})}
+        >
+          {waiting >= GRACE_MS
+            ? WAITING_WORDS.late(r.name, waiting)
+            : WAITING_WORDS.line(r.name, waiting)}
+        </Message>
+      ) : null}
       {r.unclean_reason ? (
         <Message
           tone="problem"

@@ -15,6 +15,7 @@ import { ProposalPane, proposalPath } from '../runnermodel/RunnerProposal';
 import { KEPT_WORDS as K, PROPOSAL_WORDS as PW } from '../runnermodel/words';
 import { REMOVE_WORDS as RW } from '../crsp/setup/runners/words';
 import { RunnerListTable, canPause, resizeOf } from './Runners';
+import { WAITING_WORDS, isOnline } from './waiting';
 
 type Machine = Schemas['Machine'];
 type Runner = Schemas['Runner'];
@@ -53,6 +54,8 @@ export function RunnerActions({
     onChanged();
   });
   const off = !admin;
+  // LOOK498: a runner that is not online (waiting for GitHub, failed, stopped) has nothing to drain.
+  const notOnline = !isOnline(r) && r.state !== 'paused' && !leaving;
   const removing = r.removal !== undefined && r.removal.state !== 'done';
   return (
     <Stack gap="tight">
@@ -73,15 +76,23 @@ export function RunnerActions({
             busy={act.busy}
             busyLabel="Pausing"
             disabled={off || !canPause(r)}
-            reason={off ? why : !canPause(r) ? 'It is not online.' : undefined}
+            reason={off ? why : !canPause(r) ? WAITING_WORDS.notOnline : undefined}
           >
             Pause
           </Button>
         ) : null}
         <Button
           onPress={() => void act.run('drain')}
-          disabled={off || leaving}
-          reason={off ? why : leaving ? 'It is already draining.' : undefined}
+          disabled={off || leaving || notOnline}
+          reason={
+            off
+              ? why
+              : leaving
+                ? 'It is already draining.'
+                : notOnline
+                  ? WAITING_WORDS.notOnline
+                  : undefined
+          }
         >
           Drain
         </Button>
@@ -142,6 +153,18 @@ export function MachineRunners({ m, flat = false }: { m: Machine; flat?: boolean
               reload();
             }}
             onMade={reload}
+            notOnline={
+              result.state === 'ready'
+                ? result.data.items.filter(
+                    (r) =>
+                      r.machine_id === m.id &&
+                      r.managed &&
+                      r.kind === 'persistent' &&
+                      r.state !== 'paused' &&
+                      !isOnline(r),
+                  ).length
+                : 0
+            }
           />
         )}
       </Load>

@@ -31,6 +31,7 @@ import {
   HOLD,
   SIZES,
   countLimit,
+  runnersThatFit,
   fitNotes,
   learnedLine,
   need,
@@ -100,6 +101,8 @@ export function useProposalModel(
   p: RunnerProposalData | undefined,
   reload: () => void,
   onMade?: (made: number) => void,
+  /** LOOK498: how many of this machine's runners are not online yet; "nothing has changed" is only true when it is 0. */
+  notOnline = 0,
 ): ProposalModel | undefined {
   const client = useClient();
   const session = useSession();
@@ -241,7 +244,9 @@ export function useProposalModel(
     : pending && on === 0
       ? W.chooseOne
       : unchanged
-        ? W.nothingChanged
+        ? notOnline > 0
+          ? W.notSettled(notOnline)
+          : W.nothingChanged
         : undefined;
   const busy = run.busy;
   const makeWith = async (
@@ -303,23 +308,38 @@ export function madeSummary(p: RunnerProposalData, draft: Draft | undefined): st
   return parts.length > 0 ? parts.join('; ') : W.doneNone;
 }
 
-/** The count choices: Off, then 1 up to what the share holds (the same rule for every row); a count above it stays while it is set. */
-const countChoices = (l: ProposalLine, p: RunnerProposalData, now: number) => {
+/**
+ * The count choices: Off, then 1 up to what the share holds (the same rule for every row). LOOK498: a count the share cannot hold at the
+ * chosen size (or the typical job) is listed but not offered, with the reason; a count above it stays while it is set.
+ */
+const countChoices = (
+  l: ProposalLine,
+  p: RunnerProposalData,
+  now: number,
+  size: SizeName,
+) => {
   if (l.kind === 'ephemeral')
     return [
       { value: '0', label: W.off },
       { value: '1', label: W.on },
     ];
   const top = Math.max(countLimit(l, p.budget), now);
-  return Array.from({ length: top + 1 }, (_, n) => ({
-    value: String(n),
-    label: n === 0 ? W.off : W.count(n),
-  }));
+  const fits = runnersThatFit(l, size, p.budget, p.learned.typical[l.system]);
+  return Array.from({ length: top + 1 }, (_, n) => {
+    const why = n > fits && n !== now ? W.countOver(fits, HOLD[size].name) : undefined;
+    return {
+      value: String(n),
+      label: why ? `${W.count(n)}: ${why}` : n === 0 ? W.off : W.count(n),
+      ...(why ? { disabledReason: why } : {}),
+    };
+  });
 };
 
 /** The table of lines, the lines the machine cannot run, the verdict, the combinations and the question about a change; the buttons are the caller's. */
-export function ProposalTable({ m }: { m: ProposalModel }) {
+export function ProposalTable({ m, button }: { m: ProposalModel; button?: string }) {
   const { p, draft } = m;
+  // LOOK498: the lead names the button that is really there: the wizard's own, or the pane's, which says what it will do.
+  const buttonName = button ?? m.makeLabel;
   const avail = p.lines.filter((l) => l.available);
   const columns: Column<ProposalLine>[] = [
     {
@@ -344,7 +364,12 @@ export function ProposalTable({ m }: { m: ProposalModel }) {
           compact
           label={W.countLabel(SYSTEM_WORD[l.system], l.how)}
           value={String(draft[l.id]?.count ?? 0)}
-          choices={countChoices(l, p, draft[l.id]?.count ?? 0)}
+          choices={countChoices(
+            l,
+            p,
+            draft[l.id]?.count ?? 0,
+            draft[l.id]?.size ?? 'medium',
+          )}
           onChange={(v) => m.setCount(l.id, Number(v))}
         />
       ),
@@ -419,10 +444,10 @@ export function ProposalTable({ m }: { m: ProposalModel }) {
     <Stack>
       {p.state === 'pending' ? (
         <Message tone="needs-you" dismissible={false}>
-          {W.leadPending(p.machine_name)}
+          {W.leadPending(p.machine_name, buttonName)}
         </Message>
       ) : (
-        <Text>{W.leadMade}</Text>
+        <Text>{W.leadMade(buttonName)}</Text>
       )}
       {p.difference && p.state === 'approved' ? (
         <Message
@@ -566,17 +591,19 @@ export function ProposalPane({
   data,
   reload,
   onMade,
+  notOnline = 0,
 }: {
   machineId: string;
   data: RunnerProposalData;
   reload: () => void;
   onMade?: () => void;
+  notOnline?: number;
 }) {
-  const m = useProposalModel(machineId, data, reload, () => onMade?.());
+  const m = useProposalModel(machineId, data, reload, () => onMade?.(), notOnline);
   if (!m) return null;
   return (
     <Pane
-      title={W.title}
+      title={data.state === 'pending' ? W.title : W.titleMade}
       actions={
         <Cluster>
           <BackToSuggestion m={m} />

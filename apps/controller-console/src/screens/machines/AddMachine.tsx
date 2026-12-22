@@ -1563,7 +1563,7 @@ export function AddMachineWizard({ onDone }: Props) {
     // LOOK461 (D821): what crsp suggests for the machine, with the counts and sizes to change. Nothing is made until the primary is pressed.
     body = runnerModel ? (
       <Stack>
-        <ProposalTable m={runnerModel} />
+        <ProposalTable m={runnerModel} button={PW.make} />
         <Cluster>
           <BackToSuggestion m={runnerModel} />
         </Cluster>

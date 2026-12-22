@@ -11,6 +11,7 @@ import (
 	"sync"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/api/gen"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/audit"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/netscan"
 )
 
@@ -68,7 +69,7 @@ func (s *server) GetNetworkScanSetting(_ context.Context, _ gen.GetNetworkScanSe
 }
 
 // PutNetworkScanSetting implements PUT /api/v1/settings/network-scan.
-func (s *server) PutNetworkScanSetting(_ context.Context, req gen.PutNetworkScanSettingRequestObject) (gen.PutNetworkScanSettingResponseObject, error) {
+func (s *server) PutNetworkScanSetting(ctx context.Context, req gen.PutNetworkScanSettingRequestObject) (gen.PutNetworkScanSettingResponseObject, error) {
 	svc := netScan()
 	if svc == nil {
 		return gen.PutNetworkScanSettingdefaultJSONResponse{StatusCode: http.StatusNotImplemented, Body: scanOff()}, nil
@@ -76,7 +77,15 @@ func (s *server) PutNetworkScanSetting(_ context.Context, req gen.PutNetworkScan
 	if req.Body == nil {
 		return gen.PutNetworkScanSettingdefaultJSONResponse{StatusCode: http.StatusBadRequest, Body: errBody(CodeBadRequest, "say whether scanning is allowed")}, nil
 	}
+	was := svc.Enabled()
 	svc.SetEnabled(req.Body.Enabled)
+	if was != req.Body.Enabled && s.opts.Audit != nil {
+		word := "off"
+		if req.Body.Enabled {
+			word = "on"
+		}
+		_ = s.opts.Audit.Record(ctx, audit.ActorFrom(ctx), "network_scan.set", audit.Target{Type: "setting", ID: "network-scan"}, map[string]any{"summary": word})
+	}
 	return gen.PutNetworkScanSetting200JSONResponse(scanSetting(svc)), nil
 }
 

@@ -111,10 +111,7 @@ function MachineTabs({ p }: { p: MachineParts }) {
     p.reload();
   };
   const { own, h } = useMachineOwn(p.m);
-  const found = useMachineIssues(
-    p.m,
-    own.map((r) => r.name),
-  );
+  const found = useMachineIssues(p.m, own);
   const issues = found.issues;
   const admin = useSession().can('admin');
   const taking = takingState(p.m);

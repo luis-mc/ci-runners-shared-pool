@@ -94,7 +94,7 @@ describe('Runner proposal (D821, D823)', () => {
     renderApp(api, '/pool/machines/m1?tab=runners');
     expect(await screen.findByText('Runners crsp suggests')).toBeTruthy();
     expect(
-      screen.getByText(/Nothing is made until you press Make these runners/),
+      screen.getByText(/Nothing is made until you press (Add \d|Turn on)[^.]*\./),
     ).toBeTruthy();
     expect(screen.getByText(/Docker answers/)).toBeTruthy();
     // D823: a line the machine cannot run is one muted line with its reason, not a row.
@@ -102,6 +102,8 @@ describe('Runner proposal (D821, D823)', () => {
       screen.getByText(/Windows is not offered: Windows virtual machines need KVM/),
     ).toBeTruthy();
     expect(screen.queryByText('Not offered')).toBeNull();
+    // LOOK498: the lead never names a button that is not there.
+    expect(screen.queryByText(/press Make these runners/)).toBeNull();
     expect(api.count('POST', '/api/v1/machines/m1/runner-proposal/make')).toBe(0);
   });
 
@@ -170,7 +172,7 @@ describe('Runner proposal (D821, D823)', () => {
       }),
     );
     renderApp(api, '/pool/machines/m1?tab=runners');
-    await screen.findByText('Runners crsp suggests');
+    await screen.findByText(/^(Runners crsp suggests|Change the runners)$/);
     // Nothing changed: "No changes", disabled, and it looks disabled (the shared button is only disabled).
     expect(primary().textContent).toBe('No changes');
     expect(primary().disabled).toBe(true);
@@ -271,7 +273,7 @@ describe('Runner proposal (D821, D823)', () => {
       lines: [line({ suggested: { count: 0, size: 'medium', cap: '' } })],
     });
     renderApp(world(p), '/pool/machines/m1?tab=runners');
-    await screen.findByText('Runners crsp suggests');
+    await screen.findByText(/^(Runners crsp suggests|Change the runners)$/);
     expect(primary().disabled).toBe(true);
     expect(screen.getAllByText('Choose at least one runner.').length).toBeGreaterThan(0);
     // Nothing on: no "At most  at once" line with empty words.
@@ -322,7 +324,7 @@ describe('Runner proposal (D821, D823)', () => {
       ],
     });
     renderApp(world(p), '/pool/machines/m1?tab=runners');
-    await screen.findByText('Runners crsp suggests');
+    await screen.findByText(/^(Runners crsp suggests|Change the runners)$/);
     expect(screen.getByRole('link', { name: 'Get this machine ready' })).toBeTruthy();
     expect(
       screen.getByRole('link', { name: 'See Components' }).getAttribute('href'),
