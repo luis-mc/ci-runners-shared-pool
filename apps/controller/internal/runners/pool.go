@@ -539,6 +539,7 @@ func poolViewBase(p Record, kids []View, names map[int64]string, machine string)
 	if len(kids) == 0 {
 		return v
 	}
+	v.Name = githubNameOf(p, kids)
 	v.Reason = ""
 	rank := func(st State) int {
 		switch st {
@@ -681,4 +682,24 @@ func uniqueMessages(errs []error) []string {
 		}
 	}
 	return parts
+}
+
+// githubNameOf is the name of a pool runner as GitHub shows it (LOOK498, owner decision: a runner has one name
+// everywhere, the one GitHub shows). The runner's own name is only the parent of its registrations; the name of its
+// oldest live registration is the one on GitHub. A runner with no registration yet keeps its own name.
+func githubNameOf(p Record, kids []View) string {
+	var first *View
+	for i := range kids {
+		k := &kids[i]
+		if k.Record.State == Removing || k.Record.Name == "" {
+			continue
+		}
+		if first == nil || k.CreatedAt.Before(first.CreatedAt) || (k.CreatedAt.Equal(first.CreatedAt) && k.Record.Name < first.Record.Name) {
+			first = k
+		}
+	}
+	if first == nil {
+		return p.Name
+	}
+	return first.Record.Name
 }

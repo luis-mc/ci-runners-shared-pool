@@ -14,6 +14,8 @@ export const RUNNER_WORDS = {
   // LOOK393 (D713): the fleet list is read only for making runners; they are made on the machine's Runners tab.
   empty: 'No runners yet. Runners are made on a machine. Open a machine.',
   openMachines: 'Open Machines',
+  /** LOOK498: the one plain line of the Runners page: there is no Add button here. */
+  madeOnMachine: 'Runners are made on a machine.',
   searchLabel: 'Search runners',
   searchPlaceholder: 'Name or label',
   noMatch: (n: number) =>

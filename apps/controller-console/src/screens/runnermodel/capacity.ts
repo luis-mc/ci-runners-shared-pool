@@ -55,6 +55,24 @@ export function countLimit(line: LineIn, b: Budget): number {
   return Math.max(1, Math.min(line.max, fit));
 }
 
+/** LOOK498: the most runners of the chosen size the share holds, also for the typical job of the system when jobs were learned. */
+export function runnersThatFit(
+  line: LineIn,
+  size: SizeName,
+  b: Budget,
+  typical?: { cpus: number; gb: number },
+): number {
+  const h = HOLD[size];
+  let n = Math.min(Math.floor(b.cpus / h.cpus), Math.floor(b.memory_gb / h.gb));
+  if (typical && typical.cpus > 0 && typical.gb > 0)
+    n = Math.min(
+      n,
+      Math.floor(b.cpus / typical.cpus),
+      Math.floor(b.memory_gb / typical.gb),
+    );
+  return Math.max(0, Math.min(line.max, n));
+}
+
 const onLines = (lines: readonly LineIn[], d: Draft) =>
   lines.filter((l) => l.available && (d[l.id]?.count ?? 0) > 0);
 

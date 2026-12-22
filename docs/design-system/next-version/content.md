@@ -5139,6 +5139,22 @@ Owner D821 and D822 (17 Dec). Prototype only. Replaces D781 ("crsp places and si
 | The share moved | A needs-you note under the lead: "crsp suggests {n} more {System} runner(s) because the share went from {a}% to {b}%." with Keep as is (busy "Keeping") and Make it (busy "Making it"). crsp never changes a runner by itself. |
 | Add a machine | A step "Runners" between Check and Done. Guide: "Look at the runners crsp suggests for this machine, change what you want, then make them. Nothing is made before that." The step's own primary is Make these runners; Back to the suggestion sits in the body; no Stop while it makes. Reading: "Reading what crsp suggests". Joined list row: "{machine} waits for you to make its runners." Done fact "Runners made": "2 Windows persistent runners; Linux container per job (docker), up to 4 at once", or "No runner was made. Make them later on the machine's Runners tab." |
 
+## Machines and runners fixes, LOOK498
+
+Owner decision 22 Dec: a runner has one name everywhere, the name GitHub shows. Words only; no rule or token changed. Sources: `WAITING_WORDS` (`screens/runners/waiting.ts`), `PROPOSAL_WORDS` (`screens/runnermodel/words.ts`), `RUNNER_WORDS` (`screens/crsp/setup/runners/words.ts`).
+
+| Where | Words |
+|---|---|
+| A runner GitHub has not seen yet (list, runner page, machine Runners tab) | State word *waiting for GitHub, {time}* (for example *waiting for GitHub, 2 min*). Runner page note: *Waiting for GitHub to see {runner}. It has waited {time}.* After 5 minutes the note says *GitHub has not seen {runner} after {time}. Remove it and make it again.* with the button *Remove*, and the Issues tabs list it. |
+| Drain of a runner that is not online | Off with the reason *It is not online.* (the same reason as Pause) |
+| Runners tab lead | Not yet made: *crsp looked at {machine} and suggests these runners. Nothing is made until you press {button}.* Made: *These are the runners made on this machine. Press {button} to make your changes. Nothing changes before that.* with {button} the real button (*Add 2 runners*, *Remove 1 runner*, *Turn on Linux containers*); with no change: *These are the runners made on this machine. Change a count or a size and the button in the title of this pane says what it will do. Nothing changes before you press it.* In the Add a machine step the button is *Make these runners*. |
+| Runners tab pane title | *Runners crsp suggests* before runners are made; *Change the runners* after. |
+| Button reason with no change | *Nothing has changed since the runners were made.* only when every runner is online; else *{n} runner is not online yet. Nothing else has changed.* / *{n} runners are not online yet. Nothing else has changed.* |
+| How many, a count the share cannot hold at the chosen size | The choice is off and reads *{n}: your share holds {m} {Size} runners* (or *no {Size} runner fits your share*). |
+| Runners page | One line under the tabs: *Runners are made on a machine.* and the link *Open Machines*. No Add button. |
+| Machine Overview, container engine | *{machine} is not ready to run its runners: ...* names a container engine only when a Linux runner (or no runner yet) needs one. |
+| Issues {n} | One count rule: Doctor findings about the machine or its runners, the machines and runners the controller flags that no finding names, and the components a machine lacks. A runner waiting for GitHub is not counted. |
+
 ## Where jobs run rows, LOOK445
 
 Under *A system no machine offers*: the choice *Don't run: those jobs fail* / *Send them to the places at once* (words of `whereWords.ts`). Places table: *GitHub-hosted runners*, *AWS*, *Other runners by label*. A place that is on opens its own pane under the table, titled with its name: *Label*, *Price per minute (USD)*, *Most money a month*, *Runs Linux / Windows / macOS*; line of the AWS pane *Runners crsp keeps on AWS, which carry one label in the workflow. The label is needed while AWS is on.* Table *Where jobs go now*: *Repository*, *Jobs go to*, *Why*; empty line *Every job runs on your machines now.* GitHub-hosted runners, pane *Runner labels*: line *The label a job takes on GitHub-hosted runners. Leave it empty for the default.*, fields *Label for Linux*, *Label for Windows*, *Label for macOS*, defaults *ubuntu-latest*, *windows-latest*, *macos-latest*.

@@ -319,7 +319,7 @@ var templates = map[string]string{
 	"machine.drain.stuck":                        "A machine is waiting on a job to drain[: {note}]",
 	"machine.drain.timeout":                      "A machine ran out of time to drain[: {note}]",
 	"machine.drained":                            "A machine finished draining",
-	"network_scan.set":                          "{who} turned scanning the local network {note}",
+	"network_scan.set":                           "{who} turned scanning the local network {note}",
 	"machine.facts.change":                       "{note}",
 	"machine.heartbeat.skew":                     "A machine's clock is off[: {note}]",
 	"machine.host_command":                       "{who} ran a command on a machine[: {note}]",

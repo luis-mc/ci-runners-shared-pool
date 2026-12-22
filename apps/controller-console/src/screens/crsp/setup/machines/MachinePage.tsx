@@ -40,7 +40,7 @@ import {
 } from '../../common/paths';
 import { usePageCrumbs } from '../../../../shell/pageCrumbs';
 import { MachineAdvanced } from './MachineAdvanced';
-import { MachineComponents, componentsOf, wantedOf } from './MachineComponents';
+import { MachineComponents } from './MachineComponents';
 import { MachineEvents } from './MachineEvents';
 import { MachineFound } from './MachineFound';
 import { MachineIssues, useMachineIssues } from './MachineIssues';
@@ -111,14 +111,10 @@ function MachineTabs({ p }: { p: MachineParts }) {
     p.reload();
   };
   const { own, h } = useMachineOwn(p.m);
-  const found = useMachineIssues(
-    p.m,
-    own.map((r) => r.name),
-  );
+  const found = useMachineIssues(p.m, own);
   const issues = found.issues;
   const admin = useSession().can('admin');
   const taking = takingState(p.m);
-  const missing = wantedOf(componentsOf(p.m));
   const whyNot = useSession().whyNot('admin');
   const kept = own.filter((r) => r.isolation === 'persistent' || r.keeps_state);
   return (
@@ -130,9 +126,8 @@ function MachineTabs({ p }: { p: MachineParts }) {
           t === 'issues'
             ? {
                 id: t,
-                label: issuesLabel(issues.count + missing.length),
-                tone:
-                  issues.count + missing.length > 0 ? ('problem' as const) : undefined,
+                label: issuesLabel(issues.count),
+                tone: issues.count > 0 ? ('problem' as const) : undefined,
               }
             : { id: t, label: TAB_LABEL[t], tone: undefined },
         )}
@@ -223,8 +218,6 @@ function MachineTabs({ p }: { p: MachineParts }) {
             p.reload();
           }}
           emptyText={W.issuesEmpty(p.m.name)}
-          missing={missing.map((c) => ({ id: c.id, name: c.name, why: c.why ?? '' }))}
-          machineId={p.m.id}
         />
       ) : null}
     </>

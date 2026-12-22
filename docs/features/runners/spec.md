@@ -17,7 +17,7 @@ code:
   - apps/controller/internal/regcreds/**
   - apps/controller/internal/toolstore/**
 design_system: [CORE-1, CORE-3, CORE-5, UX-4, UX-5, UX-6, UX-9, UX-13, UX-19, UX-25, UX-29, UX-30, UX-38, UX-53, UX-58, UX-61, UX-62]
-last_verified: 2026-12-21
+last_verified: 2026-12-22
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -107,7 +107,7 @@ No mocks yet. The Runners screen and the Create runner wizard follow design syst
 - Type and Isolation: every row and detail names both, in two columns: Type says persistent or ephemeral, Isolation says where the runner runs. A persistent runner says it keeps state between jobs (design system UX-61). The Setup Runners tab and the Runners-on-a-machine table of the Pool machine card use the same two columns from the shared table part (CORE-1, CORE-2, CORE-3, CORE-4, CORE-7; UX-25, UX-72). Tests: `apps/controller-console/src/screens/runners/Runners.test.tsx`, `apps/controller-console/src/screens/crsp/setup/machines/MachinePage.test.tsx`.
 - State: each state is a word, a glyph and a colour (design system UX-58), read from one source (UX-19).
 - Selection on the Runners list: Select all N and Clear are in the filter row; `N selected`, `Delete N runners` are in the foot action bar. **LOOK-RUNNERS (owner, 21 Dec 2026): the Runners list has no Add runners button.** Runners are made only on a machine's Runners tab (R5.182; UX-12, UX-71).
-- Create runner: **there is no Add runners form or wizard (LOOK-RUNNERS).** A machine's Runners tab holds the pane "Runners crsp suggests" (counts and sizes, `Make these runners`) and the list of runners made; crsp sets the labels from the system, kind and size, and a person changes them later on the runner's own page. The old address `/pool/runners/add` opens the machine's Runners tab (with `?machine=`, or the first machine of `?os=`, or Add a machine for that system). The Setup Runners empty state says `No runners yet. Runners are made on a machine. Open a machine.` with `Open Machines`. (The line below describes the earlier wizard.) Kept for history: A machine that cannot take the runner is shown disabled with its reason (UX-38).
+- Create runner: **there is no Add runners form or wizard (LOOK-RUNNERS).** A machine's Runners tab holds the pane "Runners crsp suggests" (counts and sizes; its button says what it will do, such as `Add 2 runners`) and the list of runners made; crsp sets the labels from the system, kind and size, and a person changes them later on the runner's own page. The old address `/pool/runners/add` opens the machine's Runners tab (with `?machine=`, or the first machine of `?os=`, or Add a machine for that system). The Setup Runners empty state says `No runners yet. Runners are made on a machine. Open a machine.` with `Open Machines`. (The line below describes the earlier wizard.) Kept for history: A machine that cannot take the runner is shown disabled with its reason (UX-38).
 - Remove runner, remove an image, replace an old runner: the question card names each item that goes, and a busy runner names its job and waits for the drain (design system UX-62, UX-9).
 - Empty state: no machine supports the chosen OS. It says why and links to Machines (design system UX-6).
 - Busy state: buttons that start work stay busy until the server answers (design system UX-13). A drain shows what it waits for and until when (UX-29).
