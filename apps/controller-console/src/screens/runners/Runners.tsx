@@ -724,6 +724,13 @@ export function RunnersList() {
               ].map((z) => ({ value: z, label: isSize(z) ? SIZE_WORD[z] : z })),
             },
           ];
+          // LOOK498: this page has no Add button; the way to make a runner is the machine's Runners tab. The line sits
+          // inside the first pane so the pane, not a bare line, is the block one page gap under the tab row (UX-69).
+          const madeOnMachine = (
+            <Text>
+              {W.madeOnMachine} <TextLink to={MACHINES_PATH}>{W.openMachines}</TextLink>
+            </Text>
+          );
           const needle = q.trim().toLowerCase();
           const shown = data.items.filter(
             (r) =>
@@ -747,10 +754,6 @@ export function RunnersList() {
                 ]}
               />
               <PageTabs label={W.tabs} tabs={tabs} />
-              {/* LOOK498: this page has no Add button; the way to make a runner is the machine's Runners tab. */}
-              <Text>
-                {W.madeOnMachine} <TextLink to={MACHINES_PATH}>{W.openMachines}</TextLink>
-              </Text>
               {again.error ? (
                 <Message tone="problem">{`Could not register again. ${again.error}`}</Message>
               ) : null}
@@ -767,6 +770,7 @@ export function RunnersList() {
                   count={own.length + runnerFindings.length}
                   tone={own.length + runnerFindings.length > 0 ? 'problem' : undefined}
                 >
+                  {madeOnMachine}
                   <RunnerFindings findings={runnerFindings} reload={doctor.reload} />
                   {own.length + runnerFindings.length === 0 ? (
                     <Message tone="note">{W.issuesEmpty}</Message>
@@ -836,6 +840,7 @@ export function RunnersList() {
                   }
                 >
                   <>
+                    {madeOnMachine}
                     {shown.length === 0 ? (
                       <Message tone="note">{W.noMatch(data.items.length)}</Message>
                     ) : (
