@@ -289,6 +289,9 @@ type Runner struct {
 	LightRemovalProblem string
 	// GitHubRunnerID is set once registered.
 	GitHubRunnerID int64
+	// CreatedAt is when crsp made the runner; zero when unknown. A runner younger than registerGrace may not be on
+	// GitHub's list yet (LOOK496).
+	CreatedAt time.Time
 	// ServiceName is the OS service name of a persistent runner.
 	ServiceName string
 	// InstallationID and Scope say where it registered.

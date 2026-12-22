@@ -180,6 +180,9 @@ func heldInfo(check string, r doctor.Runner) doctor.Finding {
 	return doctor.Finding{Check: check, Subject: runnerSubject(r), Severity: doctor.Info, Title: title, Detail: detail, Saw: "The runner state is " + r.State + "."}
 }
 
+// registerGrace is how long GitHub may take to list a runner crsp just made (LOOK496).
+const registerGrace = 5 * time.Minute
+
 // runnerRegistered: a managed runner GitHub does not list, or lists as
 // offline. Ported from runner_plan.py runners and runner_health.py
 // list_online_runners; tests TestRunnerRegistered.
@@ -211,6 +214,11 @@ func runnerRegistered(ctx context.Context, env doctor.Env) []doctor.Finding {
 		}
 		f := doctor.Finding{Check: "runner.registered", Subject: s, Machine: &doctor.Subject{Kind: "machine", ID: r.MachineID, Name: r.MachineName}}
 		switch {
+		case got == nil && !r.CreatedAt.IsZero() && env.Now.Sub(r.CreatedAt) < registerGrace:
+			// LOOK496: GitHub lists a new runner a few minutes after crsp makes it; nothing to remove yet.
+			f.Severity, f.Title = doctor.Info, r.Name+": waiting for GitHub to see it"
+			f.Detail = "crsp made this runner a moment ago. GitHub shows it in its list within a few minutes."
+			f.Saw = fmt.Sprintf("The runner is %s old and GitHub lists %d runners in this scope, none named %s.", ageText(env.Now.Sub(r.CreatedAt)), len(list), r.Name)
 		case got == nil:
 			f.Severity, f.Title = doctor.Fail, r.Name+" is not registered on GitHub"
 			f.Detail = "GitHub does not list a runner with this name, so no job reaches it."
@@ -222,7 +230,7 @@ func runnerRegistered(ctx context.Context, env doctor.Env) []doctor.Finding {
 			f.Severity, f.Title = doctor.Fail, r.Name+" is offline on GitHub"
 			f.Detail = "GitHub lists the runner but it is not connected."
 			f.Saw = fmt.Sprintf("GitHub lists %s with status %s.", r.Name, got.Status)
-			f.Fix = doctor.Fix{Text: "Restart the runner service on " + r.MachineName + "; if it stays offline, add the runner again.", Link: consolepath.PoolRunners}
+			f.Fix = doctor.Fix{Text: "Restart the runner service on " + r.MachineName + "; if it stays offline, add the runner again.", Link: consolepath.Machine(r.MachineID) + "?tab=runners", Button: "Open " + r.MachineName + " runners"}
 		default:
 			f.Severity, f.Title = doctor.OK, r.Name+" is registered and online"
 		}

@@ -126,6 +126,25 @@ describe('Doctor header', () => {
     expect(line.textContent).toMatch(/1\s*pass/);
   });
 
+  it('adds the notes and skips as an "other" count so the header sums to the Checks tab (LOOK496)', async () => {
+    const api = signedIn().on('GET', '/api/v1/doctor/findings', {
+      items: [
+        finding(),
+        offlineMachine(),
+        okClock(),
+        finding({ check: 'machine.note', severity: 'info', title: 'A note' }),
+        finding({ check: 'machine.skipped', severity: 'skip', title: 'Skipped' }),
+      ],
+      last_run_at: lastRun,
+    });
+    renderApp(api, '/doctor');
+    await screen.findByRole('button', {
+      name: `live ${clock}. 2 to fix · 1 failed · 1 warning · 1 pass · 2 other · ${clock}`,
+    });
+    // 1 failed + 1 warning + 1 pass + 2 other = the 5 on the Checks tab.
+    expect(screen.getByRole('tab', { name: 'Checks 5' })).toBeTruthy();
+  });
+
   it('says Nothing to fix in the live mark when every finding passes', async () => {
     const api = signedIn().on('GET', '/api/v1/doctor/findings', {
       items: [finding({ severity: 'ok', title: 'fine' })],

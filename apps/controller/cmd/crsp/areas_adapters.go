@@ -529,7 +529,7 @@ func (f doctorFleet) Runners(ctx context.Context) ([]doctor.Runner, error) {
 		dr := doctor.Runner{
 			ID: r.ID, Name: r.Name, MachineID: r.MachineID, MachineName: names[r.MachineID], OS: r.OS, Kind: r.Kind, State: string(r.State),
 			Labels: r.Labels, GitHubRunnerID: r.GitHubRunnerID, ServiceName: r.ServiceName, FolderReadable: true, UncleanReason: r.UncleanReason,
-			LegacyLight: runners.IsLegacyLight(r),
+			LegacyLight: runners.IsLegacyLight(r), CreatedAt: r.CreatedAt,
 		}
 		if dr.LegacyLight && r.State != runners.Draining && r.State != runners.Removing {
 			dr.LightRemovalProblem = r.Reason
