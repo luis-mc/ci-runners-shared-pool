@@ -24,8 +24,8 @@ const CheckEvery = 600.0
 const WaitLimit = 3600.0
 
 var (
-	backoff = []float64{60, 300, 1800, 7200} // failed-check backoff
-	retries = []float64{3600, 14400}         // retry after a failed self-test
+	backoff = []float64{60, 120, 300, 600} // failed-check backoff: never longer than the 10 min check, so a release is found soon after the network is back
+	retries = []float64{3600, 14400}       // retry after a failed self-test
 )
 
 // Policies.
@@ -86,7 +86,9 @@ type Updater struct {
 	Rows                 []Row
 	LastCheck            *float64
 	LastResult           *string
-	Offered              *Manifest
+	// CheckErr is the engine's words for the last failed check; empty after a check that worked.
+	CheckErr string
+	Offered  *Manifest
 	// Target is this machine's key in the manifest's assets table (win-x64, win-arm64). Empty takes
 	// the manifest's default package.
 	Target   string
@@ -283,11 +285,13 @@ func (u *Updater) doCheck() {
 		}
 		u.NextCheckAt = ptr(u.Now + backoff[step])
 		u.backoffStep++
+		u.CheckErr = err.Error()
 		u.result("failed")
 		u.row("check", "failed", u.who(), "", false)
 		return
 	}
 	u.backoffStep = 0
+	u.CheckErr = ""
 	u.NextCheckAt = ptr(u.Now + CheckEvery*(0.9+0.2*u.rng.Float64()))
 	u.row("check", "ok", u.who(), "", false)
 	m, bad := ParseManifest(raw, u.Pub, u.Product, u.Now, u.Version)

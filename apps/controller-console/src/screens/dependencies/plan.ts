@@ -161,8 +161,16 @@ export const reviewIntro = (machine: string, n: number): string =>
 export function headline(c: DepCheck): string {
   if (c.start_only) return 'Docker is installed but not running.';
   const who = c.os?.toLowerCase().includes('windows') ? 'This PC' : 'This machine';
-  const names = c.items.filter((i) => i.state !== 'ok').map((i) => i.name);
-  return `${who} is missing ${names.join(' and ') || 'something'}`;
+  const names = c.items.filter((i) => i.state === 'missing').map((i) => i.name);
+  const stopped = c.items.filter((i) => i.state === 'stopped').map((i) => i.name);
+  const other = c.items.filter((i) => i.state === 'wrong_kind').map((i) => i.name);
+  if (names.length === 0 && stopped.length === 0 && other.length === 0)
+    return `${who} is missing something`;
+  const parts: string[] = [];
+  if (names.length) parts.push(`${who} is missing ${names.join(' and ')}`);
+  if (stopped.length) parts.push(`${stopped.join(' and ')} is installed but not running`);
+  if (other.length) parts.push(`${other.join(' and ')} is the wrong kind`);
+  return parts.join('. ');
 }
 
 const STATE_WORDS: Record<DepItem['state'], string> = {
