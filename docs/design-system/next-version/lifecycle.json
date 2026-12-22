@@ -198,9 +198,9 @@
     ],
     "check_backoff_minutes": [
       1,
+      2,
       5,
-      30,
-      120
+      10
     ],
     "self_test_limit_s": 180,
     "self_test_poll_s": 2,

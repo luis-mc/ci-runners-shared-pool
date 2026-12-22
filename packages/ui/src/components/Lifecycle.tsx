@@ -211,7 +211,14 @@ export interface UpdatesCardProps {
   /** The Check request is open. */
   checking?: boolean | undefined;
   /** The last check, already formatted (CRSP368): when, who asked and whether a person or crsp did. */
-  lastCheck?: { time: string; by: string; kind: 'manual' | 'automatic' } | undefined;
+  lastCheck?:
+    | {
+        time: string;
+        by: string;
+        kind: 'manual' | 'automatic';
+        failed?: boolean | undefined;
+      }
+    | undefined;
   /** Where the full update history lives (the Audit log). */
   historyTo?: string | undefined;
   /** 0 to 100, while a step runs. A step without a percent shows an unknown-length bar. */
@@ -307,13 +314,17 @@ const STATE_KIND: Record<UpdateState, StatusKind> = {
 
 /** The state of the update in one sentence (the retry and failure text included). */
 export function updateStateLine(
-  p: Pick<UpdatesCardProps, 'state' | 'current' | 'available' | 'failure'> & {
+  p: Pick<
+    UpdatesCardProps,
+    'state' | 'current' | 'available' | 'failure' | 'lastCheck'
+  > & {
     refusal?: string | undefined;
   },
 ): string {
   const version = p.available ?? p.current;
   switch (p.state) {
     case 'idle':
+      if (p.lastCheck?.failed) return lw('check_failed', { version: p.current });
       return p.available === undefined && p.current === ''
         ? lw('not_looked')
         : lw('up_to_date', { version: p.current });
@@ -348,7 +359,8 @@ export function updateStateLine(
 }
 
 /** The state word of the card: a refusal that never started is not a failure (CRSP421). */
-function stateWord(p: Pick<UpdatesCardProps, 'state' | 'refusal'>): string {
+function stateWord(p: Pick<UpdatesCardProps, 'state' | 'refusal' | 'lastCheck'>): string {
+  if (p.state === 'idle' && p.lastCheck?.failed) return lw('state.check_failed');
   return p.state === 'refused' && notStarted(p.refusal)
     ? lw('state.not_started')
     : lw(`state.${p.state}`);
@@ -421,7 +433,9 @@ export function UpdatesCard(p: UpdatesCardProps) {
                 kind={
                   p.state === 'refused' && notStarted(p.refusal)
                     ? 'info'
-                    : (STATE_KIND[p.state] ?? 'off')
+                    : p.state === 'idle' && p.lastCheck?.failed
+                      ? 'waiting'
+                      : (STATE_KIND[p.state] ?? 'off')
                 }
                 word={stateWord(p)}
               />
@@ -455,10 +469,12 @@ export function UpdatesCard(p: UpdatesCardProps) {
           ) : null}
           <Text>
             {p.lastCheck
-              ? lw(`updates.last_check.${p.lastCheck.kind}`, {
-                  time: p.lastCheck.time,
-                  who: p.lastCheck.by,
-                })
+              ? lw(
+                  p.lastCheck.failed
+                    ? 'updates.last_check.failed'
+                    : `updates.last_check.${p.lastCheck.kind}`,
+                  { time: p.lastCheck.time, who: p.lastCheck.by },
+                )
               : lw('not_looked')}
           </Text>
           {p.historyTo ? (

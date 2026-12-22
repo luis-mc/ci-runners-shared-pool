@@ -11,6 +11,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/userexec"
 	"io"
 	"net/http"
 	"net/url"
@@ -211,6 +212,9 @@ func (s *OSSystem) Run(ctx context.Context, argv []string, onLine func(stream, l
 		return -1, errors.New("no command to run")
 	}
 	cmd := exec.CommandContext(ctx, argv[0], argv[1:]...) //nolint:gosec // argv is built by the installer from the pinned list
+	// wsl belongs to the signed-in user: it refuses to run as the service account.
+	release, _ := userexec.Apply(cmd)
+	defer release()
 	var wg sync.WaitGroup
 	// stdout and stderr are read by two goroutines; the callback is never called by both at once.
 	var lineMu sync.Mutex

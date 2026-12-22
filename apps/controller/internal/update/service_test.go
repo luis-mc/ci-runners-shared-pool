@@ -23,10 +23,15 @@ type fakeEngine struct {
 	prepErr  error
 	applied  []string
 	checks   int
+	// latestErr, when set, makes every look for the newest release fail (GitHub did not answer).
+	latestErr error
 }
 
 func (f *fakeEngine) LatestManifest(context.Context) ([]byte, Release, error) {
 	f.checks++
+	if f.latestErr != nil {
+		return nil, Release{}, f.latestErr
+	}
 	body, _ := lifecycle.Canonical(f.manifest)
 	sig := hex.EncodeToString(ed25519.Sign(f.priv, body))
 	raw, _ := json.Marshal(map[string]interface{}{"manifest": f.manifest, "signature": sig})
