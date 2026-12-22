@@ -2,6 +2,7 @@ package load
 
 import (
 	"context"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/userexec"
 	"os"
 	"os/exec"
 	"runtime"
@@ -41,6 +42,9 @@ func (OSProbe) Run(argv []string) (Result, bool) {
 	defer cancel()
 	cmd := exec.CommandContext(ctx, argv[0], argv[1:]...) //nolint:gosec // fixed argv, no user input
 	cmd.WaitDelay = PipeWait
+	// wsl belongs to the signed-in user: it refuses to run as the service account.
+	release, _ := userexec.Apply(cmd)
+	defer release()
 	out, err := cmd.Output()
 	if ctx.Err() != nil {
 		return Result{}, false
