@@ -4285,6 +4285,10 @@ The Doctor of the prototype's LOOK214 (`DOCTOR_WORDS`), ported to the console by
 | Row buttons other than a fix | Remove {n} (busy Removing {done} of {n}); Start (busy Starting); Add a machine; I did this, check again (busy Checking) |
 | Row of similar problems (LOOK237) | {n} runners on {machine} offline on GitHub; {n} repositories: {problem}; {n} machines {k} leftovers of an older install. Its button names the action and the count: {action} {n} (busy as the action), Remove {k}; its expand lists each one. |
 | Row with no automatic fix (LOOK237, LOOK483) | Open {name}: the page of the machine, runner or repository the row is about, or the one setting that holds the answer (Row action words); never Open Runners, Open Machines, Open Repositories or Open Doctor. With nothing to open, or when the page is the one the row is on: I did this, check again. |
+| Counts that add up (LOOK496) | Title line and live mark: {n} to fix · {f} failed · {w} warnings · {p} pass · {o} other. other counts the notes and the checks that did not apply, so failed + warnings + pass + other is the number on the Checks tab. The line after a run: Checked at {time}, in {s} s: {n} results. |
+| A runner GitHub does not list yet (LOOK496) | {runner}: waiting for GitHub to see it (for 5 minutes after crsp made it; no button), then {runner} is not registered on GitHub with Remove. |
+| Row that opens the machine to size or add runners (LOOK496) | Open {machine} runners; Open {machine} settings (the pool size is too big for the PC). Same answer as the Runners tab. |
+| Step 1 of the Actions permission (LOOK496) | On the App's Permissions page, expand "Repository permissions", set Actions to "Read and write", then press Save changes at the bottom. |
 | Result of a fix that is done (LOOK237) | {title}: fixed. {message} |
 | The fold of the steps by hand | I'll do it myself |
 | The door into the wizard (container engine problem) | Get this machine ready |
@@ -4922,6 +4926,8 @@ Settings home is five tabs, like the machine page, the repository page and Setti
 
 The tab of a place that is off in Where jobs run (*GitHub-hosted runners*, *AWS*) has its label struck through and the word *Off* after it (owner 21 Dec).
 
+The tab of a place that is Off opens and starts with that place's On switch (LOOK497, owner 22 Dec): the line under it is *GitHub-hosted runners are off, so no job goes to them. Turn them on here, or in Where jobs run.* or *AWS is off, so no job goes to it. It is turned on here, or in Where jobs run.* The AWS switch cannot be pressed to On and says *This controller cannot start AWS machines.* (the same sentence as the Add a machine row). Save in Where jobs run that finds a place on without its label says *Nothing was saved. Fix the field marked below.* and, for the place, *AWS needs a label while it is on.* or *Other runners by label need a label while they are on.*; the field is marked and has the cursor. A system no machine offers that still fails: *Jobs for a system no machine offers still fail, so turning a place on changes nothing for them.* with the button *Send them to the places at once*.
+
 ## Pool settings, LOOK428
 
 Page title *Pool*; tab row *Pool sections*; tabs *Pool*, *GitHub App*, *Images*, *Where jobs run*, *GitHub-hosted runners*, *Cloud connectors*. Pool pane: *Rename* (row menu), *Rename the pool*. Line under the pane: *crsp sets the timeout of each job, the order of the queue and the clean-up of each runner by itself, and shows its reason where it matters.* Where jobs run and GitHub-hosted runners: the words of `whereWords.ts` (lead *Your machines first, for $0. When they can't take a job, crsp sends it on by itself to the cheapest place that is on and has money left.*; *Places, in order*; *Always first*; *Most money a month*; *GitHub-hosted runners are off, and no money is spent there...*). Images: *N of M images up to date. crsp keeps images and caches in X of the controller's disk and removes the least used first.*; row menu *More*: *Clean up unused images*, *Wipe this image*.
@@ -5142,6 +5148,22 @@ Owner D821 and D822 (17 Dec). Prototype only. Replaces D781 ("crsp places and si
 | The share moved | A needs-you note under the lead: "crsp suggests {n} more {System} runner(s) because the share went from {a}% to {b}%." with Keep as is (busy "Keeping") and Make it (busy "Making it"). crsp never changes a runner by itself. |
 | Add a machine | A step "Runners" between Check and Done. Guide: "Look at the runners crsp suggests for this machine, change what you want, then make them. Nothing is made before that." The step's own primary is Make these runners; Back to the suggestion sits in the body; no Stop while it makes. Reading: "Reading what crsp suggests". Joined list row: "{machine} waits for you to make its runners." Done fact "Runners made": "2 Windows persistent runners; Linux container per job (docker), up to 4 at once", or "No runner was made. Make them later on the machine's Runners tab." |
 
+## Machines and runners fixes, LOOK498
+
+Owner decision 22 Dec: a runner has one name everywhere, the name GitHub shows. Words only; no rule or token changed. Sources: `WAITING_WORDS` (`screens/runners/waiting.ts`), `PROPOSAL_WORDS` (`screens/runnermodel/words.ts`), `RUNNER_WORDS` (`screens/crsp/setup/runners/words.ts`).
+
+| Where | Words |
+|---|---|
+| A runner GitHub has not seen yet (list, runner page, machine Runners tab) | State word *waiting for GitHub, {time}* (for example *waiting for GitHub, 2 min*). Runner page note: *Waiting for GitHub to see {runner}. It has waited {time}.* After 5 minutes the note says *GitHub has not seen {runner} after {time}. Remove it and make it again.* with the button *Remove*, and the Issues tabs list it. |
+| Drain of a runner that is not online | Off with the reason *It is not online.* (the same reason as Pause) |
+| Runners tab lead | Not yet made: *crsp looked at {machine} and suggests these runners. Nothing is made until you press {button}.* Made: *These are the runners made on this machine. Press {button} to make your changes. Nothing changes before that.* with {button} the real button (*Add 2 runners*, *Remove 1 runner*, *Turn on Linux containers*); with no change: *These are the runners made on this machine. Change a count or a size and the button in the title of this pane says what it will do. Nothing changes before you press it.* In the Add a machine step the button is *Make these runners*. |
+| Runners tab pane title | *Runners crsp suggests* before runners are made; *Change the runners* after. |
+| Button reason with no change | *Nothing has changed since the runners were made.* only when every runner is online; else *{n} runner is not online yet. Nothing else has changed.* / *{n} runners are not online yet. Nothing else has changed.* |
+| How many, a count the share cannot hold at the chosen size | The choice is off and reads *{n}: your share holds {m} {Size} runners* (or *no {Size} runner fits your share*). |
+| Runners page | One line under the tabs: *Runners are made on a machine.* and the link *Open Machines*. No Add button. |
+| Machine Overview, container engine | *{machine} is not ready to run its runners: ...* names a container engine only when a Linux runner (or no runner yet) needs one. |
+| Issues {n} | One count rule: Doctor findings about the machine or its runners, the machines and runners the controller flags that no finding names, and the components a machine lacks. A runner waiting for GitHub is not counted. |
+
 ## Where jobs run rows, LOOK445
 
 Under *A system no machine offers*: the choice *Don't run: those jobs fail* / *Send them to the places at once* (words of `whereWords.ts`). Places table: *GitHub-hosted runners*, *AWS*, *Other runners by label*. A place that is on opens its own pane under the table, titled with its name: *Label*, *Price per minute (USD)*, *Most money a month*, *Runs Linux / Windows / macOS*; line of the AWS pane *Runners crsp keeps on AWS, which carry one label in the workflow. The label is needed while AWS is on.* Table *Where jobs go now*: *Repository*, *Jobs go to*, *Why*; empty line *Every job runs on your machines now.* GitHub-hosted runners, pane *Runner labels*: line *The label a job takes on GitHub-hosted runners. Leave it empty for the default.*, fields *Label for Linux*, *Label for Windows*, *Label for macOS*, defaults *ubuntu-latest*, *windows-latest*, *macos-latest*.
@@ -5177,7 +5199,7 @@ Owner D819 (17 Dec), #415, #416. Setup > Pool gets the tab *Job sizes* at `/pool
 | Where | Words |
 |---|---|
 | Tab names | Pool · GitHub App · Images · Job sizes · Where jobs run · GitHub-hosted runners · Cloud connectors |
-| GitHub-hosted runners, place off | The page starts with the Note *GitHub-hosted runners are off in Where jobs run, so no job goes to them.* and the button *Open Where jobs run*. The tab is a normal tab. |
+| GitHub-hosted runners, place off | The page starts with the Note the On switch of the place and *GitHub-hosted runners are off, so no job goes to them. Turn them on here, or in Where jobs run.* (LOOK497). The tab is a normal tab. |
 
 ## Repository and runner page tabs, LOOK466 (owner D694, D816, D817, D818)
 

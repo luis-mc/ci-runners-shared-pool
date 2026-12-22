@@ -17,8 +17,8 @@ import (
 
 // hookAgent is what the agent answers a native runner's hooks (runners R5.205
 // d). It serves the database of each job. The gate calls of the hook are not
-// forwarded to the controller by this agent: they answer "not reachable", so
-// the hook waits on local load only, as it does when no agent listens (R5.23).
+// forwarded to the controller by this agent: they answer "no queue link" (hooks.ErrNoQueue),
+// so the hook waits on local load only and does not warn the job (R5.23, LOOK502).
 type hookAgent struct{ db *JobDatabase }
 
 var (
@@ -27,21 +27,21 @@ var (
 )
 
 func (hookAgent) Hello(context.Context) (hooks.Hello, error) {
-	return hooks.Hello{}, hooks.ErrUnreachable
+	return hooks.Hello{}, hooks.ErrNoQueue
 }
 
 func (hookAgent) Gate(context.Context, scheduler.GateRequest) (scheduler.Decision, error) {
-	return scheduler.Decision{}, hooks.ErrUnreachable
+	return scheduler.Decision{}, hooks.ErrNoQueue
 }
 
 func (hookAgent) Beat(context.Context, string, string, scheduler.Load) (scheduler.Decision, error) {
-	return scheduler.Decision{}, hooks.ErrUnreachable
+	return scheduler.Decision{}, hooks.ErrNoQueue
 }
 
-func (hookAgent) Cancel(context.Context, string, string) error { return hooks.ErrUnreachable }
+func (hookAgent) Cancel(context.Context, string, string) error { return hooks.ErrNoQueue }
 
 func (hookAgent) Release(context.Context, string, scheduler.JobRef, []string) ([]scheduler.Freed, error) {
-	return nil, hooks.ErrUnreachable
+	return nil, hooks.ErrNoQueue
 }
 
 func (a hookAgent) JobDBStart(ctx context.Context, runner string) (string, error) {

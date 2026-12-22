@@ -30,6 +30,7 @@ import {
   onRunner,
   useProblemCount,
 } from '../../../doctor/ElementProblems';
+import type { Finding } from '../../../doctor/fixClient';
 import { KIND_NAMES, OS_WORD } from '../../../runners/kinds';
 import { LARGEST_JOB, SIZE_WORD, type SizeName } from '../../../runnermodel/words';
 import { RunnerDetail, TEMP_LINE, type RunnerParts } from '../../../runners/RunnerPage';
@@ -71,6 +72,12 @@ export function RunnerPage() {
   return <RunnerDetail compose={(p) => <RunnerBodyView {...p} />} />;
 }
 
+/** LOOK498: the Doctor names a runner by its id or by its own name; the page shows the name GitHub shows, so it matches both. */
+const onThisRunner =
+  (r: { id: string; name: string }): ((f: Finding) => boolean) =>
+  (f) =>
+    onRunner(r.name)(f) || onRunner(r.id)(f);
+
 function RunnerBodyView({
   r,
   admin,
@@ -94,7 +101,7 @@ function RunnerBodyView({
   ]);
   const [query, setQuery] = useSearchParams();
   const { hash } = useLocation();
-  const issueCount = useProblemCount(onRunner(r.name));
+  const issueCount = useProblemCount(onThisRunner(r));
   const recommendations = useRecommendations({ runner: r.id });
   const s = runnerStatus(r);
   const persistent = r.kind === 'persistent';
@@ -172,7 +179,7 @@ function RunnerBodyView({
       />
       {tab === 'issues' ? (
         <ElementProblems
-          match={onRunner(r.name)}
+          match={onThisRunner(r)}
           title={W.issuesPane}
           emptyText={W.issuesNone}
         />

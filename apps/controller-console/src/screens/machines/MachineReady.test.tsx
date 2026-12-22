@@ -29,6 +29,12 @@ describe('readyNeed', () => {
     const r = runner({ backend: 'docker', os: 'linux', kind: 'persistent' });
     expect(readyNeed(missing, [r])).toMatchObject({ os: 'linux', kind: 'persistent' });
   });
+  it('names no engine for a machine whose runners are all Windows runners on the machine itself (LOOK498)', () => {
+    const win = runner({ backend: 'persistent', os: 'windows', kind: 'persistent' });
+    expect(readyNeed(missing, [win, win])).toBeUndefined();
+    const lin = runner({ backend: 'docker', os: 'linux', kind: 'ephemeral' });
+    expect(readyNeed(missing, [win, lin])?.words).toContain('Docker is not running');
+  });
   it('asks for a container engine when none is listed at all', () => {
     expect(readyNeed(machine({ name: 'box', backends: [] }), [])?.words).toBe(
       'No container engine answers on box. Linux runners need one.',

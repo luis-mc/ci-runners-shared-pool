@@ -10,8 +10,8 @@ export const DOCTOR_WORDS = {
   fixing: (n: number) => `Fixing ${n}`,
   safe: (n: number) => `${n} safe to fix at once.`,
   /** LOOK493: issues first (to fix = the rows of the To fix tab), then the checks by their level; each equals its tab. */
-  status: (fix: number, failed: number, warnings: number, passed: number) =>
-    `${fix ? `${fix} to fix` : 'Nothing to fix'} · ${failed} failed · ${warnings} ${warnings === 1 ? 'warning' : 'warnings'} · ${passed} pass`,
+  status: (fix: number, failed: number, warnings: number, passed: number, other = 0) =>
+    `${fix ? `${fix} to fix` : 'Nothing to fix'} · ${failed} failed · ${warnings} ${warnings === 1 ? 'warning' : 'warnings'} · ${passed} pass${other > 0 ? ` · ${other} other` : ''}`,
   /** The line over a list of checks: its own counts of checks, not of issues. */
   checksCounts: (failed: number, warnings: number, passed: number) =>
     `${failed} failed · ${warnings} ${warnings === 1 ? 'warning' : 'warnings'} · ${passed} passed`,
@@ -68,8 +68,9 @@ export const DOCTOR_WORDS = {
   showChecks: 'Show the checks',
   stopped: (done: number, total: number, at: string) =>
     `Stopped after ${done} of ${total}. The other checks keep their result${at ? ` of ${at}` : ''}.`,
-  finished: (total: number, at: string, secs: number) =>
-    `Checked ${total} checks at ${at}, in ${secs} s.`,
+  /** LOOK496: one count, the findings: the sum of the header's counts and the number on the Checks tab. */
+  finished: (results: number, at: string, secs: number) =>
+    `Checked at ${at}, in ${secs} s: ${results} results.`,
   noResultYet: 'no result yet',
   noRun: 'No check has run yet.',
   check: 'What it checks',
@@ -88,7 +89,7 @@ export const DOCTOR_WORDS = {
   adminNo: 'no',
   command: 'Command',
   byHand: "I'll do it myself",
-  checkAgain: 'Check again',
+  checkAgain: 'Try again',
   checkNow: 'Try again',
   ready: 'Get this machine ready',
   /** CRSP763 (prototype `ready6.tsx`): the Done primary of the wizard inside Doctor; the checks run again. */
@@ -102,6 +103,8 @@ export const DOCTOR_WORDS = {
   /** The count words of the page header's title line. */
   toFixCount: 'to fix',
   passCount: 'pass',
+  /** LOOK496: the notes and the checks that did not apply, so the header adds up to the Checks tab. */
+  otherCount: 'other',
   warningCount: 'warnings',
   /** Messages the page shows above the table. */
   runError: (reason: string) => `Could not run the checks. ${reason} Try again.`,
@@ -156,7 +159,7 @@ export const DOCTOR_WORDS = {
     `crsp needs the permission "Actions: Read and write" on its GitHub App for ${owner}, to cancel and re-run jobs. GitHub asks for it in two places. Do step 1, then step 2. crsp checks GitHub by itself every few seconds and shows done here; you press nothing to check.`,
   permStep1: "1. Change the App's permission",
   permStep1Text:
-    'On the App page open Permissions & events. Under Repository permissions set Actions to "Read and write". Press Save changes at the bottom.',
+    'On the App\'s Permissions page, expand "Repository permissions", set Actions to "Read and write", then press Save changes at the bottom.',
   permStep1Button: "Open the App's permissions page",
   permStep2: '2. Accept it on the installation',
   permStep2Text:

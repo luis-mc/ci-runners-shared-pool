@@ -43,11 +43,12 @@ import { OS_WORD, engineCause, oneStop } from './kinds';
 import { useMachines } from '../../api/machines';
 import { MachineLink, runnerPath } from '../crsp/common/links';
 import { MACHINES_PATH, RUNNERS_ISSUES_PATH, RUNNERS_PATH } from '../crsp/common/paths';
+import { WAITING_WORDS, pastGrace, settledFindings, waitingMs } from './waiting';
 import { PageTabs, issuesLabel, usePageTab, type PageTab } from '../crsp/common/pageTabs';
 import { FRAME_WORDS } from '../crsp/common/listParts';
 import { REMOVE_WORDS as RW, RUNNER_WORDS as W } from '../crsp/setup/runners/words';
 import { uncleanText } from './RunnerPage';
-import { isProblem } from '../doctor/areas';
+import { isSetupIssue } from '../doctor/areas';
 import { ProblemLeftovers, useProblemActions } from '../doctor/ElementProblems';
 import type { Finding } from '../doctor/fixClient';
 import { ProblemTable } from '../doctor/ProblemTable';
@@ -95,8 +96,15 @@ export function runnerStatus(r: Runner): { kind: StatusKind; word: string } {
       return { kind: 'failed', word: 'failed' };
     case 'offline':
       return { kind: 'failed', word: 'offline' };
-    case 'not_registered':
-      return { kind: 'failed', word: 'not registered' };
+    case 'not_registered': {
+      // LOOK498: a runner just made is waiting for GitHub to see it, not broken.
+      const w = waitingMs(r);
+      return w !== undefined
+        ? { kind: 'waiting', word: WAITING_WORDS.status(w) }
+        : { kind: 'failed', word: 'not registered' };
+    }
+    case 'creating':
+      return { kind: 'waiting', word: WAITING_WORDS.status(waitingMs(r) ?? 0) };
     case 'stopped':
       return { kind: 'failed', word: 'stopped' };
     case 'unknown':
@@ -192,7 +200,8 @@ export function hasIssue(r: Runner): boolean {
   return (
     r.state === 'failed' ||
     r.state === 'offline' ||
-    r.state === 'not_registered' ||
+    (r.state === 'not_registered' && waitingMs(r) === undefined) ||
+    pastGrace(r) ||
     r.state === 'stopped'
   );
 }
@@ -227,7 +236,7 @@ const tabsOf = (issues: number): PageTab[] => [
 /** CRSP763 (D410, prototype `pool11.RunnersScreen` Issues tab): the Doctor's problems about a runner, drawn by the
  * Doctor's one problem table, so a fix here is the Doctor's fix. */
 const isRunnerFinding = (f: Finding): boolean =>
-  isProblem(f) && f.subject.kind === 'runner';
+  isSetupIssue(f) && f.subject.kind === 'runner';
 
 function RunnerFindings({
   findings,
@@ -368,7 +377,7 @@ export function RunnersList() {
     () => unwrap(client.GET('/api/v1/doctor/findings', { params: { query: {} } })),
     [client, dv],
   );
-  const runnerFindings =
+  const allRunnerFindings =
     doctor.result.state === 'ready'
       ? doctor.result.data.items.filter(isRunnerFinding)
       : [];
@@ -380,6 +389,11 @@ export function RunnersList() {
     (signal) => unwrap(client.GET('/api/v1/runners', { signal })),
     [],
     [v],
+  );
+  // LOOK498: a runner still waiting for GitHub is not a Doctor problem yet.
+  const runnerFindings = settledFindings(
+    allRunnerFindings,
+    result.state === 'ready' ? result.data.items : [],
   );
   // A runner on its way out (draining, removing) is read again every few seconds, so the row goes
   // without a reload even when the live stream is quiet (OPS19).
@@ -663,8 +677,12 @@ export function RunnersList() {
           ).length;
           const issues = data.items.filter(hasIssue);
           // A runner the Doctor names is one issue, not two: its controller row is left out of the second table.
-          const named = new Set(runnerFindings.map((f) => f.subject.name));
-          const own = issues.filter((r) => !named.has(r.name));
+          const own = issues.filter(
+            (r) =>
+              !runnerFindings.some(
+                (f) => f.subject.id === r.id || f.subject.name === r.name,
+              ),
+          );
           const tabs = tabsOf(own.length + runnerFindings.length);
           const filterDefs: FilterDef[] = [
             {
@@ -706,6 +724,13 @@ export function RunnersList() {
               ].map((z) => ({ value: z, label: isSize(z) ? SIZE_WORD[z] : z })),
             },
           ];
+          // LOOK498: this page has no Add button; the way to make a runner is the machine's Runners tab. The line sits
+          // inside the first pane so the pane, not a bare line, is the block one page gap under the tab row (UX-69).
+          const madeOnMachine = (
+            <Text>
+              {W.madeOnMachine} <TextLink to={MACHINES_PATH}>{W.openMachines}</TextLink>
+            </Text>
+          );
           const needle = q.trim().toLowerCase();
           const shown = data.items.filter(
             (r) =>
@@ -745,6 +770,7 @@ export function RunnersList() {
                   count={own.length + runnerFindings.length}
                   tone={own.length + runnerFindings.length > 0 ? 'problem' : undefined}
                 >
+                  {madeOnMachine}
                   <RunnerFindings findings={runnerFindings} reload={doctor.reload} />
                   {own.length + runnerFindings.length === 0 ? (
                     <Message tone="note">{W.issuesEmpty}</Message>
@@ -814,6 +840,7 @@ export function RunnersList() {
                   }
                 >
                   <>
+                    {madeOnMachine}
                     {shown.length === 0 ? (
                       <Message tone="note">{W.noMatch(data.items.length)}</Message>
                     ) : (

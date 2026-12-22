@@ -1215,3 +1215,29 @@ func wantSaw(t *testing.T, fs ...doctor.Finding) {
 		}
 	}
 }
+
+// LOOK496: a runner crsp made minutes ago is not yet on GitHub's list: it waits, then offers Remove. An offline one
+// opens its machine's runners, which is a place where something can be done.
+func TestRunnerRegisteredGraceAndOfflineAction(t *testing.T) {
+	g := newGH()
+	g.runners["o/r"] = []github.Runner{{ID: 101, Name: "crsp-down", Status: "offline"}}
+	young, old, down := persistent("r1", "crsp-young"), persistent("r2", "crsp-old"), persistent("r3", "crsp-down")
+	young.CreatedAt, old.CreatedAt = now.Add(-2*time.Minute), now.Add(-10*time.Minute)
+	down.GitHubRunnerID = 101
+	m := healthyMachine()
+	down.MachineID, down.MachineName = m.ID, m.Name
+	fs := run(t, doctor.Env{GitHub: g, Fleet: &fleet{machines: []doctor.Machine{m}, runners: []doctor.Runner{young, old, down}}}, "runner.registered")
+	by := map[string]doctor.Finding{}
+	for _, f := range fs {
+		by[f.Subject.Name] = f
+	}
+	if f := by["crsp-young"]; f.Severity != doctor.Info || f.Action != nil || !strings.Contains(f.Title, "waiting for GitHub to see it") {
+		t.Errorf("young: %+v", f)
+	}
+	if f := by["crsp-old"]; f.Severity != doctor.Fail || f.Action == nil || f.Action.Label != "Remove" {
+		t.Errorf("old: %+v", f)
+	}
+	if f := by["crsp-down"]; f.Fix.Link != "/pool/machines/"+m.ID+"?tab=runners" || f.Fix.Button != "Open "+m.Name+" runners" {
+		t.Errorf("down: %+v", f.Fix)
+	}
+}

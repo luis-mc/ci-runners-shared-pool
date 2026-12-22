@@ -12,12 +12,12 @@ export const POOL_WORDS = {
   // LOOK473 (LOOK407): the tab was named Cloud connectors; the prototype names it AWS.
   tabAws: 'AWS',
   // LOOK447: the Note the GitHub-hosted page starts with while the place is off in Where jobs run.
-  hostedOff: 'GitHub-hosted runners are off in Where jobs run, so no job goes to them.',
+  hostedOff:
+    'GitHub-hosted runners are off, so no job goes to them. Turn them on here, or in Where jobs run.',
   // LOOK-compare112 (prototype AWS tab): the Note the AWS page starts with while the place is off in Where jobs run.
-  awsOff: 'AWS is off in Where jobs run, so no job goes to it.',
+  awsOff: 'AWS is off, so no job goes to it. It is turned on here, or in Where jobs run.',
   // LOOK447 (owner 21 Dec): the word after the struck-through tab of a place that is off.
   tabOff: 'Off',
-  openWhere: 'Open Where jobs run',
   // LOOK407 (D743): a place's tab is open only while that place is on in Where jobs run.
   tabOffWhy: (place: string) => `Turn on ${place} in Where jobs run to set it up.`,
   // LOOK416 (D772, D775, D782, D791)

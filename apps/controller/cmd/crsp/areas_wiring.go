@@ -157,6 +157,7 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 	// GitHub: client, sign-in, repositories, webhook.
 	gh := github.New(github.Config{APIBase: d.Cfg.Addresses.GitHubAPIURL, WebBase: d.Cfg.Addresses.GitHubURL, Secrets: d.Secrets, Logger: logger})
 	api.SetGitHubAddresses(d.Cfg.Addresses)
+	api.SetNetScan(newNetScan(d.DB)) // LOOK498: Settings > Scan the local network and the Add a machine scan were 501 without it
 	// The repository state is kept in the database: the pool switch of a
 	// repository must survive a restart, such as an upgrade (CRSP148).
 	repoStore, err := repos.NewPersistentStore(ctx, d.DB.ReposState())

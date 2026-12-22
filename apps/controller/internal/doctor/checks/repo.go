@@ -284,7 +284,7 @@ func repoVarsRunner(ctx context.Context, env doctor.Env) []doctor.Finding {
 				f.Fix = doctor.Fix{Text: "Add or start a runner for " + osTitle(runson.OSOfVariable(n)) + " with these labels, or turn the pool off for the repository.", Link: consolepath.PoolRunners}
 				// LOOK492: the one step is the Runners tab of the machine that can make this runner; no such machine: Add a machine.
 				if m, ok := runnerMachine(ctx, env, runson.OSOfVariable(n)); ok {
-					f.Fix.Link = consolepath.Machine(m.ID) + "?tab=runners&add=1&count=1&labels=" + url.QueryEscape(strings.Join(labels, ","))
+					f.Fix.Link = consolepath.Machine(m.ID) + "?tab=runners&add=1&labels=" + url.QueryEscape(strings.Join(labels, ","))
 					f.Fix.Button = "Open " + m.Name + " runners"
 				} else {
 					f.Fix.Link = consolepath.AddMachine
@@ -295,6 +295,25 @@ func repoVarsRunner(ctx context.Context, env doctor.Env) []doctor.Finding {
 		}
 	}
 	return out
+}
+
+// labelsFix is the one action of a workflow.labels finding (LOOK496): the same place as the CRSP_RUNS_ON row, the
+// Runners tab of the machine that can make the runner (or Add a machine); with no system in the labels, the fallback.
+// The link names no count and no labels, so the problem of many repositories shares one place.
+func labelsFix(ctx context.Context, env doctor.Env, labels []string, fallback doctor.Fix) doctor.Fix {
+	os := osOfLabels(labels)
+	if os == "" {
+		return fallback
+	}
+	f := fallback
+	if m, ok := runnerMachine(ctx, env, os); ok {
+		f.Link = consolepath.Machine(m.ID) + "?tab=runners&add=1"
+		f.Button = "Open " + m.Name + " runners"
+	} else {
+		f.Link = consolepath.AddMachine
+		f.Button = "Add a machine"
+	}
+	return f
 }
 
 // runnerMachine is the machine that can make a runner of this OS: an online one first, else any that is not leaving.
@@ -395,9 +414,10 @@ func needsLink(r doctor.Repository) string { return consolepath.Repository(r.Ful
 
 // labelsFromNeeds is workflow.labels from the needs result: every need that
 // should run in the pool and has no runner fails, with its jobs and what to do.
-func labelsFromNeeds(r doctor.Repository, results []needs.Result) doctor.Finding {
+func labelsFromNeeds(ctx context.Context, env doctor.Env, r doctor.Repository, results []needs.Result) doctor.Finding {
 	s := repoSubject(r)
 	var lines []string
+	var firstLabels []string
 	checked := 0
 	for _, n := range results {
 		if n.Status == needs.NotServed {
@@ -406,6 +426,9 @@ func labelsFromNeeds(r doctor.Repository, results []needs.Result) doctor.Finding
 		checked += len(n.Jobs)
 		if n.Status != needs.NeedsRunner && n.Status != needs.NeedsFix {
 			continue
+		}
+		if firstLabels == nil {
+			firstLabels = n.Labels
 		}
 		for _, j := range n.Jobs {
 			lines = append(lines, fmt.Sprintf("%s:%d (job %s) needs %s: %s", j.Workflow, j.Line, j.Job, quote(n.Labels), n.Problem))
@@ -416,7 +439,7 @@ func labelsFromNeeds(r doctor.Repository, results []needs.Result) doctor.Finding
 			Title:  "No online runner carries the labels some workflows ask for in " + r.FullName,
 			Saw:    fmt.Sprintf("%d of %d self-hosted jobs have no online runner.", len(lines), checked),
 			Detail: strings.Join(lines, "\n"),
-			Fix:    doctor.Fix{Text: "Open what the repository needs: each row says which runner to add or what to fix.", Link: needsLink(r)}}
+			Fix:    labelsFix(ctx, env, firstLabels, doctor.Fix{Text: "Open what the repository needs: each row says which runner to add or what to fix.", Link: needsLink(r)})}
 	}
 	return doctor.Finding{Check: "workflow.labels", Subject: s, Severity: doctor.OK,
 		Title: fmt.Sprintf("Every self-hosted job in %s has a runner (%d checked)", r.FullName, checked)}
@@ -437,7 +460,7 @@ func workflowLabels(ctx context.Context, env doctor.Env) []doctor.Finding {
 		fromNeeds = map[int64]doctor.Finding{}
 		for _, r := range repos {
 			if scanned, results, err := (*src).RepositoryNeeds(ctx, r.ID); err == nil && scanned {
-				fromNeeds[r.ID] = labelsFromNeeds(r, results)
+				fromNeeds[r.ID] = labelsFromNeeds(ctx, env, r, results)
 			}
 		}
 	}
@@ -449,6 +472,7 @@ func workflowLabels(ctx context.Context, env doctor.Env) []doctor.Finding {
 		}
 		s := repoSubject(w.r)
 		var lines []string
+		var failLabels []string
 		checked := 0
 		for _, j := range w.jobs {
 			if !j.OK || !runson.SelfHosted(j.Labels) {
@@ -464,6 +488,9 @@ func workflowLabels(ctx context.Context, env doctor.Env) []doctor.Finding {
 			}
 			if !anyCarries(runners, j.Labels) {
 				lines = append(lines, fmt.Sprintf("%s needs %s", where(j.Job), quote(j.Labels)))
+				if failLabels == nil {
+					failLabels = j.Labels
+				}
 			}
 		}
 		switch {
@@ -474,8 +501,8 @@ func workflowLabels(ctx context.Context, env doctor.Env) []doctor.Finding {
 				Title:  "No online runner carries the labels some workflows ask for in " + w.r.FullName,
 				Saw:    fmt.Sprintf("%d of %d self-hosted jobs have no online runner.", len(lines), checked),
 				Detail: strings.Join(lines, "\n"),
-				Fix: doctor.Fix{Text: "Add a runner with the labels, or change the workflow to `runs-on: ${{ fromJSON(vars.CRSP_<JOB> || vars.CRSP_RUNS_ON_<OS> || '\"ubuntu-latest\"') }}`.",
-					Link: needsLink(w.r)}})
+				Fix: labelsFix(ctx, env, failLabels, doctor.Fix{Text: "Add a runner with the labels, or change the workflow to `runs-on: ${{ fromJSON(vars.CRSP_<JOB> || vars.CRSP_RUNS_ON_<OS> || '\"ubuntu-latest\"') }}`.",
+					Link: needsLink(w.r)})})
 		default:
 			out = append(out, doctor.Finding{Check: "workflow.labels", Subject: s, Severity: doctor.OK,
 				Title: fmt.Sprintf("Every self-hosted job in %s has a runner (%d checked)", w.r.FullName, checked)})

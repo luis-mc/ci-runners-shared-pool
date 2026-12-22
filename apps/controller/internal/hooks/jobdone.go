@@ -2,6 +2,7 @@ package hooks
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -106,6 +107,11 @@ func RunJobDone(ctx context.Context, cfg DoneConfig) (code int) {
 		}
 		freed, err := cfg.Client.Release(ctx, machine, cfg.Job, nil)
 		switch {
+		case errors.Is(err, ErrNoQueue):
+			if cfg.Healthy != nil {
+				cfg.Healthy()
+			}
+			log("this job held no slot (this machine's agent keeps no queue link)")
 		case err != nil:
 			log("skipped (%v): slots are freed later by the stale rules", err)
 			if cfg.Report != nil {

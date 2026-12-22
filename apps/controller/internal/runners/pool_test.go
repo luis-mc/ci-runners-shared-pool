@@ -5,6 +5,7 @@ import (
 	"errors"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
 )
@@ -368,5 +369,25 @@ func TestEphemeralPoolRunnerViewDoesNotBlameTheRepositories(t *testing.T) {
 	p := poolView(Record{Kind: "persistent", Scope: Scope{Kind: ScopePool}}, nil, nil, "m")
 	if p.Reason != "no repository uses the pool yet" {
 		t.Fatalf("persistent view = %+v", p)
+	}
+}
+
+// LOOK498: a pool runner is shown by the name GitHub shows: its oldest live registration, not its own parent name.
+func TestPoolViewShowsGitHubName(t *testing.T) {
+	t0 := time.Date(2026, 12, 21, 10, 0, 0, 0, time.UTC)
+	p := Record{ID: "r_p", Name: "gameroompc-pool-1", Kind: "persistent", Scope: Scope{Kind: ScopePool}}
+	kid := func(name string, at time.Time, st State) View {
+		return View{Record: Record{Name: name, CreatedAt: at, State: st}, State: Idle}
+	}
+	v := poolView(p, []View{
+		kid("gameroompc-pool-1-r22", t0.Add(time.Hour), Idle),
+		kid("gameroompc-1", t0, Idle),
+		kid("gameroompc-0", t0.Add(-time.Hour), Removing),
+	}, nil, "m")
+	if v.Name != "gameroompc-1" {
+		t.Fatalf("name = %q, want the oldest live registration", v.Name)
+	}
+	if v := poolView(p, nil, nil, "m"); v.Name != "gameroompc-pool-1" {
+		t.Fatalf("a runner without registration keeps its own name, got %q", v.Name)
 	}
 }

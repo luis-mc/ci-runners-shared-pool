@@ -137,6 +137,7 @@ export function MachinesPage() {
   const issues = machineIssues(
     findings.result.state === 'ready' ? findings.result.data.items : undefined,
     items,
+    runners.result.state === 'ready' ? runners.result.data.items : [],
   );
   const tabs: PageTab[] = [
     { id: 'list', label: 'List', to: MACHINES_PATH },

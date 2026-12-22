@@ -6,7 +6,6 @@ import {
   ActionBar,
   Button,
   CheckRow,
-  LinkButton,
   Message,
   Meter,
   NumberField,
@@ -22,7 +21,7 @@ import { useClient } from '../../../../api/api';
 import { useCommand, useLoad } from '../../../../api/hooks';
 import { useSession } from '../../../../auth/session';
 import { Load } from '../../../common';
-import { WHERE_PATH } from './configPaths';
+import { PlaceSwitch } from './PlaceSwitch';
 import {
   PLACE_NAME,
   SYSTEMS,
@@ -227,15 +226,13 @@ export function HostedPage() {
     <Load result={result} what="GitHub-hosted runners" reload={reload}>
       {(places) => (
         <Stack>
-          {/* LOOK447 (owner study 415 and 416): the tab is a normal tab; while the place is off its page starts with this Note. */}
-          {placeOf(places, 'hosted').enabled ? null : (
-            <Message
-              tone="note"
-              action={<LinkButton to={WHERE_PATH}>{POOL_WORDS.openWhere}</LinkButton>}
-            >
-              {POOL_WORDS.hostedOff}
-            </Message>
-          )}
+          {/* LOOK497 (owner 22 Dec): the tab of an Off place opens, and starts with its On switch. */}
+          <PlaceSwitch
+            id="hosted"
+            saved={places}
+            offText={POOL_WORDS.hostedOff}
+            reload={reload}
+          />
           <HostedForm saved={places} reload={reload} />
         </Stack>
       )}

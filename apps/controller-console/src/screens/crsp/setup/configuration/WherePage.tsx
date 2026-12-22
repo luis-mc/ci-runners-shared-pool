@@ -29,7 +29,7 @@ import {
   TextField,
   type Column,
 } from '@crsp/ui';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useClient } from '../../../../api/api';
 import { useCommand, useLoad } from '../../../../api/hooks';
@@ -52,7 +52,7 @@ import {
   type PlacesAnswer,
   type PlacesPut,
 } from './placesApi';
-import { WHERE_WORDS as W } from './whereWords';
+import { AWS_WORDS, WHERE_WORDS as W } from './whereWords';
 
 /** The places the table lists, in the order the controller keeps them. */
 const SHOWN: readonly PlaceId[] = ['hosted', 'aws', 'other'];
@@ -141,6 +141,7 @@ function OwnPane({
   own,
   start,
   blocked,
+  error,
   onChange,
 }: {
   id: 'aws' | 'other';
@@ -149,6 +150,8 @@ function OwnPane({
   own: Own;
   start: Own;
   blocked: string | undefined;
+  /** LOOK497: what is wrong with the label of this place, drawn on the field. */
+  error?: string | undefined;
   onChange: (o: Own) => void;
 }) {
   return (
@@ -160,6 +163,7 @@ function OwnPane({
           help={W.otherLabelHelp}
           value={own.label}
           mono
+          error={error}
           readOnly={Boolean(blocked)}
           changed={own.label !== start.label}
           onChange={(v) => onChange({ ...own, label: v })}
@@ -214,7 +218,22 @@ function WhereForm({ saved, reload }: { saved: PlacesAnswer; reload: () => void 
   const navigate = useNavigate();
   const [draft, setDraft] = useState<Draft>(() => startOf(saved));
   const [errors, setErrors] = useState<string[]>([]);
+  /** LOOK497: the label problem of each place, drawn on its own field. */
+  const [fieldErrors, setFieldErrors] = useState<
+    Partial<Record<'aws' | 'other', string>>
+  >({});
   const [done, setDone] = useState(false);
+  const page = useRef<HTMLDivElement>(null);
+  // LOOK497: Save that finds a problem goes to the first marked field and puts the cursor in it, so it never looks dead.
+  const [tried, setTried] = useState(0);
+  useEffect(() => {
+    if (tried === 0) return;
+    const field = page.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+    if (field) {
+      field.scrollIntoView?.({ block: 'center' });
+      field.focus();
+    }
+  }, [tried]);
   const start = startOf(saved);
   const pending = !same(draft, start);
   const blocked = session.can('owner') ? undefined : session.whyNot('owner');
@@ -223,14 +242,32 @@ function WhereForm({ saved, reload }: { saved: PlacesAnswer; reload: () => void 
     setDraft({ ...draft, ...patch });
   };
   const save = useCommand(async () => {
+    // LOOK497: each place says its own problem in its own words (AWS was told about Other runners by label).
+    const words = {
+      aws: { problem: AWS_WORDS.labelProblem, needed: AWS_WORDS.labelNeeded },
+      other: { problem: W.labelProblem, needed: W.labelNeeded },
+    };
     const problems: string[] = [];
+    const marked: Partial<Record<'aws' | 'other', string>> = {};
     for (const id of ['aws', 'other'] as const) {
       const label = draft[id].label.trim();
-      if (/[\s,"\\]/.test(label) || label.length > 100) problems.push(W.labelProblem);
-      else if (draft.enabled[id] && !label) problems.push(W.labelNeeded);
+      const msg =
+        /[\s,"\\]/.test(label) || label.length > 100
+          ? words[id].problem
+          : draft.enabled[id] && !label
+            ? words[id].needed
+            : undefined;
+      if (msg) {
+        marked[id] = msg;
+        problems.push(msg);
+      }
     }
-    setErrors([...new Set(problems)]);
-    if (problems.length) return false;
+    setErrors(problems.length ? [W.notSaved, ...problems] : []);
+    setFieldErrors(marked);
+    if (problems.length) {
+      setTried((n) => n + 1);
+      return false;
+    }
     const own = (id: 'aws' | 'other') =>
       same(draft[id], start[id]) && draft.enabled[id] === start.enabled[id]
         ? undefined
@@ -261,6 +298,7 @@ function WhereForm({ saved, reload }: { saved: PlacesAnswer; reload: () => void 
   const cancel = () => {
     setDraft(start);
     setErrors([]);
+    setFieldErrors({});
     setDone(false);
     save.clear();
   };
@@ -299,7 +337,12 @@ function WhereForm({ saved, reload }: { saved: PlacesAnswer; reload: () => void 
           <Switch
             label={PLACE_NAME[r.id]}
             on={draft.enabled[r.id]}
-            disabledReason={blocked}
+            disabledReason={
+              blocked ??
+              (r.id === 'aws' && !placeOf(saved, 'aws').enabled && !draft.enabled.aws
+                ? W.awsUnavailable
+                : undefined)
+            }
             onChange={(on) => set({ enabled: { ...draft.enabled, [r.id]: on } })}
           />
         ),
@@ -346,111 +389,141 @@ function WhereForm({ saved, reload }: { saved: PlacesAnswer; reload: () => void 
 
   const d = PLACES_DEFAULTS;
   return (
-    <Stack>
-      <Text tone="muted">{W.lead}</Text>
-      <Pane title={W.missingTitle}>
-        <SettingRows>
-          <SettingRow
-            name={W.missingLabel}
-            defaultText={W.missingDefault}
-            same={draft.missing === d.missing}
-            locked={blocked}
-            onUseDefault={() => set({ missing: d.missing })}
-            control={
-              <ChoiceField
-                label={W.missingLabel}
-                value={draft.missing}
-                changed={draft.missing !== start.missing}
-                onChange={(v) => set({ missing: v === 'send' ? 'send' : 'fail' })}
-                choices={[
-                  { value: 'fail', label: W.missingFail, description: W.missingFailHelp },
-                  { value: 'send', label: W.missingSend, description: W.missingSendHelp },
-                ]}
-              />
-            }
-          />
-        </SettingRows>
-      </Pane>
+    <div ref={page}>
+      <Stack>
+        <Text tone="muted">{W.lead}</Text>
+        <Pane title={W.missingTitle}>
+          <SettingRows>
+            <SettingRow
+              name={W.missingLabel}
+              defaultText={W.missingDefault}
+              same={draft.missing === d.missing}
+              locked={blocked}
+              onUseDefault={() => set({ missing: d.missing })}
+              control={
+                <ChoiceField
+                  label={W.missingLabel}
+                  value={draft.missing}
+                  changed={draft.missing !== start.missing}
+                  onChange={(v) => set({ missing: v === 'send' ? 'send' : 'fail' })}
+                  choices={[
+                    {
+                      value: 'fail',
+                      label: W.missingFail,
+                      description: W.missingFailHelp,
+                    },
+                    {
+                      value: 'send',
+                      label: W.missingSend,
+                      description: W.missingSendHelp,
+                    },
+                  ]}
+                />
+              }
+            />
+          </SettingRows>
+        </Pane>
 
-      <Pane title={W.placesTitle} count={rows.length}>
-        <Stack>
-          <Text tone="muted">{W.placesLead}</Text>
-          {!draft.enabled.hosted ? <Text tone="muted">{W.hostedOff}</Text> : null}
-          <OrderList
-            label={W.orderLabel}
-            items={SHOWN.map((id) => ({ id, label: PLACE_NAME[id] }))}
-            value={draft.order}
-            disabled={Boolean(blocked)}
-            onChange={(order) => set({ order: order as PlaceId[] })}
-          />
-          <Table
-            caption={W.placesCaption}
-            columns={columns}
-            rows={rows}
-            rowKey={(r) => (r.kind === 'machines' ? 'machines' : r.id)}
-            fold="lines"
-            action={{
-              label: W.change,
-              name: (r) => (r.kind === 'place' ? PLACE_NAME[r.id] : W.machines),
-              press: (r) => open(r),
-            }}
-          />
-        </Stack>
-      </Pane>
+        <Pane title={W.placesTitle} count={rows.length}>
+          <Stack>
+            <Text tone="muted">{W.placesLead}</Text>
+            {!draft.enabled.hosted ? <Text tone="muted">{W.hostedOff}</Text> : null}
+            {draft.missing === 'fail' && SHOWN.some((id) => draft.enabled[id]) ? (
+              <Message
+                tone="note"
+                action={
+                  <Button
+                    disabled={Boolean(blocked)}
+                    reason={blocked}
+                    onPress={() => set({ missing: 'send' })}
+                  >
+                    {W.missingFailsButton}
+                  </Button>
+                }
+              >
+                {W.missingFailsNote}
+              </Message>
+            ) : null}
+            <OrderList
+              label={W.orderLabel}
+              items={SHOWN.map((id) => ({ id, label: PLACE_NAME[id] }))}
+              value={draft.order}
+              disabled={Boolean(blocked)}
+              onChange={(order) => set({ order: order as PlaceId[] })}
+            />
+            <Table
+              caption={W.placesCaption}
+              columns={columns}
+              rows={rows}
+              rowKey={(r) => (r.kind === 'machines' ? 'machines' : r.id)}
+              fold="lines"
+              action={{
+                label: W.change,
+                name: (r) => (r.kind === 'place' ? PLACE_NAME[r.id] : W.machines),
+                press: (r) => open(r),
+              }}
+            />
+          </Stack>
+        </Pane>
 
-      {draft.enabled.aws ? (
-        <OwnPane
-          id="aws"
-          title={PLACE_NAME.aws}
-          lead={W.awsLead}
-          own={draft.aws}
-          start={start.aws}
-          blocked={blocked}
-          onChange={(aws) => set({ aws })}
+        {draft.enabled.aws ? (
+          <OwnPane
+            id="aws"
+            title={PLACE_NAME.aws}
+            lead={W.awsLead}
+            own={draft.aws}
+            start={start.aws}
+            blocked={blocked}
+            error={fieldErrors.aws}
+            onChange={(aws) => set({ aws })}
+          />
+        ) : null}
+        {draft.enabled.other ? (
+          <OwnPane
+            id="other"
+            title={W.otherTitle}
+            lead={W.otherLead}
+            own={draft.other}
+            start={start.other}
+            blocked={blocked}
+            error={fieldErrors.other}
+            onChange={(other) => set({ other })}
+          />
+        ) : null}
+
+        <Pane title={W.nowTitle}>
+          <Going rows={saved.going} />
+        </Pane>
+
+        <ErrorSummary errors={errors} />
+        {done && !pending ? <Message tone="done">{W.saved}</Message> : null}
+        {save.error ? (
+          <Message tone="problem">Could not save. {save.error}</Message>
+        ) : null}
+        <ActionBar
+          label={W.barLabel}
+          status={save.busy ? 'Saving' : pending ? 'Unsaved change' : done ? 'Saved' : ''}
+          secondary={
+            <Button disabled={!pending || save.busy} onPress={cancel}>
+              Cancel
+            </Button>
+          }
+          primary={
+            <Button
+              kind="primary"
+              busy={save.busy}
+              busyLabel="Saving"
+              disabled={!pending || Boolean(blocked)}
+              reason={blocked}
+              reasonQuiet
+              onPress={() => void save.run()}
+            >
+              Save
+            </Button>
+          }
         />
-      ) : null}
-      {draft.enabled.other ? (
-        <OwnPane
-          id="other"
-          title={W.otherTitle}
-          lead={W.otherLead}
-          own={draft.other}
-          start={start.other}
-          blocked={blocked}
-          onChange={(other) => set({ other })}
-        />
-      ) : null}
-
-      <Pane title={W.nowTitle}>
-        <Going rows={saved.going} />
-      </Pane>
-
-      <ErrorSummary errors={errors} />
-      {done && !pending ? <Message tone="done">{W.saved}</Message> : null}
-      {save.error ? <Message tone="problem">Could not save. {save.error}</Message> : null}
-      <ActionBar
-        label={W.barLabel}
-        status={save.busy ? 'Saving' : pending ? 'Unsaved change' : done ? 'Saved' : ''}
-        secondary={
-          <Button disabled={!pending || save.busy} onPress={cancel}>
-            Cancel
-          </Button>
-        }
-        primary={
-          <Button
-            kind="primary"
-            busy={save.busy}
-            busyLabel="Saving"
-            disabled={!pending || Boolean(blocked)}
-            reason={blocked}
-            reasonQuiet
-            onPress={() => void save.run()}
-          >
-            Save
-          </Button>
-        }
-      />
-    </Stack>
+      </Stack>
+    </div>
   );
 }
 

@@ -62,3 +62,8 @@ export function severityStatus(s: Severity): { kind: StatusKind; word: string } 
 
 export const isProblem = (f: Pick<Finding, 'severity'>): boolean =>
   f.severity === 'fail' || f.severity === 'warn';
+
+/** LOOK496: the one rule of a setup issue of a machine or a runner. The Machines list, the machine page and the Runners
+ * list all count by it (a runner row is a setup issue whose subject is that runner). */
+export const isSetupIssue = (f: Pick<Finding, 'severity' | 'check'>): boolean =>
+  isProblem(f) && (f.check.startsWith('machine.') || f.check.startsWith('runner.'));

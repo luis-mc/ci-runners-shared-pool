@@ -48,15 +48,15 @@ describe('AWS tab', () => {
     expect(screen.queryByText('Send a waiting job away')).toBeNull();
   });
 
-  it('starts with a Note while AWS is off in Where jobs run', async () => {
+  it('opens while AWS is off and starts with its On switch, which stays off with the reason (LOOK497)', async () => {
     renderApp(
       signedIn().on('GET', '/api/v1/settings', aws({ enabled: false })),
       '/pool/configuration/aws',
     );
-    expect(
-      await screen.findByText('AWS is off in Where jobs run, so no job goes to it.'),
-    ).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Open Where jobs run' })).toBeTruthy();
+    expect(await screen.findByText(/^AWS is off, so no job goes to it\./)).toBeTruthy();
+    const on = screen.getByRole('switch', { name: 'AWS' });
+    expect((on as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText('This controller cannot start AWS machines.')).toBeTruthy();
   });
 
   it('saves the label with the tab Save', async () => {
