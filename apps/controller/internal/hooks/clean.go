@@ -198,6 +198,7 @@ func (c *Cleaner) Clean() (res CleanResult) {
 	// before each try. Only then is the runner reported unclean, and the
 	// process that still holds the files is named.
 	work := workDir(c.Getenv, folder)
+	c.leave(work, folder)
 	wait := 200 * time.Millisecond
 	attempts := c.Attempts
 	if attempts <= 0 {
@@ -228,6 +229,26 @@ func (c *Cleaner) Clean() (res CleanResult) {
 	}
 	c.logf("%s: removed %d entries, %d stay (dependencies %s)", c.Phase, len(res.Removed), len(res.Failed), map[bool]string{true: "kept", false: "removed"}[keep])
 	return res
+}
+
+// leave moves this process out of the job's folder. The runner starts a hook
+// inside the job's folder, and a process whose working folder lies there keeps
+// that folder from being removed ("being used by another process"), so the
+// hook's own working folder moves to the runner folder first (LOOK502). Not for
+// the agent's clean-up, which runs in its own place.
+func (c *Cleaner) leave(work, runnerFolder string) {
+	if c.ByAgent {
+		return
+	}
+	cwd, err := os.Getwd()
+	if err != nil || (cwd != work && !underFolder(cwd, work)) {
+		return
+	}
+	if err := os.Chdir(runnerFolder); err != nil {
+		c.logf("the hook cannot leave the job's folder %s (%v)", cwd, err)
+		return
+	}
+	c.logf("the hook left the job's folder %s so it can be removed", cwd)
 }
 
 // cleanAttempts is how many times a clean-up tries to remove what a job left;

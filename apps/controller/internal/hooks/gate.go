@@ -147,7 +147,13 @@ func RunGate(ctx context.Context, cfg GateConfig) int {
 	if cfg.Client != nil {
 		cfg.logf("asking the agent who this machine is")
 		h, err := cfg.Client.Hello(ctx)
-		if err != nil {
+		if errors.Is(err, ErrNoQueue) {
+			cfg.logf("this machine's agent keeps no queue link: waiting on this machine's load only")
+			if cfg.Healthy != nil {
+				cfg.Healthy()
+			}
+			cfg.Client = nil
+		} else if err != nil {
 			cfg.logf("agent not reachable (%v): waiting on this machine's load only", err)
 			cfg.unreachable(err)
 			cfg.Client = nil
