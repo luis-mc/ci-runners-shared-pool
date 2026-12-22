@@ -100,7 +100,7 @@ describe('waiting for GitHub (LOOK498)', () => {
 describe('How many (LOOK498)', () => {
   it('holds only what the share fits at the chosen size and the typical job', () => {
     const line = { max: 6 } as Parameters<typeof runnersThatFit>[0];
-    const share = { cpus: 12, memory_gb: 24 } as Parameters<typeof runnersThatFit>[2];
+    const share = { cpus: 12, memory_gb: 24 };
     expect(runnersThatFit(line, 'medium', share)).toBe(3);
     expect(runnersThatFit(line, 'small', share)).toBe(6);
     expect(runnersThatFit(line, 'small', share, { cpus: 4, gb: 8 })).toBe(3);
