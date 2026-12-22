@@ -2423,6 +2423,9 @@ Where an update shows (CRSP364, CRSP368). The progress lives only in the Updates
 | Restarting, back in a moment. | The one restart line inside the Updates pane (no Note). |
 | Last checked {time}, by {who} (manual). | The Updates pane line after a check a person asked for. |
 | Last checked {time} (automatic). | The Updates pane line after crsp's own check. |
+| Could not look for updates at {time}. crsp tries again soon. | The Updates pane line when the last check did not reach GitHub. |
+| Could not look for updates: GitHub did not answer. Version {version} is installed; crsp tries again soon. | The state line under the Could not look word, in place of Up to date. |
+| Could not look | The state word of the Updates card after a check that did not reach GitHub. |
 | See all in the Audit log | The link under that line; it opens the Audit log. |
 | Waiting for jobs to end | The stage of a running update while the machine drains (CRSP409). |
 | Downloading / Downloading {percent}% | The stage while the release downloads; the percent only when the size is known. |

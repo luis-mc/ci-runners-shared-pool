@@ -3,6 +3,7 @@ package dockercompact
 import (
 	"context"
 	"errors"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/userexec"
 	"os"
 	"os/exec"
 	"runtime"
@@ -26,6 +27,8 @@ func (OSHost) Run(ctx context.Context, timeout time.Duration, name string, args 
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, name, args...) //nolint:gosec // fixed program names of the helper; no shell
+	release, _ := userexec.Apply(cmd)              // wsl runs as the signed-in user, not as the service account
+	defer release()
 	out, err := cmd.CombinedOutput()
 	res := Result{Out: string(out)}
 	var ee *exec.ExitError

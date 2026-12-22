@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/addresses"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/userexec"
 	"io"
 	"io/fs"
 	"os"
@@ -154,6 +155,8 @@ func (ExecCommands) RunStream(ctx context.Context, c Command, onLine func(string
 	if c.Stdin != "" {
 		cmd.Stdin = strings.NewReader(c.Stdin)
 	}
+	release, _ := userexec.Apply(cmd) // wsl runs as the signed-in user, not as the service account
+	defer release()
 	var out, errb strings.Builder
 	// One callback guard for both pipes: lines from the two never overlap.
 	var cb sync.Mutex

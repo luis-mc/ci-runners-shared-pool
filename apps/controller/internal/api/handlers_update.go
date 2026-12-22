@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strings"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/api/gen"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/audit"
@@ -184,6 +185,8 @@ func (s *server) updateError(err error) opsFailure {
 		return envelope(http.StatusConflict, CodeNeedsConfirmation, msg, details...)
 	case errors.Is(err, update.ErrNoUpdate), errors.Is(err, update.ErrBusy), errors.Is(err, update.ErrInProgress):
 		return envelope(http.StatusConflict, CodeConflict, err.Error())
+	case errors.Is(err, update.ErrCheckFailed):
+		return envelope(http.StatusBadGateway, CodeGitHubUnavailable, "Could not look for updates. "+strings.TrimPrefix(err.Error(), update.ErrCheckFailed.Error()+": ")+". crsp tries again soon.")
 	case errors.As(err, &vf):
 		return envelope(http.StatusConflict, CodeConflict, "The update was refused: "+vf.Error()+". The running build stays.")
 	}

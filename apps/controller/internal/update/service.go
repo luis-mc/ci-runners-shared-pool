@@ -331,6 +331,9 @@ func (s *Service) refresh(ctx context.Context) {
 // ErrNotPaired says no check runs before the machine has joined the pool.
 var ErrNotPaired = errors.New("this machine has not joined the pool yet, so no update check runs")
 
+// ErrCheckFailed says a check could not read the newest release (GitHub did not answer).
+var ErrCheckFailed = errors.New("could not look for updates")
+
 // Check looks for an update now, as actor.
 func (s *Service) Check(ctx context.Context, actor string) (LifecycleStatus, error) {
 	s.mu.Lock()
@@ -339,6 +342,10 @@ func (s *Service) Check(ctx context.Context, actor string) (LifecycleStatus, err
 	s.refresh(ctx)
 	if !s.u.CheckAs(actor) {
 		return s.statusLocked(), ErrNotPaired
+	}
+	if s.u.CheckErr != "" {
+		// The look did not reach GitHub: say so, never "up to date" (the owner saw v0.1.114 called newest while v0.1.115 was out).
+		return s.statusLocked(), fmt.Errorf("%w: %s", ErrCheckFailed, s.u.CheckErr)
 	}
 	return s.statusLocked(), nil
 }

@@ -479,7 +479,7 @@ func (r *Runner) installDockerWSL2(ctx context.Context, j *job, p depsetup.Pinne
 	var list []string
 	code, err := r.cfgRunCapture(ctx, j, []string{"wsl", "--list", "--quiet"}, &list)
 	if err != nil || code != 0 {
-		return errors.New("WSL2 is not ready yet. Install it (and restart if asked), then try again")
+		return errors.New("WSL2 does not answer yet. If it was just installed, restart this PC, then try again")
 	}
 	have := false
 	for _, l := range list {
@@ -525,11 +525,19 @@ func (r *Runner) installDockerWSL2(ctx context.Context, j *job, p depsetup.Pinne
 	return nil
 }
 
+// cleanWSLLine turns one line of wsl.exe output, which is UTF-16LE (a byte order
+// mark at the start and a NUL after each letter), into plain text.
+func cleanWSLLine(line string) string {
+	line = strings.TrimPrefix(line, "\xff\xfe")
+	line = strings.TrimPrefix(line, "\ufeff")
+	return strings.ReplaceAll(line, "\x00", "")
+}
+
 // cfgRunCapture runs a command and keeps its stdout lines (NULs of wsl.exe removed).
 func (r *Runner) cfgRunCapture(ctx context.Context, j *job, argv []string, out *[]string) (int, error) {
 	code, err := r.cfg.Sys.Run(context.WithoutCancel(ctx), argv, func(stream, line string) {
 		if stream == "stdout" {
-			*out = append(*out, strings.ReplaceAll(line, "\x00", ""))
+			*out = append(*out, cleanWSLLine(line))
 		}
 	})
 	_ = j
