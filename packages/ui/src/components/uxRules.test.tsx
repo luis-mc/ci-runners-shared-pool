@@ -106,7 +106,7 @@ describe('a message (UX-26)', () => {
       const { container, unmount } = render(<Message tone={tone}>Text.</Message>);
       const label = container.querySelector('.ds-message__label')!;
       expect(label.textContent).toContain(words[tone]);
-      expect(label.querySelector('[aria-hidden=true]')!.textContent!.trim()).not.toBe('');
+      expect(label.querySelector('[aria-hidden=true]')!.textContent.trim()).not.toBe('');
       unmount();
     }
   });
