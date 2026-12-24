@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "shard": "test-os",
+  "key": "a04979091f1f11760219e1ec37ca15817386498b9c6fbc8314eac526a011ccff",
+  "state": "success",
+  "sha": "3a4eeef77c9e92688a963f26f41ce41e0cec021e",
+  "branch": "LOOK505-integration",
+  "seconds": 0.0,
+  "at": "2026-12-24T16:01:52Z"
+}
