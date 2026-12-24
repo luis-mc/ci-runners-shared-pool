@@ -53,3 +53,22 @@ func TestJobObjectAssignsAProcessTree(t *testing.T) {
 		t.Fatalf("second AssignTree = %d, %v", n2, err)
 	}
 }
+
+// LOOK505: a job made with a 50% cap is lifted by SetCap(100), which reads back
+// as 100 with the cap still enabled (rate 10000), never cleared with flags 0.
+func TestSetCapHundredLiftsAnOldCap(t *testing.T) {
+	j, err := NewJob(50)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = j.Close() }()
+	if got, err := j.Rate(); err != nil || got != 50 {
+		t.Fatalf("rate after NewJob(50) = %d, %v", got, err)
+	}
+	if err := j.SetCap(100); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := j.Rate(); err != nil || got != 100 {
+		t.Fatalf("rate after SetCap(100) = %d, %v", got, err)
+	}
+}

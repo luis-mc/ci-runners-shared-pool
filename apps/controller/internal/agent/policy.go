@@ -125,40 +125,36 @@ type capState struct {
 	pct     int
 	at      time.Time
 	res     cpucap.Result
-	everSet bool
+	everSet bool // a sync has run since the agent started
 }
 
 // capEvery is how often the cap is set again, so a runner service that started
 // since is capped within a minute.
 const capEvery = time.Minute
 
-// syncCap sets the CPU cap when the setting changed or the last set is old. At
-// 100 with no cap ever set there is nothing to lift, so the OS is not touched.
+// syncCap sets the CPU cap on the first sync after the agent starts, when the
+// setting changed, and every capEvery after that. It sets the cap at 100 too: a
+// runner process can still sit in a Job Object that an earlier agent left with
+// an old cap, and only setting 100 (rate 10000) lifts it. macOS has no cap.
 func (l *link) syncCap(ctx context.Context, set machines.Settings) cpucap.Result {
 	pct := set.EffectiveCPUCap()
 	l.capMu.Lock()
 	defer l.capMu.Unlock()
 	now := time.Now()
-	if l.cap.pct == pct && now.Sub(l.cap.at) < capEvery {
+	if l.cap.everSet && l.cap.pct == pct && now.Sub(l.cap.at) < capEvery {
 		return l.cap.res
 	}
 	var res cpucap.Result
-	switch {
-	case pct >= 100 && !l.cap.everSet:
-		res = cpucap.Result{State: cpucap.Applied}
-		if l.cfg.sys().GOOS() == "darwin" {
-			res = cpucap.Result{State: cpucap.NotSupported, Detail: "CPU cap is not supported on macOS yet"}
-		}
-	default:
+	if l.cfg.sys().GOOS() == "darwin" {
+		res = cpucap.Result{State: cpucap.NotSupported, Detail: "CPU cap is not supported on macOS yet"}
+	} else {
 		ap := l.cfg.CPUCap
 		if ap == nil {
 			ap = cpucap.New()
 		}
 		res = ap.Apply(ctx, pct)
-		if res.State == cpucap.Applied {
-			l.cap.everSet = true
-		}
 	}
+	l.cap.everSet = true
 	l.cap.pct, l.cap.at, l.cap.res = pct, now, res
 	if res.State == cpucap.Failed {
 		l.cfg.Logger.Warn("the CPU cap could not be set", "pct", pct, "detail", res.Detail)

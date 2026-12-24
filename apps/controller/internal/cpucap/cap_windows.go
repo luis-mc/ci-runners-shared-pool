@@ -163,6 +163,11 @@ func (a *osApplier) Apply(_ context.Context, pct int) Result {
 	} else if err := a.job.SetCap(pct); err != nil {
 		return Result{State: Failed, Detail: err.Error()}
 	}
+	if got, err := a.job.Rate(); err != nil {
+		return Result{State: Failed, Detail: "the CPU cap was set but could not be read back: " + err.Error()}
+	} else if want := min(max(pct, 1), 100); got != want {
+		return Result{State: Failed, Detail: fmt.Sprintf("the CPU cap should be %d%% but the job object reports %d%%", want, got)}
+	}
 	m, err := mgr.Connect()
 	if err != nil {
 		return Result{State: Failed, Detail: "the service manager could not be opened: " + err.Error()}
