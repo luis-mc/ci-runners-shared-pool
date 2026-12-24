@@ -55,18 +55,20 @@ export const findRetired = (source: string, words: readonly string[]): string[] 
 
 /**
  * The file paths of a Guard cell: a comma-separated list of paths, each with an
- * optional note in parentheses; `none` and `none yet` name no guard.
+ * optional note in parentheses; `none`, `none yet` and `human check` name no guard.
  */
 export const guardPaths = (cell: string): string[] =>
-  /`: /.test(cell)
-    ? // `path`: what it proves (UX-1): the paths are the backticked tokens with a folder; the prose after the colon is no path
-      [...cell.matchAll(/`([^`\s]+\/[^`\s]+)`/g)].map((m) => m[1]!)
+  /`: |`[^`\s]+\/[^`\s]+\.[a-z]{2,4}`/.test(cell)
+    ? // `path`: what it proves (UX-1), or `path` (a note) and prose: the paths are the backticked tokens with a folder; the prose is no path
+      [...cell.matchAll(/`([^`\s]+\/[^`\s]+\.[a-z]{2,4})`/g)].map((m) => m[1]!)
     : cell
         .replaceAll('`', '')
         .replace(/\([^)]*\)/g, '')
         .split(/,|;|\s+and\s+/)
         .map((p) => p.trim())
-        .filter((p) => p !== '' && p !== 'none' && p !== 'none yet');
+        .filter(
+          (p) => p !== '' && p !== 'none' && p !== 'none yet' && p !== 'human check',
+        );
 
 /**
  * Guard files a version names that are not in the tree yet. A RATCHET: an entry
@@ -140,6 +142,10 @@ describe('the pure checks', () => {
     ).toEqual(['a/b.test.ts']);
     expect(guardPaths('`a/b.ts`, `c/d.ts` (the scan)')).toEqual(['a/b.ts', 'c/d.ts']);
     expect(guardPaths('none yet')).toEqual([]);
+    expect(guardPaths('human check')).toEqual([]);
+    expect(guardPaths('`a/b.ts` (one h1; "(x)" too); the words: human check')).toEqual([
+      'a/b.ts',
+    ]);
   });
   it('reads citations and raw colours', () => {
     expect(citations('see design system UX-1, UX-4 and design system UX-2')).toEqual([
