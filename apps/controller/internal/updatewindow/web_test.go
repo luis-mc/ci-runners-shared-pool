@@ -78,6 +78,10 @@ func TestUpdatePageReviewHasTheWindowsWords(t *testing.T) {
 	if got := strings.Join(ids(p), ","); got != "not_now,update" {
 		t.Fatalf("buttons = %s", got)
 	}
+	// UX-80: the buttons say what they do.
+	if p.Buttons[0].Label != "Not now" || p.Buttons[1].Label != "Update to version 0.1.13" {
+		t.Fatalf("button words = %q, %q", p.Buttons[0].Label, p.Buttons[1].Label)
+	}
 	if !p.Buttons[1].Primary || p.Default != "update" || p.Escape != "not_now" || p.Bar != "none" {
 		t.Fatalf("primary, default or escape wrong: %+v", p)
 	}
