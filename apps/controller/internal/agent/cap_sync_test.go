@@ -14,7 +14,7 @@ import (
 // within capEvery does not set it again; a new percent does.
 func TestSyncCapAppliesAtOneHundredOnFirstSync(t *testing.T) {
 	var seen []int
-	l := &link{cfg: Config{CPUCap: cpucap.Static{R: cpucap.Result{State: cpucap.Applied}, Seen: &seen}}}
+	l := &link{cfg: Config{Sys: &fixSys{goos: "windows"}, CPUCap: cpucap.Static{R: cpucap.Result{State: cpucap.Applied}, Seen: &seen}}}
 	l.cfg.Logger = discardLogger()
 	set := machines.Settings{CPUCapPct: 100}
 	if res := l.syncCap(t.Context(), set); res.State != cpucap.Applied {
@@ -37,7 +37,7 @@ func TestSyncCapAppliesAtOneHundredOnFirstSync(t *testing.T) {
 func TestSyncCapKeepsTheFailureDetail(t *testing.T) {
 	var seen []int
 	r := cpucap.Result{State: cpucap.Failed, Detail: "the CPU cap should be 100% but the job object reports 50%"}
-	l := &link{cfg: Config{CPUCap: cpucap.Static{R: r, Seen: &seen}, Logger: discardLogger()}}
+	l := &link{cfg: Config{Sys: &fixSys{goos: "windows"}, CPUCap: cpucap.Static{R: r, Seen: &seen}, Logger: discardLogger()}}
 	res := l.syncCap(t.Context(), machines.Settings{})
 	if res.State != cpucap.Failed || res.Detail != r.Detail {
 		t.Fatalf("result = %+v", res)
