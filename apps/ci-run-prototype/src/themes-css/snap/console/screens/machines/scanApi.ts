@@ -26,6 +26,8 @@ export interface FoundMachine {
   ssh_print?: string;
   /** LOOK417 (D801): set when the machine is a Proxmox host or a container or VM on one. */
   proxmox?: ProxmoxKind;
+  /** LOOK507: the scan saw a router or a Wi-Fi access point, not a computer. */
+  device?: 'router' | 'ap';
 }
 
 export interface NetworkScanSetting {

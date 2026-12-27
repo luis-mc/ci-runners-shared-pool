@@ -120,7 +120,9 @@ const NEW_ROWS: FoundMachine[] = [
   { id: 'win-154', name: 'WIN-PC154', address: '192.168.1.154', os: 'windows', arch: 'amd64', join: 'none' },
   { id: 'vm-159', name: 'linux-vm', address: '192.168.1.159', os: 'linux', arch: 'amd64', join: 'ssh' },
   { id: 'gameroom', name: 'GameRoomPC', address: '192.168.1.170', os: 'windows', arch: 'amd64', join: 'none', machine_id: 'gameroompc' },
-  { id: 'linux-240', name: 'linux-240', address: '192.168.1.240', os: 'linux', arch: 'amd64', join: 'ssh' },
+  // LOOK507 (owner 27 Dec): .240 is the router; an access point answers the same way. Both are ruled out at Find by what they answer.
+  { id: 'router-240', name: 'router', address: '192.168.1.240', os: 'linux', arch: 'amd64', join: 'ssh', device: 'router' },
+  { id: 'ap-2', name: 'wifi-ap', address: '192.168.1.2', os: 'linux', arch: 'amd64', join: 'ssh', device: 'ap' },
 ];
 // LOOK421 (N7): once the persona has turned Remote Login on and pressed Rescan, the Mac mini (new) answers on SSH.
 let remoteLoginOn = false;
@@ -155,6 +157,7 @@ function timeline(): { at: number; m: FoundMachine }[] {
     [5500, NEW[15]],
     [6000, NEW[16]],
     [6300, NEW[17]],
+    [6500, NEW[18]],
   ];
   return rows.filter((r): r is [number, FoundMachine] => Boolean(r[1])).map(([at, m]) => ({ at, m }));
 }

@@ -132,10 +132,15 @@ export const SCAN_WORDS = {
     `${address} is a container, not a machine. crsp needs a full machine or VM. Nothing was installed. Go back to Find: it is now on Found but not valid.`,
   /** The reason a found machine is not valid, with what crsp saw; none when it can join. A container is known only after sign-in. */
   ruling: (
-    f: { machine_id?: string; proxmox?: 'host' | 'container' | 'vm' },
+    f: { machine_id?: string; proxmox?: 'host' | 'container' | 'vm'; device?: 'router' | 'ap' },
     container: boolean,
   ): { why: string; seen: string } | undefined =>
-    f.proxmox === 'host'
+    f.device
+      ? {
+          why: 'This is a router or access point. It is not a computer for CI jobs.',
+          seen: f.device === 'router' ? 'answers as the network gateway; router web page on port 80' : 'answers as a Wi-Fi access point; vendor web page',
+        }
+      : f.proxmox === 'host'
       ? { why: 'This is a Proxmox host. crsp runs in a VM on it, not on the host.', seen: 'web page on port 8006' }
       : container
         ? { why: 'This is a container, not a machine. crsp needs a full machine or VM.', seen: 'machine type: lxc, read after you signed in' }
