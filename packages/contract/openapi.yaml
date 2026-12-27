@@ -14917,7 +14917,8 @@ components:
           maximum: 1440
     SshJoinRequest:
       type: object
-      required: [os, host, user, identity]
+      required: [os, host, user]
+      description: Give a password or an SSH key file (identity). A password is typed once; crsp signs in with it and feeds it to sudo.
       properties:
         os:
           type: string
@@ -14935,6 +14936,14 @@ components:
           type: string
           writeOnly: true
           description: The content of the SSH key file, used once for this join and never stored.
+        password:
+          type: string
+          writeOnly: true
+          description: The password of the user, typed once, held in memory for this join, never stored or logged. Used for sign-in (password and keyboard-interactive) and for sudo on Linux and macOS.
+        sudo_password:
+          type: string
+          writeOnly: true
+          description: Only when the sudo password differs from the sign-in password. Used once, never stored.
         host_fingerprint:
           type: string
           description: The host key fingerprint the owner confirmed (SHA256:...).

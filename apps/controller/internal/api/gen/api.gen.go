@@ -16027,7 +16027,7 @@ type SpeedStat struct {
 	P95Seconds    float32 `json:"p95_seconds"`
 }
 
-// SshJoinRequest defines model for SshJoinRequest.
+// SshJoinRequest Give a password or an SSH key file (identity). A password is typed once; crsp signs in with it and feeds it to sudo.
 type SshJoinRequest struct {
 	Host string `json:"host"`
 
@@ -16038,9 +16038,15 @@ type SshJoinRequest struct {
 	Identity *string          `json:"identity,omitempty"`
 	Os       SshJoinRequestOs `json:"os"`
 
+	// Password The password of the user, typed once, held in memory for this join, never stored or logged. Used for sign-in (password and keyboard-interactive) and for sudo on Linux and macOS.
+	Password *string `json:"password,omitempty"`
+
 	// Port Default 22.
-	Port *int   `json:"port,omitempty"`
-	User string `json:"user"`
+	Port *int `json:"port,omitempty"`
+
+	// SudoPassword Only when the sudo password differs from the sign-in password. Used once, never stored.
+	SudoPassword *string `json:"sudo_password,omitempty"`
+	User         string  `json:"user"`
 }
 
 // SshJoinRequestOs defines model for SshJoinRequest.Os.

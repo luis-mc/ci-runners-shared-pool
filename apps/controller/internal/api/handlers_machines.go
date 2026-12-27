@@ -965,7 +965,7 @@ func (s *server) GetCaCertificate(_ context.Context, _ gen.GetCaCertificateReque
 }
 
 // JoinMachineOverSsh implements POST /api/v1/join-codes/ssh (machines R5.3a, RES3).
-// The key file is passed on once and not kept; nothing here logs the body.
+// The key file or the password is passed on once and not kept; nothing here logs the body.
 func (s *server) JoinMachineOverSsh(ctx context.Context, r gen.JoinMachineOverSshRequestObject) (gen.JoinMachineOverSshResponseObject, error) {
 	if s.machinesOff() {
 		return machinesUnavailable[gen.JoinMachineOverSshdefaultJSONResponse](), nil
@@ -977,6 +977,12 @@ func (s *server) JoinMachineOverSsh(ctx context.Context, r gen.JoinMachineOverSs
 	in := machines.SSHJoinInput{OS: string(b.Os), SSHTarget: machines.SSHTarget{Host: b.Host, User: b.User}}
 	if b.Identity != nil {
 		in.Identity = []byte(*b.Identity)
+	}
+	if b.Password != nil {
+		in.Password = []byte(*b.Password)
+	}
+	if b.SudoPassword != nil {
+		in.SudoPassword = []byte(*b.SudoPassword)
 	}
 	if b.Port != nil {
 		in.Port = *b.Port

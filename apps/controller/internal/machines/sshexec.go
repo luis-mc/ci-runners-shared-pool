@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -33,11 +34,29 @@ func (sshRunner) dial(ctx context.Context, t SSHTarget, signer ssh.Signer, hostK
 		Timeout:         15 * time.Second,
 	}
 	if signer != nil {
-		cfg.Auth = []ssh.AuthMethod{ssh.PublicKeys(signer)}
+		cfg.Auth = append(cfg.Auth, ssh.PublicKeys(signer))
+	}
+	if len(t.Password) > 0 {
+		// Password first, then keyboard-interactive, which many servers use for the
+		// same password. Both answer from the one typed password; the copy lives
+		// only for this connection.
+		pw := string(t.Password)
+		cfg.Auth = append(cfg.Auth,
+			ssh.Password(pw),
+			ssh.KeyboardInteractive(func(_, _ string, qs []string, _ []bool) ([]string, error) {
+				ans := make([]string, len(qs))
+				for i := range ans {
+					ans[i] = pw
+				}
+				return ans, nil
+			}))
 	}
 	c, chans, reqs, err := ssh.NewClientConn(conn, addr, cfg)
 	if err != nil {
 		_ = conn.Close()
+		if strings.Contains(err.Error(), "unable to authenticate") {
+			return nil, fmt.Errorf("%w: %s", ErrSSHAuth, err)
+		}
 		return nil, err
 	}
 	return ssh.NewClient(c, chans, reqs), nil
@@ -83,13 +102,17 @@ func (r sshRunner) HostKey(ctx context.Context, t SSHTarget) (string, error) {
 
 // Run implements SSHRunner.
 func (r sshRunner) Run(ctx context.Context, t SSHTarget, command string) (string, error) {
-	signer, err := ssh.ParsePrivateKey(t.Identity)
-	if err != nil {
-		var pm *ssh.PassphraseMissingError
-		if errors.As(err, &pm) {
-			return "", errors.New("the key file needs a passphrase; use a key without one for this join")
+	var signer ssh.Signer
+	var err error
+	if len(t.Identity) > 0 || len(t.Password) == 0 {
+		signer, err = ssh.ParsePrivateKey(t.Identity)
+		if err != nil {
+			var pm *ssh.PassphraseMissingError
+			if errors.As(err, &pm) {
+				return "", errors.New("the key file needs a passphrase; use a key without one for this join")
+			}
+			return "", errors.New("the file is not a private key")
 		}
-		return "", errors.New("the file is not a private key")
 	}
 	want := t.HostFingerprint
 	cb := func(_ string, _ net.Addr, k ssh.PublicKey) error {
@@ -110,6 +133,9 @@ func (r sshRunner) Run(ctx context.Context, t SSHTarget, command string) (string
 	defer func() { _ = sess.Close() }()
 	out := &lockedBuffer{}
 	sess.Stdout, sess.Stderr = out, out
+	if len(t.Stdin) > 0 {
+		sess.Stdin = bytes.NewReader(t.Stdin)
+	}
 	done := make(chan error, 1)
 	go func() { done <- sess.Run(command) }()
 	select {

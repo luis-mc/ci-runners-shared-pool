@@ -50,12 +50,37 @@ func (s *Service) agentRefs(ctx context.Context, osName string) ([2]PackageRef, 
 	return picks, nil
 }
 
+// sudoFed is the shell function that runs sudo with the password typed once
+// (CRSP823). The password is the first line of the script's standard input; the
+// script reads it into a shell variable (never the environment, never the
+// command line) and gives it to `sudo -S` on a pipe. A first `sudo -v` checks the
+// user is an administrator before anything is downloaded or run.
+const (
+	sudoFed             = "crsp_sudo"
+	sudoNotAdminMark    = "CRSP_NOT_ADMIN"
+	sudoBadPasswordMark = "CRSP_BAD_PASSWORD"
+	sudoPrelude         = `IFS= read -r CRSP_PW || { echo CRSP_BAD_PASSWORD >&2; exit 1; }
+crsp_sudo() { printf '%s\n' "$CRSP_PW" | sudo -S -p '' "$@"; }
+CRSP_E="$(crsp_sudo -v 2>&1 >/dev/null)" || {
+  case "$CRSP_E" in
+    *"not in the sudoers"*|*"may not run sudo"*|*"not allowed"*) echo CRSP_NOT_ADMIN >&2 ;;
+    *) echo CRSP_BAD_PASSWORD >&2 ;;
+  esac
+  exit 1
+}
+unset CRSP_E
+`
+)
+
 // unixScript is the shell text that installs crsp when it is missing and then
 // runs cmd. sudo is "sudo -n" over SSH (nobody can type a password) and "sudo" in
 // a command a person pastes.
 func unixScript(picks [2]PackageRef, sudo, fingerprint, cmd string) string {
 	pinned := picks[0].SelfSigned || picks[1].SelfSigned
 	lines := []string{}
+	if sudo == sudoFed {
+		lines = append(lines, strings.TrimRight(sudoPrelude, "\n"))
+	}
 	if pinned {
 		// The controller's own address is reached only with its pinned certificate (CRSP133 rules,
 		// as the join file): the chain must hold the certificate with the fingerprint and the
@@ -90,12 +115,16 @@ func unixScript(picks [2]PackageRef, sudo, fingerprint, cmd string) string {
 
 // unixInstallCommand wraps the install command cmd of an SSH join. The whole is
 // one `sh -c` argument, because the login shell of the machine can be any shell.
-func (s *Service) unixInstallCommand(ctx context.Context, osName, cmd string) (string, error) {
+func (s *Service) unixInstallCommand(ctx context.Context, osName, cmd string, fed bool) (string, error) {
 	picks, err := s.agentRefs(ctx, osName)
 	if err != nil {
 		return "", err
 	}
-	return "sh -c " + shQuote(unixScript(picks, "sudo -n", s.o.Fingerprint, cmd)), nil
+	sudo := "sudo -n"
+	if fed {
+		sudo = sudoFed
+	}
+	return "sh -c " + shQuote(unixScript(picks, sudo, s.o.Fingerprint, cmd)), nil
 }
 
 // manualInstall is the command a person pastes: the same download and check,

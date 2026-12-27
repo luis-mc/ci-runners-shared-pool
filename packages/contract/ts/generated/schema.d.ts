@@ -9421,6 +9421,7 @@ export interface components {
             /** @description Default 15, ceiling 1440 (machines R5.4). */
             ttl_minutes?: number;
         };
+        /** @description Give a password or an SSH key file (identity). A password is typed once; crsp signs in with it and feeds it to sudo. */
         SshJoinRequest: {
             /** @enum {string} */
             os: "linux" | "macos" | "windows";
@@ -9429,7 +9430,11 @@ export interface components {
             port?: number;
             user: string;
             /** @description The content of the SSH key file, used once for this join and never stored. */
-            identity: string;
+            identity?: string;
+            /** @description The password of the user, typed once, held in memory for this join, never stored or logged. Used for sign-in (password and keyboard-interactive) and for sudo on Linux and macOS. */
+            password?: string;
+            /** @description Only when the sudo password differs from the sign-in password. Used once, never stored. */
+            sudo_password?: string;
             /** @description The host key fingerprint the owner confirmed (SHA256:...). */
             host_fingerprint?: string;
         };
