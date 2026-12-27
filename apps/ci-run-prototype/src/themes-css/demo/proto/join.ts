@@ -466,18 +466,18 @@ export function installJoin(mock: Mock): void {
         const shown = hostKeyChanged() ? `${key}-changed` : key;
         if (b.host_fingerprint && b.host_fingerprint !== shown)
           return failure(409, 'host_key_changed', 'The host key is not the one that was found.', [{ kind: 'ssh_print', id: b.host ?? '', text: shown }]);
-        // LOOK421 (N12): lxc-debian's SSH refuses root with a password; a key file works.
-        if (b.host === '192.168.1.62' && b.user === 'root' && b.password)
-          return failure(403, 'root_password_refused', 'Root sign-in with a password is off in this container.');
-        if (b.password === 'wrong')
-          return failure(401, 'sign_in_failed', 'The user or password was not accepted by the machine.');
         // LOOK507: the machine type is read at sign-in, before anything is installed. The three containers of the demo network stop here.
-        if (['192.168.1.151', '192.168.1.152', '192.168.1.153'].includes(b.host ?? ''))
+        if (['192.168.1.151', '192.168.1.152', '192.168.1.153', '192.168.1.60', '192.168.1.62'].includes(b.host ?? ''))
           return failure(
             422,
             'machine_is_container',
             `${b.host} is a container, not a machine. crsp needs a full machine or VM. Nothing was installed. Go back to Find: it is now on Found but not valid.`,
           );
+        // LOOK421 (N12): lxc-debian's SSH refuses root with a password; a key file works.
+        if (b.host === '192.168.1.62' && b.user === 'root' && b.password)
+          return failure(403, 'root_password_refused', 'Root sign-in with a password is off in this container.');
+        if (b.password === 'wrong')
+          return failure(401, 'sign_in_failed', 'The user or password was not accepted by the machine.');
         // LOOK391: the machine that joins is the one the scan found, with its own name, system and size.
         const f = foundAt(b.host ?? '');
         if (f) noteMachine(f.name, f.os, 'ssh');

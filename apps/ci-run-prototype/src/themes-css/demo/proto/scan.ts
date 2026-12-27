@@ -119,7 +119,7 @@ const NEW_ROWS: FoundMachine[] = [
   { id: 'ct-153', name: 'homeassistant', address: '192.168.1.153', os: 'linux', arch: 'amd64', join: 'ssh' },
   { id: 'win-154', name: 'WIN-PC154', address: '192.168.1.154', os: 'windows', arch: 'amd64', join: 'none' },
   { id: 'vm-159', name: 'linux-vm', address: '192.168.1.159', os: 'linux', arch: 'amd64', join: 'ssh' },
-  { id: 'gameroom', name: 'GameRoomPC', address: '192.168.1.170', os: 'windows', arch: 'amd64', join: 'none' },
+  { id: 'gameroom', name: 'GameRoomPC', address: '192.168.1.170', os: 'windows', arch: 'amd64', join: 'none', machine_id: 'gameroompc' },
   { id: 'linux-240', name: 'linux-240', address: '192.168.1.240', os: 'linux', arch: 'amd64', join: 'ssh' },
 ];
 // LOOK421 (N7): once the persona has turned Remote Login on and pressed Rescan, the Mac mini (new) answers on SSH.
