@@ -113,4 +113,33 @@ export const SCAN_WORDS = {
   ignoredNone: 'No machine is ignored. Add a machine lists every machine it finds.',
   ignoredHelp: 'Add a machine does not list these. Remove one to see it again.',
   remove: 'Remove',
+  // LOOK507 (owner 27 Dec): two tabs on Find. A reason is about how the machine is deployed, never about the service on it.
+  tabsLabel: 'Machines found',
+  tabJoin: 'Can join',
+  tabInvalid: 'Found but not valid',
+  joinHint: 'Machines that crsp cannot use are on the Found but not valid tab, each with the reason.',
+  joinEmpty: 'Nothing you can use yet. See Found but not valid.',
+  notValidCaption: 'Machines found that crsp cannot use',
+  notValidEmpty: 'Nothing was ruled out.',
+  otherWay: 'Another way',
+  whyProxmox: 'This is a Proxmox host. crsp runs in a VM on it, not on the host.',
+  seenProxmox: 'web page on port 8006',
+  whyContainer: 'This is a container, not a machine. crsp needs a full machine or VM.',
+  seenContainer: 'machine type: lxc, read after you signed in',
+  whyInPool: 'This machine is already in your pool.',
+  seenInPool: 'same name and system as a machine in Machines',
+  containerStopped: (address: string) =>
+    `${address} is a container, not a machine. crsp needs a full machine or VM. Nothing was installed. Go back to Find: it is now on Found but not valid.`,
+  /** The reason a found machine is not valid, with what crsp saw; none when it can join. A container is known only after sign-in. */
+  ruling: (
+    f: { machine_id?: string; proxmox?: 'host' | 'container' | 'vm' },
+    container: boolean,
+  ): { why: string; seen: string } | undefined =>
+    f.proxmox === 'host'
+      ? { why: 'This is a Proxmox host. crsp runs in a VM on it, not on the host.', seen: 'web page on port 8006' }
+      : container
+        ? { why: 'This is a container, not a machine. crsp needs a full machine or VM.', seen: 'machine type: lxc, read after you signed in' }
+        : f.machine_id
+          ? { why: 'This machine is already in your pool.', seen: 'same name and system as a machine in Machines' }
+          : undefined,
 } as const;

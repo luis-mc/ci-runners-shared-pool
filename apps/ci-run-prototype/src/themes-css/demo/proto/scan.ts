@@ -110,6 +110,17 @@ const NEW_ROWS: FoundMachine[] = [
   { id: 'build-nuc', name: 'BUILD-NUC', address: '192.168.1.52', os: 'windows', arch: 'amd64', join: 'windows-remote' },
   // LOOK421 (N12): a Debian container whose SSH refuses root with a password (PermitRootLogin prohibit-password); a key file or a link works.
   { id: 'lxc-debian', name: 'lxc-debian', address: '192.168.1.62', os: 'linux', arch: 'amd64', join: 'ssh', proxmox: 'container' },
+  // LOOK507: the owner's own network. Proxmox hosts are ruled out at Find. The three containers pass Find (a container cannot be told from a VM
+  // before sign-in) and are ruled out at sign-in by the machine-type check (join.ts, `containerAddresses`).
+  { id: 'pve-150', name: 'pve1', address: '192.168.1.150', os: 'linux', arch: 'amd64', join: 'ssh', proxmox: 'host' },
+  { id: 'pve-158', name: 'pve2', address: '192.168.1.158', os: 'linux', arch: 'amd64', join: 'ssh', proxmox: 'host' },
+  { id: 'ct-151', name: 'technitium', address: '192.168.1.151', os: 'linux', arch: 'amd64', join: 'ssh' },
+  { id: 'ct-152', name: 'plex', address: '192.168.1.152', os: 'linux', arch: 'amd64', join: 'ssh' },
+  { id: 'ct-153', name: 'homeassistant', address: '192.168.1.153', os: 'linux', arch: 'amd64', join: 'ssh' },
+  { id: 'win-154', name: 'WIN-PC154', address: '192.168.1.154', os: 'windows', arch: 'amd64', join: 'none' },
+  { id: 'vm-159', name: 'linux-vm', address: '192.168.1.159', os: 'linux', arch: 'amd64', join: 'ssh' },
+  { id: 'gameroom', name: 'GameRoomPC', address: '192.168.1.170', os: 'windows', arch: 'amd64', join: 'none' },
+  { id: 'linux-240', name: 'linux-240', address: '192.168.1.240', os: 'linux', arch: 'amd64', join: 'ssh' },
 ];
 // LOOK421 (N7): once the persona has turned Remote Login on and pressed Rescan, the Mac mini (new) answers on SSH.
 let remoteLoginOn = false;
@@ -135,6 +146,15 @@ function timeline(): { at: number; m: FoundMachine }[] {
     [5900, pool('winbuild', '192.168.1.18')],
     [6600, NEW[7]],
     [6900, NEW[8]],
+    [3200, NEW[9]],
+    [3600, NEW[10]],
+    [4000, NEW[11]],
+    [4400, NEW[12]],
+    [4800, NEW[13]],
+    [5000, NEW[14]],
+    [5500, NEW[15]],
+    [6000, NEW[16]],
+    [6300, NEW[17]],
   ];
   return rows.filter((r): r is [number, FoundMachine] => Boolean(r[1])).map(([at, m]) => ({ at, m }));
 }
