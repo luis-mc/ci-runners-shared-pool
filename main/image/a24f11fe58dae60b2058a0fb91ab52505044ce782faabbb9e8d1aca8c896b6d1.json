@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "shard": "image",
+  "key": "a24f11fe58dae60b2058a0fb91ab52505044ce782faabbb9e8d1aca8c896b6d1",
+  "state": "success",
+  "sha": "fd554b5f4896d5ee70d4efe015a345d8f0710327",
+  "branch": "main",
+  "seconds": 0.0,
+  "at": "2026-12-27T23:31:33Z",
+  "copied_from": "dependabot/github_actions/golangci/golangci-lint-action-10.0.0"
+}
