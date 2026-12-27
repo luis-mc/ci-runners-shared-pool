@@ -15,7 +15,7 @@ import (
 )
 
 // NewSSHRunner is the real SSHRunner over golang.org/x/crypto/ssh. It signs in
-// with the key only (no password, no agent) and checks the host key against the
+// with the key or the password typed once (no agent) and checks the host key against the
 // fingerprint the owner confirmed.
 func NewSSHRunner() SSHRunner { return sshRunner{} }
 
