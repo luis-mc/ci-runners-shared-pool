@@ -16105,7 +16105,7 @@ type SpeedStat struct {
 	P95Seconds    float32 `json:"p95_seconds"`
 }
 
-// SshJoinRequest defines model for SshJoinRequest.
+// SshJoinRequest Give a password or an SSH key file (identity). A password is typed once; crsp signs in with it and feeds it to sudo.
 type SshJoinRequest struct {
 	Host string `json:"host"`
 
@@ -16116,9 +16116,15 @@ type SshJoinRequest struct {
 	Identity *string          `json:"identity,omitempty"`
 	Os       SshJoinRequestOs `json:"os"`
 
+	// Password The password of the user, typed once, held in memory for this join, never stored or logged. Used for sign-in (password and keyboard-interactive) and for sudo on Linux and macOS.
+	Password *string `json:"password,omitempty"`
+
 	// Port Default 22.
-	Port *int   `json:"port,omitempty"`
-	User string `json:"user"`
+	Port *int `json:"port,omitempty"`
+
+	// SudoPassword Only when the sudo password differs from the sign-in password. Used once, never stored.
+	SudoPassword *string `json:"sudo_password,omitempty"`
+	User         string  `json:"user"`
 }
 
 // SshJoinRequestOs defines model for SshJoinRequest.Os.
@@ -19463,7 +19469,7 @@ type ClientInterface interface {
 
 	// JoinMachineOverSshWithBody Join a Linux, macOS or Windows machine over SSH
 	//
-	// machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity` is used for this one join and is never stored or logged; there is no password option. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
+	// machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity`, or the `password` typed once (CRSP823, which changes D59), is used for this one join and is never stored or logged; the password also goes to `sudo -S` on Linux and macOS. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -19472,7 +19478,7 @@ type ClientInterface interface {
 
 	// JoinMachineOverSsh Join a Linux, macOS or Windows machine over SSH
 	//
-	// machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity` is used for this one join and is never stored or logged; there is no password option. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
+	// machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity`, or the `password` typed once (CRSP823, which changes D59), is used for this one join and is never stored or logged; the password also goes to `sudo -S` on Linux and macOS. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -24452,7 +24458,7 @@ func (c *Client) CreateJoinCode(ctx context.Context, body CreateJoinCodeJSONRequ
 
 // JoinMachineOverSshWithBody Join a Linux, macOS or Windows machine over SSH
 //
-// machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity` is used for this one join and is never stored or logged; there is no password option. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
+// machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity`, or the `password` typed once (CRSP823, which changes D59), is used for this one join and is never stored or logged; the password also goes to `sudo -S` on Linux and macOS. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
 //
 // Takes any type of body and a specified content type.
 //
@@ -24471,7 +24477,7 @@ func (c *Client) JoinMachineOverSshWithBody(ctx context.Context, contentType str
 
 // JoinMachineOverSsh Join a Linux, macOS or Windows machine over SSH
 //
-// machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity` is used for this one join and is never stored or logged; there is no password option. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
+// machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity`, or the `password` typed once (CRSP823, which changes D59), is used for this one join and is never stored or logged; the password also goes to `sudo -S` on Linux and macOS. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -47419,7 +47425,7 @@ type ClientWithResponsesInterface interface {
 
 	// JoinMachineOverSshWithBodyWithResponse Join a Linux, macOS or Windows machine over SSH
 	//
-	// machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity` is used for this one join and is never stored or logged; there is no password option. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
+	// machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity`, or the `password` typed once (CRSP823, which changes D59), is used for this one join and is never stored or logged; the password also goes to `sudo -S` on Linux and macOS. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -47428,7 +47434,7 @@ type ClientWithResponsesInterface interface {
 
 	// JoinMachineOverSshWithResponse Join a Linux, macOS or Windows machine over SSH
 	//
-	// machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity` is used for this one join and is never stored or logged; there is no password option. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
+	// machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity`, or the `password` typed once (CRSP823, which changes D59), is used for this one join and is never stored or logged; the password also goes to `sudo -S` on Linux and macOS. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -69598,7 +69604,7 @@ func (c *ClientWithResponses) CreateJoinCodeWithResponse(ctx context.Context, bo
 
 // JoinMachineOverSshWithBodyWithResponse Join a Linux, macOS or Windows machine over SSH
 //
-// machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity` is used for this one join and is never stored or logged; there is no password option. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
+// machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity`, or the `password` typed once (CRSP823, which changes D59), is used for this one join and is never stored or logged; the password also goes to `sudo -S` on Linux and macOS. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -69613,7 +69619,7 @@ func (c *ClientWithResponses) JoinMachineOverSshWithBodyWithResponse(ctx context
 
 // JoinMachineOverSshWithResponse Join a Linux, macOS or Windows machine over SSH
 //
-// machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity` is used for this one join and is never stored or logged; there is no password option. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
+// machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity`, or the `password` typed once (CRSP823, which changes D59), is used for this one join and is never stored or logged; the password also goes to `sudo -S` on Linux and macOS. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //

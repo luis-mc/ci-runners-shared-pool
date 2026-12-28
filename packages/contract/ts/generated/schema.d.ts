@@ -2068,7 +2068,7 @@ export interface paths {
         put?: never;
         /**
          * Join a Linux, macOS or Windows machine over SSH
-         * @description machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity` is used for this one join and is never stored or logged; there is no password option. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
+         * @description machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity`, or the `password` typed once (CRSP823, which changes D59), is used for this one join and is never stored or logged; the password also goes to `sudo -S` on Linux and macOS. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
          */
         post: operations["joinMachineOverSsh"];
         delete?: never;
@@ -9421,6 +9421,7 @@ export interface components {
             /** @description Default 15, ceiling 1440 (machines R5.4). */
             ttl_minutes?: number;
         };
+        /** @description Give a password or an SSH key file (identity). A password is typed once; crsp signs in with it and feeds it to sudo. */
         SshJoinRequest: {
             /** @enum {string} */
             os: "linux" | "macos" | "windows";
@@ -9429,7 +9430,11 @@ export interface components {
             port?: number;
             user: string;
             /** @description The content of the SSH key file, used once for this join and never stored. */
-            identity: string;
+            identity?: string;
+            /** @description The password of the user, typed once, held in memory for this join, never stored or logged. Used for sign-in (password and keyboard-interactive) and for sudo on Linux and macOS. */
+            password?: string;
+            /** @description Only when the sudo password differs from the sign-in password. Used once, never stored. */
+            sudo_password?: string;
             /** @description The host key fingerprint the owner confirmed (SHA256:...). */
             host_fingerprint?: string;
         };

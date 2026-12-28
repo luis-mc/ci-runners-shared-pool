@@ -209,7 +209,7 @@ func (s *Service) joinWindows(ctx context.Context, in SSHJoinInput, installArgs 
 		return out, err
 	}
 	if !probe.Admin {
-		return "", fmt.Errorf("%w: sign in as an administrator, or run the copied command in PowerShell as Administrator", ErrNotAdmin)
+		return "", fmt.Errorf("%w: sign in as an administrator", ErrNotAdmin)
 	}
 	progress("administrator: yes")
 	exe := probe.Exe

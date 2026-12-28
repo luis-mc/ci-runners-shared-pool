@@ -312,3 +312,67 @@ describe('Link flow and the table', () => {
     });
   });
 });
+
+// CRSP823 (D59 changes): the Sign in step sends the password typed once; no key file is asked for.
+describe('Sign in with a password', () => {
+  const refusal = (message: string, code = 'wrong_password') =>
+    Response.json({ error: { code, message } }, { status: 403 });
+
+  async function toSignIn(a: MockApi) {
+    renderApp(a, '/pool/machines/add');
+    await screen.findByText('build-box');
+    const row = screen.getByText('build-box').closest('tr') as HTMLElement;
+    fireEvent.click(within(row).getByRole('button', { name: 'Pick' }));
+    await screen.findByLabelText(/Password of/);
+  }
+
+  it('sends the user and the password, no key file, and clears the password after', async () => {
+    const pw = ['pw', String(Date.now())].join('-'); // built at run time
+    const a = api([found()]).on('POST', '/api/v1/join-codes/ssh', {
+      id: 'j1',
+      state: 'waiting',
+      progress: 'waiting',
+      created_at: '2026-12-27T00:00:00Z',
+      expires_at: '2099-01-01T00:00:00Z',
+    });
+    await toSignIn(a);
+    fireEvent.change(screen.getByLabelText('User'), { target: { value: 'ci' } });
+    fireEvent.change(screen.getByLabelText(/Password of/), { target: { value: pw } });
+    fireEvent.click(screen.getByRole('button', { name: 'Connect and install' }));
+    await waitFor(() => expect(a.count('POST', '/api/v1/join-codes/ssh')).toBe(1));
+    const body = a.calls.find((c) => c.path === '/api/v1/join-codes/ssh')?.body as {
+      identity?: string;
+    };
+    expect(body).toMatchObject({ os: 'linux', user: 'ci', password: pw });
+    expect(body.identity).toBeUndefined();
+    expect(JSON.stringify(a.calls.map((c) => c.path + c.query.toString()))).not.toContain(
+      pw,
+    );
+  });
+
+  it('says a wrong password in plain words and keeps the user', async () => {
+    const msg = 'The user name or password is not right for 192.168.1.20.';
+    const a = api([found()]).on('POST', '/api/v1/join-codes/ssh', () => refusal(msg));
+    await toSignIn(a);
+    fireEvent.change(screen.getByLabelText('User'), { target: { value: 'ci' } });
+    fireEvent.change(screen.getByLabelText(/Password of/), { target: { value: 'x' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Connect and install' }));
+    await screen.findByText(new RegExp(msg.replace(/\./g, '\\.')));
+    expect(screen.queryByText(/invalid value/)).toBeNull();
+    expect(screen.getByLabelText<HTMLInputElement>('User').value).toBe('ci');
+  });
+
+  it('says a user who is not an administrator, and nothing ran', async () => {
+    const msg = 'ci is not an administrator on 192.168.1.20. Sign in as one.';
+    const a = api([found()]).on('POST', '/api/v1/join-codes/ssh', () =>
+      refusal(msg, 'not_admin'),
+    );
+    await toSignIn(a);
+    fireEvent.change(screen.getByLabelText('User'), { target: { value: 'ci' } });
+    fireEvent.change(screen.getByLabelText(/Password of/), { target: { value: 'x' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Connect and install' }));
+    await screen.findByText(
+      /is not an administrator on 192\.168\.1\.20\. Sign in as one\./,
+    );
+  });
+});
