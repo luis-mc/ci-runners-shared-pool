@@ -172,6 +172,8 @@ type Options struct {
 	// TurnOn keeps the Review choices, the planned runners and the runner model settings of Turn on
 	// (handlers_port_poolreview.go, handlers_port_runnermodel.go, LOOK433). Nil answers 501.
 	TurnOn *runners.TurnOnState
+	// RunnerWaiting says why the Linux containers rule makes no runner on a machine now (CRSP831); nil or empty says nothing.
+	RunnerWaiting func(machineID string) string
 	// Authn says who a request acts as. Nil uses the GitHub area's sessions and
 	// CLI tokens; with neither, every operation that needs a role answers 401.
 	// A test passes a fixed principal.

@@ -159,6 +159,20 @@ func (l *LocalAgent) HealServices(ctx context.Context) ([]backend.ServiceHealth,
 	return h.HealServices(ctx)
 }
 
+// RestartServices restarts the named runner services on backends that can
+// (Windows, CRSP832). A backend without the step answers nothing.
+func (l *LocalAgent) RestartServices(ctx context.Context, services []string) ([]backend.ServiceRestart, error) {
+	b, err := l.persistent()
+	if err != nil {
+		return nil, nil //nolint:nilerr // no persistent backend: no services to restart
+	}
+	r, ok := b.(backend.ServiceRestarter)
+	if !ok {
+		return nil, nil
+	}
+	return r.RestartServices(ctx, services)
+}
+
 // RepairListRights gives the runner accounts their list right on the folders
 // above their runner, on backends that have the step (Windows; runners R5.183).
 func (l *LocalAgent) RepairListRights(ctx context.Context) (int, error) {

@@ -728,6 +728,7 @@ export const PROPOSAL_WORDS = {
   autoSize: (cpus: number, gb: number) =>
     `Each job gets the size it needed before, as many at once as fit in your share (${cpus} CPUs, ${gb} GB).`,
   jobSizesLink: 'Job sizes',
+  makesNoRunner: (why: string) => `crsp makes no runner for this line now. ${why}`,
   notOfferedLine: (system: string, why: string) => `${system} is not offered: ${why}`,
   verdictOkWord: 'OK',
   verdictOverWord: 'Warning',

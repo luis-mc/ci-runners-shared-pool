@@ -1,0 +1,122 @@
+//go:build windows
+
+package runnerjob
+
+import (
+	"fmt"
+	"sync"
+	"unsafe"
+
+	"golang.org/x/sys/windows"
+)
+
+var (
+	kernel32         = windows.NewLazySystemDLL("kernel32.dll")
+	procIsProcessInJ = kernel32.NewProc("IsProcessInJob")
+)
+
+// OSSys is the Windows implementation of Sys. It keeps the job handles open for
+// the life of the agent: a job lives while a handle is open or a process is in it.
+type OSSys struct {
+	mu   sync.Mutex
+	jobs map[string]windows.Handle
+}
+
+var _ Sys = (*OSSys)(nil)
+
+// ServicePID implements Sys.
+func (*OSSys) ServicePID(service string) (uint32, error) {
+	scm, err := windows.OpenSCManager(nil, nil, windows.SC_MANAGER_CONNECT)
+	if err != nil {
+		return 0, fmt.Errorf("open service manager: %w", err)
+	}
+	defer func() { _ = windows.CloseServiceHandle(scm) }()
+	n, err := windows.UTF16PtrFromString(service)
+	if err != nil {
+		return 0, err
+	}
+	h, err := windows.OpenService(scm, n, windows.SERVICE_QUERY_STATUS)
+	if err != nil {
+		return 0, fmt.Errorf("open service %s: %w", service, err)
+	}
+	defer func() { _ = windows.CloseServiceHandle(h) }()
+	var st windows.SERVICE_STATUS_PROCESS
+	var need uint32
+	if err := windows.QueryServiceStatusEx(h, windows.SC_STATUS_PROCESS_INFO, (*byte)(unsafe.Pointer(&st)), uint32(unsafe.Sizeof(st)), &need); err != nil { //nolint:gosec // fixed size
+		return 0, fmt.Errorf("query service %s: %w", service, err)
+	}
+	return st.ProcessId, nil
+}
+
+// job returns the handle of the named job, making the job when it is new.
+func (o *OSSys) job(name string) (windows.Handle, error) {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	if h, ok := o.jobs[name]; ok {
+		return h, nil
+	}
+	n, err := windows.UTF16PtrFromString(name)
+	if err != nil {
+		return 0, err
+	}
+	h, err := windows.CreateJobObject(nil, n)
+	if err != nil {
+		return 0, fmt.Errorf("create job object %s: %w", name, err)
+	}
+	if o.jobs == nil {
+		o.jobs = map[string]windows.Handle{}
+	}
+	o.jobs[name] = h
+	return h, nil
+}
+
+func inJob(proc, job windows.Handle) (bool, error) {
+	var res int32
+	r, _, e := procIsProcessInJ.Call(uintptr(proc), uintptr(job), uintptr(unsafe.Pointer(&res)))
+	if r == 0 {
+		return false, e
+	}
+	return res != 0, nil
+}
+
+// InJobs implements Sys.
+func (o *OSSys) InJobs(pid uint32, name string) (bool, bool, error) {
+	p, err := windows.OpenProcess(windows.PROCESS_QUERY_LIMITED_INFORMATION, false, pid)
+	if err != nil {
+		return false, false, fmt.Errorf("open process %d: %w", pid, err)
+	}
+	defer func() { _ = windows.CloseHandle(p) }()
+	anyJob, err := inJob(p, 0)
+	if err != nil {
+		return false, false, fmt.Errorf("read job of process %d: %w", pid, err)
+	}
+	if !anyJob {
+		return false, false, nil
+	}
+	h, err := o.job(name)
+	if err != nil {
+		return true, false, nil //nolint:nilerr // the own job cannot be made: it is not ours
+	}
+	own, err := inJob(p, h)
+	if err != nil {
+		return true, false, fmt.Errorf("read own job of process %d: %w", pid, err)
+	}
+	return true, own, nil
+}
+
+// Assign implements Sys.
+func (o *OSSys) Assign(name string, pid uint32) error {
+	h, err := o.job(name)
+	if err != nil {
+		return err
+	}
+	p, err := windows.OpenProcess(windows.PROCESS_SET_QUOTA|windows.PROCESS_TERMINATE, false, pid)
+	if err != nil {
+		return fmt.Errorf("open process %d: %w", pid, err)
+	}
+	defer func() { _ = windows.CloseHandle(p) }()
+	if err := windows.AssignProcessToJobObject(h, p); err != nil {
+		return fmt.Errorf("assign process %d to %s: %w", pid, name, err)
+	}
+	return nil
+}

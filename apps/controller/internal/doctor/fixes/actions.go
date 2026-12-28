@@ -19,6 +19,7 @@ const (
 	ReconnectViaPeer      = "reconnect_via_peer"
 	StartEngine           = "start_engine"
 	FixContainerDNS       = "fix_container_dns"
+	RestartRunnerServices = "restart_runner_services"
 	CleanDisk             = "clean_disk"
 	RerunJob              = "rerun_job"
 	SendTestWebhook       = "send_test_webhook"
@@ -37,6 +38,7 @@ const (
 	ActionAuditReconnect = "doctor.fix_reconnect_via_peer"
 	ActionAuditEngine    = "doctor.fix_start_engine"
 	ActionAuditDNS       = "doctor.fix_container_dns"
+	ActionAuditServices  = "doctor.fix_restart_runner_services"
 	ActionAuditDisk      = "doctor.fix_clean_disk"
 	ActionAuditRerun     = "doctor.fix_rerun_job"
 	ActionAuditWebhook   = "doctor.fix_send_test_webhook"
@@ -65,12 +67,13 @@ type spec struct {
 }
 
 var allowlist = map[string]spec{
-	ResumeMachine:    {audit: ActionAuditResume, doing: "Taking jobs again on %s", checks: []string{"machine.gate", "machine.drain"}, kinds: []string{"machine"}},
-	RestartAgent:     {destructive: true, audit: ActionAuditRestart, doing: "Restarting the agent on %s", checks: []string{"machine.load.fresh", "machine.load.measured", "machine.health"}, kinds: []string{"machine"}},
-	ReconnectViaPeer: {audit: ActionAuditReconnect, doing: "Reconnecting %s through another machine", checks: []string{"machine.online"}, kinds: []string{"machine"}},
-	StartEngine:      {audit: ActionAuditEngine, doing: "Starting the container engine on %s", checks: []string{"machine.engine"}, kinds: []string{"machine"}},
-	FixContainerDNS:  {audit: ActionAuditDNS, doing: "Making the pool containers on %s again with working DNS", checks: []string{"machine.container.dns"}, kinds: []string{"machine"}},
-	CleanDisk:        {destructive: true, audit: ActionAuditDisk, doing: "Cleaning up %s", checks: []string{"machine.disk", "machine.guard.disk", "machine.floor.disk", "machine.health.disk"}, kinds: []string{"machine"}},
+	ResumeMachine:         {audit: ActionAuditResume, doing: "Taking jobs again on %s", checks: []string{"machine.gate", "machine.drain"}, kinds: []string{"machine"}},
+	RestartAgent:          {destructive: true, audit: ActionAuditRestart, doing: "Restarting the agent on %s", checks: []string{"machine.load.fresh", "machine.load.measured", "machine.health"}, kinds: []string{"machine"}},
+	ReconnectViaPeer:      {audit: ActionAuditReconnect, doing: "Reconnecting %s through another machine", checks: []string{"machine.online"}, kinds: []string{"machine"}},
+	StartEngine:           {audit: ActionAuditEngine, doing: "Starting the container engine on %s", checks: []string{"machine.engine"}, kinds: []string{"machine"}},
+	FixContainerDNS:       {audit: ActionAuditDNS, doing: "Making the pool containers on %s again with working DNS", checks: []string{"machine.container.dns"}, kinds: []string{"machine"}},
+	RestartRunnerServices: {audit: ActionAuditServices, doing: "Starting the runner services on %s again", checks: []string{"machine.runner.oldlimit"}, kinds: []string{"machine"}},
+	CleanDisk:             {destructive: true, audit: ActionAuditDisk, doing: "Cleaning up %s", checks: []string{"machine.disk", "machine.guard.disk", "machine.floor.disk", "machine.health.disk"}, kinds: []string{"machine"}},
 	SendTestWebhook: {audit: ActionAuditWebhook, doing: "Sending a test delivery to GitHub's webhook address%.0s", checks: []string{"github.webhook"}, kinds: []string{"controller"},
 		noRecheck: true, done: "The test delivery reached the controller and it accepted the signature. The finding stays until GitHub's next delivery arrives."},
 	RerunJob: {audit: ActionAuditRerun, doing: "Re-running %s", checks: []string{"job."}, kinds: []string{"job"}},
@@ -85,7 +88,7 @@ func Allowed(id string) bool { _, ok := allowlist[id]; return ok }
 
 // IDs lists the allowlist.
 func IDs() []string {
-	return []string{ResumeMachine, RestartAgent, ReconnectViaPeer, StartEngine, FixContainerDNS, CleanDisk, RerunJob, SendTestWebhook,
+	return []string{ResumeMachine, RestartAgent, ReconnectViaPeer, StartEngine, FixContainerDNS, RestartRunnerServices, CleanDisk, RerunJob, SendTestWebhook,
 		RemoveRunnerLeftovers, RemoveGitHubRunner, RemoveRunnerRecord}
 }
 

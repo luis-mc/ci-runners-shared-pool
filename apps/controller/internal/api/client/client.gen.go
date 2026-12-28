@@ -1201,6 +1201,7 @@ const (
 	DoctorFindingActionIdRemoveRunnerRecord    DoctorFindingActionId = "remove_runner_record"
 	DoctorFindingActionIdRerunJob              DoctorFindingActionId = "rerun_job"
 	DoctorFindingActionIdRestartAgent          DoctorFindingActionId = "restart_agent"
+	DoctorFindingActionIdRestartRunnerServices DoctorFindingActionId = "restart_runner_services"
 	DoctorFindingActionIdResumeMachine         DoctorFindingActionId = "resume_machine"
 	DoctorFindingActionIdSendTestWebhook       DoctorFindingActionId = "send_test_webhook"
 	DoctorFindingActionIdStartEngine           DoctorFindingActionId = "start_engine"
@@ -1226,6 +1227,8 @@ func (e DoctorFindingActionId) Valid() bool {
 	case DoctorFindingActionIdRerunJob:
 		return true
 	case DoctorFindingActionIdRestartAgent:
+		return true
+	case DoctorFindingActionIdRestartRunnerServices:
 		return true
 	case DoctorFindingActionIdResumeMachine:
 		return true
@@ -1258,14 +1261,15 @@ func (e DoctorFindingAffectKind) Valid() bool {
 
 // Defines values for DoctorFixRequestActionId.
 const (
-	DoctorFixRequestActionIdCleanDisk        DoctorFixRequestActionId = "clean_disk"
-	DoctorFixRequestActionIdFixContainerDns  DoctorFixRequestActionId = "fix_container_dns"
-	DoctorFixRequestActionIdReconnectViaPeer DoctorFixRequestActionId = "reconnect_via_peer"
-	DoctorFixRequestActionIdRerunJob         DoctorFixRequestActionId = "rerun_job"
-	DoctorFixRequestActionIdRestartAgent     DoctorFixRequestActionId = "restart_agent"
-	DoctorFixRequestActionIdResumeMachine    DoctorFixRequestActionId = "resume_machine"
-	DoctorFixRequestActionIdSendTestWebhook  DoctorFixRequestActionId = "send_test_webhook"
-	DoctorFixRequestActionIdStartEngine      DoctorFixRequestActionId = "start_engine"
+	DoctorFixRequestActionIdCleanDisk             DoctorFixRequestActionId = "clean_disk"
+	DoctorFixRequestActionIdFixContainerDns       DoctorFixRequestActionId = "fix_container_dns"
+	DoctorFixRequestActionIdReconnectViaPeer      DoctorFixRequestActionId = "reconnect_via_peer"
+	DoctorFixRequestActionIdRerunJob              DoctorFixRequestActionId = "rerun_job"
+	DoctorFixRequestActionIdRestartAgent          DoctorFixRequestActionId = "restart_agent"
+	DoctorFixRequestActionIdRestartRunnerServices DoctorFixRequestActionId = "restart_runner_services"
+	DoctorFixRequestActionIdResumeMachine         DoctorFixRequestActionId = "resume_machine"
+	DoctorFixRequestActionIdSendTestWebhook       DoctorFixRequestActionId = "send_test_webhook"
+	DoctorFixRequestActionIdStartEngine           DoctorFixRequestActionId = "start_engine"
 )
 
 // Valid indicates whether the value is a known member of the DoctorFixRequestActionId enum.
@@ -1280,6 +1284,8 @@ func (e DoctorFixRequestActionId) Valid() bool {
 	case DoctorFixRequestActionIdRerunJob:
 		return true
 	case DoctorFixRequestActionIdRestartAgent:
+		return true
+	case DoctorFixRequestActionIdRestartRunnerServices:
 		return true
 	case DoctorFixRequestActionIdResumeMachine:
 		return true
@@ -9728,7 +9734,7 @@ type DoctorCapacityHint struct {
 
 // DoctorFinding defines model for DoctorFinding.
 type DoctorFinding struct {
-	// Action The one button the finding offers. `resume_machine`, `restart_agent`, `reconnect_via_peer` (another machine or the tray sends wake or restart), `start_engine`, `fix_container_dns`, `clean_disk` (fixed allowlist, latest check only) and `rerun_job` run through POST /api/v1/doctor/fixes. `remove_runner_leftovers` removes `items` through POST /api/v1/machines/{machineId}/runner-leftovers/remove (the subject is the machine). `remove_github_runner` and `remove_runner_record` send `args` through POST /api/v1/doctor/registration-fixes. `open_url` runs nothing, the console opens `url` in a new tab (the GitHub page where the owner allows the App `permissions`) and then offers Check again.
+	// Action The one button the finding offers. `resume_machine`, `restart_agent`, `reconnect_via_peer` (another machine or the tray sends wake or restart), `start_engine`, `fix_container_dns`, `restart_runner_services`, `clean_disk` (fixed allowlist, latest check only) and `rerun_job` run through POST /api/v1/doctor/fixes. `remove_runner_leftovers` removes `items` through POST /api/v1/machines/{machineId}/runner-leftovers/remove (the subject is the machine). `remove_github_runner` and `remove_runner_record` send `args` through POST /api/v1/doctor/registration-fixes. `open_url` runs nothing, the console opens `url` in a new tab (the GitHub page where the owner allows the App `permissions`) and then offers Check again.
 	Action *struct {
 		// Args What a registration action needs back (doctor R5.50).
 		Args  *RegistrationActionArgs `json:"args,omitempty"`
@@ -15637,8 +15643,11 @@ type RunnerProposalLine struct {
 	System    OS                     `json:"system"`
 
 	// UpTo The count is how many may run at once, not how many exist.
-	UpTo bool   `json:"up_to"`
-	Why  string `json:"why"`
+	UpTo bool `json:"up_to"`
+
+	// Waiting CRSP831. Only a per-job line that is on has it, and only while crsp cannot make a runner for a queued job on this machine; the exact reason. Omitted when nothing waits.
+	Waiting *string `json:"waiting,omitempty"`
+	Why     string  `json:"why"`
 }
 
 // RunnerProposalLineId defines model for RunnerProposalLine.Id.

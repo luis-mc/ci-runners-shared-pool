@@ -20,6 +20,9 @@ type RunnerService struct {
 	Regranted bool
 	// Problem is why the service does not run, after the agent's one retry.
 	Problem string
+	// StuckInOldLimit is true when the service process stands in a Windows job that is
+	// not its own: it can run 20 to 100 times slower until it is started again (CRSP832).
+	StuckInOldLimit bool
 }
 
 // Failed says the service does not run and the agent could not start it: the
@@ -35,7 +38,7 @@ func (s *Service) HandleRunnerServices(machineID string, rs []*agentv1.RunnerSer
 	for _, r := range rs {
 		next = append(next, RunnerService{
 			Runner: r.GetRunnerName(), Service: r.GetServiceName(), Account: r.GetAccount(), Running: r.GetRunning(),
-			LogonKnown: r.GetLogonKnown(), LogonHeld: r.GetLogonHeld(), Regranted: r.GetRegranted(), Problem: r.GetProblem(),
+			LogonKnown: r.GetLogonKnown(), LogonHeld: r.GetLogonHeld(), Regranted: r.GetRegranted(), Problem: r.GetProblem(), StuckInOldLimit: r.GetStuckInOldLimit(),
 		})
 	}
 	// A service that runs with a Problem is the one-time note of a restart; the

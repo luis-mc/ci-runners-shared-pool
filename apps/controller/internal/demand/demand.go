@@ -58,6 +58,16 @@ type Host struct {
 	// part (scheduling R5.67a, CRSP815).
 	CPUs      float64
 	MemoryGiB float64
+	// Rule is true when the machine's Linux containers rule offers it (it is on
+	// and Docker is present and usable). With no ephemeral slot records the job
+	// slots alone limit it; with records the old ceiling still applies.
+	Rule bool
+}
+
+// Blocker is an optional part of Env: the machines the Linux containers rule is
+// on for, that cannot take a runner now, with the reason (machine id -> reason).
+type Blocker interface {
+	Blocked() map[string]string
 }
 
 // Env is the controller's view the loop reads.
@@ -126,6 +136,9 @@ type Loop struct {
 	// head commit (LOOK444, D778). Nil, or an error, starts the runner with no
 	// need known, as before.
 	Need func(ctx context.Context, j jobneed.Job) (jobneed.Need, error)
+	// Audit, when set, gets one Activity event each time the reason a machine
+	// makes no runner for a queued job changes (action runner.rule_waiting).
+	Audit runners.Auditor
 
 	mu      sync.Mutex
 	seen    map[int64]github.Job // open jobs by id
@@ -133,6 +146,8 @@ type Loop struct {
 	pending map[int64]*waiting
 	started map[int64]startedRunner // job id -> runner made for it
 	gaveUp  map[int64]bool          // jobs left after maxFails tries; a new queued event does not start them again (OPS89)
+	why     map[string]string       // machine id -> why a queued job gets no runner there now
+	audited map[string]string       // machine id -> the reason last written to Activity
 }
 
 type waiting struct {
@@ -166,6 +181,8 @@ func (l *Loop) init() {
 		l.pending = map[int64]*waiting{}
 		l.started = map[int64]startedRunner{}
 		l.gaveUp = map[int64]bool{}
+		l.why = map[string]string{}
+		l.audited = map[string]string{}
 	}
 	if l.IdleAfter <= 0 {
 		l.IdleAfter = DefaultIdleAfter
@@ -367,12 +384,18 @@ func (l *Loop) Dispatch(ctx context.Context) {
 	})
 	l.mu.Unlock()
 	if len(ids) == 0 {
+		l.clearWhy()
 		return
 	}
 	hosts, err := l.Env.Hosts(ctx)
 	if err != nil {
 		l.Logger.Warn("list machines for queued jobs", "err", err)
 		return
+	}
+	if b, ok := l.Env.(Blocker); ok {
+		for m, why := range b.Blocked() {
+			l.setWhy(ctx, m, why)
+		}
 	}
 	if len(hosts) == 0 {
 		return
@@ -392,9 +415,14 @@ func (l *Loop) Dispatch(ctx context.Context) {
 			return
 		}
 		// The ceiling and the job slots both bound the runners at once (R5.92).
+		// A machine the Linux containers rule offers has no ceiling records:
+		// its job slots alone limit it.
 		limit[h.MachineID] = min(c, h.Slots)
 		if c == 0 {
 			limit[h.MachineID] = -1
+			if h.Rule {
+				limit[h.MachineID] = h.Slots
+			}
 		}
 	}
 	for _, id := range ids {
@@ -436,12 +464,14 @@ func (l *Loop) try(ctx context.Context, j github.Job, w *waiting, hosts []Host, 
 	sort.SliceStable(sorted, func(a, b int) bool { return sorted[a].MachineID < sorted[b].MachineID })
 	var best string
 	bestRank := 0
+	var h Host
 	reason := func(rank int, why string) {
+		l.setWhy(ctx, h.MachineID, "A queued job in "+j.Repository+" gets no runner: "+why)
 		if rank > bestRank {
 			best, bestRank = why, rank
 		}
 	}
-	for _, h := range sorted {
+	for _, h = range sorted {
 		labels, size, why := matchPools(j.Labels, h.Arch, l.PoolName, l.Pools, l.classes())
 		if why != "" {
 			reason(1, why)
@@ -477,8 +507,10 @@ func (l *Loop) try(ctx context.Context, j github.Job, w *waiting, hosts []Host, 
 		rec, err := l.Runners.StartJobRunner(ctx, jr, Actor)
 		if err != nil {
 			l.fail(j, w, err)
+			l.setWhy(ctx, h.MachineID, "Starting a runner for a queued job in "+j.Repository+" failed: "+err.Error())
 			return
 		}
+		l.clearMachineWhy(h.MachineID)
 		used[h.MachineID]++
 		l.mu.Lock()
 		delete(l.pending, j.ID)
@@ -490,6 +522,45 @@ func (l *Loop) try(ctx context.Context, j github.Job, w *waiting, hosts []Host, 
 	if best != "" {
 		l.note(j, w, best)
 	}
+}
+
+// Reason is why a queued job gets no runner on the machine now, or empty. The
+// machine page shows it when the Linux containers rule is on.
+func (l *Loop) Reason(machineID string) string {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.why[machineID]
+}
+
+// setWhy keeps the reason of a machine and writes one Activity event when it
+// changes.
+func (l *Loop) setWhy(ctx context.Context, machineID, why string) {
+	l.mu.Lock()
+	l.init()
+	l.why[machineID] = why
+	changed := l.audited[machineID] != why
+	if changed {
+		l.audited[machineID] = why
+	}
+	l.mu.Unlock()
+	if changed && l.Audit != nil {
+		l.Audit.Audit(ctx, Actor, "runner.rule_waiting", machineID, "", why)
+	}
+}
+
+func (l *Loop) clearMachineWhy(machineID string) {
+	l.mu.Lock()
+	delete(l.why, machineID)
+	delete(l.audited, machineID)
+	l.mu.Unlock()
+}
+
+func (l *Loop) clearWhy() {
+	l.mu.Lock()
+	l.init()
+	clear(l.why)
+	clear(l.audited)
+	l.mu.Unlock()
 }
 
 // stillQueued is the last check before a runner starts: it never starts one
