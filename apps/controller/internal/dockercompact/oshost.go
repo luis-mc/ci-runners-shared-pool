@@ -27,7 +27,9 @@ func (OSHost) Run(ctx context.Context, timeout time.Duration, name string, args 
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, name, args...) //nolint:gosec // fixed program names of the helper; no shell
-	release, _ := userexec.Apply(cmd)              // wsl runs as the signed-in user, not as the service account
+	cmd.WaitDelay = 2 * time.Second                // a child that holds the pipes never holds the call
+	userexec.KillTree(cmd)
+	release, _ := userexec.Apply(cmd) // wsl runs as the signed-in user, not as the service account
 	defer release()
 	out, err := cmd.CombinedOutput()
 	res := Result{Out: string(out)}

@@ -8,6 +8,8 @@ import (
 	"os/exec"
 	"time"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/userexec"
+
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/dockercompact"
 	agentv1 "github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/gen/agent/v1"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
@@ -80,6 +82,8 @@ func (l *link) runHostCommand(ctx context.Context, m *agentv1.RunHostCommand) {
 	out := &tailBuffer{max: MaxHostOutput}
 	cmd := exec.CommandContext(runCtx, argv[0], argv[1:]...) //nolint:gosec // the owner names the command; no shell is used
 	cmd.Stdout, cmd.Stderr = out, out
+	cmd.WaitDelay = 5 * time.Second // a child that holds the pipes never holds the answer
+	userexec.KillTree(cmd)
 	err := cmd.Run()
 	switch {
 	case err == nil:

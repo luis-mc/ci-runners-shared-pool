@@ -119,7 +119,9 @@ func ExecTimeout(argv []string, d time.Duration) (Result, bool) {
 	ctx, cancel := context.WithTimeout(context.Background(), d)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, argv[0], argv[1:]...) //nolint:gosec // fixed argv, no user input
-	release, _ := userexec.Apply(cmd)                     // wsl runs as the signed-in user, not as the service account
+	cmd.WaitDelay = 2 * time.Second                       // a child that holds the pipes never holds the call
+	userexec.KillTree(cmd)
+	release, _ := userexec.Apply(cmd) // wsl runs as the signed-in user, not as the service account
 	defer release()
 	out, err := cmd.Output()
 	if err != nil {

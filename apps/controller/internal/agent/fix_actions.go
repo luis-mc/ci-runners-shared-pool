@@ -61,8 +61,50 @@ func (c Config) fixSleep(d time.Duration) {
 	time.Sleep(d)
 }
 
-// answerFix sends one FixResult.
+// FixLimit is how long one command of a fix may run; a probe has load.ProbeLimit (10 s). Both stop the
+// whole process tree, so a silent engine never leaves a stuck docker.exe behind (CRSP829).
+const FixLimit = 60 * time.Second
+
+// engineFixLimit is how long a fix that starts the engine or cleans its disk may take in all, before it is
+// answered as failed with the reason. It is below the controller's own limit for a fix.
+const engineFixLimit = 150 * time.Second
+
+// fixRun runs one command of a fix with FixLimit.
+func fixRun(sys Sys, argv []string) (load.Result, bool) { return load.RunLimit(sys, argv, FixLimit) }
+
+// silentFixReason is the reason of a fix command that was stopped at its limit.
+func silentFixReason(sys Sys, what string) string { return silentReasonWithin(sys, what, FixLimit) }
+
+// silentReasonWithin is silentFixReason for a limit of the caller's.
+func silentReasonWithin(sys Sys, what string, limit time.Duration) string {
+	hint := "restart Docker Desktop"
+	if sys.GOOS() == "linux" {
+		hint = "restart the docker service"
+	}
+	return fmt.Sprintf("%s did not answer in %d s: %s", what, int(limit.Seconds()), hint)
+}
+
+// fixWithin runs one fix and makes sure it ends with an answer: when f has not answered in limit, the
+// fix is answered as failed with the reason, and a later answer of f is dropped (CRSP829).
+func (l *link) fixWithin(commandID string, limit time.Duration, reason string, f func()) {
+	done := make(chan struct{})
+	go func() { defer close(done); f() }()
+	t := time.NewTimer(limit)
+	defer t.Stop()
+	select {
+	case <-done:
+	case <-t.C:
+		l.answerFix(&agentv1.FixResult{CommandId: commandID, Outcome: FixFailed, Reason: reason})
+	}
+}
+
+// answerFix sends one FixResult. A command is answered once: the first answer wins.
 func (l *link) answerFix(r *agentv1.FixResult) {
+	if id := r.GetCommandId(); id != "" {
+		if _, dup := l.fixAnswered.LoadOrStore(id, struct{}{}); dup {
+			return
+		}
+	}
 	r.Reason = l.redactor().Redact(r.Reason)
 	r.Ok = r.Outcome == FixDone
 	_ = l.send(&agentv1.SessionRequest{Message: &agentv1.SessionRequest_FixResult{FixResult: r}})
@@ -124,8 +166,10 @@ func (l *link) startEngine(ctx context.Context, m *agentv1.StartEngine) {
 		l.answerFix(res)
 		return
 	}
-	r, ok := sys.Run(st.argv)
+	r, ok := fixRun(sys, st.argv)
 	switch {
+	case r.TimedOut:
+		res.Outcome, res.Reason = FixFailed, silentFixReason(sys, st.what)
 	case !ok:
 		res.Outcome, res.Reason = FixFailed, "the command to start "+st.what+" could not run"
 	case r.Code != 0 && !alreadyRunning(sys.GOOS(), r):
@@ -141,8 +185,11 @@ func (l *link) startEngine(ctx context.Context, m *agentv1.StartEngine) {
 				break
 			}
 		}
-		if !DetectEngine(sys).Usable {
+		if e := DetectEngine(sys); !e.Usable {
 			res.Outcome, res.Reason = FixFailed, st.what+" was started but the engine does not answer yet"
+			if e.Silent {
+				res.Reason = e.Reason
+			}
 		}
 	}
 	l.spawn(func() { l.reportMachine(ctx, "") })
@@ -198,7 +245,11 @@ func (l *link) cleanDisk(ctx context.Context, m *agentv1.CleanDisk) {
 	sys := l.cfg.sys()
 	var failed []string
 	docker := func(what string, argv ...string) {
-		r, ok := sys.Run(append([]string{"docker"}, argv...))
+		r, ok := fixRun(sys, append([]string{"docker"}, argv...))
+		if r.TimedOut {
+			failed = append(failed, what+" ("+silentFixReason(sys, "Docker")+")")
+			return
+		}
 		if !ok || r.Code != 0 {
 			failed = append(failed, what)
 			return
@@ -206,8 +257,13 @@ func (l *link) cleanDisk(ctx context.Context, m *agentv1.CleanDisk) {
 		res.BytesFreed += parseReclaimed(r.Out)
 	}
 	var engineUp bool
+	var engineWhy string
 	if want[agentv1.CleanTarget_CLEAN_TARGET_IMAGES] || want[agentv1.CleanTarget_CLEAN_TARGET_BUILD_CACHE] {
-		engineUp = DetectEngine(sys).Usable
+		e := DetectEngine(sys)
+		engineUp = e.Usable
+		if e.Silent {
+			engineWhy = e.Reason
+		}
 	}
 	if want[agentv1.CleanTarget_CLEAN_TARGET_IMAGES] && engineUp {
 		docker("unused images", imagePruneArgs(l.cfg.ImagePruneAge)...)
@@ -225,6 +281,9 @@ func (l *link) cleanDisk(ctx context.Context, m *agentv1.CleanDisk) {
 	if (want[agentv1.CleanTarget_CLEAN_TARGET_IMAGES] || want[agentv1.CleanTarget_CLEAN_TARGET_BUILD_CACHE]) && !engineUp &&
 		!want[agentv1.CleanTarget_CLEAN_TARGET_RUNNER_WORK] {
 		res.Outcome, res.Reason = FixFailed, "the container engine does not answer, so images and build cache cannot be cleaned"
+		if engineWhy != "" {
+			res.Reason = engineWhy
+		}
 	}
 	if len(failed) > 0 {
 		res.Outcome, res.Reason = FixFailed, "could not clean: "+strings.Join(failed, ", ")
@@ -438,7 +497,7 @@ func (l *link) peerReconnect(ctx context.Context, m *agentv1.PeerReconnect) {
 		l.answerFix(res)
 		return
 	}
-	r, ok := l.cfg.sys().Run(argv)
+	r, ok := fixRun(l.cfg.sys(), argv)
 	if !ok || r.Code != 0 {
 		res.Outcome, res.Reason = FixFailed, "the machine woke up, but restarting its agent service failed"
 		l.answerFix(res)

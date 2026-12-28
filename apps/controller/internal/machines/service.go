@@ -143,9 +143,11 @@ type Service struct {
 	loads    map[string]Load
 	policies map[string]Policy
 	engines  map[string]Engine
-	rsvcs    map[string][]RunnerService
-	lastKept map[string]time.Time
-	running  map[string][]JobRef
+	// reportSeq counts the machine reports of each machine; ReprobeAll waits for it to move.
+	reportSeq map[string]int
+	rsvcs     map[string][]RunnerService
+	lastKept  map[string]time.Time
+	running   map[string][]JobRef
 	// watches is the load watch of each machine (scheduling R5.77).
 	watches map[string]*watchState
 	// onRunning sees each running-jobs report (SetRunningObserver).

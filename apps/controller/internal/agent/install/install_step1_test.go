@@ -217,6 +217,27 @@ func TestPrepareRunsAfterVerify(t *testing.T) {
 	}
 }
 
+// CRSP828 g: a long silent prepare prints a progress line again and again.
+func TestPrepareSaysItStillRuns(t *testing.T) {
+	sys := newFake("linux")
+	r, rc := build(sys, ubuntu, map[string]string{"docker-engine": depsetup.StateOK}, func(c *install.Config) {
+		c.ProgressEvery = 10 * time.Millisecond
+		c.Prepare = func(ctx context.Context) error { time.Sleep(120 * time.Millisecond); return nil }
+	})
+	r.Install(context.Background(), req("docker-engine"))
+	rc.mu.Lock()
+	defer rc.mu.Unlock()
+	n := 0
+	for _, e := range rc.ev {
+		if strings.Contains(e.GetLine(), "Still making the runner image") {
+			n++
+		}
+	}
+	if n < 3 || rc.ev[len(rc.ev)-1].GetOutcome() != "done" {
+		t.Fatalf("progress lines = %d, final = %v", n, rc.ev[len(rc.ev)-1])
+	}
+}
+
 func TestPrepareFailureFailsTheJob(t *testing.T) {
 	sys := newFake("linux")
 	r, rc := build(sys, ubuntu, map[string]string{"docker-engine": depsetup.StateOK}, func(c *install.Config) {

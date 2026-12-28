@@ -6,6 +6,29 @@ import "time"
 type Result struct {
 	Code int
 	Out  string
+	// TimedOut is set when the program started and was stopped at the time limit: it exists but is silent
+	// (CRSP829). The call is then not ok, and a caller must not take that for "not installed".
+	TimedOut bool
+	// LaunchFailed is set when the program was found but could not start (not "not found").
+	LaunchFailed bool
+}
+
+// Absent is true when ok is false and the program neither started nor timed out: it is not there.
+// A fake probe that answers ok=false with a zero Result is absent.
+func (r Result) Absent(ok bool) bool { return !ok && !r.TimedOut && !r.LaunchFailed }
+
+// LimitProbe is a Probe that can run a command with a time limit of its own (a fix runs up to 60 s,
+// a probe 10 s).
+type LimitProbe interface {
+	RunLimit(argv []string, limit time.Duration) (Result, bool)
+}
+
+// RunLimit runs argv with limit when the probe can; a probe that cannot (a fake) runs it with Run.
+func RunLimit(p Probe, argv []string, limit time.Duration) (Result, bool) {
+	if lp, ok := p.(LimitProbe); ok {
+		return lp.RunLimit(argv, limit)
+	}
+	return p.Run(argv)
 }
 
 // Probe is every OS call the measurement makes. Production uses OSProbe; tests
