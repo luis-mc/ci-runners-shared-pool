@@ -689,9 +689,12 @@ export const PROPOSAL_WORDS = {
   containersLine: (n: number) => `Jobs start containers as needed, up to ${n} at once.`,
   isSuggestion: "This is crsp's suggestion.",
   /** LOOK508: the button is named by its result. */
-  createN: (n: number, system: string) => `Create ${n} ${system} ${n === 1 ? 'runner' : 'runners'}`,
-  addN: (n: number, system: string) => `Add ${n} ${system} ${n === 1 ? 'runner' : 'runners'}`,
-  removeN: (n: number, system: string) => `Remove ${n} ${system} ${n === 1 ? 'runner' : 'runners'}`,
+  createN: (n: number, system: string) =>
+    `Create ${n} ${system} ${n === 1 ? 'runner' : 'runners'}`,
+  addN: (n: number, system: string) =>
+    `Add ${n} ${system} ${n === 1 ? 'runner' : 'runners'}`,
+  removeN: (n: number, system: string) =>
+    `Remove ${n} ${system} ${n === 1 ? 'runner' : 'runners'}`,
   createTotal: (n: number) => `Create ${n} runners`,
   removeTotal: (n: number) => `Remove ${n} runners`,
   perJobRule: (what: string, n: number) =>

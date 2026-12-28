@@ -935,7 +935,8 @@ export function AddMachineWizard({ onDone }: Props) {
       proposalData.lines
         .filter((l) => l.available)
         .map((l) => {
-          if (l.kind !== 'persistent' || l.system !== os) return [l.id, { ...l.suggested }];
+          if (l.kind !== 'persistent' || l.system !== os)
+            return [l.id, { ...l.suggested }];
           const count = Math.min(asked.count, countLimit(l, proposalData.budget));
           if (count < asked.count) fit = PW.doneFit(asked.count, count, OS_LABEL[os]);
           const size = sizeReason(asked.size, proposalData.budget)
@@ -944,7 +945,9 @@ export function AddMachineWizard({ onDone }: Props) {
           return [l.id, { count, size, cap: '' as const }];
         }),
     );
-    void modelPost<RunnerProposalData>(client, `${proposalPath(joinedId)}/make`, { lines })
+    void modelPost<RunnerProposalData>(client, `${proposalPath(joinedId)}/make`, {
+      lines,
+    })
       .then((res) => {
         if (g !== gen.current) return;
         setMadeText(`${madeSummary(res, undefined)}${fit ? `. ${fit}` : ''}`);
@@ -1842,50 +1845,50 @@ export function AddMachineWizard({ onDone }: Props) {
         step === 7
           ? { text: PW.makingFromReview(nameOf) }
           : phase === 'running' && step === 5 && setup
-          ? {
-              text:
-                setup.phase === 'restarting'
-                  ? JW.restarting(setup.machine_name)
-                  : JW.installing(setup.machine_name),
-              // LOOK391: the bar is the steps done of all the steps (the download by its bytes), never full before the end.
-              ...(setup.phase === 'installing' ? setupBar(setup) : {}),
-            }
-          : phase === 'running' && step === 6
             ? {
-                text: JW.checkRunning(nameOf),
-                value: check ? check.rows.filter((r) => r.status === 'done').length : 0,
-                max: 4,
+                text:
+                  setup.phase === 'restarting'
+                    ? JW.restarting(setup.machine_name)
+                    : JW.installing(setup.machine_name),
+                // LOOK391: the bar is the steps done of all the steps (the download by its bytes), never full before the end.
+                ...(setup.phase === 'installing' ? setupBar(setup) : {}),
               }
-            : phase === 'running' && addingThisPc
-              ? { text: 'Waiting for this PC to join' }
-              : phase === 'running' && method === 'link'
-                ? {
-                    // LOOK423 (R3-1): no "about N min left" here: that was the time the link lasts, read as a wait. The link's end is a fact on the step.
-                    text: link
-                      ? link.progress === 'waiting'
-                        ? `Waiting for ${link.name} to open the link`
-                        : (PROGRESS_STEPS.find((p) => p.id === progress)?.name ?? '')
-                      : 'Making the link',
-                    ...(link
-                      ? { value: stepsDone(progress), max: PROGRESS_STEPS.length }
-                      : {}),
-                  }
-                : phase === 'running'
+            : phase === 'running' && step === 6
+              ? {
+                  text: JW.checkRunning(nameOf),
+                  value: check ? check.rows.filter((r) => r.status === 'done').length : 0,
+                  max: 4,
+                }
+              : phase === 'running' && addingThisPc
+                ? { text: 'Waiting for this PC to join' }
+                : phase === 'running' && method === 'link'
                   ? {
-                      text: created
-                        ? (PROGRESS_STEPS.find((p) => p.id === progress)?.name ??
-                          'Waiting for the agent')
-                        : usingSsh
-                          ? JW.signingIn
-                          : method === 'download'
-                            ? 'Making the installer'
-                            : 'Making the join code',
-                      // LOOK376: a bar that fills with the steps done, never a full bar while the agent is still awaited.
-                      ...(created
+                      // LOOK423 (R3-1): no "about N min left" here: that was the time the link lasts, read as a wait. The link's end is a fact on the step.
+                      text: link
+                        ? link.progress === 'waiting'
+                          ? `Waiting for ${link.name} to open the link`
+                          : (PROGRESS_STEPS.find((p) => p.id === progress)?.name ?? '')
+                        : 'Making the link',
+                      ...(link
                         ? { value: stepsDone(progress), max: PROGRESS_STEPS.length }
                         : {}),
                     }
-                  : undefined
+                  : phase === 'running'
+                    ? {
+                        text: created
+                          ? (PROGRESS_STEPS.find((p) => p.id === progress)?.name ??
+                            'Waiting for the agent')
+                          : usingSsh
+                            ? JW.signingIn
+                            : method === 'download'
+                              ? 'Making the installer'
+                              : 'Making the join code',
+                        // LOOK376: a bar that fills with the steps done, never a full bar while the agent is still awaited.
+                        ...(created
+                          ? { value: stepsDone(progress), max: PROGRESS_STEPS.length }
+                          : {}),
+                      }
+                    : undefined
       }
       progressList={
         step === 6 && check
@@ -1942,7 +1945,12 @@ export function AddMachineWizard({ onDone }: Props) {
                 ? { label: 'Finish', onPress: () => toRunners() }
                 : { label: 'Next', onPress: () => void startCheck() }
           : step === 7
-            ? { label: PW.makeChanges, busyLabel: PW.makeChanges, onPress: () => undefined, disabled: true }
+            ? {
+                label: PW.makeChanges,
+                busyLabel: PW.makeChanges,
+                onPress: () => undefined,
+                disabled: true,
+              }
             : step === 6
               ? {
                   label: JW.checkAgain,

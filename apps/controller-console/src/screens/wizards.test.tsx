@@ -1005,7 +1005,9 @@ describe('wizard harness (UX-5, UX-30, UX-54, R5.19)', () => {
     await machineDriver.open('done');
     expect(screen.queryByRole('button', { name: 'Make these runners' })).toBeNull();
     cleanup();
-    const make = lastMachineApi?.calls.find((c) => c.path.endsWith('/runner-proposal/make'));
+    const make = lastMachineApi?.calls.find((c) =>
+      c.path.endsWith('/runner-proposal/make'),
+    );
     expect(make?.body).toEqual({
       lines: {
         // Windows: 2 kept runners of Medium (the estimate), within the 4 that 8 CPUs and 16 GB hold at Small.

@@ -2,7 +2,13 @@
 // "Saved · Undo" (D770), one pause control and one Actions menu (D771), the found list read only (D771).
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { machine, renderApp, runner, signedIn, type MockApi } from '../../../../testing/mock';
+import {
+  machine,
+  renderApp,
+  runner,
+  signedIn,
+  type MockApi,
+} from '../../../../testing/mock';
 
 afterEach(cleanup);
 
@@ -115,7 +121,9 @@ describe('Setup machine page tabs', () => {
       .on('GET', '/api/v1/machines/m1/runner-proposal', proposal);
     renderApp(api, '/pool/machines/m1');
     const now = (await screen.findByText('Now')).closest('section') as HTMLElement;
-    expect(await within(now).findByRole('link', { name: '1 rule, 1 running now' })).toBeTruthy();
+    expect(
+      await within(now).findByRole('link', { name: '1 rule, 1 running now' }),
+    ).toBeTruthy();
     cleanup();
     renderApp(api, '/pool/machines/m1?tab=runners');
     expect(await screen.findByText('Runners: 1 rule, 1 running now')).toBeTruthy();

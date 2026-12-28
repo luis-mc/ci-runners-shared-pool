@@ -210,7 +210,9 @@ test('Remove a failed runner names it, then removes with the yes', async ({ page
 test('Runners name the kind of each record in words', async ({ page }) => {
   await signedIn().install(page);
   await page.goto('/pool/runners');
-  await expect(page.getByRole('cell', { name: 'Pool slot', exact: true }).first()).toBeVisible();
+  await expect(
+    page.getByRole('cell', { name: 'Pool slot', exact: true }).first(),
+  ).toBeVisible();
 });
 
 test('Images opens from the menu and its Caches tab lists the caches of each machine', async ({

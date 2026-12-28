@@ -24,8 +24,16 @@ describe('Add a machine, Review: the runners question', () => {
   it('a Windows machine is asked for its kept runners, with the estimate in the help', () => {
     const onKept = vi.fn();
     show('windows', onKept);
-    const kept = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Kept Windows runners' });
-    expect([...kept.options].map((o) => o.text)).toEqual(['None for now', '1', '2', '3', '4']);
+    const kept = screen.getByRole<HTMLSelectElement>('combobox', {
+      name: 'Kept Windows runners',
+    });
+    expect([...kept.options].map((o) => o.text)).toEqual([
+      'None for now',
+      '1',
+      '2',
+      '3',
+      '4',
+    ]);
     expect(kept.value).toBe('2');
     expect(
       screen.getByText(
@@ -33,8 +41,12 @@ describe('Add a machine, Review: the runners question', () => {
       ),
     ).toBeTruthy();
     expect(screen.getByRole('combobox', { name: 'Size per job' })).toBeTruthy();
-    expect(screen.getByText(/Linux jobs run in a fresh container each time/)).toBeTruthy();
-    expect(screen.getByText("Change this later on the machine's Runners tab.")).toBeTruthy();
+    expect(
+      screen.getByText(/Linux jobs run in a fresh container each time/),
+    ).toBeTruthy();
+    expect(
+      screen.getByText("Change this later on the machine's Runners tab."),
+    ).toBeTruthy();
     fireEvent.change(kept, { target: { value: '3' } });
     expect(onKept).toHaveBeenCalledWith({ count: 3, size: 'medium' });
   });
@@ -53,7 +65,9 @@ describe('Add a machine, Review: the runners question', () => {
         onKept={() => undefined}
       />,
     );
-    const kept = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Kept macOS runners' });
+    const kept = screen.getByRole<HTMLSelectElement>('combobox', {
+      name: 'Kept macOS runners',
+    });
     expect([...kept.options].map((o) => o.text)).toEqual(['None for now', '1']);
     expect(screen.queryByRole('combobox', { name: 'Size per job' })).toBeNull();
   });

@@ -6,7 +6,16 @@ import type { RunnerProposalData } from './api';
 import { rulesOf, runningNow } from './runnerCounts';
 import { PROPOSAL_WORDS as W } from './words';
 
-const states = ['busy', 'busy', 'idle', 'paused', 'draining', 'failed', 'offline', 'removing'];
+const states = [
+  'busy',
+  'busy',
+  'idle',
+  'paused',
+  'draining',
+  'failed',
+  'offline',
+  'removing',
+];
 const runners = states.map((state) => ({ state }));
 
 describe('runner counts', () => {
@@ -20,7 +29,9 @@ describe('runner counts', () => {
   it('a rule is an offered line with a count above 0', () => {
     const line = (available: boolean, count: number) =>
       ({ available, made: { count } }) as RunnerProposalData['lines'][number];
-    expect(rulesOf({ lines: [line(true, 2), line(true, 0), line(false, 3), line(true, 1)] })).toBe(2);
+    expect(
+      rulesOf({ lines: [line(true, 2), line(true, 0), line(false, 3), line(true, 1)] }),
+    ).toBe(2);
     expect(rulesOf({ lines: [] })).toBe(0);
   });
 

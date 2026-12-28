@@ -215,7 +215,10 @@ describe('capacity (D823)', () => {
         learned,
         share,
       );
-      expect(rows[0]).toMatchObject({ text: '2 Windows (Small) + 1 Linux job of 2 CPUs', cpus: 6 });
+      expect(rows[0]).toMatchObject({
+        text: '2 Windows (Small) + 1 Linux job of 2 CPUs',
+        cpus: 6,
+      });
       expect(rows.every((r) => !/[2-9] Linux jobs/.test(r.text))).toBe(true);
     });
 

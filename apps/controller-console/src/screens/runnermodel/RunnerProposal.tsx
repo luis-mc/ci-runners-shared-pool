@@ -195,10 +195,14 @@ export function useProposalModel(
         (l.kind === 'persistent' ? x.size !== l.made.size : x.cap !== l.made.cap)
       ) {
         resized = true;
-        will.push(W.willChange(l.kind === 'persistent' ? sys : (W.capacityWhat[l.id] ?? l.how)));
+        will.push(
+          W.willChange(l.kind === 'persistent' ? sys : (W.capacityWhat[l.id] ?? l.how)),
+        );
       }
     }
-    const parts = label.map((t, i) => (i === 0 ? t : t.charAt(0).toLowerCase() + t.slice(1)));
+    const parts = label.map((t, i) =>
+      i === 0 ? t : t.charAt(0).toLowerCase() + t.slice(1),
+    );
     const any = parts.length > 0 || resized || will.length > 0;
     return {
       any,
