@@ -15518,8 +15518,11 @@ type RunnerProposalLine struct {
 	System    OS                     `json:"system"`
 
 	// UpTo The count is how many may run at once, not how many exist.
-	UpTo bool   `json:"up_to"`
-	Why  string `json:"why"`
+	UpTo bool `json:"up_to"`
+
+	// Waiting CRSP831. Only a per-job line that is on has it, and only while crsp cannot make a runner for a queued job on this machine; the exact reason. Omitted when nothing waits.
+	Waiting *string `json:"waiting,omitempty"`
+	Why     string  `json:"why"`
 }
 
 // RunnerProposalLineId defines model for RunnerProposalLine.Id.

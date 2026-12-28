@@ -13675,6 +13675,8 @@ export interface components {
             available: boolean;
             why: string;
             fix?: components["schemas"]["RunnerProposalFix"];
+            /** @description CRSP831. Only a per-job line that is on has it, and only while crsp cannot make a runner for a queued job on this machine; the exact reason. Omitted when nothing waits. */
+            waiting?: string;
             max: number;
             /** @description The count is how many may run at once, not how many exist. */
             up_to: boolean;

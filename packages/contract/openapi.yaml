@@ -21938,6 +21938,11 @@ components:
           type: string
         fix:
           $ref: '#/components/schemas/RunnerProposalFix'
+        waiting:
+          type: string
+          description: >-
+            CRSP831. Only a per-job line that is on has it, and only while crsp cannot make a runner for a queued job on this
+            machine; the exact reason. Omitted when nothing waits.
         max:
           type: integer
         up_to:

@@ -114,6 +114,8 @@ type ProposalLine struct {
 	Available             bool
 	Why                   string
 	Fix                   *ProposalFix
+	// Waiting is why a per-job line that is on makes no runner now (CRSP831).
+	Waiting string
 	Max                   int
 	UpTo                  bool
 	Suggested, Made       LineCount

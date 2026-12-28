@@ -34,9 +34,44 @@ type demandEnv struct {
 	// appGone is true while the App or its key is gone: GitHub work stops
 	// (github-integration R5.6). Nil means never.
 	appGone func() bool
+	// rule reads the Linux containers rule of each machine (machine id -> on).
+	// A machine with no entry is on (D91). Nil means no rule: only the allow
+	// list of the machine offers the container backend.
+	rule func(ctx context.Context) (map[string]bool, error)
+	// blocked keeps why a machine the rule is on for was not offered; shared
+	// between copies of the env. Nil keeps nothing.
+	blocked *blockedHosts
+}
+
+// blockedHosts is the latest reason for each machine the rule is on for and
+// that no runner can start on.
+type blockedHosts struct {
+	mu sync.Mutex
+	m  map[string]string
+}
+
+func (b *blockedHosts) set(m map[string]string) {
+	b.mu.Lock()
+	b.m = m
+	b.mu.Unlock()
+}
+
+// Blocked implements demand.Blocker.
+func (e demandEnv) Blocked() map[string]string {
+	if e.blocked == nil {
+		return nil
+	}
+	e.blocked.mu.Lock()
+	defer e.blocked.mu.Unlock()
+	out := make(map[string]string, len(e.blocked.m))
+	for k, v := range e.blocked.m {
+		out[k] = v
+	}
+	return out
 }
 
 var _ demand.Env = demandEnv{}
+var _ demand.Blocker = demandEnv{}
 
 // Repo returns the repository when its pool is on.
 func (e demandEnv) Repo(ctx context.Context, fullName string) (demand.Repo, bool, error) {
@@ -73,36 +108,90 @@ func (e demandEnv) Hosts(ctx context.Context) ([]demand.Host, error) {
 	if err != nil {
 		return nil, err
 	}
+	var rule map[string]bool
+	if e.rule != nil {
+		if rule, err = e.rule(ctx); err != nil {
+			return nil, err
+		}
+	}
 	var out []demand.Host
+	blocked := map[string]string{}
 	for _, v := range views {
 		m := v.Machine
+		if !m.RemovedAt.IsZero() || !runsLinuxContainers(v) {
+			continue
+		}
+		on, set := rule[m.ID]
+		ruleOn := e.rule != nil && (!set || on)
+		if e.rule != nil && set && !on {
+			blocked[m.ID] = "Linux containers are off for this machine. Turn them on in Runners."
+			continue
+		}
 		state := v.Settings.State
 		if state == "" {
 			state = m.State
 		}
-		if !m.RemovedAt.IsZero() || !m.Online || !runsLinuxContainers(v) ||
-			(state != "" && state != machines.StateActive) || v.Settings.JobSlots < 1 {
+		if why := hostBlock(v, state); why != "" {
+			if ruleOn {
+				blocked[m.ID] = why
+			}
 			continue
 		}
-		if m.Arch != "x64" && m.Arch != "arm64" {
-			continue
-		}
-		for _, b := range v.Backends {
-			if b.Name == string(backend.Docker) && b.Allowed && b.Present && b.Usable {
-				// The room of the pool: its pool size, else what the machine reported.
-				cpus, mem := float64(v.Settings.PoolCPUs), v.Settings.PoolMemoryGiB
-				if cpus <= 0 {
-					cpus = float64(m.Facts.Threads)
-				}
-				if mem <= 0 {
-					mem = float64(m.Facts.MemoryBytes) / (1 << 30)
-				}
-				out = append(out, demand.Host{MachineID: m.ID, Name: m.Name, Arch: m.Arch, Slots: v.Settings.JobSlots, CPUs: cpus, MemoryGiB: mem})
-				break
+		var dock *machines.BackendView
+		for i, b := range v.Backends {
+			if b.Name == string(backend.Docker) {
+				dock = &v.Backends[i]
 			}
 		}
+		switch {
+		case dock == nil || !dock.Present:
+			if ruleOn {
+				blocked[m.ID] = "Docker is not installed on this machine, so there are no Linux containers."
+			}
+			continue
+		case !dock.Usable:
+			if ruleOn {
+				why := "Docker is installed but crsp cannot use it."
+				if dock.Reason != "" {
+					why += " " + dock.Reason
+				}
+				blocked[m.ID] = why
+			}
+			continue
+		case !dock.Allowed && !ruleOn:
+			continue
+		}
+		// The room of the pool: its pool size, else what the machine reported.
+		cpus, mem := float64(v.Settings.PoolCPUs), v.Settings.PoolMemoryGiB
+		if cpus <= 0 {
+			cpus = float64(m.Facts.Threads)
+		}
+		if mem <= 0 {
+			mem = float64(m.Facts.MemoryBytes) / (1 << 30)
+		}
+		out = append(out, demand.Host{MachineID: m.ID, Name: m.Name, Arch: m.Arch, Slots: v.Settings.JobSlots, CPUs: cpus, MemoryGiB: mem, Rule: ruleOn})
+	}
+	if e.blocked != nil {
+		e.blocked.set(blocked)
 	}
 	return out, nil
+}
+
+// hostBlock is why a machine cannot take a container runner now, or empty. The
+// reason is shown on the machine page while the Linux containers rule is on.
+func hostBlock(v machines.View, state string) string {
+	m := v.Machine
+	switch {
+	case !m.Online:
+		return "The machine is offline."
+	case state != "" && state != machines.StateActive:
+		return "The machine is not taking jobs (it is " + state + ")."
+	case v.Settings.JobSlots < 1:
+		return "The machine has no job slots. Set its job slots above 0."
+	case m.Arch != "x64" && m.Arch != "arm64":
+		return "The machine's processor (" + m.Arch + ") is not one crsp runs containers on."
+	}
+	return ""
 }
 
 // demandRunner runs the poller and the demand loop, and can restart both once
@@ -240,6 +329,15 @@ func (d *demandRunner) Restart() {
 	d.start()
 }
 
+// Reason is why the Linux containers rule makes no runner on a machine now, or
+// empty: the machine itself cannot take one, or a queued job cannot start there.
+func (d *demandRunner) Reason(machineID string) string {
+	if why := d.env.Blocked()[machineID]; why != "" {
+		return why
+	}
+	return d.loop.Reason(machineID)
+}
+
 // ScaleSetOn says whether scale-set demand is switched on (the pool rename
 // starts the scale set again under the new name).
 func (d *demandRunner) ScaleSetOn() bool { return d.scaleSet }
@@ -282,10 +380,10 @@ func (d *demandRunner) Stop() {
 // startDemand runs the poller, the demand loop and the quiet-demand watchdog
 // until the returned stop is called. The watchdog's state is what the doctor
 // check `demand.quiet` reads.
-func startDemand(ctx context.Context, logger *slog.Logger, gh *github.REST, env demandEnv, svc *runners.Service, pool *poolname.Name, quiet time.Duration, scaleSet bool, onQueued func(string, int64), onJob func(github.Job), classes func() runners.ClassSizes) (stop func(), wd *demand.Watchdog, dr *demandRunner) {
+func startDemand(ctx context.Context, logger *slog.Logger, gh *github.REST, env demandEnv, svc *runners.Service, pool *poolname.Name, quiet time.Duration, scaleSet bool, onQueued func(string, int64), onJob func(github.Job), classes func() runners.ClassSizes, audit runners.Auditor) (stop func(), wd *demand.Watchdog, dr *demandRunner) {
 	ctx, cancel := context.WithCancel(ctx)
 	dr = &demandRunner{logger: logger, gh: gh, env: env, pool: pool, ctx: ctx, scaleSet: scaleSet, onQueued: onQueued, onJob: onJob,
-		loop: &demand.Loop{Env: env, Runners: svc, PoolName: pool.Get(), Pools: pool.Accepted, Classes: classes, Logger: logger, ReadJob: gh.GetJob, Need: newNeedResolver(gh, env).NeedOf}}
+		loop: &demand.Loop{Env: env, Runners: svc, PoolName: pool.Get(), Pools: pool.Accepted, Classes: classes, Audit: audit, Logger: logger, ReadJob: gh.GetJob, Need: newNeedResolver(gh, env).NeedOf}}
 	dr.mu.Lock()
 	dr.start()
 	dr.mu.Unlock()
