@@ -409,6 +409,7 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 	runnerSvc.PoolRepos = poolRepos(repoStore)
 	rsvc.SetEphemeral(runnerSvc)
 	rsvc.SetRegistrar(runnerSvc)
+	rsvc.SetRegistrationNeeds(runnerSvc.NeedingYouByRepository)
 	// An OS with any runner record, offline or restarting too, keeps its variable (CRSP388).
 	rsvc.SetRunnerOS(func(ctx context.Context) (map[string]bool, error) {
 		recs, err := rstore.ListRunners(ctx, runners.Filter{})

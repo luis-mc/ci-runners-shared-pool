@@ -130,12 +130,23 @@ func (s *Service) StopPublicOnPool(ctx context.Context, p auth.Principal, why st
 	return stopped, nil
 }
 
-// problemOf is the fault of a repository, or nil: a public repository on the
-// pool while public repositories are off (R5.56).
+// problemOf is the fault of a repository, or nil: the organization's policy
+// (CRSP614), a public repository on the pool while public repositories are off
+// (R5.56), or a runner registration that needs the person (CRSP837). The first
+// of these that holds is the one shown.
 func (s *Service) problemOf(ctx context.Context, r Repository) *Problem {
 	if p := orgProblem(r, s.ActionsSettingsOf(ctx, r, false), s.cfg.Addresses); p != nil {
 		return p
 	}
+	if p := s.publicProblem(ctx, r); p != nil {
+		return p
+	}
+	return s.registrationProblem(ctx, r)
+}
+
+// publicProblem is the fault of a public repository that is on the pool while
+// public repositories are off (R5.56).
+func (s *Service) publicProblem(ctx context.Context, r Repository) *Problem {
 	if r.Visibility != "public" || !r.PoolOn {
 		return nil
 	}
@@ -150,6 +161,38 @@ func (s *Service) problemOf(ctx context.Context, r Repository) *Problem {
 			{ID: ActionTurnOffPool, Label: "Turn off the pool"},
 		},
 	}
+}
+
+// RegistrationNeeds counts, per repository full name, the runner registrations
+// that need the person (CRSP837). The runner service gives it.
+type RegistrationNeeds func(ctx context.Context) map[string]int
+
+// SetRegistrationNeeds sets where a repository reads the registrations that
+// need the person; nil means none do.
+func (s *Service) SetRegistrationNeeds(f RegistrationNeeds) { s.cfg.RegistrationNeeds = f }
+
+// RegistrationProblemText is the sentence of a repository with n registrations
+// that need the person (LOOK509, docs/design-system content.md).
+func RegistrationProblemText(n int) string {
+	if n == 1 {
+		return "A runner registration for this repository needs you. Open Runners and read the Why column."
+	}
+	return fmt.Sprintf("%d runner registrations for this repository need you. Open Runners and read the Why column.", n)
+}
+
+// registrationProblem is the fault of a repository with a runner registration
+// that needs the person: its pool slot is gone, or it was made by hand and is
+// offline. It reuses the code of the runner group problem; the one next action
+// is on the Runners screen, so it offers none here.
+func (s *Service) registrationProblem(ctx context.Context, r Repository) *Problem {
+	if !r.PoolOn || s.cfg.RegistrationNeeds == nil {
+		return nil
+	}
+	n := s.cfg.RegistrationNeeds(ctx)[r.FullName]
+	if n == 0 {
+		return nil
+	}
+	return &Problem{Code: ProblemRunnerGroupNotOpen, Text: RegistrationProblemText(n), Actions: []ProblemAction{}}
 }
 
 // orgProblem is the fault the organization's policy puts on a repository, or

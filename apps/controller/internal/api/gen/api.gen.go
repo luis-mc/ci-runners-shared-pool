@@ -6223,6 +6223,45 @@ func (e RunnerRefCache) Valid() bool {
 	}
 }
 
+// Defines values for RunnerRegistrationFix.
+const (
+	RemoveRegistration RunnerRegistrationFix = "remove_registration"
+)
+
+// Valid indicates whether the value is a known member of the RunnerRegistrationFix enum.
+func (e RunnerRegistrationFix) Valid() bool {
+	switch e {
+	case RemoveRegistration:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunnerRegistrationState.
+const (
+	RunnerRegistrationStateBusy    RunnerRegistrationState = "busy"
+	RunnerRegistrationStateOffline RunnerRegistrationState = "offline"
+	RunnerRegistrationStateOnline  RunnerRegistrationState = "online"
+	RunnerRegistrationStatePaused  RunnerRegistrationState = "paused"
+)
+
+// Valid indicates whether the value is a known member of the RunnerRegistrationState enum.
+func (e RunnerRegistrationState) Valid() bool {
+	switch e {
+	case RunnerRegistrationStateBusy:
+		return true
+	case RunnerRegistrationStateOffline:
+		return true
+	case RunnerRegistrationStateOnline:
+		return true
+	case RunnerRegistrationStatePaused:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RunnerScopeKind.
 const (
 	RunnerScopeKindOrganization RunnerScopeKind = "organization"
@@ -15552,6 +15591,54 @@ type RunnerRef struct {
 // RunnerRefCache defines model for RunnerRef.Cache.
 type RunnerRefCache string
 
+// RunnerRegistration defines model for RunnerRegistration.
+type RunnerRegistration struct {
+	// Fix The one button that fixes it.
+	Fix    *RunnerRegistrationFix `json:"fix,omitempty"`
+	Id     string                 `json:"id"`
+	Labels []string               `json:"labels"`
+
+	// LastJob The last job it ran, one line; empty when none is known.
+	LastJob string `json:"last_job"`
+
+	// MachineId Empty when no machine is known for it.
+	MachineId   string `json:"machine_id"`
+	MachineName string `json:"machine_name"`
+
+	// MadeByCrsp True when crsp made the registration (its slot may be gone).
+	MadeByCrsp bool `json:"made_by_crsp"`
+
+	// Name The runner name GitHub lists.
+	Name string `json:"name"`
+	Os   OS     `json:"os"`
+
+	// Repository Full name of the repository; absent for a whole-organisation registration.
+	Repository *string `json:"repository,omitempty"`
+
+	// SlotId The id of the pool slot this registration belongs to, when crsp made it and the slot still exists.
+	SlotId *string                 `json:"slot_id,omitempty"`
+	State  RunnerRegistrationState `json:"state"`
+
+	// Why One line, why the state is not online.
+	Why *string `json:"why,omitempty"`
+}
+
+// RunnerRegistrationFix The one button that fixes it.
+type RunnerRegistrationFix string
+
+// RunnerRegistrationList defines model for RunnerRegistrationList.
+type RunnerRegistrationList struct {
+	Items []RunnerRegistration `json:"items"`
+}
+
+// RunnerRegistrationRemoved defines model for RunnerRegistrationRemoved.
+type RunnerRegistrationRemoved struct {
+	Id string `json:"id"`
+}
+
+// RunnerRegistrationState defines model for RunnerRegistrationState.
+type RunnerRegistrationState string
+
 // RunnerScope defines model for RunnerScope.
 type RunnerScope struct {
 	// Kind `pool` is a pool runner: a machine, a system and labels with no repository. Its GitHub registrations are hidden, one for each repository that uses the pool (runners R5.88).
@@ -17741,6 +17828,12 @@ type ListWorkflowChecksParams struct {
 	HeadSha *string `form:"head_sha,omitempty" json:"head_sha,omitempty"`
 }
 
+// RemoveRunnerRegistrationParams defines parameters for RemoveRunnerRegistration.
+type RemoveRunnerRegistrationParams struct {
+	// Confirm The yes to a question card that named what goes (UX-62).
+	Confirm *Confirm `form:"confirm,omitempty" json:"confirm,omitempty"`
+}
+
 // ListRunnersParams defines parameters for ListRunners.
 type ListRunnersParams struct {
 	MachineId *string      `form:"machine_id,omitempty" json:"machine_id,omitempty"`
@@ -19017,6 +19110,12 @@ type ServerInterface interface {
 	// StopRunnerPlan Stop a runner plan that is applying
 	// (POST /api/v1/runner-plans/{planId}/stop)
 	StopRunnerPlan(w http.ResponseWriter, r *http.Request, planId PlanId)
+	// ListRunnerRegistrations The GitHub registrations of the runners, beside the pool slots
+	// (GET /api/v1/runner-registrations)
+	ListRunnerRegistrations(w http.ResponseWriter, r *http.Request)
+	// RemoveRunnerRegistration Remove one GitHub registration whose pool slot is gone
+	// (POST /api/v1/runner-registrations/{registrationId}/remove)
+	RemoveRunnerRegistration(w http.ResponseWriter, r *http.Request, registrationId string, params RemoveRunnerRegistrationParams)
 	// ListRunners Every runner, managed or not
 	// (GET /api/v1/runners)
 	ListRunners(w http.ResponseWriter, r *http.Request, params ListRunnersParams)
@@ -27151,6 +27250,62 @@ func (siw *ServerInterfaceWrapper) StopRunnerPlan(w http.ResponseWriter, r *http
 	handler.ServeHTTP(w, r)
 }
 
+// ListRunnerRegistrations operation middleware
+func (siw *ServerInterfaceWrapper) ListRunnerRegistrations(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListRunnerRegistrations(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RemoveRunnerRegistration operation middleware
+func (siw *ServerInterfaceWrapper) RemoveRunnerRegistration(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "registrationId" -------------
+	var registrationId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "registrationId", r.PathValue("registrationId"), &registrationId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "registrationId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params RemoveRunnerRegistrationParams
+
+	// ------------- Optional query parameter "confirm" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "confirm", r.URL.Query(), &params.Confirm, runtime.BindQueryParameterOptions{Type: "boolean", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "confirm"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "confirm", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RemoveRunnerRegistration(w, r, registrationId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListRunners operation middleware
 func (siw *ServerInterfaceWrapper) ListRunners(w http.ResponseWriter, r *http.Request) {
 
@@ -29942,6 +30097,8 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/settings/public-repositories", wrapper.GetPublicRepositories)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/settings/public-repositories", wrapper.SetPublicRepositories)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/runners", wrapper.ListRunners)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/runner-registrations", wrapper.ListRunnerRegistrations)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/runner-registrations/{registrationId}/remove", wrapper.RemoveRunnerRegistration)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/runner-plans", wrapper.PlanRunners)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/runner-plans/{planId}", wrapper.GetRunnerPlan)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/runner-plans/{planId}/apply", wrapper.CreateRunners)
@@ -40613,6 +40770,84 @@ func (response StopRunnerPlandefaultJSONResponse) VisitStopRunnerPlanResponse(w 
 	return err
 }
 
+type ListRunnerRegistrationsRequestObject struct {
+}
+
+type ListRunnerRegistrationsResponseObject interface {
+	VisitListRunnerRegistrationsResponse(w http.ResponseWriter) error
+}
+
+type ListRunnerRegistrations200JSONResponse RunnerRegistrationList
+
+func (response ListRunnerRegistrations200JSONResponse) VisitListRunnerRegistrationsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListRunnerRegistrationsdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response ListRunnerRegistrationsdefaultJSONResponse) VisitListRunnerRegistrationsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RemoveRunnerRegistrationRequestObject struct {
+	RegistrationId string `json:"registrationId"`
+	Params         RemoveRunnerRegistrationParams
+}
+
+type RemoveRunnerRegistrationResponseObject interface {
+	VisitRemoveRunnerRegistrationResponse(w http.ResponseWriter) error
+}
+
+type RemoveRunnerRegistration200JSONResponse RunnerRegistrationRemoved
+
+func (response RemoveRunnerRegistration200JSONResponse) VisitRemoveRunnerRegistrationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RemoveRunnerRegistrationdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response RemoveRunnerRegistrationdefaultJSONResponse) VisitRemoveRunnerRegistrationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListRunnersRequestObject struct {
 	Params ListRunnersParams
 }
@@ -45276,6 +45511,12 @@ type StrictServerInterface interface {
 	// StopRunnerPlan Stop a runner plan that is applying
 	// (POST /api/v1/runner-plans/{planId}/stop)
 	StopRunnerPlan(ctx context.Context, request StopRunnerPlanRequestObject) (StopRunnerPlanResponseObject, error)
+	// ListRunnerRegistrations The GitHub registrations of the runners, beside the pool slots
+	// (GET /api/v1/runner-registrations)
+	ListRunnerRegistrations(ctx context.Context, request ListRunnerRegistrationsRequestObject) (ListRunnerRegistrationsResponseObject, error)
+	// RemoveRunnerRegistration Remove one GitHub registration whose pool slot is gone
+	// (POST /api/v1/runner-registrations/{registrationId}/remove)
+	RemoveRunnerRegistration(ctx context.Context, request RemoveRunnerRegistrationRequestObject) (RemoveRunnerRegistrationResponseObject, error)
 	// ListRunners Every runner, managed or not
 	// (GET /api/v1/runners)
 	ListRunners(ctx context.Context, request ListRunnersRequestObject) (ListRunnersResponseObject, error)
@@ -52774,6 +53015,57 @@ func (sh *strictHandler) StopRunnerPlan(w http.ResponseWriter, r *http.Request, 
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(StopRunnerPlanResponseObject); ok {
 		if err := validResponse.VisitStopRunnerPlanResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListRunnerRegistrations operation middleware
+func (sh *strictHandler) ListRunnerRegistrations(w http.ResponseWriter, r *http.Request) {
+	var request ListRunnerRegistrationsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ListRunnerRegistrations(ctx, request.(ListRunnerRegistrationsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListRunnerRegistrations")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListRunnerRegistrationsResponseObject); ok {
+		if err := validResponse.VisitListRunnerRegistrationsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// RemoveRunnerRegistration operation middleware
+func (sh *strictHandler) RemoveRunnerRegistration(w http.ResponseWriter, r *http.Request, registrationId string, params RemoveRunnerRegistrationParams) {
+	var request RemoveRunnerRegistrationRequestObject
+
+	request.RegistrationId = registrationId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.RemoveRunnerRegistration(ctx, request.(RemoveRunnerRegistrationRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "RemoveRunnerRegistration")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(RemoveRunnerRegistrationResponseObject); ok {
+		if err := validResponse.VisitRemoveRunnerRegistrationResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

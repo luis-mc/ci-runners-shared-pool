@@ -3548,6 +3548,63 @@ paths:
                 $ref: '#/components/schemas/RunnerList'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/runner-registrations:
+    get:
+      operationId: listRunnerRegistrations
+      x-cli: none
+      x-cli-reason: 'The console owns this screen first; a command follows in its own task.'
+      tags: [runners]
+      summary: The GitHub registrations of the runners, beside the pool slots
+      description: >-
+        CRSP837 (LOOK509). The runners GitHub lists for the connected
+        repositories and organisations, each joined to the pool slot that owns
+        it. A registration whose slot record is gone is offline and offers
+        `remove_registration`; one made by hand on GitHub is not made by crsp and
+        offers nothing. The state comes from the facts of the last refresh
+        (runners CRSP389); the list never waits for GitHub.
+      x-auth: user
+      x-rate-limit: 600/minute/user
+      responses:
+        '200':
+          description: The registrations.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunnerRegistrationList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/runner-registrations/{registrationId}/remove:
+    post:
+      operationId: removeRunnerRegistration
+      x-cli: none
+      x-cli-reason: 'The console owns this screen first; a command follows in its own task.'
+      tags: [runners]
+      summary: Remove one GitHub registration whose pool slot is gone
+      description: >-
+        CRSP837. Without `confirm=true` it answers 409 needs_confirmation naming
+        what goes. With it the controller reads GitHub again and deletes the
+        registration (the same checks as the offline-registration delete and the
+        Doctor's stray removal: offline, not busy, the one crsp made). A
+        registration GitHub no longer lists answers 404 not_found, which the
+        console treats as done.
+      x-auth: admin
+      x-rate-limit: 30/minute/user
+      parameters:
+        - name: registrationId
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Confirm'
+      responses:
+        '200':
+          description: Removed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunnerRegistrationRemoved'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/runner-plans:
     post:
       operationId: planRunners
@@ -15285,6 +15342,64 @@ components:
         organization:
           type: string
         runner_group:
+          type: string
+    RunnerRegistrationState:
+      type: string
+      enum: [online, busy, offline, paused]
+    RunnerRegistration:
+      type: object
+      required: [id, name, machine_id, machine_name, os, state, labels, last_job, made_by_crsp]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+          description: The runner name GitHub lists.
+        repository:
+          type: string
+          description: Full name of the repository; absent for a whole-organisation registration.
+        machine_id:
+          type: string
+          description: Empty when no machine is known for it.
+        machine_name:
+          type: string
+        os:
+          $ref: '#/components/schemas/OS'
+        state:
+          $ref: '#/components/schemas/RunnerRegistrationState'
+        labels:
+          type: array
+          items:
+            type: string
+        last_job:
+          type: string
+          description: The last job it ran, one line; empty when none is known.
+        slot_id:
+          type: string
+          description: The id of the pool slot this registration belongs to, when crsp made it and the slot still exists.
+        made_by_crsp:
+          type: boolean
+          description: True when crsp made the registration (its slot may be gone).
+        why:
+          type: string
+          description: One line, why the state is not online.
+        fix:
+          type: string
+          enum: [remove_registration]
+          description: The one button that fixes it.
+    RunnerRegistrationList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RunnerRegistration'
+    RunnerRegistrationRemoved:
+      type: object
+      required: [id]
+      properties:
+        id:
           type: string
     RunnerList:
       type: object

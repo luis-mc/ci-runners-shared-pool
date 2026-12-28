@@ -2315,6 +2315,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/runner-registrations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The GitHub registrations of the runners, beside the pool slots
+         * @description CRSP837 (LOOK509). The runners GitHub lists for the connected repositories and organisations, each joined to the pool slot that owns it. A registration whose slot record is gone is offline and offers `remove_registration`; one made by hand on GitHub is not made by crsp and offers nothing. The state comes from the facts of the last refresh (runners CRSP389); the list never waits for GitHub.
+         */
+        get: operations["listRunnerRegistrations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runner-registrations/{registrationId}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Remove one GitHub registration whose pool slot is gone
+         * @description CRSP837. Without `confirm=true` it answers 409 needs_confirmation naming what goes. With it the controller reads GitHub again and deletes the registration (the same checks as the offline-registration delete and the Doctor's stray removal: offline, not busy, the one crsp made). A registration GitHub no longer lists answers 404 not_found, which the console treats as done.
+         */
+        post: operations["removeRunnerRegistration"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/runner-plans": {
         parameters: {
             query?: never;
@@ -9622,6 +9662,40 @@ export interface components {
             repository_id?: number;
             organization?: string;
             runner_group?: string;
+        };
+        /** @enum {string} */
+        RunnerRegistrationState: "online" | "busy" | "offline" | "paused";
+        RunnerRegistration: {
+            id: string;
+            /** @description The runner name GitHub lists. */
+            name: string;
+            /** @description Full name of the repository; absent for a whole-organisation registration. */
+            repository?: string;
+            /** @description Empty when no machine is known for it. */
+            machine_id: string;
+            machine_name: string;
+            os: components["schemas"]["OS"];
+            state: components["schemas"]["RunnerRegistrationState"];
+            labels: string[];
+            /** @description The last job it ran, one line; empty when none is known. */
+            last_job: string;
+            /** @description The id of the pool slot this registration belongs to, when crsp made it and the slot still exists. */
+            slot_id?: string;
+            /** @description True when crsp made the registration (its slot may be gone). */
+            made_by_crsp: boolean;
+            /** @description One line, why the state is not online. */
+            why?: string;
+            /**
+             * @description The one button that fixes it.
+             * @enum {string}
+             */
+            fix?: "remove_registration";
+        };
+        RunnerRegistrationList: {
+            items: components["schemas"]["RunnerRegistration"][];
+        };
+        RunnerRegistrationRemoved: {
+            id: string;
         };
         RunnerList: {
             items: components["schemas"]["Runner"][];
@@ -17057,6 +17131,53 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RunnerList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    listRunnerRegistrations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The registrations. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunnerRegistrationList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    removeRunnerRegistration: {
+        parameters: {
+            query?: {
+                /** @description The yes to a question card that named what goes (UX-62). */
+                confirm?: components["parameters"]["Confirm"];
+            };
+            header?: never;
+            path: {
+                registrationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunnerRegistrationRemoved"];
                 };
             };
             default: components["responses"]["Error"];

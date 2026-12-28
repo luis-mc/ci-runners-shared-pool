@@ -88,6 +88,9 @@ type Service struct {
 	// the last refresh; ListView answers from it (CRSP389).
 	facts factCache
 
+	// needs keeps the registrations that need the person for a few seconds (CRSP837).
+	needs needsMemo
+
 	// OnProgress, when set, is called with the plan after each step and when
 	// the plan ends or is stopped (the plan.progress event).
 	OnProgress func(Plan)
