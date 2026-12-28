@@ -6276,7 +6276,7 @@ export interface paths {
         put?: never;
         /**
          * Make the runners the person approved
-         * @description LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+         * @description LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made removes the difference (the newest first). LOOK508 - every line is a count of runners; a per-job line's count is how many may run at once, clamped from 0 (Off) to the line's limit; a persistent count outside 0 to the limit is refused with 400.
          */
         post: operations["makeMachineRunnerProposal"];
         delete?: never;
@@ -13629,10 +13629,11 @@ export interface components {
          */
         RunnerProposalSize: "small" | "medium" | "large";
         RunnerProposalCount: {
+            /** @description LOOK508. Runners wanted or made; on a per-job line, how many may run at once (0 is Off). */
             count: number;
             size: components["schemas"]["RunnerProposalSize"];
             /**
-             * @description LOOK470 (D823). Only a per-job line (a container, a VM) has it: "Never bigger than", empty for no limit. A per-job line is On (count 1) or Off (count 0); each job gets the size it needed before. Omitted: no limit.
+             * @description LOOK470 (D823). Only a per-job line (a container, a VM) has it: "Never bigger than", empty for no limit. LOOK508: the count of a per-job line is how many may run at once (0 is Off); each job gets the size it needed before. Omitted: no limit.
              * @enum {string}
              */
             cap?: "" | "small" | "medium" | "large";
