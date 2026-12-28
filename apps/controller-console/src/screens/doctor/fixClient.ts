@@ -77,6 +77,10 @@ export interface FixState {
 /** How long a running fix waits before it is asked again. */
 export const FIX_POLL_MS = 1000;
 
+/** CRSP829: how long one fix may run before the row says so (the server limits its own calls to less; this is the page's own limit). */
+export const FIX_LIMIT_MS = 90_000;
+export const fixLimitWords = (): string => `Did not finish in ${FIX_LIMIT_MS / 1000} s`;
+
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 export interface FixAllState {
@@ -90,6 +94,8 @@ export interface FixAllState {
 }
 
 const IDLE_ALL: FixAllState = { running: false, done: 0, total: 0, finished: false };
+
+class FixLimit extends Error {}
 
 export function useFixes(onSettled: () => void) {
   const client = useClient();
@@ -122,19 +128,33 @@ export function useFixes(onSettled: () => void) {
       if (!action) return { phase: 'failed', message: 'crsp has no fix for this.' };
       set(id, { phase: 'running', message: '', title: f.title });
       let out: FixState;
+      const began = Date.now();
+      // The limit also covers a request the server never answers.
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const limit = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new FixLimit()), FIX_LIMIT_MS);
+      });
+      limit.catch(() => undefined);
       try {
-        let fix = await unwrap(
-          client.POST('/api/v1/doctor/fixes', {
-            body: { finding_id: id, action_id: action, confirm },
-          }),
-        );
+        let fix = await Promise.race([
+          unwrap(
+            client.POST('/api/v1/doctor/fixes', {
+              body: { finding_id: id, action_id: action, confirm },
+            }),
+          ),
+          limit,
+        ]);
         while (fix.state === 'queued' || fix.state === 'running') {
+          if (Date.now() - began >= FIX_LIMIT_MS) throw new FixLimit();
           await wait(FIX_POLL_MS);
           if (!alive.current) return { phase: 'running', message: '' };
           const fixId = fix.id;
-          fix = await unwrap(
-            client.GET('/api/v1/doctor/fixes/{fixId}', { params: { path: { fixId } } }),
-          );
+          fix = await Promise.race([
+            unwrap(
+              client.GET('/api/v1/doctor/fixes/{fixId}', { params: { path: { fixId } } }),
+            ),
+            limit,
+          ]);
         }
         out = {
           phase: fix.state === 'done' ? 'done' : 'failed',
@@ -142,7 +162,13 @@ export function useFixes(onSettled: () => void) {
           title: f.title,
         };
       } catch (e) {
-        out = { phase: 'failed', message: errorText(e), title: f.title };
+        out = {
+          phase: 'failed',
+          message: e instanceof FixLimit ? fixLimitWords() : errorText(e),
+          title: f.title,
+        };
+      } finally {
+        clearTimeout(timer);
       }
       set(id, out);
       onSettled();

@@ -623,7 +623,7 @@ export const COMPONENT_WORDS = {
   colState: 'State',
   colVersion: 'Version',
   colNeeds: 'Needed by',
-  state: { installed: 'Installed', missing: 'Missing' },
+  state: { installed: 'Installed', missing: 'Missing', silent: 'Does not answer' },
   wsl2: 'WSL 2',
   docker: 'Docker engine',
   podman: 'Podman',
@@ -636,7 +636,9 @@ export const COMPONENT_WORDS = {
   needsMacVm: 'macOS virtual machines need it.',
   needsAll: 'Every runner needs it.',
   missingWhy: 'It is not installed.',
-  noVersion: 'not installed',
+  silentWhy: 'It is installed but does not answer.',
+  versionNotReported: 'not reported',
+  silentTitle: (name: string) => `${name} does not answer`,
   setUp: "Set up what's missing",
   nothingMissing: 'Everything this machine needs is installed.',
   allReady: (machine: string) => `${machine} has everything it needs.`,
@@ -783,6 +785,15 @@ export const PROPOSAL_WORDS = {
   makeRemove: (n: number) => `Remove ${n} ${n === 1 ? 'runner' : 'runners'}`,
   makeBoth: (a: number, r: number) => `Add ${a}, remove ${r}`,
   makeOn: (what: string) => `Turn on ${what}`,
+  /** CRSP830: the button of a per-job line names its result: "Create 2 Linux runners". */
+  makeCreate: (n: number, system: string) =>
+    `Create ${n} ${system} ${n === 1 ? 'runner' : 'runners'}`,
+  /** CRSP830: the Runners pane counts the rules (per-job lines) and the runners running now, apart. */
+  rulesCount: (rules: number, live: number) =>
+    `${rules} ${rules === 1 ? 'rule' : 'rules'}, ${live} running now`,
+  jobsStart: (id: string, n: number) =>
+    `Jobs start ${id === 'linux-container' ? 'containers' : 'virtual machines'} as needed, up to ${n} at once`,
+  backIs: "This is crsp's suggestion",
   makeOff: (what: string) => `Turn off ${what}`,
   makeApply: 'Apply changes',
   makeMany: (n: number) => `Make ${n} changes`,
