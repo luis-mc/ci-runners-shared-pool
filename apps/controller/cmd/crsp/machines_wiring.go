@@ -109,10 +109,12 @@ func startMachines(ctx context.Context, cfg config.Config, logger *slog.Logger, 
 		hosts = append(hosts, listenHost)
 	}
 	// Every address of this computer on a network: a join command carries the one on the subnet of the machine to join (CRSP827).
+	// A new certificate covers them; a kept one is not made again for them (they change, and an upgrade keeps the owner's files).
+	var lan []string
 	for _, p := range machines.SystemPrefixes() {
-		hosts = append(hosts, p.Addr().String())
+		lan = append(lan, p.Addr().String())
 	}
-	ca, err := tlsca.LoadOrCreate(ctx, tlsca.Options{Dir: filepath.Join(cfg.DataDir, "tls"), Secrets: store, Hosts: hosts})
+	ca, err := tlsca.LoadOrCreate(ctx, tlsca.Options{Dir: filepath.Join(cfg.DataDir, "tls"), Secrets: store, Hosts: hosts, ExtraHosts: lan})
 	if err != nil {
 		return nil, err
 	}

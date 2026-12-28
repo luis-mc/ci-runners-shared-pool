@@ -160,11 +160,11 @@ describe('Find tabs (CRSP825)', () => {
     ruled_out: { class: 'in_pool', signals: ['same_machine'] },
   });
 
-  it('has two tabs with counts; Can join holds what crsp can use and a hint, each row with Pick', async () => {
+  it('has two views with counts (a segmented choice, so the tab row stays on the page frame); Can join holds what crsp can use and a hint, each row with Pick', async () => {
     renderApp(api([pve, router, plex, pool, found()]), '/pool/machines/add');
     await screen.findByText('plex');
-    expect(screen.getByRole('tab', { name: 'Can join 2' })).toBeTruthy();
-    expect(screen.getByRole('tab', { name: 'Found but not valid 3' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Can join 2' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Found but not valid 3' })).toBeTruthy();
     expect(
       screen.getByText(
         'Machines that crsp cannot use are on the Found but not valid tab, each with the reason.',
@@ -182,7 +182,7 @@ describe('Find tabs (CRSP825)', () => {
   it('Found but not valid says why for each machine and what crsp saw, with no Pick and no Ignore', async () => {
     renderApp(api([pve, router, plex, pool]), '/pool/machines/add');
     await screen.findByText('plex');
-    fireEvent.click(screen.getByRole('tab', { name: /Found but not valid/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Found but not valid/ }));
     const table = await screen.findByRole('table', {
       name: 'Machines found that crsp cannot use',
     });
@@ -212,7 +212,7 @@ describe('Find tabs (CRSP825)', () => {
     cleanup();
     renderApp(api([found()]), '/pool/machines/add');
     await screen.findByText('build-box');
-    fireEvent.click(screen.getByRole('tab', { name: /Found but not valid/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Found but not valid/ }));
     await screen.findByText('Nothing was ruled out.');
   });
 
@@ -221,7 +221,7 @@ describe('Find tabs (CRSP825)', () => {
     const poolOnly = { ...pool, ruled_out: undefined };
     renderApp(api([hostOnly, poolOnly, plex]), '/pool/machines/add');
     await screen.findByText('plex');
-    expect(screen.getByRole('tab', { name: 'Found but not valid 2' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Found but not valid 2' })).toBeTruthy();
   });
 
   it('a container found at sign-in stops the join and moves to Found but not valid', async () => {
@@ -252,7 +252,7 @@ describe('Find tabs (CRSP825)', () => {
     expect(a.count('POST', '/api/v1/join-codes/ssh')).toBe(1);
     // Back on Find, the machine is on Found but not valid, with the container reason, and no longer on Can join.
     fireEvent.click(screen.getByRole('button', { name: /Find/ }));
-    fireEvent.click(await screen.findByRole('tab', { name: /Found but not valid 1/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Found but not valid 1/ }));
     expect(
       await screen.findByText(
         'This is a container, not a machine. crsp needs a full machine or VM. crsp saw: machine type: lxc, read after you signed in.',

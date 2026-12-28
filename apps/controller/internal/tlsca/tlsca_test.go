@@ -166,3 +166,22 @@ func TestServerCertificateCoversTheChosenListenAddress(t *testing.T) {
 		t.Fatal("a certificate that already covers the address must be kept")
 	}
 }
+
+func TestExtraHostsAreInANewCertificateButNeverRemakeAKeptOne(t *testing.T) { // LC-11: an upgrade keeps the certificate
+	dir, store := t.TempDir(), secretstest.New()
+	ctx := context.Background()
+	a, err := tlsca.LoadOrCreate(ctx, tlsca.Options{Dir: dir, Secrets: store, Hosts: []string{"pool.lan"}, ExtraHosts: []string{"192.168.1.5"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a.ServerCertificate().VerifyHostname("192.168.1.5") != nil {
+		t.Fatal("a new certificate covers the extra addresses")
+	}
+	b, err := tlsca.LoadOrCreate(ctx, tlsca.Options{Dir: dir, Secrets: store, Hosts: []string{"pool.lan"}, ExtraHosts: []string{"10.9.9.9"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !a.ServerCertificate().Equal(b.ServerCertificate()) {
+		t.Fatal("a changed extra address must not make the kept certificate again")
+	}
+}

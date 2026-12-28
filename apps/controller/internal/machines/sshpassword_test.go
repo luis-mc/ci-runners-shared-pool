@@ -258,7 +258,7 @@ func TestSSHJoinFeedsTheTypedPasswordToSudoOnce(t *testing.T) { // CRSP823
 	if _, err := e.Svc.JoinOverSSH(context.Background(), "owner", in); err != nil {
 		t.Fatal(err)
 	}
-	cmd := sh.got[0]
+	cmd := sh.got[len(sh.got)-1] // the first read is the machine type (systemd-detect-virt)
 	if strings.Contains(cmd, pw) || strings.Contains(cmd, "sudo -n") {
 		t.Fatalf("the password is never in the command, and sudo has no -n: %s", cmd)
 	}

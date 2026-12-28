@@ -24,7 +24,7 @@ import {
   Stack,
   Steps,
   Table,
-  Tabs,
+  Segmented,
   Wizard,
   type WizardPhase,
   JoinTable,
@@ -1347,17 +1347,18 @@ export function AddMachineWizard({ onDone }: Props) {
                 machine cannot be used, and what crsp saw. No Pick and no override there. */}
             {foundRows.length + listRows.length > 0 ? (
               <Stack>
-                <Tabs
+                <Segmented
                   label={pool.tabsLabel}
-                  tabs={[
+                  allLabel={null}
+                  options={[
                     {
-                      id: 'join',
+                      value: 'join',
                       label: `${pool.tabJoin} ${canJoinRows.length + thisPcRow.length}`,
                     },
-                    { id: 'invalid', label: `${pool.tabInvalid} ${notValidRows.length}` },
+                    { value: 'invalid', label: `${pool.tabInvalid} ${notValidRows.length}` },
                   ]}
-                  current={findTab}
-                  onChange={(id) => setFindTab(id === 'invalid' ? 'invalid' : 'join')}
+                  value={findTab}
+                  onChange={(v) => setFindTab(v === 'invalid' ? 'invalid' : 'join')}
                 />
                 {findTab === 'join' ? (
                   <Stack>
