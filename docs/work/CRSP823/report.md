@@ -1,6 +1,6 @@
 # CRSP823 part 2: SSH sign-in with a password typed once
 
-Status: STARTED (rides CRSP826, next release). Branch `CRSP823-ssh-password`, base and PR target `main`.
+Status: BUILT, gate PASS (rides CRSP826, next release). Branch `CRSP823-ssh-password`, base and PR target `main`.
 
 Owner decisions 25 and 27 Dec 2026: password typed once, fed to sudo, never stored. Changes D59 ("no password option").
 
@@ -16,3 +16,12 @@ Owner decisions 25 and 27 Dec 2026: password typed once, fed to sudo, never stor
 4. [ ] Console: Sign in step wiring and test.
 5. [ ] Docs: machines spec R5.3a, change note, design-system next-version content.
 6. [ ] Gate, PR body (checklist, e2e spec text).
+
+## Gate
+`branch_gate.py` PASS on the work head (setup, secret-scan, guards, lint, typecheck, unit, e2e for machines-panes and pool-machines, ts and go checks). Run with a local Node 24, gitleaks and the sandbox Chromium. One earlier unit run failed once on TestSessionRefusesUnknownRevokedAndMismatchedKeys under load (agent session code, not SSH; 30 of 30 alone); the next full runs passed.
+
+## Open
+- docs_fold.py and docs_check.py were not available; the change note was written by hand.
+- agent-common.md (CRSP590-work-notes) was not on the remote.
+- No e2e spec was added; no e2e spec covers the Sign in step.
+- The Go ssh library keeps the password as a string for the one handshake; the byte copies are zeroed, the string cannot be.
