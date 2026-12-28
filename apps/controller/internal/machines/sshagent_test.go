@@ -3,6 +3,8 @@ package machines_test
 import (
 	"context"
 	"errors"
+	"net/http"
+	"net/http/httptest"
 	"os/exec"
 	"strings"
 	"testing"
@@ -28,6 +30,32 @@ func (f *fakeAgentInstallers) AgentInstaller(_ context.Context, goos, arch strin
 	short := map[string]string{"amd64": "x64", "arm64": "arm64"}[arch]
 	name := "CrspAgent-1.2.3-" + map[string]string{"windows": "win", "linux": "linux", "macos": "macos"}[goos] + "-" + short + "." + ext
 	return machines.PackageRef{Name: name, URL: "https://pool.lan:8460/agent-installers/" + name, SHA256: goodSum, SelfSigned: f.self}, nil
+}
+
+// AgentInstallerAt puts the LAN link on the console address the command is made for (CRSP827).
+func (f *fakeAgentInstallers) AgentInstallerAt(ctx context.Context, goos, arch, console string) (machines.PackageRef, error) {
+	r, err := f.AgentInstaller(ctx, goos, arch)
+	if err != nil {
+		return r, err
+	}
+	r.URL = strings.TrimRight(console, "/") + "/agent-installers/" + r.Name
+	return r, nil
+}
+
+// scriptOf fetches the install script a short command points at, the way the machine does.
+func scriptOf(t *testing.T, svc *machines.Service, command string) string {
+	t.Helper()
+	u := strings.TrimPrefix(strings.SplitN(command, "\n", 2)[0], "U=")
+	i := strings.Index(u, machines.InstallPath)
+	if i < 0 {
+		t.Fatalf("no install link in %q", command)
+	}
+	rec := httptest.NewRecorder()
+	svc.ScriptHandler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, u[i:], nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("script answered %d: %s", rec.Code, rec.Body)
+	}
+	return rec.Body.String()
 }
 
 // unwrapSh gives the script inside `sh -c '...'` back, undoing the single-quote escape.
@@ -142,13 +170,13 @@ func TestInstallCommandsShowTheLANLinkWhenAgentInstallersAreThere(t *testing.T) 
 	for _, c := range e.Svc.InstallCommands("CODE1") {
 		got[c.OS] = c.Command
 	}
-	lin := unwrapSh(got["linux"])
+	lin := scriptOf(t, e.Svc, got["linux"])
 	for _, want := range []string{"https://pool.lan:8460/agent-installers/CrspAgent-1.2.3-linux-x64.tar.gz", goodSum, "tar xzf", "sudo sh crsp-agent/install.sh", "sudo crsp agent install", "--join-code CODE1"} {
 		if !strings.Contains(lin, want) {
 			t.Fatalf("linux command lacks %q:\n%s", want, lin)
 		}
 	}
-	if !strings.Contains(lin, "--pinnedpubkey") || !strings.Contains(lin, "fetch \"$U\" \"$N\"") || strings.Contains(lin, "curl -fsSLk") {
+	if !strings.Contains(lin, "--pinnedpubkey") || !strings.Contains(lin, "fetch \"$1\" \"$2\"") || strings.Contains(lin, "curl -fsSLk") {
 		t.Fatalf("the controller address must be fetched with the pinned certificate, never with the check skipped: %s", lin)
 	}
 	if strings.Contains(lin, "sudo -n") {

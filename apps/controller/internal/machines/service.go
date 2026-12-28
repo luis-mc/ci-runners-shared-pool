@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"net/netip"
 	"strings"
 	"sync"
 	"time"
@@ -98,6 +99,9 @@ type Options struct {
 	// ConsoleURL is the address the packages are fetched from, such as
 	// https://pool.lan:8460, as the machine to join sees it.
 	ConsoleURL string
+	// LANPrefixes gives the controller's addresses with their subnets, for the address a join command
+	// carries (CRSP827). Nil means the network interfaces of this computer.
+	LANPrefixes func() []netip.Prefix
 	// MinProtocol is the lowest agent link protocol version a Session accepts
 	// (operations R5.44); an older agent keeps only the recovery call. 0 accepts all.
 	MinProtocol int32
@@ -128,6 +132,8 @@ type Service struct {
 	removeRunners func(ctx context.Context, machineID, actor string, agentUp bool) []RunnerRemoval
 	queue         QueueSource
 	disks         map[string]DockerDisk
+	// scripts are the install scripts of the join commands (CRSP827).
+	scripts scriptStore
 
 	// rec serialises the read-modify-write of a machine record, so a report of the
 	// agent (heartbeat, facts) never writes back a stale copy over a change of
@@ -300,39 +306,14 @@ func (s *Service) LocalCredential(ctx context.Context) (string, error) {
 type InstallCommand struct {
 	OS      string
 	Command string
-	Reason  string
+	// Steps is the same install in three short commands to paste one at a time: download, check the sha256, install.
+	Steps  []string
+	Reason string
 }
 
-// InstallCommands builds the command per OS. It carries the controller
-// address, the agent port, the certificate fingerprint and, when given, the
-// join code (R5.3). With no code the placeholder says where to put it.
-//
-// When this controller has agent installers and a console address a machine can
-// reach (CRSP304), the Linux and macOS commands first download the agent
-// installer from that LAN link, check its SHA-256 and install it if crsp is
-// missing, and the Windows command does the same in PowerShell, so one pasted
-// command is enough. The commands of an SSH join are the plain ones.
+// InstallCommands builds the command per OS with the controller's default address (R5.3).
 func (s *Service) InstallCommands(code string) []InstallCommand {
-	cmds := s.baseCommands(code)
-	if s.o.AgentInstallers == nil {
-		for i := range cmds {
-			cmds[i].Command = ""
-			cmds[i].Reason = "This controller build has no agent installers, so it cannot give a command for a PC without crsp. Use the installer file or Over SSH."
-		}
-		return cmds
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-	for i := range cmds {
-		wrapped, err := s.manualInstall(ctx, cmds[i].OS, cmds[i].Command)
-		if err != nil {
-			cmds[i].Command = ""
-			cmds[i].Reason = installReason(cmds[i].OS, err)
-			continue
-		}
-		cmds[i].Command = wrapped
-	}
-	return cmds
+	return s.InstallFor(context.Background(), InstallRequest{Code: code}).Commands
 }
 
 // installReason is the plain-words reason a command could not be made.
@@ -358,7 +339,11 @@ func osLabel(osName string) string {
 }
 
 func (s *Service) baseCommands(code string) []InstallCommand {
-	addr := fmt.Sprintf("%s:%d", s.o.ControllerAddress, s.o.AgentPort)
+	return s.baseCommandsAt(s.o.ControllerAddress, code)
+}
+
+func (s *Service) baseCommandsAt(host, code string) []InstallCommand {
+	addr := fmt.Sprintf("%s:%d", host, s.o.AgentPort)
 	if code == "" {
 		code = "<join code>"
 	}

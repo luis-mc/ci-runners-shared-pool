@@ -108,6 +108,10 @@ func startMachines(ctx context.Context, cfg config.Config, logger *slog.Logger, 
 	if listenHost != "" {
 		hosts = append(hosts, listenHost)
 	}
+	// Every address of this computer on a network: a join command carries the one on the subnet of the machine to join (CRSP827).
+	for _, p := range machines.SystemPrefixes() {
+		hosts = append(hosts, p.Addr().String())
+	}
 	ca, err := tlsca.LoadOrCreate(ctx, tlsca.Options{Dir: filepath.Join(cfg.DataDir, "tls"), Secrets: store, Hosts: hosts})
 	if err != nil {
 		return nil, err

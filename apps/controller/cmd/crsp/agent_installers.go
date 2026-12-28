@@ -27,6 +27,16 @@ func (a agentInstallerSource) AgentInstaller(ctx context.Context, goos, goarch s
 	return machines.PackageRef{Name: r.Name, URL: r.URL, SHA256: r.SHA256, SelfSigned: r.SelfSigned}, nil
 }
 
+// AgentInstallerAt is AgentInstaller with the LAN link on another console address (CRSP827): the
+// address of the controller on the subnet of the machine to join.
+func (a agentInstallerSource) AgentInstallerAt(ctx context.Context, goos, goarch, console string) (machines.PackageRef, error) {
+	r, err := a.store.For(ctx, goos, goarch, console)
+	if err != nil {
+		return machines.PackageRef{}, err
+	}
+	return machines.PackageRef{Name: r.Name, URL: r.URL, SHA256: r.SHA256, SelfSigned: r.SelfSigned}, nil
+}
+
 // newAgentInstallers makes the store of a stable release build (nil otherwise).
 func newAgentInstallers(dataDir, version, githubAPI string) *agentinstallers.Store {
 	if _, ok := update.ParseVersion(version); !ok {

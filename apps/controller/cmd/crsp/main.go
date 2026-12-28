@@ -317,6 +317,8 @@ func runController() error {
 			go mr.Hub.Budget.Run(ctx, 10*time.Minute)
 		}
 	}
+	// The install scripts of the join commands (CRSP827): each works while its join code waits.
+	mux.Handle(machines.InstallPath, mr.Service.ScriptHandler())
 	// The agent installers (CRSP304): public like the GitHub release, each served only after its SHA-256 matched.
 	if mr.AgentInstallers != nil {
 		mux.Handle(agentinstallers.PathPrefix, mr.AgentInstallers.Handler())

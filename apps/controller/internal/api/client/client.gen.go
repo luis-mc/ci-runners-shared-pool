@@ -782,6 +782,30 @@ func (e CpuCapState) Valid() bool {
 	}
 }
 
+// Defines values for CreateJoinCodeRequestPackageManager.
+const (
+	CreateJoinCodeRequestPackageManagerApk    CreateJoinCodeRequestPackageManager = "apk"
+	CreateJoinCodeRequestPackageManagerApt    CreateJoinCodeRequestPackageManager = "apt"
+	CreateJoinCodeRequestPackageManagerDnf    CreateJoinCodeRequestPackageManager = "dnf"
+	CreateJoinCodeRequestPackageManagerZypper CreateJoinCodeRequestPackageManager = "zypper"
+)
+
+// Valid indicates whether the value is a known member of the CreateJoinCodeRequestPackageManager enum.
+func (e CreateJoinCodeRequestPackageManager) Valid() bool {
+	switch e {
+	case CreateJoinCodeRequestPackageManagerApk:
+		return true
+	case CreateJoinCodeRequestPackageManagerApt:
+		return true
+	case CreateJoinCodeRequestPackageManagerDnf:
+		return true
+	case CreateJoinCodeRequestPackageManagerZypper:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CreateJoinFileRequestOs.
 const (
 	CreateJoinFileRequestOsLinux   CreateJoinFileRequestOs = "linux"
@@ -9215,9 +9239,21 @@ type CpuCapState string
 
 // CreateJoinCodeRequest defines model for CreateJoinCodeRequest.
 type CreateJoinCodeRequest struct {
+	// ControllerAddress The controller address the owner chose for the commands; it wins over target_address. A host name or an IP address.
+	ControllerAddress *string `json:"controller_address,omitempty"`
+
+	// PackageManager Which install line the command names when the machine has neither curl nor wget.
+	PackageManager *CreateJoinCodeRequestPackageManager `json:"package_manager,omitempty"`
+
+	// TargetAddress The address of the machine to join. The commands then carry the controller's address on the same subnet (CRSP827).
+	TargetAddress *string `json:"target_address,omitempty"`
+
 	// TtlMinutes Default 15, ceiling 1440 (machines R5.4).
 	TtlMinutes *int `json:"ttl_minutes,omitempty"`
 }
+
+// CreateJoinCodeRequestPackageManager Which install line the command names when the machine has neither curl nor wget.
+type CreateJoinCodeRequestPackageManager string
 
 // CreateJoinFileRequest defines model for CreateJoinFileRequest.
 type CreateJoinFileRequest struct {
@@ -10829,7 +10865,9 @@ type InsightTrends struct {
 
 // InstallCommands defines model for InstallCommands.
 type InstallCommands struct {
-	AgentPort int `json:"agent_port"`
+	// Addresses The addresses of the controller the owner can choose for the commands (CRSP827).
+	Addresses *[]string `json:"addresses,omitempty"`
+	AgentPort int       `json:"agent_port"`
 
 	// CertSha256 The controller certificate fingerprint the agent pins.
 	CertSha256        string `json:"cert_sha256"`
@@ -10841,6 +10879,9 @@ type InstallCommands struct {
 
 		// Reason Plain words, why there is no command for this system.
 		Reason *string `json:"reason,omitempty"`
+
+		// Steps The same install in three short commands to paste one at a time: download, check the sha256, install (Linux and macOS, CRSP827).
+		Steps *[]string `json:"steps,omitempty"`
 	} `json:"items"`
 }
 
@@ -17471,6 +17512,15 @@ type GetWorkflowFailuresParams struct {
 // GetWorkflowFailuresParamsDays defines parameters for GetWorkflowFailures.
 type GetWorkflowFailuresParamsDays int
 
+// GetInstallCommandParams defines parameters for GetInstallCommand.
+type GetInstallCommandParams struct {
+	// TargetAddress The address of the machine to join; the answer carries the controller address on its subnet.
+	TargetAddress *string `form:"target_address,omitempty" json:"target_address,omitempty"`
+
+	// ControllerAddress The controller address to carry in the commands.
+	ControllerAddress *string `form:"controller_address,omitempty" json:"controller_address,omitempty"`
+}
+
 // DeleteJobSizeOverrideParams defines parameters for DeleteJobSizeOverride.
 type DeleteJobSizeOverrideParams struct {
 	Repository *string `form:"repository,omitempty" json:"repository,omitempty"`
@@ -19216,7 +19266,7 @@ type ClientInterface interface {
 	// operations R5.1 and machines R5.3. Carries the controller address, agent port and certificate fingerprint. The join code is added only by createJoinCode.
 	//
 	// Corresponds with GET /api/v1/install-command (the `GetInstallCommand` operationId).
-	GetInstallCommand(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+	GetInstallCommand(ctx context.Context, params *GetInstallCommandParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DeleteJobSizeOverride Remove the console size override of a job pattern
 	//
@@ -23975,8 +24025,8 @@ func (c *Client) GetWorkflowFailures(ctx context.Context, params *GetWorkflowFai
 // operations R5.1 and machines R5.3. Carries the controller address, agent port and certificate fingerprint. The join code is added only by createJoinCode.
 //
 // Corresponds with GET /api/v1/install-command (the `GetInstallCommand` operationId).
-func (c *Client) GetInstallCommand(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetInstallCommandRequest(c.Server)
+func (c *Client) GetInstallCommand(ctx context.Context, params *GetInstallCommandParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetInstallCommandRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -34782,7 +34832,7 @@ func NewGetWorkflowFailuresRequest(server string, params *GetWorkflowFailuresPar
 }
 
 // NewGetInstallCommandRequest constructs an http.Request for the GetInstallCommand method
-func NewGetInstallCommandRequest(server string) (*http.Request, error) {
+func NewGetInstallCommandRequest(server string, params *GetInstallCommandParams) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -34798,6 +34848,45 @@ func NewGetInstallCommandRequest(server string) (*http.Request, error) {
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.TargetAddress != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "target_address", *params.TargetAddress, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.ControllerAddress != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "controller_address", *params.ControllerAddress, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -47144,7 +47233,7 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/v1/install-command (the `GetInstallCommand` operationId).
-	GetInstallCommandWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetInstallCommandResponse, error)
+	GetInstallCommandWithResponse(ctx context.Context, params *GetInstallCommandParams, reqEditors ...RequestEditorFn) (*GetInstallCommandResponse, error)
 
 	// DeleteJobSizeOverrideWithResponse Remove the console size override of a job pattern
 	//
@@ -69185,8 +69274,8 @@ func (c *ClientWithResponses) GetWorkflowFailuresWithResponse(ctx context.Contex
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /api/v1/install-command (the `GetInstallCommand` operationId).
-func (c *ClientWithResponses) GetInstallCommandWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetInstallCommandResponse, error) {
-	rsp, err := c.GetInstallCommand(ctx, reqEditors...)
+func (c *ClientWithResponses) GetInstallCommandWithResponse(ctx context.Context, params *GetInstallCommandParams, reqEditors ...RequestEditorFn) (*GetInstallCommandResponse, error) {
+	rsp, err := c.GetInstallCommand(ctx, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}

@@ -99,14 +99,15 @@ func (s *Service) JoinOverSSH(ctx context.Context, actor string, in SSHJoinInput
 		return CreatedCode{}, err
 	}
 	var cmd string
-	for _, c := range s.baseCommands(created.Code) {
+	host := s.ControllerFor(in.Host)
+	for _, c := range s.baseCommandsAt(host, created.Code) {
 		if c.OS == in.OS {
 			cmd = strings.Replace(c.Command, "sudo ", "sudo -n ", 1) // no password: sudo must not ask
 		}
 	}
 	cmd += " --yes" // nobody can type the yes over SSH
 	if in.OS != "windows" && s.o.AgentInstallers != nil {
-		wrapped, perr := s.unixInstallCommand(ctx, in.OS, cmd)
+		wrapped, perr := s.unixInstallCommand(ctx, in.OS, cmd, s.consoleAt(host))
 		if perr != nil {
 			_ = s.o.Repo.Audit(ctx, actor, "join_code.ssh_failed", created.JoinCode.ID, in.User+"@"+in.Host)
 			_, _ = s.o.Repo.RevokeJoinCode(ctx, created.JoinCode.ID, s.now())

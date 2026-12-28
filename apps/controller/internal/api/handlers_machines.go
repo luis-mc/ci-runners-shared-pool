@@ -524,20 +524,41 @@ func (s *server) enrichHealth(ctx context.Context, items []gen.Machine) {
 	}
 }
 
-func installToAPI(svc MachinesService, code string) gen.InstallCommands {
+// installer is a MachinesService that makes the commands for one machine (CRSP827).
+type installer interface {
+	InstallFor(ctx context.Context, req machines.InstallRequest) machines.InstallSet
+}
+
+func installToAPI(ctx context.Context, svc MachinesService, req machines.InstallRequest) gen.InstallCommands {
 	addr, port, fp := svc.ControllerInfo()
+	var cmds []machines.InstallCommand
+	var choices []string
+	if in, ok := svc.(installer); ok {
+		set := in.InstallFor(ctx, req)
+		addr, cmds, choices = set.Address, set.Commands, set.Addresses
+	} else {
+		cmds = svc.InstallCommands(req.Code)
+	}
 	out := gen.InstallCommands{ControllerAddress: addr, AgentPort: port, CertSha256: fp}
-	for _, c := range svc.InstallCommands(code) {
+	if len(choices) > 0 {
+		out.Addresses = &choices
+	}
+	for _, c := range cmds {
 		item := struct {
-			Command *string `json:"command,omitempty"`
-			Os      gen.OS  `json:"os"`
-			Reason  *string `json:"reason,omitempty"`
+			Command *string   `json:"command,omitempty"`
+			Os      gen.OS    `json:"os"`
+			Reason  *string   `json:"reason,omitempty"`
+			Steps   *[]string `json:"steps,omitempty"`
 		}{Os: gen.OS(c.OS)}
 		if c.Command != "" {
 			item.Command = machinesPtr(c.Command)
 		}
 		if c.Reason != "" {
 			item.Reason = machinesPtr(c.Reason)
+		}
+		if len(c.Steps) > 0 {
+			steps := c.Steps
+			item.Steps = &steps
 		}
 		out.Items = append(out.Items, item)
 	}
@@ -910,8 +931,15 @@ func (s *server) CreateJoinCode(ctx context.Context, r gen.CreateJoinCodeRequest
 	if err != nil {
 		return fail[gen.CreateJoinCodedefaultJSONResponse](s, err), nil
 	}
+	req := machines.InstallRequest{Code: c.Code, CodeID: c.JoinCode.ID, Expires: c.JoinCode.ExpiresAt}
+	if r.Body != nil {
+		req.Target, req.Controller = deref(r.Body.TargetAddress), deref(r.Body.ControllerAddress)
+		if r.Body.PackageManager != nil {
+			req.PackageManager = string(*r.Body.PackageManager)
+		}
+	}
 	return gen.CreateJoinCode201JSONResponse{
-		Code: c.Code, JoinCode: codeToAPI(c.JoinCode, c.JoinCode.State(time.Now())), Commands: installToAPI(s.opts.Machines, c.Code),
+		Code: c.Code, JoinCode: codeToAPI(c.JoinCode, c.JoinCode.State(time.Now())), Commands: installToAPI(ctx, s.opts.Machines, req),
 	}, nil
 }
 
@@ -948,11 +976,13 @@ func (s *server) RevokeJoinCode(ctx context.Context, r gen.RevokeJoinCodeRequest
 }
 
 // GetInstallCommand implements GET /api/v1/install-command: no join code in it.
-func (s *server) GetInstallCommand(_ context.Context, _ gen.GetInstallCommandRequestObject) (gen.GetInstallCommandResponseObject, error) {
+func (s *server) GetInstallCommand(ctx context.Context, r gen.GetInstallCommandRequestObject) (gen.GetInstallCommandResponseObject, error) {
 	if s.machinesOff() {
 		return machinesUnavailable[gen.GetInstallCommanddefaultJSONResponse](), nil
 	}
-	return gen.GetInstallCommand200JSONResponse(installToAPI(s.opts.Machines, "")), nil
+	return gen.GetInstallCommand200JSONResponse(installToAPI(ctx, s.opts.Machines, machines.InstallRequest{
+		Target: deref(r.Params.TargetAddress), Controller: deref(r.Params.ControllerAddress),
+	})), nil
 }
 
 // GetCaCertificate implements GET /api/v1/ca.pem: the CA certificate, public data.
