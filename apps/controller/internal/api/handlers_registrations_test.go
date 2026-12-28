@@ -13,7 +13,6 @@ type fakeRegistrations struct {
 	*fakeRunners
 	list    []runners.Registration
 	removed []string
-	confirm bool
 	err     error
 }
 
