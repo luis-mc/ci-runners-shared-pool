@@ -42,7 +42,7 @@ func TestBackendsOnALinuxBoxWithDockerAndKVM(t *testing.T) {
 	if p := m["podman"]; !p.Usable || p.Version != "5.2.0" || !p.Rootless {
 		t.Fatalf("podman = %+v", p)
 	}
-	if k := m["kvm"]; !k.Present || !k.Usable {
+	if k := m["kvm"]; !k.Present || !k.Usable || k.Version != "6.8.0-generic" {
 		t.Fatalf("kvm = %+v", k)
 	}
 	if f := m["firecracker"]; !f.Usable || f.Version != "1.9.0" {

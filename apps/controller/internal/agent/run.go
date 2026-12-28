@@ -457,6 +457,8 @@ type link struct {
 	stream *connect.BidiStreamForClient[agentv1.SessionRequest, agentv1.SessionResponse]
 	sendMu sync.Mutex
 	// reprobeMu guards the throttle of reprobeIfBroken (CRSP828 a).
+	// fixAnswered holds the command ids of fixes that were answered, so none is answered twice.
+	fixAnswered sync.Map
 	reprobeMu   sync.Mutex
 	reprobeAt   time.Time
 	reprobeBusy bool
@@ -524,6 +526,7 @@ func (l *link) reprobe(ctx context.Context) {
 	if ctx.Err() != nil {
 		return
 	}
+	l.kickPolicy() // a CPU cap that was not applied is tried again with the re-probe
 	f := l.redetect(ctx)
 	_ = l.send(&agentv1.SessionRequest{Message: &agentv1.SessionRequest_Facts{Facts: f}})
 	l.spawn(func() { l.reportMachine(ctx, "") })
@@ -830,11 +833,17 @@ func (l *link) handle(ctx context.Context, msg *agentv1.SessionResponse) error {
 	case *agentv1.SessionResponse_ImageAction:
 		l.spawn(func() { l.imageAction(ctx, m.ImageAction) })
 	case *agentv1.SessionResponse_StartEngine:
-		l.spawn(func() { l.startEngine(ctx, m.StartEngine) })
+		l.spawn(func() {
+			l.fixWithin(m.StartEngine.GetCommandId(), engineFixLimit, silentReasonWithin(cfg.sys(), "Docker", engineFixLimit), func() { l.startEngine(ctx, m.StartEngine) })
+		})
 	case *agentv1.SessionResponse_FixContainerDns:
-		l.spawn(func() { l.fixContainerDNS(ctx, m.FixContainerDns) })
+		l.spawn(func() {
+			l.fixWithin(m.FixContainerDns.GetCommandId(), FixLimit, silentFixReason(cfg.sys(), "Docker"), func() { l.fixContainerDNS(ctx, m.FixContainerDns) })
+		})
 	case *agentv1.SessionResponse_CleanDisk:
-		l.spawn(func() { l.cleanDisk(ctx, m.CleanDisk) })
+		l.spawn(func() {
+			l.fixWithin(m.CleanDisk.GetCommandId(), engineFixLimit, silentReasonWithin(cfg.sys(), "Docker", engineFixLimit), func() { l.cleanDisk(ctx, m.CleanDisk) })
+		})
 	case *agentv1.SessionResponse_PeerReconnect:
 		l.spawn(func() { l.peerReconnect(ctx, m.PeerReconnect) })
 	case *agentv1.SessionResponse_PoolLayer:
