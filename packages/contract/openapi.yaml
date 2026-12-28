@@ -21039,7 +21039,17 @@ components:
           description: What crsp saw, as codes the console puts in words.
           items:
             type: string
-            enum: [port_8006, gateway, upnp_router, upnp_ap, router_page, network_vendor, same_machine, machine_type]
+            enum:
+              [
+                port_8006,
+                gateway,
+                upnp_router,
+                upnp_ap,
+                router_page,
+                network_vendor,
+                same_machine,
+                machine_type,
+              ]
     FoundMachineList:
       type: object
       required: [items]
