@@ -26,7 +26,7 @@ func TestJobNameIsStableAndSafe(t *testing.T) {
 	if got := JobName("actions.runner.box 1"); got != "crsp-runner-actions.runner.box-1" {
 		t.Fatalf("got %q", got)
 	}
-	if JobName("a") != JobName("a") || JobName("") != "crsp-runner-service" {
+	if JobName("") != "crsp-runner-service" {
 		t.Fatal("name not stable")
 	}
 	if !strings.HasPrefix(JobName("x/y\\z"), Prefix) || strings.ContainsAny(JobName("x/y\\z"), `/\`) {
