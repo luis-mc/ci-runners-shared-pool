@@ -94,6 +94,16 @@ func (s *Service) JoinOverSSH(ctx context.Context, actor string, in SSHJoinInput
 			Names:   []string{fp},
 		}
 	}
+	// The machine type is read after sign-in and before anything is made or installed: a container is not a machine.
+	if in.OS == "linux" {
+		out, err := s.o.SSH.Run(ctx, in.SSHTarget, "systemd-detect-virt --container")
+		if refused := rootRefused(in.User, err); refused != nil && out == "" {
+			return CreatedCode{}, refused
+		}
+		if containerType(out) != "" {
+			return CreatedCode{}, containerStop(in.Host)
+		}
+	}
 	created, err := s.CreateJoinCode(ctx, actor, DefaultCodeTTL)
 	if err != nil {
 		return CreatedCode{}, err

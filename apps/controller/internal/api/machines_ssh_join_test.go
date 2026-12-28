@@ -20,6 +20,9 @@ func (s *sshStub) HostKey(context.Context, machines.SSHTarget) (string, error) {
 }
 
 func (s *sshStub) Run(_ context.Context, _ machines.SSHTarget, cmd string) (string, error) {
+	if cmd == "systemd-detect-virt --container" { // the machine-type read is not an install command (CRSP825)
+		return "", nil
+	}
 	s.ran = append(s.ran, cmd)
 	return "", nil
 }

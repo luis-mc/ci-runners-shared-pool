@@ -13204,6 +13204,14 @@ export interface components {
             proxmox_setting?: string;
             /** @description A Mac's Remote Login (SSH, port 22) is on. */
             remote_login?: boolean;
+            ruled_out?: components["schemas"]["FoundRuling"];
+        };
+        /** @description CRSP825. Why crsp cannot use a found machine; absent when it can join. The reason is about how the machine is deployed, never about the service on it. A container (machine type read after sign-in) is ruled out by the join, not by the scan. */
+        FoundRuling: {
+            /** @enum {string} */
+            class: "proxmox_host" | "router_or_ap" | "in_pool" | "container";
+            /** @description What crsp saw, as codes the console puts in words. */
+            signals: ("port_8006" | "gateway" | "upnp_router" | "upnp_ap" | "router_page" | "network_vendor" | "same_machine" | "machine_type")[];
         };
         FoundMachineList: {
             items: components["schemas"]["FoundMachine"][];

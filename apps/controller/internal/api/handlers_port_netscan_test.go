@@ -166,6 +166,12 @@ func TestNetworkScanRunFindsProxmoxAndStops(t *testing.T) {
 	if f := by["pve"]; f.Proxmox == nil || *f.Proxmox != gen.ProxmoxKindHost || f.Join != gen.FoundJoinSsh || f.SshPrint == nil || *f.SshPrint != "SHA256:pve" || f.ProxmoxSetting != nil {
 		t.Fatalf("pve = %+v", f)
 	}
+	if f := by["pve"]; f.RuledOut == nil || f.RuledOut.Class != gen.FoundRulingClassProxmoxHost {
+		t.Fatalf("a Proxmox host is ruled out at Find: %+v", f.RuledOut)
+	}
+	if f := by["docker-lxc"]; f.RuledOut != nil {
+		t.Fatalf("a container is read after sign-in, never at Find: %+v", f.RuledOut)
+	}
 	if f := by["docker-lxc"]; f.Proxmox == nil || *f.Proxmox != gen.ProxmoxKindContainer || f.ProxmoxSetting == nil || *f.ProxmoxSetting != "Nesting and keyctl" {
 		t.Fatalf("lxc = %+v", f)
 	}

@@ -1454,6 +1454,66 @@ func (e FoundJoin) Valid() bool {
 	}
 }
 
+// Defines values for FoundRulingClass.
+const (
+	FoundRulingClassContainer   FoundRulingClass = "container"
+	FoundRulingClassInPool      FoundRulingClass = "in_pool"
+	FoundRulingClassProxmoxHost FoundRulingClass = "proxmox_host"
+	FoundRulingClassRouterOrAp  FoundRulingClass = "router_or_ap"
+)
+
+// Valid indicates whether the value is a known member of the FoundRulingClass enum.
+func (e FoundRulingClass) Valid() bool {
+	switch e {
+	case FoundRulingClassContainer:
+		return true
+	case FoundRulingClassInPool:
+		return true
+	case FoundRulingClassProxmoxHost:
+		return true
+	case FoundRulingClassRouterOrAp:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for FoundRulingSignals.
+const (
+	Gateway       FoundRulingSignals = "gateway"
+	MachineType   FoundRulingSignals = "machine_type"
+	NetworkVendor FoundRulingSignals = "network_vendor"
+	Port8006      FoundRulingSignals = "port_8006"
+	RouterPage    FoundRulingSignals = "router_page"
+	SameMachine   FoundRulingSignals = "same_machine"
+	UpnpAp        FoundRulingSignals = "upnp_ap"
+	UpnpRouter    FoundRulingSignals = "upnp_router"
+)
+
+// Valid indicates whether the value is a known member of the FoundRulingSignals enum.
+func (e FoundRulingSignals) Valid() bool {
+	switch e {
+	case Gateway:
+		return true
+	case MachineType:
+		return true
+	case NetworkVendor:
+		return true
+	case Port8006:
+		return true
+	case RouterPage:
+		return true
+	case SameMachine:
+		return true
+	case UpnpAp:
+		return true
+	case UpnpRouter:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for FreeSlotsRequestSlotsKind.
 const (
 	FreeSlotsRequestSlotsKindCi    FreeSlotsRequestSlotsKind = "ci"
@@ -10027,6 +10087,9 @@ type FoundMachine struct {
 	// RemoteLogin A Mac's Remote Login (SSH, port 22) is on.
 	RemoteLogin *bool `json:"remote_login,omitempty"`
 
+	// RuledOut CRSP825. Why crsp cannot use a found machine; absent when it can join. The reason is about how the machine is deployed, never about the service on it. A container (machine type read after sign-in) is ruled out by the join, not by the scan.
+	RuledOut *FoundRuling `json:"ruled_out,omitempty"`
+
 	// SshPrint The SSH host key fingerprint the scan saw; the join compares it (D697).
 	SshPrint *string `json:"ssh_print,omitempty"`
 }
@@ -10035,6 +10098,20 @@ type FoundMachine struct {
 type FoundMachineList struct {
 	Items []FoundMachine `json:"items"`
 }
+
+// FoundRuling CRSP825. Why crsp cannot use a found machine; absent when it can join. The reason is about how the machine is deployed, never about the service on it. A container (machine type read after sign-in) is ruled out by the join, not by the scan.
+type FoundRuling struct {
+	Class FoundRulingClass `json:"class"`
+
+	// Signals What crsp saw, as codes the console puts in words.
+	Signals []FoundRulingSignals `json:"signals"`
+}
+
+// FoundRulingClass defines model for FoundRuling.Class.
+type FoundRulingClass string
+
+// FoundRulingSignals defines model for FoundRuling.Signals.
+type FoundRulingSignals string
 
 // FreeSlotsRequest defines model for FreeSlotsRequest.
 type FreeSlotsRequest struct {
