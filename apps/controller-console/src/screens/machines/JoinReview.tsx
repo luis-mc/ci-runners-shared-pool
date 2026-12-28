@@ -23,7 +23,10 @@ export function JoinReview({
     <Stack>
       <Facts
         items={[
-          { name: W.reviewMachine, value: address && address !== name ? `${name}, ${address}` : name },
+          {
+            name: W.reviewMachine,
+            value: address && address !== name ? `${name}, ${address}` : name,
+          },
           {
             name: W.reviewSystem,
             value: `${OS_NAMES[os]} ${arch === 'arm64' ? 'arm64' : 'x64'}`,

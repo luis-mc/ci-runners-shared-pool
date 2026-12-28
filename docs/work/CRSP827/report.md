@@ -1,7 +1,12 @@
 # CRSP827 join command
 
-Status: STARTED (28 Dec 2026, 00:57 UTC)
+Status: BUILT, gate running (28 Dec 2026)
 
-Points: (1) controller LAN address on the machine's subnet in the join command, certificate and links; (2) short command with curl/wget fallback plus 3 separate commands; (3) machine name once in the Sign in step.
+Done
+1. Address: join command carries the controller address on the machine's subnet (`PickAddress`, `ControllerFor`); owner can choose another (field "Controller address", list from `addresses`); certificate covers every LAN address; SSH join uses the same pick; installer links use the chosen address.
+2. Command: two short lines, no nested quotes, max 120 characters per line; curl, else wget, else "install curl first: <line>"; script at /install/<token> says each step and what is missing; three separate steps (download, sha256 check, install). Join code works once, 15 min (unchanged).
+3. Sign in step: name shown once when it equals its address.
 
-Rides CRSP826 (RELEASE-186). Group B.
+Tests: Go machines, joinfile, api, cli, cmd/crsp; vitest whole console (2099 passed before the last edits).
+
+Open: the short command fetches the script with `curl -k` (no pin); the three-step form checks the script's sha256. Windows command keeps its long PowerShell form (address is chosen the same way).

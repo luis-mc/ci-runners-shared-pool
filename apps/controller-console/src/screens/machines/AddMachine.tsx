@@ -257,8 +257,12 @@ export function AddMachineWizard({ onDone }: Props) {
   );
   const [command, setCommand] = useState<string | undefined>(undefined);
   const [created, setCreated] = useState<
-    { code: string; join: JoinCode; command: string } | undefined
+    { code: string; join: JoinCode; command: string; steps?: string[] } | undefined
   >(undefined);
+  // CRSP827: the controller address the command carries, the addresses to choose from, and the install line for a missing curl.
+  const [controllerAddr, setControllerAddr] = useState('');
+  const [controllerChoices, setControllerChoices] = useState<string[]>([]);
+  const [pm, setPm] = useState<(typeof JW.pmChoices)[number]['value']>('apt');
   const [problem, setProblem] = useState<string | undefined>(undefined);
   const [machine, setMachine] = useState<Machine | undefined>(undefined);
   const [stopping, setStopping] = useState(false);
@@ -675,7 +679,7 @@ export function AddMachineWizard({ onDone }: Props) {
 
   // Joining: make the one-time code, then wait for the agent. The code never goes in a URL (R6.4).
   // Over SSH the controller runs the command itself; the key text is sent once and dropped here (RES3).
-  const startJoining = async () => {
+  const startJoining = async (change?: { controller?: string; pm?: typeof pm }) => {
     const g = gen.current;
     setStep(3);
     setPhase('running');
@@ -753,12 +757,29 @@ export function AddMachineWizard({ onDone }: Props) {
         setParams(next, { replace: true });
         return;
       }
+      // CRSP827: the controller's address on the subnet of this machine, unless the owner chose one.
+      const target = (picked?.address ?? host).trim();
+      const chosen = change?.controller ?? controllerAddr;
       const made = await unwrap(
-        client.POST('/api/v1/join-codes', { body: { ttl_minutes: TTL_MINUTES } }),
+        client.POST('/api/v1/join-codes', {
+          body: {
+            ttl_minutes: TTL_MINUTES,
+            ...(target ? { target_address: target } : {}),
+            ...(chosen ? { controller_address: chosen } : {}),
+            package_manager: change?.pm ?? pm,
+          },
+        }),
       );
-      const forOs =
-        made.commands.items.find((c) => c.os === os)?.command ?? command ?? '';
-      setCreated({ code: made.code, join: made.join_code, command: forOs });
+      if (g !== gen.current) return;
+      const item = made.commands.items.find((c) => c.os === os);
+      setControllerAddr(made.commands.controller_address);
+      setControllerChoices(made.commands.addresses ?? [made.commands.controller_address]);
+      setCreated({
+        code: made.code,
+        join: made.join_code,
+        command: item?.command ?? command ?? '',
+        ...(item?.steps ? { steps: item.steps } : {}),
+      });
       const next = new URLSearchParams(params);
       next.set('join', made.join_code.id);
       setParams(next, { replace: true });
@@ -1051,6 +1072,8 @@ export function AddMachineWizard({ onDone }: Props) {
     setScan(undefined);
     setScanPick('');
     setTarget('other');
+    setControllerAddr('');
+    setControllerChoices([]);
     setPhase('first-run');
     // The PC may have joined since the page opened; the scan starts again at once (its permission is remembered).
     void unwrap(client.GET('/api/v1/this-pc'))
@@ -1533,6 +1556,44 @@ export function AddMachineWizard({ onDone }: Props) {
               <>
                 <Steps label="What to do with the command" steps={commandSteps(os)} />
                 <CodeBlock label="Join command" text={created.command} />
+                {controllerChoices.length > 0 ? (
+                  <ChoiceField
+                    label={JW.addressLabel}
+                    help={JW.addressHelp}
+                    value={controllerAddr}
+                    choices={controllerChoices.map((a) => ({ value: a, label: a }))}
+                    onChange={(v) => {
+                      setControllerAddr(v);
+                      void startJoining({ controller: v });
+                    }}
+                  />
+                ) : null}
+                {created.steps ? (
+                  <MoreSection title={JW.stepsTitle}>
+                    <Stack>
+                      <Text>{JW.stepsLead}</Text>
+                      {created.steps.map((text, i) => (
+                        <CodeBlock
+                          key={i}
+                          label={JW.stepLabels[i] ?? `Step ${i + 1}`}
+                          text={text}
+                        />
+                      ))}
+                      <ChoiceField
+                        label={JW.pmLabel}
+                        help={JW.pmHelp}
+                        value={pm}
+                        choices={JW.pmChoices.map((c) => ({ ...c }))}
+                        onChange={(v) => {
+                          const next =
+                            JW.pmChoices.find((c) => c.value === v)?.value ?? 'apt';
+                          setPm(next);
+                          void startJoining({ pm: next });
+                        }}
+                      />
+                    </Stack>
+                  </MoreSection>
+                ) : null}
               </>
             ) : fileName ? (
               <Steps
