@@ -17,4 +17,6 @@ A Windows process cannot leave a job. Putting it in its own job fails or nests u
 ## Tests
 - Go: `runnerjob` (name, verdict, once-only log), agent (report flag, restart only stuck, busy service left alone, nothing stuck, GitHub timing, no probe), Doctor checks, fix backend wiring. Count tests for registered checks/allowlist raised for the new check, check and action.
 - Console: `DoctorFix.test.tsx` new test, doctor folder green (148).
-- `docs_fold.py` and `docs_check.py` (luismc-docs plugin) are not installed in this sandbox: the change notes were written by hand in the same format and docs_check was not run.
+- `docs_check.py`: 0 errors, 0 warnings (docs_fold.py was in `.dev-standards-tools`, found late; change notes were written by hand in its format).
+- Branch gate (`branch_gate.py --base-ref origin/main --no-publish`): PASS, all steps including e2e and unit-go. The sandbox blocks the Playwright download, so e2e ran with `E2E_CHROMIUM_PATH` and `/opt/pw-browsers` version links (environment only, nothing in the repo).
+- `go vet ./...` clean; `GOOS=windows go build ./...` clean.
