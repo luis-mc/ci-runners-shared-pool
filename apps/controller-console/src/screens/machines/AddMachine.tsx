@@ -1355,7 +1355,10 @@ export function AddMachineWizard({ onDone }: Props) {
                       value: 'join',
                       label: `${pool.tabJoin} ${canJoinRows.length + thisPcRow.length}`,
                     },
-                    { value: 'invalid', label: `${pool.tabInvalid} ${notValidRows.length}` },
+                    {
+                      value: 'invalid',
+                      label: `${pool.tabInvalid} ${notValidRows.length}`,
+                    },
                   ]}
                   value={findTab}
                   onChange={(v) => setFindTab(v === 'invalid' ? 'invalid' : 'join')}
