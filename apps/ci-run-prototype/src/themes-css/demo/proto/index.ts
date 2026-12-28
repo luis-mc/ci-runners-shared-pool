@@ -20,6 +20,7 @@ import { installUptime } from './uptime';
 import { installProfiles } from './profiles';
 import { installRunnerPlans } from './runnerPlans';
 import { installRunnerOps } from './runnerOps';
+import { installRegistrations } from './registrations';
 import { installMachinePrefs } from './machinePrefs';
 
 export { ProtoClockBridge } from './bridge';
@@ -40,6 +41,7 @@ export function installProtoApi(mock: Mock): void {
   installJoin(mock);
   installRunnerPlans(mock);
   installRunnerOps(mock);
+  installRegistrations(mock);
   installMachinePrefs(mock);
   installUptime(mock);
   installProfiles(mock);

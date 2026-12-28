@@ -14,6 +14,7 @@ import { isoOf, protoClock } from './clock';
 import { firstRunOn, firstRunWorld, publicOn, savedPolicy, savedVars, turnedOn } from './world';
 import { NEVER_ON } from './personaRepos';
 import { finishedTestRuns, testJobsOf } from './firstJob';
+import { registrationProblemOf } from './registrations';
 
 export function apiRepository(full: string): Schemas['Repository'] {
   const isPublic = PUBLIC_REPOS.includes(shortName(full));
@@ -84,7 +85,15 @@ export function apiRepository(full: string): Schemas['Repository'] {
           polling_since: undefined,
           webhooks_off: undefined,
         }),
-    problem: undefined,
+    // LOOK509: a repository with a runner registration that needs the person (its slot is gone, or it was made by hand and is offline).
+    problem: off
+      ? undefined
+      : (() => {
+          const text = registrationProblemOf(full);
+          return text
+            ? { code: 'runner_group_not_granted' as const, text, actions: [] }
+            : undefined;
+        })(),
     runs_on_change: undefined,
     actions_settings: undefined,
     runs_on_pr: undefined,

@@ -3918,3 +3918,15 @@ Owner decision 25 Dec (RES26: hybrid, plus the runner count in Add a machine Rev
 | Add a machine, Done | Fact "Runners made": "{n} {System} kept runner(s); {m} Linux runner(s) (a fresh one for each job)". When fewer fit: "{asked} asked, {got} fit: this machine has room for {got} {System} runner(s)." |
 | Setup > Runners | Read only: filters State, System, Machine, Largest job, search; tick rows; Pause and Resume only; the Machine cell links to that machine's Runners tab. No Add runners. Empty: "No runners yet. Windows and macOS machines get runners from their machine page. Linux jobs need none." with "Open Machines". |
 | Old Add runners address | Opens the machine's Runners tab, or Machines filtered to the system when no machine is named. |
+
+## Runner words, LOOK509
+
+The Setup > Runners list shows every runner record in one table (Pool slot and GitHub registration).
+
+- Columns: State, Name, Kind, Machine, Repo, System, Labels, Last job, Why. Filters: Kind, Machine, Repo, State (Online, Busy, Offline, Paused).
+- Count line: "12 runners: 2 pool slots, 10 registrations" (counts the rows shown).
+- Kinds: "Pool slot", "GitHub registration". Note above the list: "A pool slot is a runner crsp made and runs on a machine. A GitHub registration is the entry GitHub lists for a runner on a repository. One slot can have several registrations."
+- Repo: the repository, or "Whole organisation".
+- Under a registration's name: "Pool slot: <name>", "Its pool slot is gone", or "Not made by crsp" (Why: "Made by hand on GitHub. crsp cannot start or clean it.").
+- A registration whose slot is gone: State offline, Why "Its pool slot on <machine> was removed, so nothing runs this registration.", one button "Remove registration" (question: "Remove the registration <name>?", "The registration <name> on GitHub for <repo>.", "Nothing runs it now. No job is lost.").
+- Slot rows with no job: "No job running".

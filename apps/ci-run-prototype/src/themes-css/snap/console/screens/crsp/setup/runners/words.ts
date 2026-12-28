@@ -26,6 +26,38 @@ export const RUNNER_WORDS = {
   resumeN: (n: number) => `Resume ${n} ${n === 1 ? 'runner' : 'runners'}`,
   noPause: 'None of the ticked runners can be paused.',
   noResume: 'None of the ticked runners is paused.',
+  // LOOK509: one list of every runner record, the two kinds named.
+  kindSlot: 'Pool slot',
+  kindRegistration: 'GitHub registration',
+  kindHeader: 'Kind',
+  nameHeader: 'Name',
+  repoHeader: 'Repo',
+  wholeOrg: 'Whole organisation',
+  stateHeader: 'State',
+  labelsHeader: 'Labels',
+  lastJobHeader: 'Last job',
+  whyHeader: 'Why',
+  slotOf: 'Pool slot:',
+  notMadeByCrsp: 'Not made by crsp',
+  notMadeReason: 'Made by hand on GitHub. crsp cannot start or clean it.',
+  noJob: 'No job running',
+  counts: (n: number, slots: number, regs: number) =>
+    `${n} ${n === 1 ? 'runner' : 'runners'}: ${slots} pool ${slots === 1 ? 'slot' : 'slots'}, ${regs} ${regs === 1 ? 'registration' : 'registrations'}`,
+  kindHelp:
+    'A pool slot is a runner crsp made and runs on a machine. A GitHub registration is the entry GitHub lists for a runner on a repository. One slot can have several registrations.',
+  allKinds: 'Every kind',
+  allRepos: 'Every repository',
+  allStates: 'Every state',
+  stateOnline: 'Online',
+  stateBusy: 'Busy',
+  stateOffline: 'Offline',
+  statePaused: 'Paused',
+  removeRegistration: 'Remove registration',
+  removing: 'Removing',
+  removeTitle: (name: string) => `Remove the registration ${name}?`,
+  removeLine1: (name: string, repo: string) => `The registration ${name} on GitHub for ${repo}.`,
+  removeLine2: 'Nothing runs it now. No job is lost.',
+  removeFailed: 'Could not remove the registration.',
 } as const;
 
 // LOOK363 (owner D626): the words of the Remove a runner wizard.
