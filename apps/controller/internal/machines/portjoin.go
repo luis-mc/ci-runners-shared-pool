@@ -444,3 +444,28 @@ func rootRefused(user string, err error) error {
 	}
 	return &joinErr{reason: ReasonRootPasswordRefused, msg: "Root sign-in is off on this machine. Use a key file for another user, or make a link."}
 }
+
+// ReasonMachineIsContainer: the machine is a container, not a machine or VM (CRSP825). The join stops at sign-in,
+// before anything is installed.
+const ReasonMachineIsContainer = "machine_is_container"
+
+// containerTypes are what systemd-detect-virt --container prints for a container. WSL is not one: it is a full Linux.
+var containerTypes = map[string]bool{
+	"lxc": true, "lxc-libvirt": true, "openvz": true, "systemd-nspawn": true, "docker": true, "podman": true,
+	"rkt": true, "pouch": true,
+}
+
+// containerStop is the refusal for a container found after sign-in.
+func containerStop(host string) error {
+	return &joinErr{reason: ReasonMachineIsContainer, msg: host + " is a container, not a machine. crsp needs a full machine or VM. Nothing was installed. Go back to Find: it is now on Found but not valid."}
+}
+
+// containerType reads the first line of systemd-detect-virt --container; empty when the machine is no container.
+func containerType(out string) string {
+	line, _, _ := strings.Cut(strings.TrimSpace(out), "\n")
+	line = strings.ToLower(strings.TrimSpace(line))
+	if containerTypes[line] {
+		return line
+	}
+	return ""
+}

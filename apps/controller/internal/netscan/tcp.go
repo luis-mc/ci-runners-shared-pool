@@ -23,6 +23,12 @@ type TCP struct {
 	LookupAddr func(ctx context.Context, addr string) ([]string, error)
 	// HostKey returns the SSH host key fingerprint of an address on port 22; nil reads none.
 	HostKey func(ctx context.Context, addr string) string
+	// Gateway returns the default gateway address; nil reads /proc/net/route (Linux).
+	Gateway func() string
+	// WebTitle returns the title of the web page on port 80; nil asks the port.
+	WebTitle func(ctx context.Context, addr string) string
+	// UPnP returns the UPnP device type of an address (UPnPRouter, UPnPAP or empty); nil asks UDP port 1900.
+	UPnP func(ctx context.Context, addr string) string
 	// Timeout is how long one port gets; 0 is 700 ms.
 	Timeout time.Duration
 }
@@ -87,10 +93,24 @@ func (t *TCP) Probe(ctx context.Context, a netip.Addr) (Host, bool) {
 	if t.LookupAddr != nil || t.Dial == nil {
 		h.Name = t.nameOf(ctx, h.Address)
 	}
+	h.Gateway = t.gateway() == h.Address
+	if t.Dial == nil || t.WebTitle != nil {
+		h.WebTitle = t.webTitle(ctx, h.Address)
+	}
+	if t.Dial == nil || t.UPnP != nil {
+		h.UPnP = t.upnpType(ctx, h.Address)
+	}
 	if h.Open[PortSSH] && t.HostKey != nil {
 		h.HostKey = t.HostKey(ctx, h.Address)
 	}
 	return h, true
+}
+
+func (t *TCP) gateway() string {
+	if t.Gateway != nil {
+		return t.Gateway()
+	}
+	return defaultGateway()
 }
 
 func (t *TCP) nameOf(ctx context.Context, addr string) string {

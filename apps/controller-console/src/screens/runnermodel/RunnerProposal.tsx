@@ -468,6 +468,13 @@ export function ProposalTable({ m, button }: { m: ProposalModel; button?: string
           {p.difference.text.join(' ')}
         </Message>
       ) : null}
+      {p.lines
+        .filter((l) => l.available && l.waiting)
+        .map((l) => (
+          <Message key={l.id} tone="needs-you" dismissible={false}>
+            {W.makesNoRunner(l.waiting ?? '')}
+          </Message>
+        ))}
       <Table
         caption={W.caption(p.machine_name)}
         columns={columns}

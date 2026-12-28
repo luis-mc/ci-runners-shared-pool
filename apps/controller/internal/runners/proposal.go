@@ -114,9 +114,11 @@ type ProposalLine struct {
 	Available             bool
 	Why                   string
 	Fix                   *ProposalFix
-	Max                   int
-	UpTo                  bool
-	Suggested, Made       LineCount
+	// Waiting is why a per-job line that is on makes no runner now (CRSP831).
+	Waiting         string
+	Max             int
+	UpTo            bool
+	Suggested, Made LineCount
 	// MadeSlots is how many runner records (or containers at once) stand behind a per-job line; LOOK508: it equals Made.Count.
 	MadeSlots int
 }

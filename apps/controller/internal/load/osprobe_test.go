@@ -28,3 +28,15 @@ func TestOSProbeRunReadsAnExitCode(t *testing.T) {
 		t.Fatalf("got %+v ok=%v", res, ok)
 	}
 }
+
+// CRSP829: a program that hangs is "timed out" (it exists, it is silent); one that is not there is absent.
+func TestOSProbeTellsSilentFromAbsent(t *testing.T) {
+	res, ok := OSProbe{}.RunLimit([]string{"sh", "-c", "sleep 30"}, 200*time.Millisecond)
+	if ok || !res.TimedOut || res.Absent(ok) {
+		t.Fatalf("a silent program: %+v ok=%v", res, ok)
+	}
+	res, ok = OSProbe{}.Run([]string{"crsp-no-such-program-829"})
+	if ok || res.TimedOut || !res.Absent(ok) {
+		t.Fatalf("an absent program: %+v ok=%v", res, ok)
+	}
+}

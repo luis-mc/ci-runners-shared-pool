@@ -246,6 +246,23 @@ describe('Runner proposal (D821, D823)', () => {
     expect(api.count('POST', '/api/v1/machines/m1/runner-proposal/make')).toBe(0);
   });
 
+  it('counts rules and running runners apart in the heading, says the jobs line, and hides the suggestion button when the rows are the suggestion (LOOK508, supersedes CRSP830)', async () => {
+    const api = world(
+      proposal({
+        state: 'approved',
+        lines: [line({ made: { count: 1, size: 'medium', cap: '' } })],
+      }),
+    );
+    renderApp(api, '/pool/machines/m1?tab=runners');
+    expect(await screen.findByText(/Runners: 1 rule, 0 running now/)).toBeTruthy();
+    expect(
+      screen.getByText(/Jobs start containers as needed, up to \d+ at once\./),
+    ).toBeTruthy();
+    // The numbers are the suggestion already: the button is not drawn and the status line says so.
+    expect(screen.queryByRole('button', { name: "Use crsp's suggestion" })).toBeNull();
+    expect(screen.getByText(/This is crsp's suggestion\./)).toBeTruthy();
+  });
+
   it('asks again when the share moved, and Keep as is answers without changing a runner', async () => {
     const p = proposal({
       state: 'approved',

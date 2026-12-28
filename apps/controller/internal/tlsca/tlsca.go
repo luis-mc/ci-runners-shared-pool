@@ -76,6 +76,10 @@ type Options struct {
 	Secrets secrets.Store
 	// Hosts are the DNS names and IP addresses the server certificate covers.
 	Hosts []string
+	// ExtraHosts are covered when the server certificate is made, but a kept certificate that lacks one stays: an
+	// address that comes and goes (a network card, a VM switch) must not rewrite the certificate and its key at each start,
+	// and an upgrade must not change what the owner keeps (LC-11). Agents pin the CA, not a host name.
+	ExtraHosts []string
 	// Now is the clock; time.Now when nil.
 	Now func() time.Time
 }
@@ -166,6 +170,7 @@ func loadOrMakeCA(ctx context.Context, o Options, now time.Time) (*ecdsa.Private
 func (a *Authority) loadOrMakeServer(ctx context.Context, o Options, caKey *ecdsa.PrivateKey, now time.Time) error {
 	path := filepath.Join(o.Dir, serverFile)
 	hosts := normalizeHosts(o.Hosts)
+	made := normalizeHosts(append(append([]string{}, o.Hosts...), o.ExtraHosts...))
 	if keyDER, err := o.Secrets.Get(ctx, ServerKeySecret); err == nil {
 		if pemBytes, rerr := os.ReadFile(path); rerr == nil { //nolint:gosec // configured dir
 			if cert, perr := parseCertPEM(pemBytes); perr == nil && cert.CheckSignatureFrom(a.caCert) == nil &&
@@ -190,7 +195,7 @@ func (a *Authority) loadOrMakeServer(ctx context.Context, o Options, caKey *ecds
 		KeyUsage:     x509.KeyUsageDigitalSignature,
 		ExtKeyUsage:  []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
 	}
-	for _, h := range hosts {
+	for _, h := range made {
 		if ip := net.ParseIP(h); ip != nil {
 			tmpl.IPAddresses = append(tmpl.IPAddresses, ip)
 		} else {

@@ -171,6 +171,7 @@ func (l *link) depsInstall(ctx context.Context, m *agentv1.DepsInstall) {
 	go func() {
 		defer l.deps.end()
 		l.depsRunner(m.GetRunnerOs(), m.GetRunnerKind()).Install(jobCtx, m)
+		l.reprobe(ctx) // the machine changed: show it now (CRSP828 a)
 	}()
 }
 
@@ -185,6 +186,7 @@ func (l *link) depsUndo(ctx context.Context, m *agentv1.DepsUndo) {
 	go func() {
 		defer l.deps.end()
 		l.depsRunner("linux", "").Undo(jobCtx, m)
+		l.reprobe(ctx)
 	}()
 }
 

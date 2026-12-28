@@ -78,7 +78,15 @@ func (s *server) runnerProposal(ctx context.Context, machineID string) (runners.
 		return runners.Proposal{}, pm, err
 	}
 	on, set := containers[machineID]
-	return runners.BuildProposal(pm, made, st, !set || on), pm, nil
+	p := runners.BuildProposal(pm, made, st, !set || on)
+	if s.opts.RunnerWaiting != nil && (!set || on) {
+		for i := range p.Lines {
+			if p.Lines[i].ID == runners.LineLinuxContainer && p.Lines[i].Available {
+				p.Lines[i].Waiting = s.opts.RunnerWaiting(machineID)
+			}
+		}
+	}
+	return p, pm, nil
 }
 
 func proposalToAPI(p runners.Proposal) gen.RunnerProposal {
@@ -95,6 +103,10 @@ func proposalToAPI(p runners.Proposal) gen.RunnerProposal {
 	for _, l := range p.Lines {
 		gl := gen.RunnerProposalLine{Id: gen.RunnerProposalLineId(l.ID), System: gen.OS(l.System), Kind: gen.RunnerProposalLineKind(l.Kind),
 			How: l.How, Available: l.Available, Why: l.Why, Max: l.Max, UpTo: l.UpTo, Suggested: count(l.Suggested), Made: count(l.Made)}
+		if l.Waiting != "" {
+			w := l.Waiting
+			gl.Waiting = &w
+		}
 		if l.Fix != nil {
 			gl.Fix = &gen.RunnerProposalFix{Label: l.Fix.Label, To: l.Fix.To}
 		}

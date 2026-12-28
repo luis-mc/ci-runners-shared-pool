@@ -782,6 +782,30 @@ func (e CpuCapState) Valid() bool {
 	}
 }
 
+// Defines values for CreateJoinCodeRequestPackageManager.
+const (
+	CreateJoinCodeRequestPackageManagerApk    CreateJoinCodeRequestPackageManager = "apk"
+	CreateJoinCodeRequestPackageManagerApt    CreateJoinCodeRequestPackageManager = "apt"
+	CreateJoinCodeRequestPackageManagerDnf    CreateJoinCodeRequestPackageManager = "dnf"
+	CreateJoinCodeRequestPackageManagerZypper CreateJoinCodeRequestPackageManager = "zypper"
+)
+
+// Valid indicates whether the value is a known member of the CreateJoinCodeRequestPackageManager enum.
+func (e CreateJoinCodeRequestPackageManager) Valid() bool {
+	switch e {
+	case CreateJoinCodeRequestPackageManagerApk:
+		return true
+	case CreateJoinCodeRequestPackageManagerApt:
+		return true
+	case CreateJoinCodeRequestPackageManagerDnf:
+		return true
+	case CreateJoinCodeRequestPackageManagerZypper:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CreateJoinFileRequestOs.
 const (
 	CreateJoinFileRequestOsLinux   CreateJoinFileRequestOs = "linux"
@@ -1177,6 +1201,7 @@ const (
 	DoctorFindingActionIdRemoveRunnerRecord    DoctorFindingActionId = "remove_runner_record"
 	DoctorFindingActionIdRerunJob              DoctorFindingActionId = "rerun_job"
 	DoctorFindingActionIdRestartAgent          DoctorFindingActionId = "restart_agent"
+	DoctorFindingActionIdRestartRunnerServices DoctorFindingActionId = "restart_runner_services"
 	DoctorFindingActionIdResumeMachine         DoctorFindingActionId = "resume_machine"
 	DoctorFindingActionIdSendTestWebhook       DoctorFindingActionId = "send_test_webhook"
 	DoctorFindingActionIdStartEngine           DoctorFindingActionId = "start_engine"
@@ -1202,6 +1227,8 @@ func (e DoctorFindingActionId) Valid() bool {
 	case DoctorFindingActionIdRerunJob:
 		return true
 	case DoctorFindingActionIdRestartAgent:
+		return true
+	case DoctorFindingActionIdRestartRunnerServices:
 		return true
 	case DoctorFindingActionIdResumeMachine:
 		return true
@@ -1234,14 +1261,15 @@ func (e DoctorFindingAffectKind) Valid() bool {
 
 // Defines values for DoctorFixRequestActionId.
 const (
-	DoctorFixRequestActionIdCleanDisk        DoctorFixRequestActionId = "clean_disk"
-	DoctorFixRequestActionIdFixContainerDns  DoctorFixRequestActionId = "fix_container_dns"
-	DoctorFixRequestActionIdReconnectViaPeer DoctorFixRequestActionId = "reconnect_via_peer"
-	DoctorFixRequestActionIdRerunJob         DoctorFixRequestActionId = "rerun_job"
-	DoctorFixRequestActionIdRestartAgent     DoctorFixRequestActionId = "restart_agent"
-	DoctorFixRequestActionIdResumeMachine    DoctorFixRequestActionId = "resume_machine"
-	DoctorFixRequestActionIdSendTestWebhook  DoctorFixRequestActionId = "send_test_webhook"
-	DoctorFixRequestActionIdStartEngine      DoctorFixRequestActionId = "start_engine"
+	DoctorFixRequestActionIdCleanDisk             DoctorFixRequestActionId = "clean_disk"
+	DoctorFixRequestActionIdFixContainerDns       DoctorFixRequestActionId = "fix_container_dns"
+	DoctorFixRequestActionIdReconnectViaPeer      DoctorFixRequestActionId = "reconnect_via_peer"
+	DoctorFixRequestActionIdRerunJob              DoctorFixRequestActionId = "rerun_job"
+	DoctorFixRequestActionIdRestartAgent          DoctorFixRequestActionId = "restart_agent"
+	DoctorFixRequestActionIdRestartRunnerServices DoctorFixRequestActionId = "restart_runner_services"
+	DoctorFixRequestActionIdResumeMachine         DoctorFixRequestActionId = "resume_machine"
+	DoctorFixRequestActionIdSendTestWebhook       DoctorFixRequestActionId = "send_test_webhook"
+	DoctorFixRequestActionIdStartEngine           DoctorFixRequestActionId = "start_engine"
 )
 
 // Valid indicates whether the value is a known member of the DoctorFixRequestActionId enum.
@@ -1256,6 +1284,8 @@ func (e DoctorFixRequestActionId) Valid() bool {
 	case DoctorFixRequestActionIdRerunJob:
 		return true
 	case DoctorFixRequestActionIdRestartAgent:
+		return true
+	case DoctorFixRequestActionIdRestartRunnerServices:
 		return true
 	case DoctorFixRequestActionIdResumeMachine:
 		return true
@@ -1448,6 +1478,66 @@ func (e FoundJoin) Valid() bool {
 	case FoundJoinThisPc:
 		return true
 	case FoundJoinWindowsRemote:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for FoundRulingClass.
+const (
+	FoundRulingClassContainer   FoundRulingClass = "container"
+	FoundRulingClassInPool      FoundRulingClass = "in_pool"
+	FoundRulingClassProxmoxHost FoundRulingClass = "proxmox_host"
+	FoundRulingClassRouterOrAp  FoundRulingClass = "router_or_ap"
+)
+
+// Valid indicates whether the value is a known member of the FoundRulingClass enum.
+func (e FoundRulingClass) Valid() bool {
+	switch e {
+	case FoundRulingClassContainer:
+		return true
+	case FoundRulingClassInPool:
+		return true
+	case FoundRulingClassProxmoxHost:
+		return true
+	case FoundRulingClassRouterOrAp:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for FoundRulingSignals.
+const (
+	Gateway       FoundRulingSignals = "gateway"
+	MachineType   FoundRulingSignals = "machine_type"
+	NetworkVendor FoundRulingSignals = "network_vendor"
+	Port8006      FoundRulingSignals = "port_8006"
+	RouterPage    FoundRulingSignals = "router_page"
+	SameMachine   FoundRulingSignals = "same_machine"
+	UpnpAp        FoundRulingSignals = "upnp_ap"
+	UpnpRouter    FoundRulingSignals = "upnp_router"
+)
+
+// Valid indicates whether the value is a known member of the FoundRulingSignals enum.
+func (e FoundRulingSignals) Valid() bool {
+	switch e {
+	case Gateway:
+		return true
+	case MachineType:
+		return true
+	case NetworkVendor:
+		return true
+	case Port8006:
+		return true
+	case RouterPage:
+		return true
+	case SameMachine:
+		return true
+	case UpnpAp:
+		return true
+	case UpnpRouter:
 		return true
 	default:
 		return false
@@ -9254,9 +9344,21 @@ type CpuCapState string
 
 // CreateJoinCodeRequest defines model for CreateJoinCodeRequest.
 type CreateJoinCodeRequest struct {
+	// ControllerAddress The controller address the owner chose for the commands; it wins over target_address. A host name or an IP address.
+	ControllerAddress *string `json:"controller_address,omitempty"`
+
+	// PackageManager Which install line the command names when the machine has neither curl nor wget.
+	PackageManager *CreateJoinCodeRequestPackageManager `json:"package_manager,omitempty"`
+
+	// TargetAddress The address of the machine to join. The commands then carry the controller's address on the same subnet (CRSP827).
+	TargetAddress *string `json:"target_address,omitempty"`
+
 	// TtlMinutes Default 15, ceiling 1440 (machines R5.4).
 	TtlMinutes *int `json:"ttl_minutes,omitempty"`
 }
+
+// CreateJoinCodeRequestPackageManager Which install line the command names when the machine has neither curl nor wget.
+type CreateJoinCodeRequestPackageManager string
 
 // CreateJoinFileRequest defines model for CreateJoinFileRequest.
 type CreateJoinFileRequest struct {
@@ -9671,7 +9773,7 @@ type DoctorCapacityHint struct {
 
 // DoctorFinding defines model for DoctorFinding.
 type DoctorFinding struct {
-	// Action The one button the finding offers. `resume_machine`, `restart_agent`, `reconnect_via_peer` (another machine or the tray sends wake or restart), `start_engine`, `fix_container_dns`, `clean_disk` (fixed allowlist, latest check only) and `rerun_job` run through POST /api/v1/doctor/fixes. `remove_runner_leftovers` removes `items` through POST /api/v1/machines/{machineId}/runner-leftovers/remove (the subject is the machine). `remove_github_runner` and `remove_runner_record` send `args` through POST /api/v1/doctor/registration-fixes. `open_url` runs nothing, the console opens `url` in a new tab (the GitHub page where the owner allows the App `permissions`) and then offers Check again.
+	// Action The one button the finding offers. `resume_machine`, `restart_agent`, `reconnect_via_peer` (another machine or the tray sends wake or restart), `start_engine`, `fix_container_dns`, `restart_runner_services`, `clean_disk` (fixed allowlist, latest check only) and `rerun_job` run through POST /api/v1/doctor/fixes. `remove_runner_leftovers` removes `items` through POST /api/v1/machines/{machineId}/runner-leftovers/remove (the subject is the machine). `remove_github_runner` and `remove_runner_record` send `args` through POST /api/v1/doctor/registration-fixes. `open_url` runs nothing, the console opens `url` in a new tab (the GitHub page where the owner allows the App `permissions`) and then offers Check again.
 	Action *struct {
 		// Args What a registration action needs back (doctor R5.50).
 		Args  *RegistrationActionArgs `json:"args,omitempty"`
@@ -10066,6 +10168,9 @@ type FoundMachine struct {
 	// RemoteLogin A Mac's Remote Login (SSH, port 22) is on.
 	RemoteLogin *bool `json:"remote_login,omitempty"`
 
+	// RuledOut CRSP825. Why crsp cannot use a found machine; absent when it can join. The reason is about how the machine is deployed, never about the service on it. A container (machine type read after sign-in) is ruled out by the join, not by the scan.
+	RuledOut *FoundRuling `json:"ruled_out,omitempty"`
+
 	// SshPrint The SSH host key fingerprint the scan saw; the join compares it (D697).
 	SshPrint *string `json:"ssh_print,omitempty"`
 }
@@ -10074,6 +10179,20 @@ type FoundMachine struct {
 type FoundMachineList struct {
 	Items []FoundMachine `json:"items"`
 }
+
+// FoundRuling CRSP825. Why crsp cannot use a found machine; absent when it can join. The reason is about how the machine is deployed, never about the service on it. A container (machine type read after sign-in) is ruled out by the join, not by the scan.
+type FoundRuling struct {
+	Class FoundRulingClass `json:"class"`
+
+	// Signals What crsp saw, as codes the console puts in words.
+	Signals []FoundRulingSignals `json:"signals"`
+}
+
+// FoundRulingClass defines model for FoundRuling.Class.
+type FoundRulingClass string
+
+// FoundRulingSignals defines model for FoundRuling.Signals.
+type FoundRulingSignals string
 
 // FreeSlotsRequest defines model for FreeSlotsRequest.
 type FreeSlotsRequest struct {
@@ -10868,7 +10987,9 @@ type InsightTrends struct {
 
 // InstallCommands defines model for InstallCommands.
 type InstallCommands struct {
-	AgentPort int `json:"agent_port"`
+	// Addresses The addresses of the controller the owner can choose for the commands (CRSP827).
+	Addresses *[]string `json:"addresses,omitempty"`
+	AgentPort int       `json:"agent_port"`
 
 	// CertSha256 The controller certificate fingerprint the agent pins.
 	CertSha256        string `json:"cert_sha256"`
@@ -10880,6 +11001,9 @@ type InstallCommands struct {
 
 		// Reason Plain words, why there is no command for this system.
 		Reason *string `json:"reason,omitempty"`
+
+		// Steps The same install in three short commands to paste one at a time: download, check the sha256, install (Linux and macOS, CRSP827).
+		Steps *[]string `json:"steps,omitempty"`
 	} `json:"items"`
 }
 
@@ -15560,8 +15684,11 @@ type RunnerProposalLine struct {
 	System    OS                     `json:"system"`
 
 	// UpTo The count is how many may run at once, not how many exist.
-	UpTo bool   `json:"up_to"`
-	Why  string `json:"why"`
+	UpTo bool `json:"up_to"`
+
+	// Waiting CRSP831. Only a per-job line that is on has it, and only while crsp cannot make a runner for a queued job on this machine; the exact reason. Omitted when nothing waits.
+	Waiting *string `json:"waiting,omitempty"`
+	Why     string  `json:"why"`
 }
 
 // RunnerProposalLineId defines model for RunnerProposalLine.Id.
@@ -16117,7 +16244,7 @@ type SpeedStat struct {
 	P95Seconds    float32 `json:"p95_seconds"`
 }
 
-// SshJoinRequest defines model for SshJoinRequest.
+// SshJoinRequest Give a password or an SSH key file (identity). A password is typed once; crsp signs in with it and feeds it to sudo.
 type SshJoinRequest struct {
 	Host string `json:"host"`
 
@@ -16128,9 +16255,15 @@ type SshJoinRequest struct {
 	Identity *string          `json:"identity,omitempty"`
 	Os       SshJoinRequestOs `json:"os"`
 
+	// Password The password of the user, typed once, held in memory for this join, never stored or logged. Used for sign-in (password and keyboard-interactive) and for sudo on Linux and macOS.
+	Password *string `json:"password,omitempty"`
+
 	// Port Default 22.
-	Port *int   `json:"port,omitempty"`
-	User string `json:"user"`
+	Port *int `json:"port,omitempty"`
+
+	// SudoPassword Only when the sudo password differs from the sign-in password. Used once, never stored.
+	SudoPassword *string `json:"sudo_password,omitempty"`
+	User         string  `json:"user"`
 }
 
 // SshJoinRequestOs defines model for SshJoinRequest.Os.
@@ -17559,6 +17692,15 @@ type GetWorkflowFailuresParams struct {
 
 // GetWorkflowFailuresParamsDays defines parameters for GetWorkflowFailures.
 type GetWorkflowFailuresParamsDays int
+
+// GetInstallCommandParams defines parameters for GetInstallCommand.
+type GetInstallCommandParams struct {
+	// TargetAddress The address of the machine to join; the answer carries the controller address on its subnet.
+	TargetAddress *string `form:"target_address,omitempty" json:"target_address,omitempty"`
+
+	// ControllerAddress The controller address to carry in the commands.
+	ControllerAddress *string `form:"controller_address,omitempty" json:"controller_address,omitempty"`
+}
 
 // DeleteJobSizeOverrideParams defines parameters for DeleteJobSizeOverride.
 type DeleteJobSizeOverrideParams struct {
@@ -19311,7 +19453,7 @@ type ClientInterface interface {
 	// operations R5.1 and machines R5.3. Carries the controller address, agent port and certificate fingerprint. The join code is added only by createJoinCode.
 	//
 	// Corresponds with GET /api/v1/install-command (the `GetInstallCommand` operationId).
-	GetInstallCommand(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+	GetInstallCommand(ctx context.Context, params *GetInstallCommandParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DeleteJobSizeOverride Remove the console size override of a job pattern
 	//
@@ -19481,7 +19623,7 @@ type ClientInterface interface {
 
 	// JoinMachineOverSshWithBody Join a Linux, macOS or Windows machine over SSH
 	//
-	// machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity` is used for this one join and is never stored or logged; there is no password option. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
+	// machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity`, or the `password` typed once (CRSP823, which changes D59), is used for this one join and is never stored or logged; the password also goes to `sudo -S` on Linux and macOS. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -19490,7 +19632,7 @@ type ClientInterface interface {
 
 	// JoinMachineOverSsh Join a Linux, macOS or Windows machine over SSH
 	//
-	// machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity` is used for this one join and is never stored or logged; there is no password option. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
+	// machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity`, or the `password` typed once (CRSP823, which changes D59), is used for this one join and is never stored or logged; the password also goes to `sudo -S` on Linux and macOS. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -24084,8 +24226,8 @@ func (c *Client) GetWorkflowFailures(ctx context.Context, params *GetWorkflowFai
 // operations R5.1 and machines R5.3. Carries the controller address, agent port and certificate fingerprint. The join code is added only by createJoinCode.
 //
 // Corresponds with GET /api/v1/install-command (the `GetInstallCommand` operationId).
-func (c *Client) GetInstallCommand(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetInstallCommandRequest(c.Server)
+func (c *Client) GetInstallCommand(ctx context.Context, params *GetInstallCommandParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetInstallCommandRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -24484,7 +24626,7 @@ func (c *Client) CreateJoinCode(ctx context.Context, body CreateJoinCodeJSONRequ
 
 // JoinMachineOverSshWithBody Join a Linux, macOS or Windows machine over SSH
 //
-// machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity` is used for this one join and is never stored or logged; there is no password option. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
+// machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity`, or the `password` typed once (CRSP823, which changes D59), is used for this one join and is never stored or logged; the password also goes to `sudo -S` on Linux and macOS. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
 //
 // Takes any type of body and a specified content type.
 //
@@ -24503,7 +24645,7 @@ func (c *Client) JoinMachineOverSshWithBody(ctx context.Context, contentType str
 
 // JoinMachineOverSsh Join a Linux, macOS or Windows machine over SSH
 //
-// machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity` is used for this one join and is never stored or logged; there is no password option. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
+// machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity`, or the `password` typed once (CRSP823, which changes D59), is used for this one join and is never stored or logged; the password also goes to `sudo -S` on Linux and macOS. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -34925,7 +35067,7 @@ func NewGetWorkflowFailuresRequest(server string, params *GetWorkflowFailuresPar
 }
 
 // NewGetInstallCommandRequest constructs an http.Request for the GetInstallCommand method
-func NewGetInstallCommandRequest(server string) (*http.Request, error) {
+func NewGetInstallCommandRequest(server string, params *GetInstallCommandParams) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -34941,6 +35083,45 @@ func NewGetInstallCommandRequest(server string) (*http.Request, error) {
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.TargetAddress != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "target_address", *params.TargetAddress, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.ControllerAddress != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "controller_address", *params.ControllerAddress, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -47375,7 +47556,7 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/v1/install-command (the `GetInstallCommand` operationId).
-	GetInstallCommandWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetInstallCommandResponse, error)
+	GetInstallCommandWithResponse(ctx context.Context, params *GetInstallCommandParams, reqEditors ...RequestEditorFn) (*GetInstallCommandResponse, error)
 
 	// DeleteJobSizeOverrideWithResponse Remove the console size override of a job pattern
 	//
@@ -47573,7 +47754,7 @@ type ClientWithResponsesInterface interface {
 
 	// JoinMachineOverSshWithBodyWithResponse Join a Linux, macOS or Windows machine over SSH
 	//
-	// machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity` is used for this one join and is never stored or logged; there is no password option. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
+	// machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity`, or the `password` typed once (CRSP823, which changes D59), is used for this one join and is never stored or logged; the password also goes to `sudo -S` on Linux and macOS. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -47582,7 +47763,7 @@ type ClientWithResponsesInterface interface {
 
 	// JoinMachineOverSshWithResponse Join a Linux, macOS or Windows machine over SSH
 	//
-	// machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity` is used for this one join and is never stored or logged; there is no password option. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
+	// machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity`, or the `password` typed once (CRSP823, which changes D59), is used for this one join and is never stored or logged; the password also goes to `sudo -S` on Linux and macOS. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -69530,8 +69711,8 @@ func (c *ClientWithResponses) GetWorkflowFailuresWithResponse(ctx context.Contex
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /api/v1/install-command (the `GetInstallCommand` operationId).
-func (c *ClientWithResponses) GetInstallCommandWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetInstallCommandResponse, error) {
-	rsp, err := c.GetInstallCommand(ctx, reqEditors...)
+func (c *ClientWithResponses) GetInstallCommandWithResponse(ctx context.Context, params *GetInstallCommandParams, reqEditors ...RequestEditorFn) (*GetInstallCommandResponse, error) {
+	rsp, err := c.GetInstallCommand(ctx, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -69866,7 +70047,7 @@ func (c *ClientWithResponses) CreateJoinCodeWithResponse(ctx context.Context, bo
 
 // JoinMachineOverSshWithBodyWithResponse Join a Linux, macOS or Windows machine over SSH
 //
-// machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity` is used for this one join and is never stored or logged; there is no password option. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
+// machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity`, or the `password` typed once (CRSP823, which changes D59), is used for this one join and is never stored or logged; the password also goes to `sudo -S` on Linux and macOS. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -69881,7 +70062,7 @@ func (c *ClientWithResponses) JoinMachineOverSshWithBodyWithResponse(ctx context
 
 // JoinMachineOverSshWithResponse Join a Linux, macOS or Windows machine over SSH
 //
-// machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity` is used for this one join and is never stored or logged; there is no password option. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
+// machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity`, or the `password` typed once (CRSP823, which changes D59), is used for this one join and is never stored or logged; the password also goes to `sudo -S` on Linux and macOS. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //

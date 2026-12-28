@@ -17,6 +17,7 @@ import (
 type fakeFixLink struct {
 	out      agentlink.FixOutcome
 	err      error
+	noSvc    bool
 	noDNS    bool
 	canPeer  map[string]bool
 	restart  map[string]bool
@@ -35,6 +36,11 @@ func (f *fakeFixLink) wait() {
 func (f *fakeFixLink) StartEngine(_ context.Context, id string) (agentlink.FixOutcome, error) {
 	f.calls = append(f.calls, "engine "+id)
 	f.wait()
+	return f.out, f.err
+}
+func (f *fakeFixLink) CanRestartRunnerServices(string) bool { return !f.noSvc }
+func (f *fakeFixLink) RestartRunnerServices(_ context.Context, id string) (agentlink.FixOutcome, error) {
+	f.calls = append(f.calls, "services "+id)
 	return f.out, f.err
 }
 func (f *fakeFixLink) CanFixContainerDNS(string) bool { return !f.noDNS }
@@ -241,6 +247,33 @@ func TestContainerDNSFix(t *testing.T) {
 	}
 	l.noDNS = true
 	if with.CanFix(fixes.FixContainerDNS, f) {
+		t.Fatal("an agent without the fix gets no button")
+	}
+}
+
+// CRSP832: the restart of the runner services in an old limit goes through the agent link, claims the machine,
+// and the button shows only for an agent that understands it.
+func TestRestartRunnerServicesFix(t *testing.T) {
+	l := &fakeFixLink{out: agentlink.FixOutcome{Done: true}}
+	a := &agentFixes{link: l}
+	if err := a.RestartRunnerServices(context.Background(), "me", "pc"); err != nil || len(l.calls) != 1 || l.calls[0] != "services pc" {
+		t.Fatalf("%v %v", err, l.calls)
+	}
+	l.out, l.err = agentlink.FixOutcome{}, agentlink.ErrAgentCannotRestartServices
+	if err := a.RestartRunnerServices(context.Background(), "me", "pc"); !errors.Is(err, fixes.ErrNotSupported) {
+		t.Fatalf("old agent: %v", err)
+	}
+	l.err, l.out = nil, agentlink.FixOutcome{Reason: "svc left alone: a job is running on it"}
+	if err := a.RestartRunnerServices(context.Background(), "me", "pc"); err == nil || !strings.Contains(err.Error(), "a job is running") {
+		t.Fatalf("a busy service must say so: %v", err)
+	}
+	with := fixBackend{agentActions: a}
+	f := doctor.Finding{Subject: doctor.Subject{Kind: "machine", ID: "pc"}}
+	if !with.CanFix(fixes.RestartRunnerServices, f) || (fixBackend{}).Supports(fixes.RestartRunnerServices) {
+		t.Fatal("the button needs an agent link")
+	}
+	l.noSvc = true
+	if with.CanFix(fixes.RestartRunnerServices, f) {
 		t.Fatal("an agent without the fix gets no button")
 	}
 }

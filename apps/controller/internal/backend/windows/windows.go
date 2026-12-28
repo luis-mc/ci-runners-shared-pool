@@ -91,10 +91,11 @@ type Backend struct {
 }
 
 var (
-	_ backend.Backend       = (*Backend)(nil)
-	_ backend.Finder        = (*Backend)(nil)
-	_ backend.Deregisterer  = (*Backend)(nil)
-	_ backend.ServiceHealer = (*Backend)(nil)
+	_ backend.Backend          = (*Backend)(nil)
+	_ backend.Finder           = (*Backend)(nil)
+	_ backend.Deregisterer     = (*Backend)(nil)
+	_ backend.ServiceHealer    = (*Backend)(nil)
+	_ backend.ServiceRestarter = (*Backend)(nil)
 )
 
 // New builds the backend over its seams.

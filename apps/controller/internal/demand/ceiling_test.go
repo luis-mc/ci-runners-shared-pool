@@ -64,3 +64,29 @@ func TestMatchAcceptsTheEphemeralLabel(t *testing.T) {
 		t.Fatalf("labels %v why %q", got, why)
 	}
 }
+
+// CRSP831: a machine the Linux containers rule offers has no ceiling records;
+// its job slots alone limit it. Ceiling records, when they exist, still apply.
+func TestRuleHostIsLimitedByItsSlots(t *testing.T) {
+	l, fr, _ := newLoop(2)
+	l.Env.(*fakeEnv).hosts[0].Rule = true
+	fr.noCeiling = true
+	ctx := context.Background()
+	for i := int64(1); i <= 3; i++ {
+		l.Observe(ctx, queued(i, linuxLabels...))
+	}
+	l.Dispatch(ctx)
+	if len(fr.started) != 2 || l.Waiting() != 1 {
+		t.Fatalf("started %d waiting %d", len(fr.started), l.Waiting())
+	}
+	fr.noCeiling, fr.ceiling = false, 1
+	l2, fr2, _ := newLoop(4)
+	l2.Env.(*fakeEnv).hosts[0].Rule = true
+	fr2.ceiling = 1
+	l2.Observe(ctx, queued(1, linuxLabels...))
+	l2.Observe(ctx, queued(2, linuxLabels...))
+	l2.Dispatch(ctx)
+	if len(fr2.started) != 1 {
+		t.Fatalf("ceiling records ignored: started %d", len(fr2.started))
+	}
+}

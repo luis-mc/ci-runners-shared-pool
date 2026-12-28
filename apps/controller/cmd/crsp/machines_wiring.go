@@ -108,7 +108,13 @@ func startMachines(ctx context.Context, cfg config.Config, logger *slog.Logger, 
 	if listenHost != "" {
 		hosts = append(hosts, listenHost)
 	}
-	ca, err := tlsca.LoadOrCreate(ctx, tlsca.Options{Dir: filepath.Join(cfg.DataDir, "tls"), Secrets: store, Hosts: hosts})
+	// Every address of this computer on a network: a join command carries the one on the subnet of the machine to join (CRSP827).
+	// A new certificate covers them; a kept one is not made again for them (they change, and an upgrade keeps the owner's files).
+	var lan []string
+	for _, p := range machines.SystemPrefixes() {
+		lan = append(lan, p.Addr().String())
+	}
+	ca, err := tlsca.LoadOrCreate(ctx, tlsca.Options{Dir: filepath.Join(cfg.DataDir, "tls"), Secrets: store, Hosts: hosts, ExtraHosts: lan})
 	if err != nil {
 		return nil, err
 	}
@@ -270,7 +276,7 @@ func startMachines(ctx context.Context, cfg config.Config, logger *slog.Logger, 
 			acfg := agent.Config{
 				Controller: loop, Pin: ca.Fingerprint(), LocalCredentialFile: credFile, Secrets: agentStore, DataDir: agentDir,
 				Version: version, Logger: logger.With("component", "local-agent"), Caches: agentCacheSource(), DiskFloorGiB: diskFloorFor(cfg),
-				Images: agentImageSource(), Redactor: secretRedactor, Sampler: sampler, Gate: gate, PoolUse: poolUseHealth,
+				Images: agentImageSource(), Redactor: secretRedactor, Sampler: sampler, Gate: gate, PoolUse: poolUseHealth, TimingProbe: agent.ProbeGithub,
 			}
 			// The runner hooks of this computer's own runners call this agent: without a
 			// socket a controller-only install refuses every job-started and job-completed call (CRSP720).

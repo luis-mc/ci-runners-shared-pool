@@ -3107,8 +3107,10 @@ paths:
       summary: Join a Linux, macOS or Windows machine over SSH
       description: >-
         machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside
-        copy-and-wait. The key file in `identity` is used for this one join and
-        is never stored or logged; there is no password option. Without
+        copy-and-wait. The key file in `identity`, or the `password` typed once
+        (CRSP823, which changes D59), is used for this one join and is never
+        stored or logged; the password also goes to `sudo -S` on Linux and macOS.
+        Without
         `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation`
         whose detail is the host key fingerprint to confirm; send the call again
         with it. The answer is the join code record (never its value); poll it
@@ -3179,6 +3181,19 @@ paths:
         createJoinCode.
       x-auth: admin
       x-rate-limit: 120/minute/user
+      parameters:
+        - name: target_address
+          in: query
+          required: false
+          schema:
+            type: string
+          description: The address of the machine to join; the answer carries the controller address on its subnet.
+        - name: controller_address
+          in: query
+          required: false
+          schema:
+            type: string
+          description: The controller address to carry in the commands.
       responses:
         '200':
           description: The commands.
@@ -14963,6 +14978,20 @@ components:
           description: Default 15, ceiling 1440 (machines R5.4).
           minimum: 1
           maximum: 1440
+        target_address:
+          type: string
+          description: >-
+            The address of the machine to join. The commands then carry the
+            controller's address on the same subnet (CRSP827).
+        controller_address:
+          type: string
+          description: >-
+            The controller address the owner chose for the commands; it wins over
+            target_address. A host name or an IP address.
+        package_manager:
+          type: string
+          enum: [apt, dnf, zypper, apk]
+          description: Which install line the command names when the machine has neither curl nor wget.
     CreateJoinFileRequest:
       type: object
       required: [os]
@@ -14977,7 +15006,8 @@ components:
           maximum: 1440
     SshJoinRequest:
       type: object
-      required: [os, host, user, identity]
+      required: [os, host, user]
+      description: Give a password or an SSH key file (identity). A password is typed once; crsp signs in with it and feeds it to sudo.
       properties:
         os:
           type: string
@@ -14995,6 +15025,14 @@ components:
           type: string
           writeOnly: true
           description: The content of the SSH key file, used once for this join and never stored.
+        password:
+          type: string
+          writeOnly: true
+          description: The password of the user, typed once, held in memory for this join, never stored or logged. Used for sign-in (password and keyboard-interactive) and for sudo on Linux and macOS.
+        sudo_password:
+          type: string
+          writeOnly: true
+          description: Only when the sudo password differs from the sign-in password. Used once, never stored.
         host_fingerprint:
           type: string
           description: The host key fingerprint the owner confirmed (SHA256:...).
@@ -15042,6 +15080,11 @@ components:
         controller_address:
           type: string
           example: pool.lan
+        addresses:
+          type: array
+          description: The addresses of the controller the owner can choose for the commands (CRSP827).
+          items:
+            type: string
         agent_port:
           type: integer
           example: 8461
@@ -15059,6 +15102,13 @@ components:
               command:
                 type: string
                 description: The command to paste. Absent when no safe command can be made; then reason says why. Never a bare crsp command.
+              steps:
+                type: array
+                description: >-
+                  The same install in three short commands to paste one at a time:
+                  download, check the sha256, install (Linux and macOS, CRSP827).
+                items:
+                  type: string
               reason:
                 type: string
                 description: Plain words, why there is no command for this system.
@@ -17502,7 +17552,7 @@ components:
             $ref: '#/components/schemas/RunnerLeftover'
         action:
           type: object
-          description: The one button the finding offers. `resume_machine`, `restart_agent`, `reconnect_via_peer` (another machine or the tray sends wake or restart), `start_engine`, `fix_container_dns`, `clean_disk` (fixed allowlist, latest check only) and `rerun_job` run through POST /api/v1/doctor/fixes. `remove_runner_leftovers` removes `items` through POST /api/v1/machines/{machineId}/runner-leftovers/remove (the subject is the machine). `remove_github_runner` and `remove_runner_record` send `args` through POST /api/v1/doctor/registration-fixes. `open_url` runs nothing, the console opens `url` in a new tab (the GitHub page where the owner allows the App `permissions`) and then offers Check again.
+          description: The one button the finding offers. `resume_machine`, `restart_agent`, `reconnect_via_peer` (another machine or the tray sends wake or restart), `start_engine`, `fix_container_dns`, `restart_runner_services`, `clean_disk` (fixed allowlist, latest check only) and `rerun_job` run through POST /api/v1/doctor/fixes. `remove_runner_leftovers` removes `items` through POST /api/v1/machines/{machineId}/runner-leftovers/remove (the subject is the machine). `remove_github_runner` and `remove_runner_record` send `args` through POST /api/v1/doctor/registration-fixes. `open_url` runs nothing, the console opens `url` in a new tab (the GitHub page where the owner allows the App `permissions`) and then offers Check again.
           required: [id, label]
           properties:
             id:
@@ -17517,6 +17567,7 @@ components:
                   reconnect_via_peer,
                   start_engine,
                   fix_container_dns,
+                  restart_runner_services,
                   clean_disk,
                   rerun_job,
                   send_test_webhook,
@@ -17617,6 +17668,7 @@ components:
               reconnect_via_peer,
               start_engine,
               fix_container_dns,
+              restart_runner_services,
               clean_disk,
               rerun_job,
               send_test_webhook,
@@ -21140,6 +21192,35 @@ components:
         remote_login:
           type: boolean
           description: A Mac's Remote Login (SSH, port 22) is on.
+        ruled_out:
+          $ref: '#/components/schemas/FoundRuling'
+    FoundRuling:
+      type: object
+      description: >-
+        CRSP825. Why crsp cannot use a found machine; absent when it can join. The reason is about how the machine
+        is deployed, never about the service on it. A container (machine type read after sign-in) is ruled out
+        by the join, not by the scan.
+      required: [class, signals]
+      properties:
+        class:
+          type: string
+          enum: [proxmox_host, router_or_ap, in_pool, container]
+        signals:
+          type: array
+          description: What crsp saw, as codes the console puts in words.
+          items:
+            type: string
+            enum:
+              [
+                port_8006,
+                gateway,
+                upnp_router,
+                upnp_ap,
+                router_page,
+                network_vendor,
+                same_machine,
+                machine_type,
+              ]
     FoundMachineList:
       type: object
       required: [items]
@@ -22058,6 +22139,11 @@ components:
           type: string
         fix:
           $ref: '#/components/schemas/RunnerProposalFix'
+        waiting:
+          type: string
+          description: >-
+            CRSP831. Only a per-job line that is on has it, and only while crsp cannot make a runner for a queued job on this
+            machine; the exact reason. Omitted when nothing waits.
         max:
           type: integer
         up_to:
