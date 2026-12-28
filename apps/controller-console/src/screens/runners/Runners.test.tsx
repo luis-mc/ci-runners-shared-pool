@@ -6,6 +6,7 @@ import {
   apiError,
   FakeEventSource,
   machine,
+  registration,
   renderApp,
   runner,
   signedIn,
@@ -48,31 +49,24 @@ describe('isolationText (UX-61)', () => {
 });
 
 describe('Runners list', () => {
-  it('shows isolation and the management state word, never busy, idle or the current job (LOOK327, D599)', async () => {
+  // LOOK509 (D693: the list holds every record; Kind and the four state words replace the isolation tags and online-only words).
+  it('names the kind of each slot and its state in four words, with the job of a busy slot', async () => {
     const api = signedIn().on('GET', '/api/v1/runners', {
       items: [
         runner({ state: 'busy', current_job: job }),
-        runner({
-          id: 'r2',
-          name: 'crsp-lx-2',
-          isolation: 'container',
-          keeps_state: false,
-          backend: 'docker',
-          labels: ['linux', 'x64'],
-        }),
+        runner({ id: 'r2', name: 'crsp-lx-2' }),
       ],
     });
     renderApp(api, '/pool/runners');
-    const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
-    // LOOK410 (D754, D757): the Kind column says Persistent or Fresh; "(keeps caches)" only on a Linux runner kept for Keep caches.
-    expect(within(table).getByText('Persistent (keeps caches)').className).toContain(
-      'ds-tag',
-    );
-    expect(within(table).getByText('Fresh').className).toContain('ds-tag');
-    expect(within(table).getAllByText('online')).toHaveLength(2);
-    expect(within(table).queryByText('busy')).toBeNull();
-    expect(within(table).queryByText('idle')).toBeNull();
-    expect(within(table).queryByText('octo/app e2e')).toBeNull();
+    const table = await screen.findByRole('table', {
+      name: 'Every runner record of the pool',
+    });
+    expect(within(table).getAllByText('Pool slot')).toHaveLength(2);
+    expect(within(table).getByText('busy')).toBeTruthy();
+    expect(within(table).getByText('online')).toBeTruthy();
+    expect(within(table).getByText('octo/app e2e, running now')).toBeTruthy();
+    // A slot with no job says so.
+    expect(within(table).getByText('No job running')).toBeTruthy();
   });
 
   it('shows why a runner failed', async () => {
@@ -114,24 +108,24 @@ describe('Runners list', () => {
     );
   });
 
-  it('shows type, size and system as tags, with the long words as hover text (LOOK71)', async () => {
+  it('shows the system as a tag and the labels without self-hosted (LOOK71, LOOK509)', async () => {
     const api = signedIn().on('GET', '/api/v1/runners', {
       items: [
         runner({
           os: 'windows',
           arch: 'x64',
-          backend: 'persistent',
-          size_class: 'medium',
           labels: ['self-hosted', 'windows', 'x64', 'docker'],
         }),
       ],
     });
     renderApp(api, '/pool/runners');
-    const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
-    for (const h of ['Kind', 'Largest job', 'System'])
+    const table = await screen.findByRole('table', {
+      name: 'Every runner record of the pool',
+    });
+    for (const h of ['Kind', 'System', 'Labels'])
       expect(within(table).getByRole('columnheader', { name: h })).toBeTruthy();
-    expect(within(table).queryByRole('columnheader', { name: 'Isolation' })).toBeNull();
-    expect(within(table).getByText('up to 4 CPUs, 8 GB')).toBeTruthy();
+    expect(within(table).queryByRole('columnheader', { name: 'Largest job' })).toBeNull();
+    expect(within(table).getByText('windows, x64, docker')).toBeTruthy();
     expect(within(table).getByText('Windows').className).toContain('ds-tag');
   });
 
@@ -181,7 +175,9 @@ describe('Runners list', () => {
       }),
       '/pool/runners',
     );
-    const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
+    const table = await screen.findByRole('table', {
+      name: 'Every runner record of the pool',
+    });
     expect(within(table).queryAllByRole('checkbox').length).toBe(2);
     expect(screen.getByRole('button', { name: 'Select all 2' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Clear' })).toBeTruthy();
@@ -201,11 +197,10 @@ describe('Runners list', () => {
       ],
     });
     renderApp(api, '/pool/runners');
-    await screen.findByRole('table', { name: 'Every runner of the pool' });
+    await screen.findByRole('table', { name: 'Every runner record of the pool' });
     const title = screen.getByRole('heading', { level: 1, name: 'Runners' });
     const line = title.parentElement?.textContent ?? '';
     expect(line).toContain('4 runners');
-    expect(line).not.toContain('busy');
     expect(line).not.toContain('idle');
     expect(line).toContain('2 not taking jobs');
     const tabs = screen.getByRole('tablist', { name: 'Runners sections' });
@@ -217,21 +212,35 @@ describe('Runners list', () => {
   });
 
   // LOOK326: Setup lists management facts only; Running, CPU, Memory and Jobs today are in Pool.
-  it('lists Status, Runner, Machine, Kind, System and Size, with no live columns (LOOK326, D599)', async () => {
+  it('lists State, Name, Kind, Machine, Repo, System, Labels, Last job and Why (LOOK509)', async () => {
     renderApp(
       signedIn().on('GET', '/api/v1/runners', { items: [runner()] }),
       '/pool/runners',
     );
-    const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
+    const table = await screen.findByRole('table', {
+      name: 'Every runner record of the pool',
+    });
     expect(
       within(table)
         .getAllByRole('columnheader')
         .map((h) => headName(h)),
-    ).toEqual(['', 'Status', 'Runner', 'Machine', 'Kind', 'System', 'Largest job']);
+    ).toEqual([
+      '',
+      'State',
+      'Name',
+      'Kind',
+      'Machine',
+      'Repo',
+      'System',
+      'Labels',
+      'Last job',
+      'Why',
+      'Remove registration',
+    ]);
   });
 
-  // LOOK393 (D713): State, System, Machine and Largest job are boxes in one row with a search.
-  it('filters by state, system and machine, and searches by name', async () => {
+  // LOOK509: Kind, Machine, Repo and State are boxes in one row with a search.
+  it('filters by kind, machine, repo and state, and searches by name', async () => {
     const api = signedIn()
       .on('GET', '/api/v1/machines', { items: [machine()] })
       .on('GET', '/api/v1/runners', {
@@ -243,10 +252,10 @@ describe('Runners list', () => {
         ],
       });
     renderApp(api, '/pool/runners');
-    await screen.findByRole('table', { name: 'Every runner of the pool' });
+    await screen.findByRole('table', { name: 'Every runner record of the pool' });
     expect(screen.getByRole('combobox', { name: 'Machine' })).toBeTruthy();
-    expect(screen.getByRole('combobox', { name: 'System' })).toBeTruthy();
-    expect(screen.getByRole('combobox', { name: 'Largest job' })).toBeTruthy();
+    expect(screen.getByRole('combobox', { name: 'Kind' })).toBeTruthy();
+    expect(screen.getByRole('combobox', { name: 'Repo' })).toBeTruthy();
     const state = screen.getByRole('combobox', { name: 'State' });
     fireEvent.change(state, { target: { value: 'offline' } });
     expect(screen.getByText('lx-off')).toBeTruthy();
@@ -256,8 +265,10 @@ describe('Runners list', () => {
     expect(screen.queryByText('lx-off')).toBeNull();
     fireEvent.change(state, { target: { value: 'online' } });
     expect(screen.getByText('lx-idle')).toBeTruthy();
+    expect(screen.queryByText('lx-busy')).toBeNull();
+    fireEvent.change(state, { target: { value: 'busy' } });
     expect(screen.getByText('lx-busy')).toBeTruthy();
-    expect(screen.queryByText('lx-pau')).toBeNull();
+    expect(screen.queryByText('lx-idle')).toBeNull();
     fireEvent.change(state, { target: { value: '' } });
     fireEvent.change(screen.getByRole('textbox', { name: 'Search runners' }), {
       target: { value: 'lx-busy' },
@@ -365,7 +376,9 @@ describe('Runners list', () => {
       }),
       '/pool/runners',
     );
-    const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
+    const table = await screen.findByRole('table', {
+      name: 'Every runner record of the pool',
+    });
     expect(
       within(table).getByRole('link', { name: 'gameroompc-pool-1' }).getAttribute('href'),
     ).toBe('/pool/runners/f1');
@@ -558,7 +571,9 @@ describe('Runners list truth (UX-1, UX-6, UX-19)', () => {
       items: [runner({ machine_id: 'm9', machine_name: 'GameRoomPC' })],
     });
     renderApp(api, '/pool/runners');
-    const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
+    const table = await screen.findByRole('table', {
+      name: 'Every runner record of the pool',
+    });
     const link = within(table).getByRole('link', { name: 'GameRoomPC' });
     expect(link.getAttribute('href')).toBe('/pool/machines/m9?tab=runners');
     expect(within(table).queryByText('m9')).toBeNull();
@@ -640,5 +655,112 @@ describe('Runner state words (CRSP639, CRSP712)', () => {
     expect(canResume(runner({ state: 'paused' }))).toBe(true);
     expect(canResume(runner({ state: 'stopped' }))).toBe(false);
     expect(canRemove(runner({ state: 'draining' }))).toBe(false);
+  });
+});
+
+// LOOK509 (CRSP837): one list of every runner record: the pool slots and the GitHub registrations.
+describe('Runners list: GitHub registrations (LOOK509)', () => {
+  const world = () =>
+    signedIn()
+      .on('GET', '/api/v1/runners', { items: [runner()] })
+      .on('GET', '/api/v1/runner-registrations', {
+        items: [
+          registration(),
+          registration({
+            id: 'reg-2',
+            name: 'org-wide',
+            repository: undefined,
+            slot_id: undefined,
+            made_by_crsp: false,
+            last_job: '',
+          }),
+          registration({
+            id: 'reg-3',
+            name: 'old-one',
+            state: 'offline',
+            slot_id: undefined,
+            why: 'Its pool slot on box was removed, so nothing runs this registration.',
+            fix: 'remove_registration',
+          }),
+        ],
+      });
+
+  it('says the counts and the kind help, and names each registration with its slot or why it has none', async () => {
+    renderApp(world(), '/pool/runners');
+    const table = await screen.findByRole('table', {
+      name: 'Every runner record of the pool',
+    });
+    expect(screen.getByText('4 runners: 1 pool slot, 3 registrations')).toBeTruthy();
+    expect(screen.getByText(/A pool slot is a runner crsp made/)).toBeTruthy();
+    expect(within(table).getAllByText('GitHub registration')).toHaveLength(3);
+    expect(within(table).getByText('Pool slot:')).toBeTruthy();
+    expect(within(table).getByText('Not made by crsp')).toBeTruthy();
+    expect(within(table).getByText('Its pool slot is gone')).toBeTruthy();
+    expect(within(table).getAllByText('Whole organisation').length).toBeGreaterThan(0);
+  });
+
+  it('ticks only pool slots, and offers Remove registration only where the pool slot is gone', async () => {
+    renderApp(world(), '/pool/runners');
+    const table = await screen.findByRole('table', {
+      name: 'Every runner record of the pool',
+    });
+    await screen.findByText('old-one');
+    expect(within(table).getAllByRole('checkbox')).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Select all 1' })).toBeTruthy();
+    expect(
+      within(table).getAllByRole('button', { name: /^Remove registration/ }),
+    ).toHaveLength(1);
+    expect(within(table).queryByRole('button', { name: 'Remove' })).toBeNull();
+  });
+
+  it('filters by kind and by repo', async () => {
+    renderApp(world(), '/pool/runners');
+    await screen.findByText('old-one');
+    fireEvent.change(screen.getByRole('combobox', { name: 'Kind' }), {
+      target: { value: 'slot' },
+    });
+    expect(screen.getByText('1 runner: 1 pool slot, 0 registrations')).toBeTruthy();
+    fireEvent.change(screen.getByRole('combobox', { name: 'Kind' }), {
+      target: { value: '' },
+    });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Repo' }), {
+      target: { value: 'org' },
+    });
+    expect(screen.getByText('2 runners: 1 pool slot, 1 registration')).toBeTruthy();
+  });
+
+  it('removes a registration only after the person confirms, and says Removing while it runs', async () => {
+    const posts: string[] = [];
+    const api = world().on('POST', '/api/v1/runner-registrations/:id/remove', () => {
+      posts.push('x');
+      return { id: 'reg-3' };
+    });
+    renderApp(api, '/pool/runners');
+    await screen.findByText('old-one');
+    fireEvent.click(screen.getByRole('button', { name: /^Remove registration/ }));
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Remove the registration old-one?',
+    });
+    expect(posts).toHaveLength(0);
+    expect(within(dialog).getByText('Nothing runs it now. No job is lost.')).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Remove registration' }));
+    await waitFor(() => expect(posts).toHaveLength(1));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('keeps the dialog and says the removal failed', async () => {
+    const api = world().on('POST', '/api/v1/runner-registrations/:id/remove', () =>
+      apiError(502, 'github_error', 'GitHub said no'),
+    );
+    renderApp(api, '/pool/runners');
+    await screen.findByText('old-one');
+    fireEvent.click(screen.getByRole('button', { name: /^Remove registration/ }));
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Remove the registration old-one?',
+    });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Remove registration' }));
+    expect(
+      await within(dialog).findByText(/Could not remove the registration\./),
+    ).toBeTruthy();
   });
 });

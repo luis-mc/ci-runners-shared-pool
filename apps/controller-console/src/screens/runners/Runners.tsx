@@ -24,14 +24,25 @@ import {
   type RowPress,
 } from '@crsp/ui';
 import { useEffect, useState } from 'react';
-import {
-  KEPT_WORDS as K,
-  LARGEST_JOB,
-  SIZE_WORD,
-  upTo,
-  type SizeName,
-} from '../runnermodel/words';
+import { KEPT_WORDS as K, LARGEST_JOB, upTo, type SizeName } from '../runnermodel/words';
 import { useRunnerBulk } from './RunnerBulk';
+import {
+  removeRegistration,
+  useRegistrations,
+  type Registration,
+} from '../../api/registrations';
+import {
+  RunnerRecordsTable,
+  STATE_WORDS,
+  WHOLE_ORG,
+  labelsOf,
+  machineIdOf,
+  nameOf,
+  recsOf,
+  repoOf,
+  stateOf,
+  type Rec,
+} from './RunnerRecords';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad, useQuestion } from '../../api/hooks';
@@ -167,7 +178,7 @@ export function failedWords(n: number, again = 0): string {
 }
 
 const LEAVING_POLL_MS = 3000;
-const FILTER_IDS = ['machine', 'state', 'system', 'size'] as const;
+const FILTER_IDS = ['kind', 'machine', 'repo', 'state'] as const;
 
 /** CRSP767, LOOK327: the state chips of the list are the management states: online, offline, paused. */
 export const STATE_CHIPS = ['online', 'offline', 'paused'] as const;
@@ -413,6 +424,8 @@ export function RunnersList() {
     const t = setInterval(reload, LEAVING_POLL_MS);
     return () => clearInterval(t);
   }, [cleaningNow, reload]);
+  // LOOK509 (CRSP837): the GitHub registrations beside the pool slots, read again with the runners.
+  const regs = useRegistrations();
   const machines = useMachines().result;
   const machineList = machines.state === 'ready' ? machines.data.items : [];
   // The filters start from the address (`?machine=`), then live in the page: the bar clears several at once, which the
@@ -425,8 +438,8 @@ export function RunnersList() {
     setFvState((old) => ({ ...old, [id]: value }));
   const machineId = fv.machine ?? '';
   const stateChip = fv.state ?? '';
-  const systemId = fv.system ?? '';
-  const sizeId = fv.size ?? '';
+  const kindId = fv.kind ?? '';
+  const repoId = fv.repo ?? '';
   const [q, setQ] = useState('');
   // The runners the open Remove question is about (CRSP712).
   const [removeIds, setRemoveIds] = useState<string[]>([]);
@@ -456,7 +469,48 @@ export function RunnersList() {
   );
 
   // LOOK393 (D714): the fleet list ticks rows to pause or resume them; Remove lives on the machine's Runners tab.
-  const bulk = useRunnerBulk(result.state === 'ready' ? result.data.items : [], reload);
+  const bulk = useRunnerBulk(result.state === 'ready' ? result.data.items : [], () => {
+    reload();
+    regs.reload();
+  });
+
+  // LOOK509: Remove registration, the one fix of a registration whose pool slot is gone. Nothing goes before the person says yes.
+  const [removingReg, setRemovingReg] = useState<Registration | undefined>(undefined);
+  const delReg = useQuestion(
+    async () => {
+      if (!removingReg) return;
+      try {
+        await removeRegistration(client, removingReg.id);
+      } catch (e) {
+        throw new Error(
+          `${W.removeFailed} ${e instanceof Error ? e.message : ''}`.trim(),
+          { cause: e },
+        );
+      }
+    },
+    () => {
+      setRemovingReg(undefined);
+      regs.reload();
+    },
+  );
+  const regRowPress = (r: Rec): RowPress | null => {
+    if (r.kind !== 'reg' || r.reg.fix !== 'remove_registration') return null;
+    const reg = r.reg;
+    return {
+      label: W.removeRegistration,
+      kind: 'danger',
+      onPress: () => {
+        delReg.cancel();
+        setRemovingReg(reg);
+        delReg.ask(
+          [W.removeLine1(reg.name, reg.repository ?? W.wholeOrg), W.removeLine2],
+          [],
+        );
+      },
+      disabled: !admin,
+      reason: why,
+    };
+  };
 
   const [replacing, setReplacing] = useState<Runner | undefined>(undefined);
   const replace = useQuestion(
@@ -684,24 +738,25 @@ export function RunnersList() {
               ),
           );
           const tabs = tabsOf(own.length + runnerFindings.length);
+          // LOOK509: one list of every record: the pool slots (the runners) and the GitHub registrations.
+          const registrations =
+            regs.result.state === 'ready' ? regs.result.data.items : [];
+          const records = recsOf(data.items, registrations);
+          const repoNames = [
+            ...new Set(
+              registrations.flatMap((g) => (g.repository ? [g.repository] : [])),
+            ),
+          ].sort();
           const filterDefs: FilterDef[] = [
             {
-              id: 'state',
-              label: 'State',
-              // LOOK393 (D713): four filters and a search share one row, so State is a box like the others.
-              allLabel: 'Every state',
-              value: stateChip,
-              options: STATE_CHIPS.map((w) => ({ value: w, label: w })),
-            },
-            {
-              id: 'system',
-              label: 'System',
-              allLabel: 'Every system',
-              value: systemId,
-              options: [...new Set(data.items.map((r) => r.os))].map((os) => ({
-                value: os,
-                label: OS_WORD[os],
-              })),
+              id: 'kind',
+              label: 'Kind',
+              allLabel: W.allKinds,
+              value: kindId,
+              options: [
+                { value: 'slot', label: W.kindSlot },
+                { value: 'reg', label: W.kindRegistration },
+              ],
             },
             {
               id: 'machine',
@@ -711,17 +766,24 @@ export function RunnersList() {
               options: machineList.map((m) => ({ value: m.id, label: m.name })),
             },
             {
-              id: 'size',
-              label: LARGEST_JOB,
-              allLabel: 'Every largest job',
-              value: sizeId,
+              id: 'repo',
+              label: 'Repo',
+              allLabel: W.allRepos,
+              value: repoId,
               options: [
-                ...new Set(
-                  data.items
-                    .map((r) => r.size_class)
-                    .filter((x): x is NonNullable<typeof x> => Boolean(x)),
-                ),
-              ].map((z) => ({ value: z, label: isSize(z) ? SIZE_WORD[z] : z })),
+                ...repoNames.map((n) => ({ value: n, label: n.replace(/^[^/]+\//, '') })),
+                { value: WHOLE_ORG, label: W.wholeOrg },
+              ],
+            },
+            {
+              id: 'state',
+              label: 'State',
+              allLabel: W.allStates,
+              value: stateChip,
+              options: (['online', 'busy', 'offline', 'paused'] as const).map((w) => ({
+                value: w,
+                label: STATE_WORDS[w],
+              })),
             },
           ];
           // LOOK498: this page has no Add button; the way to make a runner is the machine's Runners tab. The line sits
@@ -732,22 +794,25 @@ export function RunnersList() {
             </Text>
           );
           const needle = q.trim().toLowerCase();
-          const shown = data.items.filter(
+          const shown = records.filter(
             (r) =>
-              (!machineId || r.machine_id === machineId) &&
-              (!stateChip || stateChipOf(r) === stateChip) &&
-              (!systemId || r.os === systemId) &&
-              (!sizeId || r.size_class === sizeId) &&
+              (!kindId || r.kind === kindId) &&
+              (!machineId || machineIdOf(r) === machineId) &&
+              (!repoId || repoOf(r) === repoId) &&
+              (!stateChip || stateOf(r) === stateChip) &&
               (!needle ||
-                r.name.toLowerCase().includes(needle) ||
-                r.labels.some((l) => l.toLowerCase().includes(needle))),
+                nameOf(r).toLowerCase().includes(needle) ||
+                labelsOf(r).some((l) => l.toLowerCase().includes(needle))),
+          );
+          const shownSlots = shown.flatMap((r) =>
+            r.kind === 'slot' ? [r.runner.id] : [],
           );
           return (
             <Stack>
               <PageHeader
                 title={W.listTitle}
                 facts={[
-                  fact(data.items.length, 'runner', 'runners'),
+                  fact(data.items.length + registrations.length, 'runner', 'runners'),
                   ...(notTaking > 0
                     ? [fact(notTaking, 'not taking jobs', undefined, 'warning')]
                     : []),
@@ -792,7 +857,7 @@ export function RunnersList() {
                     />
                   )}
                 </Pane>
-              ) : data.items.length === 0 ? (
+              ) : records.length === 0 ? (
                 <Pane title={W.allRunners} count={0}>
                   <Empty
                     title={W.empty}
@@ -801,56 +866,76 @@ export function RunnersList() {
                 </Pane>
               ) : (
                 // LOOK331: the filters and the list share the frame of the Pool views.
-                <ViewFrame
-                  fullScreen={false}
-                  title={W.allRunners}
-                  count={shown.length}
-                  filters={filterDefs}
-                  words={FRAME_WORDS}
-                  controls={
-                    <FilterBar
-                      label={W.allRunners}
-                      filters={filterDefs}
-                      onChange={setFv}
-                      fold={false}
-                      search={{
-                        value: q,
-                        onChange: setQ,
-                        label: W.searchLabel,
-                        placeholder: W.searchPlaceholder,
-                      }}
-                      extra={
-                        shown.length > 0 ? (
-                          <>
-                            <Button onPress={() => bulk.pick(shown.map((r) => r.id))}>
-                              {W.selectAll(shown.length)}
-                            </Button>
-                            <Button
-                              onPress={() => bulk.pick([])}
-                              disabled={bulk.picked.size === 0}
-                              title="Nothing is ticked."
-                            >
-                              {W.clearTicks}
-                            </Button>
-                          </>
-                        ) : undefined
-                      }
-                      count={`${shown.length} ${shown.length === 1 ? 'runner' : 'runners'}`}
-                    />
-                  }
-                >
-                  <>
-                    {madeOnMachine}
-                    {shown.length === 0 ? (
-                      <Message tone="note">{W.noMatch(data.items.length)}</Message>
-                    ) : (
-                      <RunnerListTable
-                        rows={shown}
-                        selection={{ picked: bulk.picked, toggle: bulk.toggle }}
+                <>
+                  <Message tone="note">{W.kindHelp}</Message>
+                  <ViewFrame
+                    fullScreen={false}
+                    title={W.allRunners}
+                    count={shown.length}
+                    filters={filterDefs}
+                    words={FRAME_WORDS}
+                    controls={
+                      <FilterBar
+                        label={W.allRunners}
+                        filters={filterDefs}
+                        onChange={setFv}
+                        fold={false}
+                        search={{
+                          value: q,
+                          onChange: setQ,
+                          label: W.searchLabel,
+                          placeholder: W.searchPlaceholder,
+                        }}
+                        extra={
+                          shown.length > 0 ? (
+                            <>
+                              <Button
+                                onPress={() => bulk.pick(shownSlots)}
+                                disabled={shownSlots.length === 0}
+                              >
+                                {W.selectAll(shownSlots.length)}
+                              </Button>
+                              <Button
+                                onPress={() => bulk.pick([])}
+                                disabled={bulk.picked.size === 0}
+                                title="Nothing is ticked."
+                              >
+                                {W.clearTicks}
+                              </Button>
+                            </>
+                          ) : undefined
+                        }
+                        count={`${shown.length} ${shown.length === 1 ? 'runner' : 'runners'}`}
                       />
-                    )}
-                  </>
-                </ViewFrame>
+                    }
+                  >
+                    <>
+                      {madeOnMachine}
+                      <Text tone="muted">
+                        {W.counts(
+                          shown.length,
+                          shown.filter((r) => r.kind === 'slot').length,
+                          shown.filter((r) => r.kind === 'reg').length,
+                        )}
+                      </Text>
+                      {shown.length === 0 ? (
+                        <Message tone="note">{W.noMatch(records.length)}</Message>
+                      ) : (
+                        <RunnerRecordsTable
+                          rows={shown}
+                          picked={bulk.picked}
+                          toggle={bulk.toggle}
+                          action={{
+                            label: W.removeRegistration,
+                            wide: true,
+                            name: (r) => nameOf(r),
+                            press: regRowPress,
+                          }}
+                        />
+                      )}
+                    </>
+                  </ViewFrame>
+                </>
               )}
             </Stack>
           );
@@ -869,6 +954,19 @@ export function RunnersList() {
           setRemoveIds([]);
         }}
         onConfirm={() => void del.confirm()}
+      />
+      <Ask
+        title={W.removeTitle(removingReg?.name ?? 'registration')}
+        action={W.removeRegistration}
+        busyLabel={W.removing}
+        q={delReg.question}
+        busy={delReg.busy}
+        error={delReg.error}
+        onCancel={() => {
+          delReg.cancel();
+          setRemovingReg(undefined);
+        }}
+        onConfirm={() => void delReg.confirm()}
       />
       <Ask
         title={`Replace ${replacing?.name ?? 'the runner'}?`}
