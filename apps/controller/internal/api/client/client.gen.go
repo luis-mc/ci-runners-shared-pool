@@ -15491,15 +15491,17 @@ type RunnerProposalState string
 
 // RunnerProposalCount defines model for RunnerProposalCount.
 type RunnerProposalCount struct {
-	// Cap LOOK470 (D823). Only a per-job line (a container, a VM) has it: "Never bigger than", empty for no limit. A per-job line is On (count 1) or Off (count 0); each job gets the size it needed before. Omitted: no limit.
-	Cap   *RunnerProposalCountCap `json:"cap,omitempty"`
-	Count int                     `json:"count"`
+	// Cap LOOK470 (D823). Only a per-job line (a container, a VM) has it: "Never bigger than", empty for no limit. LOOK508: the count of a per-job line is how many may run at once (0 is Off); each job gets the size it needed before. Omitted: no limit.
+	Cap *RunnerProposalCountCap `json:"cap,omitempty"`
+
+	// Count LOOK508. Runners wanted or made; on a per-job line, how many may run at once (0 is Off).
+	Count int `json:"count"`
 
 	// Size LOOK468. One job's size - small 2 CPUs and 4 GB, medium 4 and 8, large 8 and 16.
 	Size RunnerProposalSize `json:"size"`
 }
 
-// RunnerProposalCountCap LOOK470 (D823). Only a per-job line (a container, a VM) has it: "Never bigger than", empty for no limit. A per-job line is On (count 1) or Off (count 0); each job gets the size it needed before. Omitted: no limit.
+// RunnerProposalCountCap LOOK470 (D823). Only a per-job line (a container, a VM) has it: "Never bigger than", empty for no limit. LOOK508: the count of a per-job line is how many may run at once (0 is Off); each job gets the size it needed before. Omitted: no limit.
 type RunnerProposalCountCap string
 
 // RunnerProposalDifference The share moved since the person approved and crsp now suggests another count. Asked again, never changed by itself.
@@ -19999,7 +20001,7 @@ type ClientInterface interface {
 
 	// MakeMachineRunnerProposalWithBody Make the runners the person approved
 	//
-	// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+	// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made removes the difference (the newest first). LOOK508 - every line is a count of runners; a per-job line's count is how many may run at once, clamped from 0 (Off) to the line's limit; a persistent count outside 0 to the limit is refused with 400.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -20008,7 +20010,7 @@ type ClientInterface interface {
 
 	// MakeMachineRunnerProposal Make the runners the person approved
 	//
-	// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+	// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made removes the difference (the newest first). LOOK508 - every line is a count of runners; a per-job line's count is how many may run at once, clamped from 0 (Off) to the line's limit; a persistent count outside 0 to the limit is refused with 400.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -25662,7 +25664,7 @@ func (c *Client) KeepMachineRunnerProposal(ctx context.Context, machineId Machin
 
 // MakeMachineRunnerProposalWithBody Make the runners the person approved
 //
-// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made removes the difference (the newest first). LOOK508 - every line is a count of runners; a per-job line's count is how many may run at once, clamped from 0 (Off) to the line's limit; a persistent count outside 0 to the limit is refused with 400.
 //
 // Takes any type of body and a specified content type.
 //
@@ -25681,7 +25683,7 @@ func (c *Client) MakeMachineRunnerProposalWithBody(ctx context.Context, machineI
 
 // MakeMachineRunnerProposal Make the runners the person approved
 //
-// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made removes the difference (the newest first). LOOK508 - every line is a count of runners; a per-job line's count is how many may run at once, clamped from 0 (Off) to the line's limit; a persistent count outside 0 to the limit is refused with 400.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -48159,7 +48161,7 @@ type ClientWithResponsesInterface interface {
 
 	// MakeMachineRunnerProposalWithBodyWithResponse Make the runners the person approved
 	//
-	// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+	// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made removes the difference (the newest first). LOOK508 - every line is a count of runners; a per-job line's count is how many may run at once, clamped from 0 (Off) to the line's limit; a persistent count outside 0 to the limit is refused with 400.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -48168,7 +48170,7 @@ type ClientWithResponsesInterface interface {
 
 	// MakeMachineRunnerProposalWithResponse Make the runners the person approved
 	//
-	// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+	// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made removes the difference (the newest first). LOOK508 - every line is a count of runners; a per-job line's count is how many may run at once, clamped from 0 (Off) to the line's limit; a persistent count outside 0 to the limit is refused with 400.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -70848,7 +70850,7 @@ func (c *ClientWithResponses) KeepMachineRunnerProposalWithResponse(ctx context.
 
 // MakeMachineRunnerProposalWithBodyWithResponse Make the runners the person approved
 //
-// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made removes the difference (the newest first). LOOK508 - every line is a count of runners; a per-job line's count is how many may run at once, clamped from 0 (Off) to the line's limit; a persistent count outside 0 to the limit is refused with 400.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -70863,7 +70865,7 @@ func (c *ClientWithResponses) MakeMachineRunnerProposalWithBodyWithResponse(ctx 
 
 // MakeMachineRunnerProposalWithResponse Make the runners the person approved
 //
-// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made removes the difference (the newest first). LOOK508 - every line is a count of runners; a per-job line's count is how many may run at once, clamped from 0 (Off) to the line's limit; a persistent count outside 0 to the limit is refused with 400.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //

@@ -15490,15 +15490,17 @@ type RunnerProposalState string
 
 // RunnerProposalCount defines model for RunnerProposalCount.
 type RunnerProposalCount struct {
-	// Cap LOOK470 (D823). Only a per-job line (a container, a VM) has it: "Never bigger than", empty for no limit. A per-job line is On (count 1) or Off (count 0); each job gets the size it needed before. Omitted: no limit.
-	Cap   *RunnerProposalCountCap `json:"cap,omitempty"`
-	Count int                     `json:"count"`
+	// Cap LOOK470 (D823). Only a per-job line (a container, a VM) has it: "Never bigger than", empty for no limit. LOOK508: the count of a per-job line is how many may run at once (0 is Off); each job gets the size it needed before. Omitted: no limit.
+	Cap *RunnerProposalCountCap `json:"cap,omitempty"`
+
+	// Count LOOK508. Runners wanted or made; on a per-job line, how many may run at once (0 is Off).
+	Count int `json:"count"`
 
 	// Size LOOK468. One job's size - small 2 CPUs and 4 GB, medium 4 and 8, large 8 and 16.
 	Size RunnerProposalSize `json:"size"`
 }
 
-// RunnerProposalCountCap LOOK470 (D823). Only a per-job line (a container, a VM) has it: "Never bigger than", empty for no limit. A per-job line is On (count 1) or Off (count 0); each job gets the size it needed before. Omitted: no limit.
+// RunnerProposalCountCap LOOK470 (D823). Only a per-job line (a container, a VM) has it: "Never bigger than", empty for no limit. LOOK508: the count of a per-job line is how many may run at once (0 is Off); each job gets the size it needed before. Omitted: no limit.
 type RunnerProposalCountCap string
 
 // RunnerProposalDifference The share moved since the person approved and crsp now suggests another count. Asked again, never changed by itself.

@@ -32,13 +32,13 @@ func TestProposalMacWithDocker(t *testing.T) {
 			t.Errorf("%s should be available", id)
 		}
 	}
-	if l := line(t, p, LineMacTart); l.Suggested.Count != 1 || !l.UpTo {
+	if l := line(t, p, LineMacTart); l.Suggested.Count != 2 || !l.UpTo {
 		t.Errorf("tart: %+v", l)
 	}
 	if l := line(t, p, LineMacHost); l.Suggested.Count != 1 || l.Kind != "persistent" {
 		t.Errorf("mac host: %+v", l)
 	}
-	if l := line(t, p, LineLinuxContainer); l.Suggested.Count != 1 || !strings.Contains(l.How, "colima") {
+	if l := line(t, p, LineLinuxContainer); l.Suggested.Count != 3 || !strings.Contains(l.How, "colima") {
 		t.Errorf("containers: %+v", l)
 	}
 	if l := line(t, p, LineWindowsVM); l.Available || l.Why != WinArmReason {
@@ -77,8 +77,8 @@ func TestProposalLinuxKVMAndDocker(t *testing.T) {
 	m := pm("srv", "linux", "x64", 16, 64, map[string]ProposalBackend{"docker": {Usable: true}, "kvm": {Usable: true, Allowed: true}})
 	m.KVM = true
 	p := BuildProposal(m, nil, ProposalState{}, true)
-	if l := line(t, p, LineWindowsVM); !l.Available || l.Suggested.Count != 1 {
-		t.Errorf("windows vm (a per-job line is On or Off, D823): %+v", l)
+	if l := line(t, p, LineWindowsVM); !l.Available || l.Suggested.Count != 2 {
+		t.Errorf("windows vm (LOOK508: 10 CPUs and 54 GB hold 2 Windows jobs of 4 CPUs and 8 GB): %+v", l)
 	}
 	if l := line(t, p, LineLinuxHost); l.Suggested.Count != 0 {
 		t.Errorf("with docker the host line is optional: %+v", l)
@@ -112,15 +112,17 @@ func TestProposalArmLinuxNoWindowsVM(t *testing.T) {
 	}
 }
 
-// LOOK470 (D823): a per-job line is On or Off at every share; a persistent line is a count of runners of the learned size,
-// fewer when they would not all fit the share.
+// LOOK508 (RES26): a per-job line is a count of jobs at once, as many jobs of the learned size as the share holds; a persistent
+// line is a count of runners of the learned size, fewer when they would not all fit the share.
 func TestProposalPerJobOnOffAndPersistentFitsShare(t *testing.T) {
 	m := pm("srv", "linux", "x64", 16, 64, map[string]ProposalBackend{"docker": {Usable: true}})
 	m.Slots = 4
 	for _, pct := range []int{30, 60, 100} {
 		m.SharePct = pct
-		if l := line(t, BuildProposal(m, nil, ProposalState{}, true), LineLinuxContainer); l.Suggested.Count != 1 || l.Suggested.Cap != "" {
-			t.Errorf("%d%%: a per-job line is On: %+v", pct, l)
+		// 16 cores, 64 GB: the share holds floor(cpus/2) Linux jobs of 2 CPUs and 4 GB (memory is not the limit).
+		want := map[int]int{30: 2, 60: 5, 100: 8}[pct]
+		if l := line(t, BuildProposal(m, nil, ProposalState{}, true), LineLinuxContainer); l.Suggested.Count != want || l.Suggested.Cap != "" {
+			t.Errorf("%d%%: a per-job line is the jobs that fit, %d: %+v", pct, want, l)
 		}
 	}
 	m.Slots = 0
@@ -174,7 +176,7 @@ func TestProposalCapKept(t *testing.T) {
 	m := pm("srv", "linux", "x64", 16, 64, map[string]ProposalBackend{"docker": {Usable: true}})
 	st := ProposalState{Containers: 4, Caps: map[string]string{LineLinuxContainer: "small", LineLinuxHost: "large", "x": "huge"}}
 	p := BuildProposal(m, nil, st, true)
-	if l := line(t, p, LineLinuxContainer); l.Made.Cap != "small" || l.Made.Count != 1 || l.MadeSlots != 4 {
+	if l := line(t, p, LineLinuxContainer); l.Made.Cap != "small" || l.Made.Count != 4 || l.MadeSlots != 4 {
 		t.Errorf("container cap and On: %+v", l)
 	}
 	if l := line(t, p, LineLinuxHost); l.Made.Cap != "" {
@@ -182,17 +184,20 @@ func TestProposalCapKept(t *testing.T) {
 	}
 }
 
-// LOOK470 (D823): On makes as many job slots as the share holds at the typical learned job.
-func TestPerJobSlots(t *testing.T) {
+// LOOK508: the suggested count of a per-job line is how many jobs of the learned size the share holds, at least 1, at most the limit;
+// a line the share does not scale keeps its own count.
+func TestPerJobSuggestedCount(t *testing.T) {
 	m := pm("srv", "linux", "x64", 16, 64, map[string]ProposalBackend{"docker": {Usable: true}})
-	p := BuildProposal(m, nil, ProposalState{}, true) // 10 CPUs, 54 GB
-	if n := PerJobSlots(line(t, p, LineLinuxContainer), p); n != 5 {
-		t.Errorf("linux 2 CPUs: %d", n)
+	if l := line(t, BuildProposal(m, nil, ProposalState{}, true), LineLinuxContainer); l.Suggested.Count != 5 { // 10 CPUs, 54 GB
+		t.Errorf("linux 2 CPUs: %+v", l)
 	}
 	m.SharePct = 2
-	p = BuildProposal(m, nil, ProposalState{}, true)
-	if n := PerJobSlots(line(t, p, LineLinuxContainer), p); n != 1 {
-		t.Errorf("at least one: %d", n)
+	if l := line(t, BuildProposal(m, nil, ProposalState{}, true), LineLinuxContainer); l.Suggested.Count != 1 {
+		t.Errorf("at least one: %+v", l)
+	}
+	mac := pm("mini", "macos", "arm64", 8, 16, map[string]ProposalBackend{"tart": {Usable: true}})
+	if l := line(t, BuildProposal(mac, nil, ProposalState{}, true), LineMacTart); l.Suggested.Count != 2 {
+		t.Errorf("macOS Tart keeps its own count of 2: %+v", l)
 	}
 }
 
@@ -232,7 +237,7 @@ func TestProposalMadeAndDifference(t *testing.T) {
 	if l := line(t, BuildProposal(mm, nil, st, false), LineLinuxContainer); l.Made.Count != 0 || l.MadeSlots != 0 {
 		t.Errorf("switch off: %+v", l)
 	}
-	if l := line(t, BuildProposal(mm, nil, st, true), LineLinuxContainer); l.Made.Count != 1 || l.MadeSlots != 3 {
+	if l := line(t, BuildProposal(mm, nil, st, true), LineLinuxContainer); l.Made.Count != 3 || l.MadeSlots != 3 {
 		t.Errorf("switch on: %+v", l)
 	}
 }
@@ -270,31 +275,32 @@ func TestProposalChanges(t *testing.T) {
 	}
 }
 
-// LOOK470 (D823): a per-job line is On (1) or Off (0); On is as many slots as the share holds, and the cap goes with it.
+// LOOK508: a per-job line is a count of runners like any other: the count is made, clamped from 0 (Off) to the line's limit, and the cap goes with it.
 func TestProposalChangesPerJob(t *testing.T) {
 	m := pm("srv", "linux", "x64", 16, 64, map[string]ProposalBackend{"docker": {Usable: true}, "kvm": {Usable: true, Allowed: true}})
 	m.KVM = true
 	made := []ProposalMade{{OS: "windows", Kind: "ephemeral", Size: "medium"}, {OS: "windows", Kind: "ephemeral", Size: "medium"}, {OS: "windows", Kind: "ephemeral", Size: "medium"}}
-	p := BuildProposal(m, made, ProposalState{}, true) // 10 CPUs, 54 GB; Windows job 4 CPUs 8 GB: 2 slots
+	p := BuildProposal(m, made, ProposalState{}, true)
 	ch, err := ProposalChanges(p, map[string]LineCount{
-		LineLinuxContainer: {Count: 1, Size: "medium", Cap: "small"},
-		LineWindowsVM:      {Count: 1, Size: "medium"},
+		LineLinuxContainer: {Count: 3, Size: "medium", Cap: "small"},
+		LineWindowsVM:      {Count: 2, Size: "medium"},
 	})
 	if err != nil || len(ch) != 2 {
-		t.Fatalf("on: %+v %v", ch, err)
+		t.Fatalf("counts: %+v %v", ch, err)
 	}
-	if ch[0].ID != LineLinuxContainer || ch[0].Count != 5 || ch[0].Cap != "small" || ch[0].Add != 0 {
+	if ch[0].ID != LineLinuxContainer || ch[0].Count != 3 || ch[0].Cap != "small" || ch[0].Add != 0 {
 		t.Errorf("containers: %+v", ch[0])
 	}
 	if ch[1].ID != LineWindowsVM || ch[1].Count != 2 || ch[1].Add != 0 || ch[1].Remove != 1 {
-		t.Errorf("windows VMs: 3 made, 2 slots: %+v", ch[1])
+		t.Errorf("windows VMs: 3 made, 2 wanted: %+v", ch[1])
 	}
 	ch, _ = ProposalChanges(p, map[string]LineCount{LineWindowsVM: {Count: 0, Size: "medium"}})
 	if len(ch) != 1 || ch[0].Count != 0 || ch[0].Remove != 3 {
 		t.Errorf("off: %+v", ch)
 	}
-	if _, err := ProposalChanges(p, map[string]LineCount{LineLinuxContainer: {Count: 3, Size: "medium"}}); err == nil || !strings.Contains(err.Error(), "On (1) or Off (0)") {
-		t.Errorf("a per-job count above 1: %v", err)
+	ch, err = ProposalChanges(p, map[string]LineCount{LineLinuxContainer: {Count: 99, Size: "medium"}, LineWindowsVM: {Count: 5, Size: "medium"}})
+	if err != nil || ch[0].Count != 24 || ch[1].Count != 5 || ch[1].Add != 2 {
+		t.Errorf("a count above the limit is clamped: %+v %v", ch, err)
 	}
 }
 

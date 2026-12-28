@@ -517,7 +517,7 @@ describe('the needs pane of a repository', () => {
   });
 });
 
-describe('The old Add runners address lands on the machine Runners tab (LOOK-RUNNERS)', () => {
+describe('The old Add runners address lands on the machine Runners tab (LOOK-RUNNERS, LOOK508)', () => {
   it("with a machine in the address opens that machine's Runners tab", async () => {
     const win = machine({ id: 'w1', name: 'win-1', os: 'windows' });
     const api = signedIn().on('GET', '/api/v1/machines', { items: [machine(), win] });
@@ -527,21 +527,19 @@ describe('The old Add runners address lands on the machine Runners tab (LOOK-RUN
     );
   });
 
-  it('without a machine finds the first machine that runs the system', async () => {
+  // LOOK508 (owner 27 Dec): with no machine named it opens Machines filtered to the system, not the first machine of it.
+  it('without a machine opens Machines filtered to the system', async () => {
     const win = machine({ id: 'w1', name: 'win-1', os: 'windows' });
     const api = signedIn().on('GET', '/api/v1/machines', { items: [machine(), win] });
     renderApp(api, '/pool/runners/add?os=windows&count=1');
-    await waitFor(() =>
-      expect(api.calls.some((c) => c.path.split('/').includes('w1'))).toBe(true),
-    );
+    expect(await screen.findByRole('heading', { name: 'Machines' })).toBeTruthy();
+    expect(api.calls.some((c) => c.path.split('/').includes('w1'))).toBe(false);
   });
 
-  it('with no machine for the system offers Add a machine for it', async () => {
+  it('with no system and no machine opens Machines', async () => {
     const api = signedIn().on('GET', '/api/v1/machines', { items: [machine()] });
-    renderApp(api, '/pool/runners/add?os=windows');
-    expect(
-      await screen.findByRole('button', { name: 'Add a machine for Windows jobs' }),
-    ).toBeTruthy();
+    renderApp(api, '/pool/runners/add');
+    expect(await screen.findByRole('heading', { name: 'Machines' })).toBeTruthy();
   });
 });
 

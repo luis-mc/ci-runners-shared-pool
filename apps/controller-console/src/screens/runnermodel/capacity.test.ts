@@ -68,6 +68,15 @@ describe('capacity (D823)', () => {
     expect(countLimit(winHost, { cpus: 16, memory_gb: 8 })).toBe(2);
   });
 
+  // LOOK508: a per-job line's count is how many jobs at once: as many typical jobs as the share holds (Windows VM job 4 CPUs and 8 GB, other 2 and 4).
+  it('the count of a per-job line is how many typical jobs the share holds', () => {
+    expect(countLimit(linux, share)).toBe(4);
+    expect(countLimit(winVm, share)).toBe(2);
+    expect(countLimit(winVm, { cpus: 2, memory_gb: 4 })).toBe(1);
+    expect(countLimit({ ...linux, max: 3 }, share)).toBe(3);
+    expect(countLimit(linux, { cpus: 16, memory_gb: 8 })).toBe(2);
+  });
+
   it('a size the share cannot hold says why, for CPUs first and then memory', () => {
     expect(sizeReason('large', { cpus: 5, memory_gb: 16 })).toBe(
       'Large: needs 8 CPUs; your share is 5',
@@ -178,7 +187,7 @@ describe('capacity (D823)', () => {
     it('Linux jobs take the learned size and as many as are left in the share', () => {
       const rows = simulate(
         [winHost, linux],
-        { 'windows-host': on(2, 'small'), 'linux-container': on() },
+        { 'windows-host': on(2, 'small'), 'linux-container': on(4) },
         learned,
         share,
       );
@@ -196,6 +205,18 @@ describe('capacity (D823)', () => {
         expect(r.gb).toBeLessThanOrEqual(share.memory_gb);
       }
       expect(new Set(rows.map((r) => r.text)).size).toBe(rows.length);
+    });
+
+    // LOOK508: a per-job line's count is the most jobs at once, so a count of 1 never shows 2 Linux jobs.
+    it('a per-job count is the most jobs at once', () => {
+      const rows = simulate(
+        [winHost, linux],
+        { 'windows-host': on(2, 'small'), 'linux-container': on(1) },
+        learned,
+        share,
+      );
+      expect(rows[0]).toMatchObject({ text: '2 Windows (Small) + 1 Linux job of 2 CPUs', cpus: 6 });
+      expect(rows.every((r) => !/[2-9] Linux jobs/.test(r.text))).toBe(true);
     });
 
     it('"Never bigger than" limits the Linux job and the largest job that still fits is a row of its own', () => {
@@ -217,7 +238,7 @@ describe('capacity (D823)', () => {
     it('a VM per job is counted as many as the share holds at the learned size of its system', () => {
       const rows = simulate(
         [winVm, linux],
-        { 'windows-vm': on(), 'linux-container': on() },
+        { 'windows-vm': on(2), 'linux-container': on(4) },
         learned,
         share,
       );
