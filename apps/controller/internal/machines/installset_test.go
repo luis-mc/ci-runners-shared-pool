@@ -116,7 +116,7 @@ func TestShortCommandHasNoNestedQuotesAndFits120CharactersPerLine(t *testing.T) 
 				t.Errorf("%s: want 3 steps, got %d", c.OS, len(c.Steps))
 			}
 			if _, err := exec.LookPath("sh"); err == nil {
-				if out, err := exec.Command("sh", "-n", "-c", c.Command).CombinedOutput(); err != nil {
+				if out, err := exec.CommandContext(t.Context(), "sh", "-n", "-c", c.Command).CombinedOutput(); err != nil {
 					t.Errorf("%s: the short command is not valid sh: %v %s", c.OS, err, out)
 				}
 			}
@@ -190,13 +190,13 @@ func TestScriptWorksOnlyWhileItsJoinCodeWaits(t *testing.T) {
 	}
 	u := strings.TrimPrefix(strings.SplitN(cmd, "\n", 2)[0], "U=")
 	rec := httptest.NewRecorder()
-	e.Svc.ScriptHandler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, u[strings.Index(u, machines.InstallPath):], nil))
+	e.Svc.ScriptHandler().ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), http.MethodGet, u[strings.Index(u, machines.InstallPath):], nil))
 	if rec.Code != http.StatusNotFound {
 		t.Fatalf("a withdrawn code still serves its script: %d", rec.Code)
 	}
 	// and a made-up token never does
 	rec = httptest.NewRecorder()
-	e.Svc.ScriptHandler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, machines.InstallPath+"nope", nil))
+	e.Svc.ScriptHandler().ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), http.MethodGet, machines.InstallPath+"nope", nil))
 	if rec.Code != http.StatusNotFound {
 		t.Fatalf("unknown token answered %d", rec.Code)
 	}
@@ -211,7 +211,7 @@ func TestInstallScriptIsValidShell(t *testing.T) {
 		if c.OS == "windows" {
 			continue
 		}
-		cmd := exec.Command("sh", "-n")
+		cmd := exec.CommandContext(t.Context(), "sh", "-n")
 		cmd.Stdin = strings.NewReader(scriptOf(t, e.Svc, c.Command))
 		if out, err := cmd.CombinedOutput(); err != nil {
 			t.Fatalf("%s: the install script is not valid sh: %v %s", c.OS, err, out)

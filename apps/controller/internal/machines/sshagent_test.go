@@ -51,7 +51,7 @@ func scriptOf(t *testing.T, svc *machines.Service, command string) string {
 		t.Fatalf("no install link in %q", command)
 	}
 	rec := httptest.NewRecorder()
-	svc.ScriptHandler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, u[i:], nil))
+	svc.ScriptHandler().ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), http.MethodGet, u[i:], nil))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("script answered %d: %s", rec.Code, rec.Body)
 	}

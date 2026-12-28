@@ -338,10 +338,6 @@ func osLabel(osName string) string {
 	return "Linux"
 }
 
-func (s *Service) baseCommands(code string) []InstallCommand {
-	return s.baseCommandsAt(s.o.ControllerAddress, code)
-}
-
 func (s *Service) baseCommandsAt(host, code string) []InstallCommand {
 	addr := fmt.Sprintf("%s:%d", host, s.o.AgentPort)
 	if code == "" {
