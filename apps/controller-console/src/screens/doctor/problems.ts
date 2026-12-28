@@ -50,6 +50,7 @@ export function problemWord(f: Finding): { kind: StatusKind; word: string } {
       return { kind: s.kind, word: 'late' };
     case 'start_engine':
     case 'fix_container_dns':
+    case 'restart_runner_services':
     case 'clean_disk':
     case 'restart_agent':
       return { kind: s.kind, word: 'problem' };

@@ -38,6 +38,11 @@ export const FIX_WORDS: Partial<Record<string, FixWords>> = {
     does: 'make the pool containers again with working DNS',
     asksFirst: false,
   },
+  restart_runner_services: {
+    busyLabel: 'Starting',
+    does: "start crsp's runner services again, no other program",
+    asksFirst: false,
+  },
   clean_disk: {
     busyLabel: 'Cleaning up',
     does: 'remove unused images and the build cache, never volumes',

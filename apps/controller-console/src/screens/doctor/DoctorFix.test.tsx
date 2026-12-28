@@ -151,6 +151,36 @@ describe('Container DNS fix (CRSP719)', () => {
   });
 });
 
+const oldLimit = (): Finding =>
+  problem({
+    check: 'machine.runner.oldlimit',
+    severity: 'fail',
+    title: 'Runner services on GameRoomPC are stuck in an old limit',
+    detail: 'An update left these services inside a Windows job from before it.',
+    finding_id: 'machine.runner.oldlimit:m1',
+    action: { id: 'restart_runner_services', label: 'Start runner services again' },
+    manual: [],
+  });
+
+describe('Old limit fix (CRSP832)', () => {
+  it('is a fix that does not ask first and says Starting while it runs', async () => {
+    expect(canFix(oldLimit())).toBe(true);
+    expect(asksFirst(oldLimit())).toBe(false);
+    const api = setup([oldLimit()])
+      .on('POST', FIXES, () => ({ ...done(), state: 'running' }))
+      .on('GET', `${FIXES}/fx1`, () => done('svc started again'));
+    renderApp(api, '/doctor');
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Start runner services again' }),
+    );
+    const busy = await screen.findByRole<HTMLButtonElement>('button', {
+      name: 'Starting',
+    });
+    expect(busy.disabled).toBe(true);
+    await waitFor(() => expect(api.count('GET', `${FIXES}/fx1`)).toBe(1));
+  });
+});
+
 describe('Fix it on the row (UX-116)', () => {
   it('shows the action label on the row and, in the expand, why, what the fix does, the command and the fold', async () => {
     renderApp(setup([problem()]), '/doctor');
