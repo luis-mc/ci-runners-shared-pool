@@ -4959,6 +4959,25 @@ One source in the code (`SCAN_WORDS` in `screens/machines/scanWords.ts`).
 | Failed | Could not scan the network. {reason} |
 | Setting (Settings, System) | Name Scan the local network. Why: Lets the controller look for computers on your network when you add a machine. When you choose: Add a machine lists the compatible machines it finds. Nothing is installed by a scan. Check: Scan the local network for machines to add (help: The controller sends a short question to each address on your network and lists the computers crsp can run on. Off until you allow it.) Value in the list: On · Off, not allowed yet |
 
+## Add a machine Find tabs words (CRSP825, LOOK507)
+
+One source in the code (`SCAN_WORDS` in `screens/machines/scanWords.ts`). A reason is about how a machine is deployed, never about the service on it: Plex, Home Assistant, DNS and media are never a reason.
+
+| Where | Words |
+|---|---|
+| Tabs (shared Tabs part, label Machines found) | Can join {n} · Found but not valid {n} |
+| Can join, hint | Machines that crsp cannot use are on the Found but not valid tab, each with the reason. |
+| Can join, empty | Nothing you can use yet. See Found but not valid. |
+| Found but not valid, table | Caption Machines found that crsp cannot use. Columns Name · Address · System · Why not. Each Why not reads {reason} crsp saw: {what crsp saw}. No Pick, no Ignore, no override |
+| Found but not valid, empty | Nothing was ruled out. |
+| Reason, Proxmox host | This is a Proxmox host. crsp runs in a VM on it, not on the host. (crsp saw: web page on port 8006.) |
+| Reason, router or access point | This is a router or access point. It is not a computer for CI jobs. (crsp saw: the address is the network gateway · it answers as an internet gateway device (UPnP) · it answers as a Wi-Fi access point (UPnP) · a router web page · a network-equipment maker on its network card) |
+| Reason, already in the pool | This machine is already in your pool. (crsp saw: same name and system as a machine in Machines.) |
+| Reason, container (read after sign-in) | This is a container, not a machine. crsp needs a full machine or VM. (crsp saw: machine type: lxc, read after you signed in.) |
+| Sign-in stop, container | {address} is a container, not a machine. crsp needs a full machine or VM. Nothing was installed. Go back to Find: it is now on Found but not valid. |
+| Another way (table under the tabs) | Caption Another way; the AWS machine row (Your AWS account · Linux or Windows · crsp starts an EC2 instance for you), its Pick off with: This controller cannot start AWS machines. |
+| Retired | The Already in the pool and Not on the host row texts (the Pick column of the list no longer holds a machine that cannot join) |
+
 ## Add a machine join words (LOOK390)
 
 One source in the code (`JOIN_WORDS` in `screens/machines/joinWords.ts`; the scan words added here are in `SCAN_WORDS`).

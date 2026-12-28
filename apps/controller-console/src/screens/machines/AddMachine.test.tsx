@@ -3,7 +3,7 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { TIMING } from '../../timing';
-import { MockApi, renderApp, signedIn } from '../../testing/mock';
+import { MockApi, apiError, renderApp, signedIn } from '../../testing/mock';
 import {
   commandSteps,
   downloadWords,
@@ -111,7 +111,7 @@ describe('Find', () => {
     ).toBeGreaterThanOrEqual(2);
   });
 
-  it('lists the AWS machine as the last row, with its Pick off and the reason next to it (compare 112)', async () => {
+  it('puts the AWS machine in an Another way table under the tabs, with its Pick off and the reason next to it (CRSP825)', async () => {
     renderApp(api([found()]), '/pool/machines/add');
     await screen.findByText('build-box');
     const row = (await screen.findByText('AWS machine')).closest('tr') as HTMLElement;
@@ -125,17 +125,139 @@ describe('Find', () => {
     expect(
       within(row).getByText('This controller cannot start AWS machines.'),
     ).toBeTruthy();
-    const names = screen
-      .getAllByRole('row')
-      .map((r) => r.textContent ?? '')
-      .filter((t) => /build-box|AWS machine/.test(t));
-    expect(names[0]).toMatch(/build-box/);
-    expect(names[names.length - 1]).toMatch(/AWS machine/);
+    // The AWS row is not in the list of machines that can join.
+    const list = screen.getByRole('table', { name: 'Machines you can add' });
+    expect(within(list).queryByText('AWS machine')).toBeNull();
+    expect(screen.getByRole('table', { name: 'Another way' })).toBeTruthy();
   });
 
   it('says so when no machine can run crsp', async () => {
     renderApp(api([]), '/pool/machines/add');
     await screen.findByText(/No machine on your network can run crsp yet/);
+  });
+});
+
+describe('Find tabs (CRSP825)', () => {
+  const pve = found({
+    id: 'pve',
+    name: 'pve',
+    address: '192.168.1.5',
+    proxmox: 'host',
+    ruled_out: { class: 'proxmox_host', signals: ['port_8006'] },
+  });
+  const router = found({
+    id: 'gw',
+    name: 'router',
+    address: '192.168.1.1',
+    ruled_out: { class: 'router_or_ap', signals: ['gateway', 'upnp_router'] },
+  });
+  const plex = found({ id: 'plex', name: 'plex', address: '192.168.1.152' });
+  const pool = found({
+    id: 'pool-m1',
+    name: 'gameroom',
+    address: '192.168.1.170',
+    machine_id: 'm1',
+    ruled_out: { class: 'in_pool', signals: ['same_machine'] },
+  });
+
+  it('has two tabs with counts; Can join holds what crsp can use and a hint, each row with Pick', async () => {
+    renderApp(api([pve, router, plex, pool, found()]), '/pool/machines/add');
+    await screen.findByText('plex');
+    expect(screen.getByRole('tab', { name: 'Can join 2' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Found but not valid 3' })).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Machines that crsp cannot use are on the Found but not valid tab, each with the reason.',
+      ),
+    ).toBeTruthy();
+    const list = screen.getByRole('table', { name: 'Machines you can add' });
+    // A Plex-like machine stays valid: a service is never a reason.
+    expect(within(list).getByText('plex')).toBeTruthy();
+    expect(within(list).getByText('build-box')).toBeTruthy();
+    expect(within(list).queryByText('pve')).toBeNull();
+    expect(within(list).queryByText('router')).toBeNull();
+    expect(within(list).getAllByRole('button', { name: 'Pick' })).toHaveLength(2);
+  });
+
+  it('Found but not valid says why for each machine and what crsp saw, with no Pick and no Ignore', async () => {
+    renderApp(api([pve, router, plex, pool]), '/pool/machines/add');
+    await screen.findByText('plex');
+    fireEvent.click(screen.getByRole('tab', { name: /Found but not valid/ }));
+    const table = await screen.findByRole('table', {
+      name: 'Machines found that crsp cannot use',
+    });
+    expect(within(table).getByText('Why not')).toBeTruthy();
+    expect(
+      within(table).getByText(
+        'This is a Proxmox host. crsp runs in a VM on it, not on the host. crsp saw: web page on port 8006.',
+      ),
+    ).toBeTruthy();
+    expect(
+      within(table).getByText(
+        /This is a router or access point\. It is not a computer for CI jobs\. crsp saw: the address is the network gateway; it answers as an internet gateway device \(UPnP\)\./,
+      ),
+    ).toBeTruthy();
+    expect(
+      within(table).getByText(
+        'This machine is already in your pool. crsp saw: same name and system as a machine in Machines.',
+      ),
+    ).toBeTruthy();
+    expect(within(table).queryByRole('button')).toBeNull();
+    expect(within(table).queryByText('plex')).toBeNull();
+  });
+
+  it('says so when nothing can join, and when nothing was ruled out', async () => {
+    renderApp(api([pve]), '/pool/machines/add');
+    await screen.findByText('Nothing you can use yet. See Found but not valid.');
+    cleanup();
+    renderApp(api([found()]), '/pool/machines/add');
+    await screen.findByText('build-box');
+    fireEvent.click(screen.getByRole('tab', { name: /Found but not valid/ }));
+    await screen.findByText('Nothing was ruled out.');
+  });
+
+  it('reads an older controller that sends no ruling: a Proxmox host and a pool machine are still not valid', async () => {
+    const hostOnly = { ...pve, ruled_out: undefined };
+    const poolOnly = { ...pool, ruled_out: undefined };
+    renderApp(api([hostOnly, poolOnly, plex]), '/pool/machines/add');
+    await screen.findByText('plex');
+    expect(screen.getByRole('tab', { name: 'Found but not valid 2' })).toBeTruthy();
+  });
+
+  it('a container found at sign-in stops the join and moves to Found but not valid', async () => {
+    const a = api([plex]).on(
+      'POST',
+      '/api/v1/join-codes/ssh',
+      apiError(
+        403,
+        'machine_is_container',
+        '192.168.1.152 is a container, not a machine. crsp needs a full machine or VM. Nothing was installed. Go back to Find: it is now on Found but not valid.',
+      ),
+    );
+    renderApp(a, '/pool/machines/add');
+    await screen.findByText('plex');
+    const row = screen.getByText('plex').closest('tr') as HTMLElement;
+    fireEvent.click(within(row).getByRole('button', { name: 'Pick' }));
+    await screen.findByRole('group', { name: 'Add a machine' });
+    fireEvent.change(screen.getAllByRole('textbox')[0] as HTMLElement, {
+      target: { value: 'root' },
+    });
+    fireEvent.change(screen.getByLabelText(/^Password of/), {
+      target: { value: 'pw' + '1' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Connect and install' }));
+    await screen.findByText(
+      /192\.168\.1\.152 is a container, not a machine\. crsp needs a full machine or VM\. Nothing was installed\./,
+    );
+    expect(a.count('POST', '/api/v1/join-codes/ssh')).toBe(1);
+    // Back on Find, the machine is on Found but not valid, with the container reason, and no longer on Can join.
+    fireEvent.click(screen.getByRole('button', { name: /Find/ }));
+    fireEvent.click(await screen.findByRole('tab', { name: /Found but not valid 1/ }));
+    expect(
+      await screen.findByText(
+        'This is a container, not a machine. crsp needs a full machine or VM. crsp saw: machine type: lxc, read after you signed in.',
+      ),
+    ).toBeTruthy();
   });
 });
 

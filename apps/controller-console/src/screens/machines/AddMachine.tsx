@@ -24,6 +24,7 @@ import {
   Stack,
   Steps,
   Table,
+  Tabs,
   Wizard,
   type WizardPhase,
   JoinTable,
@@ -317,6 +318,10 @@ export function AddMachineWizard({ onDone }: Props) {
   const [looking, setLooking] = useState(false);
   const [extra, setExtra] = useState<FoundMachine[]>([]);
   const [ignored, setIgnored] = useState<FoundMachine[]>([]);
+  // CRSP825: the Find tab shown, the machines read as containers at sign-in (kept for this scan session), and the stop line of that sign-in.
+  const [findTab, setFindTab] = useState<'join' | 'invalid'>('join');
+  const [ruledOut, setRuledOut] = useState<Record<string, true>>({});
+  const [containerProblem, setContainerProblem] = useState<string | undefined>(undefined);
   const resuming = useRef(false);
   // LOOK423 (R3-1): a press on "Add another machine" hands the machine to the background tracker; steps of the old machine that are still
   // being awaited see the new generation and stop.
@@ -586,6 +591,7 @@ export function AddMachineWizard({ onDone }: Props) {
     endScan();
     setScanPick(`found:${f.id}`);
     applyFound(f);
+    setContainerProblem(undefined);
     setErrors([]);
     setSub(1);
   };
@@ -778,6 +784,21 @@ export function AddMachineWizard({ onDone }: Props) {
         (e.status < 500 || e.status === 501)
       ) {
         setDownloadError(e.message);
+        setStep(0);
+        setSub(1);
+        setPhase('first-run');
+        return;
+      }
+      if (
+        method === 'ssh' &&
+        e instanceof ApiError &&
+        e.code === 'machine_is_container'
+      ) {
+        // CRSP825: the machine type is read at sign-in, before anything is installed. A container stops here and is ruled out at Find.
+        const at = picked;
+        if (at) setRuledOut((r) => ({ ...r, [at.id]: true }));
+        setContainerProblem(SCAN_WORDS.containerStopped(picked?.address ?? host.trim()));
+        setSshError(undefined);
         setStep(0);
         setSub(1);
         setPhase('first-run');
@@ -1194,6 +1215,31 @@ export function AddMachineWizard({ onDone }: Props) {
           ]
         : [];
     const listRows: FoundMachine[] = [...thisPcRow, ...foundRows, ...cloudRow];
+    // CRSP825: what rules a machine out: the scan's ruling (a Proxmox host, a router or access point, a machine of the pool), or a
+    // container found at sign-in.
+    const ruling = (f: FoundMachine) => SCAN_WORDS.ruling(f, Boolean(ruledOut[f.id]));
+    const canJoinRows = foundRows.filter((f) => !ruling(f));
+    const notValidRows = foundRows.filter((f) => ruling(f));
+    const findColumns = [
+      { id: 'name', header: 'Name', cell: (f: FoundMachine) => f.name },
+      { id: 'address', header: 'Address', cell: (f: FoundMachine) => f.address },
+      {
+        id: 'system',
+        header: 'System',
+        cell: (f: FoundMachine) =>
+          f.join === 'cloud_machine'
+            ? pool.cloudSystem
+            : f.join === 'this-pc'
+              ? OS_LABEL[f.os]
+              : `${OS_LABEL[f.os]} ${f.arch}`,
+      },
+      {
+        id: 'join',
+        header: 'How it can join',
+        cell: (f: FoundMachine) => pool.joinOf(f),
+        wrap: true as const,
+      },
+    ];
     const sourceLine = !scan
       ? null
       : scan.source.kind === 'controller'
@@ -1274,64 +1320,101 @@ export function AddMachineWizard({ onDone }: Props) {
                 {pool.proxmoxFirst}
               </Message>
             ) : null}
-            {listRows.length > 0 ? (
-              <Table
-                caption={pool.found}
-                columns={[
-                  { id: 'name', header: 'Name', cell: (f: FoundMachine) => f.name },
-                  {
-                    id: 'address',
-                    header: 'Address',
-                    cell: (f: FoundMachine) => f.address,
-                  },
-                  {
-                    id: 'system',
-                    header: 'System',
-                    cell: (f: FoundMachine) =>
-                      f.join === 'cloud_machine'
-                        ? pool.cloudSystem
-                        : f.join === 'this-pc'
-                          ? OS_LABEL[f.os]
-                          : `${OS_LABEL[f.os]} ${f.arch}`,
-                  },
-                  {
-                    id: 'join',
-                    header: 'How it can join',
-                    cell: (f: FoundMachine) => pool.joinOf(f),
-                    wrap: true,
-                  },
-                ]}
-                rows={listRows}
-                rowKey={(f: FoundMachine) => f.id}
-                rowLabel={(f: FoundMachine) => f.name}
-                fold="lines"
-                {...(foundPicked ? { current: scanPick.slice(6) } : {})}
-                action={{
-                  label: 'Pick',
-                  name: (f: FoundMachine) => f.name,
-                  press: (f: FoundMachine) =>
-                    f.join === 'cloud_machine'
-                      ? {
-                          onPress: () => undefined,
-                          disabled: true,
-                          reason: pool.cloudUnavailable,
-                        }
-                      : f.machine_id
-                        ? { text: pool.inPool, onPress: () => undefined }
-                        : f.proxmox === 'host'
-                          ? { text: pool.proxmoxHostPick, onPress: () => undefined }
-                          : f.join === 'this-pc'
-                            ? { label: pool.addThisPc, onPress: addThisPcNow }
-                            : {
-                                label: 'Pick',
-                                onPress: () => pickFound(f),
-                                then: {
-                                  label: pool.ignore,
-                                  onPress: () => void ignoreFound(f),
+            {/* CRSP825 (LOOK507): two tabs. Can join lists the machines crsp can use, each with Pick; Found but not valid says why a
+                machine cannot be used, and what crsp saw. No Pick and no override there. */}
+            {foundRows.length + listRows.length > 0 ? (
+              <Stack>
+                <Tabs
+                  label={pool.tabsLabel}
+                  tabs={[
+                    {
+                      id: 'join',
+                      label: `${pool.tabJoin} ${canJoinRows.length + thisPcRow.length}`,
+                    },
+                    { id: 'invalid', label: `${pool.tabInvalid} ${notValidRows.length}` },
+                  ]}
+                  current={findTab}
+                  onChange={(id) => setFindTab(id === 'invalid' ? 'invalid' : 'join')}
+                />
+                {findTab === 'join' ? (
+                  <Stack>
+                    <Text>{pool.joinHint}</Text>
+                    {canJoinRows.length + thisPcRow.length > 0 ? (
+                      <Table
+                        caption={pool.found}
+                        columns={findColumns}
+                        rows={[...thisPcRow, ...canJoinRows]}
+                        rowKey={(f: FoundMachine) => f.id}
+                        rowLabel={(f: FoundMachine) => f.name}
+                        fold="lines"
+                        {...(foundPicked ? { current: scanPick.slice(6) } : {})}
+                        action={{
+                          label: 'Pick',
+                          name: (f: FoundMachine) => f.name,
+                          press: (f: FoundMachine) =>
+                            f.join === 'this-pc'
+                              ? { label: pool.addThisPc, onPress: addThisPcNow }
+                              : {
+                                  label: 'Pick',
+                                  onPress: () => pickFound(f),
+                                  then: {
+                                    label: pool.ignore,
+                                    onPress: () => void ignoreFound(f),
+                                  },
                                 },
-                              },
-                }}
-              />
+                        }}
+                      />
+                    ) : (
+                      <Message tone="note" dismissible={false}>
+                        {pool.joinEmpty}
+                      </Message>
+                    )}
+                  </Stack>
+                ) : notValidRows.length > 0 ? (
+                  <Table
+                    caption={pool.notValidCaption}
+                    columns={[
+                      ...findColumns.slice(0, 3),
+                      {
+                        id: 'why',
+                        header: pool.whyHeader,
+                        cell: (f: FoundMachine) => {
+                          const r = ruling(f);
+                          return r ? `${r.why} crsp saw: ${r.seen}.` : '';
+                        },
+                        wrap: true as const,
+                      },
+                    ]}
+                    rows={notValidRows}
+                    rowKey={(f: FoundMachine) => f.id}
+                    rowLabel={(f: FoundMachine) => f.name}
+                    fold="lines"
+                  />
+                ) : (
+                  <Message tone="note" dismissible={false}>
+                    {pool.notValidEmpty}
+                  </Message>
+                )}
+                {cloudRow.length > 0 ? (
+                  <Table
+                    caption={pool.otherWay}
+                    columns={findColumns}
+                    rows={cloudRow}
+                    rowKey={(f: FoundMachine) => f.id}
+                    rowLabel={(f: FoundMachine) => f.name}
+                    fold="lines"
+                    action={{
+                      label: 'Pick',
+                      name: (f: FoundMachine) => f.name,
+                      press: () => ({
+                        onPress: () => undefined,
+                        disabled: true,
+                        reason: pool.cloudUnavailable,
+                      }),
+                    }}
+                  />
+                ) : null}
+              </Stack>
             ) : null}
             {scan && scan.skipped > 0 ? <Text>{pool.skipped(scan.skipped)}</Text> : null}
             {ignored.length > 0 ? (
@@ -1419,11 +1502,13 @@ export function AddMachineWizard({ onDone }: Props) {
     // LOOK417 (F6): the facts the old Review showed, and what crsp does with admin rights, sit under the sign-in fields.
     const joinNote = hostChanged
       ? JW.hostKeyChanged(nameOf)
-      : sshError
-        ? JW.failedSsh(sshError)
-        : downloadError
-          ? `Could not make the installer. ${downloadError}`
-          : undefined;
+      : containerProblem
+        ? containerProblem
+        : sshError
+          ? JW.failedSsh(sshError)
+          : downloadError
+            ? `Could not make the installer. ${downloadError}`
+            : undefined;
     const review = (
       <JoinReview
         name={nameOf}
