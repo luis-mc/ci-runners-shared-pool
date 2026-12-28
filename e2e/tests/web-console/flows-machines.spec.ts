@@ -124,10 +124,7 @@ test('Add a machine: Find, Pick, Joining with a link, then Done with the machine
   await expect(page.locator('[data-primary][aria-busy="true"]')).toBeDisabled();
   expect(page.url()).not.toContain('ABC-2MD');
   joined = true;
-  // LOOK461 (D821): after Verify the Runners step shows crsp's suggestion; nothing is made until the person presses the primary.
-  await page
-    .getByRole('button', { name: 'Make these runners' })
-    .click({ timeout: 10_000 });
+  // LOOK508: no Runners step; crsp makes the runners from the Review answer right after Check.
   await expect(
     page.getByText('win-vm joined the pool and passed its check.'),
   ).toBeVisible({

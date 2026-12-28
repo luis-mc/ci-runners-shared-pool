@@ -307,7 +307,11 @@ const countChoices = (
   size: SizeName,
 ) => {
   const top = Math.max(countLimit(l, p.budget), now);
-  const fits = runnersThatFit(l, size, p.budget, p.learned.typical[l.system]);
+  // LOOK508: a per-job line has no size of its own: every count up to what the share holds in typical jobs is offered.
+  const fits =
+    l.kind === 'ephemeral'
+      ? top
+      : runnersThatFit(l, size, p.budget, p.learned.typical[l.system]);
   return Array.from({ length: top + 1 }, (_, n) => {
     const why = n > fits && n !== now ? W.countOver(fits, HOLD[size].name) : undefined;
     return {
