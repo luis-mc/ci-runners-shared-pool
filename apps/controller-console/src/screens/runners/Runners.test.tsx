@@ -186,6 +186,20 @@ describe('Runners list', () => {
     expect(screen.queryByRole('button', { name: 'Add runners' })).toBeNull();
   });
 
+  // Port parity (CRSP824): bulk Remove stays off, so the tick line names only Pause and Resume.
+  it('says Tick runners to pause or resume them, and has no bulk Remove', async () => {
+    renderApp(
+      signedIn().on('GET', '/api/v1/runners', { items: [runner()] }),
+      '/pool/runners',
+    );
+    await screen.findByRole('table', { name: 'Every runner record of the pool' });
+    expect(
+      screen.getAllByText('Tick runners to pause or resume them.').length,
+    ).toBeGreaterThan(0);
+    expect(screen.queryByText(/pause, resume or remove/)).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Remove \d+ runners?$/ })).toBeNull();
+  });
+
   // CRSP767 (prototype `RunnersScreen`): title line with the counts, tabs List / Issues N, no stat tiles, no banner.
   it('says the counts on the title line, with the List and Issues tabs and no stat tiles', async () => {
     const api = signedIn().on('GET', '/api/v1/runners', {

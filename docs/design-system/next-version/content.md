@@ -3959,7 +3959,7 @@ The words of pausing and removing a machine or a runner from the lists. A word o
 | Word | Where and meaning |
 |---|---|
 | Pause {n} runners, Pause {n} machines; Resume {n} runners, Resume {n} machines; Remove {n} runners, Remove {n} machines | The buttons of the action bar of Runners and Machines. They are in the bar before any row is ticked, disabled, with the bar's own line. {n} counts only the ticked rows the action can act on; with none the word is bare (Pause, Resume, Remove). One: "1 runner", "1 machine". |
-| Tick runners to pause, resume or remove them. Tick machines to pause, resume or remove them. | The line of the action bar while nothing is ticked. With rows ticked it says "{n} selected". |
+| Tick runners to pause or resume them. Tick machines to pause, resume or remove them. | The line of the action bar while nothing is ticked. With rows ticked it says "{n} selected". |
 | Only an admin can do this. None of the ticked runners can be paused. Only a managed persistent runner can. None of the ticked runners is paused. The ticked runners are already going. None of the ticked machines can be paused. None of the ticked machines is paused. The ticked machines are already going. The controller machine is not paused or removed from here. | Why a bar button is off (read out, not drawn). |
 | {machine} is the controller machine. It is not paused or removed from here. {machines} are the controller machine. It is not paused or removed from here. | The note over the Machines list when the controller machine's row is ticked. The controller machine is never paused or removed. |
 | Remove these runners? | Title of the question card of the runner Remove. Primary: Remove (busy word Removing). |

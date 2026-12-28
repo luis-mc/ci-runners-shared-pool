@@ -39,7 +39,7 @@ export const RUNNER_WORDS = {
   tab: { overview: 'Overview', settings: 'Settings', about: 'About' },
   issuesPane: 'Runner issues',
   issuesNone: 'This runner has no issue.',
-  tickHint: 'Tick runners to pause, resume or remove them.',
+  tickHint: 'Tick runners to pause or resume them.',
   // LOOK509 (CRSP837): one list of every runner record, the two kinds named. `kindHeader` is above.
   kindSlot: 'Pool slot',
   kindRegistration: 'GitHub registration',
