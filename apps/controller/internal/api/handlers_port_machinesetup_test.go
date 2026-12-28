@@ -149,3 +149,29 @@ func TestSSHJoinRootRefused(t *testing.T) {
 		t.Fatalf("another user's refusal stays a bad request: %d %s", rec.Code, rec.Body)
 	}
 }
+
+type containerSSH struct{ sshStub }
+
+func (*containerSSH) Run(_ context.Context, _ machines.SSHTarget, cmd string) (string, error) {
+	if cmd == "systemd-detect-virt --container" {
+		return "lxc\n", nil
+	}
+	return "", errors.New("the install must not run")
+}
+
+// TestSSHJoinContainerStops: a machine that reads as a container answers 403 machine_is_container and installs nothing
+// (CRSP825); Add a machine then lists it on Found but not valid.
+func TestSSHJoinContainerStops(t *testing.T) {
+	svc := machines.New(machines.Options{Repo: machines.NewMemRepo(), ControllerAddress: "pool.lan", AgentPort: 8461, Fingerprint: strings.Repeat("ab", 32), SSH: &containerSSH{}})
+	mux := http.NewServeMux()
+	Register(mux, Options{Version: "test", DB: fakeDB{}, Logger: slog.New(slog.NewTextHandler(io.Discard, nil)), Machines: svc, CA: fakeCA{}, Authn: asRole(auth.RoleOwner)})
+	body := map[string]any{"os": "linux", "host": "192.168.1.152", "user": "root", "identity": "KEY" + "FILE", "host_fingerprint": "SHA256:hostkey"}
+	rec := doM(t, mux, "POST", "/api/v1/join-codes/ssh", body)
+	if rec.Code != 403 {
+		t.Fatalf("%d %s", rec.Code, rec.Body)
+	}
+	assertEnvelope(t, rec, machines.ReasonMachineIsContainer)
+	if !strings.Contains(rec.Body.String(), "192.168.1.152 is a container, not a machine.") {
+		t.Fatalf("the words name the address: %s", rec.Body)
+	}
+}

@@ -23,6 +23,10 @@ type fakeSSH struct {
 	targets []machines.SSHTarget
 	fail    error
 	out     string
+	// virt is what the machine-type read answers (systemd-detect-virt --container); that read is not an install command, so
+	// it is kept in types and not in runs (CRSP825).
+	virt  string
+	types []string
 }
 
 func (f *fakeSSH) HostKey(context.Context, machines.SSHTarget) (string, error) {
@@ -32,6 +36,10 @@ func (f *fakeSSH) HostKey(context.Context, machines.SSHTarget) (string, error) {
 func (f *fakeSSH) Run(_ context.Context, t machines.SSHTarget, cmd string) (string, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	if cmd == "systemd-detect-virt --container" {
+		f.types = append(f.types, cmd)
+		return f.virt, nil
+	}
 	f.runs, f.targets = append(f.runs, cmd), append(f.targets, t)
 	return f.out, f.fail
 }
@@ -211,5 +219,47 @@ func serveOne(conn net.Conn, cfg *ssh.ServerConfig, got chan<- string) {
 			_ = ch.Close()
 			break
 		}
+	}
+}
+
+func TestSSHJoinStopsAtAContainerBeforeInstallingAnything(t *testing.T) { // CRSP825
+	for _, virt := range []string{"lxc", "lxc-libvirt", "docker", "podman"} {
+		f := &fakeSSH{virt: virt + "\n"}
+		e := newEnv(t, func(o *machines.Options) { o.SSH = f })
+		_, err := e.Svc.JoinOverSSH(context.Background(), "owner", sshIn("linux", "SHA256:abc"))
+		reason, msg, ok := machines.RefusalReason(err)
+		if !ok || reason != machines.ReasonMachineIsContainer {
+			t.Fatalf("%s: want machine_is_container, got %v", virt, err)
+		}
+		if want := "build1.lan is a container, not a machine. crsp needs a full machine or VM. Nothing was installed. Go back to Find: it is now on Found but not valid."; msg != want {
+			t.Fatalf("message = %q", msg)
+		}
+		if len(f.runs) != 0 || len(f.types) != 1 {
+			t.Fatalf("nothing is installed: runs %v", f.runs)
+		}
+	}
+}
+
+func TestSSHJoinGoesOnForAMachineOrAVM(t *testing.T) { // CRSP825
+	for _, virt := range []string{"", "none\n", "kvm\n", "qemu\n", "wsl\n"} {
+		f := &fakeSSH{virt: virt}
+		e := newEnv(t, func(o *machines.Options) { o.SSH = f })
+		if _, err := e.Svc.JoinOverSSH(context.Background(), "owner", sshIn("linux", "SHA256:abc")); err != nil {
+			t.Fatalf("%q: %v", virt, err)
+		}
+		if len(f.runs) != 1 {
+			t.Fatalf("%q: the install runs: %v", virt, f.runs)
+		}
+	}
+}
+
+func TestSSHJoinReadsNoMachineTypeOnMacOrWindows(t *testing.T) { // CRSP825
+	f := &fakeSSH{virt: "lxc"}
+	e := newEnv(t, func(o *machines.Options) { o.SSH = f })
+	if _, err := e.Svc.JoinOverSSH(context.Background(), "owner", sshIn("macos", "SHA256:abc")); err != nil {
+		t.Fatal(err)
+	}
+	if len(f.types) != 0 {
+		t.Fatalf("a Mac is asked no machine type: %v", f.types)
 	}
 }
