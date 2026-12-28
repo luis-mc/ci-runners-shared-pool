@@ -139,6 +139,131 @@ export const runner = (over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
+// LOOK509 (CRSP837): the ten GitHub registrations of the prototype world, on five repositories. Most belong to a
+// pool slot, three belong to a slot that is gone (the fix is Remove registration), two were made by hand.
+export const registration = (over: Record<string, unknown> = {}) => ({
+  id: 'reg-1',
+  name: 'gameroompc-win-moobable-1',
+  repository: 'luis-mc/moobable',
+  machine_id: 'm1',
+  machine_name: 'gameroompc',
+  os: 'windows',
+  state: 'online',
+  labels: ['self-hosted', 'windows', 'x64'],
+  last_job: 'moobable CI / build, 12 min ago',
+  slot_id: 'r1',
+  made_by_crsp: true,
+  ...over,
+});
+
+const goneWhy = (machine: string) =>
+  `Its pool slot on ${machine} was removed, so nothing runs this registration.`;
+
+export const registrations = () => [
+  registration(),
+  registration({
+    id: 'reg-2',
+    name: 'gameroompc-win-moobable-2',
+    state: 'busy',
+    slot_id: 'r2',
+    last_job: 'moobable CI / test, running now',
+  }),
+  registration({
+    id: 'reg-3',
+    name: 'macmini-host-moobable',
+    machine_id: 'm2',
+    machine_name: 'macmini',
+    os: 'macos',
+    slot_id: 'r3',
+    labels: ['self-hosted', 'macos', 'arm64', 'host'],
+    last_job: 'moobable CI / ios, 1 h ago',
+  }),
+  registration({
+    id: 'reg-4',
+    name: 'winbuild-org-signing',
+    repository: undefined,
+    machine_id: 'm3',
+    machine_name: 'winbuild',
+    slot_id: undefined,
+    labels: ['self-hosted', 'windows', 'x64', 'signing'],
+    last_job: 'dev-standards / sign, yesterday',
+  }),
+  registration({
+    id: 'reg-5',
+    name: 'linuxsrv-old-pool',
+    repository: 'luis-mc/ci-runners-shared-pool',
+    machine_id: 'm4',
+    machine_name: 'linuxsrv',
+    os: 'linux',
+    state: 'offline',
+    slot_id: undefined,
+    labels: ['self-hosted', 'linux', 'x64'],
+    last_job: 'ci-runners-shared-pool CI / go, 9 days ago',
+    why: goneWhy('linuxsrv'),
+    fix: 'remove_registration',
+  }),
+  registration({
+    id: 'reg-6',
+    name: 'macmini-tart-comics',
+    repository: 'luis-mc/comics-organizer',
+    machine_id: 'm2',
+    machine_name: 'macmini',
+    os: 'macos',
+    slot_id: 'r4',
+    labels: ['self-hosted', 'macos', 'arm64', 'tart'],
+    last_job: 'comics-organizer CI / mac, 40 min ago',
+  }),
+  registration({
+    id: 'reg-7',
+    name: 'winbuild-comics-old',
+    repository: 'luis-mc/comics-organizer',
+    machine_id: 'm3',
+    machine_name: 'winbuild',
+    state: 'offline',
+    slot_id: undefined,
+    last_job: 'comics-organizer CI / win, 6 days ago',
+    why: goneWhy('winbuild'),
+    fix: 'remove_registration',
+  }),
+  registration({
+    id: 'reg-8',
+    name: 'rpi5-host-home',
+    repository: 'luis-mc/home-automation',
+    machine_id: 'm5',
+    machine_name: 'rpi5',
+    os: 'linux',
+    slot_id: 'r5',
+    labels: ['self-hosted', 'linux', 'arm64', 'rpi'],
+    last_job: 'home-automation CI / lint, 3 h ago',
+  }),
+  registration({
+    id: 'reg-9',
+    name: 'rpi5-by-hand-home',
+    repository: 'luis-mc/home-automation',
+    machine_id: 'm5',
+    machine_name: 'rpi5',
+    os: 'linux',
+    state: 'offline',
+    slot_id: undefined,
+    made_by_crsp: false,
+    labels: ['self-hosted', 'linux', 'arm64'],
+    last_job: 'home-automation CI / deploy, 12 days ago',
+    why: 'Made by hand on GitHub. It is offline, and crsp cannot start or clean it.',
+  }),
+  registration({
+    id: 'reg-10',
+    name: 'studiopc-finance-old',
+    repository: 'luis-mc/personal-finances-management',
+    machine_id: 'm6',
+    machine_name: 'studiopc',
+    state: 'offline',
+    slot_id: undefined,
+    last_job: 'personal-finances-management CI / test, 20 days ago',
+    why: goneWhy('studiopc'),
+    fix: 'remove_registration',
+  }),
+];
+
 export const cache = (over: Record<string, unknown> = {}) => ({
   id: 'c1',
   kind: 'tool_cache',
@@ -756,6 +881,8 @@ function signedInBase(user: unknown): Mock {
         ],
       })
       .on('GET', '/api/v1/runners', { items: [runner()] })
+      .on('GET', '/api/v1/runner-registrations', { items: registrations() })
+      .on('POST', '/api/v1/runner-registrations/:id/remove', { id: 'reg-5' })
       .on('GET', '/api/v1/insights/waits', {
         days: 7,
         group: 'label',

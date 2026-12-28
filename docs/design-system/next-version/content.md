@@ -5327,3 +5327,17 @@ The words the port of the prototype's Doctor adds or changes (owner 21 Dec 2026)
 | Row button, nothing for the owner to press here | Check again (busy Checking); it replaces I did this, check again |
 | Missing-runner finding | Open {machine} runners / Add a machine |
 | App permission row and dialog | Give the App the permission; title Give the App the Actions permission; step 1 the App's permissions page, toggle Actions: Read and write; step 2 accept on the installation page; status words done, now, later; Close; line while it waits; Done, the permission is on |
+
+## Runner words, LOOK509
+
+The Setup > Runners list shows every runner record in one table (Pool slot and GitHub registration). One source in the code: `apps/controller-console/src/screens/crsp/setup/runners/words.ts` (RUNNER_WORDS, the LOOK509 block); the API is `GET /api/v1/runner-registrations` (CRSP837).
+
+- Columns: State, Name, Kind, Machine, Repo, System, Labels, Last job, Why. Filters: Kind, Machine, Repo, State (Online, Busy, Offline, Paused).
+- Count line: "12 runners: 2 pool slots, 10 registrations" (counts the rows shown).
+- Kinds: "Pool slot", "GitHub registration". Note above the list: "A pool slot is a runner crsp made and runs on a machine. A GitHub registration is the entry GitHub lists for a runner on a repository. One slot can have several registrations."
+- Repo: the repository, or "Whole organisation".
+- Under a registration's name: "Pool slot: <name>", "Its pool slot is gone", or "Not made by crsp" (Why: "Made by hand on GitHub. crsp cannot start or clean it."; the API sends "Made by hand on GitHub. It is offline, and crsp cannot start or clean it." for one that is offline).
+- A paused slot's registration: State paused, Why "Its pool slot is paused. It takes no new job until you resume it."
+- A registration whose slot is gone: State offline, Why "Its pool slot on <machine> was removed, so nothing runs this registration.", one button "Remove registration" (question: "Remove the registration <name>?", "The registration <name> on GitHub for <repo>.", "Nothing runs it now. No job is lost."; busy "Removing"; failure "Could not remove the registration.").
+- Slot rows with no job: "No job running".
+- Repositories > Needs you: a repository with a registration that needs the person (its slot is gone, or it was made by hand and is offline) shows the problem "A runner registration for this repository needs you. Open Runners and read the Why column." (several: "<n> runner registrations for this repository need you. Open Runners and read the Why column."). It reuses the problem code `runner_group_not_granted` and has no action of its own.

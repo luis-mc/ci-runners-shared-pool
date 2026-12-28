@@ -15348,7 +15348,8 @@ components:
       enum: [online, busy, offline, paused]
     RunnerRegistration:
       type: object
-      required: [id, name, machine_id, machine_name, os, state, labels, last_job, made_by_crsp]
+      required:
+        [id, name, machine_id, machine_name, os, state, labels, last_job, made_by_crsp]
       properties:
         id:
           type: string
