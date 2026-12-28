@@ -55,6 +55,8 @@ type DoctorDeps struct {
 	RunnerPin doctor.RunnerPinSource
 	// AgentPackages tells what agent installers the release holds; nil makes install.agent_packages skip.
 	AgentPackages doctor.AgentPackageSource
+	// Reprobe asks the connected agents to read their machines again before a run reads state (CRSP828 a); nil asks none.
+	Reprobe func(ctx context.Context)
 }
 
 // NewDoctor makes the engine with the M1 core checks and every extra check,
@@ -79,7 +81,7 @@ func NewDoctor(d DoctorDeps) (*doctor.Engine, *doctor.Service) {
 			return env, nil
 		},
 	}
-	return eng, &doctor.Service{Engine: eng}
+	return eng, &doctor.Service{Engine: eng, Reprobe: d.Reprobe}
 }
 
 func poolOf(d DoctorDeps) string {

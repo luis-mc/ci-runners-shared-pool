@@ -2,7 +2,9 @@ package load
 
 import (
 	"context"
+	"errors"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/userexec"
+	"io/fs"
 	"os"
 	"os/exec"
 	"runtime"
@@ -36,24 +38,32 @@ var (
 )
 
 // Run implements Probe. It runs argv with a limit (ProbeLimit, plus PipeWait for the pipes) and no shell. A
-// program that was killed at the limit did not run to its end: not ok.
-func (OSProbe) Run(argv []string) (Result, bool) {
-	ctx, cancel := context.WithTimeout(context.Background(), ProbeLimit)
+// program that was killed at the limit did not run to its end: not ok, with TimedOut set.
+func (p OSProbe) Run(argv []string) (Result, bool) { return p.RunLimit(argv, ProbeLimit) }
+
+// RunLimit is Run with a limit of the caller's. The whole process tree is stopped at the limit
+// and the pipes are given PipeWait, so a silent engine never leaves a stuck process behind.
+func (OSProbe) RunLimit(argv []string, limit time.Duration) (Result, bool) {
+	ctx, cancel := context.WithTimeout(context.Background(), limit)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, argv[0], argv[1:]...) //nolint:gosec // fixed argv, no user input
 	cmd.WaitDelay = PipeWait
+	userexec.KillTree(cmd)
 	// wsl belongs to the signed-in user: it refuses to run as the service account.
 	release, _ := userexec.Apply(cmd)
 	defer release()
 	out, err := cmd.Output()
 	if ctx.Err() != nil {
-		return Result{}, false
+		return Result{TimedOut: true}, false
 	}
 	if err != nil {
 		if ee, ok := err.(*exec.ExitError); ok {
 			return Result{Code: ee.ExitCode(), Out: string(out)}, true
 		}
-		return Result{}, false
+		if errors.Is(err, exec.ErrNotFound) || errors.Is(err, fs.ErrNotExist) {
+			return Result{}, false
+		}
+		return Result{LaunchFailed: true}, false
 	}
 	return Result{Out: string(out)}, true
 }

@@ -34,7 +34,20 @@ type EngineReport struct {
 	// or "windows", read from `docker info`. Empty when the engine does not
 	// answer. Docker Desktop on WSL2 answers "linux" on Windows.
 	ContainerOS string
+	// Installed is true when a docker program is there, answering or not. Silent is true when it
+	// is there and did not answer in time (CRSP829): never "not installed".
+	Installed bool
+	Silent    bool
 }
+
+// EngineSilentReason is what the machine says when docker is found but the engine did not answer in time.
+const EngineSilentReason = "Docker did not answer in 10 s: restart Docker Desktop"
+
+// EngineSilentLinux is the same for a Linux machine, which has no Docker Desktop.
+const EngineSilentLinux = "Docker did not answer in 10 s: restart the docker service"
+
+// EngineNoAnswerWords is the short state of an installed engine that is silent.
+const EngineNoAnswerWords = "Docker is installed but does not answer"
 
 const engineVersionFormat = "{{.Server.Version}}"
 
@@ -43,32 +56,43 @@ const engineVersionFormat = "{{.Server.Version}}"
 // "Docker Desktop"). On Windows the Windows `docker` command comes first and
 // `wsl docker` only when that command cannot answer.
 func DetectEngine(sys Sys) EngineReport {
+	silentWords := EngineSilentReason
+	if sys.GOOS() == "linux" {
+		silentWords = EngineSilentLinux
+	}
 	if sys.GOOS() != "windows" {
-		v, ran := engineVersion(sys, "docker")
+		v, ran, silent := engineProbe(sys, "docker")
 		switch {
 		case v != "":
-			return EngineReport{Kind: EngineNative, Usable: true, Version: v, ContainerOS: engineOSType(sys, "docker")}
+			return EngineReport{Kind: EngineNative, Usable: true, Version: v, ContainerOS: engineOSType(sys, "docker"), Installed: true}
+		case silent:
+			return EngineReport{Kind: EngineNative, Reason: silentWords, Installed: true, Silent: true}
 		case ran:
-			return EngineReport{Kind: EngineNative, Reason: "the docker command is installed but the engine does not answer"}
+			return EngineReport{Kind: EngineNative, Reason: "the docker command is installed but the engine does not answer", Installed: true}
 		}
 		return EngineReport{Kind: EngineNone, Reason: "the docker command is not installed"}
 	}
-	v, ran := engineVersion(sys, "docker")
+	v, ran, silent := engineProbe(sys, "docker")
 	if v != "" {
 		kind := EngineWSLViaCLI
 		if res, ok := sys.Run([]string{"docker", "info", "--format", "{{.OperatingSystem}}"}); ok && res.Code == 0 && IsDockerDesktop(res.Out) {
 			kind = EngineDesktop
 		}
-		return EngineReport{Kind: kind, Usable: true, Version: v, ContainerOS: engineOSType(sys, "docker")}
+		return EngineReport{Kind: kind, Usable: true, Version: v, ContainerOS: engineOSType(sys, "docker"), Installed: true}
 	}
-	if w, wran := engineVersion(sys, "wsl", "docker"); w != "" {
+	if w, wran, wsilent := engineProbe(sys, "wsl", "docker"); w != "" {
 		// A docker engine inside a WSL2 distro runs Linux containers.
-		return EngineReport{Kind: EngineWSLDirect, Usable: true, Version: w, ContainerOS: "linux"}
+		return EngineReport{Kind: EngineWSLDirect, Usable: true, Version: w, ContainerOS: "linux", Installed: true}
+	} else if silent {
+		// docker.exe is there and its engine is silent (and `wsl docker` does not answer either).
+		return EngineReport{Kind: EngineWSLViaCLI, Reason: silentWords, Installed: true, Silent: true}
+	} else if wsilent {
+		return EngineReport{Kind: EngineNone, Reason: "WSL did not answer in 10 s: restart WSL (wsl --shutdown)", Installed: ran, Silent: true}
 	} else if wran && !ran {
 		return EngineReport{Kind: EngineNone, Reason: "WSL2 is there but has no docker engine, and the Windows docker command is not installed"}
 	}
 	if ran {
-		return EngineReport{Kind: EngineWSLViaCLI, Reason: "the Windows docker command is installed but the engine does not answer (Docker Desktop is stopped, or the engine in WSL2 is down)"}
+		return EngineReport{Kind: EngineWSLViaCLI, Reason: "the Windows docker command is installed but the engine does not answer (Docker Desktop is stopped, or the engine in WSL2 is down)", Installed: true}
 	}
 	return EngineReport{Kind: EngineNone, Reason: "no docker engine: the Windows docker command cannot run and WSL2 has no docker"}
 }
@@ -96,15 +120,22 @@ func IsDockerDesktop(out string) bool {
 // engineVersion runs `<prog> [pre...] version` and returns the server version
 // when the engine answers, and whether the program ran at all.
 func engineVersion(sys load.Probe, prog string, pre ...string) (version string, ran bool) {
+	v, ran, silent := engineProbe(sys, prog, pre...)
+	return v, ran || silent
+}
+
+// engineProbe is engineVersion that also says when the program is there but did not answer in time
+// (silent): it exists, so it is never "not installed" (CRSP829).
+func engineProbe(sys load.Probe, prog string, pre ...string) (version string, ran, silent bool) {
 	argv := append(append([]string{prog}, pre...), "version", "--format", engineVersionFormat)
 	res, ok := sys.Run(argv)
 	if !ok {
-		return "", false
+		return "", false, res.TimedOut
 	}
 	if res.Code == 0 {
-		return trim(res.Out), true
+		return trim(res.Out), true, false
 	}
-	return "", true
+	return "", true, false
 }
 
 // WSLKVM is what the WSL2 VM shows of KVM (machines R5.53).

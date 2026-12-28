@@ -328,6 +328,9 @@ func (e *Engine) run(ctx context.Context, actor audit.Actor, fx *Fix, sp spec, f
 	case errors.Is(err, ErrNotSupported):
 		state, manual = Failed, true
 		msg = f.Subject.Name + " cannot do this from here. The steps by hand are under \"I'll do it myself\"."
+	case errors.Is(err, context.DeadlineExceeded):
+		state = Failed
+		msg = fmt.Sprintf("It did not finish in %s. Docker or the machine did not answer: restart Docker Desktop, then try again.", to)
 	default:
 		state = Failed
 		msg = "It did not work: " + err.Error()

@@ -182,11 +182,22 @@ export function MachineRunners({ m, flat = false }: { m: Machine; flat?: boolean
             <>
               <Pane
                 title="Runners"
-                count={rows.length}
                 {...(rows.length > 3 && !flat
                   ? { fold: { summary: `${rows.length} runners` } }
                   : {})}
               >
+                {rows.length + capacity.length > 0 ? (
+                  <Text>
+                    {PW.rulesCount(capacity.length, rows.filter(isOnline).length)}
+                  </Text>
+                ) : null}
+                {capacity
+                  .filter((l) => l.max > 0)
+                  .map((l) => (
+                    <Text key={`jobs:${l.id}`} tone="muted">
+                      {PW.jobsStart(l.id, l.max)}
+                    </Text>
+                  ))}
                 {rows.length + capacity.length === 0 ? (
                   <Text>{off ? PW.turnedOff : K.noRunnersYet}</Text>
                 ) : (

@@ -456,6 +456,12 @@ type link struct {
 	cfg    Config
 	stream *connect.BidiStreamForClient[agentv1.SessionRequest, agentv1.SessionResponse]
 	sendMu sync.Mutex
+	// reprobeMu guards the throttle of reprobeIfBroken (CRSP828 a).
+	// fixAnswered holds the command ids of fixes that were answered, so none is answered twice.
+	fixAnswered sync.Map
+	reprobeMu   sync.Mutex
+	reprobeAt   time.Time
+	reprobeBusy bool
 	// out replaces the stream when set; tests use it to read what the agent sends.
 	out    func(*agentv1.SessionRequest) error
 	facts  *agentv1.Facts
@@ -507,6 +513,63 @@ func (l *link) redetect(ctx context.Context) *agentv1.Facts {
 	l.facts = f
 	l.factMu.Unlock()
 	return f
+}
+
+// ReprobeEvery is the shortest gap between two automatic re-probes of a machine whose
+// container engine was not usable at the last probe (CRSP828 a).
+const ReprobeEvery = 30 * time.Second
+
+// reprobe reads the machine again and sends the new facts and machine report, the same
+// as the Redetect command does. A dependency job calls it when it ends, so a state
+// change (Docker installed) shows at once and not at the next 10 minute tick.
+func (l *link) reprobe(ctx context.Context) {
+	if ctx.Err() != nil {
+		return
+	}
+	l.kickPolicy() // a CPU cap that was not applied is tried again with the re-probe
+	f := l.redetect(ctx)
+	_ = l.send(&agentv1.SessionRequest{Message: &agentv1.SessionRequest_Facts{Facts: f}})
+	l.spawn(func() { l.reportMachine(ctx, "") })
+}
+
+// engineNotUsable is true when the last probe found no usable container engine
+// (docker, podman or nerdctl).
+func (l *link) engineNotUsable() bool {
+	l.factMu.Lock()
+	f := l.facts
+	l.factMu.Unlock()
+	if f == nil || len(f.GetBackends()) == 0 {
+		return false
+	}
+	for _, b := range f.GetBackends() {
+		switch b.GetName() {
+		case "docker", "podman", "nerdctl":
+			if b.GetUsable() {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// reprobeIfBroken runs from the heartbeat tick: when the last probe said the engine
+// was not usable it probes again, at most once per ReprobeEvery and never two at a
+// time, so docker installed or started shows within about 30 s without a restart.
+func (l *link) reprobeIfBroken(ctx context.Context, now time.Time) {
+	if !l.engineNotUsable() {
+		return
+	}
+	l.reprobeMu.Lock()
+	if l.reprobeBusy || now.Sub(l.reprobeAt) < ReprobeEvery {
+		l.reprobeMu.Unlock()
+		return
+	}
+	l.reprobeBusy, l.reprobeAt = true, now
+	l.reprobeMu.Unlock()
+	l.spawn(func() {
+		defer func() { l.reprobeMu.Lock(); l.reprobeBusy = false; l.reprobeMu.Unlock() }()
+		l.reprobe(ctx)
+	})
 }
 
 // spawn runs f as a goroutine that runSession waits for before it returns.
@@ -680,6 +743,7 @@ func (l *link) sendLoop(ctx context.Context, cancel context.CancelFunc, lastRecv
 			if fail(l.send(&agentv1.SessionRequest{Message: &agentv1.SessionRequest_Heartbeat{Heartbeat: &agentv1.Heartbeat{SentAtUnixMs: sentMs}}})) {
 				return
 			}
+			l.reprobeIfBroken(ctx, time.Now())
 		case <-ld.C:
 			rep, _ := cfg.Sampler.Latest()
 			if fail(l.send(&agentv1.SessionRequest{Message: &agentv1.SessionRequest_LoadReport{LoadReport: loadToProto(rep, cfg.Gate.SlotsUsed())}})) {
@@ -755,9 +819,7 @@ func (l *link) handle(ctx context.Context, msg *agentv1.SessionResponse) error {
 		l.setDrain("")
 		cfg.Gate.Release()
 	case *agentv1.SessionResponse_Redetect:
-		f := l.redetect(ctx)
-		_ = l.send(&agentv1.SessionRequest{Message: &agentv1.SessionRequest_Facts{Facts: f}})
-		l.spawn(func() { l.reportMachine(ctx, "") })
+		l.reprobe(ctx)
 		_ = l.send(&agentv1.SessionRequest{Message: &agentv1.SessionRequest_CommandResult{CommandResult: &agentv1.CommandResult{CommandId: m.Redetect.GetCommandId(), Ok: true, Outcome: "done"}}})
 	case *agentv1.SessionResponse_ReportMachine:
 		l.spawn(func() { l.reportMachine(ctx, m.ReportMachine.GetCommandId()) })
@@ -771,11 +833,17 @@ func (l *link) handle(ctx context.Context, msg *agentv1.SessionResponse) error {
 	case *agentv1.SessionResponse_ImageAction:
 		l.spawn(func() { l.imageAction(ctx, m.ImageAction) })
 	case *agentv1.SessionResponse_StartEngine:
-		l.spawn(func() { l.startEngine(ctx, m.StartEngine) })
+		l.spawn(func() {
+			l.fixWithin(m.StartEngine.GetCommandId(), engineFixLimit, silentReasonWithin(cfg.sys(), "Docker", engineFixLimit), func() { l.startEngine(ctx, m.StartEngine) })
+		})
 	case *agentv1.SessionResponse_FixContainerDns:
-		l.spawn(func() { l.fixContainerDNS(ctx, m.FixContainerDns) })
+		l.spawn(func() {
+			l.fixWithin(m.FixContainerDns.GetCommandId(), FixLimit, silentFixReason(cfg.sys(), "Docker"), func() { l.fixContainerDNS(ctx, m.FixContainerDns) })
+		})
 	case *agentv1.SessionResponse_CleanDisk:
-		l.spawn(func() { l.cleanDisk(ctx, m.CleanDisk) })
+		l.spawn(func() {
+			l.fixWithin(m.CleanDisk.GetCommandId(), engineFixLimit, silentReasonWithin(cfg.sys(), "Docker", engineFixLimit), func() { l.cleanDisk(ctx, m.CleanDisk) })
+		})
 	case *agentv1.SessionResponse_PeerReconnect:
 		l.spawn(func() { l.peerReconnect(ctx, m.PeerReconnect) })
 	case *agentv1.SessionResponse_PoolLayer:

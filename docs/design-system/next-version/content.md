@@ -5161,7 +5161,7 @@ Owner D821 and D822 (17 Dec). Prototype only. Replaces D781 ("crsp places and si
 | Size per job | "Small: 2 CPUs, 4 GB", "Medium: 4 CPUs, 8 GB", "Large: 8 CPUs, 16 GB". A size the share cannot hold is disabled: "The share holds {n} CPUs and {n} GB, fewer than this size needs." |
 | How it runs | "On the machine" · "On the Mac" · "Container per job (WSL 2)" · "Container per job (Docker)" · "Container per job (Docker, colima)" · "Windows VM per job (KVM)" · "Tart VM per job" |
 | Room line | "If every runner here ran a job at once, they would use {n} of the {n} CPUs and {n} of the {n} GB of your share." Over: "... would need {n} CPUs and {n} GB, more than your share holds ({n} CPUs, {n} GB). Jobs that do not fit wait for room." |
-| Buttons | Make these runners (primary; busy "Making runner {i} of {n}", or "Making the changes" when only counts or sizes change) · Back to the suggestion (disabled, quiet: "The numbers are the suggestion already.") |
+| Buttons | Make these runners (primary; busy "Making runner {i} of {n}", or "Making the changes" when only counts or sizes change) · Back to the suggestion (disabled, quiet: "The numbers are the suggestion already."; its label reads "This is crsp's suggestion" while the rows equal the suggestion) |
 | Make disabled | "Choose at least one runner." (nothing made yet) · "Nothing has changed since the runners were made." · the admin reason |
 | A line the machine cannot run | The row is grey, the count says "Not offered" and Why gives the reason: "macOS runs only on Apple computers." · "Linux needs WSL 2, and it is not installed on this PC." (link Install WSL 2) · "Linux needs WSL 2. WSL 2 is installed but not ready: {reason}" (link Turn on WSL) · "Docker is not installed." / "Docker is not installed on this Mac, so there are no Linux containers." (link Install Docker) · "Windows virtual machines need KVM, and this machine has none." · "crsp does not run Windows on ARM computers." · "Tart is not installed on this Mac." (link Install Tart) |
 | Why, of a line that is offered | "About one runner for every 4 cores. {n} cores and {n} GB, share {n}% ({n} CPUs, {n} GB)." · "WSL 2 and Docker answer. Each Linux job gets its own container. {found}" · "Docker answers. Each Linux job gets its own container. {found}" · "Docker (colima) answers, so Linux jobs get their own container. {found}" · "KVM is on, so each Windows job gets its own virtual machine. {found}" · "KVM is there, but Windows virtual machines are not turned on for this machine. Turn it on here by choosing a count." · "Tart is installed. Each macOS job gets its own VM; an Apple limit allows 2 at a time." · "One persistent runner on the Mac itself, for jobs that need the real desktop or hardware." · "No container engine here, so Linux jobs run on persistent runners on the machine. {found}" · "A repository keeps its caches between jobs, so crsp suggests one persistent Linux runner beside the containers." · "Optional. A persistent Linux runner keeps caches between jobs; crsp suggests one only when a repository asks for it." |
@@ -5302,7 +5302,7 @@ Owner D823, D824, D825 and the GameRoomPC recordings (17 Dec). Per-job runners (
 | Where sizes come from | "From your jobs' sizes: a typical Linux job needs 2 CPUs and 4 GB; a Windows job needs 4 CPUs and 8 GB." A system with none: "No job sizes learned yet for {System}; crsp sizes after the first runs." Link "Job sizes". crsp never guesses. |
 | Status line | One line under the buttons, always there: "Adding runner {i} of {n}", "Removing runner {i} of {n}", "Making the changes", the reason Make waits, the difference ("Will add 1 Windows runner and remove 2 Windows runners.", "Will turn on Linux containers.") or "Ready to make." The buttons never move; the label of the primary is the same while it works. |
 | Machine Runners tab | Pane "Runners" counts real runners only. A table "Runners on {machine}" has the row "Linux containers · per job · as many as fit" (also "Windows VMs", "macOS Tart VMs") with its limit. After everything is turned off: "The runners on this machine were turned off." (not "No runner is made on this machine yet"). |
-| Buttons of the Runners tab | Secondary: "Use crsp's suggestion" (puts every row back to crsp's values; changes nothing on the machine; disabled while the rows equal the suggestion). Primary says what it will do, from the difference: "Add 1 runner", "Remove 2 runners", "Add 1, remove 2", "Turn on Linux containers", "Turn off Linux containers", "Apply changes" (a size changed), "Make {n} changes" (when the label would be long), "No changes" (disabled, and it looks disabled). |
+| Buttons of the Runners tab | Secondary: "Use crsp's suggestion" (puts every row back to crsp's values; changes nothing on the machine; disabled while the rows equal the suggestion). Primary says what it will do, from the difference: "Add 1 runner", "Remove 2 runners", "Add 1, remove 2", "Create {n} Linux runners" (a per-job line turned on; {n} is the line's "as many as fit" number), "Turn off Linux containers", "Apply changes" (a size changed), "Make {n} changes" (when the label would be long), "No changes" (disabled, and it looks disabled). |
 | Why column | "{n} cores and {g} GB." and the reason; the share is not repeated here. |
 | Get this machine ready | Steps: Choose, Review, Installing, Verify, Done (Look is crsp's own reading, no step). Line above the states: "Checked {machine} at {time}." with Check again (busy "Checking", stays on the step). Headline "This PC is missing {names}". Choose has the primary "Install {names}" and the quiet "Do it myself"; "Use another machine" is gone. Not now and Back go to the page the person came from. Done: "{machine} is ready. {names} is installed." |
 
@@ -5313,12 +5313,12 @@ Owner D825 (17 Dec). The machine page has the tab Components, after Runners: wha
 | Where | Words |
 |---|---|
 | Pane | Components {n} · caption "Components of {machine}" · columns Component · State · Version · Needed by |
-| State | Installed · Missing |
-| Rows | WSL 2 · Docker engine · Hyper-V (Windows); Tart · Docker engine (macOS); Docker engine · KVM (Linux); crsp agent (every machine, with its version) · version "not installed" when it is not |
+| State | Installed · Missing (the program is absent) · Does not answer (it is installed but the server got no answer; the server's reason is shown as given, CRSP829) |
+| Rows | WSL 2 · Docker engine · Hyper-V (Windows); Tart · Docker engine (macOS); Docker engine · KVM (Linux); crsp agent (every machine, with its version) · version empty when the agent reports none, "not reported" for an installed component without one (never "not installed" as a version) |
 | Needed by | "Linux containers need WSL 2 and Docker engine." · "Linux containers need Docker engine." · "Windows virtual machines need it." · "macOS virtual machines need it." · "Every runner needs it." · when missing, the reason follows ("It is not installed." or what the agent said) |
 | Line above the table | "{machine} has everything it needs." · "{machine} is missing {n} component(s). crsp can set it/them up for you." |
 | Action | "Set up what's missing" (a plain button, UX-4; opens Get this machine ready and brings the person back here) · disabled with "Everything this machine needs is installed." when nothing is missing, or the reason a viewer cannot |
-| Issues tab | A row "{name} is missing" with the reason and the link "Open Components" |
+| Issues tab | A row "{name} is missing" (or "{name} does not answer", word "does not answer") with the reason and the link "Open Components"; one fault is one row; the primary "Run checks again" (busy "Checking"; failure line "Could not check again. {why}") shows whenever there is an issue |
 | Runners tab | A system that is not offered keeps its fix link and gains the link "See Components" |
 
 
@@ -5347,3 +5347,23 @@ The words the port of the prototype's Doctor adds or changes (owner 21 Dec 2026)
 | Row button, nothing for the owner to press here | Check again (busy Checking); it replaces I did this, check again |
 | Missing-runner finding | Open {machine} runners / Add a machine |
 | App permission row and dialog | Give the App the permission; title Give the App the Actions permission; step 1 the App's permissions page, toggle Actions: Read and write; step 2 accept on the installation page; status words done, now, later; Close; line while it waits; Done, the permission is on |
+
+## Runners pane counts and jobs line, CRSP830
+
+Words on the machine's Runners tab, pane "Runners" (source `PROPOSAL_WORDS`, `runnermodel/words.ts`). The pane no longer shows one number: rules and running runners are counted apart.
+
+| Where | Words |
+|---|---|
+| Counts line | {r} rule(s), {n} running now (for example "1 rule, 0 running now") |
+| Jobs line, one per per-job rule | Jobs start containers as needed, up to {n} at once (virtual machines for a VM rule) |
+| Primary after a per-job line is turned on | Create {n} Linux runners |
+| Secondary while the rows equal the suggestion | This is crsp's suggestion (disabled) |
+
+## Fix did not finish and a component that is silent, CRSP829
+
+| Where | Words |
+|---|---|
+| Fix row after 90 s without an end | Did not finish in 90 s (the fix button is there again) |
+| Components, State | Does not answer (installed but silent); reason: It is installed but does not answer. when the server gives none |
+| Issues row of such a component | {name} does not answer |
+| Components, Version | not reported (installed, the agent gave no version) |

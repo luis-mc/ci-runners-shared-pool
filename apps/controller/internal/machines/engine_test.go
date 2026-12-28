@@ -3,6 +3,7 @@ package machines_test
 import (
 	"context"
 	"testing"
+	"time"
 
 	agentv1 "github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/gen/agent/v1"
 )
@@ -48,4 +49,39 @@ func TestEngineReportOverTheLinkReachesTheView(t *testing.T) {
 		v, _ := e.Svc.Get(context.Background(), id)
 		return v.Engine.RunsLinuxContainers()
 	})
+}
+
+// CRSP828 a: ReprobeAll sends Redetect to a connected agent and returns when its machine
+// report arrives; it never waits longer than the context.
+func TestReprobeAllAsksConnectedAgentsAndWaitsForTheReport(t *testing.T) {
+	e, id, key := setup(t)
+	fa, err := e.session(id, key, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	done := make(chan struct{})
+	go func() {
+		e.Svc.ReprobeAll(context.Background())
+		close(done)
+	}()
+	fa.Next(func(m *agentv1.SessionResponse) bool { return m.GetRedetect() != nil })
+	select {
+	case <-done:
+		t.Fatal("returned before the agent answered")
+	case <-time.After(100 * time.Millisecond):
+	}
+	e.Svc.HandleMachineReport(id, &agentv1.MachineReport{Engine: &agentv1.EngineReport{Kind: "docker-native", Usable: true}})
+	select {
+	case <-done:
+	case <-time.After(5 * time.Second):
+		t.Fatal("did not return after the report")
+	}
+	// a silent agent: the context ends the wait.
+	ctx, cancel := context.WithTimeout(context.Background(), 150*time.Millisecond)
+	defer cancel()
+	start := time.Now()
+	e.Svc.ReprobeAll(ctx)
+	if time.Since(start) > 2*time.Second {
+		t.Fatal("waited past the context")
+	}
 }

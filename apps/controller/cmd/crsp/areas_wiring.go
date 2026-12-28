@@ -496,6 +496,7 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 		ListenerGate:  gateSvc,
 		RunnerPin:     pinStatus{m: pinMgr},
 		AgentPackages: agentPackageStatus(d.AgentStore),
+		Reprobe:       d.Machines.ReprobeAll,
 	})
 
 	// The Doctor fix engine (CRSP608): the button of a finding, with its audit row and re-check.
