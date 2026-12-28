@@ -1,6 +1,8 @@
 // Runners of one machine, on the machine's setup page (LOOK185). LOOK388: the list is the Runners list part.
 // LOOK461 (D821): crsp does not place runners by itself: the tab opens with the proposal (what crsp suggests, to change and approve),
-// then the list of what is made. No Add form, no Change largest job.
+// then the list of what is made. No Change largest job.
+// LOOK508 (RES26, owner 27 Dec): this tab is the only place runners are created, changed and removed. The form is the first pane: its heading counts
+// the rules and the runners running now ("1 rule, 0 running now"), its button is named by the result ("Create 2 Linux runners").
 // The runner page `/pool/runners/:id` stays for what the row does not hold (Q-S9).
 import { Button, Cluster, Message, Pane, Stack, Table, Text } from '@snap/ui';
 import { useEffect } from 'react';
@@ -136,6 +138,10 @@ export function MachineRunners({ m }: { m: Machine }) {
       <Load result={proposal.result} what={PW.loadFailed} reload={proposal.reload}>
         {(data) => (
           <ProposalPane
+            title={PW.heading(
+              data.lines.filter((l) => l.available && l.made.count > 0).length,
+              (result.state === 'ready' ? result.data.items : []).filter((r) => r.machine_id === m.id && r.state === 'busy').length,
+            )}
             machineId={m.id}
             data={{ ...data, budget: { cpus: share.cpus, memory_gb: share.gb } }}
             reload={proposal.reload}
@@ -151,7 +157,7 @@ export function MachineRunners({ m }: { m: Machine }) {
           const capacity = (lines?.lines ?? []).filter((l) => l.available && l.kind === 'ephemeral' && l.made.count > 0);
           const off = lines?.state === 'approved';
           return (
-            <Pane title="Runners" count={rows.length}>
+            <Pane title={PW.madeTitle}>
               {rows.length + capacity.length === 0 ? (
                 <Text>{off ? PW.turnedOff : K.noRunnersYet}</Text>
               ) : (
@@ -160,7 +166,7 @@ export function MachineRunners({ m }: { m: Machine }) {
                     <Table
                       caption={PW.capacityCaption(m.name)}
                       columns={[
-                        { id: 'name', header: PW.colRunner, cell: (l: ProposalLine) => PW.capacityName(PW.capacityWhat[l.id] ?? l.how), grow: 2 },
+                        { id: 'name', header: PW.colRunner, cell: (l: ProposalLine) => PW.perJobRule(PW.capacityWhat[l.id] ?? l.how, l.made.count), grow: 2 },
                         { id: 'kind', header: PW.colKind, cell: () => K.kindFresh, kind: 'fit' },
                         { id: 'size', header: PW.colSize, cell: (l: ProposalLine) => (l.made.cap ? PW.capOption(HOLD[l.made.cap].name, HOLD[l.made.cap].cpus) : PW.capNone), kind: 'fit' },
                       ]}

@@ -314,7 +314,10 @@ function suggestMap(m: MachineDef, specs: Spec[], pct: number): Record<string, {
       continue;
     }
     if (s.t.kind === 'ephemeral') {
-      out[s.t.id] = { count: s.base === 0 ? 0 : 1, size: 'medium', cap: '' };
+      // LOOK508: a per-job line is how many may run at once: as many jobs of the learned size as the share holds (a line the share does not scale keeps its own count).
+      const hold = LEARNED.typical[s.t.system] ?? { cpus: 2, gb: 4 };
+      const fit = Math.min(Math.floor(budgetAt(m, pct).cpus / hold.cpus), Math.floor(budgetAt(m, pct).gb / hold.gb));
+      out[s.t.id] = { count: s.base === 0 ? 0 : clamp(s.scales ? fit : s.base, 1, s.t.max), size: 'medium', cap: '' };
       continue;
     }
     const want = s.base === 0 ? 0 : clamp(Math.round(s.scales ? s.base * factor : s.base), 1, s.t.max);
@@ -342,7 +345,7 @@ const isApproved = (m: MachineDef): boolean => approvedAt.has(m.id) || m.runners
 function madeOf(m: MachineDef, s: Spec, suggested: SizeName): { count: number; size: SizeName; cap: SizeName | '' } {
   const objs = ofLine(m, s.t.id);
   const first = objs[0];
-  if (s.t.kind === 'ephemeral') return { count: objs.length > 0 ? 1 : 0, size: 'medium', cap: capOf.get(`${m.id}|${s.t.id}`) ?? '' };
+  if (s.t.kind === 'ephemeral') return { count: objs.length, size: 'medium', cap: capOf.get(`${m.id}|${s.t.id}`) ?? '' };
   return { count: objs.length, size: first ? sizeOfRunner(first.name, suggested) : suggested, cap: '' };
 }
 
@@ -441,14 +444,8 @@ export function makeRunners(id: string, wanted: Wanted): RunnerProposal | undefi
   for (const s of specsOf(m)) {
     const w = wanted[s.t.id];
     if (!s.available || !w) continue;
-    // A per-job line is On or Off: while On, as many job slots as the share holds at a typical learned job (2 CPUs, 4 GB); a persistent line is its count.
-    const b = budgetAt(m, cpuBudgetOf(m));
-    const count =
-      s.t.kind === 'ephemeral'
-        ? w.count > 0
-          ? clamp(Math.min(Math.floor(b.cpus / 2), Math.floor(b.gb / 4)), 1, s.t.max)
-          : 0
-        : clamp(Math.round(w.count), 0, s.t.max);
+    // Every line is a count of runners (a per-job line: how many may run at once; 0 is Off).
+    const count = clamp(Math.round(w.count), 0, s.t.max);
     const size = ORDER.includes(w.size) ? w.size : 'medium';
     let list = ofLine(m, s.t.id);
     if (list.length > count) {

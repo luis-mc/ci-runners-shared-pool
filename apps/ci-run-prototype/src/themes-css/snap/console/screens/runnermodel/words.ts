@@ -659,13 +659,35 @@ export const KEPT_WORDS = {
  */
 export const PROPOSAL_WORDS = {
   title: 'Runners crsp suggests',
+  /** LOOK508: the heading of the machine's Runners tab counts both: the rules (a system that has runners set) and the runners running a job now. */
+  heading: (rules: number, running: number) => `Runners: ${rules} ${rules === 1 ? 'rule' : 'rules'}, ${running} running now`,
   stepName: 'Runners',
   caption: (machine: string) => `Runners crsp suggests for ${machine}`,
   leadPending: (machine: string) =>
-    `crsp looked at ${machine} and suggests these runners. Nothing is made until you press Make these runners.`,
-  leadMade: 'These are the runners made on this machine. Change a count or a size, then press Make these runners. Nothing changes before that.',
+    `crsp looked at ${machine} and suggests these runners. Nothing is made until you press the button.`,
+  leadMade: 'Change a count or a size, then press the button. Nothing changes before that.',
+  /** LOOK508: the line that says what a Linux machine does: no runner to keep, one fresh container for each job. */
+  linuxHow: 'Linux jobs run in a fresh container each time',
+  containersLine: (n: number) => `Jobs start containers as needed, up to ${n} at once.`,
+  isSuggestion: "This is crsp's suggestion.",
+  /** LOOK508: the button is named by its result. */
+  createN: (n: number, system: string) => `Create ${n} ${system} ${n === 1 ? 'runner' : 'runners'}`,
+  addN: (n: number, system: string) => `Add ${n} ${system} ${n === 1 ? 'runner' : 'runners'}`,
+  removeN: (n: number, system: string) => `Remove ${n} ${system} ${n === 1 ? 'runner' : 'runners'}`,
+  perJobRule: (what: string, n: number) => `${what} \u00b7 a fresh container or VM for each job \u00b7 up to ${n} at once`,
+  madeTitle: 'Made on this machine',
+  reviewTitle: 'Runners',
+  makingFromReview: (machine: string) => `Making the runners you chose for ${machine}`,
+  reviewKept: (system: string) => `Kept ${system} runners`,
+  reviewKeptHelp: (n: number) => `About ${n}, from the CPUs and memory crsp expects this machine to have. It is checked again when the machine has joined.`,
+  reviewSize: 'Size per job',
+  reviewNone: 'None for now',
+  reviewLinux: 'Linux jobs run in a fresh container each time. crsp works out how many run at once.',
+  reviewLater: 'Change this later on the machine\'s Runners tab.',
+  doneRunners: 'Runners',
+  doneFit: (asked: number, got: number, system: string) => `${asked} asked, ${got} fit: this machine has room for ${got} ${system} ${got === 1 ? 'runner' : 'runners'}.`,
   leadStep:
-    'crsp suggests these runners for the machine, from what it found. Change what you want, then make them. Nothing is made before you press Make these runners.',
+    'crsp suggests these runners for the machine, from what it found. Change what you want, then make them. Nothing is made before you press the button.',
   colSystem: 'System',
   colKind: 'Kind',
   colHow: 'How it runs',
@@ -735,6 +757,8 @@ export const PROPOSAL_WORDS = {
   makeOff: (what: string) => `Turn off ${what}`,
   makeApply: 'Apply changes',
   makeMany: (n: number) => `Make ${n} changes`,
+  createTotal: (n: number) => `Create ${n} runners`,
+  removeTotal: (n: number) => `Remove ${n} runners`,
   makeNone: 'No changes',
   willAdd: (n: number, system: string) => `add ${n} ${system} ${n === 1 ? 'runner' : 'runners'}`,
   willRemove: (n: number, system: string) => `remove ${n} ${system} ${n === 1 ? 'runner' : 'runners'}`,
