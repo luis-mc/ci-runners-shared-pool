@@ -94,7 +94,9 @@ describe('Runner proposal (D821, D823)', () => {
     renderApp(api, '/pool/machines/m1?tab=runners');
     expect(await screen.findByText('Runners crsp suggests')).toBeTruthy();
     expect(
-      screen.getByText(/Nothing is made until you press (Add \d|Create \d|Turn on)[^.]*\./),
+      screen.getByText(
+        /Nothing is made until you press (Add \d|Create \d|Turn on)[^.]*\./,
+      ),
     ).toBeTruthy();
     expect(screen.getByText(/Docker answers/)).toBeTruthy();
     // D823: a line the machine cannot run is one muted line with its reason, not a row.
