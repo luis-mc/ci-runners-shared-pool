@@ -951,7 +951,6 @@ export function AddMachineWizard({ onDone }: Props) {
         void completeLocal();
       })
       .catch(failAfterJoin);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, joinedId, proposalData]);
 
   useEffect(() => {
