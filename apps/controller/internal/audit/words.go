@@ -395,6 +395,7 @@ var templates = map[string]string{
 	"run.rerun":                                  "{who} re-ran the failed jobs of {target}[: {note}]",
 	"runner.add":                                 "{who} added a runner[: {note}]",
 	"runner.add_failed":                          "crsp could not add a runner[: {note}]",
+	"runner.rule_waiting":                        "crsp makes no runner for a waiting job[: {note}]",
 	"runner.clean":                               "crsp cleaned a runner[: {note}]",
 	"runner.clear_cache":                         "{who} cleared a runner's cache",
 	"runner.clean_now":                           "{who} asked a runner to clean up now",
