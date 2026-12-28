@@ -83,7 +83,7 @@ const world = (p: RunnerProposalData) => {
 
 const primary = () =>
   screen.getByRole<HTMLButtonElement>('button', {
-    name: /^(Add \d|Remove \d|Turn o|Apply changes|Make \d+ changes|No changes)/,
+    name: /^(Add \d|Remove \d|Create \d|Turn o|Apply changes|Make \d+ changes|No changes)/,
   });
 const pick = async (name: RegExp, value: string) =>
   fireEvent.change(await screen.findByRole('combobox', { name }), { target: { value } });
@@ -94,7 +94,9 @@ describe('Runner proposal (D821, D823)', () => {
     renderApp(api, '/pool/machines/m1?tab=runners');
     expect(await screen.findByText('Runners crsp suggests')).toBeTruthy();
     expect(
-      screen.getByText(/Nothing is made until you press (Add \d|Turn on)[^.]*\./),
+      screen.getByText(
+        /Nothing is made until you press (Add \d|Create \d|Turn on)[^.]*\./,
+      ),
     ).toBeTruthy();
     expect(screen.getByText(/Docker answers/)).toBeTruthy();
     // D823: a line the machine cannot run is one muted line with its reason, not a row.
@@ -105,6 +107,26 @@ describe('Runner proposal (D821, D823)', () => {
     // LOOK498: the lead never names a button that is not there.
     expect(screen.queryByText(/press Make these runners/)).toBeNull();
     expect(api.count('POST', '/api/v1/machines/m1/runner-proposal/make')).toBe(0);
+  });
+
+  it('CRSP831: a per-job line that is on and makes no runner shows the exact reason; with nothing waiting there is no note', async () => {
+    const quiet = world(proposal());
+    renderApp(quiet, '/pool/machines/m1?tab=runners');
+    expect(await screen.findByText('Runners crsp suggests')).toBeTruthy();
+    expect(screen.queryByText(/crsp makes no runner for this line now/)).toBeNull();
+    cleanup();
+    const base = proposal();
+    const lines = base.lines.map((l) =>
+      l.id === 'linux-container'
+        ? { ...l, waiting: 'Docker is not installed on this machine.' }
+        : l,
+    );
+    renderApp(world({ ...base, lines }), '/pool/machines/m1?tab=runners');
+    expect(
+      await screen.findByText(
+        'crsp makes no runner for this line now. Docker is not installed on this machine.',
+      ),
+    ).toBeTruthy();
   });
 
   it('a per-job line has only Off and On and a "Never bigger than" choice; the primary names the change', async () => {
@@ -132,7 +154,7 @@ describe('Runner proposal (D821, D823)', () => {
     expect(primary().disabled).toBe(true);
     fireEvent.change(count, { target: { value: '1' } });
     fireEvent.change(cap, { target: { value: 'small' } });
-    expect(primary().textContent).toBe('Turn on Linux containers');
+    expect(primary().textContent).toBe('Create 24 Linux runners');
     expect(screen.getByText('Will turn on Linux containers.')).toBeTruthy();
     fireEvent.click(primary());
     await waitFor(() =>
@@ -237,6 +259,26 @@ describe('Runner proposal (D821, D823)', () => {
     );
     expect(back.disabled).toBe(true);
     expect(api.count('POST', '/api/v1/machines/m1/runner-proposal/make')).toBe(0);
+  });
+
+  it('counts rules and running runners apart, says the jobs line, and names the suggestion button (CRSP830)', async () => {
+    const api = world(
+      proposal({
+        state: 'approved',
+        lines: [line({ made: { count: 1, size: 'medium', cap: '' } })],
+      }),
+    );
+    renderApp(api, '/pool/machines/m1?tab=runners');
+    expect(await screen.findByText('1 rule, 0 running now')).toBeTruthy();
+    expect(
+      screen.getByText('Jobs start containers as needed, up to 24 at once'),
+    ).toBeTruthy();
+    // The numbers are the suggestion already: the button says so and cannot be pressed.
+    const same = screen.getByRole<HTMLButtonElement>('button', {
+      name: "This is crsp's suggestion",
+    });
+    expect(same.disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: "Use crsp's suggestion" })).toBeNull();
   });
 
   it('asks again when the share moved, and Keep as is answers without changing a runner', async () => {

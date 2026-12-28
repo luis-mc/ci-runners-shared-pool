@@ -110,7 +110,7 @@ function MachineTabs({ p }: { p: MachineParts }) {
     model.reload();
     p.reload();
   };
-  const { own, h } = useMachineOwn(p.m);
+  const { own, h, reload: reloadRunners } = useMachineOwn(p.m);
   const found = useMachineIssues(p.m, own);
   const issues = found.issues;
   const admin = useSession().can('admin');
@@ -215,6 +215,7 @@ function MachineTabs({ p }: { p: MachineParts }) {
           admin={admin}
           reload={() => {
             found.reload();
+            reloadRunners();
             p.reload();
           }}
           emptyText={W.issuesEmpty(p.m.name)}

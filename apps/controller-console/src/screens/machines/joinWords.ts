@@ -110,6 +110,23 @@ export const JOIN_WORDS = {
   // LOOK423 (R3-1): how long the link or code lasts is said once, as a fact; no countdown that reads as a wait.
   lasts: '15 minutes, once',
   codeLasts: 'Works once, for 15 minutes',
+  // CRSP827: the controller address in the command, and the same command in three short steps.
+  addressLabel: 'Controller address',
+  addressHelp:
+    "The address this PC has on the machine's network. The machine must reach it. Choosing another makes a new join code.",
+  stepsTitle: 'Paste it in three short steps instead',
+  stepsLead:
+    'Paste these one at a time. The first downloads the install script, the second checks its sha256, the third installs.',
+  stepLabels: ['Step 1: download', 'Step 2: check the sha256', 'Step 3: install'],
+  pmLabel: 'If the machine has no curl or wget',
+  pmHelp:
+    'The command then says which line installs curl. Choosing another makes a new join code.',
+  pmChoices: [
+    { value: 'apt', label: 'Debian or Ubuntu' },
+    { value: 'dnf', label: 'Fedora or Red Hat' },
+    { value: 'zypper', label: 'openSUSE' },
+    { value: 'apk', label: 'Alpine' },
+  ] as const,
   fingerprint: 'Controller fingerprint',
   fingerprintHelp:
     'The installer checks this fingerprint. The same short form shows on the page you open on the machine, so you can compare them.',

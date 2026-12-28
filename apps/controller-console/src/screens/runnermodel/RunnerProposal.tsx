@@ -193,7 +193,7 @@ export function useProposalModel(
       } else {
         const what = W.capacityWhat[l.id] ?? l.how;
         if (x.count > 0 && l.made.count === 0) {
-          label.push(W.makeOn(what));
+          label.push(l.max > 0 ? W.makeCreate(l.max, sys) : W.makeOn(what));
           will.push(W.willOn(what));
         } else if (x.count === 0 && l.made.count > 0) {
           label.push(W.makeOff(what));
@@ -471,6 +471,13 @@ export function ProposalTable({ m, button }: { m: ProposalModel; button?: string
           {p.difference.text.join(' ')}
         </Message>
       ) : null}
+      {p.lines
+        .filter((l) => l.available && l.waiting)
+        .map((l) => (
+          <Message key={l.id} tone="needs-you" dismissible={false}>
+            {W.makesNoRunner(l.waiting ?? '')}
+          </Message>
+        ))}
       <Table
         caption={W.caption(p.machine_name)}
         columns={columns}
@@ -571,12 +578,13 @@ export function ProposalTable({ m, button }: { m: ProposalModel; button?: string
 /** Back to the suggestion: the secondary button of the proposal. */
 export function BackToSuggestion({ m }: { m: ProposalModel }) {
   return (
+    // CRSP830: while the numbers are the suggestion the button says so (disabled) instead of offering to go back to it.
     <Button
       onPress={m.back}
       disabled={m.isSuggestion || m.busy}
       {...(m.isSuggestion ? { reason: W.backSame, reasonQuiet: true } : {})}
     >
-      {W.back}
+      {m.isSuggestion ? W.backIs : W.back}
     </Button>
   );
 }

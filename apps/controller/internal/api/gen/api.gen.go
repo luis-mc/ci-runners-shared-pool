@@ -781,6 +781,30 @@ func (e CpuCapState) Valid() bool {
 	}
 }
 
+// Defines values for CreateJoinCodeRequestPackageManager.
+const (
+	CreateJoinCodeRequestPackageManagerApk    CreateJoinCodeRequestPackageManager = "apk"
+	CreateJoinCodeRequestPackageManagerApt    CreateJoinCodeRequestPackageManager = "apt"
+	CreateJoinCodeRequestPackageManagerDnf    CreateJoinCodeRequestPackageManager = "dnf"
+	CreateJoinCodeRequestPackageManagerZypper CreateJoinCodeRequestPackageManager = "zypper"
+)
+
+// Valid indicates whether the value is a known member of the CreateJoinCodeRequestPackageManager enum.
+func (e CreateJoinCodeRequestPackageManager) Valid() bool {
+	switch e {
+	case CreateJoinCodeRequestPackageManagerApk:
+		return true
+	case CreateJoinCodeRequestPackageManagerApt:
+		return true
+	case CreateJoinCodeRequestPackageManagerDnf:
+		return true
+	case CreateJoinCodeRequestPackageManagerZypper:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CreateJoinFileRequestOs.
 const (
 	CreateJoinFileRequestOsLinux   CreateJoinFileRequestOs = "linux"
@@ -1176,6 +1200,7 @@ const (
 	DoctorFindingActionIdRemoveRunnerRecord    DoctorFindingActionId = "remove_runner_record"
 	DoctorFindingActionIdRerunJob              DoctorFindingActionId = "rerun_job"
 	DoctorFindingActionIdRestartAgent          DoctorFindingActionId = "restart_agent"
+	DoctorFindingActionIdRestartRunnerServices DoctorFindingActionId = "restart_runner_services"
 	DoctorFindingActionIdResumeMachine         DoctorFindingActionId = "resume_machine"
 	DoctorFindingActionIdSendTestWebhook       DoctorFindingActionId = "send_test_webhook"
 	DoctorFindingActionIdStartEngine           DoctorFindingActionId = "start_engine"
@@ -1201,6 +1226,8 @@ func (e DoctorFindingActionId) Valid() bool {
 	case DoctorFindingActionIdRerunJob:
 		return true
 	case DoctorFindingActionIdRestartAgent:
+		return true
+	case DoctorFindingActionIdRestartRunnerServices:
 		return true
 	case DoctorFindingActionIdResumeMachine:
 		return true
@@ -1233,14 +1260,15 @@ func (e DoctorFindingAffectKind) Valid() bool {
 
 // Defines values for DoctorFixRequestActionId.
 const (
-	DoctorFixRequestActionIdCleanDisk        DoctorFixRequestActionId = "clean_disk"
-	DoctorFixRequestActionIdFixContainerDns  DoctorFixRequestActionId = "fix_container_dns"
-	DoctorFixRequestActionIdReconnectViaPeer DoctorFixRequestActionId = "reconnect_via_peer"
-	DoctorFixRequestActionIdRerunJob         DoctorFixRequestActionId = "rerun_job"
-	DoctorFixRequestActionIdRestartAgent     DoctorFixRequestActionId = "restart_agent"
-	DoctorFixRequestActionIdResumeMachine    DoctorFixRequestActionId = "resume_machine"
-	DoctorFixRequestActionIdSendTestWebhook  DoctorFixRequestActionId = "send_test_webhook"
-	DoctorFixRequestActionIdStartEngine      DoctorFixRequestActionId = "start_engine"
+	DoctorFixRequestActionIdCleanDisk             DoctorFixRequestActionId = "clean_disk"
+	DoctorFixRequestActionIdFixContainerDns       DoctorFixRequestActionId = "fix_container_dns"
+	DoctorFixRequestActionIdReconnectViaPeer      DoctorFixRequestActionId = "reconnect_via_peer"
+	DoctorFixRequestActionIdRerunJob              DoctorFixRequestActionId = "rerun_job"
+	DoctorFixRequestActionIdRestartAgent          DoctorFixRequestActionId = "restart_agent"
+	DoctorFixRequestActionIdRestartRunnerServices DoctorFixRequestActionId = "restart_runner_services"
+	DoctorFixRequestActionIdResumeMachine         DoctorFixRequestActionId = "resume_machine"
+	DoctorFixRequestActionIdSendTestWebhook       DoctorFixRequestActionId = "send_test_webhook"
+	DoctorFixRequestActionIdStartEngine           DoctorFixRequestActionId = "start_engine"
 )
 
 // Valid indicates whether the value is a known member of the DoctorFixRequestActionId enum.
@@ -1255,6 +1283,8 @@ func (e DoctorFixRequestActionId) Valid() bool {
 	case DoctorFixRequestActionIdRerunJob:
 		return true
 	case DoctorFixRequestActionIdRestartAgent:
+		return true
+	case DoctorFixRequestActionIdRestartRunnerServices:
 		return true
 	case DoctorFixRequestActionIdResumeMachine:
 		return true
@@ -1447,6 +1477,66 @@ func (e FoundJoin) Valid() bool {
 	case FoundJoinThisPc:
 		return true
 	case FoundJoinWindowsRemote:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for FoundRulingClass.
+const (
+	FoundRulingClassContainer   FoundRulingClass = "container"
+	FoundRulingClassInPool      FoundRulingClass = "in_pool"
+	FoundRulingClassProxmoxHost FoundRulingClass = "proxmox_host"
+	FoundRulingClassRouterOrAp  FoundRulingClass = "router_or_ap"
+)
+
+// Valid indicates whether the value is a known member of the FoundRulingClass enum.
+func (e FoundRulingClass) Valid() bool {
+	switch e {
+	case FoundRulingClassContainer:
+		return true
+	case FoundRulingClassInPool:
+		return true
+	case FoundRulingClassProxmoxHost:
+		return true
+	case FoundRulingClassRouterOrAp:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for FoundRulingSignals.
+const (
+	Gateway       FoundRulingSignals = "gateway"
+	MachineType   FoundRulingSignals = "machine_type"
+	NetworkVendor FoundRulingSignals = "network_vendor"
+	Port8006      FoundRulingSignals = "port_8006"
+	RouterPage    FoundRulingSignals = "router_page"
+	SameMachine   FoundRulingSignals = "same_machine"
+	UpnpAp        FoundRulingSignals = "upnp_ap"
+	UpnpRouter    FoundRulingSignals = "upnp_router"
+)
+
+// Valid indicates whether the value is a known member of the FoundRulingSignals enum.
+func (e FoundRulingSignals) Valid() bool {
+	switch e {
+	case Gateway:
+		return true
+	case MachineType:
+		return true
+	case NetworkVendor:
+		return true
+	case Port8006:
+		return true
+	case RouterPage:
+		return true
+	case SameMachine:
+		return true
+	case UpnpAp:
+		return true
+	case UpnpRouter:
 		return true
 	default:
 		return false
@@ -9214,9 +9304,21 @@ type CpuCapState string
 
 // CreateJoinCodeRequest defines model for CreateJoinCodeRequest.
 type CreateJoinCodeRequest struct {
+	// ControllerAddress The controller address the owner chose for the commands; it wins over target_address. A host name or an IP address.
+	ControllerAddress *string `json:"controller_address,omitempty"`
+
+	// PackageManager Which install line the command names when the machine has neither curl nor wget.
+	PackageManager *CreateJoinCodeRequestPackageManager `json:"package_manager,omitempty"`
+
+	// TargetAddress The address of the machine to join. The commands then carry the controller's address on the same subnet (CRSP827).
+	TargetAddress *string `json:"target_address,omitempty"`
+
 	// TtlMinutes Default 15, ceiling 1440 (machines R5.4).
 	TtlMinutes *int `json:"ttl_minutes,omitempty"`
 }
+
+// CreateJoinCodeRequestPackageManager Which install line the command names when the machine has neither curl nor wget.
+type CreateJoinCodeRequestPackageManager string
 
 // CreateJoinFileRequest defines model for CreateJoinFileRequest.
 type CreateJoinFileRequest struct {
@@ -9631,7 +9733,7 @@ type DoctorCapacityHint struct {
 
 // DoctorFinding defines model for DoctorFinding.
 type DoctorFinding struct {
-	// Action The one button the finding offers. `resume_machine`, `restart_agent`, `reconnect_via_peer` (another machine or the tray sends wake or restart), `start_engine`, `fix_container_dns`, `clean_disk` (fixed allowlist, latest check only) and `rerun_job` run through POST /api/v1/doctor/fixes. `remove_runner_leftovers` removes `items` through POST /api/v1/machines/{machineId}/runner-leftovers/remove (the subject is the machine). `remove_github_runner` and `remove_runner_record` send `args` through POST /api/v1/doctor/registration-fixes. `open_url` runs nothing, the console opens `url` in a new tab (the GitHub page where the owner allows the App `permissions`) and then offers Check again.
+	// Action The one button the finding offers. `resume_machine`, `restart_agent`, `reconnect_via_peer` (another machine or the tray sends wake or restart), `start_engine`, `fix_container_dns`, `restart_runner_services`, `clean_disk` (fixed allowlist, latest check only) and `rerun_job` run through POST /api/v1/doctor/fixes. `remove_runner_leftovers` removes `items` through POST /api/v1/machines/{machineId}/runner-leftovers/remove (the subject is the machine). `remove_github_runner` and `remove_runner_record` send `args` through POST /api/v1/doctor/registration-fixes. `open_url` runs nothing, the console opens `url` in a new tab (the GitHub page where the owner allows the App `permissions`) and then offers Check again.
 	Action *struct {
 		// Args What a registration action needs back (doctor R5.50).
 		Args  *RegistrationActionArgs `json:"args,omitempty"`
@@ -10026,6 +10128,9 @@ type FoundMachine struct {
 	// RemoteLogin A Mac's Remote Login (SSH, port 22) is on.
 	RemoteLogin *bool `json:"remote_login,omitempty"`
 
+	// RuledOut CRSP825. Why crsp cannot use a found machine; absent when it can join. The reason is about how the machine is deployed, never about the service on it. A container (machine type read after sign-in) is ruled out by the join, not by the scan.
+	RuledOut *FoundRuling `json:"ruled_out,omitempty"`
+
 	// SshPrint The SSH host key fingerprint the scan saw; the join compares it (D697).
 	SshPrint *string `json:"ssh_print,omitempty"`
 }
@@ -10034,6 +10139,20 @@ type FoundMachine struct {
 type FoundMachineList struct {
 	Items []FoundMachine `json:"items"`
 }
+
+// FoundRuling CRSP825. Why crsp cannot use a found machine; absent when it can join. The reason is about how the machine is deployed, never about the service on it. A container (machine type read after sign-in) is ruled out by the join, not by the scan.
+type FoundRuling struct {
+	Class FoundRulingClass `json:"class"`
+
+	// Signals What crsp saw, as codes the console puts in words.
+	Signals []FoundRulingSignals `json:"signals"`
+}
+
+// FoundRulingClass defines model for FoundRuling.Class.
+type FoundRulingClass string
+
+// FoundRulingSignals defines model for FoundRuling.Signals.
+type FoundRulingSignals string
 
 // FreeSlotsRequest defines model for FreeSlotsRequest.
 type FreeSlotsRequest struct {
@@ -10828,7 +10947,9 @@ type InsightTrends struct {
 
 // InstallCommands defines model for InstallCommands.
 type InstallCommands struct {
-	AgentPort int `json:"agent_port"`
+	// Addresses The addresses of the controller the owner can choose for the commands (CRSP827).
+	Addresses *[]string `json:"addresses,omitempty"`
+	AgentPort int       `json:"agent_port"`
 
 	// CertSha256 The controller certificate fingerprint the agent pins.
 	CertSha256        string `json:"cert_sha256"`
@@ -10840,6 +10961,9 @@ type InstallCommands struct {
 
 		// Reason Plain words, why there is no command for this system.
 		Reason *string `json:"reason,omitempty"`
+
+		// Steps The same install in three short commands to paste one at a time: download, check the sha256, install (Linux and macOS, CRSP827).
+		Steps *[]string `json:"steps,omitempty"`
 	} `json:"items"`
 }
 
@@ -15518,8 +15642,11 @@ type RunnerProposalLine struct {
 	System    OS                     `json:"system"`
 
 	// UpTo The count is how many may run at once, not how many exist.
-	UpTo bool   `json:"up_to"`
-	Why  string `json:"why"`
+	UpTo bool `json:"up_to"`
+
+	// Waiting CRSP831. Only a per-job line that is on has it, and only while crsp cannot make a runner for a queued job on this machine; the exact reason. Omitted when nothing waits.
+	Waiting *string `json:"waiting,omitempty"`
+	Why     string  `json:"why"`
 }
 
 // RunnerProposalLineId defines model for RunnerProposalLine.Id.
@@ -16027,7 +16154,7 @@ type SpeedStat struct {
 	P95Seconds    float32 `json:"p95_seconds"`
 }
 
-// SshJoinRequest defines model for SshJoinRequest.
+// SshJoinRequest Give a password or an SSH key file (identity). A password is typed once; crsp signs in with it and feeds it to sudo.
 type SshJoinRequest struct {
 	Host string `json:"host"`
 
@@ -16038,9 +16165,15 @@ type SshJoinRequest struct {
 	Identity *string          `json:"identity,omitempty"`
 	Os       SshJoinRequestOs `json:"os"`
 
+	// Password The password of the user, typed once, held in memory for this join, never stored or logged. Used for sign-in (password and keyboard-interactive) and for sudo on Linux and macOS.
+	Password *string `json:"password,omitempty"`
+
 	// Port Default 22.
-	Port *int   `json:"port,omitempty"`
-	User string `json:"user"`
+	Port *int `json:"port,omitempty"`
+
+	// SudoPassword Only when the sudo password differs from the sign-in password. Used once, never stored.
+	SudoPassword *string `json:"sudo_password,omitempty"`
+	User         string  `json:"user"`
 }
 
 // SshJoinRequestOs defines model for SshJoinRequest.Os.
@@ -17470,6 +17603,15 @@ type GetWorkflowFailuresParams struct {
 // GetWorkflowFailuresParamsDays defines parameters for GetWorkflowFailures.
 type GetWorkflowFailuresParamsDays int
 
+// GetInstallCommandParams defines parameters for GetInstallCommand.
+type GetInstallCommandParams struct {
+	// TargetAddress The address of the machine to join; the answer carries the controller address on its subnet.
+	TargetAddress *string `form:"target_address,omitempty" json:"target_address,omitempty"`
+
+	// ControllerAddress The controller address to carry in the commands.
+	ControllerAddress *string `form:"controller_address,omitempty" json:"controller_address,omitempty"`
+}
+
 // DeleteJobSizeOverrideParams defines parameters for DeleteJobSizeOverride.
 type DeleteJobSizeOverrideParams struct {
 	Repository *string `form:"repository,omitempty" json:"repository,omitempty"`
@@ -18542,7 +18684,7 @@ type ServerInterface interface {
 	GetWorkflowFailures(w http.ResponseWriter, r *http.Request, params GetWorkflowFailuresParams)
 	// GetInstallCommand The install command per OS, without a join code
 	// (GET /api/v1/install-command)
-	GetInstallCommand(w http.ResponseWriter, r *http.Request)
+	GetInstallCommand(w http.ResponseWriter, r *http.Request, params GetInstallCommandParams)
 	// DeleteJobSizeOverride Remove the console size override of a job pattern
 	// (DELETE /api/v1/job-sizes)
 	DeleteJobSizeOverride(w http.ResponseWriter, r *http.Request, params DeleteJobSizeOverrideParams)
@@ -22490,8 +22632,40 @@ func (siw *ServerInterfaceWrapper) GetWorkflowFailures(w http.ResponseWriter, r 
 // GetInstallCommand operation middleware
 func (siw *ServerInterfaceWrapper) GetInstallCommand(w http.ResponseWriter, r *http.Request) {
 
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetInstallCommandParams
+
+	// ------------- Optional query parameter "target_address" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "target_address", r.URL.Query(), &params.TargetAddress, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "target_address"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "target_address", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "controller_address" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "controller_address", r.URL.Query(), &params.ControllerAddress, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "controller_address"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "controller_address", Err: err})
+		}
+		return
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.GetInstallCommand(w, r)
+		siw.Handler.GetInstallCommand(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -34369,6 +34543,7 @@ func (response GetWorkflowFailuresdefaultJSONResponse) VisitGetWorkflowFailuresR
 }
 
 type GetInstallCommandRequestObject struct {
+	Params GetInstallCommandParams
 }
 
 type GetInstallCommandResponseObject interface {
@@ -48325,8 +48500,10 @@ func (sh *strictHandler) GetWorkflowFailures(w http.ResponseWriter, r *http.Requ
 }
 
 // GetInstallCommand operation middleware
-func (sh *strictHandler) GetInstallCommand(w http.ResponseWriter, r *http.Request) {
+func (sh *strictHandler) GetInstallCommand(w http.ResponseWriter, r *http.Request, params GetInstallCommandParams) {
 	var request GetInstallCommandRequestObject
+
+	request.Params = params
 
 	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
 		return sh.ssi.GetInstallCommand(ctx, request.(GetInstallCommandRequestObject))

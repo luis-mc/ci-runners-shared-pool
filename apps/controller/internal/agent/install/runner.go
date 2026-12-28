@@ -43,6 +43,9 @@ type Config struct {
 	Prepare func(ctx context.Context) error
 	Redact  func(string) string
 	Now     func() time.Time
+	// ProgressEvery is how often a step with no percentage says it still runs
+	// (CRSP828 g); zero means ProgressInterval (15 s).
+	ProgressEvery time.Duration
 	// RemoveConflicts is the owner's yes to remove unofficial Docker packages
 	// (default no: the install is refused and names them).
 	RemoveConflicts bool
@@ -247,7 +250,7 @@ func (r *Runner) Install(ctx context.Context, req *agentv1.DepsInstall) {
 			j.status("prepare", "The image and the pool container are made when the first runner starts.")
 		} else {
 			j.status("prepare", "Making the runner image and the pool container.")
-			if err := r.cfg.Prepare(ctx); err != nil {
+			if err := r.withProgress(ctx, j, "prepare", "Still making the runner image and the pool container", r.cfg.Prepare); err != nil {
 				r.finishErr(ctx, j, "prepare", fmt.Errorf("the runner image could not be prepared: %w", err))
 				return
 			}
@@ -851,4 +854,36 @@ func (r *Runner) RestartHost(jobID, name, role string) {
 		return
 	}
 	j.final("restart", "done", "", "")
+}
+
+// ProgressInterval is how often a long silent step prints a line (CRSP828 g).
+const ProgressInterval = 15 * time.Second
+
+// withProgress runs f and, while it runs, prints "<what> (N s so far)." at least
+// every ProgressEvery, so a step with no percentage never looks frozen.
+func (r *Runner) withProgress(ctx context.Context, j *job, phase, what string, f func(context.Context) error) error {
+	every := r.cfg.ProgressEvery
+	if every <= 0 {
+		every = ProgressInterval
+	}
+	done := make(chan struct{})
+	stopped := make(chan struct{})
+	start := time.Now()
+	go func() {
+		defer close(stopped)
+		t := time.NewTicker(every)
+		defer t.Stop()
+		for {
+			select {
+			case <-done:
+				return
+			case <-t.C:
+				j.status(phase, fmt.Sprintf("%s (%d s so far).", what, int(time.Since(start).Seconds())))
+			}
+		}
+	}()
+	err := f(ctx)
+	close(done)
+	<-stopped
+	return err
 }

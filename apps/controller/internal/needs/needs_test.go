@@ -304,7 +304,9 @@ func TestMatchStaleVariableIsFixable(t *testing.T) {
 // CRSP638: literal capability label gets Add runner with the label; the words
 // name the systems that exist.
 func TestLiteralKvmOffersAddRunnerWithLabel(t *testing.T) {
-	r := one(t, "jobs:\n  t:\n    runs-on: [self-hosted, kvm]\n", nil, linuxPool(), Repo{PoolOn: true})
+	p := linuxPool()
+	p.Machines[0].Caps = []string{"kvm"} // the machine has /dev/kvm
+	r := one(t, "jobs:\n  t:\n    runs-on: [self-hosted, kvm]\n", nil, p, Repo{PoolOn: true})
 	if r.Status != NeedsRunner || r.Action != ActAddRunner || r.AddRunner == nil ||
 		strings.Join(r.AddRunner.Labels, ",") != "kvm" || r.AddRunner.OS != "linux" || r.AddRunner.MachineID == "" {
 		t.Fatalf("got %+v / %+v", r, r.AddRunner)
@@ -353,5 +355,50 @@ func TestScanAndOrLiteralsGivesOneNeedEach(t *testing.T) {
 		if r.Status != NotServed || r.Action != ActChangeWorkflow {
 			t.Errorf("result = %+v", r)
 		}
+	}
+}
+
+// CRSP831: the Add runner words name the machine that can take the jobs, never
+// a machine that cannot.
+func TestAddRunnerNamesTheMachineOfTheSystem(t *testing.T) {
+	p := Pool{Machines: []Machine{
+		{ID: "w", Name: "GameRoomPC", OS: "windows", Arch: "x64", ContainerOS: "linux", Online: true, FreeSlots: 4},
+		{ID: "l", Name: "crsp-nuc8-linux", OS: "linux", Arch: "x64", ContainerOS: "linux", Online: true, FreeSlots: 1},
+	}}
+	r := one(t, "jobs:\n  t:\n    runs-on: [self-hosted, linux]\n", nil, p, Repo{PoolOn: true})
+	if r.Status != NeedsRunner || !strings.Contains(r.Problem, "Add one on crsp-nuc8-linux.") {
+		t.Errorf("problem = %q, want the Linux machine", r.Problem)
+	}
+}
+
+func TestKvmWordsNameTheKvmMachine(t *testing.T) {
+	p := Pool{
+		Machines: []Machine{
+			{ID: "a", Name: "aaa-nokvm", OS: "linux", Arch: "x64", ContainerOS: "linux", Online: true, FreeSlots: 9},
+			{ID: "w", Name: "GameRoomPC", OS: "windows", Arch: "x64", ContainerOS: "linux", Online: true, FreeSlots: 9},
+			{ID: "k", Name: "crsp-nuc8-linux", OS: "linux", Arch: "x64", ContainerOS: "linux", Online: true, FreeSlots: 1, Caps: []string{"kvm"}},
+		},
+		Runners: []Runner{{Name: "win-1", MachineID: "w", OS: "windows", Arch: "x64", Kind: "persistent", State: "idle", ForRepo: true}},
+	}
+	r := one(t, "jobs:\n  t:\n    runs-on: [self-hosted, kvm]\n", nil, p, Repo{PoolOn: true})
+	want := "Windows runners exist, but none carries kvm, which these jobs ask for. crsp-nuc8-linux has kvm: add a runner there."
+	if r.Action != ActAddRunner || r.Problem != want || r.AddRunner == nil || r.AddRunner.MachineID != "k" {
+		t.Errorf("got %q / %+v", r.Problem, r.AddRunner)
+	}
+}
+
+func TestKvmNeverSuggestsAnUnableMachine(t *testing.T) {
+	p := Pool{Machines: []Machine{
+		{ID: "a", Name: "nokvm", OS: "linux", Arch: "x64", ContainerOS: "linux", Online: true, FreeSlots: 9},
+		{ID: "w", Name: "GameRoomPC", OS: "windows", Arch: "x64", Online: true, FreeSlots: 9}, // no Linux containers
+	}}
+	r := one(t, "jobs:\n  t:\n    runs-on: [self-hosted, kvm]\n", nil, p, Repo{PoolOn: true})
+	if strings.Contains(r.Problem, "nokvm") || strings.Contains(r.Problem, "GameRoomPC") || r.Action == ActAddRunner {
+		t.Errorf("got %q / %v", r.Problem, r.Action)
+	}
+	// A Windows PC without Linux containers is never named for a Linux job.
+	r = one(t, "jobs:\n  t:\n    runs-on: [self-hosted, linux]\n", nil, Pool{Machines: p.Machines[1:]}, Repo{PoolOn: true})
+	if strings.Contains(r.Problem, "GameRoomPC") {
+		t.Errorf("problem = %q", r.Problem)
 	}
 }

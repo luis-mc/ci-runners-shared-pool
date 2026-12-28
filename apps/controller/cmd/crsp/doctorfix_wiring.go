@@ -39,9 +39,10 @@ type agentFixActions interface {
 }
 
 var (
-	_ fixes.Backend             = fixBackend{}
-	_ fixes.WebhookBackend      = fixBackend{}
-	_ fixes.ContainerDNSBackend = fixBackend{}
+	_ fixes.Backend               = fixBackend{}
+	_ fixes.WebhookBackend        = fixBackend{}
+	_ fixes.ContainerDNSBackend   = fixBackend{}
+	_ fixes.RunnerServicesBackend = fixBackend{}
 )
 
 func (b fixBackend) Supports(action string) bool {
@@ -52,6 +53,9 @@ func (b fixBackend) Supports(action string) bool {
 		return b.agentActions != nil
 	case fixes.FixContainerDNS:
 		_, ok := b.agentActions.(containerDNSFixer)
+		return ok
+	case fixes.RestartRunnerServices:
+		_, ok := b.agentActions.(runnerServicesFixer)
 		return ok
 	case fixes.SendTestWebhook:
 		return b.webhook != nil
@@ -71,6 +75,10 @@ func (b fixBackend) CanFix(action string, f doctor.Finding) bool {
 	if action == fixes.FixContainerDNS {
 		d, ok := b.agentActions.(containerDNSFixer)
 		return ok && d.CanFixContainerDNS(f.Subject.ID)
+	}
+	if action == fixes.RestartRunnerServices {
+		d, ok := b.agentActions.(runnerServicesFixer)
+		return ok && d.CanRestartRunnerServices(f.Subject.ID)
 	}
 	return true
 }
@@ -111,6 +119,20 @@ func (b fixBackend) FixContainerDNS(ctx context.Context, actor, machineID string
 		return fixes.ErrNotSupported
 	}
 	return f.FixContainerDNS(ctx, actor, machineID)
+}
+
+// runnerServicesFixer is the optional part of agentFixActions that starts runner services again (CRSP832).
+type runnerServicesFixer interface {
+	CanRestartRunnerServices(machineID string) bool
+	RestartRunnerServices(ctx context.Context, actor, machineID string) error
+}
+
+func (b fixBackend) RestartRunnerServices(ctx context.Context, actor, machineID string) error {
+	f, ok := b.agentActions.(runnerServicesFixer)
+	if !ok {
+		return fixes.ErrNotSupported
+	}
+	return f.RestartRunnerServices(ctx, actor, machineID)
 }
 
 func (b fixBackend) CleanDisk(ctx context.Context, actor, machineID string) error {

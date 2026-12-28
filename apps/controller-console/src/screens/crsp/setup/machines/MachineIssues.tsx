@@ -21,7 +21,7 @@ import { machineTabPath } from '../../common/paths';
 import { machineStatus } from '../../../pool/poolShared';
 import { hasIssue, issueWord } from '../../../runners/Runners';
 import { settledFindings } from '../../../runners/waiting';
-import { componentsOf, wantedOf } from './MachineComponents';
+import { componentsOf, wantedOf, type ComponentState } from './MachineComponents';
 
 type Machine = Schemas['Machine'];
 type Runner = Schemas['Runner'];
@@ -36,9 +36,18 @@ export interface MachineIssueSet {
   /** LOOK498: runners the controller flags that no finding names (a failed, stopped or offline runner, one that is not clean). */
   flaggedRunners: { r: Runner; reason: string }[];
   /** LOOK496 (D825): the components a machine lacks; each is an issue, so the Machines list, the machine page and the tab agree. */
-  missing: { machineId: string; id: string; name: string; why: string }[];
+  missing: {
+    machineId: string;
+    id: string;
+    name: string;
+    why: string;
+    state: ComponentState;
+  }[];
   count: number;
 }
+
+/** The components the `machine.engine` finding speaks for. */
+const ENGINE_COMPONENTS = new Set(['docker', 'podman', 'wsl2']);
 
 const named = (f: Finding, r: Pick<Runner, 'id' | 'name'>): boolean =>
   f.subject.kind === 'runner' && (f.subject.id === r.id || f.subject.name === r.name);
@@ -53,7 +62,22 @@ export function machineIssues(
   machines: readonly Machine[],
   runners: readonly Runner[] = [],
 ): MachineIssueSet {
-  const list = settledFindings((findings ?? []).filter(isSetupIssue), runners);
+  const here = new Set(machines.map((m) => m.id));
+  // CRSP828 (e): the same narrowing the machine page makes: a finding counts where its machine, or the machine of its runner, is among
+  // `machines`; one fault (a check on a subject) is listed once.
+  const onHere = (f: Finding): boolean =>
+    f.subject.kind === 'machine'
+      ? here.has(f.subject.id)
+      : runners.some((r) => here.has(r.machine_id) && named(f, r));
+  const seenFault = new Set<string>();
+  const list = settledFindings((findings ?? []).filter(isSetupIssue), runners)
+    .filter(onHere)
+    .filter((f) => {
+      const key = `${f.check}|${f.subject.kind}|${f.subject.id}`;
+      if (seenFault.has(key)) return false;
+      seenFault.add(key);
+      return true;
+    });
   const ids = new Set(list.map((f) => f.subject.id));
   const flagged = machines
     .filter((m) => !ids.has(m.id))
@@ -61,19 +85,25 @@ export function machineIssues(
       const p = machineProblem(m);
       return p ? [{ m, reason: p.reason }] : [];
     });
-  const here = new Set(machines.map((m) => m.id));
   const flaggedRunners = runners
     .filter(
       (r) => here.has(r.machine_id) && hasIssue(r) && !list.some((f) => named(f, r)),
     )
     .map((r) => ({ r, reason: r.reason ?? issueWord(r).word }));
+  // CRSP828 (d): a component the engine finding already names (check `machine.engine`) is the same fault: listed once, as the finding.
+  const engineOf = new Set(
+    list.filter((f) => f.check === 'machine.engine').map((f) => f.subject.id),
+  );
   const missing = machines.flatMap((m) =>
-    wantedOf(componentsOf(m)).map((c) => ({
-      machineId: m.id,
-      id: c.id,
-      name: c.name,
-      why: c.why ?? '',
-    })),
+    wantedOf(componentsOf(m))
+      .filter((c) => !(engineOf.has(m.id) && ENGINE_COMPONENTS.has(c.id)))
+      .map((c) => ({
+        machineId: m.id,
+        id: c.id,
+        name: c.name,
+        why: c.why ?? '',
+        state: c.state,
+      })),
   );
   return {
     findings: list,
@@ -154,8 +184,39 @@ export function MachineIssues({
     await unwrap(client.POST('/api/v1/doctor/runs', { body: { scope } }));
     reload();
   });
-  // UX-4: the tab offers actions on its rows, so its one primary is Run checks again, as on the Doctor page.
-  const checks = [...new Set(issues.findings.map((f) => f.check))];
+  // CRSP828 (b): Run checks again looks at the machine again first (the same re-probe the Doctor's fix link makes), then runs the
+  // checks scoped to the machines shown, so a missing component or a flagged machine is checked too, and reads everything again.
+  const again = useCommand(async () => {
+    const machines = [
+      ...new Set([
+        ...issues.missing.map((c) => c.machineId),
+        ...issues.flagged.map((x) => x.m.id),
+        ...issues.flaggedRunners.map((x) => x.r.machine_id),
+        ...issues.findings
+          .filter((f) => f.subject.kind === 'machine')
+          .map((f) => f.subject.id),
+      ]),
+    ];
+    try {
+      await Promise.all(
+        machines.map((machineId) =>
+          unwrap(
+            client.POST('/api/v1/machines/{machineId}/redetect', {
+              params: { path: { machineId } },
+            }),
+          ),
+        ),
+      );
+      const checks = [...new Set(issues.findings.map((f) => f.check))];
+      await unwrap(
+        client.POST('/api/v1/doctor/runs', {
+          body: { scope: machines.length > 0 ? { machines } : { checks } },
+        }),
+      );
+    } finally {
+      reload();
+    }
+  });
   return (
     <>
       <Pane
@@ -170,8 +231,12 @@ export function MachineIssues({
               <ProblemRow
                 key={`component:${c.machineId}:${c.id}`}
                 kind="failed"
-                word="missing"
-                title={COMPONENT_WORDS.issueTitle(c.name)}
+                word={c.state === 'silent' ? 'does not answer' : 'missing'}
+                title={
+                  c.state === 'silent'
+                    ? COMPONENT_WORDS.silentTitle(c.name)
+                    : COMPONENT_WORDS.issueTitle(c.name)
+                }
                 detail={c.why}
                 link={{
                   to: machineTabPath(c.machineId, 'components'),
@@ -235,19 +300,22 @@ export function MachineIssues({
         {check.error ? (
           <Message tone="problem">{`Could not check again. ${check.error}`}</Message>
         ) : null}
+        {again.error ? (
+          <Message tone="problem">{`Could not check again. ${again.error}`}</Message>
+        ) : null}
       </Pane>
       <ProblemLeftovers act={act} findings={issues.findings} />
-      {issues.findings.length > 0 ? (
+      {issues.count > 0 ? (
         <ActionBar
           label="Issues"
           primary={
             <Button
               kind="primary"
-              busy={check.busy}
+              busy={check.busy || again.busy}
               busyLabel="Checking"
               disabled={!admin || act.fixes.busy}
               reason={admin ? undefined : why}
-              onPress={() => void check.run({ checks })}
+              onPress={() => void again.run()}
             >
               Run checks again
             </Button>

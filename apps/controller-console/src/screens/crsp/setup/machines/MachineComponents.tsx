@@ -20,11 +20,13 @@ import { machineTabPath } from '../../common/paths';
 
 type Machine = Schemas['Machine'];
 
-export type ComponentState = 'installed' | 'missing';
+/** `silent`: the program is on the machine but does not answer (CRSP829); `missing` only when it is truly absent. */
+export type ComponentState = 'installed' | 'missing' | 'silent';
 export interface MachineComponent {
   id: string;
   name: string;
   state: ComponentState;
+  /** The version the agent reported, or empty when it reported none (never a word standing in for one). */
   version: string;
   /** What needs it: "Linux containers need WSL 2 and Docker engine." */
   needs: string;
@@ -45,9 +47,9 @@ export function componentsOf(
       id,
       name,
       needs,
-      state: ok ? 'installed' : 'missing',
-      version: x.version ?? W.noVersion,
-      ...(ok ? {} : { why: x.reason ?? W.missingWhy }),
+      state: ok ? 'installed' : x.present ? 'silent' : 'missing',
+      version: ok || x.present ? (x.version ?? '') : '',
+      ...(ok ? {} : { why: x.reason ?? (x.present ? W.silentWhy : W.missingWhy) }),
     });
   };
   if (m.os === 'windows') {
@@ -102,7 +104,13 @@ export function MachineComponents({
       kind: 'fit',
       line: 1,
     },
-    { id: 'version', header: W.colVersion, cell: (c) => c.version, kind: 'fit', line: 2 },
+    {
+      id: 'version',
+      header: W.colVersion,
+      cell: (c) => c.version || (c.state === 'installed' ? W.versionNotReported : ''),
+      kind: 'fit',
+      line: 2,
+    },
     {
       id: 'needs',
       header: W.colNeeds,

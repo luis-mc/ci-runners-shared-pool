@@ -432,3 +432,93 @@ func TestLocalVantage(t *testing.T) {
 		t.Fatal("no cards, no default")
 	}
 }
+
+// CRSP825: what is ruled out at Find, and why. Reasons are about how a machine is deployed, never about its service.
+func TestRulingClasses(t *testing.T) {
+	cases := []struct {
+		name  string
+		host  netscan.Host
+		class string
+		sig   string
+	}{
+		{"proxmox host", netscan.Host{Name: "pve", Open: ports(22, 8006)}, netscan.ClassProxmoxHost, netscan.SignalPort8006},
+		{"default gateway", netscan.Host{Name: "gw", Open: ports(22), Gateway: true}, netscan.ClassRouterOrAP, netscan.SignalGateway},
+		{"upnp router", netscan.Host{Name: "box", Open: ports(22), UPnP: netscan.UPnPRouter}, netscan.ClassRouterOrAP, netscan.SignalUPnPRouter},
+		{"upnp access point", netscan.Host{Name: "ap", Open: ports(22), UPnP: netscan.UPnPAP}, netscan.ClassRouterOrAP, netscan.SignalUPnPAP},
+		{"router page and maker", netscan.Host{Name: "r", Open: ports(22), WebTitle: "RouterOS v7", MAC: "4c:5e:0c:01:02:03"}, netscan.ClassRouterOrAP, netscan.SignalRouterPage},
+		{"already in the pool", netscan.Host{Name: "build", Open: ports(22), MachineID: "m1"}, netscan.ClassInPool, netscan.SignalSamePool},
+	}
+	for _, c := range cases {
+		f, ok := netscan.Classify(c.host)
+		if !ok || f.Ruling == nil || f.Ruling.Class != c.class || f.Ruling.Signals[0] != c.sig {
+			t.Errorf("%s: ruling = %+v ok=%v", c.name, f.Ruling, ok)
+		}
+	}
+}
+
+func TestRulingLeavesServicesAndWeakSignalsValid(t *testing.T) {
+	valid := map[string]netscan.Host{
+		"plex":           {Name: "plex", Open: ports(22), WebTitle: "Plex"},
+		"home assistant": {Name: "homeassistant", Open: ports(22), WebTitle: "Home Assistant"},
+		"dns":            {Name: "technitium", Open: ports(22), WebTitle: "Technitium DNS Server"},
+		"title only":     {Name: "x", Open: ports(22), WebTitle: "Wireless settings"},
+		"maker only":     {Name: "x", Open: ports(22), MAC: "24:5a:4c:01:02:03"},
+		"vm":             {Name: "vm", Open: ports(22), MAC: "BC:24:11:00:00:01", Virt: "kvm"},
+		"container-like": {Name: "ct", Open: ports(22), MAC: "BC:24:11:00:00:02"},
+	}
+	for name, h := range valid {
+		f, ok := netscan.Classify(h)
+		if !ok || f.Ruling != nil {
+			t.Errorf("%s must stay valid, got %+v", name, f.Ruling)
+		}
+	}
+}
+
+func TestRouterBeatsProxmoxAndPoolInTheRuling(t *testing.T) {
+	f, _ := netscan.Classify(netscan.Host{Name: "gw", Open: ports(22, 8006), Gateway: true, MachineID: "m1"})
+	if f.Ruling == nil || f.Ruling.Class != netscan.ClassRouterOrAP {
+		t.Fatalf("ruling = %+v", f.Ruling)
+	}
+}
+
+func TestGatewayAndTitleReaders(t *testing.T) {
+	table := "Iface\tDestination\tGateway\tFlags\neth0\t00000000\t0101A8C0\t0003\neth0\t0001A8C0\t00000000\t0001\n"
+	if g := netscan.GatewayFromRoutes(table); g != "192.168.1.1" {
+		t.Fatalf("gateway = %q", g)
+	}
+	if g := netscan.GatewayFromRoutes("Iface\tDestination\tGateway\neth0\t0001A8C0\t00000000\n"); g != "" {
+		t.Fatalf("no default route = %q", g)
+	}
+	if got := netscan.TitleOf("HTTP/1.0 200\r\n\r\n<html><TITLE>\n Home  Router </TITLE>"); got != "Home Router" {
+		t.Fatalf("title = %q", got)
+	}
+}
+
+func TestTCPProbeReadsGatewayTitleAndUPnP(t *testing.T) {
+	tcp := &netscan.TCP{
+		Dial:       func(context.Context, string, string) (net.Conn, error) { return nil, errors.New("closed") },
+		ARPTable:   func() string { return "" },
+		Gateway:    func() string { return "10.0.0.1" },
+		WebTitle:   func(context.Context, string) string { return "UniFi" },
+		UPnP:       func(context.Context, string) string { return netscan.UPnPAP },
+		LookupAddr: func(context.Context, string) ([]string, error) { return nil, errors.New("none") },
+	}
+	// An address no port answers on is not a host; the readers run only for a host that answered.
+	if _, ok := tcp.Probe(context.Background(), netip.MustParseAddr("10.0.0.1")); ok {
+		t.Fatal("nothing answered")
+	}
+	tcp.Dial = func(_ context.Context, _, addr string) (net.Conn, error) {
+		if strings.HasSuffix(addr, ":22") {
+			c, _ := net.Pipe()
+			return c, nil
+		}
+		return nil, errors.New("closed")
+	}
+	h, ok := tcp.Probe(context.Background(), netip.MustParseAddr("10.0.0.1"))
+	if !ok || !h.Gateway || h.WebTitle != "UniFi" || h.UPnP != netscan.UPnPAP {
+		t.Fatalf("host = %+v ok=%v", h, ok)
+	}
+	if h2, _ := tcp.Probe(context.Background(), netip.MustParseAddr("10.0.0.7")); h2.Gateway {
+		t.Fatal("only the gateway address is the gateway")
+	}
+}

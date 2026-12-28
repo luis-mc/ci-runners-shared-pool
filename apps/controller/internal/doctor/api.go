@@ -247,12 +247,39 @@ var ErrNotFound = errors.New("doctor run not found")
 // internal/api declares.
 type Service struct {
 	Engine *Engine
+	// Reprobe asks every connected agent in scope to read its machine again, before
+	// the checks read state (CRSP828 a). Best effort: it never fails the run and
+	// waits at most ReprobeWait. Nil asks none.
+	Reprobe func(ctx context.Context)
+}
+
+// ReprobeWait is the longest a run waits for the agents to answer a re-probe.
+var ReprobeWait = 3 * time.Second
+
+// reprobe runs the Reprobe hook within ReprobeWait, so a silent agent never holds a run.
+func (s *Service) reprobe(ctx context.Context) {
+	if s.Reprobe == nil {
+		return
+	}
+	rctx, cancel := context.WithTimeout(ctx, ReprobeWait)
+	defer cancel()
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		defer func() { _ = recover() }() // best effort: nothing here may fail a run
+		s.Reprobe(rctx)
+	}()
+	select {
+	case <-done:
+	case <-rctx.Done():
+	}
 }
 
 // Run starts a run (operation runDoctor); a run of the same scope that is
 // still going is joined (R5.8).
 func (s *Service) Run(ctx context.Context, scope *gen.DoctorScope, trigger, by string) (gen.DoctorRun, error) {
 	sc := ScopeFromAPI(scope)
+	s.reprobe(ctx)
 	id, _, err := s.Engine.Start(ctx, sc, Trigger(trigger), by)
 	if err != nil {
 		return gen.DoctorRun{}, err
@@ -399,6 +426,7 @@ func (s *Service) Findings(ctx context.Context, severity, group string) (gen.Doc
 	if err != nil {
 		return gen.DoctorFindingList{}, err
 	}
+	fs = s.refreshLiveness(ctx, fs)
 	out := gen.DoctorFindingList{Items: make([]gen.DoctorFinding, 0, len(fs))}
 	for _, f := range fs {
 		out.Items = append(out.Items, f.API())
@@ -422,3 +450,59 @@ func (r *Registry) SortedIDs() []string {
 
 // IsNotFound says whether err means a doctor run does not exist.
 func (s *Service) IsNotFound(err error) bool { return errors.Is(err, ErrNotFound) }
+
+// OfflineAfter is how old an agent's last message may be for a machine to count as answering.
+const OfflineAfter = 90 * time.Second
+
+// refreshLiveness keeps a stored "offline" or "no heartbeat" finding from outliving the fact (CRSP828 c).
+// After a controller restart a run may read the machines before their agents have connected again; when the
+// agent then connects, the machine is online at once, and these two findings follow it without a new run.
+// A machine that is not online keeps its finding.
+func (s *Service) refreshLiveness(ctx context.Context, fs []Finding) []Finding {
+	stale := false
+	for _, f := range fs {
+		if f.Subject.Kind == "machine" && f.Severity != OK && isLivenessFinding(f) {
+			stale = true
+			break
+		}
+	}
+	if !stale || s.Engine == nil || s.Engine.Env == nil {
+		return fs
+	}
+	env, err := s.Engine.Env(ctx)
+	if err != nil || env.Fleet == nil {
+		return fs
+	}
+	ms, err := env.Fleet.Machines(ctx)
+	if err != nil {
+		return fs
+	}
+	now := s.Engine.now()
+	live := map[string]Machine{}
+	for _, m := range ms {
+		if m.Online && now.Sub(m.LastSeen) <= OfflineAfter {
+			live[m.ID] = m
+		}
+	}
+	out := make([]Finding, 0, len(fs))
+	for _, f := range fs {
+		m, ok := live[f.Subject.ID]
+		if !ok || f.Subject.Kind != "machine" || f.Severity == OK || !isLivenessFinding(f) {
+			out = append(out, f)
+			continue
+		}
+		if f.Check == "machine.online" || f.Check == "machine.health.heartbeat" {
+			title := m.Name + " is online"
+			if f.Check == "machine.health.heartbeat" {
+				title = "The agent on " + m.Name + " is answering"
+			}
+			out = append(out, Finding{Check: f.Check, Subject: f.Subject, Severity: OK, Title: title, Milestone: f.Milestone, CheckedAt: now})
+		}
+		// The skip of another check ("is offline, not checked") is dropped: that check runs again at the next run.
+	}
+	return out
+}
+
+func isLivenessFinding(f Finding) bool {
+	return f.Check == "machine.online" || f.Check == "machine.health.heartbeat" || strings.HasSuffix(f.Title, " is offline")
+}

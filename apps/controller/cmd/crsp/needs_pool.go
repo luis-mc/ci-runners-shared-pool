@@ -81,6 +81,9 @@ func poolMachine(v machines.View) (needs.Machine, bool) {
 		if !b.Present || !b.Usable || !b.Allowed {
 			continue
 		}
+		if b.Name == string(backend.KVM) {
+			out.Caps = append(out.Caps, "kvm")
+		}
 		if b.Name != string(backend.Persistent) {
 			out.Ephemeral = true
 		}

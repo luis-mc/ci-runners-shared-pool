@@ -575,12 +575,13 @@ The words of the Add a machine wizard (machines R5.3a, R5.4a), the runner states
 | Add a machine buttons | Next, then Get the command / Download the installer / Connect and install (busy: Waiting for the machine); This PC: Add this PC. Done: Back to Pool |
 | Add a machine place | Pool > Add a machine; lead: Run one command on the computer. It joins the pool, crsp makes its runners and the machine shows up in Pool. |
 | Windows note | Copied command: Run the command in an administrator terminal. / Over SSH: A Windows machine needs the OpenSSH server, and the user must be an administrator. |
-| SSH fields | Host, User, SSH port, SSH key file (help: Paste the content of the private key file. crsp uses it once for this join and never keeps it. There is no password option; the user needs sudo without a password. On Windows: the user must be an administrator.) |
-| SSH errors | Enter the host name or address. / Enter the user name. / Paste the SSH key file. |
+| SSH fields | Host, User, SSH port, then User and password (help: Kept in memory for this join only, used for sudo too, never stored.) or SSH key file (help: Paste the content of the private key file. crsp uses it once for this join and never keeps it. The user needs sudo without a password. On Windows: the user must be an administrator.) |
+| SSH errors | Enter the host name or address. / Enter the user name. / Type the password. / Paste the SSH key file. |
+| Sign in refused (CRSP823) | Shown as the problem line of the Sign in step; the form keeps the user and the host. Wrong password: The user name or password is not right for {name}. / Wrong separate sudo password: The sudo password is not right for {name}. / A key file the machine does not accept: The key file is not accepted by {name} for {user}. / Not an administrator (Linux, macOS and Windows; nothing ran): {user} is not an administrator on {name}. Sign in as one. |
 | Review facts | System, How it joins (A copied command / Over SSH as {user} on {host} / A downloaded installer), Join code (Lasts 15 minutes and works once) |
 | Review lines | crsp signs in once with your key, runs the install command and signs out. The key is not stored. / Next you get one command with the join code in it. Run it on the machine. / Next you get an installer file for this system with the join code in it. Open it on the machine, then delete the file. |
 | No command | The controller gave no command for this system (CRSP818). The line is the controller's reason in plain words, or: The controller could not make a command for this system. Then: Go back and pick Installer file or Over SSH. The primary Get the command is off and shows the reason. The controller's reasons: This controller build has no agent installers, so it cannot give a command for a PC without crsp. Use the installer file or Over SSH. / The installer for {Windows, Linux or macOS} could not be found. Check that the controller can reach the release, or use the installer file or Over SSH. / The installer information for {system} is not valid, so no command is given. Use the installer file or Over SSH. / This controller has no certificate fingerprint to pin the installer download to. Use the installer file or Over SSH. |
-| Sign in over SSH (LOOK379, D668) | The pane that holds the SSH fields. Host (help: A name or an IP address the controller can reach, for example build-box.lan or 192.168.1.20.), User (help: An account on the machine that may use sudo without a password. On Windows: An administrator account on the machine.), SSH port (help: 22 unless the machine's SSH server uses another port.), SSH key file (help: Paste the content of the PRIVATE key file, for example ~/.ssh/id_ed25519. It starts with the line BEGIN OPENSSH PRIVATE KEY. The matching public key must be in that user's authorized_keys file. crsp uses the key once for this join and never keeps it. There is no password option.) |
+| Sign in over SSH (LOOK379, D668) | The pane that holds the SSH fields. Host (help: A name or an IP address the controller can reach, for example build-box.lan or 192.168.1.20.), User (help: An account on the machine that may use sudo without a password. On Windows: An administrator account on the machine.), SSH port (help: 22 unless the machine's SSH server uses another port.), SSH key file (help: Paste the content of the PRIVATE key file, for example ~/.ssh/id_ed25519. It starts with the line BEGIN OPENSSH PRIVATE KEY. The matching public key must be in that user's authorized_keys file. crsp uses the key once for this join and never keeps it.) The password way is described under Sign in fields (LOOK391, CRSP823). |
 | Joining: the command (LOOK379, D668) | Steps. Linux and macOS: On the machine, open a terminal as a user that may use sudo. / Paste the command below and press Enter. It asks for the sudo password. The code in it shows once. / Wait. The agent installs and connects, and this page moves on by itself. Windows: On the machine, open PowerShell as administrator: right-click PowerShell and choose Run as administrator. / Paste the command below and press Enter. The code in it shows once. / the same last step. When the controller gave no command: the controller's reason in plain words, then Go back and pick Installer file or Over SSH. |
 | Joining: the installer (LOOK379, D668) | Steps. Find the file {name}. This page saved it when you pressed Download the installer. / Copy it to the machine, for example with a USB drive, a file share or scp. / Windows: On the machine, double-click it and accept the administrator prompt. macOS: On the machine, open it. If it does not open, run it with sh in Terminal. Linux: On the machine, open a terminal and run it with sh. It asks for sudo. / The join code inside works once and lasts 15 minutes. Delete the file after you use it. This page moves on by itself. |
 | Done: the machine first (LOOK379, D668) | Under the Done banner: Name, System (Linux, macOS or Windows, then the architecture), CPU, Memory, Backends found, as plain facts in the body text size. Then what needs a decision. |
@@ -3277,6 +3278,7 @@ Every fix has the button `Fix it` (UX-116). The label says what crsp will do, in
 | A machine that is offline and reachable | Reconnect it | Reconnecting |
 | Docker is not running | Start Docker (the agent action Start engine) | Starting Docker |
 | Containers cannot resolve names (Container DNS) | Fix container DNS (the agent action Fix container DNS) | Fixing |
+| Runner services stuck in an old limit | Start runner services again (the agent action Restart runner services) | Starting |
 | A disk that is nearly full | Clean up now (the agent action Clean disk) | Cleaning up |
 | A flaky test | Re-run the failed job | Re-running |
 | A machine crsp cannot reach | I did this, check again | Checking |
@@ -3293,6 +3295,8 @@ Every fix has the button `Fix it` (UX-116). The label says what crsp will do, in
 | Disk | {machine} disk is {n}% full | Only {n} GB are free on /var/lib/docker. Below 5 GB crsp stops taking new jobs there. |
 | Mac queue | macOS jobs wait for the one {machine} | {n} macOS jobs are in line now. Only 2 Tart VMs run at a time (an Apple limit). The line clears by itself. crsp cannot add a Mac for you; to shorten it for good, add one. |
 | Flaky | {repository} failed a time zone test | {file} fails only in UTC+13; it passed on the last 5 runs of main. Likely the test, not the runner. |
+| Old limit | Runner services on {machine} are stuck in an old limit | {n} runner service(s) on {machine} stand in an old Windows limit: {services}. An update left these services inside a Windows job from before it. Jobs on them can run 20 to 100 times slower until they are started again. Restarting the computer also clears it. |
+| Slow GitHub | GitHub is slow to reach from {machine} | The agent on {machine} took {n} s to look up and connect to GitHub. The lookup took {n} s and the secure connection {n} s. Runner services on this machine go through the same network, so jobs start late. (no button; a lookup or connect that fails says {machine} cannot reach GitHub from the agent) |
 | Leftovers | {n} runner services left by an older install | They take no jobs; removing them frees their names and disk. |
 | Link | Open {machine} (to the machine's page) |
 
@@ -3308,8 +3312,8 @@ The words the console draws that are not in the tables above (`apps/controller-c
 | Checks pane, fold per area | {area}: {n} pass; {area}: {n} pass, {m} with a problem above (areas are the server's: Machines, Backends, Runners, GitHub registration, Repository variables, Workflow labels, Controller) |
 | Checks pane, fold, none pass | No check passes yet. |
 | Checks pane button | Run checks (before the first run), Run checks again; busy word Checking; secondary, never the primary of the page |
-| Busy words of Fix it | Resuming (Stop draining), Reconnecting (Reconnect it), Starting (Start Docker), Fixing (Fix container DNS), Cleaning up (Clean up now), Restarting (Restart the agent), Sending (Send a test delivery) |
-| What crsp will do | Fix it: crsp will let the machine take jobs again. / reconnect it through another machine. / start the container engine. / make the pool containers again with working DNS. / remove unused images and the build cache, never volumes. / restart the agent. / ask GitHub for a test delivery. |
+| Busy words of Fix it | Resuming (Stop draining), Reconnecting (Reconnect it), Starting (Start Docker, Start runner services again), Fixing (Fix container DNS), Cleaning up (Clean up now), Restarting (Restart the agent), Sending (Send a test delivery) |
+| What crsp will do | Fix it: crsp will let the machine take jobs again. / reconnect it through another machine. / start the container engine. / make the pool containers again with working DNS. / start crsp's runner services again, no other program. / remove unused images and the build cache, never volumes. / restart the agent. / ask GitHub for a test delivery. |
 | Ask first (a fix that removes something) | pane title {button}?; lead crsp will {what it does}. This cannot be undone.; line Nothing is done until you say yes.; buttons {button} (danger) and Cancel; busy line {busy word}. This can take a minute. |
 | Result of a fix | the message the fix returned, as a done or a problem message under the row |
 | Details fold | Details; What crsp saw: {detail}; Target: {name}; Needs an administrator: yes, the person who signs in on that machine. / Needs an administrator: no, crsp does it with its own access.; the command to copy |
@@ -4959,6 +4963,25 @@ One source in the code (`SCAN_WORDS` in `screens/machines/scanWords.ts`).
 | Failed | Could not scan the network. {reason} |
 | Setting (Settings, System) | Name Scan the local network. Why: Lets the controller look for computers on your network when you add a machine. When you choose: Add a machine lists the compatible machines it finds. Nothing is installed by a scan. Check: Scan the local network for machines to add (help: The controller sends a short question to each address on your network and lists the computers crsp can run on. Off until you allow it.) Value in the list: On · Off, not allowed yet |
 
+## Add a machine Find tabs words (CRSP825, LOOK507)
+
+One source in the code (`SCAN_WORDS` in `screens/machines/scanWords.ts`). A reason is about how a machine is deployed, never about the service on it: Plex, Home Assistant, DNS and media are never a reason.
+
+| Where | Words |
+|---|---|
+| Tabs (shared Tabs part, label Machines found) | Can join {n} · Found but not valid {n} |
+| Can join, hint | Machines that crsp cannot use are on the Found but not valid tab, each with the reason. |
+| Can join, empty | Nothing you can use yet. See Found but not valid. |
+| Found but not valid, table | Caption Machines found that crsp cannot use. Columns Name · Address · System · Why not. Each Why not reads {reason} crsp saw: {what crsp saw}. No Pick, no Ignore, no override |
+| Found but not valid, empty | Nothing was ruled out. |
+| Reason, Proxmox host | This is a Proxmox host. crsp runs in a VM on it, not on the host. (crsp saw: web page on port 8006.) |
+| Reason, router or access point | This is a router or access point. It is not a computer for CI jobs. (crsp saw: the address is the network gateway · it answers as an internet gateway device (UPnP) · it answers as a Wi-Fi access point (UPnP) · a router web page · a network-equipment maker on its network card) |
+| Reason, already in the pool | This machine is already in your pool. (crsp saw: same name and system as a machine in Machines.) |
+| Reason, container (read after sign-in) | This is a container, not a machine. crsp needs a full machine or VM. (crsp saw: machine type: lxc, read after you signed in.) |
+| Sign-in stop, container | {address} is a container, not a machine. crsp needs a full machine or VM. Nothing was installed. Go back to Find: it is now on Found but not valid. |
+| Another way (table under the tabs) | Caption Another way; the AWS machine row (Your AWS account · Linux or Windows · crsp starts an EC2 instance for you), its Pick off with: This controller cannot start AWS machines. |
+| Retired | The Already in the pool and Not on the host row texts (the Pick column of the list no longer holds a machine that cannot join) |
+
 ## Add a machine join words (LOOK390)
 
 One source in the code (`JOIN_WORDS` in `screens/machines/joinWords.ts`; the scan words added here are in `SCAN_WORDS`).
@@ -5059,6 +5082,8 @@ The words of the console's Turn on: Review, Apply and Done. Taken from the proto
 - Proxmox guests in the Find list name their setting before Pick: "Proxmox container. SSH is open. In Proxmox: Options > Features, Nesting and keyctl." and "Proxmox VM. No remote sign-in: open a link on that computer. In Proxmox: Hardware > Processors, type host, then restart the VM." With two or more guests found, one line above the table: "Set these in Proxmox first, in one visit. Each guest below says its setting."
 - Done's "Share for CI" reads the same words and numbers as the CI budget column of Setup > Machines ("2 of 4 CPUs, 7 of 8 GB. An estimate until 24 hours of use"). A Mac runs 2 Tart VMs at a time, so its slots read 2. Two guests on one Proxmox host say so in their CPU fact: "Intel N100, 4 cores, shared with win-vm on pve".
 - A Mac's sign-in line reads "Over SSH on 192.168.1.33" until the user is typed, then "Over SSH as admin on 192.168.1.33".
+- The Sign in step names the machine once: the Machine fact reads "192.168.1.159" when its name is its address, and "build-box, 192.168.1.20" when they differ (CRSP827).
+- Copy a command, CRSP827: the field "Controller address" (help: "The address this PC has on the machine's network. The machine must reach it. Choosing another makes a new join code."); the fold "Paste it in three short steps instead" with the lead "Paste these one at a time. The first downloads the install script, the second checks its sha256, the third installs." and the blocks "Step 1: download", "Step 2: check the sha256", "Step 3: install"; the field "If the machine has no curl or wget" (help: "The command then says which line installs curl. Choosing another makes a new join code.") with the choices Debian or Ubuntu, Fedora or Red Hat, openSUSE and Alpine. The command itself says "install curl first: sudo apt-get install -y curl" (the line of the distro chosen) when neither exists.
 ## Turn on, Done and the first job, LOOK424 words
 - A machine still joining: its rows read "starts when its machine is ready" in the table, and Done says one sentence for each machine: "2 jobs start when Mac mini (new) is ready." When the machine is Ready its runner is made and the rows turn to "runs after the merge" or "runs on the pool"; the page reads the table again by itself.
 - A runner of a Ready machine shows at once in Setup > Machines and on the Runners card; crsp sets it up and sizes it, nobody adds it.
@@ -5141,7 +5166,7 @@ Owner D821 and D822 (17 Dec). Prototype only. Replaces D781 ("crsp places and si
 | Size per job | "Small: 2 CPUs, 4 GB", "Medium: 4 CPUs, 8 GB", "Large: 8 CPUs, 16 GB". A size the share cannot hold is disabled: "The share holds {n} CPUs and {n} GB, fewer than this size needs." |
 | How it runs | "On the machine" · "On the Mac" · "Container per job (WSL 2)" · "Container per job (Docker)" · "Container per job (Docker, colima)" · "Windows VM per job (KVM)" · "Tart VM per job" |
 | Room line | "If every runner here ran a job at once, they would use {n} of the {n} CPUs and {n} of the {n} GB of your share." Over: "... would need {n} CPUs and {n} GB, more than your share holds ({n} CPUs, {n} GB). Jobs that do not fit wait for room." |
-| Buttons | Make these runners (primary; busy "Making runner {i} of {n}", or "Making the changes" when only counts or sizes change) · Back to the suggestion (disabled, quiet: "The numbers are the suggestion already.") |
+| Buttons | Make these runners (primary; busy "Making runner {i} of {n}", or "Making the changes" when only counts or sizes change) · Back to the suggestion (disabled, quiet: "The numbers are the suggestion already."; its label reads "This is crsp's suggestion" while the rows equal the suggestion) |
 | Make disabled | "Choose at least one runner." (nothing made yet) · "Nothing has changed since the runners were made." · the admin reason |
 | A line the machine cannot run | The row is grey, the count says "Not offered" and Why gives the reason: "macOS runs only on Apple computers." · "Linux needs WSL 2, and it is not installed on this PC." (link Install WSL 2) · "Linux needs WSL 2. WSL 2 is installed but not ready: {reason}" (link Turn on WSL) · "Docker is not installed." / "Docker is not installed on this Mac, so there are no Linux containers." (link Install Docker) · "Windows virtual machines need KVM, and this machine has none." · "crsp does not run Windows on ARM computers." · "Tart is not installed on this Mac." (link Install Tart) |
 | Why, of a line that is offered | "About one runner for every 4 cores. {n} cores and {n} GB, share {n}% ({n} CPUs, {n} GB)." · "WSL 2 and Docker answer. Each Linux job gets its own container. {found}" · "Docker answers. Each Linux job gets its own container. {found}" · "Docker (colima) answers, so Linux jobs get their own container. {found}" · "KVM is on, so each Windows job gets its own virtual machine. {found}" · "KVM is there, but Windows virtual machines are not turned on for this machine. Turn it on here by choosing a count." · "Tart is installed. Each macOS job gets its own VM; an Apple limit allows 2 at a time." · "One persistent runner on the Mac itself, for jobs that need the real desktop or hardware." · "No container engine here, so Linux jobs run on persistent runners on the machine. {found}" · "A repository keeps its caches between jobs, so crsp suggests one persistent Linux runner beside the containers." · "Optional. A persistent Linux runner keeps caches between jobs; crsp suggests one only when a repository asks for it." |
@@ -5282,7 +5307,7 @@ Owner D823, D824, D825 and the GameRoomPC recordings (17 Dec). Per-job runners (
 | Where sizes come from | "From your jobs' sizes: a typical Linux job needs 2 CPUs and 4 GB; a Windows job needs 4 CPUs and 8 GB." A system with none: "No job sizes learned yet for {System}; crsp sizes after the first runs." Link "Job sizes". crsp never guesses. |
 | Status line | One line under the buttons, always there: "Adding runner {i} of {n}", "Removing runner {i} of {n}", "Making the changes", the reason Make waits, the difference ("Will add 1 Windows runner and remove 2 Windows runners.", "Will turn on Linux containers.") or "Ready to make." The buttons never move; the label of the primary is the same while it works. |
 | Machine Runners tab | Pane "Runners" counts real runners only. A table "Runners on {machine}" has the row "Linux containers · per job · as many as fit" (also "Windows VMs", "macOS Tart VMs") with its limit. After everything is turned off: "The runners on this machine were turned off." (not "No runner is made on this machine yet"). |
-| Buttons of the Runners tab | Secondary: "Use crsp's suggestion" (puts every row back to crsp's values; changes nothing on the machine; disabled while the rows equal the suggestion). Primary says what it will do, from the difference: "Add 1 runner", "Remove 2 runners", "Add 1, remove 2", "Turn on Linux containers", "Turn off Linux containers", "Apply changes" (a size changed), "Make {n} changes" (when the label would be long), "No changes" (disabled, and it looks disabled). |
+| Buttons of the Runners tab | Secondary: "Use crsp's suggestion" (puts every row back to crsp's values; changes nothing on the machine; disabled while the rows equal the suggestion). Primary says what it will do, from the difference: "Add 1 runner", "Remove 2 runners", "Add 1, remove 2", "Create {n} Linux runners" (a per-job line turned on; {n} is the line's "as many as fit" number), "Turn off Linux containers", "Apply changes" (a size changed), "Make {n} changes" (when the label would be long), "No changes" (disabled, and it looks disabled). |
 | Why column | "{n} cores and {g} GB." and the reason; the share is not repeated here. |
 | Get this machine ready | Steps: Choose, Review, Installing, Verify, Done (Look is crsp's own reading, no step). Line above the states: "Checked {machine} at {time}." with Check again (busy "Checking", stays on the step). Headline "This PC is missing {names}". Choose has the primary "Install {names}" and the quiet "Do it myself"; "Use another machine" is gone. Not now and Back go to the page the person came from. Done: "{machine} is ready. {names} is installed." |
 
@@ -5293,12 +5318,12 @@ Owner D825 (17 Dec). The machine page has the tab Components, after Runners: wha
 | Where | Words |
 |---|---|
 | Pane | Components {n} · caption "Components of {machine}" · columns Component · State · Version · Needed by |
-| State | Installed · Missing |
-| Rows | WSL 2 · Docker engine · Hyper-V (Windows); Tart · Docker engine (macOS); Docker engine · KVM (Linux); crsp agent (every machine, with its version) · version "not installed" when it is not |
+| State | Installed · Missing (the program is absent) · Does not answer (it is installed but the server got no answer; the server's reason is shown as given, CRSP829) |
+| Rows | WSL 2 · Docker engine · Hyper-V (Windows); Tart · Docker engine (macOS); Docker engine · KVM (Linux); crsp agent (every machine, with its version) · version empty when the agent reports none, "not reported" for an installed component without one (never "not installed" as a version) |
 | Needed by | "Linux containers need WSL 2 and Docker engine." · "Linux containers need Docker engine." · "Windows virtual machines need it." · "macOS virtual machines need it." · "Every runner needs it." · when missing, the reason follows ("It is not installed." or what the agent said) |
 | Line above the table | "{machine} has everything it needs." · "{machine} is missing {n} component(s). crsp can set it/them up for you." |
 | Action | "Set up what's missing" (a plain button, UX-4; opens Get this machine ready and brings the person back here) · disabled with "Everything this machine needs is installed." when nothing is missing, or the reason a viewer cannot |
-| Issues tab | A row "{name} is missing" with the reason and the link "Open Components" |
+| Issues tab | A row "{name} is missing" (or "{name} does not answer", word "does not answer") with the reason and the link "Open Components"; one fault is one row; the primary "Run checks again" (busy "Checking"; failure line "Could not check again. {why}") shows whenever there is an issue |
 | Runners tab | A system that is not offered keeps its fix link and gains the link "See Components" |
 
 
@@ -5327,3 +5352,23 @@ The words the port of the prototype's Doctor adds or changes (owner 21 Dec 2026)
 | Row button, nothing for the owner to press here | Check again (busy Checking); it replaces I did this, check again |
 | Missing-runner finding | Open {machine} runners / Add a machine |
 | App permission row and dialog | Give the App the permission; title Give the App the Actions permission; step 1 the App's permissions page, toggle Actions: Read and write; step 2 accept on the installation page; status words done, now, later; Close; line while it waits; Done, the permission is on |
+
+## Runners pane counts and jobs line, CRSP830
+
+Words on the machine's Runners tab, pane "Runners" (source `PROPOSAL_WORDS`, `runnermodel/words.ts`). The pane no longer shows one number: rules and running runners are counted apart.
+
+| Where | Words |
+|---|---|
+| Counts line | {r} rule(s), {n} running now (for example "1 rule, 0 running now") |
+| Jobs line, one per per-job rule | Jobs start containers as needed, up to {n} at once (virtual machines for a VM rule) |
+| Primary after a per-job line is turned on | Create {n} Linux runners |
+| Secondary while the rows equal the suggestion | This is crsp's suggestion (disabled) |
+
+## Fix did not finish and a component that is silent, CRSP829
+
+| Where | Words |
+|---|---|
+| Fix row after 90 s without an end | Did not finish in 90 s (the fix button is there again) |
+| Components, State | Does not answer (installed but silent); reason: It is installed but does not answer. when the server gives none |
+| Issues row of such a component | {name} does not answer |
+| Components, Version | not reported (installed, the agent gave no version) |

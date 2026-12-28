@@ -175,6 +175,7 @@ func (ExecCommands) RunStream(ctx context.Context, c Command, onLine func(string
 	// it; Wait would then block until that child ends, also after ctx is done
 	// and the program was killed. WaitDelay bounds that wait (OPS96).
 	cmd.WaitDelay = PipeWaitDelay
+	userexec.KillTree(cmd)
 	err := cmd.Run()
 	ow.flush()
 	ew.flush()

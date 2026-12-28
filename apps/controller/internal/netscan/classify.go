@@ -46,7 +46,20 @@ type Host struct {
 	MachineID string
 	// Answered is true when anything answered at all (a ping or an ARP reply), even no useful port.
 	Answered bool
+	// Gateway is true when the address is the default gateway of the network the scan runs on.
+	Gateway bool
+	// UPnP is the device type the machine announces over UPnP/SSDP: UPnPRouter (InternetGatewayDevice), UPnPAP
+	// (WLANAccessPoint) or empty.
+	UPnP string
+	// WebTitle is the title of the machine's web page on port 80, empty when it has none.
+	WebTitle string
 }
+
+// UPnP device types the scan keeps.
+const (
+	UPnPRouter = "router"
+	UPnPAP     = "ap"
+)
 
 // ProxmoxKind is D801: a Proxmox host, or a container or VM on one.
 type ProxmoxKind string
@@ -82,6 +95,31 @@ type Found struct {
 	Proxmox     ProxmoxKind
 	ProxmoxHint string
 	RemoteLogin *bool
+	// Ruling is why crsp cannot use this machine; nil when it can join (CRSP825). Reasons are about how the machine is
+	// deployed, never about the service on it.
+	Ruling *Ruling
+}
+
+// Ruling classes: why a found machine is not valid (CRSP825). ClassContainer is read after sign-in, never at Find.
+const (
+	ClassProxmoxHost  = "proxmox_host"
+	ClassRouterOrAP   = "router_or_ap"
+	ClassInPool       = "in_pool"
+	ClassContainer    = "container"
+	SignalPort8006    = "port_8006"
+	SignalGateway     = "gateway"
+	SignalUPnPRouter  = "upnp_router"
+	SignalUPnPAP      = "upnp_ap"
+	SignalRouterPage  = "router_page"
+	SignalNetworkMake = "network_vendor"
+	SignalSamePool    = "same_machine"
+	SignalMachineType = "machine_type"
+)
+
+// Ruling is the class of a machine that is not valid, and the signals crsp saw (the console words them).
+type Ruling struct {
+	Class   string
+	Signals []string
 }
 
 // IsProxmoxMAC says whether mac (any case, : or - between bytes) starts with BC:24:11.
@@ -123,6 +161,7 @@ func Classify(h Host) (Found, bool) {
 	if f.Proxmox == ProxmoxContainer || f.Proxmox == ProxmoxVM {
 		f.ProxmoxHint = guestHint(h, f.Proxmox)
 	}
+	f.Ruling = ruleOut(h, f.Proxmox)
 	runnable := h.Open[PortSSH] || h.Open[PortWinRM] || h.Open[PortRDP] || h.Open[PortSMB] || h.Open[PortVNC] || h.Open[PortProxmox] ||
 		h.MachineID != ""
 	return f, runnable
@@ -201,4 +240,69 @@ func guestHint(h Host, k ProxmoxKind) string {
 		return "Nesting and keyctl"
 	}
 	return "Processor type host"
+}
+
+// ruleOut decides what crsp rules out at Find. A router or access point first (one strong signal is enough: the
+// address is the default gateway, or the machine announces itself as an internet gateway or Wi-Fi access point over
+// UPnP; a router web page title and a network-equipment maker's MAC are only enough together), then a Proxmox host
+// (web page on port 8006), then a machine the pool has already. Plex, Home Assistant, DNS and media servers are
+// never a reason: nothing here reads the service on a machine.
+func ruleOut(h Host, p ProxmoxKind) *Ruling {
+	var sig []string
+	if h.Gateway {
+		sig = append(sig, SignalGateway)
+	}
+	switch h.UPnP {
+	case UPnPRouter:
+		sig = append(sig, SignalUPnPRouter)
+	case UPnPAP:
+		sig = append(sig, SignalUPnPAP)
+	}
+	if len(sig) == 0 && isRouterTitle(h.WebTitle) && IsNetworkVendorMAC(h.MAC) {
+		sig = append(sig, SignalRouterPage, SignalNetworkMake)
+	}
+	if len(sig) > 0 {
+		return &Ruling{Class: ClassRouterOrAP, Signals: sig}
+	}
+	if p == ProxmoxHost {
+		return &Ruling{Class: ClassProxmoxHost, Signals: []string{SignalPort8006}}
+	}
+	if h.MachineID != "" {
+		return &Ruling{Class: ClassInPool, Signals: []string{SignalSamePool}}
+	}
+	return nil
+}
+
+// routerTitles are words in the web page title of a router or access point's own admin page.
+var routerTitles = []string{"router", "access point", "wireless", "gateway", "wifi", "wi-fi", "unifi", "routeros", "openwrt", "modem"}
+
+func isRouterTitle(title string) bool {
+	t := strings.ToLower(title)
+	for _, w := range routerTitles {
+		if strings.Contains(t, w) {
+			return true
+		}
+	}
+	return false
+}
+
+// networkVendorPrefixes are the start (OUI) of MAC addresses of makers that build network equipment only: Ubiquiti,
+// MikroTik, TP-Link, D-Link and Netgear. A short list; a maker that also builds computers is never on it.
+var networkVendorPrefixes = []string{
+	"24:5A:4C", "78:8A:20", "FC:EC:DA", // Ubiquiti
+	"4C:5E:0C", "6C:3B:6B", "E4:8D:8C", // MikroTik
+	"50:C7:BF", "14:CC:20", // TP-Link
+	"1C:7E:E5", // D-Link
+	"20:4E:7F", // Netgear
+}
+
+// IsNetworkVendorMAC says whether mac belongs to a maker of network equipment.
+func IsNetworkVendorMAC(mac string) bool {
+	m := strings.ToUpper(strings.ReplaceAll(strings.TrimSpace(mac), "-", ":"))
+	for _, p := range networkVendorPrefixes {
+		if strings.HasPrefix(m, p) {
+			return true
+		}
+	}
+	return false
 }
