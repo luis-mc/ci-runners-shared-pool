@@ -206,15 +206,11 @@ test('Remove a failed runner names it, then removes with the yes', async ({ page
   await expect.poll(() => mock.count('DELETE', '/api/v1/runners/r1')).toBe(1);
 });
 
-test('Runners show their isolation in words', async ({ page }) => {
+// CRSP837 (LOOK509): the Runners list names each record's kind (Pool slot or GitHub registration); the old isolation tags are gone.
+test('Runners name the kind of each record in words', async ({ page }) => {
   await signedIn().install(page);
   await page.goto('/pool/runners');
-  await expect(
-    page.getByRole('cell', { name: 'Persistent (keeps caches)', exact: true }).first(),
-  ).toBeVisible();
-  await expect(
-    page.locator('[title*="persistent, keeps state between jobs"]').first(),
-  ).toBeAttached();
+  await expect(page.getByRole('cell', { name: 'Pool slot', exact: true }).first()).toBeVisible();
 });
 
 test('Images opens from the menu and its Caches tab lists the caches of each machine', async ({
