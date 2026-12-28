@@ -9,7 +9,7 @@ export interface Budget {
   memory_gb: number;
 }
 
-/** What the person set for one line. `count` of a per-job line is 1 (On) or 0 (Off); `cap` is "Never bigger than" ('' = no limit). */
+/** What the person set for one line. `count` of a per-job line is how many may run at once (0 is Off); `cap` is "Never bigger than" ('' = no limit). */
 export interface DraftLine {
   count: number;
   size: SizeName;
@@ -48,6 +48,14 @@ export function sizeReason(size: SizeName, b: Budget): string | undefined {
 
 /** The most persistent runners the share holds, the same for every row: as many Small ones as fit, at least 1, at most the line's own limit. */
 export function countLimit(line: LineIn, b: Budget): number {
+  // LOOK508: a per-job line is how many may run at once: as many typical jobs (a Windows VM job 4 CPUs and 8 GB, any other 2 and 4) as the share holds.
+  if (line.kind === 'ephemeral') {
+    const h = line.system === 'windows' ? { cpus: 4, gb: 8 } : { cpus: 2, gb: 4 };
+    return Math.max(
+      1,
+      Math.min(line.max, Math.floor(b.cpus / h.cpus), Math.floor(b.memory_gb / h.gb)),
+    );
+  }
   const fit = Math.min(
     Math.floor(b.cpus / HOLD.small.cpus),
     Math.floor(b.memory_gb / HOLD.small.gb),
@@ -228,6 +236,7 @@ export function simulate(
           : Math.max(
               1,
               Math.min(
+                x.count,
                 l.max,
                 Math.floor(b.cpus / hold.cpus),
                 Math.floor(b.memory_gb / hold.gb),
@@ -288,7 +297,12 @@ export function simulate(
     let gb = u.gb;
     if (linux) {
       const n = c
-        ? Math.min(linux.max, Math.floor(room.cpus / c.cpus), Math.floor(room.gb / c.gb))
+        ? Math.min(
+            d[linux.id]!.count,
+            linux.max,
+            Math.floor(room.cpus / c.cpus),
+            Math.floor(room.gb / c.gb),
+          )
         : 0;
       parts.push(c && n > 0 ? W.simLinux(n, cpusWord(c.cpus)) : W.simNoLinux);
       if (c && n > 0) {
