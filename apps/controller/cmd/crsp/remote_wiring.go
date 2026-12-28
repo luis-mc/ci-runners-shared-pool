@@ -88,6 +88,8 @@ var (
 	_ doctor.KVMSource          = reportSources{}
 	_ doctor.EngineSource       = reportSources{}
 	_ doctor.ContainerDNSSource = reportSources{}
+	_ doctor.RunnerLimitSource  = reportSources{}
+	_ doctor.GitHubTimingSource = reportSources{}
 )
 
 func (r reportSources) reported(ctx context.Context) ([]doctor.Machine, map[string]agentlink.Report, error) {
@@ -167,6 +169,47 @@ func (r reportSources) ContainerDNS(ctx context.Context) ([]doctor.ContainerDNSS
 			st.Pools = append(st.Pools, doctor.ContainerDNSPool{Pool: p.GetPool(), Persistent: p.GetPersistent(), Failing: p.GetFailing(), Servers: p.GetServers()})
 		}
 		out = append(out, st)
+	}
+	return out, nil
+}
+
+// RunnerLimits lists what each online machine reported of the Windows jobs of its runner services (CRSP832).
+func (r reportSources) RunnerLimits(ctx context.Context) ([]doctor.RunnerLimitState, error) {
+	ms, reps, err := r.reported(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var out []doctor.RunnerLimitState
+	for _, m := range ms {
+		rep := reps[m.ID]
+		svcs := rep.GetRunnerServices()
+		if len(svcs) == 0 {
+			continue
+		}
+		st := doctor.RunnerLimitState{Machine: m, CanFix: rep.GetRunnerRestartFix(), Services: len(svcs)}
+		for _, s := range svcs {
+			if s.GetStuckInOldLimit() {
+				st.Stuck = append(st.Stuck, s.GetServiceName())
+			}
+		}
+		out = append(out, st)
+	}
+	return out, nil
+}
+
+// GitHubTiming lists what each online machine measured of its time to GitHub (CRSP832).
+func (r reportSources) GitHubTiming(ctx context.Context) ([]doctor.GitHubTimingState, error) {
+	ms, reps, err := r.reported(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var out []doctor.GitHubTimingState
+	for _, m := range ms {
+		t := reps[m.ID].GetGithubTiming()
+		if t == nil || !t.GetKnown() {
+			continue
+		}
+		out = append(out, doctor.GitHubTimingState{Machine: m, DNSMs: t.GetDnsMs(), TLSMs: t.GetTlsMs(), Error: t.GetError()})
 	}
 	return out, nil
 }

@@ -18,6 +18,7 @@ var rules = []rule{
 	{"machine.online", ReconnectViaPeer, "Reconnect it", manualAgent},
 	{"machine.engine", StartEngine, "Start Docker", manualEngine},
 	{"machine.container.dns", FixContainerDNS, "Fix container DNS", nil},
+	{"machine.runner.oldlimit", RestartRunnerServices, "Start runner services again", nil},
 	{"machine.disk", CleanDisk, "Clean up now", manualDisk},
 	{"machine.guard.disk", CleanDisk, "Clean up now", manualDisk},
 	{"machine.floor.disk", CleanDisk, "Clean up now", manualDisk},

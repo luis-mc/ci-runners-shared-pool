@@ -29,6 +29,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/redact"
 	enginemirror "github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/registry/mirror/engineconf"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runnercache"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runnerjob"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/secrets"
 )
@@ -79,6 +80,11 @@ type Config struct {
 	// controller's own agent sets it: it carries no Runners, because the
 	// controller runs its own machine's runner commands itself.
 	Healer backend.ServiceHealer
+	// JobSys reads and makes the Windows jobs of the runner services (CRSP832). Nil takes the OS
+	// on Windows and does nothing elsewhere.
+	JobSys runnerjob.Sys
+	// TimingProbe measures the time to GitHub (CRSP832). Nil means no probe; the agent command sets ProbeGithub.
+	TimingProbe TimingProbe
 	// PreparePool makes the runner image and, when persistent is set, the
 	// persistent pool container, for dependency setup (DEP9). Nil: they are
 	// made when the first runner starts.
@@ -452,10 +458,14 @@ func loadToProto(r load.Report, slots int) *agentv1.LoadReport {
 
 type link struct {
 	// dns is the last probe of the pool containers' resolver (CRSP719).
-	dns    dnsCache
-	cfg    Config
-	stream *connect.BidiStreamForClient[agentv1.SessionRequest, agentv1.SessionResponse]
-	sendMu sync.Mutex
+	dns dnsCache
+	// jobs keeps the runner services in their own Windows jobs and remembers which stand in an
+	// old limit; ghTiming is the last DNS and TLS timing to GitHub (CRSP832).
+	jobs     runnerJobs
+	ghTiming githubTimingCache
+	cfg      Config
+	stream   *connect.BidiStreamForClient[agentv1.SessionRequest, agentv1.SessionResponse]
+	sendMu   sync.Mutex
 	// out replaces the stream when set; tests use it to read what the agent sends.
 	out    func(*agentv1.SessionRequest) error
 	facts  *agentv1.Facts
@@ -774,6 +784,8 @@ func (l *link) handle(ctx context.Context, msg *agentv1.SessionResponse) error {
 		l.spawn(func() { l.startEngine(ctx, m.StartEngine) })
 	case *agentv1.SessionResponse_FixContainerDns:
 		l.spawn(func() { l.fixContainerDNS(ctx, m.FixContainerDns) })
+	case *agentv1.SessionResponse_RestartRunnerServices:
+		l.spawn(func() { l.restartRunnerServices(ctx, m.RestartRunnerServices) })
 	case *agentv1.SessionResponse_CleanDisk:
 		l.spawn(func() { l.cleanDisk(ctx, m.CleanDisk) })
 	case *agentv1.SessionResponse_PeerReconnect:

@@ -107,6 +107,25 @@ type ServiceHealer interface {
 	HealServices(ctx context.Context) ([]ServiceHealth, error)
 }
 
+// ServiceRestart is what a restart did to one runner service (CRSP832).
+type ServiceRestart struct {
+	Service string
+	// Restarted is true when the service was stopped and started again.
+	Restarted bool
+	// Skipped says why the service was left alone: it is not crsp's own, or it
+	// has a job running. Empty when it was restarted or the restart failed.
+	Skipped string
+	// Err is why the restart failed, empty otherwise.
+	Err string
+}
+
+// ServiceRestarter restarts the named runner services, and only crsp's own: a
+// service that is not a managed crsp runner, or whose runner has a job assigned,
+// is skipped with a reason and never touched (CRSP832).
+type ServiceRestarter interface {
+	RestartServices(ctx context.Context, services []string) ([]ServiceRestart, error)
+}
+
 // ListenerState is what the agent sees of a persistent runner's listener.
 type ListenerState string
 

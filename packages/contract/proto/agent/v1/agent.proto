@@ -198,6 +198,10 @@ message SessionResponse {
     // CRSP719: make the pool containers again with working DNS. The controller
     // sends it only when the machine's report says `container_dns_fix`.
     FixContainerDns fix_container_dns = 41;
+    // CRSP832: restart crsp's own runner services that sit in an old Windows
+    // Job Object. The controller sends it only when the machine's report says
+    // `runner_restart_fix`.
+    RestartRunnerServices restart_runner_services = 42;
   }
 }
 
@@ -1011,6 +1015,29 @@ message MachineReport {
   bool container_dns_fix = 22;
   // What the pool containers resolve (CRSP719). Unset by an older agent.
   ContainerDnsReport container_dns = 23;
+  // True when this agent understands RestartRunnerServices (CRSP832).
+  bool runner_restart_fix = 24;
+  // How long this agent's own process takes to reach GitHub (CRSP832). Unset by an older agent.
+  GithubTimingReport github_timing = 25;
+}
+
+// GithubTimingReport is the DNS lookup and TLS connect time to GitHub, measured
+// inside the agent process (the slowness of a runner service can differ from the
+// one a shell shows).
+message GithubTimingReport {
+  // False when the probe has not run yet.
+  bool known = 1;
+  int64 dns_ms = 2;
+  int64 tls_ms = 3;
+  // Why a step failed, empty when both worked.
+  string error = 4;
+}
+
+// RestartRunnerServices restarts the runner services that stand in an old Windows
+// Job Object, and only those: a service that is not crsp's own, or that has a job
+// running, is never touched. The agent answers with one FixResult.
+message RestartRunnerServices {
+  string command_id = 1;
 }
 
 // ContainerDnsReport is the resolver state of each running pool container of a
@@ -1135,6 +1162,10 @@ message RunnerServiceReport {
   bool regranted = 7;
   // Why the service does not run, after the one retry; empty while it runs.
   string problem = 8;
+  // True when the service process is in a Windows Job Object that is not its own
+  // named one (an old limit from before an update), so it can run slowly until
+  // it is started again (CRSP832).
+  bool stuck_in_old_limit = 9;
 }
 
 // DockerDiskReport is what the agent read about Docker's disk file: the size of
