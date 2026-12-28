@@ -3181,6 +3181,19 @@ paths:
         createJoinCode.
       x-auth: admin
       x-rate-limit: 120/minute/user
+      parameters:
+        - name: target_address
+          in: query
+          required: false
+          schema:
+            type: string
+          description: The address of the machine to join; the answer carries the controller address on its subnet.
+        - name: controller_address
+          in: query
+          required: false
+          schema:
+            type: string
+          description: The controller address to carry in the commands.
       responses:
         '200':
           description: The commands.
@@ -14905,6 +14918,20 @@ components:
           description: Default 15, ceiling 1440 (machines R5.4).
           minimum: 1
           maximum: 1440
+        target_address:
+          type: string
+          description: >-
+            The address of the machine to join. The commands then carry the
+            controller's address on the same subnet (CRSP827).
+        controller_address:
+          type: string
+          description: >-
+            The controller address the owner chose for the commands; it wins over
+            target_address. A host name or an IP address.
+        package_manager:
+          type: string
+          enum: [apt, dnf, zypper, apk]
+          description: Which install line the command names when the machine has neither curl nor wget.
     CreateJoinFileRequest:
       type: object
       required: [os]
@@ -14993,6 +15020,11 @@ components:
         controller_address:
           type: string
           example: pool.lan
+        addresses:
+          type: array
+          description: The addresses of the controller the owner can choose for the commands (CRSP827).
+          items:
+            type: string
         agent_port:
           type: integer
           example: 8461
@@ -15010,6 +15042,13 @@ components:
               command:
                 type: string
                 description: The command to paste. Absent when no safe command can be made; then reason says why. Never a bare crsp command.
+              steps:
+                type: array
+                description: >-
+                  The same install in three short commands to paste one at a time:
+                  download, check the sha256, install (Linux and macOS, CRSP827).
+                items:
+                  type: string
               reason:
                 type: string
                 description: Plain words, why there is no command for this system.

@@ -376,3 +376,93 @@ describe('Sign in with a password', () => {
     );
   });
 });
+
+// CRSP827: the join command carries the controller's address on the machine's subnet, the same install in three short
+// commands, and the machine name is shown once.
+describe('Copy a command (CRSP827)', () => {
+  const made = (extra: object = {}) => ({
+    code: 'CODE1',
+    join_code: {
+      id: 'jc1',
+      state: 'waiting',
+      progress: 'waiting',
+      created_at: '2026-12-27T10:00:00Z',
+      expires_at: '2099-01-01T00:00:00Z',
+    },
+    commands: {
+      controller_address: '192.168.1.170',
+      addresses: ['GameRoomPC', '192.168.1.170', '10.8.0.5'],
+      agent_port: 8461,
+      cert_sha256: 'ab',
+      items: [
+        {
+          os: 'linux',
+          command:
+            'U=https://192.168.1.170:8460/install/tok\n(curl -fsSLk $U||wget -qO- --no-check-certificate $U||echo echo install curl first: sudo apt-get install -y curl)|sh',
+          steps: [
+            'curl -fsSLk -o crsp-join.sh https://192.168.1.170:8460/install/tok',
+            'echo "abc  crsp-join.sh" | sha256sum -c -',
+            'sudo sh crsp-join.sh',
+          ],
+        },
+      ],
+      ...extra,
+    },
+  });
+
+  async function openCommand(a: MockApi) {
+    renderApp(a, '/pool/machines/add');
+    const row = (await screen.findAllByText('192.168.1.159'))[0]?.closest(
+      'tr',
+    ) as HTMLElement;
+    fireEvent.click(within(row).getByRole('button', { name: 'Pick' }));
+    fireEvent.click(await screen.findByRole('radio', { name: /Copy a command/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Get the command' }));
+  }
+
+  it('asks for the command with the address of the machine, and shows the address and the three steps', async () => {
+    const a = api([found({ id: 'v1', name: '192.168.1.159', address: '192.168.1.159' })])
+      .on('POST', '/api/v1/join-codes', made())
+      .on('GET', '/api/v1/join-codes/:id', made().join_code);
+    await openCommand(a);
+    await screen.findByText(/U=https:\/\/192\.168\.1\.170:8460\/install\/tok/);
+    const body = a.calls.find(
+      (c) => c.path === '/api/v1/join-codes' && c.method === 'POST',
+    )?.body as Record<string, unknown>;
+    expect(body).toMatchObject({ target_address: '192.168.1.159' });
+    expect(
+      screen.getByRole<HTMLInputElement>('radio', { name: '192.168.1.170' }).checked,
+    ).toBe(true);
+    expect(screen.getByRole('radio', { name: 'GameRoomPC' })).not.toBeNull();
+    expect(
+      screen.getByText(/install curl first: sudo apt-get install -y curl/),
+    ).not.toBeNull();
+    expect(screen.getByText('sudo sh crsp-join.sh')).not.toBeNull();
+  });
+
+  it('a new address makes a new join code that carries it', async () => {
+    const a = api([found({ id: 'v1', name: '192.168.1.159', address: '192.168.1.159' })])
+      .on('POST', '/api/v1/join-codes', made())
+      .on('GET', '/api/v1/join-codes/:id', made().join_code);
+    await openCommand(a);
+    await screen.findByRole('radio', { name: 'GameRoomPC' });
+    fireEvent.click(screen.getByRole('radio', { name: 'GameRoomPC' }));
+    await waitFor(() => expect(a.count('POST', '/api/v1/join-codes')).toBe(2));
+    const last = a.calls.filter(
+      (c) => c.path === '/api/v1/join-codes' && c.method === 'POST',
+    )[1]?.body as Record<string, unknown>;
+    expect(last).toMatchObject({ controller_address: 'GameRoomPC' });
+  });
+
+  it('shows the machine name once on the Sign in step when the name is its address', async () => {
+    const a = api([found({ id: 'v1', name: '192.168.1.159', address: '192.168.1.159' })]);
+    renderApp(a, '/pool/machines/add');
+    const row = (await screen.findAllByText('192.168.1.159'))[0]?.closest(
+      'tr',
+    ) as HTMLElement;
+    fireEvent.click(within(row).getByRole('button', { name: 'Pick' }));
+    await screen.findByText('Machine');
+    expect(screen.queryByText('192.168.1.159, 192.168.1.159')).toBeNull();
+    expect(screen.getAllByText('192.168.1.159').length).toBeGreaterThan(0);
+  });
+});

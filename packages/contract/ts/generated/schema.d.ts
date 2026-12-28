@@ -9414,6 +9414,15 @@ export interface components {
         CreateJoinCodeRequest: {
             /** @description Default 15, ceiling 1440 (machines R5.4). */
             ttl_minutes?: number;
+            /** @description The address of the machine to join. The commands then carry the controller's address on the same subnet (CRSP827). */
+            target_address?: string;
+            /** @description The controller address the owner chose for the commands; it wins over target_address. A host name or an IP address. */
+            controller_address?: string;
+            /**
+             * @description Which install line the command names when the machine has neither curl nor wget.
+             * @enum {string}
+             */
+            package_manager?: "apt" | "dnf" | "zypper" | "apk";
         };
         CreateJoinFileRequest: {
             /** @enum {string} */
@@ -9463,6 +9472,8 @@ export interface components {
         InstallCommands: {
             /** @example pool.lan */
             controller_address: string;
+            /** @description The addresses of the controller the owner can choose for the commands (CRSP827). */
+            addresses?: string[];
             /** @example 8461 */
             agent_port: number;
             /** @description The controller certificate fingerprint the agent pins. */
@@ -9471,6 +9482,8 @@ export interface components {
                 os: components["schemas"]["OS"];
                 /** @description The command to paste. Absent when no safe command can be made; then reason says why. Never a bare crsp command. */
                 command?: string;
+                /** @description The same install in three short commands to paste one at a time: download, check the sha256, install (Linux and macOS, CRSP827). */
+                steps?: string[];
                 /** @description Plain words, why there is no command for this system. */
                 reason?: string;
             }[];
@@ -16733,7 +16746,12 @@ export interface operations {
     };
     getInstallCommand: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The address of the machine to join; the answer carries the controller address on its subnet. */
+                target_address?: string;
+                /** @description The controller address to carry in the commands. */
+                controller_address?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;

@@ -781,6 +781,30 @@ func (e CpuCapState) Valid() bool {
 	}
 }
 
+// Defines values for CreateJoinCodeRequestPackageManager.
+const (
+	CreateJoinCodeRequestPackageManagerApk    CreateJoinCodeRequestPackageManager = "apk"
+	CreateJoinCodeRequestPackageManagerApt    CreateJoinCodeRequestPackageManager = "apt"
+	CreateJoinCodeRequestPackageManagerDnf    CreateJoinCodeRequestPackageManager = "dnf"
+	CreateJoinCodeRequestPackageManagerZypper CreateJoinCodeRequestPackageManager = "zypper"
+)
+
+// Valid indicates whether the value is a known member of the CreateJoinCodeRequestPackageManager enum.
+func (e CreateJoinCodeRequestPackageManager) Valid() bool {
+	switch e {
+	case CreateJoinCodeRequestPackageManagerApk:
+		return true
+	case CreateJoinCodeRequestPackageManagerApt:
+		return true
+	case CreateJoinCodeRequestPackageManagerDnf:
+		return true
+	case CreateJoinCodeRequestPackageManagerZypper:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CreateJoinFileRequestOs.
 const (
 	CreateJoinFileRequestOsLinux   CreateJoinFileRequestOs = "linux"
@@ -9274,9 +9298,21 @@ type CpuCapState string
 
 // CreateJoinCodeRequest defines model for CreateJoinCodeRequest.
 type CreateJoinCodeRequest struct {
+	// ControllerAddress The controller address the owner chose for the commands; it wins over target_address. A host name or an IP address.
+	ControllerAddress *string `json:"controller_address,omitempty"`
+
+	// PackageManager Which install line the command names when the machine has neither curl nor wget.
+	PackageManager *CreateJoinCodeRequestPackageManager `json:"package_manager,omitempty"`
+
+	// TargetAddress The address of the machine to join. The commands then carry the controller's address on the same subnet (CRSP827).
+	TargetAddress *string `json:"target_address,omitempty"`
+
 	// TtlMinutes Default 15, ceiling 1440 (machines R5.4).
 	TtlMinutes *int `json:"ttl_minutes,omitempty"`
 }
+
+// CreateJoinCodeRequestPackageManager Which install line the command names when the machine has neither curl nor wget.
+type CreateJoinCodeRequestPackageManager string
 
 // CreateJoinFileRequest defines model for CreateJoinFileRequest.
 type CreateJoinFileRequest struct {
@@ -10905,7 +10941,9 @@ type InsightTrends struct {
 
 // InstallCommands defines model for InstallCommands.
 type InstallCommands struct {
-	AgentPort int `json:"agent_port"`
+	// Addresses The addresses of the controller the owner can choose for the commands (CRSP827).
+	Addresses *[]string `json:"addresses,omitempty"`
+	AgentPort int       `json:"agent_port"`
 
 	// CertSha256 The controller certificate fingerprint the agent pins.
 	CertSha256        string `json:"cert_sha256"`
@@ -10917,6 +10955,9 @@ type InstallCommands struct {
 
 		// Reason Plain words, why there is no command for this system.
 		Reason *string `json:"reason,omitempty"`
+
+		// Steps The same install in three short commands to paste one at a time: download, check the sha256, install (Linux and macOS, CRSP827).
+		Steps *[]string `json:"steps,omitempty"`
 	} `json:"items"`
 }
 
@@ -17553,6 +17594,15 @@ type GetWorkflowFailuresParams struct {
 // GetWorkflowFailuresParamsDays defines parameters for GetWorkflowFailures.
 type GetWorkflowFailuresParamsDays int
 
+// GetInstallCommandParams defines parameters for GetInstallCommand.
+type GetInstallCommandParams struct {
+	// TargetAddress The address of the machine to join; the answer carries the controller address on its subnet.
+	TargetAddress *string `form:"target_address,omitempty" json:"target_address,omitempty"`
+
+	// ControllerAddress The controller address to carry in the commands.
+	ControllerAddress *string `form:"controller_address,omitempty" json:"controller_address,omitempty"`
+}
+
 // DeleteJobSizeOverrideParams defines parameters for DeleteJobSizeOverride.
 type DeleteJobSizeOverrideParams struct {
 	Repository *string `form:"repository,omitempty" json:"repository,omitempty"`
@@ -18625,7 +18675,7 @@ type ServerInterface interface {
 	GetWorkflowFailures(w http.ResponseWriter, r *http.Request, params GetWorkflowFailuresParams)
 	// GetInstallCommand The install command per OS, without a join code
 	// (GET /api/v1/install-command)
-	GetInstallCommand(w http.ResponseWriter, r *http.Request)
+	GetInstallCommand(w http.ResponseWriter, r *http.Request, params GetInstallCommandParams)
 	// DeleteJobSizeOverride Remove the console size override of a job pattern
 	// (DELETE /api/v1/job-sizes)
 	DeleteJobSizeOverride(w http.ResponseWriter, r *http.Request, params DeleteJobSizeOverrideParams)
@@ -22573,8 +22623,40 @@ func (siw *ServerInterfaceWrapper) GetWorkflowFailures(w http.ResponseWriter, r 
 // GetInstallCommand operation middleware
 func (siw *ServerInterfaceWrapper) GetInstallCommand(w http.ResponseWriter, r *http.Request) {
 
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetInstallCommandParams
+
+	// ------------- Optional query parameter "target_address" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "target_address", r.URL.Query(), &params.TargetAddress, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "target_address"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "target_address", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "controller_address" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "controller_address", r.URL.Query(), &params.ControllerAddress, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "controller_address"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "controller_address", Err: err})
+		}
+		return
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.GetInstallCommand(w, r)
+		siw.Handler.GetInstallCommand(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -34452,6 +34534,7 @@ func (response GetWorkflowFailuresdefaultJSONResponse) VisitGetWorkflowFailuresR
 }
 
 type GetInstallCommandRequestObject struct {
+	Params GetInstallCommandParams
 }
 
 type GetInstallCommandResponseObject interface {
@@ -48408,8 +48491,10 @@ func (sh *strictHandler) GetWorkflowFailures(w http.ResponseWriter, r *http.Requ
 }
 
 // GetInstallCommand operation middleware
-func (sh *strictHandler) GetInstallCommand(w http.ResponseWriter, r *http.Request) {
+func (sh *strictHandler) GetInstallCommand(w http.ResponseWriter, r *http.Request, params GetInstallCommandParams) {
 	var request GetInstallCommandRequestObject
+
+	request.Params = params
 
 	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
 		return sh.ssi.GetInstallCommand(ctx, request.(GetInstallCommandRequestObject))
