@@ -1,0 +1,40 @@
+{
+  "versions": {
+    "v1": {
+      "approved": {
+        "by": "Luis Carvalho",
+        "date": "2026-11-13",
+        "evidence": "chat, 2026-11-13: 'design-system approved'"
+      },
+      "digest": "f2b2d3fe4b2c860d57df1ab783b108a6c4ac9924dab4c0b9e5a3f13cd20257c0",
+      "implementation": null
+    },
+    "v2": {
+      "approved": {
+        "by": "Luis Carvalho",
+        "date": "2026-11-19",
+        "evidence": "chat, 2026-11-19: 'Promote next-version as v2' (RES21 G1, decision D46)"
+      },
+      "digest": "be29422eadcccf7222bf678d772f44cc8c155e8934af77b09ffbce92eaa64183",
+      "implementation": null
+    },
+    "v3": {
+      "approved": {
+        "by": "owner",
+        "date": "2026-11-20",
+        "evidence": "chat, 20 Nov 2026: Approve as is"
+      },
+      "digest": "48b89fa99697ff69cb35245360a6eb664f7add2bbd004d7b9d9193ccd4898196",
+      "implementation": null
+    },
+    "v4": {
+      "approved": {
+        "by": "owner",
+        "date": "2026-11-20",
+        "evidence": "chat, 20 Nov 2026: consider approved v4 now, and keep moving forward to send features live (look D57)"
+      },
+      "digest": "b7e8d17e5e51d61f482b8f3a9def345594d0b6d0412ce34b05fea4a98ec589ce",
+      "implementation": null
+    }
+  }
+}
