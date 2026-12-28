@@ -67,7 +67,7 @@ func TestRunReprobesFirstAndNeverWaitsLong(t *testing.T) {
 	old := ReprobeWait
 	ReprobeWait = 50 * time.Millisecond
 	defer func() { ReprobeWait = old }()
-	hang := &Service{Engine: e, Reprobe: func(ctx context.Context) { time.Sleep(5 * time.Second) }}
+	hang := &Service{Engine: e, Reprobe: func(ctx context.Context) { <-time.After(5 * time.Second) }}
 	start := time.Now()
 	if _, err := hang.Run(context.Background(), nil, "api", "tester"); err != nil {
 		t.Fatal(err)

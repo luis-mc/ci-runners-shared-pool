@@ -66,7 +66,7 @@ func TestWSLThatExistsButIsSilent(t *testing.T) {
 func TestFixThatHangsEndsWithAReason(t *testing.T) {
 	sys := &fixSys{goos: "windows", rules: []*fixRule{silentRule("sc ")}}
 	l, s := newFixLink(sys, Config{})
-	l.fixWithin("c1", 50*time.Millisecond, "Docker did not answer in 60 s: restart Docker Desktop", func() { time.Sleep(2 * time.Second) })
+	l.fixWithin("c1", 50*time.Millisecond, "Docker did not answer in 60 s: restart Docker Desktop", func() { <-time.After(2 * time.Second) })
 	r := s.fix(t)
 	if r.GetOutcome() != FixFailed || r.GetReason() != "Docker did not answer in 60 s: restart Docker Desktop" {
 		t.Fatalf("fix = %+v", r)

@@ -222,7 +222,7 @@ func TestPrepareSaysItStillRuns(t *testing.T) {
 	sys := newFake("linux")
 	r, rc := build(sys, ubuntu, map[string]string{"docker-engine": depsetup.StateOK}, func(c *install.Config) {
 		c.ProgressEvery = 10 * time.Millisecond
-		c.Prepare = func(ctx context.Context) error { time.Sleep(120 * time.Millisecond); return nil }
+		c.Prepare = func(ctx context.Context) error { <-time.After(120 * time.Millisecond); return nil }
 	})
 	r.Install(context.Background(), req("docker-engine"))
 	rc.mu.Lock()

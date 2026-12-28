@@ -3,6 +3,7 @@
 package userexec
 
 import (
+	"context"
 	"os"
 	"os/exec"
 	"strconv"
@@ -64,7 +65,7 @@ func KillTree(cmd *exec.Cmd) {
 		if cmd.Process == nil {
 			return nil
 		}
-		_ = exec.Command("taskkill", "/T", "/F", "/PID", strconv.Itoa(cmd.Process.Pid)).Run() //nolint:gosec // fixed program, a pid
+		_ = exec.CommandContext(context.Background(), "taskkill", "/T", "/F", "/PID", strconv.Itoa(cmd.Process.Pid)).Run() //nolint:gosec // fixed program, a pid
 		return cmd.Process.Kill()
 	}
 }
