@@ -44,7 +44,6 @@ import { helpArea } from './areas/help';
 import {
   MACHINE_ADD_PATH,
   REPOSITORIES_PATH,
-  RUNNER_ADD_PATH,
   machinePath,
   repositoryPath,
   runnerPath,
@@ -322,12 +321,6 @@ function paletteItems(
         label: 'Add a machine',
         hint: 'command',
         to: MACHINE_ADD_PATH,
-      },
-      {
-        id: 'cmd:add-runners',
-        label: 'Add runners',
-        hint: 'command',
-        to: RUNNER_ADD_PATH,
       },
       {
         id: 'cmd:pool-on',

@@ -101,8 +101,6 @@ export const MODEL_WORDS = {
   nowDiskLine: (free: string, days: string | undefined) =>
     `${free} free${days ? `, full in about ${days} days` : ''}`,
   nowDiskUnknown: 'not reported',
-  nowRunnersLine: (persistent: number, busy: number) =>
-    `${persistent} persistent, ${busy} busy`,
   nowRunnersNone: 'none',
   factsHardware: 'Hardware',
   factsSoftware: 'Software',
@@ -668,12 +666,11 @@ export const KEPT_WORDS = {
   noRunnersYet: 'No runner is made on this machine yet.',
   resizing: (size: string) =>
     `Draining, then recycled with largest job ${size}; a running job finishes first`,
-  // Links that still point at the old Add runners address (D715)
-  noMachineFor: (system: string) =>
-    `No machine runs ${system} jobs yet. Add one, and its runners come with it.`,
-  addMachineFor: (system: string) => `Add a machine for ${system} jobs`,
-  placingTitle: 'Finding the machine',
 } as const;
+
+/** LOOK508: the two runner numbers in one phrase, for the Runners tab heading and the machine's Overview tab. */
+const rulesLine = (rules: number, running: number) =>
+  `${rules} ${rules === 1 ? 'rule' : 'rules'}, ${running} running now`;
 
 /**
  * LOOK461 (owner D821, D822): crsp SUGGESTS the runners of a machine and the person looks, changes and approves; nothing is made before
@@ -684,8 +681,8 @@ export const PROPOSAL_WORDS = {
   /** LOOK498: once runners are made the pane is no longer a suggestion: one heading that fits the lead under it. */
   titleMade: 'Change the runners',
   /** LOOK508: the heading of the machine's Runners tab counts both: the rules (a system that has runners set) and the runners running a job now. */
-  heading: (rules: number, running: number) =>
-    `Runners: ${rules} ${rules === 1 ? 'rule' : 'rules'}, ${running} running now`,
+  rulesLine,
+  heading: (rules: number, running: number) => `Runners: ${rulesLine(rules, running)}`,
   stepName: 'Runners',
   /** LOOK508: the line that says what a Linux machine does: no runner to keep, one fresh container for each job. */
   linuxHow: 'Linux jobs run in a fresh container each time',

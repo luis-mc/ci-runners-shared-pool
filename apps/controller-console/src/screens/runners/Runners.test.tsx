@@ -160,7 +160,7 @@ describe('Runners list', () => {
     renderApp(signedIn().on('GET', '/api/v1/runners', { items: [] }), '/pool/runners');
     expect(
       await screen.findByText(
-        'No runners yet. Runners are made on a machine. Open a machine.',
+        'No runners yet. Windows and macOS machines get runners from their machine page. Linux jobs need none.',
       ),
     ).toBeTruthy();
     // LOOK-RUNNERS: no Add runners button; the empty state points to Machines.

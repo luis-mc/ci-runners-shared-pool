@@ -12,7 +12,9 @@ export const RUNNER_WORDS = {
   keepScope: 'Pool default',
   keepDefault: 'Yes',
   // LOOK393 (D713): the fleet list is read only for making runners; they are made on the machine's Runners tab.
-  empty: 'No runners yet. Runners are made on a machine. Open a machine.',
+  /** LOOK508: Windows and macOS machines get their runners from their machine page; Linux jobs need none. */
+  empty:
+    'No runners yet. Windows and macOS machines get runners from their machine page. Linux jobs need none.',
   openMachines: 'Open Machines',
   /** LOOK498: the one plain line of the Runners page: there is no Add button here. */
   madeOnMachine: 'Runners are made on a machine.',

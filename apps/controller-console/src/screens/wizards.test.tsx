@@ -943,22 +943,22 @@ describe('wizard harness (UX-5, UX-30, UX-54, R5.19)', () => {
 
   // web-console 11, UX-30: Stop on an applying plan. The step that runs finishes, the plan ends `stopped`,
   // and the wizard still ends at Done saying what was done and what is left.
-  for (const area of ['repository'] as const) {
-    it(`Stop on a ${area} plan that is applying ends at Done with what is left`, async () => {
-      const repo = area === 'repository';
-      const prefix = repo ? '/api/v1/repository-plans' : '/api/v1/runner-plans';
+  // LOOK508: the stand-alone Add runners wizard is gone, so only the repository plan is left to stop.
+  {
+    it('Stop on a repository plan that is applying ends at Done with what is left', async () => {
+      const prefix = '/api/v1/repository-plans';
       let stopped = false;
       const steps = (state: string) => [
         {
           id: 's1',
-          action: repo ? 'pool_on' : 'add_runner',
+          action: 'pool_on',
           text: 'First step',
           needs_yes: false,
           state: 'done',
         },
         {
           id: 's2',
-          action: repo ? 'write_variable' : 'add_runner',
+          action: 'write_variable',
           text: 'Second step',
           needs_yes: false,
           state: state === 'stopped' ? 'skipped' : 'planned',
@@ -971,7 +971,7 @@ describe('wizard harness (UX-5, UX-30, UX-54, R5.19)', () => {
       const api = mockPoolOn(signedIn())
         .on('GET', '/api/v1/machines', { items: [machine()] })
         .on('GET', '/api/v1/github/repositories', {
-          items: [repository({ pool_on: !repo })],
+          items: [repository({ pool_on: false })],
           stale: { stale: false },
         })
         .on('POST', prefix, mk('planned'))
@@ -981,24 +981,17 @@ describe('wizard harness (UX-5, UX-30, UX-54, R5.19)', () => {
           stopped = true;
           return mk('applying');
         });
-      renderApp(api, repo ? '/pool/repositories/turn-on' : '/pool/runners/add');
-      if (repo) await tickOnce('Select octo/app');
-      else await screen.findByRole('textbox', { name: /Labels/ });
+      renderApp(api, '/pool/repositories/turn-on');
+      await tickOnce('Select octo/app');
       await press('Next');
-      if (repo) await primaryReady('Turn on 1 repository');
-      else await screen.findByText(/Nothing has changed yet/);
-      await press(repo ? 'Turn on 1 repository' : 'Add 1 runner');
+      await primaryReady('Turn on 1 repository');
+      await press('Turn on 1 repository');
       fireEvent.click(await screen.findByRole('button', { name: 'Stop' }));
-      await screen.findByText(
-        repo
-          ? /Stopped\. 0 of 1 repository done, 1 left/
-          : /Stopped\. 1 steps were done and 1 are left/,
-      );
-      expect(api.count('POST', `${prefix}/${repo ? 'p1' : 'rp1'}/stop`)).toBe(1);
+      await screen.findByText(/Stopped\. 0 of 1 repository done, 1 left/);
+      expect(api.count('POST', `${prefix}/p1/stop`)).toBe(1);
       expect(screen.getByRole('button', { name: 'Start again' })).toBeTruthy();
-      // A repository plan says where each repository stands; a runner plan names its steps.
-      if (repo) expect(screen.getByText('left')).toBeTruthy();
-      else expect(screen.getByText('First step')).toBeTruthy();
+      // A repository plan says where each repository stands.
+      expect(screen.getByText('left')).toBeTruthy();
     });
   }
 
