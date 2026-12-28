@@ -3900,3 +3900,21 @@ Owner D823, D824 and the GameRoomPC recordings (17 Dec). Prototype only. Per-job
 | Issues tab, missing component | A row "{Component} is missing" with the reason and the link "Open Components"; the tab count includes it. |
 | Runners tab, a system the machine cannot run yet | One muted line "{System} is not offered: {why}" with the fix link and "See Components". |
 | Get this machine ready | Steps: Choose, Review, Installing, Verify, Done (Look is crsp's own reading, no step). Line above the states: "Checked {machine} at {time}." with Check again (busy "Checking", stays on the step). Headline "This PC is missing Hyper-V". Choose has the primary "Install {names}" and the quiet "Do it myself" (shows the commands of exactly what is missing); "Use another machine" is gone. Review: one card per missing component with its own source (WSL 2: Microsoft (Windows Update); Docker: docker.com; Hyper-V: A Windows feature (nothing to download)), size and "To undo" ("Remove WSL 2 in Windows features.", "Remove Docker in Apps.", "Turn off in Windows features."). Not now and Back go to the address in `return=`. Done: "{machine} is ready. {names} is installed." and "Continue where you were". |
+
+## Runner words, LOOK508
+
+Owner decision 25 Dec (RES26: hybrid, plus the runner count in Add a machine Review) and the owner's words of 27 Dec: runners are created, changed and removed only on the machine page. Prototype only. Supersedes the LOOK463 rows "Count choices" for per-job lines (they are a count now), "Machine Runners tab" and "Buttons of the Runners tab". One source: `PROPOSAL_WORDS` (`screens/runnermodel/words.ts`).
+
+| Where | Words |
+|---|---|
+| Heading of the machine's Runners tab | "Runners: {r} rule(s), {n} running now". A rule is a system that has runners set; "running now" counts the runners with a job. Both numbers are in the heading, so the heading never says 0 while the page lists something. |
+| Linux row | How it runs: "Linux jobs run in a fresh container each time". Count choices: Off, 1..n, the most jobs that may run at once. Size per job: "Automatic" or "At most {Size} {n} CPU". Under the table: "Jobs start containers as needed, up to {n} at once." |
+| Windows or macOS row | Count choices: Off, 1..n kept runners. Size per job: "Small 2 CPU", "Medium 4 CPU", "Large 8 CPU". |
+| Primary button | Named by its result: "Create {n} {System} runner(s)" (first time), "Add {n} {System} runner(s)", "Remove {n} {System} runner(s)", "Create {n} runners" or "Remove {n} runners" (several systems), "Apply changes" (a size changed), "Make {n} changes", "No changes" (disabled). "Turn on Linux containers" is gone. |
+| Use crsp's suggestion | Not drawn when the rows already are crsp's suggestion. The status line under the buttons begins "This is crsp's suggestion." |
+| Made list | Pane "Made on this machine": a row "{System} containers (or VMs) · a fresh container or VM for each job · up to {n} at once", then one row per kept runner. |
+| Add a machine, Review | Pane "Runners". Windows or macOS: field "Kept {System} runners" with help "About {n}, from the CPUs and memory crsp expects this machine to have. It is checked again when the machine has joined.", choices "None for now", 1..n; field "Size per job". Linux, and a Windows machine's Linux part: "Linux jobs run in a fresh container each time. crsp works out how many run at once." Muted: "Change this later on the machine's Runners tab." |
+| Add a machine, after Check | crsp makes the runners from the Review answer; no step of its own. Step line: "Making the runners you chose for {machine}". |
+| Add a machine, Done | Fact "Runners made": "{n} {System} kept runner(s); {m} Linux runner(s) (a fresh one for each job)". When fewer fit: "{asked} asked, {got} fit: this machine has room for {got} {System} runner(s)." |
+| Setup > Runners | Read only: filters State, System, Machine, Largest job, search; tick rows; Pause and Resume only; the Machine cell links to that machine's Runners tab. No Add runners. Empty: "No runners yet. Windows and macOS machines get runners from their machine page. Linux jobs need none." with "Open Machines". |
+| Old Add runners address | Opens the machine's Runners tab, or Machines filtered to the system when no machine is named. |
