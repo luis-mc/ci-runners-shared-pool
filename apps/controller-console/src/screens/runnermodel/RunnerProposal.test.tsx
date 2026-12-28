@@ -107,6 +107,26 @@ describe('Runner proposal (D821, D823)', () => {
     expect(api.count('POST', '/api/v1/machines/m1/runner-proposal/make')).toBe(0);
   });
 
+  it('CRSP831: a per-job line that is on and makes no runner shows the exact reason; with nothing waiting there is no note', async () => {
+    const quiet = world(proposal());
+    renderApp(quiet, '/pool/machines/m1?tab=runners');
+    expect(await screen.findByText('Runners crsp suggests')).toBeTruthy();
+    expect(screen.queryByText(/crsp makes no runner for this line now/)).toBeNull();
+    cleanup();
+    const base = proposal();
+    const lines = base.lines.map((l) =>
+      l.id === 'linux-container'
+        ? { ...l, waiting: 'Docker is not installed on this machine.' }
+        : l,
+    );
+    renderApp(world({ ...base, lines }), '/pool/machines/m1?tab=runners');
+    expect(
+      await screen.findByText(
+        'crsp makes no runner for this line now. Docker is not installed on this machine.',
+      ),
+    ).toBeTruthy();
+  });
+
   it('a per-job line has only Off and On and a "Never bigger than" choice; the primary names the change', async () => {
     const api = world(
       proposal({ lines: [line({ suggested: { count: 0, size: 'medium', cap: '' } })] }),
