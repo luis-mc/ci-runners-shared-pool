@@ -112,6 +112,35 @@ type Machine struct {
 	Ephemeral bool
 	Online    bool // online and accepting jobs
 	FreeSlots int
+	// Caps are the capability labels the machine has (today "kvm": /dev/kvm
+	// is present and usable). A job that asks for one runs only on a machine
+	// that has it.
+	Caps []string
+}
+
+// has says the machine has the capability.
+func (m Machine) has(cap string) bool {
+	for _, c := range m.Caps {
+		if strings.EqualFold(c, cap) {
+			return true
+		}
+	}
+	return false
+}
+
+// machineCaps are the labels a machine itself provides, so the words and the
+// machine pick can name a machine that has them.
+var machineCaps = map[string]bool{"kvm": true}
+
+// needCaps are the machine capabilities the labels ask for.
+func needCaps(labels []string) []string {
+	var out []string
+	for _, l := range labels {
+		if l = strings.ToLower(l); machineCaps[l] {
+			out = append(out, l)
+		}
+	}
+	return out
 }
 
 // Runner is one runner as the matcher sees it.
@@ -348,7 +377,7 @@ func matchOne(n Need, pool Pool, repo Repo) Result {
 		// line the switch changes: the fix is a runner that carries it.
 		if n.Variable == "" && n.Unresolved == "" {
 			if fix, ok := literalLabelFix(n, candidates, missing, pool, repo); ok {
-				fix.Problem = systemWords(candidates, n.OS) + " runners exist, but none carries " + strings.Join(missing, ", ") + ", which these jobs ask for."
+				fix.Problem = systemWords(candidates, n.OS) + " runners exist, but none carries " + strings.Join(missing, ", ") + ", which these jobs ask for." + fix.Suffix
 				return fix.Result(r)
 			}
 		}
@@ -375,10 +404,13 @@ func matchOne(n Need, pool Pool, repo Repo) Result {
 		}
 	}
 	r.AddRunner = add
-	if m, ok := bestMachine(pool.Machines, os, n.Arch, n.Container, add.Kind == "ephemeral"); ok {
+	if m, ok := bestMachine(pool.Machines, os, n.Arch, n.Container, add.Kind == "ephemeral", needCaps(n.Labels)); ok {
 		add.MachineID, add.MachineName = m.ID, m.Name
 		r.Action = ActAddRunner
 		r.Problem = "No " + osTitle(os) + " runner can take these jobs. Add one on " + m.Name + "."
+		if caps := needCaps(n.Labels); len(caps) > 0 {
+			r.Problem = "No " + osTitle(os) + " runner can take these jobs. " + m.Name + " has " + strings.Join(caps, ", ") + ": add a runner there."
+		}
 		return r
 	}
 	r.Action = ActAddMachine
@@ -397,7 +429,9 @@ func matchOne(n Need, pool Pool, repo Repo) Result {
 // literalFix is the Add runner answer for a literal capability label.
 type literalFix struct {
 	Problem string
-	Add     *AddRunner
+	// Suffix names the machine that has the capability the label asks for.
+	Suffix string
+	Add    *AddRunner
 }
 
 // Result fills the need's result with the fix.
@@ -426,12 +460,16 @@ func literalLabelFix(n Need, candidates []Runner, missing []string, pool Pool, r
 	if repo.EphemeralOnly {
 		add.Kind = "ephemeral"
 	}
-	m, ok := bestMachine(pool.Machines, os, n.Arch, n.Container, add.Kind == "ephemeral")
+	m, ok := bestMachine(pool.Machines, os, n.Arch, n.Container, add.Kind == "ephemeral", needCaps(n.Labels))
 	if !ok {
 		return literalFix{}, false
 	}
 	add.MachineID, add.MachineName = m.ID, m.Name
-	return literalFix{Add: add}, true
+	f := literalFix{Add: add}
+	if caps := needCaps(n.Labels); len(caps) > 0 {
+		f.Suffix = " " + m.Name + " has " + strings.Join(caps, ", ") + ": add a runner there."
+	}
+	return f, true
 }
 
 // systemWords names the systems of the runners that exist ("Linux and Windows
@@ -489,10 +527,13 @@ func missingLabels(rs []Runner, want []string) []string {
 	return out
 }
 
-// bestMachine: an online machine of the OS (or one that runs its containers
-// when the need is Linux with containers) with the most free slots; an
-// offline one only when no online one fits.
-func bestMachine(ms []Machine, os, arch string, container, ephemeral bool) (Machine, bool) {
+// bestMachine picks the machine a runner is added on, the same one every
+// time. It must have the OS (or run its containers when the need is Linux
+// with containers) and every capability the jobs ask for, so a machine that
+// cannot take the jobs is never named. Order: online first, then the machine
+// of the OS itself before one that only runs its containers (a Windows PC
+// with Linux containers), then the most free slots, then the name.
+func bestMachine(ms []Machine, os, arch string, container, ephemeral bool, caps []string) (Machine, bool) {
 	var fit []Machine
 	for _, m := range ms {
 		ok := m.OS == os || m.ContainerOS == os
@@ -505,6 +546,12 @@ func bestMachine(ms []Machine, os, arch string, container, ephemeral bool) (Mach
 		if ephemeral && !m.Ephemeral {
 			continue
 		}
+		for _, c := range caps {
+			ok = ok && m.has(c)
+		}
+		if !ok {
+			continue
+		}
 		fit = append(fit, m)
 	}
 	if len(fit) == 0 {
@@ -513,6 +560,9 @@ func bestMachine(ms []Machine, os, arch string, container, ephemeral bool) (Mach
 	sort.SliceStable(fit, func(i, j int) bool {
 		if fit[i].Online != fit[j].Online {
 			return fit[i].Online
+		}
+		if (fit[i].OS == os) != (fit[j].OS == os) {
+			return fit[i].OS == os
 		}
 		if fit[i].FreeSlots != fit[j].FreeSlots {
 			return fit[i].FreeSlots > fit[j].FreeSlots
