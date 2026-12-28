@@ -1,5 +1,7 @@
 // DEP15: the Downloads tab. Every dependency shows its state in words; Download now locks while it runs; a file
 // is imported only through the file field, and the server's refusal is shown beside it.
+// jsdom 31.3 cannot hand its own File bytes to fetch, so the upload uses Node's File.
+import { File as NodeFile } from 'node:buffer';
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Schemas } from '../../api/api';
@@ -96,7 +98,7 @@ describe('Downloads tab (DEP15)', () => {
     expect(
       screen.getByRole<HTMLButtonElement>('button', { name: 'Import' }).disabled,
     ).toBe(true);
-    fireEvent.change(input, { target: { files: [new File(['123'], 'd.exe')] } });
+    fireEvent.change(input, { target: { files: [new NodeFile(['123'], 'd.exe')] } });
     fireEvent.click(await screen.findByRole('button', { name: 'Import' }));
     expect(await screen.findByText(/was not kept/)).toBeTruthy();
   });

@@ -200,7 +200,7 @@ describe('words (plan.ts)', () => {
     expect(installNote(c.choices[0]!)).toBe('About 10 minutes, one restart.');
   });
   it('lists the facts of an item for Review', () => {
-    const names = factRows(facts('Docker', { licence_note: 'x' }) as never).map(
+    const names = factRows(facts('Docker', { licence_note: 'x' })).map(
       (r) => r.name,
     );
     expect(names).toEqual([
