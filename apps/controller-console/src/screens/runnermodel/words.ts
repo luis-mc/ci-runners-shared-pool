@@ -657,7 +657,8 @@ export const COMPONENT_WORDS = {
   silentWhy: 'It is installed but does not answer.',
   versionNotReported: 'not reported',
   silentTitle: (name: string) => `${name} does not answer`,
-  allReady: (machine: string) => `${machine} has everything its runners and settings need.`,
+  allReady: (machine: string) =>
+    `${machine} has everything its runners and settings need.`,
   someMissing: (machine: string, n: number) =>
     `${machine} needs ${n} ${n === 1 ? 'component' : 'components'} that ${n === 1 ? 'is' : 'are'} not ready. Each row has its own button.`,
   issueTitle: (name: string) => `${name} is missing`,

@@ -97,12 +97,7 @@ export function useMachineRules(
 
 /** `stopped`: Docker is on the machine but not running; `silent`: another program is there but does not answer (CRSP829). */
 export type ComponentState =
-  | 'installed'
-  | 'running'
-  | 'stopped'
-  | 'missing'
-  | 'silent'
-  | 'notneeded';
+  'installed' | 'running' | 'stopped' | 'missing' | 'silent' | 'notneeded';
 export interface MachineComponent {
   id: string;
   name: string;
@@ -194,7 +189,9 @@ export function componentsOf(
 
 /** The ones that block something: missing, stopped or not answering. A component nothing here uses ("Not needed") never counts (D826). */
 export const wantedOf = (list: readonly MachineComponent[]): MachineComponent[] =>
-  list.filter((c) => c.state === 'missing' || c.state === 'stopped' || c.state === 'silent');
+  list.filter(
+    (c) => c.state === 'missing' || c.state === 'stopped' || c.state === 'silent',
+  );
 
 const STATUS = {
   installed: 'ok',

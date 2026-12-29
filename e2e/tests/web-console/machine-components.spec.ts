@@ -35,7 +35,13 @@ const LINUX_STOPPED = {
 const WIN_NO_WSL = {
   os: 'windows',
   backends: [
-    { name: 'wsl2', present: false, usable: false, allowed: true, reason: 'WSL 2 is off.' },
+    {
+      name: 'wsl2',
+      present: false,
+      usable: false,
+      allowed: true,
+      reason: 'WSL 2 is off.',
+    },
     { name: 'docker', present: false, usable: false, allowed: true },
     { name: 'hyperv', present: true, usable: true, allowed: true, version: '10.0' },
   ],
@@ -44,7 +50,13 @@ const LINUX_RUNNING = {
   os: 'linux',
   backends: [
     { name: 'docker', present: true, usable: true, allowed: true, version: '27.1' },
-    { name: 'kvm', present: false, usable: false, allowed: false, reason: 'No /dev/kvm.' },
+    {
+      name: 'kvm',
+      present: false,
+      usable: false,
+      allowed: false,
+      reason: 'No /dev/kvm.',
+    },
   ],
 };
 
@@ -61,7 +73,11 @@ const engineFinding = {
   checked_at: '2026-12-29T10:00:00Z',
 };
 
-function api(over: Record<string, unknown>, linuxContainers: boolean, findings: unknown[] = []) {
+function api(
+  over: Record<string, unknown>,
+  linuxContainers: boolean,
+  findings: unknown[] = [],
+) {
   const m = machine(over);
   return signedIn()
     .on('GET', '/api/v1/machines/:id', m)
@@ -101,7 +117,9 @@ for (const width of [360, 393, 1300]) {
       const set = page.getByRole('button', { name: 'Set up', exact: true });
       await expect(set).toHaveCount(1);
       await expect(set).toHaveAttribute('href', /\/ready\?/);
-      await expect(page.getByRole('button', { name: "Set up what's missing" })).toHaveCount(0);
+      await expect(
+        page.getByRole('button', { name: "Set up what's missing" }),
+      ).toHaveCount(0);
       await stable(page);
       await shot(page, 'components-needed-missing', width);
     });
@@ -123,12 +141,16 @@ for (const width of [360, 393, 1300]) {
       await page.goto('/pool/machines/m1?tab=components');
       await expect(page.getByText('Not needed', { exact: true })).toBeVisible();
       await expect(page.getByText('Missing', { exact: true })).toHaveCount(0);
-      await expect(page.getByRole('button', { name: 'Set up', exact: true })).toBeEnabled();
+      await expect(
+        page.getByRole('button', { name: 'Set up', exact: true }),
+      ).toBeEnabled();
       await stable(page);
       await shot(page, 'components-windows-only-not-needed', width);
       await page.goto('/pool/machines/m1?tab=issues');
       await expect(page.getByText('Docker engine is missing')).toHaveCount(0);
-      await expect(page.getByRole('heading', { level: 1, name: 'build-1' })).toBeVisible();
+      await expect(
+        page.getByRole('heading', { level: 1, name: 'build-1' }),
+      ).toBeVisible();
       await shot(page, 'issues-docker-not-needed', width);
     });
 
@@ -138,7 +160,9 @@ for (const width of [360, 393, 1300]) {
       await api(LINUX_STOPPED, true, [engineFinding]).install(page);
       await page.goto('/pool/machines/m1?tab=components');
       await expect(page.getByText('Stopped', { exact: true })).toBeVisible();
-      await expect(page.getByRole('button', { name: 'Start Docker', exact: true })).toBeVisible();
+      await expect(
+        page.getByRole('button', { name: 'Start Docker', exact: true }),
+      ).toBeVisible();
       await stable(page);
       await shot(page, 'components-docker-stopped-needed', width);
       await page.goto('/pool/machines/m1?tab=issues');
@@ -149,7 +173,9 @@ for (const width of [360, 393, 1300]) {
     test('Docker waits for WSL 2 on Windows and says so', async ({ page }) => {
       await api(WIN_NO_WSL, true).install(page);
       await page.goto('/pool/machines/m1?tab=components');
-      await expect(page.getByText('Docker needs WSL 2 first. Set up WSL 2.')).toBeVisible();
+      await expect(
+        page.getByText('Docker needs WSL 2 first. Set up WSL 2.'),
+      ).toBeVisible();
       await stable(page);
       await shot(page, 'components-wsl-missing', width);
     });

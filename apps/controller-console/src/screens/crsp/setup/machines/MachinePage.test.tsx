@@ -348,7 +348,9 @@ describe('Setup machine page Components (D825)', () => {
     renderApp(api, '/pool/machines/m1?tab=components');
     expect(await screen.findByText('Not needed')).toBeTruthy();
     expect(
-      screen.getByText(/Nothing on this machine uses Docker engine\. It becomes a problem only when/),
+      screen.getByText(
+        /Nothing on this machine uses Docker engine\. It becomes a problem only when/,
+      ),
     ).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Set up' })).toBeTruthy();
     expect(
@@ -403,14 +405,19 @@ describe('Setup machine page Components (D825)', () => {
       ],
     });
     renderApp(rules(base(noWsl), true), '/pool/machines/m1?tab=components');
-    expect(await screen.findByText('Docker needs WSL 2 first. Set up WSL 2.')).toBeTruthy();
+    expect(
+      await screen.findByText('Docker needs WSL 2 first. Set up WSL 2.'),
+    ).toBeTruthy();
     const sets = screen.getAllByRole('button', { name: 'Set up' });
     expect(sets).toHaveLength(2);
     expect(sets.filter((b) => b.hasAttribute('disabled'))).toHaveLength(1);
   });
 
   it('puts a missing component on Issues as a row that opens Components, and the Issues tab counts it', async () => {
-    renderApp(rules(base(windows(false), [finding]), true), '/pool/machines/m1?tab=issues');
+    renderApp(
+      rules(base(windows(false), [finding]), true),
+      '/pool/machines/m1?tab=issues',
+    );
     expect(await screen.findByText('Docker engine is missing')).toBeTruthy();
     expect(
       screen.getByRole('link', { name: 'Open Components' }).getAttribute('href'),
@@ -437,10 +444,14 @@ describe('Setup machine page Components (D825)', () => {
   });
 
   it('says why Run checks again failed, on the page (CRSP828)', async () => {
-    const api = rules(base(windows(false)), true).on('POST', '/api/v1/machines/:id/redetect', {
-      status: 500,
-      body: { error: { code: 'internal', message: 'agent unreachable' } },
-    });
+    const api = rules(base(windows(false)), true).on(
+      'POST',
+      '/api/v1/machines/:id/redetect',
+      {
+        status: 500,
+        body: { error: { code: 'internal', message: 'agent unreachable' } },
+      },
+    );
     renderApp(api, '/pool/machines/m1?tab=issues');
     fireEvent.click(await screen.findByRole('button', { name: 'Run checks again' }));
     expect(await screen.findByText(/Could not check again\./)).toBeTruthy();
@@ -480,9 +491,7 @@ describe('Setup machine page Components (D825)', () => {
     renderApp(rules(base(silent), true), '/pool/machines/m1?tab=components');
     expect(await screen.findByText('Does not answer')).toBeTruthy();
     expect(screen.queryByText('Missing')).toBeNull();
-    expect(
-      screen.getByText(/WSL 2 did not answer in 10 s: restart WSL/),
-    ).toBeTruthy();
+    expect(screen.getByText(/WSL 2 did not answer in 10 s: restart WSL/)).toBeTruthy();
   });
 
   it('shows a real version or none for KVM, never the words not installed (CRSP828)', async () => {
