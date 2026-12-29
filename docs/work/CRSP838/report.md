@@ -54,3 +54,14 @@ Two causes in the code:
 - content.md and machines/spec.md: restored to main's line endings (CRLF) with only the CRSP838/CRSP842 rows re-applied; `git diff origin/main --stat` is 16 and 2 lines.
 - Gate: all steps pass on this PC including unit-ts (MachinePage "lists one fault once (CRSP828)" passes here). The e2e step needed `bin/crsp.exe` built first; then `--e2e-only` passed. The sandbox-only fail was the Linux container.
 - Test removed by a decision (test-cost warn): Dup-test: TestStartEngineButtonNotOnWindowsDockerDesktop = TestStartEngineButtonShowsOnWindowsToo is not a duplicate; it was rewritten because Q-D2 was retired (owner report CRSP838).
+
+## CI red on head 1696725: MachinePage.test.tsx (not this PR's)
+
+Test "lists one fault once ... (CRSP828)" fails intermittently. On a clean
+origin/main worktree it failed 4 of 6 local runs, so the branch did not cause it.
+The test waits for the tab "Issues 1", then asserts at once that "Docker engine is
+missing" is absent. The assertion can run before the page finishes rendering the
+rows, so it is timing dependent. I did not edit the test (no owner decision covers it).
+Fix for the owner or a separate task: wait for the issue row to render, then assert absence.
+Draft PR comment: "CI red on this head is a pre-existing flake on main in
+MachinePage.test.tsx (CRSP828 test); fails 4/6 on origin/main. Not from this PR."
