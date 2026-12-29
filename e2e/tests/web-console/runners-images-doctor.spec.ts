@@ -143,3 +143,41 @@ test('runners: row ticks, Select all, State select and the Kind column (LOOK-RUN
   await expect(page.getByRole('checkbox').first()).toBeVisible();
   await expect(page.getByRole('combobox', { name: 'State' })).toBeVisible();
 });
+
+// LOOK509 (CRSP837): one list of every runner record. The pool slots and the GitHub registrations sit in one table; Kind,
+// Machine, Repo and State filter it; the one fix is Remove registration, asked before it runs.
+test('runners: one list of slots and registrations, Remove registration asks first (LOOK509)', async ({
+  page,
+}) => {
+  const mock = jobsAndDoctor(signedIn());
+  await mock.install(page);
+  await page.goto('/pool/runners');
+  const table = page.getByRole('table', { name: 'Every runner record of the pool' });
+  await expect(table).toBeVisible();
+  for (const h of [
+    'State',
+    'Name',
+    'Kind',
+    'Machine',
+    'Repo',
+    'System',
+    'Labels',
+    'Last job',
+    'Why',
+  ])
+    await expect(table.getByRole('columnheader', { name: h })).toBeVisible();
+  await expect(
+    page.getByText(/^\d+ runners?: \d+ pool slots?, \d+ registrations?$/),
+  ).toBeVisible();
+  for (const f of ['Kind', 'Machine', 'Repo', 'State'])
+    await expect(page.getByRole('combobox', { name: f })).toBeVisible();
+  // Only a registration whose pool slot is gone has the button; it asks before anything is removed.
+  await page
+    .getByRole('button', { name: /^Remove registration/ })
+    .first()
+    .click();
+  const dialog = page.getByRole('dialog', { name: /^Remove the registration / });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(dialog).toBeHidden();
+});

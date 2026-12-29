@@ -9,9 +9,9 @@ test('Ctrl+K opens the palette, finds an area and goes to it', async ({ page }) 
   await page.keyboard.press('Control+K');
   const dialog = page.getByRole('dialog', { name: 'Commands' });
   await expect(dialog).toBeVisible();
-  await dialog.getByRole('textbox').fill('runn');
+  await dialog.getByRole('textbox').fill('sett');
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { level: 1, name: 'Machines' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
 });
 
 test('the palette lists a command only to a role that may use it', async ({ page }) => {

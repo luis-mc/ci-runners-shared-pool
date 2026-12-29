@@ -69,16 +69,11 @@ import {
   type SetupAction,
 } from './addApi';
 import { JOIN_TABLE_LABELS, JOIN_WORDS as JW } from './joinWords';
-import {
-  BackToSuggestion,
-  ProposalTable,
-  madeSummary,
-  proposalPath,
-  useProposalModel,
-} from '../runnermodel/RunnerProposal';
-import { modelGet, type RunnerProposalData } from '../runnermodel/api';
+import { madeSummary, proposalPath } from '../runnermodel/RunnerProposal';
+import { countLimit, sizeReason } from '../runnermodel/capacity';
+import { modelGet, modelPost, type RunnerProposalData } from '../runnermodel/api';
 import { PROPOSAL_WORDS as PW } from '../runnermodel/words';
-import { JoinReview } from './JoinReview';
+import { JoinReview, keptEstimate, type KeptAnswer } from './JoinReview';
 import {
   LinkWait,
   OpenBody,
@@ -137,16 +132,8 @@ const OS_LABEL: Record<OS, string> = {
 
 /** The six steps of Add a machine, whatever is picked (LOOK417, F5): Find, Sign in or Open, Joining, Get ready, Check, Done. */
 function stepNames(joinName: string): string[] {
-  // LOOK461 (D821): Runners, between Check and Done: crsp suggests the machine's runners; they are made only when the person presses Make these runners.
-  return [
-    SCAN_WORDS.stepName,
-    joinName,
-    'Joining',
-    JW.stepReady,
-    JW.stepCheck,
-    PW.stepName,
-    'Done',
-  ];
+  // LOOK508 (RES26 P2): no Runners step; the Review answer is made right after Check.
+  return [SCAN_WORDS.stepName, joinName, 'Joining', JW.stepReady, JW.stepCheck, 'Done'];
 }
 
 const TTL_MINUTES = 15;
@@ -287,6 +274,8 @@ export function AddMachineWizard({ onDone }: Props) {
   const [sub, setSub] = useState(0);
   // LOOK417 (D780, D781): crsp decides what the machine runs and places it; there is no container question and no runner count.
   const containers = true;
+  // LOOK508: the Review answer: how many kept runners a Windows or macOS machine gets (undefined: crsp's estimate for the system).
+  const [keptAnswer, setKeptAnswer] = useState<KeptAnswer | undefined>(undefined);
   // LOOK389 (D696): the Scanning step of a local machine. `scanSetting` is the permission; `scan` the last result.
   const [scanSetting, setScanSetting] = useState<NetworkScanSetting | undefined>(
     undefined,
@@ -964,7 +953,8 @@ export function AddMachineWizard({ onDone }: Props) {
     if (onDone) onDone(undefined);
   };
 
-  // LOOK461 (D821): the Runners step reads what crsp suggests for the machine that joined; the wizard's primary makes them.
+  // LOOK508 (RES26 P2): the Review answer is made here, right after Check, with no step of its own. The count is clamped to what the measured
+  // share holds, and Done says so when fewer fit than were asked for.
   const proposalFor = step === 7 ? joinedId : undefined;
   const proposal = useLoad(
     (signal) =>
@@ -976,23 +966,37 @@ export function AddMachineWizard({ onDone }: Props) {
   const proposalData =
     proposal.result.state === 'ready' ? proposal.result.data : undefined;
   const [madeText, setMadeText] = useState<string | undefined>(undefined);
-  const runnerModelRef = useRef<ReturnType<typeof useProposalModel> | undefined>(
-    undefined,
-  );
-  const runnerModel = useProposalModel(
-    proposalFor ?? '',
-    proposalData,
-    proposal.reload,
-    () => {
-      setMadeText(
-        proposalData
-          ? madeSummary(proposalData, runnerModelRef.current?.draft)
-          : undefined,
-      );
-      void completeLocal();
-    },
-  );
-  runnerModelRef.current = runnerModel;
+  const autoMade = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (step !== 7 || !joinedId || !proposalData || autoMade.current === joinedId) return;
+    autoMade.current = joinedId;
+    const g = gen.current;
+    const asked = keptAnswer ?? keptEstimate(os);
+    let fit: string | undefined;
+    const lines = Object.fromEntries(
+      proposalData.lines
+        .filter((l) => l.available)
+        .map((l) => {
+          if (l.kind !== 'persistent' || l.system !== os)
+            return [l.id, { ...l.suggested }];
+          const count = Math.min(asked.count, countLimit(l, proposalData.budget));
+          if (count < asked.count) fit = PW.doneFit(asked.count, count, OS_LABEL[os]);
+          const size = sizeReason(asked.size, proposalData.budget)
+            ? l.suggested.size
+            : asked.size;
+          return [l.id, { count, size, cap: '' as const }];
+        }),
+    );
+    void modelPost<RunnerProposalData>(client, `${proposalPath(joinedId)}/make`, {
+      lines,
+    })
+      .then((res) => {
+        if (g !== gen.current) return;
+        setMadeText(`${madeSummary(res, undefined)}${fit ? `. ${fit}` : ''}`);
+        void completeLocal();
+      })
+      .catch(failAfterJoin);
+  }, [step, joinedId, proposalData]);
 
   useEffect(() => {
     if (phase !== 'running' || !created) return;
@@ -1151,7 +1155,8 @@ export function AddMachineWizard({ onDone }: Props) {
     4: 'Done',
     5: JW.stepReady,
     6: JW.stepCheck,
-    7: PW.stepName,
+    // LOOK508: the runners are made by crsp from the Review answer, right after Check: no step of their own.
+    7: JW.stepCheck,
   };
   const shown = Math.max(
     0,
@@ -1552,6 +1557,8 @@ export function AddMachineWizard({ onDone }: Props) {
                 : JW.howCommand
         }
         plan={plan}
+        kept={keptAnswer ?? keptEstimate(os)}
+        onKept={setKeptAnswer}
       />
     );
     const tail = (
@@ -1710,17 +1717,8 @@ export function AddMachineWizard({ onDone }: Props) {
       />
     );
   } else if (step === 7) {
-    // LOOK461 (D821): what crsp suggests for the machine, with the counts and sizes to change. Nothing is made until the primary is pressed.
-    body = runnerModel ? (
-      <Stack>
-        <ProposalTable m={runnerModel} button={PW.make} />
-        <Cluster>
-          <BackToSuggestion m={runnerModel} />
-        </Cluster>
-      </Stack>
-    ) : (
-      <Text>{PW.stepGuide}</Text>
-    );
+    // LOOK508: crsp makes the runners from the Review answer; this is the moment between Check and Done.
+    body = <Text>{PW.makingFromReview(nameOf)}</Text>;
   } else if (step === 6) {
     body = (
       <Stack>
@@ -1825,7 +1823,7 @@ export function AddMachineWizard({ onDone }: Props) {
                   ];
                 })(),
                 // LOOK417 (F3, D780): what it runs, as a fact; the share is an estimate until the machine has been measured.
-                // LOOK461 (D821): what the person made at the Runners step.
+                // LOOK508: what crsp made from the Review answer.
                 ...(target === 'other' && !addingThisPc
                   ? [{ name: PW.doneMade, value: madeText ?? PW.doneNone }]
                   : []),
@@ -1909,7 +1907,7 @@ export function AddMachineWizard({ onDone }: Props) {
         onAct: () => void retryCheck(),
       };
     if (step === 6) return { detail: JW.checkRunning(nameOf) };
-    if (step === 7) return { detail: PW.stepWait(nameOf) };
+    if (step === 7) return { detail: PW.makingFromReview(nameOf) };
     return undefined;
   };
   /** A row's own button: the controller does the action on the ids its need carries; the list is read again. */
@@ -1982,18 +1980,10 @@ export function AddMachineWizard({ onDone }: Props) {
                 : step === 6
                   ? JW.guideCheck
                   : step === 7
-                    ? PW.stepGuide
+                    ? JW.guideCheck
                     : undefined
       }
-      phase={
-        step === 7
-          ? !runnerModel
-            ? 'loading'
-            : runnerModel.busy
-              ? 'running'
-              : 'ready-to-review'
-          : phase
-      }
+      phase={step === 7 ? 'running' : phase}
       reading={
         step === 5
           ? 'Looking at what the machine has'
@@ -2002,51 +1992,53 @@ export function AddMachineWizard({ onDone }: Props) {
             : 'Reading the controller'
       }
       progress={
-        phase === 'running' && step === 5 && setup
-          ? {
-              text:
-                setup.phase === 'restarting'
-                  ? JW.restarting(setup.machine_name)
-                  : JW.installing(setup.machine_name),
-              // LOOK391: the bar is the steps done of all the steps (the download by its bytes), never full before the end.
-              ...(setup.phase === 'installing' ? setupBar(setup) : {}),
-            }
-          : phase === 'running' && step === 6
+        step === 7
+          ? { text: PW.makingFromReview(nameOf) }
+          : phase === 'running' && step === 5 && setup
             ? {
-                text: JW.checkRunning(nameOf),
-                value: check ? check.rows.filter((r) => r.status === 'done').length : 0,
-                max: 4,
+                text:
+                  setup.phase === 'restarting'
+                    ? JW.restarting(setup.machine_name)
+                    : JW.installing(setup.machine_name),
+                // LOOK391: the bar is the steps done of all the steps (the download by its bytes), never full before the end.
+                ...(setup.phase === 'installing' ? setupBar(setup) : {}),
               }
-            : phase === 'running' && addingThisPc
-              ? { text: 'Waiting for this PC to join' }
-              : phase === 'running' && method === 'link'
-                ? {
-                    // LOOK423 (R3-1): no "about N min left" here: that was the time the link lasts, read as a wait. The link's end is a fact on the step.
-                    text: link
-                      ? link.progress === 'waiting'
-                        ? `Waiting for ${link.name} to open the link`
-                        : (PROGRESS_STEPS.find((p) => p.id === progress)?.name ?? '')
-                      : 'Making the link',
-                    ...(link
-                      ? { value: stepsDone(progress), max: PROGRESS_STEPS.length }
-                      : {}),
-                  }
-                : phase === 'running'
+            : phase === 'running' && step === 6
+              ? {
+                  text: JW.checkRunning(nameOf),
+                  value: check ? check.rows.filter((r) => r.status === 'done').length : 0,
+                  max: 4,
+                }
+              : phase === 'running' && addingThisPc
+                ? { text: 'Waiting for this PC to join' }
+                : phase === 'running' && method === 'link'
                   ? {
-                      text: created
-                        ? (PROGRESS_STEPS.find((p) => p.id === progress)?.name ??
-                          'Waiting for the agent')
-                        : usingSsh
-                          ? JW.signingIn
-                          : method === 'download'
-                            ? 'Making the installer'
-                            : 'Making the join code',
-                      // LOOK376: a bar that fills with the steps done, never a full bar while the agent is still awaited.
-                      ...(created
+                      // LOOK423 (R3-1): no "about N min left" here: that was the time the link lasts, read as a wait. The link's end is a fact on the step.
+                      text: link
+                        ? link.progress === 'waiting'
+                          ? `Waiting for ${link.name} to open the link`
+                          : (PROGRESS_STEPS.find((p) => p.id === progress)?.name ?? '')
+                        : 'Making the link',
+                      ...(link
                         ? { value: stepsDone(progress), max: PROGRESS_STEPS.length }
                         : {}),
                     }
-                  : undefined
+                  : phase === 'running'
+                    ? {
+                        text: created
+                          ? (PROGRESS_STEPS.find((p) => p.id === progress)?.name ??
+                            'Waiting for the agent')
+                          : usingSsh
+                            ? JW.signingIn
+                            : method === 'download'
+                              ? 'Making the installer'
+                              : 'Making the join code',
+                        // LOOK376: a bar that fills with the steps done, never a full bar while the agent is still awaited.
+                        ...(created
+                          ? { value: stepsDone(progress), max: PROGRESS_STEPS.length }
+                          : {}),
+                      }
+                    : undefined
       }
       progressList={
         step === 6 && check
@@ -2104,11 +2096,10 @@ export function AddMachineWizard({ onDone }: Props) {
                 : { label: 'Next', onPress: () => void startCheck() }
           : step === 7
             ? {
-                label: PW.make,
-                busyLabel: runnerModel?.busyLabel ?? PW.makeChanges,
-                onPress: () => void runnerModel?.make(),
-                disabled: !runnerModel || Boolean(runnerModel.reason),
-                ...(runnerModel?.reason ? { reason: runnerModel.reason } : {}),
+                label: PW.makeChanges,
+                busyLabel: PW.makeChanges,
+                onPress: () => undefined,
+                disabled: true,
               }
             : step === 6
               ? {

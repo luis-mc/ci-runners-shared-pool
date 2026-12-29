@@ -196,6 +196,18 @@ const suggestion = (state: string) => ({
   budget: { cpus: 8, memory_gb: 16 },
   lines: [
     {
+      id: 'windows-host',
+      system: 'windows',
+      kind: 'persistent',
+      how: 'On the machine',
+      available: true,
+      why: 'About one runner for every 4 cores.',
+      max: 8,
+      up_to: false,
+      suggested: { count: 2, size: 'small', cap: '' },
+      made: { count: 0, size: 'small', cap: '' },
+    },
+    {
       id: 'linux-container',
       system: 'linux',
       kind: 'ephemeral',
@@ -218,10 +230,12 @@ const suggestion = (state: string) => ({
   },
 });
 
+let lastMachineApi: ReturnType<typeof machineApi> | undefined;
 const machineDriver: WizardDriver = {
   id: 'add-machine',
   async open(state) {
     const api = machineApi();
+    lastMachineApi = api;
     let path = '/pool/machines/add';
     if (state === 'loading') api.on('GET', '/api/v1/machines', never);
     if (state === 'planning') api.on('GET', '/api/v1/join-plan', never);
@@ -232,7 +246,7 @@ const machineDriver: WizardDriver = {
         .on('GET', '/api/v1/machine-setups/:id', setupOf('ready'))
         .on('POST', '/api/v1/machine-checks', checkOf('running'))
         .on('GET', '/api/v1/machine-checks/:id', checkOf('passed'))
-        // LOOK461 (D821): the Runners step after Check: crsp's suggestion, made by the person.
+        // LOOK508: crsp reads its suggestion after Check and makes the runners from the Review answer.
         .on('GET', '/api/v1/machines/:id/runner-proposal', suggestion('pending'))
         .on('POST', '/api/v1/machines/:id/runner-proposal/make', suggestion('approved'));
     }
@@ -293,16 +307,7 @@ const machineDriver: WizardDriver = {
       await screen.findByText(/Waiting for win-vm to open the link/);
       return snap();
     }
-    if (state === 'done') {
-      // The suggestion loads first; the primary is disabled until it has.
-      await waitFor(() =>
-        expect(
-          screen.getByRole<HTMLButtonElement>('button', { name: 'Make these runners' })
-            .disabled,
-        ).toBe(false),
-      );
-      await press('Make these runners');
-    }
+    // LOOK508: no Runners step; crsp makes the runners from the Review answer right after Check and the wizard goes to Done by itself.
     await screen.findByRole('button', { name: 'Open the machine' });
     return snap();
   },
@@ -943,22 +948,22 @@ describe('wizard harness (UX-5, UX-30, UX-54, R5.19)', () => {
 
   // web-console 11, UX-30: Stop on an applying plan. The step that runs finishes, the plan ends `stopped`,
   // and the wizard still ends at Done saying what was done and what is left.
-  for (const area of ['repository'] as const) {
-    it(`Stop on a ${area} plan that is applying ends at Done with what is left`, async () => {
-      const repo = area === 'repository';
-      const prefix = repo ? '/api/v1/repository-plans' : '/api/v1/runner-plans';
+  // LOOK508: the stand-alone Add runners wizard is gone, so only the repository plan is left to stop.
+  {
+    it('Stop on a repository plan that is applying ends at Done with what is left', async () => {
+      const prefix = '/api/v1/repository-plans';
       let stopped = false;
       const steps = (state: string) => [
         {
           id: 's1',
-          action: repo ? 'pool_on' : 'add_runner',
+          action: 'pool_on',
           text: 'First step',
           needs_yes: false,
           state: 'done',
         },
         {
           id: 's2',
-          action: repo ? 'write_variable' : 'add_runner',
+          action: 'write_variable',
           text: 'Second step',
           needs_yes: false,
           state: state === 'stopped' ? 'skipped' : 'planned',
@@ -971,7 +976,7 @@ describe('wizard harness (UX-5, UX-30, UX-54, R5.19)', () => {
       const api = mockPoolOn(signedIn())
         .on('GET', '/api/v1/machines', { items: [machine()] })
         .on('GET', '/api/v1/github/repositories', {
-          items: [repository({ pool_on: !repo })],
+          items: [repository({ pool_on: false })],
           stale: { stale: false },
         })
         .on('POST', prefix, mk('planned'))
@@ -981,26 +986,36 @@ describe('wizard harness (UX-5, UX-30, UX-54, R5.19)', () => {
           stopped = true;
           return mk('applying');
         });
-      renderApp(api, repo ? '/pool/repositories/turn-on' : '/pool/runners/add');
-      if (repo) await tickOnce('Select octo/app');
-      else await screen.findByRole('textbox', { name: /Labels/ });
+      renderApp(api, '/pool/repositories/turn-on');
+      await tickOnce('Select octo/app');
       await press('Next');
-      if (repo) await primaryReady('Turn on 1 repository');
-      else await screen.findByText(/Nothing has changed yet/);
-      await press(repo ? 'Turn on 1 repository' : 'Add 1 runner');
+      await primaryReady('Turn on 1 repository');
+      await press('Turn on 1 repository');
       fireEvent.click(await screen.findByRole('button', { name: 'Stop' }));
-      await screen.findByText(
-        repo
-          ? /Stopped\. 0 of 1 repository done, 1 left/
-          : /Stopped\. 1 steps were done and 1 are left/,
-      );
-      expect(api.count('POST', `${prefix}/${repo ? 'p1' : 'rp1'}/stop`)).toBe(1);
+      await screen.findByText(/Stopped\. 0 of 1 repository done, 1 left/);
+      expect(api.count('POST', `${prefix}/p1/stop`)).toBe(1);
       expect(screen.getByRole('button', { name: 'Start again' })).toBeTruthy();
-      // A repository plan says where each repository stands; a runner plan names its steps.
-      if (repo) expect(screen.getByText('left')).toBeTruthy();
-      else expect(screen.getByText('First step')).toBeTruthy();
+      // A repository plan says where each repository stands.
+      expect(screen.getByText('left')).toBeTruthy();
     });
   }
+
+  // LOOK508 (RES26 P2): the Review answer (the estimate, when nothing was changed) is made right after Check, with no Runners step and no press.
+  it('Add a machine makes the runners from the Review answer after Check, clamped to the measured share', async () => {
+    await machineDriver.open('done');
+    expect(screen.queryByRole('button', { name: 'Make these runners' })).toBeNull();
+    cleanup();
+    const make = lastMachineApi?.calls.find((c) =>
+      c.path.endsWith('/runner-proposal/make'),
+    );
+    expect(make?.body).toEqual({
+      lines: {
+        // Windows: 2 kept runners of Medium (the estimate), within the 4 that 8 CPUs and 16 GB hold at Small.
+        'windows-host': { count: 2, size: 'medium', cap: '' },
+        'linux-container': { count: 1, size: 'medium', cap: '' },
+      },
+    });
+  });
 
   it('a later step cannot be pressed and the busy primary says it is running', async () => {
     const snap = await poolDriver.open('first-run');

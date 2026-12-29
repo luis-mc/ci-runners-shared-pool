@@ -236,7 +236,7 @@ export const crspRoutes = (
     <Route path="pool/machines/:id/restart" element={<MachineRestartPage />} />
     <Route path="pool/machines/:id/ready" element={<GetReadyPage />} />
     <Route path="pool/runners" element={<RunnersPage />} />
-    {/* LOOK-RUNNERS: the stand-alone Add runners wizard is gone; its address finds the machine's Runners tab. */}
+    {/* LOOK-RUNNERS: the stand-alone Add runners wizard is gone; its address opens the machine's Runners tab, or Machines filtered to the system (LOOK508). */}
     <Route path="pool/runners/add" element={<AddRunnersRedirect />} />
     <Route path="pool/runners/issues" element={<RunnersPage />} />
     <Route path="pool/runners/:id" element={<RunnerPage />} />
