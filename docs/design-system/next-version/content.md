@@ -1415,6 +1415,7 @@ One word set for the button at the end of a table row. The guard reads this tabl
 | Edit | Row action of a user (Settings, Access): opens the change of its role. A press, not a link. Admin only. |
 | Replace | Row action of an unmanaged runner (Runners): replaces it with one the pool manages, after a question. A press. Admin only (busy word: Replacing). |
 | Delete registration | Row action of an offline managed runner (Runners): deletes its registration on GitHub, after a question. A press. Admin only (busy word: Deleting). |
+| Remove registration | Row action of a registration whose pool slot is gone (Runners, LOOK509): removes the registration from GitHub, after a question. A press. Admin only (busy word: Removing). RELEASE-187. |
 | Copy line | Row action of a job size (Repository page, Job sizes): copies the line for `.crsp.yml` and says what it copied. It changes nothing. A press. |
 | Copy | The button of a code block in a cell (Doctor, a finding's command): copies the text and says Copied. It changes nothing. A press. |
 | On, Off | The word of a switch in a cell (Repositories, the pool for a repository): it shows the state; pressing it changes the state. Admin only. |
