@@ -247,9 +247,17 @@ func (l *link) startEngine(ctx context.Context, m *agentv1.StartEngine) {
 			}
 		}
 	}
-	l.spawn(func() { l.reportMachine(ctx, "") })
+	// The new report goes out BEFORE the answer: the controller checks again the moment it has the answer, and a
+	// check that read the old report would call a start that worked a failure (CRSP842). Bounded, so the answer
+	// still comes inside the controller's wait for this fix.
+	rctx, cancel := context.WithTimeout(ctx, startEngineReportLimit)
+	l.reportMachine(rctx, "")
+	cancel()
 	l.answerFix(res)
 }
+
+// startEngineReportLimit bounds the report sent before the answer of Start Docker.
+const startEngineReportLimit = 30 * time.Second
 
 // alreadyRunning is `sc start` answering 1056 (already running).
 func alreadyRunning(goos string, r load.Result) bool {

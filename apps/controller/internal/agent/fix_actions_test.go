@@ -556,3 +556,26 @@ func TestImagePruneOnlyOldCrspImages(t *testing.T) {
 		t.Fatalf("%v %v", r, sys.calls)
 	}
 }
+
+// CRSP842: the new machine report goes out BEFORE the answer, or the controller's check right after the answer
+// reads the old report and calls a start that worked a failure.
+func TestStartEngineSendsTheReportBeforeTheAnswer(t *testing.T) {
+	sys := &fixSys{goos: "linux", rules: append(engineThatComesUp("systemctl start docker"), okRule("systemctl cat docker.service", "[Unit]"))}
+	l, s := newFixLink(sys, Config{})
+	l.startEngine(t.Context(), &agentv1.StartEngine{CommandId: "c1"})
+	l.bg.Wait()
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	rep, ans := -1, -1
+	for i, m := range s.msgs {
+		if m.GetMachineReport() != nil && rep < 0 {
+			rep = i
+		}
+		if m.GetFixResult() != nil {
+			ans = i
+		}
+	}
+	if rep < 0 || ans < 0 || rep > ans {
+		t.Fatalf("report at %d, answer at %d: the report must come first", rep, ans)
+	}
+}
