@@ -1,0 +1,176 @@
+{
+  "schema": 1,
+  "kind": "branch-gate",
+  "branch": "CRSP839-components-port",
+  "head": "8465b5906c3ca313bc7b35b3422e4c7d5bb49a7b",
+  "base": "a91d70ecd9394d6d313dc3fa78416ae4b97345a3",
+  "base_ref": "origin/main",
+  "base_fetched": true,
+  "widened": false,
+  "changed_dirs": [
+    "."
+  ],
+  "steps": [
+    {
+      "name": "setup",
+      "outcome": "pass",
+      "seconds": 21.9,
+      "command": "go mod download && go mod verify && go list -mod=readonly -m all && go list -mod=readonly -deps -test ./...",
+      "reason": null,
+      "exit_code": 0,
+      "log": ".delivery/logs/setup.log"
+    },
+    {
+      "name": "secret-scan",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "change-notes",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "guards",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "lint",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "typecheck",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "lint-windows",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "lint-web",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "unit",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "e2e",
+      "outcome": "pass",
+      "seconds": 8.8,
+      "command": "{ [ -n \"${E2E_CHROMIUM_PATH:-}\" ] && [ -x \"$E2E_CHROMIUM_PATH\" ]; } || pnpm exec playwright install chromium && pnpm exec playwright test e2e/tests/web-console/machine-components.spec.ts",
+      "reason": null,
+      "exit_code": 0,
+      "log": ".delivery/logs/e2e.log",
+      "selection": "full",
+      "specs": []
+    },
+    {
+      "name": "guards-ts",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "mock-handler-guard",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "guards-go",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "lint-ts",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "typecheck-ts",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "lint-go",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "typecheck-go",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "unit-ts",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "unit-go",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    }
+  ],
+  "required_steps": [
+    "typecheck",
+    "lint"
+  ],
+  "pass": true,
+  "timed_out": false,
+  "partial": true,
+  "e2e_only": true,
+  "ui_changed": true,
+  "e2e": {
+    "required": true,
+    "step": "e2e",
+    "outcome": "pass",
+    "selection": "full",
+    "specs": [],
+    "changed_specs": [
+      "e2e/tests/web-console/machine-components.spec.ts"
+    ]
+  },
+  "started_at": "2026-12-29T17:54:06Z",
+  "finished_at": "2026-12-29T17:54:37Z",
+  "tool": "branch_gate.py 2"
+}
