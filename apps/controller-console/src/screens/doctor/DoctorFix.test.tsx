@@ -204,9 +204,7 @@ describe('Old limit fix (CRSP832, CRSP838)', () => {
       .on('POST', FIXES, () => ({ ...done(), state: 'running' }))
       .on('GET', `${FIXES}/fx1`, () => done('svc started again'));
     renderApp(api, '/doctor');
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Start runners again' }),
-    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Start runners again' }));
     const busy = await screen.findByRole<HTMLButtonElement>('button', {
       name: 'Starting',
     });
