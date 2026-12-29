@@ -4,6 +4,7 @@ import { problemPath } from '../../doctor/problems';
 import type { Schemas } from '../../../api/api';
 import type { StatusKind } from '@crsp/ui';
 import type { JobItem, RunView } from '../common/model/types';
+import { RUNNING_STATE } from '../../runnermodel/runnerCounts';
 
 type Finding = Schemas['DoctorFinding'];
 type Runner = Schemas['Runner'];
@@ -106,7 +107,8 @@ export const RUNNER_BUCKET: Record<RunnerBucket, { kind: StatusKind; word: strin
 
 export function runnerBucket(r: Pick<Runner, 'state'>): RunnerBucket {
   switch (r.state) {
-    case 'busy':
+    // LOOK508: "busy" is the one definition of "running now" the machine page uses (runnermodel/runnerCounts.ts).
+    case RUNNING_STATE:
       return 'busy';
     case 'idle':
       return 'idle';

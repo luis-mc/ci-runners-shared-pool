@@ -2,8 +2,8 @@
 // changes it and presses "Make these runners". When the share moves after the person approved, crsp shows what it would change and asks
 // (Make it / Keep as is); it never changes a runner by itself. Shared parts only; the words are `PROPOSAL_WORDS` and are listed in
 // content.md ("Runner proposal words, LOOK461" and "LOOK463").
-// LOOK463 (owner D823): a per-job line (a Linux container, a VM) has only On and Off: each job gets the size it needed before (Job sizes),
-// as many at once as fit in the share, and "Never bigger than" is an optional limit. A persistent line has a count and a size. A verdict
+// LOOK463 (owner D823), LOOK508 (RES26): a per-job line (a Linux container, a VM) has a count (Off, 1..n: the most jobs at once) and no size of its
+// own: each job gets the size it needed before (Job sizes), and "Never bigger than" is an optional limit. A persistent line has a count and a size. A verdict
 // (OK or Warning) and a table of the combinations that fit say what the share holds; they follow every change at once.
 // Two places draw it: the machine's Runners tab (`ProposalPane`, with its own buttons) and the Add a machine step "Runners"
 // (`ProposalTable` and `useProposalModel`, the wizard's own primary button makes them).
@@ -155,16 +155,13 @@ export function useProposalModel(
       if (a.count === 0) return true;
       return l.kind === 'persistent' ? a.size === b.size : a.cap === b.cap;
     });
-  const total = avail.reduce(
-    (n, l) => n + (l.kind === 'persistent' ? one(l.id).count : 0),
-    0,
-  );
+  const total = avail.reduce((n, l) => n + one(l.id).count, 0);
   const on = avail.reduce((n, l) => n + (one(l.id).count > 0 ? 1 : 0), 0);
-  // Only the runners that are actually added or removed count in the progress: a per-job line makes none.
+  // Only the runners that are actually added or removed count in the progress.
   const stepsOf = (lines: Draft, ids?: readonly string[]) =>
     avail.reduce(
       (a, l) => {
-        if (l.kind !== 'persistent' || (ids && !ids.includes(l.id))) return a;
+        if (ids && !ids.includes(l.id)) return a;
         const delta = (lines[l.id]?.count ?? 0) - l.made.count;
         return {
           adds: a.adds + Math.max(0, delta),
@@ -182,39 +179,30 @@ export function useProposalModel(
     for (const l of avail) {
       const x = lines[l.id] ?? { count: 0, size: 'medium' as SizeName, cap: '' as const };
       const sys = SYSTEM_WORD[l.system];
-      if (l.kind === 'persistent') {
-        const delta = x.count - l.made.count;
-        if (delta > 0) will.push(W.willAdd(delta, sys));
-        if (delta < 0) will.push(W.willRemove(-delta, sys));
-        if (x.count > 0 && l.made.count > 0 && x.size !== l.made.size) {
-          resized = true;
-          will.push(W.willChange(sys));
-        }
-      } else {
-        const what = W.capacityWhat[l.id] ?? l.how;
-        if (x.count > 0 && l.made.count === 0) {
-          label.push(l.max > 0 ? W.makeCreate(l.max, sys) : W.makeOn(what));
-          will.push(W.willOn(what));
-        } else if (x.count === 0 && l.made.count > 0) {
-          label.push(W.makeOff(what));
-          will.push(W.willOff(what));
-        } else if (x.count > 0 && x.cap !== l.made.cap) {
-          resized = true;
-          will.push(W.willChange(what));
-        }
+      // LOOK508: every line is a count of runners (a per-job line: how many may run at once); the button names the result.
+      const delta = x.count - l.made.count;
+      if (delta > 0) {
+        will.push(W.willAdd(delta, sys));
+        label.push(l.made.count === 0 ? W.createN(x.count, sys) : W.addN(delta, sys));
+      }
+      if (delta < 0) {
+        will.push(W.willRemove(-delta, sys));
+        label.push(W.removeN(-delta, sys));
+      }
+      if (
+        x.count > 0 &&
+        l.made.count > 0 &&
+        (l.kind === 'persistent' ? x.size !== l.made.size : x.cap !== l.made.cap)
+      ) {
+        resized = true;
+        will.push(
+          W.willChange(l.kind === 'persistent' ? sys : (W.capacityWhat[l.id] ?? l.how)),
+        );
       }
     }
-    const runnerPart =
-      adds > 0 && removes > 0
-        ? W.makeBoth(adds, removes)
-        : adds > 0
-          ? W.makeAdd(adds)
-          : removes > 0
-            ? W.makeRemove(removes)
-            : '';
-    const parts = [runnerPart, ...label]
-      .filter(Boolean)
-      .map((t, i) => (i === 0 ? t : t.charAt(0).toLowerCase() + t.slice(1)));
+    const parts = label.map((t, i) =>
+      i === 0 ? t : t.charAt(0).toLowerCase() + t.slice(1),
+    );
     const any = parts.length > 0 || resized || will.length > 0;
     return {
       any,
@@ -222,7 +210,11 @@ export function useProposalModel(
       label:
         parts.length > 0
           ? parts.join(', ').length > 30
-            ? W.makeMany(will.length)
+            ? adds > 0 && removes === 0
+              ? W.createTotal(adds)
+              : removes > 0 && adds === 0
+                ? W.removeTotal(removes)
+                : W.makeMany(will.length)
             : parts.join(', ')
           : any
             ? W.makeApply
@@ -294,7 +286,7 @@ export function useProposalModel(
   };
 }
 
-/** What the person made, in one line, for the Done step: "2 Windows persistent runners; Linux container per job, as many as fit". */
+/** What the person made, in one line, for the Done step: "2 Windows kept runners; 3 Linux runners (a fresh one for each job)". */
 export function madeSummary(p: RunnerProposalData, draft: Draft | undefined): string {
   const d = draft ?? initialOf(p);
   const parts = p.lines
@@ -302,8 +294,8 @@ export function madeSummary(p: RunnerProposalData, draft: Draft | undefined): st
     .map((l) => {
       const n = d[l.id]?.count ?? 0;
       return l.kind === 'persistent'
-        ? `${n} ${SYSTEM_WORD[l.system]} persistent ${n === 1 ? 'runner' : 'runners'}`
-        : `${SYSTEM_WORD[l.system]} ${l.how.toLowerCase()}, as many as fit`;
+        ? `${n} ${SYSTEM_WORD[l.system]} kept ${n === 1 ? 'runner' : 'runners'}`
+        : `${n} ${SYSTEM_WORD[l.system]} ${n === 1 ? 'runner' : 'runners'} (a fresh one for each job)`;
     });
   return parts.length > 0 ? parts.join('; ') : W.doneNone;
 }
@@ -318,13 +310,12 @@ const countChoices = (
   now: number,
   size: SizeName,
 ) => {
-  if (l.kind === 'ephemeral')
-    return [
-      { value: '0', label: W.off },
-      { value: '1', label: W.on },
-    ];
   const top = Math.max(countLimit(l, p.budget), now);
-  const fits = runnersThatFit(l, size, p.budget, p.learned.typical[l.system]);
+  // LOOK508: a per-job line has no size of its own: every count up to what the share holds in typical jobs is offered.
+  const fits =
+    l.kind === 'ephemeral'
+      ? top
+      : runnersThatFit(l, size, p.budget, p.learned.typical[l.system]);
   return Array.from({ length: top + 1 }, (_, n) => {
     const why = n > fits && n !== now ? W.countOver(fits, HOLD[size].name) : undefined;
     return {
@@ -348,7 +339,13 @@ export function ProposalTable({ m, button }: { m: ProposalModel; button?: string
       cell: (l) => <Tag>{SYSTEM_WORD[l.system]}</Tag>,
       line: 1,
     },
-    { id: 'how', header: W.colHow, cell: (l) => l.how, line: 1, grow: 1 },
+    {
+      id: 'how',
+      header: W.colHow,
+      cell: (l) => (l.id === 'linux-container' ? W.linuxHow : l.how),
+      line: 1,
+      grow: 1,
+    },
     {
       id: 'kind',
       header: W.colKind,
@@ -486,6 +483,11 @@ export function ProposalTable({ m, button }: { m: ProposalModel; button?: string
         rowLabel={(l) => `${SYSTEM_WORD[l.system]}, ${l.how}`}
         fold="lines"
       />
+      {avail
+        .filter((l) => l.id === 'linux-container' && (draft[l.id]?.count ?? 0) > 0)
+        .map((l) => (
+          <Text key={`${l.id}-line`}>{W.containersLine(draft[l.id]!.count)}</Text>
+        ))}
       {away.map((l) => (
         <Text key={l.id} tone="muted">
           {W.notOfferedLine(SYSTEM_WORD[l.system], l.why)}
@@ -577,14 +579,11 @@ export function ProposalTable({ m, button }: { m: ProposalModel; button?: string
 
 /** Back to the suggestion: the secondary button of the proposal. */
 export function BackToSuggestion({ m }: { m: ProposalModel }) {
+  // LOOK508: when the rows already are crsp's suggestion the button is not drawn (a disabled button read as broken); the status line says so.
+  if (m.isSuggestion) return null;
   return (
-    // CRSP830: while the numbers are the suggestion the button says so (disabled) instead of offering to go back to it.
-    <Button
-      onPress={m.back}
-      disabled={m.isSuggestion || m.busy}
-      {...(m.isSuggestion ? { reason: W.backSame, reasonQuiet: true } : {})}
-    >
-      {m.isSuggestion ? W.backIs : W.back}
+    <Button onPress={m.back} disabled={m.busy}>
+      {W.back}
     </Button>
   );
 }
@@ -600,18 +599,21 @@ export function ProposalPane({
   reload,
   onMade,
   notOnline = 0,
+  title,
 }: {
   machineId: string;
   data: RunnerProposalData;
   reload: () => void;
   onMade?: () => void;
   notOnline?: number;
+  /** LOOK508: the Runners tab passes its heading, "Runners: 1 rule, 0 running now". */
+  title?: string;
 }) {
   const m = useProposalModel(machineId, data, reload, () => onMade?.(), notOnline);
   if (!m) return null;
   return (
     <Pane
-      title={data.state === 'pending' ? W.title : W.titleMade}
+      title={title ?? (data.state === 'pending' ? W.title : W.titleMade)}
       actions={
         <Cluster>
           <BackToSuggestion m={m} />
@@ -625,7 +627,11 @@ export function ProposalPane({
           </Button>
         </Cluster>
       }
-      footer={<Text tone="muted">{m.status}</Text>}
+      footer={
+        <Text tone="muted">
+          {m.isSuggestion && !m.busy ? `${W.isSuggestion} ${m.status}` : m.status}
+        </Text>
+      }
     >
       <ProposalTable m={m} />
     </Pane>

@@ -6314,6 +6314,45 @@ func (e RunnerRefCache) Valid() bool {
 	}
 }
 
+// Defines values for RunnerRegistrationFix.
+const (
+	RemoveRegistration RunnerRegistrationFix = "remove_registration"
+)
+
+// Valid indicates whether the value is a known member of the RunnerRegistrationFix enum.
+func (e RunnerRegistrationFix) Valid() bool {
+	switch e {
+	case RemoveRegistration:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunnerRegistrationState.
+const (
+	RunnerRegistrationStateBusy    RunnerRegistrationState = "busy"
+	RunnerRegistrationStateOffline RunnerRegistrationState = "offline"
+	RunnerRegistrationStateOnline  RunnerRegistrationState = "online"
+	RunnerRegistrationStatePaused  RunnerRegistrationState = "paused"
+)
+
+// Valid indicates whether the value is a known member of the RunnerRegistrationState enum.
+func (e RunnerRegistrationState) Valid() bool {
+	switch e {
+	case RunnerRegistrationStateBusy:
+		return true
+	case RunnerRegistrationStateOffline:
+		return true
+	case RunnerRegistrationStateOnline:
+		return true
+	case RunnerRegistrationStatePaused:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RunnerScopeKind.
 const (
 	RunnerScopeKindOrganization RunnerScopeKind = "organization"
@@ -15576,15 +15615,17 @@ type RunnerProposalState string
 
 // RunnerProposalCount defines model for RunnerProposalCount.
 type RunnerProposalCount struct {
-	// Cap LOOK470 (D823). Only a per-job line (a container, a VM) has it: "Never bigger than", empty for no limit. A per-job line is On (count 1) or Off (count 0); each job gets the size it needed before. Omitted: no limit.
-	Cap   *RunnerProposalCountCap `json:"cap,omitempty"`
-	Count int                     `json:"count"`
+	// Cap LOOK470 (D823). Only a per-job line (a container, a VM) has it: "Never bigger than", empty for no limit. LOOK508: the count of a per-job line is how many may run at once (0 is Off); each job gets the size it needed before. Omitted: no limit.
+	Cap *RunnerProposalCountCap `json:"cap,omitempty"`
+
+	// Count LOOK508. Runners wanted or made; on a per-job line, how many may run at once (0 is Off).
+	Count int `json:"count"`
 
 	// Size LOOK468. One job's size - small 2 CPUs and 4 GB, medium 4 and 8, large 8 and 16.
 	Size RunnerProposalSize `json:"size"`
 }
 
-// RunnerProposalCountCap LOOK470 (D823). Only a per-job line (a container, a VM) has it: "Never bigger than", empty for no limit. A per-job line is On (count 1) or Off (count 0); each job gets the size it needed before. Omitted: no limit.
+// RunnerProposalCountCap LOOK470 (D823). Only a per-job line (a container, a VM) has it: "Never bigger than", empty for no limit. LOOK508: the count of a per-job line is how many may run at once (0 is Off); each job gets the size it needed before. Omitted: no limit.
 type RunnerProposalCountCap string
 
 // RunnerProposalDifference The share moved since the person approved and crsp now suggests another count. Asked again, never changed by itself.
@@ -15679,6 +15720,54 @@ type RunnerRef struct {
 
 // RunnerRefCache defines model for RunnerRef.Cache.
 type RunnerRefCache string
+
+// RunnerRegistration defines model for RunnerRegistration.
+type RunnerRegistration struct {
+	// Fix The one button that fixes it.
+	Fix    *RunnerRegistrationFix `json:"fix,omitempty"`
+	Id     string                 `json:"id"`
+	Labels []string               `json:"labels"`
+
+	// LastJob The last job it ran, one line; empty when none is known.
+	LastJob string `json:"last_job"`
+
+	// MachineId Empty when no machine is known for it.
+	MachineId   string `json:"machine_id"`
+	MachineName string `json:"machine_name"`
+
+	// MadeByCrsp True when crsp made the registration (its slot may be gone).
+	MadeByCrsp bool `json:"made_by_crsp"`
+
+	// Name The runner name GitHub lists.
+	Name string `json:"name"`
+	Os   OS     `json:"os"`
+
+	// Repository Full name of the repository; absent for a whole-organisation registration.
+	Repository *string `json:"repository,omitempty"`
+
+	// SlotId The id of the pool slot this registration belongs to, when crsp made it and the slot still exists.
+	SlotId *string                 `json:"slot_id,omitempty"`
+	State  RunnerRegistrationState `json:"state"`
+
+	// Why One line, why the state is not online.
+	Why *string `json:"why,omitempty"`
+}
+
+// RunnerRegistrationFix The one button that fixes it.
+type RunnerRegistrationFix string
+
+// RunnerRegistrationList defines model for RunnerRegistrationList.
+type RunnerRegistrationList struct {
+	Items []RunnerRegistration `json:"items"`
+}
+
+// RunnerRegistrationRemoved defines model for RunnerRegistrationRemoved.
+type RunnerRegistrationRemoved struct {
+	Id string `json:"id"`
+}
+
+// RunnerRegistrationState defines model for RunnerRegistrationState.
+type RunnerRegistrationState string
 
 // RunnerScope defines model for RunnerScope.
 type RunnerScope struct {
@@ -17884,6 +17973,12 @@ type ListWorkflowChecksParams struct {
 	HeadSha *string `form:"head_sha,omitempty" json:"head_sha,omitempty"`
 }
 
+// RemoveRunnerRegistrationParams defines parameters for RemoveRunnerRegistration.
+type RemoveRunnerRegistrationParams struct {
+	// Confirm The yes to a question card that named what goes (UX-62).
+	Confirm *Confirm `form:"confirm,omitempty" json:"confirm,omitempty"`
+}
+
 // ListRunnersParams defines parameters for ListRunners.
 type ListRunnersParams struct {
 	MachineId *string      `form:"machine_id,omitempty" json:"machine_id,omitempty"`
@@ -20048,7 +20143,7 @@ type ClientInterface interface {
 
 	// MakeMachineRunnerProposalWithBody Make the runners the person approved
 	//
-	// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+	// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made removes the difference (the newest first). LOOK508 - every line is a count of runners; a per-job line's count is how many may run at once, clamped from 0 (Off) to the line's limit; a persistent count outside 0 to the limit is refused with 400.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -20057,7 +20152,7 @@ type ClientInterface interface {
 
 	// MakeMachineRunnerProposal Make the runners the person approved
 	//
-	// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+	// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made removes the difference (the newest first). LOOK508 - every line is a count of runners; a per-job line's count is how many may run at once, clamped from 0 (Off) to the line's limit; a persistent count outside 0 to the limit is refused with 400.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -21028,6 +21123,20 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/v1/runner-plans/{planId}/stop (the `StopRunnerPlan` operationId).
 	StopRunnerPlan(ctx context.Context, planId PlanId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListRunnerRegistrations The GitHub registrations of the runners, beside the pool slots
+	//
+	// CRSP837 (LOOK509). The runners GitHub lists for the connected repositories and organisations, each joined to the pool slot that owns it. A registration whose slot record is gone is offline and offers `remove_registration`; one made by hand on GitHub is not made by crsp and offers nothing. The state comes from the facts of the last refresh (runners CRSP389); the list never waits for GitHub.
+	//
+	// Corresponds with GET /api/v1/runner-registrations (the `ListRunnerRegistrations` operationId).
+	ListRunnerRegistrations(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RemoveRunnerRegistration Remove one GitHub registration whose pool slot is gone
+	//
+	// CRSP837. Without `confirm=true` it answers 409 needs_confirmation naming what goes. With it the controller reads GitHub again and deletes the registration (the same checks as the offline-registration delete and the Doctor's stray removal: offline, not busy, the one crsp made). A registration GitHub no longer lists answers 404 not_found, which the console treats as done.
+	//
+	// Corresponds with POST /api/v1/runner-registrations/{registrationId}/remove (the `RemoveRunnerRegistration` operationId).
+	RemoveRunnerRegistration(ctx context.Context, registrationId string, params *RemoveRunnerRegistrationParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListRunners Every runner, managed or not
 	//
@@ -25697,7 +25806,7 @@ func (c *Client) KeepMachineRunnerProposal(ctx context.Context, machineId Machin
 
 // MakeMachineRunnerProposalWithBody Make the runners the person approved
 //
-// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made removes the difference (the newest first). LOOK508 - every line is a count of runners; a per-job line's count is how many may run at once, clamped from 0 (Off) to the line's limit; a persistent count outside 0 to the limit is refused with 400.
 //
 // Takes any type of body and a specified content type.
 //
@@ -25716,7 +25825,7 @@ func (c *Client) MakeMachineRunnerProposalWithBody(ctx context.Context, machineI
 
 // MakeMachineRunnerProposal Make the runners the person approved
 //
-// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made removes the difference (the newest first). LOOK508 - every line is a count of runners; a per-job line's count is how many may run at once, clamped from 0 (Off) to the line's limit; a persistent count outside 0 to the limit is refused with 400.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -27898,6 +28007,40 @@ func (c *Client) CreateRunners(ctx context.Context, planId PlanId, body CreateRu
 // Corresponds with POST /api/v1/runner-plans/{planId}/stop (the `StopRunnerPlan` operationId).
 func (c *Client) StopRunnerPlan(ctx context.Context, planId PlanId, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewStopRunnerPlanRequest(c.Server, planId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListRunnerRegistrations The GitHub registrations of the runners, beside the pool slots
+//
+// CRSP837 (LOOK509). The runners GitHub lists for the connected repositories and organisations, each joined to the pool slot that owns it. A registration whose slot record is gone is offline and offers `remove_registration`; one made by hand on GitHub is not made by crsp and offers nothing. The state comes from the facts of the last refresh (runners CRSP389); the list never waits for GitHub.
+//
+// Corresponds with GET /api/v1/runner-registrations (the `ListRunnerRegistrations` operationId).
+func (c *Client) ListRunnerRegistrations(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListRunnerRegistrationsRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RemoveRunnerRegistration Remove one GitHub registration whose pool slot is gone
+//
+// CRSP837. Without `confirm=true` it answers 409 needs_confirmation naming what goes. With it the controller reads GitHub again and deletes the registration (the same checks as the offline-registration delete and the Doctor's stray removal: offline, not busy, the one crsp made). A registration GitHub no longer lists answers 404 not_found, which the console treats as done.
+//
+// Corresponds with POST /api/v1/runner-registrations/{registrationId}/remove (the `RemoveRunnerRegistration` operationId).
+func (c *Client) RemoveRunnerRegistration(ctx context.Context, registrationId string, params *RemoveRunnerRegistrationParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRemoveRunnerRegistrationRequest(c.Server, registrationId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -42072,6 +42215,94 @@ func NewStopRunnerPlanRequest(server string, planId PlanId) (*http.Request, erro
 	return req, nil
 }
 
+// NewListRunnerRegistrationsRequest constructs an http.Request for the ListRunnerRegistrations method
+func NewListRunnerRegistrationsRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/runner-registrations")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewRemoveRunnerRegistrationRequest constructs an http.Request for the RemoveRunnerRegistration method
+func NewRemoveRunnerRegistrationRequest(server string, registrationId string, params *RemoveRunnerRegistrationParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "registrationId", registrationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/runner-registrations/%s/remove", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Confirm != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "confirm", *params.Confirm, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewListRunnersRequest constructs an http.Request for the ListRunners method
 func NewListRunnersRequest(server string, params *ListRunnersParams) (*http.Request, error) {
 	var err error
@@ -48111,7 +48342,7 @@ type ClientWithResponsesInterface interface {
 
 	// MakeMachineRunnerProposalWithBodyWithResponse Make the runners the person approved
 	//
-	// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+	// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made removes the difference (the newest first). LOOK508 - every line is a count of runners; a per-job line's count is how many may run at once, clamped from 0 (Off) to the line's limit; a persistent count outside 0 to the limit is refused with 400.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -48120,7 +48351,7 @@ type ClientWithResponsesInterface interface {
 
 	// MakeMachineRunnerProposalWithResponse Make the runners the person approved
 	//
-	// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+	// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made removes the difference (the newest first). LOOK508 - every line is a count of runners; a per-job line's count is how many may run at once, clamped from 0 (Off) to the line's limit; a persistent count outside 0 to the limit is refused with 400.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -49205,6 +49436,24 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /api/v1/runner-plans/{planId}/stop (the `StopRunnerPlan` operationId).
 	StopRunnerPlanWithResponse(ctx context.Context, planId PlanId, reqEditors ...RequestEditorFn) (*StopRunnerPlanResponse, error)
+
+	// ListRunnerRegistrationsWithResponse The GitHub registrations of the runners, beside the pool slots
+	//
+	// CRSP837 (LOOK509). The runners GitHub lists for the connected repositories and organisations, each joined to the pool slot that owns it. A registration whose slot record is gone is offline and offers `remove_registration`; one made by hand on GitHub is not made by crsp and offers nothing. The state comes from the facts of the last refresh (runners CRSP389); the list never waits for GitHub.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/runner-registrations (the `ListRunnerRegistrations` operationId).
+	ListRunnerRegistrationsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListRunnerRegistrationsResponse, error)
+
+	// RemoveRunnerRegistrationWithResponse Remove one GitHub registration whose pool slot is gone
+	//
+	// CRSP837. Without `confirm=true` it answers 409 needs_confirmation naming what goes. With it the controller reads GitHub again and deletes the registration (the same checks as the offline-registration delete and the Doctor's stray removal: offline, not busy, the one crsp made). A registration GitHub no longer lists answers 404 not_found, which the console treats as done.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/runner-registrations/{registrationId}/remove (the `RemoveRunnerRegistration` operationId).
+	RemoveRunnerRegistrationWithResponse(ctx context.Context, registrationId string, params *RemoveRunnerRegistrationParams, reqEditors ...RequestEditorFn) (*RemoveRunnerRegistrationResponse, error)
 
 	// ListRunnersWithResponse Every runner, managed or not
 	//
@@ -62827,6 +63076,102 @@ func (r StopRunnerPlanResponse) ContentType() string {
 	return ""
 }
 
+type ListRunnerRegistrationsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RunnerRegistrationList
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListRunnerRegistrationsResponse) GetJSON200() *RunnerRegistrationList {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ListRunnerRegistrationsResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListRunnerRegistrationsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListRunnerRegistrationsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListRunnerRegistrationsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListRunnerRegistrationsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RemoveRunnerRegistrationResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RunnerRegistrationRemoved
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r RemoveRunnerRegistrationResponse) GetJSON200() *RunnerRegistrationRemoved {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r RemoveRunnerRegistrationResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r RemoveRunnerRegistrationResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RemoveRunnerRegistrationResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RemoveRunnerRegistrationResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RemoveRunnerRegistrationResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type ListRunnersResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -70686,7 +71031,7 @@ func (c *ClientWithResponses) KeepMachineRunnerProposalWithResponse(ctx context.
 
 // MakeMachineRunnerProposalWithBodyWithResponse Make the runners the person approved
 //
-// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made removes the difference (the newest first). LOOK508 - every line is a count of runners; a per-job line's count is how many may run at once, clamped from 0 (Off) to the line's limit; a persistent count outside 0 to the limit is refused with 400.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -70701,7 +71046,7 @@ func (c *ClientWithResponses) MakeMachineRunnerProposalWithBodyWithResponse(ctx 
 
 // MakeMachineRunnerProposalWithResponse Make the runners the person approved
 //
-// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made on a persistent or ephemeral line is refused with 400; runners are removed one by one on the Runners page.
+// LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made removes the difference (the newest first). LOOK508 - every line is a count of runners; a per-job line's count is how many may run at once, clamped from 0 (Off) to the line's limit; a persistent count outside 0 to the limit is refused with 400.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -72517,6 +72862,36 @@ func (c *ClientWithResponses) StopRunnerPlanWithResponse(ctx context.Context, pl
 		return nil, err
 	}
 	return ParseStopRunnerPlanResponse(rsp)
+}
+
+// ListRunnerRegistrationsWithResponse The GitHub registrations of the runners, beside the pool slots
+//
+// CRSP837 (LOOK509). The runners GitHub lists for the connected repositories and organisations, each joined to the pool slot that owns it. A registration whose slot record is gone is offline and offers `remove_registration`; one made by hand on GitHub is not made by crsp and offers nothing. The state comes from the facts of the last refresh (runners CRSP389); the list never waits for GitHub.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/runner-registrations (the `ListRunnerRegistrations` operationId).
+func (c *ClientWithResponses) ListRunnerRegistrationsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListRunnerRegistrationsResponse, error) {
+	rsp, err := c.ListRunnerRegistrations(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListRunnerRegistrationsResponse(rsp)
+}
+
+// RemoveRunnerRegistrationWithResponse Remove one GitHub registration whose pool slot is gone
+//
+// CRSP837. Without `confirm=true` it answers 409 needs_confirmation naming what goes. With it the controller reads GitHub again and deletes the registration (the same checks as the offline-registration delete and the Doctor's stray removal: offline, not busy, the one crsp made). A registration GitHub no longer lists answers 404 not_found, which the console treats as done.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/runner-registrations/{registrationId}/remove (the `RemoveRunnerRegistration` operationId).
+func (c *ClientWithResponses) RemoveRunnerRegistrationWithResponse(ctx context.Context, registrationId string, params *RemoveRunnerRegistrationParams, reqEditors ...RequestEditorFn) (*RemoveRunnerRegistrationResponse, error) {
+	rsp, err := c.RemoveRunnerRegistration(ctx, registrationId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRemoveRunnerRegistrationResponse(rsp)
 }
 
 // ListRunnersWithResponse Every runner, managed or not
@@ -83068,6 +83443,72 @@ func ParseStopRunnerPlanResponse(rsp *http.Response) (*StopRunnerPlanResponse, e
 			return nil, err
 		}
 		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListRunnerRegistrationsResponse parses an HTTP response from a ListRunnerRegistrationsWithResponse call
+func ParseListRunnerRegistrationsResponse(rsp *http.Response) (*ListRunnerRegistrationsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListRunnerRegistrationsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RunnerRegistrationList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRemoveRunnerRegistrationResponse parses an HTTP response from a RemoveRunnerRegistrationWithResponse call
+func ParseRemoveRunnerRegistrationResponse(rsp *http.Response) (*RemoveRunnerRegistrationResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RemoveRunnerRegistrationResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RunnerRegistrationRemoved
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest Error

@@ -124,10 +124,7 @@ test('Add a machine: Find, Pick, Joining with a link, then Done with the machine
   await expect(page.locator('[data-primary][aria-busy="true"]')).toBeDisabled();
   expect(page.url()).not.toContain('ABC-2MD');
   joined = true;
-  // LOOK461 (D821): after Verify the Runners step shows crsp's suggestion; nothing is made until the person presses the primary.
-  await page
-    .getByRole('button', { name: 'Make these runners' })
-    .click({ timeout: 10_000 });
+  // LOOK508: no Runners step; crsp makes the runners from the Review answer right after Check.
   await expect(
     page.getByText('win-vm joined the pool and passed its check.'),
   ).toBeVisible({
@@ -209,15 +206,13 @@ test('Remove a failed runner names it, then removes with the yes', async ({ page
   await expect.poll(() => mock.count('DELETE', '/api/v1/runners/r1')).toBe(1);
 });
 
-test('Runners show their isolation in words', async ({ page }) => {
+// CRSP837 (LOOK509): the Runners list names each record's kind (Pool slot or GitHub registration); the old isolation tags are gone.
+test('Runners name the kind of each record in words', async ({ page }) => {
   await signedIn().install(page);
   await page.goto('/pool/runners');
   await expect(
-    page.getByRole('cell', { name: 'Persistent (keeps caches)', exact: true }).first(),
+    page.getByRole('cell', { name: 'Pool slot', exact: true }).first(),
   ).toBeVisible();
-  await expect(
-    page.locator('[title*="persistent, keeps state between jobs"]').first(),
-  ).toBeAttached();
 });
 
 test('Images opens from the menu and its Caches tab lists the caches of each machine', async ({

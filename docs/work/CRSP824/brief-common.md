@@ -1,0 +1,16 @@
+# CRSP824 + CRSP837 common brief (port of prototypes LOOK508 and LOOK509 to the real console)
+
+Repo: luis-mc/ci-runners-shared-pool. Integration branch: `CRSP824-runners-from-machine` (draft PR #1142). Read AGENTS.md, docs/README.md first.
+
+Prototype (read-only, do not merge): commits `a7e63b325 14ed967d8 a96b255f4 2a165f970 26f2477b8` on origin/review-1207. See it with
+`git diff --ignore-cr-at-eol a7e63b325^ 26f2477b8 -- apps/ci-run-prototype/src docs/design-system/next-version` (a saved copy of the code diff: /tmp/claude-0/s/proto.diff).
+The prototype console is a different (older, bigger) tree than the real console `apps/controller-console/src/screens/...`: port the behaviour, do not copy files.
+The prototype briefs/reports/screenshots (docs/work/LOOK508, LOOK509) do not exist on any branch; the words are in the prototype's content.md ("Runner words, LOOK508", "Runner words, LOOK509") and words.ts files.
+
+Owner decisions: runners are created, changed and removed ONLY on the machine page. Bulk Remove stays off. "About N" estimate is enough. Linux containers show as a rule row. Overview runner count and machine page must agree (fix that). Reuse the registration problem code `runner_group_not_granted` for the "Needs you" repos. Old route `/pool/runners/add?os=` opens Machines filtered by that system.
+
+Rules: real data and the real API; extend API/Go handlers only where the prototype needs data the API lacks; type anything untyped in packages/contract/openapi.yaml (regenerate gen code with the repo's generator, see Taskfile.yml). One shared component per concept; reuse shared parts from packages/ui; no hand-made buttons/tables/tabs; no new CSS in app code; no `style=` for layout/colour. Every new user-visible word goes in docs/design-system/next-version/content.md with a CHANGES.md entry (C110 for LOOK508 words, C111 for LOOK509 words; copy the prototype's section text, adapt to what is built). Never edit generated files. Update/delete tests the change touches (unit, e2e, ux-routes, LC-* checks); an owner-decision-driven test change is listed in the PR body as `test, decision, old -> new`; never weaken/skip a test to hide a bug; a failing test with no decision behind it: report it, do not hide it. Never touch .gitleaksignore or .gitleaks.toml; never `--no-verify`. No Co-Authored-By or AI attribution in commits. Planted fake secrets in tests are built at run time.
+
+Env: `export PATH=/tmp/n24/node_modules/.bin:/tmp/bin:$PATH` (Node 24, gitleaks) before any commit/push; verify `gitleaks version`. E2E: `E2E_CHROMIUM_PATH=/opt/pw-browsers/chromium-1243/chrome-linux/chrome` (check the path exists). Test only what you touch locally; heavy suites run via `gh workflow run <workflow> --ref <branch>`.
+Docs: feature spec change in the same branch (docs/features/<feature>/spec.md) plus a change note in the repo's format (see docs/features/*/changes/*.md and scripts/delivery/change_notes.py; the luismc-docs plugin scripts are not installed, write notes by hand in the existing format). Never edit a version table by hand.
+Commit often, push after every step (retry network errors up to 4 times). Write your part of docs/work/CRSP824/report-<part>.md first and keep it current; push it with the code.
