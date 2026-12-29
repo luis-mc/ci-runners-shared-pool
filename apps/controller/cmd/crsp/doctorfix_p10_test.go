@@ -11,7 +11,6 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/agentlink"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor/fixes"
-	agentv1 "github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/gen/agent/v1"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
 )
 
@@ -22,10 +21,6 @@ type reportingLink struct {
 }
 
 func (r *reportingLink) Reports() map[string]agentlink.Report { return r.reports }
-
-func engineKind(kind string) agentlink.Report {
-	return agentlink.Report{MachineReport: &agentv1.MachineReport{EngineActions: true, Engine: &agentv1.EngineReport{Kind: kind}}}
-}
 
 // CRSP838: Start Docker shows on every system, Windows with Docker Desktop too (the agent starts it in the
 // signed-in person's session); the other actions are not touched.

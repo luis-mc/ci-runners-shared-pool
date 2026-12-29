@@ -179,14 +179,24 @@ const oldLimit = (): Finding =>
   problem({
     check: 'machine.runner.oldlimit',
     severity: 'fail',
-    title: 'Runner services on GameRoomPC are stuck in an old limit',
-    detail: 'An update left these services inside a Windows job from before it.',
+    title: 'Runners on GameRoomPC are running slowly after the update',
+    saw: '2 runners on GameRoomPC still run under the old limit.',
+    detail:
+      'An update left them under an old speed limit, so jobs can run 20 to 100 times slower. Services: actions.runner.luis-mc-home-automation.gameroompc-pool-1-r452891552.',
     finding_id: 'machine.runner.oldlimit:m1',
-    action: { id: 'restart_runner_services', label: 'Start runner services again' },
+    action: { id: 'restart_runner_services', label: 'Start runners again' },
     manual: [],
   });
 
-describe('Old limit fix (CRSP832)', () => {
+describe('Old limit fix (CRSP832, CRSP838)', () => {
+  it('says it in plain words: the service names are only behind Details', async () => {
+    renderApp(setup([oldLimit()]), '/doctor');
+    const { row } = await rowOf(/running slowly after the update/);
+    expect(within(row).queryByText(/actions\.runner\./)).toBeNull();
+    expect(within(row).queryByText(/old limit|Windows job/i)).toBeNull();
+    expect(within(row).getByRole('button', { name: 'Start runners again' })).toBeTruthy();
+  });
+
   it('is a fix that does not ask first and says Starting while it runs', async () => {
     expect(canFix(oldLimit())).toBe(true);
     expect(asksFirst(oldLimit())).toBe(false);
@@ -195,7 +205,7 @@ describe('Old limit fix (CRSP832)', () => {
       .on('GET', `${FIXES}/fx1`, () => done('svc started again'));
     renderApp(api, '/doctor');
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Start runner services again' }),
+      await screen.findByRole('button', { name: 'Start runners again' }),
     );
     const busy = await screen.findByRole<HTMLButtonElement>('button', {
       name: 'Starting',
