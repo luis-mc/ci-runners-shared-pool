@@ -382,7 +382,9 @@ describe('Setup machine page Components (D825)', () => {
       expect(tabs().map((t) => t.textContent?.replace(/^✕ /, ''))).toContain('Issues 1'),
     );
     // The count is 1 before the findings arrive (the missing Docker row) and after (the finding): wait until the row is gone.
-    await waitFor(() => expect(screen.queryByText('Docker engine is missing')).toBeNull());
+    await waitFor(() =>
+      expect(screen.queryByText('Docker engine is missing')).toBeNull(),
+    );
   });
 
   it('says Does not answer, not Missing, for a program that is there but silent (CRSP829)', async () => {
