@@ -32,7 +32,17 @@ Two causes in the code:
 - Release-only LC-* and ux-routes: no word of this change is in them (searched); see the branch gate result below.
 
 ## Docs
-- Specs: `docs/features/doctor/spec.md` (R5.67, R5.73), `docs/features/machines/spec.md` (R5.91). Change notes: `docs/features/doctor/changes/CRSP838.md`, `docs/features/machines/changes/CRSP838.md`, written by hand in the format of the others because the `luismc-docs` plugin (`docs_fold.py`, `docs_check.py`) is not installed in this session.
+- Specs: `docs/features/doctor/spec.md` (R5.67, R5.73), `docs/features/machines/spec.md` (R5.91). Change notes (doctor, machines by hand in the same format; web-console and cli by `docs_fold.py note`): `docs/features/<feature>/changes/CRSP838.md`. Generated indexes rebuilt with `docs_index.py build` (the pre-push guard asked). `docs_check.py`: 0 errors, 0 warnings.
+
+## Branch gate and the sandbox
+- Branch gate: PASS (unit, lint, typecheck, e2e of the affected spec). Only warning: the test-cost note that `TestStartEngineButtonNotOnWindowsDockerDesktop` was replaced by `TestStartEngineButtonShowsOnWindowsToo` (decision-driven rewrite, not a duplicate).
+- Three things in this sandbox, not in the repo, had to be worked around to run the gate; each was undone afterwards:
+  1. `internal/machines` `TestSSHJoinFeedsTheTypedPasswordToSudoOnce` and `TestSSHJoinNotAnAdministratorRunsNothing` fail on `origin/main` here too: the test runs the real `systemd-detect-virt`, which says "docker" in this container. I moved `/usr/bin/systemd-detect-virt` aside for the gate run and put it back. No test was changed. On a normal CI machine they pass; if they fail in branch CI, that is a repo bug from CRSP825, not this task.
+  2. The e2e needs `bin/crsp` (built with `go build`) and a Chromium that matches the repo's Playwright; the sandbox has revision 1243 and the repo wants 1255, so a temporary symlink was used and removed.
+  3. gitleaks version label (see below).
 
 ## Setup note
 - gitleaks: `go install ...@v8.30.1` prints "version is set by build process"; rebuilt from the same v8.30.1 source with `-ldflags -X .../version.Version=8.30.1` so `gitleaks version` prints 8.30.1 (module version checked with `go version -m`).
+
+## PR text needs
+- Tests changed by a decision (AGENTS D693): `TestStartEngineButtonNotOnWindowsDockerDesktop` (cmd/crsp), Q-D2, old "no Start Docker button on a Windows machine with Docker Desktop" -> new "button on every system, the agent starts Docker Desktop for the signed-in person" (owner report CRSP838); `TestStartEngineWindowsServiceAndDesktop` (internal/agent), old "not_supported without trying" -> new "starts through a one-shot task, not_supported only when nobody is signed in or Docker Desktop is missing".
