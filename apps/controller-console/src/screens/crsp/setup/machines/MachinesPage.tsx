@@ -51,6 +51,7 @@ import { PageTabs, issuesLabel, usePageTab, type PageTab } from '../../common/pa
 import { WORDS } from '../../common/words';
 import { AgentInstallersNotice } from '../../../settings/installerStatus';
 import { MachineDefaults } from './MachineDefaults';
+import { useMachineRules } from './MachineComponents';
 import { MachineIssues, machineIssues } from './MachineIssues';
 
 type Machine = Schemas['Machine'];
@@ -134,10 +135,16 @@ export function MachinesPage() {
   );
   const thisPc = thisPcLoad.result.state === 'ready' ? thisPcLoad.result.data : undefined;
   const items = result.state === 'ready' ? result.data.items : [];
+  // CRSP839 (D827): the same rules the machine page reads, so the list and the page count the same components.
+  const rules = useMachineRules(
+    items,
+    runners.result.state === 'ready' ? runners.result.data.items : [],
+  );
   const issues = machineIssues(
     findings.result.state === 'ready' ? findings.result.data.items : undefined,
     items,
     runners.result.state === 'ready' ? runners.result.data.items : [],
+    rules,
   );
   const tabs: PageTab[] = [
     { id: 'list', label: 'List', to: MACHINES_PATH },
