@@ -9,8 +9,8 @@ import (
 	"errors"
 	"fmt"
 	"sort"
+	"strings"
 	"sync"
-	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/agent"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/agentlink"
@@ -97,26 +97,6 @@ func outcome(o agentlink.FixOutcome, err error) error {
 	return nil
 }
 
-// CanStartEngine is false for Docker Desktop on Windows: the agent runs as a service, Docker Desktop
-// in a person's session, and chooseEngineStart on the agent says not_supported there. A machine whose
-// report or record is not known keeps the button (the agent still answers not_supported at run time).
-func (a *agentFixes) CanStartEngine(machineID string) bool {
-	rl, ok := a.link.(interface {
-		Reports() map[string]agentlink.Report
-	})
-	if !ok || a.machines == nil {
-		return true
-	}
-	rep, ok := rl.Reports()[machineID]
-	if !ok || rep.MachineReport == nil || rep.GetEngine().GetKind() != "docker-desktop" {
-		return true
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-	v, err := a.machines.Get(ctx, machineID)
-	return err != nil || v.Machine.OS != "windows"
-}
-
 func (a *agentFixes) StartEngine(ctx context.Context, _, machineID string) error {
 	rel, err := a.claim(machineID)
 	if err != nil {
@@ -155,6 +135,14 @@ func (a *agentFixes) RestartRunnerServices(ctx context.Context, _, machineID str
 	o, err := a.link.RestartRunnerServices(ctx, machineID)
 	if errors.Is(err, agentlink.ErrAgentCannotRestartServices) {
 		return fixes.ErrNotSupported
+	}
+	if err == nil && o.Done && o.Reason != "" {
+		// Each service's own result goes to the person behind a "Details" line (CRSP838).
+		n := strings.Count(o.Reason, "; ") + 1
+		return fixes.DoneNote{Text: fmt.Sprintf("%s started again. Details: %s.", plural(n, "runner service"), o.Reason)}
+	}
+	if err == nil && !o.Done && !o.NotSupported && o.Reason != "" {
+		return errors.New("not every runner service started again. A service with a job running is left alone and waits. Details: " + o.Reason)
 	}
 	return outcome(o, err)
 }
@@ -265,4 +253,11 @@ func choosePeer(l interface {
 		return cands[i].m.ID < cands[j].m.ID
 	})
 	return macs[0], cands[0].ip, cands[0].m.ID, true
+}
+
+func plural(n int, noun string) string {
+	if n == 1 {
+		return "1 " + noun
+	}
+	return fmt.Sprintf("%d %ss", n, noun)
 }

@@ -117,6 +117,52 @@ func (l *link) answerFix(r *agentv1.FixResult) {
 type engineStart struct {
 	argv []string
 	what string
+	// then are fixed commands run in order after argv, each with FixLimit; the first that fails ends the start.
+	then [][]string
+	// finally is a fixed cleanup command run last; its result is ignored.
+	finally []string
+}
+
+// Docker Desktop on Windows is a program of the signed-in person, so the agent service (session 0) cannot start
+// it itself. It makes a one-shot task that runs as the person who is signed in, "only when that person is
+// signed in" (/IT): Windows asks for no password, and the program opens on that person's desktop.
+const (
+	dockerDesktopTask  = "crsp-start-docker-desktop"
+	signedInUserScript = `(Get-CimInstance Win32_ComputerSystem).UserName`
+)
+
+// signedInUserRe is a Windows account as DOMAIN\name. A name with anything else is not used.
+var signedInUserRe = regexp.MustCompile(`^[A-Za-z0-9._ -]{1,64}\\[A-Za-z0-9._ $@-]{1,64}$`)
+
+// signedInUser reads who is signed in at the PC's screen ("" when nobody, or when the answer is not a plain account).
+func signedInUser(sys Sys) string {
+	r, ok := sys.Run([]string{"powershell", "-NoProfile", "-NonInteractive", "-Command", signedInUserScript})
+	if !ok || r.Code != 0 {
+		return ""
+	}
+	u := strings.TrimSpace(strings.ReplaceAll(r.Out, "\r", ""))
+	if !signedInUserRe.MatchString(u) {
+		return ""
+	}
+	return u
+}
+
+// desktopStart is the start of Docker Desktop in the session of the person signed in, or why it cannot be done.
+func desktopStart(sys Sys) (engineStart, string) {
+	if !sys.Exists(dockerDesktopExe) {
+		return engineStart{}, "Docker Desktop is not installed on this PC, so there is nothing to start"
+	}
+	user := signedInUser(sys)
+	if user == "" {
+		return engineStart{}, "nobody is signed in on this PC, and Docker Desktop opens only on a person's desktop: sign in, then try again"
+	}
+	return engineStart{
+		argv: []string{"schtasks", "/Create", "/F", "/TN", dockerDesktopTask, "/TR", `"` + dockerDesktopExe + `"`,
+			"/SC", "ONCE", "/ST", "00:00", "/RU", user, "/IT", "/RL", "LIMITED"},
+		what:    "Docker Desktop",
+		then:    [][]string{{"schtasks", "/Run", "/TN", dockerDesktopTask}},
+		finally: []string{"schtasks", "/Delete", "/F", "/TN", dockerDesktopTask},
+	}, ""
 }
 
 // chooseEngineStart picks the fixed start command for this machine, or says why
@@ -127,24 +173,24 @@ func chooseEngineStart(sys Sys) (engineStart, string) {
 	case "linux":
 		switch {
 		case has("systemctl", "cat", "docker.service"):
-			return engineStart{[]string{"systemctl", "start", "docker"}, "Docker"}, ""
+			return engineStart{argv: []string{"systemctl", "start", "docker"}, what: "Docker"}, ""
 		case has("systemctl", "cat", "podman.socket"):
-			return engineStart{[]string{"systemctl", "start", "podman.socket"}, "Podman"}, ""
+			return engineStart{argv: []string{"systemctl", "start", "podman.socket"}, what: "Podman"}, ""
 		}
 		return engineStart{}, "this Linux machine has no docker or podman service to start"
 	case "darwin":
 		switch {
 		case has("colima", "version"):
-			return engineStart{[]string{"colima", "start"}, "Colima"}, ""
+			return engineStart{argv: []string{"colima", "start"}, what: "Colima"}, ""
 		case sys.Exists("/Applications/Docker.app"):
-			return engineStart{[]string{"open", "-a", "Docker"}, "Docker Desktop"}, ""
+			return engineStart{argv: []string{"open", "-a", "Docker"}, what: "Docker Desktop"}, ""
 		}
 		return engineStart{}, "this Mac has neither Colima nor Docker Desktop"
 	case "windows":
 		if has("sc", "query", "docker") {
-			return engineStart{[]string{"sc", "start", "docker"}, "the Docker service"}, ""
+			return engineStart{argv: []string{"sc", "start", "docker"}, what: "the Docker service"}, ""
 		}
-		return engineStart{}, "Docker Desktop in a user session cannot be started from the agent service; start it by hand"
+		return desktopStart(sys)
 	}
 	return engineStart{}, "this operating system is not supported"
 }
@@ -167,6 +213,15 @@ func (l *link) startEngine(ctx context.Context, m *agentv1.StartEngine) {
 		return
 	}
 	r, ok := fixRun(sys, st.argv)
+	for _, next := range st.then {
+		if !ok || r.TimedOut || r.Code != 0 {
+			break
+		}
+		r, ok = fixRun(sys, next)
+	}
+	if len(st.finally) > 0 {
+		defer fixRun(sys, st.finally)
+	}
 	switch {
 	case r.TimedOut:
 		res.Outcome, res.Reason = FixFailed, silentFixReason(sys, st.what)

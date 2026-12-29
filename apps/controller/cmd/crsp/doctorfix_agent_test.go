@@ -277,3 +277,19 @@ func TestRestartRunnerServicesFix(t *testing.T) {
 		t.Fatal("an agent without the fix gets no button")
 	}
 }
+
+// CRSP838: the result of each service goes to the person behind "Details"; a service left alone is not a plain failure.
+func TestRestartRunnerServicesReportsEachService(t *testing.T) {
+	l := &fakeFixLink{out: agentlink.FixOutcome{Done: true, Reason: "svc-a started again; svc-b started again"}}
+	a := &agentFixes{link: l}
+	var note fixes.DoneNote
+	err := a.RestartRunnerServices(context.Background(), "me", "pc")
+	if !errors.As(err, &note) || !strings.Contains(note.Text, "2 runner services started again") || !strings.Contains(note.Text, "Details: svc-a started again; svc-b") {
+		t.Fatalf("%v", err)
+	}
+	l.out = agentlink.FixOutcome{Reason: "svc-a left alone: a job is running on it"}
+	err = a.RestartRunnerServices(context.Background(), "me", "pc")
+	if err == nil || errors.As(err, &note) || !strings.Contains(err.Error(), "waits") || !strings.Contains(err.Error(), "a job is running") {
+		t.Fatalf("%v", err)
+	}
+}

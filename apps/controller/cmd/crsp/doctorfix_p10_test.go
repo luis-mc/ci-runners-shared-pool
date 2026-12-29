@@ -13,7 +13,6 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor/fixes"
 	agentv1 "github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/gen/agent/v1"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
-	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
 )
 
 // reportingLink is a fixLink that also lists the machines' last reports.
@@ -28,30 +27,19 @@ func engineKind(kind string) agentlink.Report {
 	return agentlink.Report{MachineReport: &agentv1.MachineReport{EngineActions: true, Engine: &agentv1.EngineReport{Kind: kind}}}
 }
 
-// Q-D2: Windows with Docker Desktop gets no Start Docker button; the other systems and engines keep it.
-func TestStartEngineButtonNotOnWindowsDockerDesktop(t *testing.T) {
-	link := &reportingLink{reports: map[string]agentlink.Report{
-		"win-desktop": engineKind("docker-desktop"), "win-wsl": engineKind("docker-wsl2-windows-cli"),
-		"mac-desktop": engineKind("docker-desktop"), "lin": engineKind("docker-native"),
-	}}
-	a := &agentFixes{link: link, machines: fakeFixMachines{all: []machines.Machine{
-		{ID: "win-desktop", OS: "windows"}, {ID: "win-wsl", OS: "windows"}, {ID: "mac-desktop", OS: "darwin"}, {ID: "lin", OS: "linux"},
-	}}}
-	b := fixBackend{agentActions: a}
-	for id, want := range map[string]bool{"win-desktop": false, "win-wsl": true, "mac-desktop": true, "lin": true, "unknown": true} {
+// CRSP838: Start Docker shows on every system, Windows with Docker Desktop too (the agent starts it in the
+// signed-in person's session); the other actions are not touched.
+func TestStartEngineButtonShowsOnWindowsToo(t *testing.T) {
+	b := fixBackend{agentActions: &agentFixes{link: &reportingLink{}}}
+	for _, id := range []string{"win-desktop", "win-wsl", "mac-desktop", "lin", "unknown"} {
 		f := doctor.Finding{Check: "machine.engine", Subject: doctor.Subject{Kind: "machine", ID: id}}
-		if got := b.CanFix(fixes.StartEngine, f); got != want {
-			t.Errorf("%s: start_engine offered = %v, want %v", id, got, want)
+		if !b.CanFix(fixes.StartEngine, f) {
+			t.Errorf("%s: start_engine not offered", id)
 		}
 	}
-	// The other actions are not touched by the engine rule.
-	if f := (doctor.Finding{Subject: doctor.Subject{ID: "win-desktop"}}); !b.CanFix(fixes.CleanDisk, f) {
-		t.Error("clean_disk lost its button on the same machine")
-	}
-	// Through the decorator the finding has no action and the steps by hand.
 	g := fixes.DecoratorFor(b.CanFix)(doctor.Finding{Check: "machine.engine", Severity: doctor.Warn,
 		Subject: doctor.Subject{Kind: "machine", ID: "win-desktop", Name: "GameRoomPC"}})
-	if g.Action != nil || len(g.Manual) != 3 || g.Manual[0].OS != "windows" {
+	if g.Action == nil || g.Action.ID != fixes.StartEngine {
 		t.Fatalf("finding = %+v", g)
 	}
 }
