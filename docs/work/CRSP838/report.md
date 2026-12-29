@@ -46,3 +46,11 @@ Two causes in the code:
 
 ## PR text needs
 - Tests changed by a decision (AGENTS D693): `TestStartEngineButtonNotOnWindowsDockerDesktop` (cmd/crsp), Q-D2, old "no Start Docker button on a Windows machine with Docker Desktop" -> new "button on every system, the agent starts Docker Desktop for the signed-in person" (owner report CRSP838); `TestStartEngineWindowsServiceAndDesktop` (internal/agent), old "not_supported without trying" -> new "starts through a one-shot task, not_supported only when nobody is signed in or Docker Desktop is missing".
+
+## Review fixes (CRSP842, run on this PC)
+- B: `fixes.NotSupportedBecause(reason)` (still `errors.Is(err, ErrNotSupported)`) carries the machine's reason; the agent outcome mapping wraps `o.Reason`; the engine shows "{machine}: {reason}. The steps by hand are under I'll do it myself.", and keeps "cannot do this from here" only with no reason. Tests: `TestAgentOutcomes` checks the reason is kept; `TestNotSupportedShowsTheMachinesReason` (engine); `TestStartEngineWindowsServiceAndDesktop` checks the plain words for nobody at the screen, an unusable account and Docker Desktop not installed. Words: next-version content row "Start Docker, not possible on Windows" and CHANGES C-CRSP842-1.
+- C: `RestartRunnerServices` has its own least wait of 10 minutes (`restartLeast`), checked against `agentlink.RestartRunnerServicesTimeout` in `TestActionTimeoutsMatchTheAgentWait`.
+- D: Start Docker answers "nobody is at the screen (a remote desktop session does not count)" and "the account name is not one crsp can use" separately; the account regex allows Unicode letters; a scheduled task that could not be removed is logged with the agent logger (nil-safe).
+- content.md and machines/spec.md: restored to main's line endings (CRLF) with only the CRSP838/CRSP842 rows re-applied; `git diff origin/main --stat` is 16 and 2 lines.
+- Gate: all steps pass on this PC including unit-ts (MachinePage "lists one fault once (CRSP828)" passes here). The e2e step needed `bin/crsp.exe` built first; then `--e2e-only` passed. The sandbox-only fail was the Linux container.
+- Test removed by a decision (test-cost warn): Dup-test: TestStartEngineButtonNotOnWindowsDockerDesktop = TestStartEngineButtonShowsOnWindowsToo is not a duplicate; it was rewritten because Q-D2 was retired (owner report CRSP838).
