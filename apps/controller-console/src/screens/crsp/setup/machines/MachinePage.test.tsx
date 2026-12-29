@@ -387,8 +387,18 @@ describe('Setup machine page Components (D825)', () => {
     });
     renderApp(api, '/pool/machines/m1?tab=components');
     expect(await screen.findByText('Stopped')).toBeTruthy();
-    fireEvent.click(await screen.findByRole('button', { name: 'Start Docker' }));
-    await waitFor(() => expect(api.count('POST', '/api/v1/doctor/fixes')).toBe(1));
+    // Until the Doctor's finding is read, the row's button opens Get ready; once it is read, it is a press.
+    await waitFor(
+      () =>
+        expect(
+          screen.getByRole('button', { name: 'Start Docker' }).getAttribute('href'),
+        ).toBeNull(),
+      { timeout: 10_000 },
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Start Docker' }));
+    await waitFor(() => expect(api.count('POST', '/api/v1/doctor/fixes')).toBe(1), {
+      timeout: 10_000,
+    });
     expect(api.calls.find((c) => c.path === '/api/v1/doctor/fixes')?.body).toMatchObject({
       finding_id: 'machine.engine:m1',
       action_id: 'start_engine',
