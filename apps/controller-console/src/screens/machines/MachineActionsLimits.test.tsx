@@ -112,7 +112,7 @@ describe('Runners of the machine', () => {
   // LOOK-RUNNERS: no Add form; the tab holds crsp's suggestion and the list.
   it('has no Add runners form on the Runners tab', async () => {
     renderApp(page(), '/pool/machines/m1?tab=runners');
-    await screen.findByRole('region', { name: 'Runners' });
+    await screen.findByRole('region', { name: 'Made on this machine' });
     expect(screen.queryByRole('button', { name: /^Review \d runner/ })).toBeNull();
     expect(screen.queryByRole('region', { name: 'Add runners' })).toBeNull();
   });

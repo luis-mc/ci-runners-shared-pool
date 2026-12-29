@@ -2,7 +2,13 @@
 // "Saved · Undo" (D770), one pause control and one Actions menu (D771), the found list read only (D771).
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { machine, renderApp, signedIn, type MockApi } from '../../../../testing/mock';
+import {
+  machine,
+  renderApp,
+  runner,
+  signedIn,
+  type MockApi,
+} from '../../../../testing/mock';
 
 afterEach(cleanup);
 
@@ -72,6 +78,55 @@ describe('Setup machine page tabs', () => {
     expect(within(now).getByText('online')).toBeTruthy();
     expect(within(now).getByText('Runners')).toBeTruthy();
     expect(within(now).getByRole('link', { name: 'none' })).toBeTruthy();
+  });
+
+  // LOOK508 (owner): the Overview's Runners line and the Runners tab heading say the same numbers, from the same definition.
+  it('says the same rules and running-now numbers on the Overview and on the Runners tab', async () => {
+    const lines = [
+      {
+        id: 'linux-container',
+        system: 'linux',
+        kind: 'ephemeral',
+        how: 'Container per job (Docker)',
+        available: true,
+        why: 'Docker answers.',
+        max: 24,
+        up_to: true,
+        suggested: { count: 2, size: 'medium', cap: '' },
+        made: { count: 2, size: 'medium', cap: '' },
+      },
+    ];
+    const proposal = {
+      machine_id: 'm1',
+      machine_name: 'build-1',
+      state: 'approved',
+      share_pct: 50,
+      budget: { cpus: 8, memory_gb: 16 },
+      lines,
+      learned: { classes: [], typical: {} },
+    };
+    const m = machine({ facts: spec });
+    const api = signedIn()
+      .on('GET', '/api/v1/machines/:id', m)
+      .on('GET', '/api/v1/machines', { items: [m] })
+      .on('GET', '/api/v1/runners', {
+        items: [
+          runner({ id: 'r1', machine_id: 'm1', state: 'busy' }),
+          runner({ id: 'r2', machine_id: 'm1', state: 'idle' }),
+          runner({ id: 'r3', machine_id: 'other', state: 'busy' }),
+        ],
+      })
+      .on('GET', '/api/v1/audit', { items: [] })
+      .on('GET', '/api/v1/doctor/findings', { items: [] })
+      .on('GET', '/api/v1/machines/m1/runner-proposal', proposal);
+    renderApp(api, '/pool/machines/m1');
+    const now = (await screen.findByText('Now')).closest('section') as HTMLElement;
+    expect(
+      await within(now).findByRole('link', { name: '1 rule, 1 running now' }),
+    ).toBeTruthy();
+    cleanup();
+    renderApp(api, '/pool/machines/m1?tab=runners');
+    expect(await screen.findByText('Runners: 1 rule, 1 running now')).toBeTruthy();
   });
 
   it('selects the tab named by ?tab=', async () => {

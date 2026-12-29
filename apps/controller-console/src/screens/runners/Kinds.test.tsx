@@ -83,7 +83,9 @@ describe('Runner page (runners R5.89, R5.90)', () => {
       ],
     });
     renderApp(api, '/pool/runners');
-    const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
+    const table = await screen.findByRole('table', {
+      name: 'Every runner record of the pool',
+    });
     expect(within(table).getByRole('link', { name: 'eph-1' }).getAttribute('href')).toBe(
       '/pool/runners/r2',
     );

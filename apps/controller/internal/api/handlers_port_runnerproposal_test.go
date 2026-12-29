@@ -92,8 +92,8 @@ func proposalLine(t *testing.T, p gen.RunnerProposal, id string) gen.RunnerPropo
 	return gen.RunnerProposalLine{}
 }
 
-// LOOK468 (D821, D822), LOOK470 (D823): pending -> make -> approved; nothing is made before the person approves. A per-job
-// line is On or Off (the proposal makes as many job slots as the share holds); a persistent line is a count.
+// LOOK468 (D821, D822), LOOK470 (D823): pending -> make -> approved; nothing is made before the person approves. LOOK508: every line,
+// per-job or persistent, is a count of runners (a per-job line: how many may run at once).
 func TestRunnerProposalPendingMakeApproved(t *testing.T) {
 	h, rs, state, owner, hdr := proposalHarness(t)
 	res, b := h.do("GET", "/api/v1/machines/srv/runner-proposal", nil, owner, nil)
@@ -101,13 +101,13 @@ func TestRunnerProposalPendingMakeApproved(t *testing.T) {
 	if p.State != "pending" || p.MachineName != "linuxsrv" || p.SharePct != 60 || p.Budget.Cpus != 10 || len(rs.adds) != 0 {
 		t.Fatalf("pending: %+v adds %v", p, rs.adds)
 	}
-	if l := proposalLine(t, p, "windows-vm"); !l.Available || l.Suggested.Count != 1 || l.Made.Count != 0 || l.Made.Cap == nil || *l.Made.Cap != "" {
+	if l := proposalLine(t, p, "windows-vm"); !l.Available || l.Suggested.Count != 2 || l.Made.Count != 0 || l.Made.Cap == nil || *l.Made.Cap != "" {
 		t.Errorf("windows vm: %+v", l)
 	}
 	if p.Learned == nil || len(p.Learned.Classes) != 3 || p.Learned.Typical.Linux == nil || p.Learned.Typical.Linux.Cpus != 2 || p.Learned.Typical.Macos != nil {
 		t.Errorf("learned sizes: %+v", p.Learned)
 	}
-	body := json.RawMessage(`{"lines":{"windows-vm":{"count":1,"size":"medium","cap":"large"},"linux-container":{"count":1,"size":"medium","cap":"small"},"linux-host":{"count":0,"size":"medium"},"macos-tart":{"count":0,"size":"medium"}}}`)
+	body := json.RawMessage(`{"lines":{"windows-vm":{"count":2,"size":"medium","cap":"large"},"linux-container":{"count":5,"size":"medium","cap":"small"},"linux-host":{"count":0,"size":"medium"},"macos-tart":{"count":0,"size":"medium"}}}`)
 	res, b = h.do("POST", "/api/v1/machines/srv/runner-proposal/make", body, owner, hdr)
 	p = decodeProposal(t, res.StatusCode, b)
 	if p.State != "approved" {
@@ -120,10 +120,10 @@ func TestRunnerProposalPendingMakeApproved(t *testing.T) {
 	if rs.lastActor != "alice" || len(rs.started) != 1 {
 		t.Errorf("applied by %q steps %v", rs.lastActor, rs.started)
 	}
-	if l := proposalLine(t, p, "windows-vm"); l.Made.Count != 1 || *l.Made.Cap != "large" {
+	if l := proposalLine(t, p, "windows-vm"); l.Made.Count != 2 || *l.Made.Cap != "large" {
 		t.Errorf("windows vm made: %+v", l)
 	}
-	if l := proposalLine(t, p, "linux-container"); l.Made.Count != 1 || *l.Made.Cap != "small" {
+	if l := proposalLine(t, p, "linux-container"); l.Made.Count != 5 || *l.Made.Cap != "small" {
 		t.Errorf("containers made: %+v", l)
 	}
 	if on, _ := state.LinuxContainers(context.Background()); !on["srv"] {
@@ -133,7 +133,7 @@ func TestRunnerProposalPendingMakeApproved(t *testing.T) {
 		t.Errorf("state: %+v", st)
 	}
 	// Asking for the same again adds nothing.
-	res, b = h.do("POST", "/api/v1/machines/srv/runner-proposal/make", json.RawMessage(`{"lines":{"windows-vm":{"count":1,"size":"medium","cap":"large"}}}`), owner, hdr)
+	res, b = h.do("POST", "/api/v1/machines/srv/runner-proposal/make", json.RawMessage(`{"lines":{"windows-vm":{"count":2,"size":"medium","cap":"large"}}}`), owner, hdr)
 	decodeProposal(t, res.StatusCode, b)
 	if len(rs.adds) != 1 || len(rs.removes) != 0 {
 		t.Errorf("same again: adds %+v removes %v", rs.adds, rs.removes)
@@ -201,9 +201,8 @@ func TestRunnerProposalRefusals(t *testing.T) {
 	cases := []struct{ name, body, want string }{
 		{"bad size", `{"lines":{"windows-vm":{"count":1,"size":"huge"}}}`, ""},
 		{"bad limit", `{"lines":{"windows-vm":{"count":1,"size":"small","cap":"huge"}}}`, "limit is one of"},
-		{"per-job over On", `{"lines":{"windows-vm":{"count":9,"size":"small"}}}`, "On (1) or Off (0)"},
 		{"over max", `{"lines":{"linux-host":{"count":9,"size":"small"}}}`, "from 0 to 4"},
-		{"negative", `{"lines":{"windows-vm":{"count":-1,"size":"small"}}}`, ""},
+		{"negative", `{"lines":{"linux-host":{"count":-1,"size":"small"}}}`, "from 0 to 4"},
 		{"unavailable", `{"lines":{"macos-tart":{"count":1,"size":"small"}}}`, "macOS runs only on Apple computers."},
 		{"unknown line", `{"lines":{"nope":{"count":1,"size":"small"}}}`, "not a runner line"},
 	}

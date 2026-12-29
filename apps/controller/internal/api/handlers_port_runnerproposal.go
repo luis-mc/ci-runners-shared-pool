@@ -196,7 +196,7 @@ func (s *server) KeepMachineRunnerProposal(ctx context.Context, r gen.KeepMachin
 }
 
 // MakeMachineRunnerProposal implements POST /api/v1/machines/{machineId}/runner-proposal/make (D821, D822). It adds
-// the runners the counts ask for and removes the ones above a count (D823); a per-job line is On or Off.
+// the runners the counts ask for and removes the ones above a count (D823); a per-job line is a count of runners like any other (LOOK508).
 func (s *server) MakeMachineRunnerProposal(ctx context.Context, r gen.MakeMachineRunnerProposalRequestObject) (gen.MakeMachineRunnerProposalResponseObject, error) {
 	if s.proposalOff() || s.opts.Runners == nil {
 		return gen.MakeMachineRunnerProposaldefaultJSONResponse{StatusCode: http.StatusNotImplemented, Body: notImplemented()}, nil

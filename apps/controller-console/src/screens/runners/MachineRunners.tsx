@@ -1,5 +1,7 @@
 // Runners of one machine, on the machine's setup page (LOOK185, prototype `RunnersScreen` row and `AddRunners` pane).
 // LOOK-RUNNERS (owner 21 Dec 2026): runners are made only here, by the "Runners crsp suggests" pane; there is no Add form.
+// LOOK508 (RES26, owner 27 Dec): the form pane's heading counts the rules and the runners running now ("Runners: 1 rule, 0 running now"), its
+// button is named by the result ("Create 2 Linux runners"), and the list is "Made on this machine": a rule row for a per-job system, then one row per kept runner.
 // The list rows open the runner page, which pauses, drains or removes it. The runner page `/pool/runners/:id` stays for what the row does not hold (Q-S9).
 import { Button, Cluster, Message, Pane, Stack, Table, Text } from '@crsp/ui';
 import { useEffect } from 'react';
@@ -12,6 +14,7 @@ import { RUNNERS_PATH } from '../crsp/common/paths';
 import { modelGet, type ProposalLine, type RunnerProposalData } from '../runnermodel/api';
 import { HOLD } from '../runnermodel/capacity';
 import { ProposalPane, proposalPath } from '../runnermodel/RunnerProposal';
+import { rulesOf, runningNow } from '../runnermodel/runnerCounts';
 import { KEPT_WORDS as K, PROPOSAL_WORDS as PW } from '../runnermodel/words';
 import { REMOVE_WORDS as RW } from '../crsp/setup/runners/words';
 import { RunnerListTable, canPause, resizeOf } from './Runners';
@@ -146,6 +149,14 @@ export function MachineRunners({ m, flat = false }: { m: Machine; flat?: boolean
       <Load result={proposal.result} what={PW.loadFailed} reload={proposal.reload}>
         {(data) => (
           <ProposalPane
+            title={PW.heading(
+              rulesOf(data),
+              runningNow(
+                result.state === 'ready'
+                  ? result.data.items.filter((r) => r.machine_id === m.id)
+                  : [],
+              ),
+            )}
             machineId={m.id}
             data={data}
             reload={() => {
@@ -181,23 +192,12 @@ export function MachineRunners({ m, flat = false }: { m: Machine; flat?: boolean
           return (
             <>
               <Pane
-                title="Runners"
+                title={PW.madeTitle}
+                count={rows.length}
                 {...(rows.length > 3 && !flat
                   ? { fold: { summary: `${rows.length} runners` } }
                   : {})}
               >
-                {rows.length + capacity.length > 0 ? (
-                  <Text>
-                    {PW.rulesCount(capacity.length, rows.filter(isOnline).length)}
-                  </Text>
-                ) : null}
-                {capacity
-                  .filter((l) => l.max > 0)
-                  .map((l) => (
-                    <Text key={`jobs:${l.id}`} tone="muted">
-                      {PW.jobsStart(l.id, l.max)}
-                    </Text>
-                  ))}
                 {rows.length + capacity.length === 0 ? (
                   <Text>{off ? PW.turnedOff : K.noRunnersYet}</Text>
                 ) : (
@@ -210,7 +210,7 @@ export function MachineRunners({ m, flat = false }: { m: Machine; flat?: boolean
                             id: 'name',
                             header: PW.colRunner,
                             cell: (l: ProposalLine) =>
-                              PW.capacityName(PW.capacityWhat[l.id] ?? l.how),
+                              PW.perJobRule(PW.capacityWhat[l.id] ?? l.how, l.made.count),
                             grow: 2,
                           },
                           {
