@@ -238,6 +238,29 @@ func TestStartEngineWindowsServiceAndDesktop(t *testing.T) {
 			t.Fatalf("%s: must not create a task: %v", name, sys.calls)
 		}
 	}
+	// The plain reasons differ: nobody at the screen, an unusable account name, Docker Desktop missing.
+	for name, c := range map[string]struct {
+		sys  *fixSys
+		want string
+	}{
+		"nobody":  {desk("\r\n"), "nobody is at the screen"},
+		"odd":     {desk("evil user; calc"), "name crsp cannot use"},
+		"unicode": {desk("PC\\José"), ""},
+		"missing": {&fixSys{goos: "windows", rules: []*fixRule{codeRule("docker version", 1, ""), codeRule("sc query docker", 1060, "")}}, "Docker Desktop is not installed"},
+	} {
+		l, s := newFixLink(c.sys, Config{})
+		l.startEngine(t.Context(), &agentv1.StartEngine{CommandId: "c5"})
+		r := s.fix(t)
+		if c.want == "" {
+			if r.GetOutcome() == FixNotSupported {
+				t.Fatalf("%s: a Unicode name must be accepted: %v", name, r)
+			}
+			continue
+		}
+		if r.GetOutcome() != FixNotSupported || !strings.Contains(r.GetReason(), c.want) {
+			t.Fatalf("%s: %v", name, r)
+		}
+	}
 	// The task could not be made: failed with the reason, and the task is still removed.
 	sys4 := desk("GAMEROOMPC\\luis")
 	sys4.rules = append([]*fixRule{codeRule("schtasks /Create", 1, "ERROR: Access is denied.\n")}, sys4.rules...)

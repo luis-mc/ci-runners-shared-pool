@@ -132,19 +132,23 @@ const (
 )
 
 // signedInUserRe is a Windows account as DOMAIN\name. A name with anything else is not used.
-var signedInUserRe = regexp.MustCompile(`^[A-Za-z0-9._ -]{1,64}\\[A-Za-z0-9._ $@-]{1,64}$`)
+var signedInUserRe = regexp.MustCompile(`^[\p{L}\p{N}._ -]{1,64}\\[\p{L}\p{N}._ $@-]{1,64}$`)
 
-// signedInUser reads who is signed in at the PC's screen ("" when nobody, or when the answer is not a plain account).
-func signedInUser(sys Sys) string {
+// signedInUser reads who is signed in at the PC's screen. It returns "" and a plain reason when nobody is (a
+// remote desktop session does not count), or when the account name is not one crsp can use.
+func signedInUser(sys Sys) (string, string) {
 	r, ok := sys.Run([]string{"powershell", "-NoProfile", "-NonInteractive", "-Command", signedInUserScript})
 	if !ok || r.Code != 0 {
-		return ""
+		return "", "crsp could not read who is signed in on this PC"
 	}
 	u := strings.TrimSpace(strings.ReplaceAll(r.Out, "\r", ""))
-	if !signedInUserRe.MatchString(u) {
-		return ""
+	if u == "" {
+		return "", "nobody is at the screen of this PC (a remote desktop session does not count), and Docker Desktop opens only on a person's desktop: sign in at the PC, then try again"
 	}
-	return u
+	if !signedInUserRe.MatchString(u) {
+		return "", "the account that is signed in on this PC has a name crsp cannot use here: start Docker Desktop by hand"
+	}
+	return u, ""
 }
 
 // desktopStart is the start of Docker Desktop in the session of the person signed in, or why it cannot be done.
@@ -152,9 +156,9 @@ func desktopStart(sys Sys) (engineStart, string) {
 	if !sys.Exists(dockerDesktopExe) {
 		return engineStart{}, "Docker Desktop is not installed on this PC, so there is nothing to start"
 	}
-	user := signedInUser(sys)
-	if user == "" {
-		return engineStart{}, "nobody is signed in on this PC, and Docker Desktop opens only on a person's desktop: sign in, then try again"
+	user, why := signedInUser(sys)
+	if why != "" {
+		return engineStart{}, why
 	}
 	return engineStart{
 		argv: []string{"schtasks", "/Create", "/F", "/TN", dockerDesktopTask, "/TR", `"` + dockerDesktopExe + `"`,
@@ -220,7 +224,11 @@ func (l *link) startEngine(ctx context.Context, m *agentv1.StartEngine) {
 		r, ok = fixRun(sys, next)
 	}
 	if len(st.finally) > 0 {
-		defer fixRun(sys, st.finally)
+		defer func() {
+			if r, ok := fixRun(sys, st.finally); (!ok || r.Code != 0) && l.cfg.Logger != nil {
+				l.cfg.Logger.Warn("the one-shot task of Start Docker could not be removed", "task", dockerDesktopTask, "code", r.Code)
+			}
+		}()
 	}
 	switch {
 	case r.TimedOut:

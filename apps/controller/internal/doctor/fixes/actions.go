@@ -153,3 +153,27 @@ func needConfirm(action, subject string) *NeedsConfirmationError {
 	}
 	return &NeedsConfirmationError{Message: fmt.Sprintf(what, subject), Names: []string{subject}}
 }
+
+// notSupportedError is ErrNotSupported with the reason the machine gave.
+type notSupportedError struct{ reason string }
+
+func (e notSupportedError) Error() string        { return e.reason }
+func (e notSupportedError) Is(target error) bool { return target == ErrNotSupported }
+
+// NotSupportedBecause is ErrNotSupported that carries the machine's own plain reason (errors.Is still matches).
+// An empty reason gives plain ErrNotSupported.
+func NotSupportedBecause(reason string) error {
+	if strings.TrimSpace(reason) == "" {
+		return ErrNotSupported
+	}
+	return notSupportedError{reason: strings.TrimSpace(reason)}
+}
+
+// NotSupportedReason is the reason inside err, or "".
+func NotSupportedReason(err error) string {
+	var ns notSupportedError
+	if errors.As(err, &ns) {
+		return ns.reason
+	}
+	return ""
+}

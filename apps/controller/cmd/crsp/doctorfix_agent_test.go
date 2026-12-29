@@ -192,7 +192,7 @@ func TestAgentOutcomes(t *testing.T) {
 		text string
 	}{
 		{"done", agentlink.FixOutcome{Done: true}, nil, nil, ""},
-		{"windows docker desktop", agentlink.FixOutcome{NotSupported: true, Reason: "Docker Desktop cannot be started from a service"}, nil, fixes.ErrNotSupported, ""},
+		{"windows docker desktop", agentlink.FixOutcome{NotSupported: true, Reason: "Docker Desktop cannot be started from a service"}, nil, fixes.ErrNotSupported, "Docker Desktop cannot be started from a service"},
 		{"old agent", agentlink.FixOutcome{}, agentlink.ErrAgentCannotFixEngine, fixes.ErrNotSupported, ""},
 		{"old peer", agentlink.FixOutcome{}, agentlink.ErrAgentCannotBePeer, fixes.ErrNotSupported, ""},
 		{"failed with a reason", agentlink.FixOutcome{Reason: "starting Docker failed"}, nil, nil, "starting Docker failed"},
@@ -205,9 +205,11 @@ func TestAgentOutcomes(t *testing.T) {
 			switch {
 			case c.want != nil && !errors.Is(err, c.want):
 				t.Fatalf("%v", err)
+			case c.want != nil && c.text != "" && fixes.NotSupportedReason(err) != c.text:
+				t.Fatalf("reason dropped: %v", err)
 			case c.want == nil && c.text == "" && err != nil:
 				t.Fatalf("%v", err)
-			case c.text != "" && (err == nil || !strings.Contains(err.Error(), c.text)):
+			case c.want == nil && c.text != "" && (err == nil || !strings.Contains(err.Error(), c.text)):
 				t.Fatalf("%v", err)
 			}
 		})

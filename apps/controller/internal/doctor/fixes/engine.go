@@ -332,6 +332,7 @@ func (e *Engine) update(fx *Fix, f func(*Fix)) {
 const (
 	cleanDiskLeast  = 30 * time.Minute
 	reconnectLeast  = 12 * time.Minute
+	restartLeast    = 10 * time.Minute
 	defaultFixLeast = 3 * time.Minute
 )
 
@@ -342,6 +343,8 @@ func fixTimeout(action string) time.Duration {
 		return cleanDiskLeast
 	case ReconnectViaPeer:
 		return reconnectLeast
+	case RestartRunnerServices:
+		return restartLeast
 	}
 	return defaultFixLeast
 }
@@ -376,7 +379,11 @@ func (e *Engine) run(ctx context.Context, actor audit.Actor, fx *Fix, sp spec, f
 		}
 	case errors.Is(err, ErrNotSupported):
 		state, manual = Failed, true
-		msg = f.Subject.Name + " cannot do this from here. The steps by hand are under \"I'll do it myself\"."
+		if why := NotSupportedReason(err); why != "" {
+			msg = f.Subject.Name + ": " + why + ". The steps by hand are under \"I'll do it myself\"."
+		} else {
+			msg = f.Subject.Name + " cannot do this from here. The steps by hand are under \"I'll do it myself\"."
+		}
 	case errors.Is(err, context.DeadlineExceeded):
 		state = Failed
 		msg = fmt.Sprintf("It did not finish in %s. Docker or the machine did not answer: restart Docker Desktop, then try again.", to)

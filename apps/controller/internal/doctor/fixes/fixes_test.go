@@ -184,6 +184,27 @@ func TestNotSupportedFallsBackToManual(t *testing.T) {
 	}
 }
 
+// The machine's own reason is shown; without one the old words stay (CRSP842).
+func TestNotSupportedShowsTheMachinesReason(t *testing.T) {
+	for _, c := range []struct{ name, reason, want, not string }{
+		{"with a reason", "nobody is at the screen of this PC", "nobody is at the screen of this PC", "cannot do this from here"},
+		{"without a reason", "", "cannot do this from here", ""},
+	} {
+		f := offline()
+		e, _, be, _ := setup(f)
+		be.err = NotSupportedBecause(c.reason)
+		if !errors.Is(be.err, ErrNotSupported) {
+			t.Fatalf("%s: errors.Is lost", c.name)
+		}
+		fx, _ := e.Start(context.Background(), admin, Request{FindingID: "machine.online:m1", ActionID: ReconnectViaPeer})
+		e.Wait()
+		got, _ := e.Get(fx.ID)
+		if got.State != Failed || !got.Manual || !strings.Contains(got.Message, c.want) || (c.not != "" && strings.Contains(got.Message, c.not)) {
+			t.Fatalf("%s: %+v", c.name, got)
+		}
+	}
+}
+
 func TestRefusals(t *testing.T) {
 	f := offline()
 	e, _, be, au := setup(f)
@@ -499,7 +520,7 @@ func TestAuditIsWrittenAfterTimedOutFix(t *testing.T) {
 }
 
 func TestActionTimeoutsMatchTheAgentWait(t *testing.T) {
-	if fixTimeout(CleanDisk) < agentlink.CleanDiskTimeout || fixTimeout(ReconnectViaPeer) < agentlink.ReconnectTimeout || fixTimeout(StartEngine) < agentlink.StartEngineTimeout {
+	if fixTimeout(CleanDisk) < agentlink.CleanDiskTimeout || fixTimeout(ReconnectViaPeer) < agentlink.ReconnectTimeout || fixTimeout(StartEngine) < agentlink.StartEngineTimeout || fixTimeout(RestartRunnerServices) < agentlink.RestartRunnerServicesTimeout {
 		t.Fatal("timeouts differ from agentlink")
 	}
 }

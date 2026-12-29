@@ -87,7 +87,7 @@ func outcome(o agentlink.FixOutcome, err error) error {
 	case err != nil:
 		return err
 	case o.NotSupported:
-		return fixes.ErrNotSupported
+		return fixes.NotSupportedBecause(o.Reason)
 	case !o.Done:
 		if o.Reason == "" {
 			return errors.New("the machine could not do it")
