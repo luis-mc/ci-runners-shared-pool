@@ -6,6 +6,7 @@ import (
 	"io"
 	"log/slog"
 	"reflect"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -72,6 +73,7 @@ func (f *fakeRunners) RemoveIdleRunner(_ context.Context, id, _ string) error {
 		return f.removeErr
 	}
 	f.removed = append(f.removed, id)
+	f.running["m1"]-- // the record is gone, so is its slot
 	return nil
 }
 func (f *fakeRunners) EphemeralOnMachine(_ context.Context, m string) (int, error) {
@@ -225,7 +227,7 @@ func TestForkPullRequest(t *testing.T) {
 }
 
 // A job taken by another runner stops waiting; a failed start backs off and
-// is tried again, then given up after five tries.
+// is tried again, then blocked after MaxAttempts tries (CRSP847).
 func TestTakenJobAndFailedStart(t *testing.T) {
 	ctx := context.Background()
 	l, fr, now := newLoop(2)
@@ -247,14 +249,14 @@ func TestTakenJobAndFailedStart(t *testing.T) {
 	if len(fr.started) != 1 || l.Waiting() != 0 {
 		t.Fatalf("retry: started %d waiting %d", len(fr.started), l.Waiting())
 	}
-	for i := 0; i < maxFails; i++ {
+	for i := 0; i < MaxAttempts; i++ {
 		fr.failNext = errors.New("engine down")
 		l.Observe(ctx, queued(3, linuxLabels...))
 		l.Dispatch(ctx)
 		*now = now.Add(time.Hour)
 	}
 	if l.Waiting() != 0 {
-		t.Fatalf("a job that failed %d times still waits", maxFails)
+		t.Fatalf("a job that failed %d times still waits", MaxAttempts)
 	}
 }
 
@@ -484,12 +486,12 @@ func TestEachTryHasItsOwnName(t *testing.T) {
 	}
 }
 
-// OPS89: after maxFails tries a new queued event does not start the loop again,
+// OPS89: after MaxAttempts tries a new queued event does not start the loop again,
 // and the failed rows of the job are cleared when the job ends.
 func TestRetryLimitHoldsAndFailedRowsClear(t *testing.T) {
 	l, fr, now := newLoop(2)
 	ctx := context.Background()
-	for i := 0; i < maxFails; i++ {
+	for i := 0; i < MaxAttempts; i++ {
 		l.Observe(ctx, queued(6, linuxLabels...))
 		fr.failNext = errors.New("engine down")
 		l.Dispatch(ctx)
@@ -540,3 +542,213 @@ func TestUnreadableWorkflowStartsTheRunnerWithNoNeed(t *testing.T) {
 		t.Fatalf("started %+v", fr.started)
 	}
 }
+
+// CRSP847a: runners nobody used count as attempts. After MaxAttempts the job is
+// blocked with a plain reason, a repeated queued event starts nothing, and the
+// block is lifted when the job ends, is queued again, or a machine changes.
+func sweepUnused(t *testing.T, l *Loop, fr *fakeRunners, now *time.Time, job int64) {
+	t.Helper()
+	ctx := context.Background()
+	*now = now.Add(time.Minute) // past the back-off of the last try
+	l.Dispatch(ctx)
+	*now = now.Add(20 * time.Minute)
+	l.SweepIdle(ctx)
+}
+
+func TestUnusedRunnersBlockTheJobAfterMaxAttempts(t *testing.T) {
+	l, fr, now := newLoop(2)
+	ctx := context.Background()
+	l.Observe(ctx, queued(1, linuxLabels...))
+	for i := 1; i <= MaxAttempts; i++ {
+		if len(fr.started) != i-1 {
+			t.Fatalf("attempt %d: %d runners started before it", i, len(fr.started))
+		}
+		sweepUnused(t, l, fr, now, 1)
+	}
+	if len(fr.started) != MaxAttempts || len(fr.removed) != MaxAttempts {
+		t.Fatalf("started %d removed %d, want %d each", len(fr.started), len(fr.removed), MaxAttempts)
+	}
+	if fr.started[2].Name != "crsp-job-1-3" {
+		t.Errorf("names reuse a try: %v", fr.started)
+	}
+	b := l.Blocked()
+	if len(b) != 1 || b[0].JobID != 1 || b[0].Repository != "alice/demo" ||
+		!strings.HasPrefix(b[0].Reason, "3 runners were made for this job and none connected: runner crsp-job-1-3 did not connect") {
+		t.Fatalf("blocked = %+v", b)
+	}
+	// No new runner, however often the job is seen or the clock moves.
+	for i := 0; i < 3; i++ {
+		l.Observe(ctx, queued(1, linuxLabels...))
+		*now = now.Add(time.Hour)
+		l.Dispatch(ctx)
+	}
+	if len(fr.started) != MaxAttempts || l.Waiting() != 0 {
+		t.Fatalf("a blocked job got a runner: started %d waiting %d", len(fr.started), l.Waiting())
+	}
+	// The job ends: the block is gone.
+	l.Observe(ctx, github.Job{ID: 1, Repository: "alice/demo", Status: "completed"})
+	if len(l.Blocked()) != 0 {
+		t.Fatal("block kept after the job ended")
+	}
+}
+
+func TestFailedStartsCountTowardsTheCap(t *testing.T) {
+	l, fr, now := newLoop(2)
+	ctx := context.Background()
+	l.Observe(ctx, queued(2, linuxLabels...))
+	fr.failNext = errors.New("engine down")
+	l.Dispatch(ctx)
+	*now = now.Add(time.Hour)
+	l.Dispatch(ctx) // starts runner 2
+	*now = now.Add(20 * time.Minute)
+	l.SweepIdle(ctx) // unused: attempt 2
+	*now = now.Add(time.Hour)
+	fr.failNext = errors.New("engine down again")
+	l.Dispatch(ctx) // fails: attempt 3 blocks
+	b := l.Blocked()
+	if len(b) != 1 || !strings.HasSuffix(b[0].Reason, "engine down again") {
+		t.Fatalf("blocked = %+v", b)
+	}
+}
+
+func TestBlockLiftsWhenTheJobIsQueuedAgain(t *testing.T) {
+	l, fr, now := newLoop(2)
+	ctx := context.Background()
+	j := queued(3, linuxLabels...)
+	j.RunAttempt = 1
+	l.Observe(ctx, j)
+	for i := 0; i < MaxAttempts; i++ {
+		sweepUnused(t, l, fr, now, 3)
+	}
+	if len(l.Blocked()) != 1 {
+		t.Fatal("not blocked")
+	}
+	l.Observe(ctx, j) // same attempt: stays blocked
+	if len(l.Blocked()) != 1 {
+		t.Fatal("block lifted by a repeat")
+	}
+	j.RunAttempt = 2
+	l.Observe(ctx, j)
+	l.Dispatch(ctx)
+	if len(l.Blocked()) != 0 || len(fr.started) != MaxAttempts+1 {
+		t.Fatalf("blocked %v started %d", l.Blocked(), len(fr.started))
+	}
+}
+
+func TestBlockLiftsWhenAMachineOrRuleChanges(t *testing.T) {
+	l, fr, now := newLoop(2)
+	ctx := context.Background()
+	l.Observe(ctx, queued(4, linuxLabels...))
+	for i := 0; i < MaxAttempts; i++ {
+		sweepUnused(t, l, fr, now, 4)
+	}
+	l.Dispatch(ctx)
+	if len(l.Blocked()) != 1 {
+		t.Fatal("not blocked")
+	}
+	// Same machines: still blocked.
+	*now = now.Add(time.Hour)
+	l.Dispatch(ctx)
+	if len(l.Blocked()) != 1 || len(fr.started) != MaxAttempts {
+		t.Fatal("a repeat dispatch lifted the block")
+	}
+	// The machine gets more slots: the job gets runners again.
+	l.Env.(*fakeEnv).hosts[0].Slots = 4
+	l.Dispatch(ctx)
+	if len(l.Blocked()) != 0 || len(fr.started) != MaxAttempts+1 {
+		t.Fatalf("blocked %v started %d", l.Blocked(), len(fr.started))
+	}
+}
+
+// CRSP847b: a runner nobody used, past its start-up time and two minutes, no
+// longer holds the machine's slot, and a failed delete does not hold it.
+func TestUnusedRunnerDoesNotHoldTheSlot(t *testing.T) {
+	l, fr, now := newLoop(1)
+	ctx := context.Background()
+	l.Observe(ctx, queued(5, linuxLabels...))
+	l.Dispatch(ctx)
+	fr.removeErr = errors.New("agent unreachable") // the delete fails
+	l.Observe(ctx, queued(6, linuxLabels...))
+	*now = now.Add(time.Minute) // inside start-up + 2 min: the slot is held
+	l.Dispatch(ctx)
+	if len(fr.started) != 1 {
+		t.Fatalf("started %d inside the allowance", len(fr.started))
+	}
+	*now = now.Add(2 * time.Minute) // past 20 s + 2 min
+	l.Dispatch(ctx)
+	if len(fr.started) != 2 || fr.started[1].Name != "crsp-job-6-1" {
+		t.Fatalf("the unused runner still holds the slot: %v", fr.started)
+	}
+	// A runner that took a job keeps its slot however long it runs.
+	l2, fr2, now2 := newLoop(1)
+	l2.Observe(ctx, queued(7, linuxLabels...))
+	l2.Dispatch(ctx)
+	l2.Observe(ctx, github.Job{ID: 7, Repository: "alice/demo", Status: "in_progress", RunnerName: "crsp-job-7-1"})
+	l2.Observe(ctx, queued(8, linuxLabels...))
+	*now2 = now2.Add(time.Hour)
+	l2.Dispatch(ctx)
+	if len(fr2.started) != 1 {
+		t.Fatalf("a runner with a job lost its slot: %v", fr2.started)
+	}
+}
+
+func TestFailedDeleteRetriesWithGrowingBackoff(t *testing.T) {
+	l, fr, now := startOne(t)
+	ctx := context.Background()
+	fr.removeErr = errors.New("github down")
+	*now = now.Add(20 * time.Minute)
+	l.SweepIdle(ctx) // fails, next try in 1 min
+	*now = now.Add(90 * time.Second)
+	l.SweepIdle(ctx) // fails, next try in 2 min
+	*now = now.Add(90 * time.Second)
+	fr.removeErr = nil
+	l.SweepIdle(ctx)
+	if len(fr.removed) != 0 {
+		t.Fatal("the wait did not grow")
+	}
+	*now = now.Add(time.Minute)
+	l.SweepIdle(ctx)
+	if len(fr.removed) != 1 {
+		t.Fatalf("removed %v", fr.removed)
+	}
+}
+
+// A runner whose record was removed by the clean-up of spent records is gone:
+// the sweep treats it as removed and does not retry for ever.
+func TestSweepIdleTreatsAMissingRecordAsRemoved(t *testing.T) {
+	l, fr, now := startOne(t)
+	fr.removeErr = runners.ErrNotFound
+	*now = now.Add(20 * time.Minute)
+	l.SweepIdle(context.Background())
+	fr.removeErr = nil
+	l.SweepIdle(context.Background())
+	if l.Waiting() != 1 || len(fr.removed) != 0 {
+		t.Fatalf("waiting %d removed %v", l.Waiting(), fr.removed)
+	}
+}
+
+// CRSP840: the loop asks the runner service to remove spent records, at most
+// once a minute.
+func TestLoopSweepsSpentRecordsOncePerMinute(t *testing.T) {
+	l, fr, now := newLoop(1)
+	ctx := context.Background()
+	sp := &spentFake{fakeRunners: fr}
+	l.Runners = sp
+	l.SweepRecords(ctx)
+	l.SweepRecords(ctx)
+	if sp.calls != 1 {
+		t.Fatalf("calls %d", sp.calls)
+	}
+	*now = now.Add(time.Minute)
+	l.SweepRecords(ctx)
+	if sp.calls != 2 {
+		t.Fatalf("calls %d", sp.calls)
+	}
+}
+
+type spentFake struct {
+	*fakeRunners
+	calls int
+}
+
+func (s *spentFake) RemoveSpentRecords(context.Context) (int, error) { s.calls++; return 0, nil }
