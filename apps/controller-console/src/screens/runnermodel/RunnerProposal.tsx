@@ -53,6 +53,7 @@ import {
 } from './capacity';
 import {
   COMPONENT_WORDS,
+  LINUX_WORDS,
   PROPOSAL_WORDS as W,
   KEPT_WORDS as K,
   SYSTEM_WORD,
@@ -396,7 +397,8 @@ export function ProposalTable({
     },
     {
       id: 'count',
-      header: W.colCount,
+      // LOOK511: a table that has only the Linux container line has no count to ask: the column is named by its switch.
+      header: avail.every(isLinuxContainer) ? LINUX_WORDS.switchLabel : W.colCount,
       grow: 1,
       cell: (l) =>
         isLinuxContainer(l) ? (
