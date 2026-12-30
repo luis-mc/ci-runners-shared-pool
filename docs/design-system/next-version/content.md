@@ -1416,6 +1416,8 @@ One word set for the button at the end of a table row. The guard reads this tabl
 | Replace | Row action of an unmanaged runner (Runners): replaces it with one the pool manages, after a question. A press. Admin only (busy word: Replacing). |
 | Delete registration | Row action of an offline managed runner (Runners): deletes its registration on GitHub, after a question. A press. Admin only (busy word: Deleting). |
 | Remove registration | Row action of a registration whose pool slot is gone (Runners, LOOK509): removes the registration from GitHub, after a question. A press. Admin only (busy word: Removing). RELEASE-187. |
+| Set up | Row action of a component that is missing, does not answer or is not needed (machine page, Components, CRSP839): opens Get this machine ready for that component and returns to the tab. A link. Admin only (busy word: Setting up). |
+| Start Docker | Row action of the Docker row when Docker is stopped (Components, CRSP839): starts it through the Doctor's fix. A press. Admin only (busy word: Starting Docker). |
 | Copy line | Row action of a job size (Repository page, Job sizes): copies the line for `.crsp.yml` and says what it copied. It changes nothing. A press. |
 | Copy | The button of a code block in a cell (Doctor, a finding's command): copies the text and says Copied. It changes nothing. A press. |
 | On, Off | The word of a switch in a cell (Repositories, the pool for a repository): it shows the state; pressing it changes the state. Admin only. |
@@ -10684,14 +10686,29 @@ Owner D825 (17 Dec). The machine page has the tab Components, after Runners: wha
 | Where | Words |
 |---|---|
 | Pane | Components {n} · caption "Components of {machine}" · columns Component · State · Version · Needed by |
-| State | Installed · Missing (the program is absent) · Does not answer (it is installed but the server got no answer; the server's reason is shown as given, CRSP829) |
+| State | Installed · Running (Docker) · Stopped (Docker is on the machine and not running) · Not needed · Missing (the program is absent) · Does not answer (it is installed but the server got no answer; the server's reason is shown as given, CRSP829) |
 | Rows | WSL 2 · Docker engine · Hyper-V (Windows); Tart · Docker engine (macOS); Docker engine · KVM (Linux); crsp agent (every machine, with its version) · version empty when the agent reports none, "not reported" for an installed component without one (never "not installed" as a version) |
 | Needed by | "Linux containers need WSL 2 and Docker engine." · "Linux containers need Docker engine." · "Windows virtual machines need it." · "macOS virtual machines need it." · "Every runner needs it." · when missing, the reason follows ("It is not installed." or what the agent said) |
-| Line above the table | "{machine} has everything it needs." · "{machine} is missing {n} component(s). crsp can set it/them up for you." |
-| Action | "Set up what's missing" (a plain button, UX-4; opens Get this machine ready and brings the person back here) · disabled with "Everything this machine needs is installed." when nothing is missing, or the reason a viewer cannot |
+| Line above the table | "{machine} has everything its runners and settings need." · "{machine} needs {n} component(s) that is/are not ready. Each row has its own button." (CRSP839; it replaces "is missing {n} component(s). crsp can set it/them up for you.") |
+| Action | Each row has its own button (column Action, CRSP839, D826): see "Components tab rows, CRSP839". The one pane button "Set up what's missing" is gone, because a person may want only some components. |
 | Issues tab | A row "{name} is missing" (or "{name} does not answer", word "does not answer") with the reason and the link "Open Components"; one fault is one row; the primary "Run checks again" (busy "Checking"; failure line "Could not check again. {why}") shows whenever there is an issue |
 | Runners tab | A system that is not offered keeps its fix link and gains the link "See Components" |
 
+
+## Components tab rows, CRSP839
+
+Owner D826 and D827 (29 Dec 2026), prototype approved the same day; the button is *Set up*, not *Set up anyway* (the word *anyway* sounds like a warning). One source in the code: `COMPONENT_WORDS` (`screens/runnermodel/words.ts`). A component is *needed* when a runner rule on this machine needs it: Linux containers need Docker (and WSL 2 on a Windows machine), a Windows virtual machine needs Hyper-V (Windows host) or KVM (Linux host), an Apple virtual machine needs Tart; Git and the runner app are always needed. Before the rules are read, the controller's allowed list stands in.
+
+| Where | Words |
+|---|---|
+| Column | Action |
+| Row button, missing or does not answer | Set up (busy Setting up). A link that opens Get this machine ready for that row's system and brings the person back to Components. Admin only; a viewer sees it off with the reason. |
+| Row button, Docker stopped | Start Docker (busy Starting Docker). A press that runs the Doctor's fix that starts the container engine. Only on the Docker row, only when it is stopped. Without that fix it opens Get this machine ready. If it fails: the Doctor's message, or "Docker did not start." |
+| Row button, Not needed | Set up, the same plain button; nothing is urgent. Never an issue. |
+| Docker on Windows without WSL 2 | Set up is off; beside it: Docker needs WSL 2 first. Set up WSL 2. |
+| Not needed row | State Not needed; Needed by line: "{Needed by} Nothing on this machine uses {name}. It becomes a problem only when a runner or a setting needs it." |
+| Stopped row | "{Needed by} It is installed but not running." |
+| Issues tab | Only needed components that are missing, stopped or do not answer: "{name} is missing", "{name} is stopped" (word stopped), "{name} does not answer". A Not needed component never appears. |
 
 ## Repository list tick words and AWS tab words (LOOK370, LOOK-compare112)
 

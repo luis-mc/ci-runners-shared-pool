@@ -621,7 +621,27 @@ export const COMPONENT_WORDS = {
   colState: 'State',
   colVersion: 'Version',
   colNeeds: 'Needed by',
-  state: { installed: 'Installed', missing: 'Missing', silent: 'Does not answer' },
+  state: {
+    installed: 'Installed',
+    running: 'Running',
+    stopped: 'Stopped',
+    missing: 'Missing',
+    silent: 'Does not answer',
+    notneeded: 'Not needed',
+  },
+  /** CRSP839 (D826): every row has its own button; it acts on that component only. */
+  colAction: 'Action',
+  setUp: 'Set up',
+  setUpBusy: 'Setting up',
+  startDocker: 'Start Docker',
+  startDockerBusy: 'Starting Docker',
+  startDockerFailed: 'Docker did not start.',
+  /** Why Docker's Set up waits on a Windows machine. */
+  dockerNeedsWsl: 'Docker needs WSL 2 first. Set up WSL 2.',
+  stoppedWhy: 'It is installed but not running.',
+  notNeededWhy: (name: string) =>
+    `Nothing on this machine uses ${name}. It becomes a problem only when a runner or a setting needs it.`,
+  stoppedTitle: (name: string) => `${name} is stopped`,
   wsl2: 'WSL 2',
   docker: 'Docker engine',
   podman: 'Podman',
@@ -637,11 +657,10 @@ export const COMPONENT_WORDS = {
   silentWhy: 'It is installed but does not answer.',
   versionNotReported: 'not reported',
   silentTitle: (name: string) => `${name} does not answer`,
-  setUp: "Set up what's missing",
-  nothingMissing: 'Everything this machine needs is installed.',
-  allReady: (machine: string) => `${machine} has everything it needs.`,
+  allReady: (machine: string) =>
+    `${machine} has everything its runners and settings need.`,
   someMissing: (machine: string, n: number) =>
-    `${machine} is missing ${n} ${n === 1 ? 'component' : 'components'}. crsp can set ${n === 1 ? 'it' : 'them'} up for you.`,
+    `${machine} needs ${n} ${n === 1 ? 'component' : 'components'} that ${n === 1 ? 'is' : 'are'} not ready. Each row has its own button.`,
   issueTitle: (name: string) => `${name} is missing`,
   openComponents: 'Open Components',
   seeComponents: 'See Components',

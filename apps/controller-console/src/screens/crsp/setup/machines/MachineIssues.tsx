@@ -21,7 +21,12 @@ import { machineTabPath } from '../../common/paths';
 import { machineStatus } from '../../../pool/poolShared';
 import { hasIssue, issueWord } from '../../../runners/Runners';
 import { settledFindings } from '../../../runners/waiting';
-import { componentsOf, wantedOf, type ComponentState } from './MachineComponents';
+import {
+  componentsOf,
+  wantedOf,
+  type ComponentRules,
+  type ComponentState,
+} from './MachineComponents';
 
 type Machine = Schemas['Machine'];
 type Runner = Schemas['Runner'];
@@ -61,6 +66,8 @@ export function machineIssues(
   findings: readonly Finding[] | undefined,
   machines: readonly Machine[],
   runners: readonly Runner[] = [],
+  /** CRSP839 (D827): what the runner rules of each machine need; a machine without an entry falls back to the controller's allowed list. */
+  rules: ReadonlyMap<string, ComponentRules> = new Map(),
 ): MachineIssueSet {
   const here = new Set(machines.map((m) => m.id));
   // CRSP828 (e): the same narrowing the machine page makes: a finding counts where its machine, or the machine of its runner, is among
@@ -95,7 +102,7 @@ export function machineIssues(
     list.filter((f) => f.check === 'machine.engine').map((f) => f.subject.id),
   );
   const missing = machines.flatMap((m) =>
-    wantedOf(componentsOf(m))
+    wantedOf(componentsOf(m, rules.get(m.id)))
       .filter((c) => !(engineOf.has(m.id) && ENGINE_COMPONENTS.has(c.id)))
       .map((c) => ({
         machineId: m.id,
@@ -141,7 +148,11 @@ export function issuesOfMachine(
 }
 
 /** The issues of one machine, read the way the Machines page reads them. */
-export function useMachineIssues(m: Machine, runners: readonly Runner[]) {
+export function useMachineIssues(
+  m: Machine,
+  runners: readonly Runner[],
+  rules?: ComponentRules,
+) {
   const client = useClient();
   const dv = useVersion('doctor');
   const findings = useLoad(
@@ -153,6 +164,7 @@ export function useMachineIssues(m: Machine, runners: readonly Runner[]) {
       findings.result.state === 'ready' ? findings.result.data.items : undefined,
       [m],
       runners,
+      rules ? new Map([[m.id, rules]]) : undefined,
     ),
     m,
     runners,
@@ -231,11 +243,19 @@ export function MachineIssues({
               <ProblemRow
                 key={`component:${c.machineId}:${c.id}`}
                 kind="failed"
-                word={c.state === 'silent' ? 'does not answer' : 'missing'}
+                word={
+                  c.state === 'silent'
+                    ? 'does not answer'
+                    : c.state === 'stopped'
+                      ? 'stopped'
+                      : 'missing'
+                }
                 title={
                   c.state === 'silent'
                     ? COMPONENT_WORDS.silentTitle(c.name)
-                    : COMPONENT_WORDS.issueTitle(c.name)
+                    : c.state === 'stopped'
+                      ? COMPONENT_WORDS.stoppedTitle(c.name)
+                      : COMPONENT_WORDS.issueTitle(c.name)
                 }
                 detail={c.why}
                 link={{
