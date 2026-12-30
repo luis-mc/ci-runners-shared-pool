@@ -155,6 +155,69 @@ jobs:
           path: base-image/
           if-no-files-found: error
 
+  # CRSP873 (runners R5.231): the per-job Docker daemon image (images/dockerd) is published the same way, one image
+  # per architecture, tagged with the release version and pinned by its digest:
+  #   ghcr.io/<owner>/<repo>/dockerd-<arch>:<version>
+  # It holds Docker's rootless daemon and the uid table of the default runner id range (64000-64999). A machine that
+  # sets another range, or cannot pull it, builds the image itself from the files in the crsp binary.
+  dockerd-image:
+    name: dockerd image ${{ matrix.arch }}
+    needs: [guard, version]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-latest }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    env:
+      VERSION: ${{ needs.version.outputs.value }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Image name
+        id: name
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: echo "repo=ghcr.io/${GITHUB_REPOSITORY,,}/dockerd-${ARCH}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push the daemon image
+        id: push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: images/dockerd
+          provenance: false
+          sbom: false
+          push: true
+          tags: ${{ steps.name.outputs.repo }}:${{ env.VERSION }}
+          labels: |
+            org.crsp.version=${{ env.VERSION }}
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+      - name: Record the tag and digest
+        env:
+          REPO: ${{ steps.name.outputs.repo }}
+          DIGEST: ${{ steps.push.outputs.digest }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          test -n "$DIGEST"
+          echo "- dockerd ${ARCH}: \`${REPO}:${VERSION}@${DIGEST}\`" >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p dockerd-image
+          echo "${REPO}:${VERSION}@${DIGEST}" > "dockerd-image/dockerd-${ARCH}.ref"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dockerd-image-${{ matrix.arch }}
+          path: dockerd-image/
+          if-no-files-found: error
+
   build:
     name: build
     needs: version
@@ -421,7 +484,7 @@ jobs:
 
   publish:
     name: publish
-    needs: [guard, version, build, msi, packages-ubuntu, packages-macos, base-image]
+    needs: [guard, version, build, msi, packages-ubuntu, packages-macos, base-image, dockerd-image]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

@@ -26,6 +26,18 @@ ARG GH_SHA256_ARM64=ee32df2323c8847f5fac6cb6b4b69ca75828e9329a8f22f677021f7b3306
 # The Actions runner: the same version and hashes as `pins` in
 # internal/runners/version.go (a test keeps them equal), so the agent's update
 # check and the image key read the same pin (runners R5.37, R5.49).
+# CRSP873: the Docker command line, buildx and compose, so a job can use the
+# Docker daemon of its own pair (runners R5.230, R5.231). The image holds no
+# daemon: the job's daemon is the images/dockerd container beside it.
+ARG DOCKER_VERSION=29.10.2
+ARG DOCKER_SHA256_AMD64=6813af07af22b513006ef8c5a06ce9de8e19342274fdd300999ebd11ef5501d9
+ARG DOCKER_SHA256_ARM64=99b00c61e432feedd1c723fb95c9d8b639e7d46948d527346764f467611d205f
+ARG BUILDX_VERSION=0.39.1
+ARG BUILDX_SHA256_AMD64=903090816da68f8bc1a2ff5346dd163a5adacfce4548d003c75df42cd47a9bf4
+ARG BUILDX_SHA256_ARM64=05c88e0f9152825e609a1cdb391faf14d5f94d23d071eaecb87bae69d98da8b8
+ARG COMPOSE_VERSION=5.8.1
+ARG COMPOSE_SHA256_AMD64=cf2713394ca63900da5d00e0be12045634cea93a504e1ab2f2ae24eed7f2d359
+ARG COMPOSE_SHA256_ARM64=e169103deb35aa6633a78eca0a2a0658275d573dd689a33c839c71badfa00cce
 ARG RUNNER_VERSION=2.338.2
 ARG RUNNER_SHA256_AMD64=baebf204307bac6193480852732f0aba2ae97b6c5597c244f4d5558390147c40
 ARG RUNNER_SHA256_ARM64=670adb2f268fe21dcbb58b3db0e0aa9d5b3bddfe2c651481336e561ff86de945
@@ -95,6 +107,28 @@ RUN set -eu; \
     install -m 0755 "/tmp/gh_${GH_VERSION}_linux_${TARGETARCH}/bin/gh" /usr/local/bin/gh; \
     rm -rf "/tmp/${f}" "/tmp/gh_${GH_VERSION}_linux_${TARGETARCH}"
 
+# Docker CLI, buildx and compose (CRSP873). Each download is pinned and SHA-256 checked.
+RUN set -eu; \
+    case "${TARGETARCH}" in \
+      amd64) docker_arch=x86_64;  docker_sha="${DOCKER_SHA256_AMD64}"; bx_arch=amd64; bx_sha="${BUILDX_SHA256_AMD64}"; dc_arch=x86_64;  dc_sha="${COMPOSE_SHA256_AMD64}" ;; \
+      arm64) docker_arch=aarch64; docker_sha="${DOCKER_SHA256_ARM64}"; bx_arch=arm64; bx_sha="${BUILDX_SHA256_ARM64}"; dc_arch=aarch64; dc_sha="${COMPOSE_SHA256_ARM64}" ;; \
+      *) echo "unsupported TARGETARCH ${TARGETARCH}" >&2; exit 1 ;; \
+    esac; \
+    f="docker-${DOCKER_VERSION}.tgz"; \
+    curl -fsSL -o "/tmp/${f}" "https://download.docker.com/linux/static/stable/${docker_arch}/${f}"; \
+    echo "${docker_sha}  /tmp/${f}" | sha256sum -c -; \
+    tar -xzf "/tmp/${f}" -C /tmp docker/docker; \
+    install -m 0755 /tmp/docker/docker /usr/local/bin/docker; \
+    rm -rf "/tmp/${f}" /tmp/docker; \
+    mkdir -p /usr/local/lib/docker/cli-plugins; \
+    curl -fsSL -o /tmp/docker-buildx "https://github.com/docker/buildx/releases/download/v${BUILDX_VERSION}/buildx-v${BUILDX_VERSION}.linux-${bx_arch}"; \
+    echo "${bx_sha}  /tmp/docker-buildx" | sha256sum -c -; \
+    install -m 0755 /tmp/docker-buildx /usr/local/lib/docker/cli-plugins/docker-buildx; \
+    curl -fsSL -o /tmp/docker-compose "https://github.com/docker/compose/releases/download/v${COMPOSE_VERSION}/docker-compose-linux-${dc_arch}"; \
+    echo "${dc_sha}  /tmp/docker-compose" | sha256sum -c -; \
+    install -m 0755 /tmp/docker-compose /usr/local/lib/docker/cli-plugins/docker-compose; \
+    rm -f /tmp/docker-buildx /tmp/docker-compose
+
 # A fixed non-root job user with no sudo.
 RUN groupadd --gid "${JOB_UID}" runner \
  && useradd --uid "${JOB_UID}" --gid runner --create-home --shell /bin/bash runner \
@@ -126,6 +160,9 @@ RUN git --version && curl --version >/dev/null && jq --version && zip -v >/dev/n
  && unzip -v >/dev/null && python3 --version && gcc --version >/dev/null && make --version >/dev/null \
  && pkg-config --version && psql --version \
  && node --version && corepack --version && gh --version \
+ && docker --version | grep -F "${DOCKER_VERSION}" >/dev/null \
+ && docker buildx version | grep -F "v${BUILDX_VERSION}" >/dev/null \
+ && docker compose version | grep -F "v${COMPOSE_VERSION}" >/dev/null \
  && test -x "$(command -v pnpm)" && test -x "$(command -v yarn)" \
  && ldconfig -p | grep libatomic >/dev/null \
  && for lib in libglib-2.0.so.0 libgobject-2.0.so.0 libgio-2.0.so.0 libnspr4.so libnss3.so libnssutil3.so \
