@@ -59,7 +59,7 @@
 | [Operations](operations/spec.md) | controller, agent, tray, cli, web-console | operations, install, security, runners | building | 0.1.0 | 2026-12-21 |
 | [Runners and isolation backends](runners/spec.md) | controller, agent, web-console, cli | runners, isolation, security, machines, ui | building | 0.1.0 | 2026-12-30 |
 | [Scheduling, slots and load budget](scheduling/spec.md) | controller, agent, cli, web-console | scheduling, machines, runners, github, observability | building | 0.1.0 | 2026-12-22 |
-| [Web console](web-console/spec.md) | web-console, controller | ui, security, github | building | 0.1.0 | 2026-12-29 |
+| [Web console](web-console/spec.md) | web-console, controller | ui, security, github | building | 0.1.0 | 2026-12-30 |
 
 ### tray
 
@@ -88,13 +88,13 @@
 | [Operations](operations/spec.md) | controller, agent, tray, cli, web-console | operations, install, security, runners | building | 0.1.0 | 2026-12-21 |
 | [Runners and isolation backends](runners/spec.md) | controller, agent, web-console, cli | runners, isolation, security, machines, ui | building | 0.1.0 | 2026-12-30 |
 | [Scheduling, slots and load budget](scheduling/spec.md) | controller, agent, cli, web-console | scheduling, machines, runners, github, observability | building | 0.1.0 | 2026-12-22 |
-| [Web console](web-console/spec.md) | web-console, controller | ui, security, github | building | 0.1.0 | 2026-12-29 |
+| [Web console](web-console/spec.md) | web-console, controller | ui, security, github | building | 0.1.0 | 2026-12-30 |
 
 ### website
 
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
-| [Public website](website/spec.md) | website | install, ui, operations | building | 0.0.0 | 2026-12-14 |
+| [Public website](website/spec.md) | website | install, ui, operations | building | 0.0.0 | 2026-12-30 |
 
 ## By topic
 
@@ -115,7 +115,7 @@
 | [Doctor](doctor/spec.md) | controller, agent, web-console, cli | observability, operations, machines, runners, github | building | 0.1.0 | 2026-12-30 |
 | [GitHub integration](github-integration/spec.md) | controller, web-console, cli | github, security, runners, install | building | 0.1.0 | 2026-12-21 |
 | [Scheduling, slots and load budget](scheduling/spec.md) | controller, agent, cli, web-console | scheduling, machines, runners, github, observability | building | 0.1.0 | 2026-12-22 |
-| [Web console](web-console/spec.md) | web-console, controller | ui, security, github | building | 0.1.0 | 2026-12-29 |
+| [Web console](web-console/spec.md) | web-console, controller | ui, security, github | building | 0.1.0 | 2026-12-30 |
 
 ### install
 
@@ -127,7 +127,7 @@
 | [GitHub integration](github-integration/spec.md) | controller, web-console, cli | github, security, runners, install | building | 0.1.0 | 2026-12-21 |
 | [Machines](machines/spec.md) | controller, agent, web-console, cli | machines, security, install, scheduling, operations | building | 0.1.0 | 2026-12-30 |
 | [Operations](operations/spec.md) | controller, agent, tray, cli, web-console | operations, install, security, runners | building | 0.1.0 | 2026-12-21 |
-| [Public website](website/spec.md) | website | install, ui, operations | building | 0.0.0 | 2026-12-14 |
+| [Public website](website/spec.md) | website | install, ui, operations | building | 0.0.0 | 2026-12-30 |
 | [Tray](tray/spec.md) | tray, cli | ui, install, operations, security | building | 0.1.0 | 2026-12-24 |
 
 ### isolation
@@ -176,7 +176,7 @@
 | [Notifications](notifications/spec.md) | controller, web-console, tray, cli | observability, operations, ui, security | building | 0.1.0 | 2026-12-07 |
 | [Observability](observability/spec.md) | controller, agent, web-console, cli | observability, scheduling, machines, runners, security, operations, ui | building | 0.1.0 | 2026-12-30 |
 | [Operations](operations/spec.md) | controller, agent, tray, cli, web-console | operations, install, security, runners | building | 0.1.0 | 2026-12-21 |
-| [Public website](website/spec.md) | website | install, ui, operations | building | 0.0.0 | 2026-12-14 |
+| [Public website](website/spec.md) | website | install, ui, operations | building | 0.0.0 | 2026-12-30 |
 | [Tray](tray/spec.md) | tray, cli | ui, install, operations, security | building | 0.1.0 | 2026-12-24 |
 
 ### runners
@@ -223,7 +223,7 @@
 | [Operations](operations/spec.md) | controller, agent, tray, cli, web-console | operations, install, security, runners | building | 0.1.0 | 2026-12-21 |
 | [Runners and isolation backends](runners/spec.md) | controller, agent, web-console, cli | runners, isolation, security, machines, ui | building | 0.1.0 | 2026-12-30 |
 | [Tray](tray/spec.md) | tray, cli | ui, install, operations, security | building | 0.1.0 | 2026-12-24 |
-| [Web console](web-console/spec.md) | web-console, controller | ui, security, github | building | 0.1.0 | 2026-12-29 |
+| [Web console](web-console/spec.md) | web-console, controller | ui, security, github | building | 0.1.0 | 2026-12-30 |
 
 ### ui
 
@@ -237,10 +237,10 @@
 | [Image registry](registry/spec.md) | controller, agent, web-console | caching, machines, runners, security, operations, ui | building | 0.1.0 | 2026-12-17 |
 | [Notifications](notifications/spec.md) | controller, web-console, tray, cli | observability, operations, ui, security | building | 0.1.0 | 2026-12-07 |
 | [Observability](observability/spec.md) | controller, agent, web-console, cli | observability, scheduling, machines, runners, security, operations, ui | building | 0.1.0 | 2026-12-30 |
-| [Public website](website/spec.md) | website | install, ui, operations | building | 0.0.0 | 2026-12-14 |
+| [Public website](website/spec.md) | website | install, ui, operations | building | 0.0.0 | 2026-12-30 |
 | [Runners and isolation backends](runners/spec.md) | controller, agent, web-console, cli | runners, isolation, security, machines, ui | building | 0.1.0 | 2026-12-30 |
 | [Tray](tray/spec.md) | tray, cli | ui, install, operations, security | building | 0.1.0 | 2026-12-24 |
-| [Web console](web-console/spec.md) | web-console, controller | ui, security, github | building | 0.1.0 | 2026-12-29 |
+| [Web console](web-console/spec.md) | web-console, controller | ui, security, github | building | 0.1.0 | 2026-12-30 |
 
 ## By status
 
@@ -266,11 +266,11 @@
 | [Notifications](notifications/spec.md) | controller, web-console, tray, cli | observability, operations, ui, security | building | 0.1.0 | 2026-12-07 |
 | [Observability](observability/spec.md) | controller, agent, web-console, cli | observability, scheduling, machines, runners, security, operations, ui | building | 0.1.0 | 2026-12-30 |
 | [Operations](operations/spec.md) | controller, agent, tray, cli, web-console | operations, install, security, runners | building | 0.1.0 | 2026-12-21 |
-| [Public website](website/spec.md) | website | install, ui, operations | building | 0.0.0 | 2026-12-14 |
+| [Public website](website/spec.md) | website | install, ui, operations | building | 0.0.0 | 2026-12-30 |
 | [Runners and isolation backends](runners/spec.md) | controller, agent, web-console, cli | runners, isolation, security, machines, ui | building | 0.1.0 | 2026-12-30 |
 | [Scheduling, slots and load budget](scheduling/spec.md) | controller, agent, cli, web-console | scheduling, machines, runners, github, observability | building | 0.1.0 | 2026-12-22 |
 | [Tray](tray/spec.md) | tray, cli | ui, install, operations, security | building | 0.1.0 | 2026-12-24 |
-| [Web console](web-console/spec.md) | web-console, controller | ui, security, github | building | 0.1.0 | 2026-12-29 |
+| [Web console](web-console/spec.md) | web-console, controller | ui, security, github | building | 0.1.0 | 2026-12-30 |
 
 ## Gaps
 
