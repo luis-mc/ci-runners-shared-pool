@@ -16,7 +16,7 @@ func fakeWSL(t *testing.T, sleep string) string {
 	t.Helper()
 	dir := t.TempDir()
 	log := filepath.Join(dir, "starts.log")
-	script := "#!/bin/sh\necho start >> '" + log + "'\nsleep " + sleep + "\n"
+	script := "#!/bin/sh\necho start >> '" + log + "'\nexec sleep " + sleep + "\n"
 	if err := os.WriteFile(filepath.Join(dir, "wsl"), []byte(script), 0o755); err != nil { //nolint:gosec // test script
 		t.Fatal(err)
 	}
