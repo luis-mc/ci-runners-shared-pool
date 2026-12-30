@@ -130,9 +130,11 @@ func (l *link) restartRunnerServices(ctx context.Context, m *agentv1.RestartRunn
 	if res.Reason == "" {
 		res.Reason = "nothing was restarted"
 	}
-	l.spawn(func() {
+	// The new report goes out BEFORE the answer: the controller checks again the moment it has the answer, and
+	// a check that read the old report would call a fix that worked a failure (CRSP838).
+	if len(got) > 0 {
 		time.Sleep(jobRecheckDelay) // the job pass reads the new process, not the one that just ended
 		l.reportMachine(ctx, "")
-	})
+	}
 	l.answerFix(res)
 }
