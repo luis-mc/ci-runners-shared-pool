@@ -7,6 +7,7 @@ import (
 
 	agentv1 "github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/gen/agent/v1"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/load"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/userexec"
 )
 
 // DetectBackends reports each isolation backend (machines R5.11): present or
@@ -20,8 +21,9 @@ func DetectBackends(_ context.Context, sys Sys) []*agentv1.BackendSupport {
 	return out
 }
 
-// WSLSilentReason is what the machine says when wsl.exe is there and did not answer in time.
-const WSLSilentReason = "WSL did not answer in 10 s: restart WSL (wsl --shutdown)"
+// WSLSilentReason is what the machine says when wsl.exe is there and did not answer in time. crsp starts no
+// second wsl.exe and restarts nothing (CRSP857).
+const WSLSilentReason = userexec.WaitingText
 
 func trim(s string) string { return strings.TrimSpace(strings.ReplaceAll(s, "\x00", "")) }
 
