@@ -63,6 +63,10 @@ type Host struct {
 	// and Docker is present and usable). With no ephemeral slot records the job
 	// slots alone limit it; with records the old ceiling still applies.
 	Rule bool
+	// DockerJobs is true when the machine can give a job that needs Docker its
+	// own daemon (runners R5.66); DockerJobsWhy says why not when it is false.
+	DockerJobs    bool
+	DockerJobsWhy string
 }
 
 // Blocker is an optional part of Env: the machines the Linux containers rule is
@@ -680,6 +684,13 @@ func (l *Loop) try(ctx context.Context, j github.Job, w *waiting, hosts []Host, 
 	// machines are read in a fixed order so the answer is the same on every tick.
 	sorted := append([]Host(nil), hosts...)
 	sort.SliceStable(sorted, func(a, b int) bool { return sorted[a].MachineID < sorted[b].MachineID })
+	// The workflow is read once for the job: a job that needs Docker goes only to a
+	// machine that can give it a daemon, and never when it comes from a fork.
+	need := l.jobNeed(ctx, j)
+	if need != nil && need.Docker && j.FromFork {
+		l.note(j, w, "a fork pull request gets no Docker daemon ("+need.DockerWhy+"); a Docker job runs only for code of this repository")
+		return
+	}
 	var best string
 	bestRank := 0
 	var h Host
@@ -699,6 +710,14 @@ func (l *Loop) try(ctx context.Context, j github.Job, w *waiting, hosts []Host, 
 		// the reason names the figures (scheduling R5.67a, R5.90).
 		if err := size.Fit(sizelabel.Machine{Name: hostName(h), OS: "linux", CPUs: h.CPUs, MemoryGiB: h.MemoryGiB}); err != nil {
 			reason(2, err.Error())
+			continue
+		}
+		if need != nil && need.Docker && !h.DockerJobs {
+			why := "this job needs Docker (" + need.DockerWhy + ") and the machine cannot give a job its own Docker daemon"
+			if h.DockerJobsWhy != "" {
+				why += ": " + h.DockerJobsWhy
+			}
+			reason(2, why)
 			continue
 		}
 		if limit[h.MachineID] < 0 {
@@ -721,7 +740,7 @@ func (l *Loop) try(ctx context.Context, j github.Job, w *waiting, hosts []Host, 
 		if j.ScaleSetID != 0 && l.ScaleJIT != nil {
 			jr.JIT = l.ScaleJIT(j, name)
 		}
-		jr.Need = l.jobNeed(ctx, j)
+		jr.Need = need
 		rec, err := l.Runners.StartJobRunner(ctx, jr, Actor)
 		if why, wait := backend.WaitReason(errText(err)); wait {
 			// The machine has no room yet (no free CPUs, or the pool container is

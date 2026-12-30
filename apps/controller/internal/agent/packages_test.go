@@ -76,3 +76,10 @@ func TestSpecFromProtoCarriesTheJobNeed(t *testing.T) {
 		t.Fatalf("a job that needs nothing is known: %+v", empty)
 	}
 }
+
+func TestSpecFromProtoCarriesTheDockerNeed(t *testing.T) {
+	got := SpecFromProto(&agentv1.RunnerSpec{JobNeed: &agentv1.JobNeed{Docker: true, DockerReason: "a run: step calls docker"}}).Need
+	if got == nil || !got.Docker || got.DockerWhy != "a run: step calls docker" || got.Empty() {
+		t.Fatalf("need = %+v", got)
+	}
+}

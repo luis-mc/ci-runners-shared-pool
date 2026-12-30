@@ -170,7 +170,8 @@ func (e demandEnv) Hosts(ctx context.Context) ([]demand.Host, error) {
 		if mem <= 0 {
 			mem = float64(m.Facts.MemoryBytes) / (1 << 30)
 		}
-		out = append(out, demand.Host{MachineID: m.ID, Name: m.Name, Arch: m.Arch, Slots: v.Settings.JobSlots, CPUs: cpus, MemoryGiB: mem, Rule: ruleOn})
+		out = append(out, demand.Host{MachineID: m.ID, Name: m.Name, Arch: m.Arch, Slots: v.Settings.JobSlots, CPUs: cpus, MemoryGiB: mem, Rule: ruleOn,
+			DockerJobs: dock.DockerJobs, DockerJobsWhy: dock.DockerJobsReason})
 	}
 	if e.blocked != nil {
 		e.blocked.set(blocked)

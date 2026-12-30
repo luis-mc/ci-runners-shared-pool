@@ -2628,10 +2628,15 @@ type BackendSupport struct {
 	Usable  bool   `protobuf:"varint,3,opt,name=usable,proto3" json:"usable,omitempty"`
 	Version string `protobuf:"bytes,4,opt,name=version,proto3" json:"version,omitempty"`
 	// Why it is not usable, such as "no /dev/kvm".
-	Reason        string `protobuf:"bytes,5,opt,name=reason,proto3" json:"reason,omitempty"`
-	Rootless      bool   `protobuf:"varint,6,opt,name=rootless,proto3" json:"rootless,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Reason   string `protobuf:"bytes,5,opt,name=reason,proto3" json:"reason,omitempty"`
+	Rootless bool   `protobuf:"varint,6,opt,name=rootless,proto3" json:"rootless,omitempty"`
+	// Only on the docker backend: a job that needs Docker (services, a container
+	// image, `docker` in a step) can get its own rootless daemon here (runners
+	// R5.66). docker_jobs_reason says why not when it is false.
+	DockerJobs       bool   `protobuf:"varint,7,opt,name=docker_jobs,json=dockerJobs,proto3" json:"docker_jobs,omitempty"`
+	DockerJobsReason string `protobuf:"bytes,8,opt,name=docker_jobs_reason,json=dockerJobsReason,proto3" json:"docker_jobs_reason,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *BackendSupport) Reset() {
@@ -2704,6 +2709,20 @@ func (x *BackendSupport) GetRootless() bool {
 		return x.Rootless
 	}
 	return false
+}
+
+func (x *BackendSupport) GetDockerJobs() bool {
+	if x != nil {
+		return x.DockerJobs
+	}
+	return false
+}
+
+func (x *BackendSupport) GetDockerJobsReason() string {
+	if x != nil {
+		return x.DockerJobsReason
+	}
+	return ""
 }
 
 // LoadReport is the measured load (machines R5.15 to R5.20, scheduling R5.40
@@ -3356,6 +3375,11 @@ type JobNeed struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ServiceImages []string               `protobuf:"bytes,1,rep,name=service_images,json=serviceImages,proto3" json:"service_images,omitempty"`
 	Uses          []string               `protobuf:"bytes,2,rep,name=uses,proto3" json:"uses,omitempty"`
+	// The job needs Docker inside it (runners R5.66): a services block, a
+	// container image, a docker:// step or a run step that calls docker.
+	Docker bool `protobuf:"varint,3,opt,name=docker,proto3" json:"docker,omitempty"`
+	// What in the workflow asks for it, in words, such as "a services: block".
+	DockerReason  string `protobuf:"bytes,4,opt,name=docker_reason,json=dockerReason,proto3" json:"docker_reason,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3402,6 +3426,20 @@ func (x *JobNeed) GetUses() []string {
 		return x.Uses
 	}
 	return nil
+}
+
+func (x *JobNeed) GetDocker() bool {
+	if x != nil {
+		return x.Docker
+	}
+	return false
+}
+
+func (x *JobNeed) GetDockerReason() string {
+	if x != nil {
+		return x.DockerReason
+	}
+	return ""
 }
 
 // PackageProxy names one repository's package proxy address on the controller
@@ -12977,14 +13015,17 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"\x03Gpu\x12\x16\n" +
 	"\x06vendor\x18\x01 \x01(\tR\x06vendor\x12\x14\n" +
 	"\x05model\x18\x02 \x01(\tR\x05model\x12!\n" +
-	"\fmemory_bytes\x18\x03 \x01(\x03R\vmemoryBytes\"\xa4\x01\n" +
+	"\fmemory_bytes\x18\x03 \x01(\x03R\vmemoryBytes\"\xf3\x01\n" +
 	"\x0eBackendSupport\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x18\n" +
 	"\apresent\x18\x02 \x01(\bR\apresent\x12\x16\n" +
 	"\x06usable\x18\x03 \x01(\bR\x06usable\x12\x18\n" +
 	"\aversion\x18\x04 \x01(\tR\aversion\x12\x16\n" +
 	"\x06reason\x18\x05 \x01(\tR\x06reason\x12\x1a\n" +
-	"\brootless\x18\x06 \x01(\bR\brootless\"\xc5\x04\n" +
+	"\brootless\x18\x06 \x01(\bR\brootless\x12\x1f\n" +
+	"\vdocker_jobs\x18\a \x01(\bR\n" +
+	"dockerJobs\x12,\n" +
+	"\x12docker_jobs_reason\x18\b \x01(\tR\x10dockerJobsReason\"\xc5\x04\n" +
 	"\n" +
 	"LoadReport\x12+\n" +
 	"\x12sampled_at_unix_ms\x18\x01 \x01(\x03R\x0fsampledAtUnixMs\x12\x1d\n" +
@@ -13052,10 +13093,12 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"\rpackage_proxy\x18\x0f \x01(\v2\x16.agent.v1.PackageProxyR\fpackageProxy\x12!\n" +
 	"\fjob_database\x18\x10 \x01(\bR\vjobDatabase\x12,\n" +
 	"\bjob_need\x18\x11 \x01(\v2\x11.agent.v1.JobNeedR\ajobNeedB\x14\n" +
-	"\x12_keep_dependencies\"D\n" +
+	"\x12_keep_dependencies\"\x81\x01\n" +
 	"\aJobNeed\x12%\n" +
 	"\x0eservice_images\x18\x01 \x03(\tR\rserviceImages\x12\x12\n" +
-	"\x04uses\x18\x02 \x03(\tR\x04uses\"8\n" +
+	"\x04uses\x18\x02 \x03(\tR\x04uses\x12\x16\n" +
+	"\x06docker\x18\x03 \x01(\bR\x06docker\x12#\n" +
+	"\rdocker_reason\x18\x04 \x01(\tR\fdockerReason\"8\n" +
 	"\fPackageProxy\x12\x12\n" +
 	"\x04repo\x18\x01 \x01(\tR\x04repo\x12\x14\n" +
 	"\x05token\x18\x02 \x01(\tR\x05token\"D\n" +

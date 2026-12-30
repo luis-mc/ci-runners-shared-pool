@@ -62,6 +62,8 @@ func load(repo, path, ref string) ([]byte, error) {
 	return nil, errors.New("not found")
 }
 
+const svc = "it has a services: block"
+
 func TestForMapsJobsToNeeds(t *testing.T) {
 	cases := []struct {
 		name string
@@ -69,13 +71,13 @@ func TestForMapsJobsToNeeds(t *testing.T) {
 		want Need
 		ok   bool
 	}{
-		{"by name", "API tests", Need{Images: []string{"postgres:16", "redis:7"}, Uses: []string{"actions/checkout@v4", "actions/setup-node@v4"}}, true},
+		{"by name", "API tests", Need{Images: []string{"postgres:16", "redis:7"}, Uses: []string{"actions/checkout@v4", "actions/setup-node@v4"}, Docker: true, DockerWhy: svc}, true},
 		{"by id, case blind", "plain", Need{}, true},
-		{"matrix job", "build a (x, y)", Need{Uses: []string{"actions/cache@v4"}}, true},
-		{"matrix expression in the name", "build windows", Need{Uses: []string{"actions/cache@v4"}}, true},
-		{"reusable callee", "call / inner job", Need{Images: []string{"mysql:8"}, Uses: []string{"dtolnay/rust-toolchain@stable"}}, true},
-		{"reusable callee unknown is the union of its jobs", "call / nope", Need{Images: []string{"mysql:8"}, Uses: []string{"actions/setup-go@v5", "dtolnay/rust-toolchain@stable"}}, true},
-		{"reusable caller alone is the union", "call", Need{Images: []string{"mysql:8"}, Uses: []string{"actions/setup-go@v5", "dtolnay/rust-toolchain@stable"}}, true},
+		{"matrix job", "build a (x, y)", Need{Uses: []string{"actions/cache@v4"}, Docker: true, DockerWhy: svc}, true},
+		{"matrix expression in the name", "build windows", Need{Uses: []string{"actions/cache@v4"}, Docker: true, DockerWhy: svc}, true},
+		{"reusable callee", "call / inner job", Need{Images: []string{"mysql:8"}, Uses: []string{"dtolnay/rust-toolchain@stable"}, Docker: true, DockerWhy: svc}, true},
+		{"reusable callee unknown is the union of its jobs", "call / nope", Need{Images: []string{"mysql:8"}, Uses: []string{"actions/setup-go@v5", "dtolnay/rust-toolchain@stable"}, Docker: true, DockerWhy: svc}, true},
+		{"reusable caller alone is the union", "call", Need{Images: []string{"mysql:8"}, Uses: []string{"actions/setup-go@v5", "dtolnay/rust-toolchain@stable"}, Docker: true, DockerWhy: svc}, true},
 		{"no such job", "ghost", Need{}, false},
 	}
 	for _, c := range cases {
@@ -127,7 +129,7 @@ func TestResolverReadsTheFileAtTheHeadCommitOnce(t *testing.T) {
 	r := &Resolver{Source: src}
 	for i := 0; i < 3; i++ {
 		n, err := r.NeedOf(context.Background(), Job{Repository: "o/r", RunID: 7, Name: "build a (1)"})
-		if err != nil || !reflect.DeepEqual(n, Need{Uses: []string{"actions/cache@v4"}}) {
+		if err != nil || !reflect.DeepEqual(n, Need{Uses: []string{"actions/cache@v4"}, Docker: true, DockerWhy: svc}) {
 			t.Fatalf("need = %+v, %v", n, err)
 		}
 	}
@@ -163,5 +165,49 @@ func TestResolverErrors(t *testing.T) {
 	var none *Resolver
 	if _, err := none.NeedOf(context.Background(), Job{}); err == nil {
 		t.Fatal("nil resolver gave a need")
+	}
+}
+
+// TestDockerNeed covers each thing that asks for Docker inside the job
+// (runners R5.66): services (also with a matrix image), container:, docker://
+// and a run: step that calls docker; and what must not.
+func TestDockerNeed(t *testing.T) {
+	cases := []struct {
+		name, job string
+		want      bool
+		why       string
+	}{
+		{"services", "    services:\n      db:\n        image: postgres:17\n    steps:\n      - run: make", true, "it has a services: block"},
+		{"services with a matrix image", "    services:\n      db:\n        image: ${{ matrix.img }}\n    steps:\n      - run: make", true, "it has a services: block"},
+		{"container string", "    container: node:22\n    steps:\n      - run: make", true, "it has a container: key"},
+		{"container map", "    container:\n      image: node:22\n    steps:\n      - run: make", true, "it has a container: key"},
+		{"docker image step", "    steps:\n      - uses: docker://alpine:3\n", true, "a step uses a docker:// image"},
+		{"run docker", "    steps:\n      - run: docker build -t x .\n", true, "a run: step calls docker"},
+		{"run docker after &&", "    steps:\n      - run: make && docker push x\n", true, "a run: step calls docker"},
+		{"run docker on a later line", "    steps:\n      - run: |\n          set -e\n          sudo docker ps\n", true, "a run: step calls docker"},
+		{"run docker compose", "    steps:\n      - run: docker compose up -d\n", true, "a run: step calls docker"},
+		{"run docker-compose", "    steps:\n      - run: docker-compose up -d\n", true, "a run: step calls docker"},
+		{"echo docker is not a call", "    steps:\n      - run: echo docker is nice\n", false, ""},
+		{"a docker path is not a call", "    steps:\n      - run: ls ./docker/build\n      - run: cat dockerfile\n", false, ""},
+		{"a plain job", "    steps:\n      - uses: actions/checkout@v4\n      - run: make test\n", false, ""},
+		{"an empty services block", "    services: {}\n    steps:\n      - run: make\n", false, ""},
+	}
+	for _, c := range cases {
+		wfText := "jobs:\n  j:\n    runs-on: x\n" + c.job
+		got, ok := For([]byte(wfText), "j", nil)
+		if !ok || got.Docker != c.want || got.DockerWhy != c.why {
+			t.Errorf("%s: Docker = %v (%q), found %v; want %v (%q)", c.name, got.Docker, got.DockerWhy, ok, c.want, c.why)
+		}
+	}
+}
+
+func TestDockerNeedThroughAReusableWorkflow(t *testing.T) {
+	caller := "jobs:\n  call:\n    uses: ./.github/workflows/reuse.yml\n"
+	got, ok := For([]byte(caller), "call / inner job", load)
+	if !ok || !got.Docker {
+		t.Fatalf("the callee's services must reach the caller's need: %+v, %v", got, ok)
+	}
+	if got, _ := For([]byte(caller), "call / inner job", nil); got.Docker {
+		t.Fatalf("a callee that cannot be read counts as no need: %+v", got)
 	}
 }
