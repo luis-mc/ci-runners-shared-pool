@@ -628,7 +628,20 @@ export const COMPONENT_WORDS = {
     missing: 'Missing',
     silent: 'Does not answer',
     notneeded: 'Not needed',
+    /** CRSP848: the Git row and the runner app row say whether a newer version exists. */
+    current: 'Up to date',
+    outdated: 'Update available',
   },
+  /** CRSP848: Git and the runner app (the GitHub Actions runner program crsp downloads) can be updated; the row button is Update. */
+  git: 'Git',
+  runnerApp: 'Runner app',
+  update: 'Update',
+  updateBusy: 'Updating',
+  newerWhy: (latest: string) => `Version ${latest} is out.`,
+  updateFailed: (name: string, reason: string) => `${name} was not updated. ${reason}`,
+  updateWaiting: (name: string) =>
+    `${name} waits for a job to end. Press Update again when it has.`,
+  updateNoReason: 'The machine gave no reason.',
   /** CRSP839 (D826): every row has its own button; it acts on that component only. */
   colAction: 'Action',
   setUp: 'Set up',

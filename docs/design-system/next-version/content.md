@@ -1418,6 +1418,7 @@ One word set for the button at the end of a table row. The guard reads this tabl
 | Remove registration | Row action of a registration whose pool slot is gone (Runners, LOOK509): removes the registration from GitHub, after a question. A press. Admin only (busy word: Removing). RELEASE-187. |
 | Set up | Row action of a component that is missing, does not answer or is not needed (machine page, Components, CRSP839): opens Get this machine ready for that component and returns to the tab. A link. Admin only (busy word: Setting up). |
 | Start Docker | Row action of the Docker row when Docker is stopped (Components, CRSP839): starts it through the Doctor's fix. A press. Admin only (busy word: Starting Docker). |
+| Update | Row action of the Git row and the runner app row when a newer version is out (Components, CRSP848): the runner app row presses and updates the machine's runners (busy word: Updating); the Git row opens Get this machine ready. Plain button, admin only; never shown when the row is up to date. |
 | Copy line | Row action of a job size (Repository page, Job sizes): copies the line for `.crsp.yml` and says what it copied. It changes nothing. A press. |
 | Copy | The button of a code block in a cell (Doctor, a finding's command): copies the text and says Copied. It changes nothing. A press. |
 | On, Off | The word of a switch in a cell (Repositories, the pool for a repository): it shows the state; pressing it changes the state. Admin only. |
@@ -10708,6 +10709,7 @@ Owner D826 and D827 (29 Dec 2026), prototype approved the same day; the button i
 | Docker on Windows without WSL 2 | Set up is off; beside it: Docker needs WSL 2 first. Set up WSL 2. |
 | Not needed row | State Not needed; Needed by line: "{Needed by} Nothing on this machine uses {name}. It becomes a problem only when a runner or a setting needs it." |
 | Stopped row | "{Needed by} It is installed but not running." |
+| Git and runner app rows (CRSP848) | Names Git and Runner app; version = the installed one; state Up to date or Update available; Needed by: Every runner needs it. and, when a newer one is out, Version {latest} is out.; button Update (busy Updating). After a failed update, under the table: {name} was not updated. {reason}; when a runner waits for its job: {runner} waits for a job to end. Press Update again when it has. (no reason given: The machine gave no reason.). An update is never an issue and never counts in "needs {n} components". |
 | Issues tab | Only needed components that are missing, stopped or do not answer: "{name} is missing", "{name} is stopped" (word stopped), "{name} does not answer". A Not needed component never appears. |
 
 ## Repository list tick words and AWS tab words (LOOK370, LOOK-compare112)

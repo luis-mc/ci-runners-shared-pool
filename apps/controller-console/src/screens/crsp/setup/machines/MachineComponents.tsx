@@ -16,7 +16,8 @@ import {
   Text,
   type Column,
 } from '@crsp/ui';
-import { unwrap, useClient, type Schemas } from '../../../../api/api';
+import { useState } from 'react';
+import { errorText, unwrap, useClient, type Schemas } from '../../../../api/api';
 import { useLoad } from '../../../../api/hooks';
 import { useVersion } from '../../../../live/LiveProvider';
 import { readyAddress } from '../../../dependencies/ReadyDoor';
@@ -95,9 +96,19 @@ export function useMachineRules(
   return out;
 }
 
-/** `stopped`: Docker is on the machine but not running; `silent`: another program is there but does not answer (CRSP829). */
+/**
+ * `stopped`: Docker is on the machine but not running; `silent`: another program is there but does not answer (CRSP829);
+ * `current` and `outdated` (CRSP848): Git and the runner app, up to date or with a newer version out.
+ */
 export type ComponentState =
-  'installed' | 'running' | 'stopped' | 'missing' | 'silent' | 'notneeded';
+  | 'installed'
+  | 'running'
+  | 'stopped'
+  | 'missing'
+  | 'silent'
+  | 'notneeded'
+  | 'current'
+  | 'outdated';
 export interface MachineComponent {
   id: string;
   name: string;
@@ -112,10 +123,20 @@ export interface MachineComponent {
   system: 'linux' | 'windows' | 'macos';
 }
 
+type Versions = NonNullable<Schemas['HealthVersions']['components']>;
+
+/**
+ * CRSP848: the programs crsp can update. `git` and `runner_app` come from the agent's health report (`HealthVersions.components`);
+ * a program the agent did not find has no row. A newer version is only offered when the controller says `update_available`.
+ */
+export const UPDATABLE = ['git', 'runner_app'] as const;
+export type UpdatableId = (typeof UPDATABLE)[number];
+
 /** The components of one machine, from what the agent reports. Pure: no request. */
 export function componentsOf(
   m: Pick<Machine, 'os' | 'backends' | 'agent_version'>,
   rules?: ComponentRules,
+  versions?: Versions,
 ): MachineComponent[] {
   const out: MachineComponent[] = [];
   const row = (
@@ -184,6 +205,22 @@ export function componentsOf(
       state: 'installed',
       version: m.agent_version,
     });
+  const system: MachineComponent['system'] =
+    m.os === 'windows' ? 'windows' : m.os === 'macos' ? 'macos' : 'linux';
+  for (const v of versions ?? []) {
+    if (!v.installed_version) continue;
+    out.push({
+      id: v.name,
+      name: v.name === 'git' ? W.git : W.runnerApp,
+      needs: W.needsAll,
+      system,
+      state: v.update_available ? 'outdated' : 'current',
+      version: v.installed_version,
+      ...(v.update_available && v.latest_version
+        ? { why: W.newerWhy(v.latest_version) }
+        : {}),
+    });
+  }
   return out;
 }
 
@@ -200,6 +237,8 @@ const STATUS = {
   missing: 'failed',
   silent: 'failed',
   notneeded: 'off',
+  current: 'ok',
+  outdated: 'waiting',
 } as const;
 
 /** The one button of a row. It acts on this component only and says what it does while it works. */
@@ -209,6 +248,7 @@ function RowAction({
   admin,
   why,
   start,
+  update,
 }: {
   c: MachineComponent;
   m: Machine;
@@ -216,8 +256,33 @@ function RowAction({
   why: string | undefined;
   /** The Doctor's fix that starts the engine, when the Doctor has one for this machine. */
   start: { run: () => void; busy: boolean } | undefined;
+  /** CRSP848: the runner app update, a press; Git has none and opens the Get-ready wizard. */
+  update: { run: () => void; busy: boolean };
 }) {
-  if (c.state === 'installed' || c.state === 'running') return null;
+  if (c.state === 'installed' || c.state === 'running' || c.state === 'current')
+    return null;
+  if (c.state === 'outdated') {
+    if (!admin)
+      return (
+        <Button disabled reason={why} reasonQuiet>
+          {W.update}
+        </Button>
+      );
+    // The runner app has its own update (runners R5.38); Git is updated by the Get-ready wizard step for it.
+    if (c.id === 'runner_app')
+      return (
+        <Button busy={update.busy} busyLabel={W.updateBusy} onPress={update.run}>
+          {W.update}
+        </Button>
+      );
+    return (
+      <LinkButton
+        to={readyAddress(m.id, c.system, 'ephemeral', machineTabPath(m.id, 'components'))}
+      >
+        {W.update}
+      </LinkButton>
+    );
+  }
   const stopped = c.state === 'stopped';
   const label = stopped ? W.startDocker : W.setUp;
   // Docker cannot be set up before WSL 2 is on (Windows), so its button says so instead of failing.
@@ -253,6 +318,7 @@ export function MachineComponents({
   why,
   rules,
   findings = [],
+  versions,
   reload,
 }: {
   m: Machine;
@@ -261,9 +327,44 @@ export function MachineComponents({
   rules?: ComponentRules | undefined;
   /** The Doctor's findings about this machine: the one that offers "start the container engine" is the Start Docker row's action. */
   findings?: readonly Finding[];
+  /** CRSP848: Git and the runner app of the machine's health report, with whether a newer version is out. */
+  versions?: Versions | undefined;
   reload?: () => void;
 }) {
-  const list = componentsOf(m, rules);
+  const client = useClient();
+  const list = componentsOf(m, rules, versions);
+  // CRSP848: the runner app update. While it runs the button is busy; a refusal or a failed runner says why under the table.
+  const [updating, setUpdating] = useState(false);
+  const [updateMessage, setUpdateMessage] = useState<string>();
+  const runUpdate = (): void => {
+    setUpdating(true);
+    setUpdateMessage(undefined);
+    void unwrap(
+      client.POST('/api/v1/machines/{machineId}/runner-app/update', {
+        params: { path: { machineId: m.id } },
+      }),
+    )
+      .then((r) => {
+        const bad = r.results.find((x) => x.status === 'failed');
+        const waits = r.results.find((x) => x.status !== 'updated');
+        setUpdateMessage(
+          bad
+            ? W.updateFailed(
+                `${W.runnerApp} of ${bad.runner}`,
+                bad.reason ?? W.updateNoReason,
+              )
+            : waits
+              ? W.updateWaiting(waits.runner)
+              : undefined,
+        );
+      })
+      .catch((e: unknown) => setUpdateMessage(W.updateFailed(W.runnerApp, errorText(e))))
+      .finally(() => {
+        setUpdating(false);
+        reload?.();
+      });
+  };
+  const update = { run: runUpdate, busy: updating };
   const wanted = wantedOf(list);
   const fixes = useFixes(() => reload?.());
   const engine = findings.find(
@@ -308,7 +409,9 @@ export function MachineComponents({
     {
       id: 'action',
       header: W.colAction,
-      cell: (c) => <RowAction c={c} m={m} admin={admin} why={why} start={start} />,
+      cell: (c) => (
+        <RowAction c={c} m={m} admin={admin} why={why} start={start} update={update} />
+      ),
       kind: 'fit',
       line: 1,
     },
@@ -326,6 +429,7 @@ export function MachineComponents({
             {fixes.states[findingId(engine)]?.message ?? W.startDockerFailed}
           </Message>
         ) : null}
+        {updateMessage ? <Message tone="problem">{updateMessage}</Message> : null}
         <Table
           caption={W.caption(m.name)}
           columns={columns}

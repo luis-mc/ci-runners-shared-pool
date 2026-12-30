@@ -65,6 +65,26 @@ func OutOfDate(a, b string) bool {
 	return false
 }
 
+// UpdateAvailable says whether a program with the installed version has a newer one: both versions are known and the
+// installed one is older (CRSP848). A missing installed or latest version never offers an update.
+func UpdateAvailable(installed, latest string) bool {
+	return installed != "" && latest != "" && OutOfDate(installed, latest)
+}
+
+// Oldest gives the oldest of the versions that are numbers, "" when there is none (CRSP848). Ties keep the first.
+func Oldest(versions []string) string {
+	best := ""
+	for _, v := range versions {
+		if _, ok := parseVersion(v); !ok {
+			continue
+		}
+		if best == "" || OutOfDate(v, best) {
+			best = v
+		}
+	}
+	return best
+}
+
 func parseVersion(v string) ([3]int, bool) {
 	var out [3]int
 	v = strings.TrimPrefix(strings.TrimSpace(v), "v")

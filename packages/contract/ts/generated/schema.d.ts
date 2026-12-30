@@ -1689,6 +1689,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/machines/{machineId}/runner-app/update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update the runner app of the persistent runners of a machine
+         * @description CRSP848 (runners R5.38). Updates each persistent runner of the machine that runs an older runner app than the one crsp pins: it waits for the job to end, replaces the files, keeps the registration and starts the runner again. Each runner has its own result (`updated`, `current`, `waiting for the job to end` or `failed` with the reason); a partial failure answers 200. Ephemeral runners take the new version from their next job.
+         */
+        post: operations["updateMachineRunnerApp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/machines/{machineId}/redetect": {
         parameters: {
             query?: never;
@@ -13039,6 +13059,27 @@ export interface components {
             docker_kind?: string;
             docker?: string;
             wsl?: string;
+            /** @description CRSP848. The programs crsp keeps on the machine that can be updated: Git and the runner app. A program the agent did not find is left out. */
+            components?: components["schemas"]["ComponentVersion"][];
+        };
+        UpdateRunnerAppResult: {
+            results: {
+                /** @description The runner name. */
+                runner: string;
+                status: string;
+                from?: string;
+                to?: string;
+                reason?: string;
+            }[];
+        };
+        /** @description CRSP848. One updatable program of a machine: what is installed, the newest version crsp knows and whether the installed one is older. `latest_version` is null when crsp knows no newest version; then `update_available` is false. */
+        ComponentVersion: {
+            /** @enum {string} */
+            name: "git" | "runner_app";
+            /** @description The oldest one on the machine; absent when none was found. */
+            installed_version?: string;
+            latest_version?: string | null;
+            update_available: boolean;
         };
         HealthUpdates: {
             unknown_reason?: string;
@@ -16263,6 +16304,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RunnerFit"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    updateMachineRunnerApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machineId: components["parameters"]["MachineId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One result per runner that was not already current. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateRunnerAppResult"];
                 };
             };
             default: components["responses"]["Error"];

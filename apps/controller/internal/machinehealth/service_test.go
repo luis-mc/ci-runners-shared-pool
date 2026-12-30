@@ -237,3 +237,42 @@ func TestJobStatsWindowsAndRates(t *testing.T) {
 		t.Fatal("bad window")
 	}
 }
+
+// CRSP848: an update is offered only when both versions are known and the installed one is older.
+func TestUpdateAvailable(t *testing.T) {
+	for _, c := range []struct {
+		installed, latest string
+		want              bool
+	}{
+		{"2.43.0", "2.52.0", true}, {"2.52.0", "2.52.0", false}, {"2.53.1", "2.52.0", false},
+		{"", "2.52.0", false}, {"2.43.0", "", false}, {"unknown", "2.52.0", false}, {"2.329.0", "2.330.0", true},
+	} {
+		if got := UpdateAvailable(c.installed, c.latest); got != c.want {
+			t.Errorf("UpdateAvailable(%q, %q) = %v", c.installed, c.latest, got)
+		}
+	}
+}
+
+func TestOldest(t *testing.T) {
+	if got := Oldest([]string{"2.330.0", "2.329.1", "", "dev", "2.329.9"}); got != "2.329.1" {
+		t.Errorf("Oldest = %q", got)
+	}
+	if got := Oldest(nil); got != "" {
+		t.Errorf("Oldest(nil) = %q", got)
+	}
+}
+
+func TestViewOffersGitAndRunnerUpdates(t *testing.T) {
+	ctx := context.Background()
+	s, _, _ := newSvc(t)
+	s.LatestGit = func() string { return "2.52.0" }
+	_ = s.Ingest(ctx, "m1", &agentv1.HealthReport{Versions: &agentv1.VersionHealth{GitVersion: "2.43.0", RunnerAppVersion: "2.329.0"}})
+	v, _ := s.View(ctx, "m1")
+	if !v.GitUpdateAvailable || v.LatestGit != "2.52.0" || !v.RunnerUpdateAvailable {
+		t.Fatalf("%+v", v)
+	}
+	s.LatestGit = func() string { return "" } // no newest Git known: no update is offered
+	if v, _ = s.View(ctx, "m1"); v.GitUpdateAvailable {
+		t.Fatalf("an update without a known newest version: %+v", v)
+	}
+}

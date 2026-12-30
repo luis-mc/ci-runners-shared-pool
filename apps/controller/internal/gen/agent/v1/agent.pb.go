@@ -10845,6 +10845,8 @@ type VersionHealth struct {
 	DockerVersion string `protobuf:"bytes,3,opt,name=docker_version,json=dockerVersion,proto3" json:"docker_version,omitempty"`
 	DockerKind    string `protobuf:"bytes,4,opt,name=docker_kind,json=dockerKind,proto3" json:"docker_kind,omitempty"`
 	WslVersion    string `protobuf:"bytes,5,opt,name=wsl_version,json=wslVersion,proto3" json:"wsl_version,omitempty"`
+	// CRSP848: the installed Git version (`git --version`, numbers only); empty when Git is not found.
+	GitVersion    string `protobuf:"bytes,6,opt,name=git_version,json=gitVersion,proto3" json:"git_version,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -10910,6 +10912,13 @@ func (x *VersionHealth) GetDockerKind() string {
 func (x *VersionHealth) GetWslVersion() string {
 	if x != nil {
 		return x.WslVersion
+	}
+	return ""
+}
+
+func (x *VersionHealth) GetGitVersion() string {
+	if x != nil {
+		return x.GitVersion
 	}
 	return ""
 }
@@ -13796,7 +13805,7 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"\tdns_error\x18\f \x01(\tR\bdnsError\x12\x1d\n" +
 	"\n" +
 	"skew_known\x18\r \x01(\bR\tskewKnown\x12,\n" +
-	"\x12clock_skew_seconds\x18\x0e \x01(\x01R\x10clockSkewSeconds\"\xcb\x01\n" +
+	"\x12clock_skew_seconds\x18\x0e \x01(\x01R\x10clockSkewSeconds\"\xec\x01\n" +
 	"\rVersionHealth\x12#\n" +
 	"\ragent_version\x18\x01 \x01(\tR\fagentVersion\x12,\n" +
 	"\x12runner_app_version\x18\x02 \x01(\tR\x10runnerAppVersion\x12%\n" +
@@ -13804,7 +13813,9 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"\vdocker_kind\x18\x04 \x01(\tR\n" +
 	"dockerKind\x12\x1f\n" +
 	"\vwsl_version\x18\x05 \x01(\tR\n" +
-	"wslVersion\"\x93\x04\n" +
+	"wslVersion\x12\x1f\n" +
+	"\vgit_version\x18\x06 \x01(\tR\n" +
+	"gitVersion\"\x93\x04\n" +
 	"\fUpdateHealth\x12\x14\n" +
 	"\x05known\x18\x01 \x01(\bR\x05known\x12%\n" +
 	"\x0eunknown_reason\x18\x02 \x01(\tR\runknownReason\x12'\n" +

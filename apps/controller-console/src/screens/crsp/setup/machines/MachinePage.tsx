@@ -115,7 +115,7 @@ function MachineTabs({ p }: { p: MachineParts }) {
     model.reload();
     p.reload();
   };
-  const { own, h, reload: reloadRunners } = useMachineOwn(p.m);
+  const { own, h, reload: reloadRunners, reloadHealth } = useMachineOwn(p.m);
   // CRSP839 (D827): what a component is needed for comes from the machine's runner rules (the jobs model and its runners).
   const rules = componentRulesOf(
     model.result.state === 'ready' ? model.result.data : undefined,
@@ -228,8 +228,10 @@ function MachineTabs({ p }: { p: MachineParts }) {
           why={whyNot}
           rules={rules}
           findings={issues.findings}
+          versions={h?.versions?.components}
           reload={() => {
             found.reload();
+            reloadHealth();
             p.reload();
           }}
         />

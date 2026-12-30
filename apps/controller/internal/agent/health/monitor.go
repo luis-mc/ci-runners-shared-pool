@@ -25,6 +25,8 @@ type Config struct {
 	RunnerVersion func() string
 	// Docker is the container engine kind and version; nil is none.
 	Docker func() (kind, version string)
+	// Git is the installed Git version (numbers only), "" when none is found; nil is none (CRSP848).
+	Git func() string
 	// StateFile keeps the boot state; empty turns restart tracking off.
 	StateFile string
 	Beats     *Beats
@@ -268,6 +270,9 @@ func (m *Monitor) versions() *agentv1.VersionHealth {
 	}
 	if m.cfg.Docker != nil {
 		v.DockerKind, v.DockerVersion = m.cfg.Docker()
+	}
+	if m.cfg.Git != nil {
+		v.GitVersion = m.cfg.Git()
 	}
 	return v
 }
