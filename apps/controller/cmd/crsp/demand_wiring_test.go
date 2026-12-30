@@ -7,6 +7,7 @@ import (
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/repos"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
 )
 
 type fakeMachines struct{ views []machines.View }
@@ -163,5 +164,32 @@ func TestHostsCarryTheRoomOfThePool(t *testing.T) {
 	h, _ = demandEnv{machines: fakeMachines{[]machines.View{v}}}.Hosts(ctx)
 	if h[0].CPUs != 6 || h[0].MemoryGiB != 16 {
 		t.Fatalf("pool size: %+v", h[0])
+	}
+}
+
+// LOOK511, CRSP859: the most jobs at once the person chose reaches the demand loop as the least of it and what the share holds;
+// Automatic and an old number equal to what the share holds leave no limit.
+func TestLinuxAtOnceLimitFromTheRule(t *testing.T) {
+	v := machines.View{Machine: machines.Machine{ID: "m1", Facts: machines.Facts{Cores: 16, MemoryBytes: 32 << 30}},
+		Settings: machines.Settings{BudgetCPUPct: 50, BudgetMemoryPct: 50}}
+	// 8 CPUs and 16 GB hold 4 typical Linux jobs (2 CPUs, 4 GB).
+	two, nine := 2, 9
+	cases := []struct {
+		name string
+		st   runners.ProposalState
+		want int // -1: no limit
+	}{
+		{"automatic", runners.ProposalState{Linux: &runners.LinuxRule{Enabled: true}}, -1},
+		{"lower than the share", runners.ProposalState{Linux: &runners.LinuxRule{Enabled: true, MaxAtOnce: &two}}, 2},
+		{"higher than the share is capped by it", runners.ProposalState{Linux: &runners.LinuxRule{Enabled: true, MaxAtOnce: &nine}}, 4},
+		{"the old number equal to the share is automatic", runners.ProposalState{Containers: 4}, -1},
+		{"another old number is the limit", runners.ProposalState{Containers: 3}, 3},
+	}
+	for _, c := range cases {
+		got := linuxAtOnceLimit(v, c.st)
+		switch {
+		case c.want < 0 && got != nil, c.want >= 0 && (got == nil || *got != c.want):
+			t.Errorf("%s: got %v, want %d", c.name, got, c.want)
+		}
 	}
 }

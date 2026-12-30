@@ -63,6 +63,9 @@ type Host struct {
 	// and Docker is present and usable). With no ephemeral slot records the job
 	// slots alone limit it; with records the old ceiling still applies.
 	Rule bool
+	// AtOnce, when set, is the most container runners the Linux containers rule lets run at once on the machine (LOOK511,
+	// CRSP859): the least of the person's limit and what the share holds. Nil is no limit of its own: the job slots alone limit it.
+	AtOnce *int
 }
 
 // Blocker is an optional part of Env: the machines the Linux containers rule is
@@ -491,7 +494,11 @@ func (l *Loop) Blocked() []BlockedJob {
 func hostsSignature(hosts []Host) string {
 	parts := make([]string, 0, len(hosts))
 	for _, h := range hosts {
-		parts = append(parts, fmt.Sprintf("%s/%s/%d/%g/%g/%t", h.MachineID, h.Arch, h.Slots, h.CPUs, h.MemoryGiB, h.Rule))
+		atOnce := -1
+		if h.AtOnce != nil {
+			atOnce = *h.AtOnce
+		}
+		parts = append(parts, fmt.Sprintf("%s/%s/%d/%g/%g/%t/%d", h.MachineID, h.Arch, h.Slots, h.CPUs, h.MemoryGiB, h.Rule, atOnce))
 	}
 	sort.Strings(parts)
 	return strings.Join(parts, ",")
@@ -639,6 +646,9 @@ func (l *Loop) Dispatch(ctx context.Context) {
 			limit[h.MachineID] = -1
 			if h.Rule {
 				limit[h.MachineID] = h.Slots
+				if h.AtOnce != nil {
+					limit[h.MachineID] = min(h.Slots, max(*h.AtOnce, 0))
+				}
 			}
 		}
 	}

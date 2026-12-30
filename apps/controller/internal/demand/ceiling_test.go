@@ -90,3 +90,43 @@ func TestRuleHostIsLimitedByItsSlots(t *testing.T) {
 		t.Fatalf("ceiling records ignored: started %d", len(fr2.started))
 	}
 }
+
+// LOOK511, CRSP859: the Linux containers rule's most jobs at once. The limit is the least of the person's number and what the
+// share holds (Host.AtOnce); a job over it waits with the plain waiting reason, starts nothing, counts no attempt.
+func TestLinuxMostJobsAtOnce(t *testing.T) {
+	ptr := func(n int) *int { return &n }
+	cases := []struct {
+		name    string
+		slots   int
+		atOnce  *int
+		want    int
+		waiting bool
+	}{
+		{"a limit below the slots holds jobs back", 4, ptr(1), 1, true},
+		{"no limit keeps the old behaviour", 3, nil, 3, false},
+		{"off creates none", 4, ptr(0), 0, true},
+		{"a limit above what the share holds is capped by it", 4, ptr(2), 2, true},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			l, fr, _ := newLoop(c.slots)
+			h := &l.Env.(*fakeEnv).hosts[0]
+			h.Rule, h.AtOnce = true, c.atOnce
+			fr.noCeiling = true
+			ctx := context.Background()
+			for i := int64(1); i <= 3; i++ {
+				l.Observe(ctx, queued(i, linuxLabels...))
+			}
+			l.Dispatch(ctx)
+			if len(fr.started) != c.want {
+				t.Fatalf("started %d, want %d", len(fr.started), c.want)
+			}
+			if (l.Waiting() > 0) != c.waiting {
+				t.Fatalf("waiting %d, want waiting=%v", l.Waiting(), c.waiting)
+			}
+			if c.waiting && l.attemptsOf(int64(3)) != 0 {
+				t.Fatalf("a held job counted an attempt: %d", l.attemptsOf(3))
+			}
+		})
+	}
+}
