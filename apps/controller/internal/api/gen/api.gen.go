@@ -37633,7 +37633,7 @@ type UpdateMachineRunnerApp200JSONResponse UpdateRunnerAppResult
 func (response UpdateMachineRunnerApp200JSONResponse) VisitUpdateMachineRunnerAppResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
-	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
 		return err
 	}
 	w.Header().Set("Content-Type", "application/json")
@@ -37650,7 +37650,7 @@ type UpdateMachineRunnerAppdefaultJSONResponse struct {
 func (response UpdateMachineRunnerAppdefaultJSONResponse) VisitUpdateMachineRunnerAppResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
-	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
 		return err
 	}
 	w.Header().Set("Content-Type", "application/json")
@@ -51024,7 +51024,7 @@ func (sh *strictHandler) UpdateMachineRunnerApp(w http.ResponseWriter, r *http.R
 
 	request.MachineId = machineId
 
-	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
 		return sh.ssi.UpdateMachineRunnerApp(ctx, request.(UpdateMachineRunnerAppRequestObject))
 	}
 	for _, middleware := range sh.middlewares {

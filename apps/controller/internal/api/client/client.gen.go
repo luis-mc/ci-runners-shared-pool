@@ -38661,7 +38661,7 @@ func NewUpdateMachineRunnerAppRequest(server string, machineId MachineId) (*http
 		return nil, err
 	}
 
-	operationPath := fmt.Sprintf("/api/v1/machines/%s/runner-app/update", pathParam0)
+	operationPath := "/api/v1/machines/" + pathParam0 + "/runner-app/update"
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -80719,14 +80719,14 @@ func ParseUpdateMachineRunnerAppResponse(rsp *http.Response) (*UpdateMachineRunn
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest UpdateRunnerAppResult
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest Error
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSONDefault = &dest
