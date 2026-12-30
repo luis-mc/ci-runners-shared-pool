@@ -78,6 +78,10 @@ type Config struct {
 	// CacheRoot is the machine's cache folder; the lanes of every repository
 	// live under it (caches R5.43). Empty means no pool takes a lane.
 	CacheRoot string
+	// CacheRootOld is the folder earlier versions used; it is moved to CacheRoot at the first lane (CRSP858).
+	CacheRootOld string
+	// CacheGrant gives the icacls calls that let Docker Desktop's account use CacheRoot (Windows); nil on other systems.
+	CacheGrant func(root string, recurse bool) []sys.Command
 	// ToolCacheRoot is the machine's shared tool cache folder (caches R5.63);
 	// every pool container mounts it. Empty means none is mounted.
 	ToolCacheRoot string
@@ -152,7 +156,8 @@ type Backend struct {
 	eng Engine
 	cfg Config
 
-	wedged atomic.Bool // the pool container does not answer (OPS120, wedge.go)
+	cacheReady atomic.Bool // the cache folder is made, moved and writable (cacheroot.go)
+	wedged     atomic.Bool // the pool container does not answer (OPS120, wedge.go)
 	// wedgeProbe and wedgeProbeFor replace the probe and its limit in tests.
 	wedgeProbe    func(ctx context.Context, name string) (sys.Result, error)
 	wedgeProbeFor time.Duration
@@ -512,7 +517,7 @@ func (b *Backend) ensurePool(ctx context.Context, p PoolSpec) error {
 	}
 	p.UID = uid
 	if p.LaneRepoID != "" {
-		lane, err := b.takeLane(name, p.LaneRepoID)
+		lane, err := b.takeLane(ctx, name, p.LaneRepoID)
 		if err != nil {
 			return err
 		}
@@ -756,6 +761,7 @@ func DefaultConfig() Config {
 	if err != nil || root == "" {
 		root = os.TempDir()
 	}
+	cacheRoot, cacheOld := CacheRootFor(runtime.GOOS, os.Getenv, root)
 	cfg := Config{
 		Assets:    images.FS,
 		BuildRoot: filepath.Join(root, "crsp", "image-build"),
@@ -765,16 +771,20 @@ func DefaultConfig() Config {
 		// machine (60% of its cores, at least 1; CRSP_POOL_CPUS changes it), so a
 		// spinning process cannot take the whole machine. The pool size of the
 		// machine, when set, replaces it (limitsFor).
-		Limits:    Limits{CPUs: DefaultPoolCPUs(runtime.NumCPU(), os.Getenv)},
-		CacheRoot: filepath.Join(root, "crsp", "cache"),
-		KVMProbe:  ProbeKVM,
-		DiskFree:  HostDiskFree(filepath.Join(root, "crsp")),
+		Limits:       Limits{CPUs: DefaultPoolCPUs(runtime.NumCPU(), os.Getenv)},
+		CacheRoot:    cacheRoot,
+		CacheRootOld: cacheOld,
+		KVMProbe:     ProbeKVM,
+		DiskFree:     HostDiskFree(filepath.Join(root, "crsp")),
 		// The default CPU budget of a machine is 60% of its CPUs (machines
 		// R5.22a), at least 1.
 		CPUBudget: max(1, runtime.NumCPU()*60/100),
 		OpenSecrets: func(ctx context.Context) (secrets.Store, error) {
 			return secrets.Open(ctx, filepath.Join(root, "crsp"))
 		},
+	}
+	if runtime.GOOS == "windows" {
+		cfg.CacheGrant = CacheGrantCommands
 	}
 	cfg.DNS = DNSConfigFromEnv(os.Getenv)
 	cfg.PublishedBase = func(arch string) string { return PublishedBaseRef(ProductVersion, arch) }
