@@ -1,0 +1,5 @@
+---
+change: minor
+task: CRSP844
+---
+CRSP844, CRSP845, CRSP846 (R5.27): a Linux container runner that cannot start is no longer silent. The start script waits up to three seconds for `./run.sh`; a runner that ended by then fails the start with its exit code and the last 40 lines of its log (secrets redacted), read before the rollback deletes the folder. The runner record and the API runner carry them as `last_log` and `last_exit_code`; the reason stays one line. Every pool container gets a memory limit: with no pool size set by the owner, the machine's share (the budget the Runners pane shows) caps the pools, the backend splits it over the pool containers of the machine so the sum never passes the share, lowers an older pool that holds more when no job runs in it, and the RAM-backed work dirs (`--tmpfs` sizes) add up to no more than the pool's memory limit. The rollback of a failed start disconnects the pool from the job network only when it is connected, so the engine no longer logs "is not connected", and the start error is the one reported.

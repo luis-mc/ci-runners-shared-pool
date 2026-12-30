@@ -254,3 +254,30 @@ func TestJitRunnerCarriesTheJobNeed(t *testing.T) {
 		t.Fatalf("a job with no need read has %+v", r.ag.added[1].Need)
 	}
 }
+
+// CRSP845: with no pool size set by the owner, the machine's share caps the
+// pool containers, memory included.
+func TestJitRunnerCarriesTheMachineShareWhenNoPoolSizeIsSet(t *testing.T) {
+	m := machine("linux", "x64", true)
+	m.ShareCPUs, m.ShareMemoryGiB = 4, 9
+	r := newRig(m)
+	if _, err := r.svc.StartJobRunner(context.Background(), jobRunner(), "luis-mc"); err != nil {
+		t.Fatal(err)
+	}
+	if got := r.ag.added[0]; got.PoolCPUs != 4 || got.PoolMemoryMB != 9216 {
+		t.Fatalf("the share was not passed: %+v", got)
+	}
+}
+
+func TestJitRunnerPoolSizeOfTheOwnerWinsOverTheShare(t *testing.T) {
+	m := machine("linux", "x64", true)
+	m.PoolCPUs, m.PoolMemoryGiB = 2, 4
+	m.ShareCPUs, m.ShareMemoryGiB = 4, 9
+	r := newRig(m)
+	if _, err := r.svc.StartJobRunner(context.Background(), jobRunner(), "luis-mc"); err != nil {
+		t.Fatal(err)
+	}
+	if got := r.ag.added[0]; got.PoolCPUs != 2 || got.PoolMemoryMB != 4096 {
+		t.Fatalf("%+v", got)
+	}
+}

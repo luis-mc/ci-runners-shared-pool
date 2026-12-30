@@ -134,7 +134,8 @@ func RunArgs(p PoolSpec) ([]string, error) {
 	}
 	a = append(a, IsolationArgs(p.Isolation)...)
 	a = append(a, DNSArgs(p.DNS)...)
-	a = append(a, workTmpfsArgs(p.Lane != nil, uid)...)
+	// The tmpfs sizes add up to no more than the memory limit (CRSP845).
+	a = append(a, capTmpfsSizes(workTmpfsArgs(p.Lane != nil, uid), p.Limits.MemoryMB)...)
 	a = append(a, ResourceArgs(p.Limits.MemoryMB, p.CPUSet)...)
 	if p.Limits.CPUs > 0 {
 		a = append(a, "--cpus", strconv.FormatFloat(p.Limits.CPUs, 'f', -1, 64))

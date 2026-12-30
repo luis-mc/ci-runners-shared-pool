@@ -234,8 +234,12 @@ func (r *Runtime) removeJob(ctx context.Context, key string) error {
 		res, err = r.Engine.Run(ctx, nil, append([]string{"rm", "-f", "-v"}, ids...)...)
 		note("remove services", res, err)
 	}
-	if res, err = r.Engine.Run(ctx, nil, "network", "disconnect", "-f", netName(key), r.Pool); err != nil {
-		note("leave network", res, err)
+	// Disconnect only a pool container that is on the network: the engine logs
+	// "is not connected" for every other call, on each failed start (CRSP846).
+	if r.onNetwork(ctx, netName(key)) {
+		if res, err = r.Engine.Run(ctx, nil, "network", "disconnect", "-f", netName(key), r.Pool); err != nil {
+			note("leave network", res, err)
+		}
 	}
 	res, err = r.Engine.Run(ctx, nil, "network", "rm", netName(key))
 	note("remove network", res, err)
@@ -271,4 +275,23 @@ func (r *Runtime) Sweep(ctx context.Context, live func(jobKey string) bool) erro
 		}
 	}
 	return firstErr
+}
+
+// onNetwork says whether the pool container is connected to the network now.
+// A network that is gone, or a container that is not on it, is false. When the
+// engine cannot answer, it is true: the disconnect is then tried as before.
+func (r *Runtime) onNetwork(ctx context.Context, net string) bool {
+	res, err := r.Engine.Run(ctx, nil, "network", "inspect", "--format", `{{range .Containers}}{{.Name}} {{end}}`, net)
+	if err != nil {
+		return true
+	}
+	if res.ExitCode != 0 {
+		return false
+	}
+	for _, n := range strings.Fields(res.Stdout) {
+		if n == r.Pool {
+			return true
+		}
+	}
+	return false
 }

@@ -107,8 +107,14 @@ func (s *Service) StartJobRunner(ctx context.Context, j JobRunner, actor string)
 		return Record{}, err
 	}
 	fail := func(err error) (Record, error) {
-		_ = s.Store.SetRunnerState(ctx, id, Failed, err.Error())
-		s.audit(ctx, actor, "runner.add_failed", j.MachineID, id, err.Error())
+		// A start error from the container backend carries the runner log; the
+		// reason is its one-line summary and the log is kept beside it (CRSP844).
+		summary, tail, exit := backend.SplitStartError(err.Error())
+		_ = s.Store.SetRunnerState(ctx, id, Failed, summary)
+		if ls, ok := s.Store.(LogStore); ok && (tail != "" || exit != nil) {
+			_ = ls.SetRunnerLog(ctx, id, tail, exit)
+		}
+		s.audit(ctx, actor, "runner.add_failed", j.MachineID, id, summary)
 		return Record{}, err
 	}
 	var jit github.JITConfig
@@ -134,12 +140,20 @@ func (s *Service) StartJobRunner(ctx context.Context, j JobRunner, actor string)
 		RunnerVersion: pin.Version, RunnerSHA256: pin.SHA256, CacheQuota: s.CacheQuota, ExtraPackages: j.ExtraPackages, Need: j.Need}
 	if m, err := s.Machines.GetMachine(ctx, j.MachineID); err == nil {
 		// The pool size of the machine caps the pool container (R5.27). A
-		// machine with no pool size set leaves the container uncapped.
+		// machine with no pool size and no known share leaves the container uncapped.
 		if m.PoolCPUs > 0 {
 			spec.PoolCPUs = float64(m.PoolCPUs)
 		}
 		if m.PoolMemoryGiB > 0 {
 			spec.PoolMemoryMB = int(m.PoolMemoryGiB * 1024)
+		}
+		// With no pool size set by the owner, the machine's share caps the pool
+		// containers: memory is never left without a cap (CRSP845).
+		if spec.PoolCPUs == 0 && m.ShareCPUs > 0 {
+			spec.PoolCPUs = float64(m.ShareCPUs)
+		}
+		if spec.PoolMemoryMB == 0 && m.ShareMemoryGiB > 0 {
+			spec.PoolMemoryMB = int(m.ShareMemoryGiB * 1024)
 		}
 		spec.MaxParallel = m.MaxParallel()
 	}
