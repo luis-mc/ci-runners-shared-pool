@@ -21,10 +21,11 @@ type fakeEngine struct {
 	healthy int // probes that fail before one passes; -1 never passes
 	probes  int
 	failRun string // a docker verb that exits 1 ("run")
+	members map[string][]string // network -> names of the containers on it
 }
 
 func newFake() *fakeEngine {
-	return &fakeEngine{ctrs: map[string]map[string]string{}, nets: map[string]map[string]string{}}
+	return &fakeEngine{ctrs: map[string]map[string]string{}, nets: map[string]map[string]string{}, members: map[string][]string{}}
 }
 
 func labelsOf(args []string) map[string]string {
@@ -48,6 +49,26 @@ func (f *fakeEngine) Run(_ context.Context, env map[string]string, args ...strin
 		f.nets[args[len(args)-1]] = labelsOf(args)
 	case args[0] == "network" && args[1] == "rm":
 		delete(f.nets, args[2])
+		delete(f.members, args[2])
+	case args[0] == "network" && args[1] == "connect":
+		f.members[args[2]] = append(f.members[args[2]], args[3])
+	case args[0] == "network" && args[1] == "disconnect":
+		// The real engine logs an error for a container that is not on the network.
+		if !contains(f.members[args[3]], args[4]) {
+			return Result{ExitCode: 1, Stderr: "container " + args[4] + " is not connected to the network " + args[3]}, nil
+		}
+		var rest []string
+		for _, n := range f.members[args[3]] {
+			if n != args[4] {
+				rest = append(rest, n)
+			}
+		}
+		f.members[args[3]] = rest
+	case args[0] == "network" && args[1] == "inspect":
+		if _, ok := f.nets[args[len(args)-1]]; !ok {
+			return Result{ExitCode: 1, Stderr: "Error: No such network"}, nil
+		}
+		return Result{Stdout: strings.Join(f.members[args[len(args)-1]], " ") + " "}, nil
 	case args[0] == "run":
 		if f.failRun != "" {
 			return Result{ExitCode: 1, Stderr: "boom " + env["MYSQL_ROOT_PASSWORD"]}, nil
@@ -348,5 +369,70 @@ func TestJobKey(t *testing.T) {
 	}
 	if k := JobKey(strings.Repeat("a", 90)); len(k) != 40 {
 		t.Fatal(len(k))
+	}
+}
+
+// disconnects counts the network disconnect calls of the engine.
+func (f *fakeEngine) disconnects() (n int) {
+	for _, c := range f.calls {
+		if len(c) > 1 && c[0] == "network" && c[1] == "disconnect" {
+			n++
+		}
+	}
+	return n
+}
+
+// CRSP846: the rollback of a failed start never asks the engine to disconnect a
+// container that is not on the network.
+func TestStopDoesNotDisconnectWhenNotConnected(t *testing.T) {
+	f := newFake()
+	r := rt(f)
+	f.nets[netName("j")] = map[string]string{LabelJob: "j"}
+	if err := r.Stop(context.Background(), "j"); err != nil {
+		t.Fatal(err)
+	}
+	if f.disconnects() != 0 {
+		t.Fatalf("disconnect asked for a container that is not connected: %v", f.calls)
+	}
+	if len(f.nets) != 0 {
+		t.Fatal("network left behind")
+	}
+}
+
+func TestStopDisconnectsAConnectedPool(t *testing.T) {
+	f := newFake()
+	r := rt(f)
+	f.nets[netName("j")] = map[string]string{LabelJob: "j"}
+	f.members[netName("j")] = []string{"crsp-pool-x"}
+	if err := r.Stop(context.Background(), "j"); err != nil {
+		t.Fatal(err)
+	}
+	if f.disconnects() != 1 || len(f.nets) != 0 {
+		t.Fatalf("disconnects %d nets %v", f.disconnects(), f.nets)
+	}
+}
+
+func TestStopOfAGoneNetworkIsQuiet(t *testing.T) {
+	f := newFake()
+	if err := rt(f).Stop(context.Background(), "j"); err != nil || f.disconnects() != 0 {
+		t.Fatalf("err %v calls %v", err, f.calls)
+	}
+}
+
+func TestFailedStartRollbackNeverDisconnectsAnUnconnectedPool(t *testing.T) {
+	f := newFake()
+	f.failRun = "run"
+	r := rt(f)
+	if _, err := r.Start(context.Background(), "j", []Spec{{Name: MySQL}}); err == nil {
+		t.Fatal("want the start error")
+	}
+	// The pool joined the network before the service failed, so one disconnect is right; none is repeated.
+	if f.disconnects() > 1 {
+		t.Fatalf("too many disconnects: %v", f.calls)
+	}
+	f.calls = nil
+	_ = r.Stop(context.Background(), "j")
+	if f.disconnects() != 0 {
+		t.Fatalf("second stop disconnected again: %v", f.calls)
 	}
 }
