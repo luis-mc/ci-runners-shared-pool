@@ -5355,9 +5355,9 @@ Owner decision 25 Dec (RES26: hybrid, plus the runner count in Add a machine Rev
 |---|---|
 | Heading of the machine's Runners tab | "Runners: {r} rule(s), {n} running now". A rule is a system that has runners set; "running now" counts the runners with a job (state busy, of any kind). Both numbers are in the heading, so the heading never says 0 while the page lists something. |
 | Overview of the machine, line Runners | The same numbers without the word Runners: "{r} rule(s), {n} running now" (a link to the Runners tab), or "none". |
-| Linux row | How it runs: "Linux jobs run in a fresh container each time". Count choices: Off, 1..n, the most jobs that may run at once (n = as many typical jobs as the share holds). Size per job: "Automatic" or "At most {Size} {n} CPU". Under the table: "Jobs start containers as needed, up to {n} at once." |
+| Linux row | How it runs: "Linux jobs run in a fresh container each time". No count: since CRSP859 (LOOK511) the row is the switch "Containers", see "Linux containers on or off words, LOOK511". |
 | Windows or macOS row | Count choices: Off, 1..n kept runners. Size per job: "Small 2 CPU", "Medium 4 CPU", "Large 8 CPU". |
-| Primary button | Named by its result: "Create {n} {System} runner(s)" (first time), "Add {n} {System} runner(s)", "Remove {n} {System} runner(s)", "Create {n} runners" or "Remove {n} runners" (several systems), "Apply changes" (a size changed), "Make {n} changes", "No changes" (disabled). "Turn on Linux containers" is gone. |
+| Primary button | Always "Apply changes" since CRSP859 (LOOK512), see "Runners pane Apply words, LOOK512". The old result names ("Create {n} {System} runner(s)", "Add ...", "Remove ...", "Make {n} changes") are retired. |
 | Use crsp's suggestion | Not drawn when the rows already are crsp's suggestion. The status line under the buttons begins "This is crsp's suggestion." |
 | Made list | Pane "Made on this machine": a row "{System} containers (or VMs) · a fresh container or VM for each job · up to {n} at once" (for example "Linux containers · a fresh container or VM for each job · up to 3 at once"), then one row per kept runner. |
 | Add a machine, Review | Pane "Runners". Windows or macOS: field "Kept {System} runners" with help "About {n}, from the CPUs and memory crsp expects this machine to have. It is checked again when the machine has joined.", choices "None for now", 1..n; field "Size per job". Linux, and a Windows machine's Linux part: "Linux jobs run in a fresh container each time. crsp works out how many run at once." Muted: "Change this later on the machine's Runners tab." |
@@ -10757,3 +10757,34 @@ Words on the machine's Runners tab, pane "Runners" (source `PROPOSAL_WORDS`, `ru
 | Components, State | Does not answer (installed but silent); reason: It is installed but does not answer. when the server gives none |
 | Issues row of such a component | {name} does not answer |
 | Components, Version | not reported (installed, the agent gave no version) |
+
+## Runners pane Apply words, LOOK512
+
+Owner decision 30 Dec 2026 (prototype LOOK512, port CRSP859). One source: `PROPOSAL_WORDS` (`screens/runnermodel/words.ts`). Rules: CORE-1, CORE-3, CORE-5, CORE-7, UX-6, UX-38.
+
+| Where | Words |
+|---|---|
+| Primary button of the pane | "Apply changes", always. Busy: "Applying". |
+| Reason beside the button while it is disabled | "No changes" (the rows equal what is made); "Apply changes waits for {machine} to come back." (offline); "{n} runner(s) is/are not online yet. Nothing else has changed."; "Choose at least one runner." (nothing is on and nothing is made) |
+| Footer line | Progress while it works ("Adding runner {i} of {n}"); then "Applied. {n} runner rule(s) saved." (n = the rules this press saved; it goes when a row is edited again); else "Will {list}." ("Will turn on Linux containers.", "Will add 2 Windows runners."); "Nothing has changed since the runners were made." only when the numbers match and runners exist |
+| Lead of the pane | Made: "Change a count or a size, then press Apply changes below. Nothing changes before that." Pending: "crsp looked at {machine} and suggests these runners. Nothing is made until you press Apply changes below." |
+| Offline banner (note) | "The machine is offline. Waiting for {machine} to come back; nothing to change here." |
+| Job banner (needs you) | "A queued job in {repo} gets no runner: this machine makes no {System} runner. Set a number below, then press Apply changes." ("{n} queued jobs in {repo} get no runner: ..."). Shown only while the job is queued with wait reason `no_runner_with_labels`, not while the machine is offline. |
+| Removed | The circular line "Linux containers are off for this machine. Turn them on in Runners." ends at "Linux containers are off for this machine." |
+
+## Linux containers on or off words, LOOK511
+
+Owner decision 29 Dec 2026 (prototype LOOK511, port CRSP859). One source: `LINUX_WORDS` (`screens/runnermodel/words.ts`). Rules: CORE-1, CORE-2, CORE-3, CORE-4, CORE-7, UX-2, UX-6, UX-16, UX-17, UX-22 (see the exception in CHANGES), UX-38. The switch edits the draft and is saved by "Apply changes" like the other rows; the pane says "Nothing changes before that."
+
+| Where | Words |
+|---|---|
+| Column header over the switch | "Containers" (the switch is named "Containers"; it shows On or Off) |
+| Size per job cell | "Each job gets the size it needed before" |
+| Computed line (read only) | "Up to {n} job(s) at once ({c} CPUs, {g} GB share)"; lowered: "Up to {n} job(s) at once, lowered by you ({c} CPUs, {g} GB share would fit {fit})" |
+| On | "On: crsp makes a fresh container for each queued job as it comes, up to what fits in the share. A typical Linux job needs {c} CPUs and {g} GB." |
+| Off | "Off: Linux jobs do not run in containers on this machine." |
+| Advanced fold | Summary "Advanced"; field "Most jobs at once": "Automatic" (default), "1 job", "2 jobs" ... up to fit minus 1; help "Lower this only to leave room on the machine. Automatic follows the share and the job sizes." Shown only while On and when the share holds more than 1 job. |
+| Share too small | Switch disabled with "The share is too small"; line "Cannot be turned on: this machine's share ({c} CPUs, {g} GB) is smaller than one typical Linux job ({jc} CPUs and {jg} GB). Raise the share, or lower the job size in Job sizes."; link "Raise the share in Settings". The controller refuses On with the same sentence. |
+| Docker or WSL 2 missing | Disabled Off switch with "Not set up"; line "Cannot be turned on: {why}"; link "Set up" (Components tab) |
+| Footer when changed | "Will turn on Linux containers.", "Will turn off Linux containers.", "Will change the most jobs at once of Linux containers." |
+
