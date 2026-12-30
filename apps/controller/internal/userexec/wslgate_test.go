@@ -1,6 +1,7 @@
 package userexec
 
 import (
+	"runtime"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -32,15 +33,8 @@ func TestGuardSingleFlightWhileAProbeIsStuck(t *testing.T) {
 		t.Fatal("WSLWaiting must be true")
 	}
 	close(release)
-	deadline := time.Now().Add(2 * time.Second)
-	for started.Load() == 1 && time.Now().Before(deadline) {
-		time.Sleep(10 * time.Millisecond)
-		gate.mu.Lock()
-		r := gate.running
-		gate.mu.Unlock()
-		if !r {
-			break
-		}
+	for i := 0; i < 1_000_000 && WSLWaiting(); i++ {
+		runtime.Gosched()
 	}
 	if n := started.Load(); n != 1 {
 		t.Fatalf("started %d probes, want 1", n)
