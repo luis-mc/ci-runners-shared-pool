@@ -20914,7 +20914,11 @@ components:
       required: [name, update_available]
       properties:
         name: { type: string, enum: [git, runner_app] }
-        installed_version: { type: string, description: 'The oldest one on the machine; absent when none was found.' }
+        installed_version:
+          {
+            type: string,
+            description: 'The oldest one on the machine; absent when none was found.',
+          }
         latest_version: { type: string, nullable: true }
         update_available: { type: boolean }
     HealthUpdates:
