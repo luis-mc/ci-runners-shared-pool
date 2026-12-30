@@ -45,6 +45,7 @@ type fakeDocker struct {
 	wineLine    string // `wine --version` prints wine-<line>; empty: wine is not there
 	wineBoots   int
 	inspectFail string
+	dataOwned   []string          // the uid:uid of each pair data volume owner run
 	chowned     []string          // owner given to the volumes by a one-shot chown
 	chownScope  [][]string        // the runner names each one-shot owner step was given (none: every runner folder)
 	chownScript []string          // the script each one-shot owner step got on standard input
@@ -495,6 +496,10 @@ func (f *fakeDocker) run(a []string, stdin string) sys.Result {
 		if x == "" {
 			return fail1("docker: invalid reference format\nRun 'docker run --help' for more information")
 		}
+	}
+	if slices.Contains(a, "--entrypoint") && slices.Contains(a, "chown") && len(a) > 0 && a[0] == "run" { // the data owner of a pair (DataOwnArgs)
+		f.dataOwned = append(f.dataOwned, a[len(a)-2])
+		return sys.Result{}
 	}
 	if i := slices.Index(a, "--cap-add"); i > 0 && i+1 < len(a) && a[i+1] == "CHOWN" { // the one-shot volume owner
 		j := slices.Index(a, "--")

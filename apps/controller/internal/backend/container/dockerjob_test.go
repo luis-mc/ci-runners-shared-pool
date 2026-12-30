@@ -50,6 +50,9 @@ func TestDockerJobStartsAPair(t *testing.T) {
 	if !strings.HasPrefix(h.Ref, DockerJobName(key)+":") {
 		t.Fatalf("ref = %q", h.Ref)
 	}
+	if len(r.f.dataOwned) != 1 || !strings.Contains(r.f.dataOwned[0], ":") { // dockerd changes the mode of its data folder, so the uid must own it
+		t.Errorf("the daemon data volume was not given to the pair's uid: %v", r.f.dataOwned)
+	}
 	job := runCalls(r.f, DockerJobName(key))
 	daemon := runCalls(r.f, DockerDaemonName(key))
 	if job == "" || daemon == "" {

@@ -81,10 +81,6 @@ func CheckDaemonArgs(args []string, key string, uid int, mounts []string) error 
 			if next() != DockerDaemonName(key) {
 				return refuse("the daemon has the name of its pair only")
 			}
-		case "--hostname":
-			if next() != DockerJobName(key) {
-				return refuse("the daemon has the host name of its job container only")
-			}
 		case "--label":
 			if next() != LabelDockerJob+"="+key {
 				return refuse("the daemon carries the label of its pair only")
@@ -156,6 +152,9 @@ func CheckDaemonArgs(args []string, key string, uid int, mounts []string) error 
 			}
 		case "--mount":
 			v := next()
+			if v == DataMount(key) {
+				continue
+			}
 			if !allowedMount[v] {
 				return refuse("mount " + v + " is not a cache mount of the job container")
 			}

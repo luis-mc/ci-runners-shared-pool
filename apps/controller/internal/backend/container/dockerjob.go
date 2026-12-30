@@ -157,6 +157,23 @@ func VolumeArgs(key string, uid, memoryMB int) [][]string {
 	}
 }
 
+// DataMount is the daemon's data volume. It is mounted without copy-up: a new empty volume would
+// otherwise take the owner of the image's folder (uid 1000) at every mount and dockerd could not change
+// the mode of its own data folder.
+func DataMount(key string) string {
+	return "type=volume,src=" + DockerJobVolumes(key).Data + ",dst=" + DaemonData + ",volume-nocopy"
+}
+
+// DataOwnArgs is the one short container that gives the pair's uid the daemon data volume: dockerd changes
+// the mode of its data folder and a folder of another owner refuses that. It runs as root with no
+// network and one capability (CHOWN), reads nothing else and is removed when it ends.
+func DataOwnArgs(key string, uid int, image string) []string {
+	id := strconv.Itoa(uid)
+	return []string{"run", "--rm", "--label", LabelDockerJob + "=" + key, "--network", "none", "--user", "0:0",
+		"--cap-drop", CapDrop, "--cap-add", "CHOWN", "--read-only", "--pids-limit", "16", "--memory", "64m",
+		"-v", DockerJobVolumes(key).Data + ":" + DaemonData, "--entrypoint", "chown", image, id + ":" + id, DaemonData}
+}
+
 // DaemonSpec is the daemon container of a pair.
 type DaemonSpec struct {
 	Key string
@@ -193,7 +210,7 @@ func DaemonArgs(d DaemonSpec) ([]string, error) {
 	uid := strconv.Itoa(d.UID)
 	v := DockerJobVolumes(d.Key)
 	a := []string{"run", "-d", "--init", "--restart", "no",
-		"--name", DockerDaemonName(d.Key), "--hostname", DockerJobName(d.Key),
+		"--name", DockerDaemonName(d.Key),
 		"--label", LabelDockerJob + "=" + d.Key,
 		"--user", uid + ":" + uid,
 		"--network", "container:" + DockerJobName(d.Key),
@@ -210,7 +227,7 @@ func DaemonArgs(d DaemonSpec) ([]string, error) {
 		a = append(a, "--cpus", strconv.FormatFloat(d.CPUs, 'f', -1, 64))
 	}
 	a = append(a, "--pids-limit", DaemonPids,
-		"-v", v.Data+":"+DaemonData,
+		"--mount", DataMount(d.Key),
 		"-v", v.Home+":"+RunnerHome,
 		"-v", v.Tmp+":"+WorkTmpfsTmp,
 		"-v", v.Sock+":"+EngineDirInDaemon)

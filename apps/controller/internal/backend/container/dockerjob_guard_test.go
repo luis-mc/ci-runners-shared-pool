@@ -111,3 +111,18 @@ func TestPairVolumesAreTmpfsOwnedByTheUID(t *testing.T) {
 		t.Errorf("the image store is on disk, not RAM: %v", calls[3])
 	}
 }
+
+// The data owner step is root with one capability and no network, and names only its own volume.
+func TestDataOwnArgsAreNarrow(t *testing.T) {
+	a := strings.Join(DataOwnArgs("k1", 64001, "img"), " ")
+	for _, want := range []string{"--network none", "--cap-drop " + CapDrop, "--cap-add CHOWN", "--read-only", "-v crsp-jobdata-k1:" + DaemonData, "--entrypoint chown img 64001:64001 " + DaemonData} {
+		if !strings.Contains(a, want) {
+			t.Errorf("lacks %q: %s", want, a)
+		}
+	}
+	for _, bad := range []string{"--privileged", "docker.sock", "--device"} {
+		if strings.Contains(a, bad) {
+			t.Errorf("holds %q", bad)
+		}
+	}
+}

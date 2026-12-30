@@ -448,6 +448,9 @@ func (b *Backend) startDockerJob(ctx context.Context, r backend.RunnerSpec, cfg 
 			return fail(err)
 		}
 	}
+	if err := b.step(ctx, "pair data", DataOwnArgs(key, uid, image), ""); err != nil {
+		return fail(err)
+	}
 	if err := b.step(ctx, "pair job container", jobArgs, ""); err != nil {
 		return fail(err)
 	}

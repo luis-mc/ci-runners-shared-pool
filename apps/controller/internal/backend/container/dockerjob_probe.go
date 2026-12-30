@@ -175,41 +175,43 @@ func (b *Backend) ensureDockerdImageLocked(ctx context.Context) (string, error) 
 	return b.ensureDockerdImage(ctx, runtime.GOARCH)
 }
 
-// testPair runs the pair of the probe: the daemon image stands in for the job container, so the check
-// is the daemon alone. It returns the failure text, "" when `docker version` answered through the
-// job container, and the daemon's last log lines.
+// testPair runs the pair of the probe and returns the failure text, "" when it answered, and the
+// daemon's last log lines.
 func (b *Backend) testPair(ctx context.Context, image string) (failure, log string) {
-	uid := b.idRange().Low
-	jobName, daemonName := DockerJobName(probeKey), DockerDaemonName(probeKey)
+	return b.createPair(ctx, probeKey, image, b.idRange().Low)
+}
+
+// createPair makes a pair the way a job's start does, with the daemon image standing in for the job
+// container: the job container sleeps, mounts the same home, tmp and socket volumes, and has the
+// docker command line. It returns "" when `docker version` answered through the job container.
+func (b *Backend) createPair(ctx context.Context, key, image string, uid int) (failure, log string) {
+	jobName, daemonName := DockerJobName(key), DockerDaemonName(key)
 	seccomp, err := b.seccompFile()
 	if err != nil {
 		return err.Error(), ""
 	}
-	jobArgs := []string{"run", "-d", "--name", jobName, "--label", LabelDockerJob + "=" + probeKey, "--restart", "no",
+	v := DockerJobVolumes(key)
+	jobArgs := []string{"run", "-d", "--name", jobName, "--label", LabelDockerJob + "=" + key, "--restart", "no",
 		"--user", fmt.Sprint(uid) + ":" + fmt.Sprint(uid), "--cap-drop", CapDrop, "--security-opt", "no-new-privileges", "--read-only",
-		"--pids-limit", "256", "-v", DockerJobVolumes(probeKey).Sock + ":" + EngineDirInJob, "--entrypoint", "sleep", image, "120"}
+		"--pids-limit", "256", "-v", v.Home + ":" + RunnerHome, "-v", v.Tmp + ":" + WorkTmpfsTmp, "-v", v.Sock + ":" + EngineDirInJob,
+		"-e", "DOCKER_HOST=" + DockerHostInJob, "--entrypoint", "sleep", image, "600"}
 	if err := CheckRunArgs(jobArgs); err != nil {
 		return err.Error(), ""
 	}
-	daemonArgs, err := DaemonArgs(DaemonSpec{Key: probeKey, UID: uid, Image: image, SeccompPath: seccomp, AppArmor: b.engineHasAppArmor(ctx)})
+	daemonArgs, err := DaemonArgs(DaemonSpec{Key: key, UID: uid, Image: image, SeccompPath: seccomp, AppArmor: b.engineHasAppArmor(ctx)})
 	if err != nil {
 		return err.Error(), ""
 	}
-	steps := [][]string{}
-	for _, v := range VolumeArgs(probeKey, uid, 0) {
-		steps = append(steps, v)
-	}
-	steps = append(steps, jobArgs, daemonArgs)
+	steps := VolumeArgs(key, uid, 0)
+	steps = append(steps, DataOwnArgs(key, uid, image), jobArgs, daemonArgs)
 	for _, s := range steps {
-		if err := b.step(ctx, "probe", s, ""); err != nil {
+		if err := b.step(ctx, "pair", s, ""); err != nil {
 			return oneLine(err.Error()), b.daemonLogTail(context.WithoutCancel(ctx), daemonName)
 		}
 	}
 	if err := b.waitDaemon(ctx, jobName, daemonName); err != nil {
-		var se *backend.StartError
 		msg := err.Error()
-		if se2, ok := err.(*backend.StartError); ok {
-			se = se2
+		if se, ok := err.(*backend.StartError); ok {
 			msg = se.Summary
 		}
 		return msg, b.daemonLogTail(context.WithoutCancel(ctx), daemonName)

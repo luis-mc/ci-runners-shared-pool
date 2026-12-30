@@ -670,6 +670,39 @@ jobs:
       release: false
       arches: ${{ needs.decide.outputs.reach-arches }}
 
+  # CRSP877 (runners R5.230 to R5.235): the per-job Docker daemon against a real engine. The unit tests fake
+  # the engine; this job starts the rootless daemon of internal/backend/container (build tag realdocker) beside a
+  # job container, then checks Postgres on localhost:5432, a bind mount, a Docker action, two jobs at once on the
+  # same port, the absence of an engine socket in the job, and that removing the pair leaves nothing. It runs on
+  # GitHub's own runner (it has a Docker engine and no crsp pool container to disturb), on every head whose
+  # change reaches Go code, and is not part of the carry plan.
+  docker-jobs-real:
+    name: Docker jobs (real engine)
+    needs: decide
+    if: ${{ always() && needs.decide.outputs.skip != 'true' && needs.decide.outputs.go-race != 'false' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/go-cache
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      # Ubuntu 24.04 blocks user namespaces for unconfined programs; the doctor names this setting when a machine
+      # has it (runners R5.235). This throwaway VM is the machine here.
+      - name: Allow user namespaces (a rootless daemon needs them)
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - name: Real engine tests (the pair, Postgres, bind mount, Docker action, two jobs, cleanup)
+        run: go test -tags realdocker -count=1 -timeout 20m -v -run 'RealEngine' ./apps/controller/internal/backend/container
+      - name: Nothing left behind
+        if: ${{ always() }}
+        run: |
+          left="$(docker ps -a -q --filter label=crsp.docker-job; docker volume ls -q --filter label=crsp.docker-job)"
+          [ -z "$left" ] || { echo "left behind: $left"; exit 1; }
+
   build:
     name: build
     needs: [decide, carry]
