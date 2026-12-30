@@ -126,3 +126,18 @@ func TestDataOwnArgsAreNarrow(t *testing.T) {
 		}
 	}
 }
+
+// A Windows temp folder has short names (RUNNER~1) and may have a user name with a space or a bracket.
+func TestSeccompPathAcceptsWindowsFolders(t *testing.T) {
+	for _, p := range []string{`C:\Users\RUNNER~1\AppData\Local\Temp\crsp-image-build\seccomp\crsp-dockerd-0123456789ab.json`,
+		`/mnt/c/Users/Luis Carvalho/Temp/crsp-dockerd-0123456789ab.json`, `C:\Users\a(b)@x+y\crsp-dockerd-0123456789ab.json`} {
+		if !seccompPathRe.MatchString(p) {
+			t.Errorf("refused %s", p)
+		}
+	}
+	for _, p := range []string{`/tmp/x;rm/crsp-dockerd-0123456789ab.json`, `/tmp/crsp-dockerd-0123456789ab.json,x`, "/tmp/$(x)/crsp-dockerd-0123456789ab.json", `/tmp/crsp-dockerd-0123456789ab.json `} {
+		if seccompPathRe.MatchString(p) {
+			t.Errorf("accepted %s", p)
+		}
+	}
+}

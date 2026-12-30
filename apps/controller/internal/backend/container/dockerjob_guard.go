@@ -9,7 +9,7 @@ import (
 
 var (
 	registryMirrorRe = regexp.MustCompile(`^--registry-mirror=https?://[A-Za-z0-9.\-]+(:[0-9]{1,5})?(/[A-Za-z0-9._~/\-]*)?$`)
-	seccompPathRe    = regexp.MustCompile(`^(?:[A-Za-z]:)?[A-Za-z0-9_./\\ \-]*crsp-dockerd-[0-9a-f]{12}\.json$`)
+	seccompPathRe    = regexp.MustCompile(`^(?:[A-Za-z]:)?[A-Za-z0-9_./\\ \-~()@+]*crsp-dockerd-[0-9a-f]{12}\.json$`)
 	numberRe         = regexp.MustCompile(`^[0-9]+(\.[0-9]+)?m?$`)
 	cpusetRe         = regexp.MustCompile(`^[0-9,\-]+$`)
 )
