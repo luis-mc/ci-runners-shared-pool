@@ -20,7 +20,7 @@ type fakeEngine struct {
 	nets    map[string]map[string]string
 	healthy int // probes that fail before one passes; -1 never passes
 	probes  int
-	failRun string // a docker verb that exits 1 ("run")
+	failRun string              // a docker verb that exits 1 ("run")
 	members map[string][]string // network -> names of the containers on it
 }
 
