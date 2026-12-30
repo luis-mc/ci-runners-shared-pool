@@ -67,6 +67,7 @@ type fakeC struct {
 	running  bool
 	label    string
 	key      string
+	config   string // the crsp.config label (CRSP852)
 	image    string
 	files    map[string]string // path -> content ("" for a dir)
 	started  []string          // JIT configs the start script read from stdin
@@ -212,6 +213,9 @@ func (f *fakeDocker) handle(cmd sys.Command) sys.Result {
 				at = c.finished.UTC().Format(time.RFC3339Nano)
 			}
 			return sys.Result{Stdout: fmt.Sprintf("%d %s\n", c.exitCode, at)}
+		}
+		if strings.Contains(a[2], LabelConfig) {
+			return sys.Result{Stdout: c.config + "\n"}
 		}
 		if strings.Contains(a[2], "Config.User") {
 			return sys.Result{Stdout: c.user() + " " + c.image + "\n"}
@@ -459,6 +463,9 @@ func (f *fakeDocker) run(a []string, stdin string) sys.Result {
 			}
 			if v, ok := strings.CutPrefix(a[i+1], LabelPool+"="); ok {
 				c.label = v
+			}
+			if v, ok := strings.CutPrefix(a[i+1], LabelConfig+"="); ok {
+				c.config = v
 			}
 		}
 	}
