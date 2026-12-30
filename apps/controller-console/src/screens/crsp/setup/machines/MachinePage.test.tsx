@@ -381,7 +381,10 @@ describe('Setup machine page Components (D825)', () => {
     await waitFor(() =>
       expect(tabs().map((t) => t.textContent?.replace(/^✕ /, ''))).toContain('Issues 1'),
     );
-    expect(screen.queryByText('Docker engine is missing')).toBeNull();
+    // The finding loads after the machine's own row shows: wait for the duplicate to go, a duplicate that stays times out.
+    await waitFor(() =>
+      expect(screen.queryByText('Docker engine is missing')).toBeNull(),
+    );
   });
 
   it('says Does not answer, not Missing, for a program that is there but silent (CRSP829)', async () => {
