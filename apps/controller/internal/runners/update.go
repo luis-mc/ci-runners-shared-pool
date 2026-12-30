@@ -109,6 +109,32 @@ func (s *Service) UpdateRunner(ctx context.Context, id, actor string) (UpdateRes
 	return res, nil
 }
 
+// UpdateMachineRunners updates every persistent runner of one machine that runs an older runner app than the pin, for the owner's
+// Update button on the machine's Components tab (CRSP848). Pool runners have no runner files and a runner that is already
+// current is left out. One runner's failure is its own result; it never stops the others.
+func (s *Service) UpdateMachineRunners(ctx context.Context, machineID, actor string) ([]UpdateResult, error) {
+	managed := true
+	list, err := s.Store.ListRunners(ctx, Filter{MachineID: machineID, Managed: &managed})
+	if err != nil {
+		return nil, err
+	}
+	var out []UpdateResult
+	for _, r := range list {
+		if !r.KeepsState() || IsPoolRunner(r) {
+			continue
+		}
+		res, err := s.UpdateRunner(ctx, r.ID, actor)
+		if err != nil {
+			res.RunnerID, res.Name, res.Status, res.Reason = r.ID, r.Name, UpdateFailed, fmt.Sprint(err)
+		}
+		if res.Status == UpdateCurrent {
+			continue
+		}
+		out = append(out, res)
+	}
+	return out, nil
+}
+
 // UpdateAll updates every persistent runner that runs an older version than the
 // pin. With auto set (the check that runs by itself) nothing happens when the
 // owner turned automatic updates off; an update the owner asks for runs always.

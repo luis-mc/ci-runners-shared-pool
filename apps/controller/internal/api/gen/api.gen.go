@@ -712,6 +712,24 @@ func (e CommitRunState) Valid() bool {
 	}
 }
 
+// Defines values for ComponentVersionName.
+const (
+	Git       ComponentVersionName = "git"
+	RunnerApp ComponentVersionName = "runner_app"
+)
+
+// Valid indicates whether the value is a known member of the ComponentVersionName enum.
+func (e ComponentVersionName) Valid() bool {
+	switch e {
+	case Git:
+		return true
+	case RunnerApp:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ConfigChangeKind.
 const (
 	ConfigChangeKindAdded   ConfigChangeKind = "added"
@@ -9277,6 +9295,18 @@ type CommitView struct {
 	WallSeconds float64 `json:"wall_seconds"`
 }
 
+// ComponentVersion CRSP848. One updatable program of a machine: what is installed, the newest version crsp knows and whether the installed one is older. `latest_version` is null when crsp knows no newest version; then `update_available` is false.
+type ComponentVersion struct {
+	// InstalledVersion The oldest one on the machine; absent when none was found.
+	InstalledVersion *string              `json:"installed_version,omitempty"`
+	LatestVersion    *string              `json:"latest_version,omitempty"`
+	Name             ComponentVersionName `json:"name"`
+	UpdateAvailable  bool                 `json:"update_available"`
+}
+
+// ComponentVersionName defines model for ComponentVersion.Name.
+type ComponentVersionName string
+
 // ConfigApplyRequest defines model for ConfigApplyRequest.
 type ConfigApplyRequest struct {
 	ConfirmRemovals *[]string `json:"confirm_removals,omitempty"`
@@ -10511,10 +10541,13 @@ type HealthUpdates struct {
 type HealthVersions struct {
 	Agent          *string `json:"agent,omitempty"`
 	AgentOutOfDate *bool   `json:"agent_out_of_date,omitempty"`
-	Controller     *string `json:"controller,omitempty"`
-	Docker         *string `json:"docker,omitempty"`
-	DockerKind     *string `json:"docker_kind,omitempty"`
-	LatestRunner   *string `json:"latest_runner,omitempty"`
+
+	// Components CRSP848. The programs crsp keeps on the machine that can be updated: Git and the runner app. A program the agent did not find is left out.
+	Components   *[]ComponentVersion `json:"components,omitempty"`
+	Controller   *string             `json:"controller,omitempty"`
+	Docker       *string             `json:"docker,omitempty"`
+	DockerKind   *string             `json:"docker_kind,omitempty"`
+	LatestRunner *string             `json:"latest_runner,omitempty"`
 
 	// RunnerApp The oldest runner app on the machine.
 	RunnerApp       *string `json:"runner_app,omitempty"`
@@ -16857,6 +16890,19 @@ type UpdateProgress struct {
 // UpdateProgressStage defines model for UpdateProgress.Stage.
 type UpdateProgressStage string
 
+// UpdateRunnerAppResult defines model for UpdateRunnerAppResult.
+type UpdateRunnerAppResult struct {
+	Results []struct {
+		From   *string `json:"from,omitempty"`
+		Reason *string `json:"reason,omitempty"`
+
+		// Runner The runner name.
+		Runner string  `json:"runner"`
+		Status string  `json:"status"`
+		To     *string `json:"to,omitempty"`
+	} `json:"results"`
+}
+
 // UpdateStage The live stage of the last or running update (TRAY4). It is kept in a file, so it survives the service restart.
 type UpdateStage struct {
 	At time.Time `json:"at"`
@@ -18978,6 +19024,9 @@ type ServerInterface interface {
 	// ResumeMachine Return a drained machine to active
 	// (POST /api/v1/machines/{machineId}/resume)
 	ResumeMachine(w http.ResponseWriter, r *http.Request, machineId MachineId, params ResumeMachineParams)
+	// UpdateMachineRunnerApp Update the runner app of the persistent runners of a machine
+	// (POST /api/v1/machines/{machineId}/runner-app/update)
+	UpdateMachineRunnerApp(w http.ResponseWriter, r *http.Request, machineId MachineId)
 	// GetMachineRunnerFit How many runners of a size still fit on a machine
 	// (GET /api/v1/machines/{machineId}/runner-fit)
 	GetMachineRunnerFit(w http.ResponseWriter, r *http.Request, machineId MachineId, params GetMachineRunnerFitParams)
@@ -25122,6 +25171,32 @@ func (siw *ServerInterfaceWrapper) ResumeMachine(w http.ResponseWriter, r *http.
 	handler.ServeHTTP(w, r)
 }
 
+// UpdateMachineRunnerApp operation middleware
+func (siw *ServerInterfaceWrapper) UpdateMachineRunnerApp(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "machineId" -------------
+	var machineId MachineId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "machineId", r.PathValue("machineId"), &machineId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "machineId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UpdateMachineRunnerApp(w, r, machineId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetMachineRunnerFit operation middleware
 func (siw *ServerInterfaceWrapper) GetMachineRunnerFit(w http.ResponseWriter, r *http.Request) {
 
@@ -30241,6 +30316,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/machines/{machineId}/restart", wrapper.RestartMachineService)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/machines/{machineId}/pool-size-check", wrapper.CheckMachinePoolSize)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/machines/{machineId}/runner-fit", wrapper.GetMachineRunnerFit)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/machines/{machineId}/runner-app/update", wrapper.UpdateMachineRunnerApp)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/machines/{machineId}/redetect", wrapper.RedetectMachine)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/machines/{machineId}/recovery", wrapper.RecoverMachine)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/machines/{machineId}/load", wrapper.GetMachineLoad)
@@ -37290,6 +37366,45 @@ type ResumeMachinedefaultJSONResponse struct {
 }
 
 func (response ResumeMachinedefaultJSONResponse) VisitResumeMachineResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateMachineRunnerAppRequestObject struct {
+	MachineId MachineId `json:"machineId"`
+}
+
+type UpdateMachineRunnerAppResponseObject interface {
+	VisitUpdateMachineRunnerAppResponse(w http.ResponseWriter) error
+}
+
+type UpdateMachineRunnerApp200JSONResponse UpdateRunnerAppResult
+
+func (response UpdateMachineRunnerApp200JSONResponse) VisitUpdateMachineRunnerAppResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateMachineRunnerAppdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response UpdateMachineRunnerAppdefaultJSONResponse) VisitUpdateMachineRunnerAppResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
@@ -45412,6 +45527,9 @@ type StrictServerInterface interface {
 	// ResumeMachine Return a drained machine to active
 	// (POST /api/v1/machines/{machineId}/resume)
 	ResumeMachine(ctx context.Context, request ResumeMachineRequestObject) (ResumeMachineResponseObject, error)
+	// UpdateMachineRunnerApp Update the runner app of the persistent runners of a machine
+	// (POST /api/v1/machines/{machineId}/runner-app/update)
+	UpdateMachineRunnerApp(ctx context.Context, request UpdateMachineRunnerAppRequestObject) (UpdateMachineRunnerAppResponseObject, error)
 	// GetMachineRunnerFit How many runners of a size still fit on a machine
 	// (GET /api/v1/machines/{machineId}/runner-fit)
 	GetMachineRunnerFit(ctx context.Context, request GetMachineRunnerFitRequestObject) (GetMachineRunnerFitResponseObject, error)
@@ -50569,6 +50687,32 @@ func (sh *strictHandler) ResumeMachine(w http.ResponseWriter, r *http.Request, m
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ResumeMachineResponseObject); ok {
 		if err := validResponse.VisitResumeMachineResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UpdateMachineRunnerApp operation middleware
+func (sh *strictHandler) UpdateMachineRunnerApp(w http.ResponseWriter, r *http.Request, machineId MachineId) {
+	var request UpdateMachineRunnerAppRequestObject
+
+	request.MachineId = machineId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateMachineRunnerApp(ctx, request.(UpdateMachineRunnerAppRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateMachineRunnerApp")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UpdateMachineRunnerAppResponseObject); ok {
+		if err := validResponse.VisitUpdateMachineRunnerAppResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

@@ -126,3 +126,22 @@ func TestUpdateAllFollowsTheSetting(t *testing.T) {
 	}
 	_ = rec
 }
+
+// CRSP848: the Update button of one machine updates its own persistent runners and leaves the current ones out.
+func TestUpdateMachineRunnersOnlyThatMachine(t *testing.T) {
+	r := newRig(machine("linux", "x64", true))
+	rec := oldRunner(t, r)
+	up := &fakeUpdater{}
+	r.svc.Updater = up
+	ctx := context.Background()
+	if out, err := r.svc.UpdateMachineRunners(ctx, "another-machine", "u"); err != nil || len(out) != 0 || len(up.reqs) != 0 {
+		t.Fatalf("another machine: %v %v %v", out, err, up.reqs)
+	}
+	out, err := r.svc.UpdateMachineRunners(ctx, rec.MachineID, "u")
+	if err != nil || len(out) != 1 || out[0].Status != UpdateUpdated || out[0].Name != rec.Name {
+		t.Fatalf("out=%+v err=%v", out, err)
+	}
+	if out, _ = r.svc.UpdateMachineRunners(ctx, rec.MachineID, "u"); len(out) != 0 {
+		t.Fatalf("already current, got %+v", out)
+	}
+}

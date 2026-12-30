@@ -17,7 +17,7 @@ import (
 func newHealthService(db *store.Store, svc *machines.Service, version string) *machinehealth.Service {
 	log := audit.New(db)
 	return &machinehealth.Service{
-		Store: db, ControllerVersion: version, LatestRunner: latestRunnerVersion,
+		Store: db, ControllerVersion: version, LatestRunner: latestRunnerVersion, LatestGit: latestGitVersion,
 		AutoStart: func(ctx context.Context, id string, e machinehealth.AutoStartEvent) error {
 			name := id
 			if v, err := svc.Get(ctx, id); err == nil && v.Machine.Name != "" {
@@ -42,6 +42,11 @@ func newHealthService(db *store.Store, svc *machines.Service, version string) *m
 		},
 	}
 }
+
+// latestGitVersion is the newest Git version crsp knows (CRSP848): a version this release names, not a lookup (no call leaves the
+// controller to answer it). A machine with an older Git is offered the update on its Components tab. Raise it with each release
+// when a newer Git is out.
+func latestGitVersion() string { return "2.52.0" }
 
 // latestRunnerVersion is the newest runner app version crsp pins (runners R5.37).
 func latestRunnerVersion() string {

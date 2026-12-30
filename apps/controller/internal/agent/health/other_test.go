@@ -328,7 +328,7 @@ func TestMonitorCollect(t *testing.T) {
 	f.disks["/"] = [2]int64{100, 40}
 	f.disks["/data"] = [2]int64{200, 150}
 	m := NewMonitor(Config{Env: f, Sync: true, GitHubURL: "https://github.com", AgentVersion: "1.2.3",
-		RunnerVersion: func() string { return "2.320.0" }, Docker: func() (string, string) { return "docker", "27.0" },
+		RunnerVersion: func() string { return "2.320.0" }, Docker: func() (string, string) { return "docker", "27.0" }, Git: func() string { return "2.43.0" },
 		Volumes: []Volume{{"system", "/"}, {"data_dir", "/data"}, {"docker", "/missing"}}})
 	f.runs["docker system df --format {{.Type}}|{{.Size}}"] = Result{Out: "Images|1GB\n"}
 	f.runs["systemctl is-enabled suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target"] = Result{Out: "masked\nmasked\nmasked\nmasked\n"}
@@ -343,7 +343,7 @@ func TestMonitorCollect(t *testing.T) {
 	if !c.GithubKnown || !c.GithubReachable || !c.DnsKnown || !c.DnsOk || c.RttKnown || c.SkewKnown {
 		t.Fatalf("%+v", c)
 	}
-	if r.Versions.AgentVersion != "1.2.3" || r.Versions.RunnerAppVersion != "2.320.0" || r.Versions.DockerVersion != "27.0" {
+	if r.Versions.AgentVersion != "1.2.3" || r.Versions.RunnerAppVersion != "2.320.0" || r.Versions.DockerVersion != "27.0" || r.Versions.GitVersion != "2.43.0" {
 		t.Fatalf("%+v", r.Versions)
 	}
 	if !r.Updates.Known || !r.Power.SleepKnown || !r.DockerUse.Known || r.DockerUse.ImagesBytes != 1e9 {
