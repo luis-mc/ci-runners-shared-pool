@@ -28,6 +28,10 @@ type Env struct {
 	Engines EngineSource
 	// ContainerDNS is nil when no agent reports its pool containers' resolver; machine.container.dns then skips.
 	ContainerDNS ContainerDNSSource
+	// RunnerLimits is nil when no agent reports its runner services' jobs; machine.runner.oldlimit then skips (CRSP832).
+	RunnerLimits RunnerLimitSource
+	// GitHubTiming is nil when no agent reports its time to GitHub; machine.github.timing then skips (CRSP832).
+	GitHubTiming GitHubTimingSource
 	// Demand is nil when the demand source is not running; demand.quiet then skips.
 	Demand DemandSource
 	// Ephemeral says whether the pool can make an ephemeral runner; nil makes
@@ -566,6 +570,35 @@ type ContainerDNSState struct {
 // ContainerDNSSource lists the pool containers' DNS per machine; ErrUnreachable when no agent answers.
 type ContainerDNSSource interface {
 	ContainerDNS(ctx context.Context) ([]ContainerDNSState, error)
+}
+
+// RunnerLimitState is what one machine reported of its runner services and their Windows jobs (CRSP832).
+type RunnerLimitState struct {
+	Machine Machine
+	// CanFix is true when the agent understands the restart fix.
+	CanFix bool
+	// Services are all the runner services the agent looked at; Stuck are the ones in an old limit.
+	Services int
+	Stuck    []string
+}
+
+// RunnerLimitSource lists the runner services' job state per machine; ErrUnreachable when no agent answers.
+type RunnerLimitSource interface {
+	RunnerLimits(ctx context.Context) ([]RunnerLimitState, error)
+}
+
+// GitHubTimingState is how long the agent process of a machine took to resolve and connect to GitHub (CRSP832).
+type GitHubTimingState struct {
+	Machine Machine
+	DNSMs   int64
+	TLSMs   int64
+	// Error is why a step failed; empty when both worked.
+	Error string
+}
+
+// GitHubTimingSource lists the time to GitHub per machine; ErrUnreachable when no agent answers.
+type GitHubTimingSource interface {
+	GitHubTiming(ctx context.Context) ([]GitHubTimingState, error)
 }
 
 // KVMSource lists the KVM state per machine; ErrUnreachable when an agent does not answer.

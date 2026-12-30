@@ -19,6 +19,8 @@ export interface ProposalLine {
   available: boolean;
   why: string;
   fix?: { label: string; to: string };
+  /** CRSP831: why an "On" per-job line makes no runner for a queued job now; absent when nothing waits. */
+  waiting?: string;
   max: number;
   up_to: boolean;
   /** A per-job line (ephemeral) has count 1 (On) or 0 (Off) and no size of its own: `cap` is "Never bigger than" ('' = no limit). */

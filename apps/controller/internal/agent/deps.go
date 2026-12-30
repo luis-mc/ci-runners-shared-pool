@@ -120,6 +120,8 @@ func linuxEngineItem(sys Sys) *agentv1.DepsItem {
 		return item(id, depsetup.StateWrongKind, e.Version, "The engine runs Windows containers; Linux containers are needed.")
 	case e.Usable:
 		return item(id, depsetup.StateOK, e.Version, "")
+	case e.Silent:
+		return item(id, depsetup.StateStopped, "", EngineNoAnswerWords+".")
 	case e.Kind == EngineNative:
 		return item(id, depsetup.StateStopped, "", "Docker is installed but not running.")
 	}
@@ -136,6 +138,8 @@ func desktopItem(sys Sys, id string) *agentv1.DepsItem {
 		return item(id, depsetup.StateWrongKind, e.Version, "The engine runs Windows containers; Linux containers are needed.")
 	case e.Usable:
 		return item(id, depsetup.StateOK, e.Version, "")
+	case e.Silent:
+		return item(id, depsetup.StateStopped, "", EngineNoAnswerWords+".")
 	case e.Kind != EngineNone:
 		return item(id, depsetup.StateStopped, "", "Docker is installed but not running.")
 	}
@@ -148,6 +152,8 @@ func windowsItems(sys Sys) []*agentv1.DepsItem {
 	switch {
 	case w.Usable:
 		out = append(out, item(depsetup.ItemWSL2, depsetup.StateOK, w.Version, ""))
+	case w.Present && w.Reason == WSLSilentReason:
+		out = append(out, item(depsetup.ItemWSL2, depsetup.StateStopped, "", "WSL is installed but does not answer."))
 	case w.Present:
 		out = append(out, item(depsetup.ItemWSL2, depsetup.StateMissing, "", "WSL is installed but not ready."))
 	default:
@@ -164,12 +170,16 @@ func windowsItems(sys Sys) []*agentv1.DepsItem {
 			id = depsetup.ItemDockerDesktop
 		}
 		out = append(out, item(id, depsetup.StateOK, eng.Version, ""))
-	case e.Kind == EngineWSLViaCLI:
+	case e.Kind == EngineWSLViaCLI || e.Silent:
 		id := depsetup.ItemDockerWSL2
 		if sys.Exists(dockerDesktopExe) {
 			id = depsetup.ItemDockerDesktop
 		}
-		out = append(out, item(id, depsetup.StateStopped, "", "Docker is installed but not running."))
+		detail := "Docker is installed but not running."
+		if e.Silent {
+			detail = EngineNoAnswerWords + "."
+		}
+		out = append(out, item(id, depsetup.StateStopped, "", detail))
 	default:
 		out = append(out, item(depsetup.ItemDockerWSL2, depsetup.StateMissing, "", "No container engine is installed."))
 	}

@@ -27,6 +27,8 @@ type fixLink interface {
 	CanFixEngine(machineID string) bool
 	CanFixContainerDNS(machineID string) bool
 	FixContainerDNS(ctx context.Context, machineID string) (agentlink.FixOutcome, error)
+	CanRestartRunnerServices(machineID string) bool
+	RestartRunnerServices(ctx context.Context, machineID string) (agentlink.FixOutcome, error)
 	CanBePeer(machineID string) bool
 	PeerCanRestart(peerID, targetID string) bool
 }
@@ -141,6 +143,25 @@ func (a *agentFixes) FixContainerDNS(ctx context.Context, _, machineID string) e
 // CanFixContainerDNS says the machine's agent understands the fix.
 func (a *agentFixes) CanFixContainerDNS(machineID string) bool {
 	return a.link.CanFixContainerDNS(machineID)
+}
+
+// RestartRunnerServices starts crsp's runner services of the machine again, the ones in an old Windows job (CRSP832).
+func (a *agentFixes) RestartRunnerServices(ctx context.Context, _, machineID string) error {
+	rel, err := a.claim(machineID)
+	if err != nil {
+		return err
+	}
+	defer rel()
+	o, err := a.link.RestartRunnerServices(ctx, machineID)
+	if errors.Is(err, agentlink.ErrAgentCannotRestartServices) {
+		return fixes.ErrNotSupported
+	}
+	return outcome(o, err)
+}
+
+// CanRestartRunnerServices says the machine's agent understands the fix.
+func (a *agentFixes) CanRestartRunnerServices(machineID string) bool {
+	return a.link.CanRestartRunnerServices(machineID)
 }
 
 func (a *agentFixes) CleanDisk(ctx context.Context, _, machineID string) error {

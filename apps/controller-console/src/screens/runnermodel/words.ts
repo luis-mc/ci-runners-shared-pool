@@ -101,8 +101,6 @@ export const MODEL_WORDS = {
   nowDiskLine: (free: string, days: string | undefined) =>
     `${free} free${days ? `, full in about ${days} days` : ''}`,
   nowDiskUnknown: 'not reported',
-  nowRunnersLine: (persistent: number, busy: number) =>
-    `${persistent} persistent, ${busy} busy`,
   nowRunnersNone: 'none',
   factsHardware: 'Hardware',
   factsSoftware: 'Software',
@@ -623,7 +621,7 @@ export const COMPONENT_WORDS = {
   colState: 'State',
   colVersion: 'Version',
   colNeeds: 'Needed by',
-  state: { installed: 'Installed', missing: 'Missing' },
+  state: { installed: 'Installed', missing: 'Missing', silent: 'Does not answer' },
   wsl2: 'WSL 2',
   docker: 'Docker engine',
   podman: 'Podman',
@@ -636,7 +634,9 @@ export const COMPONENT_WORDS = {
   needsMacVm: 'macOS virtual machines need it.',
   needsAll: 'Every runner needs it.',
   missingWhy: 'It is not installed.',
-  noVersion: 'not installed',
+  silentWhy: 'It is installed but does not answer.',
+  versionNotReported: 'not reported',
+  silentTitle: (name: string) => `${name} does not answer`,
   setUp: "Set up what's missing",
   nothingMissing: 'Everything this machine needs is installed.',
   allReady: (machine: string) => `${machine} has everything it needs.`,
@@ -668,12 +668,11 @@ export const KEPT_WORDS = {
   noRunnersYet: 'No runner is made on this machine yet.',
   resizing: (size: string) =>
     `Draining, then recycled with largest job ${size}; a running job finishes first`,
-  // Links that still point at the old Add runners address (D715)
-  noMachineFor: (system: string) =>
-    `No machine runs ${system} jobs yet. Add one, and its runners come with it.`,
-  addMachineFor: (system: string) => `Add a machine for ${system} jobs`,
-  placingTitle: 'Finding the machine',
 } as const;
+
+/** LOOK508: the two runner numbers in one phrase, for the Runners tab heading and the machine's Overview tab. */
+const rulesLine = (rules: number, running: number) =>
+  `${rules} ${rules === 1 ? 'rule' : 'rules'}, ${running} running now`;
 
 /**
  * LOOK461 (owner D821, D822): crsp SUGGESTS the runners of a machine and the person looks, changes and approves; nothing is made before
@@ -683,7 +682,38 @@ export const PROPOSAL_WORDS = {
   title: 'Runners crsp suggests',
   /** LOOK498: once runners are made the pane is no longer a suggestion: one heading that fits the lead under it. */
   titleMade: 'Change the runners',
+  /** LOOK508: the heading of the machine's Runners tab counts both: the rules (a system that has runners set) and the runners running a job now. */
+  rulesLine,
+  heading: (rules: number, running: number) => `Runners: ${rulesLine(rules, running)}`,
   stepName: 'Runners',
+  /** LOOK508: the line that says what a Linux machine does: no runner to keep, one fresh container for each job. */
+  linuxHow: 'Linux jobs run in a fresh container each time',
+  containersLine: (n: number) => `Jobs start containers as needed, up to ${n} at once.`,
+  isSuggestion: "This is crsp's suggestion.",
+  /** LOOK508: the button is named by its result. */
+  createN: (n: number, system: string) =>
+    `Create ${n} ${system} ${n === 1 ? 'runner' : 'runners'}`,
+  addN: (n: number, system: string) =>
+    `Add ${n} ${system} ${n === 1 ? 'runner' : 'runners'}`,
+  removeN: (n: number, system: string) =>
+    `Remove ${n} ${system} ${n === 1 ? 'runner' : 'runners'}`,
+  createTotal: (n: number) => `Create ${n} runners`,
+  removeTotal: (n: number) => `Remove ${n} runners`,
+  perJobRule: (what: string, n: number) =>
+    `${what} \u00b7 a fresh container or VM for each job \u00b7 up to ${n} at once`,
+  madeTitle: 'Made on this machine',
+  reviewTitle: 'Runners',
+  makingFromReview: (machine: string) => `Making the runners you chose for ${machine}`,
+  reviewKept: (system: string) => `Kept ${system} runners`,
+  reviewKeptHelp: (n: number) =>
+    `About ${n}, from the CPUs and memory crsp expects this machine to have. It is checked again when the machine has joined.`,
+  reviewSize: 'Size per job',
+  reviewNone: 'None for now',
+  reviewLinux:
+    'Linux jobs run in a fresh container each time. crsp works out how many run at once.',
+  reviewLater: "Change this later on the machine's Runners tab.",
+  doneFit: (asked: number, got: number, system: string) =>
+    `${asked} asked, ${got} fit: this machine has room for ${got} ${system} ${got === 1 ? 'runner' : 'runners'}.`,
   caption: (machine: string) => `Runners crsp suggests for ${machine}`,
   /** LOOK498: the lead names the button that is really there ("Add 2 runners"), never one that is not. */
   leadPending: (machine: string, button: string) =>
@@ -699,8 +729,6 @@ export const PROPOSAL_WORDS = {
   /** The reason of the button while a runner is not online: the numbers are the made ones, but the runners are not settled. */
   notSettled: (n: number) =>
     `${n} ${n === 1 ? 'runner is' : 'runners are'} not online yet. Nothing else has changed.`,
-  leadStep:
-    'crsp suggests these runners for the machine, from what it found. Change what you want, then make them. Nothing is made before you press Make these runners.',
   colSystem: 'System',
   colKind: 'Kind',
   colHow: 'How it runs',
@@ -719,13 +747,13 @@ export const PROPOSAL_WORDS = {
     `${name}: needs ${need} CPUs; your share is ${share}`,
   sizeNeedsGb: (name: string, need: number, share: number) =>
     `${name}: needs ${need} GB; your share is ${share}`,
-  on: 'On',
   capLabel: (system: string, how: string) => `Never bigger than, ${system}, ${how}`,
   capNone: 'Automatic',
   capOption: (name: string, cpus: number) => `At most ${name} ${cpus} CPU`,
   autoSize: (cpus: number, gb: number) =>
     `Each job gets the size it needed before, as many at once as fit in your share (${cpus} CPUs, ${gb} GB).`,
   jobSizesLink: 'Job sizes',
+  makesNoRunner: (why: string) => `crsp makes no runner for this line now. ${why}`,
   notOfferedLine: (system: string, why: string) => `${system} is not offered: ${why}`,
   verdictOkWord: 'OK',
   verdictOverWord: 'Warning',
@@ -773,17 +801,10 @@ export const PROPOSAL_WORDS = {
   } as Record<string, string>,
   colRunner: 'Runner',
   turnedOff: 'The runners on this machine were turned off.',
-  capacityName: (what: string) => `${what} \u00b7 per job \u00b7 as many as fit`,
   capacityCaption: (machine: string) => `Runners on ${machine}`,
-  make: 'Make these runners',
   makeBusy: (i: number, n: number) => `Adding runner ${i} of ${n}`,
   makeChanges: 'Making the changes',
   back: "Use crsp's suggestion",
-  makeAdd: (n: number) => `Add ${n} ${n === 1 ? 'runner' : 'runners'}`,
-  makeRemove: (n: number) => `Remove ${n} ${n === 1 ? 'runner' : 'runners'}`,
-  makeBoth: (a: number, r: number) => `Add ${a}, remove ${r}`,
-  makeOn: (what: string) => `Turn on ${what}`,
-  makeOff: (what: string) => `Turn off ${what}`,
   makeApply: 'Apply changes',
   makeMany: (n: number) => `Make ${n} changes`,
   makeNone: 'No changes',
@@ -791,12 +812,9 @@ export const PROPOSAL_WORDS = {
     `add ${n} ${system} ${n === 1 ? 'runner' : 'runners'}`,
   willRemove: (n: number, system: string) =>
     `remove ${n} ${system} ${n === 1 ? 'runner' : 'runners'}`,
-  willOn: (what: string) => `turn on ${what}`,
-  willOff: (what: string) => `turn off ${what}`,
   willChange: (system: string) => `change the size of ${system} runners`,
   willLine: (list: string) => `Will ${list}.`,
   removeBusy: (i: number, n: number) => `Removing runner ${i} of ${n}`,
-  backSame: 'The numbers are the suggestion already.',
   nothingChanged: 'Nothing has changed since the runners were made.',
   chooseOne: 'Choose at least one runner.',
   differenceTitle: 'crsp suggests a change',
@@ -806,9 +824,6 @@ export const PROPOSAL_WORDS = {
   keepBusy: 'Keeping',
   madeLine: (n: number, machine: string) =>
     `${n} ${n === 1 ? 'runner' : 'runners'} made on ${machine}.`,
-  stepGuide:
-    'Look at the runners crsp suggests for this machine, change what you want, then make them. Nothing is made before that.',
-  stepWait: (machine: string) => `${machine} waits for you to make its runners.`,
   doneMade: 'Runners made',
   doneNone: "No runner was made. Make them later on the machine's Runners tab.",
   loadFailed: 'the suggested runners',

@@ -39,6 +39,13 @@ type ContainerDNSBackend interface {
 	FixContainerDNS(ctx context.Context, actor, machineID string) error
 }
 
+// RunnerServicesBackend is the optional part of a Backend that starts crsp's own runner services again, the ones
+// in an old Windows job (CRSP832). It never touches another program or a service with a job running. A Backend
+// without it cannot do restart_runner_services.
+type RunnerServicesBackend interface {
+	RestartRunnerServices(ctx context.Context, actor, machineID string) error
+}
+
 // WebhookBackend is the optional part of a Backend that sends the test delivery of the github.webhook
 // finding. A Backend without it cannot do send_test_webhook (ErrNotSupported).
 type WebhookBackend interface {
@@ -328,6 +335,9 @@ func (e *Engine) run(ctx context.Context, actor audit.Actor, fx *Fix, sp spec, f
 	case errors.Is(err, ErrNotSupported):
 		state, manual = Failed, true
 		msg = f.Subject.Name + " cannot do this from here. The steps by hand are under \"I'll do it myself\"."
+	case errors.Is(err, context.DeadlineExceeded):
+		state = Failed
+		msg = fmt.Sprintf("It did not finish in %s. Docker or the machine did not answer: restart Docker Desktop, then try again.", to)
 	default:
 		state = Failed
 		msg = "It did not work: " + err.Error()
@@ -369,6 +379,12 @@ func (e *Engine) do(ctx context.Context, actor string, f doctor.Finding) error {
 			return ErrNotSupported
 		}
 		return db.FixContainerDNS(ctx, actor, id)
+	case RestartRunnerServices:
+		rb, ok := b.(RunnerServicesBackend)
+		if !ok {
+			return ErrNotSupported
+		}
+		return rb.RestartRunnerServices(ctx, actor, id)
 	case CleanDisk:
 		return b.CleanDisk(ctx, actor, id)
 	case RerunJob:

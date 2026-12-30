@@ -66,6 +66,9 @@ type Config struct {
 	// PublicRepositories reads the setting Public repositories (R5.54); nil
 	// means off. A read error refuses a public repository.
 	PublicRepositories func(ctx context.Context) (bool, error)
+	// RegistrationNeeds counts the runner registrations of each repository that
+	// need the person (CRSP837); nil means none.
+	RegistrationNeeds RegistrationNeeds
 	// OnPoolOn, when set, runs after the pool is turned on for a repository: the
 	// routing service scans the default branch and writes the per-job
 	// variables (R5.106). Its error never stops the opt-in; the next push or

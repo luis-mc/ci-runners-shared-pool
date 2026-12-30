@@ -249,6 +249,34 @@ export function runner(over: Partial<Schemas['Runner']> = {}): Schemas['Runner']
   };
 }
 
+/** LOOK509 (CRSP837): one GitHub registration of the Runners list. */
+export function registration(
+  over: {
+    [K in keyof Schemas['RunnerRegistration']]?:
+      Schemas['RunnerRegistration'][K] | undefined;
+  } = {},
+): Schemas['RunnerRegistration'] {
+  const made: Schemas['RunnerRegistration'] = {
+    id: 'reg-1',
+    name: 'box-moobable-1',
+    repository: 'octo/app',
+    machine_id: 'm1',
+    machine_name: 'box',
+    os: 'linux',
+    state: 'online',
+    labels: ['self-hosted', 'linux'],
+    last_job: 'app CI / build, 12 min ago',
+    slot_id: 'r1',
+    made_by_crsp: true,
+  };
+  // A key given as undefined is left out (a whole-organisation registration has no repository).
+  for (const [k, v] of Object.entries(over)) {
+    if (v === undefined) delete (made as Record<string, unknown>)[k];
+    else (made as Record<string, unknown>)[k] = v;
+  }
+  return made;
+}
+
 export function repository(
   over: Partial<Schemas['Repository']> = {},
 ): Schemas['Repository'] {

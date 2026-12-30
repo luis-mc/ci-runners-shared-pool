@@ -42,6 +42,9 @@ type DoctorDeps struct {
 	Engines doctor.EngineSource
 	// ContainerDNS is what agents reported of their pool containers' resolver (CRSP719); nil makes machine.container.dns skip.
 	ContainerDNS doctor.ContainerDNSSource
+	// RunnerLimits and GitHubTiming are what agents reported of their runner services' jobs and their time to GitHub (CRSP832); nil makes the checks skip.
+	RunnerLimits doctor.RunnerLimitSource
+	GitHubTiming doctor.GitHubTimingSource
 	// Demand is what the quiet-demand watchdog found; nil makes demand.quiet skip.
 	Demand doctor.DemandSource
 	// Ephemeral says whether the pool can make an ephemeral runner; nil makes
@@ -55,6 +58,8 @@ type DoctorDeps struct {
 	RunnerPin doctor.RunnerPinSource
 	// AgentPackages tells what agent installers the release holds; nil makes install.agent_packages skip.
 	AgentPackages doctor.AgentPackageSource
+	// Reprobe asks the connected agents to read their machines again before a run reads state (CRSP828 a); nil asks none.
+	Reprobe func(ctx context.Context)
 }
 
 // NewDoctor makes the engine with the M1 core checks and every extra check,
@@ -68,7 +73,7 @@ func NewDoctor(d DoctorDeps) (*doctor.Engine, *doctor.Service) {
 	eng := &doctor.Engine{
 		Registry: reg, Store: d.Store, Events: d.Events, Logger: d.Logger,
 		Env: func(ctx context.Context) (doctor.Env, error) {
-			env := doctor.Env{Fleet: d.Fleet, PoolName: poolOf(d), KVM: d.KVM, Engines: d.Engines, ContainerDNS: d.ContainerDNS, Demand: d.Demand, Ephemeral: d.Ephemeral, Timers: d.Timers, ListenerGate: d.ListenerGate, RunnerPin: d.RunnerPin, AgentPackages: d.AgentPackages}
+			env := doctor.Env{Fleet: d.Fleet, PoolName: poolOf(d), KVM: d.KVM, Engines: d.Engines, ContainerDNS: d.ContainerDNS, RunnerLimits: d.RunnerLimits, GitHubTiming: d.GitHubTiming, Demand: d.Demand, Ephemeral: d.Ephemeral, Timers: d.Timers, ListenerGate: d.ListenerGate, RunnerPin: d.RunnerPin, AgentPackages: d.AgentPackages}
 			if d.GitHub != nil {
 				g, err := d.GitHub(ctx)
 				if err != nil {
@@ -79,7 +84,7 @@ func NewDoctor(d DoctorDeps) (*doctor.Engine, *doctor.Service) {
 			return env, nil
 		},
 	}
-	return eng, &doctor.Service{Engine: eng}
+	return eng, &doctor.Service{Engine: eng, Reprobe: d.Reprobe}
 }
 
 func poolOf(d DoctorDeps) string {

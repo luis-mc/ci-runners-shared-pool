@@ -411,7 +411,7 @@ func (o sysWSLCapOS) RemoveConfig() error {
 }
 
 func (o sysWSLCapOS) Shutdown() error {
-	res, ok := o.sys.Run([]string{"wsl", "--shutdown"})
+	res, ok := fixRun(o.sys, []string{"wsl", "--shutdown"})
 	if !ok || res.Code != 0 {
 		return errors.New(WSLShutdownText(res.Code, res.Out))
 	}

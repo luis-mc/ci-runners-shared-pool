@@ -157,6 +157,15 @@ func (s *Service) RefreshFacts(ctx context.Context) {
 			machines[r.MachineID] = true
 		}
 	}
+	// The scopes of the pool's repositories too: a registration no record owns
+	// is found there (CRSP837).
+	if s.PoolRepos != nil {
+		if rs, err := s.PoolRepos(ctx); err == nil {
+			for _, pr := range rs {
+				scopes[ghKey(pr.Scope)] = pr.Scope
+			}
+		}
+	}
 	gh := make(map[string]ghEntry, len(scopes))
 	svc := make(map[string]svcEntry, len(machines))
 	var mu sync.Mutex

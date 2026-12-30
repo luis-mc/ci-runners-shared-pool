@@ -2,7 +2,13 @@
 // "Saved · Undo" (D770), one pause control and one Actions menu (D771), the found list read only (D771).
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { machine, renderApp, signedIn, type MockApi } from '../../../../testing/mock';
+import {
+  machine,
+  renderApp,
+  runner,
+  signedIn,
+  type MockApi,
+} from '../../../../testing/mock';
 
 afterEach(cleanup);
 
@@ -72,6 +78,55 @@ describe('Setup machine page tabs', () => {
     expect(within(now).getByText('online')).toBeTruthy();
     expect(within(now).getByText('Runners')).toBeTruthy();
     expect(within(now).getByRole('link', { name: 'none' })).toBeTruthy();
+  });
+
+  // LOOK508 (owner): the Overview's Runners line and the Runners tab heading say the same numbers, from the same definition.
+  it('says the same rules and running-now numbers on the Overview and on the Runners tab', async () => {
+    const lines = [
+      {
+        id: 'linux-container',
+        system: 'linux',
+        kind: 'ephemeral',
+        how: 'Container per job (Docker)',
+        available: true,
+        why: 'Docker answers.',
+        max: 24,
+        up_to: true,
+        suggested: { count: 2, size: 'medium', cap: '' },
+        made: { count: 2, size: 'medium', cap: '' },
+      },
+    ];
+    const proposal = {
+      machine_id: 'm1',
+      machine_name: 'build-1',
+      state: 'approved',
+      share_pct: 50,
+      budget: { cpus: 8, memory_gb: 16 },
+      lines,
+      learned: { classes: [], typical: {} },
+    };
+    const m = machine({ facts: spec });
+    const api = signedIn()
+      .on('GET', '/api/v1/machines/:id', m)
+      .on('GET', '/api/v1/machines', { items: [m] })
+      .on('GET', '/api/v1/runners', {
+        items: [
+          runner({ id: 'r1', machine_id: 'm1', state: 'busy' }),
+          runner({ id: 'r2', machine_id: 'm1', state: 'idle' }),
+          runner({ id: 'r3', machine_id: 'other', state: 'busy' }),
+        ],
+      })
+      .on('GET', '/api/v1/audit', { items: [] })
+      .on('GET', '/api/v1/doctor/findings', { items: [] })
+      .on('GET', '/api/v1/machines/m1/runner-proposal', proposal);
+    renderApp(api, '/pool/machines/m1');
+    const now = (await screen.findByText('Now')).closest('section') as HTMLElement;
+    expect(
+      await within(now).findByRole('link', { name: '1 rule, 1 running now' }),
+    ).toBeTruthy();
+    cleanup();
+    renderApp(api, '/pool/machines/m1?tab=runners');
+    expect(await screen.findByText('Runners: 1 rule, 1 running now')).toBeTruthy();
   });
 
   it('selects the tab named by ?tab=', async () => {
@@ -287,6 +342,91 @@ describe('Setup machine page Components (D825)', () => {
     await waitFor(() =>
       expect(tabs().map((t) => t.textContent?.replace(/^✕ /, ''))).toContain('Issues 2'),
     );
+  });
+
+  it('Run checks again on Issues re-probes the machine, then runs the checks scoped to it, with only a missing component (CRSP828)', async () => {
+    const api = base(windows(false))
+      .on('POST', '/api/v1/machines/:id/redetect', { status: 202 })
+      .on('POST', '/api/v1/doctor/runs', { id: 'r1', state: 'running' });
+    renderApp(api, '/pool/machines/m1?tab=issues');
+    fireEvent.click(await screen.findByRole('button', { name: 'Run checks again' }));
+    await waitFor(() => expect(api.count('POST', '/api/v1/doctor/runs')).toBe(1));
+    expect(api.count('POST', '/api/v1/machines/m1/redetect')).toBe(1);
+    const posts = api.calls.filter((c) => c.method === 'POST').map((c) => c.path);
+    expect(posts.indexOf('/api/v1/machines/m1/redetect')).toBeLessThan(
+      posts.indexOf('/api/v1/doctor/runs'),
+    );
+    const run = api.calls.find((c) => c.path === '/api/v1/doctor/runs');
+    expect(run?.body).toEqual({ scope: { machines: ['m1'] } });
+  });
+
+  it('says why Run checks again failed, on the page (CRSP828)', async () => {
+    const api = base(windows(false)).on('POST', '/api/v1/machines/:id/redetect', {
+      status: 500,
+      body: { error: { code: 'internal', message: 'agent unreachable' } },
+    });
+    renderApp(api, '/pool/machines/m1?tab=issues');
+    fireEvent.click(await screen.findByRole('button', { name: 'Run checks again' }));
+    expect(await screen.findByText(/Could not check again\./)).toBeTruthy();
+  });
+
+  it('lists one fault once: the engine finding and the missing Docker row are one row (CRSP828)', async () => {
+    const engine = {
+      ...finding,
+      check: 'machine.engine',
+      title: 'Docker is missing on build-1',
+      finding_id: 'machine.engine:m1',
+    };
+    renderApp(base(windows(false), [engine, engine]), '/pool/machines/m1?tab=issues');
+    await waitFor(() =>
+      expect(tabs().map((t) => t.textContent?.replace(/^✕ /, ''))).toContain('Issues 1'),
+    );
+    expect(screen.queryByText('Docker engine is missing')).toBeNull();
+  });
+
+  it('says Does not answer, not Missing, for a program that is there but silent (CRSP829)', async () => {
+    const silent = machine({
+      os: 'windows',
+      facts: spec,
+      backends: [
+        {
+          name: 'docker',
+          present: true,
+          usable: false,
+          allowed: true,
+          reason: 'Docker did not answer in 10 s: restart Docker Desktop',
+        },
+      ],
+    });
+    renderApp(base(silent), '/pool/machines/m1?tab=components');
+    expect(await screen.findByText('Does not answer')).toBeTruthy();
+    expect(screen.queryByText('Missing')).toBeNull();
+    expect(
+      screen.getByText(/Docker did not answer in 10 s: restart Docker Desktop/),
+    ).toBeTruthy();
+  });
+
+  it('shows a real version or none for KVM, never the words not installed (CRSP828)', async () => {
+    const linux = (version?: string) =>
+      machine({
+        os: 'linux',
+        facts: spec,
+        backends: [
+          { name: 'docker', present: true, usable: true, allowed: true, version: '27.1' },
+          {
+            name: 'kvm',
+            present: true,
+            usable: true,
+            allowed: true,
+            ...(version ? { version } : {}),
+          },
+        ],
+      });
+    renderApp(base(linux()), '/pool/machines/m1?tab=components');
+    expect(await screen.findByText('KVM')).toBeTruthy();
+    expect(screen.getAllByText('Installed').length).toBe(2);
+    expect(screen.queryByText('not installed')).toBeNull();
+    expect(screen.getByText('not reported')).toBeTruthy();
   });
 
   it('shows no Issues row and no count for components when none is missing', async () => {

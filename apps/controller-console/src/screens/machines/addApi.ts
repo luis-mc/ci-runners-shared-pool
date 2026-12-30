@@ -36,10 +36,7 @@ export const joinSsh = (
     identity?: string;
     host_fingerprint?: string;
   },
-) =>
-  // Gap (LOOK439): the contract's SshJoinRequest has `identity` only; the password sign-in (D697) sends `password` and `sudo_password`
-  // too, which port T5 reads. Cast until the contract has them.
-  unwrap(c.POST('/api/v1/join-codes/ssh', { body: body as Schemas['SshJoinRequest'] }));
+) => unwrap(c.POST('/api/v1/join-codes/ssh', { body }));
 
 export const joinLinkMake = (c: ApiClient, body: { name: string; os: OsName }) =>
   unwrap(c.POST('/api/v1/join-links', { body }));

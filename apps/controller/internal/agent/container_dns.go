@@ -106,9 +106,14 @@ func (l *link) fixContainerDNS(ctx context.Context, m *agentv1.FixContainerDns) 
 		l.answerFix(res)
 		return
 	}
-	fixes, err := r.FixPoolDNS(ctx)
+	fctx, cancel := context.WithTimeout(ctx, FixLimit)
+	defer cancel()
+	fixes, err := r.FixPoolDNS(fctx)
 	if err != nil {
 		res.Outcome, res.Reason = FixFailed, err.Error()
+		if fctx.Err() != nil {
+			res.Reason = silentFixReason(l.cfg.sys(), "Docker")
+		}
 		l.answerFix(res)
 		return
 	}

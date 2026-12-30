@@ -23,6 +23,54 @@ const machine = (id: string, usable: boolean): Schemas['Machine'] =>
   }) as unknown as Schemas['Machine'];
 
 describe('setup issue count', () => {
+  const finding = (
+    check: string,
+    machineId: string,
+    kind = 'machine',
+    name = machineId,
+  ) =>
+    ({
+      check,
+      subject: { kind, id: kind === 'machine' ? machineId : name, name },
+      severity: 'fail',
+      title: check,
+      finding_id: `${check}:${machineId}`,
+    }) as unknown as Parameters<typeof machineIssues>[0] extends
+      readonly (infer F)[] | undefined
+      ? F
+      : never;
+
+  it('the list and the machine page agree: a finding of a machine or runner that is not among the machines counts nowhere (CRSP828)', () => {
+    const ms = [machine('a', true), machine('b', true)];
+    const rs = [
+      { id: 'r1', name: 'r1', machine_id: 'a', managed: true, state: 'idle', labels: [] },
+    ] as unknown as Schemas['Runner'][];
+    const fs = [
+      finding('machine.disk', 'a'),
+      finding('machine.disk', 'zzz'),
+      finding('runner.registered', 'a', 'runner', 'r1'),
+      finding('runner.registered', 'a', 'runner', 'gone'),
+    ];
+    const all = machineIssues(fs, ms, rs);
+    const sum = ms.reduce((n, m) => {
+      const own = rs.filter((r) => r.machine_id === m.id);
+      return n + issuesOfMachine(machineIssues(fs, [m], own), m, own).count;
+    }, 0);
+    expect(all.count).toBe(2);
+    expect(sum).toBe(all.count);
+  });
+
+  it('lists one fault once: a repeated finding, and a component the engine finding names (CRSP828)', () => {
+    const ms = [machine('a', false)];
+    const all = machineIssues(
+      [finding('machine.engine', 'a'), finding('machine.engine', 'a')],
+      ms,
+    );
+    expect(all.findings).toHaveLength(1);
+    expect(all.missing).toHaveLength(0);
+    expect(all.count).toBe(1);
+  });
+
   it('counts a missing component in the list, the machine page and its tab alike', () => {
     const ms = [machine('a', false), machine('b', true)];
     const all = machineIssues([], ms);

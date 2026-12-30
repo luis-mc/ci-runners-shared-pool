@@ -20,6 +20,9 @@ func (s *sshStub) HostKey(context.Context, machines.SSHTarget) (string, error) {
 }
 
 func (s *sshStub) Run(_ context.Context, _ machines.SSHTarget, cmd string) (string, error) {
+	if cmd == "systemd-detect-virt --container" { // the machine-type read is not an install command (CRSP825)
+		return "", nil
+	}
 	s.ran = append(s.ran, cmd)
 	return "", nil
 }
@@ -98,5 +101,23 @@ func TestJoinCodeProgressWaitingConnectedReady(t *testing.T) { // RES3
 	doM(t, mux, "DELETE", "/api/v1/join-codes/"+second.JoinCode.ID, nil)
 	if _, pr := get(); pr != "" {
 		t.Fatalf("a withdrawn code has no progress: %q", pr)
+	}
+}
+
+// CRSP823: a password in the body reaches the join; it is not echoed in the answer.
+func TestSSHJoinTakesAPasswordInPlaceOfAKeyFile(t *testing.T) {
+	mux, _, stub := sshMux(t)
+	pw := "pw-" + strings.Repeat("q", 6) + "-" + "1" // built at run time, not a real secret
+	body := map[string]any{"os": "linux", "host": "build1.lan", "user": "ci", "password": pw, "host_fingerprint": "SHA256:hostkey"}
+	rec := doM(t, mux, "POST", "/api/v1/join-codes/ssh", body)
+	if rec.Code != 201 || len(stub.ran) != 1 {
+		t.Fatalf("%d %s", rec.Code, rec.Body)
+	}
+	if strings.Contains(rec.Body.String(), pw) || strings.Contains(stub.ran[0], pw) {
+		t.Fatal("the password must not appear in the answer or the command")
+	}
+	delete(body, "password")
+	if rec = doM(t, mux, "POST", "/api/v1/join-codes/ssh", body); rec.Code != 400 {
+		t.Fatalf("neither password nor key: %d", rec.Code)
 	}
 }

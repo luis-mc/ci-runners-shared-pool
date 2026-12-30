@@ -2,7 +2,7 @@
 // or restarts something (Q-D1), the busy word per action, a failed fix as a problem, registration removals,
 // "I'll do it myself" with the steps per system, "Try again" and Fix all one by one (Q-D11).
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Schemas } from '../../api/api';
 import { apiError, renderApp, signedIn, viewer } from '../../testing/mock';
 import { FIX_WORDS, asksFirst, canFix, findingId } from './fixClient';
@@ -148,6 +148,60 @@ describe('Container DNS fix (CRSP719)', () => {
     await waitFor(() =>
       expect(api.count('GET', '/api/v1/doctor/findings')).toBeGreaterThan(1),
     );
+  });
+});
+
+describe('a fix that never ends (CRSP829)', () => {
+  it('ends on the page with "Did not finish in 90 s" and a button that tries again, never Fixing forever', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout', 'Date'] });
+    try {
+      const api = setup([containerDns()])
+        .on('POST', FIXES, () => ({ ...done(), state: 'running' }))
+        .on('GET', `${FIXES}/fx1`, () => ({ ...done(), state: 'running' }));
+      renderApp(api, '/doctor');
+      fireEvent.click(await screen.findByRole('button', { name: 'Fix container DNS' }));
+      await screen.findByRole('button', { name: 'Fixing' });
+      await vi.advanceTimersByTimeAsync(91_000);
+      expect(await screen.findByText(/Did not finish in 90 s/)).toBeTruthy();
+      const again = await screen.findByRole<HTMLButtonElement>('button', {
+        name: 'Fix container DNS',
+      });
+      expect(again.disabled).toBe(false);
+      fireEvent.click(again);
+      await waitFor(() => expect(api.count('POST', FIXES)).toBe(2));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+const oldLimit = (): Finding =>
+  problem({
+    check: 'machine.runner.oldlimit',
+    severity: 'fail',
+    title: 'Runner services on GameRoomPC are stuck in an old limit',
+    detail: 'An update left these services inside a Windows job from before it.',
+    finding_id: 'machine.runner.oldlimit:m1',
+    action: { id: 'restart_runner_services', label: 'Start runner services again' },
+    manual: [],
+  });
+
+describe('Old limit fix (CRSP832)', () => {
+  it('is a fix that does not ask first and says Starting while it runs', async () => {
+    expect(canFix(oldLimit())).toBe(true);
+    expect(asksFirst(oldLimit())).toBe(false);
+    const api = setup([oldLimit()])
+      .on('POST', FIXES, () => ({ ...done(), state: 'running' }))
+      .on('GET', `${FIXES}/fx1`, () => done('svc started again'));
+    renderApp(api, '/doctor');
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Start runner services again' }),
+    );
+    const busy = await screen.findByRole<HTMLButtonElement>('button', {
+      name: 'Starting',
+    });
+    expect(busy.disabled).toBe(true);
+    await waitFor(() => expect(api.count('GET', `${FIXES}/fx1`)).toBe(1));
   });
 });
 
