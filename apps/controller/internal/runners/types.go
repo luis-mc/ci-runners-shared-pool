@@ -130,6 +130,12 @@ type Machine struct {
 	// PoolMemoryGiB is the owner's pool memory. With PoolCPUs it becomes the
 	// limits of the pool container of each repository (runners R5.27).
 	PoolMemoryGiB float64
+	// ShareCPUs and ShareMemoryGiB are the machine's share (the budget the
+	// Runners pane shows, for example 4 CPUs and 9 GB). They cap the pool
+	// containers when the owner set no pool size; the backend splits them over
+	// the pools. 0 when the machine facts are not known yet (CRSP845).
+	ShareCPUs      int
+	ShareMemoryGiB float64
 }
 
 // MaxParallel is the CPU count a runner on this machine gives its jobs, or 0

@@ -36,7 +36,8 @@ type fakeDocker struct {
 	dnsWorks    map[string]bool
 	probes      [][]string
 	failStart   string
-	runnerLog   string // the runner dies at once: its runner.log holds this, ./run.sh exits runnerExit
+	updates     []string // `docker update` calls
+	runnerLog   string   // the runner dies at once: its runner.log holds this, ./run.sh exits runnerExit
 	runnerExit  int
 	psFail      string // `docker ps -a` fails with this (OPS104)
 	failNetwork string
@@ -216,6 +217,19 @@ func (f *fakeDocker) handle(cmd sys.Command) sys.Result {
 			return sys.Result{Stdout: c.user() + " " + c.image + "\n"}
 		}
 		return sys.Result{Stdout: fmt.Sprintf("%t %s\n", c.running, c.key)}
+	case "update": // docker update --memory M --memory-swap M --cpus C name
+		c, ok := f.containers[a[len(a)-1]]
+		if !ok {
+			return fail1("Error: No such container: " + a[len(a)-1])
+		}
+		f.updates = append(f.updates, strings.Join(a, " "))
+		for i := 1; i+1 < len(a)-1; i += 2 {
+			switch a[i] {
+			case "--memory", "--cpus":
+				c.args = setArg(c.args, a[i], a[i+1])
+			}
+		}
+		return ok0()
 	case "network":
 		if f.failNetwork != "" {
 			return fail1(f.failNetwork)
@@ -718,4 +732,16 @@ func (f *fakeDocker) image(a []string) sys.Result {
 		return sys.Result{Stdout: strings.Join(tags, "\n")}
 	}
 	return fail1("unknown image call")
+}
+
+// setArg sets the value of a flag in a `docker run` argument list, adding it when absent.
+func setArg(args []string, flag, val string) []string {
+	for i := 0; i+1 < len(args); i++ {
+		if args[i] == flag {
+			out := append([]string(nil), args...)
+			out[i+1] = val
+			return out
+		}
+	}
+	return append(append([]string(nil), args...), flag, val)
 }

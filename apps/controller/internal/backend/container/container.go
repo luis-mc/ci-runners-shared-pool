@@ -494,11 +494,18 @@ func (b *Backend) ensurePool(ctx context.Context, p PoolSpec) error {
 		return err
 	}
 	if exists && running {
+		b.alignPool(ctx, name, p.Limits)
 		return nil
 	}
 	if exists { // stopped: start it again, same image
-		return b.step(ctx, "pool start", []string{"start", name}, "")
+		if err := b.step(ctx, "pool start", []string{"start", name}, ""); err != nil {
+			return err
+		}
+		b.alignPool(ctx, name, p.Limits)
+		return nil
 	}
+	// The limits of a new pool are its part of the machine's share (CRSP845).
+	p.Limits = b.shareFor(ctx, name, p.Limits)
 	uid, err := b.identity(ctx, name)
 	if err != nil {
 		return err
