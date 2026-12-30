@@ -17,6 +17,7 @@ const machine = (id: string, usable: boolean): Schemas['Machine'] =>
         name: 'docker',
         present: usable,
         usable,
+        allowed: true,
         reason: usable ? undefined : 'not installed',
       },
     ],
@@ -77,6 +78,16 @@ describe('setup issue count', () => {
     expect(all.count).toBe(1);
     expect(issuesOfMachine(all, ms[0]!, []).count).toBe(1);
     expect(issuesOfMachine(all, ms[1]!, []).count).toBe(0);
+  });
+
+  it('never counts a component no runner rule needs: Not needed is not an issue (CRSP839, D826)', () => {
+    const ms = [machine('a', false)];
+    const off = new Map([['a', { linuxContainers: false, backends: [] as string[] }]]);
+    expect(machineIssues([], ms, [], off).count).toBe(0);
+    const on = new Map([['a', { linuxContainers: true, backends: [] as string[] }]]);
+    const all = machineIssues([], ms, [], on);
+    expect(all.count).toBe(1);
+    expect(all.missing[0]?.state).toBe('missing');
   });
 
   it('is one rule for a runner finding: a machine or runner check that fails or warns', () => {

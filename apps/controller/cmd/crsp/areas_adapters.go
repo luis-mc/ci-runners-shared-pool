@@ -174,6 +174,10 @@ func (l machineLookup) GetMachine(ctx context.Context, id string) (runners.Machi
 	if v.Engine.RunsLinuxContainers() {
 		m.ContainerOS = "linux"
 	}
+	// The machine's share, the same figures the Runners pane shows (CRSP845).
+	if b, err := l.svc.RunnerBudget(ctx, v.Machine.ID); err == nil && b.Known {
+		m.ShareCPUs, m.ShareMemoryGiB = b.CPUs, b.MemoryGiB
+	}
 	for _, b := range v.Backends {
 		kinds := []string{"ephemeral"}
 		if b.Name == string(backend.Persistent) {

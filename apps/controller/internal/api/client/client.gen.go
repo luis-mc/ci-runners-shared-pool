@@ -15348,7 +15348,13 @@ type Runner struct {
 	KeepsState bool       `json:"keeps_state"`
 	Kind       RunnerKind `json:"kind"`
 	Labels     []string   `json:"labels"`
-	MachineId  string     `json:"machine_id"`
+
+	// LastExitCode The exit code of the runner process (./run.sh) when it ended before it connected to GitHub. Absent when it did not run or did not end (CRSP844).
+	LastExitCode *int `json:"last_exit_code,omitempty"`
+
+	// LastLog The last 40 lines of the runner's own log (secrets redacted), kept when a start failed or the runner process ended before it connected to GitHub, so the reason it never started is not lost with the deleted job folder (runners R5.27, CRSP844). Absent when there is none.
+	LastLog   *string `json:"last_log,omitempty"`
+	MachineId string  `json:"machine_id"`
 
 	// MachineName The name of the machine, as the Machines list shows it (UX-1).
 	MachineName string `json:"machine_name"`

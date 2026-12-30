@@ -411,6 +411,7 @@ var templates = map[string]string{
 	"runner.resumed":                             "{who} resumed a runner[: {note}]",
 	"runner.jit_delete_failed":                   "crsp could not delete a one-job runner[: {note}]",
 	"runner.job_done":                            "A runner finished its job[: {note}]",
+	"runner.auto_removed":                        "crsp removed the record of a one-job runner that was finished[: {note}]",
 	"runner.keep_dependencies":                   "{who} chose to keep a runner's dependencies",
 	"runner.label_added":                         "crsp added a runner label[: {note}]",
 	"runner.label_removed":                       "crsp removed a runner label[: {note}]",

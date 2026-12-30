@@ -192,7 +192,7 @@ func TestAgentOutcomes(t *testing.T) {
 		text string
 	}{
 		{"done", agentlink.FixOutcome{Done: true}, nil, nil, ""},
-		{"windows docker desktop", agentlink.FixOutcome{NotSupported: true, Reason: "Docker Desktop cannot be started from a service"}, nil, fixes.ErrNotSupported, ""},
+		{"windows docker desktop", agentlink.FixOutcome{NotSupported: true, Reason: "Docker Desktop cannot be started from a service"}, nil, fixes.ErrNotSupported, "Docker Desktop cannot be started from a service"},
 		{"old agent", agentlink.FixOutcome{}, agentlink.ErrAgentCannotFixEngine, fixes.ErrNotSupported, ""},
 		{"old peer", agentlink.FixOutcome{}, agentlink.ErrAgentCannotBePeer, fixes.ErrNotSupported, ""},
 		{"failed with a reason", agentlink.FixOutcome{Reason: "starting Docker failed"}, nil, nil, "starting Docker failed"},
@@ -205,9 +205,11 @@ func TestAgentOutcomes(t *testing.T) {
 			switch {
 			case c.want != nil && !errors.Is(err, c.want):
 				t.Fatalf("%v", err)
+			case c.want != nil && c.text != "" && fixes.NotSupportedReason(err) != c.text:
+				t.Fatalf("reason dropped: %v", err)
 			case c.want == nil && c.text == "" && err != nil:
 				t.Fatalf("%v", err)
-			case c.text != "" && (err == nil || !strings.Contains(err.Error(), c.text)):
+			case c.want == nil && c.text != "" && (err == nil || !strings.Contains(err.Error(), c.text)):
 				t.Fatalf("%v", err)
 			}
 		})
@@ -275,5 +277,21 @@ func TestRestartRunnerServicesFix(t *testing.T) {
 	l.noSvc = true
 	if with.CanFix(fixes.RestartRunnerServices, f) {
 		t.Fatal("an agent without the fix gets no button")
+	}
+}
+
+// CRSP838: the result of each service goes to the person behind "Details"; a service left alone is not a plain failure.
+func TestRestartRunnerServicesReportsEachService(t *testing.T) {
+	l := &fakeFixLink{out: agentlink.FixOutcome{Done: true, Reason: "svc-a started again; svc-b started again"}}
+	a := &agentFixes{link: l}
+	var note fixes.DoneNote
+	err := a.RestartRunnerServices(context.Background(), "me", "pc")
+	if !errors.As(err, &note) || !strings.Contains(note.Text, "2 runner services started again") || !strings.Contains(note.Text, "Details: svc-a started again; svc-b") {
+		t.Fatalf("%v", err)
+	}
+	l.out = agentlink.FixOutcome{Reason: "svc-a left alone: a job is running on it"}
+	err = a.RestartRunnerServices(context.Background(), "me", "pc")
+	if err == nil || errors.As(err, &note) || !strings.Contains(err.Error(), "waits") || !strings.Contains(err.Error(), "a job is running") {
+		t.Fatalf("%v", err)
 	}
 }

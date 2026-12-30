@@ -134,7 +134,8 @@ func RunArgs(p PoolSpec) ([]string, error) {
 	}
 	a = append(a, IsolationArgs(p.Isolation)...)
 	a = append(a, DNSArgs(p.DNS)...)
-	a = append(a, workTmpfsArgs(p.Lane != nil, uid)...)
+	// The tmpfs sizes add up to no more than the memory limit (CRSP845).
+	a = append(a, capTmpfsSizes(workTmpfsArgs(p.Lane != nil, uid), p.Limits.MemoryMB)...)
 	a = append(a, ResourceArgs(p.Limits.MemoryMB, p.CPUSet)...)
 	if p.Limits.CPUs > 0 {
 		a = append(a, "--cpus", strconv.FormatFloat(p.Limits.CPUs, 'f', -1, 64))
@@ -174,18 +175,19 @@ func RunArgs(p PoolSpec) ([]string, error) {
 // workTmpfsArgs makes the writable work dirs of a read-only root: the runner
 // home (jobs and the job's own files), /tmp and /var/tmp. The tool cache is a
 // tmpfs only when no cache lane mounts it. Sizes are caps, not reservations; the
-// container's memory limit still bounds them. A build output is run from
-// home, so exec stays on; setuid files and device nodes never work (nosuid,
-// nodev).
+// container's memory limit still bounds them. Docker mounts a tmpfs `noexec`
+// unless `exec` is given, so every work dir says `exec` (CRSP849): the runner's
+// run.sh is copied into home and a build output is run from home, /tmp, /var/tmp
+// or the tool cache. Setuid files and device nodes never work (nosuid, nodev).
 func workTmpfsArgs(laneMountsToolCache bool, uid int) []string {
 	own := fmt.Sprintf("uid=%d,gid=%d,mode=0755", uid, uid)
 	a := []string{
-		"--tmpfs", WorkTmpfsHome + ":rw,nosuid,nodev,size=8g," + own,
-		"--tmpfs", WorkTmpfsTmp + ":rw,nosuid,nodev,size=2g,mode=1777",
-		"--tmpfs", WorkTmpfsVarTmp + ":rw,nosuid,nodev,size=1g,mode=1777",
+		"--tmpfs", WorkTmpfsHome + ":rw,exec,nosuid,nodev,size=8g," + own,
+		"--tmpfs", WorkTmpfsTmp + ":rw,exec,nosuid,nodev,size=2g,mode=1777",
+		"--tmpfs", WorkTmpfsVarTmp + ":rw,exec,nosuid,nodev,size=1g,mode=1777",
 	}
 	if !laneMountsToolCache {
-		a = append(a, "--tmpfs", WorkTmpfsToolCache+":rw,nosuid,nodev,size=4g,"+own)
+		a = append(a, "--tmpfs", WorkTmpfsToolCache+":rw,exec,nosuid,nodev,size=4g,"+own)
 	}
 	return a
 }

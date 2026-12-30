@@ -196,16 +196,78 @@ func TestStartEngineWindowsServiceAndDesktop(t *testing.T) {
 	if r := s.fix(t); !r.GetOk() || !sys.ran("sc start docker") {
 		t.Fatalf("service: %v %v", r, sys.calls)
 	}
-	// Docker Desktop only: no docker service, so the agent says not_supported.
-	sys2 := &fixSys{goos: "windows", rules: []*fixRule{codeRule("docker version", 1, ""), codeRule("sc query docker", 1060, "")}}
+	// Docker Desktop only: no docker service. The agent starts it in the session of the person signed in, with a
+	// one-shot task that needs no password, and removes the task after.
+	const exe = `C:\Program Files\Docker\Docker\Docker Desktop.exe`
+	desk := func(user string) *fixSys {
+		return &fixSys{goos: "windows", files: map[string]bool{exe: true}, rules: append(engineThatComesUp("schtasks /Run"),
+			codeRule("sc query docker", 1060, ""), okRule("powershell", user), okRule("schtasks /Create", ""), okRule("schtasks /Delete", ""))}
+	}
+	sys2 := desk("GAMEROOMPC\\luis\r\n")
 	l2, s2 := newFixLink(sys2, Config{})
 	l2.startEngine(t.Context(), &agentv1.StartEngine{CommandId: "c2"})
-	r := s2.fix(t)
-	if r.GetOutcome() != FixNotSupported || !strings.Contains(r.GetReason(), "Docker Desktop") {
-		t.Fatalf("desktop: %v", r)
+	if r := s2.fix(t); !r.GetOk() {
+		t.Fatalf("desktop: %v %v", r, sys2.calls)
 	}
-	if sys2.ran("sc start") {
-		t.Fatal("must not try to start Docker Desktop from the service")
+	var create string
+	for _, c := range sys2.calls {
+		if strings.HasPrefix(c, "schtasks /Create") {
+			create = c
+		}
+	}
+	for _, want := range []string{"/RU GAMEROOMPC\\luis", "/IT", "/TN crsp-start-docker-desktop"} {
+		if !strings.Contains(create, want) {
+			t.Fatalf("create %q lacks %q", create, want)
+		}
+	}
+	if strings.Contains(create, "/RP") || !sys2.ran("schtasks /Run /TN crsp-start-docker-desktop") || !sys2.ran("schtasks /Delete /F /TN crsp-start-docker-desktop") {
+		t.Fatalf("calls %v", sys2.calls)
+	}
+	// Nobody signed in, or Docker Desktop not installed: not_supported with a plain reason, nothing is created.
+	for name, sys := range map[string]*fixSys{
+		"nobody":  desk("\r\n"),
+		"odd":     desk("evil user; calc"),
+		"missing": {goos: "windows", rules: []*fixRule{codeRule("docker version", 1, ""), codeRule("sc query docker", 1060, "")}},
+	} {
+		l, s := newFixLink(sys, Config{})
+		l.startEngine(t.Context(), &agentv1.StartEngine{CommandId: "c3"})
+		if r := s.fix(t); r.GetOutcome() != FixNotSupported || r.GetReason() == "" {
+			t.Fatalf("%s: %v", name, r)
+		}
+		if sys.ran("schtasks") {
+			t.Fatalf("%s: must not create a task: %v", name, sys.calls)
+		}
+	}
+	// The plain reasons differ: nobody at the screen, an unusable account name, Docker Desktop missing.
+	for name, c := range map[string]struct {
+		sys  *fixSys
+		want string
+	}{
+		"nobody":  {desk("\r\n"), "nobody is at the screen"},
+		"odd":     {desk("evil user; calc"), "name crsp cannot use"},
+		"unicode": {desk("PC\\José"), ""},
+		"missing": {&fixSys{goos: "windows", rules: []*fixRule{codeRule("docker version", 1, ""), codeRule("sc query docker", 1060, "")}}, "Docker Desktop is not installed"},
+	} {
+		l, s := newFixLink(c.sys, Config{})
+		l.startEngine(t.Context(), &agentv1.StartEngine{CommandId: "c5"})
+		r := s.fix(t)
+		if c.want == "" {
+			if r.GetOutcome() == FixNotSupported {
+				t.Fatalf("%s: a Unicode name must be accepted: %v", name, r)
+			}
+			continue
+		}
+		if r.GetOutcome() != FixNotSupported || !strings.Contains(r.GetReason(), c.want) {
+			t.Fatalf("%s: %v", name, r)
+		}
+	}
+	// The task could not be made: failed with the reason, and the task is still removed.
+	sys4 := desk("GAMEROOMPC\\luis")
+	sys4.rules = append([]*fixRule{codeRule("schtasks /Create", 1, "ERROR: Access is denied.\n")}, sys4.rules...)
+	l4, s4 := newFixLink(sys4, Config{})
+	l4.startEngine(t.Context(), &agentv1.StartEngine{CommandId: "c4"})
+	if r := s4.fix(t); r.GetOutcome() != FixFailed || !strings.Contains(r.GetReason(), "Access is denied") || sys4.ran("schtasks /Run") {
+		t.Fatalf("denied: %v %v", r, sys4.calls)
 	}
 }
 
@@ -515,5 +577,28 @@ func TestImagePruneOnlyOldCrspImages(t *testing.T) {
 	l.cleanDisk(t.Context(), &agentv1.CleanDisk{CommandId: "c1", Targets: []agentv1.CleanTarget{agentv1.CleanTarget_CLEAN_TARGET_IMAGES}})
 	if r := s.fix(t); !r.GetOk() || !sys.ran("docker image prune --all --force --filter label=crsp.image-key --filter until=168h") {
 		t.Fatalf("%v %v", r, sys.calls)
+	}
+}
+
+// CRSP842: the new machine report goes out BEFORE the answer, or the controller's check right after the answer
+// reads the old report and calls a start that worked a failure.
+func TestStartEngineSendsTheReportBeforeTheAnswer(t *testing.T) {
+	sys := &fixSys{goos: "linux", rules: append(engineThatComesUp("systemctl start docker"), okRule("systemctl cat docker.service", "[Unit]"))}
+	l, s := newFixLink(sys, Config{})
+	l.startEngine(t.Context(), &agentv1.StartEngine{CommandId: "c1"})
+	l.bg.Wait()
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	rep, ans := -1, -1
+	for i, m := range s.msgs {
+		if m.GetMachineReport() != nil && rep < 0 {
+			rep = i
+		}
+		if m.GetFixResult() != nil {
+			ans = i
+		}
+	}
+	if rep < 0 || ans < 0 || rep > ans {
+		t.Fatalf("report at %d, answer at %d: the report must come first", rep, ans)
 	}
 }

@@ -26,9 +26,9 @@ services:
     memswap_limit: ${CRSP_MEMORY:-8192m}
     cpus: ${CRSP_CPUS:-4}
     tmpfs:
-      - /home/runner:rw,nosuid,nodev,size=1g
-      - /tmp:rw,nosuid,nodev,size=4g,mode=1777
-      - /var/tmp:rw,nosuid,nodev,size=1g,mode=1777
+      - /home/runner:rw,exec,nosuid,nodev,size=1g
+      - /tmp:rw,exec,nosuid,nodev,size=4g,mode=1777
+      - /var/tmp:rw,exec,nosuid,nodev,size=1g,mode=1777
     volumes:
       # the runner folders: registration, _work, hooks and the supervisor
       - state:/state

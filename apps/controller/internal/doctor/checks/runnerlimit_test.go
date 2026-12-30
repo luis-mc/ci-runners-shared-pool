@@ -27,7 +27,8 @@ func (s timingSource) GitHubTiming(context.Context) ([]doctor.GitHubTimingState,
 	return s.sts, s.err
 }
 
-// CRSP832: a runner service in an old Windows job is a failing finding that names the services.
+// CRSP832, CRSP838: a runner service in an old Windows job is a failing finding in plain words; the service names are
+// only in the details line.
 func TestRunnerOldLimitFailsAndNamesTheServices(t *testing.T) {
 	src := limitSource{sts: []doctor.RunnerLimitState{
 		{Machine: dnsMachine("pc"), CanFix: true, Services: 3, Stuck: []string{"svc-a", "svc-b"}},
@@ -43,8 +44,16 @@ func TestRunnerOldLimitFailsAndNamesTheServices(t *testing.T) {
 		t.Fatalf("a machine with no runner service has no finding: %+v", fs)
 	}
 	w := got["pc"]
-	if w.Severity != doctor.Fail || !strings.Contains(w.Title, "stuck in an old limit") || !strings.Contains(w.Saw, "svc-a, svc-b") || w.Fix.Text == "" {
+	if w.Severity != doctor.Fail || w.Title != "Runners on pc are running slowly after the update" || !strings.Contains(w.Detail, "svc-a, svc-b") || w.Fix.Text == "" {
 		t.Fatalf("issue %+v", w)
+	}
+	for _, plain := range []string{w.Title, w.Saw, w.Fix.Text} {
+		if strings.Contains(plain, "svc-") || strings.Contains(strings.ToLower(plain), "job object") || strings.Contains(plain, "old limit\"") {
+			t.Fatalf("service names or jargon outside the details: %q", plain)
+		}
+	}
+	if w.Saw != "2 runners on pc still run under the old limit." {
+		t.Fatalf("saw %q", w.Saw)
 	}
 	if got["ok"].Severity != doctor.OK {
 		t.Fatalf("ok %+v", got["ok"])
