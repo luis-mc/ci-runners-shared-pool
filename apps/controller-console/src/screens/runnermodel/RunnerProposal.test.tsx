@@ -1,7 +1,9 @@
 // LOOK461, LOOK468, LOOK470 (D821, D822, D823): the machine's Runners tab opens with the runners crsp suggests; nothing is made
 // before the person presses the primary button; a line the machine cannot run is one muted line with its reason. A per-job line
 // is a count (LOOK508: Off, 1..n, the most jobs at once) with "Never bigger than"; a persistent line has a count and a size; a verdict and a table
-// say what the share holds. LOOK508: the button is named by its result and the tab heading counts the rules and the runners running now.
+// say what the share holds. LOOK508: the tab heading counts the rules and the runners running now. LOOK512 (CRSP859): the primary is always
+// "Apply changes" (disabled with its reason beside it, "Applying" while it works, "Applied. N runner rules saved." after). LOOK511: the Linux
+// container line is the switch "Containers" and the fold "Advanced" with "Most jobs at once".
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { machine, renderApp, signedIn } from '../../testing/mock';
@@ -29,10 +31,24 @@ const line = (
   why: 'Docker answers. Each Linux job gets its own container.',
   max: 24,
   up_to: true,
-  suggested: { count: 1, size: 'medium', cap: '' },
-  made: { count: 0, size: 'medium', cap: '' },
+  at_once: 4, // 8 CPUs and 16 GB hold 4 Linux jobs of 2 CPUs and 4 GB: a number the controller sends
+  suggested: { count: 4, size: 'medium', cap: '', enabled: true },
+  made: { count: 0, size: 'medium', cap: '', enabled: false },
   ...over,
 });
+
+const winVm = (over: Partial<RunnerProposalData['lines'][number]> = {}) =>
+  line({
+    id: 'windows-vm',
+    system: 'windows',
+    how: 'Windows VM per job (KVM)',
+    why: 'KVM is on.',
+    max: 8,
+    suggested: { count: 2, size: 'medium', cap: '' },
+    made: { count: 0, size: 'medium', cap: '' },
+    ...over,
+    at_once: undefined as unknown as number,
+  });
 
 const winHost = (over: Partial<RunnerProposalData['lines'][number]> = {}) =>
   line({
@@ -84,7 +100,7 @@ const world = (p: RunnerProposalData) => {
 
 const primary = () =>
   screen.getByRole<HTMLButtonElement>('button', {
-    name: /^(Create \d|Add \d|Remove \d|Apply changes|Make \d+ changes|No changes)/,
+    name: /^Apply changes/,
   });
 const pick = async (name: RegExp, value: string) =>
   fireEvent.change(await screen.findByRole('combobox', { name }), { target: { value } });
@@ -98,7 +114,7 @@ describe('Runner proposal (D821, D823)', () => {
     // LOOK508: the heading counts the rules (a system that has runners set) and the runners running now.
     expect(await screen.findByText('Runners: 0 rules, 0 running now')).toBeTruthy();
     expect(
-      screen.getByText(/Nothing is made until you press Create 1 Linux runner\./),
+      screen.getByText(/Nothing is made until you press Apply changes below\./),
     ).toBeTruthy();
     expect(screen.getByText(/Docker answers/)).toBeTruthy();
     // D823: a line the machine cannot run is one muted line with its reason, not a row.
@@ -111,20 +127,21 @@ describe('Runner proposal (D821, D823)', () => {
     expect(api.count('POST', '/api/v1/machines/m1/runner-proposal/make')).toBe(0);
   });
 
-  it('a per-job line is a count from Off to what the share holds, with a "Never bigger than" choice; the primary names the result', async () => {
+  it('a per-job line (a VM) is a count from Off to what the share holds, with a "Never bigger than" choice; the button is always Apply changes', async () => {
     const api = world(
-      proposal({ lines: [line({ suggested: { count: 0, size: 'medium', cap: '' } })] }),
+      proposal({
+        lines: [winVm({ suggested: { count: 0, size: 'medium', cap: '' } })],
+      }),
     ).on('POST', '/api/v1/machines/:id/runner-proposal/make', () =>
       proposal({ state: 'approved' }),
     );
     renderApp(api, '/pool/machines/m1?tab=runners');
     const count = await screen.findByRole<HTMLSelectElement>('combobox', {
-      name: /How many, Linux, Container per job/,
+      name: /How many, Windows, Windows VM per job/,
     });
-    // 8 CPUs and 16 GB hold 4 Linux jobs of 2 CPUs and 4 GB.
-    expect([...count.options].map((o) => o.text)).toEqual(['Off', '1', '2', '3', '4']);
+    expect([...count.options].map((o) => o.text)).toEqual(['Off', '1', '2']); // 8 CPUs, 16 GB hold 2 Windows jobs of 4 CPUs and 8 GB
     const cap = screen.getByRole<HTMLSelectElement>('combobox', {
-      name: /Never bigger than, Linux/,
+      name: /Never bigger than, Windows/,
     });
     expect([...cap.options].map((o) => o.text)).toEqual([
       'Automatic',
@@ -132,20 +149,187 @@ describe('Runner proposal (D821, D823)', () => {
       'At most Medium 4 CPU',
       'At most Large 8 CPU',
     ]);
-    // Nothing on and nothing made: the button says so and is disabled.
-    expect(primary().textContent).toBe('No changes');
+    // Nothing on and nothing made: the button is disabled and says why beside it.
+    expect(primary().textContent).toBe('Apply changes');
     expect(primary().disabled).toBe(true);
     fireEvent.change(count, { target: { value: '2' } });
     fireEvent.change(cap, { target: { value: 'small' } });
-    expect(primary().textContent).toBe('Create 2 Linux runners');
-    expect(screen.getByText('Will add 2 Linux runners.')).toBeTruthy();
+    expect(primary().textContent).toBe('Apply changes');
+    expect(primary().disabled).toBe(false);
+    expect(screen.getByText('Will add 2 Windows runners.')).toBeTruthy();
     fireEvent.click(primary());
     await waitFor(() =>
       expect(api.count('POST', '/api/v1/machines/m1/runner-proposal/make')).toBe(1),
     );
     const call = api.calls.find((c) => c.path.endsWith('/runner-proposal/make'));
     expect(call?.body).toEqual({
-      lines: { 'linux-container': { count: 2, size: 'medium', cap: 'small' } },
+      lines: { 'windows-vm': { count: 2, size: 'medium', cap: 'small' } },
+    });
+  });
+
+  // LOOK511 (CRSP859): the Linux container line is a switch and a limit, not a count.
+  describe('Linux containers (LOOK511)', () => {
+    const made = (over: Partial<RunnerProposalData['lines'][number]['made']> = {}) => ({
+      count: 4,
+      size: 'medium' as const,
+      cap: '' as const,
+      enabled: true,
+      max_at_once: null,
+      ...over,
+    });
+    const containers = () =>
+      screen.getByRole<HTMLButtonElement>('switch', { name: 'Containers' });
+
+    it('On with Automatic: the switch, the computed line and the fold "Advanced" with "Automatic"', async () => {
+      const p = proposal({ state: 'approved', lines: [line({ made: made() })] });
+      renderApp(world(p), '/pool/machines/m1?tab=runners');
+      await screen.findByText(heading);
+      expect(containers().getAttribute('aria-checked')).toBe('true');
+      expect(screen.getByText('Up to 4 jobs at once (8 CPUs, 16 GB share)')).toBeTruthy();
+      expect(
+        screen.getByText(/On: crsp makes a fresh container for each queued job/),
+      ).toBeTruthy();
+      // No "How many" box for this row.
+      expect(screen.queryByRole('combobox', { name: /How many, Linux/ })).toBeNull();
+      const most = screen.getByRole<HTMLSelectElement>('combobox', {
+        name: 'Most jobs at once',
+      });
+      expect(most.value).toBe('');
+      expect([...most.options].map((o) => o.text)).toEqual([
+        'Automatic',
+        '1 job',
+        '2 jobs',
+        '3 jobs',
+      ]);
+      expect(screen.getByText('Advanced')).toBeTruthy();
+      expect(primary().disabled).toBe(true);
+    });
+
+    it('lowered: the limit is drawn, and saving sends the switch and the limit (not a count)', async () => {
+      const p = proposal({ state: 'approved', lines: [line({ made: made() })] });
+      const api = world(p).on(
+        'POST',
+        '/api/v1/machines/:id/runner-proposal/make',
+        () => p,
+      );
+      renderApp(api, '/pool/machines/m1?tab=runners');
+      await pick(/Most jobs at once/, '2');
+      expect(
+        screen.getByText(
+          'Up to 2 jobs at once, lowered by you (8 CPUs, 16 GB share would fit 4)',
+        ),
+      ).toBeTruthy();
+      expect(
+        screen.getByText('Will change the most jobs at once of Linux containers.'),
+      ).toBeTruthy();
+      // The switch edits the draft; nothing is sent before Apply changes (UX-22 exception, CRSP859).
+      expect(api.count('POST', '/api/v1/machines/m1/runner-proposal/make')).toBe(0);
+      fireEvent.click(primary());
+      await waitFor(() =>
+        expect(api.count('POST', '/api/v1/machines/m1/runner-proposal/make')).toBe(1),
+      );
+      expect(api.calls.find((c) => c.path.endsWith('/make'))?.body).toEqual({
+        lines: {
+          'linux-container': {
+            count: 2,
+            size: 'medium',
+            cap: '',
+            enabled: true,
+            max_at_once: 2,
+          },
+        },
+      });
+    });
+
+    it('Off: the switch is Off, the line says so, and turning it On is as many as fit with no limit', async () => {
+      const p = proposal({
+        state: 'approved',
+        lines: [line({ made: made({ count: 0, enabled: false }) })],
+      });
+      const api = world(p).on(
+        'POST',
+        '/api/v1/machines/:id/runner-proposal/make',
+        () => p,
+      );
+      renderApp(api, '/pool/machines/m1?tab=runners');
+      await screen.findByText(heading);
+      expect(containers().getAttribute('aria-checked')).toBe('false');
+      expect(
+        screen.getByText('Off: Linux jobs do not run in containers on this machine.'),
+      ).toBeTruthy();
+      expect(screen.queryByRole('combobox', { name: 'Most jobs at once' })).toBeNull();
+      fireEvent.click(containers());
+      expect(screen.getByText(/Will turn on Linux containers\./)).toBeTruthy();
+      fireEvent.click(primary());
+      await waitFor(() =>
+        expect(api.count('POST', '/api/v1/machines/m1/runner-proposal/make')).toBe(1),
+      );
+      expect(api.calls.find((c) => c.path.endsWith('/make'))?.body).toEqual({
+        lines: {
+          'linux-container': {
+            count: 4,
+            size: 'medium',
+            cap: '',
+            enabled: true,
+            max_at_once: null,
+          },
+        },
+      });
+    });
+
+    it('too small: the switch cannot be turned On, the line says why with the way out', async () => {
+      const p = proposal({
+        state: 'approved',
+        budget: { cpus: 1, memory_gb: 2 },
+        lines: [
+          line({
+            at_once: 0,
+            made: made({ count: 0, enabled: false }),
+            suggested: { count: 0, size: 'medium', cap: '', enabled: false },
+          }),
+        ],
+      });
+      renderApp(world(p), '/pool/machines/m1?tab=runners');
+      await screen.findByText(heading);
+      expect(containers().disabled).toBe(true);
+      expect(screen.getByText('The share is too small')).toBeTruthy();
+      expect(
+        screen.getByText(/is smaller than one typical Linux job \(2 CPUs and 4 GB\)/),
+      ).toBeTruthy();
+      expect(
+        screen
+          .getByRole('link', { name: 'Raise the share in Settings' })
+          .getAttribute('href'),
+      ).toBe('/pool/machines/m1?tab=settings#share');
+    });
+
+    it('Docker or WSL 2 missing: a disabled Off switch, the reason and Set up to Components', async () => {
+      const p = proposal({
+        lines: [
+          winHost(),
+          line({
+            available: false,
+            at_once: undefined as unknown as number,
+            why: 'Linux needs WSL 2, and it is not installed on this PC.',
+            fix: { label: 'Install WSL 2', to: '/pool/machines/m1/ready' },
+            suggested: { count: 0, size: 'medium', cap: '' },
+            made: { count: 0, size: 'medium', cap: '' },
+          }),
+        ],
+      });
+      renderApp(world(p), '/pool/machines/m1?tab=runners');
+      await screen.findByText(heading);
+      expect(containers().disabled).toBe(true);
+      expect(containers().getAttribute('aria-checked')).toBe('false');
+      expect(screen.getByText('Not set up')).toBeTruthy();
+      expect(
+        screen.getByText(
+          /Cannot be turned on: Linux needs WSL 2, and it is not installed on this PC\./,
+        ),
+      ).toBeTruthy();
+      expect(screen.getByRole('link', { name: 'Set up' }).getAttribute('href')).toBe(
+        '/pool/machines/m1?tab=components',
+      );
     });
   });
 
@@ -168,7 +352,7 @@ describe('Runner proposal (D821, D823)', () => {
     expect([...size.options].find((o) => o.value === 'small')?.text).toBe('Small 2 CPU');
   });
 
-  it('names the difference on the primary and in the status line: add, remove, both, resize, none', async () => {
+  it('the button is always Apply changes; the status line names the difference: add, remove, resize, none', async () => {
     const api = world(
       proposal({
         state: 'approved',
@@ -178,37 +362,50 @@ describe('Runner proposal (D821, D823)', () => {
     );
     renderApp(api, '/pool/machines/m1?tab=runners');
     await screen.findByText(heading);
-    // Nothing changed: "No changes", disabled, and it looks disabled (the shared button is only disabled).
-    expect(primary().textContent).toBe('No changes');
+    // Nothing changed: disabled, the reason "No changes" is drawn beside the button, and the footer says nothing has changed.
+    expect(primary().textContent).toBe('Apply changes');
     expect(primary().disabled).toBe(true);
+    expect(screen.getByText('No changes')).toBeTruthy();
     expect(
       screen.getAllByText('Nothing has changed since the runners were made.').length,
     ).toBeGreaterThan(0);
     await pick(/How many, Windows/, '5');
-    expect(primary().textContent).toBe('Add 2 Windows runners');
+    expect(primary().textContent).toBe('Apply changes');
+    expect(primary().disabled).toBe(false);
+    expect(screen.queryByText('No changes')).toBeNull();
     expect(screen.getByText('Will add 2 Windows runners.')).toBeTruthy();
     await pick(/How many, Windows/, '1');
-    expect(primary().textContent).toBe('Remove 2 Windows runners');
     expect(screen.getByText('Will remove 2 Windows runners.')).toBeTruthy();
     await pick(/How many, Windows/, '3');
     await pick(/Size per job, Windows/, 'medium');
-    expect(primary().textContent).toBe('Apply changes');
     expect(screen.getByText('Will change the size of Windows runners.')).toBeTruthy();
     expect(primary().disabled).toBe(false);
   });
 
-  it('removing is sent as a lower count, with the work shown one runner at a time and the button kept', async () => {
+  it('Apply changes says Applying while it works, then "Applied. 1 runner rule saved." until a row is edited again', async () => {
     const p = proposal({
       state: 'approved',
       lines: [winHost({ made: { count: 3, size: 'small', cap: '' } })],
     });
-    const api = world(p).on('POST', '/api/v1/machines/:id/runner-proposal/make', () => p);
+    // What the controller answers once the press is done: the runners are made at the new count.
+    let done = false;
+    const after = proposal({
+      state: 'approved',
+      lines: [winHost({ made: { count: 1, size: 'small', cap: '' } })],
+    });
+    const api = world(p)
+      .on('GET', '/api/v1/machines/m1/runner-proposal', () => (done ? after : p))
+      .on('POST', '/api/v1/machines/:id/runner-proposal/make', () => {
+        done = true;
+        return after;
+      });
     renderApp(api, '/pool/machines/m1?tab=runners');
     await pick(/How many, Windows/, '1');
     fireEvent.click(primary());
-    // The label of the button is the same while it works; the status line carries the progress.
-    expect(primary().textContent).toBe('Remove 2 Windows runners');
-    expect(primary().disabled).toBe(true);
+    // The label is Applying while it works and the button is disabled; the footer carries the progress.
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /Applying/ })).toBeTruthy(),
+    );
     await waitFor(() =>
       expect(document.body.textContent).toMatch(/Removing runner 1 of 2/),
     );
@@ -218,6 +415,12 @@ describe('Runner proposal (D821, D823)', () => {
     expect(api.calls.find((c) => c.path.endsWith('/make'))?.body).toEqual({
       lines: { 'windows-host': { count: 1, size: 'small', cap: '' } },
     });
+    await waitFor(() =>
+      expect(screen.getByText('Applied. 1 runner rule saved.')).toBeTruthy(),
+    );
+    // A row edited again takes the result line away.
+    await pick(/How many, Windows/, '2');
+    expect(screen.queryByText('Applied. 1 runner rule saved.')).toBeNull();
   });
 
   it('"Use crsp\'s suggestion" puts the rows back and is not drawn while they are the suggestion (LOOK508)', async () => {
@@ -250,14 +453,12 @@ describe('Runner proposal (D821, D823)', () => {
     const api = world(
       proposal({
         state: 'approved',
-        lines: [line({ made: { count: 1, size: 'medium', cap: '' } })],
+        lines: [line({ made: { count: 4, size: 'medium', cap: '', enabled: true } })],
       }),
     );
     renderApp(api, '/pool/machines/m1?tab=runners');
     expect(await screen.findByText(/Runners: 1 rule, 0 running now/)).toBeTruthy();
-    expect(
-      screen.getByText(/Jobs start containers as needed, up to \d+ at once\./),
-    ).toBeTruthy();
+    expect(screen.getByText('Up to 4 jobs at once (8 CPUs, 16 GB share)')).toBeTruthy();
     // The numbers are the suggestion already: the button is not drawn and the status line says so.
     expect(screen.queryByRole('button', { name: "Use crsp's suggestion" })).toBeNull();
     expect(screen.getByText(/This is crsp's suggestion\./)).toBeTruthy();
@@ -418,5 +619,79 @@ describe('Runner proposal (D821, D823)', () => {
     // The heading counts the rule; no runner runs a job now.
     expect(screen.getByText('Runners: 1 rule, 0 running now')).toBeTruthy();
     expect(screen.getAllByText('At most Small 2 CPU').length).toBeGreaterThan(0);
+  });
+
+  // LOOK512 (CRSP859): banners of the Runners tab.
+  describe('banners', () => {
+    const job = (over: Record<string, unknown>) => ({
+      id: 1,
+      repository: 'luis-mc/app',
+      state: 'queued',
+      wait_reason: 'no_runner_with_labels',
+      labels: ['self-hosted', 'linux'],
+      ...over,
+    });
+    const noLinux = () =>
+      proposal({
+        state: 'approved',
+        lines: [line({ made: { count: 0, size: 'medium', cap: '', enabled: false } })],
+      });
+    const withJobs = (items: unknown[], m = machine()) =>
+      signedIn()
+        .on('GET', '/api/v1/machines/:id', m)
+        .on('GET', '/api/v1/machines', { items: [m] })
+        .on('GET', '/api/v1/runners', { items: [] })
+        .on('GET', '/api/v1/jobs', { items })
+        .on(
+          'GET',
+          '/api/v1/machines/m1/runner-proposal',
+          noLinux() as unknown as Record<string, unknown>,
+        );
+
+    it('a queued job that gets no runner says so and what to do, keyed on wait_reason no_runner_with_labels', async () => {
+      renderApp(withJobs([job({}), job({ id: 2 })]), '/pool/machines/m1?tab=runners');
+      expect(
+        await screen.findByText(
+          '2 queued jobs in luis-mc/app get no runner: this machine makes no Linux runner. Set a number below, then press Apply changes.',
+        ),
+      ).toBeTruthy();
+    });
+
+    it('no banner when the job is no longer queued or waits for another reason', async () => {
+      renderApp(
+        withJobs([job({ state: 'running' }), job({ id: 3, wait_reason: 'free_slot' })]),
+        '/pool/machines/m1?tab=runners',
+      );
+      await screen.findByText(heading);
+      expect(screen.queryByText(/gets no runner|get no runner/)).toBeNull();
+    });
+
+    it('an offline machine says it waits to come back and Apply waits with the reason beside it', async () => {
+      renderApp(
+        withJobs([job({})], machine({ online: false })),
+        '/pool/machines/m1?tab=runners',
+      );
+      expect(
+        await screen.findByText(
+          'The machine is offline. Waiting for ' +
+            machine().name +
+            ' to come back; nothing to change here.',
+        ),
+      ).toBeTruthy();
+      await screen.findByText(heading);
+      // No job banner while the machine is offline.
+      expect(screen.queryByText(/no Linux runner/)).toBeNull();
+      expect(primary().disabled).toBe(true);
+      expect(
+        screen.getAllByText(`Apply changes waits for ${machine().name} to come back.`)
+          .length,
+      ).toBeGreaterThan(0);
+    });
+
+    it('never sends the circular "turn them on in Runners" text', async () => {
+      renderApp(withJobs([]), '/pool/machines/m1?tab=runners');
+      await screen.findByText(heading);
+      expect(screen.queryByText(/Turn them on in Runners/)).toBeNull();
+    });
   });
 });

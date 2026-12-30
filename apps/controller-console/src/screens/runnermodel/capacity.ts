@@ -14,6 +14,9 @@ export interface DraftLine {
   count: number;
   size: SizeName;
   cap: SizeName | '';
+  /** LOOK511: the Linux container line only: the switch, and the limit (null: Automatic). They go to the controller as they are. */
+  enabled?: boolean;
+  max_at_once?: number | null;
 }
 export type Draft = Record<string, DraftLine>;
 

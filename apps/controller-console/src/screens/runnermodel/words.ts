@@ -720,17 +720,23 @@ export const PROPOSAL_WORDS = {
   stepName: 'Runners',
   /** LOOK508: the line that says what a Linux machine does: no runner to keep, one fresh container for each job. */
   linuxHow: 'Linux jobs run in a fresh container each time',
-  containersLine: (n: number) => `Jobs start containers as needed, up to ${n} at once.`,
   isSuggestion: "This is crsp's suggestion.",
-  /** LOOK508: the button is named by its result. */
-  createN: (n: number, system: string) =>
-    `Create ${n} ${system} ${n === 1 ? 'runner' : 'runners'}`,
-  addN: (n: number, system: string) =>
-    `Add ${n} ${system} ${n === 1 ? 'runner' : 'runners'}`,
-  removeN: (n: number, system: string) =>
-    `Remove ${n} ${system} ${n === 1 ? 'runner' : 'runners'}`,
-  createTotal: (n: number) => `Create ${n} runners`,
-  removeTotal: (n: number) => `Remove ${n} runners`,
+  /** LOOK512: the one primary button of the Runners pane is always "Apply changes"; the status line under it says what it will do. */
+  apply: 'Apply changes',
+  applying: 'Applying',
+  applied: (n: number) => `Applied. ${n} runner ${n === 1 ? 'rule' : 'rules'} saved.`,
+  /** LOOK512: the lead of the pane names the button that is in the pane's bottom row. */
+  leadPane:
+    'Change a count or a size, then press Apply changes below. Nothing changes before that.',
+  leadPanePending: (machine: string) =>
+    `crsp looked at ${machine} and suggests these runners. Nothing is made until you press Apply changes below.`,
+  /** LOOK512: banners of the Runners tab. */
+  offlineWhy: 'The machine is offline.',
+  offlineWaiting: (machine: string) =>
+    `Waiting for ${machine} to come back; nothing to change here.`,
+  offlineApply: (machine: string) => `Apply changes waits for ${machine} to come back.`,
+  jobNoRunner: (repo: string, n: number, system: string) =>
+    `${n === 1 ? 'A queued job' : `${n} queued jobs`} in ${repo} ${n === 1 ? 'gets' : 'get'} no runner: this machine makes no ${system} runner. Set a number below, then press Apply changes.`,
   perJobRule: (what: string, n: number) =>
     `${what} \u00b7 a fresh container or VM for each job \u00b7 up to ${n} at once`,
   madeTitle: 'Made on this machine',
@@ -751,9 +757,7 @@ export const PROPOSAL_WORDS = {
   leadPending: (machine: string, button: string) =>
     `crsp looked at ${machine} and suggests these runners. Nothing is made until you press ${button}.`,
   leadMade: (button: string) =>
-    button === 'No changes'
-      ? 'These are the runners made on this machine. Change a count or a size and the button in the title of this pane says what it will do. Nothing changes before you press it.'
-      : `These are the runners made on this machine. Press ${button} to make your changes. Nothing changes before that.`,
+    `These are the runners made on this machine. Press ${button} to make your changes. Nothing changes before that.`,
   countOver: (fits: number, size: string) =>
     fits === 0
       ? `no ${size} runner fits your share`
@@ -837,9 +841,10 @@ export const PROPOSAL_WORDS = {
   makeBusy: (i: number, n: number) => `Adding runner ${i} of ${n}`,
   makeChanges: 'Making the changes',
   back: "Use crsp's suggestion",
-  makeApply: 'Apply changes',
-  makeMany: (n: number) => `Make ${n} changes`,
   makeNone: 'No changes',
+  willOn: (what: string) => `turn on ${what}`,
+  willOff: (what: string) => `turn off ${what}`,
+  willLimit: (what: string) => `change the most jobs at once of ${what}`,
   willAdd: (n: number, system: string) =>
     `add ${n} ${system} ${n === 1 ? 'runner' : 'runners'}`,
   willRemove: (n: number, system: string) =>
@@ -859,4 +864,43 @@ export const PROPOSAL_WORDS = {
   doneMade: 'Runners made',
   doneNone: "No runner was made. Make them later on the machine's Runners tab.",
   loadFailed: 'the suggested runners',
+} as const;
+
+/**
+ * LOOK511 (owner 29 Dec): a Linux container line has no "How many". It is one fresh container for each job, so the number is only a limit
+ * on containers at once, and the controller works it out from the machine's share and the job sizes (`at_once`). The line is On or Off; a
+ * read-only line says what it works out; the optional limit sits in the fold "Advanced". They go in content.md, "Linux containers on or off
+ * words, LOOK511".
+ */
+export const LINUX_WORDS = {
+  /** The name of the switch (pressing it works it) and the title of its column. */
+  switchLabel: 'Containers',
+  /** Why the switch cannot be pressed, in a few words (the whole reason is the line under the table). */
+  tooSmallShort: 'The share is too small',
+  missingShort: 'Not set up',
+  upTo: (jobs: number, cpus: number, gb: number) =>
+    `Up to ${jobs === 1 ? '1 job' : `${jobs} jobs`} at once (${cpus} ${cpus === 1 ? 'CPU' : 'CPUs'}, ${gb} GB share)`,
+  /** The typical job the share is measured against. */
+  typical: (jobCpus: number, jobGb: number) =>
+    `A typical Linux job needs ${jobCpus} CPUs and ${jobGb} GB.`,
+  /** The same with a lowered limit: what the limit says first, then what would fit. */
+  upToLowered: (jobs: number, fit: number, cpus: number, gb: number) =>
+    `Up to ${jobs === 1 ? '1 job' : `${jobs} jobs`} at once, lowered by you (${cpus} ${cpus === 1 ? 'CPU' : 'CPUs'}, ${gb} GB share would fit ${fit})`,
+  onMeans:
+    'On: crsp makes a fresh container for each queued job as it comes, up to what fits in the share.',
+  offMeans: 'Off: Linux jobs do not run in containers on this machine.',
+  /** The share holds no typical job. */
+  tooSmall: (cpus: number, gb: number, jobCpus: number, jobGb: number) =>
+    `Cannot be turned on: this machine's share (${cpus} ${cpus === 1 ? 'CPU' : 'CPUs'}, ${gb} GB) is smaller than one typical Linux job (${jobCpus} CPUs and ${jobGb} GB). Raise the share, or lower the job size in Job sizes.`,
+  tooSmallFix: 'Raise the share in Settings',
+  /** Docker (or WSL 2) is missing: the switch is disabled with the reason, and Set up goes to Components. */
+  missingReason: (why: string) => `Cannot be turned on: ${why}`,
+  setUp: 'Set up',
+  advanced: 'Advanced',
+  capLabel: 'Most jobs at once',
+  capAuto: 'Automatic',
+  capOption: (n: number) => (n === 1 ? '1 job' : `${n} jobs`),
+  capHelp:
+    'Lower this only to leave room on the machine. Automatic follows the share and the job sizes.',
+  sizeCell: 'Each job gets the size it needed before',
 } as const;
