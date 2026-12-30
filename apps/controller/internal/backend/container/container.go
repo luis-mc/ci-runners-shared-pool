@@ -243,7 +243,21 @@ func jobDir(name string) string { return JobsDir + "/" + name }
 // container setting, so `ps`, `docker inspect` and the disk never show it. The
 // runner binary takes the config as `--jitconfig` or in its own environment;
 // the second is the one that stays out of a process list.
-const runnerScript = `IFS= read -r c || exit 1; test -n "$c" || exit 1; ACTIONS_RUNNER_INPUT_JITCONFIG="$c" nohup ./run.sh >runner.log 2>&1 </dev/null & exit 0`
+//
+// The script then waits up to three seconds for the process. A runner that is
+// gone by then (Permission denied, a missing file, a crash at once) makes the
+// script print `crsp-runner-exit=<code>` on standard error and exit with
+// runnerDiedExit, so a runner that cannot start is no longer silent (CRSP844).
+const runnerScript = `IFS= read -r c || exit 1; test -n "$c" || exit 1; ACTIONS_RUNNER_INPUT_JITCONFIG="$c" nohup ./run.sh >runner.log 2>&1 </dev/null & p=$!; i=0; while [ "$i" -lt 6 ]; do kill -0 "$p" 2>/dev/null || break; sleep 0.5; i=$((i+1)); done; if kill -0 "$p" 2>/dev/null; then exit 0; fi; wait "$p"; echo "` + runnerExitKey + `$?" >&2; exit ` + runnerDiedExit
+
+// runnerDiedExit is the exit code of runnerScript when ./run.sh ended within
+// its first three seconds.
+const runnerDiedExit = "97"
+
+const runnerDiedCode = 97
+
+// runnerExitKey prefixes the exit code of ./run.sh in the script's standard error.
+const runnerExitKey = "crsp-runner-exit="
 
 // Start implements backend.Backend: it makes sure the pool container of the
 // repository runs, gives the runner its own folder, hands the JIT config over
@@ -329,31 +343,84 @@ func (b *Backend) Start(ctx context.Context, r backend.RunnerSpec, cfg backend.S
 		}
 		_ = b.stopServices(context.WithoutCancel(ctx), pool, r.Name)
 	}
+	// fail keeps the evidence first, then rolls back: the runner's log is in the
+	// folder the rollback deletes (CRSP844). What it returns is the start error;
+	// an error of the rollback itself is dropped (CRSP846).
+	fail := func(err error) error {
+		var se *backend.StartError
+		if !errors.As(err, &se) {
+			se = &backend.StartError{Summary: oneLine(err.Error())}
+		}
+		se.LogTail = b.logTail(context.WithoutCancel(ctx), pool, r.Name)
+		rollback()
+		return se
+	}
 	for _, s := range steps {
 		if err := b.step(ctx, s.step, s.args, s.in); err != nil {
-			rollback()
-			return h, err
+			return h, fail(err)
 		}
 	}
 	if db != nil {
 		b.dbRunners[h.Ref] = r.ID
 		if err := b.provisionDB(ctx, db, pool, owner, repo, r); err != nil {
-			rollback()
-			return h, err
+			return h, fail(err)
 		}
 	}
 	if wantsServices(r) {
 		if err := b.startServices(ctx, pool, r); err != nil {
-			rollback()
-			return h, err
+			return h, fail(err)
 		}
 	}
-	if err := b.step(ctx, "start", startArgs, cfg.JITConfig+"\n"); err != nil {
-		rollback()
-		return h, err
+	if err := b.startRunner(ctx, startArgs, cfg.JITConfig+"\n"); err != nil {
+		return h, fail(err)
 	}
 	b.log("start", "runner "+r.Name+" started in "+pool)
 	return h, nil
+}
+
+// startRunner runs runnerScript. When ./run.sh died at once, the error is a
+// StartError with the exit code and the log tail read from the runner folder
+// (the script's own standard error holds nothing else of use).
+func (b *Backend) startRunner(ctx context.Context, args []string, stdin string) error {
+	c, err := b.eng.Command(args...)
+	if err != nil {
+		return err
+	}
+	c.Stdin = stdin
+	res, err := b.d.Cmd.Run(ctx, c)
+	if err != nil {
+		return fmt.Errorf("start: %s", b.redact(err.Error()))
+	}
+	switch res.ExitCode {
+	case 0:
+		return nil
+	case runnerDiedCode:
+		se := &backend.StartError{Summary: "start: the runner process ended within 3 seconds, before it connected to GitHub"}
+		if i := strings.Index(res.Stderr, runnerExitKey); i >= 0 {
+			if n, err := strconv.Atoi(strings.TrimSpace(oneLine(res.Stderr[i+len(runnerExitKey):]))); err == nil {
+				se.ExitCode = &n
+				se.Summary = fmt.Sprintf("start: ./run.sh ended with exit code %d within 3 seconds, before the runner connected to GitHub", n)
+			}
+		}
+		return se
+	}
+	return fmt.Errorf("start failed (exit %d): %s", res.ExitCode, b.redact(strings.TrimSpace(res.Stderr)))
+}
+
+// logTail reads the last lines of the runner's log, redacted, and says nothing
+// when there is none: the folder may not exist yet, or the engine may be gone.
+// It must run before the rollback deletes the folder.
+func (b *Backend) logTail(ctx context.Context, pool, name string) string {
+	res, err := b.run(ctx, "exec", pool, "tail", "-n", strconv.Itoa(backend.LogTailLines), jobDir(name)+"/runner.log")
+	if err != nil || res.ExitCode != 0 {
+		return ""
+	}
+	return b.redact(backend.LastLines(res.Stdout, backend.LogTailLines))
+}
+
+func oneLine(s string) string {
+	s, _, _ = strings.Cut(strings.TrimSpace(s), "\n")
+	return strings.TrimSpace(s)
 }
 
 // step runs one engine call. The error text is redacted first.

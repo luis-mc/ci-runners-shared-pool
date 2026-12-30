@@ -36,6 +36,8 @@ type fakeDocker struct {
 	dnsWorks    map[string]bool
 	probes      [][]string
 	failStart   string
+	runnerLog   string // the runner dies at once: its runner.log holds this, ./run.sh exits runnerExit
+	runnerExit  int
 	psFail      string // `docker ps -a` fails with this (OPS104)
 	failNetwork string
 	wineLine    string // `wine --version` prints wine-<line>; empty: wine is not there
@@ -488,6 +490,7 @@ func (f *fakeDocker) exec(a []string, stdin string) sys.Result {
 	// docker exec [-i] [-d] [-u U] [-w W] pool cmd...
 	i := 1
 	user := ""
+	workdir := ""
 	for i < len(a) {
 		switch a[i] {
 		case "-i":
@@ -497,7 +500,10 @@ func (f *fakeDocker) exec(a []string, stdin string) sys.Result {
 		case "-u":
 			user = a[i+1]
 			i += 2
-		case "-w", "-e":
+		case "-w":
+			workdir = a[i+1]
+			i += 2
+		case "-e":
 			i += 2
 		default:
 			goto found
@@ -563,6 +569,16 @@ found:
 		return sys.Result{Stdout: strings.Join(append([]string{"bin", "runners.d", "busy", ".damaged"}, out...), "\n") + "\n"}
 	case "cat":
 		return sys.Result{Stdout: c.files[rest[1]]}
+	case "tail": // tail -n N file
+		body, there := c.files[rest[3]]
+		if !there {
+			return fail1("tail: cannot open '" + rest[3] + "' for reading: No such file or directory")
+		}
+		lines := strings.Split(strings.TrimRight(body, "\n"), "\n")
+		if n, err := strconv.Atoi(rest[2]); err == nil && len(lines) > n {
+			lines = lines[len(lines)-n:]
+		}
+		return sys.Result{Stdout: strings.Join(lines, "\n") + "\n"}
 	case "test":
 		if _, there := c.files[rest[2]]; there {
 			return ok0()
@@ -658,6 +674,10 @@ found:
 			}
 			if strings.TrimSpace(stdin) == "" {
 				return fail1("no config on stdin")
+			}
+			if f.runnerLog != "" { // ./run.sh died within its first seconds
+				c.files[workdir+"/runner.log"] = f.runnerLog
+				return sys.Result{ExitCode: 97, Stderr: "crsp-runner-exit=" + strconv.Itoa(f.runnerExit) + "\n"}
 			}
 			c.started = append(c.started, strings.TrimSpace(stdin))
 		}
