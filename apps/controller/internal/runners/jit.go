@@ -129,6 +129,15 @@ func (s *Service) StartJobRunner(ctx context.Context, j JobRunner, actor string)
 	// A start that fails after GitHub made the registration leaves it behind:
 	// the next try would meet 409 "already exists" (OPS89). Delete it, best effort.
 	failStart := func(err error) (Record, error) {
+		if backend.IsWait(err) {
+			// Not a failure (CRSP852, CRSP854): the machine has no room yet. The record
+			// and the registration go, so the next try starts clean; no attempt counts.
+			if j.JIT == nil && jit.RunnerID != 0 {
+				_ = s.GitHub.DeleteRunner(ctx, t.InstallationID, t.Scope, jit.RunnerID)
+			}
+			_ = s.Store.DeleteRunner(ctx, id)
+			return Record{}, err
+		}
 		if j.JIT == nil && jit.RunnerID != 0 {
 			if derr := s.GitHub.DeleteRunner(ctx, t.InstallationID, t.Scope, jit.RunnerID); derr != nil {
 				s.audit(ctx, actor, "runner.jit_delete_failed", j.MachineID, id, derr.Error())

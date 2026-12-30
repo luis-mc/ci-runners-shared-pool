@@ -153,7 +153,7 @@ func windowsItems(sys Sys) []*agentv1.DepsItem {
 	case w.Usable:
 		out = append(out, item(depsetup.ItemWSL2, depsetup.StateOK, w.Version, ""))
 	case w.Present && w.Reason == WSLSilentReason:
-		out = append(out, item(depsetup.ItemWSL2, depsetup.StateStopped, "", "WSL is installed but does not answer."))
+		out = append(out, item(depsetup.ItemWSL2, depsetup.StateStopped, "", WSLSilentReason))
 	case w.Present:
 		out = append(out, item(depsetup.ItemWSL2, depsetup.StateMissing, "", "WSL is installed but not ready."))
 	default:

@@ -31,7 +31,16 @@ const (
 const (
 	LabelPool  = "crsp.pool"
 	LabelImage = "crsp.image-key"
+	// LabelConfig holds PoolConfigHash of the settings the container was made
+	// with. A container without it, or with another value, is out of date
+	// (CRSP852).
+	LabelConfig = "crsp.config"
 )
+
+// PoolConfigVersion is bumped when RunArgs changes a setting this file does
+// not list in PoolConfigHash (a flag, a constant), so every container made
+// before the change is rebuilt once (CRSP852).
+const PoolConfigVersion = 1
 
 // CapDrop is the one capability set of a pool container: every capability is
 // dropped and none is added (runners R5.27; open question 14). No other set
@@ -131,6 +140,7 @@ func RunArgs(p PoolSpec) ([]string, error) {
 		"--read-only",
 		"--label", LabelPool + "=" + strings.ToLower(p.Owner+"/"+p.Repo),
 		"--label", LabelImage + "=" + p.ImageKey,
+		"--label", LabelConfig + "=" + PoolConfigHash(p),
 	}
 	a = append(a, IsolationArgs(p.Isolation)...)
 	a = append(a, DNSArgs(p.DNS)...)
@@ -170,6 +180,29 @@ func RunArgs(p PoolSpec) ([]string, error) {
 		return nil, err
 	}
 	return a, nil
+}
+
+// PoolConfigHash is a short hash of the settings that make a pool container
+// what it is: the tmpfs mounts with their flags and sizes, the capabilities,
+// the shared memory, the isolation, KVM, the crsp mount, the cache mounts and
+// the job environment, plus PoolConfigVersion. It leaves out what changes
+// while the container lives: the image (a swap moves it, R5.35), the memory and
+// CPU caps (alignPool lowers them in place), the cpuset (the budget gives it),
+// the uid and the resolvers. The same value is read from a container's label
+// and from what crsp would make now (CRSP852).
+func PoolConfigHash(p PoolSpec) string {
+	parts := []string{"v" + strconv.Itoa(PoolConfigVersion), CapDrop, ShmSize, "read-only"}
+	lane := p.Lane != nil || p.LaneRepoID != ""
+	parts = append(parts, workTmpfsArgs(lane, JobUID)...)
+	parts = append(parts, IsolationArgs(p.Isolation)...)
+	parts = append(parts,
+		"kvm="+strconv.FormatBool(p.KVM),
+		"crsp="+strconv.FormatBool(p.CrspHostPath != ""),
+		"lane="+strconv.FormatBool(lane),
+		"toolcache="+strconv.FormatBool(p.ToolCacheHost != ""))
+	parts = append(parts, envArgs(p.Env)...)
+	sum := sha256.Sum256([]byte(strings.Join(parts, "\x00")))
+	return hex.EncodeToString(sum[:])[:12]
 }
 
 // workTmpfsArgs makes the writable work dirs of a read-only root: the runner

@@ -19,6 +19,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobneed"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
@@ -109,7 +110,7 @@ const (
 // connects (a start that failed, or a runner nobody used that was removed). The
 // job is then blocked and shown by the Doctor until it ends, the user queues it
 // again, or a machine or rule changes (CRSP847).
-const MaxAttempts = 3
+const MaxAttempts = runners.JobAttemptCap
 
 // recordSweepEvery is how often the loop removes the spent records of one-job
 // runners (CRSP840).
@@ -447,6 +448,17 @@ func (l *Loop) attempt(j github.Job, id int64, why string, now time.Time) {
 	l.pending[id] = &waiting{fails: a.n, nextTry: now.Add(backoff(a.n))}
 }
 
+// waitRetry is how long a job waits before the next try after a start that has
+// to wait for room (CRSP854).
+const waitRetry = 15 * time.Second
+
+func errText(err error) string {
+	if err == nil {
+		return ""
+	}
+	return err.Error()
+}
+
 func backoff(n int) time.Duration {
 	return time.Duration(1<<min(n, 6)) * 5 * time.Second
 }
@@ -711,6 +723,17 @@ func (l *Loop) try(ctx context.Context, j github.Job, w *waiting, hosts []Host, 
 		}
 		jr.Need = l.jobNeed(ctx, j)
 		rec, err := l.Runners.StartJobRunner(ctx, jr, Actor)
+		if why, wait := backend.WaitReason(errText(err)); wait {
+			// The machine has no room yet (no free CPUs, or the pool container is
+			// being made again): the job stays queued, no attempt counts, and the
+			// try comes again after a short wait (CRSP852, CRSP854).
+			l.mu.Lock()
+			w.nextTry = l.Now().Add(waitRetry)
+			l.mu.Unlock()
+			l.note(j, w, why)
+			l.setWhy(ctx, h.MachineID, "A queued job in "+j.Repository+" gets no runner yet: "+why)
+			return
+		}
 		if err != nil {
 			l.fail(j, w, err)
 			l.setWhy(ctx, h.MachineID, "Starting a runner for a queued job in "+j.Repository+" failed: "+err.Error())

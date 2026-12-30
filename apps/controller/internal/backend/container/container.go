@@ -78,6 +78,12 @@ type Config struct {
 	// CacheRoot is the machine's cache folder; the lanes of every repository
 	// live under it (caches R5.43). Empty means no pool takes a lane.
 	CacheRoot string
+	// CacheRootOld is the folder earlier versions used; it is moved to CacheRoot at the first lane (CRSP858).
+	CacheRootOld string
+	// CacheGrant gives the icacls calls that let Docker Desktop's account use CacheRoot (Windows); nil on other systems.
+	CacheGrant func(root, user string, recurse bool) []sys.Command
+	// CacheUser finds the account Docker Desktop runs as (Windows); nil finds nobody.
+	CacheUser func(ctx context.Context, c sys.Commands) (user, why string)
 	// ToolCacheRoot is the machine's shared tool cache folder (caches R5.63);
 	// every pool container mounts it. Empty means none is mounted.
 	ToolCacheRoot string
@@ -152,7 +158,8 @@ type Backend struct {
 	eng Engine
 	cfg Config
 
-	wedged atomic.Bool // the pool container does not answer (OPS120, wedge.go)
+	cacheReady atomic.Bool // the cache folder is made, moved and writable (cacheroot.go)
+	wedged     atomic.Bool // the pool container does not answer (OPS120, wedge.go)
 	// wedgeProbe and wedgeProbeFor replace the probe and its limit in tests.
 	wedgeProbe    func(ctx context.Context, name string) (sys.Result, error)
 	wedgeProbeFor time.Duration
@@ -486,12 +493,38 @@ func noSuchContainer(stderr string) bool {
 }
 
 // ensurePool starts the pool container of a repository when it is not there.
-// An existing one is kept as it is, with its image, until a swap (R5.35).
+// An existing one is kept as it is, with its image, until a swap (R5.35). One
+// whose settings are out of date (its crsp.config label is not the hash of what
+// crsp would make now) is removed and made again when no job runs in it; while
+// a job runs, the start waits (CRSP852). A start that finds no free CPUs waits
+// too (CRSP854).
 func (b *Backend) ensurePool(ctx context.Context, p PoolSpec) error {
 	name := PoolName(p.Owner, p.Repo)
+	if p.ToolCacheHost == "" {
+		p.ToolCacheHost = b.cfg.ToolCacheRoot
+	}
 	exists, running, _, err := b.poolState(ctx, name)
 	if err != nil {
 		return err
+	}
+	if exists {
+		stale, err := b.outOfDate(ctx, name, PoolConfigHash(p))
+		if err != nil {
+			return err
+		}
+		if stale {
+			busy, err := b.busy(ctx, name)
+			if err != nil {
+				return err
+			}
+			if busy {
+				return &backend.WaitError{Reason: "the pool container " + name + " is out of date and a job runs in it; it is made again when the job ends"}
+			}
+			if err := b.rebuildStale(ctx, name); err != nil {
+				return err
+			}
+			exists = false
+		}
 	}
 	if exists && running {
 		b.alignPool(ctx, name, p.Limits)
@@ -512,7 +545,7 @@ func (b *Backend) ensurePool(ctx context.Context, p PoolSpec) error {
 	}
 	p.UID = uid
 	if p.LaneRepoID != "" {
-		lane, err := b.takeLane(name, p.LaneRepoID)
+		lane, err := b.takeLane(ctx, name, p.LaneRepoID)
 		if err != nil {
 			return err
 		}
@@ -521,10 +554,11 @@ func (b *Backend) ensurePool(ctx context.Context, p PoolSpec) error {
 			return err
 		}
 	}
-	if p.ToolCacheHost == "" {
-		p.ToolCacheHost = b.cfg.ToolCacheRoot
-	}
 	if err := b.pin(&p); err != nil {
+		if errors.Is(err, ErrCPUBudget) {
+			// Not a failure: the CPUs come free when another container ends (CRSP854).
+			return &backend.WaitError{Reason: err.Error()}
+		}
 		return err
 	}
 	p.DNS = b.ProbeDNS(ctx, p.ImageTag).Servers
@@ -537,6 +571,35 @@ func (b *Backend) ensurePool(ctx context.Context, p PoolSpec) error {
 		b.unpin(name)
 		return err
 	}
+	return nil
+}
+
+// outOfDate says whether the pool container was made with other settings than
+// want. A container with no crsp.config label (made before CRSP852) is out of
+// date.
+func (b *Backend) outOfDate(ctx context.Context, pool, want string) (bool, error) {
+	res, err := b.run(ctx, "inspect", "--format", `{{index .Config.Labels "`+LabelConfig+`"}}`, pool)
+	if err != nil {
+		return false, err
+	}
+	if res.ExitCode != 0 {
+		return false, fmt.Errorf("inspect %s: %s", pool, b.redact(strings.TrimSpace(res.Stderr)))
+	}
+	return strings.TrimSpace(res.Stdout) != want, nil
+}
+
+// rebuildStale stops and removes an out-of-date pool container that has no job.
+// The caller holds b.mu, so no runner starts between the check and the removal.
+func (b *Backend) rebuildStale(ctx context.Context, pool string) error {
+	grace := fmt.Sprintf("%d", int(b.cfg.StopGrace.Seconds()))
+	if err := b.step(ctx, "pool stop", []string{"stop", "-t", grace, pool}, ""); err != nil {
+		return err
+	}
+	if err := b.step(ctx, "pool remove", []string{"rm", pool}, ""); err != nil {
+		return err
+	}
+	b.unpin(pool)
+	b.log("start", "Pool container rebuilt: settings changed ("+pool+")")
 	return nil
 }
 
@@ -756,6 +819,7 @@ func DefaultConfig() Config {
 	if err != nil || root == "" {
 		root = os.TempDir()
 	}
+	cacheRoot, cacheOld := CacheRootFor(runtime.GOOS, os.Getenv, root)
 	cfg := Config{
 		Assets:    images.FS,
 		BuildRoot: filepath.Join(root, "crsp", "image-build"),
@@ -765,16 +829,21 @@ func DefaultConfig() Config {
 		// machine (60% of its cores, at least 1; CRSP_POOL_CPUS changes it), so a
 		// spinning process cannot take the whole machine. The pool size of the
 		// machine, when set, replaces it (limitsFor).
-		Limits:    Limits{CPUs: DefaultPoolCPUs(runtime.NumCPU(), os.Getenv)},
-		CacheRoot: filepath.Join(root, "crsp", "cache"),
-		KVMProbe:  ProbeKVM,
-		DiskFree:  HostDiskFree(filepath.Join(root, "crsp")),
+		Limits:       Limits{CPUs: DefaultPoolCPUs(runtime.NumCPU(), os.Getenv)},
+		CacheRoot:    cacheRoot,
+		CacheRootOld: cacheOld,
+		KVMProbe:     ProbeKVM,
+		DiskFree:     HostDiskFree(filepath.Join(root, "crsp")),
 		// The default CPU budget of a machine is 60% of its CPUs (machines
 		// R5.22a), at least 1.
 		CPUBudget: max(1, runtime.NumCPU()*60/100),
 		OpenSecrets: func(ctx context.Context) (secrets.Store, error) {
 			return secrets.Open(ctx, filepath.Join(root, "crsp"))
 		},
+	}
+	if runtime.GOOS == "windows" {
+		cfg.CacheGrant = CacheGrantCommands
+		cfg.CacheUser = SignedInUser
 	}
 	cfg.DNS = DNSConfigFromEnv(os.Getenv)
 	cfg.PublishedBase = func(arch string) string { return PublishedBaseRef(ProductVersion, arch) }

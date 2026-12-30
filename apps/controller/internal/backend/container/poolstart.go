@@ -349,9 +349,12 @@ func (b *Backend) ensureWine(ctx context.Context, pool string, plan PoolPlan) {
 // returns the host folders. The holder is the pool name: a lock left by an
 // earlier container of this same pool is taken over, so a swap or a crash does
 // not keep the lane.
-func (b *Backend) takeLane(pool, repoID string) (runnercache.LaneDirs, error) {
+func (b *Backend) takeLane(ctx context.Context, pool, repoID string) (runnercache.LaneDirs, error) {
 	if b.cfg.CacheRoot == "" || repoID == "" {
 		return runnercache.LaneDirs{}, ErrNoLane
+	}
+	if err := b.prepareCacheRoot(ctx); err != nil {
+		return runnercache.LaneDirs{}, err
 	}
 	set := runnercache.LaneSet{CacheRoot: b.cfg.CacheRoot, RepoID: repoID, Count: 1,
 		Alive: func(holder string) bool { return holder != pool }}
