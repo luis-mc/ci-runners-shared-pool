@@ -457,6 +457,12 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 				return map[string]bool{}, nil
 			}
 			return c.Options.TurnOn.LinuxContainers(ctx)
+		},
+		linuxLimit: func(ctx context.Context, machineID string) (runners.ProposalState, error) {
+			if c.Options.TurnOn == nil {
+				return runners.ProposalState{}, nil
+			}
+			return c.Options.TurnOn.RunnerProposal(ctx, machineID)
 		}}, runnerSvc, poolName, d.Cfg.DemandQuiet, d.Cfg.ScaleSetDemand, health.PollSawQueued, jobsIngest.Job,
 		func() runners.ClassSizes { return d.DB.ClassSizes(ctx) }, runnerAudit{auth: asvc})
 	c.Options.RunnerWaiting = demandRun.Reason
