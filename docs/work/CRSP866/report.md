@@ -61,7 +61,7 @@ Words used: **Read** = seen in the repository. **Docs** = Microsoft documentatio
 
 ### 2. What OPS133 and D270-D277 decide
 
-**Where I looked:** all 18 branches on `origin`, all decision files, change notes, commit messages in the 476 commits available here, and pull request titles and search. The checkout is shallow, so older history was not searched.
+**Where I looked:** all 19 branches on `origin`, all decision files, change notes, commit messages in the 476 commits available here, and pull request titles and search. The checkout is shallow, so older history was not searched.
 
 - The decision files on `main` end at D163 (operations), D83 (research), D80 (look), D27 (CI insights) and D23 (tray). None holds D270-D277. The newest decision in them is of 2 Dec, before OPS133 (16 Dec).
 - `progress:full-progress.html` holds only task rows. OPS133: "Study: Windows VM backend for crsp jobs", study only, 16 Dec, "from OPS130 isolation answer". OPS135: "OPS133 design, D270-D277; 3 releases after RELEASE-172".
