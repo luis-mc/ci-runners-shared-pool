@@ -73,7 +73,34 @@ func TestProposalWindowsWithoutWSL(t *testing.T) {
 	}
 }
 
+// withWindowsVMBackend pretends a Windows VM backend is built, so the tests of the line itself keep running (CRSP888).
+func withWindowsVMBackend(t *testing.T) {
+	t.Helper()
+	WindowsVMBackendBuilt = true
+	t.Cleanup(func() { WindowsVMBackendBuilt = false })
+}
+
+// CRSP888: KVM alone offers no Windows VM runner while no backend is built; the line says why and suggests nothing.
+func TestProposalKVMAloneOffersNoWindowsVM(t *testing.T) {
+	m := pm("srv", "linux", "x64", 16, 64, map[string]ProposalBackend{"docker": {Usable: true}, "kvm": {Usable: true, Allowed: true}})
+	m.KVM = true
+	l := line(t, BuildProposal(m, nil, ProposalState{}, true), LineWindowsVM)
+	if l.Available || l.Suggested.Count != 0 || !strings.Contains(l.Why, "cannot run Windows virtual machines yet") {
+		t.Errorf("kvm alone: %+v", l)
+	}
+	// A Windows machine still gets its real lines and no Windows VM line.
+	w := pm("pc", "windows", "x64", 16, 32, map[string]ProposalBackend{"hyperv": {Present: true, Usable: true, Allowed: true}, "wsl2": {Present: true, Usable: true}, "docker": {Usable: true}})
+	p := BuildProposal(w, nil, ProposalState{}, true)
+	if l := line(t, p, LineWindowsHost); !l.Available || l.Suggested.Count < 1 {
+		t.Errorf("windows host: %+v", l)
+	}
+	if l := line(t, p, LineLinuxContainer); !l.Available {
+		t.Errorf("windows linux container: %+v", l)
+	}
+}
+
 func TestProposalLinuxKVMAndDocker(t *testing.T) {
+	withWindowsVMBackend(t)
 	m := pm("srv", "linux", "x64", 16, 64, map[string]ProposalBackend{"docker": {Usable: true}, "kvm": {Usable: true, Allowed: true}})
 	m.KVM = true
 	p := BuildProposal(m, nil, ProposalState{}, true)
@@ -277,6 +304,7 @@ func TestProposalChanges(t *testing.T) {
 
 // LOOK508: a per-job line is a count of runners like any other: the count is made, clamped from 0 (Off) to the line's limit, and the cap goes with it.
 func TestProposalChangesPerJob(t *testing.T) {
+	withWindowsVMBackend(t)
 	m := pm("srv", "linux", "x64", 16, 64, map[string]ProposalBackend{"docker": {Usable: true}, "kvm": {Usable: true, Allowed: true}})
 	m.KVM = true
 	made := []ProposalMade{{OS: "windows", Kind: "ephemeral", Size: "medium"}, {OS: "windows", Kind: "ephemeral", Size: "medium"}, {OS: "windows", Kind: "ephemeral", Size: "medium"}}

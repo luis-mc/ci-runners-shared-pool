@@ -67,6 +67,12 @@ func containerBackend(name string) bool {
 	return false
 }
 
+// oneJobBackendBuilt is true for a backend that is built into this binary and takes a one-job (JIT) runner: the container
+// engines, and Tart on a Mac. Hyper-V and KVM are detected but start no VM yet (CRSP888); persistent is not one-job.
+func oneJobBackendBuilt(name string) bool {
+	return containerBackend(name) || name == string(backend.Tart)
+}
+
 // poolMachine is one machine as the match sees it: the OS its containers run
 // and whether it can make ephemeral runners come from its allowed, usable
 // backends.
@@ -84,7 +90,7 @@ func poolMachine(v machines.View) (needs.Machine, bool) {
 		if b.Name == string(backend.KVM) {
 			out.Caps = append(out.Caps, "kvm")
 		}
-		if b.Name != string(backend.Persistent) {
+		if oneJobBackendBuilt(b.Name) {
 			out.Ephemeral = true
 		}
 		if containerBackend(b.Name) {
