@@ -16,6 +16,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/poolname"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/repos"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/toolmap"
 )
 
 // demandPollEvery is the base interval of the REST demand poller
@@ -42,6 +43,10 @@ type demandEnv struct {
 	// blocked keeps why a machine the rule is on for was not offered; shared
 	// between copies of the env. Nil keeps nothing.
 	blocked *blockedHosts
+	// tools gives the packages the last scan found the repository's jobs call
+	// (CRSP860); they join the owner's extra packages in the pool image's one
+	// cached layer. Nil means none.
+	tools func(ctx context.Context, repoID int64) []string
 }
 
 // blockedHosts is the latest reason for each machine the rule is on for and
@@ -74,6 +79,18 @@ func (e demandEnv) Blocked() map[string]string {
 var _ demand.Env = demandEnv{}
 var _ demand.Blocker = demandEnv{}
 
+// extraPackages are the owner's extra packages and the tool packages the scan
+// found (CRSP860): one sorted list, so one image layer per package set.
+func (e demandEnv) extraPackages(ctx context.Context, repoID int64, owner []string) []string {
+	if e.tools == nil {
+		return owner
+	}
+	if found := e.tools(ctx, repoID); len(found) > 0 {
+		return toolmap.Merge(owner, found)
+	}
+	return owner
+}
+
 // Repo returns the repository when its pool is on.
 func (e demandEnv) Repo(ctx context.Context, fullName string) (demand.Repo, bool, error) {
 	on := true
@@ -93,7 +110,7 @@ func (e demandEnv) Repo(ctx context.Context, fullName string) (demand.Repo, bool
 		if err != nil {
 			return demand.Repo{}, false, err
 		}
-		return demand.Repo{InstallationID: r.InstallationID, Scope: runners.Scope{Kind: "repository", RepositoryID: r.ID}, AllowFork: pol.AllowForkPRs, ExtraPackages: pol.ExtraPackages}, true, nil
+		return demand.Repo{InstallationID: r.InstallationID, Scope: runners.Scope{Kind: "repository", RepositoryID: r.ID}, AllowFork: pol.AllowForkPRs, ExtraPackages: e.extraPackages(ctx, r.ID, pol.ExtraPackages)}, true, nil
 	}
 	return demand.Repo{}, false, nil
 }

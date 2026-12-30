@@ -256,7 +256,7 @@ The words of the images and caches screen (web-console 4.7).
 | Layer purposes | for browser tests, for Windows builds from Linux, for MSI installers, for .deb and .rpm packages, for tests that boot a VM |
 | Layer needed by | needed by {n} (amber when needed and not ticked) |
 | Layers footer | Cancel, Save and rebuild (Save before the first build); Rebuilds after running jobs finish. The old image keeps working until then. |
-| Folded part | What is inside this image; Always included: {tools}; Extra packages set by repositories: {repository}: {packages}; None; Rebuild |
+| Folded part | What is inside this image; Always included: {tools}; Extra packages set by repositories or found in their jobs: {repository}: {packages}; None; Rebuild |
 | Layer line, read only | {layer} · on |
 | Layers differ | The saved layers differ from the built image. Rebuild to use them. |
 
@@ -5623,7 +5623,7 @@ The words of the images and caches screen (web-console 4.7).
 | Layer purposes | for browser tests, for Windows builds from Linux, for MSI installers, for .deb and .rpm packages, for tests that boot a VM |
 | Layer needed by | needed by {n} (amber when needed and not ticked) |
 | Layers footer | Cancel, Save and rebuild (Save before the first build); Rebuilds after running jobs finish. The old image keeps working until then. |
-| Folded part | What is inside this image; Always included: {tools}; Extra packages set by repositories: {repository}: {packages}; None; Rebuild |
+| Folded part | What is inside this image; Always included: {tools}; Extra packages set by repositories or found in their jobs: {repository}: {packages}; None; Rebuild |
 | Layer line, read only | {layer} · on |
 | Layers differ | The saved layers differ from the built image. Rebuild to use them. |
 

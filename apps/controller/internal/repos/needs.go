@@ -114,16 +114,73 @@ func (s *Service) ScanNeeds(ctx context.Context, repoID int64) error {
 	for _, v := range list {
 		vars[v.Name] = v.Value
 	}
-	if err := s.storeNeeds(ctx, repoID, files, vars, s.packageJSON(ctx, r)); err != nil {
+	if err := s.storeNeeds(ctx, r, files, vars); err != nil {
 		return err
 	}
 	return s.autoLayers(ctx, repoID) // CRSP522: Automatic mode adds what the jobs need
 }
 
-func (s *Service) storeNeeds(ctx context.Context, repoID int64, files map[string][]byte, vars map[string]string, pkg []byte) error {
-	rec := needs.ScanWith(files, vars, needs.ScanInput{PackageJSON: pkg, Layers: layerDefs()})
+func (s *Service) storeNeeds(ctx context.Context, r Repository, files map[string][]byte, vars map[string]string) error {
+	rec := needs.ScanWith(files, vars, needs.ScanInput{PackageJSON: s.packageJSON(ctx, r), Layers: layerDefs(), Scripts: s.scriptFiles(ctx, r, files)})
 	rec.ScannedAt = s.cfg.Now()
-	return s.needsStore().ReplaceNeeds(ctx, repoID, rec)
+	return s.needsStore().ReplaceNeeds(ctx, r.ID, rec)
+}
+
+// scriptFiles reads the scripts the workflow steps call (CRSP860), two rounds
+// deep, at most needs.MaxScripts files of at most needs.MaxScriptSize bytes. A
+// script that cannot be read is skipped: the scan then finds tools in the
+// workflow files and the other scripts only.
+func (s *Service) scriptFiles(ctx context.Context, r Repository, files map[string][]byte) map[string][]byte {
+	fr, ok := s.cfg.GitHub.(FileReader)
+	if !ok {
+		return nil
+	}
+	have := map[string][]byte{}
+	tried := map[string]bool{}
+	for round := 0; round < 2 && len(tried) < needs.MaxScripts; round++ {
+		var next []string
+		for _, p := range needs.ScriptPaths(files, have, needs.MaxScripts) {
+			if !tried[p] {
+				next = append(next, p)
+			}
+		}
+		if len(next) == 0 {
+			break
+		}
+		for _, p := range next {
+			if len(tried) >= needs.MaxScripts {
+				break
+			}
+			tried[p] = true
+			b, err := fr.GetFileAt(github.Background(ctx), r.InstallationID, r.Owner, r.Name, p, "")
+			if err != nil || len(b) > needs.MaxScriptSize {
+				continue
+			}
+			have[p] = b
+		}
+	}
+	return have
+}
+
+// ToolPackages are the distribution packages the stored scan found the
+// repository's Linux jobs call (CRSP860), from the last scan; it never calls
+// GitHub. The pool image gets one cached layer with them beside the owner's
+// extra packages, never the base image.
+func (s *Service) ToolPackages(ctx context.Context, repoID int64) []string {
+	rec, ok, err := s.needsStore().GetNeeds(ctx, repoID)
+	if err != nil || !ok {
+		return nil
+	}
+	return append([]string(nil), rec.ToolPackages...)
+}
+
+// ToolFindings are the tools the last scan found, for the console's plain line.
+func (s *Service) ToolFindings(ctx context.Context, repoID int64) []needs.ToolHit {
+	rec, ok, err := s.needsStore().GetNeeds(ctx, repoID)
+	if err != nil || !ok {
+		return nil
+	}
+	return append([]needs.ToolHit(nil), rec.Tools...)
 }
 
 func (s *Service) storeScanError(ctx context.Context, repoID int64, err error) error {

@@ -1,0 +1,19 @@
+{
+  "_comment": "Tool name a CI job calls -> apt packages (Ubuntu 24.04) that give it. One line per tool; a new tool is one new line (CRSP860).",
+  "tools": {
+    "rpmbuild": ["rpm"],
+    "rpm2archive": ["rpm"],
+    "rpmsign": ["rpm"],
+    "rpmspec": ["rpm"],
+    "rpm": ["rpm"],
+    "gpg": ["gnupg"],
+    "gpgv": ["gnupg"],
+    "shellcheck": ["shellcheck"],
+    "setfacl": ["acl"],
+    "getfacl": ["acl"],
+    "checkmodule": ["checkpolicy"],
+    "semodule_package": ["semodule-utils"],
+    "semodule": ["policycoreutils"],
+    "restorecon": ["policycoreutils"]
+  }
+}
