@@ -93,3 +93,31 @@ func TestPoolStartsCarryShmSize(t *testing.T) {
 		}
 	}
 }
+
+// CRSP849: Docker mounts a tmpfs noexec unless `exec` is given, so run.sh copied into the home tmpfs could not start
+// ("nohup: failed to run command './run.sh': Permission denied"). Every work tmpfs says exec, and keeps nosuid and nodev.
+func TestWorkTmpfsAllowsExec(t *testing.T) {
+	for _, lane := range []bool{false, true} {
+		a := workTmpfsArgs(lane, 64010)
+		seen := map[string]bool{}
+		for i := 0; i+1 < len(a); i += 2 {
+			if a[i] != "--tmpfs" {
+				t.Fatalf("not a --tmpfs pair: %v", a)
+			}
+			dir, opts, _ := strings.Cut(a[i+1], ":")
+			seen[dir] = true
+			have := strings.Split(opts, ",")
+			for _, want := range []string{"rw", "exec", "nosuid", "nodev"} {
+				if !slices.Contains(have, want) {
+					t.Errorf("%s tmpfs lacks %q: %s", dir, want, a[i+1])
+				}
+			}
+			if slices.Contains(have, "noexec") {
+				t.Errorf("%s tmpfs is noexec: %s", dir, a[i+1])
+			}
+		}
+		if !seen[WorkTmpfsHome] {
+			t.Fatalf("no home tmpfs: %v", a)
+		}
+	}
+}
