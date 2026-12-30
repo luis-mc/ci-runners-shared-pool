@@ -185,7 +185,11 @@ describe('Runner proposal (D821, D823)', () => {
       renderApp(world(p), '/pool/machines/m1?tab=runners');
       await screen.findByText(heading);
       expect(containers().getAttribute('aria-checked')).toBe('true');
-      expect(screen.getByText('Up to 4 jobs at once (8 CPUs, 16 GB share; a typical Linux job needs 2 CPUs and 4 GB)')).toBeTruthy();
+      expect(
+        screen.getByText(
+          'Up to 4 jobs at once (8 CPUs, 16 GB share; a typical Linux job needs 2 CPUs and 4 GB)',
+        ),
+      ).toBeTruthy();
       expect(
         screen.getByText(/On: crsp makes a fresh container for each queued job/),
       ).toBeTruthy();
@@ -458,7 +462,11 @@ describe('Runner proposal (D821, D823)', () => {
     );
     renderApp(api, '/pool/machines/m1?tab=runners');
     expect(await screen.findByText(/Runners: 1 rule, 0 running now/)).toBeTruthy();
-    expect(screen.getByText('Up to 4 jobs at once (8 CPUs, 16 GB share; a typical Linux job needs 2 CPUs and 4 GB)')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Up to 4 jobs at once (8 CPUs, 16 GB share; a typical Linux job needs 2 CPUs and 4 GB)',
+      ),
+    ).toBeTruthy();
     // The numbers are the suggestion already: the button is not drawn and the status line says so.
     expect(screen.queryByRole('button', { name: "Use crsp's suggestion" })).toBeNull();
     expect(screen.getByText(/This is crsp's suggestion\./)).toBeTruthy();
