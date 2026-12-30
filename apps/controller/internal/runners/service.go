@@ -67,6 +67,9 @@ type Service struct {
 	// the room check reads (CRSP812). Nil means no add is checked for room.
 	RoomSource FitSource
 	// Drain settings; the idle check and clock are replaceable for tests.
+	// LastBoot gives the time a machine last started, when it is known. A one-job
+	// runner made before it has no container any more (CRSP853). Nil: not known.
+	LastBoot                      func(ctx context.Context, machineID string) (time.Time, bool)
 	Poll, WarnAfter, DrainTimeout time.Duration
 	Sleep                         func(ctx context.Context, d time.Duration) error
 	Now                           func() time.Time

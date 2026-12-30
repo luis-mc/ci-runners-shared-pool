@@ -486,12 +486,38 @@ func noSuchContainer(stderr string) bool {
 }
 
 // ensurePool starts the pool container of a repository when it is not there.
-// An existing one is kept as it is, with its image, until a swap (R5.35).
+// An existing one is kept as it is, with its image, until a swap (R5.35). One
+// whose settings are out of date (its crsp.config label is not the hash of what
+// crsp would make now) is removed and made again when no job runs in it; while
+// a job runs, the start waits (CRSP852). A start that finds no free CPUs waits
+// too (CRSP854).
 func (b *Backend) ensurePool(ctx context.Context, p PoolSpec) error {
 	name := PoolName(p.Owner, p.Repo)
+	if p.ToolCacheHost == "" {
+		p.ToolCacheHost = b.cfg.ToolCacheRoot
+	}
 	exists, running, _, err := b.poolState(ctx, name)
 	if err != nil {
 		return err
+	}
+	if exists {
+		stale, err := b.outOfDate(ctx, name, PoolConfigHash(p))
+		if err != nil {
+			return err
+		}
+		if stale {
+			busy, err := b.busy(ctx, name)
+			if err != nil {
+				return err
+			}
+			if busy {
+				return &backend.WaitError{Reason: "the pool container " + name + " is out of date and a job runs in it; it is made again when the job ends"}
+			}
+			if err := b.rebuildStale(ctx, name); err != nil {
+				return err
+			}
+			exists = false
+		}
 	}
 	if exists && running {
 		b.alignPool(ctx, name, p.Limits)
@@ -521,10 +547,11 @@ func (b *Backend) ensurePool(ctx context.Context, p PoolSpec) error {
 			return err
 		}
 	}
-	if p.ToolCacheHost == "" {
-		p.ToolCacheHost = b.cfg.ToolCacheRoot
-	}
 	if err := b.pin(&p); err != nil {
+		if errors.Is(err, ErrCPUBudget) {
+			// Not a failure: the CPUs come free when another container ends (CRSP854).
+			return &backend.WaitError{Reason: err.Error()}
+		}
 		return err
 	}
 	p.DNS = b.ProbeDNS(ctx, p.ImageTag).Servers
@@ -537,6 +564,35 @@ func (b *Backend) ensurePool(ctx context.Context, p PoolSpec) error {
 		b.unpin(name)
 		return err
 	}
+	return nil
+}
+
+// outOfDate says whether the pool container was made with other settings than
+// want. A container with no crsp.config label (made before CRSP852) is out of
+// date.
+func (b *Backend) outOfDate(ctx context.Context, pool, want string) (bool, error) {
+	res, err := b.run(ctx, "inspect", "--format", `{{index .Config.Labels "`+LabelConfig+`"}}`, pool)
+	if err != nil {
+		return false, err
+	}
+	if res.ExitCode != 0 {
+		return false, fmt.Errorf("inspect %s: %s", pool, b.redact(strings.TrimSpace(res.Stderr)))
+	}
+	return strings.TrimSpace(res.Stdout) != want, nil
+}
+
+// rebuildStale stops and removes an out-of-date pool container that has no job.
+// The caller holds b.mu, so no runner starts between the check and the removal.
+func (b *Backend) rebuildStale(ctx context.Context, pool string) error {
+	grace := fmt.Sprintf("%d", int(b.cfg.StopGrace.Seconds()))
+	if err := b.step(ctx, "pool stop", []string{"stop", "-t", grace, pool}, ""); err != nil {
+		return err
+	}
+	if err := b.step(ctx, "pool remove", []string{"rm", pool}, ""); err != nil {
+		return err
+	}
+	b.unpin(pool)
+	b.log("start", "Pool container rebuilt: settings changed ("+pool+")")
 	return nil
 }
 

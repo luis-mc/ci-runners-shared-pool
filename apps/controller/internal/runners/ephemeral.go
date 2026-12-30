@@ -128,6 +128,11 @@ func (s *Service) RemoveIdleRunner(ctx context.Context, runnerID, actor string) 
 //
 // Each outcome is logged to the audit trail with the runner name.
 func (s *Service) removeSafely(ctx context.Context, r Record, actor, action string) error {
+	return s.removeSafelyWhy(ctx, r, actor, action, "")
+}
+
+// removeSafelyWhy is removeSafely with the reason added to the audit line.
+func (s *Service) removeSafelyWhy(ctx context.Context, r Record, actor, action, why string) error {
 	t, err := s.Resolver.Resolve(ctx, r.Scope)
 	if err != nil {
 		return err
@@ -167,6 +172,9 @@ func (s *Service) removeSafely(ctx context.Context, r Record, actor, action stri
 		return err
 	}
 	detail := r.Name
+	if why != "" {
+		detail += " (" + why + ")"
+	}
 	if !known {
 		detail += " (GitHub no longer knew it)"
 	}

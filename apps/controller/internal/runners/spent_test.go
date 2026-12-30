@@ -33,7 +33,7 @@ func TestSpentRecordsAreRemovedAfterTheGrace(t *testing.T) {
 	}
 	// A failed start.
 	r.gh.jitErr = errors.New("GitHub said no")
-	if _, err := r.svc.StartJobRunner(ctx, JobRunner{Name: "crsp-job-3-1", MachineID: "m1", Arch: "x64", Backend: "docker",
+	if _, err := r.svc.StartJobRunner(ctx, JobRunner{Name: "crsp-job-3-3", MachineID: "m1", Arch: "x64", Backend: "docker",
 		Labels: []string{"self-hosted", "linux", "x64"}, Scope: Scope{Kind: "repository", RepositoryID: 1}}, "demand"); err == nil {
 		t.Fatal("start did not fail")
 	}
