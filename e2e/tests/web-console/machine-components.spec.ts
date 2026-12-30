@@ -1,8 +1,9 @@
 // CRSP839 (owner D826, D827): the machine's Components tab has a button on every row (Set up, Start Docker), a component no runner rule
 // needs is a calm Not needed row, and the Issues tab lists only needed components that are missing or stopped. At 360, 393 and 1300 px.
+// CRSP848: Git and the runner app have their own rows with their version; a plain Update shows only when a newer version is out.
 // With `CRSP839_SHOTS=<folder>` the spec also writes a screenshot of each state there (the parity check against the prototype).
 import { expect, test, type Page } from '@playwright/test';
-import { jobsModel, machine, signedIn } from './fixtures';
+import { jobsModel, machine, machineHealth, signedIn } from './fixtures';
 
 const SHOTS = process.env.CRSP839_SHOTS;
 
@@ -73,13 +74,34 @@ const engineFinding = {
   checked_at: '2026-12-29T10:00:00Z',
 };
 
+/** CRSP848: the programs of the health report that can be updated. */
+const UPDATES = [
+  {
+    name: 'git',
+    installed_version: '2.43.0',
+    latest_version: '2.52.0',
+    update_available: true,
+  },
+  {
+    name: 'runner_app',
+    installed_version: '2.329.0',
+    latest_version: '2.330.0',
+    update_available: true,
+  },
+];
+const withVersions = (components: unknown[]) =>
+  machineHealth({
+    versions: { agent: '1.4.0', controller: '1.4.0', runner_app: '2.329.0', components },
+  });
+
 function api(
   over: Record<string, unknown>,
   linuxContainers: boolean,
   findings: unknown[] = [],
+  health?: unknown,
 ) {
   const m = machine(over);
-  return signedIn()
+  const a = signedIn()
     .on('GET', '/api/v1/machines/:id', m)
     .on('GET', '/api/v1/machines', { items: [m] })
     .on('GET', '/api/v1/runners', { items: [] })
@@ -88,6 +110,7 @@ function api(
       linux_containers: linuxContainers,
     })
     .on('GET', '/api/v1/doctor/findings', { items: findings });
+  return health ? a.on('GET', '/api/v1/machines/:id/health', health) : a;
 }
 
 async function shot(page: Page, name: string, width: number) {
@@ -168,6 +191,68 @@ for (const width of [360, 393, 1300]) {
       await page.goto('/pool/machines/m1?tab=issues');
       await expect(page.getByRole('region', { name: /issues/i }).first()).toBeVisible();
       await shot(page, 'issues-docker-stopped', width);
+    });
+
+    test('Git and the runner app show their version, and Update only where a newer version is out (CRSP848)', async ({
+      page,
+    }) => {
+      const a = api(LINUX_RUNNING, true, [], withVersions(UPDATES)).on(
+        'POST',
+        '/api/v1/machines/:id/runner-app/update',
+        {
+          results: [{ runner: 'r1', status: 'updated', from: '2.329.0', to: '2.330.0' }],
+        },
+      );
+      await a.install(page);
+      await page.goto('/pool/machines/m1?tab=components');
+      await expect(page.getByText('Runner app', { exact: true })).toBeVisible();
+      await expect(page.getByText('Git', { exact: true })).toBeVisible();
+      await expect(page.getByText('2.329.0', { exact: true })).toBeVisible();
+      await expect(page.getByText('Update available', { exact: true })).toHaveCount(2);
+      const updates = page.getByRole('button', { name: 'Update', exact: true });
+      await expect(updates).toHaveCount(2);
+      // Git opens the Get-ready wizard; the runner app presses.
+      await expect(updates.first()).toHaveAttribute('href', /\/ready\?/);
+      await stable(page);
+      await shot(page, 'components-updates-available', width);
+    });
+
+    test('an up to date Git and runner app have no Update button (CRSP848)', async ({
+      page,
+    }) => {
+      await api(
+        LINUX_RUNNING,
+        true,
+        [],
+        withVersions(UPDATES.map((c) => ({ ...c, update_available: false }))),
+      ).install(page);
+      await page.goto('/pool/machines/m1?tab=components');
+      await expect(page.getByText('Up to date', { exact: true })).toHaveCount(2);
+      await expect(page.getByRole('button', { name: 'Update', exact: true })).toHaveCount(
+        0,
+      );
+      await stable(page);
+      await shot(page, 'components-up-to-date', width);
+    });
+
+    test('a failed runner app update says why under the table (CRSP848)', async ({
+      page,
+    }) => {
+      const a = api(LINUX_RUNNING, true, [], withVersions([UPDATES[1]])).on(
+        'POST',
+        '/api/v1/machines/:id/runner-app/update',
+        {
+          results: [{ runner: 'r1', status: 'failed', reason: 'The agent is offline.' }],
+        },
+      );
+      await a.install(page);
+      await page.goto('/pool/machines/m1?tab=components');
+      await page.getByRole('button', { name: 'Update', exact: true }).click();
+      await expect(
+        page.getByText('Runner app of r1 was not updated. The agent is offline.'),
+      ).toBeVisible();
+      await stable(page);
+      await shot(page, 'components-update-failed', width);
     });
 
     test('Docker waits for WSL 2 on Windows and says so', async ({ page }) => {
