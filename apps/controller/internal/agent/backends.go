@@ -20,12 +20,24 @@ func DetectBackends(_ context.Context, sys Sys) []*agentv1.BackendSupport {
 	return out
 }
 
+// WSLSilentReason is what the machine says when wsl.exe is there and did not answer in time.
+const WSLSilentReason = "WSL did not answer in 10 s: restart WSL (wsl --shutdown)"
+
 func trim(s string) string { return strings.TrimSpace(strings.ReplaceAll(s, "\x00", "")) }
 
 func detectDocker(sys Sys) *agentv1.BackendSupport {
 	b := &agentv1.BackendSupport{Name: "docker"}
 	res, ok := load.DockerRun(sys, "version", "--format", "{{.Server.Version}}")
 	if !ok {
+		if res.TimedOut || res.LaunchFailed {
+			// docker is there; its engine is silent (CRSP829). Never "not installed".
+			b.Present = true
+			b.Reason = EngineSilentReason
+			if sys.GOOS() == "linux" {
+				b.Reason = EngineSilentLinux
+			}
+			return b
+		}
 		b.Reason = "docker is not installed"
 		return b
 	}
@@ -60,6 +72,10 @@ func detectPodman(sys Sys) *agentv1.BackendSupport {
 	b := &agentv1.BackendSupport{Name: "podman"}
 	res, ok := sys.Run([]string{"podman", "version", "--format", "{{.Version}}"})
 	if !ok {
+		if res.TimedOut {
+			b.Present, b.Reason = true, "podman is installed but did not answer in 10 s"
+			return b
+		}
 		b.Reason = "podman is not installed"
 		return b
 	}
@@ -79,6 +95,10 @@ func detectNerdctl(sys Sys) *agentv1.BackendSupport {
 	b := &agentv1.BackendSupport{Name: "nerdctl"}
 	res, ok := sys.Run([]string{"nerdctl", "version", "--format", "{{.Server.Components}}"})
 	if !ok {
+		if res.TimedOut {
+			b.Present, b.Reason = true, "nerdctl is installed but did not answer in 10 s"
+			return b
+		}
 		if v, ok2 := sys.Run([]string{"nerdctl", "--version"}); ok2 && v.Code == 0 {
 			b.Present, b.Reason, b.Version = true, "nerdctl is installed but containerd does not answer", dockerClientVersion(v.Out)
 			return b
@@ -106,7 +126,15 @@ func detectWSL2(sys Sys) *agentv1.BackendSupport {
 	}
 	res, ok := sys.Run([]string{"wsl", "--status"})
 	if !ok {
-		b.Reason = "wsl.exe is not installed"
+		switch {
+		case res.TimedOut:
+			// wsl.exe is there; it did not answer (CRSP829). Never "not installed".
+			b.Present, b.Reason = true, WSLSilentReason
+		case res.LaunchFailed:
+			b.Present, b.Reason = true, "wsl.exe is there but could not run; check that the agent may start it"
+		default:
+			b.Reason = "wsl.exe is not installed"
+		}
 		return b
 	}
 	b.Present = true
@@ -168,6 +196,10 @@ func detectKVM(sys Sys) *agentv1.BackendSupport {
 		return b
 	}
 	b.Present = true
+	// KVM is part of the kernel: its version is the kernel's. Empty when it cannot be read; never a word such as "not installed" (CRSP828 f).
+	if rel, err := sys.ReadFile("/proc/sys/kernel/osrelease"); err == nil {
+		b.Version = trim(rel)
+	}
 	if !sys.ReadWritable("/dev/kvm") {
 		b.Reason = "/dev/kvm is not readable by the agent account; add it to the kvm group"
 		return b

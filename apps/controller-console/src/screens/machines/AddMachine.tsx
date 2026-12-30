@@ -24,6 +24,7 @@ import {
   Stack,
   Steps,
   Table,
+  Segmented,
   Wizard,
   type WizardPhase,
   JoinTable,
@@ -68,16 +69,11 @@ import {
   type SetupAction,
 } from './addApi';
 import { JOIN_TABLE_LABELS, JOIN_WORDS as JW } from './joinWords';
-import {
-  BackToSuggestion,
-  ProposalTable,
-  madeSummary,
-  proposalPath,
-  useProposalModel,
-} from '../runnermodel/RunnerProposal';
-import { modelGet, type RunnerProposalData } from '../runnermodel/api';
+import { madeSummary, proposalPath } from '../runnermodel/RunnerProposal';
+import { countLimit, sizeReason } from '../runnermodel/capacity';
+import { modelGet, modelPost, type RunnerProposalData } from '../runnermodel/api';
 import { PROPOSAL_WORDS as PW } from '../runnermodel/words';
-import { JoinReview } from './JoinReview';
+import { JoinReview, keptEstimate, type KeptAnswer } from './JoinReview';
 import {
   LinkWait,
   OpenBody,
@@ -136,16 +132,8 @@ const OS_LABEL: Record<OS, string> = {
 
 /** The six steps of Add a machine, whatever is picked (LOOK417, F5): Find, Sign in or Open, Joining, Get ready, Check, Done. */
 function stepNames(joinName: string): string[] {
-  // LOOK461 (D821): Runners, between Check and Done: crsp suggests the machine's runners; they are made only when the person presses Make these runners.
-  return [
-    SCAN_WORDS.stepName,
-    joinName,
-    'Joining',
-    JW.stepReady,
-    JW.stepCheck,
-    PW.stepName,
-    'Done',
-  ];
+  // LOOK508 (RES26 P2): no Runners step; the Review answer is made right after Check.
+  return [SCAN_WORDS.stepName, joinName, 'Joining', JW.stepReady, JW.stepCheck, 'Done'];
 }
 
 const TTL_MINUTES = 15;
@@ -257,8 +245,12 @@ export function AddMachineWizard({ onDone }: Props) {
   );
   const [command, setCommand] = useState<string | undefined>(undefined);
   const [created, setCreated] = useState<
-    { code: string; join: JoinCode; command: string } | undefined
+    { code: string; join: JoinCode; command: string; steps?: string[] } | undefined
   >(undefined);
+  // CRSP827: the controller address the command carries, the addresses to choose from, and the install line for a missing curl.
+  const [controllerAddr, setControllerAddr] = useState('');
+  const [controllerChoices, setControllerChoices] = useState<string[]>([]);
+  const [pm, setPm] = useState<(typeof JW.pmChoices)[number]['value']>('apt');
   const [problem, setProblem] = useState<string | undefined>(undefined);
   const [machine, setMachine] = useState<Machine | undefined>(undefined);
   const [stopping, setStopping] = useState(false);
@@ -282,6 +274,8 @@ export function AddMachineWizard({ onDone }: Props) {
   const [sub, setSub] = useState(0);
   // LOOK417 (D780, D781): crsp decides what the machine runs and places it; there is no container question and no runner count.
   const containers = true;
+  // LOOK508: the Review answer: how many kept runners a Windows or macOS machine gets (undefined: crsp's estimate for the system).
+  const [keptAnswer, setKeptAnswer] = useState<KeptAnswer | undefined>(undefined);
   // LOOK389 (D696): the Scanning step of a local machine. `scanSetting` is the permission; `scan` the last result.
   const [scanSetting, setScanSetting] = useState<NetworkScanSetting | undefined>(
     undefined,
@@ -317,6 +311,10 @@ export function AddMachineWizard({ onDone }: Props) {
   const [looking, setLooking] = useState(false);
   const [extra, setExtra] = useState<FoundMachine[]>([]);
   const [ignored, setIgnored] = useState<FoundMachine[]>([]);
+  // CRSP825: the Find tab shown, the machines read as containers at sign-in (kept for this scan session), and the stop line of that sign-in.
+  const [findTab, setFindTab] = useState<'join' | 'invalid'>('join');
+  const [ruledOut, setRuledOut] = useState<Record<string, true>>({});
+  const [containerProblem, setContainerProblem] = useState<string | undefined>(undefined);
   const resuming = useRef(false);
   // LOOK423 (R3-1): a press on "Add another machine" hands the machine to the background tracker; steps of the old machine that are still
   // being awaited see the new generation and stop.
@@ -586,6 +584,7 @@ export function AddMachineWizard({ onDone }: Props) {
     endScan();
     setScanPick(`found:${f.id}`);
     applyFound(f);
+    setContainerProblem(undefined);
     setErrors([]);
     setSub(1);
   };
@@ -675,7 +674,7 @@ export function AddMachineWizard({ onDone }: Props) {
 
   // Joining: make the one-time code, then wait for the agent. The code never goes in a URL (R6.4).
   // Over SSH the controller runs the command itself; the key text is sent once and dropped here (RES3).
-  const startJoining = async () => {
+  const startJoining = async (change?: { controller?: string; pm?: typeof pm }) => {
     const g = gen.current;
     setStep(3);
     setPhase('running');
@@ -753,12 +752,29 @@ export function AddMachineWizard({ onDone }: Props) {
         setParams(next, { replace: true });
         return;
       }
+      // CRSP827: the controller's address on the subnet of this machine, unless the owner chose one.
+      const target = (picked?.address ?? host).trim();
+      const chosen = change?.controller ?? controllerAddr;
       const made = await unwrap(
-        client.POST('/api/v1/join-codes', { body: { ttl_minutes: TTL_MINUTES } }),
+        client.POST('/api/v1/join-codes', {
+          body: {
+            ttl_minutes: TTL_MINUTES,
+            ...(target ? { target_address: target } : {}),
+            ...(chosen ? { controller_address: chosen } : {}),
+            package_manager: change?.pm ?? pm,
+          },
+        }),
       );
-      const forOs =
-        made.commands.items.find((c) => c.os === os)?.command ?? command ?? '';
-      setCreated({ code: made.code, join: made.join_code, command: forOs });
+      if (g !== gen.current) return;
+      const item = made.commands.items.find((c) => c.os === os);
+      setControllerAddr(made.commands.controller_address);
+      setControllerChoices(made.commands.addresses ?? [made.commands.controller_address]);
+      setCreated({
+        code: made.code,
+        join: made.join_code,
+        command: item?.command ?? command ?? '',
+        ...(item?.steps ? { steps: item.steps } : {}),
+      });
       const next = new URLSearchParams(params);
       next.set('join', made.join_code.id);
       setParams(next, { replace: true });
@@ -778,6 +794,21 @@ export function AddMachineWizard({ onDone }: Props) {
         (e.status < 500 || e.status === 501)
       ) {
         setDownloadError(e.message);
+        setStep(0);
+        setSub(1);
+        setPhase('first-run');
+        return;
+      }
+      if (
+        method === 'ssh' &&
+        e instanceof ApiError &&
+        e.code === 'machine_is_container'
+      ) {
+        // CRSP825: the machine type is read at sign-in, before anything is installed. A container stops here and is ruled out at Find.
+        const at = picked;
+        if (at) setRuledOut((r) => ({ ...r, [at.id]: true }));
+        setContainerProblem(SCAN_WORDS.containerStopped(picked?.address ?? host.trim()));
+        setSshError(undefined);
         setStep(0);
         setSub(1);
         setPhase('first-run');
@@ -922,7 +953,8 @@ export function AddMachineWizard({ onDone }: Props) {
     if (onDone) onDone(undefined);
   };
 
-  // LOOK461 (D821): the Runners step reads what crsp suggests for the machine that joined; the wizard's primary makes them.
+  // LOOK508 (RES26 P2): the Review answer is made here, right after Check, with no step of its own. The count is clamped to what the measured
+  // share holds, and Done says so when fewer fit than were asked for.
   const proposalFor = step === 7 ? joinedId : undefined;
   const proposal = useLoad(
     (signal) =>
@@ -934,23 +966,37 @@ export function AddMachineWizard({ onDone }: Props) {
   const proposalData =
     proposal.result.state === 'ready' ? proposal.result.data : undefined;
   const [madeText, setMadeText] = useState<string | undefined>(undefined);
-  const runnerModelRef = useRef<ReturnType<typeof useProposalModel> | undefined>(
-    undefined,
-  );
-  const runnerModel = useProposalModel(
-    proposalFor ?? '',
-    proposalData,
-    proposal.reload,
-    () => {
-      setMadeText(
-        proposalData
-          ? madeSummary(proposalData, runnerModelRef.current?.draft)
-          : undefined,
-      );
-      void completeLocal();
-    },
-  );
-  runnerModelRef.current = runnerModel;
+  const autoMade = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (step !== 7 || !joinedId || !proposalData || autoMade.current === joinedId) return;
+    autoMade.current = joinedId;
+    const g = gen.current;
+    const asked = keptAnswer ?? keptEstimate(os);
+    let fit: string | undefined;
+    const lines = Object.fromEntries(
+      proposalData.lines
+        .filter((l) => l.available)
+        .map((l) => {
+          if (l.kind !== 'persistent' || l.system !== os)
+            return [l.id, { ...l.suggested }];
+          const count = Math.min(asked.count, countLimit(l, proposalData.budget));
+          if (count < asked.count) fit = PW.doneFit(asked.count, count, OS_LABEL[os]);
+          const size = sizeReason(asked.size, proposalData.budget)
+            ? l.suggested.size
+            : asked.size;
+          return [l.id, { count, size, cap: '' as const }];
+        }),
+    );
+    void modelPost<RunnerProposalData>(client, `${proposalPath(joinedId)}/make`, {
+      lines,
+    })
+      .then((res) => {
+        if (g !== gen.current) return;
+        setMadeText(`${madeSummary(res, undefined)}${fit ? `. ${fit}` : ''}`);
+        void completeLocal();
+      })
+      .catch(failAfterJoin);
+  }, [step, joinedId, proposalData]);
 
   useEffect(() => {
     if (phase !== 'running' || !created) return;
@@ -1051,6 +1097,8 @@ export function AddMachineWizard({ onDone }: Props) {
     setScan(undefined);
     setScanPick('');
     setTarget('other');
+    setControllerAddr('');
+    setControllerChoices([]);
     setPhase('first-run');
     // The PC may have joined since the page opened; the scan starts again at once (its permission is remembered).
     void unwrap(client.GET('/api/v1/this-pc'))
@@ -1107,7 +1155,8 @@ export function AddMachineWizard({ onDone }: Props) {
     4: 'Done',
     5: JW.stepReady,
     6: JW.stepCheck,
-    7: PW.stepName,
+    // LOOK508: the runners are made by crsp from the Review answer, right after Check: no step of their own.
+    7: JW.stepCheck,
   };
   const shown = Math.max(
     0,
@@ -1194,6 +1243,31 @@ export function AddMachineWizard({ onDone }: Props) {
           ]
         : [];
     const listRows: FoundMachine[] = [...thisPcRow, ...foundRows, ...cloudRow];
+    // CRSP825: what rules a machine out: the scan's ruling (a Proxmox host, a router or access point, a machine of the pool), or a
+    // container found at sign-in.
+    const ruling = (f: FoundMachine) => SCAN_WORDS.ruling(f, Boolean(ruledOut[f.id]));
+    const canJoinRows = foundRows.filter((f) => !ruling(f));
+    const notValidRows = foundRows.filter((f) => ruling(f));
+    const findColumns = [
+      { id: 'name', header: 'Name', cell: (f: FoundMachine) => f.name },
+      { id: 'address', header: 'Address', cell: (f: FoundMachine) => f.address },
+      {
+        id: 'system',
+        header: 'System',
+        cell: (f: FoundMachine) =>
+          f.join === 'cloud_machine'
+            ? pool.cloudSystem
+            : f.join === 'this-pc'
+              ? OS_LABEL[f.os]
+              : `${OS_LABEL[f.os]} ${f.arch}`,
+      },
+      {
+        id: 'join',
+        header: 'How it can join',
+        cell: (f: FoundMachine) => pool.joinOf(f),
+        wrap: true as const,
+      },
+    ];
     const sourceLine = !scan
       ? null
       : scan.source.kind === 'controller'
@@ -1274,64 +1348,105 @@ export function AddMachineWizard({ onDone }: Props) {
                 {pool.proxmoxFirst}
               </Message>
             ) : null}
-            {listRows.length > 0 ? (
-              <Table
-                caption={pool.found}
-                columns={[
-                  { id: 'name', header: 'Name', cell: (f: FoundMachine) => f.name },
-                  {
-                    id: 'address',
-                    header: 'Address',
-                    cell: (f: FoundMachine) => f.address,
-                  },
-                  {
-                    id: 'system',
-                    header: 'System',
-                    cell: (f: FoundMachine) =>
-                      f.join === 'cloud_machine'
-                        ? pool.cloudSystem
-                        : f.join === 'this-pc'
-                          ? OS_LABEL[f.os]
-                          : `${OS_LABEL[f.os]} ${f.arch}`,
-                  },
-                  {
-                    id: 'join',
-                    header: 'How it can join',
-                    cell: (f: FoundMachine) => pool.joinOf(f),
-                    wrap: true,
-                  },
-                ]}
-                rows={listRows}
-                rowKey={(f: FoundMachine) => f.id}
-                rowLabel={(f: FoundMachine) => f.name}
-                fold="lines"
-                {...(foundPicked ? { current: scanPick.slice(6) } : {})}
-                action={{
-                  label: 'Pick',
-                  name: (f: FoundMachine) => f.name,
-                  press: (f: FoundMachine) =>
-                    f.join === 'cloud_machine'
-                      ? {
-                          onPress: () => undefined,
-                          disabled: true,
-                          reason: pool.cloudUnavailable,
-                        }
-                      : f.machine_id
-                        ? { text: pool.inPool, onPress: () => undefined }
-                        : f.proxmox === 'host'
-                          ? { text: pool.proxmoxHostPick, onPress: () => undefined }
-                          : f.join === 'this-pc'
-                            ? { label: pool.addThisPc, onPress: addThisPcNow }
-                            : {
-                                label: 'Pick',
-                                onPress: () => pickFound(f),
-                                then: {
-                                  label: pool.ignore,
-                                  onPress: () => void ignoreFound(f),
+            {/* CRSP825 (LOOK507): two tabs. Can join lists the machines crsp can use, each with Pick; Found but not valid says why a
+                machine cannot be used, and what crsp saw. No Pick and no override there. */}
+            {foundRows.length + listRows.length > 0 ? (
+              <Stack>
+                <Segmented
+                  label={pool.tabsLabel}
+                  allLabel={null}
+                  options={[
+                    {
+                      value: 'join',
+                      label: `${pool.tabJoin} ${canJoinRows.length + thisPcRow.length}`,
+                    },
+                    {
+                      value: 'invalid',
+                      label: `${pool.tabInvalid} ${notValidRows.length}`,
+                    },
+                  ]}
+                  value={findTab}
+                  onChange={(v) => setFindTab(v === 'invalid' ? 'invalid' : 'join')}
+                />
+                {findTab === 'join' ? (
+                  <Stack>
+                    <Text>{pool.joinHint}</Text>
+                    {canJoinRows.length + thisPcRow.length > 0 ? (
+                      <Table
+                        caption={pool.found}
+                        columns={findColumns}
+                        rows={[...thisPcRow, ...canJoinRows]}
+                        rowKey={(f: FoundMachine) => f.id}
+                        rowLabel={(f: FoundMachine) => f.name}
+                        fold="lines"
+                        {...(foundPicked ? { current: scanPick.slice(6) } : {})}
+                        action={{
+                          label: 'Pick',
+                          name: (f: FoundMachine) => f.name,
+                          press: (f: FoundMachine) =>
+                            f.join === 'this-pc'
+                              ? { label: pool.addThisPc, onPress: addThisPcNow }
+                              : {
+                                  label: 'Pick',
+                                  onPress: () => pickFound(f),
+                                  then: {
+                                    label: pool.ignore,
+                                    onPress: () => void ignoreFound(f),
+                                  },
                                 },
-                              },
-                }}
-              />
+                        }}
+                      />
+                    ) : (
+                      <Message tone="note" dismissible={false}>
+                        {pool.joinEmpty}
+                      </Message>
+                    )}
+                  </Stack>
+                ) : notValidRows.length > 0 ? (
+                  <Table
+                    caption={pool.notValidCaption}
+                    columns={[
+                      ...findColumns.slice(0, 3),
+                      {
+                        id: 'why',
+                        header: pool.whyHeader,
+                        cell: (f: FoundMachine) => {
+                          const r = ruling(f);
+                          return r ? `${r.why} crsp saw: ${r.seen}.` : '';
+                        },
+                        wrap: true as const,
+                      },
+                    ]}
+                    rows={notValidRows}
+                    rowKey={(f: FoundMachine) => f.id}
+                    rowLabel={(f: FoundMachine) => f.name}
+                    fold="lines"
+                  />
+                ) : (
+                  <Message tone="note" dismissible={false}>
+                    {pool.notValidEmpty}
+                  </Message>
+                )}
+                {cloudRow.length > 0 ? (
+                  <Table
+                    caption={pool.otherWay}
+                    columns={findColumns}
+                    rows={cloudRow}
+                    rowKey={(f: FoundMachine) => f.id}
+                    rowLabel={(f: FoundMachine) => f.name}
+                    fold="lines"
+                    action={{
+                      label: 'Pick',
+                      name: (f: FoundMachine) => f.name,
+                      press: () => ({
+                        onPress: () => undefined,
+                        disabled: true,
+                        reason: pool.cloudUnavailable,
+                      }),
+                    }}
+                  />
+                ) : null}
+              </Stack>
             ) : null}
             {scan && scan.skipped > 0 ? <Text>{pool.skipped(scan.skipped)}</Text> : null}
             {ignored.length > 0 ? (
@@ -1419,11 +1534,13 @@ export function AddMachineWizard({ onDone }: Props) {
     // LOOK417 (F6): the facts the old Review showed, and what crsp does with admin rights, sit under the sign-in fields.
     const joinNote = hostChanged
       ? JW.hostKeyChanged(nameOf)
-      : sshError
-        ? JW.failedSsh(sshError)
-        : downloadError
-          ? `Could not make the installer. ${downloadError}`
-          : undefined;
+      : containerProblem
+        ? containerProblem
+        : sshError
+          ? JW.failedSsh(sshError)
+          : downloadError
+            ? `Could not make the installer. ${downloadError}`
+            : undefined;
     const review = (
       <JoinReview
         name={nameOf}
@@ -1440,6 +1557,8 @@ export function AddMachineWizard({ onDone }: Props) {
                 : JW.howCommand
         }
         plan={plan}
+        kept={keptAnswer ?? keptEstimate(os)}
+        onKept={setKeptAnswer}
       />
     );
     const tail = (
@@ -1533,6 +1652,44 @@ export function AddMachineWizard({ onDone }: Props) {
               <>
                 <Steps label="What to do with the command" steps={commandSteps(os)} />
                 <CodeBlock label="Join command" text={created.command} />
+                {controllerChoices.length > 0 ? (
+                  <ChoiceField
+                    label={JW.addressLabel}
+                    help={JW.addressHelp}
+                    value={controllerAddr}
+                    choices={controllerChoices.map((a) => ({ value: a, label: a }))}
+                    onChange={(v) => {
+                      setControllerAddr(v);
+                      void startJoining({ controller: v });
+                    }}
+                  />
+                ) : null}
+                {created.steps ? (
+                  <MoreSection title={JW.stepsTitle}>
+                    <Stack>
+                      <Text>{JW.stepsLead}</Text>
+                      {created.steps.map((text, i) => (
+                        <CodeBlock
+                          key={i}
+                          label={JW.stepLabels[i] ?? `Step ${i + 1}`}
+                          text={text}
+                        />
+                      ))}
+                      <ChoiceField
+                        label={JW.pmLabel}
+                        help={JW.pmHelp}
+                        value={pm}
+                        choices={JW.pmChoices.map((c) => ({ ...c }))}
+                        onChange={(v) => {
+                          const next =
+                            JW.pmChoices.find((c) => c.value === v)?.value ?? 'apt';
+                          setPm(next);
+                          void startJoining({ pm: next });
+                        }}
+                      />
+                    </Stack>
+                  </MoreSection>
+                ) : null}
               </>
             ) : fileName ? (
               <Steps
@@ -1560,17 +1717,8 @@ export function AddMachineWizard({ onDone }: Props) {
       />
     );
   } else if (step === 7) {
-    // LOOK461 (D821): what crsp suggests for the machine, with the counts and sizes to change. Nothing is made until the primary is pressed.
-    body = runnerModel ? (
-      <Stack>
-        <ProposalTable m={runnerModel} button={PW.make} />
-        <Cluster>
-          <BackToSuggestion m={runnerModel} />
-        </Cluster>
-      </Stack>
-    ) : (
-      <Text>{PW.stepGuide}</Text>
-    );
+    // LOOK508: crsp makes the runners from the Review answer; this is the moment between Check and Done.
+    body = <Text>{PW.makingFromReview(nameOf)}</Text>;
   } else if (step === 6) {
     body = (
       <Stack>
@@ -1675,7 +1823,7 @@ export function AddMachineWizard({ onDone }: Props) {
                   ];
                 })(),
                 // LOOK417 (F3, D780): what it runs, as a fact; the share is an estimate until the machine has been measured.
-                // LOOK461 (D821): what the person made at the Runners step.
+                // LOOK508: what crsp made from the Review answer.
                 ...(target === 'other' && !addingThisPc
                   ? [{ name: PW.doneMade, value: madeText ?? PW.doneNone }]
                   : []),
@@ -1759,7 +1907,7 @@ export function AddMachineWizard({ onDone }: Props) {
         onAct: () => void retryCheck(),
       };
     if (step === 6) return { detail: JW.checkRunning(nameOf) };
-    if (step === 7) return { detail: PW.stepWait(nameOf) };
+    if (step === 7) return { detail: PW.makingFromReview(nameOf) };
     return undefined;
   };
   /** A row's own button: the controller does the action on the ids its need carries; the list is read again. */
@@ -1832,18 +1980,10 @@ export function AddMachineWizard({ onDone }: Props) {
                 : step === 6
                   ? JW.guideCheck
                   : step === 7
-                    ? PW.stepGuide
+                    ? JW.guideCheck
                     : undefined
       }
-      phase={
-        step === 7
-          ? !runnerModel
-            ? 'loading'
-            : runnerModel.busy
-              ? 'running'
-              : 'ready-to-review'
-          : phase
-      }
+      phase={step === 7 ? 'running' : phase}
       reading={
         step === 5
           ? 'Looking at what the machine has'
@@ -1852,51 +1992,53 @@ export function AddMachineWizard({ onDone }: Props) {
             : 'Reading the controller'
       }
       progress={
-        phase === 'running' && step === 5 && setup
-          ? {
-              text:
-                setup.phase === 'restarting'
-                  ? JW.restarting(setup.machine_name)
-                  : JW.installing(setup.machine_name),
-              // LOOK391: the bar is the steps done of all the steps (the download by its bytes), never full before the end.
-              ...(setup.phase === 'installing' ? setupBar(setup) : {}),
-            }
-          : phase === 'running' && step === 6
+        step === 7
+          ? { text: PW.makingFromReview(nameOf) }
+          : phase === 'running' && step === 5 && setup
             ? {
-                text: JW.checkRunning(nameOf),
-                value: check ? check.rows.filter((r) => r.status === 'done').length : 0,
-                max: 4,
+                text:
+                  setup.phase === 'restarting'
+                    ? JW.restarting(setup.machine_name)
+                    : JW.installing(setup.machine_name),
+                // LOOK391: the bar is the steps done of all the steps (the download by its bytes), never full before the end.
+                ...(setup.phase === 'installing' ? setupBar(setup) : {}),
               }
-            : phase === 'running' && addingThisPc
-              ? { text: 'Waiting for this PC to join' }
-              : phase === 'running' && method === 'link'
-                ? {
-                    // LOOK423 (R3-1): no "about N min left" here: that was the time the link lasts, read as a wait. The link's end is a fact on the step.
-                    text: link
-                      ? link.progress === 'waiting'
-                        ? `Waiting for ${link.name} to open the link`
-                        : (PROGRESS_STEPS.find((p) => p.id === progress)?.name ?? '')
-                      : 'Making the link',
-                    ...(link
-                      ? { value: stepsDone(progress), max: PROGRESS_STEPS.length }
-                      : {}),
-                  }
-                : phase === 'running'
+            : phase === 'running' && step === 6
+              ? {
+                  text: JW.checkRunning(nameOf),
+                  value: check ? check.rows.filter((r) => r.status === 'done').length : 0,
+                  max: 4,
+                }
+              : phase === 'running' && addingThisPc
+                ? { text: 'Waiting for this PC to join' }
+                : phase === 'running' && method === 'link'
                   ? {
-                      text: created
-                        ? (PROGRESS_STEPS.find((p) => p.id === progress)?.name ??
-                          'Waiting for the agent')
-                        : usingSsh
-                          ? JW.signingIn
-                          : method === 'download'
-                            ? 'Making the installer'
-                            : 'Making the join code',
-                      // LOOK376: a bar that fills with the steps done, never a full bar while the agent is still awaited.
-                      ...(created
+                      // LOOK423 (R3-1): no "about N min left" here: that was the time the link lasts, read as a wait. The link's end is a fact on the step.
+                      text: link
+                        ? link.progress === 'waiting'
+                          ? `Waiting for ${link.name} to open the link`
+                          : (PROGRESS_STEPS.find((p) => p.id === progress)?.name ?? '')
+                        : 'Making the link',
+                      ...(link
                         ? { value: stepsDone(progress), max: PROGRESS_STEPS.length }
                         : {}),
                     }
-                  : undefined
+                  : phase === 'running'
+                    ? {
+                        text: created
+                          ? (PROGRESS_STEPS.find((p) => p.id === progress)?.name ??
+                            'Waiting for the agent')
+                          : usingSsh
+                            ? JW.signingIn
+                            : method === 'download'
+                              ? 'Making the installer'
+                              : 'Making the join code',
+                        // LOOK376: a bar that fills with the steps done, never a full bar while the agent is still awaited.
+                        ...(created
+                          ? { value: stepsDone(progress), max: PROGRESS_STEPS.length }
+                          : {}),
+                      }
+                    : undefined
       }
       progressList={
         step === 6 && check
@@ -1954,11 +2096,10 @@ export function AddMachineWizard({ onDone }: Props) {
                 : { label: 'Next', onPress: () => void startCheck() }
           : step === 7
             ? {
-                label: PW.make,
-                busyLabel: runnerModel?.busyLabel ?? PW.makeChanges,
-                onPress: () => void runnerModel?.make(),
-                disabled: !runnerModel || Boolean(runnerModel.reason),
-                ...(runnerModel?.reason ? { reason: runnerModel.reason } : {}),
+                label: PW.makeChanges,
+                busyLabel: PW.makeChanges,
+                onPress: () => undefined,
+                disabled: true,
               }
             : step === 6
               ? {

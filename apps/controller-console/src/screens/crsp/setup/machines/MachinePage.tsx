@@ -17,7 +17,12 @@ import { useSession } from '../../../../auth/session';
 import { MachineDetail, type MachineParts } from '../../../machines/Machines';
 import { takingState } from '../../../machines/MachinePolicy';
 import { MachineHead } from '../../../pool/machine/MachineHead';
-import { MODEL_WORDS } from '../../../runnermodel/words';
+import { useClient } from '../../../../api/api';
+import { useLoad } from '../../../../api/hooks';
+import { modelGet, type RunnerProposalData } from '../../../runnermodel/api';
+import { proposalPath } from '../../../runnermodel/RunnerProposal';
+import { rulesOf, runningNow } from '../../../runnermodel/runnerCounts';
+import { MODEL_WORDS, PROPOSAL_WORDS } from '../../../runnermodel/words';
 import {
   MachineInUsePane,
   MachineJobsPane,
@@ -110,13 +115,18 @@ function MachineTabs({ p }: { p: MachineParts }) {
     model.reload();
     p.reload();
   };
-  const { own, h } = useMachineOwn(p.m);
+  const { own, h, reload: reloadRunners } = useMachineOwn(p.m);
   const found = useMachineIssues(p.m, own);
   const issues = found.issues;
   const admin = useSession().can('admin');
   const taking = takingState(p.m);
   const whyNot = useSession().whyNot('admin');
-  const kept = own.filter((r) => r.isolation === 'persistent' || r.keeps_state);
+  // LOOK508: the Runners fact says what the Runners tab heading says: the rules and the runners running now, one definition (runnerCounts.ts).
+  const client = useClient();
+  const proposal = useLoad(
+    (signal) => modelGet<RunnerProposalData>(client, proposalPath(p.m.id), signal),
+    [p.m.id, p.m.slots_used],
+  ).result;
   return (
     <>
       <MachineHead m={p.m} switcher={false} action={<MachineMenu m={p.m} />} />
@@ -159,10 +169,10 @@ function MachineTabs({ p }: { p: MachineParts }) {
                     name: MODEL_WORDS.nowRunners,
                     value: (
                       <TextLink to={machineTabPath(p.m.id, 'runners')}>
-                        {kept.length > 0
-                          ? MODEL_WORDS.nowRunnersLine(
-                              kept.length,
-                              kept.filter((r) => r.state === 'busy').length,
+                        {proposal.state === 'ready' && rulesOf(proposal.data) > 0
+                          ? PROPOSAL_WORDS.rulesLine(
+                              rulesOf(proposal.data),
+                              runningNow(own),
                             )
                           : MODEL_WORDS.nowRunnersNone}
                       </TextLink>
@@ -215,6 +225,7 @@ function MachineTabs({ p }: { p: MachineParts }) {
           admin={admin}
           reload={() => {
             found.reload();
+            reloadRunners();
             p.reload();
           }}
           emptyText={W.issuesEmpty(p.m.name)}

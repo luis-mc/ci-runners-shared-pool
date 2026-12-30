@@ -134,6 +134,13 @@ func toFound(f netscan.Found) gen.FoundMachine {
 	if f.ProxmoxHint != "" {
 		out.ProxmoxSetting = &f.ProxmoxHint
 	}
+	if f.Ruling != nil {
+		sig := make([]gen.FoundRulingSignals, 0, len(f.Ruling.Signals))
+		for _, x := range f.Ruling.Signals {
+			sig = append(sig, gen.FoundRulingSignals(x))
+		}
+		out.RuledOut = &gen.FoundRuling{Class: gen.FoundRulingClass(f.Ruling.Class), Signals: sig}
+	}
 	return out
 }
 

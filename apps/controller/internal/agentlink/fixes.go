@@ -20,6 +20,8 @@ const (
 	CleanDiskTimeout   = 30 * time.Minute
 	// FixContainerDNSTimeout covers the probes of a broken resolver (20 s a name) and the new container.
 	FixContainerDNSTimeout = 10 * time.Minute
+	// RestartRunnerServicesTimeout covers a stop (bounded) and a start for each service in an old limit (CRSP832).
+	RestartRunnerServicesTimeout = 10 * time.Minute
 	// ReconnectTimeout covers the peer's own wait for the host (at most 10 minutes) plus the restart.
 	ReconnectTimeout = 12 * time.Minute
 )
@@ -72,6 +74,25 @@ func (l *Link) FixContainerDNS(ctx context.Context, machineID string) (FixOutcom
 	}
 	return l.fixCall(ctx, machineID, FixContainerDNSTimeout, func(id string) *agentv1.SessionResponse {
 		return &agentv1.SessionResponse{Message: &agentv1.SessionResponse_FixContainerDns{FixContainerDns: &agentv1.FixContainerDns{CommandId: id}}}
+	})
+}
+
+// CanRestartRunnerServices says the machine's agent understands RestartRunnerServices (CRSP832).
+func (l *Link) CanRestartRunnerServices(machineID string) bool {
+	rep, ok := l.Reports()[machineID]
+	return ok && rep.GetRunnerRestartFix()
+}
+
+// ErrAgentCannotRestartServices: the agent is older than the fix.
+var ErrAgentCannotRestartServices = errors.New("the agent of this machine cannot restart runner services yet, update it")
+
+// RestartRunnerServices asks the agent to restart its runner services that stand in an old Windows job.
+func (l *Link) RestartRunnerServices(ctx context.Context, machineID string) (FixOutcome, error) {
+	if !l.CanRestartRunnerServices(machineID) {
+		return FixOutcome{}, ErrAgentCannotRestartServices
+	}
+	return l.fixCall(ctx, machineID, RestartRunnerServicesTimeout, func(id string) *agentv1.SessionResponse {
+		return &agentv1.SessionResponse{Message: &agentv1.SessionResponse_RestartRunnerServices{RestartRunnerServices: &agentv1.RestartRunnerServices{CommandId: id}}}
 	})
 }
 

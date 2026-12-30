@@ -1,7 +1,9 @@
 package machines
 
 import (
+	"context"
 	"strings"
+	"time"
 
 	agentv1 "github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/gen/agent/v1"
 )
@@ -29,6 +31,12 @@ func (e Engine) RunsLinuxContainers() bool {
 // report (KVM, images) stays with the agent link and the doctor. A change
 // reaches the console through the usual notification.
 func (s *Service) HandleMachineReport(machineID string, r *agentv1.MachineReport) {
+	s.mu.Lock()
+	if s.reportSeq == nil {
+		s.reportSeq = map[string]int{}
+	}
+	s.reportSeq[machineID]++
+	s.mu.Unlock()
 	s.HandleDockerDisk(machineID, r.GetDockerDisk())
 	s.HandleRunnerServices(machineID, r.GetRunnerServices())
 	e := r.GetEngine()
@@ -54,4 +62,47 @@ func (s *Service) Engine(machineID string) Engine {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.engines[machineID]
+}
+
+// ReprobeAll asks every connected machine's agent to read its machine again (Redetect) and waits until each one
+// has sent its new machine report or ctx ends, so a Doctor run reads what is true now (CRSP828 a). Best effort:
+// a machine that cannot be asked, or does not answer in time, is left as it is. It writes no audit row.
+func (s *Service) ReprobeAll(ctx context.Context) {
+	ms, err := s.o.Repo.ListMachines(ctx)
+	if err != nil {
+		return
+	}
+	before := map[string]int{}
+	s.mu.Lock()
+	for _, m := range ms {
+		before[m.ID] = s.reportSeq[m.ID]
+	}
+	s.mu.Unlock()
+	asked := []string{}
+	for _, m := range ms {
+		if !m.RemovedAt.IsZero() || !s.sessions.Connected(m.ID) {
+			continue
+		}
+		if err := s.sessions.send(m.ID, &agentv1.SessionResponse{Message: &agentv1.SessionResponse_Redetect{Redetect: &agentv1.Redetect{CommandId: newID("cmd_")}}}); err == nil {
+			asked = append(asked, m.ID)
+		}
+	}
+	for len(asked) > 0 {
+		s.mu.Lock()
+		pending := 0
+		for _, id := range asked {
+			if s.reportSeq[id] <= before[id] {
+				pending++
+			}
+		}
+		s.mu.Unlock()
+		if pending == 0 {
+			return
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(50 * time.Millisecond):
+		}
+	}
 }

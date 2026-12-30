@@ -1,6 +1,7 @@
 // LOOK461, LOOK468, LOOK470 (D821, D822, D823): the machine's Runners tab opens with the runners crsp suggests; nothing is made
 // before the person presses the primary button; a line the machine cannot run is one muted line with its reason. A per-job line
-// is On or Off with "Never bigger than"; a persistent line has a count and a size; a verdict and a table say what the share holds.
+// is a count (LOOK508: Off, 1..n, the most jobs at once) with "Never bigger than"; a persistent line has a count and a size; a verdict and a table
+// say what the share holds. LOOK508: the button is named by its result and the tab heading counts the rules and the runners running now.
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { machine, renderApp, signedIn } from '../../testing/mock';
@@ -83,18 +84,21 @@ const world = (p: RunnerProposalData) => {
 
 const primary = () =>
   screen.getByRole<HTMLButtonElement>('button', {
-    name: /^(Add \d|Remove \d|Turn o|Apply changes|Make \d+ changes|No changes)/,
+    name: /^(Create \d|Add \d|Remove \d|Apply changes|Make \d+ changes|No changes)/,
   });
 const pick = async (name: RegExp, value: string) =>
   fireEvent.change(await screen.findByRole('combobox', { name }), { target: { value } });
+
+const heading = /^Runners: \d+ rules?, \d+ running now$/;
 
 describe('Runner proposal (D821, D823)', () => {
   it('shows what crsp suggests, with the reason, and makes nothing before the press', async () => {
     const api = world(proposal());
     renderApp(api, '/pool/machines/m1?tab=runners');
-    expect(await screen.findByText('Runners crsp suggests')).toBeTruthy();
+    // LOOK508: the heading counts the rules (a system that has runners set) and the runners running now.
+    expect(await screen.findByText('Runners: 0 rules, 0 running now')).toBeTruthy();
     expect(
-      screen.getByText(/Nothing is made until you press (Add \d|Turn on)[^.]*\./),
+      screen.getByText(/Nothing is made until you press Create 1 Linux runner\./),
     ).toBeTruthy();
     expect(screen.getByText(/Docker answers/)).toBeTruthy();
     // D823: a line the machine cannot run is one muted line with its reason, not a row.
@@ -107,7 +111,7 @@ describe('Runner proposal (D821, D823)', () => {
     expect(api.count('POST', '/api/v1/machines/m1/runner-proposal/make')).toBe(0);
   });
 
-  it('a per-job line has only Off and On and a "Never bigger than" choice; the primary names the change', async () => {
+  it('a per-job line is a count from Off to what the share holds, with a "Never bigger than" choice; the primary names the result', async () => {
     const api = world(
       proposal({ lines: [line({ suggested: { count: 0, size: 'medium', cap: '' } })] }),
     ).on('POST', '/api/v1/machines/:id/runner-proposal/make', () =>
@@ -117,7 +121,8 @@ describe('Runner proposal (D821, D823)', () => {
     const count = await screen.findByRole<HTMLSelectElement>('combobox', {
       name: /How many, Linux, Container per job/,
     });
-    expect([...count.options].map((o) => o.text)).toEqual(['Off', 'On']);
+    // 8 CPUs and 16 GB hold 4 Linux jobs of 2 CPUs and 4 GB.
+    expect([...count.options].map((o) => o.text)).toEqual(['Off', '1', '2', '3', '4']);
     const cap = screen.getByRole<HTMLSelectElement>('combobox', {
       name: /Never bigger than, Linux/,
     });
@@ -130,17 +135,17 @@ describe('Runner proposal (D821, D823)', () => {
     // Nothing on and nothing made: the button says so and is disabled.
     expect(primary().textContent).toBe('No changes');
     expect(primary().disabled).toBe(true);
-    fireEvent.change(count, { target: { value: '1' } });
+    fireEvent.change(count, { target: { value: '2' } });
     fireEvent.change(cap, { target: { value: 'small' } });
-    expect(primary().textContent).toBe('Turn on Linux containers');
-    expect(screen.getByText('Will turn on Linux containers.')).toBeTruthy();
+    expect(primary().textContent).toBe('Create 2 Linux runners');
+    expect(screen.getByText('Will add 2 Linux runners.')).toBeTruthy();
     fireEvent.click(primary());
     await waitFor(() =>
       expect(api.count('POST', '/api/v1/machines/m1/runner-proposal/make')).toBe(1),
     );
     const call = api.calls.find((c) => c.path.endsWith('/runner-proposal/make'));
     expect(call?.body).toEqual({
-      lines: { 'linux-container': { count: 1, size: 'medium', cap: 'small' } },
+      lines: { 'linux-container': { count: 2, size: 'medium', cap: 'small' } },
     });
   });
 
@@ -172,7 +177,7 @@ describe('Runner proposal (D821, D823)', () => {
       }),
     );
     renderApp(api, '/pool/machines/m1?tab=runners');
-    await screen.findByText(/^(Runners crsp suggests|Change the runners)$/);
+    await screen.findByText(heading);
     // Nothing changed: "No changes", disabled, and it looks disabled (the shared button is only disabled).
     expect(primary().textContent).toBe('No changes');
     expect(primary().disabled).toBe(true);
@@ -180,10 +185,10 @@ describe('Runner proposal (D821, D823)', () => {
       screen.getAllByText('Nothing has changed since the runners were made.').length,
     ).toBeGreaterThan(0);
     await pick(/How many, Windows/, '5');
-    expect(primary().textContent).toBe('Add 2 runners');
+    expect(primary().textContent).toBe('Add 2 Windows runners');
     expect(screen.getByText('Will add 2 Windows runners.')).toBeTruthy();
     await pick(/How many, Windows/, '1');
-    expect(primary().textContent).toBe('Remove 2 runners');
+    expect(primary().textContent).toBe('Remove 2 Windows runners');
     expect(screen.getByText('Will remove 2 Windows runners.')).toBeTruthy();
     await pick(/How many, Windows/, '3');
     await pick(/Size per job, Windows/, 'medium');
@@ -202,7 +207,7 @@ describe('Runner proposal (D821, D823)', () => {
     await pick(/How many, Windows/, '1');
     fireEvent.click(primary());
     // The label of the button is the same while it works; the status line carries the progress.
-    expect(primary().textContent).toBe('Remove 2 runners');
+    expect(primary().textContent).toBe('Remove 2 Windows runners');
     expect(primary().disabled).toBe(true);
     await waitFor(() =>
       expect(document.body.textContent).toMatch(/Removing runner 1 of 2/),
@@ -215,7 +220,7 @@ describe('Runner proposal (D821, D823)', () => {
     });
   });
 
-  it('"Use crsp\'s suggestion" puts the rows back and is disabled while they are the suggestion', async () => {
+  it('"Use crsp\'s suggestion" puts the rows back and is not drawn while they are the suggestion (LOOK508)', async () => {
     const api = world(
       proposal({
         state: 'approved',
@@ -228,6 +233,7 @@ describe('Runner proposal (D821, D823)', () => {
       name: "Use crsp's suggestion",
     });
     expect(back.disabled).toBe(false);
+    expect(screen.queryByText(/This is crsp's suggestion\./)).toBeNull();
     fireEvent.click(back);
     await waitFor(() =>
       expect(
@@ -235,8 +241,26 @@ describe('Runner proposal (D821, D823)', () => {
           .value,
       ).toBe('2'),
     );
-    expect(back.disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: "Use crsp's suggestion" })).toBeNull();
+    expect(screen.getByText(/This is crsp's suggestion\./)).toBeTruthy();
     expect(api.count('POST', '/api/v1/machines/m1/runner-proposal/make')).toBe(0);
+  });
+
+  it('counts rules and running runners apart in the heading, says the jobs line, and hides the suggestion button when the rows are the suggestion (LOOK508, supersedes CRSP830)', async () => {
+    const api = world(
+      proposal({
+        state: 'approved',
+        lines: [line({ made: { count: 1, size: 'medium', cap: '' } })],
+      }),
+    );
+    renderApp(api, '/pool/machines/m1?tab=runners');
+    expect(await screen.findByText(/Runners: 1 rule, 0 running now/)).toBeTruthy();
+    expect(
+      screen.getByText(/Jobs start containers as needed, up to \d+ at once\./),
+    ).toBeTruthy();
+    // The numbers are the suggestion already: the button is not drawn and the status line says so.
+    expect(screen.queryByRole('button', { name: "Use crsp's suggestion" })).toBeNull();
+    expect(screen.getByText(/This is crsp's suggestion\./)).toBeTruthy();
   });
 
   it('asks again when the share moved, and Keep as is answers without changing a runner', async () => {
@@ -273,7 +297,7 @@ describe('Runner proposal (D821, D823)', () => {
       lines: [line({ suggested: { count: 0, size: 'medium', cap: '' } })],
     });
     renderApp(world(p), '/pool/machines/m1?tab=runners');
-    await screen.findByText(/^(Runners crsp suggests|Change the runners)$/);
+    await screen.findByText(heading);
     expect(primary().disabled).toBe(true);
     expect(screen.getAllByText('Choose at least one runner.').length).toBeGreaterThan(0);
     // Nothing on: no "At most  at once" line with empty words.
@@ -324,7 +348,7 @@ describe('Runner proposal (D821, D823)', () => {
       ],
     });
     renderApp(world(p), '/pool/machines/m1?tab=runners');
-    await screen.findByText(/^(Runners crsp suggests|Change the runners)$/);
+    await screen.findByText(heading);
     expect(screen.getByRole('link', { name: 'Get this machine ready' })).toBeTruthy();
     expect(
       screen.getByRole('link', { name: 'See Components' }).getAttribute('href'),
@@ -379,15 +403,20 @@ describe('Runner proposal (D821, D823)', () => {
     ).toBeTruthy();
   });
 
-  it('a per-job runner that is On is one row of the Runners pane: per job, as many as fit', async () => {
+  it('a per-job rule is one row of "Made on this machine": a fresh container or VM for each job, up to n at once', async () => {
     const p = proposal({
       state: 'approved',
-      lines: [line({ made: { count: 1, size: 'medium', cap: 'small' } })],
+      lines: [line({ made: { count: 3, size: 'medium', cap: 'small' } })],
     });
     renderApp(world(p), '/pool/machines/m1?tab=runners');
+    expect(await screen.findByText('Made on this machine')).toBeTruthy();
     expect(
-      await screen.findByText('Linux containers · per job · as many as fit'),
+      await screen.findByText(
+        'Linux containers · a fresh container or VM for each job · up to 3 at once',
+      ),
     ).toBeTruthy();
+    // The heading counts the rule; no runner runs a job now.
+    expect(screen.getByText('Runners: 1 rule, 0 running now')).toBeTruthy();
     expect(screen.getAllByText('At most Small 2 CPU').length).toBeGreaterThan(0);
   });
 });

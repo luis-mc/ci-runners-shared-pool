@@ -3,8 +3,10 @@
 package userexec
 
 import (
+	"context"
 	"os"
 	"os/exec"
+	"strconv"
 	"syscall"
 	"unsafe"
 
@@ -54,4 +56,16 @@ func Apply(cmd *exec.Cmd) (release func(), err error) {
 	cmd.SysProcAttr.Token = syscall.Token(tok)
 	cmd.SysProcAttr.HideWindow = true
 	return func() { _ = tok.Close() }, nil
+}
+
+// KillTree makes the stop of cmd at its context limit end the whole process tree: docker.exe and wsl.exe leave
+// children that hold the pipes and stay behind as stuck processes (CRSP829).
+func KillTree(cmd *exec.Cmd) {
+	cmd.Cancel = func() error {
+		if cmd.Process == nil {
+			return nil
+		}
+		_ = exec.CommandContext(context.Background(), "taskkill", "/T", "/F", "/PID", strconv.Itoa(cmd.Process.Pid)).Run() //nolint:gosec // fixed program, a pid
+		return cmd.Process.Kill()
+	}
 }

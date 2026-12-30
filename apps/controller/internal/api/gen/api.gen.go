@@ -781,6 +781,30 @@ func (e CpuCapState) Valid() bool {
 	}
 }
 
+// Defines values for CreateJoinCodeRequestPackageManager.
+const (
+	CreateJoinCodeRequestPackageManagerApk    CreateJoinCodeRequestPackageManager = "apk"
+	CreateJoinCodeRequestPackageManagerApt    CreateJoinCodeRequestPackageManager = "apt"
+	CreateJoinCodeRequestPackageManagerDnf    CreateJoinCodeRequestPackageManager = "dnf"
+	CreateJoinCodeRequestPackageManagerZypper CreateJoinCodeRequestPackageManager = "zypper"
+)
+
+// Valid indicates whether the value is a known member of the CreateJoinCodeRequestPackageManager enum.
+func (e CreateJoinCodeRequestPackageManager) Valid() bool {
+	switch e {
+	case CreateJoinCodeRequestPackageManagerApk:
+		return true
+	case CreateJoinCodeRequestPackageManagerApt:
+		return true
+	case CreateJoinCodeRequestPackageManagerDnf:
+		return true
+	case CreateJoinCodeRequestPackageManagerZypper:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CreateJoinFileRequestOs.
 const (
 	CreateJoinFileRequestOsLinux   CreateJoinFileRequestOs = "linux"
@@ -1176,6 +1200,7 @@ const (
 	DoctorFindingActionIdRemoveRunnerRecord    DoctorFindingActionId = "remove_runner_record"
 	DoctorFindingActionIdRerunJob              DoctorFindingActionId = "rerun_job"
 	DoctorFindingActionIdRestartAgent          DoctorFindingActionId = "restart_agent"
+	DoctorFindingActionIdRestartRunnerServices DoctorFindingActionId = "restart_runner_services"
 	DoctorFindingActionIdResumeMachine         DoctorFindingActionId = "resume_machine"
 	DoctorFindingActionIdSendTestWebhook       DoctorFindingActionId = "send_test_webhook"
 	DoctorFindingActionIdStartEngine           DoctorFindingActionId = "start_engine"
@@ -1201,6 +1226,8 @@ func (e DoctorFindingActionId) Valid() bool {
 	case DoctorFindingActionIdRerunJob:
 		return true
 	case DoctorFindingActionIdRestartAgent:
+		return true
+	case DoctorFindingActionIdRestartRunnerServices:
 		return true
 	case DoctorFindingActionIdResumeMachine:
 		return true
@@ -1233,14 +1260,15 @@ func (e DoctorFindingAffectKind) Valid() bool {
 
 // Defines values for DoctorFixRequestActionId.
 const (
-	DoctorFixRequestActionIdCleanDisk        DoctorFixRequestActionId = "clean_disk"
-	DoctorFixRequestActionIdFixContainerDns  DoctorFixRequestActionId = "fix_container_dns"
-	DoctorFixRequestActionIdReconnectViaPeer DoctorFixRequestActionId = "reconnect_via_peer"
-	DoctorFixRequestActionIdRerunJob         DoctorFixRequestActionId = "rerun_job"
-	DoctorFixRequestActionIdRestartAgent     DoctorFixRequestActionId = "restart_agent"
-	DoctorFixRequestActionIdResumeMachine    DoctorFixRequestActionId = "resume_machine"
-	DoctorFixRequestActionIdSendTestWebhook  DoctorFixRequestActionId = "send_test_webhook"
-	DoctorFixRequestActionIdStartEngine      DoctorFixRequestActionId = "start_engine"
+	DoctorFixRequestActionIdCleanDisk             DoctorFixRequestActionId = "clean_disk"
+	DoctorFixRequestActionIdFixContainerDns       DoctorFixRequestActionId = "fix_container_dns"
+	DoctorFixRequestActionIdReconnectViaPeer      DoctorFixRequestActionId = "reconnect_via_peer"
+	DoctorFixRequestActionIdRerunJob              DoctorFixRequestActionId = "rerun_job"
+	DoctorFixRequestActionIdRestartAgent          DoctorFixRequestActionId = "restart_agent"
+	DoctorFixRequestActionIdRestartRunnerServices DoctorFixRequestActionId = "restart_runner_services"
+	DoctorFixRequestActionIdResumeMachine         DoctorFixRequestActionId = "resume_machine"
+	DoctorFixRequestActionIdSendTestWebhook       DoctorFixRequestActionId = "send_test_webhook"
+	DoctorFixRequestActionIdStartEngine           DoctorFixRequestActionId = "start_engine"
 )
 
 // Valid indicates whether the value is a known member of the DoctorFixRequestActionId enum.
@@ -1255,6 +1283,8 @@ func (e DoctorFixRequestActionId) Valid() bool {
 	case DoctorFixRequestActionIdRerunJob:
 		return true
 	case DoctorFixRequestActionIdRestartAgent:
+		return true
+	case DoctorFixRequestActionIdRestartRunnerServices:
 		return true
 	case DoctorFixRequestActionIdResumeMachine:
 		return true
@@ -1447,6 +1477,66 @@ func (e FoundJoin) Valid() bool {
 	case FoundJoinThisPc:
 		return true
 	case FoundJoinWindowsRemote:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for FoundRulingClass.
+const (
+	FoundRulingClassContainer   FoundRulingClass = "container"
+	FoundRulingClassInPool      FoundRulingClass = "in_pool"
+	FoundRulingClassProxmoxHost FoundRulingClass = "proxmox_host"
+	FoundRulingClassRouterOrAp  FoundRulingClass = "router_or_ap"
+)
+
+// Valid indicates whether the value is a known member of the FoundRulingClass enum.
+func (e FoundRulingClass) Valid() bool {
+	switch e {
+	case FoundRulingClassContainer:
+		return true
+	case FoundRulingClassInPool:
+		return true
+	case FoundRulingClassProxmoxHost:
+		return true
+	case FoundRulingClassRouterOrAp:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for FoundRulingSignals.
+const (
+	Gateway       FoundRulingSignals = "gateway"
+	MachineType   FoundRulingSignals = "machine_type"
+	NetworkVendor FoundRulingSignals = "network_vendor"
+	Port8006      FoundRulingSignals = "port_8006"
+	RouterPage    FoundRulingSignals = "router_page"
+	SameMachine   FoundRulingSignals = "same_machine"
+	UpnpAp        FoundRulingSignals = "upnp_ap"
+	UpnpRouter    FoundRulingSignals = "upnp_router"
+)
+
+// Valid indicates whether the value is a known member of the FoundRulingSignals enum.
+func (e FoundRulingSignals) Valid() bool {
+	switch e {
+	case Gateway:
+		return true
+	case MachineType:
+		return true
+	case NetworkVendor:
+		return true
+	case Port8006:
+		return true
+	case RouterPage:
+		return true
+	case SameMachine:
+		return true
+	case UpnpAp:
+		return true
+	case UpnpRouter:
 		return true
 	default:
 		return false
@@ -6223,6 +6313,45 @@ func (e RunnerRefCache) Valid() bool {
 	}
 }
 
+// Defines values for RunnerRegistrationFix.
+const (
+	RemoveRegistration RunnerRegistrationFix = "remove_registration"
+)
+
+// Valid indicates whether the value is a known member of the RunnerRegistrationFix enum.
+func (e RunnerRegistrationFix) Valid() bool {
+	switch e {
+	case RemoveRegistration:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunnerRegistrationState.
+const (
+	RunnerRegistrationStateBusy    RunnerRegistrationState = "busy"
+	RunnerRegistrationStateOffline RunnerRegistrationState = "offline"
+	RunnerRegistrationStateOnline  RunnerRegistrationState = "online"
+	RunnerRegistrationStatePaused  RunnerRegistrationState = "paused"
+)
+
+// Valid indicates whether the value is a known member of the RunnerRegistrationState enum.
+func (e RunnerRegistrationState) Valid() bool {
+	switch e {
+	case RunnerRegistrationStateBusy:
+		return true
+	case RunnerRegistrationStateOffline:
+		return true
+	case RunnerRegistrationStateOnline:
+		return true
+	case RunnerRegistrationStatePaused:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RunnerScopeKind.
 const (
 	RunnerScopeKindOrganization RunnerScopeKind = "organization"
@@ -9214,9 +9343,21 @@ type CpuCapState string
 
 // CreateJoinCodeRequest defines model for CreateJoinCodeRequest.
 type CreateJoinCodeRequest struct {
+	// ControllerAddress The controller address the owner chose for the commands; it wins over target_address. A host name or an IP address.
+	ControllerAddress *string `json:"controller_address,omitempty"`
+
+	// PackageManager Which install line the command names when the machine has neither curl nor wget.
+	PackageManager *CreateJoinCodeRequestPackageManager `json:"package_manager,omitempty"`
+
+	// TargetAddress The address of the machine to join. The commands then carry the controller's address on the same subnet (CRSP827).
+	TargetAddress *string `json:"target_address,omitempty"`
+
 	// TtlMinutes Default 15, ceiling 1440 (machines R5.4).
 	TtlMinutes *int `json:"ttl_minutes,omitempty"`
 }
+
+// CreateJoinCodeRequestPackageManager Which install line the command names when the machine has neither curl nor wget.
+type CreateJoinCodeRequestPackageManager string
 
 // CreateJoinFileRequest defines model for CreateJoinFileRequest.
 type CreateJoinFileRequest struct {
@@ -9631,7 +9772,7 @@ type DoctorCapacityHint struct {
 
 // DoctorFinding defines model for DoctorFinding.
 type DoctorFinding struct {
-	// Action The one button the finding offers. `resume_machine`, `restart_agent`, `reconnect_via_peer` (another machine or the tray sends wake or restart), `start_engine`, `fix_container_dns`, `clean_disk` (fixed allowlist, latest check only) and `rerun_job` run through POST /api/v1/doctor/fixes. `remove_runner_leftovers` removes `items` through POST /api/v1/machines/{machineId}/runner-leftovers/remove (the subject is the machine). `remove_github_runner` and `remove_runner_record` send `args` through POST /api/v1/doctor/registration-fixes. `open_url` runs nothing, the console opens `url` in a new tab (the GitHub page where the owner allows the App `permissions`) and then offers Check again.
+	// Action The one button the finding offers. `resume_machine`, `restart_agent`, `reconnect_via_peer` (another machine or the tray sends wake or restart), `start_engine`, `fix_container_dns`, `restart_runner_services`, `clean_disk` (fixed allowlist, latest check only) and `rerun_job` run through POST /api/v1/doctor/fixes. `remove_runner_leftovers` removes `items` through POST /api/v1/machines/{machineId}/runner-leftovers/remove (the subject is the machine). `remove_github_runner` and `remove_runner_record` send `args` through POST /api/v1/doctor/registration-fixes. `open_url` runs nothing, the console opens `url` in a new tab (the GitHub page where the owner allows the App `permissions`) and then offers Check again.
 	Action *struct {
 		// Args What a registration action needs back (doctor R5.50).
 		Args  *RegistrationActionArgs `json:"args,omitempty"`
@@ -10026,6 +10167,9 @@ type FoundMachine struct {
 	// RemoteLogin A Mac's Remote Login (SSH, port 22) is on.
 	RemoteLogin *bool `json:"remote_login,omitempty"`
 
+	// RuledOut CRSP825. Why crsp cannot use a found machine; absent when it can join. The reason is about how the machine is deployed, never about the service on it. A container (machine type read after sign-in) is ruled out by the join, not by the scan.
+	RuledOut *FoundRuling `json:"ruled_out,omitempty"`
+
 	// SshPrint The SSH host key fingerprint the scan saw; the join compares it (D697).
 	SshPrint *string `json:"ssh_print,omitempty"`
 }
@@ -10034,6 +10178,20 @@ type FoundMachine struct {
 type FoundMachineList struct {
 	Items []FoundMachine `json:"items"`
 }
+
+// FoundRuling CRSP825. Why crsp cannot use a found machine; absent when it can join. The reason is about how the machine is deployed, never about the service on it. A container (machine type read after sign-in) is ruled out by the join, not by the scan.
+type FoundRuling struct {
+	Class FoundRulingClass `json:"class"`
+
+	// Signals What crsp saw, as codes the console puts in words.
+	Signals []FoundRulingSignals `json:"signals"`
+}
+
+// FoundRulingClass defines model for FoundRuling.Class.
+type FoundRulingClass string
+
+// FoundRulingSignals defines model for FoundRuling.Signals.
+type FoundRulingSignals string
 
 // FreeSlotsRequest defines model for FreeSlotsRequest.
 type FreeSlotsRequest struct {
@@ -10828,7 +10986,9 @@ type InsightTrends struct {
 
 // InstallCommands defines model for InstallCommands.
 type InstallCommands struct {
-	AgentPort int `json:"agent_port"`
+	// Addresses The addresses of the controller the owner can choose for the commands (CRSP827).
+	Addresses *[]string `json:"addresses,omitempty"`
+	AgentPort int       `json:"agent_port"`
 
 	// CertSha256 The controller certificate fingerprint the agent pins.
 	CertSha256        string `json:"cert_sha256"`
@@ -10840,6 +11000,9 @@ type InstallCommands struct {
 
 		// Reason Plain words, why there is no command for this system.
 		Reason *string `json:"reason,omitempty"`
+
+		// Steps The same install in three short commands to paste one at a time: download, check the sha256, install (Linux and macOS, CRSP827).
+		Steps *[]string `json:"steps,omitempty"`
 	} `json:"items"`
 }
 
@@ -15451,15 +15614,17 @@ type RunnerProposalState string
 
 // RunnerProposalCount defines model for RunnerProposalCount.
 type RunnerProposalCount struct {
-	// Cap LOOK470 (D823). Only a per-job line (a container, a VM) has it: "Never bigger than", empty for no limit. A per-job line is On (count 1) or Off (count 0); each job gets the size it needed before. Omitted: no limit.
-	Cap   *RunnerProposalCountCap `json:"cap,omitempty"`
-	Count int                     `json:"count"`
+	// Cap LOOK470 (D823). Only a per-job line (a container, a VM) has it: "Never bigger than", empty for no limit. LOOK508: the count of a per-job line is how many may run at once (0 is Off); each job gets the size it needed before. Omitted: no limit.
+	Cap *RunnerProposalCountCap `json:"cap,omitempty"`
+
+	// Count LOOK508. Runners wanted or made; on a per-job line, how many may run at once (0 is Off).
+	Count int `json:"count"`
 
 	// Size LOOK468. One job's size - small 2 CPUs and 4 GB, medium 4 and 8, large 8 and 16.
 	Size RunnerProposalSize `json:"size"`
 }
 
-// RunnerProposalCountCap LOOK470 (D823). Only a per-job line (a container, a VM) has it: "Never bigger than", empty for no limit. A per-job line is On (count 1) or Off (count 0); each job gets the size it needed before. Omitted: no limit.
+// RunnerProposalCountCap LOOK470 (D823). Only a per-job line (a container, a VM) has it: "Never bigger than", empty for no limit. LOOK508: the count of a per-job line is how many may run at once (0 is Off); each job gets the size it needed before. Omitted: no limit.
 type RunnerProposalCountCap string
 
 // RunnerProposalDifference The share moved since the person approved and crsp now suggests another count. Asked again, never changed by itself.
@@ -15518,8 +15683,11 @@ type RunnerProposalLine struct {
 	System    OS                     `json:"system"`
 
 	// UpTo The count is how many may run at once, not how many exist.
-	UpTo bool   `json:"up_to"`
-	Why  string `json:"why"`
+	UpTo bool `json:"up_to"`
+
+	// Waiting CRSP831. Only a per-job line that is on has it, and only while crsp cannot make a runner for a queued job on this machine; the exact reason. Omitted when nothing waits.
+	Waiting *string `json:"waiting,omitempty"`
+	Why     string  `json:"why"`
 }
 
 // RunnerProposalLineId defines model for RunnerProposalLine.Id.
@@ -15551,6 +15719,54 @@ type RunnerRef struct {
 
 // RunnerRefCache defines model for RunnerRef.Cache.
 type RunnerRefCache string
+
+// RunnerRegistration defines model for RunnerRegistration.
+type RunnerRegistration struct {
+	// Fix The one button that fixes it.
+	Fix    *RunnerRegistrationFix `json:"fix,omitempty"`
+	Id     string                 `json:"id"`
+	Labels []string               `json:"labels"`
+
+	// LastJob The last job it ran, one line; empty when none is known.
+	LastJob string `json:"last_job"`
+
+	// MachineId Empty when no machine is known for it.
+	MachineId   string `json:"machine_id"`
+	MachineName string `json:"machine_name"`
+
+	// MadeByCrsp True when crsp made the registration (its slot may be gone).
+	MadeByCrsp bool `json:"made_by_crsp"`
+
+	// Name The runner name GitHub lists.
+	Name string `json:"name"`
+	Os   OS     `json:"os"`
+
+	// Repository Full name of the repository; absent for a whole-organisation registration.
+	Repository *string `json:"repository,omitempty"`
+
+	// SlotId The id of the pool slot this registration belongs to, when crsp made it and the slot still exists.
+	SlotId *string                 `json:"slot_id,omitempty"`
+	State  RunnerRegistrationState `json:"state"`
+
+	// Why One line, why the state is not online.
+	Why *string `json:"why,omitempty"`
+}
+
+// RunnerRegistrationFix The one button that fixes it.
+type RunnerRegistrationFix string
+
+// RunnerRegistrationList defines model for RunnerRegistrationList.
+type RunnerRegistrationList struct {
+	Items []RunnerRegistration `json:"items"`
+}
+
+// RunnerRegistrationRemoved defines model for RunnerRegistrationRemoved.
+type RunnerRegistrationRemoved struct {
+	Id string `json:"id"`
+}
+
+// RunnerRegistrationState defines model for RunnerRegistrationState.
+type RunnerRegistrationState string
 
 // RunnerScope defines model for RunnerScope.
 type RunnerScope struct {
@@ -16027,7 +16243,7 @@ type SpeedStat struct {
 	P95Seconds    float32 `json:"p95_seconds"`
 }
 
-// SshJoinRequest defines model for SshJoinRequest.
+// SshJoinRequest Give a password or an SSH key file (identity). A password is typed once; crsp signs in with it and feeds it to sudo.
 type SshJoinRequest struct {
 	Host string `json:"host"`
 
@@ -16038,9 +16254,15 @@ type SshJoinRequest struct {
 	Identity *string          `json:"identity,omitempty"`
 	Os       SshJoinRequestOs `json:"os"`
 
+	// Password The password of the user, typed once, held in memory for this join, never stored or logged. Used for sign-in (password and keyboard-interactive) and for sudo on Linux and macOS.
+	Password *string `json:"password,omitempty"`
+
 	// Port Default 22.
-	Port *int   `json:"port,omitempty"`
-	User string `json:"user"`
+	Port *int `json:"port,omitempty"`
+
+	// SudoPassword Only when the sudo password differs from the sign-in password. Used once, never stored.
+	SudoPassword *string `json:"sudo_password,omitempty"`
+	User         string  `json:"user"`
 }
 
 // SshJoinRequestOs defines model for SshJoinRequest.Os.
@@ -17470,6 +17692,15 @@ type GetWorkflowFailuresParams struct {
 // GetWorkflowFailuresParamsDays defines parameters for GetWorkflowFailures.
 type GetWorkflowFailuresParamsDays int
 
+// GetInstallCommandParams defines parameters for GetInstallCommand.
+type GetInstallCommandParams struct {
+	// TargetAddress The address of the machine to join; the answer carries the controller address on its subnet.
+	TargetAddress *string `form:"target_address,omitempty" json:"target_address,omitempty"`
+
+	// ControllerAddress The controller address to carry in the commands.
+	ControllerAddress *string `form:"controller_address,omitempty" json:"controller_address,omitempty"`
+}
+
 // DeleteJobSizeOverrideParams defines parameters for DeleteJobSizeOverride.
 type DeleteJobSizeOverrideParams struct {
 	Repository *string `form:"repository,omitempty" json:"repository,omitempty"`
@@ -17739,6 +17970,12 @@ type AddRepositoryNeedLayerJSONBody struct {
 type ListWorkflowChecksParams struct {
 	// HeadSha Another commit; the latest default-branch commit checked when absent.
 	HeadSha *string `form:"head_sha,omitempty" json:"head_sha,omitempty"`
+}
+
+// RemoveRunnerRegistrationParams defines parameters for RemoveRunnerRegistration.
+type RemoveRunnerRegistrationParams struct {
+	// Confirm The yes to a question card that named what goes (UX-62).
+	Confirm *Confirm `form:"confirm,omitempty" json:"confirm,omitempty"`
 }
 
 // ListRunnersParams defines parameters for ListRunners.
@@ -18542,7 +18779,7 @@ type ServerInterface interface {
 	GetWorkflowFailures(w http.ResponseWriter, r *http.Request, params GetWorkflowFailuresParams)
 	// GetInstallCommand The install command per OS, without a join code
 	// (GET /api/v1/install-command)
-	GetInstallCommand(w http.ResponseWriter, r *http.Request)
+	GetInstallCommand(w http.ResponseWriter, r *http.Request, params GetInstallCommandParams)
 	// DeleteJobSizeOverride Remove the console size override of a job pattern
 	// (DELETE /api/v1/job-sizes)
 	DeleteJobSizeOverride(w http.ResponseWriter, r *http.Request, params DeleteJobSizeOverrideParams)
@@ -19017,6 +19254,12 @@ type ServerInterface interface {
 	// StopRunnerPlan Stop a runner plan that is applying
 	// (POST /api/v1/runner-plans/{planId}/stop)
 	StopRunnerPlan(w http.ResponseWriter, r *http.Request, planId PlanId)
+	// ListRunnerRegistrations The GitHub registrations of the runners, beside the pool slots
+	// (GET /api/v1/runner-registrations)
+	ListRunnerRegistrations(w http.ResponseWriter, r *http.Request)
+	// RemoveRunnerRegistration Remove one GitHub registration whose pool slot is gone
+	// (POST /api/v1/runner-registrations/{registrationId}/remove)
+	RemoveRunnerRegistration(w http.ResponseWriter, r *http.Request, registrationId string, params RemoveRunnerRegistrationParams)
 	// ListRunners Every runner, managed or not
 	// (GET /api/v1/runners)
 	ListRunners(w http.ResponseWriter, r *http.Request, params ListRunnersParams)
@@ -22490,8 +22733,40 @@ func (siw *ServerInterfaceWrapper) GetWorkflowFailures(w http.ResponseWriter, r 
 // GetInstallCommand operation middleware
 func (siw *ServerInterfaceWrapper) GetInstallCommand(w http.ResponseWriter, r *http.Request) {
 
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetInstallCommandParams
+
+	// ------------- Optional query parameter "target_address" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "target_address", r.URL.Query(), &params.TargetAddress, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "target_address"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "target_address", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "controller_address" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "controller_address", r.URL.Query(), &params.ControllerAddress, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "controller_address"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "controller_address", Err: err})
+		}
+		return
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.GetInstallCommand(w, r)
+		siw.Handler.GetInstallCommand(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -27151,6 +27426,62 @@ func (siw *ServerInterfaceWrapper) StopRunnerPlan(w http.ResponseWriter, r *http
 	handler.ServeHTTP(w, r)
 }
 
+// ListRunnerRegistrations operation middleware
+func (siw *ServerInterfaceWrapper) ListRunnerRegistrations(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListRunnerRegistrations(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RemoveRunnerRegistration operation middleware
+func (siw *ServerInterfaceWrapper) RemoveRunnerRegistration(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "registrationId" -------------
+	var registrationId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "registrationId", r.PathValue("registrationId"), &registrationId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "registrationId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params RemoveRunnerRegistrationParams
+
+	// ------------- Optional query parameter "confirm" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "confirm", r.URL.Query(), &params.Confirm, runtime.BindQueryParameterOptions{Type: "boolean", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "confirm"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "confirm", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RemoveRunnerRegistration(w, r, registrationId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListRunners operation middleware
 func (siw *ServerInterfaceWrapper) ListRunners(w http.ResponseWriter, r *http.Request) {
 
@@ -29942,6 +30273,8 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/settings/public-repositories", wrapper.GetPublicRepositories)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/settings/public-repositories", wrapper.SetPublicRepositories)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/runners", wrapper.ListRunners)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/runner-registrations", wrapper.ListRunnerRegistrations)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/runner-registrations/{registrationId}/remove", wrapper.RemoveRunnerRegistration)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/runner-plans", wrapper.PlanRunners)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/runner-plans/{planId}", wrapper.GetRunnerPlan)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/runner-plans/{planId}/apply", wrapper.CreateRunners)
@@ -34369,6 +34702,7 @@ func (response GetWorkflowFailuresdefaultJSONResponse) VisitGetWorkflowFailuresR
 }
 
 type GetInstallCommandRequestObject struct {
+	Params GetInstallCommandParams
 }
 
 type GetInstallCommandResponseObject interface {
@@ -40613,6 +40947,84 @@ func (response StopRunnerPlandefaultJSONResponse) VisitStopRunnerPlanResponse(w 
 	return err
 }
 
+type ListRunnerRegistrationsRequestObject struct {
+}
+
+type ListRunnerRegistrationsResponseObject interface {
+	VisitListRunnerRegistrationsResponse(w http.ResponseWriter) error
+}
+
+type ListRunnerRegistrations200JSONResponse RunnerRegistrationList
+
+func (response ListRunnerRegistrations200JSONResponse) VisitListRunnerRegistrationsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListRunnerRegistrationsdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response ListRunnerRegistrationsdefaultJSONResponse) VisitListRunnerRegistrationsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RemoveRunnerRegistrationRequestObject struct {
+	RegistrationId string `json:"registrationId"`
+	Params         RemoveRunnerRegistrationParams
+}
+
+type RemoveRunnerRegistrationResponseObject interface {
+	VisitRemoveRunnerRegistrationResponse(w http.ResponseWriter) error
+}
+
+type RemoveRunnerRegistration200JSONResponse RunnerRegistrationRemoved
+
+func (response RemoveRunnerRegistration200JSONResponse) VisitRemoveRunnerRegistrationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RemoveRunnerRegistrationdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response RemoveRunnerRegistrationdefaultJSONResponse) VisitRemoveRunnerRegistrationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListRunnersRequestObject struct {
 	Params ListRunnersParams
 }
@@ -45276,6 +45688,12 @@ type StrictServerInterface interface {
 	// StopRunnerPlan Stop a runner plan that is applying
 	// (POST /api/v1/runner-plans/{planId}/stop)
 	StopRunnerPlan(ctx context.Context, request StopRunnerPlanRequestObject) (StopRunnerPlanResponseObject, error)
+	// ListRunnerRegistrations The GitHub registrations of the runners, beside the pool slots
+	// (GET /api/v1/runner-registrations)
+	ListRunnerRegistrations(ctx context.Context, request ListRunnerRegistrationsRequestObject) (ListRunnerRegistrationsResponseObject, error)
+	// RemoveRunnerRegistration Remove one GitHub registration whose pool slot is gone
+	// (POST /api/v1/runner-registrations/{registrationId}/remove)
+	RemoveRunnerRegistration(ctx context.Context, request RemoveRunnerRegistrationRequestObject) (RemoveRunnerRegistrationResponseObject, error)
 	// ListRunners Every runner, managed or not
 	// (GET /api/v1/runners)
 	ListRunners(ctx context.Context, request ListRunnersRequestObject) (ListRunnersResponseObject, error)
@@ -48325,8 +48743,10 @@ func (sh *strictHandler) GetWorkflowFailures(w http.ResponseWriter, r *http.Requ
 }
 
 // GetInstallCommand operation middleware
-func (sh *strictHandler) GetInstallCommand(w http.ResponseWriter, r *http.Request) {
+func (sh *strictHandler) GetInstallCommand(w http.ResponseWriter, r *http.Request, params GetInstallCommandParams) {
 	var request GetInstallCommandRequestObject
+
+	request.Params = params
 
 	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
 		return sh.ssi.GetInstallCommand(ctx, request.(GetInstallCommandRequestObject))
@@ -52774,6 +53194,57 @@ func (sh *strictHandler) StopRunnerPlan(w http.ResponseWriter, r *http.Request, 
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(StopRunnerPlanResponseObject); ok {
 		if err := validResponse.VisitStopRunnerPlanResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListRunnerRegistrations operation middleware
+func (sh *strictHandler) ListRunnerRegistrations(w http.ResponseWriter, r *http.Request) {
+	var request ListRunnerRegistrationsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ListRunnerRegistrations(ctx, request.(ListRunnerRegistrationsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListRunnerRegistrations")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListRunnerRegistrationsResponseObject); ok {
+		if err := validResponse.VisitListRunnerRegistrationsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// RemoveRunnerRegistration operation middleware
+func (sh *strictHandler) RemoveRunnerRegistration(w http.ResponseWriter, r *http.Request, registrationId string, params RemoveRunnerRegistrationParams) {
+	var request RemoveRunnerRegistrationRequestObject
+
+	request.RegistrationId = registrationId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.RemoveRunnerRegistration(ctx, request.(RemoveRunnerRegistrationRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "RemoveRunnerRegistration")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(RemoveRunnerRegistrationResponseObject); ok {
+		if err := validResponse.VisitRemoveRunnerRegistrationResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

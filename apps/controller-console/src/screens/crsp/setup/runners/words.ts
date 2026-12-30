@@ -12,7 +12,9 @@ export const RUNNER_WORDS = {
   keepScope: 'Pool default',
   keepDefault: 'Yes',
   // LOOK393 (D713): the fleet list is read only for making runners; they are made on the machine's Runners tab.
-  empty: 'No runners yet. Runners are made on a machine. Open a machine.',
+  /** LOOK508: Windows and macOS machines get their runners from their machine page; Linux jobs need none. */
+  empty:
+    'No runners yet. Windows and macOS machines get runners from their machine page. Linux jobs need none.',
   openMachines: 'Open Machines',
   /** LOOK498: the one plain line of the Runners page: there is no Add button here. */
   madeOnMachine: 'Runners are made on a machine.',
@@ -37,7 +39,40 @@ export const RUNNER_WORDS = {
   tab: { overview: 'Overview', settings: 'Settings', about: 'About' },
   issuesPane: 'Runner issues',
   issuesNone: 'This runner has no issue.',
-  tickHint: 'Tick runners to pause, resume or remove them.',
+  tickHint: 'Tick runners to pause or resume them.',
+  // LOOK509 (CRSP837): one list of every runner record, the two kinds named. `kindHeader` is above.
+  kindSlot: 'Pool slot',
+  kindRegistration: 'GitHub registration',
+  nameHeader: 'Name',
+  repoHeader: 'Repo',
+  wholeOrg: 'Whole organisation',
+  stateHeader: 'State',
+  labelsHeader: 'Labels',
+  lastJobHeader: 'Last job',
+  whyHeader: 'Why',
+  slotOf: 'Pool slot:',
+  slotGone: 'Its pool slot is gone',
+  notMadeByCrsp: 'Not made by crsp',
+  notMadeReason: 'Made by hand on GitHub. crsp cannot start or clean it.',
+  noJob: 'No job running',
+  counts: (n: number, slots: number, regs: number) =>
+    `${n} ${n === 1 ? 'runner' : 'runners'}: ${slots} pool ${slots === 1 ? 'slot' : 'slots'}, ${regs} ${regs === 1 ? 'registration' : 'registrations'}`,
+  kindHelp:
+    'A pool slot is a runner crsp made and runs on a machine. A GitHub registration is the entry GitHub lists for a runner on a repository. One slot can have several registrations.',
+  allKinds: 'Every kind',
+  allRepos: 'Every repository',
+  allStates: 'Every state',
+  stateOnline: 'Online',
+  stateBusy: 'Busy',
+  stateOffline: 'Offline',
+  statePaused: 'Paused',
+  removeRegistration: 'Remove registration',
+  removing: 'Removing',
+  removeTitle: (name: string) => `Remove the registration ${name}?`,
+  removeLine1: (name: string, repo: string) =>
+    `The registration ${name} on GitHub for ${repo}.`,
+  removeLine2: 'Nothing runs it now. No job is lost.',
+  removeFailed: 'Could not remove the registration.',
 } as const;
 
 // CRSP809 (owner D626, prototype LOOK363): the words of the Remove a runner wizard (listed in design-system next-version content).
