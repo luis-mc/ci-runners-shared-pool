@@ -185,7 +185,7 @@ func CheckDaemonArgs(args []string, key string, uid int, mounts []string) error 
 		}
 	}
 	for _, f := range []string{"-d", "--init", "--read-only", "user", "network", "cap-drop", "seccomp"} {
-		if !seen[f] && !(f == "-d" && seen["--detach"]) {
+		if !seen[f] && (f != "-d" || !seen["--detach"]) {
 			return refuse("the daemon needs " + f)
 		}
 	}

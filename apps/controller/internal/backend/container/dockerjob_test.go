@@ -12,8 +12,6 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/images"
 )
 
-const pairKey = "crsp-job-1"
-
 func dockerRig(t *testing.T) *rig {
 	t.Helper()
 	root := t.TempDir()

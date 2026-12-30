@@ -1,6 +1,7 @@
 package runnerid
 
 import (
+	"context"
 	"errors"
 	"os"
 	"os/exec"
@@ -64,7 +65,7 @@ func TestImageScriptMatchesSubIDStart(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		cmd := exec.Command(sh, filepath.ToSlash(script), strconv.Itoa(r.Low), strconv.Itoa(r.High)) //nolint:gosec // repository script, test only
+		cmd := exec.CommandContext(context.Background(), sh, filepath.ToSlash(script), strconv.Itoa(r.Low), strconv.Itoa(r.High)) //nolint:gosec // repository script, test only
 		cmd.Env = append(os.Environ(), "CRSP_ETC="+filepath.ToSlash(dir))
 		if out, err := cmd.CombinedOutput(); err != nil {
 			t.Skipf("the script does not run here: %v: %s", err, out)
@@ -89,7 +90,7 @@ func TestImageScriptMatchesSubIDStart(t *testing.T) {
 		}
 	}
 	// A range that overflows is refused by the script too.
-	cmd := exec.Command(sh, filepath.ToSlash(script), "1000", "65533") //nolint:gosec // repository script, test only
+	cmd := exec.CommandContext(context.Background(), sh, filepath.ToSlash(script), "1000", "65533") //nolint:gosec // repository script, test only
 	cmd.Env = append(os.Environ(), "CRSP_ETC="+filepath.ToSlash(t.TempDir()))
 	if err := cmd.Run(); err == nil {
 		t.Fatal("the script accepted a range that overflows")
