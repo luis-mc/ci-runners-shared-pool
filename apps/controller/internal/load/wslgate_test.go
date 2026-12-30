@@ -21,6 +21,9 @@ func fakeWSL(t *testing.T, sleep string) string {
 		t.Fatal(err)
 	}
 	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
+	oldWait := PipeWait
+	PipeWait = 100 * time.Millisecond
+	t.Cleanup(func() { PipeWait = oldWait })
 	userexec.ResetGate()
 	t.Cleanup(userexec.ResetGate)
 	return log
