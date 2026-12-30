@@ -878,8 +878,8 @@ export const LINUX_WORDS = {
   /** Why the switch cannot be pressed, in a few words (the whole reason is the line under the table). */
   tooSmallShort: 'The share is too small',
   missingShort: 'Not set up',
-  upTo: (jobs: number, cpus: number, gb: number) =>
-    `Up to ${jobs === 1 ? '1 job' : `${jobs} jobs`} at once (${cpus} ${cpus === 1 ? 'CPU' : 'CPUs'}, ${gb} GB share)`,
+  upTo: (jobs: number, cpus: number, gb: number, jobCpus: number, jobGb: number) =>
+    `Up to ${jobs === 1 ? '1 job' : `${jobs} jobs`} at once (${cpus} ${cpus === 1 ? 'CPU' : 'CPUs'}, ${gb} GB share; a typical Linux job needs ${jobCpus} CPUs and ${jobGb} GB)`,
   /** The typical job the share is measured against. */
   typical: (jobCpus: number, jobGb: number) =>
     `A typical Linux job needs ${jobCpus} CPUs and ${jobGb} GB.`,

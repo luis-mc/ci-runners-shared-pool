@@ -698,7 +698,7 @@ export function ProposalPane({
     : m.unchanged && !m.busy && m.reason === W.nothingChanged
       ? W.makeNone
       : m.reason;
-  const footer = m.busy
+  const footerText = m.busy
     ? m.busyLabel
     : offline
       ? W.offlineApply(offline)
@@ -707,6 +707,8 @@ export function ProposalPane({
         : m.isSuggestion
           ? `${W.isSuggestion} ${m.status}`
           : m.status;
+  // The reason beside the button is not said twice: the footer keeps only what is not already there.
+  const footer = footerText === reason ? '' : footerText;
   return (
     <Pane
       title={title ?? (data.state === 'pending' ? W.title : W.titleMade)}
@@ -724,7 +726,7 @@ export function ProposalPane({
           </Button>
         </Cluster>
       }
-      footer={<Text tone="muted">{footer}</Text>}
+      footer={footer ? <Text tone="muted">{footer}</Text> : undefined}
     >
       <ProposalTable m={m} inPane />
     </Pane>

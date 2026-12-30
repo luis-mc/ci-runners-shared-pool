@@ -10780,7 +10780,7 @@ Owner decision 29 Dec 2026 (prototype LOOK511, port CRSP859). One source: `LINUX
 |---|---|
 | Column header over the switch | "Containers" (the switch is named "Containers"; it shows On or Off) |
 | Size per job cell | "Each job gets the size it needed before" |
-| Computed line (read only) | "Up to {n} job(s) at once ({c} CPUs, {g} GB share)"; lowered: "Up to {n} job(s) at once, lowered by you ({c} CPUs, {g} GB share would fit {fit})" |
+| Computed line (read only) | "Up to {n} job(s) at once ({c} CPUs, {g} GB share; a typical Linux job needs {jc} CPUs and {jg} GB)"; lowered: "Up to {n} job(s) at once, lowered by you ({c} CPUs, {g} GB share would fit {fit})" |
 | On | "On: crsp makes a fresh container for each queued job as it comes, up to what fits in the share. A typical Linux job needs {c} CPUs and {g} GB." |
 | Off | "Off: Linux jobs do not run in containers on this machine." |
 | Advanced fold | Summary "Advanced"; field "Most jobs at once": "Automatic" (default), "1 job", "2 jobs" ... up to fit minus 1; help "Lower this only to leave room on the machine. Automatic follows the share and the job sizes." Shown only while On and when the share holds more than 1 job. |

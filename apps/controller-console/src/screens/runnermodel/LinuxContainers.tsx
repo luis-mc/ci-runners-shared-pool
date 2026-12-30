@@ -100,10 +100,10 @@ export function LinuxBlock({
         {on
           ? lowered
             ? L.upToLowered(lowered, auto, p.budget.cpus, p.budget.memory_gb)
-            : L.upTo(auto, p.budget.cpus, p.budget.memory_gb)
+            : L.upTo(auto, p.budget.cpus, p.budget.memory_gb, t.cpus, t.gb)
           : L.offMeans}
       </Text>
-      {on ? <Text tone="muted">{`${L.onMeans} ${L.typical(t.cpus, t.gb)}`}</Text> : null}
+      {on ? <Text tone="muted">{L.onMeans}</Text> : null}
       {on && auto > 1 ? (
         <Disclosure summary={L.advanced}>
           <SelectField
