@@ -81,7 +81,9 @@ type Config struct {
 	// CacheRootOld is the folder earlier versions used; it is moved to CacheRoot at the first lane (CRSP858).
 	CacheRootOld string
 	// CacheGrant gives the icacls calls that let Docker Desktop's account use CacheRoot (Windows); nil on other systems.
-	CacheGrant func(root string, recurse bool) []sys.Command
+	CacheGrant func(root, user string, recurse bool) []sys.Command
+	// CacheUser finds the account Docker Desktop runs as (Windows); nil finds nobody.
+	CacheUser func(ctx context.Context, c sys.Commands) (user, why string)
 	// ToolCacheRoot is the machine's shared tool cache folder (caches R5.63);
 	// every pool container mounts it. Empty means none is mounted.
 	ToolCacheRoot string
@@ -785,6 +787,7 @@ func DefaultConfig() Config {
 	}
 	if runtime.GOOS == "windows" {
 		cfg.CacheGrant = CacheGrantCommands
+		cfg.CacheUser = SignedInUser
 	}
 	cfg.DNS = DNSConfigFromEnv(os.Getenv)
 	cfg.PublishedBase = func(arch string) string { return PublishedBaseRef(ProductVersion, arch) }

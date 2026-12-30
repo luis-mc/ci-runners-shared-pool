@@ -44,19 +44,46 @@ func TestCacheRootForWindowsLeavesTheSystemProfile(t *testing.T) {
 	}
 }
 
-func TestCacheGrantNamesSystemAndUsers(t *testing.T) {
-	c := CacheGrantCommands(`C:\ProgramData\crsp\cache`, true)
+func TestCacheGrantNamesSystemAdminsAndOneUser(t *testing.T) {
+	c := CacheGrantCommands(`C:\ProgramData\crsp\cache`, `PC\luis`, true)
 	if len(c) != 1 || c[0].Name != "icacls" {
 		t.Fatalf("%+v", c)
 	}
 	line := strings.Join(c[0].Args, " ")
-	for _, want := range []string{"*S-1-5-18:(OI)(CI)(F)", "*S-1-5-32-545:(OI)(CI)(M)", "/T"} {
+	for _, want := range []string{"*S-1-5-18:(OI)(CI)(F)", "*S-1-5-32-544:(OI)(CI)(F)", `PC\luis:(OI)(CI)(M)`, "/remove *S-1-5-32-545", "/T"} {
 		if !strings.Contains(line, want) {
 			t.Fatalf("%q misses %q", line, want)
 		}
 	}
-	if strings.Contains(strings.Join(CacheGrantCommands("x", false)[0].Args, " "), "/T") {
+	if strings.Contains(line, "/grant *S-1-5-32-545") {
+		t.Fatal("BUILTIN\\Users must never be granted")
+	}
+	if strings.Contains(strings.Join(CacheGrantCommands("x", `PC\luis`, false)[0].Args, " "), "/T") {
 		t.Fatal("a fresh folder is not walked")
+	}
+}
+
+type outCmds struct {
+	out  string
+	code int
+}
+
+func (o outCmds) Run(context.Context, sys.Command) (sys.Result, error) {
+	return sys.Result{Stdout: o.out, ExitCode: o.code}, nil
+}
+
+func TestSignedInUser(t *testing.T) {
+	if u, why := SignedInUser(context.Background(), outCmds{out: "PC\\luis\r\n"}); u != `PC\luis` || why != "" {
+		t.Fatalf("%q %q", u, why)
+	}
+	if u, why := SignedInUser(context.Background(), outCmds{out: "\r\n"}); u != "" || why != NobodySignedIn {
+		t.Fatalf("nobody: %q %q", u, why)
+	}
+	if u, _ := SignedInUser(context.Background(), outCmds{out: "a;b\\c"}); u != "" {
+		t.Fatal("a name with odd characters is refused")
+	}
+	if u, why := SignedInUser(context.Background(), outCmds{code: 1}); u != "" || why == "" {
+		t.Fatalf("failed read: %q %q", u, why)
 	}
 }
 
@@ -98,9 +125,9 @@ func TestPrepareCacheRootMovesGrantsAndIsReadyOnce(t *testing.T) {
 	rec := &recCmds{}
 	var recursed []bool
 	b := &Backend{d: sys.Deps{Cmd: rec, LogLine: func(string, string) {}},
-		cfg: Config{CacheRoot: root, CacheRootOld: old, CacheGrant: func(r string, rec bool) []sys.Command {
+		cfg: Config{CacheRoot: root, CacheRootOld: old, CacheUser: fixedUser(`PC\luis`), CacheGrant: func(r, u string, rec bool) []sys.Command {
 			recursed = append(recursed, rec)
-			return CacheGrantCommands(r, rec)
+			return CacheGrantCommands(r, u, rec)
 		}}}
 	if err := b.prepareCacheRoot(context.Background()); err != nil {
 		t.Fatal(err)
@@ -122,7 +149,7 @@ func TestPrepareCacheRootSaysPlainlyWhenTheFolderCannotBeUsed(t *testing.T) {
 	root := filepath.Join(t.TempDir(), "cache")
 	rec := &recCmds{code: 5}
 	b := &Backend{d: sys.Deps{Cmd: rec, LogLine: func(string, string) {}},
-		cfg: Config{CacheRoot: root, CacheGrant: func(r string, _ bool) []sys.Command { return CacheGrantCommands(r, false) }}}
+		cfg: Config{CacheRoot: root, CacheUser: fixedUser(`PC\luis`), CacheGrant: func(r, u string, _ bool) []sys.Command { return CacheGrantCommands(r, u, false) }}}
 	err := b.prepareCacheRoot(context.Background())
 	var ce *CacheFolderError
 	if !errors.As(err, &ce) || !errors.Is(err, ErrCacheFolder) {
@@ -147,5 +174,25 @@ func TestPrepareCacheRootSaysPlainlyWhenTheFolderCannotBeUsed(t *testing.T) {
 	b2 := &Backend{d: sys.Deps{LogLine: func(string, string) {}}, cfg: Config{CacheRoot: filepath.Join(blocker, "cache")}}
 	if err := b2.prepareCacheRoot(context.Background()); !errors.Is(err, ErrCacheFolder) {
 		t.Fatalf("unmakeable folder: %v", err)
+	}
+}
+
+func fixedUser(u string) func(context.Context, sys.Commands) (string, string) {
+	return func(context.Context, sys.Commands) (string, string) { return u, "" }
+}
+
+// CRSP858: nobody signed in: nothing is granted, the message says why, no fallback to Users.
+func TestPrepareCacheRootFailsPlainlyWhenNobodyIsSignedIn(t *testing.T) {
+	root := filepath.Join(t.TempDir(), "cache")
+	rec := &recCmds{}
+	b := &Backend{d: sys.Deps{Cmd: rec, LogLine: func(string, string) {}},
+		cfg: Config{CacheRoot: root, CacheUser: func(context.Context, sys.Commands) (string, string) { return "", NobodySignedIn },
+			CacheGrant: func(r, u string, _ bool) []sys.Command { return CacheGrantCommands(r, u, false) }}}
+	err := b.prepareCacheRoot(context.Background())
+	if !errors.Is(err, ErrCacheFolder) || !strings.Contains(err.Error(), "nobody is signed in on this PC") {
+		t.Fatalf("err = %v", err)
+	}
+	if len(rec.calls) != 0 || b.cacheReady.Load() {
+		t.Fatalf("nothing may be granted: %v", rec.calls)
 	}
 }
