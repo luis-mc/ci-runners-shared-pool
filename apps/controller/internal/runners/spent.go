@@ -35,7 +35,7 @@ func (s *Service) RemoveSpentRecords(ctx context.Context) (int, error) {
 	if len(old) == 0 {
 		return 0, nil
 	}
-	views := s.withPool(ctx, old, true, false)
+	views := s.withPool(ctx, old, true, true)
 	n := 0
 	var errs []error
 	for _, v := range views {

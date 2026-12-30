@@ -10,6 +10,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/demand"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor/checks"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/poolname"
@@ -395,6 +396,18 @@ func startDemand(ctx context.Context, logger *slog.Logger, gh *github.REST, env 
 		wd.Run(ctx, time.Minute)
 	}()
 	return func() { cancel(); <-wdDone; dr.Stop() }, wd, dr
+}
+
+// blockedSource gives the doctor the jobs the demand loop stopped making runners for (CRSP847).
+type blockedSource struct{ dr *demandRunner }
+
+// BlockedJobs implements checks.BlockedSource.
+func (b blockedSource) BlockedJobs(context.Context) ([]checks.BlockedJob, error) {
+	var out []checks.BlockedJob
+	for _, j := range b.dr.loop.Blocked() {
+		out = append(out, checks.BlockedJob{JobID: j.JobID, Repository: j.Repository, JobName: j.JobName, Reason: j.Reason, Since: j.Since})
+	}
+	return out, nil
 }
 
 // quietSource gives the doctor what the quiet-demand watchdog found.
