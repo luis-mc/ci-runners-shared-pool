@@ -12,7 +12,7 @@ code:
   - apps/controller/internal/providers/aws/**
   - apps/controller/internal/secrets/**
 design_system: [CORE-1, CORE-2, CORE-3, CORE-4, CORE-5, CORE-6, CORE-7, UX-4, UX-5, UX-6, UX-8, UX-9, UX-13, UX-18, UX-20, UX-21, UX-22, UX-26, UX-27, UX-29, UX-30, UX-38, UX-42, UX-51, UX-52, UX-54, UX-58, UX-61, UX-62, UX-71]
-last_verified: 2026-12-07
+last_verified: 2026-12-30
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -358,6 +358,24 @@ Everything in this spec. Later targets (GCP Workload Identity Federation, Azure 
 7. GitHub runner scope choice (R5.81, R5.82).
 
 A change to github-integration R5.42 (the new fallback answer) or runners R5.25 (Q6) updates those specs in the same branch.
+
+## 13. Persistent AWS machine (PROPOSED, NOT BUILT)
+
+**PROPOSED (CRSP879). NOT BUILT. Not decided.** The decision record is [0010](../../architecture/decisions/0010-persistent-aws-machine.md); every item marked OPEN QUESTION there needs the owner. Nothing in this section is a requirement until the owner accepts the record.
+
+A persistent AWS machine is an EC2 instance that crsp starts in the owner's connected AWS account, that stays on, and that joins the pool like any machine (agent link, join file) so its runners take jobs and keep their caches. It reuses the AWS connection of sections 3 to 5; the per-job machine of this spec is built first.
+
+What differs from the per-job runner:
+
+- **Lifetime.** It exists until the owner stops or terminates it. It is billed by the hour with or without jobs, so a cost guard is part of the design.
+- **Cost guard (OPEN QUESTION, recommended: cap and idle auto-stop).** Hours of the instance count in the monthly money limit; reaching it stops the instance and tells the owner; an idle rule stops an instance with no job for N hours.
+- **Credential (OPEN QUESTION, recommended: certificate with Roles Anywhere, access key only as R5.15).**
+- **Disk (OPEN QUESTION, recommended: accept the bill of a stopped disk).** Stop keeps disk and caches; Terminate removes both.
+- **Caches (OPEN QUESTION, recommended: on the instance root disk).**
+- **Systems.** Linux x64 and Arm64 first; Windows and macOS instances later.
+- **Console.** The AWS row of Add a machine opens only when an AWS connection exists; the machine page shows the instance, its hourly cost and Stop, Start and Terminate.
+
+Until it exists the Help topic says crsp cannot start AWS machines yet, and the machines spec (non-goals) points to the record.
 
 ## Versions
 

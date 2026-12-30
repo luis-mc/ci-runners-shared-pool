@@ -391,41 +391,24 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
   'aws-two-ways': {
     id: 'aws-two-ways',
     section: 'concepts',
-    title: 'AWS machines: pay per job, or persistent',
-    intro: 'Two ways to use AWS. Both run in your own AWS account.',
+    title: 'AWS machines',
+    intro:
+      'AWS is a place where jobs can run when your machines are full. crsp cannot start AWS machines yet.',
     keywords:
       'aws ec2 where jobs run instance cost hour cache persistent aws machine cloud machine per job',
     blocks: [
-      h('overflow', 'AWS as a place: pay per job'),
-      p('crsp starts one machine for one waiting job and ends it when the job ends.'),
+      h('overflow', 'How it will work'),
+      p(
+        'When this works, crsp starts one AWS machine for one waiting job and ends it when the job ends.',
+      ),
       list([
-        <>
-          {b('Cost')}: only the minutes a job ran. Nothing runs, and nothing is billed,
-          while no job waits.
-        </>,
-        <>{b('Caches')}: none are kept. Every job starts on a clean machine.</>,
-        <>
-          {b('Best for')}: a few jobs now and then, when your own machines are full or
-          off.
-        </>,
+        <>You pay only for the minutes a job runs.</>,
+        <>Nothing is kept between jobs.</>,
       ]),
       go({ to: WHERE_PATH, label: 'Open Where jobs run' }),
-      h('cloud-machine', 'Persistent AWS machine: always on'),
-      p(
-        'crsp starts an instance that joins the pool like any machine and stays until you stop it.',
-      ),
-      list([
-        <>{b('Cost')}: by the hour, all the time it exists, with or without jobs.</>,
-        <>{b('Caches')}: they stay warm between jobs, so builds start faster.</>,
-        <>
-          {b('Best for')}: steady work that needs a bigger or different machine than
-          yours.
-        </>,
-      ]),
+      h('cloud-machine', 'Persistent AWS machine (not available yet)'),
+      p('An AWS machine that stays on and joins the pool like your other machines.'),
       go({ to: ADD_MACHINE, label: 'Add a machine' }),
-      p(
-        'An AWS account connected for a persistent AWS machine also opens the AWS tab in Pool configuration, even while AWS is off in Where jobs run.',
-      ),
     ],
   },
 

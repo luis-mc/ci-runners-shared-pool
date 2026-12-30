@@ -1785,6 +1785,21 @@ The ten guide sections of the Help side menu, written from how the scheduler rea
 | In your pool right now | Pane of *Admission and passing* and *Reading Queue Analysis*: the first waiting job. Facts *Job* (on Admission and passing), *Next to start* (on Reading Queue Analysis), *Why it waits*, *Result* (Admission) or *Start* (Queue Analysis), and *Nothing is waiting. Every job has a slot.* |
 | Help sections | Name of the side menu of Help. |
 
+## AWS Help topic words (CRSP878)
+
+The Help topic *AWS machines* says only what exists today. It is reworded back when the AWS machine is built (LOOK479). Words only; no rule or token changed.
+
+| Word | Where and meaning |
+|---|---|
+| AWS machines | Title of the Help topic (was *AWS machines: pay per job, or persistent*). |
+| AWS is a place where jobs can run when your machines are full. crsp cannot start AWS machines yet. | Lead of the topic. |
+| How it will work | Heading of the plan for a machine per job. |
+| When this works, crsp starts one AWS machine for one waiting job and ends it when the job ends. / You pay only for the minutes a job runs. / Nothing is kept between jobs. | The plan, in the future tense. |
+| Persistent AWS machine (not available yet) | Heading of the second part. |
+| An AWS machine that stays on and joins the pool like your other machines. | Its one line. |
+| Open Where jobs run / Add a machine | The two buttons, unchanged. |
+| ~~Two ways to use AWS. Both run in your own AWS account.~~ / ~~Persistent AWS machine: always on~~ / the cost, cache and Best for lines of both ways / the sentence about a connected AWS account opening the AWS tab | Retired: not true today. |
+
 ## Run follow-up words (CIX24, owner decision D27 of 21 Nov 2026)
 
 A run can start other runs when it ends (the Installers workflow after CI). The run is not finished while they are. `{workflow}` is the workflow's name, `{state}` the word of the status (*waiting*, *running*, *success*, *failure*, *cancelled*).

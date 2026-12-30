@@ -46,7 +46,7 @@ A machine is any computer on the user's local network that runs the `crsp` agent
 
 **Non-goals.**
 
-- Cloud machines (later; decision 0005).
+- Cloud machines (later; decision 0005). A persistent AWS machine is proposed in decision 0010, not decided.
 - Placing jobs on machines. That is the scheduling spec; this spec gives it the facts, the settings and the load.
 - Building images and running runners. That is the runners spec and decision 0003.
 - An inbound port on any machine (decision 0004).
