@@ -324,6 +324,8 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 		Store: rstore, Machines: machineLookup{svc: d.Machines}, Resolver: scopeResolver{repos: repoStore, auth: asvc, addr: d.Cfg.Addresses},
 		GitHub: gh, Agent: agent, Audit: runnerAudit{auth: asvc},
 		PoolName: pool, PoolNames: poolName.Accepted, Labeler: gh, CacheQuota: d.Cfg.Cache, Now: d.Now, Services: agent.Services, SyncWanted: agent.SyncWanted, Release: version,
+		// The last start of a machine, so a one-job runner made before it is cleaned up (CRSP853).
+		LastBoot: machineLastBoot(d.Health),
 		// Shared tool folders with group access, one build folder per runner (caches R5.57).
 		SharedToolsRoot: os.Getenv("CRSP_SHARED_TOOLS_ROOT"), NoSharedTools: os.Getenv("CRSP_NO_SHARED_TOOLS") != "",
 		// The package proxy key and token of the runner's repository (caches R5.76).
@@ -499,7 +501,7 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 		ContainerDNS:  reportSources{fleet: fleet, link: d.Link},
 		RunnerLimits:  reportSources{fleet: fleet, link: d.Link},
 		GitHubTiming:  reportSources{fleet: fleet, link: d.Link},
-		Extra:         append(append(checks.KVMReportedChecks(), checks.HealthChecks()...), checks.CapacityChecks(waitSource{src: overviewSrc})...),
+		Extra:         append(append(append(checks.KVMReportedChecks(), checks.HealthChecks()...), checks.CapacityChecks(waitSource{src: overviewSrc})...), checks.BlockedChecks(blockedSource{dr: demandRun})...),
 		Demand:        quietSource{wd: quietDemand, dr: demandRun},
 		Ephemeral:     runnerSvc,
 		Timers:        timerSvc,

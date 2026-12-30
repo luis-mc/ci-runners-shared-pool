@@ -59,6 +59,14 @@ func (d *DurableStore) SetRunnerState(ctx context.Context, id string, to State, 
 	return d.save(ctx, id)
 }
 
+// SetRunnerLog implements LogStore.
+func (d *DurableStore) SetRunnerLog(ctx context.Context, id, log string, exitCode *int) error {
+	if err := d.MemStore.SetRunnerLog(ctx, id, log, exitCode); err != nil {
+		return err
+	}
+	return d.save(ctx, id)
+}
+
 // SetRunnerService implements Store.
 func (d *DurableStore) SetRunnerService(ctx context.Context, id, svc, acct string) error {
 	if err := d.MemStore.SetRunnerService(ctx, id, svc, acct); err != nil {

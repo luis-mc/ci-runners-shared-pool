@@ -66,7 +66,7 @@ export function useMachineOwn(m: Schemas['Machine']) {
       ? runners.result.data.items.filter((r) => r.machine_id === m.id)
       : [];
   const h = health.result.state === 'ready' ? health.result.data : undefined;
-  return { own, h, reload: runners.reload };
+  return { own, h, reload: runners.reload, reloadHealth: health.reload };
 }
 
 /** The top of the page: head, notices, problems and what needs a look. */

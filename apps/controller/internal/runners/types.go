@@ -65,6 +65,12 @@ type Record struct {
 	// FailedReason is the whole plain reason a runner is in the failed state,
 	// including what the clean-up left behind. Empty in every other state.
 	FailedReason string
+	// LastLog is the last lines of the runner's own log and LastExitCode the exit
+	// code of its process, kept when a start failed or the runner ended before it
+	// connected to GitHub: the job folder that held the log is deleted by the
+	// rollback (CRSP844). Empty and nil when there is nothing.
+	LastLog      string
+	LastExitCode *int
 	// Reason is why the runner is in its state; set with a failure (UX-19).
 	Reason    string
 	CreatedAt time.Time
@@ -124,6 +130,12 @@ type Machine struct {
 	// PoolMemoryGiB is the owner's pool memory. With PoolCPUs it becomes the
 	// limits of the pool container of each repository (runners R5.27).
 	PoolMemoryGiB float64
+	// ShareCPUs and ShareMemoryGiB are the machine's share (the budget the
+	// Runners pane shows, for example 4 CPUs and 9 GB). They cap the pool
+	// containers when the owner set no pool size; the backend splits them over
+	// the pools. 0 when the machine facts are not known yet (CRSP845).
+	ShareCPUs      int
+	ShareMemoryGiB float64
 }
 
 // MaxParallel is the CPU count a runner on this machine gives its jobs, or 0
@@ -220,6 +232,12 @@ type Store interface {
 	SetRunnerHygiene(ctx context.Context, id string, h Hygiene) error
 	SavePlan(ctx context.Context, p Plan) error
 	GetPlan(ctx context.Context, id string) (Plan, error)
+}
+
+// LogStore is an optional part of a Store: it keeps the evidence of a start
+// that failed (CRSP844). MemStore and DurableStore have it.
+type LogStore interface {
+	SetRunnerLog(ctx context.Context, id, log string, exitCode *int) error
 }
 
 // ErrNotFound is returned by a Store and the Service for a missing runner or plan.

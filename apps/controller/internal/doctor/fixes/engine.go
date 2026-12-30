@@ -191,6 +191,9 @@ func (e *Engine) Start(ctx context.Context, actor audit.Actor, req Request) (Fix
 	for _, kind := range sp.kinds {
 		var err error
 		if f, found, err = e.Findings.Latest(ctx, check, kind, subjectID); err != nil {
+			if sp.refresh && errors.Is(err, ErrStale) {
+				return e.refreshed(ctx, actor, req, sp)
+			}
 			return Fix{}, err
 		}
 		if found {
@@ -201,8 +204,16 @@ func (e *Engine) Start(ctx context.Context, actor audit.Actor, req Request) (Fix
 		return Fix{}, ErrNotLatest
 	}
 	if e.now().Sub(f.CheckedAt) > maxFindingAge {
+		if sp.refresh {
+			return e.refreshed(ctx, actor, req, sp)
+		}
 		return Fix{}, ErrStale
 	}
+	return e.begin(ctx, actor, req, sp, f)
+}
+
+// begin checks the finding offers the action, claims the subject and starts the fix.
+func (e *Engine) begin(ctx context.Context, actor audit.Actor, req Request, sp spec, f doctor.Finding) (Fix, error) {
 	// The finding must offer exactly this action; a registered check alone is not enough.
 	if f.Action == nil || f.Action.ID != req.ActionID || !sp.coversCheck(f.Check) {
 		return Fix{}, ErrNotAllowed
@@ -242,6 +253,32 @@ func (e *Engine) Start(ctx context.Context, actor audit.Actor, req Request) (Fix
 		e.run(context.WithoutCancel(ctx), actor, fx, sp, f)
 	}()
 	return snap, nil
+}
+
+// refreshed is Start for an action that reads the machine again when its finding is old (CRSP838): the check
+// runs once for that subject, and the fix goes on with what it finds now. A finding the check no longer
+// reports needs no fix (ErrNotLatest). A second old answer is refused as old.
+func (e *Engine) refreshed(ctx context.Context, actor audit.Actor, req Request, sp spec) (Fix, error) {
+	check, subjectID, _ := doctor.SplitFindingID(req.FindingID)
+	var old doctor.Finding
+	for _, kind := range sp.kinds {
+		old = doctor.Finding{Check: check, Subject: doctor.Subject{Kind: kind, ID: subjectID}}
+		nf, still, err := e.Findings.Recheck(ctx, old)
+		if err != nil {
+			return Fix{}, err
+		}
+		if !still || nf.Severity == doctor.OK || nf.Severity == doctor.Info {
+			continue
+		}
+		if e.now().Sub(nf.CheckedAt) > maxFindingAge {
+			return Fix{}, ErrStale
+		}
+		if nf.Action == nil || nf.Action.ID != req.ActionID || !sp.coversCheck(nf.Check) {
+			return Fix{}, ErrNotAllowed
+		}
+		return e.begin(ctx, actor, req, sp, nf)
+	}
+	return Fix{}, ErrNotLatest
 }
 
 func (e *Engine) claim(id string) bool {
@@ -295,6 +332,7 @@ func (e *Engine) update(fx *Fix, f func(*Fix)) {
 const (
 	cleanDiskLeast  = 30 * time.Minute
 	reconnectLeast  = 12 * time.Minute
+	restartLeast    = 10 * time.Minute
 	defaultFixLeast = 3 * time.Minute
 )
 
@@ -305,6 +343,8 @@ func fixTimeout(action string) time.Duration {
 		return cleanDiskLeast
 	case ReconnectViaPeer:
 		return reconnectLeast
+	case RestartRunnerServices:
+		return restartLeast
 	}
 	return defaultFixLeast
 }
@@ -323,6 +363,11 @@ func (e *Engine) run(ctx context.Context, actor audit.Actor, fx *Fix, sp spec, f
 
 	// The engine writes the one audit row of the fix; the services it calls skip their own (D201).
 	err := e.do(audit.WithCovered(ctx), actor.Login, f)
+	note := ""
+	var dn DoneNote
+	if errors.As(err, &dn) {
+		note, err = dn.Text, nil
+	}
 	msg, state, manual := "", Done, false
 	switch {
 	case err == nil && sp.noRecheck:
@@ -334,7 +379,11 @@ func (e *Engine) run(ctx context.Context, actor audit.Actor, fx *Fix, sp spec, f
 		}
 	case errors.Is(err, ErrNotSupported):
 		state, manual = Failed, true
-		msg = f.Subject.Name + " cannot do this from here. The steps by hand are under \"I'll do it myself\"."
+		if why := NotSupportedReason(err); why != "" {
+			msg = f.Subject.Name + ": " + why + ". The steps by hand are under \"I'll do it myself\"."
+		} else {
+			msg = f.Subject.Name + " cannot do this from here. The steps by hand are under \"I'll do it myself\"."
+		}
 	case errors.Is(err, context.DeadlineExceeded):
 		state = Failed
 		msg = fmt.Sprintf("It did not finish in %s. Docker or the machine did not answer: restart Docker Desktop, then try again.", to)
@@ -346,6 +395,9 @@ func (e *Engine) run(ctx context.Context, actor audit.Actor, fx *Fix, sp spec, f
 		msg = "Done. " + f.Subject.Name + " is fine now."
 		if sp.done != "" {
 			msg = sp.done
+		}
+		if note != "" {
+			msg += " " + note
 		}
 	}
 	result := audit.ResultDone

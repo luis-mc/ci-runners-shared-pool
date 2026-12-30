@@ -2,7 +2,7 @@
 // Overview, Runners, Components, Settings, About, Activity, Issues (the last one carries its count; a missing component counts too).
 //   Overview: what needs a look, the notices, the Now lines, then In use now and Jobs (the jobs model, LOOK475).
 //   Runners:  the machine's runners with Add runners, or why there are none.
-//   Components: LOOK463 (D825) what the machine needs installed, with Set up what's missing.
+//   Components: LOOK463 (D825), CRSP839 (D826, D827) what the machine needs installed; each row has its own button (Set up, Start Docker).
 //   Settings: Share of this PC for CI (two sliders: CPUs and memory, D824), When it takes jobs (ONE control), Advanced (its rows open).
 //   About:    what crsp found on the machine (read only), the short facts, the disks.
 //   Activity: the uptime and the events (every change made on this page and what crsp did by itself).
@@ -45,7 +45,7 @@ import {
 } from '../../common/paths';
 import { usePageCrumbs } from '../../../../shell/pageCrumbs';
 import { MachineAdvanced } from './MachineAdvanced';
-import { MachineComponents } from './MachineComponents';
+import { MachineComponents, rulesOf as componentRulesOf } from './MachineComponents';
 import { MachineEvents } from './MachineEvents';
 import { MachineFound } from './MachineFound';
 import { MachineIssues, useMachineIssues } from './MachineIssues';
@@ -115,8 +115,13 @@ function MachineTabs({ p }: { p: MachineParts }) {
     model.reload();
     p.reload();
   };
-  const { own, h, reload: reloadRunners } = useMachineOwn(p.m);
-  const found = useMachineIssues(p.m, own);
+  const { own, h, reload: reloadRunners, reloadHealth } = useMachineOwn(p.m);
+  // CRSP839 (D827): what a component is needed for comes from the machine's runner rules (the jobs model and its runners).
+  const rules = componentRulesOf(
+    model.result.state === 'ready' ? model.result.data : undefined,
+    own,
+  );
+  const found = useMachineIssues(p.m, own, rules);
   const issues = found.issues;
   const admin = useSession().can('admin');
   const taking = takingState(p.m);
@@ -217,7 +222,19 @@ function MachineTabs({ p }: { p: MachineParts }) {
       {tab === 'runners' ? p.runners : null}
       {/* LOOK463 (D825): what the machine needs installed, and the way to have crsp set up what is missing. */}
       {tab === 'components' ? (
-        <MachineComponents m={p.m} admin={admin} why={whyNot} />
+        <MachineComponents
+          m={p.m}
+          admin={admin}
+          why={whyNot}
+          rules={rules}
+          findings={issues.findings}
+          versions={h?.versions?.components}
+          reload={() => {
+            found.reload();
+            reloadHealth();
+            p.reload();
+          }}
+        />
       ) : null}
       {tab === 'issues' ? (
         <MachineIssues

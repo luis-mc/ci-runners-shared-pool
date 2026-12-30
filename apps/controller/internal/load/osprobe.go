@@ -44,6 +44,33 @@ func (p OSProbe) Run(argv []string) (Result, bool) { return p.RunLimit(argv, Pro
 // RunLimit is Run with a limit of the caller's. The whole process tree is stopped at the limit
 // and the pipes are given PipeWait, so a silent engine never leaves a stuck process behind.
 func (OSProbe) RunLimit(argv []string, limit time.Duration) (Result, bool) {
+	// One wsl.exe at a time, with a back-off after a silent one (CRSP857): a stuck WSL never gets more probes.
+	var res Result
+	var ok bool
+	blocked, abandoned := userexec.Guard(argv[0], !isShutdown(argv), limit+PipeWait+time.Second, func() bool {
+		res, ok = runLimit(argv, limit)
+		return res.TimedOut
+	})
+	if blocked {
+		return Result{TimedOut: true, Waiting: true}, false
+	}
+	if abandoned {
+		return Result{TimedOut: true}, false
+	}
+	return res, ok
+}
+
+// isShutdown is true for `wsl --shutdown`, a fix the owner asked for; it is not held back by the back-off.
+func isShutdown(argv []string) bool {
+	for _, a := range argv[1:] {
+		if a == "--shutdown" {
+			return true
+		}
+	}
+	return false
+}
+
+func runLimit(argv []string, limit time.Duration) (Result, bool) {
 	ctx, cancel := context.WithTimeout(context.Background(), limit)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, argv[0], argv[1:]...) //nolint:gosec // fixed argv, no user input

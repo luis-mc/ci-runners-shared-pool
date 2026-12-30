@@ -64,6 +64,9 @@ type spec struct {
 	noRecheck bool
 	// done is the message of a fix that worked and is not re-checked.
 	done string
+	// refresh: a finding that is old is read again by one run of its check, and the fix goes on with the
+	// result, instead of being refused as old (CRSP838).
+	refresh bool
 }
 
 var allowlist = map[string]spec{
@@ -72,7 +75,7 @@ var allowlist = map[string]spec{
 	ReconnectViaPeer:      {audit: ActionAuditReconnect, doing: "Reconnecting %s through another machine", checks: []string{"machine.online"}, kinds: []string{"machine"}},
 	StartEngine:           {audit: ActionAuditEngine, doing: "Starting the container engine on %s", checks: []string{"machine.engine"}, kinds: []string{"machine"}},
 	FixContainerDNS:       {audit: ActionAuditDNS, doing: "Making the pool containers on %s again with working DNS", checks: []string{"machine.container.dns"}, kinds: []string{"machine"}},
-	RestartRunnerServices: {audit: ActionAuditServices, doing: "Starting the runner services on %s again", checks: []string{"machine.runner.oldlimit"}, kinds: []string{"machine"}},
+	RestartRunnerServices: {audit: ActionAuditServices, doing: "Starting the runner services on %s again", checks: []string{"machine.runner.oldlimit"}, kinds: []string{"machine"}, refresh: true},
 	CleanDisk:             {destructive: true, audit: ActionAuditDisk, doing: "Cleaning up %s", checks: []string{"machine.disk", "machine.guard.disk", "machine.floor.disk", "machine.health.disk"}, kinds: []string{"machine"}},
 	SendTestWebhook: {audit: ActionAuditWebhook, doing: "Sending a test delivery to GitHub's webhook address%.0s", checks: []string{"github.webhook"}, kinds: []string{"controller"},
 		noRecheck: true, done: "The test delivery reached the controller and it accepted the signature. The finding stays until GitHub's next delivery arrives."},
@@ -100,6 +103,13 @@ func (s spec) coversCheck(check string) bool {
 	}
 	return false
 }
+
+// DoneNote is what a backend returns as the error of a fix that worked and has something to say, such as the
+// result of each service it started again (CRSP838). The engine counts it as success and adds Text to the
+// message the person reads.
+type DoneNote struct{ Text string }
+
+func (d DoneNote) Error() string { return d.Text }
 
 // Errors the API maps to statuses.
 var (
@@ -142,4 +152,28 @@ func needConfirm(action, subject string) *NeedsConfirmationError {
 		what = "This changes %s."
 	}
 	return &NeedsConfirmationError{Message: fmt.Sprintf(what, subject), Names: []string{subject}}
+}
+
+// notSupportedError is ErrNotSupported with the reason the machine gave.
+type notSupportedError struct{ reason string }
+
+func (e notSupportedError) Error() string        { return e.reason }
+func (e notSupportedError) Is(target error) bool { return target == ErrNotSupported }
+
+// NotSupportedBecause is ErrNotSupported that carries the machine's own plain reason (errors.Is still matches).
+// An empty reason gives plain ErrNotSupported.
+func NotSupportedBecause(reason string) error {
+	if strings.TrimSpace(reason) == "" {
+		return ErrNotSupported
+	}
+	return notSupportedError{reason: strings.TrimSpace(reason)}
+}
+
+// NotSupportedReason is the reason inside err, or "".
+func NotSupportedReason(err error) string {
+	var ns notSupportedError
+	if errors.As(err, &ns) {
+		return ns.reason
+	}
+	return ""
 }

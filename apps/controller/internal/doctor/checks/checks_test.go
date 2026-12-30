@@ -1241,3 +1241,21 @@ func TestRunnerRegisteredGraceAndOfflineAction(t *testing.T) {
 		t.Errorf("down: %+v", f.Fix)
 	}
 }
+
+type blockedSrc []BlockedJob
+
+func (b blockedSrc) BlockedJobs(context.Context) ([]BlockedJob, error) { return b, nil }
+
+// CRSP847: one finding for each blocked job, none when nothing is blocked.
+func TestBlockedJobsHaveOneFindingEach(t *testing.T) {
+	env := doctor.Env{GitHub: newGH(), Fleet: &fleet{}}
+	reason := "3 runners were made for this job and none connected: runner crsp-job-7-3 did not connect in 15m0s"
+	cs := BlockedChecks(blockedSrc{{JobID: 7, Repository: "o/r", JobName: "build", Reason: reason}, {JobID: 8, Repository: "o/r", JobName: "test", Reason: reason}})
+	fs := cs[0].Run(context.Background(), env)
+	if len(fs) != 2 || fs[0].Severity != doctor.Warn || fs[0].Subject.ID != "7" || fs[1].Subject.ID != "8" || !strings.Contains(fs[0].Detail, reason) {
+		t.Fatalf("%+v", fs)
+	}
+	if fs := BlockedChecks(blockedSrc{})[0].Run(context.Background(), env); len(fs) != 1 || fs[0].Severity != doctor.OK {
+		t.Fatalf("quiet: %+v", fs)
+	}
+}

@@ -713,6 +713,24 @@ func (e CommitRunState) Valid() bool {
 	}
 }
 
+// Defines values for ComponentVersionName.
+const (
+	Git       ComponentVersionName = "git"
+	RunnerApp ComponentVersionName = "runner_app"
+)
+
+// Valid indicates whether the value is a known member of the ComponentVersionName enum.
+func (e ComponentVersionName) Valid() bool {
+	switch e {
+	case Git:
+		return true
+	case RunnerApp:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ConfigChangeKind.
 const (
 	ConfigChangeKindAdded   ConfigChangeKind = "added"
@@ -9278,6 +9296,18 @@ type CommitView struct {
 	WallSeconds float64 `json:"wall_seconds"`
 }
 
+// ComponentVersion CRSP848. One updatable program of a machine: what is installed, the newest version crsp knows and whether the installed one is older. `latest_version` is null when crsp knows no newest version; then `update_available` is false.
+type ComponentVersion struct {
+	// InstalledVersion The oldest one on the machine; absent when none was found.
+	InstalledVersion *string              `json:"installed_version,omitempty"`
+	LatestVersion    *string              `json:"latest_version,omitempty"`
+	Name             ComponentVersionName `json:"name"`
+	UpdateAvailable  bool                 `json:"update_available"`
+}
+
+// ComponentVersionName defines model for ComponentVersion.Name.
+type ComponentVersionName string
+
 // ConfigApplyRequest defines model for ConfigApplyRequest.
 type ConfigApplyRequest struct {
 	ConfirmRemovals *[]string `json:"confirm_removals,omitempty"`
@@ -10512,10 +10542,13 @@ type HealthUpdates struct {
 type HealthVersions struct {
 	Agent          *string `json:"agent,omitempty"`
 	AgentOutOfDate *bool   `json:"agent_out_of_date,omitempty"`
-	Controller     *string `json:"controller,omitempty"`
-	Docker         *string `json:"docker,omitempty"`
-	DockerKind     *string `json:"docker_kind,omitempty"`
-	LatestRunner   *string `json:"latest_runner,omitempty"`
+
+	// Components CRSP848. The programs crsp keeps on the machine that can be updated: Git and the runner app. A program the agent did not find is left out.
+	Components   *[]ComponentVersion `json:"components,omitempty"`
+	Controller   *string             `json:"controller,omitempty"`
+	Docker       *string             `json:"docker,omitempty"`
+	DockerKind   *string             `json:"docker_kind,omitempty"`
+	LatestRunner *string             `json:"latest_runner,omitempty"`
 
 	// RunnerApp The oldest runner app on the machine.
 	RunnerApp       *string `json:"runner_app,omitempty"`
@@ -15348,7 +15381,13 @@ type Runner struct {
 	KeepsState bool       `json:"keeps_state"`
 	Kind       RunnerKind `json:"kind"`
 	Labels     []string   `json:"labels"`
-	MachineId  string     `json:"machine_id"`
+
+	// LastExitCode The exit code of the runner process (./run.sh) when it ended before it connected to GitHub. Absent when it did not run or did not end (CRSP844).
+	LastExitCode *int `json:"last_exit_code,omitempty"`
+
+	// LastLog The last 40 lines of the runner's own log (secrets redacted), kept when a start failed or the runner process ended before it connected to GitHub, so the reason it never started is not lost with the deleted job folder (runners R5.27, CRSP844). Absent when there is none.
+	LastLog   *string `json:"last_log,omitempty"`
+	MachineId string  `json:"machine_id"`
 
 	// MachineName The name of the machine, as the Machines list shows it (UX-1).
 	MachineName string `json:"machine_name"`
@@ -16851,6 +16890,19 @@ type UpdateProgress struct {
 
 // UpdateProgressStage defines model for UpdateProgress.Stage.
 type UpdateProgressStage string
+
+// UpdateRunnerAppResult defines model for UpdateRunnerAppResult.
+type UpdateRunnerAppResult struct {
+	Results []struct {
+		From   *string `json:"from,omitempty"`
+		Reason *string `json:"reason,omitempty"`
+
+		// Runner The runner name.
+		Runner string  `json:"runner"`
+		Status string  `json:"status"`
+		To     *string `json:"to,omitempty"`
+	} `json:"results"`
+}
 
 // UpdateStage The live stage of the last or running update (TRAY4). It is kept in a file, so it survives the service restart.
 type UpdateStage struct {
@@ -20101,6 +20153,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/v1/machines/{machineId}/resume (the `ResumeMachine` operationId).
 	ResumeMachine(ctx context.Context, machineId MachineId, params *ResumeMachineParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateMachineRunnerApp Update the runner app of the persistent runners of a machine
+	//
+	// CRSP848 (runners R5.38). Updates each persistent runner of the machine that runs an older runner app than the one crsp pins: it waits for the job to end, replaces the files, keeps the registration and starts the runner again. Each runner has its own result (`updated`, `current`, `waiting for the job to end` or `failed` with the reason); a partial failure answers 200. Ephemeral runners take the new version from their next job.
+	//
+	// Corresponds with POST /api/v1/machines/{machineId}/runner-app/update (the `UpdateMachineRunnerApp` operationId).
+	UpdateMachineRunnerApp(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetMachineRunnerFit How many runners of a size still fit on a machine
 	//
@@ -25705,6 +25764,23 @@ func (c *Client) RestartMachineService(ctx context.Context, machineId MachineId,
 // Corresponds with POST /api/v1/machines/{machineId}/resume (the `ResumeMachine` operationId).
 func (c *Client) ResumeMachine(ctx context.Context, machineId MachineId, params *ResumeMachineParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewResumeMachineRequest(c.Server, machineId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateMachineRunnerApp Update the runner app of the persistent runners of a machine
+//
+// CRSP848 (runners R5.38). Updates each persistent runner of the machine that runs an older runner app than the one crsp pins: it waits for the job to end, replaces the files, keeps the registration and starts the runner again. Each runner has its own result (`updated`, `current`, `waiting for the job to end` or `failed` with the reason); a partial failure answers 200. Ephemeral runners take the new version from their next job.
+//
+// Corresponds with POST /api/v1/machines/{machineId}/runner-app/update (the `UpdateMachineRunnerApp` operationId).
+func (c *Client) UpdateMachineRunnerApp(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateMachineRunnerAppRequest(c.Server, machineId)
 	if err != nil {
 		return nil, err
 	}
@@ -38429,6 +38505,40 @@ func NewResumeMachineRequest(server string, machineId MachineId, params *ResumeM
 	return req, nil
 }
 
+// NewUpdateMachineRunnerAppRequest constructs an http.Request for the UpdateMachineRunnerApp method
+func NewUpdateMachineRunnerAppRequest(server string, machineId MachineId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "machineId", machineId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/machines/%s/runner-app/update", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetMachineRunnerFitRequest constructs an http.Request for the GetMachineRunnerFit method
 func NewGetMachineRunnerFitRequest(server string, machineId MachineId, params *GetMachineRunnerFitParams) (*http.Request, error) {
 	var err error
@@ -48294,6 +48404,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /api/v1/machines/{machineId}/resume (the `ResumeMachine` operationId).
 	ResumeMachineWithResponse(ctx context.Context, machineId MachineId, params *ResumeMachineParams, reqEditors ...RequestEditorFn) (*ResumeMachineResponse, error)
+
+	// UpdateMachineRunnerAppWithResponse Update the runner app of the persistent runners of a machine
+	//
+	// CRSP848 (runners R5.38). Updates each persistent runner of the machine that runs an older runner app than the one crsp pins: it waits for the job to end, replaces the files, keeps the registration and starts the runner again. Each runner has its own result (`updated`, `current`, `waiting for the job to end` or `failed` with the reason); a partial failure answers 200. Ephemeral runners take the new version from their next job.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/machines/{machineId}/runner-app/update (the `UpdateMachineRunnerApp` operationId).
+	UpdateMachineRunnerAppWithResponse(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*UpdateMachineRunnerAppResponse, error)
 
 	// GetMachineRunnerFitWithResponse How many runners of a size still fit on a machine
 	//
@@ -58600,6 +58719,54 @@ func (r ResumeMachineResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r ResumeMachineResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateMachineRunnerAppResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *UpdateRunnerAppResult
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateMachineRunnerAppResponse) GetJSON200() *UpdateRunnerAppResult {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r UpdateMachineRunnerAppResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateMachineRunnerAppResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateMachineRunnerAppResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateMachineRunnerAppResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateMachineRunnerAppResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -70954,6 +71121,21 @@ func (c *ClientWithResponses) ResumeMachineWithResponse(ctx context.Context, mac
 	return ParseResumeMachineResponse(rsp)
 }
 
+// UpdateMachineRunnerAppWithResponse Update the runner app of the persistent runners of a machine
+//
+// CRSP848 (runners R5.38). Updates each persistent runner of the machine that runs an older runner app than the one crsp pins: it waits for the job to end, replaces the files, keeps the registration and starts the runner again. Each runner has its own result (`updated`, `current`, `waiting for the job to end` or `failed` with the reason); a partial failure answers 200. Ephemeral runners take the new version from their next job.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/machines/{machineId}/runner-app/update (the `UpdateMachineRunnerApp` operationId).
+func (c *ClientWithResponses) UpdateMachineRunnerAppWithResponse(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*UpdateMachineRunnerAppResponse, error) {
+	rsp, err := c.UpdateMachineRunnerApp(ctx, machineId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateMachineRunnerAppResponse(rsp)
+}
+
 // GetMachineRunnerFitWithResponse How many runners of a size still fit on a machine
 //
 // runners R5.218 (CRSP812). For one machine, system, kind and size: what one runner of the size needs, the runners of every size already on the machine and what they reserve, how many more of the size fit in the machine's budget now (`fits_more`), the recommended count with its reason, and the basis the budget rests on. An ephemeral answer is for "most at once": each running ephemeral container reserves one size. When `fits_more` is 0 the answer says which budget is short (`short`) and what frees room (`frees`). While the machine's budget is not known (`known` false) nothing is checked and `fits_more` is left out. Nothing changes.
@@ -80364,6 +80546,39 @@ func ParseResumeMachineResponse(rsp *http.Response) (*ResumeMachineResponse, err
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest Machine
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateMachineRunnerAppResponse parses an HTTP response from a UpdateMachineRunnerAppWithResponse call
+func ParseUpdateMachineRunnerAppResponse(rsp *http.Response) (*UpdateMachineRunnerAppResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateMachineRunnerAppResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest UpdateRunnerAppResult
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

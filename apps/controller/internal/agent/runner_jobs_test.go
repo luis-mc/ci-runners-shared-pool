@@ -158,3 +158,25 @@ func TestNoTimingProbeMeansNoTimingReport(t *testing.T) {
 		t.Fatal("no probe, no report")
 	}
 }
+
+// CRSP838: the fresh report goes out before the answer, so the controller's check after the fix reads the new state.
+func TestRestartRunnerServicesSendsTheNewReportBeforeTheAnswer(t *testing.T) {
+	h := &jobHealer{svcs: []backend.ServiceHealth{{Service: "svc-stuck", Running: true}}}
+	l, s := jobLink(h, jobSys{inJob: map[string]bool{"svc-stuck": true}})
+	l.reportMachine(t.Context(), "")
+	l.restartRunnerServices(t.Context(), &agentv1.RestartRunnerServices{CommandId: "c1"})
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	answer, lastReport := -1, -1
+	for i, m := range s.msgs {
+		if m.GetFixResult() != nil {
+			answer = i
+		}
+		if m.GetMachineReport() != nil {
+			lastReport = i
+		}
+	}
+	if answer < 0 || lastReport > answer || len(s.msgs) < 3 {
+		t.Fatalf("answer at %d, last report at %d of %d messages", answer, lastReport, len(s.msgs))
+	}
+}

@@ -31,7 +31,16 @@ const (
 const (
 	LabelPool  = "crsp.pool"
 	LabelImage = "crsp.image-key"
+	// LabelConfig holds PoolConfigHash of the settings the container was made
+	// with. A container without it, or with another value, is out of date
+	// (CRSP852).
+	LabelConfig = "crsp.config"
 )
+
+// PoolConfigVersion is bumped when RunArgs changes a setting this file does
+// not list in PoolConfigHash (a flag, a constant), so every container made
+// before the change is rebuilt once (CRSP852).
+const PoolConfigVersion = 1
 
 // CapDrop is the one capability set of a pool container: every capability is
 // dropped and none is added (runners R5.27; open question 14). No other set
@@ -131,10 +140,12 @@ func RunArgs(p PoolSpec) ([]string, error) {
 		"--read-only",
 		"--label", LabelPool + "=" + strings.ToLower(p.Owner+"/"+p.Repo),
 		"--label", LabelImage + "=" + p.ImageKey,
+		"--label", LabelConfig + "=" + PoolConfigHash(p),
 	}
 	a = append(a, IsolationArgs(p.Isolation)...)
 	a = append(a, DNSArgs(p.DNS)...)
-	a = append(a, workTmpfsArgs(p.Lane != nil, uid)...)
+	// The tmpfs sizes add up to no more than the memory limit (CRSP845).
+	a = append(a, capTmpfsSizes(workTmpfsArgs(p.Lane != nil, uid), p.Limits.MemoryMB)...)
 	a = append(a, ResourceArgs(p.Limits.MemoryMB, p.CPUSet)...)
 	if p.Limits.CPUs > 0 {
 		a = append(a, "--cpus", strconv.FormatFloat(p.Limits.CPUs, 'f', -1, 64))
@@ -171,21 +182,45 @@ func RunArgs(p PoolSpec) ([]string, error) {
 	return a, nil
 }
 
+// PoolConfigHash is a short hash of the settings that make a pool container
+// what it is: the tmpfs mounts with their flags and sizes, the capabilities,
+// the shared memory, the isolation, KVM, the crsp mount, the cache mounts and
+// the job environment, plus PoolConfigVersion. It leaves out what changes
+// while the container lives: the image (a swap moves it, R5.35), the memory and
+// CPU caps (alignPool lowers them in place), the cpuset (the budget gives it),
+// the uid and the resolvers. The same value is read from a container's label
+// and from what crsp would make now (CRSP852).
+func PoolConfigHash(p PoolSpec) string {
+	parts := []string{"v" + strconv.Itoa(PoolConfigVersion), CapDrop, ShmSize, "read-only"}
+	lane := p.Lane != nil || p.LaneRepoID != ""
+	parts = append(parts, workTmpfsArgs(lane, JobUID)...)
+	parts = append(parts, IsolationArgs(p.Isolation)...)
+	parts = append(parts,
+		"kvm="+strconv.FormatBool(p.KVM),
+		"crsp="+strconv.FormatBool(p.CrspHostPath != ""),
+		"lane="+strconv.FormatBool(lane),
+		"toolcache="+strconv.FormatBool(p.ToolCacheHost != ""))
+	parts = append(parts, envArgs(p.Env)...)
+	sum := sha256.Sum256([]byte(strings.Join(parts, "\x00")))
+	return hex.EncodeToString(sum[:])[:12]
+}
+
 // workTmpfsArgs makes the writable work dirs of a read-only root: the runner
 // home (jobs and the job's own files), /tmp and /var/tmp. The tool cache is a
 // tmpfs only when no cache lane mounts it. Sizes are caps, not reservations; the
-// container's memory limit still bounds them. A build output is run from
-// home, so exec stays on; setuid files and device nodes never work (nosuid,
-// nodev).
+// container's memory limit still bounds them. Docker mounts a tmpfs `noexec`
+// unless `exec` is given, so every work dir says `exec` (CRSP849): the runner's
+// run.sh is copied into home and a build output is run from home, /tmp, /var/tmp
+// or the tool cache. Setuid files and device nodes never work (nosuid, nodev).
 func workTmpfsArgs(laneMountsToolCache bool, uid int) []string {
 	own := fmt.Sprintf("uid=%d,gid=%d,mode=0755", uid, uid)
 	a := []string{
-		"--tmpfs", WorkTmpfsHome + ":rw,nosuid,nodev,size=8g," + own,
-		"--tmpfs", WorkTmpfsTmp + ":rw,nosuid,nodev,size=2g,mode=1777",
-		"--tmpfs", WorkTmpfsVarTmp + ":rw,nosuid,nodev,size=1g,mode=1777",
+		"--tmpfs", WorkTmpfsHome + ":rw,exec,nosuid,nodev,size=8g," + own,
+		"--tmpfs", WorkTmpfsTmp + ":rw,exec,nosuid,nodev,size=2g,mode=1777",
+		"--tmpfs", WorkTmpfsVarTmp + ":rw,exec,nosuid,nodev,size=1g,mode=1777",
 	}
 	if !laneMountsToolCache {
-		a = append(a, "--tmpfs", WorkTmpfsToolCache+":rw,nosuid,nodev,size=4g,"+own)
+		a = append(a, "--tmpfs", WorkTmpfsToolCache+":rw,exec,nosuid,nodev,size=4g,"+own)
 	}
 	return a
 }

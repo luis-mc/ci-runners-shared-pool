@@ -19,6 +19,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobneed"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
@@ -98,9 +99,50 @@ type Runners interface {
 // removes it and frees its slot (runners R5.26).
 const DefaultIdleAfter = 15 * time.Minute
 
-// idleRetry is the wait before the loop tries again to remove an idle runner
-// whose removal failed.
-const idleRetry = time.Minute
+// idleRetry is the first wait before the loop tries again to remove an idle
+// runner whose removal failed; it doubles up to idleRetryMax.
+const (
+	idleRetry    = time.Minute
+	idleRetryMax = 10 * time.Minute
+)
+
+// MaxAttempts is how many runners crsp makes for one job when none of them
+// connects (a start that failed, or a runner nobody used that was removed). The
+// job is then blocked and shown by the Doctor until it ends, the user queues it
+// again, or a machine or rule changes (CRSP847).
+const MaxAttempts = runners.JobAttemptCap
+
+// recordSweepEvery is how often the loop removes the spent records of one-job
+// runners (CRSP840).
+const recordSweepEvery = time.Minute
+
+// SpentRecords is an optional part of Runners: the service that removes the
+// records of finished, failed and not-registered one-job runners.
+type SpentRecords interface {
+	RemoveSpentRecords(ctx context.Context) (int, error)
+}
+
+// BlockedJob is a queued job crsp stopped making runners for.
+type BlockedJob struct {
+	JobID      int64
+	Repository string
+	JobName    string
+	// Reason is the plain text: "3 runners were made for this job and none connected: <last reason>".
+	Reason string
+	Since  time.Time
+}
+
+type attemptLog struct {
+	n          int
+	last       string
+	runAttempt int
+}
+
+type blockedState struct {
+	BlockedJob
+	runAttempt int
+	hostsSig   string
+}
 
 // Loop is the demand loop.
 type Loop struct {
@@ -140,14 +182,17 @@ type Loop struct {
 	// makes no runner for a queued job changes (action runner.rule_waiting).
 	Audit runners.Auditor
 
-	mu      sync.Mutex
-	seen    map[int64]github.Job // open jobs by id
-	seenAt  map[int64]time.Time  // when the last event of an open job came
-	pending map[int64]*waiting
-	started map[int64]startedRunner // job id -> runner made for it
-	gaveUp  map[int64]bool          // jobs left after maxFails tries; a new queued event does not start them again (OPS89)
-	why     map[string]string       // machine id -> why a queued job gets no runner there now
-	audited map[string]string       // machine id -> the reason last written to Activity
+	mu              sync.Mutex
+	seen            map[int64]github.Job // open jobs by id
+	seenAt          map[int64]time.Time  // when the last event of an open job came
+	pending         map[int64]*waiting
+	started         map[int64]startedRunner // job id -> runner made for it
+	attempts        map[int64]*attemptLog   // runners made for a job that did not connect or did not start (CRSP847)
+	blocked         map[int64]blockedState  // jobs left after MaxAttempts; a new queued event does not start them again (OPS89, CRSP847)
+	hostsSig        string                  // the machines and rules the last dispatch saw
+	lastRecordSweep time.Time
+	why             map[string]string // machine id -> why a queued job gets no runner there now
+	audited         map[string]string // machine id -> the reason last written to Activity
 }
 
 type waiting struct {
@@ -169,10 +214,12 @@ type startedRunner struct {
 	at       time.Time // when the runner was started
 	took     bool      // a job ran on it, so the job's end cleans it up
 	retryAt  time.Time // an idle removal that failed waits until then
+	retries  int       // failed idle removals, for the back-off
+	machine  string
+	os       string
+	// runAttempt is the run attempt of the job it was made for.
+	runAttempt int
 }
-
-// maxFails is how many failed starts a job gets before the loop leaves it.
-const maxFails = 5
 
 func (l *Loop) init() {
 	if l.seen == nil {
@@ -180,7 +227,8 @@ func (l *Loop) init() {
 		l.seenAt = map[int64]time.Time{}
 		l.pending = map[int64]*waiting{}
 		l.started = map[int64]startedRunner{}
-		l.gaveUp = map[int64]bool{}
+		l.attempts = map[int64]*attemptLog{}
+		l.blocked = map[int64]blockedState{}
 		l.why = map[string]string{}
 		l.audited = map[string]string{}
 	}
@@ -224,6 +272,7 @@ func (l *Loop) Run(ctx context.Context, jobs <-chan github.Job) {
 		case <-t.C:
 			l.Dispatch(ctx)
 			l.SweepIdle(ctx)
+			l.SweepRecords(ctx)
 		}
 	}
 }
@@ -243,13 +292,20 @@ func (l *Loop) Observe(ctx context.Context, j github.Job) {
 	case "queued":
 		l.seen[j.ID] = j
 		l.seenAt[j.ID] = l.Now()
-		if _, done := l.started[j.ID]; !done && l.pending[j.ID] == nil && !l.gaveUp[j.ID] {
+		if b, held := l.blocked[j.ID]; held && j.RunAttempt > b.runAttempt {
+			// The user queued the job again: it gets a fresh count.
+			delete(l.blocked, j.ID)
+			delete(l.attempts, j.ID)
+		}
+		if _, done := l.started[j.ID]; !done && l.pending[j.ID] == nil && !l.isBlocked(j.ID) {
 			l.pending[j.ID] = &waiting{}
 		}
 	case "in_progress":
 		l.seen[j.ID] = j
 		l.seenAt[j.ID] = l.Now()
 		delete(l.pending, j.ID)
+		delete(l.blocked, j.ID)
+		delete(l.attempts, j.ID)
 		// The runner of this job has a job now: it is not idle.
 		if strings.HasPrefix(j.RunnerName, RunnerPrefix) {
 			for id, st := range l.started {
@@ -263,7 +319,8 @@ func (l *Loop) Observe(ctx context.Context, j github.Job) {
 		delete(l.seen, j.ID)
 		delete(l.seenAt, j.ID)
 		delete(l.pending, j.ID)
-		delete(l.gaveUp, j.ID)
+		delete(l.blocked, j.ID)
+		delete(l.attempts, j.ID)
 	}
 	var finish []startedRunner
 	if j.Status == "completed" && strings.HasPrefix(j.RunnerName, RunnerPrefix) {
@@ -304,7 +361,10 @@ func (l *Loop) Observe(ctx context.Context, j github.Job) {
 // SweepIdle removes each runner that has had no job for IdleAfter, so its slot
 // is free again (runners R5.26). GitHub is asked that the runner is not busy
 // first; a busy one is left to its job. The job the runner was made for waits
-// again when it is still queued.
+// again when it is still queued, after a back-off, and counts one attempt: at
+// MaxAttempts the job is blocked and no new runner is made (CRSP847). A removal
+// that fails is tried again later, each time after a longer wait, and the
+// runner does not hold a slot meanwhile (see slotsFree).
 func (l *Loop) SweepIdle(ctx context.Context) {
 	l.mu.Lock()
 	l.init()
@@ -322,8 +382,8 @@ func (l *Loop) SweepIdle(ctx context.Context) {
 		switch {
 		case errors.Is(err, runners.ErrRunnerBusy):
 			l.markTook(st.name)
-		case err != nil:
-			l.markRetry(st.name, now.Add(idleRetry))
+		case err != nil && !errors.Is(err, runners.ErrNotFound):
+			l.markRetry(st.name, now)
 			l.Logger.Warn("remove an idle runner", "runner", st.name, "err", err)
 		default:
 			for id, s := range l.started {
@@ -332,7 +392,8 @@ func (l *Loop) SweepIdle(ctx context.Context) {
 				}
 				delete(l.started, id)
 				if q, ok := l.seen[id]; ok && q.Status == "queued" {
-					l.pending[id] = &waiting{}
+					why := fmt.Sprintf("runner %s did not connect in %s", st.name, l.IdleAfter.Round(time.Second))
+					l.attempt(q, id, why, now)
 				}
 			}
 			l.Logger.Info("idle runner removed", "runner", st.name, "idle_after", l.IdleAfter.String())
@@ -340,6 +401,141 @@ func (l *Loop) SweepIdle(ctx context.Context) {
 		l.mu.Unlock()
 	}
 }
+
+// SweepRecords removes the records of finished, failed and not-registered
+// one-job runners that are older than runners.SpentRecordGrace (CRSP840). It
+// runs at most once in recordSweepEvery.
+func (l *Loop) SweepRecords(ctx context.Context) {
+	sp, ok := l.Runners.(SpentRecords)
+	if !ok {
+		return
+	}
+	l.mu.Lock()
+	l.init()
+	now := l.Now()
+	if !l.lastRecordSweep.IsZero() && now.Sub(l.lastRecordSweep) < recordSweepEvery {
+		l.mu.Unlock()
+		return
+	}
+	l.lastRecordSweep = now
+	l.mu.Unlock()
+	n, err := sp.RemoveSpentRecords(ctx)
+	if err != nil {
+		l.Logger.Warn("remove the spent records of one-job runners", "removed", n, "err", err)
+	}
+}
+
+// attempt counts one runner of a job that did not connect or did not start.
+// Below MaxAttempts the job waits again after a back-off; at MaxAttempts it is
+// blocked. The caller holds the lock.
+func (l *Loop) attempt(j github.Job, id int64, why string, now time.Time) {
+	a := l.attempts[id]
+	if a == nil {
+		a = &attemptLog{}
+		l.attempts[id] = a
+	}
+	a.n++
+	a.last, a.runAttempt = why, j.RunAttempt
+	if a.n >= MaxAttempts {
+		l.blocked[id] = blockedState{
+			BlockedJob: BlockedJob{JobID: id, Repository: j.Repository, JobName: j.Name, Since: now,
+				Reason: fmt.Sprintf("%d runners were made for this job and none connected: %s", a.n, why)},
+			runAttempt: j.RunAttempt, hostsSig: l.hostsSig}
+		delete(l.pending, id)
+		l.Logger.Warn("no more runners for a job; none connected", "job", id, "repository", j.Repository, "attempts", a.n, "last", why)
+		return
+	}
+	l.pending[id] = &waiting{fails: a.n, nextTry: now.Add(backoff(a.n))}
+}
+
+// waitRetry is how long a job waits before the next try after a start that has
+// to wait for room (CRSP854).
+const waitRetry = 15 * time.Second
+
+func errText(err error) string {
+	if err == nil {
+		return ""
+	}
+	return err.Error()
+}
+
+func backoff(n int) time.Duration {
+	return time.Duration(1<<min(n, 6)) * 5 * time.Second
+}
+
+func (l *Loop) isBlocked(id int64) bool {
+	_, ok := l.blocked[id]
+	return ok
+}
+
+// Blocked lists the jobs crsp stopped making runners for, oldest first. The
+// Doctor shows one finding for each (CRSP847).
+func (l *Loop) Blocked() []BlockedJob {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	out := make([]BlockedJob, 0, len(l.blocked))
+	for _, b := range l.blocked {
+		out = append(out, b.BlockedJob)
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if !out[i].Since.Equal(out[j].Since) {
+			return out[i].Since.Before(out[j].Since)
+		}
+		return out[i].JobID < out[j].JobID
+	})
+	return out
+}
+
+// hostsSignature names the machines and the rule settings a dispatch saw. A
+// blocked job is freed when it changes (CRSP847).
+func hostsSignature(hosts []Host) string {
+	parts := make([]string, 0, len(hosts))
+	for _, h := range hosts {
+		parts = append(parts, fmt.Sprintf("%s/%s/%d/%g/%g/%t", h.MachineID, h.Arch, h.Slots, h.CPUs, h.MemoryGiB, h.Rule))
+	}
+	sort.Strings(parts)
+	return strings.Join(parts, ",")
+}
+
+// unblockChanged frees the blocked jobs that were blocked under other machines
+// or rules than these: they get a fresh count and wait for a runner again.
+func (l *Loop) unblockChanged(sig string) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	for id, b := range l.blocked {
+		if b.hostsSig == sig {
+			continue
+		}
+		delete(l.blocked, id)
+		delete(l.attempts, id)
+		if q, ok := l.seen[id]; ok && q.Status == "queued" {
+			l.pending[id] = &waiting{}
+		}
+		l.Logger.Info("a machine or rule changed; the blocked job gets runners again", "job", id)
+	}
+	l.hostsSig = sig
+}
+
+// slotsFree takes from used the runners that hold a slot but run no job: a
+// runner made by this loop that nobody used for its start-up time and two
+// minutes more (and its removal failed or is still to come) does not count
+// against the machine (CRSP847).
+func (l *Loop) slotsFree(used map[string]int, now time.Time) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	for _, st := range l.started {
+		if st.took || st.at.IsZero() || st.machine == "" {
+			continue
+		}
+		if now.Sub(st.at) >= runners.StartupAllowance(st.os)+unusedGrace && used[st.machine] > 0 {
+			used[st.machine]--
+		}
+	}
+}
+
+// unusedGrace is added to the start-up time of a runner before it stops
+// counting against the slots of its machine.
+const unusedGrace = 2 * time.Minute
 
 func (l *Loop) markTook(name string) {
 	for id, s := range l.started {
@@ -350,10 +546,15 @@ func (l *Loop) markTook(name string) {
 	}
 }
 
-func (l *Loop) markRetry(name string, at time.Time) {
+func (l *Loop) markRetry(name string, now time.Time) {
 	for id, s := range l.started {
 		if s.name == name {
-			s.retryAt = at
+			wait := idleRetry
+			for i := 0; i < s.retries && wait < idleRetryMax; i++ {
+				wait *= 2
+			}
+			s.retries++
+			s.retryAt = now.Add(min(wait, idleRetryMax))
 			l.started[id] = s
 		}
 	}
@@ -366,11 +567,8 @@ func (l *Loop) Waiting() int {
 	return len(l.pending)
 }
 
-// Dispatch starts a runner for each waiting job that a machine can take now.
-// Older jobs go first. A job no machine can take stays waiting without noise.
-func (l *Loop) Dispatch(ctx context.Context) {
-	l.mu.Lock()
-	l.init()
+// pendingIDs lists the waiting jobs, oldest first. The caller holds the lock.
+func (l *Loop) pendingIDs() []int64 {
 	ids := make([]int64, 0, len(l.pending))
 	for id := range l.pending {
 		ids = append(ids, id)
@@ -382,14 +580,33 @@ func (l *Loop) Dispatch(ctx context.Context) {
 		}
 		return ids[a] < ids[b]
 	})
+	return ids
+}
+
+// Dispatch starts a runner for each waiting job that a machine can take now.
+// Older jobs go first. A job no machine can take stays waiting without noise.
+func (l *Loop) Dispatch(ctx context.Context) {
+	l.mu.Lock()
+	l.init()
+	ids := l.pendingIDs()
+	nBlocked := len(l.blocked)
 	l.mu.Unlock()
-	if len(ids) == 0 {
+	if len(ids) == 0 && nBlocked == 0 {
 		l.clearWhy()
 		return
 	}
 	hosts, err := l.Env.Hosts(ctx)
 	if err != nil {
 		l.Logger.Warn("list machines for queued jobs", "err", err)
+		return
+	}
+	if len(hosts) > 0 {
+		l.unblockChanged(hostsSignature(hosts))
+		l.mu.Lock()
+		ids = l.pendingIDs()
+		l.mu.Unlock()
+	}
+	if len(ids) == 0 {
 		return
 	}
 	if b, ok := l.Env.(Blocker); ok {
@@ -425,6 +642,7 @@ func (l *Loop) Dispatch(ctx context.Context) {
 			}
 		}
 	}
+	l.slotsFree(used, l.Now())
 	for _, id := range ids {
 		if ctx.Err() != nil {
 			return
@@ -497,7 +715,7 @@ func (l *Loop) try(ctx context.Context, j github.Job, w *waiting, hosts []Host, 
 		// One name for each try: GitHub may still hold the registration of
 		// an earlier try and answers 409 to the same name (OPS89).
 		key := fmt.Sprintf("%s%d-", RunnerPrefix, j.ID)
-		name := fmt.Sprintf("%s%d", key, w.fails+1)
+		name := fmt.Sprintf("%s%d", key, l.attemptsOf(j.ID)+1)
 		jr := runners.JobRunner{Name: name, MachineID: h.MachineID, Arch: h.Arch,
 			Backend: "docker", JobKey: key, Labels: labels, Scope: repo.Scope, ExtraPackages: repo.ExtraPackages}
 		if j.ScaleSetID != 0 && l.ScaleJIT != nil {
@@ -505,6 +723,17 @@ func (l *Loop) try(ctx context.Context, j github.Job, w *waiting, hosts []Host, 
 		}
 		jr.Need = l.jobNeed(ctx, j)
 		rec, err := l.Runners.StartJobRunner(ctx, jr, Actor)
+		if why, wait := backend.WaitReason(errText(err)); wait {
+			// The machine has no room yet (no free CPUs, or the pool container is
+			// being made again): the job stays queued, no attempt counts, and the
+			// try comes again after a short wait (CRSP852, CRSP854).
+			l.mu.Lock()
+			w.nextTry = l.Now().Add(waitRetry)
+			l.mu.Unlock()
+			l.note(j, w, why)
+			l.setWhy(ctx, h.MachineID, "A queued job in "+j.Repository+" gets no runner yet: "+why)
+			return
+		}
 		if err != nil {
 			l.fail(j, w, err)
 			l.setWhy(ctx, h.MachineID, "Starting a runner for a queued job in "+j.Repository+" failed: "+err.Error())
@@ -514,7 +743,7 @@ func (l *Loop) try(ctx context.Context, j github.Job, w *waiting, hosts []Host, 
 		used[h.MachineID]++
 		l.mu.Lock()
 		delete(l.pending, j.ID)
-		l.started[j.ID] = startedRunner{id: rec.ID, name: name, at: l.Now()}
+		l.started[j.ID] = startedRunner{id: rec.ID, name: name, at: l.Now(), machine: h.MachineID, os: "linux", runAttempt: j.RunAttempt}
 		l.mu.Unlock()
 		l.Logger.Info("runner started for a queued job", "job", j.ID, "repository", j.Repository, "machine", h.MachineID, "runner", name)
 		return
@@ -598,6 +827,8 @@ func (l *Loop) stillQueued(ctx context.Context, j github.Job, repo Repo) bool {
 	delete(l.pending, j.ID)
 	delete(l.seen, j.ID)
 	delete(l.seenAt, j.ID)
+	delete(l.blocked, j.ID)
+	delete(l.attempts, j.ID)
 	l.mu.Unlock()
 	l.Logger.Info("queued job is no longer queued; no runner started", "job", j.ID, "repository", j.Repository, "status", cur.Status, "conclusion", cur.Conclusion)
 	return false
@@ -627,19 +858,25 @@ func (l *Loop) note(j github.Job, w *waiting, why string) {
 	}
 }
 
-// fail backs off a job whose runner did not start, and leaves it after
-// maxFails tries. The error text comes from the agent and holds no secret.
+// fail backs off a job whose runner did not start, and blocks it after
+// MaxAttempts tries (with the runners nobody used). The error text comes from
+// the agent and holds no secret.
 func (l *Loop) fail(j github.Job, w *waiting, err error) {
 	l.mu.Lock()
-	w.fails++
-	gone := w.fails >= maxFails
-	w.nextTry = l.Now().Add(time.Duration(1<<min(w.fails, 6)) * 5 * time.Second)
-	if gone {
-		delete(l.pending, j.ID)
-		l.gaveUp[j.ID] = true
-	}
+	l.attempt(j, j.ID, "could not start a runner: "+err.Error(), l.Now())
+	gone := l.isBlocked(j.ID)
+	tries := l.attempts[j.ID].n
 	l.mu.Unlock()
-	l.Logger.Warn("start a runner for a queued job", "job", j.ID, "repository", j.Repository, "try", w.fails, "gave_up", gone, "err", err)
+	l.Logger.Warn("start a runner for a queued job", "job", j.ID, "repository", j.Repository, "try", tries, "gave_up", gone, "err", err)
+}
+
+func (l *Loop) attemptsOf(id int64) int {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if a := l.attempts[id]; a != nil {
+		return a.n
+	}
+	return 0
 }
 
 // Match checks the runs-on labels of a job against what a container runner on

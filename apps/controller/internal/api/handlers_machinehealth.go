@@ -122,6 +122,7 @@ func healthToAPI(v machinehealth.View) gen.MachineHealth {
 		out.Versions = &gen.HealthVersions{Agent: reason(vs.GetAgentVersion()), Controller: reason(v.ControllerVersion), AgentOutOfDate: hptr(v.AgentOutOfDate),
 			RunnerApp: reason(vs.GetRunnerAppVersion()), LatestRunner: reason(v.LatestRunner), RunnerOutOfDate: hptr(v.RunnerOutOfDate),
 			DockerKind: reason(vs.GetDockerKind()), Docker: reason(vs.GetDockerVersion()), Wsl: reason(vs.GetWslVersion())}
+		out.Versions.Components = componentVersions(vs, v)
 	}
 	if u := r.GetUpdates(); u != nil {
 		hu := gen.HealthUpdates{UnknownReason: reason(u.GetUnknownReason())}
@@ -179,6 +180,21 @@ func healthToAPI(v machinehealth.View) gen.MachineHealth {
 	}
 	out.PoolUse = poolUseToAPI(r.GetPoolUse())
 	return out
+}
+
+// componentVersions says, for Git and the runner app, what is installed, the newest version crsp knows and whether an update is
+// offered (CRSP848). A program the agent did not find is left out; an unknown newest version is null and offers no update.
+func componentVersions(vs *agentv1.VersionHealth, v machinehealth.View) *[]gen.ComponentVersion {
+	out := []gen.ComponentVersion{}
+	add := func(name gen.ComponentVersionName, installed, latest string, update bool) {
+		if installed == "" {
+			return
+		}
+		out = append(out, gen.ComponentVersion{Name: name, InstalledVersion: hptr(installed), LatestVersion: reason(latest), UpdateAvailable: update})
+	}
+	add(gen.Git, vs.GetGitVersion(), v.LatestGit, v.GitUpdateAvailable)
+	add(gen.RunnerApp, vs.GetRunnerAppVersion(), v.LatestRunner, v.RunnerUpdateAvailable)
+	return &out
 }
 
 // poolUseToAPI maps the pool containers' use (OPS104). A container that is

@@ -18,7 +18,7 @@ var rules = []rule{
 	{"machine.online", ReconnectViaPeer, "Reconnect it", manualAgent},
 	{"machine.engine", StartEngine, "Start Docker", manualEngine},
 	{"machine.container.dns", FixContainerDNS, "Fix container DNS", nil},
-	{"machine.runner.oldlimit", RestartRunnerServices, "Start runner services again", nil},
+	{"machine.runner.oldlimit", RestartRunnerServices, "Start runners again", nil},
 	{"machine.disk", CleanDisk, "Clean up now", manualDisk},
 	{"machine.guard.disk", CleanDisk, "Clean up now", manualDisk},
 	{"machine.floor.disk", CleanDisk, "Clean up now", manualDisk},
@@ -43,8 +43,7 @@ func Decorator(supports func(action string) bool) func(doctor.Finding) doctor.Fi
 }
 
 // DecoratorFor is Decorator for a backend that can say, per finding, whether it can do the action:
-// a Windows machine that runs Docker Desktop gets no "Start Docker" button, because the agent service
-// cannot start Docker Desktop in a person's session (Q-D2); its steps by hand come first instead.
+// an agent that lacks a fix gets no button for it, and its steps by hand come first instead.
 func DecoratorFor(can func(action string, f doctor.Finding) bool) func(doctor.Finding) doctor.Finding {
 	return func(f doctor.Finding) doctor.Finding {
 		if f.Severity == doctor.OK || f.Severity == doctor.Info || f.Action != nil {
