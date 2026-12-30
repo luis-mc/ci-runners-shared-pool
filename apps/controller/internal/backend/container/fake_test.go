@@ -108,14 +108,15 @@ type fakeImg struct {
 
 // Fields of the Docker pair tests (CRSP874).
 type pairFake struct {
-	removed     []string
-	volumes     []string
-	liveVolumes map[string]bool
-	failVolume  string
-	noUpdate    bool            // `docker update` fails: a pool cannot be lowered
-	noListener  map[string]bool // container -> no Runner.Listener in it
-	daemonLog   string
-	infoOut     string
+	removed       []string
+	volumes       []string
+	liveVolumes   map[string]bool
+	failVolume    string
+	noUpdate      bool            // `docker update` fails: a pool cannot be lowered
+	noListener    map[string]bool // container -> no Runner.Listener in it
+	daemonLog     string
+	cgroupVersion string
+	infoOut       string
 	// daemonDown makes `docker version` inside a pair's job container fail.
 	daemonDown bool
 }
@@ -315,6 +316,12 @@ func (f *fakeDocker) handle(cmd sys.Command) sys.Result {
 	case "logs":
 		return sys.Result{Stdout: f.daemonLog}
 	case "info":
+		if slices.Contains(a, "{{.CgroupVersion}}") {
+			if f.cgroupVersion == "" {
+				return sys.Result{Stdout: "2\n"}
+			}
+			return sys.Result{Stdout: f.cgroupVersion + "\n"}
+		}
 		return sys.Result{Stdout: f.infoOut}
 	case "exec":
 		return f.exec(a, cmd.Stdin)

@@ -156,6 +156,9 @@ func startPoolReconciler(b backend.Backend) {
 	if !ok {
 		return
 	}
+	if p, ok := b.(dockerJobsProber); ok {
+		jobsProber.Store(&p)
+	}
 	reconcilerOnce.Do(func() {
 		go r.ReconcileLoop(context.Background(), 10*time.Minute)
 		if w, ok := b.(poolWatcher); ok {

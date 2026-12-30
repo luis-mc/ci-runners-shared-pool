@@ -7,6 +7,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/agent"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend/container"
 	agentv1 "github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/gen/agent/v1"
 )
@@ -67,4 +68,29 @@ func poolUseProto(w poolWatcher, now time.Time) *agentv1.PoolUseHealth {
 		})
 	}
 	return h
+}
+
+// dockerJobsProber is the container backend's test daemon (runners R5.235).
+type dockerJobsProber interface {
+	ProbeDockerJobs(ctx context.Context, engineVersion string) container.ProbeResult
+}
+
+// jobsProber is the backend of this process, set once by startPoolReconciler.
+var jobsProber atomic.Pointer[dockerJobsProber]
+
+// dockerJobsProbe is the agent's DockerJobsProbe: it waits (up to two minutes) for the container backend
+// to exist, then starts the test daemon.
+func dockerJobsProbe(ctx context.Context, engineVersion string) agent.DockerJobsAnswer {
+	for i := 0; i < 24; i++ {
+		if p := jobsProber.Load(); p != nil {
+			r := (*p).ProbeDockerJobs(ctx, engineVersion)
+			return agent.DockerJobsAnswer{Able: r.Able, Cause: r.Cause, Reason: r.Reason}
+		}
+		select {
+		case <-ctx.Done():
+			return agent.DockerJobsAnswer{Cause: agent.DockerJobsChecking, Reason: agent.DockerJobsCheckingWords}
+		case <-time.After(5 * time.Second):
+		}
+	}
+	return agent.DockerJobsAnswer{Cause: container.CauseOther, Reason: "Docker for jobs is not ready on this machine: the container backend did not start."}
 }

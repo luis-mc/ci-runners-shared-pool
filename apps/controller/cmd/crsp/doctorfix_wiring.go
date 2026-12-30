@@ -9,6 +9,7 @@ import (
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/assign"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor/checks"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor/fixes"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/leftovers"
@@ -172,6 +173,38 @@ func (w waitSource) WaitingBySystem(ctx context.Context) (map[string]int, error)
 	for _, j := range jobs {
 		if os := assign.OSOf(j.Labels); os != "" {
 			out[strings.ToLower(os)]++
+		}
+	}
+	return out, nil
+}
+
+// dockerJobsSource gives the doctor what each machine's test daemon showed (runners R5.235): the Docker
+// backend of every machine whose engine is usable.
+type dockerJobsSource struct {
+	machines interface {
+		List(ctx context.Context) ([]machines.View, error)
+	}
+}
+
+var _ checks.DockerJobsSource = dockerJobsSource{}
+
+// DockerJobs implements checks.DockerJobsSource.
+func (s dockerJobsSource) DockerJobs(ctx context.Context) ([]checks.DockerJobsProbe, error) {
+	views, err := s.machines.List(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var out []checks.DockerJobsProbe
+	for _, v := range views {
+		if !v.Machine.RemovedAt.IsZero() {
+			continue
+		}
+		for _, b := range v.Backends {
+			if b.Name != "docker" || !b.Usable {
+				continue
+			}
+			out = append(out, checks.DockerJobsProbe{MachineID: v.Machine.ID, MachineName: v.Machine.Name,
+				Able: b.DockerJobs, Cause: b.DockerJobsCause, Reason: b.DockerJobsReason})
 		}
 	}
 	return out, nil

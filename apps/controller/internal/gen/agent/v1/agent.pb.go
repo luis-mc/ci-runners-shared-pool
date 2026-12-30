@@ -2635,8 +2635,11 @@ type BackendSupport struct {
 	// R5.66). docker_jobs_reason says why not when it is false.
 	DockerJobs       bool   `protobuf:"varint,7,opt,name=docker_jobs,json=dockerJobs,proto3" json:"docker_jobs,omitempty"`
 	DockerJobsReason string `protobuf:"bytes,8,opt,name=docker_jobs_reason,json=dockerJobsReason,proto3" json:"docker_jobs_reason,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// docker_jobs_cause is a stable word for why the test daemon failed (user-namespaces, apparmor-userns,
+	// no-tun, cgroup-v1, no-image, small-share, other, checking); empty when docker_jobs is true.
+	DockerJobsCause string `protobuf:"bytes,9,opt,name=docker_jobs_cause,json=dockerJobsCause,proto3" json:"docker_jobs_cause,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *BackendSupport) Reset() {
@@ -2721,6 +2724,13 @@ func (x *BackendSupport) GetDockerJobs() bool {
 func (x *BackendSupport) GetDockerJobsReason() string {
 	if x != nil {
 		return x.DockerJobsReason
+	}
+	return ""
+}
+
+func (x *BackendSupport) GetDockerJobsCause() string {
+	if x != nil {
+		return x.DockerJobsCause
 	}
 	return ""
 }
@@ -13015,7 +13025,7 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"\x03Gpu\x12\x16\n" +
 	"\x06vendor\x18\x01 \x01(\tR\x06vendor\x12\x14\n" +
 	"\x05model\x18\x02 \x01(\tR\x05model\x12!\n" +
-	"\fmemory_bytes\x18\x03 \x01(\x03R\vmemoryBytes\"\xf3\x01\n" +
+	"\fmemory_bytes\x18\x03 \x01(\x03R\vmemoryBytes\"\x9f\x02\n" +
 	"\x0eBackendSupport\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x18\n" +
 	"\apresent\x18\x02 \x01(\bR\apresent\x12\x16\n" +
@@ -13025,7 +13035,8 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"\brootless\x18\x06 \x01(\bR\brootless\x12\x1f\n" +
 	"\vdocker_jobs\x18\a \x01(\bR\n" +
 	"dockerJobs\x12,\n" +
-	"\x12docker_jobs_reason\x18\b \x01(\tR\x10dockerJobsReason\"\xc5\x04\n" +
+	"\x12docker_jobs_reason\x18\b \x01(\tR\x10dockerJobsReason\x12*\n" +
+	"\x11docker_jobs_cause\x18\t \x01(\tR\x0fdockerJobsCause\"\xc5\x04\n" +
 	"\n" +
 	"LoadReport\x12+\n" +
 	"\x12sampled_at_unix_ms\x18\x01 \x01(\x03R\x0fsampledAtUnixMs\x12\x1d\n" +

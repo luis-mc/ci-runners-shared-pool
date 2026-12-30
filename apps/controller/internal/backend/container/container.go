@@ -80,6 +80,11 @@ type Config struct {
 	RunnerIDRange string
 	// RegistryMirror gives the mirror address passed to the daemon of a job; nil reads the engine's own.
 	RegistryMirror func(ctx context.Context) string
+	// HostKernel says the engine runs on the kernel of this machine (native Linux), so the probe may read
+	// HostFile (default: the file) and HostExists to name a cause.
+	HostKernel bool
+	HostFile   func(path string) string
+	HostExists func(path string) bool
 	// VMImageMirror is CRSP_VM_IMAGE_MIRROR: passed to every job so `crsp vm`
 	// downloads from the mirror (operations R5.96). New takes it from the
 	// deps' addresses when empty.
@@ -173,7 +178,8 @@ type Backend struct {
 	wedgeProbe    func(ctx context.Context, name string) (sys.Result, error)
 	wedgeProbeFor time.Duration
 
-	pairs     pairState // Docker jobs (runners R5.233)
+	pairs     pairState  // Docker jobs (runners R5.233)
+	probe     probeState // the test daemon per engine version (runners R5.235)
 	mu        sync.Mutex
 	draining  map[string]bool   // pool name -> a swap waits for idle
 	dbRunners map[string]string // runner ref -> runner id, for runners that got a database
@@ -865,6 +871,7 @@ func DefaultConfig() Config {
 	cfg.PublishedBase = func(arch string) string { return PublishedBaseRef(ProductVersion, arch) }
 	cfg.PublishedDockerd = func(arch string) string { return PublishedDockerdRef(ProductVersion, arch) }
 	cfg.RunnerIDRange = os.Getenv("CRSP_RUNNER_ID_RANGE")
+	cfg.HostKernel = runtime.GOOS == "linux" // a native engine shares the agent's kernel (runners R5.235)
 	cfg.LinuxCrsp = func(ctx context.Context, arch string) (string, error) {
 		return LinuxCrspSource{
 			Version: ProductVersion,
