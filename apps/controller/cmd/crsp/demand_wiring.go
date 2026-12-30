@@ -125,7 +125,7 @@ func (e demandEnv) Hosts(ctx context.Context) ([]demand.Host, error) {
 		on, set := rule[m.ID]
 		ruleOn := e.rule != nil && (!set || on)
 		if e.rule != nil && set && !on {
-			blocked[m.ID] = "Linux containers are off for this machine. Turn them on in Runners."
+			blocked[m.ID] = "Linux containers are off for this machine."
 			continue
 		}
 		state := v.Settings.State

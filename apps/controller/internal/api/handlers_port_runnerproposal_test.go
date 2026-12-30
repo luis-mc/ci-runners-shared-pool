@@ -129,7 +129,7 @@ func TestRunnerProposalPendingMakeApproved(t *testing.T) {
 	if on, _ := state.LinuxContainers(context.Background()); !on["srv"] {
 		t.Errorf("containers switch: %v", on)
 	}
-	if st, _ := state.RunnerProposal(context.Background(), "srv"); st.Containers != 5 || st.Caps["linux-container"] != "small" {
+	if st, _ := state.RunnerProposal(context.Background(), "srv"); st.Containers != 0 || st.Linux == nil || !st.Linux.Enabled || st.Linux.MaxAtOnce != nil || st.Caps["linux-container"] != "small" {
 		t.Errorf("state: %+v", st)
 	}
 	// Asking for the same again adds nothing.
@@ -272,5 +272,95 @@ func TestRunnerProposalOff(t *testing.T) {
 		if res, _ := h.do("POST", "/api/v1/machines/srv/runner-proposal/"+op, json.RawMessage(`{"lines":{}}`), owner, hdr); res.StatusCode != 501 {
 			t.Errorf("%s without TurnOn: %d", op, res.StatusCode)
 		}
+	}
+}
+
+// LOOK511 (CRSP859): the Linux container line carries at_once, the switch (enabled) and the limit (max_at_once); the old number is migrated.
+func TestRunnerProposalLinuxContainersSwitch(t *testing.T) {
+	h, _, state, owner, hdr, views := proposalHarnessViews(t)
+	post := func(body string) (int, string) {
+		res, b := h.do("POST", "/api/v1/machines/srv/runner-proposal/make", json.RawMessage(body), owner, hdr)
+		return res.StatusCode, string(b)
+	}
+	get := func() gen.RunnerProposalLine {
+		res, b := h.do("GET", "/api/v1/machines/srv/runner-proposal", nil, owner, nil)
+		return proposalLine(t, decodeProposal(t, res.StatusCode, b), "linux-container")
+	}
+	// The share (10 CPUs, 54 GB) holds 5 typical Linux jobs; nothing is set yet, which reads as Off.
+	l := get()
+	if l.AtOnce == nil || *l.AtOnce != 5 || l.Made.Count != 0 || l.Made.Enabled == nil || *l.Made.Enabled || l.Suggested.Count != 5 {
+		t.Fatalf("start: %+v", l)
+	}
+	// On with Automatic: enabled true, no limit.
+	if st, body := post(`{"lines":{"linux-container":{"count":5,"size":"medium","enabled":true,"max_at_once":null}}}`); st != 200 {
+		t.Fatalf("on: %d %s", st, body)
+	}
+	if l = get(); l.Made.Count != 5 || !*l.Made.Enabled || l.Made.MaxAtOnce != nil {
+		t.Errorf("on automatic: %+v", l)
+	}
+	if st, _ := state.RunnerProposal(context.Background(), "srv"); st.Linux == nil || !st.Linux.Enabled || st.Linux.MaxAtOnce != nil || st.Containers != 0 {
+		t.Errorf("saved rule: %+v", st)
+	}
+	// The share moves: Automatic follows it.
+	views[0].Settings.BudgetCPUPct = 100
+	if l = get(); *l.AtOnce != 8 || l.Made.Count != 8 {
+		t.Errorf("automatic follows the share: %+v", l)
+	}
+	views[0].Settings.BudgetCPUPct = 60
+	// Lowered: a limit of 2.
+	if st, body := post(`{"lines":{"linux-container":{"count":2,"size":"medium","enabled":true,"max_at_once":2}}}`); st != 200 {
+		t.Fatalf("lowered: %d %s", st, body)
+	}
+	if l = get(); l.Made.Count != 2 || l.Made.MaxAtOnce == nil || *l.Made.MaxAtOnce != 2 {
+		t.Errorf("lowered: %+v", l)
+	}
+	// A limit of 0 is refused; Off is saved and the limit is not shown while Off.
+	if st, body := post(`{"lines":{"linux-container":{"count":0,"size":"medium","enabled":true,"max_at_once":0}}}`); st != 400 || !strings.Contains(body, "Most jobs at once is from 1 to") {
+		t.Errorf("limit 0: %d %s", st, body)
+	}
+	if st, _ := post(`{"lines":{"linux-container":{"count":0,"size":"medium","enabled":false}}}`); st != 200 {
+		t.Fatal("off")
+	}
+	if l = get(); l.Made.Count != 0 || *l.Made.Enabled || l.Made.MaxAtOnce != nil {
+		t.Errorf("off: %+v", l)
+	}
+	if on, _ := state.LinuxContainers(context.Background()); on["srv"] {
+		t.Errorf("the switch the scheduler reads: %v", on)
+	}
+	// On is refused with the reason while the share holds no typical job.
+	views[0].Settings.BudgetCPUPct = 5
+	if l = get(); *l.AtOnce != 0 || l.Suggested.Count != 0 {
+		t.Errorf("too small: %+v", l)
+	}
+	if st, body := post(`{"lines":{"linux-container":{"count":1,"size":"medium","enabled":true}}}`); st != 400 || !strings.Contains(body, "smaller than one typical Linux job") {
+		t.Errorf("on while too small: %d %s", st, body)
+	}
+}
+
+// LOOK511: a machine saved with the old number (containers: N) is read as the new rule: 0 is Off, N equal to what the share holds is
+// Automatic, any other N is that limit.
+func TestRunnerProposalLinuxOldNumberMigrates(t *testing.T) {
+	h, _, state, owner, _, _ := proposalHarnessViews(t)
+	ctx := context.Background()
+	get := func() gen.RunnerProposalLine {
+		res, b := h.do("GET", "/api/v1/machines/srv/runner-proposal", nil, owner, nil)
+		return proposalLine(t, decodeProposal(t, res.StatusCode, b), "linux-container")
+	}
+	set := func(n int) {
+		if err := state.SetRunnerProposal(ctx, "srv", "x", runners.ProposalState{Containers: n}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	set(5) // what the 10 CPUs hold
+	if l := get(); l.Made.Count != 5 || !*l.Made.Enabled || l.Made.MaxAtOnce != nil {
+		t.Errorf("old 5 is On automatic: %+v", l)
+	}
+	set(3)
+	if l := get(); l.Made.Count != 3 || l.Made.MaxAtOnce == nil || *l.Made.MaxAtOnce != 3 {
+		t.Errorf("old 3 is On with the limit 3: %+v", l)
+	}
+	set(0)
+	if l := get(); l.Made.Count != 0 || *l.Made.Enabled {
+		t.Errorf("old 0 is Off: %+v", l)
 	}
 }

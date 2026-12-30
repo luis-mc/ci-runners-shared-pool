@@ -13782,6 +13782,10 @@ export interface components {
              * @enum {string}
              */
             cap?: "" | "small" | "medium" | "large";
+            /** @description LOOK511. Only the Linux container line has it: the line's On or Off switch ("Containers"). On a request it wins over `count`; absent, `count` above 0 means On. On a reply, the same as `count` above 0. */
+            enabled?: boolean;
+            /** @description LOOK511. Only the Linux container line has it: the most jobs at once the person chose ("Most jobs at once" in Advanced); null or absent is Automatic (as many as the share holds, the line's `at_once`). Only read while the line is On. A request that turns the line On while its `at_once` is 0 is refused with the reason. */
+            max_at_once?: number | null;
         };
         /** @description LOOK470 (D823). One class of jobs crsp learned, with the CPUs and GB a job of it needs. */
         RunnerProposalLearnedClass: {
@@ -13826,6 +13830,8 @@ export interface components {
             max: number;
             /** @description The count is how many may run at once, not how many exist. */
             up_to: boolean;
+            /** @description LOOK511. Only the Linux container line has it: how many typical Linux jobs the machine's share holds at once, the least of the line's `max`, the share's CPUs over the typical job's CPUs and the share's GB over its GB. The console shows it and never works it out. 0 means the share is too small and the line cannot be turned On. */
+            at_once?: number;
             suggested: components["schemas"]["RunnerProposalCount"];
             made: components["schemas"]["RunnerProposalCount"];
         };

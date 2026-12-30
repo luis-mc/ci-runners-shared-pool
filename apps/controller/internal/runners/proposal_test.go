@@ -184,7 +184,7 @@ func TestProposalCapKept(t *testing.T) {
 	}
 }
 
-// LOOK508: the suggested count of a per-job line is how many jobs of the learned size the share holds, at least 1, at most the limit;
+// LOOK508: the suggested count of a per-job line is how many jobs of the learned size the share holds, at most the limit (LOOK511: 0 when the share holds none);
 // a line the share does not scale keeps its own count.
 func TestPerJobSuggestedCount(t *testing.T) {
 	m := pm("srv", "linux", "x64", 16, 64, map[string]ProposalBackend{"docker": {Usable: true}})
@@ -192,8 +192,9 @@ func TestPerJobSuggestedCount(t *testing.T) {
 		t.Errorf("linux 2 CPUs: %+v", l)
 	}
 	m.SharePct = 2
-	if l := line(t, BuildProposal(m, nil, ProposalState{}, true), LineLinuxContainer); l.Suggested.Count != 1 {
-		t.Errorf("at least one: %+v", l)
+	// LOOK511: a share that holds no typical job suggests Off (the switch cannot be turned on), not one container that would not fit.
+	if l := line(t, BuildProposal(m, nil, ProposalState{}, true), LineLinuxContainer); l.Suggested.Count != 0 || l.AtOnce != 0 {
+		t.Errorf("too small is Off: %+v", l)
 	}
 	mac := pm("mini", "macos", "arm64", 8, 16, map[string]ProposalBackend{"tart": {Usable: true}})
 	if l := line(t, BuildProposal(mac, nil, ProposalState{}, true), LineMacTart); l.Suggested.Count != 2 {
@@ -232,12 +233,12 @@ func TestProposalMadeAndDifference(t *testing.T) {
 		t.Errorf("runners exist: %+v", p)
 	}
 	// Containers off: made 0.
-	st := ProposalState{Containers: 3}
+	st := ProposalState{Containers: 2} // the old number: what the 8 cores and 16 GB share holds, so it is read as On with Automatic
 	mm := pm("l", "linux", "x64", 8, 16, map[string]ProposalBackend{"docker": {Usable: true}})
 	if l := line(t, BuildProposal(mm, nil, st, false), LineLinuxContainer); l.Made.Count != 0 || l.MadeSlots != 0 {
 		t.Errorf("switch off: %+v", l)
 	}
-	if l := line(t, BuildProposal(mm, nil, st, true), LineLinuxContainer); l.Made.Count != 3 || l.MadeSlots != 3 {
+	if l := line(t, BuildProposal(mm, nil, st, true), LineLinuxContainer); l.Made.Count != 2 || l.MadeSlots != 2 || l.AtOnce != 2 || l.Made.Enabled == nil || !*l.Made.Enabled || l.Made.MaxAtOnce != nil {
 		t.Errorf("switch on: %+v", l)
 	}
 }
@@ -288,7 +289,7 @@ func TestProposalChangesPerJob(t *testing.T) {
 	if err != nil || len(ch) != 2 {
 		t.Fatalf("counts: %+v %v", ch, err)
 	}
-	if ch[0].ID != LineLinuxContainer || ch[0].Count != 3 || ch[0].Cap != "small" || ch[0].Add != 0 {
+	if ch[0].ID != LineLinuxContainer || ch[0].Count != 3 || ch[0].Cap != "small" || ch[0].Add != 0 || ch[0].Linux == nil || !ch[0].Linux.Enabled || ch[0].Linux.MaxAtOnce == nil || *ch[0].Linux.MaxAtOnce != 3 {
 		t.Errorf("containers: %+v", ch[0])
 	}
 	if ch[1].ID != LineWindowsVM || ch[1].Count != 2 || ch[1].Add != 0 || ch[1].Remove != 1 {
@@ -299,8 +300,8 @@ func TestProposalChangesPerJob(t *testing.T) {
 		t.Errorf("off: %+v", ch)
 	}
 	ch, err = ProposalChanges(p, map[string]LineCount{LineLinuxContainer: {Count: 99, Size: "medium"}, LineWindowsVM: {Count: 5, Size: "medium"}})
-	if err != nil || ch[0].Count != 24 || ch[1].Count != 5 || ch[1].Add != 2 {
-		t.Errorf("a count above the limit is clamped: %+v %v", ch, err)
+	if err != nil || ch[0].Count != 5 || ch[0].Linux == nil || ch[0].Linux.MaxAtOnce != nil || ch[1].Count != 5 || ch[1].Add != 2 {
+		t.Errorf("an old count above what the share holds (5) is On with Automatic: %+v %v", ch, err)
 	}
 }
 
@@ -320,5 +321,106 @@ func TestProposalStateRoundTrip(t *testing.T) {
 	}
 	if other, _ := s.RunnerProposal(ctx, "b"); other.Approved != nil {
 		t.Errorf("another machine: %+v", other)
+	}
+}
+
+// LOOK511 (CRSP859): the Linux container line is On or Off and a most-jobs-at-once limit; the line carries what the share holds.
+func TestLinuxRuleMigrationFromTheOldNumber(t *testing.T) {
+	two := 2
+	for _, c := range []struct {
+		old, atOnce int
+		want        LinuxRule
+	}{
+		{0, 5, LinuxRule{}},                               // the old 0 was Off
+		{5, 5, LinuxRule{Enabled: true}},                  // equal to what the share holds: Automatic
+		{2, 5, LinuxRule{Enabled: true, MaxAtOnce: &two}}, // any other number is the limit
+	} {
+		got := MigrateLinuxCount(c.old, c.atOnce)
+		if got.Enabled != c.want.Enabled || (got.MaxAtOnce == nil) != (c.want.MaxAtOnce == nil) || (got.MaxAtOnce != nil && *got.MaxAtOnce != *c.want.MaxAtOnce) {
+			t.Errorf("old %d at once %d: %+v, want %+v", c.old, c.atOnce, got, c.want)
+		}
+	}
+	// A new rule wins over the old number.
+	st := ProposalState{Containers: 9, Linux: &LinuxRule{Enabled: true, MaxAtOnce: &two}}
+	if r := st.LinuxRuleOf(5); !r.Enabled || r.MaxAtOnce == nil || *r.MaxAtOnce != 2 || r.LinuxSlots(5) != 2 {
+		t.Errorf("new rule: %+v", r)
+	}
+	// The limit is never above what the share holds; Off and a too small share are 0.
+	if (LinuxRule{Enabled: true, MaxAtOnce: &two}).LinuxSlots(1) != 1 || (LinuxRule{Enabled: true}).LinuxSlots(0) != 0 || (LinuxRule{}).LinuxSlots(5) != 0 {
+		t.Error("slots")
+	}
+}
+
+func TestProposalLinuxLineAtOnceAndStates(t *testing.T) {
+	m := pm("srv", "linux", "x64", 16, 64, map[string]ProposalBackend{"docker": {Usable: true}})
+	m.Slots = 4
+	// 16 cores at 60% = 10 CPUs: 5 typical jobs of 2 CPUs and 4 GB.
+	p := BuildProposal(m, nil, ProposalState{}, true)
+	l := line(t, p, LineLinuxContainer)
+	if l.AtOnce != 5 || l.Suggested.Count != 5 || l.Suggested.Enabled == nil || !*l.Suggested.Enabled {
+		t.Errorf("at once: %+v", l)
+	}
+	if l.Made.Enabled == nil || *l.Made.Enabled || l.Made.Count != 0 {
+		t.Errorf("never set is Off (the old 0): %+v", l)
+	}
+	// On with Automatic, then lowered, then the share moves and Automatic follows it while a limit stays.
+	auto := ProposalState{Linux: &LinuxRule{Enabled: true}}
+	if l = line(t, BuildProposal(m, nil, auto, true), LineLinuxContainer); l.Made.Count != 5 || l.Made.MaxAtOnce != nil || !*l.Made.Enabled {
+		t.Errorf("on automatic: %+v", l)
+	}
+	three := 3
+	lowered := ProposalState{Linux: &LinuxRule{Enabled: true, MaxAtOnce: &three}}
+	if l = line(t, BuildProposal(m, nil, lowered, true), LineLinuxContainer); l.Made.Count != 3 || l.Made.MaxAtOnce == nil || *l.Made.MaxAtOnce != 3 {
+		t.Errorf("lowered: %+v", l)
+	}
+	m.SharePct = 100
+	if l = line(t, BuildProposal(m, nil, auto, true), LineLinuxContainer); l.Made.Count != 8 {
+		t.Errorf("automatic follows the share: %+v", l)
+	}
+	if l = line(t, BuildProposal(m, nil, lowered, true), LineLinuxContainer); l.Made.Count != 3 {
+		t.Errorf("a limit stays when the share grows: %+v", l)
+	}
+	// Too small a share: at once is 0 and the line is Off even with a saved On rule.
+	m.SharePct = 5
+	if l = line(t, BuildProposal(m, nil, auto, true), LineLinuxContainer); l.AtOnce != 0 || l.Made.Count != 0 || l.Suggested.Count != 0 {
+		t.Errorf("too small: %+v", l)
+	}
+}
+
+func TestProposalChangesLinuxRule(t *testing.T) {
+	m := pm("srv", "linux", "x64", 16, 64, map[string]ProposalBackend{"docker": {Usable: true}})
+	m.Slots = 4
+	p := BuildProposal(m, nil, ProposalState{}, true)
+	on, off, two, zero := true, false, 2, 0
+	for _, c := range []struct {
+		name   string
+		w      LineCount
+		count  int
+		enable bool
+		most   *int
+	}{
+		{"on automatic", LineCount{Size: "medium", Enabled: &on}, 5, true, nil},
+		{"on lowered", LineCount{Size: "medium", Enabled: &on, MaxAtOnce: &two}, 2, true, &two},
+		{"enabled wins over the count", LineCount{Count: 3, Size: "medium", Enabled: &off}, 0, false, nil},
+		{"old count equal to the share is automatic", LineCount{Count: 5, Size: "medium"}, 5, true, nil},
+		{"old zero is off", LineCount{Count: 0, Size: "medium"}, 0, false, nil},
+	} {
+		ch, err := ProposalChanges(p, map[string]LineCount{LineLinuxContainer: c.w})
+		if err != nil || len(ch) != 1 || ch[0].Linux == nil || ch[0].Count != c.count || ch[0].Linux.Enabled != c.enable || (ch[0].Linux.MaxAtOnce == nil) != (c.most == nil) {
+			t.Errorf("%s: %+v %v", c.name, ch, err)
+		}
+	}
+	if _, err := ProposalChanges(p, map[string]LineCount{LineLinuxContainer: {Size: "medium", Enabled: &on, MaxAtOnce: &zero}}); err == nil {
+		t.Error("a limit of 0 is refused")
+	}
+	// On is refused with the reason when the share holds no typical job.
+	m.SharePct = 5
+	small := BuildProposal(m, nil, ProposalState{}, true)
+	_, err := ProposalChanges(small, map[string]LineCount{LineLinuxContainer: {Size: "medium", Enabled: &on}})
+	if pe, ok := IsProposalError(err); !ok || !strings.Contains(pe.Msg, "smaller than one typical Linux job") {
+		t.Errorf("too small: %v", err)
+	}
+	if _, err = ProposalChanges(small, map[string]LineCount{LineLinuxContainer: {Size: "medium", Enabled: &off}}); err != nil {
+		t.Errorf("Off is always allowed: %v", err)
 	}
 }

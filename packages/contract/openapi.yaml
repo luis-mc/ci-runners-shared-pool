@@ -22135,6 +22135,19 @@ components:
           description: >-
             LOOK470 (D823). Only a per-job line (a container, a VM) has it: "Never bigger than", empty for no limit. LOOK508: the
             count of a per-job line is how many may run at once (0 is Off); each job gets the size it needed before. Omitted: no limit.
+        enabled:
+          type: boolean
+          description: >-
+            LOOK511. Only the Linux container line has it: the line's On or Off switch ("Containers"). On a request it wins over
+            `count`; absent, `count` above 0 means On. On a reply, the same as `count` above 0.
+        max_at_once:
+          type: integer
+          nullable: true
+          minimum: 1
+          description: >-
+            LOOK511. Only the Linux container line has it: the most jobs at once the person chose ("Most jobs at once" in Advanced);
+            null or absent is Automatic (as many as the share holds, the line's `at_once`). Only read while the line is On. A
+            request that turns the line On while its `at_once` is 0 is refused with the reason.
     RunnerProposalLearnedClass:
       type: object
       description: LOOK470 (D823). One class of jobs crsp learned, with the CPUs and GB a job of it needs.
@@ -22225,6 +22238,13 @@ components:
         up_to:
           type: boolean
           description: The count is how many may run at once, not how many exist.
+        at_once:
+          type: integer
+          minimum: 0
+          description: >-
+            LOOK511. Only the Linux container line has it: how many typical Linux jobs the machine's share holds at once, the least of
+            the line's `max`, the share's CPUs over the typical job's CPUs and the share's GB over its GB. The console shows it and
+            never works it out. 0 means the share is too small and the line cannot be turned On.
         suggested:
           $ref: '#/components/schemas/RunnerProposalCount'
         made:
