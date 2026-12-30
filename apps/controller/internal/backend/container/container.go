@@ -173,6 +173,7 @@ type Backend struct {
 	wedgeProbe    func(ctx context.Context, name string) (sys.Result, error)
 	wedgeProbeFor time.Duration
 
+	pairs     pairState // Docker jobs (runners R5.233)
 	mu        sync.Mutex
 	draining  map[string]bool   // pool name -> a swap waits for idle
 	dbRunners map[string]string // runner ref -> runner id, for runners that got a database

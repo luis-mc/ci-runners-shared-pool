@@ -270,8 +270,18 @@ func (b *Backend) pairPart(ctx context.Context, share Limits) Limits {
 	if share.MemoryMB <= 0 && share.CPUs <= 0 {
 		return share
 	}
-	return SplitShare(share, 1+b.otherHolders(ctx))
+	// Two holders at least, so a second Docker job fits beside the first; a share that cannot give
+	// every holder the smallest pair still gives one pair the smallest part, and the admission waits
+	// for the rest (runners R5.233).
+	part := SplitShare(share, max(PairMinHolders, 1+b.otherHolders(ctx)))
+	if share.MemoryMB > 0 {
+		part.MemoryMB = max(part.MemoryMB, min(share.MemoryMB, DaemonMinMB+JobMinMB))
+	}
+	return part
 }
+
+// PairMinHolders is the number of holders a pair's part is cut for when fewer exist.
+const PairMinHolders = 2
 
 // otherHolders counts the live pool containers and pairs of this engine.
 func (b *Backend) otherHolders(ctx context.Context) int {
@@ -335,9 +345,15 @@ func (b *Backend) startDockerJob(ctx context.Context, r backend.RunnerSpec, cfg 
 	}
 	defer unlock()
 
-	part := b.pairPart(ctx, b.limitsFor(r))
+	b.pairs.markStarting(key, true)
+	defer b.pairs.markStarting(key, false)
+	share := b.limitsFor(r)
+	part := b.pairPart(ctx, share)
 	jobMB, daemonMB, err := SplitPairMemory(part.MemoryMB)
 	if err != nil {
+		return h, err
+	}
+	if err := b.admitPair(ctx, key, share, part, jobMB+daemonMB); err != nil {
 		return h, err
 	}
 	uid, err := b.identity(ctx, pool)
@@ -377,6 +393,16 @@ func (b *Backend) startDockerJob(ctx context.Context, r backend.RunnerSpec, cfg 
 		mounts = append(mounts, bindMountValues(m)...)
 	}
 	cpuset, err := b.pinHolder(jobName, part.CPUs)
+	if errors.Is(err, ErrCPUBudget) { // an idle pool container holds CPUs it does not use: remove it, once
+		pools, _ := b.repoPoolNames(ctx)
+		for _, p := range pools {
+			if b.removeIdlePool(ctx, p) {
+				if cpuset, err = b.pinHolder(jobName, part.CPUs); !errors.Is(err, ErrCPUBudget) {
+					break
+				}
+			}
+		}
+	}
 	if err != nil {
 		if errors.Is(err, ErrCPUBudget) {
 			return h, &backend.WaitError{Reason: err.Error()}
