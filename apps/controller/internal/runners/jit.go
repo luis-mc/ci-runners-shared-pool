@@ -107,8 +107,14 @@ func (s *Service) StartJobRunner(ctx context.Context, j JobRunner, actor string)
 		return Record{}, err
 	}
 	fail := func(err error) (Record, error) {
-		_ = s.Store.SetRunnerState(ctx, id, Failed, err.Error())
-		s.audit(ctx, actor, "runner.add_failed", j.MachineID, id, err.Error())
+		// A start error from the container backend carries the runner log; the
+		// reason is its one-line summary and the log is kept beside it (CRSP844).
+		summary, tail, exit := backend.SplitStartError(err.Error())
+		_ = s.Store.SetRunnerState(ctx, id, Failed, summary)
+		if ls, ok := s.Store.(LogStore); ok && (tail != "" || exit != nil) {
+			_ = ls.SetRunnerLog(ctx, id, tail, exit)
+		}
+		s.audit(ctx, actor, "runner.add_failed", j.MachineID, id, summary)
 		return Record{}, err
 	}
 	var jit github.JITConfig

@@ -9660,6 +9660,10 @@ export interface components {
             unclean_reason?: string;
             /** @description Whole plain reason the runner is in the failed state, with what the clean-up left behind. Only present when state is failed. */
             failed_reason?: string;
+            /** @description The last 40 lines of the runner's own log (secrets redacted), kept when a start failed or the runner process ended before it connected to GitHub, so the reason it never started is not lost with the deleted job folder (runners R5.27, CRSP844). Absent when there is none. */
+            last_log?: string;
+            /** @description The exit code of the runner process (./run.sh) when it ended before it connected to GitHub. Absent when it did not run or did not end (CRSP844). */
+            last_exit_code?: number;
             /** Format: int64 */
             github_runner_id?: number;
             current_job?: components["schemas"]["Job"];

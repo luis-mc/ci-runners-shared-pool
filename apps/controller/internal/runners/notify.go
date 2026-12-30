@@ -76,3 +76,16 @@ func (n NotifyStore) DeleteRunner(ctx context.Context, id string) error {
 	}
 	return nil
 }
+
+// SetRunnerLog implements LogStore when the wrapped store does.
+func (n NotifyStore) SetRunnerLog(ctx context.Context, id, log string, exitCode *int) error {
+	ls, ok := n.Store.(LogStore)
+	if !ok {
+		return nil
+	}
+	if err := ls.SetRunnerLog(ctx, id, log, exitCode); err != nil {
+		return err
+	}
+	n.changed(ctx, id)
+	return nil
+}

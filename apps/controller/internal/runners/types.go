@@ -65,6 +65,12 @@ type Record struct {
 	// FailedReason is the whole plain reason a runner is in the failed state,
 	// including what the clean-up left behind. Empty in every other state.
 	FailedReason string
+	// LastLog is the last lines of the runner's own log and LastExitCode the exit
+	// code of its process, kept when a start failed or the runner ended before it
+	// connected to GitHub: the job folder that held the log is deleted by the
+	// rollback (CRSP844). Empty and nil when there is nothing.
+	LastLog      string
+	LastExitCode *int
 	// Reason is why the runner is in its state; set with a failure (UX-19).
 	Reason    string
 	CreatedAt time.Time
@@ -220,6 +226,12 @@ type Store interface {
 	SetRunnerHygiene(ctx context.Context, id string, h Hygiene) error
 	SavePlan(ctx context.Context, p Plan) error
 	GetPlan(ctx context.Context, id string) (Plan, error)
+}
+
+// LogStore is an optional part of a Store: it keeps the evidence of a start
+// that failed (CRSP844). MemStore and DurableStore have it.
+type LogStore interface {
+	SetRunnerLog(ctx context.Context, id, log string, exitCode *int) error
 }
 
 // ErrNotFound is returned by a Store and the Service for a missing runner or plan.

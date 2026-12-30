@@ -69,10 +69,26 @@ func (m *MemStore) SetRunnerState(_ context.Context, id string, to State, detail
 	}
 	r.State = to
 	r.FailedReason = ""
+	if to != Failed {
+		r.LastLog, r.LastExitCode = "", nil
+	}
 	if to == Failed {
 		r.FailedReason = detail
 	}
 	r.Reason = detail
+	m.runners[id] = r
+	return nil
+}
+
+// SetRunnerLog implements LogStore.
+func (m *MemStore) SetRunnerLog(_ context.Context, id, log string, exitCode *int) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	r, ok := m.runners[id]
+	if !ok {
+		return ErrNotFound
+	}
+	r.LastLog, r.LastExitCode = log, exitCode
 	m.runners[id] = r
 	return nil
 }
