@@ -712,7 +712,6 @@ export function ProposalPane({
         <Cluster>
           <BackToSuggestion m={m} />
           <Button
-            kind="primary"
             onPress={press}
             busy={m.busy}
             busyLabel={W.applying}
