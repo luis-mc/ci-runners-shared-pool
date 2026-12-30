@@ -116,6 +116,20 @@ func (o osEnv) RunTimeout(argv []string, d time.Duration) (Result, bool) {
 
 // ExecTimeout runs argv on this machine with a time limit.
 func ExecTimeout(argv []string, d time.Duration) (Result, bool) {
+	var res Result
+	var ok bool
+	blocked, abandoned := userexec.Guard(argv[0], true, d+3*time.Second, func() bool {
+		var timedOut bool
+		res, ok, timedOut = execTimeout(argv, d)
+		return timedOut
+	})
+	if blocked || abandoned {
+		return Result{}, false
+	}
+	return res, ok
+}
+
+func execTimeout(argv []string, d time.Duration) (Result, bool, bool) {
 	ctx, cancel := context.WithTimeout(context.Background(), d)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, argv[0], argv[1:]...) //nolint:gosec // fixed argv, no user input
@@ -124,14 +138,17 @@ func ExecTimeout(argv []string, d time.Duration) (Result, bool) {
 	release, _ := userexec.Apply(cmd) // wsl runs as the signed-in user, not as the service account
 	defer release()
 	out, err := cmd.Output()
+	if ctx.Err() != nil {
+		return Result{}, false, true
+	}
 	if err != nil {
 		var ee *exec.ExitError
 		if errors.As(err, &ee) {
-			return Result{Code: ee.ExitCode(), Out: string(out)}, true
+			return Result{Code: ee.ExitCode(), Out: string(out)}, true, false
 		}
-		return Result{}, false
+		return Result{}, false, false
 	}
-	return Result{Out: string(out)}, true
+	return Result{Out: string(out)}, true, false
 }
 
 func (osEnv) TickCount() (time.Duration, error) { return tickCount() }

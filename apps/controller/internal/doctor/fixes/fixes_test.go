@@ -90,6 +90,9 @@ func (b *fakeBackend) ReconnectViaPeer(_ context.Context, _, id string) error {
 func (b *fakeBackend) StartEngine(_ context.Context, _, id string) error {
 	return b.rec("engine " + id)
 }
+func (b *fakeBackend) RestartRunnerServices(_ context.Context, _, id string) error {
+	return b.rec("services " + id)
+}
 func (b *fakeBackend) CleanDisk(_ context.Context, _, id string) error { return b.rec("disk " + id) }
 func (b *fakeBackend) RerunJob(_ context.Context, _, id string) error  { return b.rec("rerun " + id) }
 func (b *fakeBackend) RemoveLeftovers(_ context.Context, _, id string, refs []leftovers.Ref) ([]leftovers.Result, error) {
@@ -178,6 +181,27 @@ func TestNotSupportedFallsBackToManual(t *testing.T) {
 	got, _ := e.Get(fx.ID)
 	if got.State != Failed || !got.Manual || fd.rechecks != 0 {
 		t.Fatalf("fix = %+v rechecks %d", got, fd.rechecks)
+	}
+}
+
+// The machine's own reason is shown; without one the old words stay (CRSP842).
+func TestNotSupportedShowsTheMachinesReason(t *testing.T) {
+	for _, c := range []struct{ name, reason, want, not string }{
+		{"with a reason", "nobody is at the screen of this PC", "nobody is at the screen of this PC", "cannot do this from here"},
+		{"without a reason", "", "cannot do this from here", ""},
+	} {
+		f := offline()
+		e, _, be, _ := setup(f)
+		be.err = NotSupportedBecause(c.reason)
+		if !errors.Is(be.err, ErrNotSupported) {
+			t.Fatalf("%s: errors.Is lost", c.name)
+		}
+		fx, _ := e.Start(context.Background(), admin, Request{FindingID: "machine.online:m1", ActionID: ReconnectViaPeer})
+		e.Wait()
+		got, _ := e.Get(fx.ID)
+		if got.State != Failed || !got.Manual || !strings.Contains(got.Message, c.want) || (c.not != "" && strings.Contains(got.Message, c.not)) {
+			t.Fatalf("%s: %+v", c.name, got)
+		}
 	}
 }
 
@@ -496,7 +520,7 @@ func TestAuditIsWrittenAfterTimedOutFix(t *testing.T) {
 }
 
 func TestActionTimeoutsMatchTheAgentWait(t *testing.T) {
-	if fixTimeout(CleanDisk) < agentlink.CleanDiskTimeout || fixTimeout(ReconnectViaPeer) < agentlink.ReconnectTimeout || fixTimeout(StartEngine) < agentlink.StartEngineTimeout {
+	if fixTimeout(CleanDisk) < agentlink.CleanDiskTimeout || fixTimeout(ReconnectViaPeer) < agentlink.ReconnectTimeout || fixTimeout(StartEngine) < agentlink.StartEngineTimeout || fixTimeout(RestartRunnerServices) < agentlink.RestartRunnerServicesTimeout {
 		t.Fatal("timeouts differ from agentlink")
 	}
 }
@@ -707,4 +731,79 @@ func TestFixAuditSentenceNamesTheMachine(t *testing.T) {
 	if !strings.HasPrefix(got, "luis-mc reconnected Mac mini from the Doctor: ") || strings.Contains(got, "finding_id") {
 		t.Fatalf("sentence = %q", got)
 	}
+}
+
+// CRSP838: a finding of the runner-services fix that is old is read again by one run of its check; the fix goes on
+// with what the check finds now, and a finding the check no longer reports needs no fix.
+func TestRestartRunnerServicesReadsAnOldFindingAgain(t *testing.T) {
+	stuck := true
+	reg := doctor.NewRegistry()
+	reg.Register(doctor.NewCheck("machine.runner.oldlimit", doctor.GroupMachine, 1, false, func(context.Context, doctor.Env) []doctor.Finding {
+		if !stuck {
+			return nil
+		}
+		return []doctor.Finding{{Check: "machine.runner.oldlimit", Subject: doctor.Subject{Kind: "machine", ID: "m1", Name: "PC"},
+			Severity: doctor.Fail, Title: "t", Fix: doctor.Fix{Text: "x"}}}
+	}))
+	clock := time.Now()
+	store := doctor.NewMemStore()
+	eng := &doctor.Engine{Registry: reg, Store: store, Env: func(context.Context) (doctor.Env, error) { return doctor.Env{}, nil },
+		Now: func() time.Time { return clock }, Decorate: Decorator(func(string) bool { return true })}
+	ctx := context.Background()
+	if _, err := eng.Run(ctx, doctor.Scope{}, doctor.TriggerWeb, "t"); err != nil {
+		t.Fatal(err)
+	}
+	clock = clock.Add(2 * time.Hour) // the finding is now over an hour old
+	be, au := &fakeBackend{}, &fakeAudit{}
+	fe := &Engine{Findings: DoctorFindings{Engine: eng}, Backend: be, Audit: au, Now: func() time.Time { return clock }}
+	if _, err := fe.Start(ctx, admin, Request{FindingID: "machine.runner.oldlimit:m1", ActionID: RestartRunnerServices}); err != nil {
+		t.Fatalf("an old finding of this fix must be read again: %v", err)
+	}
+	fe.Wait()
+	if len(be.calls) == 0 {
+		t.Fatal("the fix did not reach the backend")
+	}
+	// A backend note of a fix that worked is part of the message the person reads.
+	stuck = true
+	clock = clock.Add(2 * time.Hour)
+	if _, err := eng.Run(ctx, doctor.Scope{}, doctor.TriggerWeb, "t"); err != nil {
+		t.Fatal(err)
+	}
+	clock = clock.Add(time.Minute)
+	fe.Backend = noteBackend{fakeBackend: be, fixed: func() { stuck = false }}
+	fx, err := fe.Start(ctx, admin, Request{FindingID: "machine.runner.oldlimit:m1", ActionID: RestartRunnerServices})
+	if err != nil {
+		t.Fatal(err)
+	}
+	fe.Wait()
+	if got, _ := fe.Get(fx.ID); got.State != Done || !strings.Contains(got.Message, "2 runner services started again.") {
+		t.Fatalf("fix = %+v", got)
+	}
+	fe.Backend = be
+	stuck = true
+	if _, err := eng.Run(ctx, doctor.Scope{}, doctor.TriggerWeb, "t"); err != nil {
+		t.Fatal(err)
+	}
+	clock = clock.Add(2 * time.Hour)
+	// Other fixes keep refusing an old finding.
+	if _, err := fe.Start(ctx, admin, Request{FindingID: "machine.runner.oldlimit:m1", ActionID: StartEngine}); err == nil {
+		t.Fatal("wrong action must be refused")
+	}
+	// The check no longer reports it: nothing to fix, and the old row is dropped.
+	stuck = false
+	clock = clock.Add(2 * time.Hour)
+	if _, err := fe.Start(ctx, admin, Request{FindingID: "machine.runner.oldlimit:m1", ActionID: RestartRunnerServices}); !errors.Is(err, ErrNotLatest) {
+		t.Fatalf("err = %v", err)
+	}
+}
+
+// noteBackend does the runner-services fix with a note, and the machine is fine after it.
+type noteBackend struct {
+	*fakeBackend
+	fixed func()
+}
+
+func (b noteBackend) RestartRunnerServices(context.Context, string, string) error {
+	b.fixed()
+	return DoneNote{Text: "2 runner services started again."}
 }

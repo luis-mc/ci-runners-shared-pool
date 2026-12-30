@@ -40,7 +40,7 @@ export const FIX_WORDS: Partial<Record<string, FixWords>> = {
   },
   restart_runner_services: {
     busyLabel: 'Starting',
-    does: "start crsp's runner services again, no other program",
+    does: "start crsp's runners again, no other program",
     asksFirst: false,
   },
   clean_disk: {

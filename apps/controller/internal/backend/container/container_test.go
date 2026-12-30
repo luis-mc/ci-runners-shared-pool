@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -572,5 +573,58 @@ func TestJobReachListMatchesFlags(t *testing.T) {
 		if !strings.Contains(section, d) {
 			t.Errorf("the spec section does not name %s", d)
 		}
+	}
+}
+
+// CRSP844: a runner that dies at once is no longer silent. The error carries
+// the exit code and the last lines of runner.log, read before the rollback
+// deletes the folder, and a secret in the log is redacted.
+func TestStartKeepsTheRunnerLogOfARunnerThatDiedAtOnce(t *testing.T) {
+	r := newRig(t)
+	img := r.image()
+	var log strings.Builder
+	for i := 1; i <= 60; i++ {
+		log.WriteString("line " + strconv.Itoa(i) + "\n")
+	}
+	log.WriteString("./run.sh: Permission denied " + jitSecret + "\n")
+	r.f.runnerLog, r.f.runnerExit = log.String(), 126
+	_, err := r.b.Start(context.Background(), r.spec("bad-1", "demo", img), backend.StartConfig{JITConfig: jitSecret})
+	var se *backend.StartError
+	if !errors.As(err, &se) {
+		t.Fatalf("err = %v, want a StartError", err)
+	}
+	if se.ExitCode == nil || *se.ExitCode != 126 {
+		t.Fatalf("exit code = %v", se.ExitCode)
+	}
+	if strings.Contains(se.Error(), jitSecret) {
+		t.Fatalf("secret in the error: %v", se)
+	}
+	if !strings.Contains(se.LogTail, "Permission denied") || strings.Contains(se.LogTail, "line 10\n") || !strings.Contains(se.LogTail, "line 60") {
+		t.Fatalf("log tail is not the last 40 lines:\n%s", se.LogTail)
+	}
+	if n := strings.Count(se.LogTail, "\n") + 1; n != backend.LogTailLines {
+		t.Fatalf("tail has %d lines, want %d", n, backend.LogTailLines)
+	}
+	if strings.Contains(se.Summary, "\n") || !strings.Contains(se.Summary, "126") {
+		t.Fatalf("summary = %q", se.Summary)
+	}
+	sum, tail, exit := backend.SplitStartError(err.Error())
+	if sum != se.Summary || tail != se.LogTail || exit == nil || *exit != 126 {
+		t.Fatalf("the text does not read back: %q %q %v", sum, tail, exit)
+	}
+	if _, ok := r.pool("demo").files[jobDir("bad-1")]; ok {
+		t.Fatal("the rollback left the folder")
+	}
+}
+
+// A step that fails before the runner started has no log; the error is still the start error.
+func TestStartErrorWithoutALogIsTheStepError(t *testing.T) {
+	r := newRig(t)
+	img := r.image()
+	r.f.failStart = "no space left"
+	_, err := r.b.Start(context.Background(), r.spec("bad-1", "demo", img), backend.StartConfig{JITConfig: jitSecret})
+	var se *backend.StartError
+	if !errors.As(err, &se) || !strings.Contains(se.Summary, "no space left") || se.LogTail != "" || se.ExitCode != nil {
+		t.Fatalf("err = %#v", err)
 	}
 }

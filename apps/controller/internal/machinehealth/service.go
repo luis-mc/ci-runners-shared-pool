@@ -54,6 +54,8 @@ type Service struct {
 	ControllerVersion string
 	// LatestRunner returns the latest known runner app version; nil or "" means none is known.
 	LatestRunner func() string
+	// LatestGit returns the newest Git version crsp knows (CRSP848); nil or "" means none is known, and no Git update is offered.
+	LatestGit func() string
 	// Jobs says how many jobs run on a machine and whether it takes new jobs;
 	// nil means nothing runs and the machine takes jobs.
 	Jobs func(ctx context.Context, machineID string) (running int, taking bool)
@@ -182,6 +184,10 @@ type View struct {
 	AgentOutOfDate                  bool
 	RunnerOutOfDate                 bool
 	ControllerVersion, LatestRunner string
+	// CRSP848: the newest Git crsp knows, and whether the installed Git (and the runner app) can be updated.
+	LatestGit             string
+	GitUpdateAvailable    bool
+	RunnerUpdateAvailable bool
 
 	// RestartMayHappenNow: a restart is pending and the OS may do it now.
 	RestartMayHappenNow bool
@@ -258,6 +264,11 @@ func (s *Service) build(ctx context.Context, row store.MachineHealthRow) (View, 
 	if s.LatestRunner != nil {
 		v.LatestRunner = s.LatestRunner()
 		v.RunnerOutOfDate = OutOfDate(vers.GetRunnerAppVersion(), v.LatestRunner)
+		v.RunnerUpdateAvailable = UpdateAvailable(vers.GetRunnerAppVersion(), v.LatestRunner)
+	}
+	if s.LatestGit != nil {
+		v.LatestGit = s.LatestGit()
+		v.GitUpdateAvailable = UpdateAvailable(vers.GetGitVersion(), v.LatestGit)
 	}
 
 	if s.Jobs != nil {

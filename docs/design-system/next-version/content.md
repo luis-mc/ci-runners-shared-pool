@@ -1416,6 +1416,9 @@ One word set for the button at the end of a table row. The guard reads this tabl
 | Replace | Row action of an unmanaged runner (Runners): replaces it with one the pool manages, after a question. A press. Admin only (busy word: Replacing). |
 | Delete registration | Row action of an offline managed runner (Runners): deletes its registration on GitHub, after a question. A press. Admin only (busy word: Deleting). |
 | Remove registration | Row action of a registration whose pool slot is gone (Runners, LOOK509): removes the registration from GitHub, after a question. A press. Admin only (busy word: Removing). RELEASE-187. |
+| Set up | Row action of a component that is missing, does not answer or is not needed (machine page, Components, CRSP839): opens Get this machine ready for that component and returns to the tab. A link. Admin only (busy word: Setting up). |
+| Start Docker | Row action of the Docker row when Docker is stopped (Components, CRSP839): starts it through the Doctor's fix. A press. Admin only (busy word: Starting Docker). |
+| Update | Row action of the Git row and the runner app row when a newer version is out (Components, CRSP848): the runner app row presses and updates the machine's runners (busy word: Updating); the Git row opens Get this machine ready. Plain button, admin only; never shown when the row is up to date. |
 | Copy line | Row action of a job size (Repository page, Job sizes): copies the line for `.crsp.yml` and says what it copied. It changes nothing. A press. |
 | Copy | The button of a code block in a cell (Doctor, a finding's command): copies the text and says Copied. It changes nothing. A press. |
 | On, Off | The word of a switch in a cell (Repositories, the pool for a repository): it shows the state; pressing it changes the state. Admin only. |
@@ -3338,7 +3341,9 @@ The words the console draws that are not in the tables above (`apps/controller-c
 | Flaky | Reproduce it on your computer with the time zone that fails, then fix the date handling: (code, label Reproduce the flaky test) TZ=Pacific/Auckland pnpm vitest run src/import/dates.test.ts |
 | Machine cannot be reached | 1. Check that the power supply and the network cable are plugged in; the lights on the board should blink. 2. From your computer, connect and restart the agent with the command below. 3. Wait up to 30 seconds. If it still shows offline, read the agent log with the second command. Code labels: Restart the agent; Read the agent log. Button: I did this, check again (busy: Checking) |
 | Add a second Mac | 1. Open Setup > Add a machine and pick macOS. 2. Run the one install command it shows on the new Mac. 3. crsp makes its Tart runners; waiting jobs move over within a minute. Then: Add a machine (button) The trend of the wait is in Analytics. |
-| Manual fallback, Windows Docker Desktop | When crsp cannot start the engine on Windows (Docker Desktop is not installed or is signed out) the problem says so and the fold opens first, with the Windows steps above. |
+| Manual fallback, Windows Docker Desktop | Start Docker works on Windows too: crsp opens Docker Desktop for the person signed in. When it cannot (Docker Desktop is not installed, or nobody is signed in on the PC) the result says so in plain words and the fold I'll do it myself has the Windows steps above. |
+| Start Docker, not possible on Windows | {machine}: {the reason the machine gives, as it gives it}. The steps by hand are under I'll do it myself. The reasons are plain words: Docker Desktop is not installed on this PC, so there is nothing to start / nobody is at the screen of this PC (a remote desktop session does not count) / the account that is signed in has a name crsp cannot use here. When the machine gives no reason: {machine} cannot do this from here. |
+| Runner fix, not every runner started | Not every runner started again. A service with a job running is left alone and waits. Details: {each service and what happened}. |
 
 ### Leftovers words (UX-115)
 
@@ -8640,7 +8645,7 @@ Every fix has the button `Fix it` (UX-116). The label says what crsp will do, in
 | A machine that is offline and reachable | Reconnect it | Reconnecting |
 | Docker is not running | Start Docker (the agent action Start engine) | Starting Docker |
 | Containers cannot resolve names (Container DNS) | Fix container DNS (the agent action Fix container DNS) | Fixing |
-| Runner services stuck in an old limit | Start runner services again (the agent action Restart runner services) | Starting |
+| Runners slow after an update (old limit) | Start runners again (the agent action Restart runner services) | Starting |
 | A disk that is nearly full | Clean up now (the agent action Clean disk) | Cleaning up |
 | A flaky test | Re-run the failed job | Re-running |
 | A machine crsp cannot reach | I did this, check again | Checking |
@@ -8657,7 +8662,7 @@ Every fix has the button `Fix it` (UX-116). The label says what crsp will do, in
 | Disk | {machine} disk is {n}% full | Only {n} GB are free on /var/lib/docker. Below 5 GB crsp stops taking new jobs there. |
 | Mac queue | macOS jobs wait for the one {machine} | {n} macOS jobs are in line now. Only 2 Tart VMs run at a time (an Apple limit). The line clears by itself. crsp cannot add a Mac for you; to shorten it for good, add one. |
 | Flaky | {repository} failed a time zone test | {file} fails only in UTC+13; it passed on the last 5 runs of main. Likely the test, not the runner. |
-| Old limit | Runner services on {machine} are stuck in an old limit | {n} runner service(s) on {machine} stand in an old Windows limit: {services}. An update left these services inside a Windows job from before it. Jobs on them can run 20 to 100 times slower until they are started again. Restarting the computer also clears it. |
+| Old limit | Runners on {machine} are running slowly after the update | Why: An update left them under an old speed limit, so jobs can run 20 to 100 times slower. Restarting the computer also clears it. Services: {services}. (The service names are only in this line, behind Details.) Saw: {n} runner(s) on {machine} still run under the old limit. What the button does: crsp starts its own runners on {machine} again. No other program is touched, and a runner with a job running waits. Ok: Runners on {machine} run at full speed. After the fix: {n} runner(s) started again. Details: {each service and what happened}. |
 | Slow GitHub | GitHub is slow to reach from {machine} | The agent on {machine} took {n} s to look up and connect to GitHub. The lookup took {n} s and the secure connection {n} s. Runner services on this machine go through the same network, so jobs start late. (no button; a lookup or connect that fails says {machine} cannot reach GitHub from the agent) |
 | Leftovers | {n} runner services left by an older install | They take no jobs; removing them frees their names and disk. |
 | Link | Open {machine} (to the machine's page) |
@@ -8674,8 +8679,8 @@ The words the console draws that are not in the tables above (`apps/controller-c
 | Checks pane, fold per area | {area}: {n} pass; {area}: {n} pass, {m} with a problem above (areas are the server's: Machines, Backends, Runners, GitHub registration, Repository variables, Workflow labels, Controller) |
 | Checks pane, fold, none pass | No check passes yet. |
 | Checks pane button | Run checks (before the first run), Run checks again; busy word Checking; secondary, never the primary of the page |
-| Busy words of Fix it | Resuming (Stop draining), Reconnecting (Reconnect it), Starting (Start Docker, Start runner services again), Fixing (Fix container DNS), Cleaning up (Clean up now), Restarting (Restart the agent), Sending (Send a test delivery) |
-| What crsp will do | Fix it: crsp will let the machine take jobs again. / reconnect it through another machine. / start the container engine. / make the pool containers again with working DNS. / start crsp's runner services again, no other program. / remove unused images and the build cache, never volumes. / restart the agent. / ask GitHub for a test delivery. |
+| Busy words of Fix it | Resuming (Stop draining), Reconnecting (Reconnect it), Starting (Start Docker, Start runners again), Fixing (Fix container DNS), Cleaning up (Clean up now), Restarting (Restart the agent), Sending (Send a test delivery) |
+| What crsp will do | Fix it: crsp will let the machine take jobs again. / reconnect it through another machine. / start the container engine. / make the pool containers again with working DNS. / start crsp's runners again, no other program. / remove unused images and the build cache, never volumes. / restart the agent. / ask GitHub for a test delivery. |
 | Ask first (a fix that removes something) | pane title {button}?; lead crsp will {what it does}. This cannot be undone.; line Nothing is done until you say yes.; buttons {button} (danger) and Cancel; busy line {busy word}. This can take a minute. |
 | Result of a fix | the message the fix returned, as a done or a problem message under the row |
 | Details fold | Details; What crsp saw: {detail}; Target: {name}; Needs an administrator: yes, the person who signs in on that machine. / Needs an administrator: no, crsp does it with its own access.; the command to copy |
@@ -8703,7 +8708,9 @@ The words the console draws that are not in the tables above (`apps/controller-c
 | Flaky | Reproduce it on your computer with the time zone that fails, then fix the date handling: (code, label Reproduce the flaky test) TZ=Pacific/Auckland pnpm vitest run src/import/dates.test.ts |
 | Machine cannot be reached | 1. Check that the power supply and the network cable are plugged in; the lights on the board should blink. 2. From your computer, connect and restart the agent with the command below. 3. Wait up to 30 seconds. If it still shows offline, read the agent log with the second command. Code labels: Restart the agent; Read the agent log. Button: I did this, check again (busy: Checking) |
 | Add a second Mac | 1. Open Setup > Add a machine and pick macOS. 2. Run the one install command it shows on the new Mac. 3. crsp makes its Tart runners; waiting jobs move over within a minute. Then: Add a machine (button) The trend of the wait is in Analytics. |
-| Manual fallback, Windows Docker Desktop | When crsp cannot start the engine on Windows (Docker Desktop is not installed or is signed out) the problem says so and the fold opens first, with the Windows steps above. |
+| Manual fallback, Windows Docker Desktop | Start Docker works on Windows too: crsp opens Docker Desktop for the person signed in. When it cannot (Docker Desktop is not installed, or nobody is signed in on the PC) the result says so in plain words and the fold I'll do it myself has the Windows steps above. |
+| Start Docker, not possible on Windows | {machine}: {the reason the machine gives, as it gives it}. The steps by hand are under I'll do it myself. The reasons are plain words: Docker Desktop is not installed on this PC, so there is nothing to start / nobody is at the screen of this PC (a remote desktop session does not count) / the account that is signed in has a name crsp cannot use here. When the machine gives no reason: {machine} cannot do this from here. |
+| Runner fix, not every runner started | Not every runner started again. A service with a job running is left alone and waits. Details: {each service and what happened}. |
 
 ### Leftovers words (UX-115)
 
@@ -10680,14 +10687,30 @@ Owner D825 (17 Dec). The machine page has the tab Components, after Runners: wha
 | Where | Words |
 |---|---|
 | Pane | Components {n} · caption "Components of {machine}" · columns Component · State · Version · Needed by |
-| State | Installed · Missing (the program is absent) · Does not answer (it is installed but the server got no answer; the server's reason is shown as given, CRSP829) |
+| State | Installed · Running (Docker) · Stopped (Docker is on the machine and not running) · Not needed · Missing (the program is absent) · Does not answer (it is installed but the server got no answer; the server's reason is shown as given, CRSP829) |
 | Rows | WSL 2 · Docker engine · Hyper-V (Windows); Tart · Docker engine (macOS); Docker engine · KVM (Linux); crsp agent (every machine, with its version) · version empty when the agent reports none, "not reported" for an installed component without one (never "not installed" as a version) |
 | Needed by | "Linux containers need WSL 2 and Docker engine." · "Linux containers need Docker engine." · "Windows virtual machines need it." · "macOS virtual machines need it." · "Every runner needs it." · when missing, the reason follows ("It is not installed." or what the agent said) |
-| Line above the table | "{machine} has everything it needs." · "{machine} is missing {n} component(s). crsp can set it/them up for you." |
-| Action | "Set up what's missing" (a plain button, UX-4; opens Get this machine ready and brings the person back here) · disabled with "Everything this machine needs is installed." when nothing is missing, or the reason a viewer cannot |
+| Line above the table | "{machine} has everything its runners and settings need." · "{machine} needs {n} component(s) that is/are not ready. Each row has its own button." (CRSP839; it replaces "is missing {n} component(s). crsp can set it/them up for you.") |
+| Action | Each row has its own button (column Action, CRSP839, D826): see "Components tab rows, CRSP839". The one pane button "Set up what's missing" is gone, because a person may want only some components. |
 | Issues tab | A row "{name} is missing" (or "{name} does not answer", word "does not answer") with the reason and the link "Open Components"; one fault is one row; the primary "Run checks again" (busy "Checking"; failure line "Could not check again. {why}") shows whenever there is an issue |
 | Runners tab | A system that is not offered keeps its fix link and gains the link "See Components" |
 
+
+## Components tab rows, CRSP839
+
+Owner D826 and D827 (29 Dec 2026), prototype approved the same day; the button is *Set up*, not *Set up anyway* (the word *anyway* sounds like a warning). One source in the code: `COMPONENT_WORDS` (`screens/runnermodel/words.ts`). A component is *needed* when a runner rule on this machine needs it: Linux containers need Docker (and WSL 2 on a Windows machine), a Windows virtual machine needs Hyper-V (Windows host) or KVM (Linux host), an Apple virtual machine needs Tart; Git and the runner app are always needed. Before the rules are read, the controller's allowed list stands in.
+
+| Where | Words |
+|---|---|
+| Column | Action |
+| Row button, missing or does not answer | Set up (busy Setting up). A link that opens Get this machine ready for that row's system and brings the person back to Components. Admin only; a viewer sees it off with the reason. |
+| Row button, Docker stopped | Start Docker (busy Starting Docker). A press that runs the Doctor's fix that starts the container engine. Only on the Docker row, only when it is stopped. Without that fix it opens Get this machine ready. If it fails: the Doctor's message, or "Docker did not start." |
+| Row button, Not needed | Set up, the same plain button; nothing is urgent. Never an issue. |
+| Docker on Windows without WSL 2 | Set up is off; beside it: Docker needs WSL 2 first. Set up WSL 2. |
+| Not needed row | State Not needed; Needed by line: "{Needed by} Nothing on this machine uses {name}. It becomes a problem only when a runner or a setting needs it." |
+| Stopped row | "{Needed by} It is installed but not running." |
+| Git and runner app rows (CRSP848) | Names Git and Runner app; version = the installed one; state Up to date or Update available; Needed by: Every runner needs it. and, when a newer one is out, Version {latest} is out.; button Update (busy Updating). After a failed update, under the table: {name} was not updated. {reason}; when a runner waits for its job: {runner} waits for a job to end. Press Update again when it has. (no reason given: The machine gave no reason.). An update is never an issue and never counts in "needs {n} components". |
+| Issues tab | Only needed components that are missing, stopped or do not answer: "{name} is missing", "{name} is stopped" (word stopped), "{name} does not answer". A Not needed component never appears. |
 
 ## Repository list tick words and AWS tab words (LOOK370, LOOK-compare112)
 

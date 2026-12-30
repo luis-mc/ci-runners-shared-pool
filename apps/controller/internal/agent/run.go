@@ -94,6 +94,8 @@ type Config struct {
 	RunnerFiles *RunnerFiles
 	// Images lists the job images for the machine report; nil reports none.
 	Images ImageSource
+	// RunnerAppVersion gives the oldest runner app version installed on this machine, "" when none (CRSP848); nil reports none.
+	RunnerAppVersion func() string
 	// MacVMs counts the macOS VMs of this Mac for the machine report (machines
 	// R5.14); nil on any OS but macOS, and the report then says nothing.
 	MacVMs MacVMSource

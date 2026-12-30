@@ -33,9 +33,6 @@ type agentFixActions interface {
 	StartEngine(ctx context.Context, actor, machineID string) error
 	CleanDisk(ctx context.Context, actor, machineID string) error
 	ReconnectViaPeer(ctx context.Context, actor, machineID string) error
-	// CanStartEngine says whether the agent service can start this machine's engine at all. Docker
-	// Desktop on Windows runs in a person's session, which the service cannot start (Q-D2).
-	CanStartEngine(machineID string) bool
 }
 
 var (
@@ -63,14 +60,11 @@ func (b fixBackend) Supports(action string) bool {
 	return false // rerun_job waits for the GitHub App's optional actions: write
 }
 
-// CanFix is Supports for one finding: the button shows only when this machine can do it. A Windows
-// machine with Docker Desktop gets no "Start Docker"; its steps by hand come first (Q-D2).
+// CanFix is Supports for one finding: the button shows only when this machine can do it. Start Docker shows on
+// Windows too (CRSP838): the agent starts Docker Desktop in the signed-in person's session.
 func (b fixBackend) CanFix(action string, f doctor.Finding) bool {
 	if !b.Supports(action) {
 		return false
-	}
-	if action == fixes.StartEngine && b.agentActions != nil {
-		return b.agentActions.CanStartEngine(f.Subject.ID)
 	}
 	if action == fixes.FixContainerDNS {
 		d, ok := b.agentActions.(containerDNSFixer)

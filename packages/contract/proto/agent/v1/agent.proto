@@ -1681,6 +1681,8 @@ message VersionHealth {
   string docker_version = 3;
   string docker_kind = 4;
   string wsl_version = 5;
+  // CRSP848: the installed Git version (`git --version`, numbers only); empty when Git is not found.
+  string git_version = 6;
 }
 
 // UpdateHealth is the restart and OS update state (slow, read at most hourly).

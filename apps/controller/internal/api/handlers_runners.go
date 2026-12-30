@@ -182,6 +182,14 @@ func toGenRunner(v runners.View) gen.Runner {
 		id := r.GitHubRunnerID
 		out.GithubRunnerId = &id
 	}
+	if r.LastLog != "" {
+		log := r.LastLog
+		out.LastLog = &log
+	}
+	if r.LastExitCode != nil {
+		code := *r.LastExitCode
+		out.LastExitCode = &code
+	}
 	if r.State == runners.Failed && r.FailedReason != "" {
 		why := r.FailedReason
 		out.FailedReason = &why

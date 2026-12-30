@@ -3,10 +3,12 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  apiError,
   machine,
   renderApp,
   runner,
   signedIn,
+  viewer,
   type MockApi,
 } from '../../../../testing/mock';
 
@@ -306,8 +308,16 @@ describe('Setup machine page Components (D825)', () => {
       ],
     });
 
-  it('lists what the agent reports, with state and version, and Set up what is missing opens Get ready', async () => {
-    renderApp(base(windows(false)), '/pool/machines/m1?tab=components');
+  /** The jobs model of the machine: `linux_containers` is the rule that says Linux containers (so Docker) are wanted (CRSP839, D827). */
+  const rules = (api: MockApi, linuxContainers: boolean) =>
+    api.on('GET', '/api/v1/machines/:id/jobs-model', {
+      machine_id: 'm1',
+      systems: [],
+      linux_containers: linuxContainers,
+    });
+
+  it('lists what the agent reports, and every row that is not ready has its own Set up that opens Get ready (CRSP839)', async () => {
+    renderApp(rules(base(windows(false)), true), '/pool/machines/m1?tab=components');
     expect(await screen.findByText('Components of build-1')).toBeTruthy();
     expect(screen.getByText('WSL 2')).toBeTruthy();
     expect(screen.getByText('2.3.26')).toBeTruthy();
@@ -315,26 +325,111 @@ describe('Setup machine page Components (D825)', () => {
     expect(screen.getByText('crsp agent')).toBeTruthy();
     expect(screen.getByText('0.1.108')).toBeTruthy();
     expect(
-      screen.getByText('build-1 is missing 1 component. crsp can set it up for you.'),
+      await screen.findByText(
+        'build-1 needs 1 component that is not ready. Each row has its own button.',
+      ),
     ).toBeTruthy();
-    const set = screen.getByRole('button', { name: "Set up what's missing" });
+    expect(screen.queryByRole('button', { name: "Set up what's missing" })).toBeNull();
+    const set = screen.getByRole('button', { name: 'Set up' });
     const href = set.getAttribute('href') ?? '';
     expect(href).toContain('/pool/machines/m1/ready?');
     expect(decodeURIComponent(href)).toContain('return=/pool/machines/m1?tab=components');
   });
 
-  it('says everything is installed and disables the primary with the reason when nothing is missing', async () => {
-    renderApp(base(windows(true)), '/pool/machines/m1?tab=components');
-    expect(await screen.findByText('build-1 has everything it needs.')).toBeTruthy();
-    const btn = screen.getByRole('button', { name: "Set up what's missing" });
-    expect(btn.getAttribute('href')).toBeNull();
+  it('says everything is ready, with no button, when every needed component runs', async () => {
+    renderApp(rules(base(windows(true)), true), '/pool/machines/m1?tab=components');
     expect(
-      btn.hasAttribute('disabled') || btn.getAttribute('aria-disabled') === 'true',
-    ).toBe(true);
+      await screen.findByText('build-1 has everything its runners and settings need.'),
+    ).toBeTruthy();
+    expect(screen.getByText('Running')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Set up' })).toBeNull();
+  });
+
+  it('shows a component no runner rule needs as Not needed, calm, with a plain Set up, and not as an issue (CRSP839, D826)', async () => {
+    const api = rules(base(windows(false)), false);
+    renderApp(api, '/pool/machines/m1?tab=components');
+    expect(await screen.findByText('Not needed')).toBeTruthy();
+    expect(
+      screen.getByText(
+        /Nothing on this machine uses Docker engine\. It becomes a problem only when/,
+      ),
+    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Set up' })).toBeTruthy();
+    expect(
+      screen.getByText('build-1 has everything its runners and settings need.'),
+    ).toBeTruthy();
+    expect(screen.queryByText('Missing')).toBeNull();
+  });
+
+  it('a stopped Docker that is needed says Stopped and has Start Docker on its own row, which runs the Doctor fix (CRSP839, D827)', async () => {
+    const stopped = machine({
+      os: 'linux',
+      facts: spec,
+      backends: [
+        {
+          name: 'docker',
+          present: true,
+          usable: false,
+          allowed: true,
+          reason: 'Docker is not running.',
+        },
+      ],
+    });
+    const engine = {
+      ...finding,
+      check: 'machine.engine',
+      title: 'Docker is not running on build-1',
+      finding_id: 'machine.engine:m1',
+      action: { id: 'start_engine', label: 'Start Docker' },
+    };
+    const api = rules(base(stopped, [engine]), true).on('POST', '/api/v1/doctor/fixes', {
+      id: 'f1',
+      state: 'done',
+      message: 'Docker started.',
+    });
+    renderApp(api, '/pool/machines/m1?tab=components');
+    expect(await screen.findByText('Stopped')).toBeTruthy();
+    // Until the Doctor's finding is read, the row's button opens Get ready; once it is read, it is a press.
+    await waitFor(
+      () =>
+        expect(
+          screen.getByRole('button', { name: 'Start Docker' }).getAttribute('href'),
+        ).toBeNull(),
+      { timeout: 10_000 },
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Start Docker' }));
+    await waitFor(() => expect(api.count('POST', '/api/v1/doctor/fixes')).toBe(1), {
+      timeout: 10_000,
+    });
+    expect(api.calls.find((c) => c.path === '/api/v1/doctor/fixes')?.body).toMatchObject({
+      finding_id: 'machine.engine:m1',
+      action_id: 'start_engine',
+    });
+  });
+
+  it('Docker waits for WSL 2 on Windows and says so beside its Set up (CRSP839)', async () => {
+    const noWsl = machine({
+      os: 'windows',
+      facts: spec,
+      backends: [
+        { name: 'wsl2', present: false, usable: false, allowed: true, reason: 'Off.' },
+        { name: 'docker', present: false, usable: false, allowed: true },
+      ],
+    });
+    renderApp(rules(base(noWsl), true), '/pool/machines/m1?tab=components');
+    expect(
+      await screen.findByText('Docker needs WSL 2 first. Set up WSL 2.'),
+    ).toBeTruthy();
+    const sets = screen.getAllByRole('button', { name: 'Set up' });
+    expect(sets).toHaveLength(2);
+    expect(sets.filter((b) => b.hasAttribute('disabled'))).toHaveLength(1);
   });
 
   it('puts a missing component on Issues as a row that opens Components, and the Issues tab counts it', async () => {
-    renderApp(base(windows(false), [finding]), '/pool/machines/m1?tab=issues');
+    renderApp(
+      rules(base(windows(false), [finding]), true),
+      '/pool/machines/m1?tab=issues',
+    );
     expect(await screen.findByText('Docker engine is missing')).toBeTruthy();
     expect(
       screen.getByRole('link', { name: 'Open Components' }).getAttribute('href'),
@@ -345,7 +440,7 @@ describe('Setup machine page Components (D825)', () => {
   });
 
   it('Run checks again on Issues re-probes the machine, then runs the checks scoped to it, with only a missing component (CRSP828)', async () => {
-    const api = base(windows(false))
+    const api = rules(base(windows(false)), true)
       .on('POST', '/api/v1/machines/:id/redetect', { status: 202 })
       .on('POST', '/api/v1/doctor/runs', { id: 'r1', state: 'running' });
     renderApp(api, '/pool/machines/m1?tab=issues');
@@ -361,10 +456,14 @@ describe('Setup machine page Components (D825)', () => {
   });
 
   it('says why Run checks again failed, on the page (CRSP828)', async () => {
-    const api = base(windows(false)).on('POST', '/api/v1/machines/:id/redetect', {
-      status: 500,
-      body: { error: { code: 'internal', message: 'agent unreachable' } },
-    });
+    const api = rules(base(windows(false)), true).on(
+      'POST',
+      '/api/v1/machines/:id/redetect',
+      {
+        status: 500,
+        body: { error: { code: 'internal', message: 'agent unreachable' } },
+      },
+    );
     renderApp(api, '/pool/machines/m1?tab=issues');
     fireEvent.click(await screen.findByRole('button', { name: 'Run checks again' }));
     expect(await screen.findByText(/Could not check again\./)).toBeTruthy();
@@ -377,11 +476,14 @@ describe('Setup machine page Components (D825)', () => {
       title: 'Docker is missing on build-1',
       finding_id: 'machine.engine:m1',
     };
-    renderApp(base(windows(false), [engine, engine]), '/pool/machines/m1?tab=issues');
+    renderApp(
+      rules(base(windows(false), [engine, engine]), true),
+      '/pool/machines/m1?tab=issues',
+    );
     await waitFor(() =>
       expect(tabs().map((t) => t.textContent?.replace(/^✕ /, ''))).toContain('Issues 1'),
     );
-    // The finding loads after the machine's own row shows: wait for the duplicate to go, a duplicate that stays times out.
+    // The count is 1 before the findings arrive (the missing Docker row) and after (the finding): wait until the row is gone.
     await waitFor(() =>
       expect(screen.queryByText('Docker engine is missing')).toBeNull(),
     );
@@ -393,20 +495,18 @@ describe('Setup machine page Components (D825)', () => {
       facts: spec,
       backends: [
         {
-          name: 'docker',
+          name: 'wsl2',
           present: true,
           usable: false,
           allowed: true,
-          reason: 'Docker did not answer in 10 s: restart Docker Desktop',
+          reason: 'WSL 2 did not answer in 10 s: restart WSL',
         },
       ],
     });
-    renderApp(base(silent), '/pool/machines/m1?tab=components');
+    renderApp(rules(base(silent), true), '/pool/machines/m1?tab=components');
     expect(await screen.findByText('Does not answer')).toBeTruthy();
     expect(screen.queryByText('Missing')).toBeNull();
-    expect(
-      screen.getByText(/Docker did not answer in 10 s: restart Docker Desktop/),
-    ).toBeTruthy();
+    expect(screen.getByText(/WSL 2 did not answer in 10 s: restart WSL/)).toBeTruthy();
   });
 
   it('shows a real version or none for KVM, never the words not installed (CRSP828)', async () => {
@@ -427,7 +527,8 @@ describe('Setup machine page Components (D825)', () => {
       });
     renderApp(base(linux()), '/pool/machines/m1?tab=components');
     expect(await screen.findByText('KVM')).toBeTruthy();
-    expect(screen.getAllByText('Installed').length).toBe(2);
+    expect(screen.getByText('Running')).toBeTruthy();
+    expect(screen.getByText('Installed')).toBeTruthy();
     expect(screen.queryByText('not installed')).toBeNull();
     expect(screen.getByText('not reported')).toBeTruthy();
   });
@@ -473,5 +574,150 @@ describe('Setup machine page Actions menu (D771)', () => {
     await waitFor(() =>
       expect(screen.queryByRole('tablist', { name: 'Machine sections' })).toBeNull(),
     );
+  });
+});
+
+// CRSP848: Git and the runner app have their own rows, with the version and, when a newer one is out, a plain Update.
+describe('Setup machine page Components, updates (CRSP848)', () => {
+  const versions = (components: unknown[]) => ({
+    machine_id: 'm1',
+    reported: true,
+    received_at: '2026-12-30T10:00:00Z',
+    stale: false,
+    volumes: [],
+    versions: { agent: '0.1.121', components },
+  });
+  const git = (over: Record<string, unknown> = {}) => ({
+    name: 'git',
+    installed_version: '2.43.0',
+    latest_version: '2.52.0',
+    update_available: true,
+    ...over,
+  });
+  const runnerApp = (over: Record<string, unknown> = {}) => ({
+    name: 'runner_app',
+    installed_version: '2.329.0',
+    latest_version: '2.330.0',
+    update_available: true,
+    ...over,
+  });
+  const open = (health: unknown, user?: Parameters<typeof signedIn>[0]) => {
+    const m = machine({ facts: spec });
+    const api = (user ? signedIn(user) : signedIn())
+      .on('GET', '/api/v1/machines/:id', m)
+      .on('GET', '/api/v1/machines', { items: [m] })
+      .on('GET', '/api/v1/runners', { items: [] })
+      .on('GET', '/api/v1/audit', { items: [] })
+      .on('GET', '/api/v1/doctor/findings', { items: [] })
+      .on('GET', '/api/v1/machines/:id/jobs-model', {
+        machine_id: 'm1',
+        systems: [],
+        linux_containers: true,
+      })
+      .on('GET', '/api/v1/machines/:id/health', health as Record<string, unknown>);
+    renderApp(api, '/pool/machines/m1?tab=components');
+    return api;
+  };
+
+  it('shows the Git and runner app rows up to date, with their version and no button', async () => {
+    open(
+      versions([
+        git({ installed_version: '2.52.0', update_available: false }),
+        runnerApp({ installed_version: '2.330.0', update_available: false }),
+      ]),
+    );
+    expect(await screen.findByText('Runner app')).toBeTruthy();
+    expect(screen.getByText('Git')).toBeTruthy();
+    expect(screen.getByText('2.52.0')).toBeTruthy();
+    expect(screen.getByText('2.330.0')).toBeTruthy();
+    expect(screen.getAllByText('Up to date')).toHaveLength(2);
+    expect(screen.queryByRole('button', { name: 'Update' })).toBeNull();
+    expect(screen.queryByText('Update available')).toBeNull();
+  });
+
+  it('shows no row for a program the agent did not find', async () => {
+    open(versions([]));
+    expect(await screen.findByText('Components of build-1')).toBeTruthy();
+    expect(screen.queryByText('Git')).toBeNull();
+    expect(screen.queryByText('Runner app')).toBeNull();
+  });
+
+  it('offers Update on Git when a newer version is out, and it opens the Get-ready wizard (no Git update flow of its own)', async () => {
+    open(versions([git()]));
+    expect(await screen.findByText('Update available')).toBeTruthy();
+    expect(screen.getByText(/Version 2\.52\.0 is out\./)).toBeTruthy();
+    const update = screen.getByRole('button', { name: 'Update' });
+    const href = update.getAttribute('href') ?? '';
+    expect(href).toContain('/pool/machines/m1/ready?');
+    expect(decodeURIComponent(href)).toContain('return=/pool/machines/m1?tab=components');
+    // An update never makes the machine "not ready": the line above the table stays calm.
+    expect(
+      screen.getByText('build-1 has everything its runners and settings need.'),
+    ).toBeTruthy();
+  });
+
+  it('updates the runner app: the button is busy and off while it runs, then the row is read again', async () => {
+    let release: (v: unknown) => void = () => undefined;
+    const held = new Promise((r) => (release = r));
+    const api = open(versions([runnerApp()]));
+    api.on('POST', '/api/v1/machines/:id/runner-app/update', () => held);
+    fireEvent.click(await screen.findByRole('button', { name: 'Update' }));
+    const busy = await screen.findByRole('button', { name: 'Updating' });
+    expect(
+      busy.hasAttribute('disabled') || busy.getAttribute('aria-disabled') === 'true',
+    ).toBe(true);
+    const before = api.count('GET', '/api/v1/machines/m1/health');
+    release({
+      results: [{ runner: 'r1', status: 'updated', from: '2.329.0', to: '2.330.0' }],
+    });
+    await waitFor(() =>
+      expect(api.count('GET', '/api/v1/machines/m1/health')).toBeGreaterThan(before),
+    );
+    expect(api.calls.filter((c) => c.method === 'POST')).toHaveLength(1);
+    expect(screen.queryByText(/was not updated/)).toBeNull();
+  });
+
+  it('says why when the runner app update failed', async () => {
+    const api = open(versions([runnerApp()]));
+    api.on('POST', '/api/v1/machines/:id/runner-app/update', {
+      results: [{ runner: 'r1', status: 'failed', reason: 'The agent is offline.' }],
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Update' }));
+    expect(
+      await screen.findByText('Runner app of r1 was not updated. The agent is offline.'),
+    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Update' })).toBeTruthy();
+  });
+
+  it('says why when the update call is refused', async () => {
+    const api = open(versions([runnerApp()]));
+    api.on(
+      'POST',
+      '/api/v1/machines/:id/runner-app/update',
+      apiError(409, 'conflict', 'the agent of this machine cannot update runners yet'),
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Update' }));
+    expect(
+      await screen.findByText(/was not updated\. .*cannot update runners yet/),
+    ).toBeTruthy();
+  });
+
+  it('says a runner waits for its job when the update could not start yet', async () => {
+    const api = open(versions([runnerApp()]));
+    api.on('POST', '/api/v1/machines/:id/runner-app/update', {
+      results: [{ runner: 'r1', status: 'waiting for the job to end' }],
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Update' }));
+    expect(await screen.findByText(/r1 waits for a job to end/)).toBeTruthy();
+  });
+
+  it('keeps Update off for a viewer, with the reason', async () => {
+    const api = open(versions([git(), runnerApp()]), viewer);
+    expect(await screen.findAllByText('Update available')).toHaveLength(2);
+    for (const b of screen.getAllByRole('button', { name: 'Update' }))
+      expect(
+        b.hasAttribute('disabled') || b.getAttribute('aria-disabled') === 'true',
+      ).toBe(true);
+    expect(api.calls.filter((c) => c.method === 'POST')).toHaveLength(0);
   });
 });

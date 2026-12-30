@@ -78,6 +78,12 @@ type Config struct {
 	// CacheRoot is the machine's cache folder; the lanes of every repository
 	// live under it (caches R5.43). Empty means no pool takes a lane.
 	CacheRoot string
+	// CacheRootOld is the folder earlier versions used; it is moved to CacheRoot at the first lane (CRSP858).
+	CacheRootOld string
+	// CacheGrant gives the icacls calls that let Docker Desktop's account use CacheRoot (Windows); nil on other systems.
+	CacheGrant func(root, user string, recurse bool) []sys.Command
+	// CacheUser finds the account Docker Desktop runs as (Windows); nil finds nobody.
+	CacheUser func(ctx context.Context, c sys.Commands) (user, why string)
 	// ToolCacheRoot is the machine's shared tool cache folder (caches R5.63);
 	// every pool container mounts it. Empty means none is mounted.
 	ToolCacheRoot string
@@ -152,7 +158,8 @@ type Backend struct {
 	eng Engine
 	cfg Config
 
-	wedged atomic.Bool // the pool container does not answer (OPS120, wedge.go)
+	cacheReady atomic.Bool // the cache folder is made, moved and writable (cacheroot.go)
+	wedged     atomic.Bool // the pool container does not answer (OPS120, wedge.go)
 	// wedgeProbe and wedgeProbeFor replace the probe and its limit in tests.
 	wedgeProbe    func(ctx context.Context, name string) (sys.Result, error)
 	wedgeProbeFor time.Duration
@@ -243,7 +250,21 @@ func jobDir(name string) string { return JobsDir + "/" + name }
 // container setting, so `ps`, `docker inspect` and the disk never show it. The
 // runner binary takes the config as `--jitconfig` or in its own environment;
 // the second is the one that stays out of a process list.
-const runnerScript = `IFS= read -r c || exit 1; test -n "$c" || exit 1; ACTIONS_RUNNER_INPUT_JITCONFIG="$c" nohup ./run.sh >runner.log 2>&1 </dev/null & exit 0`
+//
+// The script then waits up to three seconds for the process. A runner that is
+// gone by then (Permission denied, a missing file, a crash at once) makes the
+// script print `crsp-runner-exit=<code>` on standard error and exit with
+// runnerDiedExit, so a runner that cannot start is no longer silent (CRSP844).
+const runnerScript = `IFS= read -r c || exit 1; test -n "$c" || exit 1; ACTIONS_RUNNER_INPUT_JITCONFIG="$c" nohup ./run.sh >runner.log 2>&1 </dev/null & p=$!; i=0; while [ "$i" -lt 6 ]; do kill -0 "$p" 2>/dev/null || break; sleep 0.5; i=$((i+1)); done; if kill -0 "$p" 2>/dev/null; then exit 0; fi; wait "$p"; echo "` + runnerExitKey + `$?" >&2; exit ` + runnerDiedExit
+
+// runnerDiedExit is the exit code of runnerScript when ./run.sh ended within
+// its first three seconds.
+const runnerDiedExit = "97"
+
+const runnerDiedCode = 97
+
+// runnerExitKey prefixes the exit code of ./run.sh in the script's standard error.
+const runnerExitKey = "crsp-runner-exit="
 
 // Start implements backend.Backend: it makes sure the pool container of the
 // repository runs, gives the runner its own folder, hands the JIT config over
@@ -329,31 +350,84 @@ func (b *Backend) Start(ctx context.Context, r backend.RunnerSpec, cfg backend.S
 		}
 		_ = b.stopServices(context.WithoutCancel(ctx), pool, r.Name)
 	}
+	// fail keeps the evidence first, then rolls back: the runner's log is in the
+	// folder the rollback deletes (CRSP844). What it returns is the start error;
+	// an error of the rollback itself is dropped (CRSP846).
+	fail := func(err error) error {
+		var se *backend.StartError
+		if !errors.As(err, &se) {
+			se = &backend.StartError{Summary: oneLine(err.Error())}
+		}
+		se.LogTail = b.logTail(context.WithoutCancel(ctx), pool, r.Name)
+		rollback()
+		return se
+	}
 	for _, s := range steps {
 		if err := b.step(ctx, s.step, s.args, s.in); err != nil {
-			rollback()
-			return h, err
+			return h, fail(err)
 		}
 	}
 	if db != nil {
 		b.dbRunners[h.Ref] = r.ID
 		if err := b.provisionDB(ctx, db, pool, owner, repo, r); err != nil {
-			rollback()
-			return h, err
+			return h, fail(err)
 		}
 	}
 	if wantsServices(r) {
 		if err := b.startServices(ctx, pool, r); err != nil {
-			rollback()
-			return h, err
+			return h, fail(err)
 		}
 	}
-	if err := b.step(ctx, "start", startArgs, cfg.JITConfig+"\n"); err != nil {
-		rollback()
-		return h, err
+	if err := b.startRunner(ctx, startArgs, cfg.JITConfig+"\n"); err != nil {
+		return h, fail(err)
 	}
 	b.log("start", "runner "+r.Name+" started in "+pool)
 	return h, nil
+}
+
+// startRunner runs runnerScript. When ./run.sh died at once, the error is a
+// StartError with the exit code and the log tail read from the runner folder
+// (the script's own standard error holds nothing else of use).
+func (b *Backend) startRunner(ctx context.Context, args []string, stdin string) error {
+	c, err := b.eng.Command(args...)
+	if err != nil {
+		return err
+	}
+	c.Stdin = stdin
+	res, err := b.d.Cmd.Run(ctx, c)
+	if err != nil {
+		return fmt.Errorf("start: %s", b.redact(err.Error()))
+	}
+	switch res.ExitCode {
+	case 0:
+		return nil
+	case runnerDiedCode:
+		se := &backend.StartError{Summary: "start: the runner process ended within 3 seconds, before it connected to GitHub"}
+		if i := strings.Index(res.Stderr, runnerExitKey); i >= 0 {
+			if n, err := strconv.Atoi(strings.TrimSpace(oneLine(res.Stderr[i+len(runnerExitKey):]))); err == nil {
+				se.ExitCode = &n
+				se.Summary = fmt.Sprintf("start: ./run.sh ended with exit code %d within 3 seconds, before the runner connected to GitHub", n)
+			}
+		}
+		return se
+	}
+	return fmt.Errorf("start failed (exit %d): %s", res.ExitCode, b.redact(strings.TrimSpace(res.Stderr)))
+}
+
+// logTail reads the last lines of the runner's log, redacted, and says nothing
+// when there is none: the folder may not exist yet, or the engine may be gone.
+// It must run before the rollback deletes the folder.
+func (b *Backend) logTail(ctx context.Context, pool, name string) string {
+	res, err := b.run(ctx, "exec", pool, "tail", "-n", strconv.Itoa(backend.LogTailLines), jobDir(name)+"/runner.log")
+	if err != nil || res.ExitCode != 0 {
+		return ""
+	}
+	return b.redact(backend.LastLines(res.Stdout, backend.LogTailLines))
+}
+
+func oneLine(s string) string {
+	s, _, _ = strings.Cut(strings.TrimSpace(s), "\n")
+	return strings.TrimSpace(s)
 }
 
 // step runs one engine call. The error text is redacted first.
@@ -419,26 +493,59 @@ func noSuchContainer(stderr string) bool {
 }
 
 // ensurePool starts the pool container of a repository when it is not there.
-// An existing one is kept as it is, with its image, until a swap (R5.35).
+// An existing one is kept as it is, with its image, until a swap (R5.35). One
+// whose settings are out of date (its crsp.config label is not the hash of what
+// crsp would make now) is removed and made again when no job runs in it; while
+// a job runs, the start waits (CRSP852). A start that finds no free CPUs waits
+// too (CRSP854).
 func (b *Backend) ensurePool(ctx context.Context, p PoolSpec) error {
 	name := PoolName(p.Owner, p.Repo)
+	if p.ToolCacheHost == "" {
+		p.ToolCacheHost = b.cfg.ToolCacheRoot
+	}
 	exists, running, _, err := b.poolState(ctx, name)
 	if err != nil {
 		return err
 	}
+	if exists {
+		stale, err := b.outOfDate(ctx, name, PoolConfigHash(p))
+		if err != nil {
+			return err
+		}
+		if stale {
+			busy, err := b.busy(ctx, name)
+			if err != nil {
+				return err
+			}
+			if busy {
+				return &backend.WaitError{Reason: "the pool container " + name + " is out of date and a job runs in it; it is made again when the job ends"}
+			}
+			if err := b.rebuildStale(ctx, name); err != nil {
+				return err
+			}
+			exists = false
+		}
+	}
 	if exists && running {
+		b.alignPool(ctx, name, p.Limits)
 		return nil
 	}
 	if exists { // stopped: start it again, same image
-		return b.step(ctx, "pool start", []string{"start", name}, "")
+		if err := b.step(ctx, "pool start", []string{"start", name}, ""); err != nil {
+			return err
+		}
+		b.alignPool(ctx, name, p.Limits)
+		return nil
 	}
+	// The limits of a new pool are its part of the machine's share (CRSP845).
+	p.Limits = b.shareFor(ctx, name, p.Limits)
 	uid, err := b.identity(ctx, name)
 	if err != nil {
 		return err
 	}
 	p.UID = uid
 	if p.LaneRepoID != "" {
-		lane, err := b.takeLane(name, p.LaneRepoID)
+		lane, err := b.takeLane(ctx, name, p.LaneRepoID)
 		if err != nil {
 			return err
 		}
@@ -447,10 +554,11 @@ func (b *Backend) ensurePool(ctx context.Context, p PoolSpec) error {
 			return err
 		}
 	}
-	if p.ToolCacheHost == "" {
-		p.ToolCacheHost = b.cfg.ToolCacheRoot
-	}
 	if err := b.pin(&p); err != nil {
+		if errors.Is(err, ErrCPUBudget) {
+			// Not a failure: the CPUs come free when another container ends (CRSP854).
+			return &backend.WaitError{Reason: err.Error()}
+		}
 		return err
 	}
 	p.DNS = b.ProbeDNS(ctx, p.ImageTag).Servers
@@ -463,6 +571,35 @@ func (b *Backend) ensurePool(ctx context.Context, p PoolSpec) error {
 		b.unpin(name)
 		return err
 	}
+	return nil
+}
+
+// outOfDate says whether the pool container was made with other settings than
+// want. A container with no crsp.config label (made before CRSP852) is out of
+// date.
+func (b *Backend) outOfDate(ctx context.Context, pool, want string) (bool, error) {
+	res, err := b.run(ctx, "inspect", "--format", `{{index .Config.Labels "`+LabelConfig+`"}}`, pool)
+	if err != nil {
+		return false, err
+	}
+	if res.ExitCode != 0 {
+		return false, fmt.Errorf("inspect %s: %s", pool, b.redact(strings.TrimSpace(res.Stderr)))
+	}
+	return strings.TrimSpace(res.Stdout) != want, nil
+}
+
+// rebuildStale stops and removes an out-of-date pool container that has no job.
+// The caller holds b.mu, so no runner starts between the check and the removal.
+func (b *Backend) rebuildStale(ctx context.Context, pool string) error {
+	grace := fmt.Sprintf("%d", int(b.cfg.StopGrace.Seconds()))
+	if err := b.step(ctx, "pool stop", []string{"stop", "-t", grace, pool}, ""); err != nil {
+		return err
+	}
+	if err := b.step(ctx, "pool remove", []string{"rm", pool}, ""); err != nil {
+		return err
+	}
+	b.unpin(pool)
+	b.log("start", "Pool container rebuilt: settings changed ("+pool+")")
 	return nil
 }
 
@@ -682,6 +819,7 @@ func DefaultConfig() Config {
 	if err != nil || root == "" {
 		root = os.TempDir()
 	}
+	cacheRoot, cacheOld := CacheRootFor(runtime.GOOS, os.Getenv, root)
 	cfg := Config{
 		Assets:    images.FS,
 		BuildRoot: filepath.Join(root, "crsp", "image-build"),
@@ -691,16 +829,21 @@ func DefaultConfig() Config {
 		// machine (60% of its cores, at least 1; CRSP_POOL_CPUS changes it), so a
 		// spinning process cannot take the whole machine. The pool size of the
 		// machine, when set, replaces it (limitsFor).
-		Limits:    Limits{CPUs: DefaultPoolCPUs(runtime.NumCPU(), os.Getenv)},
-		CacheRoot: filepath.Join(root, "crsp", "cache"),
-		KVMProbe:  ProbeKVM,
-		DiskFree:  HostDiskFree(filepath.Join(root, "crsp")),
+		Limits:       Limits{CPUs: DefaultPoolCPUs(runtime.NumCPU(), os.Getenv)},
+		CacheRoot:    cacheRoot,
+		CacheRootOld: cacheOld,
+		KVMProbe:     ProbeKVM,
+		DiskFree:     HostDiskFree(filepath.Join(root, "crsp")),
 		// The default CPU budget of a machine is 60% of its CPUs (machines
 		// R5.22a), at least 1.
 		CPUBudget: max(1, runtime.NumCPU()*60/100),
 		OpenSecrets: func(ctx context.Context) (secrets.Store, error) {
 			return secrets.Open(ctx, filepath.Join(root, "crsp"))
 		},
+	}
+	if runtime.GOOS == "windows" {
+		cfg.CacheGrant = CacheGrantCommands
+		cfg.CacheUser = SignedInUser
 	}
 	cfg.DNS = DNSConfigFromEnv(os.Getenv)
 	cfg.PublishedBase = func(arch string) string { return PublishedBaseRef(ProductVersion, arch) }

@@ -262,3 +262,15 @@ func (m *memStore) SetRunnerLabels(_ context.Context, id string, labels []string
 	m.runners[id] = r
 	return nil
 }
+
+func (m *memStore) SetRunnerLog(_ context.Context, id, log string, exitCode *int) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	r, ok := m.runners[id]
+	if !ok {
+		return ErrNotFound
+	}
+	r.LastLog, r.LastExitCode = log, exitCode
+	m.runners[id] = r
+	return nil
+}
