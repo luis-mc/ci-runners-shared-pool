@@ -73,16 +73,10 @@ func TestRealEngineDockerJobs(t *testing.T) {
 		dockerIn(t, b, k, "docker", "run", "-d", "--name", "pg", "-p", "5432:5432", "-e", "POSTGRES_PASSWORD=x", "postgres:16-alpine")
 	}
 	for _, k := range keys {
-		var ok bool
-		for i := 0; i < 60 && !ok; i++ {
-			res, _ := b.run(ctx, "exec", DockerJobName(k), "docker", "exec", "pg", "pg_isready", "-h", "127.0.0.1")
-			ok = res.ExitCode == 0
-			if !ok {
-				time.Sleep(time.Second)
-			}
-		}
-		if !ok {
-			t.Fatalf("postgres of %s is not ready", k)
+		// The wait is the shell's own loop inside the job container, not a sleep of the test.
+		wait := `i=0; while [ $i -lt 90 ]; do docker exec pg pg_isready -h 127.0.0.1 && exit 0; i=$((i+1)); sleep 1; done; exit 1`
+		if res, err := b.run(ctx, "exec", DockerJobName(k), "sh", "-c", wait); err != nil || res.ExitCode != 0 {
+			t.Fatalf("postgres of %s is not ready: %v %s%s", k, err, res.Stdout, res.Stderr)
 		}
 		// The service answers on localhost of the job container: the daemon shares its network.
 		res, err := b.run(ctx, "exec", DockerJobName(k), "sh", "-c", "nc -z 127.0.0.1 5432 && echo open")

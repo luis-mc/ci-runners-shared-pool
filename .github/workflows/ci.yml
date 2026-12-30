@@ -694,7 +694,7 @@ jobs:
       # Ubuntu 24.04 blocks user namespaces for unconfined programs; the doctor names this setting when a machine
       # has it (runners R5.235). This throwaway VM is the machine here.
       - name: Allow user namespaces (a rootless daemon needs them)
-        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || echo "::warning::sysctl kernel.apparmor_restrict_unprivileged_userns is not on this image"
       - name: Real engine tests (the pair, Postgres, bind mount, Docker action, two jobs, cleanup)
         run: go test -tags realdocker -count=1 -timeout 20m -v -run 'RealEngine' ./apps/controller/internal/backend/container
       - name: Nothing left behind
