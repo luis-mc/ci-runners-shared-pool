@@ -18,6 +18,7 @@ import (
 // files inside a pool container. It is both the Engine and the command runner
 // the backend gets, so every call is recorded in one list. Nothing real runs.
 type fakeDocker struct {
+	pairFake
 	mu         sync.Mutex
 	calls      []string          // "docker <args>" of every call
 	stdins     []string          // stdin of every call, same index
@@ -104,8 +105,20 @@ type fakeImg struct {
 	version string
 }
 
+// Fields of the Docker pair tests (CRSP874).
+type pairFake struct {
+	removed     []string
+	volumes     []string
+	liveVolumes map[string]bool
+	failVolume  string
+	daemonLog   string
+	infoOut     string
+	// daemonDown makes `docker version` inside a pair's job container fail.
+	daemonDown bool
+}
+
 func newFake() *fakeDocker {
-	return &fakeDocker{containers: map[string]*fakeC{}, images: map[string]fakeImg{}, now: time.Date(2026, 11, 15, 10, 0, 0, 0, time.UTC)}
+	return &fakeDocker{containers: map[string]*fakeC{}, images: map[string]fakeImg{}, liveVolumes: map[string]bool{}, now: time.Date(2026, 11, 15, 10, 0, 0, 0, time.UTC)}
 }
 
 func (f *fakeDocker) Detect(context.Context) (Status, error) {
@@ -266,8 +279,28 @@ func (f *fakeDocker) handle(cmd sys.Command) sys.Result {
 		}
 		return fail1("Error: No such container")
 	case "rm":
-		delete(f.containers, a[1])
+		name := a[len(a)-1] // docker rm [-f] [-v] name
+		f.removed = append(f.removed, name)
+		delete(f.containers, name)
 		return ok0()
+	case "volume": // docker volume create ... name | rm -f name
+		name := a[len(a)-1]
+		if a[1] == "create" {
+			if f.failVolume != "" {
+				return fail1(f.failVolume)
+			}
+			f.volumes = append(f.volumes, strings.Join(a[2:], " "))
+			f.liveVolumes[name] = true
+			return sys.Result{Stdout: name + "\n"}
+		}
+		if a[1] == "rm" {
+			delete(f.liveVolumes, name)
+		}
+		return ok0()
+	case "logs":
+		return sys.Result{Stdout: f.daemonLog}
+	case "info":
+		return sys.Result{Stdout: f.infoOut}
 	case "exec":
 		return f.exec(a, cmd.Stdin)
 	case "build":
@@ -477,7 +510,7 @@ func (f *fakeDocker) run(a []string, stdin string) sys.Result {
 			c.image = a[i-1]
 		}
 	}
-	if c.image == f.failRunTag {
+	if f.failRunTag != "" && c.image == f.failRunTag {
 		return fail1("Error response from daemon: cannot start")
 	}
 	if _, dup := f.containers[name]; dup {
@@ -550,6 +583,11 @@ found:
 		c.owners = map[string]string{}
 	}
 	switch rest[0] {
+	case "docker": // the daemon of a pair answers `docker version`
+		if f.daemonDown {
+			return fail1("Cannot connect to the Docker daemon at unix:///run/crsp-engine/engine.sock")
+		}
+		return sys.Result{Stdout: "29.10.2\n"}
 	case "pgrep":
 		f.busyChecks++
 		if f.onBusyCheck != nil {
