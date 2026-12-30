@@ -87,7 +87,7 @@ func DetectEngine(sys Sys) EngineReport {
 		// docker.exe is there and its engine is silent (and `wsl docker` does not answer either).
 		return EngineReport{Kind: EngineWSLViaCLI, Reason: silentWords, Installed: true, Silent: true}
 	} else if wsilent {
-		return EngineReport{Kind: EngineNone, Reason: "WSL did not answer in 10 s: restart WSL (wsl --shutdown)", Installed: ran, Silent: true}
+		return EngineReport{Kind: EngineNone, Reason: WSLSilentReason, Installed: ran, Silent: true}
 	} else if wran && !ran {
 		return EngineReport{Kind: EngineNone, Reason: "WSL2 is there but has no docker engine, and the Windows docker command is not installed"}
 	}

@@ -9,6 +9,9 @@ type Result struct {
 	// TimedOut is set when the program started and was stopped at the time limit: it exists but is silent
 	// (CRSP829). The call is then not ok, and a caller must not take that for "not installed".
 	TimedOut bool
+	// Waiting is set with TimedOut when no program was started at all because an earlier wsl.exe is still running
+	// or backs off (CRSP857).
+	Waiting bool
 	// LaunchFailed is set when the program was found but could not start (not "not found").
 	LaunchFailed bool
 }
