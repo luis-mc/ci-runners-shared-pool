@@ -139,7 +139,10 @@
 :root.layout-bulletin:has(.bulletin-page--machines) .bulletin-frame .ds-action-bar {
   justify-content: flex-end;
 }
-:root.layout-bulletin:has(.bulletin-page--machines) .bulletin-frame .ds-action-bar .ds-button {
+:root.layout-bulletin:has(.bulletin-page--machines)
+  .bulletin-frame
+  .ds-action-bar
+  .ds-button {
   inline-size: auto;
 }
 :root.layout-bulletin:has(.bulletin-page--machines)
@@ -217,7 +220,9 @@
   color: var(--ds-color-on-primary);
   border-color: var(--ds-color-on-primary);
 }
-:root.layout-bulletin:has(.bulletin-grid--machine) .ds-action-bar .ds-button[data-kind='primary'] {
+:root.layout-bulletin:has(.bulletin-grid--machine)
+  .ds-action-bar
+  .ds-button[data-kind='primary'] {
   order: 2;
 }
 
