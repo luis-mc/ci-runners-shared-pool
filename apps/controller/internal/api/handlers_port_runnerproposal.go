@@ -98,11 +98,15 @@ func proposalToAPI(p runners.Proposal) gen.RunnerProposal {
 	}
 	count := func(c runners.LineCount) gen.RunnerProposalCount {
 		cp := gen.RunnerProposalCountCap(c.Cap)
-		return gen.RunnerProposalCount{Count: c.Count, Size: gen.RunnerProposalSize(c.Size), Cap: &cp}
+		return gen.RunnerProposalCount{Count: c.Count, Size: gen.RunnerProposalSize(c.Size), Cap: &cp, Enabled: c.Enabled, MaxAtOnce: c.MaxAtOnce}
 	}
 	for _, l := range p.Lines {
 		gl := gen.RunnerProposalLine{Id: gen.RunnerProposalLineId(l.ID), System: gen.OS(l.System), Kind: gen.RunnerProposalLineKind(l.Kind),
 			How: l.How, Available: l.Available, Why: l.Why, Max: l.Max, UpTo: l.UpTo, Suggested: count(l.Suggested), Made: count(l.Made)}
+		if l.ID == runners.LineLinuxContainer && l.Available {
+			n := l.AtOnce
+			gl.AtOnce = &n
+		}
 		if l.Waiting != "" {
 			w := l.Waiting
 			gl.Waiting = &w
@@ -218,6 +222,7 @@ func (s *server) MakeMachineRunnerProposal(ctx context.Context, r gen.MakeMachin
 		if c.Cap != nil {
 			lc.Cap = string(*c.Cap)
 		}
+		lc.Enabled, lc.MaxAtOnce = c.Enabled, c.MaxAtOnce
 		wanted[id] = lc
 	}
 	changes, err := runners.ProposalChanges(p, wanted)
@@ -248,8 +253,9 @@ func (s *server) MakeMachineRunnerProposal(ctx context.Context, r gen.MakeMachin
 			delete(st.Caps, c.ID)
 		}
 		if c.ID == runners.LineLinuxContainer {
-			st.Containers = c.Count
-			if err := s.opts.TurnOn.SetLinuxContainers(ctx, r.MachineId, c.Count > 0, by); err != nil {
+			// LOOK511: the rule is On or Off and the most jobs at once (nil is Automatic); the old number is not written again.
+			st.Linux, st.Containers = c.Linux, 0
+			if err := s.opts.TurnOn.SetLinuxContainers(ctx, r.MachineId, c.Linux != nil && c.Linux.Enabled, by); err != nil {
 				return fail[gen.MakeMachineRunnerProposaldefaultJSONResponse](s, err), nil
 			}
 			continue

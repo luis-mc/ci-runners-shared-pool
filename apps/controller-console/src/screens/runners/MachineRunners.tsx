@@ -1,7 +1,7 @@
 // Runners of one machine, on the machine's setup page (LOOK185, prototype `RunnersScreen` row and `AddRunners` pane).
 // LOOK-RUNNERS (owner 21 Dec 2026): runners are made only here, by the "Runners crsp suggests" pane; there is no Add form.
 // LOOK508 (RES26, owner 27 Dec): the form pane's heading counts the rules and the runners running now ("Runners: 1 rule, 0 running now"), its
-// button is named by the result ("Create 2 Linux runners"), and the list is "Made on this machine": a rule row for a per-job system, then one row per kept runner.
+// button is "Apply changes" (LOOK512), and the list is "Made on this machine": a rule row for a per-job system, then one row per kept runner.
 // The list rows open the runner page, which pauses, drains or removes it. The runner page `/pool/runners/:id` stays for what the row does not hold (Q-S9).
 import { Button, Cluster, Message, Pane, Stack, Table, Text } from '@crsp/ui';
 import { useEffect } from 'react';
@@ -15,7 +15,7 @@ import { modelGet, type ProposalLine, type RunnerProposalData } from '../runnerm
 import { HOLD } from '../runnermodel/capacity';
 import { ProposalPane, proposalPath } from '../runnermodel/RunnerProposal';
 import { rulesOf, runningNow } from '../runnermodel/runnerCounts';
-import { KEPT_WORDS as K, PROPOSAL_WORDS as PW } from '../runnermodel/words';
+import { KEPT_WORDS as K, PROPOSAL_WORDS as PW, SYSTEM_WORD } from '../runnermodel/words';
 import { REMOVE_WORDS as RW } from '../crsp/setup/runners/words';
 import { RunnerListTable, canPause, resizeOf } from './Runners';
 import { WAITING_WORDS, isOnline } from './waiting';
@@ -116,6 +116,32 @@ export function RunnerActions({
   );
 }
 
+/**
+ * LOOK512 (CRSP859): the queued jobs that ask for a system this machine could serve but has no runner for (none made). The controller says
+ * a job waits for want of a runner with `wait_reason` = `no_runner_with_labels`. A job that ran, was cancelled or was taken by another machine
+ * is not queued any more, so its banner goes with it.
+ */
+export function noRunnerFor(
+  p: RunnerProposalData,
+  jobs: readonly Schemas['Job'][],
+): { system: 'linux' | 'windows' | 'macos'; repo: string; n: number }[] {
+  const out: { system: 'linux' | 'windows' | 'macos'; repo: string; n: number }[] = [];
+  for (const system of ['linux', 'windows', 'macos'] as const) {
+    const mine = p.lines.filter((l) => l.system === system && l.available);
+    if (mine.length === 0 || mine.some((l) => l.made.count > 0)) continue;
+    const waiting = jobs.filter(
+      (j) =>
+        j.state === 'queued' &&
+        j.wait_reason === 'no_runner_with_labels' &&
+        j.labels.includes(system),
+    );
+    const repo = waiting[0]?.repository;
+    if (repo)
+      out.push({ system, repo, n: waiting.filter((j) => j.repository === repo).length });
+  }
+  return out;
+}
+
 /** The runners of one machine under crsp's suggestion. */
 export function MachineRunners({ m, flat = false }: { m: Machine; flat?: boolean }) {
   const client = useClient();
@@ -143,8 +169,34 @@ export function MachineRunners({ m, flat = false }: { m: Machine; flat?: boolean
     (signal) => modelGet<RunnerProposalData>(client, proposalPath(m.id), signal),
     [m.id],
   );
+  // LOOK512: a banner about a job lives only while the job is queued: the list is read again with the jobs, so it goes when the job goes.
+  const jv = useVersion('jobs');
+  const queued = useLoad(
+    (signal) =>
+      unwrap(
+        client.GET('/api/v1/jobs', {
+          params: { query: { state: 'queued', limit: 200 } },
+          signal,
+        }),
+      ),
+    [m.id],
+    [jv],
+  );
+  const offline = m.online === false;
   return (
     <>
+      {offline ? (
+        <Message tone="note" dismissible={false}>
+          {`${PW.offlineWhy} ${PW.offlineWaiting(m.name)}`}
+        </Message>
+      ) : null}
+      {!offline && proposal.result.state === 'ready' && queued.result.state === 'ready'
+        ? noRunnerFor(proposal.result.data, queued.result.data.items).map((b) => (
+            <Message key={b.system} tone="needs-you" dismissible={false}>
+              {PW.jobNoRunner(b.repo, b.n, SYSTEM_WORD[b.system])}
+            </Message>
+          ))
+        : null}
       {/* LOOK461 (D821): crsp suggests, the person changes and approves; nothing is made before. */}
       <Load result={proposal.result} what={PW.loadFailed} reload={proposal.reload}>
         {(data) => (
@@ -158,6 +210,7 @@ export function MachineRunners({ m, flat = false }: { m: Machine; flat?: boolean
               ),
             )}
             machineId={m.id}
+            offline={offline ? m.name : undefined}
             data={data}
             reload={() => {
               proposal.reload();

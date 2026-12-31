@@ -78,6 +78,51 @@ type LineCount struct {
 	Count int    `json:"count"`
 	Size  string `json:"size"`
 	Cap   string `json:"cap,omitempty"`
+	// Enabled and MaxAtOnce are the Linux container line's rule (LOOK511): On or Off, and the most jobs at once the person chose
+	// (nil is Automatic). Only that line uses them; on a request Enabled wins over Count.
+	Enabled   *bool `json:"enabled,omitempty"`
+	MaxAtOnce *int  `json:"max_at_once,omitempty"`
+}
+
+// LinuxRule is the rule of the Linux container line (LOOK511): On or Off and the most jobs at once the person chose; nil MaxAtOnce is
+// Automatic (as many as the share holds). It replaces the old number of containers kept in ProposalState.Containers.
+type LinuxRule struct {
+	Enabled   bool `json:"enabled"`
+	MaxAtOnce *int `json:"max_at_once"`
+}
+
+// MigrateLinuxCount reads the old Linux container number: 0 was Off; a number equal to what the share holds now is On with Automatic;
+// any other number is On with that most jobs at once.
+func MigrateLinuxCount(old, atOnce int) LinuxRule {
+	switch {
+	case old <= 0:
+		return LinuxRule{}
+	case old == atOnce:
+		return LinuxRule{Enabled: true}
+	}
+	n := old
+	return LinuxRule{Enabled: true, MaxAtOnce: &n}
+}
+
+// LinuxRuleOf is the Linux container rule kept for the machine; a machine that only has the old number is migrated (the new value is
+// written at the next make).
+func (st ProposalState) LinuxRuleOf(atOnce int) LinuxRule {
+	if st.Linux != nil {
+		return *st.Linux
+	}
+	return MigrateLinuxCount(st.Containers, atOnce)
+}
+
+// LinuxSlots is how many containers may run at once under a rule: 0 when it is Off or the share holds none, else the chosen most
+// jobs at once (never above what the share holds), or what the share holds when Automatic.
+func (r LinuxRule) LinuxSlots(atOnce int) int {
+	if !r.Enabled || atOnce < 1 {
+		return 0
+	}
+	if r.MaxAtOnce != nil {
+		return min(*r.MaxAtOnce, atOnce)
+	}
+	return atOnce
 }
 
 // LearnedClass is a class of jobs crsp learned (Job sizes) and what one job of it needs.
@@ -115,9 +160,11 @@ type ProposalLine struct {
 	Why                   string
 	Fix                   *ProposalFix
 	// Waiting is why a per-job line that is on makes no runner now (CRSP831).
-	Waiting         string
-	Max             int
-	UpTo            bool
+	Waiting string
+	Max     int
+	UpTo    bool
+	// AtOnce is how many typical jobs the share holds at once (LOOK511); only the Linux container line has it, 0 means too small.
+	AtOnce          int
 	Suggested, Made LineCount
 	// MadeSlots is how many runner records (or containers at once) stand behind a per-job line; LOOK508: it equals Made.Count.
 	MadeSlots int
@@ -153,7 +200,10 @@ type ProposalState struct {
 	Approved *int `json:"approved_share,omitempty"`
 	Kept     *int `json:"kept_share,omitempty"`
 	// Containers is how many Linux containers may run at once (they are not runner records).
+	// Deprecated (LOOK511): the old number, still read for a machine saved before Linux holds `Linux`; written as 0 from the next make.
 	Containers int `json:"containers,omitempty"`
+	// Linux is the Linux container rule (LOOK511); nil on a machine saved before it, which reads Containers.
+	Linux *LinuxRule `json:"linux,omitempty"`
 	// Sizes is the size chosen for each line, by line id; a line with runners reads its size from them.
 	Sizes map[string]string `json:"sizes,omitempty"`
 	// Caps is "Never bigger than" of each per-job line, by line id (LOOK470, D823); a missing line has no limit.
@@ -400,6 +450,17 @@ func suggestMap(m ProposalMachine, specs []spec, pct int) map[string]LineCount {
 	return out
 }
 
+// LinuxAtOnce is how many typical Linux jobs the share holds at once: the least of the line's limit, the share's CPUs over the typical
+// job's CPUs and its GB over the job's GB (2 CPUs and 4 GB when none is learned). 0 when the share holds none (LOOK511).
+func LinuxAtOnce(m ProposalMachine, pct int) int {
+	cpus, gb := budgetAt(m, pct)
+	t, ok := m.learned().Typical["linux"]
+	if !ok || t.CPUs <= 0 || t.GB <= 0 {
+		t = LearnedJob{2, 4}
+	}
+	return clampInt(min(int(float64(cpus)/t.CPUs), int(float64(gb)/t.GB)), 0, lineTemplates[LineLinuxContainer].max)
+}
+
 // jobsThatFit is how many jobs of the typical learned size of a system the share holds (2 CPUs and 4 GB when none is learned).
 func jobsThatFit(m ProposalMachine, pct int, system string) int {
 	cpus, gb := budgetAt(m, pct)
@@ -455,6 +516,7 @@ func BuildProposal(m ProposalMachine, made []ProposalMade, st ProposalState, con
 	p := Proposal{MachineID: m.ID, MachineName: m.Name, SharePct: pct, CPUs: cpus, MemoryGB: gb, Learned: m.learned()}
 	sugs := suggestMap(m, specs, pct)
 	total := 0
+	atOnce := LinuxAtOnce(m, pct)
 	for _, s := range specs {
 		sug := sugs[s.t.id]
 		mc := LineCount{Size: sug.Size}
@@ -465,8 +527,14 @@ func BuildProposal(m ProposalMachine, made []ProposalMade, st ProposalState, con
 			}
 			switch {
 			case s.t.id == LineLinuxContainer:
+				rule := st.LinuxRuleOf(atOnce)
 				if containersOn {
-					slots = st.Containers
+					slots = rule.LinuxSlots(atOnce)
+				}
+				on := slots > 0
+				mc.Enabled = &on
+				if on {
+					mc.MaxAtOnce = rule.MaxAtOnce
 				}
 			case s.t.kind == "ephemeral":
 				slots = len(byLine[s.t.id])
@@ -487,6 +555,15 @@ func BuildProposal(m ProposalMachine, made []ProposalMade, st ProposalState, con
 		total += mc.Count
 		l := ProposalLine{ID: s.t.id, System: s.t.system, Kind: s.t.kind, How: s.t.how, Available: s.available,
 			Why: s.why(pct), Fix: s.fix, Max: s.t.max, UpTo: s.t.upTo, Suggested: sug, Made: mc, MadeSlots: slots}
+		if s.t.id == LineLinuxContainer && s.available {
+			// LOOK511: the suggestion is On with Automatic when the share holds a typical job, else Off.
+			l.AtOnce = atOnce
+			if l.Suggested.Count > 0 {
+				l.Suggested.Count = atOnce
+			}
+			on := l.Suggested.Count > 0
+			l.Suggested.Enabled = &on
+		}
 		p.Lines = append(p.Lines, l)
 	}
 	// Runners that exist count as approved even when the person never used this page.
@@ -556,6 +633,8 @@ type ProposalChange struct {
 	Size  string
 	// Cap is "Never bigger than" of a per-job line ("" is no limit).
 	Cap string
+	// Linux is the rule a make saves for the Linux container line (LOOK511); nil for every other line.
+	Linux *LinuxRule
 }
 
 // ProposalChanges checks the wanted counts against the proposal and says what to do. Nothing is done when it returns
@@ -596,6 +675,16 @@ func ProposalChanges(p Proposal, wanted map[string]LineCount) ([]ProposalChange,
 			return nil, &ProposalError{Msg: "The limit is one of small, medium and large, or none."}
 		}
 		c := ProposalChange{ID: l.ID, Size: w.Size}
+		if l.ID == LineLinuxContainer {
+			rule, err := linuxRuleWanted(p, l, w)
+			if err != nil {
+				return nil, err
+			}
+			c.Cap, c.Size = w.Cap, w.Cap
+			c.Linux, c.Count = &rule, rule.LinuxSlots(l.AtOnce)
+			out = append(out, c)
+			continue
+		}
 		if l.Kind == "ephemeral" {
 			// The runners of a per-job line take no size of their own: the limit is the largest they may be (empty: the default class).
 			c.Cap, c.Size = w.Cap, w.Cap
@@ -635,4 +724,38 @@ func LineSystemKind(id string) (os, kind string, ok bool) {
 func LineKind(id string) (string, bool) {
 	t, ok := lineTemplates[id]
 	return t.kind, ok
+}
+
+// LinuxTooSmall is the reason a Linux container line cannot be turned On while the share holds no typical job (LOOK511).
+func LinuxTooSmall(p Proposal) string {
+	t, ok := p.Learned.Typical["linux"]
+	if !ok {
+		t = LearnedJob{2, 4}
+	}
+	return fmt.Sprintf("Cannot be turned on: this machine's share (%d CPUs, %d GB) is smaller than one typical Linux job (%g CPUs and %g GB). Raise the share, or lower the job size in Job sizes.", p.CPUs, p.MemoryGB, t.CPUs, t.GB)
+}
+
+// linuxRuleWanted reads what a request asks of the Linux container line (LOOK511): Enabled wins over Count, MaxAtOnce is the chosen limit
+// (nil is Automatic). A request with only a count (before LOOK511) means On at that count: Automatic when it holds what the share
+// does, else that most jobs at once. Turning it On while the share holds no typical job is refused with the reason.
+func linuxRuleWanted(p Proposal, l ProposalLine, w LineCount) (LinuxRule, error) {
+	enabled := w.Count > 0
+	if w.Enabled != nil {
+		enabled = *w.Enabled
+	}
+	if !enabled {
+		return LinuxRule{}, nil
+	}
+	if l.AtOnce < 1 {
+		return LinuxRule{}, &ProposalError{Msg: LinuxTooSmall(p)}
+	}
+	most := w.MaxAtOnce
+	if w.Enabled == nil && w.Count > 0 && w.Count < l.AtOnce {
+		n := w.Count
+		most = &n
+	}
+	if most != nil && (*most < 1 || *most > l.Max) {
+		return LinuxRule{}, &ProposalError{Msg: fmt.Sprintf("Most jobs at once is from 1 to %d.", l.Max)}
+	}
+	return LinuxRule{Enabled: true, MaxAtOnce: most}, nil
 }
