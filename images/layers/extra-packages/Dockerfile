@@ -26,12 +26,14 @@ RUN set -eu; \
       esac; \
     done; \
     if [ -n "${EXTRA_PACKAGES// /}" ]; then \
-      apt-get update; \
-      apt-get install -y --no-install-recommends ${EXTRA_PACKAGES}; \
+      apt-get update || { echo "CRSP_PACKAGE_FAILED: apt-get update (the package index could not be read)" >&2; exit 1; }; \
+      for n in ${EXTRA_PACKAGES}; do \
+        apt-get install -y --no-install-recommends "$n" || { echo "CRSP_PACKAGE_FAILED: $n" >&2; exit 1; }; \
+      done; \
       rm -rf /var/lib/apt/lists/*; \
     fi
 
 # Self-check: every listed package is installed, or the build fails (R5.51).
-RUN set -eu; for n in ${EXTRA_PACKAGES}; do dpkg -s "$n" >/dev/null; done
+RUN set -eu; for n in ${EXTRA_PACKAGES}; do dpkg -s "$n" >/dev/null || { echo "CRSP_PACKAGE_FAILED: $n" >&2; exit 1; }; done
 
 USER runner

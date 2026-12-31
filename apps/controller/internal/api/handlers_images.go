@@ -11,6 +11,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend/container"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/repos"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/toolmap"
 )
 
 // imagesOff is true until the images and caches area is wired, so the unwired
@@ -92,7 +93,8 @@ func (s *server) poolRepositories(ctx context.Context) []poolRepo {
 			break
 		}
 		for _, r := range rows {
-			out = append(out, poolRepo{name: r.FullName, labels: r.Policy.Labels, packages: r.Policy.ExtraPackages})
+			// The tool packages the scan found join the owner's list (CRSP860).
+			out = append(out, poolRepo{name: r.FullName, labels: r.Policy.Labels, packages: toolmap.Merge(r.Policy.ExtraPackages, a.Repos.ToolPackages(ctx, r.ID))})
 		}
 		after = rows[len(rows)-1].FullName
 		if len(rows) < 200 {

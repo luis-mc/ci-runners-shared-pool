@@ -115,6 +115,7 @@ func (b *Backend) PrepareImage(ctx context.Context, spec backend.ImageSpec) (bac
 	}
 	buildStart := b.now()
 	dockerfile, buildContext := b.cfg.Dockerfile, b.cfg.BuildContext
+	stagedDir := ""
 	if dockerfile == "" || buildContext == "" {
 		if b.cfg.Assets == nil {
 			return backend.ImageRef{}, fmt.Errorf("no Dockerfile is set to build image %s", key)
@@ -124,30 +125,56 @@ func (b *Backend) PrepareImage(ctx context.Context, spec backend.ImageSpec) (bac
 			return backend.ImageRef{}, err
 		}
 		defer func() { _ = os.RemoveAll(dir) }()
+		stagedDir = dir
 		buildContext = filepath.Join(dir, "linux-base")
 		dockerfile = filepath.Join(buildContext, "Dockerfile")
 	}
 	layers := strings.Join(runners.NormalizeLayers(spec.Layers), ",")
+	extras := runners.NormalizeLayers(spec.Extras)
 	b.log("prepare image", "building image "+key+" with layers ["+layers+"]")
-	args := []string{"build", "-t", tag,
+	// The extra packages are the last layer (runners R5.51, CRSP860): the base is
+	// built under a tag of its own and the layer builds on it, so the base never
+	// grows and docker's cache shares the base between every package set.
+	finalTag, extraDir := tag, ""
+	if len(extras) > 0 && stagedDir != "" {
+		extraDir = filepath.Join(stagedDir, "layers", "extra-packages")
+		finalTag = tag + "-base"
+	}
+	labels := []string{
 		"--label", LabelImage + "=" + key, "--label", labelLayers + "=" + layers, "--label", labelOS + "=linux",
 		"--label", labelBuild + "=" + b.buildHash, "--label", labelArch + "=" + normArch(spec.Arch),
-		"--label", labelExtras + "=" + strings.Join(runners.NormalizeLayers(spec.Extras), ",")}
+		"--label", labelExtras + "=" + strings.Join(extras, ",")}
 	if v := strings.TrimPrefix(strings.TrimSpace(ProductVersion), "v"); v != "" && v != "dev" {
-		args = append(args, "--label", LabelVersion+"="+v)
+		labels = append(labels, "--label", LabelVersion+"="+v)
 	}
+	args := append([]string{"build", "-t", finalTag}, labels...)
 	// The release publishes the base image (IMG9, D218): pull it and build only
 	// the layers on top. A missing image or a failed pull builds the base here.
 	if ref := b.pullPublishedBase(ctx, normArch(spec.Arch)); ref != "" {
 		args = append(args, "--build-arg", "BASE_IMAGE="+ref)
 	}
 	args = append(args,
-		"--build-arg", "CRSP_LAYERS="+layers, "--build-arg", "EXTRA_PACKAGES="+strings.Join(runners.NormalizeLayers(spec.Extras), " "), "-f", dockerfile, buildContext)
+		"--build-arg", "CRSP_LAYERS="+layers, "--build-arg", "EXTRA_PACKAGES="+strings.Join(extras, " "), "-f", dockerfile, buildContext)
 	if force {
 		args = append(args[:1], append([]string{"--no-cache"}, args[1:]...)...)
 	}
 	b.buildStarted(key)
-	mb, err := b.streamBuild(ctx, spec, key, args)
+	mb, err := b.streamBuild(ctx, spec, key, finalTag, args)
+	if err == nil && extraDir != "" {
+		xargs := append([]string{"build", "-t", tag}, labels...)
+		xargs = append(xargs, "--build-arg", "BASE_IMAGE="+finalTag, "--build-arg", "EXTRA_PACKAGES="+strings.Join(extras, " "), extraDir)
+		if force {
+			xargs = append(xargs[:1], append([]string{"--no-cache"}, xargs[1:]...)...)
+		}
+		mb, err = b.streamBuild(ctx, spec, key, tag, xargs)
+	}
+	if extraDir != "" {
+		// Only the intermediate tag this build made is removed; its layers stay in
+		// the final image.
+		if res, rerr := b.run(context.WithoutCancel(ctx), "rmi", finalTag); rerr != nil || res.ExitCode != 0 {
+			b.log("prepare image", "the intermediate tag "+finalTag+" stays; it is removed with the next image clean")
+		}
+	}
 	b.buildEnded(key, err)
 	if err != nil {
 		return backend.ImageRef{}, err
