@@ -15660,6 +15660,12 @@ type RunnerProposalCount struct {
 	// Count LOOK508. Runners wanted or made; on a per-job line, how many may run at once (0 is Off).
 	Count int `json:"count"`
 
+	// Enabled LOOK511. Only the Linux container line has it: the line's On or Off switch ("Containers"). On a request it wins over `count`; absent, `count` above 0 means On. On a reply, the same as `count` above 0.
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// MaxAtOnce LOOK511. Only the Linux container line has it: the most jobs at once the person chose ("Most jobs at once" in Advanced); null or absent is Automatic (as many as the share holds, the line's `at_once`). Only read while the line is On. A request that turns the line On while its `at_once` is 0 is refused with the reason.
+	MaxAtOnce *int `json:"max_at_once,omitempty"`
+
 	// Size LOOK468. One job's size - small 2 CPUs and 4 GB, medium 4 and 8, large 8 and 16.
 	Size RunnerProposalSize `json:"size"`
 }
@@ -15709,6 +15715,9 @@ type RunnerProposalLearnedJob struct {
 
 // RunnerProposalLine LOOK468 (D821). One line of the proposal. The id is `<system>-<how>`.
 type RunnerProposalLine struct {
+	// AtOnce LOOK511. Only the Linux container line has it: how many typical Linux jobs the machine's share holds at once, the least of the line's `max`, the share's CPUs over the typical job's CPUs and the share's GB over its GB. The console shows it and never works it out. 0 means the share is too small and the line cannot be turned On.
+	AtOnce *int `json:"at_once,omitempty"`
+
 	// Available False - the machine cannot run it; why is then the reason.
 	Available bool               `json:"available"`
 	Fix       *RunnerProposalFix `json:"fix,omitempty"`

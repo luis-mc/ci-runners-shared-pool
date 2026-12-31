@@ -2,6 +2,9 @@
 // changes it and presses "Make these runners". When the share moves after the person approved, crsp shows what it would change and asks
 // (Make it / Keep as is); it never changes a runner by itself. Shared parts only; the words are `PROPOSAL_WORDS` and are listed in
 // content.md ("Runner proposal words, LOOK461" and "LOOK463").
+// LOOK512 (CRSP859): the pane's one primary button is always "Apply changes"; it is disabled with its reason beside it ("No changes", or the
+// machine is offline), says "Applying" while it works, and the footer says "Applied. N runner rules saved." LOOK511: the Linux container line
+// is an On or Off switch ("Containers") and a limit in the fold "Advanced"; the controller sends how many jobs fit at once (`at_once`).
 // LOOK463 (owner D823), LOOK508 (RES26): a per-job line (a Linux container, a VM) has a count (Off, 1..n: the most jobs at once) and no size of its
 // own: each job gets the size it needed before (Job sizes), and "Never bigger than" is an optional limit. A persistent line has a count and a size. A verdict
 // (OK or Warning) and a table of the combinations that fit say what the share holds; they follow every change at once.
@@ -28,6 +31,13 @@ import { useSession } from '../../auth/session';
 import { SIZES_PATH, machineSpotPath, machineTabPath } from '../crsp/common/paths';
 import { modelPost, type ProposalLine, type RunnerProposalData } from './api';
 import {
+  LinuxBlock,
+  LinuxSizeCell,
+  LinuxSwitch,
+  atOnceOf,
+  isLinuxContainer,
+} from './LinuxContainers';
+import {
   HOLD,
   SIZES,
   countLimit,
@@ -43,6 +53,7 @@ import {
 } from './capacity';
 import {
   COMPONENT_WORDS,
+  LINUX_WORDS,
   PROPOSAL_WORDS as W,
   KEPT_WORDS as K,
   SYSTEM_WORD,
@@ -72,6 +83,10 @@ export interface ProposalModel {
   setCount: (id: string, count: number) => void;
   setSize: (id: string, size: SizeName) => void;
   setCap: (id: string, cap: SizeName | '') => void;
+  /** LOOK511: the Linux container switch: On is as many as fit (Automatic), Off is 0. */
+  setLinuxOn: (id: string, on: boolean) => void;
+  /** LOOK511: the limit "Most jobs at once" of the Linux container line; null is Automatic. */
+  setLinuxLimit: (id: string, most: number | null) => void;
   back: () => void;
   isSuggestion: boolean;
   make: () => Promise<void>;
@@ -84,8 +99,8 @@ export interface ProposalModel {
   reason: string | undefined;
   /** What the persistent runners hold when all run a job at once. */
   need: { cpus: number; gb: number };
-  /** What the primary button says it will do, from the difference: "Add 1 runner", "Remove 2 runners", "Add 1, remove 2", "No changes". */
-  makeLabel: string;
+  /** LOOK512: the rows equal what is made now (no difference at all). */
+  unchanged: boolean;
   /** One line that is always there: the progress while it makes, else why Make waits, else "Ready to make." (a fixed place, so no button moves). */
   status: string;
   error: string | undefined;
@@ -147,14 +162,15 @@ export function useProposalModel(
   const pending = p.state === 'pending';
   const one = (id: string): Draft[string] =>
     d[id] ?? { count: 0, size: 'medium', cap: '' };
+  // LOOK511: the Linux container line is the switch and the limit; a persistent line the count and the size; another per-job line the count and its limit.
+  const lineSame = (l: ProposalLine, a: Draft[string], b: Draft[string]) => {
+    if (a.count !== b.count) return false;
+    if (isLinuxContainer(l)) return (a.max_at_once ?? null) === (b.max_at_once ?? null);
+    if (a.count === 0) return true;
+    return l.kind === 'persistent' ? a.size === b.size : a.cap === b.cap;
+  };
   const same = (pick: (l: ProposalLine) => Draft[string]) =>
-    avail.every((l) => {
-      const a = one(l.id);
-      const b = pick(l);
-      if (a.count !== b.count) return false;
-      if (a.count === 0) return true;
-      return l.kind === 'persistent' ? a.size === b.size : a.cap === b.cap;
-    });
+    avail.every((l) => lineSame(l, one(l.id), pick(l)));
   const total = avail.reduce((n, l) => n + one(l.id).count, 0);
   const on = avail.reduce((n, l) => n + (one(l.id).count > 0 ? 1 : 0), 0);
   // Only the runners that are actually added or removed count in the progress.
@@ -162,6 +178,8 @@ export function useProposalModel(
     avail.reduce(
       (a, l) => {
         if (ids && !ids.includes(l.id)) return a;
+        // LOOK511: the Linux container line is a switch, not runners to add or remove.
+        if (isLinuxContainer(l)) return a;
         const delta = (lines[l.id]?.count ?? 0) - l.made.count;
         return {
           adds: a.adds + Math.max(0, delta),
@@ -170,55 +188,36 @@ export function useProposalModel(
       },
       { adds: 0, removes: 0 },
     );
-  // The difference between what the rows say and what is made now: it names the primary button and the status line.
+  // The difference between what the rows say and what is made now: it names the status line and says whether Apply has anything to do.
   const diffOf = (lines: Draft) => {
-    const { adds, removes } = stepsOf(lines);
-    const label: string[] = [];
     const will: string[] = [];
-    let resized = false;
     for (const l of avail) {
       const x = lines[l.id] ?? { count: 0, size: 'medium' as SizeName, cap: '' as const };
       const sys = SYSTEM_WORD[l.system];
-      // LOOK508: every line is a count of runners (a per-job line: how many may run at once); the button names the result.
+      if (isLinuxContainer(l)) {
+        // LOOK511: a switch and a limit, not runners.
+        const what = W.capacityWhat[l.id] ?? l.how;
+        if (x.count > 0 && l.made.count === 0) will.push(W.willOn(what));
+        else if (x.count === 0 && l.made.count > 0) will.push(W.willOff(what));
+        else if (!lineSame(l, x, l.made)) will.push(W.willLimit(what));
+        continue;
+      }
+      // LOOK508: every other line is a count of runners (a per-job line: how many may run at once).
       const delta = x.count - l.made.count;
-      if (delta > 0) {
-        will.push(W.willAdd(delta, sys));
-        label.push(l.made.count === 0 ? W.createN(x.count, sys) : W.addN(delta, sys));
-      }
-      if (delta < 0) {
-        will.push(W.willRemove(-delta, sys));
-        label.push(W.removeN(-delta, sys));
-      }
+      if (delta > 0) will.push(W.willAdd(delta, sys));
+      if (delta < 0) will.push(W.willRemove(-delta, sys));
       if (
         x.count > 0 &&
         l.made.count > 0 &&
         (l.kind === 'persistent' ? x.size !== l.made.size : x.cap !== l.made.cap)
       ) {
-        resized = true;
         will.push(
           W.willChange(l.kind === 'persistent' ? sys : (W.capacityWhat[l.id] ?? l.how)),
         );
       }
     }
-    const parts = label.map((t, i) =>
-      i === 0 ? t : t.charAt(0).toLowerCase() + t.slice(1),
-    );
-    const any = parts.length > 0 || resized || will.length > 0;
     return {
-      any,
-      // A long label would be wider than a phone: three or more changes are counted, and the status line names each one.
-      label:
-        parts.length > 0
-          ? parts.join(', ').length > 30
-            ? adds > 0 && removes === 0
-              ? W.createTotal(adds)
-              : removes > 0 && adds === 0
-                ? W.removeTotal(removes)
-                : W.makeMany(will.length)
-            : parts.join(', ')
-          : any
-            ? W.makeApply
-            : W.makeNone,
+      any: will.length > 0,
       will:
         will.length === 0
           ? ''
@@ -231,6 +230,7 @@ export function useProposalModel(
   };
   const diff = diffOf(d);
   const unchanged = !diff.any;
+  const madeNow = avail.reduce((n, l) => n + l.made.count, 0);
   const reason = !session.can('admin')
     ? session.whyNot('admin')
     : pending && on === 0
@@ -238,7 +238,9 @@ export function useProposalModel(
       : unchanged
         ? notOnline > 0
           ? W.notSettled(notOnline)
-          : W.nothingChanged
+          : madeNow > 0
+            ? W.nothingChanged
+            : W.chooseOne
         : undefined;
   const busy = run.busy;
   const makeWith = async (
@@ -258,6 +260,28 @@ export function useProposalModel(
     setCount: (id, count) => setDraft({ ...d, [id]: { ...one(id), count } }),
     setSize: (id, size) => setDraft({ ...d, [id]: { ...one(id), size } }),
     setCap: (id, cap) => setDraft({ ...d, [id]: { ...one(id), cap } }),
+    // LOOK511: On is as many as fit (the controller's `at_once`) with no limit; Off is 0.
+    setLinuxOn: (id, on) => {
+      const l = avail.find((x) => x.id === id);
+      const fit = l ? atOnceOf(l) : 0;
+      setDraft({
+        ...d,
+        [id]: { ...one(id), count: on ? fit : 0, enabled: on, max_at_once: null },
+      });
+    },
+    setLinuxLimit: (id, most) => {
+      const l = avail.find((x) => x.id === id);
+      const fit = l ? atOnceOf(l) : 0;
+      setDraft({
+        ...d,
+        [id]: {
+          ...one(id),
+          count: most === null ? fit : Math.min(most, fit),
+          enabled: true,
+          max_at_once: most,
+        },
+      });
+    },
     back: () =>
       setDraft(Object.fromEntries(avail.map((l) => [l.id, { ...l.suggested }]))),
     isSuggestion: same((l) => l.suggested),
@@ -268,7 +292,17 @@ export function useProposalModel(
         avail.map((l) => [
           l.id,
           ids.includes(l.id)
-            ? { ...l.made, count: l.suggested.count, size: l.suggested.size }
+            ? {
+                ...l.made,
+                count: l.suggested.count,
+                size: l.suggested.size,
+                ...(isLinuxContainer(l)
+                  ? {
+                      enabled: l.suggested.enabled ?? l.suggested.count > 0,
+                      max_at_once: null,
+                    }
+                  : {}),
+              }
             : { ...l.made },
         ]),
       );
@@ -279,7 +313,7 @@ export function useProposalModel(
     busyLabel,
     reason,
     need: need(avail, d),
-    makeLabel: diff.label,
+    unchanged,
     status: busy ? busyLabel : (reason ?? (diff.will || W.readyToMake)),
     error: run.error ?? keepIt.error,
     total,
@@ -327,10 +361,19 @@ const countChoices = (
 };
 
 /** The table of lines, the lines the machine cannot run, the verdict, the combinations and the question about a change; the buttons are the caller's. */
-export function ProposalTable({ m, button }: { m: ProposalModel; button?: string }) {
+export function ProposalTable({
+  m,
+  button,
+  inPane = false,
+}: {
+  m: ProposalModel;
+  button?: string;
+  /** LOOK512: the pane's own lead (the button is in the pane's bottom row, "Apply changes below"). */
+  inPane?: boolean;
+}) {
   const { p, draft } = m;
-  // LOOK498: the lead names the button that is really there: the wizard's own, or the pane's, which says what it will do.
-  const buttonName = button ?? m.makeLabel;
+  // LOOK498: the lead names the button that is really there: the wizard's own, or the pane's "Apply changes".
+  const buttonName = button ?? W.apply;
   const avail = p.lines.filter((l) => l.available);
   const columns: Column<ProposalLine>[] = [
     {
@@ -354,22 +397,26 @@ export function ProposalTable({ m, button }: { m: ProposalModel; button?: string
     },
     {
       id: 'count',
-      header: W.colCount,
+      // LOOK511: a table that has only the Linux container line has no count to ask: the column is named by its switch.
+      header: avail.every(isLinuxContainer) ? LINUX_WORDS.switchLabel : W.colCount,
       grow: 1,
-      cell: (l) => (
-        <SelectField
-          compact
-          label={W.countLabel(SYSTEM_WORD[l.system], l.how)}
-          value={String(draft[l.id]?.count ?? 0)}
-          choices={countChoices(
-            l,
-            p,
-            draft[l.id]?.count ?? 0,
-            draft[l.id]?.size ?? 'medium',
-          )}
-          onChange={(v) => m.setCount(l.id, Number(v))}
-        />
-      ),
+      cell: (l) =>
+        isLinuxContainer(l) ? (
+          <LinuxSwitch l={l} draft={draft} onChange={(on) => m.setLinuxOn(l.id, on)} />
+        ) : (
+          <SelectField
+            compact
+            label={W.countLabel(SYSTEM_WORD[l.system], l.how)}
+            value={String(draft[l.id]?.count ?? 0)}
+            choices={countChoices(
+              l,
+              p,
+              draft[l.id]?.count ?? 0,
+              draft[l.id]?.size ?? 'medium',
+            )}
+            onChange={(v) => m.setCount(l.id, Number(v))}
+          />
+        ),
       line: 2,
     },
     {
@@ -377,7 +424,9 @@ export function ProposalTable({ m, button }: { m: ProposalModel; button?: string
       header: W.colSize,
       grow: 3,
       cell: (l) =>
-        l.kind === 'persistent' ? (
+        isLinuxContainer(l) ? (
+          <LinuxSizeCell />
+        ) : l.kind === 'persistent' ? (
           <SelectField
             compact
             label={W.sizeLabel(SYSTEM_WORD[l.system], l.how)}
@@ -436,15 +485,18 @@ export function ProposalTable({ m, button }: { m: ProposalModel; button?: string
   const verdict = verdictOf(avail, draft, p.budget, rows[0]);
   const notes = fitNotes(avail, draft, p.learned, p.budget);
   const learned = learnedLine(avail, draft, p.learned);
-  const away = p.lines.filter((l) => !l.available);
+  // LOOK511: the Linux container line that cannot run is drawn by `LinuxBlock` (a disabled switch with its reason).
+  const away = p.lines.filter((l) => !l.available && !isLinuxContainer(l));
   return (
     <Stack>
       {p.state === 'pending' ? (
         <Message tone="needs-you" dismissible={false}>
-          {W.leadPending(p.machine_name, buttonName)}
+          {inPane
+            ? W.leadPanePending(p.machine_name)
+            : W.leadPending(p.machine_name, buttonName)}
         </Message>
       ) : (
-        <Text>{W.leadMade(buttonName)}</Text>
+        <Text>{inPane ? W.leadPane : W.leadMade(buttonName)}</Text>
       )}
       {p.difference && p.state === 'approved' ? (
         <Message
@@ -483,11 +535,15 @@ export function ProposalTable({ m, button }: { m: ProposalModel; button?: string
         rowLabel={(l) => `${SYSTEM_WORD[l.system]}, ${l.how}`}
         fold="lines"
       />
-      {avail
-        .filter((l) => l.id === 'linux-container' && (draft[l.id]?.count ?? 0) > 0)
-        .map((l) => (
-          <Text key={`${l.id}-line`}>{W.containersLine(draft[l.id]!.count)}</Text>
-        ))}
+      {p.lines.filter(isLinuxContainer).map((l) => (
+        <LinuxBlock
+          key={`${l.id}-block`}
+          line={l}
+          p={p}
+          draft={draft}
+          onLimit={(most) => m.setLinuxLimit(l.id, most)}
+        />
+      ))}
       {away.map((l) => (
         <Text key={l.id} tone="muted">
           {W.notOfferedLine(SYSTEM_WORD[l.system], l.why)}
@@ -589,9 +645,10 @@ export function BackToSuggestion({ m }: { m: ProposalModel }) {
 }
 
 /**
- * The machine's Runners tab: the proposal in its pane, with Back to the suggestion and Make these runners. LOOK463: the buttons never move.
- * Their reason is spoken but never drawn beside them (`reasonQuiet`), the label is the same while it works (the button is only disabled),
- * and the one status line sits under them (the pane footer), so a longer sentence never pushes them.
+ * The machine's Runners tab: the proposal in its pane, with Back to the suggestion and Apply changes. LOOK463: the buttons never move.
+ * LOOK512: the primary is always "Apply changes". Disabled, its reason is drawn beside it ("No changes", or the machine is offline); while it
+ * works it says "Applying"; the one status line sits under the buttons (the pane footer) and says what it will do, the progress, or
+ * "Applied. N runner rules saved." (which goes when a row is edited again).
  */
 export function ProposalPane({
   machineId,
@@ -600,6 +657,7 @@ export function ProposalPane({
   onMade,
   notOnline = 0,
   title,
+  offline,
 }: {
   machineId: string;
   data: RunnerProposalData;
@@ -608,9 +666,49 @@ export function ProposalPane({
   notOnline?: number;
   /** LOOK508: the Runners tab passes its heading, "Runners: 1 rule, 0 running now". */
   title?: string;
+  /** LOOK512: the machine's name while it is offline: Apply waits for it. */
+  offline?: string | undefined;
 }) {
   const m = useProposalModel(machineId, data, reload, () => onMade?.(), notOnline);
+  const [applied, setApplied] = useState<number | undefined>(undefined);
+  const dirty = m ? !m.unchanged : false;
+  // The result line goes when the person changes a row again.
+  useEffect(() => {
+    if (dirty) setApplied(undefined);
+  }, [dirty]);
   if (!m) return null;
+  const press = () => {
+    setApplied(undefined);
+    // The rules this press saves: the lines whose count, limit or size differ from what is made now.
+    const rules = data.lines.filter((l) => {
+      const d = m.draft[l.id];
+      if (!l.available || !d) return false;
+      if (d.count !== l.made.count) return true;
+      if (isLinuxContainer(l))
+        return (d.max_at_once ?? null) !== (l.made.max_at_once ?? null);
+      return (
+        d.count > 0 &&
+        (l.kind === 'persistent' ? d.size !== l.made.size : d.cap !== l.made.cap)
+      );
+    }).length;
+    void m.make().then(() => setApplied(rules));
+  };
+  const reason = offline
+    ? W.offlineApply(offline)
+    : m.unchanged && !m.busy && m.reason === W.nothingChanged
+      ? W.makeNone
+      : m.reason;
+  const footerText = m.busy
+    ? m.busyLabel
+    : offline
+      ? W.offlineApply(offline)
+      : applied !== undefined && !dirty && !m.error
+        ? W.applied(applied)
+        : m.isSuggestion
+          ? `${W.isSuggestion} ${m.status}`
+          : m.status;
+  // The reason beside the button is not said twice: the footer keeps only what is not already there.
+  const footer = footerText === reason ? '' : footerText;
   return (
     <Pane
       title={title ?? (data.state === 'pending' ? W.title : W.titleMade)}
@@ -618,22 +716,19 @@ export function ProposalPane({
         <Cluster>
           <BackToSuggestion m={m} />
           <Button
-            onPress={() => void m.make()}
-            disabled={m.busy || Boolean(m.reason)}
-            reason={m.busy ? m.busyLabel : (m.reason ?? W.readyToMake)}
-            reasonQuiet
+            onPress={press}
+            busy={m.busy}
+            busyLabel={W.applying}
+            disabled={m.busy || Boolean(reason)}
+            reason={m.busy ? m.busyLabel : reason}
           >
-            {m.makeLabel}
+            {W.apply}
           </Button>
         </Cluster>
       }
-      footer={
-        <Text tone="muted">
-          {m.isSuggestion && !m.busy ? `${W.isSuggestion} ${m.status}` : m.status}
-        </Text>
-      }
+      footer={footer ? <Text tone="muted">{footer}</Text> : undefined}
     >
-      <ProposalTable m={m} />
+      <ProposalTable m={m} inPane />
     </Pane>
   );
 }

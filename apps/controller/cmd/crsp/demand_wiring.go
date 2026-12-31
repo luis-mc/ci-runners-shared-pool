@@ -39,6 +39,9 @@ type demandEnv struct {
 	// A machine with no entry is on (D91). Nil means no rule: only the allow
 	// list of the machine offers the container backend.
 	rule func(ctx context.Context) (map[string]bool, error)
+	// linuxAtOnce reads the most jobs at once the person chose for the machine's Linux containers (nil is Automatic) and the
+	// state's old number; nil means no limit is read (LOOK511, CRSP859).
+	linuxLimit func(ctx context.Context, machineID string) (runners.ProposalState, error)
 	// blocked keeps why a machine the rule is on for was not offered; shared
 	// between copies of the env. Nil keeps nothing.
 	blocked *blockedHosts
@@ -125,7 +128,7 @@ func (e demandEnv) Hosts(ctx context.Context) ([]demand.Host, error) {
 		on, set := rule[m.ID]
 		ruleOn := e.rule != nil && (!set || on)
 		if e.rule != nil && set && !on {
-			blocked[m.ID] = "Linux containers are off for this machine. Turn them on in Runners."
+			blocked[m.ID] = "Linux containers are off for this machine."
 			continue
 		}
 		state := v.Settings.State
@@ -170,12 +173,34 @@ func (e demandEnv) Hosts(ctx context.Context) ([]demand.Host, error) {
 		if mem <= 0 {
 			mem = float64(m.Facts.MemoryBytes) / (1 << 30)
 		}
-		out = append(out, demand.Host{MachineID: m.ID, Name: m.Name, Arch: m.Arch, Slots: v.Settings.JobSlots, CPUs: cpus, MemoryGiB: mem, Rule: ruleOn})
+		h := demand.Host{MachineID: m.ID, Name: m.Name, Arch: m.Arch, Slots: v.Settings.JobSlots, CPUs: cpus, MemoryGiB: mem, Rule: ruleOn}
+		if ruleOn && e.linuxLimit != nil {
+			st, err := e.linuxLimit(ctx, m.ID)
+			if err != nil {
+				return nil, err
+			}
+			h.AtOnce = linuxAtOnceLimit(v, st)
+		}
+		out = append(out, h)
 	}
 	if e.blocked != nil {
 		e.blocked.set(blocked)
 	}
 	return out, nil
+}
+
+// linuxAtOnceLimit is the most container runners the rule lets run at once on the machine, or nil when the person chose no limit
+// (Automatic): the least of the chosen most jobs at once and what the share holds, which the Runners pane shows as at_once.
+func linuxAtOnceLimit(v machines.View, st runners.ProposalState) *int {
+	pm := runners.ProposalMachine{ID: v.Machine.ID, Cores: v.Machine.Facts.Cores, MemoryGB: float64(v.Machine.Facts.MemoryBytes) / (1 << 30),
+		SharePct: v.Settings.BudgetCPUPct, MemoryPct: v.Settings.BudgetMemoryPct}
+	auto := runners.LinuxAtOnce(pm, pm.SharePct)
+	rule := st.LinuxRuleOf(auto)
+	if rule.MaxAtOnce == nil {
+		return nil
+	}
+	n := rule.LinuxSlots(auto)
+	return &n
 }
 
 // hostBlock is why a machine cannot take a container runner now, or empty. The

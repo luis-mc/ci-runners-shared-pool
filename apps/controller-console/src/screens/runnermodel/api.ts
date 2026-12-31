@@ -23,9 +23,26 @@ export interface ProposalLine {
   waiting?: string;
   max: number;
   up_to: boolean;
-  /** A per-job line (ephemeral) has count 1 (On) or 0 (Off) and no size of its own: `cap` is "Never bigger than" ('' = no limit). */
-  suggested: { count: number; size: SizeName; cap: SizeName | '' };
-  made: { count: number; size: SizeName; cap: SizeName | '' };
+  /**
+   * LOOK511: only the Linux container line. How many typical Linux jobs the share holds at once, worked out by the controller (the console
+   * never works it out); 0 means the share is too small and the line cannot be turned On.
+   */
+  at_once?: number;
+  suggested: ProposalCount;
+  made: ProposalCount;
+}
+
+/**
+ * The count of a line. A per-job line has no size of its own: `cap` is "Never bigger than" ('' = no limit), and `count` is how many may run
+ * at once (0 is Off). LOOK511: the Linux container line also has `enabled` (the switch) and `max_at_once` (the limit chosen in Advanced; null
+ * is Automatic).
+ */
+export interface ProposalCount {
+  count: number;
+  size: SizeName;
+  cap: SizeName | '';
+  enabled?: boolean;
+  max_at_once?: number | null;
 }
 
 export interface RunnerProposalData {
