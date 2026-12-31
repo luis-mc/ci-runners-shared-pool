@@ -116,7 +116,7 @@ func (b *Backend) shareFor(ctx context.Context, name string, share Limits) Limit
 			others = append(others, n)
 		}
 	}
-	part := SplitShare(share, len(others)+1)
+	part := SplitShare(share, len(others)+1+len(b.liveDockerJobs(ctx)))
 	for _, n := range others {
 		b.lowerPool(ctx, n, part)
 	}
@@ -139,7 +139,7 @@ func (b *Backend) alignPool(ctx context.Context, name string, share Limits) {
 			n++
 		}
 	}
-	part := SplitShare(share, n)
+	part := SplitShare(share, n+len(b.liveDockerJobs(ctx)))
 	cpus, memMB, err := b.currentLimits(ctx, name)
 	if err != nil {
 		return

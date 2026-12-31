@@ -18,6 +18,7 @@ import (
 // files inside a pool container. It is both the Engine and the command runner
 // the backend gets, so every call is recorded in one list. Nothing real runs.
 type fakeDocker struct {
+	pairFake
 	mu         sync.Mutex
 	calls      []string          // "docker <args>" of every call
 	stdins     []string          // stdin of every call, same index
@@ -44,6 +45,7 @@ type fakeDocker struct {
 	wineLine    string // `wine --version` prints wine-<line>; empty: wine is not there
 	wineBoots   int
 	inspectFail string
+	dataOwned   []string          // the uid:uid of each pair data volume owner run
 	chowned     []string          // owner given to the volumes by a one-shot chown
 	chownScope  [][]string        // the runner names each one-shot owner step was given (none: every runner folder)
 	chownScript []string          // the script each one-shot owner step got on standard input
@@ -83,6 +85,7 @@ type fakeC struct {
 	finished time.Time // State.FinishedAt; zero: never ran
 	startErr string    // `docker start` fails with this
 	starts   int       // `docker start` calls that worked
+	pair     string    // the crsp.docker-job label: the key of a Docker pair
 }
 
 // user is the Config.User of the container: the --user of its run arguments.
@@ -104,8 +107,23 @@ type fakeImg struct {
 	version string
 }
 
+// Fields of the Docker pair tests (CRSP874).
+type pairFake struct {
+	removed       []string
+	volumes       []string
+	liveVolumes   map[string]bool
+	failVolume    string
+	noUpdate      bool            // `docker update` fails: a pool cannot be lowered
+	noListener    map[string]bool // container -> no Runner.Listener in it
+	daemonLog     string
+	cgroupVersion string
+	infoOut       string
+	// daemonDown makes `docker version` inside a pair's job container fail.
+	daemonDown bool
+}
+
 func newFake() *fakeDocker {
-	return &fakeDocker{containers: map[string]*fakeC{}, images: map[string]fakeImg{}, now: time.Date(2026, 11, 15, 10, 0, 0, 0, time.UTC)}
+	return &fakeDocker{containers: map[string]*fakeC{}, images: map[string]fakeImg{}, liveVolumes: map[string]bool{}, now: time.Date(2026, 11, 15, 10, 0, 0, 0, time.UTC)}
 }
 
 func (f *fakeDocker) Detect(context.Context) (Status, error) {
@@ -194,6 +212,15 @@ func (f *fakeDocker) handle(cmd sys.Command) sys.Result {
 		if strings.Contains(a[2], "Config.Image") && strings.Contains(a[2], LabelPool) {
 			return sys.Result{Stdout: c.image + " " + c.label + "\n"}
 		}
+		if strings.Contains(a[2], "HostConfig.CpusetCpus") {
+			set := ""
+			for i, x := range c.args {
+				if x == "--cpuset-cpus" {
+					set = c.args[i+1]
+				}
+			}
+			return sys.Result{Stdout: set + "\n"}
+		}
 		if strings.Contains(a[2], "HostConfig.NanoCpus") {
 			var cpus float64
 			var mem int
@@ -222,6 +249,9 @@ func (f *fakeDocker) handle(cmd sys.Command) sys.Result {
 		}
 		return sys.Result{Stdout: fmt.Sprintf("%t %s\n", c.running, c.key)}
 	case "update": // docker update --memory M --memory-swap M --cpus C name
+		if f.noUpdate {
+			return fail1("Error response from daemon: cannot update")
+		}
 		c, ok := f.containers[a[len(a)-1]]
 		if !ok {
 			return fail1("Error: No such container: " + a[len(a)-1])
@@ -266,8 +296,34 @@ func (f *fakeDocker) handle(cmd sys.Command) sys.Result {
 		}
 		return fail1("Error: No such container")
 	case "rm":
-		delete(f.containers, a[1])
+		name := a[len(a)-1] // docker rm [-f] [-v] name
+		f.removed = append(f.removed, name)
+		delete(f.containers, name)
 		return ok0()
+	case "volume": // docker volume create ... name | rm -f name
+		name := a[len(a)-1]
+		if a[1] == "create" {
+			if f.failVolume != "" {
+				return fail1(f.failVolume)
+			}
+			f.volumes = append(f.volumes, strings.Join(a[2:], " "))
+			f.liveVolumes[name] = true
+			return sys.Result{Stdout: name + "\n"}
+		}
+		if a[1] == "rm" {
+			delete(f.liveVolumes, name)
+		}
+		return ok0()
+	case "logs":
+		return sys.Result{Stdout: f.daemonLog}
+	case "info":
+		if slices.Contains(a, "{{.CgroupVersion}}") {
+			if f.cgroupVersion == "" {
+				return sys.Result{Stdout: "2\n"}
+			}
+			return sys.Result{Stdout: f.cgroupVersion + "\n"}
+		}
+		return sys.Result{Stdout: f.infoOut}
 	case "exec":
 		return f.exec(a, cmd.Stdin)
 	case "build":
@@ -312,6 +368,28 @@ func (f *fakeDocker) handle(cmd sys.Command) sys.Result {
 		}
 		return sys.Result{Stdout: strings.Join(out, "\n")}
 	case "ps":
+		if slices.Contains(a, "label="+LabelDockerJob) { // the containers of Docker pairs
+			var names []string
+			for n, c := range f.containers {
+				if c.pair != "" {
+					names = append(names, n)
+				}
+			}
+			slices.Sort(names)
+			var out []string
+			for _, n := range names {
+				if slices.Contains(a, "{{.Names}}\t{{.State}}") {
+					state := "exited"
+					if f.containers[n].running {
+						state = "running"
+					}
+					out = append(out, n+"\t"+state)
+				} else {
+					out = append(out, n)
+				}
+			}
+			return sys.Result{Stdout: strings.Join(out, "\n")}
+		}
 		if slices.Contains(a, "label="+LabelImage) { // OPS104: every pool container with its state
 			if f.psFail != "" {
 				return fail1(f.psFail)
@@ -419,6 +497,10 @@ func (f *fakeDocker) run(a []string, stdin string) sys.Result {
 			return fail1("docker: invalid reference format\nRun 'docker run --help' for more information")
 		}
 	}
+	if slices.Contains(a, "--entrypoint") && slices.Contains(a, "chown") && len(a) > 0 && a[0] == "run" { // the data owner of a pair (DataOwnArgs)
+		f.dataOwned = append(f.dataOwned, a[len(a)-2])
+		return sys.Result{}
+	}
 	if i := slices.Index(a, "--cap-add"); i > 0 && i+1 < len(a) && a[i+1] == "CHOWN" { // the one-shot volume owner
 		j := slices.Index(a, "--")
 		if j < 0 || j+1 >= len(a) {
@@ -467,6 +549,9 @@ func (f *fakeDocker) run(a []string, stdin string) sys.Result {
 			if v, ok := strings.CutPrefix(a[i+1], LabelConfig+"="); ok {
 				c.config = v
 			}
+			if v, ok := strings.CutPrefix(a[i+1], LabelDockerJob+"="); ok {
+				c.pair = v
+			}
 		}
 	}
 	for i, x := range a {
@@ -477,7 +562,7 @@ func (f *fakeDocker) run(a []string, stdin string) sys.Result {
 			c.image = a[i-1]
 		}
 	}
-	if c.image == f.failRunTag {
+	if f.failRunTag != "" && c.image == f.failRunTag {
 		return fail1("Error response from daemon: cannot start")
 	}
 	if _, dup := f.containers[name]; dup {
@@ -550,7 +635,18 @@ found:
 		c.owners = map[string]string{}
 	}
 	switch rest[0] {
+	case "docker": // the daemon of a pair answers `docker version`
+		if f.daemonDown {
+			return fail1("Cannot connect to the Docker daemon at unix:///run/crsp-engine/engine.sock")
+		}
+		return sys.Result{Stdout: "29.10.2\n"}
 	case "pgrep":
+		if len(rest) > 2 && rest[2] == "Runner.Listener" {
+			if f.noListener[a[i]] {
+				return sys.Result{ExitCode: 1}
+			}
+			return sys.Result{Stdout: "99\n"}
+		}
 		f.busyChecks++
 		if f.onBusyCheck != nil {
 			f.mu.Unlock()
@@ -581,7 +677,23 @@ found:
 			out = append(out, uid)
 		}
 		return sys.Result{Stdout: strings.Join(out, "\n") + "\n"}
-	case "ls": // ls -A /state: the runner folders
+	case "ls": // ls -1 /home/runner/jobs: the runner folders of a Docker job's check
+		if len(rest) > 2 && rest[2] == JobsDir {
+			seen := map[string]bool{}
+			var out []string
+			for k := range c.files {
+				if n, ok := strings.CutPrefix(k, JobsDir+"/"); ok {
+					n, _, _ = strings.Cut(n, "/")
+					if !seen[n] {
+						seen[n] = true
+						out = append(out, n)
+					}
+				}
+			}
+			slices.Sort(out)
+			return sys.Result{Stdout: strings.Join(out, "\n")}
+		}
+		// ls -A /state: the runner folders
 		var out []string
 		for n := range c.folders {
 			out = append(out, n)

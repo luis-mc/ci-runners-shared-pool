@@ -262,7 +262,8 @@ func FactsFromProto(f *agentv1.Facts) Facts {
 func BackendsFromProto(f *agentv1.Facts) []Backend {
 	var out []Backend
 	for _, b := range f.GetBackends() {
-		out = append(out, Backend{Name: b.GetName(), Present: b.GetPresent(), Usable: b.GetUsable(), Version: b.GetVersion(), Reason: b.GetReason(), Rootless: b.GetRootless()})
+		out = append(out, Backend{Name: b.GetName(), Present: b.GetPresent(), Usable: b.GetUsable(), Version: b.GetVersion(), Reason: b.GetReason(), Rootless: b.GetRootless(),
+			DockerJobs: b.GetDockerJobs(), DockerJobsReason: b.GetDockerJobsReason(), DockerJobsCause: b.GetDockerJobsCause()})
 	}
 	return out
 }

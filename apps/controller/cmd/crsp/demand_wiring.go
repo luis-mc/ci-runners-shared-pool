@@ -190,7 +190,8 @@ func (e demandEnv) Hosts(ctx context.Context) ([]demand.Host, error) {
 		if mem <= 0 {
 			mem = float64(m.Facts.MemoryBytes) / (1 << 30)
 		}
-		h := demand.Host{MachineID: m.ID, Name: m.Name, Arch: m.Arch, Slots: v.Settings.JobSlots, CPUs: cpus, MemoryGiB: mem, Rule: ruleOn}
+		h := demand.Host{MachineID: m.ID, Name: m.Name, Arch: m.Arch, Slots: v.Settings.JobSlots, CPUs: cpus, MemoryGiB: mem, Rule: ruleOn,
+			DockerJobs: dock.DockerJobs, DockerJobsWhy: dock.DockerJobsReason}
 		if ruleOn && e.linuxLimit != nil {
 			st, err := e.linuxLimit(ctx, m.ID)
 			if err != nil {
