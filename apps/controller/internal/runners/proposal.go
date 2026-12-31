@@ -264,6 +264,11 @@ func (m ProposalMachine) backend(name string) ProposalBackend { return m.Backend
 
 func readyPath(m ProposalMachine) string { return "/pool/machines/" + m.ID + "/ready" }
 
+// WindowsVMBackendBuilt says that a backend in this binary can start a Windows VM for one job. None is built (CRSP888), so
+// the proposal offers no Windows VM runner and the needs match counts no machine as able to run one. Tests of the
+// line itself set it.
+var WindowsVMBackendBuilt = false
+
 // specsOf is the lines the machine can have, then the ones it cannot but a person might expect.
 func specsOf(m ProposalMachine) []spec {
 	var out []spec
@@ -325,6 +330,9 @@ func specsOf(m ProposalMachine) []spec {
 			}})
 		kvm := m.backend("kvm")
 		switch {
+		case m.KVM && !arm && !WindowsVMBackendBuilt:
+			// CRSP888: no backend in this binary starts a Windows VM (D689 removed the Linux KVM one; Hyper-V is not built).
+			out = append(out, no(LineWindowsVM, "crsp cannot run Windows virtual machines yet.", nil))
 		case m.KVM && !arm:
 			allowed := kvm.Allowed || kvm == ProposalBackend{} // no kvm backend reported: the machine's KVM flag decides
 			base := 0
