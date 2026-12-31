@@ -74,6 +74,11 @@ type Record struct {
 	// Vars are the repository's CRSP_* variables as the scan read them, so a
 	// match never calls GitHub. Other variables are not kept.
 	Vars map[string]string `json:"vars,omitempty"`
+	// Tools are the tools the Linux pool jobs call that the pool image may
+	// lack, with the files that call them, and ToolPackages is the union of
+	// their packages (CRSP860). The pool image gets one cached layer with them.
+	Tools        []ToolHit `json:"tools,omitempty"`
+	ToolPackages []string  `json:"tool_packages,omitempty"`
 }
 
 var (
@@ -110,6 +115,7 @@ func ScanWith(files map[string][]byte, vars map[string]string, in ScanInput) Rec
 		}
 	}
 	layers := newLayerScan(in)
+	tools := newToolScan(in.Scripts)
 	byKey := map[string]*Need{}
 	var order []string
 	add := func(n Need, ref JobRef) {
@@ -141,6 +147,7 @@ func ScanWith(files map[string][]byte, vars map[string]string, in ScanInput) Rec
 				add(n, ref)
 			}
 			layers.job(ref, jn, ns)
+			tools.job(ref, jn, ns)
 		}
 	}
 	for _, k := range order {
@@ -148,6 +155,7 @@ func ScanWith(files map[string][]byte, vars map[string]string, in ScanInput) Rec
 	}
 	rec.Needs = append(rec.Needs, layers.needs()...)
 	rec.Needs = append(rec.Needs, databaseNeeds(files)...)
+	rec.Tools, rec.ToolPackages = tools.result()
 	return rec
 }
 

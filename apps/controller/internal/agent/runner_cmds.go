@@ -47,7 +47,7 @@ func (l *link) answerAside(id, runnerID string, ok bool, outcome, ref string, as
 func SpecFromProto(p *agentv1.RunnerSpec) backend.RunnerSpec {
 	var need *jobneed.Need
 	if jn := p.GetJobNeed(); jn != nil {
-		need = &jobneed.Need{Images: jn.GetServiceImages(), Uses: jn.GetUses()}
+		need = &jobneed.Need{Images: jn.GetServiceImages(), Uses: jn.GetUses(), Docker: jn.GetDocker(), DockerWhy: jn.GetDockerReason()}
 	}
 	return backend.RunnerSpec{Need: need,
 		ID: p.GetRunnerId(), Name: p.GetName(), OS: p.GetOs(), Arch: p.GetArch(), Labels: p.GetLabels(),

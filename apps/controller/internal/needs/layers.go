@@ -30,6 +30,9 @@ type ScanInput struct {
 	PackageJSON []byte
 	// Layers are the optional layers and the labels that ask for them.
 	Layers []LayerDef
+	// Scripts are the scripts the workflow steps call, by repository path,
+	// read through the GitHub API (CRSP860); nil reads the workflow files only.
+	Scripts map[string][]byte
 }
 
 var (

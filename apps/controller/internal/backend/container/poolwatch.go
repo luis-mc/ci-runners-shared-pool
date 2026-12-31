@@ -127,14 +127,15 @@ type AutoStart struct {
 
 // poolWatch is what the watch remembers between passes.
 type poolWatch struct {
-	mu     sync.Mutex
-	cfg    *WatchConfig
-	spin   map[string]time.Time // container -> since when it holds high CPU with no job
-	tries  map[string]*startTries
-	events []AutoStart
-	usage  []PoolUse
-	usedAt time.Time
-	failed string // why the engine could not be read, "" when it could
+	mu      sync.Mutex
+	cfg     *WatchConfig
+	spin    map[string]time.Time // container -> since when it holds high CPU with no job
+	tries   map[string]*startTries
+	events  []AutoStart
+	usage   []PoolUse
+	usedAt  time.Time
+	failed  string // why the engine could not be read, "" when it could
+	adopted bool   // the first pass has adopted the pairs that live
 }
 
 type startTries struct {
@@ -211,6 +212,9 @@ func (b *Backend) WatchPools(ctx context.Context) error {
 	var use []PoolUse
 	seen := map[string]bool{}
 	for _, r := range rows {
+		if IsDockerJobContainer(r.name) {
+			continue // a pair is not a pool: it is never started again, and WatchPairs looks after it
+		}
 		seen[r.name] = true
 		u := PoolUse{Name: r.name, Running: r.state == "running"}
 		if u.Running {
@@ -251,7 +255,17 @@ func (b *Backend) WatchPools(ctx context.Context) error {
 		}
 	}
 	w.usage, w.usedAt, w.failed = use, now, ""
+	adopt := !w.adopted
+	w.adopted = true
 	w.mu.Unlock()
+	if adopt { // the first pass after the agent started
+		for _, bad := range b.adoptPairs(ctx) {
+			b.log("watch", "a Docker pair keeps running but its CPUs were not adopted: "+bad)
+		}
+	}
+	if _, err := b.WatchPairs(ctx); err != nil {
+		b.log("watch", "the Docker pairs could not be read: "+err.Error())
+	}
 	return nil
 }
 

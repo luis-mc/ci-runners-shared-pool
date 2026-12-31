@@ -453,7 +453,7 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 	// Demand: poll queued jobs of the repositories with the pool on and start one
 	// ephemeral container runner per job on a machine whose allow list names
 	// the container backend (github-integration R5.37, runners R5.27, R5.31).
-	stopDemand, quietDemand, demandRun := startDemand(ctx, logger, gh, demandEnv{repos: repoStore, machines: d.Machines, appGone: appHealth.Gone, blocked: &blockedHosts{},
+	stopDemand, quietDemand, demandRun := startDemand(ctx, logger, gh, demandEnv{repos: repoStore, machines: d.Machines, appGone: appHealth.Gone, blocked: &blockedHosts{}, tools: rsvc.ToolPackages,
 		rule: func(ctx context.Context) (map[string]bool, error) {
 			if c.Options.TurnOn == nil {
 				return map[string]bool{}, nil
@@ -507,7 +507,7 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 		ContainerDNS:  reportSources{fleet: fleet, link: d.Link},
 		RunnerLimits:  reportSources{fleet: fleet, link: d.Link},
 		GitHubTiming:  reportSources{fleet: fleet, link: d.Link},
-		Extra:         append(append(append(checks.KVMReportedChecks(), checks.HealthChecks()...), checks.CapacityChecks(waitSource{src: overviewSrc})...), checks.BlockedChecks(blockedSource{dr: demandRun})...),
+		Extra:         append(append(append(append(checks.KVMReportedChecks(), checks.HealthChecks()...), checks.CapacityChecks(waitSource{src: overviewSrc})...), checks.BlockedChecks(blockedSource{dr: demandRun})...), checks.DockerJobsCheck(dockerJobsSource{machines: d.Machines})),
 		Demand:        quietSource{wd: quietDemand, dr: demandRun},
 		Ephemeral:     runnerSvc,
 		Timers:        timerSvc,

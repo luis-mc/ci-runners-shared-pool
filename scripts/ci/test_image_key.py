@@ -134,6 +134,11 @@ class KeyTest(unittest.TestCase):
         more = dict(BASE, **{"images/linux-base/crsp": b"\0binary", "README.md": "x"})
         self.assertEqual(base, k.compute_key(make_tree(more), "amd64"))
 
+    def test_the_dockerd_image_is_not_an_input(self):
+        base = make_tree(dict(BASE))
+        more = make_tree(dict(BASE, **{"images/dockerd/Dockerfile": "FROM docker\n"}))
+        self.assertEqual(k.compute_key(base, "amd64"), k.compute_key(more, "amd64"))
+
     def test_missing_pin_stops(self):
         root = make_tree(BASE, pin="1")
         with open(os.path.join(root, "apps", "controller", "internal", "runners", "layers.go"), "w") as fh:

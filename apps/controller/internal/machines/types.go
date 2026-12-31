@@ -115,6 +115,12 @@ type Backend struct {
 	Version  string `json:"version"`
 	Reason   string `json:"reason"`
 	Rootless bool   `json:"rootless"`
+	// DockerJobs is set on the docker backend: the machine can give a job that
+	// needs Docker its own daemon (runners R5.66); DockerJobsReason says why not.
+	DockerJobs       bool   `json:"docker_jobs"`
+	DockerJobsReason string `json:"docker_jobs_reason"`
+	// DockerJobsCause is the stable word of the cause ("user-namespaces", "apparmor-userns", "no-tun", "cgroup-v1", "no-image", "small-share", "other", "checking"); empty when able.
+	DockerJobsCause string `json:"docker_jobs_cause,omitempty"`
 }
 
 // Machine is one computer in the pool.

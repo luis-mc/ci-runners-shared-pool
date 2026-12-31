@@ -113,3 +113,16 @@ func TestAddRunnerSendsTheJobNeed(t *testing.T) {
 		}
 	}
 }
+
+func TestAddRunnerSendsTheDockerNeed(t *testing.T) {
+	var got *agentv1.RunnerSpec
+	l2 := New(sendFn(func(_ string, m *agentv1.SessionResponse) error {
+		got = m.GetAddRunner().GetRunner()
+		return errors.New("offline")
+	}))
+	need := &jobneed.Need{Docker: true, DockerWhy: "it has a services: block"}
+	_, _ = (&Agent{L: l2}).AddRunner(context.Background(), "m", backend.RunnerSpec{Name: "n", Need: need}, backend.StartConfig{JITConfig: "x"})
+	if got.GetJobNeed().GetDocker() != true || got.GetJobNeed().GetDockerReason() != need.DockerWhy {
+		t.Fatalf("need = %+v", got.GetJobNeed())
+	}
+}

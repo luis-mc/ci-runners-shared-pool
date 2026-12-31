@@ -152,6 +152,10 @@ type Machine struct {
 	LoadText string
 	// Online is true while its agent is connected.
 	Online bool
+	// DockerJobs is true when the machine can give a job that needs Docker its
+	// own daemon (runners R5.66); DockerJobsWhy says why not.
+	DockerJobs    bool
+	DockerJobsWhy string
 }
 
 // Serves reports whether a runner of this machine can carry all the labels of

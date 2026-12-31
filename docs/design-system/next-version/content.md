@@ -256,7 +256,7 @@ The words of the images and caches screen (web-console 4.7).
 | Layer purposes | for browser tests, for Windows builds from Linux, for MSI installers, for .deb and .rpm packages, for tests that boot a VM |
 | Layer needed by | needed by {n} (amber when needed and not ticked) |
 | Layers footer | Cancel, Save and rebuild (Save before the first build); Rebuilds after running jobs finish. The old image keeps working until then. |
-| Folded part | What is inside this image; Always included: {tools}; Extra packages set by repositories: {repository}: {packages}; None; Rebuild |
+| Folded part | What is inside this image; Always included: {tools}; Extra packages set by repositories or found in their jobs: {repository}: {packages}; None; Rebuild |
 | Layer line, read only | {layer} · on |
 | Layers differ | The saved layers differ from the built image. Rebuild to use them. |
 
@@ -5623,7 +5623,7 @@ The words of the images and caches screen (web-console 4.7).
 | Layer purposes | for browser tests, for Windows builds from Linux, for MSI installers, for .deb and .rpm packages, for tests that boot a VM |
 | Layer needed by | needed by {n} (amber when needed and not ticked) |
 | Layers footer | Cancel, Save and rebuild (Save before the first build); Rebuilds after running jobs finish. The old image keeps working until then. |
-| Folded part | What is inside this image; Always included: {tools}; Extra packages set by repositories: {repository}: {packages}; None; Rebuild |
+| Folded part | What is inside this image; Always included: {tools}; Extra packages set by repositories or found in their jobs: {repository}: {packages}; None; Rebuild |
 | Layer line, read only | {layer} · on |
 | Layers differ | The saved layers differ from the built image. Rebuild to use them. |
 
@@ -5774,6 +5774,27 @@ The words of the list "Why jobs wait" (scheduling R5.48). The gate's own line wi
 | Machine drained | The machine is not taking jobs. |
 | Load not measured | Load not measured yet. The machine cannot read its load, so the job waits. Run the doctor to see why. |
 | Reason not known | Waiting. The reason is not known yet. |
+
+## Docker for jobs words (CRSP876)
+
+The words of the doctor check `backend.dockerjobs` and of the machine's reason when it cannot give a job its own Docker daemon (runners R5.236). The check is a warning: the machine still takes jobs that need no Docker. No button: crsp changes none of these settings by itself.
+
+| Moment | Words |
+|---|---|
+| Able | {machine} can give a job its own Docker daemon. (detail: A test daemon started and answered.) |
+| Checking | crsp is checking that this machine can give a job its own Docker daemon. (title: crsp is still checking Docker for jobs on {machine}) |
+| Not able, title | {machine} cannot give a job its own Docker daemon |
+| Not able, detail | Jobs that need Docker (a services: block, a container: key or a docker command) wait for another machine. Other jobs run here as before. |
+| User namespaces off | User namespaces are off on this machine (user.max_user_namespaces is 0). The Docker daemon of a job needs them. Fix: Turn user namespaces on: set the sysctl user.max_user_namespaces to a value above 0 (for example 15000), then run the doctor again. |
+| AppArmor blocks them | AppArmor on this machine blocks user namespaces for unprivileged programs (kernel.apparmor_restrict_unprivileged_userns is 1). The Docker daemon of a job needs them. Fix: Allow user namespaces for containers: set the sysctl kernel.apparmor_restrict_unprivileged_userns to 0, then run the doctor again. crsp does not change this by itself. |
+| No tun device | This machine has no /dev/net/tun. The Docker daemon of a job needs it for its network. Fix: Make the tun device exist: run modprobe tun and check that /dev/net/tun is there, then run the doctor again. |
+| cgroup v1 | Docker on this machine uses cgroup v1. The Docker daemon of a job needs cgroup v2. Fix: Switch the machine to cgroup v2 (kernel option systemd.unified_cgroup_hierarchy=1) and restart it, then run the doctor again. |
+| No image | The image of the Docker daemon is not on this machine and could not be made: {why}. Fix: Check the network and the free disk. crsp builds the image of the Docker daemon by itself; run the doctor again after that. |
+| Pool too small | The pool share of this machine is under 3 GB. A Docker job needs a daemon and a job in it. Fix: Raise the pool memory of this machine to at least 6 GB, so one Docker job gets 3 GB and a second fits beside it. |
+| Anything else | The test Docker daemon did not start: {last line of its log}. Fix: Read the last line of the daemon's log above, fix what it names, then run the doctor again. |
+| A fork pull request | A fork pull request gets no Docker daemon ({why}); a Docker job runs only for code of this repository. |
+| Waits for memory | a Docker job needs {n} MB of the pool share and {used} of {share} MB are in use by pool containers that run jobs |
+| Disk too low | the disk has {n} GB free; a Docker job needs at least 10 GB, so it does not start |
 
 ## Component words
 

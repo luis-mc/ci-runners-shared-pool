@@ -290,6 +290,14 @@ message BackendSupport {
   // Why it is not usable, such as "no /dev/kvm".
   string reason = 5;
   bool rootless = 6;
+  // Only on the docker backend: a job that needs Docker (services, a container
+  // image, `docker` in a step) can get its own rootless daemon here (runners
+  // R5.66). docker_jobs_reason says why not when it is false.
+  bool docker_jobs = 7;
+  string docker_jobs_reason = 8;
+  // docker_jobs_cause is a stable word for why the test daemon failed (user-namespaces, apparmor-userns,
+  // no-tun, cgroup-v1, no-image, small-share, other, checking); empty when docker_jobs is true.
+  string docker_jobs_cause = 9;
 }
 
 // LoadReport is the measured load (machines R5.15 to R5.20, scheduling R5.40
@@ -419,6 +427,11 @@ message RunnerSpec {
 message JobNeed {
   repeated string service_images = 1;
   repeated string uses = 2;
+  // The job needs Docker inside it (runners R5.66): a services block, a
+  // container image, a docker:// step or a run step that calls docker.
+  bool docker = 3;
+  // What in the workflow asks for it, in words, such as "a services: block".
+  string docker_reason = 4;
 }
 
 // PackageProxy names one repository's package proxy address on the controller

@@ -36,6 +36,8 @@ KEY_VERSION = "1"
 IMAGE_DIR = "images"
 # Built by CI at run time, never in git; the tools stage does not depend on it.
 SKIP = {"images/linux-base/crsp"}
+# The per-job Docker daemon image (CRSP873) is its own image: it is not an input of the tools stage.
+SKIP_PREFIXES = ("images/dockerd/",)
 PLAYWRIGHT_FILE = "apps/controller/internal/runners/layers.go"
 PLAYWRIGHT_RE = re.compile(r'PlaywrightPin\s*=\s*"([^"]+)"')
 # Labels the publishing job writes; the guard reads them back.
@@ -63,7 +65,7 @@ def image_files(root):
         for name in filenames:
             full = os.path.join(dirpath, name)
             rel = os.path.relpath(full, root).replace(os.sep, "/")
-            if rel in SKIP:
+            if rel in SKIP or rel.startswith(SKIP_PREFIXES):
                 continue
             out.append((rel, full))
     return sorted(out)

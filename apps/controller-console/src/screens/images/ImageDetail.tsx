@@ -195,7 +195,7 @@ function ImageBody({
       ) : null}
       <Disclosure summary="What is inside this image">
         <Text>Always included: {image.base_tools.map(toolText).join(' · ')}</Text>
-        <Text>Extra packages set by repositories:</Text>
+        <Text>Extra packages set by repositories or found in their jobs:</Text>
         {image.extra_packages.length === 0 ? (
           <Text tone="muted">None</Text>
         ) : (

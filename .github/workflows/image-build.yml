@@ -165,6 +165,32 @@ jobs:
           got="$(docker run --rm crsp-linux-base:ci /opt/actions-runner/run.sh --version | sed -n 1p)"
           test "$got" = "$want" || { echo "runner version '$got', pinned '$want'"; exit 1; }
           docker run --rm crsp-linux-base:ci bash -ec 'test "$(id -u)" != 0; test -w /opt/actions-runner; cp -a /opt/actions-runner /tmp/r && /tmp/r/config.sh --version'
+      # CRSP873 (runners R5.232): the Docker command line, buildx and compose are in the base, at the pinned versions.
+      - name: Docker command line, buildx and compose are in the image
+        run: |
+          want="$(sed -n 's/^ARG DOCKER_VERSION=//p' images/linux-base/Dockerfile)"
+          docker run --rm crsp-linux-base:ci bash -ec "test \"\$(id -u)\" != 0; docker --version | grep -F '$want'; docker buildx version; docker compose version; ! command -v dockerd"
+      # CRSP873: the per-job Docker daemon image builds on Docker's rootless image (pinned by digest); every uid of the
+      # pool's range has a passwd line and its own subordinate id block. Build only, no push.
+      - name: docker build the per-job daemon image (no push)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: images/dockerd
+          provenance: false
+          sbom: false
+          tags: crsp-dockerd:ci
+          load: true
+          cache-from: type=gha,scope=dockerd-${{ matrix.arch }}
+          cache-to: ${{ github.ref == 'refs/heads/main' && 'type=gha,mode=max,scope=dockerd-${{ matrix.arch }}' || '' }}
+      - name: The daemon image has the daemon, the id blocks and no network listener
+        run: |
+          docker run --rm --entrypoint sh crsp-dockerd:ci -ec '
+            command -v dockerd rootlesskit slirp4netns newuidmap newgidmap >/dev/null
+            test "$(grep -c "^64" /etc/subuid)" = 1000
+            test "$(grep "^64000:" /etc/subuid)" = "64000:2000000000:65536"
+            test "$(grep "^64999:" /etc/subuid)" = "64999:2065470464:65536"
+            grep -q "^crsp64500:x:64500:64500:" /etc/passwd
+            ! grep -R -- "tcp://" /usr/local/bin/crsp-dockerd-entry'
       # runners R5.44: the browsers layer builds on the base image (its build
       # launches each browser headless as the self-check). Build only, no push.
       - name: docker build browsers layer (no push)

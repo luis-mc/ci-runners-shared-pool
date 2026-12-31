@@ -98,6 +98,13 @@ type Docker struct {
 
 const serverVersionFormat = "{{.Server.Version}}"
 
+// Route says how the engine is reached; RouteNone before the first detection.
+func (d *Docker) Route() Route {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return d.route
+}
+
 // Detect implements Engine.
 func (d *Docker) Detect(ctx context.Context) (Status, error) {
 	st := d.find(ctx)

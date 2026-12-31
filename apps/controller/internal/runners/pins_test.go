@@ -119,3 +119,32 @@ func TestImagePinUnknown(t *testing.T) {
 		t.Error("unknown image must fail")
 	}
 }
+
+// Runners R5.232: the per-job daemon image builds on the pinned digest of the
+// pins file, and the Docker command line of the base image is the same version
+// as the daemon, so client and server always agree.
+func TestDockerdImageIsThePinnedDigest(t *testing.T) {
+	want, err := ImagePin("dockerd-from")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile("../../../../images/dockerd/Dockerfile")
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := regexp.MustCompile(`(?m)^FROM (\S+)`).FindStringSubmatch(string(b))
+	if m == nil || m[1] != want {
+		t.Errorf("images/dockerd/Dockerfile FROM %v, pins file %s", m, want)
+	}
+	base := readDockerfile(t)
+	v := regexp.MustCompile(`(?m)^ARG DOCKER_VERSION=(\S+)`).FindStringSubmatch(base)
+	if v == nil || !strings.Contains(want, ":"+v[1]+"-dind-rootless@") {
+		t.Errorf("DOCKER_VERSION %v is not the version of %s", v, want)
+	}
+	for _, name := range []string{"DOCKER_SHA256_AMD64", "DOCKER_SHA256_ARM64", "BUILDX_SHA256_AMD64", "BUILDX_SHA256_ARM64", "COMPOSE_SHA256_AMD64", "COMPOSE_SHA256_ARM64"} {
+		h := regexp.MustCompile(`(?m)^ARG ` + name + `=(\S+)`).FindStringSubmatch(base)
+		if h == nil || !ValidSHA256(h[1]) {
+			t.Errorf("%s is not a SHA-256 in the base Dockerfile: %v", name, h)
+		}
+	}
+}

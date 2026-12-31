@@ -282,3 +282,29 @@ func TestRunnerRequestCarriesTheNeedOfTheJob(t *testing.T) {
 		t.Fatalf("need = %+v", r2.rn.started[0].Need)
 	}
 }
+
+// Runners R5.66: a job that needs Docker goes only to a machine that can give
+// it its own daemon, and the waiting job says why.
+func TestDockerJobWaitsForAnAbleMachine(t *testing.T) {
+	m := m1(8, 16)
+	m.DockerJobsWhy = "user namespaces are off"
+	r := newRig(t, m)
+	r.c.Need = func(context.Context, jobneed.Job) (jobneed.Need, error) {
+		return jobneed.Need{Docker: true, DockerWhy: "it has a services: block"}, nil
+	}
+	must(t, r.c.Queued(ctx, job(1, "e2e")))
+	if len(r.rn.started) != 0 {
+		t.Fatalf("a machine without Docker jobs got the job: %+v", r.rn.started)
+	}
+	if l := r.lease(1); !strings.Contains(l.Reason, "user namespaces are off") || !strings.Contains(l.Reason, "services: block") {
+		t.Fatalf("reason = %q", l.Reason)
+	}
+	able := m1(8, 16)
+	able.DockerJobs = true
+	r2 := newRig(t, able)
+	r2.c.Need = r.c.Need
+	must(t, r2.c.Queued(ctx, job(1, "e2e")))
+	if len(r2.rn.started) != 1 {
+		t.Fatal("an able machine got no runner")
+	}
+}

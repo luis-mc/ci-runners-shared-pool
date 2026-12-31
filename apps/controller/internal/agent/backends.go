@@ -28,6 +28,26 @@ const WSLSilentReason = userexec.WaitingText
 func trim(s string) string { return strings.TrimSpace(strings.ReplaceAll(s, "\x00", "")) }
 
 func detectDocker(sys Sys) *agentv1.BackendSupport {
+	b := detectDockerEngine(sys)
+	setDockerJobs(b)
+	return b
+}
+
+// setDockerJobs says whether the machine can give a job its own Docker daemon
+// (runners R5.66). Until the machine's probe has run (CRSP876) it follows the
+// engine: usable means able; otherwise the reason says why not.
+func setDockerJobs(b *agentv1.BackendSupport) {
+	switch {
+	case b.Usable:
+		b.DockerJobs = true
+	case b.Reason != "":
+		b.DockerJobsReason = "Docker is not usable here: " + b.Reason
+	default:
+		b.DockerJobsReason = "Docker is not installed"
+	}
+}
+
+func detectDockerEngine(sys Sys) *agentv1.BackendSupport {
 	b := &agentv1.BackendSupport{Name: "docker"}
 	res, ok := load.DockerRun(sys, "version", "--format", "{{.Server.Version}}")
 	if !ok {
