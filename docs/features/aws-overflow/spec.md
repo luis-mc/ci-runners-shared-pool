@@ -361,19 +361,20 @@ A change to github-integration R5.42 (the new fallback answer) or runners R5.25 
 
 ## 13. Persistent AWS machine (PROPOSED, NOT BUILT)
 
-**PROPOSED (CRSP879). NOT BUILT. Not decided.** The decision record is [0010](../../architecture/decisions/0010-persistent-aws-machine.md); every item marked OPEN QUESTION there needs the owner. Nothing in this section is a requirement until the owner accepts the record.
+**PROPOSED (CRSP879). NOT BUILT.** The decision record is [0010](../../architecture/decisions/0010-persistent-aws-machine.md). The owner decided the points marked DECIDED (30 and 31 Dec 2026); the points marked OPEN QUESTION still need the owner. Nothing in this section is built.
 
-A persistent AWS machine is an EC2 instance that crsp starts in the owner's connected AWS account, that stays on, and that joins the pool like any machine (agent link, join file) so its runners take jobs and keep their caches. It reuses the AWS connection of sections 3 to 5; the per-job machine of this spec is built first.
+A persistent AWS machine is an EC2 instance that crsp starts in the owner's connected AWS account and that joins the pool like any machine (agent link, join file), so its runners take jobs. It reuses the AWS connection of sections 3 to 5; the per-job machine of this spec is built first.
 
-What differs from the per-job runner:
-
-- **Lifetime.** It exists until the owner stops or terminates it. It is billed by the hour with or without jobs, so a cost guard is part of the design.
-- **Cost guard (OPEN QUESTION, recommended: cap and idle auto-stop).** Hours of the instance count in the monthly money limit; reaching it stops the instance and tells the owner; an idle rule stops an instance with no job for N hours.
-- **Credential (OPEN QUESTION, recommended: certificate with Roles Anywhere, access key only as R5.15).**
-- **Disk (OPEN QUESTION, recommended: accept the bill of a stopped disk).** Stop keeps disk and caches; Terminate removes both.
-- **Caches (OPEN QUESTION, recommended: on the instance root disk).**
-- **Systems.** Linux x64 and Arm64 first; Windows and macOS instances later.
-- **Console.** The AWS row of Add a machine opens only when an AWS connection exists; the machine page shows the instance, its hourly cost and Stop, Start and Terminate.
+- **Credential (DECIDED).** A certificate with IAM Roles Anywhere; the access key only as R5.15.
+- **No Stop (DECIDED).** An idle persistent AWS machine is always terminated, so no disk is billed; the machine page has Terminate, not Stop.
+- **Cost guard (DECIDED).** The instance hours count in the monthly money limit; reaching it terminates the instance and tells the owner; an instance with no job for N idle hours is terminated. Defaults 20 USD a month and 8 idle hours, both changeable.
+- **Systems (DECIDED).** Linux x64 and Arm64 first; Windows and macOS instances later.
+- **S3 cache (DECIDED, opt-in).** A switch in the AWS tab (the AWS setup for the pool), off by default, with a bucket name, a region and a line saying its monthly cost in plain words. When on, the git mirror, dependency downloads and build caches are pulled from the bucket when an AWS machine starts and pushed back when it ends, so they survive terminate. When off, AWS machines start with no caches. It applies to the per-job machine too.
+- **OPEN QUESTION (recommended: one bucket and prefix, same role).** The permissions on the bucket: the role may touch only that bucket and prefix.
+- **OPEN QUESTION (recommended: expire after 30 days without use).** The lifecycle expiry of cache objects.
+- **OPEN QUESTION (recommended: 20 GB, oldest dropped first).** The size cap of the cache.
+- **OPEN QUESTION (recommended default stands).** Order: connection, then machine, then one smoke test on an AWS test account that the owner supplies.
+- **Console.** The AWS row of Add a machine opens only when an AWS connection exists; the machine page shows the instance, its hourly cost and Terminate.
 
 Until it exists the Help topic says crsp cannot start AWS machines yet, and the machines spec (non-goals) points to the record.
 
