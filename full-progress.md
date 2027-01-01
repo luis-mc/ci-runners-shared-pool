@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 01 Jan 2027, 19:43 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
+**CI Runners Shared Pool** · last update 01 Jan 2027, 19:44 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**2**</sub> | <sub>**10**</sub> | <sub>**2**</sub> | <sub>**1**</sub> | <sub>**13**</sub> | <sub>**52**</sub> |
+| <sub>**2**</sub> | <sub>**11**</sub> | <sub>**2**</sub> | <sub>**1**</sub> | <sub>**12**</sub> | <sub>**52**</sub> |
 
 ![Needs you](https://img.shields.io/badge/2%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
 
@@ -103,6 +103,7 @@ gantt
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`CRSP918`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port LOOK511 + LOOK512 to the console (Linux switch, Apply changes)</sub> | <sub>01 Jan ~23:00</sub> | <sub>—</sub> |
+| <sub>`CRSP920`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port LOOK510 + CRSP863 to the console (removal flow, Terminal card)</sub> | <sub>01 Jan ~23:00</sub> | <sub>—</sub> |
 
 </details>
 
@@ -142,7 +143,7 @@ gantt
 
 </details>
 
-## To do (13)
+## To do (12)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -158,7 +159,6 @@ gantt
 | <sub>`CRSP904`</sub> | <sub>Windows VMs: roll-out (Help, guide, site, defaults)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP906`</sub> | <sub>AWS setup: optional S3 cache for AWS machines (off by default)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP916`</sub> | <sub>Main goes red on docs freshness after each release</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`CRSP920`</sub> | <sub>Port LOOK510 + CRSP863 to the console (removal flow, Terminal card)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP921`</sub> | <sub>VM start stages and median on the runner page</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP923`</sub> | <sub>Plugin config update 1.102.0 / 2.50.3 (own release)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS135`</sub> | <sub>Windows job VMs: fresh Hyper-V VM per job, per-repo cache disk</sub> | <sub>—</sub> | <sub>—</sub> |
