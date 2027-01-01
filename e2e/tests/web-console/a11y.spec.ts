@@ -117,6 +117,8 @@ for (const look of looks)
             // storage off: the mode still comes from the preferences record
           }
         }, 'dark');
+      // The AWS machine page reads the fleet list; an empty one draws its page with the title.
+      mock.on('GET', '/api/v1/aws/machines', { items: [] });
       if (screen.recovery)
         mock
           .on('GET', '/api/v1/machines/:id', needingRecovery())

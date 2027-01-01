@@ -67,24 +67,29 @@ export function CloudMachinePage() {
     }
   };
 
+  // The title is drawn while loading and when the load fails, so every state has its h1.
+  const title =
+    (result.state === 'ready'
+      ? result.data.items.find((x) => x.id === id)?.name
+      : undefined) ?? 'AWS machine';
+
   return (
-    <Load result={result} what="the AWS machine" reload={reload}>
-      {(fleet) => {
-        const m = fleet.items.find((x) => x.id === id);
-        if (!m) {
+    <Page>
+      <PageHeader title={title} />
+      <Load result={result} what="the AWS machine" reload={reload}>
+        {(fleet) => {
+          const m = fleet.items.find((x) => x.id === id);
+          if (!m) {
+            return (
+              <Stack>
+                <Message tone="note">{W.pageNotFound}</Message>
+                <TextLink to={AWS_PATH}>{W.back}</TextLink>
+              </Stack>
+            );
+          }
+          const ended = m.state === 'ended';
+          const size = SIZE_FACTS[m.type];
           return (
-            <Page>
-              <PageHeader title="AWS machine" />
-              <Message tone="note">{W.pageNotFound}</Message>
-              <TextLink to={AWS_PATH}>{W.back}</TextLink>
-            </Page>
-          );
-        }
-        const ended = m.state === 'ended';
-        const size = SIZE_FACTS[m.type];
-        return (
-          <Page>
-            <PageHeader title={m.name} />
             <Stack>
               <FactGrid
                 items={[
@@ -161,9 +166,9 @@ export function CloudMachinePage() {
                 </Cluster>
               )}
             </Stack>
-          </Page>
-        );
-      }}
-    </Load>
+          );
+        }}
+      </Load>
+    </Page>
   );
 }
