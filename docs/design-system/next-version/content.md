@@ -3131,6 +3131,7 @@ The Prompt layout draws the Overview as the approved review prototype does (D162
 | Word | Where |
 |---|---|
 | The controller did not answer in time. | Failed state of any list or page load that ran past 30 seconds; Try again loads it again. |
+| The controller did not answer in time. Trying again in a moment, or press Try again. | Failed state of a first load that ran past the deadline: the load asks again by itself after 5 seconds (CRSP907). |
 | Reading the list from GitHub. | Repositories list while the controller's first GitHub sync runs (stale, no reason); the list reads again until the rows are there (CRSP657). |
 ## Settings rows words (LOOK126, Part 4 port)
 
@@ -8516,6 +8517,7 @@ The Prompt layout draws the Overview as the approved review prototype does (D162
 | Word | Where |
 |---|---|
 | The controller did not answer in time. | Failed state of any list or page load that ran past 30 seconds; Try again loads it again. |
+| The controller did not answer in time. Trying again in a moment, or press Try again. | Failed state of a first load that ran past the deadline: the load asks again by itself after 5 seconds (CRSP907). |
 | Reading the list from GitHub. | Repositories list while the controller's first GitHub sync runs (stale, no reason); the list reads again until the rows are there (CRSP657). |
 ## Settings rows words (LOOK126, Part 4 port)
 
