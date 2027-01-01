@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 01 Jan 2027, 22:34 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
+**CI Runners Shared Pool** · last update 01 Jan 2027, 22:35 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -46,7 +46,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>**01 Jan ~22:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>PR 1181 all runs green; merge refused by permission check, needs your OK</sub> |
 
-**RELEASE-196 CI as of 22:34 UTC** · CI 5 workflows: 5 passed
+**RELEASE-196 CI as of 22:35 UTC** · CI 5 workflows: 5 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
