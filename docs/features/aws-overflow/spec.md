@@ -12,7 +12,7 @@ code:
   - apps/controller/internal/providers/aws/**
   - apps/controller/internal/secrets/**
 design_system: [CORE-1, CORE-2, CORE-3, CORE-4, CORE-5, CORE-6, CORE-7, UX-4, UX-5, UX-6, UX-8, UX-9, UX-13, UX-18, UX-20, UX-21, UX-22, UX-26, UX-27, UX-29, UX-30, UX-38, UX-42, UX-51, UX-52, UX-54, UX-58, UX-61, UX-62, UX-71]
-last_verified: 2026-12-30
+last_verified: 2027-01-01
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -374,6 +374,7 @@ A persistent AWS machine is an EC2 instance that crsp starts in the owner's conn
 - **OPEN QUESTION (recommended: expire after 30 days without use).** The lifecycle expiry of cache objects.
 - **OPEN QUESTION (recommended: 20 GB, oldest dropped first).** The size cap of the cache.
 - **OPEN QUESTION (recommended default stands).** Order: connection, then machine, then one smoke test on an AWS test account that the owner supplies.
+- **Contract (CRSP880, built: routes only).** The controller contract has `GET`, `POST` and `DELETE /api/v1/aws/connection` (`getAwsConnection`, `connectAws`, `disconnectAws`; states `not_connected`, `connecting`, `connected`, `expiring`, `failed`; no credential, key or account id in any answer), the machine field `kind` (`self_hosted` or `cloud`; absent means `self_hosted`), and `POST /api/v1/machines/{machineId}/start` and `.../terminate` (`startCloudMachine`, `terminateCloudMachine`). There is no stop route (No Stop, above). Every handler answers 501 `not_implemented` until the backend (CRSP881) and the cloud machine (CRSP883) replace it; the Go and TypeScript clients are generated from it.
 - **Console.** The AWS row of Add a machine opens only when an AWS connection exists; the machine page shows the instance, its hourly cost and Terminate.
 
 Until it exists the Help topic says crsp cannot start AWS machines yet, and the machines spec (non-goals) points to the record.
