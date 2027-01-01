@@ -18,11 +18,11 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-196
-  R196 agents :active, r196p0, 2027-01-01T19:50, 2027-01-01T21:30
-  R196 join :r196p1, 2027-01-01T21:30, 2027-01-01T21:50
-  R196 ci :r196p2, 2027-01-01T21:50, 2027-01-01T22:20
-  R196 merge :r196p3, 2027-01-01T22:20, 2027-01-01T22:30
-  R196 Live :milestone, r196m, 2027-01-01T22:30, 0m
+  R196 agents :done, r196p0, 2027-01-01T19:50, 2027-01-01T21:27
+  R196 join :active, r196p1, 2027-01-01T21:27, 2027-01-01T21:55
+  R196 ci :r196p2, 2027-01-01T21:55, 2027-01-01T22:35
+  R196 merge :r196p3, 2027-01-01T22:35, 2027-01-01T22:45
+  R196 Live :milestone, r196m, 2027-01-01T22:45, 0m
   section RELEASE-197
   R197 agents :active, r197p0, 2027-01-01T19:50, 2027-01-01T22:10
   R197 join :r197p1, 2027-01-01T22:10, 2027-01-01T22:30
@@ -44,14 +44,14 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**01 Jan ~22:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>2 cloud agents ~1.7 h, join 20 min, CI 30 min</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**01 Jan ~22:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>join 28 min, CI 40 min, then merge</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>19:50</sub> | <sub>21:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>21:30</sub> | <sub>21:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>21:50</sub> | <sub>22:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>22:20</sub> | <sub>22:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>19:50</sub> | <sub>21:27</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>21:27</sub> | <sub>21:55</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>21:55</sub> | <sub>22:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>22:35</sub> | <sub>22:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
