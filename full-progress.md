@@ -24,11 +24,11 @@ gantt
   R196 merge :r196p3, 2027-01-01T22:35, 2027-01-01T22:45
   R196 Live :milestone, r196m, 2027-01-01T22:45, 0m
   section RELEASE-197
-  R197 agents :done, r197p0, 2027-01-01T19:50, 2027-01-01T21:27
-  R197 join :r197p1, 2027-01-01T22:45, 2027-01-01T23:10
-  R197 ci :r197p2, 2027-01-01T23:10, 2027-01-01T23:50
-  R197 merge :r197p3, 2027-01-01T23:50, 2027-01-02T00:00
-  R197 Live :milestone, r197m, 2027-01-02T00:00, 0m
+  R197 agents :done, r197p0, 2027-01-01T19:50, 2027-01-01T22:20
+  R197 join :active, r197p1, 2027-01-01T22:20, 2027-01-01T22:50
+  R197 ci :r197p2, 2027-01-01T22:50, 2027-01-01T23:30
+  R197 merge :r197p3, 2027-01-01T23:30, 2027-01-01T23:40
+  R197 Live :milestone, r197m, 2027-01-01T23:40, 0m
   section RELEASE-198
   R198 agents :active, r198p0, 2027-01-01T19:50, 2027-01-01T23:00
   R198 join :r198p1, 2027-01-01T23:00, 2027-01-01T23:20
@@ -46,13 +46,14 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>**01 Jan ~22:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>PR 1181 all runs green; merge refused by permission check, needs your OK</sub> |
 
-**RELEASE-196 CI as of 22:19 UTC** · CI 4 workflows: 4 passed
+**RELEASE-196 CI as of 22:20 UTC** · CI 5 workflows: 5 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
 | <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:02 UTC</sub> | <sub>in 14m 46s</sub> | <sub>[CI run 53206276089 · pull request on CRSP925-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53206276089 "CI run 53206276089 · pull request on CRSP925-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:02 UTC</sub> | <sub>in 54s</sub> | <sub>[dev-standards run 53206275952 · pull request on CRSP925-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53206275952 "dev-standards run 53206275952 · pull request on CRSP925-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:02 UTC</sub> | <sub>in 2m 01s</sub> | <sub>[Package run 53206275939 · pull request on CRSP925-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53206275939 "Package run 53206275939 · pull request on CRSP925-integration")</sub> |
+| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:20 UTC</sub> | <sub>in 20s</sub> | <sub>[Train cleanup run 53208469820 · pull request on CRSP925-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53208469820 "Train cleanup run 53208469820 · pull request on CRSP925-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:02 UTC</sub> | <sub>in 1m 08s</sub> | <sub>[website run 53206275946 · pull request on CRSP925-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53206275946 "website run 53206275946 · pull request on CRSP925-integration")</sub> |
 
 | Phase | Start | End | State |
@@ -64,8 +65,8 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`CRSP922`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Linux job containers killed at git checkout (exit 137)</sub> | <sub>01 Jan ~22:45</sub> | <sub>CI 4 workflows: 4 passed</sub> |
-| <sub>`CRSP924`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Flaky web test: Runner proposal Applying button</sub> | <sub>01 Jan ~22:45</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`CRSP922`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Linux job containers killed at git checkout (exit 137)</sub> | <sub>01 Jan ~23:00</sub> | <sub>CI 5 workflows: 1 queued, 4 passed</sub> |
+| <sub>`CRSP924`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Flaky web test: Runner proposal Applying button</sub> | <sub>01 Jan ~23:00</sub> | <sub>CI 4 workflows: 3 passed, 1 cancelled</sub> |
 
 </details>
 
@@ -76,18 +77,18 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~00:00**</sub> | <sub>own run (not opened yet)</sub> | <sub>joins after R196 CI (one train in CI); CI 40 min</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**01 Jan ~23:40**</sub> | <sub>own run (not opened yet)</sub> | <sub>join 30 min, CI 40 min</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>19:50</sub> | <sub>21:27</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>22:45</sub> | <sub>23:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>23:10</sub> | <sub>23:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>23:50</sub> | <sub>00:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>19:50</sub> | <sub>22:20</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>22:20</sub> | <sub>22:50</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>22:50</sub> | <sub>23:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>23:30</sub> | <sub>23:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`OPS145`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Runner marked not clean after a failed job takes no job until cleaned</sub> | <sub>01 Jan</sub> | <sub>CI 4 workflows: 4 passed</sub> |
+| <sub>`OPS145`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Runner marked not clean after a failed job takes no job until cleaned</sub> | <sub>01 Jan ~23:40</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`OPS146`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Linux pool container: Access is denied on crsp cache folder</sub> | <sub>01 Jan</sub> | <sub>—</sub> |
 | <sub>`OPS147`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>WSL hangs and crsp piles up wsl.exe probes</sub> | <sub>01 Jan</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 
@@ -111,7 +112,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`CRSP918`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port LOOK511 + LOOK512 to the console (Linux switch, Apply changes)</sub> | <sub>01 Jan ~23:00</sub> | <sub>CI 5 workflows: 4 passed, 1 cancelled</sub> |
+| <sub>`CRSP918`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port LOOK511 + LOOK512 to the console (Linux switch, Apply changes)</sub> | <sub>01 Jan ~23:00</sub> | <sub>CI 5 workflows: 1 queued, 4 passed</sub> |
 | <sub>`CRSP920`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port LOOK510 + CRSP863 to the console (removal flow, Terminal card)</sub> | <sub>01 Jan ~23:00</sub> | <sub>—</sub> |
 
 </details>
