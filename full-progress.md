@@ -1,11 +1,11 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 01 Jan 2027, 19:42 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
+**CI Runners Shared Pool** · last update 01 Jan 2027, 19:43 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**4**</sub> | <sub>**7**</sub> | <sub>**2**</sub> | <sub>**1**</sub> | <sub>**14**</sub> | <sub>**52**</sub> |
+| <sub>**2**</sub> | <sub>**9**</sub> | <sub>**2**</sub> | <sub>**1**</sub> | <sub>**14**</sub> | <sub>**52**</sub> |
 
-![Needs you](https://img.shields.io/badge/4%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS146` Linux pool container: Access is denied on crsp cache folder; `OPS147` WSL hangs and crsp piles up wsl.exe probes
+![Needs you](https://img.shields.io/badge/2%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
 
 ## Releases in flight (3)
 
@@ -79,6 +79,8 @@ gantt
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`OPS145`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Runner marked not clean after a failed job takes no job until cleaned</sub> | <sub>01 Jan ~22:10</sub> | <sub>CI 3 workflows: 3 passed · CI stale: as of 19:39 UTC, 96 h old</sub> |
+| <sub>`OPS146`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Linux pool container: Access is denied on crsp cache folder</sub> | <sub>01 Jan ~22:10</sub> | <sub>—</sub> |
+| <sub>`OPS147`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>WSL hangs and crsp piles up wsl.exe probes</sub> | <sub>01 Jan ~22:10</sub> | <sub>—</sub> |
 
 </details>
 
@@ -102,7 +104,7 @@ gantt
 
 </details>
 
-## Needs you (4)
+## Needs you (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -111,8 +113,6 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`CRSP889`</sub> | <sub>Windows VMs: hand spike (boot, clone, guest socket, LAN block)</sub> | <sub>01 Jan ~12:00</sub> | <sub>your answers on the spike plan</sub> |
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>31 Dec ~09:00</sub> | <sub>owner picks fix for two runner gaps</sub> |
-| <sub>`OPS146`</sub> | <sub>Linux pool container: Access is denied on crsp cache folder</sub> | <sub>30 Dec ~11:00</sub> | <sub>investigated by CRSP fix tasks</sub> |
-| <sub>`OPS147`</sub> | <sub>WSL hangs and crsp piles up wsl.exe probes</sub> | <sub>30 Dec ~11:00</sub> | <sub>investigated by CRSP fix tasks</sub> |
 
 </details>
 
