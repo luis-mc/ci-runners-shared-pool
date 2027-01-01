@@ -37,6 +37,25 @@ func TestPoolMachine(t *testing.T) {
 	}
 }
 
+// CRSP888: Hyper-V or KVM alone, allowed and usable, is no one-job runner while no VM backend is built; Tart and the container engines are.
+func TestPoolMachineCountsOnlyBuiltOneJobBackends(t *testing.T) {
+	on := func(name string) machines.BackendView {
+		return machines.BackendView{Backend: machines.Backend{Name: name, Present: true, Usable: true}, Allowed: true}
+	}
+	win := machines.View{Machine: machines.Machine{ID: "w", OS: "windows", State: machines.StateActive}, Backends: []machines.BackendView{on("persistent"), on("hyperv")}}
+	if m, _ := poolMachine(win); m.Ephemeral {
+		t.Errorf("hyperv alone: %+v", m)
+	}
+	lin := machines.View{Machine: machines.Machine{ID: "l", OS: "linux", State: machines.StateActive}, Backends: []machines.BackendView{on("persistent"), on("kvm")}}
+	if m, _ := poolMachine(lin); m.Ephemeral {
+		t.Errorf("kvm alone: %+v", m)
+	}
+	mac := machines.View{Machine: machines.Machine{ID: "m", OS: "macos", State: machines.StateActive}, Backends: []machines.BackendView{on("tart")}}
+	if m, _ := poolMachine(mac); !m.Ephemeral {
+		t.Errorf("tart: %+v", m)
+	}
+}
+
 func TestForRepo(t *testing.T) {
 	r := repos.Repository{ID: 7, Owner: "Acme", PoolOn: true}
 	cases := []struct {

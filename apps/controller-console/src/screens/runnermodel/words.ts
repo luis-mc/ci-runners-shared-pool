@@ -490,7 +490,7 @@ export const BACKEND_WORDS = {
       case 'wsl2':
         return 'WSL 2: where Docker runs on this PC';
       case 'hyperv':
-        return 'Hyper-V: a Windows VM, one ready';
+        return 'Hyper-V: found, no Windows VM jobs yet';
       case 'tart':
         return 'Tart: a macOS VM, one ready';
       default:
@@ -584,9 +584,9 @@ export const MACHINE_ONE_WORDS = {
   notInstalled: 'Not installed',
   installedUnused: (v: string | undefined) =>
     `${v ? `Version ${v}, ` : ''}installed, not used`,
-  hypervOff: 'Hyper-V off · crsp turns it on when Windows VM jobs start (one restart)',
+  hypervOff: 'Hyper-V off · crsp cannot run Windows VM jobs yet',
   hypervOn: (v: string | undefined) =>
-    `${v ? `Version ${v}, ` : ''}on · crsp uses it when Windows VM jobs start`,
+    `${v ? `Version ${v}, ` : ''}on · crsp cannot run Windows VM jobs yet`,
   windowsOnMachine: 'Run on persistent runners on this machine, cleaned between jobs',
   macOnMachine: 'Run on persistent runners on this machine, cleaned between jobs',
   linuxOnMachine:
