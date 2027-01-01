@@ -35,7 +35,10 @@ func (f *fakeRunnerGit) Run(ctx context.Context, who RunnerAccount, args ...stri
 			<-ctx.Done()
 			return "", ctx.Err()
 		}
-		time.Sleep(f.delay)
+		select {
+		case <-time.After(f.delay): // the git takes this long
+		case <-ctx.Done():
+		}
 		return "", f.lsErr
 	}
 	return f.cfgOut, f.cfgErr
