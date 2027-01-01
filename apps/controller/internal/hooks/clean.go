@@ -88,6 +88,11 @@ type CleanResult struct {
 	Err     error
 	// locked are the paths that stayed because another process held them.
 	locked []string
+	// foreign are programs that hold a file and that the job did not start
+	// (the container engine, a scan): crsp leaves them and names them.
+	foreign []string
+	// Tries is how many times the removal was tried.
+	Tries int
 }
 
 // Unclean is the reason in plain words, or "" when the runner is clean.
@@ -104,7 +109,20 @@ func (r CleanResult) Unclean() string {
 		more = fmt.Sprintf(" and %d more", len(shown)-3)
 		shown = shown[:3]
 	}
-	return "the clean-up of the last job left " + strings.Join(shown, "; ") + more + " in place"
+	return "the clean-up of the last job left " + strings.Join(shown, "; ") + more + " in place" + r.triesWords()
+}
+
+// triesWords says how hard crsp tried, and which holders it left alone, so the
+// owner knows what to do next (OPS145).
+func (r CleanResult) triesWords() string {
+	out := ""
+	if r.Tries > 1 {
+		out += fmt.Sprintf(" after %d tries", r.Tries)
+	}
+	if len(r.foreign) > 0 {
+		out += "; crsp left " + strings.Join(r.foreign, ", ") + " running because the job did not start it"
+	}
+	return out
 }
 
 func (c *Cleaner) logf(format string, a ...any) {
@@ -208,7 +226,13 @@ func (c *Cleaner) Clean() (res CleanResult) {
 		pass := CleanResult{}
 		c.endProcesses(work, &pass)
 		c.sweep(folder, keep, &pass)
-		if len(pass.Failed) == 0 || attempt == attempts-1 || !c.canWait(wait) {
+		res.Tries = attempt + 1
+		last := attempt == attempts-1 || !c.canWait(wait)
+		if len(pass.Failed) > 0 {
+			c.releaseHandles(work, !last, &pass) // OPS145: end what the job started and still holds a file
+		}
+		if len(pass.Failed) == 0 || last {
+			res.foreign = append(res.foreign, pass.foreign...)
 			res.Removed = append(res.Removed, pass.Removed...)
 			res.Failed = append(res.Failed, pass.Failed...)
 			res.locked = append(res.locked, pass.locked...)
@@ -221,6 +245,7 @@ func (c *Cleaner) Clean() (res CleanResult) {
 			break
 		}
 		res.Removed = append(res.Removed, pass.Removed...)
+		c.logf("%d entries stay (try %d of %d); trying again in %s", len(pass.Failed), attempt+1, attempts, wait)
 		c.sleep(wait)
 		wait = min(wait*2, maxCleanWait)
 	}
