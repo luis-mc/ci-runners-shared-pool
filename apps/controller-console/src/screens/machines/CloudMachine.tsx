@@ -146,6 +146,7 @@ export function CloudMachinePage() {
                   {ended ? (
                     <Button
                       onPress={() => void act('start')}
+                      kind="primary"
                       busy={busy === 'start'}
                       busyLabel={W.starting}
                       disabled={Boolean(blocked)}
@@ -156,6 +157,7 @@ export function CloudMachinePage() {
                   ) : (
                     <Button
                       onPress={() => setAsking(true)}
+                      kind="primary"
                       disabled={Boolean(blocked)}
                       {...(blocked ? { reason: blocked } : {})}
                     >
