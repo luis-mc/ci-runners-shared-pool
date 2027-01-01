@@ -177,7 +177,10 @@ class Hub {
  * An event-stream factory that shares one stream between the tabs of a browser. `env` is the browser's Web Locks and
  * BroadcastChannel (a test passes fakes); when the browser has no such parts the factory is the plain one.
  */
-export function createSharedFactory(env: SharedEnv | undefined, plain: EventSourceFactory): EventSourceFactory {
+export function createSharedFactory(
+  env: SharedEnv | undefined,
+  plain: EventSourceFactory,
+): EventSourceFactory {
   if (!env) return plain;
   const hubs = new Map<string, Hub>();
   return (url) => {

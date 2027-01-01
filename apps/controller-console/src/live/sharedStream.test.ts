@@ -143,7 +143,10 @@ describe('one live connection per browser (CRSP907)', () => {
   it('the next tab takes over the stream when the tab that held it closes', async () => {
     const b = browser();
     const lead = createSharedFactory(b.tab(), (u) => new FakeSource(u))('/api/v1/events');
-    const other = createSharedFactory(b.tab(), (u) => new FakeSource(u))('/api/v1/events');
+    const other = createSharedFactory(
+      b.tab(),
+      (u) => new FakeSource(u),
+    )('/api/v1/events');
     const got = listen(other);
     await flush();
     expect(FakeSource.all.filter((s) => !s.closed)).toHaveLength(1);

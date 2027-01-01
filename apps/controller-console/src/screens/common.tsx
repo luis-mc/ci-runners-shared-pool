@@ -79,8 +79,8 @@ export function Load<T>({
       result.error.message === LOAD_TIMEOUT_TEXT
         ? LOAD_RETRY_TEXT
         : result.error instanceof ApiError && result.error.code === 'github_unavailable'
-        ? 'GitHub is not answering.'
-        : result.error.message;
+          ? 'GitHub is not answering.'
+          : result.error.message;
     return (
       <>
         {title}
