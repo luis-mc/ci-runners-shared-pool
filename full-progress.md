@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 01 Jan 2027, 21:34 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
+**CI Runners Shared Pool** · last update 01 Jan 2027, 22:19 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -19,8 +19,8 @@ gantt
   axisFormat %H:%M
   section RELEASE-196
   R196 agents :done, r196p0, 2027-01-01T19:50, 2027-01-01T21:27
-  R196 join :active, r196p1, 2027-01-01T21:27, 2027-01-01T21:55
-  R196 ci :r196p2, 2027-01-01T21:55, 2027-01-01T22:35
+  R196 join :done, r196p1, 2027-01-01T21:27, 2027-01-01T21:55
+  R196 ci :active, r196p2, 2027-01-01T21:55, 2027-01-01T22:35
   R196 merge :r196p3, 2027-01-01T22:35, 2027-01-01T22:45
   R196 Live :milestone, r196m, 2027-01-01T22:45, 0m
   section RELEASE-197
@@ -46,11 +46,20 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**01 Jan ~22:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>join 28 min, CI 40 min, then merge</sub> |
 
+**RELEASE-196 CI as of 22:19 UTC** · CI 4 workflows: 4 passed
+
+| CI workflow | State | Started | Time | Run |
+|:--|:--|:-:|--:|:-:|
+| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:02 UTC</sub> | <sub>in 14m 46s</sub> | <sub>[CI run 53206276089 · pull request on CRSP925-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53206276089 "CI run 53206276089 · pull request on CRSP925-integration")</sub> |
+| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:02 UTC</sub> | <sub>in 54s</sub> | <sub>[dev-standards run 53206275952 · pull request on CRSP925-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53206275952 "dev-standards run 53206275952 · pull request on CRSP925-integration")</sub> |
+| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:02 UTC</sub> | <sub>in 2m 01s</sub> | <sub>[Package run 53206275939 · pull request on CRSP925-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53206275939 "Package run 53206275939 · pull request on CRSP925-integration")</sub> |
+| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:02 UTC</sub> | <sub>in 1m 08s</sub> | <sub>[website run 53206275946 · pull request on CRSP925-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53206275946 "website run 53206275946 · pull request on CRSP925-integration")</sub> |
+
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Agents</sub> | <sub>19:50</sub> | <sub>21:27</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>21:27</sub> | <sub>21:55</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>21:55</sub> | <sub>22:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>21:27</sub> | <sub>21:55</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>21:55</sub> | <sub>22:35</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>22:35</sub> | <sub>22:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
@@ -102,7 +111,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`CRSP918`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port LOOK511 + LOOK512 to the console (Linux switch, Apply changes)</sub> | <sub>01 Jan ~23:00</sub> | <sub>CI 2 workflows: 2 passed</sub> |
+| <sub>`CRSP918`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port LOOK511 + LOOK512 to the console (Linux switch, Apply changes)</sub> | <sub>01 Jan ~23:00</sub> | <sub>CI 5 workflows: 4 passed, 1 cancelled</sub> |
 | <sub>`CRSP920`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port LOOK510 + CRSP863 to the console (removal flow, Terminal card)</sub> | <sub>01 Jan ~23:00</sub> | <sub>—</sub> |
 
 </details>
