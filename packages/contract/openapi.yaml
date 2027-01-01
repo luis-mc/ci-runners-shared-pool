@@ -14084,6 +14084,21 @@ components:
         reason:
           type: string
           description: Why the state is `failed`, in plain words.
+        limits:
+          $ref: '#/components/schemas/AwsLimits'
+        checks:
+          type: array
+          description: The 7 checks of Test connection (aws-overflow R5.30), in order, as of the last run.
+          items:
+            $ref: '#/components/schemas/AwsCheck'
+        stack:
+          $ref: '#/components/schemas/AwsStackFile'
+        account_last4:
+          type: string
+          description: The last 4 characters of the account, never the whole account (UX-18).
+        store:
+          type: string
+          description: Which store holds the keys on this computer, in words (aws-overflow R5.22).
       example:
         state: connected
         region: eu-west-1
@@ -14098,6 +14113,11 @@ components:
         connection_string:
           type: string
           description: The one value copied from the stack's Outputs. Absent on the first call; with it the connection completes.
+        limits:
+          $ref: '#/components/schemas/AwsLimits'
+        recheck:
+          type: boolean
+          description: With no `connection_string`, true runs the 7 checks again on a connected or failed connection (Check again, Test again).
     MachineList:
       type: object
       required: [items]
@@ -22470,3 +22490,55 @@ components:
           description: The count and size wanted, by line id.
           additionalProperties:
             $ref: '#/components/schemas/RunnerProposalCount'
+    AwsLimits:
+      type: object
+      description: The owner's limits of the AWS connection (aws-overflow 4.2, step 1).
+      properties:
+        max_runners:
+          type: integer
+          minimum: 1
+          description: Most instances at once. Default 2.
+        max_minutes:
+          type: integer
+          minimum: 1
+          maximum: 360
+          description: Longest job in minutes. Default 60.
+        monthly_usd:
+          type: number
+          format: double
+          description: Monthly limit in USD; crsp stops starting instances at this amount. Default 20.
+        idle_hours:
+          type: integer
+          minimum: 1
+          description: A cloud machine with no job for this many hours is terminated (decision 0010 Q-C). Default 8.
+        instance_types:
+          type: array
+          maxItems: 6
+          items:
+            type: string
+    AwsCheck:
+      type: object
+      required: [id, label, state]
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        state:
+          type: string
+          enum: [ok, failed, skipped]
+        detail:
+          type: string
+          description: The AWS answer in plain words when the check failed.
+    AwsStackFile:
+      type: object
+      description: The filled CloudFormation file the owner uploads in AWS (aws-overflow R5.14). Holds no secret.
+      required: [name, body, sha256]
+      properties:
+        name:
+          type: string
+          description: crsp-aws-<controller-id>.yaml
+        body:
+          type: string
+        sha256:
+          type: string

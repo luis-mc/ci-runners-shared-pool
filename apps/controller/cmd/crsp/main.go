@@ -240,10 +240,14 @@ func runController() error {
 		return fmt.Errorf("open the secret store: %w", err)
 	}
 	sec = secrets.Learn(sec, secretRedactor.Add)
+	awsSvc, err := newAwsService(ctx, sec, version)
+	if err != nil {
+		return fmt.Errorf("prepare the AWS connection: %w", err)
+	}
 	ctl, err := buildController(ctx, controllerDeps{
 		Cfg: cfg, Logger: logger, DB: db, Secrets: sec, Ops: ops,
 		Machines: mr.Service, CA: mr.CA, PublicHost: mr.PublicHost, Packages: packageServer(mr), Updates: um, Lifecycle: lc, Health: mr.Health, Listen: listen, Queue: queue, Caches: mr.Caches, Link: mr.Link, AgentInstallers: agentInstallerService(mr), AgentStore: mr.AgentInstallers, Deps: mr.Deps, DepStore: mr.DepStore, MachineSecrets: mr.Secrets,
-		Hub: mr.Hub,
+		Hub: mr.Hub, Aws: awsSvc,
 	})
 	if err != nil {
 		return err

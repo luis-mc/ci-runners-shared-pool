@@ -22,6 +22,8 @@ The top half (sections 1 to 4) is for every reader. The bottom half (5 to 12) is
 
 **PROPOSED (CRSP361, RELEASE-73). NOT YET IMPLEMENTED.** This is a spec for the owner to review. No code is written. Every requirement below is planned. The owner approves it before any code. Source: the CRSP361 accounts study (owner notes on the CRSP383 work branch) and owner decision D48 (2026-11-27: "AWS EC2 overflow runners: yes, crsp starts them") and D47 (the overflow cap applies to both the minutes and the money).
 
+**BUILT SO FAR (CRSP881): the connection backend.** `apps/controller/internal/aws` holds the short-lived credential cache (R5.10), the controller's own CA and leaf (R5.11), the connection string (R5.13), the stack file (R5.14), the 7 checks (R5.30), the tags, the sweep (R5.53), the disconnect (R5.70) and the store of the keys in the OS secret store (R5.20). Every AWS call goes behind the interfaces `CredentialSource`, `STS` and `EC2`; all tests use a fake, and no test reaches AWS. The real adapter (SigV4 over the Query API, and the Roles Anywhere signer) is not yet checked against a real account: that is CRSP886. The routes `getAwsConnection`, `connectAws` and `disconnectAws` answer from it; the console, the per-job launch and the caps are later tasks.
+
 **Facts marked (verify) were not re-read from the AWS page for this spec.** `docs.aws.amazon.com` was not reachable from the session that wrote it; the facts were taken from the study (which read the pages on 2026-11-28) or from AWS's search snippets. Each must be checked against the live AWS page before the build task starts (section 8, Q11).
 
 Related: [github-integration](../github-integration/spec.md) (manifest App R5.2, permissions R5.23, hosted fallback and `overflow_label` R5.42, JIT over stdin R5.40, secrets R6.1), [runners](../runners/spec.md) (ephemeral JIT runners R5.25 to R5.26), [scheduling](../scheduling/spec.md), [web-console](../web-console/spec.md), [cli](../cli/spec.md), [notifications](../notifications/spec.md), [decision 0002, GitHub auth and the OS secret store](../../architecture/decisions/0002-github-auth.md).
@@ -334,18 +336,18 @@ All planned; each test is named before code and runs on Windows, Linux and macOS
 
 | Requirement | Proof (planned) |
 |---|---|
-| R5.10, R5.11 | planned: apps/controller/internal/providers/aws/rolesanywhere_test.go: the signature matches AWS's published test vectors; leaf and CA fields; no key leaves the store |
-| R5.13, R5.14 | planned: stackfile_test.go: values filled, under 51,200 bytes, no secret (scan), refused strings |
+| R5.10, R5.11 | apps/controller/internal/aws/awshttp_test.go (the signature verifies with the leaf's public key; no private key is sent), aws_test.go (leaf and CA; the cache refreshes 5 minutes before expiry). Published AWS test vectors and a real account: CRSP886 |
+| R5.13, R5.14 | apps/controller/internal/aws/aws_test.go: values filled, under 51,200 bytes, no private key, another controller's or CA's string refused |
 | R5.20 to R5.23 | planned: apps/controller/internal/secrets/*_test.go per system; Linux fallback order with a fake `systemd-creds` and a missing D-Bus |
-| R5.30 | planned: checks_test.go against an AWS fake for each answer, plus one manual run on a real account recorded in the build report |
+| R5.30 | apps/controller/internal/aws/aws_test.go against the fake for each answer; the manual run on a real account is CRSP886 |
 | R5.40 | planned: policy_test.go: the policy evaluated with IAM's policy simulator API in a real account (manual, recorded), and a static check that no `*` action is granted |
-| R5.50 to R5.53 | planned: apps/controller/internal/overflow/caps_test.go, sweep_test.go with a fake clock |
+| R5.50 to R5.53 | sweep: apps/controller/internal/aws/aws_test.go (TestSweepEndsUnknownAndPastTimeOnly); caps: planned |
 | R6.1 | the secret scan and a log-scrape test over a full fake connect and launch |
 | Screens | planned: e2e/tests/web-console/aws-overflow.spec.ts renders the ten wizard states (UX-30) and the AWS page at 360, 393 and 1300 px |
 
 ## 11. Not built yet
 
-Everything in this spec. Later targets (GCP Workload Identity Federation, Azure app registration with a certificate, Hetzner and DigitalOcean tokens) use the same target interface and screens (study 4) and get their own specs.
+Everything in this spec except the connection backend of CRSP881 (see the top of this page): the wizard, the per-job launch, the caps, the repository fallback answer, the CLI and the GitHub runner scope choice. Later targets (GCP Workload Identity Federation, Azure app registration with a certificate, Hetzner and DigitalOcean tokens) use the same target interface and screens (study 4) and get their own specs.
 
 ## 12. Build order
 

@@ -8987,12 +8987,23 @@ export interface components {
             checked_at?: string;
             /** @description Why the state is `failed`, in plain words. */
             reason?: string;
+            limits?: components["schemas"]["AwsLimits"];
+            /** @description The 7 checks of Test connection (aws-overflow R5.30), in order, as of the last run. */
+            checks?: components["schemas"]["AwsCheck"][];
+            stack?: components["schemas"]["AwsStackFile"];
+            /** @description The last 4 characters of the account, never the whole account (UX-18). */
+            account_last4?: string;
+            /** @description Which store holds the keys on this computer, in words (aws-overflow R5.22). */
+            store?: string;
         };
         AwsConnectRequest: {
             /** @description The AWS region to connect, for example `eu-west-1`. */
             region: string;
             /** @description The one value copied from the stack's Outputs. Absent on the first call; with it the connection completes. */
             connection_string?: string;
+            limits?: components["schemas"]["AwsLimits"];
+            /** @description With no `connection_string`, true runs the 7 checks again on a connected or failed connection (Check again, Test again). */
+            recheck?: boolean;
         };
         MachineList: {
             items: components["schemas"]["Machine"][];
@@ -13966,6 +13977,36 @@ export interface components {
             lines: {
                 [key: string]: components["schemas"]["RunnerProposalCount"];
             };
+        };
+        /** @description The owner's limits of the AWS connection (aws-overflow 4.2, step 1). */
+        AwsLimits: {
+            /** @description Most instances at once. Default 2. */
+            max_runners?: number;
+            /** @description Longest job in minutes. Default 60. */
+            max_minutes?: number;
+            /**
+             * Format: double
+             * @description Monthly limit in USD; crsp stops starting instances at this amount. Default 20.
+             */
+            monthly_usd?: number;
+            /** @description A cloud machine with no job for this many hours is terminated (decision 0010 Q-C). Default 8. */
+            idle_hours?: number;
+            instance_types?: string[];
+        };
+        AwsCheck: {
+            id: string;
+            label: string;
+            /** @enum {string} */
+            state: "ok" | "failed" | "skipped";
+            /** @description The AWS answer in plain words when the check failed. */
+            detail?: string;
+        };
+        /** @description The filled CloudFormation file the owner uploads in AWS (aws-overflow R5.14). Holds no secret. */
+        AwsStackFile: {
+            /** @description crsp-aws-<controller-id>.yaml */
+            name: string;
+            body: string;
+            sha256: string;
         };
     };
     responses: {

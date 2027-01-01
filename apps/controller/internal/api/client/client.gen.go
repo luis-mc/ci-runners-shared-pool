@@ -486,6 +486,27 @@ func (e AuditEventSource) Valid() bool {
 	}
 }
 
+// Defines values for AwsCheckState.
+const (
+	AwsCheckStateFailed  AwsCheckState = "failed"
+	AwsCheckStateOk      AwsCheckState = "ok"
+	AwsCheckStateSkipped AwsCheckState = "skipped"
+)
+
+// Valid indicates whether the value is a known member of the AwsCheckState enum.
+func (e AwsCheckState) Valid() bool {
+	switch e {
+	case AwsCheckStateFailed:
+		return true
+	case AwsCheckStateOk:
+		return true
+	case AwsCheckStateSkipped:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AwsConnectionState.
 const (
 	AwsConnectionStateConnected    AwsConnectionState = "connected"
@@ -9065,10 +9086,28 @@ type AuditPage struct {
 	NextCursor *string      `json:"next_cursor,omitempty"`
 }
 
+// AwsCheck defines model for AwsCheck.
+type AwsCheck struct {
+	// Detail The AWS answer in plain words when the check failed.
+	Detail *string       `json:"detail,omitempty"`
+	Id     string        `json:"id"`
+	Label  string        `json:"label"`
+	State  AwsCheckState `json:"state"`
+}
+
+// AwsCheckState defines model for AwsCheck.State.
+type AwsCheckState string
+
 // AwsConnectRequest defines model for AwsConnectRequest.
 type AwsConnectRequest struct {
 	// ConnectionString The one value copied from the stack's Outputs. Absent on the first call; with it the connection completes.
 	ConnectionString *string `json:"connection_string,omitempty"`
+
+	// Limits The owner's limits of the AWS connection (aws-overflow 4.2, step 1).
+	Limits *AwsLimits `json:"limits,omitempty"`
+
+	// Recheck With no `connection_string`, true runs the 7 checks again on a connected or failed connection (Check again, Test again).
+	Recheck *bool `json:"recheck,omitempty"`
 
 	// Region The AWS region to connect, for example `eu-west-1`.
 	Region string `json:"region"`
@@ -9078,8 +9117,17 @@ type AwsConnectRequest struct {
 //
 // Example: {"checked_at":"2027-01-01T10:00:00Z","region":"eu-west-1","state":"connected"}
 type AwsConnection struct {
+	// AccountLast4 The last 4 characters of the account, never the whole account (UX-18).
+	AccountLast4 *string `json:"account_last4,omitempty"`
+
 	// CheckedAt When the last check of the connection ran.
 	CheckedAt *time.Time `json:"checked_at,omitempty"`
+
+	// Checks The 7 checks of Test connection (aws-overflow R5.30), in order, as of the last run.
+	Checks *[]AwsCheck `json:"checks,omitempty"`
+
+	// Limits The owner's limits of the AWS connection (aws-overflow 4.2, step 1).
+	Limits *AwsLimits `json:"limits,omitempty"`
 
 	// Reason Why the state is `failed`, in plain words.
 	Reason *string `json:"reason,omitempty"`
@@ -9087,12 +9135,43 @@ type AwsConnection struct {
 	// Region The AWS region of the connection, for example `eu-west-1`. Absent while `not_connected`.
 	Region *string `json:"region,omitempty"`
 
+	// Stack The filled CloudFormation file the owner uploads in AWS (aws-overflow R5.14). Holds no secret.
+	Stack *AwsStackFile `json:"stack,omitempty"`
+
 	// State aws-overflow section 4.1. `connecting` waits for the stack's connection string.
 	State AwsConnectionState `json:"state"`
+
+	// Store Which store holds the keys on this computer, in words (aws-overflow R5.22).
+	Store *string `json:"store,omitempty"`
 }
 
 // AwsConnectionState aws-overflow section 4.1. `connecting` waits for the stack's connection string.
 type AwsConnectionState string
+
+// AwsLimits The owner's limits of the AWS connection (aws-overflow 4.2, step 1).
+type AwsLimits struct {
+	// IdleHours A cloud machine with no job for this many hours is terminated (decision 0010 Q-C). Default 8.
+	IdleHours     *int      `json:"idle_hours,omitempty"`
+	InstanceTypes *[]string `json:"instance_types,omitempty"`
+
+	// MaxMinutes Longest job in minutes. Default 60.
+	MaxMinutes *int `json:"max_minutes,omitempty"`
+
+	// MaxRunners Most instances at once. Default 2.
+	MaxRunners *int `json:"max_runners,omitempty"`
+
+	// MonthlyUsd Monthly limit in USD; crsp stops starting instances at this amount. Default 20.
+	MonthlyUsd *float64 `json:"monthly_usd,omitempty"`
+}
+
+// AwsStackFile The filled CloudFormation file the owner uploads in AWS (aws-overflow R5.14). Holds no secret.
+type AwsStackFile struct {
+	Body string `json:"body"`
+
+	// Name crsp-aws-<controller-id>.yaml
+	Name   string `json:"name"`
+	Sha256 string `json:"sha256"`
+}
 
 // BackendName defines model for BackendName.
 type BackendName string
