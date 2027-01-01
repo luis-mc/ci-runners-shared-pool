@@ -8,6 +8,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/addresses"
 	agentv1 "github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/gen/agent/v1"
 )
 
@@ -25,7 +26,7 @@ const (
 	// gitRunnerTTL is how long a probe is reused.
 	gitRunnerTTL = 5 * time.Minute
 	// gitProbeURL is what ls-remote asks: a small public repository on GitHub.
-	gitProbeURL = "https://github.com/actions/checkout"
+	gitProbeURL = addresses.DefaultGitHubURL + "/actions/checkout"
 	// gitSlowMs is the verdict the Doctor draws from a timing, here only to decide
 	// whether a new probe is worth a new report.
 	gitSlowMs = 5000
