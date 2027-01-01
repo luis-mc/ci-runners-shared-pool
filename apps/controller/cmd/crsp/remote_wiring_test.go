@@ -73,3 +73,18 @@ func TestRemoteAgentNilLinkIsNilAgent(t *testing.T) {
 		t.Fatal("no agent for a link")
 	}
 }
+
+// CRSP868: the Doctor state carries the lowest CPU percent and the time limit of the stuck services' old jobs.
+func TestRunnerLimitsCarryTheOldLimit(t *testing.T) {
+	lk := agentlink.New(nopSender{})
+	report(lk, "w", &agentv1.MachineReport{RunnerServices: []*agentv1.RunnerServiceReport{
+		{ServiceName: "a", StuckInOldLimit: true, OldLimitCpuPct: 50},
+		{ServiceName: "b", StuckInOldLimit: true, OldLimitCpuPct: 25, OldLimitTime: true},
+		{ServiceName: "c"},
+	}})
+	src := reportSources{fleet: fleetStub{ms: []doctor.Machine{{ID: "w", Name: "pc", OS: "windows", Online: true}}}, link: lk}
+	sts, err := src.RunnerLimits(context.Background())
+	if err != nil || len(sts) != 1 || sts[0].CPUPct != 25 || !sts[0].Time || len(sts[0].Stuck) != 2 || sts[0].Services != 3 {
+		t.Fatalf("%+v %v", sts, err)
+	}
+}

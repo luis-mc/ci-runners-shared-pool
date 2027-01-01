@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor/fixes"
 )
 
 type limitSource struct {
@@ -60,6 +61,25 @@ func TestRunnerOldLimitFailsAndNamesTheServices(t *testing.T) {
 	}
 }
 
+// CRSP868: the Doctor shows the CPU percent of the old limit, and the time limit, when the agent read them.
+func TestRunnerOldLimitShowsThePercentAndTheTimeLimit(t *testing.T) {
+	src := limitSource{sts: []doctor.RunnerLimitState{
+		{Machine: dnsMachine("pc"), CanFix: true, Services: 2, Stuck: []string{"svc-a"}, CPUPct: 25},
+		{Machine: dnsMachine("t"), CanFix: true, Services: 1, Stuck: []string{"svc-b"}, Time: true},
+	}}
+	fs := run(t, doctor.Env{Fleet: &fleet{machines: []doctor.Machine{dnsMachine("pc")}}, RunnerLimits: src}, "machine.runner.oldlimit")
+	got := map[string]doctor.Finding{}
+	for _, f := range fs {
+		got[f.Subject.Name] = f
+	}
+	if w := got["pc"].Saw; w != "1 runner on pc still run under the old limit. They may use 25% of the CPU." {
+		t.Fatalf("saw %q", w)
+	}
+	if w := got["t"].Saw; !strings.Contains(w, "stops a process after a set time") || strings.Contains(w, "%") {
+		t.Fatalf("saw %q", w)
+	}
+}
+
 func TestRunnerOldLimitSkipsWithoutASourceOrWhenUnreachable(t *testing.T) {
 	for _, env := range []doctor.Env{{}, {RunnerLimits: limitSource{err: errors.New("x")}}, {RunnerLimits: limitSource{}}} {
 		fs := run(t, env, "machine.runner.oldlimit")
@@ -97,5 +117,20 @@ func TestGitHubTimingSkipsWithoutASource(t *testing.T) {
 	fs := run(t, doctor.Env{}, "machine.github.timing")
 	if len(fs) != 1 || fs[0].Severity != doctor.Skip {
 		t.Fatalf("%+v", fs)
+	}
+}
+
+// CRSP908: on the PC that runs the controller, starting the runners again changes nothing, so the finding offers the
+// page to open (Settings, Updates) and no fix button.
+func TestRunnerOldLimitOnTheControllerOpensUpdates(t *testing.T) {
+	m := dnsMachine("GameRoomPC")
+	m.IsController = true
+	src := limitSource{sts: []doctor.RunnerLimitState{{Machine: m, CanFix: true, Services: 2, Stuck: []string{"svc-a"}}}}
+	fs := run(t, doctor.Env{Fleet: &fleet{machines: []doctor.Machine{m}}, RunnerLimits: src}, "machine.runner.oldlimit")
+	if len(fs) != 1 || fs[0].Fix.Link != "/settings/updates" || fs[0].Fix.Button != "Open Updates" {
+		t.Fatalf("%+v", fs)
+	}
+	if got := fixes.DecoratorFor(func(string, doctor.Finding) bool { return true })(fs[0]); got.Action != nil {
+		t.Fatalf("no fix button on the controller PC: %+v", got.Action)
 	}
 }

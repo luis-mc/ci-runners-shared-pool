@@ -115,7 +115,7 @@ func TestP9Elsewhere(t *testing.T) {
 		t.Fatalf("%+v", out)
 	}
 	it := out.Items[0]
-	if it.JobName != "lint" || it.Why != gen.Cloud || it.CostUsd == nil || *it.CostUsd < 0.0099 || *it.CostUsd > 0.0101 || it.TookSeconds != 60 || it.RunnerLabels[0] != "Linux" {
+	if it.JobName != "lint" || it.Why != gen.ElsewhereJobWhyCloud || it.CostUsd == nil || *it.CostUsd < 0.0099 || *it.CostUsd > 0.0101 || it.TookSeconds != 60 || it.RunnerLabels[0] != "Linux" {
 		t.Fatalf("%+v", it)
 	}
 	if out.TotalCostUsd < 0.0099 {

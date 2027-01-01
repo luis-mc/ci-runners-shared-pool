@@ -35,7 +35,7 @@ export interface EventSourceLike {
 
 export type EventSourceFactory = (url: string) => EventSourceLike;
 
-const EVENT_TYPES: readonly LiveEvent['type'][] = [
+export const EVENT_TYPES: readonly LiveEvent['type'][] = [
   'snapshot',
   'job.queued',
   'job.waiting',

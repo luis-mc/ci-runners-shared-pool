@@ -26,6 +26,16 @@ describe('poolReady', () => {
   });
 });
 
+describe('poolReady with a removal running (CRSP911)', () => {
+  it('leaves out a busy runner whose removal runs', () => {
+    const p = poolReady([
+      { state: 'idle' },
+      { state: 'busy', removal: { state: 'running' } },
+    ] as never);
+    expect(p).toEqual({ ready: 1, total: 1 });
+  });
+});
+
 describe('auto doctor', () => {
   it('runs for a pool that is not ready, once for each count', () => {
     expect(poolSignature({ ready: 0, total: 3 })).toBe('0/3');

@@ -1219,6 +1219,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/aws/connection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Whether AWS is connected
+         * @description aws-overflow R5.30 and decision 0010 (CRSP880). The state of the one AWS connection the per-job overflow and the cloud machine share. Never carries a credential, a key or an account id. 501 until the backend task builds it.
+         */
+        get: operations["getAwsConnection"];
+        put?: never;
+        /**
+         * Connect AWS
+         * @description aws-overflow R5.10 to R5.14 and decision 0010 Q-A (CRSP880). Starts or completes the one AWS connection (IAM Roles Anywhere, no stored AWS secret). Without `connection_string` it starts the connection; with it the pasted value from the stack's Outputs completes it. 409 when AWS is connected already. 501 until the backend task builds it.
+         */
+        post: operations["connectAws"];
+        /**
+         * Disconnect AWS
+         * @description aws-overflow R5.70 (CRSP880). Forgets the connection and its keys on this controller. 404 when AWS is not connected. 501 until the backend task builds it.
+         */
+        delete: operations["disconnectAws"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machines/{machineId}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a cloud machine
+         * @description decision 0010 (CRSP880). Starts a new instance for a machine of kind `cloud` that is not running, so it joins the pool. 409 when the machine is not of kind `cloud`, is running already, or AWS is not connected. 501 until the backend task builds it.
+         */
+        post: operations["startCloudMachine"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machines/{machineId}/terminate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Terminate a cloud machine
+         * @description decision 0010 Q-B (CRSP880). Ends the instance of a machine of kind `cloud`; an instance is never kept stopped, so this is the only way to end one by hand and there is no stop route. Nothing on its root disk is kept. 409 when the machine is not of kind `cloud` or has a job running. 501 until the backend task builds it.
+         */
+        post: operations["terminateCloudMachine"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/this-pc": {
         parameters: {
             query?: never;
@@ -8821,6 +8889,7 @@ export interface components {
          *     }
          */
         Machine: {
+            kind?: components["schemas"]["MachineKind"];
             /** @description LOOK438 (D807). Where the machine's join is, for the first run's machines table and Turn on. It replaces the prototype's GET /api/v1/machine-joins. Named join_state because state is the machine's lifecycle (MachineState). A machine that joined before this field existed reads ready. */
             join_state?: components["schemas"]["MachineJoinState"];
             /** @description LOOK438 (D807). What a needs_you machine waits for, each with its button. Empty otherwise. */
@@ -8888,6 +8957,42 @@ export interface components {
             reason: string;
             /** @description True when the account holds the right to log on as a service now, so the reason is something else. */
             logon_right?: boolean;
+        };
+        /**
+         * @description decision 0010 (CRSP880). `self_hosted` is a machine of the owner that joined with the agent; `cloud` is an AWS instance crsp starts and ends. A machine with no kind is `self_hosted`.
+         * @enum {string}
+         */
+        MachineKind: "self_hosted" | "cloud";
+        /**
+         * @description aws-overflow section 4.1. `connecting` waits for the stack's connection string.
+         * @enum {string}
+         */
+        AwsConnectionState: "not_connected" | "connecting" | "connected" | "expiring" | "failed";
+        /**
+         * @description The one AWS connection (CRSP880). Carries no credential, key or account id.
+         * @example {
+         *       "state": "connected",
+         *       "region": "eu-west-1",
+         *       "checked_at": "2027-01-01T10:00:00Z"
+         *     }
+         */
+        AwsConnection: {
+            state: components["schemas"]["AwsConnectionState"];
+            /** @description The AWS region of the connection, for example `eu-west-1`. Absent while `not_connected`. */
+            region?: string;
+            /**
+             * Format: date-time
+             * @description When the last check of the connection ran.
+             */
+            checked_at?: string;
+            /** @description Why the state is `failed`, in plain words. */
+            reason?: string;
+        };
+        AwsConnectRequest: {
+            /** @description The AWS region to connect, for example `eu-west-1`. */
+            region: string;
+            /** @description The one value copied from the stack's Outputs. Absent on the first call; with it the connection completes. */
+            connection_string?: string;
         };
         MachineList: {
             items: components["schemas"]["Machine"][];
@@ -15611,6 +15716,119 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MachineList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getAwsConnection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The connection. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AwsConnection"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    connectAws: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AwsConnectRequest"];
+            };
+        };
+        responses: {
+            /** @description The connection, in the state it reached. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AwsConnection"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    disconnectAws: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Disconnected; the connection is back to `not_connected`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AwsConnection"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    startCloudMachine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machineId: components["parameters"]["MachineId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Starting. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Machine"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    terminateCloudMachine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machineId: components["parameters"]["MachineId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Terminating. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Machine"];
                 };
             };
             default: components["responses"]["Error"];

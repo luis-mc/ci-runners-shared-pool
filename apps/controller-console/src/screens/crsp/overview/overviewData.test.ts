@@ -62,6 +62,16 @@ describe('runnerBucket', () => {
     expect(runnerBucket({ state: 'busy' } as never)).toBe('busy');
     expect(runnerBucket({ state: 'gone' } as never)).toBe('offline');
   });
+
+  // CRSP911: the list said busy while the runner's own page said removing 3/5.
+  it('a runner with a removal running is removing, not busy', () => {
+    const removal = { state: 'running', current: 3, total: 5 };
+    expect(runnerBucket({ state: 'busy', removal } as never)).toBe('draining');
+    expect(runnerBucket({ state: 'idle', removal } as never)).toBe('draining');
+    expect(runnerBucket({ state: 'busy', removal: { state: 'done' } } as never)).toBe(
+      'busy',
+    );
+  });
 });
 
 describe('groupWarnings', () => {

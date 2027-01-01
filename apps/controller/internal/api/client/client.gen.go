@@ -486,6 +486,33 @@ func (e AuditEventSource) Valid() bool {
 	}
 }
 
+// Defines values for AwsConnectionState.
+const (
+	AwsConnectionStateConnected    AwsConnectionState = "connected"
+	AwsConnectionStateConnecting   AwsConnectionState = "connecting"
+	AwsConnectionStateExpiring     AwsConnectionState = "expiring"
+	AwsConnectionStateFailed       AwsConnectionState = "failed"
+	AwsConnectionStateNotConnected AwsConnectionState = "not_connected"
+)
+
+// Valid indicates whether the value is a known member of the AwsConnectionState enum.
+func (e AwsConnectionState) Valid() bool {
+	switch e {
+	case AwsConnectionStateConnected:
+		return true
+	case AwsConnectionStateConnecting:
+		return true
+	case AwsConnectionStateExpiring:
+		return true
+	case AwsConnectionStateFailed:
+		return true
+	case AwsConnectionStateNotConnected:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for BackendName.
 const (
 	BackendNameDocker      BackendName = "docker"
@@ -1430,19 +1457,19 @@ func (e DoctorRunTrigger) Valid() bool {
 
 // Defines values for ElsewhereJobWhy.
 const (
-	Cloud  ElsewhereJobWhy = "cloud"
-	Labels ElsewhereJobWhy = "labels"
-	New    ElsewhereJobWhy = "new"
+	ElsewhereJobWhyCloud  ElsewhereJobWhy = "cloud"
+	ElsewhereJobWhyLabels ElsewhereJobWhy = "labels"
+	ElsewhereJobWhyNew    ElsewhereJobWhy = "new"
 )
 
 // Valid indicates whether the value is a known member of the ElsewhereJobWhy enum.
 func (e ElsewhereJobWhy) Valid() bool {
 	switch e {
-	case Cloud:
+	case ElsewhereJobWhyCloud:
 		return true
-	case Labels:
+	case ElsewhereJobWhyLabels:
 		return true
-	case New:
+	case ElsewhereJobWhyNew:
 		return true
 	default:
 		return false
@@ -3156,6 +3183,24 @@ func (e MachineJoinState) Valid() bool {
 	case MachineJoinStateNeedsYou:
 		return true
 	case MachineJoinStateReady:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MachineKind.
+const (
+	MachineKindCloud      MachineKind = "cloud"
+	MachineKindSelfHosted MachineKind = "self_hosted"
+)
+
+// Valid indicates whether the value is a known member of the MachineKind enum.
+func (e MachineKind) Valid() bool {
+	switch e {
+	case MachineKindCloud:
+		return true
+	case MachineKindSelfHosted:
 		return true
 	default:
 		return false
@@ -9020,6 +9065,35 @@ type AuditPage struct {
 	NextCursor *string      `json:"next_cursor,omitempty"`
 }
 
+// AwsConnectRequest defines model for AwsConnectRequest.
+type AwsConnectRequest struct {
+	// ConnectionString The one value copied from the stack's Outputs. Absent on the first call; with it the connection completes.
+	ConnectionString *string `json:"connection_string,omitempty"`
+
+	// Region The AWS region to connect, for example `eu-west-1`.
+	Region string `json:"region"`
+}
+
+// AwsConnection The one AWS connection (CRSP880). Carries no credential, key or account id.
+//
+// Example: {"checked_at":"2027-01-01T10:00:00Z","region":"eu-west-1","state":"connected"}
+type AwsConnection struct {
+	// CheckedAt When the last check of the connection ran.
+	CheckedAt *time.Time `json:"checked_at,omitempty"`
+
+	// Reason Why the state is `failed`, in plain words.
+	Reason *string `json:"reason,omitempty"`
+
+	// Region The AWS region of the connection, for example `eu-west-1`. Absent while `not_connected`.
+	Region *string `json:"region,omitempty"`
+
+	// State aws-overflow section 4.1. `connecting` waits for the stack's connection string.
+	State AwsConnectionState `json:"state"`
+}
+
+// AwsConnectionState aws-overflow section 4.1. `connecting` waits for the stack's connection string.
+type AwsConnectionState string
+
 // BackendName defines model for BackendName.
 type BackendName string
 
@@ -12291,6 +12365,9 @@ type Machine struct {
 	JoinState *MachineJoinState `json:"join_state,omitempty"`
 	JoinedAt  *time.Time        `json:"joined_at,omitempty"`
 
+	// Kind decision 0010 (CRSP880). `self_hosted` is a machine of the owner that joined with the agent; `cloud` is an AWS instance crsp starts and ends. A machine with no kind is `self_hosted`.
+	Kind *MachineKind `json:"kind,omitempty"`
+
 	// Kvm LOOK438 (port T6, R3-6). The machine has KVM (/dev/kvm), so it takes jobs that need it (the Android emulator).
 	Kvm        *bool     `json:"kvm,omitempty"`
 	LastSeenAt time.Time `json:"last_seen_at"`
@@ -12555,6 +12632,9 @@ type MachineJobsModelBudgetBasis string
 
 // MachineJoinState LOOK438 (D807). Where a machine's join is: joining (the agent joins, Get ready installs or the check runs; nothing is asked of the person), needs_you (something waits for the person, see needs) or ready (the check passed: the machine runs jobs and Turn on may make its runners). It moves on with no page open.
 type MachineJoinState string
+
+// MachineKind decision 0010 (CRSP880). `self_hosted` is a machine of the owner that joined with the agent; `cloud` is an AWS instance crsp starts and ends. A machine with no kind is `self_hosted`.
+type MachineKind string
 
 // MachineLimits Port P8. Per-machine limits the setup page shows.
 type MachineLimits struct {
@@ -18389,6 +18469,9 @@ type ConfirmTrayLinkJSONRequestBody = TrayLinkTicket
 // CancelTrayLinkJSONRequestBody defines body for CancelTrayLink for application/json ContentType.
 type CancelTrayLinkJSONRequestBody = TrayLinkTicket
 
+// ConnectAwsJSONRequestBody defines body for ConnectAws for application/json ContentType.
+type ConnectAwsJSONRequestBody = AwsConnectRequest
+
 // PutCacheSettingsJSONRequestBody defines body for PutCacheSettings for application/json ContentType.
 type PutCacheSettingsJSONRequestBody = CacheHubSettings
 
@@ -18983,6 +19066,38 @@ type ClientInterface interface {
 	//
 	// Corresponds with DELETE /api/v1/auth/tray-links/{linkId} (the `RemoveTrayLink` operationId).
 	RemoveTrayLink(ctx context.Context, linkId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DisconnectAws Disconnect AWS
+	//
+	// aws-overflow R5.70 (CRSP880). Forgets the connection and its keys on this controller. 404 when AWS is not connected. 501 until the backend task builds it.
+	//
+	// Corresponds with DELETE /api/v1/aws/connection (the `DisconnectAws` operationId).
+	DisconnectAws(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAwsConnection Whether AWS is connected
+	//
+	// aws-overflow R5.30 and decision 0010 (CRSP880). The state of the one AWS connection the per-job overflow and the cloud machine share. Never carries a credential, a key or an account id. 501 until the backend task builds it.
+	//
+	// Corresponds with GET /api/v1/aws/connection (the `GetAwsConnection` operationId).
+	GetAwsConnection(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ConnectAwsWithBody Connect AWS
+	//
+	// aws-overflow R5.10 to R5.14 and decision 0010 Q-A (CRSP880). Starts or completes the one AWS connection (IAM Roles Anywhere, no stored AWS secret). Without `connection_string` it starts the connection; with it the pasted value from the stack's Outputs completes it. 409 when AWS is connected already. 501 until the backend task builds it.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/aws/connection (the `ConnectAws` operationId).
+	ConnectAwsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ConnectAws Connect AWS
+	//
+	// aws-overflow R5.10 to R5.14 and decision 0010 Q-A (CRSP880). Starts or completes the one AWS connection (IAM Roles Anywhere, no stored AWS secret). Without `connection_string` it starts the connection; with it the pasted value from the stack's Outputs completes it. 409 when AWS is connected already. 501 until the backend task builds it.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/aws/connection (the `ConnectAws` operationId).
+	ConnectAws(ctx context.Context, body ConnectAwsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListBackups Backups with date, size and check result
 	//
@@ -20391,6 +20506,20 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/v1/machines/{machineId}/slots/free-stale (the `FreeStaleSlots` operationId).
 	FreeStaleSlots(ctx context.Context, machineId MachineId, body FreeStaleSlotsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// StartCloudMachine Start a cloud machine
+	//
+	// decision 0010 (CRSP880). Starts a new instance for a machine of kind `cloud` that is not running, so it joins the pool. 409 when the machine is not of kind `cloud`, is running already, or AWS is not connected. 501 until the backend task builds it.
+	//
+	// Corresponds with POST /api/v1/machines/{machineId}/start (the `StartCloudMachine` operationId).
+	StartCloudMachine(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// TerminateCloudMachine Terminate a cloud machine
+	//
+	// decision 0010 Q-B (CRSP880). Ends the instance of a machine of kind `cloud`; an instance is never kept stopped, so this is the only way to end one by hand and there is no stop route. Nothing on its root disk is kept. 409 when the machine is not of kind `cloud` or has a job running. 501 until the backend task builds it.
+	//
+	// Corresponds with POST /api/v1/machines/{machineId}/terminate (the `TerminateCloudMachine` operationId).
+	TerminateCloudMachine(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetMachineUptime The uptime of one machine and why it took no jobs
 	//
@@ -22864,6 +22993,78 @@ func (c *Client) ListTrayLinks(ctx context.Context, reqEditors ...RequestEditorF
 // Corresponds with DELETE /api/v1/auth/tray-links/{linkId} (the `RemoveTrayLink` operationId).
 func (c *Client) RemoveTrayLink(ctx context.Context, linkId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewRemoveTrayLinkRequest(c.Server, linkId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DisconnectAws Disconnect AWS
+//
+// aws-overflow R5.70 (CRSP880). Forgets the connection and its keys on this controller. 404 when AWS is not connected. 501 until the backend task builds it.
+//
+// Corresponds with DELETE /api/v1/aws/connection (the `DisconnectAws` operationId).
+func (c *Client) DisconnectAws(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDisconnectAwsRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetAwsConnection Whether AWS is connected
+//
+// aws-overflow R5.30 and decision 0010 (CRSP880). The state of the one AWS connection the per-job overflow and the cloud machine share. Never carries a credential, a key or an account id. 501 until the backend task builds it.
+//
+// Corresponds with GET /api/v1/aws/connection (the `GetAwsConnection` operationId).
+func (c *Client) GetAwsConnection(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAwsConnectionRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ConnectAwsWithBody Connect AWS
+//
+// aws-overflow R5.10 to R5.14 and decision 0010 Q-A (CRSP880). Starts or completes the one AWS connection (IAM Roles Anywhere, no stored AWS secret). Without `connection_string` it starts the connection; with it the pasted value from the stack's Outputs completes it. 409 when AWS is connected already. 501 until the backend task builds it.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/aws/connection (the `ConnectAws` operationId).
+func (c *Client) ConnectAwsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewConnectAwsRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ConnectAws Connect AWS
+//
+// aws-overflow R5.10 to R5.14 and decision 0010 Q-A (CRSP880). Starts or completes the one AWS connection (IAM Roles Anywhere, no stored AWS secret). Without `connection_string` it starts the connection; with it the pasted value from the stack's Outputs completes it. 409 when AWS is connected already. 501 until the backend task builds it.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/aws/connection (the `ConnectAws` operationId).
+func (c *Client) ConnectAws(ctx context.Context, body ConnectAwsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewConnectAwsRequest(c.Server, body)
 	if err != nil {
 		return nil, err
 	}
@@ -26112,6 +26313,40 @@ func (c *Client) FreeStaleSlotsWithBody(ctx context.Context, machineId MachineId
 // Corresponds with POST /api/v1/machines/{machineId}/slots/free-stale (the `FreeStaleSlots` operationId).
 func (c *Client) FreeStaleSlots(ctx context.Context, machineId MachineId, body FreeStaleSlotsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewFreeStaleSlotsRequest(c.Server, machineId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// StartCloudMachine Start a cloud machine
+//
+// decision 0010 (CRSP880). Starts a new instance for a machine of kind `cloud` that is not running, so it joins the pool. 409 when the machine is not of kind `cloud`, is running already, or AWS is not connected. 501 until the backend task builds it.
+//
+// Corresponds with POST /api/v1/machines/{machineId}/start (the `StartCloudMachine` operationId).
+func (c *Client) StartCloudMachine(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewStartCloudMachineRequest(c.Server, machineId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// TerminateCloudMachine Terminate a cloud machine
+//
+// decision 0010 Q-B (CRSP880). Ends the instance of a machine of kind `cloud`; an instance is never kept stopped, so this is the only way to end one by hand and there is no stop route. Nothing on its root disk is kept. 409 when the machine is not of kind `cloud` or has a job running. 501 until the backend task builds it.
+//
+// Corresponds with POST /api/v1/machines/{machineId}/terminate (the `TerminateCloudMachine` operationId).
+func (c *Client) TerminateCloudMachine(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewTerminateCloudMachineRequest(c.Server, machineId)
 	if err != nil {
 		return nil, err
 	}
@@ -31579,6 +31814,100 @@ func NewRemoveTrayLinkRequest(server string, linkId string) (*http.Request, erro
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewDisconnectAwsRequest constructs an http.Request for the DisconnectAws method
+func NewDisconnectAwsRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/v1/aws/connection"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetAwsConnectionRequest constructs an http.Request for the GetAwsConnection method
+func NewGetAwsConnectionRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/v1/aws/connection"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewConnectAwsRequest calls the generic ConnectAws builder with application/json body
+func NewConnectAwsRequest(server string, body ConnectAwsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewConnectAwsRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewConnectAwsRequestWithBody constructs an http.Request for the ConnectAws method, with any body, and a specified content type
+func NewConnectAwsRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/v1/aws/connection"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -39012,6 +39341,74 @@ func NewFreeStaleSlotsRequestWithBody(server string, machineId MachineId, conten
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewStartCloudMachineRequest constructs an http.Request for the StartCloudMachine method
+func NewStartCloudMachineRequest(server string, machineId MachineId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "machineId", machineId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/v1/machines/" + pathParam0 + "/start"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewTerminateCloudMachineRequest constructs an http.Request for the TerminateCloudMachine method
+func NewTerminateCloudMachineRequest(server string, machineId MachineId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "machineId", machineId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/v1/machines/" + pathParam0 + "/terminate"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -47019,6 +47416,42 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with DELETE /api/v1/auth/tray-links/{linkId} (the `RemoveTrayLink` operationId).
 	RemoveTrayLinkWithResponse(ctx context.Context, linkId string, reqEditors ...RequestEditorFn) (*RemoveTrayLinkResponse, error)
 
+	// DisconnectAwsWithResponse Disconnect AWS
+	//
+	// aws-overflow R5.70 (CRSP880). Forgets the connection and its keys on this controller. 404 when AWS is not connected. 501 until the backend task builds it.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /api/v1/aws/connection (the `DisconnectAws` operationId).
+	DisconnectAwsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*DisconnectAwsResponse, error)
+
+	// GetAwsConnectionWithResponse Whether AWS is connected
+	//
+	// aws-overflow R5.30 and decision 0010 (CRSP880). The state of the one AWS connection the per-job overflow and the cloud machine share. Never carries a credential, a key or an account id. 501 until the backend task builds it.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/aws/connection (the `GetAwsConnection` operationId).
+	GetAwsConnectionWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetAwsConnectionResponse, error)
+
+	// ConnectAwsWithBodyWithResponse Connect AWS
+	//
+	// aws-overflow R5.10 to R5.14 and decision 0010 Q-A (CRSP880). Starts or completes the one AWS connection (IAM Roles Anywhere, no stored AWS secret). Without `connection_string` it starts the connection; with it the pasted value from the stack's Outputs completes it. 409 when AWS is connected already. 501 until the backend task builds it.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/aws/connection (the `ConnectAws` operationId).
+	ConnectAwsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ConnectAwsResponse, error)
+
+	// ConnectAwsWithResponse Connect AWS
+	//
+	// aws-overflow R5.10 to R5.14 and decision 0010 Q-A (CRSP880). Starts or completes the one AWS connection (IAM Roles Anywhere, no stored AWS secret). Without `connection_string` it starts the connection; with it the pasted value from the stack's Outputs completes it. 409 when AWS is connected already. 501 until the backend task builds it.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/aws/connection (the `ConnectAws` operationId).
+	ConnectAwsWithResponse(ctx context.Context, body ConnectAwsJSONRequestBody, reqEditors ...RequestEditorFn) (*ConnectAwsResponse, error)
+
 	// ListBackupsWithResponse Backups with date, size and check result
 	//
 	// operations R5.24.
@@ -48652,6 +49085,24 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /api/v1/machines/{machineId}/slots/free-stale (the `FreeStaleSlots` operationId).
 	FreeStaleSlotsWithResponse(ctx context.Context, machineId MachineId, body FreeStaleSlotsJSONRequestBody, reqEditors ...RequestEditorFn) (*FreeStaleSlotsResponse, error)
+
+	// StartCloudMachineWithResponse Start a cloud machine
+	//
+	// decision 0010 (CRSP880). Starts a new instance for a machine of kind `cloud` that is not running, so it joins the pool. 409 when the machine is not of kind `cloud`, is running already, or AWS is not connected. 501 until the backend task builds it.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/machines/{machineId}/start (the `StartCloudMachine` operationId).
+	StartCloudMachineWithResponse(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*StartCloudMachineResponse, error)
+
+	// TerminateCloudMachineWithResponse Terminate a cloud machine
+	//
+	// decision 0010 Q-B (CRSP880). Ends the instance of a machine of kind `cloud`; an instance is never kept stopped, so this is the only way to end one by hand and there is no stop route. Nothing on its root disk is kept. 409 when the machine is not of kind `cloud` or has a job running. 501 until the backend task builds it.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/machines/{machineId}/terminate (the `TerminateCloudMachine` operationId).
+	TerminateCloudMachineWithResponse(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*TerminateCloudMachineResponse, error)
 
 	// GetMachineUptimeWithResponse The uptime of one machine and why it took no jobs
 	//
@@ -52042,6 +52493,150 @@ func (r RemoveTrayLinkResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r RemoveTrayLinkResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DisconnectAwsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AwsConnection
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DisconnectAwsResponse) GetJSON200() *AwsConnection {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r DisconnectAwsResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r DisconnectAwsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DisconnectAwsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DisconnectAwsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DisconnectAwsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetAwsConnectionResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AwsConnection
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetAwsConnectionResponse) GetJSON200() *AwsConnection {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetAwsConnectionResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetAwsConnectionResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetAwsConnectionResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetAwsConnectionResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetAwsConnectionResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ConnectAwsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *AwsConnection
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r ConnectAwsResponse) GetJSON202() *AwsConnection {
+	return r.JSON202
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ConnectAwsResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ConnectAwsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ConnectAwsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ConnectAwsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ConnectAwsResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -59252,6 +59847,102 @@ func (r FreeStaleSlotsResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r FreeStaleSlotsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type StartCloudMachineResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *Machine
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r StartCloudMachineResponse) GetJSON202() *Machine {
+	return r.JSON202
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r StartCloudMachineResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r StartCloudMachineResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r StartCloudMachineResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r StartCloudMachineResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r StartCloudMachineResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type TerminateCloudMachineResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *Machine
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r TerminateCloudMachineResponse) GetJSON202() *Machine {
+	return r.JSON202
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r TerminateCloudMachineResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r TerminateCloudMachineResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r TerminateCloudMachineResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r TerminateCloudMachineResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r TerminateCloudMachineResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -68697,6 +69388,66 @@ func (c *ClientWithResponses) RemoveTrayLinkWithResponse(ctx context.Context, li
 	return ParseRemoveTrayLinkResponse(rsp)
 }
 
+// DisconnectAwsWithResponse Disconnect AWS
+//
+// aws-overflow R5.70 (CRSP880). Forgets the connection and its keys on this controller. 404 when AWS is not connected. 501 until the backend task builds it.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /api/v1/aws/connection (the `DisconnectAws` operationId).
+func (c *ClientWithResponses) DisconnectAwsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*DisconnectAwsResponse, error) {
+	rsp, err := c.DisconnectAws(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDisconnectAwsResponse(rsp)
+}
+
+// GetAwsConnectionWithResponse Whether AWS is connected
+//
+// aws-overflow R5.30 and decision 0010 (CRSP880). The state of the one AWS connection the per-job overflow and the cloud machine share. Never carries a credential, a key or an account id. 501 until the backend task builds it.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/aws/connection (the `GetAwsConnection` operationId).
+func (c *ClientWithResponses) GetAwsConnectionWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetAwsConnectionResponse, error) {
+	rsp, err := c.GetAwsConnection(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetAwsConnectionResponse(rsp)
+}
+
+// ConnectAwsWithBodyWithResponse Connect AWS
+//
+// aws-overflow R5.10 to R5.14 and decision 0010 Q-A (CRSP880). Starts or completes the one AWS connection (IAM Roles Anywhere, no stored AWS secret). Without `connection_string` it starts the connection; with it the pasted value from the stack's Outputs completes it. 409 when AWS is connected already. 501 until the backend task builds it.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/aws/connection (the `ConnectAws` operationId).
+func (c *ClientWithResponses) ConnectAwsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ConnectAwsResponse, error) {
+	rsp, err := c.ConnectAwsWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseConnectAwsResponse(rsp)
+}
+
+// ConnectAwsWithResponse Connect AWS
+//
+// aws-overflow R5.10 to R5.14 and decision 0010 Q-A (CRSP880). Starts or completes the one AWS connection (IAM Roles Anywhere, no stored AWS secret). Without `connection_string` it starts the connection; with it the pasted value from the stack's Outputs completes it. 409 when AWS is connected already. 501 until the backend task builds it.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/aws/connection (the `ConnectAws` operationId).
+func (c *ClientWithResponses) ConnectAwsWithResponse(ctx context.Context, body ConnectAwsJSONRequestBody, reqEditors ...RequestEditorFn) (*ConnectAwsResponse, error) {
+	rsp, err := c.ConnectAws(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseConnectAwsResponse(rsp)
+}
+
 // ListBackupsWithResponse Backups with date, size and check result
 //
 // operations R5.24.
@@ -71433,6 +72184,36 @@ func (c *ClientWithResponses) FreeStaleSlotsWithResponse(ctx context.Context, ma
 		return nil, err
 	}
 	return ParseFreeStaleSlotsResponse(rsp)
+}
+
+// StartCloudMachineWithResponse Start a cloud machine
+//
+// decision 0010 (CRSP880). Starts a new instance for a machine of kind `cloud` that is not running, so it joins the pool. 409 when the machine is not of kind `cloud`, is running already, or AWS is not connected. 501 until the backend task builds it.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/machines/{machineId}/start (the `StartCloudMachine` operationId).
+func (c *ClientWithResponses) StartCloudMachineWithResponse(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*StartCloudMachineResponse, error) {
+	rsp, err := c.StartCloudMachine(ctx, machineId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseStartCloudMachineResponse(rsp)
+}
+
+// TerminateCloudMachineWithResponse Terminate a cloud machine
+//
+// decision 0010 Q-B (CRSP880). Ends the instance of a machine of kind `cloud`; an instance is never kept stopped, so this is the only way to end one by hand and there is no stop route. Nothing on its root disk is kept. 409 when the machine is not of kind `cloud` or has a job running. 501 until the backend task builds it.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/machines/{machineId}/terminate (the `TerminateCloudMachine` operationId).
+func (c *ClientWithResponses) TerminateCloudMachineWithResponse(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*TerminateCloudMachineResponse, error) {
+	rsp, err := c.TerminateCloudMachine(ctx, machineId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseTerminateCloudMachineResponse(rsp)
 }
 
 // GetMachineUptimeWithResponse The uptime of one machine and why it took no jobs
@@ -75920,6 +76701,105 @@ func ParseRemoveTrayLinkResponse(rsp *http.Response) (*RemoveTrayLinkResponse, e
 	switch {
 	case rsp.StatusCode == 204:
 		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDisconnectAwsResponse parses an HTTP response from a DisconnectAwsWithResponse call
+func ParseDisconnectAwsResponse(rsp *http.Response) (*DisconnectAwsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DisconnectAwsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AwsConnection
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetAwsConnectionResponse parses an HTTP response from a GetAwsConnectionWithResponse call
+func ParseGetAwsConnectionResponse(rsp *http.Response) (*GetAwsConnectionResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetAwsConnectionResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AwsConnection
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseConnectAwsResponse parses an HTTP response from a ConnectAwsWithResponse call
+func ParseConnectAwsResponse(rsp *http.Response) (*ConnectAwsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ConnectAwsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest AwsConnection
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest Error
@@ -80963,6 +81843,72 @@ func ParseFreeStaleSlotsResponse(rsp *http.Response) (*FreeStaleSlotsResponse, e
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseStartCloudMachineResponse parses an HTTP response from a StartCloudMachineWithResponse call
+func ParseStartCloudMachineResponse(rsp *http.Response) (*StartCloudMachineResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &StartCloudMachineResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest Machine
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseTerminateCloudMachineResponse parses an HTTP response from a TerminateCloudMachineWithResponse call
+func ParseTerminateCloudMachineResponse(rsp *http.Response) (*TerminateCloudMachineResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &TerminateCloudMachineResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest Machine
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest Error
