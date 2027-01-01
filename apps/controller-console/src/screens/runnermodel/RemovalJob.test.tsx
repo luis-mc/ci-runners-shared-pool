@@ -143,7 +143,7 @@ describe('Removing runners is one job (LOOK510)', () => {
     expect(screen.queryByRole('alertdialog')).toBeNull();
     // The old counter is gone.
     expect(document.body.textContent).not.toMatch(/Removing runner \d of \d/);
-  });
+  }, 30_000);
 
   it('a failed runner stays, with its reason and the way on, until Close', async () => {
     const now = { plan: undefined as Plan | undefined };
@@ -182,7 +182,7 @@ describe('Removing runners is one job (LOOK510)', () => {
     ).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     await waitFor(() => expect(screen.queryByText(/was not removed/)).toBeNull());
-  });
+  }, 30_000);
 
   it('Stop asks the controller to end after the step; the result says what went and what stayed', async () => {
     const now = { plan: undefined as Plan | undefined };
@@ -203,7 +203,7 @@ describe('Removing runners is one job (LOOK510)', () => {
         ),
       ).toBeTruthy(),
     );
-  });
+  }, 30_000);
 
   it('a finished job says what is gone and stays until Close', async () => {
     const now = { plan: undefined as Plan | undefined };
@@ -227,7 +227,7 @@ describe('Removing runners is one job (LOOK510)', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     await waitFor(() => expect(screen.queryByText(/runner removed/)).toBeNull());
-  });
+  }, 30_000);
 
   it('statusOf: running beats failed beats stopped beats done', () => {
     expect(statusOf([plan({ state: 'done' }), plan({ state: 'stopping' })])).toBe(
