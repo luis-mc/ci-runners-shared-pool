@@ -95,6 +95,8 @@ func proposalLine(t *testing.T, p gen.RunnerProposal, id string) gen.RunnerPropo
 // LOOK468 (D821, D822), LOOK470 (D823): pending -> make -> approved; nothing is made before the person approves. LOOK508: every line,
 // per-job or persistent, is a count of runners (a per-job line: how many may run at once).
 func TestRunnerProposalPendingMakeApproved(t *testing.T) {
+	runners.WindowsVMBackendBuilt = true
+	t.Cleanup(func() { runners.WindowsVMBackendBuilt = false })
 	h, rs, state, owner, hdr := proposalHarness(t)
 	res, b := h.do("GET", "/api/v1/machines/srv/runner-proposal", nil, owner, nil)
 	p := decodeProposal(t, res.StatusCode, b)
@@ -190,6 +192,8 @@ func TestRunnerProposalKeepAsIs(t *testing.T) {
 }
 
 func TestRunnerProposalRefusals(t *testing.T) {
+	runners.WindowsVMBackendBuilt = true
+	t.Cleanup(func() { runners.WindowsVMBackendBuilt = false })
 	h, rs, _, owner, hdr := proposalHarness(t)
 	post := func(body string) (int, string) {
 		res, b := h.do("POST", "/api/v1/machines/srv/runner-proposal/make", json.RawMessage(body), owner, hdr)

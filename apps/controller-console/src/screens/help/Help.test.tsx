@@ -179,9 +179,23 @@ describe('Help (CRSP740)', () => {
     expect(bad).toEqual([]);
   });
 
-  it('has the AWS article of the prototype: two ways to use AWS (compare 112)', () => {
+  it('has the AWS article, worded for what exists today (CRSP878)', () => {
     expect(HELP_TOPIC_IDS).toContain('aws-two-ways');
-    expect(TOPICS['aws-two-ways'].title).toBe('AWS machines: pay per job, or persistent');
+    const topic = TOPICS['aws-two-ways'];
+    expect(topic.title).toBe('AWS machines');
+    expect(topic.intro).toBe(
+      'AWS is a place where jobs can run when your machines are full. crsp cannot start AWS machines yet.',
+    );
+    expect(topic.keywords).toContain('persistent aws machine');
+    const headings = topic.blocks.flatMap((x) => (x.k === 'h' ? [x.text] : []));
+    expect(headings).toEqual([
+      'How it will work',
+      'Persistent AWS machine (not available yet)',
+    ]);
+    const buttons = topic.blocks.flatMap((x) =>
+      x.k === 'go' ? x.links.map((l) => l.label) : [],
+    );
+    expect(buttons).toEqual(['Open Where jobs run', 'Add a machine']);
   });
 
   it('names the guide of a Doctor problem', () => {

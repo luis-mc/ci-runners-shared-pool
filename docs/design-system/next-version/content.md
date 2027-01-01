@@ -1785,6 +1785,21 @@ The ten guide sections of the Help side menu, written from how the scheduler rea
 | In your pool right now | Pane of *Admission and passing* and *Reading Queue Analysis*: the first waiting job. Facts *Job* (on Admission and passing), *Next to start* (on Reading Queue Analysis), *Why it waits*, *Result* (Admission) or *Start* (Queue Analysis), and *Nothing is waiting. Every job has a slot.* |
 | Help sections | Name of the side menu of Help. |
 
+## AWS Help topic words (CRSP878)
+
+The Help topic *AWS machines* says only what exists today. It is reworded back when the AWS machine is built (LOOK479). Words only; no rule or token changed.
+
+| Word | Where and meaning |
+|---|---|
+| AWS machines | Title of the Help topic (was *AWS machines: pay per job, or persistent*). |
+| AWS is a place where jobs can run when your machines are full. crsp cannot start AWS machines yet. | Lead of the topic. |
+| How it will work | Heading of the plan for a machine per job. |
+| When this works, crsp starts one AWS machine for one waiting job and ends it when the job ends. / You pay only for the minutes a job runs. / Nothing is kept between jobs. | The plan, in the future tense. |
+| Persistent AWS machine (not available yet) | Heading of the second part. |
+| An AWS machine that stays on and joins the pool like your other machines. | Its one line. |
+| Open Where jobs run / Add a machine | The two buttons, unchanged. |
+| ~~Two ways to use AWS. Both run in your own AWS account.~~ / ~~Persistent AWS machine: always on~~ / the cost, cache and Best for lines of both ways / the sentence about a connected AWS account opening the AWS tab | Retired: not true today. |
+
 ## Run follow-up words (CIX24, owner decision D27 of 21 Nov 2026)
 
 A run can start other runs when it ends (the Installers workflow after CI). The run is not finished while they are. `{workflow}` is the workflow's name, `{state}` the word of the status (*waiting*, *running*, *success*, *failure*, *cancelled*).
@@ -5232,7 +5247,7 @@ The Overview of one machine in Setup (owner D768 to D771; prototype). One source
 | Saved line (shared part Saved and Undo) | "Saved · {what}" with Undo, then "Undone · {what}": Share of this PC: {n}% · Take jobs · Pause on battery · Paused for 1 hour · Paused until you resume · {Setting}: {value} |
 | Problem | Could not save. {error} Try again. |
 | Disk | Disk · "{free} free of {total} ({pct})" · "crsp cleans old images and caches by itself when free space is low." · warning only when cleaning cannot help: "This disk is full in about {n} days and cleaning cannot free enough. Add disk space or remove files you no longer need." · Not reported yet |
-| Found on this machine (read only) | WSL 2 · Docker · Podman · nerdctl · Tart · Windows jobs / macOS jobs / Linux jobs · "Version {v}" · Not installed · "{Version v, }installed, not used" · "Hyper-V off · crsp turns it on when Windows VM jobs start (one restart)" · "Run on persistent runners on this machine, cleaned between jobs" |
+| Found on this machine (read only) | WSL 2 · Docker · Podman · nerdctl · Tart · Windows jobs / macOS jobs / Linux jobs · "Version {v}" · Not installed · "{Version v, }installed, not used" · "Hyper-V off · crsp cannot run Windows VM jobs yet" · "{Version v, }on · crsp cannot run Windows VM jobs yet" · "Hyper-V: found, no Windows VM jobs yet" · "Run on persistent runners on this machine, cleaned between jobs" |
 | Advanced (fold) | Advanced · "Override what crsp works out, and the few settings that rarely change" · "crsp works these out. Change one only when it is wrong for this machine." · columns Setting · Now · Change · rows Time to finish running jobs, Wait for the job-started hook, CPU cap while someone uses the PC, Free disk to keep · row menu Change with "Follow the share" |
 | Events lines | "crsp set the WSL memory cap on {machine} to {n} GB (.wslconfig saved with a backup). WSL restarts when no Linux job runs." · "Cleaned {n} GB of old images on {machine}, because free space was low." · "{who} set the share of {machine} for CI to {n}% ({n} of {n} CPUs, {n} of {n} GB)" |
 
@@ -10641,7 +10656,7 @@ The Overview of one machine in Setup (owner D768 to D771; prototype). One source
 | Saved line (shared part Saved and Undo) | "Saved · {what}" with Undo, then "Undone · {what}": Share of this PC: {n}% · Take jobs · Pause on battery · Paused for 1 hour · Paused until you resume · {Setting}: {value} |
 | Problem | Could not save. {error} Try again. |
 | Disk | Disk · "{free} free of {total} ({pct})" · "crsp cleans old images and caches by itself when free space is low." · warning only when cleaning cannot help: "This disk is full in about {n} days and cleaning cannot free enough. Add disk space or remove files you no longer need." · Not reported yet |
-| Found on this machine (read only) | WSL 2 · Docker · Podman · nerdctl · Tart · Windows jobs / macOS jobs / Linux jobs · "Version {v}" · Not installed · "{Version v, }installed, not used" · "Hyper-V off · crsp turns it on when Windows VM jobs start (one restart)" · "Run on persistent runners on this machine, cleaned between jobs" |
+| Found on this machine (read only) | WSL 2 · Docker · Podman · nerdctl · Tart · Windows jobs / macOS jobs / Linux jobs · "Version {v}" · Not installed · "{Version v, }installed, not used" · "Hyper-V off · crsp cannot run Windows VM jobs yet" · "{Version v, }on · crsp cannot run Windows VM jobs yet" · "Hyper-V: found, no Windows VM jobs yet" · "Run on persistent runners on this machine, cleaned between jobs" |
 | Advanced (fold) | Advanced · "Override what crsp works out, and the few settings that rarely change" · "crsp works these out. Change one only when it is wrong for this machine." · columns Setting · Now · Change · rows Time to finish running jobs, Wait for the job-started hook, CPU cap while someone uses the PC, Free disk to keep · row menu Change with "Follow the share" |
 | Events lines | "crsp set the WSL memory cap on {machine} to {n} GB (.wslconfig saved with a backup). WSL restarts when no Linux job runs." · "Cleaned {n} GB of old images on {machine}, because free space was low." · "{who} set the share of {machine} for CI to {n}% ({n} of {n} CPUs, {n} of {n} GB)" |
 
