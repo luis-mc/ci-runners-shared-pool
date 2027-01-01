@@ -227,7 +227,9 @@ echo "sudo $*" >> "` + log + `"
 exec "$@"
 `
 	crsp := "#!/bin/sh\necho \"crsp $*\" >> \"" + log + "\"\n"
-	for n, body := range map[string]string{"sudo": sudo, "crsp": crsp} {
+	// The machine type read must not depend on the host that runs the test: a build container would say "docker".
+	virt := "#!/bin/sh\necho none\nexit 1\n"
+	for n, body := range map[string]string{"sudo": sudo, "crsp": crsp, "systemd-detect-virt": virt} {
 		if err := os.WriteFile(filepath.Join(d, n), []byte(body), 0o755); err != nil {
 			t.Fatal(err)
 		}

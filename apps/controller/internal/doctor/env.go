@@ -32,6 +32,10 @@ type Env struct {
 	RunnerLimits RunnerLimitSource
 	// GitHubTiming is nil when no agent reports its time to GitHub; machine.github.timing then skips (CRSP832).
 	GitHubTiming GitHubTimingSource
+	// GitRunner is nil when no agent reports git as the runner account; machine.git.timing and machine.git.mirror then skip (CRSP869, CRSP870).
+	GitRunner GitRunnerSource
+	// MirrorRepos is nil when the git mirror is not read; machine.git.mirror then skips (CRSP870).
+	MirrorRepos MirrorReposSource
 	// Demand is nil when the demand source is not running; demand.quiet then skips.
 	Demand DemandSource
 	// Ephemeral says whether the pool can make an ephemeral runner; nil makes
@@ -154,6 +158,8 @@ type LeftoverFleet interface {
 type Machine struct {
 	ID, Name, OS string
 	Online       bool
+	// IsController is true for the PC that runs the controller (CRSP908): some fixes do nothing there.
+	IsController bool
 	LastSeen     time.Time
 	// State is active, drained, draining or removing.
 	State string
@@ -580,6 +586,10 @@ type RunnerLimitState struct {
 	// Services are all the runner services the agent looked at; Stuck are the ones in an old limit.
 	Services int
 	Stuck    []string
+	// CPUPct is the lowest CPU limit in percent of all cores that a stuck service's old job holds, 0 when none is known;
+	// Time is true when one of them also has a time limit (CRSP868).
+	CPUPct int
+	Time   bool
 }
 
 // RunnerLimitSource lists the runner services' job state per machine; ErrUnreachable when no agent answers.
@@ -599,6 +609,38 @@ type GitHubTimingState struct {
 // GitHubTimingSource lists the time to GitHub per machine; ErrUnreachable when no agent answers.
 type GitHubTimingSource interface {
 	GitHubTiming(ctx context.Context) ([]GitHubTimingState, error)
+}
+
+// GitRewrite is one `url.<Mirror>.insteadOf = <Upstream>` pair of a git config.
+type GitRewrite struct {
+	Mirror   string
+	Upstream string
+}
+
+// GitRunnerState is what the agent of a machine saw when it ran git as the account of a runner service (CRSP869, CRSP870).
+type GitRunnerState struct {
+	Machine Machine
+	// Account is the runner account git ran as.
+	Account string
+	// LsRemoteMs is the time of one `git ls-remote`; TimedOut says it hit the cap and was stopped.
+	LsRemoteMs int64
+	TimedOut   bool
+	// LsRemoteError is why ls-remote failed for a reason other than time; empty when it worked.
+	LsRemoteError string
+	// RewritesKnown is false when the rewrites could not be read (RewritesError says why).
+	RewritesKnown bool
+	RewritesError string
+	Rewrites      []GitRewrite
+}
+
+// GitRunnerSource lists git as the runner account per machine; ErrUnreachable when no agent answers.
+type GitRunnerSource interface {
+	GitRunner(ctx context.Context) ([]GitRunnerState, error)
+}
+
+// MirrorReposSource lists the repositories the git mirror holds (owner/repo).
+type MirrorReposSource interface {
+	MirrorRepos(ctx context.Context) ([]string, error)
 }
 
 // KVMSource lists the KVM state per machine; ErrUnreachable when an agent does not answer.

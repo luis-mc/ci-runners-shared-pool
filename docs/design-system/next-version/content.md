@@ -3131,6 +3131,7 @@ The Prompt layout draws the Overview as the approved review prototype does (D162
 | Word | Where |
 |---|---|
 | The controller did not answer in time. | Failed state of any list or page load that ran past 30 seconds; Try again loads it again. |
+| The controller did not answer in time. Trying again in a moment, or press Try again. | Failed state of a first load that ran past the deadline: the load asks again by itself after 5 seconds (CRSP907). |
 | Reading the list from GitHub. | Repositories list while the controller's first GitHub sync runs (stale, no reason); the list reads again until the rows are there (CRSP657). |
 ## Settings rows words (LOOK126, Part 4 port)
 
@@ -8516,6 +8517,7 @@ The Prompt layout draws the Overview as the approved review prototype does (D162
 | Word | Where |
 |---|---|
 | The controller did not answer in time. | Failed state of any list or page load that ran past 30 seconds; Try again loads it again. |
+| The controller did not answer in time. Trying again in a moment, or press Try again. | Failed state of a first load that ran past the deadline: the load asks again by itself after 5 seconds (CRSP907). |
 | Reading the list from GitHub. | Repositories list while the controller's first GitHub sync runs (stale, no reason); the list reads again until the rows are there (CRSP657). |
 ## Settings rows words (LOOK126, Part 4 port)
 
@@ -8682,6 +8684,7 @@ Every fix has the button `Fix it` (UX-116). The label says what crsp will do, in
 | Docker is not running | Start Docker (the agent action Start engine) | Starting Docker |
 | Containers cannot resolve names (Container DNS) | Fix container DNS (the agent action Fix container DNS) | Fixing |
 | Runners slow after an update (old limit) | Start runners again (the agent action Restart runner services) | Starting |
+| Runners slow after an update, on the PC that runs the controller | Open Updates (no fix button; the page restarts the service) | none |
 | A disk that is nearly full | Clean up now (the agent action Clean disk) | Cleaning up |
 | A flaky test | Re-run the failed job | Re-running |
 | A machine crsp cannot reach | I did this, check again | Checking |
@@ -8700,6 +8703,8 @@ Every fix has the button `Fix it` (UX-116). The label says what crsp will do, in
 | Flaky | {repository} failed a time zone test | {file} fails only in UTC+13; it passed on the last 5 runs of main. Likely the test, not the runner. |
 | Old limit | Runners on {machine} are running slowly after the update | Why: An update left them under an old speed limit, so jobs can run 20 to 100 times slower. Restarting the computer also clears it. Services: {services}. (The service names are only in this line, behind Details.) Saw: {n} runner(s) on {machine} still run under the old limit. What the button does: crsp starts its own runners on {machine} again. No other program is touched, and a runner with a job running waits. Ok: Runners on {machine} run at full speed. After the fix: {n} runner(s) started again. Details: {each service and what happened}. |
 | Slow GitHub | GitHub is slow to reach from {machine} | The agent on {machine} took {n} s to look up and connect to GitHub. The lookup took {n} s and the secure connection {n} s. Runner services on this machine go through the same network, so jobs start late. (no button; a lookup or connect that fails says {machine} cannot reach GitHub from the agent) |
+| Slow git | Git is slow for the runners on {machine} | Saw: Git took {n} s to reach GitHub as {account} on {machine}. Why: the same git is quick for the owner's account, so the limit is on the runner account, often an old speed limit left by an update. Jobs that clone or fetch on this machine start late. What to do: restart the computer, or start the runners again (no button). A git that does not answer in 10 s says Git is very slow for the runners on {machine}; a git that fails says Git fails for the runners on {machine} |
+| Git skips the mirror | Runners on {machine} do not use the git mirror | Saw: {n} repositor(y/ies) of the git mirror have no rewrite for {account} on {machine}. Jobs on this machine fetch these from GitHub, not from the mirror: {repositories}. What to do: set the git rewrite for the runner account again, so its fetches go to the mirror (no button). Quick and rewritten says Git is quick for the runners on {machine} and Runners on {machine} use the git mirror |
 | Leftovers | {n} runner services left by an older install | They take no jobs; removing them frees their names and disk. |
 | Link | Open {machine} (to the machine's page) |
 

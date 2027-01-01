@@ -26,6 +26,12 @@ describe('runner counts', () => {
     );
   });
 
+  it('a runner with a removal running is not running now (CRSP911)', () => {
+    const removing = { state: 'busy', removal: { state: 'running' } };
+    expect(runningNow([...runners, removing])).toBe(2);
+    expect(runnerBucket(removing as never)).not.toBe('busy');
+  });
+
   it('a rule is an offered line with a count above 0', () => {
     const line = (available: boolean, count: number) =>
       ({ available, made: { count } }) as RunnerProposalData['lines'][number];

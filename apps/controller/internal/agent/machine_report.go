@@ -113,7 +113,9 @@ func (l *link) reportMachine(ctx context.Context, commandID string) {
 	rep.DockerDisk = dockerDiskReport(ctx, l.cfg.dockerHost())
 	rep.RunnerServices = healServices(ctx, l.cfg.serviceHealer(), l.cfg.Logger, l.cfg.redactor())
 	l.jobs.mark(l.cfg, rep.RunnerServices)
+	l.autoRestartStuck(ctx)
 	rep.RunnerRestartFix = l.cfg.serviceRestarter() != nil
 	rep.GithubTiming = l.githubTimingReport(ctx)
+	rep.GitRunner = l.gitRunnerReport(ctx, rep.RunnerServices)
 	_ = l.send(&agentv1.SessionRequest{Message: &agentv1.SessionRequest_MachineReport{MachineReport: rep}})
 }

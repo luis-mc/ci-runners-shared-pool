@@ -31,6 +31,16 @@ var rules = []rule{
 	{"assign.capacity", "", "", manualAddMachine},
 }
 
+// Label is the button words of an action ("Fix container DNS"), or the action id when it has none.
+func Label(action string) string {
+	for _, r := range rules {
+		if r.action == action && r.label != "" {
+			return r.label
+		}
+	}
+	return action
+}
+
 // Decorator adds the button and the steps by hand to a finding. A finding that
 // is not ok and has a rule gets manual[] always; it gets the button only when
 // the backend can do the action (supports), so a finding crsp cannot fix has
@@ -59,7 +69,10 @@ func DecoratorFor(can func(action string, f doctor.Finding) bool) func(doctor.Fi
 			if r.manual != nil && len(f.Manual) == 0 {
 				f.Manual = r.manual()
 			}
-			if r.action != "" && (can == nil || can(r.action, f)) {
+			// Start runners again does nothing on the controller PC (CRSP908): its finding names the page to open
+			// (Fix.Button) instead of a button that fixes it here.
+			own := r.action == RestartRunnerServices && f.Fix.Button != ""
+			if r.action != "" && !own && (can == nil || can(r.action, f)) {
 				f.Action = &doctor.Action{ID: r.action, Label: r.label}
 			}
 			return f

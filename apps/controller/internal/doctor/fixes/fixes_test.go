@@ -807,3 +807,63 @@ func (b noteBackend) RestartRunnerServices(context.Context, string, string) erro
 	b.fixed()
 	return DoneNote{Text: "2 runner services started again."}
 }
+
+// CRSP909: a backend that never looks at its context must not hold the machine for ever: the fix fails at its
+// deadline, the machine is free again, and a refused start names the fix that holds it and since when.
+func TestHungFixFreesTheMachineAtItsDeadline(t *testing.T) {
+	f := doctor.Finding{Check: "machine.engine", Subject: doctor.Subject{Kind: "machine", ID: "m1", Name: "GameRoomPC"},
+		Severity: doctor.Fail, Title: "no engine", Action: &doctor.Action{ID: StartEngine, Label: "Start Docker"}, CheckedAt: time.Now()}
+	fd := &fakeFindings{latest: map[string]doctor.Finding{"machine.engine:m1": f}, after: f}
+	bb := &blockingBackend{fakeBackend: &fakeBackend{}, entered: make(chan struct{}), release: make(chan struct{})}
+	defer close(bb.release)
+	e := &Engine{Findings: fd, Backend: bb, Audit: &fakeAudit{}, PerSubject: 10,
+		ActionTimeout: func(string) time.Duration { return 50 * time.Millisecond }}
+	ctx := context.Background()
+
+	fx, err := e.Start(ctx, admin, Request{FindingID: "machine.engine:m1", ActionID: StartEngine})
+	if err != nil {
+		t.Fatal(err)
+	}
+	<-bb.entered
+	_, err = e.Start(ctx, admin, Request{FindingID: "machine.engine:m1", ActionID: StartEngine})
+	var be *BusyError
+	if !errors.As(err, &be) || !errors.Is(err, ErrBusy) {
+		t.Fatalf("second fix while the first runs: %v", err)
+	}
+	for _, want := range []string{"GameRoomPC", "Start Docker", "just now"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Fatalf("the refusal must name %q: %q", want, err.Error())
+		}
+	}
+	e.Wait() // the hung call ends at the deadline, not when the backend returns
+	got, _ := e.Get(fx.ID)
+	if got.State != Failed || !strings.Contains(got.Message, "did not finish") {
+		t.Fatalf("a hung fix fails at its deadline: %+v", got)
+	}
+	e.mu.Lock()
+	held := len(e.running)
+	e.mu.Unlock()
+	if held != 0 {
+		t.Fatalf("the machine stays held after the fix failed: %d", held)
+	}
+}
+
+// CRSP909: a hold past its time is stale and a later fix takes it over; the old fix's release leaves the new hold.
+func TestStaleHoldIsTakenOver(t *testing.T) {
+	now := time.Now()
+	e := &Engine{Now: func() time.Time { return now }}
+	if _, ok := e.claim("m1", "a", StartEngine, time.Minute); !ok {
+		t.Fatal("first claim")
+	}
+	if h, ok := e.claim("m1", "b", CleanDisk, time.Minute); ok || h.Action != StartEngine {
+		t.Fatalf("held inside its time: %+v %v", h, ok)
+	}
+	now = now.Add(2 * time.Minute)
+	if _, ok := e.claim("m1", "b", CleanDisk, time.Minute); !ok {
+		t.Fatal("a stale hold is taken over")
+	}
+	e.release("m1", "a")
+	if h, ok := e.claim("m1", "c", StartEngine, time.Minute); ok || h.Token != "b" {
+		t.Fatalf("a late release of the old fix must not free the new hold: %+v %v", h, ok)
+	}
+}

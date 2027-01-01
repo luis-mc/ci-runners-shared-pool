@@ -567,7 +567,7 @@ func (x *remover) stop(ctx context.Context, r Record) (string, error) {
 	if err := x.agentReady(r); err != nil {
 		return "", err
 	}
-	err := x.s.step(ctx, "the agent of "+r.Name, func(ctx context.Context) error {
+	err := x.s.stepFor(ctx, r, "the agent of "+r.Name, func(ctx context.Context) error {
 		return x.s.Agent.StopService(ctx, r.MachineID, r.ServiceName)
 	})
 	if err != nil {
@@ -604,7 +604,7 @@ func (x *remover) files(ctx context.Context, r Record) (string, error) {
 	if err := x.agentReady(r); err != nil {
 		return "", err
 	}
-	err := s.step(ctx, "the agent of "+r.Name, func(ctx context.Context) error {
+	err := s.stepFor(ctx, r, "the agent of "+r.Name, func(ctx context.Context) error {
 		return s.Agent.CleanUp(ctx, r.MachineID, service)
 	})
 	if err != nil {

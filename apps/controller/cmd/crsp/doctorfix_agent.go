@@ -11,6 +11,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/agent"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/agentlink"
@@ -41,42 +42,98 @@ type fixMachines interface {
 
 var _ fixLink = (*agentlink.Link)(nil)
 
-// ErrFixBusy: another fix already runs on that machine, as the target or as the peer.
-var errFixBusy = fmt.Errorf("%w: another fix is running on that machine", fixes.ErrBusy)
-
 // agentFixes implements agentFixActions over the agent link.
 type agentFixes struct {
 	link     fixLink
 	machines fixMachines
+	// now is the clock; nil means time.Now (tests).
+	now func() time.Time
 
 	mu   sync.Mutex
-	busy map[string]bool
+	busy map[string]fixHold
+	seq  int
 }
+
+// fixHold is the fix that holds a machine: which one, since when, and until when (CRSP909).
+type fixHold struct {
+	token  int
+	action string
+	since  time.Time
+	until  time.Time
+}
+
+// holdSlack is how long a hold outlives the agent's own wait for the fix before a later fix takes it over.
+const holdSlack = time.Minute
 
 var _ agentFixActions = (*agentFixes)(nil)
 
-// claim marks the machines busy, all or none (guard 4: one running fix per machine).
-func (a *agentFixes) claim(ids ...string) (release func(), err error) {
+func (a *agentFixes) clock() time.Time {
+	if a.now != nil {
+		return a.now()
+	}
+	return time.Now()
+}
+
+// fixWait is the agent link's own wait for an action (agentlink/fixes.go).
+func fixWait(action string) time.Duration {
+	switch action {
+	case fixes.StartEngine:
+		return agentlink.StartEngineTimeout
+	case fixes.CleanDisk:
+		return agentlink.CleanDiskTimeout
+	case fixes.FixContainerDNS:
+		return agentlink.FixContainerDNSTimeout
+	case fixes.RestartRunnerServices:
+		return agentlink.RestartRunnerServicesTimeout
+	case fixes.ReconnectViaPeer:
+		return agentlink.ReconnectTimeout
+	}
+	return 10 * time.Minute
+}
+
+// claim marks the machines busy for the action, all or none (guard 4: one running fix per machine). A machine held
+// past its time is stale (the call never came back) and is taken over. A refusal names the fix that holds the
+// machine and since when (CRSP909).
+func (a *agentFixes) claim(action string, ids ...string) (release func(), err error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if a.busy == nil {
-		a.busy = map[string]bool{}
+		a.busy = map[string]fixHold{}
 	}
+	now := a.clock()
 	for _, id := range ids {
-		if a.busy[id] {
-			return nil, errFixBusy
+		if h, held := a.busy[id]; held && now.Before(h.until) {
+			return nil, &fixes.BusyError{Machine: a.machineName(id), Hold: fixes.Hold{Action: h.action, Since: h.since, Until: h.until}, Now: now}
 		}
 	}
+	a.seq++
+	tok := a.seq
 	for _, id := range ids {
-		a.busy[id] = true
+		a.busy[id] = fixHold{token: tok, action: action, since: now, until: now.Add(fixWait(action) + holdSlack)}
 	}
 	return func() {
 		a.mu.Lock()
 		for _, id := range ids {
-			delete(a.busy, id)
+			if h, ok := a.busy[id]; ok && h.token == tok {
+				delete(a.busy, id)
+			}
 		}
 		a.mu.Unlock()
 	}, nil
+}
+
+// machineName is the name of a machine for a person; empty when it cannot be read.
+func (a *agentFixes) machineName(id string) string {
+	if a.machines == nil {
+		return ""
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	v, err := a.machines.Get(ctx, id)
+	if err != nil {
+		return ""
+	}
+	return v.Machine.Name
 }
 
 // outcome turns the agent's answer into an error; nil means it did the work.
@@ -98,7 +155,7 @@ func outcome(o agentlink.FixOutcome, err error) error {
 }
 
 func (a *agentFixes) StartEngine(ctx context.Context, _, machineID string) error {
-	rel, err := a.claim(machineID)
+	rel, err := a.claim(fixes.StartEngine, machineID)
 	if err != nil {
 		return err
 	}
@@ -108,7 +165,7 @@ func (a *agentFixes) StartEngine(ctx context.Context, _, machineID string) error
 
 // FixContainerDNS makes the pool containers of the machine again with working DNS (CRSP719).
 func (a *agentFixes) FixContainerDNS(ctx context.Context, _, machineID string) error {
-	rel, err := a.claim(machineID)
+	rel, err := a.claim(fixes.FixContainerDNS, machineID)
 	if err != nil {
 		return err
 	}
@@ -127,7 +184,7 @@ func (a *agentFixes) CanFixContainerDNS(machineID string) bool {
 
 // RestartRunnerServices starts crsp's runner services of the machine again, the ones in an old Windows job (CRSP832).
 func (a *agentFixes) RestartRunnerServices(ctx context.Context, _, machineID string) error {
-	rel, err := a.claim(machineID)
+	rel, err := a.claim(fixes.RestartRunnerServices, machineID)
 	if err != nil {
 		return err
 	}
@@ -153,7 +210,7 @@ func (a *agentFixes) CanRestartRunnerServices(machineID string) bool {
 }
 
 func (a *agentFixes) CleanDisk(ctx context.Context, _, machineID string) error {
-	rel, err := a.claim(machineID)
+	rel, err := a.claim(fixes.CleanDisk, machineID)
 	if err != nil {
 		return err
 	}
@@ -177,7 +234,7 @@ func (a *agentFixes) ReconnectViaPeer(ctx context.Context, _, machineID string) 
 	if !ok {
 		return fixes.ErrNotSupported // no machine to wake it from: the steps by hand
 	}
-	rel, err := a.claim(machineID, peer)
+	rel, err := a.claim(fixes.ReconnectViaPeer, machineID, peer)
 	if err != nil {
 		return err
 	}
