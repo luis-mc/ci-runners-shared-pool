@@ -116,7 +116,7 @@ describe('Find', () => {
     await screen.findByText('build-box');
     const row = (await screen.findByText('AWS machine')).closest('tr') as HTMLElement;
     expect(within(row).getByText('Your AWS account')).toBeTruthy();
-    expect(within(row).getByText('Linux or Windows')).toBeTruthy();
+    expect(within(row).getByText('Linux')).toBeTruthy();
     expect(within(row).getByText('crsp starts an EC2 instance for you')).toBeTruthy();
     expect(within(row).getByRole('button', { name: /Pick/ })).toHaveProperty(
       'disabled',

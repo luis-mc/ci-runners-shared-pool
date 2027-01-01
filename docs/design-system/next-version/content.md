@@ -5114,7 +5114,7 @@ The words of the console's Turn on: Review, Apply and Done. Taken from the proto
 | Machines in the pool, lead | "Machines go on joining while you add the next one. A machine that needs you has its button in its row." |
 | Add a machine, after a hand-off | The wizard folds into the table. One button, "Add another machine", opens the next wizard; only one wizard is open at a time. |
 | Add a machine, step name | The step after Get ready is named "Verify", not "Check": Check is a retired word, as in the Turn on wizard. |
-| Add a machine, AWS machine row | The last row of the Find list: Name "AWS machine", Address "Your AWS account", System "Linux or Windows", How it can join "crsp starts an EC2 instance for you". Its button "Pick" is off, and its reason sits next to it: "This controller cannot start AWS machines." (until the controller can start one). |
+| Add a machine, AWS machine row | The last row of the Find list: Name "AWS machine", Address "Your AWS account", System "Linux" (CRSP884; it read "Linux or Windows" before), How it can join "crsp starts an EC2 instance for you". Its button "Pick" opens Add an AWS machine while AWS is connected (CRSP884); it is off with "Connect AWS first, in Setup." while AWS is not connected, and with "This controller cannot start AWS machines." when the controller has no AWS backend. |
 
 ## Repository page words, LOOK397 (owner D726)
 
@@ -10523,7 +10523,7 @@ The words of the console's Turn on: Review, Apply and Done. Taken from the proto
 | Machines in the pool, lead | "Machines go on joining while you add the next one. A machine that needs you has its button in its row." |
 | Add a machine, after a hand-off | The wizard folds into the table. One button, "Add another machine", opens the next wizard; only one wizard is open at a time. |
 | Add a machine, step name | The step after Get ready is named "Verify", not "Check": Check is a retired word, as in the Turn on wizard. |
-| Add a machine, AWS machine row | The last row of the Find list: Name "AWS machine", Address "Your AWS account", System "Linux or Windows", How it can join "crsp starts an EC2 instance for you". Its button "Pick" is off, and its reason sits next to it: "This controller cannot start AWS machines." (until the controller can start one). |
+| Add a machine, AWS machine row | The last row of the Find list: Name "AWS machine", Address "Your AWS account", System "Linux" (CRSP884; it read "Linux or Windows" before), How it can join "crsp starts an EC2 instance for you". Its button "Pick" opens Add an AWS machine while AWS is connected (CRSP884); it is off with "Connect AWS first, in Setup." while AWS is not connected, and with "This controller cannot start AWS machines." when the controller has no AWS backend. |
 
 ## Repository page words, LOOK397 (owner D726)
 
@@ -10841,3 +10841,21 @@ The Connect AWS wizard and the connected view of the AWS tab (Setup > Pool confi
 | AWS switch | Off with the reason Connect AWS first. until AWS is connected; This controller cannot start AWS machines. when the controller has no AWS backend |
 
 Not built in this step: the CloudShell way (aws-overflow option B), the email for budget alerts, and the certificate renewal.
+
+## AWS machine words, CRSP884
+
+The Add an AWS machine wizard (`/pool/machines/add/aws`), the page of one AWS machine (`/pool/machines/cloud/{id}`) and the AWS machines table of the AWS tab (decision 0010). One source in the code: `apps/controller-console/src/screens/machines/awsMachineWords.ts`. Rules: CORE-1 to CORE-7, UX-5, UX-30, UX-38, UX-54, UX-58, UX-62.
+
+| Where | Words |
+|---|---|
+| Wizard name and steps | Add an AWS machine; steps System, Size, Review, Done |
+| First run | Start a machine in your AWS account; crsp starts one machine, and it joins the pool when it is up. / You pay AWS for the hours it runs. crsp ends it after it has had no job for the idle hours you chose. / Nothing on its disk is kept when it ends.; primary Start. While AWS is not connected: AWS is not connected. Connect it in Setup, on the AWS tab, first.; link Open the AWS tab; Start is off with the same reason |
+| Step 1, System | System (help: Only Linux runs on AWS machines.); Linux x64, Linux Arm64; primary Next |
+| Step 2, Size | Size (help: The sizes you allowed when you connected AWS.); each row "{type}: {n} CPUs, {g} GB, about {usd} USD an hour"; only the sizes of the system; Name (help: Letters, digits and dashes. Empty gives a name made for you.); none allowed: You allowed no size for this system. Change the sizes on the AWS tab. |
+| Step 3, Review | One {size} machine with {system} in {region}. / It joins the pool by itself, with a join code that works once.; About {usd} USD an hour. AWS machines cost {spent} of your {limit} USD limit this month.; These prices are estimates at AWS list prices. Your AWS bill is the true cost.; primary Start the machine (busy: Starting the machine) |
+| Step 4, Done | The machine is starting. It joins the pool in a few minutes.; primary Open the machine; secondary Add another |
+| AWS tab, table | Caption AWS machines; columns Name (a link to the page), State, Size, System; empty: No AWS machine yet.; link Add an AWS machine |
+| Machine page, facts | State (Starting, Running, Ending, Ended), Size ({type} ({n} CPUs, {g} GB)), System, Region, Instance, Started, Ended (with why: You ended it. / It had no job for the idle hours. / The monthly limit was reached. / AWS no longer had the instance. / crsp found it was not wanted and ended it. / AWS was disconnected.), Price (About {usd} USD an hour), AWS machines this month ({spent} of {limit} USD) |
+| Machine page, buttons | Terminate (question: Terminate this machine?; The instance ends in AWS. This cannot be undone.; Nothing on its disk is kept. / A machine with a job running is not ended; wait for the job. / You can start a new machine with the same name afterwards.; busy: Ending the machine); for an ended machine Start a new machine (busy: Starting the machine); link Back to the AWS tab. There is no Stop. |
+| Machine page, note | The machine page costs are estimates at AWS list prices. |
+| Not found | There is no such AWS machine. |

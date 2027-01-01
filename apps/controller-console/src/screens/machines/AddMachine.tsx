@@ -269,6 +269,8 @@ export function AddMachineWizard({ onDone }: Props) {
   const [fileName, setFileName] = useState<string | undefined>(undefined);
   const [errors, setErrors] = useState<string[]>([]);
   const [thisPc, setThisPc] = useState<ThisPc | undefined>(undefined);
+  // CRSP884: the AWS row is on only while AWS is connected; undefined until read, or when this controller has no AWS backend.
+  const [awsState, setAwsState] = useState<string | undefined>(undefined);
   const [target, setTarget] = useState<Target>('other');
   // LOOK417 (F5): sub is which pick shows while step is 0: the first one finds the machine, the second signs in .
   const [sub, setSub] = useState(0);
@@ -344,6 +346,16 @@ export function AddMachineWizard({ onDone }: Props) {
     },
     [client],
   );
+
+  useEffect(() => {
+    let on = true;
+    void unwrap(client.GET('/api/v1/aws/connection'))
+      .then((c) => on && setAwsState(c.state))
+      .catch(() => undefined);
+    return () => {
+      on = false;
+    };
+  }, [client]);
 
   // Reading the controller: the machines that exist now, and the join code a reload left behind.
   useEffect(() => {
@@ -1228,7 +1240,7 @@ export function AddMachineWizard({ onDone }: Props) {
             },
           ]
         : [];
-    // The AWS machine row, last, once the scan answered: the contract has no AWS routes yet, so its button is off and says why.
+    // The AWS machine row, last, once the scan answered: its Pick opens the Add an AWS machine page while AWS is connected, and is off with the reason otherwise (CRSP884).
     const cloudRow: FoundMachine[] =
       scanSetting !== undefined && !scanning
         ? [
@@ -1438,11 +1450,19 @@ export function AddMachineWizard({ onDone }: Props) {
                     action={{
                       label: 'Pick',
                       name: (f: FoundMachine) => f.name,
-                      press: () => ({
-                        onPress: () => undefined,
-                        disabled: true,
-                        reason: pool.cloudUnavailable,
-                      }),
+                      press: () =>
+                        awsState === 'connected' || awsState === 'expiring'
+                          ? {
+                              onPress: () => void navigate('/pool/machines/add/aws'),
+                            }
+                          : {
+                              onPress: () => undefined,
+                              disabled: true,
+                              reason:
+                                awsState === undefined
+                                  ? pool.cloudUnavailable
+                                  : pool.cloudNotConnected,
+                            },
                     }}
                   />
                 ) : null}

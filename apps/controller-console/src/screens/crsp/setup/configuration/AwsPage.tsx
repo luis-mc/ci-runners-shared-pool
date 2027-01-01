@@ -25,6 +25,7 @@ import { useCommand, useLoad } from '../../../../api/hooks';
 import { useSession } from '../../../../auth/session';
 import { Load } from '../../../common';
 import { AwsConnect, type AwsConnection } from './AwsConnect';
+import { AwsMachines } from './AwsMachines';
 import { AWS_CONNECT_WORDS as CW } from './awsConnectWords';
 import { PlaceSwitch } from './PlaceSwitch';
 import {
@@ -272,11 +273,12 @@ export function AwsPage() {
     const conn: AwsConnection | undefined = await unwrap(
       client.GET('/api/v1/aws/connection'),
     ).catch(() => undefined);
-    return { places, conn };
+    const fleet = await unwrap(client.GET('/api/v1/aws/machines')).catch(() => undefined);
+    return { places, conn, fleet };
   }, [client]);
   return (
     <Load result={result} what={PLACE_NAME.aws} reload={reload}>
-      {({ places, conn }) => {
+      {({ places, conn, fleet }) => {
         const connected = conn?.state === 'connected' || conn?.state === 'expiring';
         const why = connected ? undefined : conn ? CW.connectFirst : W.unavailable;
         return (
@@ -290,6 +292,7 @@ export function AwsPage() {
               reload={reload}
             />
             {conn ? <AwsConnect initial={conn} reload={reload} /> : null}
+            {connected && fleet ? <AwsMachines fleet={fleet} /> : null}
             <AwsForm saved={places} reload={reload} />
           </Stack>
         );
