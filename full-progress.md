@@ -1,11 +1,11 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 01 Jan 2027, 20:18 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
+**CI Runners Shared Pool** · last update 01 Jan 2027, 20:19 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**2**</sub> | <sub>**13**</sub> | <sub>**2**</sub> | <sub>**10**</sub> | <sub>**52**</sub> |
+| <sub>**3**</sub> | <sub>**12**</sub> | <sub>**2**</sub> | <sub>**10**</sub> | <sub>**52**</sub> |
 
-![Needs you](https://img.shields.io/badge/2%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
+![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `CRSP921` VM start stages and median on the runner page; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
 
 ## Releases in flight (3)
 
@@ -109,7 +109,7 @@ gantt
 
 </details>
 
-## Needs you (2)
+## Needs you (3)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -117,11 +117,12 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`CRSP889`</sub> | <sub>Windows VMs: hand spike (boot, clone, guest socket, LAN block)</sub> | <sub>01 Jan ~12:00</sub> | <sub>your answers on the spike plan</sub> |
+| <sub>`CRSP921`</sub> | <sub>VM start stages and median on the runner page</sub> | <sub>01 Jan ~22:30</sub> | <sub>prototype ready at 127.0.0.1:5292, waits for your review</sub> |
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>31 Dec ~09:00</sub> | <sub>owner picks fix for two runner gaps</sub> |
 
 </details>
 
-## Running outside a release (3)
+## Running outside a release (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -129,7 +130,6 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`CRSP906`</sub> | <sub>AWS setup: optional S3 cache for AWS machines (off by default)</sub> | <sub>01 Jan ~22:30</sub> | <sub>local prototype agent ~2 h from 20:10</sub> |
-| <sub>`CRSP921`</sub> | <sub>VM start stages and median on the runner page</sub> | <sub>01 Jan ~22:30</sub> | <sub>local prototype agent ~2 h from 20:10</sub> |
 | <sub>`OPS144`</sub> | <sub>comics-organizer: secret scan step times out after 2 min on Windows</sub> | <sub>01 Jan ~21:30</sub> | <sub>cloud agent ~1.7 h from 19:50</sub> |
 
 </details>
