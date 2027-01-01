@@ -256,3 +256,4 @@ One entry per change, `- C<n>: what changed (file; source)`.
 - C356: ux-rules.md UX-102 to UX-111: each rule names its guard in place of `none yet (2026-11-30)`; the guards are `packages/ui/src/layouts/layoutRules.test.ts` (new, reads every layout) and `e2e/tests/web-console/layout-overflow.spec.ts` (new), beside the tests that already proved a part; each row says what is not yet checked; the Bulletin pool rules `:root:has(...)` now read `:root.layout-bulletin:has(...)` (ux-rules.md; CRSP915; UX-102 to UX-111)
 
 - C3423: content.md Fix it words: on the PC that runs the controller the old-limit finding has no fix button; its one button is Open Updates; a fix refused because a machine is held names the fix and since when (content.md; CRSP908, CRSP909; UX-116, CORE-3)
+- C-CRSP907-1 (words only, no rule or token changed): content.md Load deadline words: the failed state of a load that ran past the deadline says it asks again by itself (content.md; CRSP907)

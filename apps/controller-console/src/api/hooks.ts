@@ -16,6 +16,8 @@ export const REFRESH_GAP_MS = 500;
 
 /** A load that has not answered in this time is aborted and shows the failed state with Try again (CRSP645). */
 export const LOAD_DEADLINE_MS = 30_000;
+/** A load that ran past the deadline asks again by itself after this long (CRSP907). */
+export const TIMEOUT_RETRY_MS = 5_000;
 /** What a load that ran past `LOAD_DEADLINE_MS` says (content.md, Load deadline words). */
 export const LOAD_TIMEOUT_TEXT = 'The controller did not answer in time.';
 
@@ -74,6 +76,7 @@ export function useLoad<T>(
   const dirty = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const startedAt = useRef(Number.NEGATIVE_INFINITY);
+  const retryTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const seen = useRef<readonly unknown[]>(refreshOn);
   const schedule = () => {
     if (timer.current !== undefined) return;
@@ -123,6 +126,11 @@ export function useLoad<T>(
         error: new Error(LOAD_TIMEOUT_TEXT),
         ...(last.current ?? {}),
       });
+      // A request that waited for a free connection is sent again in a moment, not left to the person (CRSP907).
+      retryTimer.current = setTimeout(() => {
+        retryTimer.current = undefined;
+        setTick((t) => t + 1);
+      }, TIMEOUT_RETRY_MS);
       done();
     }, LOAD_DEADLINE_MS);
     loadRef
@@ -144,6 +152,8 @@ export function useLoad<T>(
     return () => {
       live = false;
       clearTimeout(deadline);
+      if (retryTimer.current !== undefined) clearTimeout(retryTimer.current);
+      retryTimer.current = undefined;
       inFlight.current = false;
       abort.abort();
     };

@@ -5,9 +5,20 @@ import type { RunnerProposalData } from './api';
 
 export const RUNNING_STATE = 'busy';
 
-/** How many runners have a job now. */
-export const runningNow = (runners: readonly { state: string }[]): number =>
-  runners.filter((r) => r.state === RUNNING_STATE).length;
+/** A removal is on its way (CRSP911): the runner is removing in every view, whatever its listener says. */
+export const isBeingRemoved = (r: {
+  state: string;
+  removal?: { state: string } | undefined;
+}): boolean =>
+  r.state === 'removing' ||
+  r.state === 'draining' ||
+  (r.removal !== undefined && r.removal.state !== 'done');
+
+/** How many runners have a job now: a runner under removal has none to show. */
+export const runningNow = (
+  runners: readonly { state: string; removal?: { state: string } | undefined }[],
+): number =>
+  runners.filter((r) => r.state === RUNNING_STATE && !isBeingRemoved(r)).length;
 
 /** How many rules the machine has: the systems that have runners set. */
 export const rulesOf = (p: Pick<RunnerProposalData, 'lines'>): number =>
