@@ -32,7 +32,8 @@ export const AWS_CONNECT_WORDS = {
   monthlyHelp:
     'In dollars. crsp stops starting machines at this amount. AWS also keeps a budget of the same size.',
   idleHours: 'Idle hours before an AWS machine is ended',
-  idleHoursHelp: 'A machine that joined the pool and has had no job for this long is terminated.',
+  idleHoursHelp:
+    'A machine that joined the pool and has had no job for this long is terminated.',
   next: 'Next',
   needSize: 'Pick at least one size.',
   needRegion: 'Pick a region.',
@@ -64,7 +65,8 @@ export const AWS_CONNECT_WORDS = {
     'Open Outputs and press the copy icon beside ConnectionString.',
   ] as readonly string[],
   paste: 'Paste the connection string',
-  pasteHelp: 'The value of ConnectionString in the stack\u2019s Outputs. It holds no secret.',
+  pasteHelp:
+    'The value of ConnectionString in the stack\u2019s Outputs. It holds no secret.',
   test: 'Test connection',
   testAgain: 'Test again',
   testing: 'Testing',
@@ -94,7 +96,8 @@ export const AWS_CONNECT_WORDS = {
     'The key on this computer is deleted.',
     'The stack stays in AWS until you delete it.',
   ] as readonly string[],
-  disconnected: 'AWS is disconnected. Delete the stack in AWS when you no longer need it.',
+  disconnected:
+    'AWS is disconnected. Delete the stack in AWS when you no longer need it.',
   expiring: 'The last check is more than a day old. Check again.',
   // The AWS tab switch.
   connectFirst: 'Connect AWS first.',
