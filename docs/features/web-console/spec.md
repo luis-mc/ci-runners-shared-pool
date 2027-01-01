@@ -15,7 +15,7 @@ design_system:
   - v1 components 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 24 26 27 28 29 31 33 34 36 37
   - v1 content action vocabulary, wizard step names, wizard state words, message wording, empty failed and waiting states, dates times and numbers
   - v1 tokens themes, breakpoints, motion, focus
-last_verified: 2026-12-31
+last_verified: 2027-01-01
 artifact:
 generator: luismc-docs 2.6.0
 ---
@@ -463,7 +463,7 @@ Mission Control draws the page bodies of its prototype over the shared parts (CR
 
 **R5.5** (built, CRSP24) — The shortcuts `/`, Down, Up, `j`, `k`, `Enter` and `?` work as section 4.0 says, and none fires while focus is in a text field.
 
-**R5.6** (built, CRSP24) — The console opens one live event stream (`streamEvents`) per tab. One store holds what it brings, and every screen reads that store for live state.
+**R5.6** (built, CRSP24; changed by CRSP907) — The console opens one live event stream (`streamEvents`) per browser, not per tab. The tabs of one browser take a Web Lock: the tab that holds it opens the stream and hands each event to the other tabs over a `BroadcastChannel`; when that tab closes the lock moves to another tab, whose new stream starts with a snapshot. A browser allows 6 HTTP/1.1 connections per host, so a stream per tab used them all with six tabs open and the ordinary requests of a page (repositories, jobs) queued behind them, leaving the page on Loading. A browser without Web Locks or `BroadcastChannel` opens one stream per tab. One store holds what it brings, and every screen reads that store for live state.
 
 **R5.7** (built, CRSP24) — When the live stream drops, the console keeps the last data on screen with its age, shows "Live updates paused" in the banner slot, and reconnects with backoff. On reconnect it loads the shown data again before it trusts new events.
 

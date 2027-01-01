@@ -168,6 +168,11 @@ func (s *Service) withRemoval(vs []View) []View {
 		vs[i].Removal = &p
 		vs[i].CanStart = false
 		if p.State == RemovalRunning || p.State == RemovalStopping {
+			// One state in every view (CRSP911): a runner whose removal runs is removing, whatever GitHub says of
+			// its listener (busy with no job, idle, offline). The list and the runner's page read the same word.
+			if vs[i].State != Draining && vs[i].State != Removing {
+				vs[i].State = Removing
+			}
 			what := "removing"
 			if IsPoolRunner(vs[i].Record) {
 				what = "removing its registrations"

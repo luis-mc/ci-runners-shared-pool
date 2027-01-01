@@ -23,6 +23,10 @@ type RunnerService struct {
 	// StuckInOldLimit is true when the service process stands in a Windows job that is
 	// not its own: it can run 20 to 100 times slower until it is started again (CRSP832).
 	StuckInOldLimit bool
+	// OldLimitCPUPct is the CPU limit of that old job in percent of all cores, 0 when it has none or it could not be read (CRSP868).
+	OldLimitCPUPct int
+	// OldLimitTime is true when that old job has a time limit (CRSP868).
+	OldLimitTime bool
 }
 
 // Failed says the service does not run and the agent could not start it: the
@@ -39,6 +43,7 @@ func (s *Service) HandleRunnerServices(machineID string, rs []*agentv1.RunnerSer
 		next = append(next, RunnerService{
 			Runner: r.GetRunnerName(), Service: r.GetServiceName(), Account: r.GetAccount(), Running: r.GetRunning(),
 			LogonKnown: r.GetLogonKnown(), LogonHeld: r.GetLogonHeld(), Regranted: r.GetRegranted(), Problem: r.GetProblem(), StuckInOldLimit: r.GetStuckInOldLimit(),
+			OldLimitCPUPct: int(r.GetOldLimitCpuPct()), OldLimitTime: r.GetOldLimitTime(),
 		})
 	}
 	// A service that runs with a Problem is the one-time note of a restart; the

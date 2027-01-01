@@ -107,6 +107,7 @@ var (
 	_ doctor.ContainerDNSSource = reportSources{}
 	_ doctor.RunnerLimitSource  = reportSources{}
 	_ doctor.GitHubTimingSource = reportSources{}
+	_ doctor.GitRunnerSource    = reportSources{}
 	_ doctor.VMStartSource      = reportSources{}
 )
 
@@ -208,6 +209,10 @@ func (r reportSources) RunnerLimits(ctx context.Context) ([]doctor.RunnerLimitSt
 		for _, s := range svcs {
 			if s.GetStuckInOldLimit() {
 				st.Stuck = append(st.Stuck, s.GetServiceName())
+				if p := int(s.GetOldLimitCpuPct()); p > 0 && (st.CPUPct == 0 || p < st.CPUPct) {
+					st.CPUPct = p
+				}
+				st.Time = st.Time || s.GetOldLimitTime()
 			}
 		}
 		out = append(out, st)
@@ -232,22 +237,22 @@ func (r reportSources) GitHubTiming(ctx context.Context) ([]doctor.GitHubTimingS
 	return out, nil
 }
 
-// VMStarts lists the start times of Windows VM jobs each online machine reported (CRSP901). A machine that has
-// started no VM job reports none and is left out.
-func (r reportSources) VMStarts(ctx context.Context) ([]doctor.VMStartState, error) {
+// GitRunner lists what each online machine saw when it ran git as the account of a runner service (CRSP869, CRSP870).
+func (r reportSources) GitRunner(ctx context.Context) ([]doctor.GitRunnerState, error) {
 	ms, reps, err := r.reported(ctx)
 	if err != nil {
 		return nil, err
 	}
-	var out []doctor.VMStartState
+	var out []doctor.GitRunnerState
 	for _, m := range ms {
-		v := reps[m.ID].GetVmStart()
-		if v == nil || !v.GetKnown() {
+		g := reps[m.ID].GetGitRunner()
+		if g == nil || !g.GetKnown() {
 			continue
 		}
-		st := doctor.VMStartState{Machine: m, Count: int(v.GetCount()), MedianMs: v.GetMedianMs(), TargetMs: v.GetTargetMs(), Slowest: v.GetSlowest()}
-		for _, g := range v.GetStages() {
-			st.Stages = append(st.Stages, doctor.VMStartStage{Name: g.GetName(), Ms: g.GetMs()})
+		st := doctor.GitRunnerState{Machine: m, Account: g.GetAccount(), LsRemoteMs: g.GetLsRemoteMs(), TimedOut: g.GetLsRemoteTimedOut(),
+			LsRemoteError: g.GetLsRemoteError(), RewritesKnown: g.GetRewritesKnown(), RewritesError: g.GetRewritesError()}
+		for _, w := range g.GetRewrites() {
+			st.Rewrites = append(st.Rewrites, doctor.GitRewrite{Mirror: w.GetMirror(), Upstream: w.GetUpstream()})
 		}
 		out = append(out, st)
 	}
@@ -270,4 +275,26 @@ func engineDown(src reportSources) func(ctx context.Context, machineID string) (
 		}
 		return false, ""
 	}
+}
+
+// VMStarts lists the start times of Windows VM jobs each online machine reported (CRSP901). A machine that has
+// started no VM job reports none and is left out.
+func (r reportSources) VMStarts(ctx context.Context) ([]doctor.VMStartState, error) {
+	ms, reps, err := r.reported(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var out []doctor.VMStartState
+	for _, m := range ms {
+		v := reps[m.ID].GetVmStart()
+		if v == nil || !v.GetKnown() {
+			continue
+		}
+		st := doctor.VMStartState{Machine: m, Count: int(v.GetCount()), MedianMs: v.GetMedianMs(), TargetMs: v.GetTargetMs(), Slowest: v.GetSlowest()}
+		for _, g := range v.GetStages() {
+			st.Stages = append(st.Stages, doctor.VMStartStage{Name: g.GetName(), Ms: g.GetMs()})
+		}
+		out = append(out, st)
+	}
+	return out, nil
 }

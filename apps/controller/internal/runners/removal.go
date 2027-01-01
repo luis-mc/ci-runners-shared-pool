@@ -75,11 +75,33 @@ func (s *Service) startRemoval(ctx context.Context, id string) (rctx context.Con
 // step runs one slow step of a removal with its own deadline, so a container
 // engine that does not answer ends the step with a reason instead of hanging.
 func (s *Service) step(ctx context.Context, what string, f func(ctx context.Context) error) error {
-	sctx, cancel := context.WithTimeout(ctx, s.stepTimeout())
+	return s.stepWithin(ctx, s.stepTimeout(), what, f)
+}
+
+// EphemeralStepTimeout is how long the stop and the clean-up of an ephemeral runner may take (CRSP911). Its container
+// ended with its job, so both steps only look for something that is already gone; waiting the full step time for a
+// container engine that does not answer kept the row on step 3 and then step 4 for minutes before it said why.
+const EphemeralStepTimeout = 45 * time.Second
+
+// stepFor is step with the deadline that fits the runner: an ephemeral runner's machine-side steps are short.
+func (s *Service) stepFor(ctx context.Context, r Record, what string, f func(ctx context.Context) error) error {
+	return s.stepWithin(ctx, s.stepDeadline(r), what, f)
+}
+
+// stepDeadline is the time one machine-side step of a removal may take for this runner.
+func (s *Service) stepDeadline(r Record) time.Duration {
+	if d := s.stepTimeout(); r.Kind != "ephemeral" || d <= EphemeralStepTimeout {
+		return d
+	}
+	return EphemeralStepTimeout
+}
+
+func (s *Service) stepWithin(ctx context.Context, d time.Duration, what string, f func(ctx context.Context) error) error {
+	sctx, cancel := context.WithTimeout(ctx, d)
 	defer cancel()
 	err := f(sctx)
 	if err != nil && errors.Is(sctx.Err(), context.DeadlineExceeded) && ctx.Err() == nil {
-		return fmt.Errorf("%s did not answer in %s: %w", what, s.stepTimeout(), err)
+		return fmt.Errorf("%s did not answer in %s: %w", what, d, err)
 	}
 	return err
 }

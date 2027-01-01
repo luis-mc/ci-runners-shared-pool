@@ -9,7 +9,7 @@ type: explanation
 ---
 # A fresh VM per job through one VM core, with the hypervisor each host OS ships
 
-Proposed by CRSP275 for owner review. Requirements: runners R5.28, R5.156 to R5.164.
+Proposed by CRSP275 for owner review. Requirements: runners R5.28, R5.238, R5.239 and R5.158 to R5.164.
 
 ## Context and problem
 

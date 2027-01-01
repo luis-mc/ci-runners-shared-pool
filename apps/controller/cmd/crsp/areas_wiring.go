@@ -509,6 +509,8 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 		ContainerDNS:  reportSources{fleet: fleet, link: d.Link},
 		RunnerLimits:  reportSources{fleet: fleet, link: d.Link},
 		GitHubTiming:  reportSources{fleet: fleet, link: d.Link},
+		GitRunner:     reportSources{fleet: fleet, link: d.Link},
+		MirrorRepos:   gitMirrorRepos(d.Hub),
 		VMStarts:      reportSources{fleet: fleet, link: d.Link},
 		Extra:         append(append(append(append(checks.KVMReportedChecks(), checks.HealthChecks()...), checks.CapacityChecks(waitSource{src: overviewSrc})...), checks.BlockedChecks(blockedSource{dr: demandRun})...), checks.DockerJobsCheck(dockerJobsSource{machines: d.Machines})),
 		Demand:        quietSource{wd: quietDemand, dr: demandRun},

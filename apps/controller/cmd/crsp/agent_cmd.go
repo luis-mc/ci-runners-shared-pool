@@ -77,7 +77,7 @@ func agentConfig(f *agentFlags, logger *slog.Logger) (agent.Config, error) {
 		return agent.Config{}, err
 	}
 	return agent.Config{Controller: f.controller, Pin: f.fingerprint, JoinCode: f.joinCode, Secrets: store, DataDir: f.dataDir, Version: version, Logger: logger, Caches: agentCacheSource(), DiskFloorGiB: runnercache.FloorSetting(f.diskFloorGiB),
-		PoolUse: poolUseHealth, DockerJobsProbe: dockerJobsProbe, Runners: agentRunners(f.dataDir), PreparePool: agentPreparePool(), RunnerFiles: agentRunnerFiles(), RunnerAppVersion: agentRunnerAppVersion(), Images: agentImageSource(), MacVMs: agentMacVMs(), VMStarts: agentVMStarts, Redactor: secretRedactor, TimingProbe: agent.ProbeGithub}, nil
+		PoolUse: poolUseHealth, DockerJobsProbe: dockerJobsProbe, Runners: agentRunners(f.dataDir), PreparePool: agentPreparePool(), RunnerFiles: agentRunnerFiles(), RunnerAppVersion: agentRunnerAppVersion(), Images: agentImageSource(), MacVMs: agentMacVMs(), Redactor: secretRedactor, TimingProbe: agent.ProbeGithub, GitRunner: agent.OSRunnerGit{}, VMStarts: agentVMStarts}, nil
 }
 
 func agentRun(args []string, stderr io.Writer) error {

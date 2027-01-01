@@ -1046,8 +1046,40 @@ message MachineReport {
   bool runner_restart_fix = 24;
   // How long this agent's own process takes to reach GitHub (CRSP832). Unset by an older agent.
   GithubTimingReport github_timing = 25;
+  // What git does as the runner account: the time of one ls-remote and the
+  // address rewrites it reads (CRSP869, CRSP870). Unset by an older agent.
+  GitRunnerReport git_runner = 26;
   // How long the start stages of Windows VM jobs took on this machine (CRSP901). Unset by an older agent or a machine with no VM jobs.
-  VmStartReport vm_start = 26;
+  VmStartReport vm_start = 27;
+}
+
+// GitRunnerReport is what the agent read by running git as the account of a
+// runner service, not as itself: the same account a job runs git under (CRSP869,
+// CRSP870). A slow git that only the runner account sees (a stale Job Object CPU
+// cap) does not show in a probe made as the agent.
+message GitRunnerReport {
+  // False when the probe has not run yet or found no runner account to run as.
+  bool known = 1;
+  // The account git ran as, for example .\crsp-box-1.
+  string account = 2;
+  // How long one `git ls-remote` took, in ms; at the cap when it timed out.
+  int64 ls_remote_ms = 3;
+  // True when ls-remote did not end within the cap (10 s) and was stopped.
+  bool ls_remote_timed_out = 4;
+  // Why ls-remote failed for a reason other than time; empty when it worked.
+  string ls_remote_error = 5;
+  // True when the rewrites were read. False when git config failed.
+  bool rewrites_known = 6;
+  // Why reading the rewrites failed; empty when they were read.
+  string rewrites_error = 7;
+  // Each `url.<mirror>.insteadOf = <upstream>` pair the runner account's git has.
+  repeated GitRewrite rewrites = 8;
+}
+
+// GitRewrite is one insteadOf rewrite: git uses `mirror` where a job asks for `upstream`.
+message GitRewrite {
+  string mirror = 1;
+  string upstream = 2;
 }
 
 // VmStartReport is the median start time of Windows VM jobs and of each start
@@ -1223,6 +1255,11 @@ message RunnerServiceReport {
   // named one (an old limit from before an update), so it can run slowly until
   // it is started again (CRSP832).
   bool stuck_in_old_limit = 9;
+  // The CPU limit of that old job in percent of all cores (1 to 99), 0 when it has
+  // none or it could not be read (CRSP868).
+  int32 old_limit_cpu_pct = 10;
+  // True when that old job has a time limit (CRSP868).
+  bool old_limit_time = 11;
 }
 
 // DockerDiskReport is what the agent read about Docker's disk file: the size of
