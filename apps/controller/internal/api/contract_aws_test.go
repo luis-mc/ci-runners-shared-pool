@@ -17,6 +17,8 @@ var awsOperations = []portOperation{
 	{"getAwsConnection", "GET", "/api/v1/aws/connection", "CRSP880", "user"},
 	{"connectAws", "POST", "/api/v1/aws/connection", "CRSP880", "admin"},
 	{"disconnectAws", "DELETE", "/api/v1/aws/connection", "CRSP880", "admin"},
+	{"listCloudMachines", "GET", "/api/v1/aws/machines", "CRSP883", "user"},
+	{"launchCloudMachine", "POST", "/api/v1/aws/machines", "CRSP883", "admin"},
 	{"startCloudMachine", "POST", "/api/v1/machines/{machineId}/start", "CRSP880", "admin"},
 	{"terminateCloudMachine", "POST", "/api/v1/machines/{machineId}/terminate", "CRSP880", "admin"},
 }

@@ -1787,7 +1787,7 @@ The ten guide sections of the Help side menu, written from how the scheduler rea
 
 ## AWS Help topic words (CRSP878)
 
-The Help topic *AWS machines* says only what exists today. It is reworded back when the AWS machine is built (LOOK479). Words only; no rule or token changed.
+*Superseded by AWS Help topic words, CRSP885 and LOOK479 (below).* The Help topic *AWS machines* said only what existed then. Words only; no rule or token changed.
 
 | Word | Where and meaning |
 |---|---|
@@ -5115,7 +5115,7 @@ The words of the console's Turn on: Review, Apply and Done. Taken from the proto
 | Machines in the pool, lead | "Machines go on joining while you add the next one. A machine that needs you has its button in its row." |
 | Add a machine, after a hand-off | The wizard folds into the table. One button, "Add another machine", opens the next wizard; only one wizard is open at a time. |
 | Add a machine, step name | The step after Get ready is named "Verify", not "Check": Check is a retired word, as in the Turn on wizard. |
-| Add a machine, AWS machine row | The last row of the Find list: Name "AWS machine", Address "Your AWS account", System "Linux or Windows", How it can join "crsp starts an EC2 instance for you". Its button "Pick" is off, and its reason sits next to it: "This controller cannot start AWS machines." (until the controller can start one). |
+| Add a machine, AWS machine row | The last row of the Find list: Name "AWS machine", Address "Your AWS account", System "Linux" (CRSP884; it read "Linux or Windows" before), How it can join "crsp starts an EC2 instance for you". Its button "Pick" opens Add an AWS machine while AWS is connected (CRSP884); it is off with "Connect AWS first, in Setup." while AWS is not connected, and with "This controller cannot start AWS machines." when the controller has no AWS backend. |
 
 ## Repository page words, LOOK397 (owner D726)
 
@@ -10528,7 +10528,7 @@ The words of the console's Turn on: Review, Apply and Done. Taken from the proto
 | Machines in the pool, lead | "Machines go on joining while you add the next one. A machine that needs you has its button in its row." |
 | Add a machine, after a hand-off | The wizard folds into the table. One button, "Add another machine", opens the next wizard; only one wizard is open at a time. |
 | Add a machine, step name | The step after Get ready is named "Verify", not "Check": Check is a retired word, as in the Turn on wizard. |
-| Add a machine, AWS machine row | The last row of the Find list: Name "AWS machine", Address "Your AWS account", System "Linux or Windows", How it can join "crsp starts an EC2 instance for you". Its button "Pick" is off, and its reason sits next to it: "This controller cannot start AWS machines." (until the controller can start one). |
+| Add a machine, AWS machine row | The last row of the Find list: Name "AWS machine", Address "Your AWS account", System "Linux" (CRSP884; it read "Linux or Windows" before), How it can join "crsp starts an EC2 instance for you". Its button "Pick" opens Add an AWS machine while AWS is connected (CRSP884); it is off with "Connect AWS first, in Setup." while AWS is not connected, and with "This controller cannot start AWS machines." when the controller has no AWS backend. |
 
 ## Repository page words, LOOK397 (owner D726)
 
@@ -10829,3 +10829,56 @@ Owner decision 29 Dec 2026 (prototype LOOK511, port CRSP859). One source: `LINUX
 | Docker or WSL 2 missing | Disabled Off switch with "Not set up"; line "Cannot be turned on: {why}"; link "Set up" (Components tab) |
 | Footer when changed | "Will turn on Linux containers.", "Will turn off Linux containers.", "Will change the most jobs at once of Linux containers." |
 
+## Connect AWS words, CRSP882
+
+The Connect AWS wizard and the connected view of the AWS tab (Setup > Pool configuration > AWS; aws-overflow 4.2 and 4.3). One source in the code: `apps/controller-console/src/screens/crsp/setup/configuration/awsConnectWords.ts`. Rules: CORE-1, CORE-2, CORE-3, CORE-4, CORE-5, CORE-6, CORE-7, UX-5, UX-9, UX-30, UX-38, UX-54, UX-58, UX-62.
+
+| Where | Words |
+|---|---|
+| Wizard name and steps | Connect AWS; steps Limits, Review, Connecting, Done |
+| First run | Run jobs on AWS when your machines are busy; You need an AWS account and permission to create a CloudFormation stack. / crsp creates a role that can only start and end crsp machines, in one region. / Connecting costs nothing; each job costs what AWS charges for its machine.; primary Start |
+| Step 1, Limits | Region (help: The AWS region where crsp starts machines.); Sizes (help: Pick up to 6. crsp starts a machine of one of these sizes.) with the rows 2 CPUs, 4 GB, Linux x64 / 4 CPUs, 8 GB, Linux x64 / 8 CPUs, 16 GB, Linux x64 and the same three for Linux Arm64; Most machines at once; Longest job in minutes (The most is 360.); Monthly limit; Idle hours before an AWS machine is ended; primary Next; errors Pick at least one size. / Pick a region. |
+| Step 2, Review | crsp will make on this computer: A private certificate authority and a certificate for this controller, kept in the key store of this computer.; The AWS stack will make in your account: One role, one trust anchor, one profile, one network with no inbound access and one budget of {n} USD a month. / The role can start machines in {region} of the sizes {sizes}, only with the tag crsp-controller. / It can end only machines with that tag, and read machine and network facts in that region. / It cannot read your data, change IAM, or touch any other machine.; line Opens no page and changes nothing in AWS.; primary Make the key and the AWS file |
+| Step 3, Connecting | Waiting for you in AWS; the file line {name}. SHA-256 {sha}.; buttons Download the AWS file and the link Open AWS CloudFormation; the five numbered lines (Choose Upload a template file, then the file you downloaded. / Press Next twice. / Tick I acknowledge that AWS CloudFormation might create IAM resources. / Press Submit and wait for CREATE_COMPLETE, about 3 minutes. / Open Outputs and press the copy icon beside ConnectionString.); box Paste the connection string (help: The value of ConnectionString in the stack's Outputs. It holds no secret.); primary Test connection (busy Testing), then Test again; disabled reason Paste the connection string from the stack's Outputs.; refused string That is not the connection string of this controller's stack. Copy ConnectionString from the stack's Outputs. |
+| Paused, stopped | Waiting for the connection string. The key made on this computer is kept. (primary Go on); The key was made on this computer and is now deleted. If you created the stack, delete it in AWS. |
+| Done | AWS is connected.; facts Account (ending in {last 4}), Region, Keys kept in, Last check; The last check is more than a day old. Check again.; primary Check again; button Disconnect AWS |
+| Disconnect question | Disconnect AWS?; crsp stops using AWS. Nothing is lost on your side.; Every AWS machine crsp started ends now. / The key on this computer is deleted. / The stack stays in AWS until you delete it.; button Disconnect AWS (busy Disconnecting); result AWS is disconnected. Delete the stack in AWS when you no longer need it. |
+| AWS switch | Off with the reason Connect AWS first. until AWS is connected; This controller cannot start AWS machines. when the controller has no AWS backend |
+
+Not built in this step: the CloudShell way (aws-overflow option B), the email for budget alerts, and the certificate renewal.
+
+## AWS machine words, CRSP884
+
+The Add an AWS machine wizard (`/pool/machines/add/aws`), the page of one AWS machine (`/pool/machines/cloud/{id}`) and the AWS machines table of the AWS tab (decision 0010). One source in the code: `apps/controller-console/src/screens/machines/awsMachineWords.ts`. Rules: CORE-1 to CORE-7, UX-5, UX-30, UX-38, UX-54, UX-58, UX-62.
+
+| Where | Words |
+|---|---|
+| Wizard name and steps | Add an AWS machine; steps System, Size, Review, Done |
+| First run | Start a machine in your AWS account; crsp starts one machine, and it joins the pool when it is up. / You pay AWS for the hours it runs. crsp ends it after it has had no job for the idle hours you chose. / Nothing on its disk is kept when it ends.; primary Start. While AWS is not connected: AWS is not connected. Connect it in Setup, on the AWS tab, first.; link Open the AWS tab; Start is off with the same reason |
+| Step 1, System | System (help: Only Linux runs on AWS machines.); Linux x64, Linux Arm64; primary Next |
+| Step 2, Size | Size (help: The sizes you allowed when you connected AWS.); each row "{type}: {n} CPUs, {g} GB, about {usd} USD an hour"; only the sizes of the system; Name (help: Letters, digits and dashes. Empty gives a name made for you.); none allowed: You allowed no size for this system. Change the sizes on the AWS tab. |
+| Step 3, Review | One {size} machine with {system} in {region}. / It joins the pool by itself, with a join code that works once.; About {usd} USD an hour. AWS machines cost {spent} of your {limit} USD limit this month.; These prices are estimates at AWS list prices. Your AWS bill is the true cost.; primary Start the machine (busy: Starting the machine) |
+| Step 4, Done | The machine is starting. It joins the pool in a few minutes.; primary Open the machine; secondary Add another |
+| AWS tab, table | Caption AWS machines; columns Name (a link to the page), State, Size, System; empty: No AWS machine yet.; link Add an AWS machine |
+| Machine page, facts | State (Starting, Running, Ending, Ended), Size ({type} ({n} CPUs, {g} GB)), System, Region, Instance, Started, Ended (with why: You ended it. / It had no job for the idle hours. / The monthly limit was reached. / AWS no longer had the instance. / crsp found it was not wanted and ended it. / AWS was disconnected.), Price (About {usd} USD an hour), AWS machines this month ({spent} of {limit} USD) |
+| Machine page, buttons | Terminate (question: Terminate this machine?; The instance ends in AWS. This cannot be undone.; Nothing on its disk is kept. / A machine with a job running is not ended; wait for the job. / You can start a new machine with the same name afterwards.; busy: Ending the machine); for an ended machine Start a new machine (busy: Starting the machine); link Back to the AWS tab. There is no Stop. |
+| Machine page, note | The machine page costs are estimates at AWS list prices. |
+| Not found | There is no such AWS machine. |
+
+## AWS Help topic words, CRSP885 and LOOK479
+
+The Help topic *AWS machines: pay per job, or persistent* (`apps/controller-console/src/screens/help/topics.tsx`) has both ways again (CRSP885) and each sentence says what the console does now (LOOK479). Words only; no rule or token changed. Rules: CORE-1 (honest), CORE-3.
+
+| Word | Where and meaning |
+|---|---|
+| AWS machines: pay per job, or persistent | Title of the topic. |
+| Two ways to use AWS. Both run in your own AWS account. | Lead of the topic. |
+| AWS as a place: pay per job | Heading of the first way. |
+| crsp starts one machine for one waiting job and ends it when the job ends. / Cost: only the minutes a job ran. Nothing runs, and nothing is billed, while no job waits. / Caches: none are kept. Every job starts on a clean machine. / Best for: a few jobs now and then, when your own machines are full or off. | The first way, as it was before CRSP878. |
+| Today this way keeps your choice only: you connect AWS and turn the place on in Where jobs run, but crsp does not start a machine for a waiting job yet. | The one sentence that keeps the first way honest until a machine per job is built. |
+| Persistent AWS machine: always on | Heading of the second way (it no longer says "not available yet"). |
+| crsp starts an instance that joins the pool like any machine. It stays until you terminate it, or until it has had no job for the idle hours you chose. | Its line. It does not say "until you stop it": there is no Stop. |
+| Cost: by the hour, all the time the instance exists, with or without jobs. crsp ends every AWS machine when the month reaches the limit you set. / Caches: they stay warm between jobs while the instance exists. Nothing on its disk is kept after it ends. / Best for: steady work that needs a bigger or different machine than yours. | Its cost, caches and best-for lines. |
+| First connect AWS on the AWS tab. Then Add a machine, and pick the AWS machine row: choose Linux x64 or Arm64 and a size, and crsp starts it. Each AWS machine has its own page with Terminate, and Start a new machine once it has ended. There is no Stop. | How to get one. |
+| Open Where jobs run / Add a machine / Open the AWS tab | The three buttons. |
+| An AWS account connected for a persistent AWS machine also opens the AWS tab in Pool configuration, even while AWS is off in Where jobs run. | The closing sentence, as before CRSP878. |

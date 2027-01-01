@@ -443,6 +443,9 @@ Controller:
 | `controller.tls` | The console certificate expires within 30 days | warn | Renew the certificate | no | 1 |
 | `cache.*` | The Actions cache, git mirror or registry mirror is down or over its cap | fail, warn | Restart the cache; lower its cap | no | 7 |
 | `controller.backup` | No backup in the last 7 days | warn | Run a backup | no | 8 |
+| `cloud.connection` (CRSP883) | AWS is connected and its last connection test failed (fail) or is more than 24 hours old (warn); no row while AWS is not connected | fail, warn | Open Setup, then AWS, and press Check again | no | 2 |
+| `cloud.cost` (CRSP883) | AWS machines have cost 80 percent (warn) or all (fail) of the monthly limit this month, at list prices; no row while AWS is not connected | fail, warn | Raise the monthly limit, or end a machine | no | 2 |
+| `cloud.joined` (CRSP883, machine group) | An AWS instance started more than 10 minutes ago and the pool has no machine of its name | warn (skip while it starts) | Terminate the machine on its page and add it again | no | 2 |
 | `controller.log_store` | Log lines were lost because writing to `logs.db` failed (observability R6.9); jobs are not affected | warn | Free disk space in the data folder, or check that `logs.db` is writable | no | 1 |
 
 ### 7.3 Ported checks and their tests

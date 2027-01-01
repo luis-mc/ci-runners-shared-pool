@@ -152,6 +152,15 @@ const AddMachinePage = onDemand(
   () => import('../machines/AddMachineScreens').then((m) => m.AddMachinePage),
   { heading: 'Add a machine' },
 );
+// CRSP884: Add an AWS machine and the page of one AWS machine are chunks of their own, read only when opened.
+const AddAwsMachinePage = onDemand(
+  () => import('../machines/AddAwsMachine').then((m) => m.AddAwsMachinePage),
+  { heading: 'Add an AWS machine' },
+);
+const CloudMachinePage = onDemand(
+  () => import('../machines/CloudMachine').then((m) => m.CloudMachinePage),
+  { heading: 'AWS machine' },
+);
 const GetReadyPage = onDemand(() => loadWizards().then((m) => m.GetReadyPage), {
   heading: 'Get this machine ready',
 });
@@ -232,6 +241,8 @@ export const crspRoutes = (
     <Route path="pool/machines/defaults" element={<MachinesPage />} />
     <Route path="pool/machines/issues" element={<MachinesPage />} />
     <Route path="pool/machines/add" element={<AddMachinePage />} />
+    <Route path="pool/machines/add/aws" element={<AddAwsMachinePage />} />
+    <Route path="pool/machines/cloud/:id" element={<CloudMachinePage />} />
     <Route path="pool/machines/:id" element={<MachinePage />} />
     <Route path="pool/machines/:id/restart" element={<MachineRestartPage />} />
     <Route path="pool/machines/:id/ready" element={<GetReadyPage />} />
