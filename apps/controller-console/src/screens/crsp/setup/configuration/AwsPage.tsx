@@ -20,10 +20,12 @@ import {
   type Column,
 } from '@crsp/ui';
 import { useState } from 'react';
-import { useClient } from '../../../../api/api';
+import { unwrap, useClient } from '../../../../api/api';
 import { useCommand, useLoad } from '../../../../api/hooks';
 import { useSession } from '../../../../auth/session';
 import { Load } from '../../../common';
+import { AwsConnect, type AwsConnection } from './AwsConnect';
+import { AWS_CONNECT_WORDS as CW } from './awsConnectWords';
 import { PlaceSwitch } from './PlaceSwitch';
 import {
   PLACE_NAME,
@@ -263,22 +265,35 @@ function AwsForm({ saved, reload }: { saved: PlacesAnswer; reload: () => void })
 
 export function AwsPage() {
   const client = useClient();
-  const { result, reload } = useLoad(() => placesGet(client), [client]);
+  // CRSP882: the connection is read with the places. A controller that cannot answer it (no backend) reads as "cannot start AWS
+  // machines"; a controller that answers not_connected reads "Connect AWS first." The switch turns on only when connected.
+  const { result, reload } = useLoad(async () => {
+    const places = await placesGet(client);
+    const conn: AwsConnection | undefined = await unwrap(
+      client.GET('/api/v1/aws/connection'),
+    ).catch(() => undefined);
+    return { places, conn };
+  }, [client]);
   return (
     <Load result={result} what={PLACE_NAME.aws} reload={reload}>
-      {(places) => (
-        <Stack>
-          {/* LOOK497 (owner 22 Dec): the tab of an Off place opens, and starts with its On switch. */}
-          <PlaceSwitch
-            id="aws"
-            saved={places}
-            offText={POOL_WORDS.awsOff}
-            cannotTurnOn={W.unavailable}
-            reload={reload}
-          />
-          <AwsForm saved={places} reload={reload} />
-        </Stack>
-      )}
+      {({ places, conn }) => {
+        const connected = conn?.state === 'connected' || conn?.state === 'expiring';
+        const why = connected ? undefined : conn ? CW.connectFirst : W.unavailable;
+        return (
+          <Stack>
+            {/* LOOK497 (owner 22 Dec): the tab of an Off place opens, and starts with its On switch. */}
+            <PlaceSwitch
+              id="aws"
+              saved={places}
+              offText={POOL_WORDS.awsOff}
+              cannotTurnOn={why}
+              reload={reload}
+            />
+            {conn ? <AwsConnect initial={conn} reload={reload} /> : null}
+            <AwsForm saved={places} reload={reload} />
+          </Stack>
+        );
+      }}
     </Load>
   );
 }
