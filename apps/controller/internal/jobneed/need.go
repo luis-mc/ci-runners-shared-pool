@@ -18,10 +18,16 @@ type Need struct {
 	// Uses are the `uses:` references of the job's steps, such as
 	// "actions/setup-node@v4".
 	Uses []string
+	// Docker says the job needs Docker inside it: a `services:` block (also
+	// when its image comes from a matrix value), a `container:` key, a
+	// `uses: docker://...` step or a `run:` step that calls docker (runners
+	// R5.66). DockerWhy names the first of these in words.
+	Docker    bool
+	DockerWhy string
 }
 
 // Empty says the job asks for nothing.
-func (n Need) Empty() bool { return len(n.Images) == 0 && len(n.Uses) == 0 }
+func (n Need) Empty() bool { return len(n.Images) == 0 && len(n.Uses) == 0 && !n.Docker }
 
 // Loader reads a reusable workflow: repository ("" is the repository of the
 // calling workflow), path and ref ("" is the commit of the calling workflow).
@@ -29,13 +35,15 @@ type Loader func(repository, path, ref string) ([]byte, error)
 
 type wfStep struct {
 	Uses string `yaml:"uses"`
+	Run  string `yaml:"run"`
 }
 
 type wfJob struct {
-	Name     string         `yaml:"name"`
-	Uses     string         `yaml:"uses"`
-	Services map[string]any `yaml:"services"`
-	Steps    []wfStep       `yaml:"steps"`
+	Name      string         `yaml:"name"`
+	Uses      string         `yaml:"uses"`
+	Services  map[string]any `yaml:"services"`
+	Container any            `yaml:"container"`
+	Steps     []wfStep       `yaml:"steps"`
 }
 
 type wfFile struct {
@@ -192,6 +200,7 @@ func needOf(j wfJob) Need {
 			n.Images = append(n.Images, img)
 		}
 	}
+	n.Docker, n.DockerWhy = dockerNeed(j)
 	for _, s := range j.Steps {
 		u := strings.TrimSpace(s.Uses)
 		if u != "" && !strings.HasPrefix(u, "./") && !strings.HasPrefix(u, "docker://") && !strings.Contains(u, "${{") {
@@ -199,6 +208,39 @@ func needOf(j wfJob) Need {
 		}
 	}
 	return n
+}
+
+// dockerRunRE finds a command that calls docker (or docker-compose) in a run
+// script: at the start of a line or after a shell separator, `sudo`, `then` or
+// `do`, so `echo docker` and a path such as ./docker/build do not count.
+var dockerRunRE = regexp.MustCompile("(?m)(?:^|[;&|(`]|\\bthen\\b|\\bdo\\b|\\bsudo\\b|\\$\\()\\s*docker(?:-compose)?(?:\\s|$)")
+
+// dockerNeed says whether a job needs Docker inside it and why (runners R5.66).
+func dockerNeed(j wfJob) (bool, string) {
+	if len(j.Services) > 0 {
+		return true, "it has a services: block"
+	}
+	switch c := j.Container.(type) {
+	case string:
+		if strings.TrimSpace(c) != "" {
+			return true, "it has a container: key"
+		}
+	case map[string]any:
+		if len(c) > 0 {
+			return true, "it has a container: key"
+		}
+	}
+	for _, s := range j.Steps {
+		if strings.HasPrefix(strings.TrimSpace(s.Uses), "docker://") {
+			return true, "a step uses a docker:// image"
+		}
+	}
+	for _, s := range j.Steps {
+		if dockerRunRE.MatchString(s.Run) {
+			return true, "a run: step calls docker"
+		}
+	}
+	return false, ""
 }
 
 // displayNames are the names a job can show under: its name and its id.
@@ -253,7 +295,11 @@ func cutPrefixName(jobName, disp, sep string) (string, bool) {
 	}
 }
 
-type collector struct{ images, uses map[string]bool }
+type collector struct {
+	images, uses map[string]bool
+	docker       bool
+	dockerWhy    string
+}
 
 func (c *collector) add(n Need) {
 	if c.images == nil {
@@ -265,10 +311,13 @@ func (c *collector) add(n Need) {
 	for _, u := range n.Uses {
 		c.uses[u] = true
 	}
+	if n.Docker && !c.docker {
+		c.docker, c.dockerWhy = true, n.DockerWhy
+	}
 }
 
 func (c *collector) need() Need {
-	var n Need
+	n := Need{Docker: c.docker, DockerWhy: c.dockerWhy}
 	for i := range c.images {
 		n.Images = append(n.Images, i)
 	}

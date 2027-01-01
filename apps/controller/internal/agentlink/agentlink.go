@@ -229,7 +229,7 @@ func (a *Agent) AddRunner(ctx context.Context, machineID string, spec backend.Ru
 			ExtraPackages: spec.ExtraPackages, KeepDependencies: &spec.KeepDependencies, JobDatabase: spec.JobDatabase,
 		}}
 		if spec.Need != nil {
-			add.Runner.JobNeed = &agentv1.JobNeed{ServiceImages: spec.Need.Images, Uses: spec.Need.Uses}
+			add.Runner.JobNeed = &agentv1.JobNeed{ServiceImages: spec.Need.Images, Uses: spec.Need.Uses, Docker: spec.Need.Docker, DockerReason: spec.Need.DockerWhy}
 		}
 		if spec.PackageProxy.On() {
 			add.Runner.PackageProxy = &agentv1.PackageProxy{Repo: spec.PackageProxy.Repo, Token: spec.PackageProxy.Token}

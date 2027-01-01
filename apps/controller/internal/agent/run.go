@@ -168,6 +168,9 @@ type Config struct {
 	// PoolUse gives the CPU and memory of the pool containers for the report
 	// (OPS104); nil on a machine with no container pool.
 	PoolUse func() *agentv1.PoolUseHealth
+	// DockerJobsProbe starts a test Docker daemon on this machine and says whether it answered
+	// (runners R5.236); nil keeps the engine check only.
+	DockerJobsProbe DockerJobsProbe
 	// RunnerWorkDirs are the runner work folders whose free space is reported.
 	RunnerWorkDirs []string
 
@@ -478,6 +481,7 @@ type link struct {
 	out    func(*agentv1.SessionRequest) error
 	facts  *agentv1.Facts
 	factMu sync.Mutex
+	dj     djState // the test daemon answers by engine version (runners R5.236)
 	// reportMu orders machine reports: one is built and sent before the next is built, so a report
 	// that took long to build (a service heal, a Docker disk read) never lands after a newer one
 	// and replaces it with what the machine said before.
@@ -521,6 +525,7 @@ func (l *link) send(m *agentv1.SessionRequest) error {
 
 func (l *link) redetect(ctx context.Context) *agentv1.Facts {
 	f := DetectAll(ctx, l.cfg.sys(), l.cfg.DataDir, time.Now())
+	l.applyDockerJobsProbe(ctx, f)
 	l.factMu.Lock()
 	l.facts = f
 	l.factMu.Unlock()

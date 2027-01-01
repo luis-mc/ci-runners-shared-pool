@@ -65,7 +65,7 @@ func normArch(a string) string {
 // streamBuild runs `docker build` and reads its progress while it runs: each
 // step becomes a log line and a build record update (R5.68, R5.69). It returns
 // the size of the new image in MB. The error text is what `step` gave before.
-func (b *Backend) streamBuild(ctx context.Context, spec backend.ImageSpec, key string, args []string) (int64, error) {
+func (b *Backend) streamBuild(ctx context.Context, spec backend.ImageSpec, key, tag string, args []string) (int64, error) {
 	meta := builds.MetaFrom(ctx)
 	meta.MachineID, meta.Key, meta.Arch = b.cfg.MachineID, key, normArch(spec.Arch)
 	var h builds.Handle
@@ -127,7 +127,7 @@ func (b *Backend) streamBuild(ctx context.Context, spec backend.ImageSpec, key s
 			o.FailureClass, o.FailureWhy = builds.Classify(o.LogTail)
 		}
 		finish(o)
-		return 0, cause
+		return 0, PackageFailure(tail.String(), cause)
 	}
 	switch {
 	case err != nil && errors.Is(ctx.Err(), context.Canceled):
@@ -137,7 +137,6 @@ func (b *Backend) streamBuild(ctx context.Context, spec backend.ImageSpec, key s
 	case res.ExitCode != 0:
 		return fail(builds.StateFailed, fmt.Errorf("build failed (exit %d): %s", res.ExitCode, b.redact(strings.TrimSpace(res.Stderr))))
 	}
-	tag := ImageTag(key)
 	mb, ok, err := b.imageSize(ctx, tag)
 	if err != nil || !ok {
 		return fail(builds.StateFailed, fmt.Errorf("the image %s was built but cannot be read: %v", key, err))
