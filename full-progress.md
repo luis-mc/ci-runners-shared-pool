@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 01 Jan 2027, 20:04 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
+**CI Runners Shared Pool** · last update 01 Jan 2027, 20:05 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**2**</sub> | <sub>**11**</sub> | <sub>**2**</sub> | <sub>**12**</sub> | <sub>**52**</sub> |
+| <sub>**2**</sub> | <sub>**13**</sub> | <sub>**2**</sub> | <sub>**10**</sub> | <sub>**52**</sub> |
 
 ![Needs you](https://img.shields.io/badge/2%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
 
@@ -121,18 +121,20 @@ gantt
 
 </details>
 
-## Running outside a release (1)
+## Running outside a release (3)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
+| <sub>`CRSP906`</sub> | <sub>AWS setup: optional S3 cache for AWS machines (off by default)</sub> | <sub>01 Jan ~22:30</sub> | <sub>local prototype agent ~2 h from 20:10</sub> |
+| <sub>`CRSP921`</sub> | <sub>VM start stages and median on the runner page</sub> | <sub>01 Jan ~22:30</sub> | <sub>local prototype agent ~2 h from 20:10</sub> |
 | <sub>`OPS144`</sub> | <sub>comics-organizer: secret scan step times out after 2 min on Windows</sub> | <sub>01 Jan ~21:30</sub> | <sub>cloud agent ~1.7 h from 19:50</sub> |
 
 </details>
 
-## To do (12)
+## To do (10)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -146,9 +148,7 @@ gantt
 | <sub>`CRSP900`</sub> | <sub>Windows VMs: failure and security tests, uninstall</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP902`</sub> | <sub>Windows VMs: measure 20 cold, waiting and checkpoint starts</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP904`</sub> | <sub>Windows VMs: roll-out (Help, guide, site, defaults)</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`CRSP906`</sub> | <sub>AWS setup: optional S3 cache for AWS machines (off by default)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP916`</sub> | <sub>Main goes red on docs freshness after each release</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`CRSP921`</sub> | <sub>VM start stages and median on the runner page</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP923`</sub> | <sub>Plugin config update 1.102.0 / 2.50.3 (own release)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS135`</sub> | <sub>Windows job VMs: fresh Hyper-V VM per job, per-repo cache disk</sub> | <sub>—</sub> | <sub>—</sub> |
 
