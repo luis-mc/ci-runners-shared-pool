@@ -171,6 +171,7 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 	})
 	authStore := d.DB.Auth()
 	cbSettings := settings.New(d.DB)
+	applyWindowsVMRepos(ctx, logger, cbSettings, os.LookupEnv)
 	own := newOwnAddresses(ctx, d.Cfg.ListenAddr, d.PublicHost, cbSettings)
 	c.Own = own
 	c.Options.Own = own

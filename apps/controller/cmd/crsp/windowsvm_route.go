@@ -2,8 +2,10 @@ package main
 
 import (
 	"context"
+	"log/slog"
 	"strings"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/audit"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/demand"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/repos"
@@ -80,4 +82,57 @@ func (r *windowsVMRoute) DefaultBranch(ctx context.Context, fullName string) str
 		}
 	}
 	return ""
+}
+
+// envWindowsVMRepos names the repositories that run Windows VM jobs, as a comma
+// list of owner/name. It is read at start and written into the setting with an
+// audit event for each change, so turning a repository on or off is always
+// explicit and on record. Unset leaves the setting as it is; set (even empty)
+// makes the setting match the list.
+const envWindowsVMRepos = "CRSP_WINDOWS_VM_REPOS"
+
+// vmRepoSetting is the part of settings.Service the start-up apply uses.
+type vmRepoSetting interface {
+	WindowsVMRepos(ctx context.Context) ([]string, error)
+	SetWindowsVM(ctx context.Context, actor audit.Actor, repo string, on bool) ([]string, error)
+}
+
+// applyWindowsVMRepos makes the setting match the environment list. A name that
+// is not owner/name (or is a wildcard) is refused and logged; the rest still apply.
+func applyWindowsVMRepos(ctx context.Context, logger *slog.Logger, set vmRepoSetting, lookup func(string) (string, bool)) {
+	raw, ok := lookup(envWindowsVMRepos)
+	if !ok {
+		return
+	}
+	want := map[string]bool{}
+	for _, p := range strings.Split(raw, ",") {
+		if p = strings.ToLower(strings.TrimSpace(p)); p != "" {
+			want[p] = true
+		}
+	}
+	cur, err := set.WindowsVMRepos(ctx)
+	if err != nil {
+		logger.Warn("read the repositories that run Windows VM jobs", "err", err)
+		return
+	}
+	have := map[string]bool{}
+	for _, r := range cur {
+		have[r] = true
+	}
+	actor := audit.Actor{Login: "system", Source: audit.SourceSystem}
+	for r := range want {
+		if have[r] {
+			continue
+		}
+		if _, err := set.SetWindowsVM(ctx, actor, r, true); err != nil {
+			logger.Warn("turn Windows VM jobs on", "repository", r, "err", err)
+		}
+	}
+	for r := range have {
+		if !want[r] {
+			if _, err := set.SetWindowsVM(ctx, actor, r, false); err != nil {
+				logger.Warn("turn Windows VM jobs off", "repository", r, "err", err)
+			}
+		}
+	}
 }

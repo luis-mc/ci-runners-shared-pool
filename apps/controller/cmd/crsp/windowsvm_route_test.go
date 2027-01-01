@@ -2,8 +2,11 @@ package main
 
 import (
 	"context"
+	"io"
+	"log/slog"
 	"testing"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/audit"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
 )
 
@@ -40,5 +43,52 @@ func TestWindowsVMRouteHost(t *testing.T) {
 		if !c.ok && why == "" {
 			t.Errorf("%s: no reason", c.name)
 		}
+	}
+}
+
+type fakeVMSetting struct {
+	repos map[string]bool
+	calls []string
+}
+
+func (f *fakeVMSetting) WindowsVMRepos(context.Context) ([]string, error) {
+	var out []string
+	for r := range f.repos {
+		out = append(out, r)
+	}
+	return out, nil
+}
+
+func (f *fakeVMSetting) SetWindowsVM(_ context.Context, _ audit.Actor, repo string, on bool) ([]string, error) {
+	f.calls = append(f.calls, repo+"="+map[bool]string{true: "on", false: "off"}[on])
+	if on {
+		f.repos[repo] = true
+	} else {
+		delete(f.repos, repo)
+	}
+	return nil, nil
+}
+
+func lookupOf(v string, set bool) func(string) (string, bool) {
+	return func(string) (string, bool) { return v, set }
+}
+
+// CRSP894: the list in the environment is the only way on; unset changes
+// nothing; a wildcard reaches the setter, which refuses it.
+func TestApplyWindowsVMRepos(t *testing.T) {
+	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	f := &fakeVMSetting{repos: map[string]bool{"a/old": true}}
+	applyWindowsVMRepos(context.Background(), log, f, lookupOf("", false))
+	if len(f.calls) != 0 {
+		t.Fatalf("unset changed %v", f.calls)
+	}
+	applyWindowsVMRepos(context.Background(), log, f, lookupOf(" A/New , a/old ,,", true))
+	if len(f.calls) != 1 || f.calls[0] != "a/new=on" {
+		t.Fatalf("calls %v", f.calls)
+	}
+	f.calls = nil
+	applyWindowsVMRepos(context.Background(), log, f, lookupOf("", true))
+	if len(f.calls) != 2 {
+		t.Fatalf("an empty list did not turn everything off: %v", f.calls)
 	}
 }

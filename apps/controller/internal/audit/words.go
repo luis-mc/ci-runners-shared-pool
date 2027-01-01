@@ -388,6 +388,7 @@ var templates = map[string]string{
 	"repo.off":                                   "{who} turned off {target}",
 	"repository.layer_added":                     "{who} added an image layer to {target}[: {note}]",
 	"repository.layers_mode":                     "{who} changed how {target} builds image layers[: {note}]",
+	"repository.windows_vm.set":                  "{who} changed Windows VM jobs for {target}",
 	"repository.publicized":                      "{target} became public[: {note}]",
 	"repository.runs_on_change":                  "{who} chose how the runs-on change reaches {target}[: {note}]",
 	"repository.runs_rerun":                      "crsp re-ran runs in {target}[: {note}]",
