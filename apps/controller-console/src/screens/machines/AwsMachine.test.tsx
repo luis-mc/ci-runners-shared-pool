@@ -80,7 +80,9 @@ describe('Add an AWS machine', () => {
     ).toBeGreaterThan(0);
     const start = screen.getByRole<HTMLButtonElement>('button', { name: 'Start' });
     expect(start.disabled).toBe(true);
-    expect(screen.getByRole('link', { name: 'Open the AWS tab' })).toBeTruthy();
+    expect(
+      screen.getByRole('link', { name: 'Open the AWS tab' }).getAttribute('href'),
+    ).toBe('/pool/configuration/aws');
   });
 
   it('says the controller’s refusal in its own words and lets the owner try again', async () => {

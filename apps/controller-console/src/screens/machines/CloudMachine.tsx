@@ -75,7 +75,7 @@ export function CloudMachinePage() {
             <Page>
               <PageHeader title="AWS machine" />
               <Message tone="note">{W.pageNotFound}</Message>
-              <TextLink to="/setup/pool/configuration/aws">{W.back}</TextLink>
+              <TextLink to="/pool/configuration/aws">{W.back}</TextLink>
             </Page>
           );
         }
@@ -156,7 +156,7 @@ export function CloudMachinePage() {
                       {W.terminate}
                     </Button>
                   )}
-                  <TextLink to="/setup/pool/configuration/aws">{W.back}</TextLink>
+                  <TextLink to="/pool/configuration/aws">{W.back}</TextLink>
                 </Cluster>
               )}
             </Stack>

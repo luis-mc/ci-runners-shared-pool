@@ -127,7 +127,7 @@ export function AddAwsMachinePage() {
     ) : (
       <Stack>
         <Message tone="needs-you">{W.notConnected}</Message>
-        <TextLink to="/setup/pool/configuration/aws">{W.openSetup}</TextLink>
+        <TextLink to="/pool/configuration/aws">{W.openSetup}</TextLink>
       </Stack>
     );
     primary = {
