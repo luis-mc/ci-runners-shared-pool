@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 01 Jan 2027, 23:05 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
+**CI Runners Shared Pool** · last update 01 Jan 2027, 23:06 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -24,11 +24,11 @@ gantt
   R197 merge :r197p3, 2027-01-01T23:30, 2027-01-01T23:40
   R197 Live :milestone, r197m, 2027-01-01T23:40, 0m
   section RELEASE-198
-  R198 agents :done, r198p0, 2027-01-01T19:50, 2027-01-01T23:00
-  R198 join :active, r198p1, 2027-01-01T23:00, 2027-01-01T23:20
-  R198 ci :r198p2, 2027-01-01T23:20, 2027-01-01T23:50
-  R198 merge :r198p3, 2027-01-01T23:50, 2027-01-02T00:00
-  R198 Live :milestone, r198m, 2027-01-02T00:00, 0m
+  R198 agents :active, r198p0, 2027-01-01T19:50, 2027-01-01T23:59
+  R198 join :r198p1, 2027-01-01T23:59, 2027-01-02T00:30
+  R198 ci :r198p2, 2027-01-02T00:30, 2027-01-02T01:10
+  R198 merge :r198p3, 2027-01-02T01:10, 2027-01-02T01:20
+  R198 Live :milestone, r198m, 2027-01-02T01:20, 0m
 ```
 
 ### RELEASE-197 — runner clean-up, cache folder, WSL probe fixes
@@ -62,19 +62,19 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~00:00**</sub> | <sub>own run (not opened yet)</sub> | <sub>1 local agent ~3.2 h, join 20 min, CI 30 min</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~01:20**</sub> | <sub>own run (not opened yet)</sub> | <sub>agent ~1 h more, join 30 min, CI 40 min</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>19:50</sub> | <sub>23:00</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>23:00</sub> | <sub>23:20</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>23:20</sub> | <sub>23:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>23:50</sub> | <sub>00:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>19:50</sub> | <sub>23:59</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>23:59</sub> | <sub>00:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>00:30</sub> | <sub>01:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>01:10</sub> | <sub>01:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`CRSP918`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port LOOK511 + LOOK512 to the console (Linux switch, Apply changes)</sub> | <sub>01 Jan ~23:00</sub> | <sub>CI 5 workflows: 1 running, 4 passed</sub> |
-| <sub>`CRSP920`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port LOOK510 + CRSP863 to the console (removal flow, Terminal card)</sub> | <sub>01 Jan ~23:00</sub> | <sub>—</sub> |
+| <sub>`CRSP918`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port LOOK511 + LOOK512 to the console (Linux switch, Apply changes)</sub> | <sub>01 Jan ~23:59</sub> | <sub>CI 5 workflows: 1 running, 4 passed</sub> |
+| <sub>`CRSP920`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port LOOK510 + CRSP863 to the console (removal flow, Terminal card)</sub> | <sub>01 Jan ~23:59</sub> | <sub>—</sub> |
 
 </details>
 
