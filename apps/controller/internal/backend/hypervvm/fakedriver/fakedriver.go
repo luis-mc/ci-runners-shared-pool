@@ -40,6 +40,10 @@ type Driver struct {
 	// a secret never reached the driver.
 	Seen  []string
 	Fence map[string][]hypervvm.FenceRule
+	// Sizes and Max are the file size and the maximum size of a disk; a test
+	// sets Sizes to grow a cache disk.
+	Sizes map[string]int64
+	Max   map[string]int64
 	next  int
 	// Foreign VMs that crsp did not make, listed by List.
 	Foreign []hypervvm.VMInfo
@@ -55,7 +59,7 @@ var _ hypervvm.Driver = (*Driver)(nil)
 
 // New makes an empty fake.
 func New() *Driver {
-	return &Driver{vms: map[string]*vm{}, disks: map[string]string{}, Fail: map[string]error{}, Fence: map[string][]hypervvm.FenceRule{}}
+	return &Driver{vms: map[string]*vm{}, disks: map[string]string{}, Fail: map[string]error{}, Fence: map[string][]hypervvm.FenceRule{}, Sizes: map[string]int64{}, Max: map[string]int64{}}
 }
 
 func (d *Driver) rec(call string, args ...string) error {
@@ -88,6 +92,7 @@ func (d *Driver) NewDiff(_ context.Context, parent, child string) error {
 		return err
 	}
 	d.disks[child] = parent
+	d.Sizes[child] = 4 << 20
 	return nil
 }
 
@@ -99,6 +104,7 @@ func (d *Driver) RemoveDisk(_ context.Context, path string) error {
 		return err
 	}
 	delete(d.disks, path)
+	delete(d.Sizes, path)
 	return nil
 }
 
@@ -112,7 +118,36 @@ func (d *Driver) FreeBytes(_ context.Context, dir string) (int64, error) {
 	if d.Free == 0 {
 		return 1 << 50, nil
 	}
+	if d.Free < 0 {
+		return 0, nil
+	}
 	return d.Free, nil
+}
+
+// NewDisk implements Driver.
+func (d *Driver) NewDisk(_ context.Context, path string, maxBytes int64) error {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if err := d.rec("NewDisk", path); err != nil {
+		return err
+	}
+	d.disks[path] = ""
+	d.Sizes[path] = 1 << 20 // an empty dynamic disk is small
+	d.Max[path] = maxBytes
+	return nil
+}
+
+// DiskBytes implements Driver.
+func (d *Driver) DiskBytes(_ context.Context, path string) (int64, error) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if err := d.rec("DiskBytes", path); err != nil {
+		return 0, err
+	}
+	if _, ok := d.disks[path]; !ok {
+		return 0, fmt.Errorf("%s: %w", path, hypervvm.ErrNoDisk)
+	}
+	return d.Sizes[path], nil
 }
 
 // ListDisks implements Driver.
@@ -161,7 +196,7 @@ func (d *Driver) NewVM(_ context.Context, s hypervvm.VMSpec) (hypervvm.VMRef, er
 	d.next++
 	ref := hypervvm.VMRef{ID: fmt.Sprintf("00000000-0000-0000-0000-%012d", d.next), Name: s.Name}
 	d.vms[ref.ID] = &vm{spec: s, info: hypervvm.VMInfo{Ref: ref, Notes: hypervvm.Notes(s.Owner, s.JobID),
-		Disks: []string{s.Disk}, MemoryMB: s.MemoryMB}}
+		Disks: []string{s.Disk}, MemoryMB: s.MemoryMB, CPUs: s.CPUs}}
 	return ref, nil
 }
 

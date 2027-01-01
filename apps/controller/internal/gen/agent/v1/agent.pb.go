@@ -3224,7 +3224,19 @@ type RunnerSpec struct {
 	// What the job of this runner asks for, read from its workflow file at the
 	// job's head commit (LOOK444, D778). Unset means the workflow could not be
 	// read: the agent then starts the runner as it did before this field.
-	JobNeed       *JobNeed `protobuf:"bytes,17,opt,name=job_need,json=jobNeed,proto3" json:"job_need,omitempty"`
+	JobNeed *JobNeed `protobuf:"bytes,17,opt,name=job_need,json=jobNeed,proto3" json:"job_need,omitempty"`
+	// The admitted size of this job, for a job VM (runners R5.63, CRSP893). The
+	// VM gets exactly this many CPUs and this much memory, never the pool's.
+	// 0 means none: a VM start with no size is refused.
+	JobCpus     int32 `protobuf:"varint,18,opt,name=job_cpus,json=jobCpus,proto3" json:"job_cpus,omitempty"`
+	JobMemoryMb int32 `protobuf:"varint,19,opt,name=job_memory_mb,json=jobMemoryMb,proto3" json:"job_memory_mb,omitempty"`
+	// Run this one job in a fresh Hyper-V VM (runners R5.16, CRSP894). Set only
+	// for a repository that turned Windows VM jobs on; the default runs as before.
+	WindowsVm bool `protobuf:"varint,20,opt,name=windows_vm,json=windowsVm,proto3" json:"windows_vm,omitempty"`
+	// The trust of the job for the repository's cache disk (caches R5.43,
+	// CRSP897): "trusted" (the default branch), "untrusted" (a pull request or
+	// another branch) or empty for unknown. Unknown never writes the cache disk.
+	CacheTrust    string `protobuf:"bytes,21,opt,name=cache_trust,json=cacheTrust,proto3" json:"cache_trust,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3376,6 +3388,34 @@ func (x *RunnerSpec) GetJobNeed() *JobNeed {
 		return x.JobNeed
 	}
 	return nil
+}
+
+func (x *RunnerSpec) GetJobCpus() int32 {
+	if x != nil {
+		return x.JobCpus
+	}
+	return 0
+}
+
+func (x *RunnerSpec) GetJobMemoryMb() int32 {
+	if x != nil {
+		return x.JobMemoryMb
+	}
+	return 0
+}
+
+func (x *RunnerSpec) GetWindowsVm() bool {
+	if x != nil {
+		return x.WindowsVm
+	}
+	return false
+}
+
+func (x *RunnerSpec) GetCacheTrust() string {
+	if x != nil {
+		return x.CacheTrust
+	}
+	return ""
 }
 
 // JobNeed is what one job's workflow asks for: the images of its services and
@@ -13082,7 +13122,7 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"\fregistration\x18\x03 \x01(\tH\x00R\fregistration\x12\x1f\n" +
 	"\n" +
 	"jit_config\x18\x04 \x01(\tH\x00R\tjitConfigB\a\n" +
-	"\x05start\"\xe6\x04\n" +
+	"\x05start\"\xe5\x05\n" +
 	"\n" +
 	"RunnerSpec\x12\x1b\n" +
 	"\trunner_id\x18\x01 \x01(\tR\brunnerId\x12\x12\n" +
@@ -13103,7 +13143,13 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"\x11keep_dependencies\x18\x0e \x01(\bH\x00R\x10keepDependencies\x88\x01\x01\x12;\n" +
 	"\rpackage_proxy\x18\x0f \x01(\v2\x16.agent.v1.PackageProxyR\fpackageProxy\x12!\n" +
 	"\fjob_database\x18\x10 \x01(\bR\vjobDatabase\x12,\n" +
-	"\bjob_need\x18\x11 \x01(\v2\x11.agent.v1.JobNeedR\ajobNeedB\x14\n" +
+	"\bjob_need\x18\x11 \x01(\v2\x11.agent.v1.JobNeedR\ajobNeed\x12\x19\n" +
+	"\bjob_cpus\x18\x12 \x01(\x05R\ajobCpus\x12\"\n" +
+	"\rjob_memory_mb\x18\x13 \x01(\x05R\vjobMemoryMb\x12\x1d\n" +
+	"\n" +
+	"windows_vm\x18\x14 \x01(\bR\twindowsVm\x12\x1f\n" +
+	"\vcache_trust\x18\x15 \x01(\tR\n" +
+	"cacheTrustB\x14\n" +
 	"\x12_keep_dependencies\"\x81\x01\n" +
 	"\aJobNeed\x12%\n" +
 	"\x0eservice_images\x18\x01 \x03(\tR\rserviceImages\x12\x12\n" +

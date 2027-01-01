@@ -419,6 +419,18 @@ message RunnerSpec {
   // job's head commit (LOOK444, D778). Unset means the workflow could not be
   // read: the agent then starts the runner as it did before this field.
   JobNeed job_need = 17;
+  // The admitted size of this job, for a job VM (runners R5.63, CRSP893). The
+  // VM gets exactly this many CPUs and this much memory, never the pool's.
+  // 0 means none: a VM start with no size is refused.
+  int32 job_cpus = 18;
+  int32 job_memory_mb = 19;
+  // Run this one job in a fresh Hyper-V VM (runners R5.16, CRSP894). Set only
+  // for a repository that turned Windows VM jobs on; the default runs as before.
+  bool windows_vm = 20;
+  // The trust of the job for the repository's cache disk (caches R5.43,
+  // CRSP897): "trusted" (the default branch), "untrusted" (a pull request or
+  // another branch) or empty for unknown. Unknown never writes the cache disk.
+  string cache_trust = 21;
 }
 
 // JobNeed is what one job's workflow asks for: the images of its services and

@@ -466,7 +466,8 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 			}
 			return c.Options.TurnOn.RunnerProposal(ctx, machineID)
 		}}, runnerSvc, poolName, d.Cfg.DemandQuiet, d.Cfg.ScaleSetDemand, health.PollSawQueued, jobsIngest.Job,
-		func() runners.ClassSizes { return d.DB.ClassSizes(ctx) }, runnerAudit{auth: asvc})
+		func() runners.ClassSizes { return d.DB.ClassSizes(ctx) }, runnerAudit{auth: asvc},
+		&windowsVMRoute{set: cbSettings, machines: d.Machines, repos: repoStore})
 	c.Options.RunnerWaiting = demandRun.Reason
 	// crsp's own facts about each job: wait reason, slot, machine, runner (observability R5.7).
 	jobsIngest.attach(d.Queue, runnerSvc, d.Machines)

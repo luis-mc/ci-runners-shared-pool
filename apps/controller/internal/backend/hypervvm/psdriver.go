@@ -117,6 +117,30 @@ func (p *PSDriver) FreeBytes(ctx context.Context, dir string) (int64, error) {
 	return n, nil
 }
 
+// NewDisk implements Driver.
+func (p *PSDriver) NewDisk(ctx context.Context, path string, maxBytes int64) error {
+	_, err := p.ps(ctx, `New-VHD -Path $env:CRSP_PATH -SizeBytes ([int64]$env:CRSP_SIZE) -Dynamic | Out-Null`,
+		map[string]string{"CRSP_PATH": path, "CRSP_SIZE": strconv.FormatInt(maxBytes, 10)})
+	return err
+}
+
+// DiskBytes implements Driver.
+func (p *PSDriver) DiskBytes(ctx context.Context, path string) (int64, error) {
+	out, err := p.ps(ctx, `if (Test-Path -LiteralPath $env:CRSP_PATH) { (Get-Item -LiteralPath $env:CRSP_PATH).Length } else { 'missing' }`,
+		map[string]string{"CRSP_PATH": path})
+	if err != nil {
+		return 0, err
+	}
+	if out == "missing" {
+		return 0, fmt.Errorf("%s: %w", path, ErrNoDisk)
+	}
+	n, err := strconv.ParseInt(out, 10, 64)
+	if err != nil {
+		return 0, fmt.Errorf("read the disk size: %q: %w", out, err)
+	}
+	return n, nil
+}
+
 // ListDisks implements Driver.
 func (p *PSDriver) ListDisks(ctx context.Context, dir string) ([]string, error) {
 	out, err := p.ps(ctx, `@(Get-ChildItem -LiteralPath $env:CRSP_DIR -Filter ('*' + $env:CRSP_SUFFIX) -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName }) | ConvertTo-Json -Compress`,
@@ -251,7 +275,7 @@ func (p *PSDriver) RemoveVM(ctx context.Context, ref VMRef) error {
 const listScript = `
 @(Get-VM | ForEach-Object {
   [pscustomobject]@{ id = $_.Id.ToString(); name = $_.Name; notes = "$($_.Notes)"; running = ($_.State -eq 'Running');
-    memory_mb = [int]($_.MemoryAssigned / 1MB); disks = @($_.HardDrives | ForEach-Object { $_.Path }) }
+    memory_mb = [int]($_.MemoryAssigned / 1MB); cpus = [int]$_.ProcessorCount; disks = @($_.HardDrives | ForEach-Object { $_.Path }) }
 }) | ConvertTo-Json -Compress -Depth 3
 `
 
@@ -270,6 +294,7 @@ type vmJSON struct {
 	Notes    string   `json:"notes"`
 	Running  bool     `json:"running"`
 	MemoryMB int      `json:"memory_mb"`
+	CPUs     int      `json:"cpus"`
 	Disks    []string `json:"disks"`
 }
 
@@ -288,7 +313,7 @@ func decodeVMs(out string) ([]VMInfo, error) {
 	}
 	infos := make([]VMInfo, 0, len(many))
 	for _, v := range many {
-		infos = append(infos, VMInfo{Ref: VMRef{ID: v.ID, Name: v.Name}, Notes: v.Notes, Running: v.Running, MemoryMB: v.MemoryMB, Disks: v.Disks})
+		infos = append(infos, VMInfo{Ref: VMRef{ID: v.ID, Name: v.Name}, Notes: v.Notes, Running: v.Running, MemoryMB: v.MemoryMB, CPUs: v.CPUs, Disks: v.Disks})
 	}
 	return infos, nil
 }

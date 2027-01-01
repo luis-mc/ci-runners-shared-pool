@@ -221,12 +221,16 @@ func (a *Agent) AddRunner(ctx context.Context, machineID string, spec backend.Ru
 	} else if spec.Container {
 		be = string(backend.Docker) // a persistent Linux runner in the pool container (runners R5.93)
 	}
+	if spec.WindowsVM && cfg.JITConfig != "" {
+		be = string(backend.HyperV) // one job in a fresh Hyper-V VM (runners R5.16, CRSP894)
+	}
 	r, err := a.L.call(ctx, machineID, func(id string) *agentv1.SessionResponse {
 		add := &agentv1.AddRunner{CommandId: id, Runner: &agentv1.RunnerSpec{
 			RunnerId: spec.ID, Name: spec.Name, Os: spec.OS, Arch: spec.Arch, Kind: kind, Backend: be,
 			Labels: spec.Labels, GithubUrl: spec.GitHubURL, RunnerGroup: spec.Group,
 			RunnerVersion: spec.RunnerVersion, RunnerSha256: spec.RunnerSHA256, WindowsSymlinkRight: spec.WindowsSymlinkRight,
 			ExtraPackages: spec.ExtraPackages, KeepDependencies: &spec.KeepDependencies, JobDatabase: spec.JobDatabase,
+			WindowsVm: spec.WindowsVM, JobCpus: int32(spec.JobCPUs), JobMemoryMb: int32(spec.JobMemoryMB), CacheTrust: spec.CacheTrust, //nolint:gosec // a CPU or MB count fits int32
 		}}
 		if spec.Need != nil {
 			add.Runner.JobNeed = &agentv1.JobNeed{ServiceImages: spec.Need.Images, Uses: spec.Need.Uses, Docker: spec.Need.Docker, DockerReason: spec.Need.DockerWhy}

@@ -35,6 +35,8 @@ var (
 	// ErrNotSupported is returned by the driver on a system without Hyper-V
 	// (every system but Windows).
 	ErrNotSupported = errors.New("Hyper-V VM jobs run only on Windows")
+	// ErrNoDisk is wrapped when a disk file does not exist.
+	ErrNoDisk = errors.New("no such disk")
 	// ErrFenceFailed is wrapped when the network fence could not be applied.
 	// The VM is not started: no fence, no network.
 	ErrFenceFailed = errors.New("the network fence could not be applied")
@@ -69,6 +71,8 @@ type VMInfo struct {
 	Disks []string
 	// MemoryMB is the memory assigned to the VM now.
 	MemoryMB int
+	// CPUs is the virtual processor count.
+	CPUs int
 }
 
 // HostInfo is what the host says about Hyper-V.
@@ -92,6 +96,11 @@ type Driver interface {
 	RemoveDisk(ctx context.Context, path string) error
 	// FreeBytes is the free space of the volume that holds dir.
 	FreeBytes(ctx context.Context, dir string) (int64, error)
+	// NewDisk makes an empty dynamic disk of at most maxBytes (a cache disk).
+	NewDisk(ctx context.Context, path string, maxBytes int64) error
+	// DiskBytes is the size of the disk file on the host. It wraps ErrNoDisk
+	// when the file does not exist.
+	DiskBytes(ctx context.Context, path string) (int64, error)
 	// ListDisks lists the disk files in dir that end with DiskSuffix.
 	ListDisks(ctx context.Context, dir string) ([]string, error)
 	// NewVM creates a stopped VM with the spec.

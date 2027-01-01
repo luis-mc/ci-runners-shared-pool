@@ -3,6 +3,8 @@ package main
 import (
 	"context"
 	"errors"
+	"log/slog"
+	"os"
 	"path/filepath"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/agent"
@@ -32,7 +34,22 @@ func agentRunners(dataDir string) runners.Agent {
 		d.RunnerCacheDir = filepath.Join(dataDir, "runner-cache")
 	}
 	reg := registry.Platform(d)
-	return runners.NewLocalAgent(reg)
+	la := runners.NewLocalAgent(reg)
+	// Windows VM jobs: only when the owner set them up by hand on this machine.
+	if vm := agentWindowsVM(slog.Default(), hostOwnerID()); vm != nil {
+		la.VM = vm
+	}
+	return la
+}
+
+// hostOwnerID names this agent in the notes of the VMs it makes, so a sweep
+// never touches the VMs of another agent.
+func hostOwnerID() string {
+	h, err := os.Hostname()
+	if err != nil || h == "" {
+		return "crsp-agent"
+	}
+	return "crsp-" + h
 }
 
 // agentPreparePool lets dependency setup make the runner image and the
