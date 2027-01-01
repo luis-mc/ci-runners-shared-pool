@@ -61,7 +61,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`OPS145`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Runner marked not clean after a failed job takes no job until cleaned</sub> | <sub>01 Jan ~23:40</sub> | <sub>CI 5 workflows: 1 queued, 4 passed</sub> |
+| <sub>`OPS145`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Runner marked not clean after a failed job takes no job until cleaned</sub> | <sub>01 Jan ~23:40</sub> | <sub>CI 5 workflows: 5 passed</sub> |
 | <sub>`OPS146`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Linux pool container: Access is denied on crsp cache folder</sub> | <sub>01 Jan ~23:40</sub> | <sub>—</sub> |
 | <sub>`OPS147`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>WSL hangs and crsp piles up wsl.exe probes</sub> | <sub>01 Jan ~23:40</sub> | <sub>CI 7 workflows: 6 passed, 1 cancelled</sub> |
 
