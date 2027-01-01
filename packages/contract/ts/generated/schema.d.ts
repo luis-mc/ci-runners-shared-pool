@@ -1247,6 +1247,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/aws/machines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the AWS machines
+         * @description decision 0010 (CRSP883). The AWS machines of this controller, the newest first, with what they cost this month at the estimated hourly prices. Empty while AWS is not connected.
+         */
+        get: operations["listCloudMachines"];
+        put?: never;
+        /**
+         * Add an AWS machine
+         * @description decision 0010 (CRSP883). Makes a new machine of kind `cloud` and starts its instance; it joins the pool by the join file in its user data. 409 when AWS is not connected, the most machines at once is reached, or one more hour would pass the monthly limit. 400 when the size is not one the owner allowed in the wizard or does not fit the system.
+         */
+        post: operations["launchCloudMachine"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/machines/{machineId}/start": {
         parameters: {
             query?: never;
@@ -1258,7 +1282,7 @@ export interface paths {
         put?: never;
         /**
          * Start a cloud machine
-         * @description decision 0010 (CRSP880). Starts a new instance for a machine of kind `cloud` that is not running, so it joins the pool. 409 when the machine is not of kind `cloud`, is running already, or AWS is not connected. 501 until the backend task builds it.
+         * @description decision 0010 (CRSP880). Starts a new instance for a machine of kind `cloud` that is not running, so it joins the pool. The id is the id of an AWS machine (GET /api/v1/aws/machines). 404 for an unknown id. 409 when the machine is running already, AWS is not connected, the most machines at once is reached, or one more hour would pass the monthly limit.
          */
         post: operations["startCloudMachine"];
         delete?: never;
@@ -1278,7 +1302,7 @@ export interface paths {
         put?: never;
         /**
          * Terminate a cloud machine
-         * @description decision 0010 Q-B (CRSP880). Ends the instance of a machine of kind `cloud`; an instance is never kept stopped, so this is the only way to end one by hand and there is no stop route. Nothing on its root disk is kept. 409 when the machine is not of kind `cloud` or has a job running. 501 until the backend task builds it.
+         * @description decision 0010 Q-B (CRSP880). Ends the instance of a machine of kind `cloud`; an instance is never kept stopped, so this is the only way to end one by hand and there is no stop route. Nothing on its root disk is kept. 404 for an unknown id. 409 when the instance has ended already or a job is running on the machine.
          */
         post: operations["terminateCloudMachine"];
         delete?: never;
@@ -14003,6 +14027,58 @@ export interface components {
             /** @description The AWS answer in plain words when the check failed. */
             detail?: string;
         };
+        /** @description decision 0010 (CRSP883). One AWS machine of the owner. The record stays after its instance ends, so the page keeps the history and the cost. Holds no credential, key or account id. */
+        AwsCloudMachine: {
+            id: string;
+            name: string;
+            kind: components["schemas"]["MachineKind"];
+            region: string;
+            /** @description The instance type, for example `c7a.xlarge`. */
+            type: string;
+            /** @enum {string} */
+            arch: "x64" | "arm64";
+            /** @enum {string} */
+            system: "linux-x64" | "linux-arm64";
+            /** @description The AWS instance id while an instance exists; empty after it ended. */
+            instance?: string;
+            /** @enum {string} */
+            state: "starting" | "running" | "terminating" | "ended";
+            /**
+             * Format: double
+             * @description The estimated on-demand price per hour, Linux, in USD.
+             */
+            hourly_usd: number;
+            /** Format: date-time */
+            launched_at?: string;
+            /** Format: date-time */
+            ended_at?: string;
+            /**
+             * @description Why the instance ended; owner, idle, limit, lost, sweep or disconnect.
+             * @enum {string}
+             */
+            ended_by?: "owner" | "idle" | "limit" | "lost" | "sweep" | "disconnect";
+        };
+        AwsCloudMachines: {
+            items: components["schemas"]["AwsCloudMachine"][];
+            /**
+             * Format: double
+             * @description What the machines cost this month, per second at the estimated hourly prices.
+             */
+            spent_usd: number;
+            /**
+             * Format: double
+             * @description The monthly limit the owner set. Zero while AWS is not connected.
+             */
+            monthly_usd: number;
+        };
+        AwsLaunchRequest: {
+            /** @description The machine's name. Empty gives a name made from the id. */
+            name?: string;
+            /** @description An instance type the owner allowed in the wizard. */
+            type: string;
+            /** @enum {string} */
+            system: "linux-x64" | "linux-arm64";
+        };
         /** @description The filled CloudFormation file the owner uploads in AWS (aws-overflow R5.14). Holds no secret. */
         AwsStackFile: {
             /** @description crsp-aws-<controller-id>.yaml */
@@ -15833,6 +15909,52 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    listCloudMachines: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The machines and the month's cost. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AwsCloudMachines"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    launchCloudMachine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AwsLaunchRequest"];
+            };
+        };
+        responses: {
+            /** @description Starting. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AwsCloudMachine"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     startCloudMachine: {
         parameters: {
             query?: never;
@@ -15850,7 +15972,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Machine"];
+                    "application/json": components["schemas"]["AwsCloudMachine"];
                 };
             };
             default: components["responses"]["Error"];
@@ -15873,7 +15995,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Machine"];
+                    "application/json": components["schemas"]["AwsCloudMachine"];
                 };
             };
             default: components["responses"]["Error"];

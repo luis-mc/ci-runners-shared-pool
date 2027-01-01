@@ -507,6 +507,96 @@ func (e AwsCheckState) Valid() bool {
 	}
 }
 
+// Defines values for AwsCloudMachineArch.
+const (
+	AwsCloudMachineArchArm64 AwsCloudMachineArch = "arm64"
+	AwsCloudMachineArchX64   AwsCloudMachineArch = "x64"
+)
+
+// Valid indicates whether the value is a known member of the AwsCloudMachineArch enum.
+func (e AwsCloudMachineArch) Valid() bool {
+	switch e {
+	case AwsCloudMachineArchArm64:
+		return true
+	case AwsCloudMachineArchX64:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AwsCloudMachineEndedBy.
+const (
+	AwsCloudMachineEndedByDisconnect AwsCloudMachineEndedBy = "disconnect"
+	AwsCloudMachineEndedByIdle       AwsCloudMachineEndedBy = "idle"
+	AwsCloudMachineEndedByLimit      AwsCloudMachineEndedBy = "limit"
+	AwsCloudMachineEndedByLost       AwsCloudMachineEndedBy = "lost"
+	AwsCloudMachineEndedByOwner      AwsCloudMachineEndedBy = "owner"
+	AwsCloudMachineEndedBySweep      AwsCloudMachineEndedBy = "sweep"
+)
+
+// Valid indicates whether the value is a known member of the AwsCloudMachineEndedBy enum.
+func (e AwsCloudMachineEndedBy) Valid() bool {
+	switch e {
+	case AwsCloudMachineEndedByDisconnect:
+		return true
+	case AwsCloudMachineEndedByIdle:
+		return true
+	case AwsCloudMachineEndedByLimit:
+		return true
+	case AwsCloudMachineEndedByLost:
+		return true
+	case AwsCloudMachineEndedByOwner:
+		return true
+	case AwsCloudMachineEndedBySweep:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AwsCloudMachineState.
+const (
+	AwsCloudMachineStateEnded       AwsCloudMachineState = "ended"
+	AwsCloudMachineStateRunning     AwsCloudMachineState = "running"
+	AwsCloudMachineStateStarting    AwsCloudMachineState = "starting"
+	AwsCloudMachineStateTerminating AwsCloudMachineState = "terminating"
+)
+
+// Valid indicates whether the value is a known member of the AwsCloudMachineState enum.
+func (e AwsCloudMachineState) Valid() bool {
+	switch e {
+	case AwsCloudMachineStateEnded:
+		return true
+	case AwsCloudMachineStateRunning:
+		return true
+	case AwsCloudMachineStateStarting:
+		return true
+	case AwsCloudMachineStateTerminating:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AwsCloudMachineSystem.
+const (
+	AwsCloudMachineSystemLinuxArm64 AwsCloudMachineSystem = "linux-arm64"
+	AwsCloudMachineSystemLinuxX64   AwsCloudMachineSystem = "linux-x64"
+)
+
+// Valid indicates whether the value is a known member of the AwsCloudMachineSystem enum.
+func (e AwsCloudMachineSystem) Valid() bool {
+	switch e {
+	case AwsCloudMachineSystemLinuxArm64:
+		return true
+	case AwsCloudMachineSystemLinuxX64:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AwsConnectionState.
 const (
 	AwsConnectionStateConnected    AwsConnectionState = "connected"
@@ -528,6 +618,24 @@ func (e AwsConnectionState) Valid() bool {
 	case AwsConnectionStateFailed:
 		return true
 	case AwsConnectionStateNotConnected:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AwsLaunchRequestSystem.
+const (
+	AwsLaunchRequestSystemLinuxArm64 AwsLaunchRequestSystem = "linux-arm64"
+	AwsLaunchRequestSystemLinuxX64   AwsLaunchRequestSystem = "linux-x64"
+)
+
+// Valid indicates whether the value is a known member of the AwsLaunchRequestSystem enum.
+func (e AwsLaunchRequestSystem) Valid() bool {
+	switch e {
+	case AwsLaunchRequestSystemLinuxArm64:
+		return true
+	case AwsLaunchRequestSystemLinuxX64:
 		return true
 	default:
 		return false
@@ -9098,6 +9206,56 @@ type AwsCheck struct {
 // AwsCheckState defines model for AwsCheck.State.
 type AwsCheckState string
 
+// AwsCloudMachine decision 0010 (CRSP883). One AWS machine of the owner. The record stays after its instance ends, so the page keeps the history and the cost. Holds no credential, key or account id.
+type AwsCloudMachine struct {
+	Arch    AwsCloudMachineArch `json:"arch"`
+	EndedAt *time.Time          `json:"ended_at,omitempty"`
+
+	// EndedBy Why the instance ended; owner, idle, limit, lost, sweep or disconnect.
+	EndedBy *AwsCloudMachineEndedBy `json:"ended_by,omitempty"`
+
+	// HourlyUsd The estimated on-demand price per hour, Linux, in USD.
+	HourlyUsd float64 `json:"hourly_usd"`
+	Id        string  `json:"id"`
+
+	// Instance The AWS instance id while an instance exists; empty after it ended.
+	Instance *string `json:"instance,omitempty"`
+
+	// Kind decision 0010 (CRSP880). `self_hosted` is a machine of the owner that joined with the agent; `cloud` is an AWS instance crsp starts and ends. A machine with no kind is `self_hosted`.
+	Kind       MachineKind           `json:"kind"`
+	LaunchedAt *time.Time            `json:"launched_at,omitempty"`
+	Name       string                `json:"name"`
+	Region     string                `json:"region"`
+	State      AwsCloudMachineState  `json:"state"`
+	System     AwsCloudMachineSystem `json:"system"`
+
+	// Type The instance type, for example `c7a.xlarge`.
+	Type string `json:"type"`
+}
+
+// AwsCloudMachineArch defines model for AwsCloudMachine.Arch.
+type AwsCloudMachineArch string
+
+// AwsCloudMachineEndedBy Why the instance ended; owner, idle, limit, lost, sweep or disconnect.
+type AwsCloudMachineEndedBy string
+
+// AwsCloudMachineState defines model for AwsCloudMachine.State.
+type AwsCloudMachineState string
+
+// AwsCloudMachineSystem defines model for AwsCloudMachine.System.
+type AwsCloudMachineSystem string
+
+// AwsCloudMachines defines model for AwsCloudMachines.
+type AwsCloudMachines struct {
+	Items []AwsCloudMachine `json:"items"`
+
+	// MonthlyUsd The monthly limit the owner set. Zero while AWS is not connected.
+	MonthlyUsd float64 `json:"monthly_usd"`
+
+	// SpentUsd What the machines cost this month, per second at the estimated hourly prices.
+	SpentUsd float64 `json:"spent_usd"`
+}
+
 // AwsConnectRequest defines model for AwsConnectRequest.
 type AwsConnectRequest struct {
 	// ConnectionString The one value copied from the stack's Outputs. Absent on the first call; with it the connection completes.
@@ -9147,6 +9305,19 @@ type AwsConnection struct {
 
 // AwsConnectionState aws-overflow section 4.1. `connecting` waits for the stack's connection string.
 type AwsConnectionState string
+
+// AwsLaunchRequest defines model for AwsLaunchRequest.
+type AwsLaunchRequest struct {
+	// Name The machine's name. Empty gives a name made from the id.
+	Name   *string                `json:"name,omitempty"`
+	System AwsLaunchRequestSystem `json:"system"`
+
+	// Type An instance type the owner allowed in the wizard.
+	Type string `json:"type"`
+}
+
+// AwsLaunchRequestSystem defines model for AwsLaunchRequest.System.
+type AwsLaunchRequestSystem string
 
 // AwsLimits The owner's limits of the AWS connection (aws-overflow 4.2, step 1).
 type AwsLimits struct {
@@ -18557,6 +18728,9 @@ type CancelTrayLinkJSONRequestBody = TrayLinkTicket
 // ConnectAwsJSONRequestBody defines body for ConnectAws for application/json ContentType.
 type ConnectAwsJSONRequestBody = AwsConnectRequest
 
+// LaunchCloudMachineJSONRequestBody defines body for LaunchCloudMachine for application/json ContentType.
+type LaunchCloudMachineJSONRequestBody = AwsLaunchRequest
+
 // PutCacheSettingsJSONRequestBody defines body for PutCacheSettings for application/json ContentType.
 type PutCacheSettingsJSONRequestBody = CacheHubSettings
 
@@ -19183,6 +19357,31 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/v1/aws/connection (the `ConnectAws` operationId).
 	ConnectAws(ctx context.Context, body ConnectAwsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListCloudMachines List the AWS machines
+	//
+	// decision 0010 (CRSP883). The AWS machines of this controller, the newest first, with what they cost this month at the estimated hourly prices. Empty while AWS is not connected.
+	//
+	// Corresponds with GET /api/v1/aws/machines (the `ListCloudMachines` operationId).
+	ListCloudMachines(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// LaunchCloudMachineWithBody Add an AWS machine
+	//
+	// decision 0010 (CRSP883). Makes a new machine of kind `cloud` and starts its instance; it joins the pool by the join file in its user data. 409 when AWS is not connected, the most machines at once is reached, or one more hour would pass the monthly limit. 400 when the size is not one the owner allowed in the wizard or does not fit the system.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/aws/machines (the `LaunchCloudMachine` operationId).
+	LaunchCloudMachineWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// LaunchCloudMachine Add an AWS machine
+	//
+	// decision 0010 (CRSP883). Makes a new machine of kind `cloud` and starts its instance; it joins the pool by the join file in its user data. 409 when AWS is not connected, the most machines at once is reached, or one more hour would pass the monthly limit. 400 when the size is not one the owner allowed in the wizard or does not fit the system.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/aws/machines (the `LaunchCloudMachine` operationId).
+	LaunchCloudMachine(ctx context.Context, body LaunchCloudMachineJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListBackups Backups with date, size and check result
 	//
@@ -20594,14 +20793,14 @@ type ClientInterface interface {
 
 	// StartCloudMachine Start a cloud machine
 	//
-	// decision 0010 (CRSP880). Starts a new instance for a machine of kind `cloud` that is not running, so it joins the pool. 409 when the machine is not of kind `cloud`, is running already, or AWS is not connected. 501 until the backend task builds it.
+	// decision 0010 (CRSP880). Starts a new instance for a machine of kind `cloud` that is not running, so it joins the pool. The id is the id of an AWS machine (GET /api/v1/aws/machines). 404 for an unknown id. 409 when the machine is running already, AWS is not connected, the most machines at once is reached, or one more hour would pass the monthly limit.
 	//
 	// Corresponds with POST /api/v1/machines/{machineId}/start (the `StartCloudMachine` operationId).
 	StartCloudMachine(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// TerminateCloudMachine Terminate a cloud machine
 	//
-	// decision 0010 Q-B (CRSP880). Ends the instance of a machine of kind `cloud`; an instance is never kept stopped, so this is the only way to end one by hand and there is no stop route. Nothing on its root disk is kept. 409 when the machine is not of kind `cloud` or has a job running. 501 until the backend task builds it.
+	// decision 0010 Q-B (CRSP880). Ends the instance of a machine of kind `cloud`; an instance is never kept stopped, so this is the only way to end one by hand and there is no stop route. Nothing on its root disk is kept. 404 for an unknown id. 409 when the instance has ended already or a job is running on the machine.
 	//
 	// Corresponds with POST /api/v1/machines/{machineId}/terminate (the `TerminateCloudMachine` operationId).
 	TerminateCloudMachine(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -23150,6 +23349,61 @@ func (c *Client) ConnectAwsWithBody(ctx context.Context, contentType string, bod
 // Corresponds with POST /api/v1/aws/connection (the `ConnectAws` operationId).
 func (c *Client) ConnectAws(ctx context.Context, body ConnectAwsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewConnectAwsRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListCloudMachines List the AWS machines
+//
+// decision 0010 (CRSP883). The AWS machines of this controller, the newest first, with what they cost this month at the estimated hourly prices. Empty while AWS is not connected.
+//
+// Corresponds with GET /api/v1/aws/machines (the `ListCloudMachines` operationId).
+func (c *Client) ListCloudMachines(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListCloudMachinesRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// LaunchCloudMachineWithBody Add an AWS machine
+//
+// decision 0010 (CRSP883). Makes a new machine of kind `cloud` and starts its instance; it joins the pool by the join file in its user data. 409 when AWS is not connected, the most machines at once is reached, or one more hour would pass the monthly limit. 400 when the size is not one the owner allowed in the wizard or does not fit the system.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/aws/machines (the `LaunchCloudMachine` operationId).
+func (c *Client) LaunchCloudMachineWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewLaunchCloudMachineRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// LaunchCloudMachine Add an AWS machine
+//
+// decision 0010 (CRSP883). Makes a new machine of kind `cloud` and starts its instance; it joins the pool by the join file in its user data. 409 when AWS is not connected, the most machines at once is reached, or one more hour would pass the monthly limit. 400 when the size is not one the owner allowed in the wizard or does not fit the system.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/aws/machines (the `LaunchCloudMachine` operationId).
+func (c *Client) LaunchCloudMachine(ctx context.Context, body LaunchCloudMachineJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewLaunchCloudMachineRequest(c.Server, body)
 	if err != nil {
 		return nil, err
 	}
@@ -26410,7 +26664,7 @@ func (c *Client) FreeStaleSlots(ctx context.Context, machineId MachineId, body F
 
 // StartCloudMachine Start a cloud machine
 //
-// decision 0010 (CRSP880). Starts a new instance for a machine of kind `cloud` that is not running, so it joins the pool. 409 when the machine is not of kind `cloud`, is running already, or AWS is not connected. 501 until the backend task builds it.
+// decision 0010 (CRSP880). Starts a new instance for a machine of kind `cloud` that is not running, so it joins the pool. The id is the id of an AWS machine (GET /api/v1/aws/machines). 404 for an unknown id. 409 when the machine is running already, AWS is not connected, the most machines at once is reached, or one more hour would pass the monthly limit.
 //
 // Corresponds with POST /api/v1/machines/{machineId}/start (the `StartCloudMachine` operationId).
 func (c *Client) StartCloudMachine(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -26427,7 +26681,7 @@ func (c *Client) StartCloudMachine(ctx context.Context, machineId MachineId, req
 
 // TerminateCloudMachine Terminate a cloud machine
 //
-// decision 0010 Q-B (CRSP880). Ends the instance of a machine of kind `cloud`; an instance is never kept stopped, so this is the only way to end one by hand and there is no stop route. Nothing on its root disk is kept. 409 when the machine is not of kind `cloud` or has a job running. 501 until the backend task builds it.
+// decision 0010 Q-B (CRSP880). Ends the instance of a machine of kind `cloud`; an instance is never kept stopped, so this is the only way to end one by hand and there is no stop route. Nothing on its root disk is kept. 404 for an unknown id. 409 when the instance has ended already or a job is running on the machine.
 //
 // Corresponds with POST /api/v1/machines/{machineId}/terminate (the `TerminateCloudMachine` operationId).
 func (c *Client) TerminateCloudMachine(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -31978,6 +32232,73 @@ func NewConnectAwsRequestWithBody(server string, contentType string, body io.Rea
 	}
 
 	operationPath := "/api/v1/aws/connection"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListCloudMachinesRequest constructs an http.Request for the ListCloudMachines method
+func NewListCloudMachinesRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/v1/aws/machines"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewLaunchCloudMachineRequest calls the generic LaunchCloudMachine builder with application/json body
+func NewLaunchCloudMachineRequest(server string, body LaunchCloudMachineJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewLaunchCloudMachineRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewLaunchCloudMachineRequestWithBody constructs an http.Request for the LaunchCloudMachine method, with any body, and a specified content type
+func NewLaunchCloudMachineRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/v1/aws/machines"
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -47537,6 +47858,33 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /api/v1/aws/connection (the `ConnectAws` operationId).
 	ConnectAwsWithResponse(ctx context.Context, body ConnectAwsJSONRequestBody, reqEditors ...RequestEditorFn) (*ConnectAwsResponse, error)
 
+	// ListCloudMachinesWithResponse List the AWS machines
+	//
+	// decision 0010 (CRSP883). The AWS machines of this controller, the newest first, with what they cost this month at the estimated hourly prices. Empty while AWS is not connected.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/aws/machines (the `ListCloudMachines` operationId).
+	ListCloudMachinesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListCloudMachinesResponse, error)
+
+	// LaunchCloudMachineWithBodyWithResponse Add an AWS machine
+	//
+	// decision 0010 (CRSP883). Makes a new machine of kind `cloud` and starts its instance; it joins the pool by the join file in its user data. 409 when AWS is not connected, the most machines at once is reached, or one more hour would pass the monthly limit. 400 when the size is not one the owner allowed in the wizard or does not fit the system.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/aws/machines (the `LaunchCloudMachine` operationId).
+	LaunchCloudMachineWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*LaunchCloudMachineResponse, error)
+
+	// LaunchCloudMachineWithResponse Add an AWS machine
+	//
+	// decision 0010 (CRSP883). Makes a new machine of kind `cloud` and starts its instance; it joins the pool by the join file in its user data. 409 when AWS is not connected, the most machines at once is reached, or one more hour would pass the monthly limit. 400 when the size is not one the owner allowed in the wizard or does not fit the system.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/aws/machines (the `LaunchCloudMachine` operationId).
+	LaunchCloudMachineWithResponse(ctx context.Context, body LaunchCloudMachineJSONRequestBody, reqEditors ...RequestEditorFn) (*LaunchCloudMachineResponse, error)
+
 	// ListBackupsWithResponse Backups with date, size and check result
 	//
 	// operations R5.24.
@@ -49173,7 +49521,7 @@ type ClientWithResponsesInterface interface {
 
 	// StartCloudMachineWithResponse Start a cloud machine
 	//
-	// decision 0010 (CRSP880). Starts a new instance for a machine of kind `cloud` that is not running, so it joins the pool. 409 when the machine is not of kind `cloud`, is running already, or AWS is not connected. 501 until the backend task builds it.
+	// decision 0010 (CRSP880). Starts a new instance for a machine of kind `cloud` that is not running, so it joins the pool. The id is the id of an AWS machine (GET /api/v1/aws/machines). 404 for an unknown id. 409 when the machine is running already, AWS is not connected, the most machines at once is reached, or one more hour would pass the monthly limit.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -49182,7 +49530,7 @@ type ClientWithResponsesInterface interface {
 
 	// TerminateCloudMachineWithResponse Terminate a cloud machine
 	//
-	// decision 0010 Q-B (CRSP880). Ends the instance of a machine of kind `cloud`; an instance is never kept stopped, so this is the only way to end one by hand and there is no stop route. Nothing on its root disk is kept. 409 when the machine is not of kind `cloud` or has a job running. 501 until the backend task builds it.
+	// decision 0010 Q-B (CRSP880). Ends the instance of a machine of kind `cloud`; an instance is never kept stopped, so this is the only way to end one by hand and there is no stop route. Nothing on its root disk is kept. 404 for an unknown id. 409 when the instance has ended already or a job is running on the machine.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -52722,6 +53070,102 @@ func (r ConnectAwsResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r ConnectAwsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListCloudMachinesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AwsCloudMachines
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListCloudMachinesResponse) GetJSON200() *AwsCloudMachines {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ListCloudMachinesResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListCloudMachinesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListCloudMachinesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListCloudMachinesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListCloudMachinesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type LaunchCloudMachineResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *AwsCloudMachine
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r LaunchCloudMachineResponse) GetJSON202() *AwsCloudMachine {
+	return r.JSON202
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r LaunchCloudMachineResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r LaunchCloudMachineResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r LaunchCloudMachineResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r LaunchCloudMachineResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r LaunchCloudMachineResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -59942,13 +60386,13 @@ type StartCloudMachineResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON202 the response for an HTTP 202 `application/json` response
-	JSON202 *Machine
+	JSON202 *AwsCloudMachine
 	// JSONDefault the response for an HTTP default `application/json` response
 	JSONDefault *Error
 }
 
 // GetJSON202 returns the response for an HTTP 202 `application/json` response
-func (r StartCloudMachineResponse) GetJSON202() *Machine {
+func (r StartCloudMachineResponse) GetJSON202() *AwsCloudMachine {
 	return r.JSON202
 }
 
@@ -59990,13 +60434,13 @@ type TerminateCloudMachineResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON202 the response for an HTTP 202 `application/json` response
-	JSON202 *Machine
+	JSON202 *AwsCloudMachine
 	// JSONDefault the response for an HTTP default `application/json` response
 	JSONDefault *Error
 }
 
 // GetJSON202 returns the response for an HTTP 202 `application/json` response
-func (r TerminateCloudMachineResponse) GetJSON202() *Machine {
+func (r TerminateCloudMachineResponse) GetJSON202() *AwsCloudMachine {
 	return r.JSON202
 }
 
@@ -69533,6 +69977,51 @@ func (c *ClientWithResponses) ConnectAwsWithResponse(ctx context.Context, body C
 	return ParseConnectAwsResponse(rsp)
 }
 
+// ListCloudMachinesWithResponse List the AWS machines
+//
+// decision 0010 (CRSP883). The AWS machines of this controller, the newest first, with what they cost this month at the estimated hourly prices. Empty while AWS is not connected.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/aws/machines (the `ListCloudMachines` operationId).
+func (c *ClientWithResponses) ListCloudMachinesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListCloudMachinesResponse, error) {
+	rsp, err := c.ListCloudMachines(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListCloudMachinesResponse(rsp)
+}
+
+// LaunchCloudMachineWithBodyWithResponse Add an AWS machine
+//
+// decision 0010 (CRSP883). Makes a new machine of kind `cloud` and starts its instance; it joins the pool by the join file in its user data. 409 when AWS is not connected, the most machines at once is reached, or one more hour would pass the monthly limit. 400 when the size is not one the owner allowed in the wizard or does not fit the system.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/aws/machines (the `LaunchCloudMachine` operationId).
+func (c *ClientWithResponses) LaunchCloudMachineWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*LaunchCloudMachineResponse, error) {
+	rsp, err := c.LaunchCloudMachineWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseLaunchCloudMachineResponse(rsp)
+}
+
+// LaunchCloudMachineWithResponse Add an AWS machine
+//
+// decision 0010 (CRSP883). Makes a new machine of kind `cloud` and starts its instance; it joins the pool by the join file in its user data. 409 when AWS is not connected, the most machines at once is reached, or one more hour would pass the monthly limit. 400 when the size is not one the owner allowed in the wizard or does not fit the system.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/aws/machines (the `LaunchCloudMachine` operationId).
+func (c *ClientWithResponses) LaunchCloudMachineWithResponse(ctx context.Context, body LaunchCloudMachineJSONRequestBody, reqEditors ...RequestEditorFn) (*LaunchCloudMachineResponse, error) {
+	rsp, err := c.LaunchCloudMachine(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseLaunchCloudMachineResponse(rsp)
+}
+
 // ListBackupsWithResponse Backups with date, size and check result
 //
 // operations R5.24.
@@ -72273,7 +72762,7 @@ func (c *ClientWithResponses) FreeStaleSlotsWithResponse(ctx context.Context, ma
 
 // StartCloudMachineWithResponse Start a cloud machine
 //
-// decision 0010 (CRSP880). Starts a new instance for a machine of kind `cloud` that is not running, so it joins the pool. 409 when the machine is not of kind `cloud`, is running already, or AWS is not connected. 501 until the backend task builds it.
+// decision 0010 (CRSP880). Starts a new instance for a machine of kind `cloud` that is not running, so it joins the pool. The id is the id of an AWS machine (GET /api/v1/aws/machines). 404 for an unknown id. 409 when the machine is running already, AWS is not connected, the most machines at once is reached, or one more hour would pass the monthly limit.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -72288,7 +72777,7 @@ func (c *ClientWithResponses) StartCloudMachineWithResponse(ctx context.Context,
 
 // TerminateCloudMachineWithResponse Terminate a cloud machine
 //
-// decision 0010 Q-B (CRSP880). Ends the instance of a machine of kind `cloud`; an instance is never kept stopped, so this is the only way to end one by hand and there is no stop route. Nothing on its root disk is kept. 409 when the machine is not of kind `cloud` or has a job running. 501 until the backend task builds it.
+// decision 0010 Q-B (CRSP880). Ends the instance of a machine of kind `cloud`; an instance is never kept stopped, so this is the only way to end one by hand and there is no stop route. Nothing on its root disk is kept. 404 for an unknown id. 409 when the instance has ended already or a job is running on the machine.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -76881,6 +77370,72 @@ func ParseConnectAwsResponse(rsp *http.Response) (*ConnectAwsResponse, error) {
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
 		var dest AwsConnection
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListCloudMachinesResponse parses an HTTP response from a ListCloudMachinesWithResponse call
+func ParseListCloudMachinesResponse(rsp *http.Response) (*ListCloudMachinesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListCloudMachinesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AwsCloudMachines
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseLaunchCloudMachineResponse parses an HTTP response from a LaunchCloudMachineWithResponse call
+func ParseLaunchCloudMachineResponse(rsp *http.Response) (*LaunchCloudMachineResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &LaunchCloudMachineResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest AwsCloudMachine
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -81956,7 +82511,7 @@ func ParseStartCloudMachineResponse(rsp *http.Response) (*StartCloudMachineRespo
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
-		var dest Machine
+		var dest AwsCloudMachine
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -81989,7 +82544,7 @@ func ParseTerminateCloudMachineResponse(rsp *http.Response) (*TerminateCloudMach
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
-		var dest Machine
+		var dest AwsCloudMachine
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

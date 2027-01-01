@@ -22,10 +22,12 @@ type FakeCloud struct {
 	// Unscoped makes the fake allow a launch without the tag (a role that is too wide).
 	Unscoped bool
 
-	mu        sync.Mutex
-	Calls     []string
-	instances map[string]Instance
-	seq       int
+	mu    sync.Mutex
+	Calls []string
+	// LastLaunch is the spec of the newest launch, for a test that reads the user data.
+	LastLaunch LaunchSpec
+	instances  map[string]Instance
+	seq        int
 }
 
 var (
@@ -101,6 +103,7 @@ func (f *FakeCloud) Launch(_ context.Context, _ Credentials, spec LaunchSpec) (I
 		return Instance{}, ErrDryRunOK
 	}
 	f.seq++
+	f.LastLaunch = spec
 	in := Instance{ID: fmt.Sprintf("i-fake%04d", f.seq), Type: spec.Type, State: "running", Tags: spec.Tags, Started: f.now()}
 	if f.instances == nil {
 		f.instances = map[string]Instance{}
@@ -149,4 +152,15 @@ func (f *FakeCloud) State(id string) string {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	return f.instances[id].State
+}
+
+// LatestImage answers a fixed fake image id per architecture.
+func (f *FakeCloud) LatestImage(_ context.Context, _ Credentials, _, arch string) (string, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.note("image")
+	if f.DenyAll {
+		return "", ErrDenied
+	}
+	return "ami-fake-" + arch, nil
 }

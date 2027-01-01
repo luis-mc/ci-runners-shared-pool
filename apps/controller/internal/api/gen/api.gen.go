@@ -507,6 +507,96 @@ func (e AwsCheckState) Valid() bool {
 	}
 }
 
+// Defines values for AwsCloudMachineArch.
+const (
+	AwsCloudMachineArchArm64 AwsCloudMachineArch = "arm64"
+	AwsCloudMachineArchX64   AwsCloudMachineArch = "x64"
+)
+
+// Valid indicates whether the value is a known member of the AwsCloudMachineArch enum.
+func (e AwsCloudMachineArch) Valid() bool {
+	switch e {
+	case AwsCloudMachineArchArm64:
+		return true
+	case AwsCloudMachineArchX64:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AwsCloudMachineEndedBy.
+const (
+	AwsCloudMachineEndedByDisconnect AwsCloudMachineEndedBy = "disconnect"
+	AwsCloudMachineEndedByIdle       AwsCloudMachineEndedBy = "idle"
+	AwsCloudMachineEndedByLimit      AwsCloudMachineEndedBy = "limit"
+	AwsCloudMachineEndedByLost       AwsCloudMachineEndedBy = "lost"
+	AwsCloudMachineEndedByOwner      AwsCloudMachineEndedBy = "owner"
+	AwsCloudMachineEndedBySweep      AwsCloudMachineEndedBy = "sweep"
+)
+
+// Valid indicates whether the value is a known member of the AwsCloudMachineEndedBy enum.
+func (e AwsCloudMachineEndedBy) Valid() bool {
+	switch e {
+	case AwsCloudMachineEndedByDisconnect:
+		return true
+	case AwsCloudMachineEndedByIdle:
+		return true
+	case AwsCloudMachineEndedByLimit:
+		return true
+	case AwsCloudMachineEndedByLost:
+		return true
+	case AwsCloudMachineEndedByOwner:
+		return true
+	case AwsCloudMachineEndedBySweep:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AwsCloudMachineState.
+const (
+	AwsCloudMachineStateEnded       AwsCloudMachineState = "ended"
+	AwsCloudMachineStateRunning     AwsCloudMachineState = "running"
+	AwsCloudMachineStateStarting    AwsCloudMachineState = "starting"
+	AwsCloudMachineStateTerminating AwsCloudMachineState = "terminating"
+)
+
+// Valid indicates whether the value is a known member of the AwsCloudMachineState enum.
+func (e AwsCloudMachineState) Valid() bool {
+	switch e {
+	case AwsCloudMachineStateEnded:
+		return true
+	case AwsCloudMachineStateRunning:
+		return true
+	case AwsCloudMachineStateStarting:
+		return true
+	case AwsCloudMachineStateTerminating:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AwsCloudMachineSystem.
+const (
+	AwsCloudMachineSystemLinuxArm64 AwsCloudMachineSystem = "linux-arm64"
+	AwsCloudMachineSystemLinuxX64   AwsCloudMachineSystem = "linux-x64"
+)
+
+// Valid indicates whether the value is a known member of the AwsCloudMachineSystem enum.
+func (e AwsCloudMachineSystem) Valid() bool {
+	switch e {
+	case AwsCloudMachineSystemLinuxArm64:
+		return true
+	case AwsCloudMachineSystemLinuxX64:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AwsConnectionState.
 const (
 	AwsConnectionStateConnected    AwsConnectionState = "connected"
@@ -528,6 +618,24 @@ func (e AwsConnectionState) Valid() bool {
 	case AwsConnectionStateFailed:
 		return true
 	case AwsConnectionStateNotConnected:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AwsLaunchRequestSystem.
+const (
+	AwsLaunchRequestSystemLinuxArm64 AwsLaunchRequestSystem = "linux-arm64"
+	AwsLaunchRequestSystemLinuxX64   AwsLaunchRequestSystem = "linux-x64"
+)
+
+// Valid indicates whether the value is a known member of the AwsLaunchRequestSystem enum.
+func (e AwsLaunchRequestSystem) Valid() bool {
+	switch e {
+	case AwsLaunchRequestSystemLinuxArm64:
+		return true
+	case AwsLaunchRequestSystemLinuxX64:
 		return true
 	default:
 		return false
@@ -9098,6 +9206,56 @@ type AwsCheck struct {
 // AwsCheckState defines model for AwsCheck.State.
 type AwsCheckState string
 
+// AwsCloudMachine decision 0010 (CRSP883). One AWS machine of the owner. The record stays after its instance ends, so the page keeps the history and the cost. Holds no credential, key or account id.
+type AwsCloudMachine struct {
+	Arch    AwsCloudMachineArch `json:"arch"`
+	EndedAt *time.Time          `json:"ended_at,omitempty"`
+
+	// EndedBy Why the instance ended; owner, idle, limit, lost, sweep or disconnect.
+	EndedBy *AwsCloudMachineEndedBy `json:"ended_by,omitempty"`
+
+	// HourlyUsd The estimated on-demand price per hour, Linux, in USD.
+	HourlyUsd float64 `json:"hourly_usd"`
+	Id        string  `json:"id"`
+
+	// Instance The AWS instance id while an instance exists; empty after it ended.
+	Instance *string `json:"instance,omitempty"`
+
+	// Kind decision 0010 (CRSP880). `self_hosted` is a machine of the owner that joined with the agent; `cloud` is an AWS instance crsp starts and ends. A machine with no kind is `self_hosted`.
+	Kind       MachineKind           `json:"kind"`
+	LaunchedAt *time.Time            `json:"launched_at,omitempty"`
+	Name       string                `json:"name"`
+	Region     string                `json:"region"`
+	State      AwsCloudMachineState  `json:"state"`
+	System     AwsCloudMachineSystem `json:"system"`
+
+	// Type The instance type, for example `c7a.xlarge`.
+	Type string `json:"type"`
+}
+
+// AwsCloudMachineArch defines model for AwsCloudMachine.Arch.
+type AwsCloudMachineArch string
+
+// AwsCloudMachineEndedBy Why the instance ended; owner, idle, limit, lost, sweep or disconnect.
+type AwsCloudMachineEndedBy string
+
+// AwsCloudMachineState defines model for AwsCloudMachine.State.
+type AwsCloudMachineState string
+
+// AwsCloudMachineSystem defines model for AwsCloudMachine.System.
+type AwsCloudMachineSystem string
+
+// AwsCloudMachines defines model for AwsCloudMachines.
+type AwsCloudMachines struct {
+	Items []AwsCloudMachine `json:"items"`
+
+	// MonthlyUsd The monthly limit the owner set. Zero while AWS is not connected.
+	MonthlyUsd float64 `json:"monthly_usd"`
+
+	// SpentUsd What the machines cost this month, per second at the estimated hourly prices.
+	SpentUsd float64 `json:"spent_usd"`
+}
+
 // AwsConnectRequest defines model for AwsConnectRequest.
 type AwsConnectRequest struct {
 	// ConnectionString The one value copied from the stack's Outputs. Absent on the first call; with it the connection completes.
@@ -9147,6 +9305,19 @@ type AwsConnection struct {
 
 // AwsConnectionState aws-overflow section 4.1. `connecting` waits for the stack's connection string.
 type AwsConnectionState string
+
+// AwsLaunchRequest defines model for AwsLaunchRequest.
+type AwsLaunchRequest struct {
+	// Name The machine's name. Empty gives a name made from the id.
+	Name   *string                `json:"name,omitempty"`
+	System AwsLaunchRequestSystem `json:"system"`
+
+	// Type An instance type the owner allowed in the wizard.
+	Type string `json:"type"`
+}
+
+// AwsLaunchRequestSystem defines model for AwsLaunchRequest.System.
+type AwsLaunchRequestSystem string
 
 // AwsLimits The owner's limits of the AWS connection (aws-overflow 4.2, step 1).
 type AwsLimits struct {
@@ -18557,6 +18728,9 @@ type CancelTrayLinkJSONRequestBody = TrayLinkTicket
 // ConnectAwsJSONRequestBody defines body for ConnectAws for application/json ContentType.
 type ConnectAwsJSONRequestBody = AwsConnectRequest
 
+// LaunchCloudMachineJSONRequestBody defines body for LaunchCloudMachine for application/json ContentType.
+type LaunchCloudMachineJSONRequestBody = AwsLaunchRequest
+
 // PutCacheSettingsJSONRequestBody defines body for PutCacheSettings for application/json ContentType.
 type PutCacheSettingsJSONRequestBody = CacheHubSettings
 
@@ -18928,6 +19102,12 @@ type ServerInterface interface {
 	// ConnectAws Connect AWS
 	// (POST /api/v1/aws/connection)
 	ConnectAws(w http.ResponseWriter, r *http.Request)
+	// ListCloudMachines List the AWS machines
+	// (GET /api/v1/aws/machines)
+	ListCloudMachines(w http.ResponseWriter, r *http.Request)
+	// LaunchCloudMachine Add an AWS machine
+	// (POST /api/v1/aws/machines)
+	LaunchCloudMachine(w http.ResponseWriter, r *http.Request)
 	// ListBackups Backups with date, size and check result
 	// (GET /api/v1/backups)
 	ListBackups(w http.ResponseWriter, r *http.Request)
@@ -20640,6 +20820,34 @@ func (siw *ServerInterfaceWrapper) ConnectAws(w http.ResponseWriter, r *http.Req
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ConnectAws(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListCloudMachines operation middleware
+func (siw *ServerInterfaceWrapper) ListCloudMachines(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListCloudMachines(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// LaunchCloudMachine operation middleware
+func (siw *ServerInterfaceWrapper) LaunchCloudMachine(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.LaunchCloudMachine(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -30719,6 +30927,8 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/aws/connection", wrapper.DisconnectAws)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/aws/connection", wrapper.GetAwsConnection)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/aws/connection", wrapper.ConnectAws)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/aws/machines", wrapper.ListCloudMachines)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/aws/machines", wrapper.LaunchCloudMachine)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/machines/{machineId}/start", wrapper.StartCloudMachine)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/machines/{machineId}/terminate", wrapper.TerminateCloudMachine)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/this-pc", wrapper.GetThisPc)
@@ -32122,6 +32332,83 @@ type ConnectAwsdefaultJSONResponse struct {
 }
 
 func (response ConnectAwsdefaultJSONResponse) VisitConnectAwsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListCloudMachinesRequestObject struct {
+}
+
+type ListCloudMachinesResponseObject interface {
+	VisitListCloudMachinesResponse(w http.ResponseWriter) error
+}
+
+type ListCloudMachines200JSONResponse AwsCloudMachines
+
+func (response ListCloudMachines200JSONResponse) VisitListCloudMachinesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListCloudMachinesdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response ListCloudMachinesdefaultJSONResponse) VisitListCloudMachinesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type LaunchCloudMachineRequestObject struct {
+	Body *LaunchCloudMachineJSONRequestBody
+}
+
+type LaunchCloudMachineResponseObject interface {
+	VisitLaunchCloudMachineResponse(w http.ResponseWriter) error
+}
+
+type LaunchCloudMachine202JSONResponse AwsCloudMachine
+
+func (response LaunchCloudMachine202JSONResponse) VisitLaunchCloudMachineResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type LaunchCloudMachinedefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response LaunchCloudMachinedefaultJSONResponse) VisitLaunchCloudMachineResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -38350,7 +38637,7 @@ type StartCloudMachineResponseObject interface {
 	VisitStartCloudMachineResponse(w http.ResponseWriter) error
 }
 
-type StartCloudMachine202JSONResponse Machine
+type StartCloudMachine202JSONResponse AwsCloudMachine
 
 func (response StartCloudMachine202JSONResponse) VisitStartCloudMachineResponse(w http.ResponseWriter) error {
 
@@ -38389,7 +38676,7 @@ type TerminateCloudMachineResponseObject interface {
 	VisitTerminateCloudMachineResponse(w http.ResponseWriter) error
 }
 
-type TerminateCloudMachine202JSONResponse Machine
+type TerminateCloudMachine202JSONResponse AwsCloudMachine
 
 func (response TerminateCloudMachine202JSONResponse) VisitTerminateCloudMachineResponse(w http.ResponseWriter) error {
 
@@ -45918,6 +46205,12 @@ type StrictServerInterface interface {
 	// ConnectAws Connect AWS
 	// (POST /api/v1/aws/connection)
 	ConnectAws(ctx context.Context, request ConnectAwsRequestObject) (ConnectAwsResponseObject, error)
+	// ListCloudMachines List the AWS machines
+	// (GET /api/v1/aws/machines)
+	ListCloudMachines(ctx context.Context, request ListCloudMachinesRequestObject) (ListCloudMachinesResponseObject, error)
+	// LaunchCloudMachine Add an AWS machine
+	// (POST /api/v1/aws/machines)
+	LaunchCloudMachine(ctx context.Context, request LaunchCloudMachineRequestObject) (LaunchCloudMachineResponseObject, error)
 	// ListBackups Backups with date, size and check result
 	// (GET /api/v1/backups)
 	ListBackups(ctx context.Context, request ListBackupsRequestObject) (ListBackupsResponseObject, error)
@@ -47733,6 +48026,61 @@ func (sh *strictHandler) ConnectAws(w http.ResponseWriter, r *http.Request) {
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ConnectAwsResponseObject); ok {
 		if err := validResponse.VisitConnectAwsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListCloudMachines operation middleware
+func (sh *strictHandler) ListCloudMachines(w http.ResponseWriter, r *http.Request) {
+	var request ListCloudMachinesRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListCloudMachines(ctx, request.(ListCloudMachinesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListCloudMachines")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListCloudMachinesResponseObject); ok {
+		if err := validResponse.VisitListCloudMachinesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// LaunchCloudMachine operation middleware
+func (sh *strictHandler) LaunchCloudMachine(w http.ResponseWriter, r *http.Request) {
+	var request LaunchCloudMachineRequestObject
+
+	var body LaunchCloudMachineJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.LaunchCloudMachine(ctx, request.(LaunchCloudMachineRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "LaunchCloudMachine")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(LaunchCloudMachineResponseObject); ok {
+		if err := validResponse.VisitLaunchCloudMachineResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

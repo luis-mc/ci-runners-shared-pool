@@ -93,7 +93,7 @@ func (s *Store) Authority(ctx context.Context) (Authority, error) {
 
 // Forget deletes the keys and the connection document (Disconnect: "The key on this computer is deleted").
 func (s *Store) Forget(ctx context.Context) error {
-	for _, k := range []secrets.Key{keyConnection, keyCAKey, keyCACert, keyLeafKey, keyLeafCert} {
+	for _, k := range []secrets.Key{keyConnection, keyCAKey, keyCACert, keyLeafKey, keyLeafCert, keyMachines} {
 		if err := s.Secrets.Delete(ctx, k); err != nil {
 			return err
 		}

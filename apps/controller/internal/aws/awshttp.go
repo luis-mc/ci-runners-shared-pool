@@ -210,3 +210,41 @@ func (h *HTTPCloud) Terminate(ctx context.Context, cr Credentials, region string
 	}
 	return err
 }
+
+// LatestImage reads the Amazon Linux 2023 images of an architecture and returns the newest one (DescribeImages is in
+// the role's read list).
+func (h *HTTPCloud) LatestImage(ctx context.Context, cr Credentials, region, arch string) (string, error) {
+	ec2arch := "x86_64"
+	if arch == "arm64" {
+		ec2arch = "arm64"
+	}
+	out, err := h.do(ctx, cr, region, "ec2", url.Values{
+		"Action": {"DescribeImages"}, "Version": {"2016-11-15"},
+		"Owner.1":       {"amazon"},
+		"Filter.1.Name": {"name"}, "Filter.1.Value.1": {"al2023-ami-2023.*"},
+		"Filter.2.Name": {"architecture"}, "Filter.2.Value.1": {ec2arch},
+		"Filter.3.Name": {"state"}, "Filter.3.Value.1": {"available"},
+	})
+	if err != nil {
+		return "", err
+	}
+	var r struct {
+		Items []struct {
+			ID      string `xml:"imageId"`
+			Created string `xml:"creationDate"`
+		} `xml:"imagesSet>item"`
+	}
+	if err := xml.Unmarshal(out, &r); err != nil {
+		return "", err
+	}
+	best, bestAt := "", ""
+	for _, it := range r.Items {
+		if it.Created > bestAt { // RFC 3339 times of one zone sort as text
+			best, bestAt = it.ID, it.Created
+		}
+	}
+	if best == "" {
+		return "", fmt.Errorf("no Amazon Linux image for %s in %s", arch, region)
+	}
+	return best, nil
+}

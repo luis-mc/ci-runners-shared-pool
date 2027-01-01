@@ -39,6 +39,8 @@ type EC2 interface {
 	Instances(ctx context.Context, cr Credentials, region, controllerID string) ([]Instance, error)
 	// Launch starts one instance. With DryRun it returns ErrDryRunOK or ErrDenied and starts nothing.
 	Launch(ctx context.Context, cr Credentials, spec LaunchSpec) (Instance, error)
+	// LatestImage returns the newest Amazon Linux image id for an architecture (x64 or arm64) in the region.
+	LatestImage(ctx context.Context, cr Credentials, region, arch string) (string, error)
 	// Terminate ends instances. With dryRun it returns ErrDryRunOK or ErrDenied and ends nothing.
 	Terminate(ctx context.Context, cr Credentials, region string, ids []string, dryRun bool) error
 }

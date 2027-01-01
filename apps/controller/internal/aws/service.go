@@ -32,6 +32,9 @@ type Service struct {
 	ControllerID string
 	// Live says which instances crsp still wants; Disconnect and the sweep use it. Nil means none.
 	Live Live
+	// Pool tells whether a job runs on a cloud machine; Join makes the join script of a new instance (fleet.go).
+	Pool PoolView
+	Join JoinSource
 	// Version is the crsp version written into the stack file's description.
 	Version string
 }
@@ -171,6 +174,17 @@ func (s *Service) Disconnect(ctx context.Context) (Connection, error) {
 			}
 		}
 	}
+	if ms, err := s.Store.Machines(ctx); err == nil && len(ms) > 0 {
+		now := s.Deps.now()
+		for i := range ms {
+			if ms[i].Instance != "" {
+				closeMachine(&ms[i], now, EndedDisconnect)
+			}
+		}
+		if err := s.Store.SaveMachines(ctx, ms); err != nil {
+			return Connection{}, err
+		}
+	}
 	if err := s.Store.Forget(ctx); err != nil {
 		return Connection{}, err
 	}
@@ -189,7 +203,7 @@ func (s *Service) SweepOnce(ctx context.Context) ([]string, error) {
 	}
 	live := s.Live
 	if live == nil {
-		live = func(string) bool { return false }
+		live = s.liveInstances(ctx)
 	}
 	return Sweep(ctx, s.Deps.EC2, cr, c.Region, c.ControllerID, live, s.Deps.now())
 }

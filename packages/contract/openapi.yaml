@@ -1895,6 +1895,57 @@ paths:
                 $ref: '#/components/schemas/AwsConnection'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/aws/machines:
+    get:
+      operationId: listCloudMachines
+      x-cli: none
+      x-cli-reason: 'Later: the cloud machine page is drawn by the console first; the CLI follows in its own task (CRSP880 series).'
+      tags: [machines]
+      summary: List the AWS machines
+      description: >-
+        decision 0010 (CRSP883). The AWS machines of this controller, the newest
+        first, with what they cost this month at the estimated hourly prices.
+        Empty while AWS is not connected.
+      x-auth: user
+      x-rate-limit: 600/minute/user
+      responses:
+        '200':
+          description: The machines and the month's cost.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AwsCloudMachines'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: launchCloudMachine
+      x-cli: none
+      x-cli-reason: 'Later: the cloud machine page is drawn by the console first; the CLI follows in its own task (CRSP880 series).'
+      tags: [machines]
+      summary: Add an AWS machine
+      description: >-
+        decision 0010 (CRSP883). Makes a new machine of kind `cloud` and starts
+        its instance; it joins the pool by the join file in its user data.
+        409 when AWS is not connected, the most machines at once is reached, or
+        one more hour would pass the monthly limit. 400 when the size is not one
+        the owner allowed in the wizard or does not fit the system.
+      x-auth: admin
+      x-rate-limit: 10/minute/user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AwsLaunchRequest'
+      responses:
+        '202':
+          description: Starting.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AwsCloudMachine'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/machines/{machineId}/start:
     post:
       operationId: startCloudMachine
@@ -1904,9 +1955,11 @@ paths:
       summary: Start a cloud machine
       description: >-
         decision 0010 (CRSP880). Starts a new instance for a machine of kind
-        `cloud` that is not running, so it joins the pool. 409 when the machine
-        is not of kind `cloud`, is running already, or AWS is not connected.
-        501 until the backend task builds it.
+        `cloud` that is not running, so it joins the pool. The id is the id of
+        an AWS machine (GET /api/v1/aws/machines). 404 for an unknown id. 409
+        when the machine is running already, AWS is not connected, the most
+        machines at once is reached, or one more hour would pass the monthly
+        limit.
       x-auth: admin
       x-rate-limit: 30/minute/user
       parameters:
@@ -1917,7 +1970,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Machine'
+                $ref: '#/components/schemas/AwsCloudMachine'
         default:
           $ref: '#/components/responses/Error'
   /api/v1/machines/{machineId}/terminate:
@@ -1931,8 +1984,8 @@ paths:
         decision 0010 Q-B (CRSP880). Ends the instance of a machine of kind
         `cloud`; an instance is never kept stopped, so this is the only way to
         end one by hand and there is no stop route. Nothing on its root disk is
-        kept. 409 when the machine is not of kind `cloud` or has a job
-        running. 501 until the backend task builds it.
+        kept. 404 for an unknown id. 409 when the instance has ended already or
+        a job is running on the machine.
       x-auth: admin
       x-rate-limit: 30/minute/user
       parameters:
@@ -1943,7 +1996,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Machine'
+                $ref: '#/components/schemas/AwsCloudMachine'
         default:
           $ref: '#/components/responses/Error'
   /api/v1/this-pc:
@@ -22533,6 +22586,80 @@ components:
         detail:
           type: string
           description: The AWS answer in plain words when the check failed.
+    AwsCloudMachine:
+      type: object
+      description: >-
+        decision 0010 (CRSP883). One AWS machine of the owner. The record stays
+        after its instance ends, so the page keeps the history and the cost.
+        Holds no credential, key or account id.
+      required: [id, name, kind, region, type, arch, system, state, hourly_usd]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        kind:
+          $ref: '#/components/schemas/MachineKind'
+        region:
+          type: string
+        type:
+          type: string
+          description: The instance type, for example `c7a.xlarge`.
+        arch:
+          type: string
+          enum: [x64, arm64]
+        system:
+          type: string
+          enum: [linux-x64, linux-arm64]
+        instance:
+          type: string
+          description: The AWS instance id while an instance exists; empty after it ended.
+        state:
+          type: string
+          enum: [starting, running, terminating, ended]
+        hourly_usd:
+          type: number
+          format: double
+          description: The estimated on-demand price per hour, Linux, in USD.
+        launched_at:
+          type: string
+          format: date-time
+        ended_at:
+          type: string
+          format: date-time
+        ended_by:
+          type: string
+          description: Why the instance ended; owner, idle, limit, lost, sweep or disconnect.
+          enum: [owner, idle, limit, lost, sweep, disconnect]
+    AwsCloudMachines:
+      type: object
+      required: [items, spent_usd, monthly_usd]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AwsCloudMachine'
+        spent_usd:
+          type: number
+          format: double
+          description: What the machines cost this month, per second at the estimated hourly prices.
+        monthly_usd:
+          type: number
+          format: double
+          description: The monthly limit the owner set. Zero while AWS is not connected.
+    AwsLaunchRequest:
+      type: object
+      required: [type, system]
+      properties:
+        name:
+          type: string
+          description: The machine's name. Empty gives a name made from the id.
+        type:
+          type: string
+          description: An instance type the owner allowed in the wizard.
+        system:
+          type: string
+          enum: [linux-x64, linux-arm64]
     AwsStackFile:
       type: object
       description: The filled CloudFormation file the owner uploads in AWS (aws-overflow R5.14). Holds no secret.

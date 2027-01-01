@@ -184,3 +184,32 @@ func TestRolesAnywhereRefusedCertificateIsDenied(t *testing.T) {
 		t.Errorf("%v", err)
 	}
 }
+
+func TestLatestImageAsksForAmazonLinuxOfTheArchitectureAndPicksTheNewest(t *testing.T) {
+	var f url.Values
+	c, stop := cloudAt(func(w http.ResponseWriter, r *http.Request) {
+		f = form(t, r)
+		_, _ = io.WriteString(w, `<DescribeImagesResponse><imagesSet>
+<item><imageId>ami-old</imageId><creationDate>2026-10-01T00:00:00.000Z</creationDate></item>
+<item><imageId>ami-new</imageId><creationDate>2026-12-01T00:00:00.000Z</creationDate></item>
+</imagesSet></DescribeImagesResponse>`)
+	})
+	defer stop()
+	id, err := c.LatestImage(context.Background(), cr, "eu-west-1", "arm64")
+	if err != nil || id != "ami-new" {
+		t.Fatalf("%q %v", id, err)
+	}
+	if f.Get("Action") != "DescribeImages" || f.Get("Owner.1") != "amazon" || f.Get("Filter.2.Value.1") != "arm64" {
+		t.Errorf("request %v", f)
+	}
+}
+
+func TestLatestImageWithNoImageIsAnError(t *testing.T) {
+	c, stop := cloudAt(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `<DescribeImagesResponse><imagesSet></imagesSet></DescribeImagesResponse>`)
+	})
+	defer stop()
+	if _, err := c.LatestImage(context.Background(), cr, "eu-west-1", "x64"); err == nil {
+		t.Fatal("no error")
+	}
+}
