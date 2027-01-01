@@ -90,6 +90,7 @@ var (
 	_ doctor.ContainerDNSSource = reportSources{}
 	_ doctor.RunnerLimitSource  = reportSources{}
 	_ doctor.GitHubTimingSource = reportSources{}
+	_ doctor.GitRunnerSource    = reportSources{}
 )
 
 func (r reportSources) reported(ctx context.Context) ([]doctor.Machine, map[string]agentlink.Report, error) {
@@ -210,6 +211,28 @@ func (r reportSources) GitHubTiming(ctx context.Context) ([]doctor.GitHubTimingS
 			continue
 		}
 		out = append(out, doctor.GitHubTimingState{Machine: m, DNSMs: t.GetDnsMs(), TLSMs: t.GetTlsMs(), Error: t.GetError()})
+	}
+	return out, nil
+}
+
+// GitRunner lists what each online machine saw when it ran git as the account of a runner service (CRSP869, CRSP870).
+func (r reportSources) GitRunner(ctx context.Context) ([]doctor.GitRunnerState, error) {
+	ms, reps, err := r.reported(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var out []doctor.GitRunnerState
+	for _, m := range ms {
+		g := reps[m.ID].GetGitRunner()
+		if g == nil || !g.GetKnown() {
+			continue
+		}
+		st := doctor.GitRunnerState{Machine: m, Account: g.GetAccount(), LsRemoteMs: g.GetLsRemoteMs(), TimedOut: g.GetLsRemoteTimedOut(),
+			LsRemoteError: g.GetLsRemoteError(), RewritesKnown: g.GetRewritesKnown(), RewritesError: g.GetRewritesError()}
+		for _, w := range g.GetRewrites() {
+			st.Rewrites = append(st.Rewrites, doctor.GitRewrite{Mirror: w.GetMirror(), Upstream: w.GetUpstream()})
+		}
+		out = append(out, st)
 	}
 	return out, nil
 }
