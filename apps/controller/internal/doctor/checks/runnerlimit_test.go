@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor/fixes"
 )
 
 type limitSource struct {
@@ -116,5 +117,20 @@ func TestGitHubTimingSkipsWithoutASource(t *testing.T) {
 	fs := run(t, doctor.Env{}, "machine.github.timing")
 	if len(fs) != 1 || fs[0].Severity != doctor.Skip {
 		t.Fatalf("%+v", fs)
+	}
+}
+
+// CRSP908: on the PC that runs the controller, starting the runners again changes nothing, so the finding offers the
+// page to open (Settings, Updates) and no fix button.
+func TestRunnerOldLimitOnTheControllerOpensUpdates(t *testing.T) {
+	m := dnsMachine("GameRoomPC")
+	m.IsController = true
+	src := limitSource{sts: []doctor.RunnerLimitState{{Machine: m, CanFix: true, Services: 2, Stuck: []string{"svc-a"}}}}
+	fs := run(t, doctor.Env{Fleet: &fleet{machines: []doctor.Machine{m}}, RunnerLimits: src}, "machine.runner.oldlimit")
+	if len(fs) != 1 || fs[0].Fix.Link != "/settings/updates" || fs[0].Fix.Button != "Open Updates" {
+		t.Fatalf("%+v", fs)
+	}
+	if got := fixes.DecoratorFor(func(string, doctor.Finding) bool { return true })(fs[0]); got.Action != nil {
+		t.Fatalf("no fix button on the controller PC: %+v", got.Action)
 	}
 }

@@ -116,7 +116,8 @@ type Engine struct {
 	wg    sync.WaitGroup
 	hits  map[string][]time.Time
 	// running holds the subject ids that have a fix in flight: one fix per machine at a time (CRSP619).
-	running map[string]bool
+	// A hold ends when its fix ends, or when its time is over (CRSP909): a fix that hangs never locks the machine.
+	running map[string]Hold
 }
 
 func (e *Engine) now() time.Time {
@@ -222,20 +223,21 @@ func (e *Engine) begin(ctx context.Context, actor audit.Actor, req Request, sp s
 		return Fix{}, needConfirm(req.ActionID, f.Subject.Name)
 	}
 	// One running fix per subject: checked before the rate limit so a refused start costs no budget.
-	if !e.claim(f.Subject.ID) {
-		return Fix{}, ErrBusy
+	fixID := newID()
+	if h, ok := e.claim(f.Subject.ID, fixID, req.ActionID, e.timeoutOf(req.ActionID)+holdSlack); !ok {
+		return Fix{}, &BusyError{Machine: f.Subject.Name, Hold: h, Now: e.now()}
 	}
 	started := false
 	defer func() {
 		if !started {
-			e.release(f.Subject.ID)
+			e.release(f.Subject.ID, fixID)
 		}
 	}()
 	perActor, perSubject := e.limits()
 	if e.limited("actor:"+actor.Login, perActor) || e.limited("subject:"+f.Subject.ID, perSubject) {
 		return Fix{}, ErrRateLimited
 	}
-	fx := &Fix{ID: newID(), State: Queued, Total: 1, Message: fmt.Sprintf(sp.doing, f.Subject.Name), Started: e.now()}
+	fx := &Fix{ID: fixID, State: Queued, Total: 1, Message: fmt.Sprintf(sp.doing, f.Subject.Name), Started: e.now()}
 	e.mu.Lock()
 	if e.fixes == nil {
 		e.fixes = map[string]*Fix{}
@@ -249,7 +251,7 @@ func (e *Engine) begin(ctx context.Context, actor audit.Actor, req Request, sp s
 	e.wg.Add(1)
 	go func() {
 		defer e.wg.Done()
-		defer e.release(f.Subject.ID)
+		defer e.release(f.Subject.ID, fixID)
 		e.run(context.WithoutCancel(ctx), actor, fx, sp, f)
 	}()
 	return snap, nil
@@ -281,23 +283,70 @@ func (e *Engine) refreshed(ctx context.Context, actor audit.Actor, req Request, 
 	return Fix{}, ErrNotLatest
 }
 
-func (e *Engine) claim(id string) bool {
-	e.mu.Lock()
-	defer e.mu.Unlock()
-	if e.running[id] {
-		return false
-	}
-	if e.running == nil {
-		e.running = map[string]bool{}
-	}
-	e.running[id] = true
-	return true
+// Hold is the fix that holds a subject: which action, since when, and until when it may hold it.
+type Hold struct {
+	Token  string
+	Action string
+	Since  time.Time
+	Until  time.Time
 }
 
-func (e *Engine) release(id string) {
+// holdSlack is how long a hold outlives the fix's own time limit before another fix may take it over.
+const holdSlack = time.Minute
+
+// claim holds the subject for the fix `token`. It fails, and says who holds the subject, while another fix holds it
+// inside its time. A hold past its time is stale (the fix hung or its goroutine never came back) and is taken over.
+func (e *Engine) claim(id, token, action string, limit time.Duration) (Hold, bool) {
 	e.mu.Lock()
-	delete(e.running, id)
+	defer e.mu.Unlock()
+	now := e.now()
+	if h, held := e.running[id]; held && now.Before(h.Until) {
+		return h, false
+	}
+	if e.running == nil {
+		e.running = map[string]Hold{}
+	}
+	e.running[id] = Hold{Token: token, Action: action, Since: now, Until: now.Add(limit)}
+	return Hold{}, true
+}
+
+// release frees the subject, only when the fix `token` still holds it (a stale hold taken over by a later fix stays).
+func (e *Engine) release(id, token string) {
+	e.mu.Lock()
+	if h, ok := e.running[id]; ok && h.Token == token {
+		delete(e.running, id)
+	}
 	e.mu.Unlock()
+}
+
+// BusyError is ErrBusy with the fix that holds the machine: which one, and since when (CRSP909).
+type BusyError struct {
+	Machine string
+	Hold    Hold
+	Now     time.Time
+}
+
+func (e *BusyError) Unwrap() error { return ErrBusy }
+
+func (e *BusyError) Error() string {
+	name := e.Machine
+	if name == "" {
+		name = "that machine"
+	}
+	return fmt.Sprintf("another fix is running on %s: %s, started %s. Wait for it to end.", name, Label(e.Hold.Action), Ago(e.Now.Sub(e.Hold.Since)))
+}
+
+// Ago says how long ago in words a person reads: "just now", "5 minutes ago".
+func Ago(d time.Duration) string {
+	switch {
+	case d < time.Minute:
+		return "just now"
+	case d < 2*time.Minute:
+		return "1 minute ago"
+	case d < time.Hour:
+		return fmt.Sprintf("%d minutes ago", int(d.Minutes()))
+	}
+	return fmt.Sprintf("%d hours ago", int(d.Hours()))
 }
 
 // Wait blocks until every started fix has ended (tests, shutdown).
@@ -349,20 +398,52 @@ func fixTimeout(action string) time.Duration {
 	return defaultFixLeast
 }
 
-func (e *Engine) run(ctx context.Context, actor audit.Actor, fx *Fix, sp spec, f doctor.Finding) {
-	to := fixTimeout(f.Action.ID)
+// errStopped is a fix that panicked or was given up at its deadline.
+var errStopped = errors.New("the fix stopped on an error")
+
+// timeoutOf is how long the fix of an action may run.
+func (e *Engine) timeoutOf(action string) time.Duration {
+	to := fixTimeout(action)
 	if e.ActionTimeout != nil {
-		to = e.ActionTimeout(f.Action.ID)
+		to = e.ActionTimeout(action)
 	}
 	if e.Timeout > to {
 		to = e.Timeout
 	}
+	return to
+}
+
+// bounded runs f and gives up at the deadline of ctx: a backend that does not look at its context cannot hold the
+// fix, and with it the machine, for ever (CRSP909). A panic of f is an error of the fix. The abandoned call ends on its own.
+func bounded[T any](ctx context.Context, f func() T, onPanic T) T {
+	ch := make(chan T, 1)
+	go func() {
+		defer func() {
+			if recover() != nil {
+				ch <- onPanic
+			}
+		}()
+		ch <- f()
+	}()
+	select {
+	case v := <-ch:
+		return v
+	case <-ctx.Done():
+		return onPanic
+	}
+}
+
+func (e *Engine) run(ctx context.Context, actor audit.Actor, fx *Fix, sp spec, f doctor.Finding) {
+	to := e.timeoutOf(f.Action.ID)
 	ctx, cancel := context.WithTimeout(ctx, to)
 	defer cancel()
 	e.update(fx, func(x *Fix) { x.State = Running })
 
 	// The engine writes the one audit row of the fix; the services it calls skip their own (D201).
-	err := e.do(audit.WithCovered(ctx), actor.Login, f)
+	err := bounded(ctx, func() error { return e.do(audit.WithCovered(ctx), actor.Login, f) }, errStopped)
+	if errors.Is(err, errStopped) && ctx.Err() != nil {
+		err = ctx.Err()
+	}
 	note := ""
 	var dn DoneNote
 	if errors.As(err, &dn) {
@@ -373,7 +454,7 @@ func (e *Engine) run(ctx context.Context, actor audit.Actor, fx *Fix, sp spec, f
 	case err == nil && sp.noRecheck:
 		msg = ""
 	case err == nil:
-		msg = e.recheck(ctx, f)
+		msg = bounded(ctx, func() string { return e.recheck(ctx, f) }, "It ran, but the check did not answer in time.")
 		if msg != "" {
 			state = Failed
 		}
