@@ -5,6 +5,8 @@ import (
 	"encoding/pem"
 	"fmt"
 	"strings"
+
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/addresses"
 )
 
 //go:embed stack.yaml
@@ -36,5 +38,5 @@ func RenderStack(version, controllerID, region string, lim Limits, caCertPEM []b
 	)
 	body := r.Replace(stackTemplate)
 	return StackFile{Name: "crsp-aws-" + controllerID + ".yaml", Body: body, SHA256: sum([]byte(body)),
-		OpenURL: "https://console.aws.amazon.com/cloudformation/home?region=" + region + "#/stacks/create"}
+		OpenURL: addresses.AWSConsoleURL + "/cloudformation/home?region=" + region + "#/stacks/create"}
 }
