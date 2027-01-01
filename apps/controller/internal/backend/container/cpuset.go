@@ -255,7 +255,15 @@ func (b *Backend) RecoverCPUSets(ctx context.Context) error {
 		return fmt.Errorf("list pools: %s", b.redact(strings.TrimSpace(res.Stderr)))
 	}
 	var bad []string
-	for _, name := range strings.Fields(res.Stdout) {
+	names := strings.Fields(res.Stdout)
+	if pairs, err := b.listPairs(ctx); err == nil { // the job container of a pair holds the set of the pair
+		for k, x := range pairs {
+			if x.jobExists {
+				names = append(names, DockerJobName(k))
+			}
+		}
+	}
+	for _, name := range names {
 		r, err := b.run(ctx, "inspect", "--format", `{{.HostConfig.CpusetCpus}}`, name)
 		if err != nil {
 			return err

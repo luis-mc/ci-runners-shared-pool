@@ -752,3 +752,68 @@ type spentFake struct {
 }
 
 func (s *spentFake) RemoveSpentRecords(context.Context) (int, error) { s.calls++; return 0, nil }
+
+// Runners R5.66: a job that needs Docker goes only to a machine that reports
+// it can give a job its own daemon; an older agent (no report) is not chosen,
+// and the reason is shown.
+func TestDockerJobGoesOnlyToAnAbleMachine(t *testing.T) {
+	ctx := context.Background()
+	l, fr, _ := newLoop(2)
+	l.Need = func(context.Context, jobneed.Job) (jobneed.Need, error) {
+		return jobneed.Need{Images: []string{"postgres:17"}, Docker: true, DockerWhy: "it has a services: block"}, nil
+	}
+	env := l.Env.(*fakeEnv)
+	env.hosts = []Host{{MachineID: "old", Arch: "x64", Slots: 2}, {MachineID: "m2", Arch: "x64", Slots: 2, DockerJobs: false, DockerJobsWhy: "user namespaces are off"}}
+	l.Observe(ctx, queued(1, linuxLabels...))
+	l.Dispatch(ctx)
+	if len(fr.started) != 0 {
+		t.Fatalf("a machine that cannot give a daemon got the job: %+v", fr.started)
+	}
+	if why := l.Reason("m2"); !strings.Contains(why, "user namespaces are off") || !strings.Contains(why, "services: block") {
+		t.Fatalf("reason = %q", why)
+	}
+	env.hosts = []Host{{MachineID: "old", Arch: "x64", Slots: 2}, {MachineID: "m3", Arch: "x64", Slots: 2, DockerJobs: true}}
+	l.Dispatch(ctx)
+	if len(fr.started) != 1 || fr.started[0].MachineID != "m3" || !fr.started[0].Need.Docker {
+		t.Fatalf("started %+v", fr.started)
+	}
+}
+
+// Owner decision 30 Dec: a pull request from a fork gets no Docker pair, even
+// when the repository allows fork pull requests, and the job says why.
+func TestForkDockerJobGetsNoPair(t *testing.T) {
+	ctx := context.Background()
+	l, fr, _ := newLoop(2)
+	l.Env.(*fakeEnv).repos["alice/demo"] = Repo{Scope: runners.Scope{Kind: "repository", RepositoryID: 7}, AllowFork: true}
+	l.Env.(*fakeEnv).hosts = []Host{{MachineID: "m1", Arch: "x64", Slots: 2, DockerJobs: true}}
+	docker := true
+	l.Need = func(context.Context, jobneed.Job) (jobneed.Need, error) {
+		if docker {
+			return jobneed.Need{Docker: true, DockerWhy: "a run: step calls docker"}, nil
+		}
+		return jobneed.Need{}, nil
+	}
+	j := queued(1, linuxLabels...)
+	j.FromFork = true
+	l.Observe(ctx, j)
+	l.Dispatch(ctx)
+	if len(fr.started) != 0 {
+		t.Fatal("a fork job that needs Docker got a runner")
+	}
+	l.mu.Lock()
+	why := l.pending[1].why
+	l.mu.Unlock()
+	if !strings.Contains(why, "fork pull request gets no Docker daemon") || !strings.Contains(why, "calls docker") {
+		t.Fatalf("reason = %q", why)
+	}
+	// A fork job that needs no Docker still runs.
+	docker = false
+	l.Observe(ctx, queued(2, linuxLabels...))
+	j2 := queued(3, linuxLabels...)
+	j2.FromFork = true
+	l.Observe(ctx, j2)
+	l.Dispatch(ctx)
+	if len(fr.started) < 1 {
+		t.Fatal("a fork job without Docker got no runner")
+	}
+}

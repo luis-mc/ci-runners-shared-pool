@@ -71,6 +71,20 @@ type Config struct {
 	// The build pulls it and builds only the layers on top; when the pull fails
 	// it builds the base itself. DefaultConfig sets it from ProductVersion.
 	PublishedBase func(arch string) string
+	// PublishedDockerd gives the reference of the per-job Docker daemon image the release published
+	// for arch (runners R5.232), or "" when there is none. A machine with the default runner id range
+	// pulls it; any other builds the image from the files in the binary.
+	PublishedDockerd func(arch string) string
+	// RunnerIDRange is CRSP_RUNNER_ID_RANGE ("low-high"); empty is 64000-64999. The daemon image holds
+	// a user and a block of subordinate ids for each uid of it.
+	RunnerIDRange string
+	// RegistryMirror gives the mirror address passed to the daemon of a job; nil reads the engine's own.
+	RegistryMirror func(ctx context.Context) string
+	// HostKernel says the engine runs on the kernel of this machine (native Linux), so the probe may read
+	// HostFile (default: the file) and HostExists to name a cause.
+	HostKernel bool
+	HostFile   func(path string) string
+	HostExists func(path string) bool
 	// VMImageMirror is CRSP_VM_IMAGE_MIRROR: passed to every job so `crsp vm`
 	// downloads from the mirror (operations R5.96). New takes it from the
 	// deps' addresses when empty.
@@ -164,6 +178,8 @@ type Backend struct {
 	wedgeProbe    func(ctx context.Context, name string) (sys.Result, error)
 	wedgeProbeFor time.Duration
 
+	pairs     pairState  // Docker jobs (runners R5.234)
+	probe     probeState // the test daemon per engine version (runners R5.236)
 	mu        sync.Mutex
 	draining  map[string]bool   // pool name -> a swap waits for idle
 	dbRunners map[string]string // runner ref -> runner id, for runners that got a database
@@ -287,6 +303,9 @@ func (b *Backend) Start(ctx context.Context, r backend.RunnerSpec, cfg backend.S
 	owner, repo, err := ownerRepo(r.GitHubURL)
 	if err != nil {
 		return backend.Handle{}, err
+	}
+	if WantsDockerPair(r) {
+		return b.startDockerJob(ctx, r, cfg)
 	}
 	r = applyNeed(r)
 	pool := PoolName(owner, repo)
@@ -644,6 +663,9 @@ func (b *Backend) CleanUp(ctx context.Context, h backend.Handle) error {
 		}
 		return nil
 	}
+	if IsDockerJobContainer(pool) {
+		return b.cleanUpDockerJob(ctx, pool, name)
+	}
 	if err := b.cleanUp(ctx, pool, name); err != nil {
 		if errors.Is(err, ErrNoEngine) {
 			return nil
@@ -847,6 +869,9 @@ func DefaultConfig() Config {
 	}
 	cfg.DNS = DNSConfigFromEnv(os.Getenv)
 	cfg.PublishedBase = func(arch string) string { return PublishedBaseRef(ProductVersion, arch) }
+	cfg.PublishedDockerd = func(arch string) string { return PublishedDockerdRef(ProductVersion, arch) }
+	cfg.RunnerIDRange = os.Getenv("CRSP_RUNNER_ID_RANGE")
+	cfg.HostKernel = runtime.GOOS == "linux" // a native engine shares the agent's kernel (runners R5.236)
 	cfg.LinuxCrsp = func(ctx context.Context, arch string) (string, error) {
 		return LinuxCrspSource{
 			Version: ProductVersion,

@@ -136,13 +136,16 @@
 :root .bulletin-page {
   padding-block-start: var(--ds-space-4);
 }
-:root:has(.bulletin-page--machines) .bulletin-frame .ds-action-bar {
+:root.layout-bulletin:has(.bulletin-page--machines) .bulletin-frame .ds-action-bar {
   justify-content: flex-end;
 }
-:root:has(.bulletin-page--machines) .bulletin-frame .ds-action-bar .ds-button {
+:root.layout-bulletin:has(.bulletin-page--machines)
+  .bulletin-frame
+  .ds-action-bar
+  .ds-button {
   inline-size: auto;
 }
-:root:has(.bulletin-page--machines)
+:root.layout-bulletin:has(.bulletin-page--machines)
   .bulletin-frame
   .ds-action-bar
   .ds-button[data-kind='primary']::after {
@@ -180,7 +183,7 @@
 }
 
 /* the Machines page's one action is the yellow button of the prototype */
-:root:has(.bulletin-page--machines)
+:root.layout-bulletin:has(.bulletin-page--machines)
   .bulletin-frame
   .ds-action-bar
   .ds-button[data-kind='primary'] {
@@ -190,7 +193,7 @@
 }
 
 /* the edit bar of a machine: one blue bar, the line on the left, Cancel and Save on the right */
-:root:has(.bulletin-grid--machine) .bulletin-frame .ds-action-bar {
+:root.layout-bulletin:has(.bulletin-grid--machine) .bulletin-frame .ds-action-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -200,24 +203,26 @@
   background: var(--ds-color-primary);
   color: var(--ds-color-on-primary);
 }
-:root:has(.bulletin-grid--machine) .ds-action-bar__main,
-:root:has(.bulletin-grid--machine) .ds-action-bar__main .ds-button-wrap {
+:root.layout-bulletin:has(.bulletin-grid--machine) .ds-action-bar__main,
+:root.layout-bulletin:has(.bulletin-grid--machine) .ds-action-bar__main .ds-button-wrap {
   display: contents;
 }
-:root:has(.bulletin-grid--machine) .ds-action-bar .ds-button-reason {
+:root.layout-bulletin:has(.bulletin-grid--machine) .ds-action-bar .ds-button-reason {
   order: -1;
   margin-inline-end: auto;
   color: inherit;
   font-weight: var(--ds-weight-semibold);
 }
-:root:has(.bulletin-grid--machine) .ds-action-bar__side {
+:root.layout-bulletin:has(.bulletin-grid--machine) .ds-action-bar__side {
   order: 1;
 }
-:root:has(.bulletin-grid--machine) .ds-action-bar .ds-button {
+:root.layout-bulletin:has(.bulletin-grid--machine) .ds-action-bar .ds-button {
   color: var(--ds-color-on-primary);
   border-color: var(--ds-color-on-primary);
 }
-:root:has(.bulletin-grid--machine) .ds-action-bar .ds-button[data-kind='primary'] {
+:root.layout-bulletin:has(.bulletin-grid--machine)
+  .ds-action-bar
+  .ds-button[data-kind='primary'] {
   order: 2;
 }
 

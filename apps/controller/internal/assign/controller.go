@@ -479,6 +479,27 @@ func (c *Controller) tryStart(ctx context.Context, l *Lease, vs []*machineView, 
 	}
 	var firstWhy *scheduler.RoomDecision
 	var firstText string
+	// A job that needs Docker goes only to a machine that can give it a daemon.
+	if need := c.jobNeed(ctx, *l); need != nil && need.Docker {
+		var able []*machineView
+		why := ""
+		for _, v := range cands {
+			if v.m.DockerJobs {
+				able = append(able, v)
+			} else if why == "" {
+				why = v.m.DockerJobsWhy
+			}
+		}
+		if len(able) == 0 {
+			text := "this job needs Docker (" + need.DockerWhy + ") and no machine that serves it can give a job its own Docker daemon"
+			if why != "" {
+				text += ": " + why
+			}
+			c.setReason(ctx, l, CodeNoMachine, text)
+			return false, nil
+		}
+		cands = able
+	}
 	for _, v := range cands {
 		d := scheduler.CheckRoom(v.roomInput(*l, now, res[v.m.ID], c.Forecast))
 		if !d.OK {

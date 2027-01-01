@@ -56,6 +56,17 @@ func TestBackendsOnALinuxBoxWithDockerAndKVM(t *testing.T) {
 	if len(m) != 9 {
 		t.Fatalf("%d backends reported, want 9", len(m))
 	}
+	if d := m["docker"]; !d.DockerJobs || d.DockerJobsReason != "" {
+		t.Fatalf("a usable engine reports Docker jobs: %+v", d)
+	}
+}
+
+// Runners R5.66: a machine with no usable engine reports no Docker jobs, with the reason.
+func TestDockerJobsNeedAUsableEngine(t *testing.T) {
+	m := byName(agent.DetectBackends(context.Background(), &fakeSys{linuxBox()}))
+	if d := m["docker"]; d.DockerJobs || d.DockerJobsReason == "" {
+		t.Fatalf("docker = %+v", d)
+	}
 }
 
 func TestBackendReasons(t *testing.T) {

@@ -101,13 +101,13 @@ class Workflow(unittest.TestCase):
         self.assertIn("needs: guard", text)  # version, which build and msi follow
         # base-image (IMG9) needs guard directly, so no image is pushed for a refused release.
         self.assertIn("needs: [guard, version]", text)
-        # publish waits for guard and every build job, base-image included.
+        # publish waits for guard and every build job, base-image and dockerd-image (CRSP873) included.
         publish = text.split("\n  publish:\n", 1)[1]
         needs = publish.split("needs:", 1)[1].split("runs-on:", 1)[0]
         jobs = [j.strip() for j in needs.replace("[", " ").replace("]", " ").split(",") if j.strip()]
         self.assertEqual(
             jobs,
-            ["guard", "version", "build", "msi", "packages-ubuntu", "packages-macos", "base-image"],
+            ["guard", "version", "build", "msi", "packages-ubuntu", "packages-macos", "base-image", "dockerd-image"],
         )
         self.assertIn("release-notes-fallback.sh", text)
 

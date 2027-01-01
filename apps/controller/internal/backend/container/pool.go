@@ -102,6 +102,9 @@ type PoolSpec struct {
 	// DNS are the resolvers the container is made with when the engine's own
 	// failed the probe (CRSP719); none keeps the engine's.
 	DNS []string
+	// Pair makes this the job container of a Docker job's pair (runners R5.233) instead of the
+	// repository's pool container: another name and labels, volumes the daemon shares, no restart.
+	Pair *PairSpec
 }
 
 var nameRe = regexp.MustCompile(`[^a-z0-9]+`)
@@ -131,6 +134,13 @@ func RunArgs(p PoolSpec) ([]string, error) {
 	if uid == 0 {
 		uid = JobUID
 	}
+	whose := LabelPool + "=" + strings.ToLower(p.Owner+"/"+p.Repo)
+	if p.Pair != nil {
+		if !pairKeyRe.MatchString(p.Pair.Key) {
+			return nil, fmt.Errorf("%w: %q cannot name a pair", ErrUnsafeRun, p.Pair.Key)
+		}
+		name, whose = DockerJobName(p.Pair.Key), LabelDockerJob+"="+p.Pair.Key
+	}
 	a := []string{"run", "-d", "--name", name, "--hostname", name,
 		"--user", strconv.Itoa(uid) + ":" + strconv.Itoa(uid),
 		"--cap-drop", CapDrop,
@@ -138,14 +148,19 @@ func RunArgs(p PoolSpec) ([]string, error) {
 		"--pids-limit", "8192",
 		"--shm-size", ShmSize,
 		"--read-only",
-		"--label", LabelPool + "=" + strings.ToLower(p.Owner+"/"+p.Repo),
+		"--label", whose,
 		"--label", LabelImage + "=" + p.ImageKey,
 		"--label", LabelConfig + "=" + PoolConfigHash(p),
 	}
 	a = append(a, IsolationArgs(p.Isolation)...)
 	a = append(a, DNSArgs(p.DNS)...)
-	// The tmpfs sizes add up to no more than the memory limit (CRSP845).
-	a = append(a, capTmpfsSizes(workTmpfsArgs(p.Lane != nil, uid), p.Limits.MemoryMB)...)
+	if p.Pair != nil {
+		a = append(a, "--restart", "no")
+		a = append(a, capTmpfsSizes(pairWorkArgs(p, uid), p.Limits.MemoryMB)...)
+	} else {
+		// The tmpfs sizes add up to no more than the memory limit (CRSP845).
+		a = append(a, capTmpfsSizes(workTmpfsArgs(p.Lane != nil, uid), p.Limits.MemoryMB)...)
+	}
 	a = append(a, ResourceArgs(p.Limits.MemoryMB, p.CPUSet)...)
 	if p.Limits.CPUs > 0 {
 		a = append(a, "--cpus", strconv.FormatFloat(p.Limits.CPUs, 'f', -1, 64))
