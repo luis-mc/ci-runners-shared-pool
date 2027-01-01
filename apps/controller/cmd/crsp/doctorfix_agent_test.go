@@ -295,3 +295,26 @@ func TestRestartRunnerServicesReportsEachService(t *testing.T) {
 		t.Fatalf("%v", err)
 	}
 }
+
+// CRSP909: a machine held past the time of its fix is stale and is taken over; a refusal names the fix and since when.
+func TestAgentHoldEndsAtItsTimeAndTheRefusalNamesTheFix(t *testing.T) {
+	now := time.Now()
+	a := &agentFixes{link: &fakeFixLink{}, machines: fakeFixMachines{[]machines.Machine{{ID: "m", Name: "GameRoomPC"}}}, now: func() time.Time { return now }}
+	if _, err := a.claim(fixes.FixContainerDNS, "m"); err != nil {
+		t.Fatal(err)
+	}
+	now = now.Add(3 * time.Minute)
+	_, err := a.claim(fixes.StartEngine, "m")
+	if !errors.Is(err, fixes.ErrBusy) {
+		t.Fatalf("held: %v", err)
+	}
+	for _, want := range []string{"GameRoomPC", "Fix container DNS", "3 minutes ago"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Fatalf("the refusal must name %q: %q", want, err.Error())
+		}
+	}
+	now = now.Add(agentlink.FixContainerDNSTimeout + 2*time.Minute)
+	if _, err := a.claim(fixes.StartEngine, "m"); err != nil {
+		t.Fatalf("a stale hold is taken over: %v", err)
+	}
+}

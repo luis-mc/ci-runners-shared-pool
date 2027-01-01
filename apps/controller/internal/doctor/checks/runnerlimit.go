@@ -4,6 +4,7 @@ import (
 	"context"
 	"strings"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/consolepath"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor"
 )
 
@@ -39,6 +40,15 @@ func machineRunnerOldLimit(ctx context.Context, env doctor.Env) []doctor.Finding
 		f.Detail = "An update left them under an old speed limit, so jobs can run 20 to 100 times slower. Restarting the computer also clears it. Services: " +
 			strings.Join(s.Stuck, ", ") + "."
 		f.Fix = doctor.Fix{Text: "crsp starts its own runners on " + s.Machine.Name + " again. No other program is touched, and a runner with a job running waits."}
+		if s.Machine.IsController {
+			// CRSP908: starting the runners again changes nothing on the PC that runs the controller, so no button
+			// for it; the service restart of Settings, Updates is what clears it.
+			f.Fix = doctor.Fix{
+				Text:   "Restart the crsp service from Settings, Updates. Restarting the computer also clears it.",
+				Link:   consolepath.SettingsUpdates,
+				Button: "Open Updates",
+			}
+		}
 		out = append(out, f)
 	}
 	if len(out) == 0 {

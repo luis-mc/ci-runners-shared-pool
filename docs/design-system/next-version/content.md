@@ -8682,6 +8682,7 @@ Every fix has the button `Fix it` (UX-116). The label says what crsp will do, in
 | Docker is not running | Start Docker (the agent action Start engine) | Starting Docker |
 | Containers cannot resolve names (Container DNS) | Fix container DNS (the agent action Fix container DNS) | Fixing |
 | Runners slow after an update (old limit) | Start runners again (the agent action Restart runner services) | Starting |
+| Runners slow after an update, on the PC that runs the controller | Open Updates (no fix button; the page restarts the service) | none |
 | A disk that is nearly full | Clean up now (the agent action Clean disk) | Cleaning up |
 | A flaky test | Re-run the failed job | Re-running |
 | A machine crsp cannot reach | I did this, check again | Checking |

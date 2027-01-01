@@ -154,6 +154,8 @@ type LeftoverFleet interface {
 type Machine struct {
 	ID, Name, OS string
 	Online       bool
+	// IsController is true for the PC that runs the controller (CRSP908): some fixes do nothing there.
+	IsController bool
 	LastSeen     time.Time
 	// State is active, drained, draining or removing.
 	State string
