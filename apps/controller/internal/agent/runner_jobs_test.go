@@ -10,6 +10,7 @@ import (
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend"
 	agentv1 "github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/gen/agent/v1"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runnerjob"
 )
 
 // jobHealer heals no service itself: it answers a fixed list and restarts what it is told.
@@ -39,7 +40,15 @@ func (h *jobHealer) RestartServices(_ context.Context, names []string) ([]backen
 }
 
 type jobSys struct {
-	inJob map[string]bool // service -> in a foreign job
+	inJob map[string]bool  // service -> in a foreign job
+	limit *runnerjob.Limit // what the foreign job limits; nil: it cannot be read
+}
+
+func (j jobSys) ForeignLimit(uint32) (runnerjob.Limit, error) {
+	if j.limit == nil {
+		return runnerjob.Limit{}, errors.New("not readable")
+	}
+	return *j.limit, nil
 }
 
 func (j jobSys) ServicePID(s string) (uint32, error) { return uint32(len(s)), nil }
@@ -54,6 +63,13 @@ func (j jobSys) InJobs(pid uint32, _ string) (bool, bool, error) {
 func (j jobSys) Assign(string, uint32) error { return errors.New("access denied") }
 
 func init() { jobRecheckDelay = 0 }
+
+// noAuto tells the link the agent already started these services, so only the console's command restarts them.
+func noAuto(l *link, services ...string) {
+	for _, s := range services {
+		l.jobs.noteRestarted(s, time.Now())
+	}
+}
 
 func jobLink(h *jobHealer, sys jobSys) (*link, *sent) {
 	return newFixLink(&fixSys{goos: "windows"}, Config{Healer: h, JobSys: sys})
@@ -82,6 +98,7 @@ func TestMachineReportMarksServicesInAnOldLimit(t *testing.T) {
 func TestRestartRunnerServicesRestartsOnlyTheStuckOnes(t *testing.T) {
 	h := &jobHealer{svcs: []backend.ServiceHealth{{Service: "svc-stuck", Running: true}, {Service: "svc-fine", Running: true}}}
 	l, s := jobLink(h, jobSys{inJob: map[string]bool{"svc-stuck": true}})
+	noAuto(l, "svc-stuck")
 	l.reportMachine(t.Context(), "")
 	l.restartRunnerServices(t.Context(), &agentv1.RestartRunnerServices{CommandId: "c1"})
 	l.bg.Wait()
@@ -106,6 +123,7 @@ func TestRestartRunnerServicesSaysWhyAServiceWasLeftAlone(t *testing.T) {
 	h := &jobHealer{svcs: []backend.ServiceHealth{{Service: "svc-stuck", Running: true}},
 		results: []backend.ServiceRestart{{Service: "svc-stuck", Skipped: "a job is running on it"}}}
 	l, s := jobLink(h, jobSys{inJob: map[string]bool{"svc-stuck": true}})
+	noAuto(l, "svc-stuck")
 	l.reportMachine(t.Context(), "")
 	l.restartRunnerServices(t.Context(), &agentv1.RestartRunnerServices{CommandId: "c1"})
 	l.bg.Wait()
@@ -163,6 +181,7 @@ func TestNoTimingProbeMeansNoTimingReport(t *testing.T) {
 func TestRestartRunnerServicesSendsTheNewReportBeforeTheAnswer(t *testing.T) {
 	h := &jobHealer{svcs: []backend.ServiceHealth{{Service: "svc-stuck", Running: true}}}
 	l, s := jobLink(h, jobSys{inJob: map[string]bool{"svc-stuck": true}})
+	noAuto(l, "svc-stuck")
 	l.reportMachine(t.Context(), "")
 	l.restartRunnerServices(t.Context(), &agentv1.RestartRunnerServices{CommandId: "c1"})
 	s.mu.Lock()
@@ -178,5 +197,115 @@ func TestRestartRunnerServicesSendsTheNewReportBeforeTheAnswer(t *testing.T) {
 	}
 	if answer < 0 || lastReport > answer || len(s.msgs) < 3 {
 		t.Fatalf("answer at %d, last report at %d of %d messages", answer, lastReport, len(s.msgs))
+	}
+}
+
+func limited(pct int) *runnerjob.Limit { return &runnerjob.Limit{Known: true, CPUPct: pct} }
+
+func runAndWait(l *link) {
+	l.reportMachine(context.Background(), "")
+	l.bg.Wait()
+}
+
+// CRSP867: the agent starts an idle stuck service again itself, once.
+func TestAgentRestartsAnIdleStuckServiceOnceNotInALoop(t *testing.T) {
+	h := &jobHealer{svcs: []backend.ServiceHealth{{Service: "svc-stuck", Running: true}, {Service: "svc-fine", Running: true}}}
+	l, _ := jobLink(h, jobSys{inJob: map[string]bool{"svc-stuck": true}, limit: limited(25)})
+	runAndWait(l)
+	runAndWait(l) // the restart did not cure it (same fake job): no second restart
+	runAndWait(l)
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if len(h.restarted) != 1 || h.restarted[0] != "svc-stuck" {
+		t.Fatalf("restarted %v", h.restarted)
+	}
+}
+
+// CRSP867: a service with a job running is left alone and tried again at the next report.
+func TestAgentRetriesABusyStuckServiceLater(t *testing.T) {
+	h := &jobHealer{svcs: []backend.ServiceHealth{{Service: "svc-stuck", Running: true}},
+		results: []backend.ServiceRestart{{Service: "svc-stuck", Skipped: leftBusy}}}
+	l, _ := jobLink(h, jobSys{inJob: map[string]bool{"svc-stuck": true}, limit: limited(25)})
+	runAndWait(l)
+	runAndWait(l)
+	h.mu.Lock()
+	n := len(h.restarted)
+	h.results = nil // idle now
+	h.mu.Unlock()
+	if n != 2 {
+		t.Fatalf("a busy service is tried at every report, tried %d times", n)
+	}
+	runAndWait(l)
+	runAndWait(l)
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if len(h.restarted) != 3 {
+		t.Fatalf("once it was restarted it is left alone, restarts %v", h.restarted)
+	}
+}
+
+// CRSP867: after six hours a service that is stuck again is started again.
+func TestAgentRestartsAgainAfterSixHours(t *testing.T) {
+	h := &jobHealer{svcs: []backend.ServiceHealth{{Service: "svc-stuck", Running: true}}}
+	l, _ := jobLink(h, jobSys{inJob: map[string]bool{"svc-stuck": true}, limit: limited(25)})
+	runAndWait(l)
+	l.jobs.noteRestarted("svc-stuck", time.Now().Add(-autoRestartEvery-time.Minute))
+	runAndWait(l)
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if len(h.restarted) != 2 {
+		t.Fatalf("restarted %v", h.restarted)
+	}
+}
+
+// CRSP867: a service that is not stuck is never restarted by the agent.
+func TestAgentLeavesServicesNotStuckAlone(t *testing.T) {
+	h := &jobHealer{svcs: []backend.ServiceHealth{{Service: "svc-fine", Running: true}}}
+	l, _ := jobLink(h, jobSys{})
+	runAndWait(l)
+	if len(h.restarted) != 0 {
+		t.Fatalf("restarted %v", h.restarted)
+	}
+}
+
+// CRSP868: a foreign job with no limit is not stuck: no flag, no restart.
+func TestForeignJobWithoutALimitIsNotReportedStuck(t *testing.T) {
+	h := &jobHealer{svcs: []backend.ServiceHealth{{Service: "svc-free", Running: true}}}
+	l, s := jobLink(h, jobSys{inJob: map[string]bool{"svc-free": true}, limit: &runnerjob.Limit{Known: true}})
+	runAndWait(l)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	r := s.msgs[0].GetMachineReport().GetRunnerServices()[0]
+	if r.GetStuckInOldLimit() || len(h.restarted) != 0 {
+		t.Fatalf("stuck %v restarted %v", r.GetStuckInOldLimit(), h.restarted)
+	}
+}
+
+// CRSP868: the report carries the CPU percent and the time limit of the old job.
+func TestMachineReportCarriesTheOldLimit(t *testing.T) {
+	h := &jobHealer{svcs: []backend.ServiceHealth{{Service: "svc-cpu", Running: true}, {Service: "svc-time", Running: true}, {Service: "svc-unknown", Running: true}}}
+	for name, lim := range map[string]*runnerjob.Limit{"svc-cpu": limited(25), "svc-time": {Known: true, Time: true}, "svc-unknown": nil} {
+		l, s := jobLink(h, jobSys{inJob: map[string]bool{name: true}, limit: lim})
+		noAuto(l, name)
+		l.reportMachine(t.Context(), "")
+		l.bg.Wait()
+		s.mu.Lock()
+		var got *agentv1.RunnerServiceReport
+		for _, r := range s.msgs[0].GetMachineReport().GetRunnerServices() {
+			if r.GetServiceName() == name {
+				got = r
+			}
+		}
+		s.mu.Unlock()
+		switch {
+		case !got.GetStuckInOldLimit():
+			t.Fatalf("%s not stuck", name)
+		case name == "svc-cpu" && (got.GetOldLimitCpuPct() != 25 || got.GetOldLimitTime()):
+			t.Fatalf("%s %v", name, got)
+		case name == "svc-time" && (got.GetOldLimitCpuPct() != 0 || !got.GetOldLimitTime()):
+			t.Fatalf("%s %v", name, got)
+		case name == "svc-unknown" && (got.GetOldLimitCpuPct() != 0 || got.GetOldLimitTime()):
+			t.Fatalf("%s %v", name, got)
+		}
 	}
 }

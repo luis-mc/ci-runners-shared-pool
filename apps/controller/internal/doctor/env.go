@@ -580,6 +580,10 @@ type RunnerLimitState struct {
 	// Services are all the runner services the agent looked at; Stuck are the ones in an old limit.
 	Services int
 	Stuck    []string
+	// CPUPct is the lowest CPU limit in percent of all cores that a stuck service's old job holds, 0 when none is known;
+	// Time is true when one of them also has a time limit (CRSP868).
+	CPUPct int
+	Time   bool
 }
 
 // RunnerLimitSource lists the runner services' job state per machine; ErrUnreachable when no agent answers.

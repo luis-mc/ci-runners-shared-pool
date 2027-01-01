@@ -17,10 +17,23 @@ import (
 // is put in its own named job. A process that an old job holds (made before an
 // update, with a CPU limit that is not crsp's) cannot leave it; the report says so,
 // the Doctor offers one fix, and RestartRunnerServices starts those services
-// again, only crsp's own, never one with a job running.
+// again, only crsp's own, never one with a job running. The agent does that restart
+// itself too (CRSP867): an idle stuck service is started again once per boot, or
+// once per autoRestartEvery, and a busy one is tried again at the next report.
 
 // jobRecheckDelay is how long after a restart the new report is built.
 var jobRecheckDelay = 5 * time.Second
+
+// autoRestartEvery is the least time between two restarts the agent does by itself
+// for one service (CRSP867). The memory of them ends with the agent, which starts
+// with the PC, so a restart happens once per boot too.
+const autoRestartEvery = 6 * time.Hour
+
+// leftBusy is the reason the backend gives for a service with a job on it; the restart waits.
+const leftBusy = "a job is running on it"
+
+// removingNow is the reason for a service whose runner is being removed; the restart waits.
+const removingNow = "it is being removed"
 
 // serviceRestarter is the backend step that restarts named runner services.
 func (c Config) serviceRestarter() backend.ServiceRestarter {
@@ -36,6 +49,11 @@ type runnerJobs struct {
 	mu    sync.Mutex
 	keep  *runnerjob.Keeper
 	stuck map[string]bool
+	limit map[string]runnerjob.Limit
+	// restartedAt is when each service was last started again (CRSP867).
+	restartedAt map[string]time.Time
+	// restarting is true while the agent's own restart runs: only one at a time.
+	restarting bool
 }
 
 // mark runs the job pass over the services of a report and sets StuckInOldLimit on
@@ -63,14 +81,64 @@ func (j *runnerJobs) mark(cfg Config, rs []*agentv1.RunnerServiceReport) {
 		svcs = append(svcs, runnerjob.Service{Name: r.GetServiceName(), Running: r.GetRunning()})
 	}
 	j.stuck = map[string]bool{}
+	j.limit = map[string]runnerjob.Limit{}
 	for _, res := range j.keep.Pass(svcs) {
 		if res.Stuck {
 			j.stuck[res.Service] = true
+			j.limit[res.Service] = res.Limit
 		}
 	}
 	for _, r := range rs {
 		r.StuckInOldLimit = j.stuck[r.GetServiceName()]
+		if lim := j.limit[r.GetServiceName()]; r.StuckInOldLimit && lim.Limited() {
+			if lim.CPUPct > 0 && lim.CPUPct < 100 {
+				r.OldLimitCpuPct = int32(lim.CPUPct) //nolint:gosec // 1 to 99
+			}
+			r.OldLimitTime = lim.Time
+		}
 	}
+}
+
+// dueForRestart are the stuck services the agent has not started again within autoRestartEvery, sorted.
+func (j *runnerJobs) dueForRestart(now time.Time) []string {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	var out []string
+	for s := range j.stuck {
+		if at, ok := j.restartedAt[s]; ok && now.Sub(at) < autoRestartEvery {
+			continue
+		}
+		out = append(out, s)
+	}
+	sort.Strings(out)
+	return out
+}
+
+// noteRestarted remembers that a service was started again (or left for good) at now.
+func (j *runnerJobs) noteRestarted(service string, now time.Time) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	if j.restartedAt == nil {
+		j.restartedAt = map[string]time.Time{}
+	}
+	j.restartedAt[service] = now
+}
+
+// beginAuto says whether the agent's own restart may start now; it may when none runs.
+func (j *runnerJobs) beginAuto() bool {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	if j.restarting {
+		return false
+	}
+	j.restarting = true
+	return true
+}
+
+func (j *runnerJobs) endAuto() {
+	j.mu.Lock()
+	j.restarting = false
+	j.mu.Unlock()
 }
 
 // stuckServices are the services the last pass found in an old job, sorted.
@@ -83,6 +151,51 @@ func (j *runnerJobs) stuckServices() []string {
 	}
 	sort.Strings(out)
 	return out
+}
+
+// autoRestartStuck starts the runner services that stand in an old job again, without
+// a command from the console (CRSP867). The backend leaves a service alone whose
+// runner has a job; that one is not counted as done, so the next report tries it
+// again. A service started again is not started again before autoRestartEvery has
+// passed, so a service the restart does not cure is not restarted in a loop.
+func (l *link) autoRestartStuck(ctx context.Context) {
+	r := l.cfg.serviceRestarter()
+	if r == nil {
+		return
+	}
+	names := l.jobs.dueForRestart(time.Now())
+	if len(names) == 0 || !l.jobs.beginAuto() {
+		return
+	}
+	l.spawn(func() {
+		defer l.jobs.endAuto()
+		got, err := r.RestartServices(ctx, names)
+		if err != nil {
+			if l.cfg.Logger != nil {
+				l.cfg.Logger.Warn("runner services could not be started again", "err", l.cfg.redactor().Redact(err.Error()))
+			}
+			return
+		}
+		restarted := false
+		for _, g := range got {
+			switch {
+			case g.Restarted:
+				restarted = true
+				l.jobs.noteRestarted(g.Service, time.Now())
+			case g.Skipped == leftBusy || g.Skipped == removingNow:
+				// Try again at the next report.
+			case g.Skipped != "":
+				l.jobs.noteRestarted(g.Service, time.Now()) // not crsp's own: not tried again soon
+			}
+		}
+		if restarted {
+			if l.cfg.Logger != nil {
+				l.cfg.Logger.Info("runner services started again to leave an old job limit")
+			}
+			time.Sleep(jobRecheckDelay) // the job pass reads the new process, not the one that just ended
+			l.reportMachine(ctx, "")
+		}
+	})
 }
 
 // restartRunnerServices restarts the services the last pass found in an old job and answers once.
@@ -111,6 +224,7 @@ func (l *link) restartRunnerServices(ctx context.Context, m *agentv1.RestartRunn
 	for _, g := range got {
 		switch {
 		case g.Restarted:
+			l.jobs.noteRestarted(g.Service, time.Now())
 			lines = append(lines, g.Service+" started again")
 		case g.Skipped != "":
 			skipped = true

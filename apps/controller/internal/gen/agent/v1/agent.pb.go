@@ -7864,8 +7864,13 @@ type RunnerServiceReport struct {
 	// named one (an old limit from before an update), so it can run slowly until
 	// it is started again (CRSP832).
 	StuckInOldLimit bool `protobuf:"varint,9,opt,name=stuck_in_old_limit,json=stuckInOldLimit,proto3" json:"stuck_in_old_limit,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// The CPU limit of that old job in percent of all cores (1 to 99), 0 when it has
+	// none or it could not be read (CRSP868).
+	OldLimitCpuPct int32 `protobuf:"varint,10,opt,name=old_limit_cpu_pct,json=oldLimitCpuPct,proto3" json:"old_limit_cpu_pct,omitempty"`
+	// True when that old job has a time limit (CRSP868).
+	OldLimitTime  bool `protobuf:"varint,11,opt,name=old_limit_time,json=oldLimitTime,proto3" json:"old_limit_time,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *RunnerServiceReport) Reset() {
@@ -7957,6 +7962,20 @@ func (x *RunnerServiceReport) GetProblem() string {
 func (x *RunnerServiceReport) GetStuckInOldLimit() bool {
 	if x != nil {
 		return x.StuckInOldLimit
+	}
+	return false
+}
+
+func (x *RunnerServiceReport) GetOldLimitCpuPct() int32 {
+	if x != nil {
+		return x.OldLimitCpuPct
+	}
+	return 0
+}
+
+func (x *RunnerServiceReport) GetOldLimitTime() bool {
+	if x != nil {
+		return x.OldLimitTime
 	}
 	return false
 }
@@ -13510,7 +13529,7 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"\x05admin\x18\x04 \x01(\bR\x05admin\x12(\n" +
 	"\x05items\x18\x05 \x03(\v2\x12.agent.v1.LeftoverR\x05items\x122\n" +
 	"\aresults\x18\x06 \x03(\v2\x18.agent.v1.LeftoverResultR\aresults\x12+\n" +
-	"\x12scanned_at_unix_ms\x18\a \x01(\x03R\x0fscannedAtUnixMs\"\xb2\x02\n" +
+	"\x12scanned_at_unix_ms\x18\a \x01(\x03R\x0fscannedAtUnixMs\"\x83\x03\n" +
 	"\x13RunnerServiceReport\x12\x1f\n" +
 	"\vrunner_name\x18\x01 \x01(\tR\n" +
 	"runnerName\x12!\n" +
@@ -13523,7 +13542,10 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"logon_held\x18\x06 \x01(\bR\tlogonHeld\x12\x1c\n" +
 	"\tregranted\x18\a \x01(\bR\tregranted\x12\x18\n" +
 	"\aproblem\x18\b \x01(\tR\aproblem\x12+\n" +
-	"\x12stuck_in_old_limit\x18\t \x01(\bR\x0fstuckInOldLimit\"\xda\x01\n" +
+	"\x12stuck_in_old_limit\x18\t \x01(\bR\x0fstuckInOldLimit\x12)\n" +
+	"\x11old_limit_cpu_pct\x18\n" +
+	" \x01(\x05R\x0eoldLimitCpuPct\x12$\n" +
+	"\x0eold_limit_time\x18\v \x01(\bR\foldLimitTime\"\xda\x01\n" +
 	"\x10DockerDiskReport\x12\x18\n" +
 	"\apresent\x18\x01 \x01(\bR\apresent\x12\x14\n" +
 	"\x05files\x18\x02 \x03(\tR\x05files\x12\x1d\n" +
