@@ -39,7 +39,19 @@ type JobRunner struct {
 	// Need is what the job asks for, read from its workflow at the head commit
 	// (LOOK444, D778). Nil when the workflow could not be read.
 	Need *jobneed.Need
+	// WindowsVM runs this one Windows job in a fresh Hyper-V VM (runners R5.16,
+	// CRSP894). The caller sets it only for a repository that turned it on.
+	WindowsVM bool
+	// JobCPUs and JobMemoryMB are the admitted size of the job, for the VM
+	// (R5.63, CRSP893). A VM job with no size is refused here, before any record.
+	JobCPUs, JobMemoryMB int
+	// CacheTrust is "trusted", "untrusted" or empty for unknown (CRSP897).
+	CacheTrust string
 }
+
+// ErrVMNeedsSize is returned for a VM job that has no admitted size: a VM the
+// size of the pool is never started (R5.63).
+var ErrVMNeedsSize = errors.New("a Windows VM job needs an admitted size")
 
 // ClearFailedStarts removes the failed records of the tries for one job. The
 // loop calls it when the job ends (OPS89).
@@ -79,7 +91,19 @@ func (s *Service) StartJobRunner(ctx context.Context, j JobRunner, actor string)
 	if j.OS == "" {
 		j.OS = "linux"
 	}
+	if j.WindowsVM {
+		if j.OS != "windows" {
+			return Record{}, errors.New("a VM job runs on Windows only")
+		}
+		if j.JobCPUs <= 0 || j.JobMemoryMB <= 0 {
+			return Record{}, ErrVMNeedsSize
+		}
+		j.Backend = string(backend.HyperV)
+	}
 	iso := IsolationFor(j.OS)
+	if j.WindowsVM {
+		iso = backend.IsolationVM
+	}
 	pin, err := PinFor(j.OS, j.Arch)
 	if err != nil {
 		return Record{}, err
@@ -147,7 +171,11 @@ func (s *Service) StartJobRunner(ctx context.Context, j JobRunner, actor string)
 	}
 	spec := backend.RunnerSpec{ID: id, Name: j.Name, OS: j.OS, Arch: j.Arch, Labels: j.Labels, GitHubURL: t.URL, Group: t.Group,
 		RunnerVersion: pin.Version, RunnerSHA256: pin.SHA256, CacheQuota: s.CacheQuota, ExtraPackages: j.ExtraPackages, Need: j.Need}
-	if m, err := s.Machines.GetMachine(ctx, j.MachineID); err == nil {
+	if j.WindowsVM {
+		// A VM gets the admitted size of its job and never the pool's size
+		// (R5.63): the pool fields stay empty, the job fields are set.
+		spec.WindowsVM, spec.JobCPUs, spec.JobMemoryMB, spec.CacheTrust = true, j.JobCPUs, j.JobMemoryMB, j.CacheTrust
+	} else if m, err := s.Machines.GetMachine(ctx, j.MachineID); err == nil {
 		// The pool size of the machine caps the pool container (R5.27). A
 		// machine with no pool size and no known share leaves the container uncapped.
 		if m.PoolCPUs > 0 {
@@ -218,6 +246,20 @@ func IsolationFor(os string) backend.Isolation {
 // deleted after it plus two minutes (runners R5.112). A macOS runner boots a
 // VM, which takes 45 to 60 s.
 func StartupAllowance(os string) time.Duration {
+	return StartupAllowanceFor(os, false)
+}
+
+// VMStartupAllowance is how long a Windows VM runner takes from the start call
+// to a listening runner: the target median is 90 s (R5.161), so the allowance
+// is twice that, or the unused-runner sweep would delete a VM still booting.
+const VMStartupAllowance = 3 * time.Minute
+
+// StartupAllowanceFor is StartupAllowance for a runner that is, or is not, a
+// Windows VM (runners R5.161, CRSP894).
+func StartupAllowanceFor(os string, vm bool) time.Duration {
+	if vm {
+		return VMStartupAllowance
+	}
 	switch os {
 	case "macos":
 		return 60 * time.Second

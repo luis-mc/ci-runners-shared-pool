@@ -188,6 +188,10 @@ type Loop struct {
 	// Audit, when set, gets one Activity event each time the reason a machine
 	// makes no runner for a queued job changes (action runner.rule_waiting).
 	Audit runners.Auditor
+	// WindowsVM, when set, routes the Windows jobs of a repository that turned
+	// Windows VM jobs on to a fresh VM each (runners R5.16, CRSP894). Nil, or a
+	// repository that did not turn it on, leaves every Windows job as before.
+	WindowsVM WindowsVMRoute
 
 	mu              sync.Mutex
 	seen            map[int64]github.Job // open jobs by id
@@ -226,6 +230,8 @@ type startedRunner struct {
 	os       string
 	// runAttempt is the run attempt of the job it was made for.
 	runAttempt int
+	// vm is true for a Windows VM runner (a longer start-up allowance).
+	vm bool
 }
 
 func (l *Loop) init() {
@@ -538,7 +544,7 @@ func (l *Loop) slotsFree(used map[string]int, now time.Time) {
 		if st.took || st.at.IsZero() || st.machine == "" {
 			continue
 		}
-		if now.Sub(st.at) >= runners.StartupAllowance(st.os)+unusedGrace && used[st.machine] > 0 {
+		if now.Sub(st.at) >= runners.StartupAllowanceFor(st.os, st.vm)+unusedGrace && used[st.machine] > 0 {
 			used[st.machine]--
 		}
 	}
@@ -625,7 +631,7 @@ func (l *Loop) Dispatch(ctx context.Context) {
 			l.setWhy(ctx, m, why)
 		}
 	}
-	if len(hosts) == 0 {
+	if len(hosts) == 0 && l.WindowsVM == nil {
 		return
 	}
 	used := map[string]int{}
@@ -687,6 +693,10 @@ func (l *Loop) try(ctx context.Context, j github.Job, w *waiting, hosts []Host, 
 	}
 	if j.FromFork && !repo.AllowFork {
 		l.note(j, w, "a fork pull request; the policy does not allow it")
+		return
+	}
+	if l.WindowsVM != nil && IsWindowsJob(j.Labels) && l.WindowsVM.Enabled(ctx, j.Repository) {
+		l.tryWindowsVM(ctx, j, w, repo)
 		return
 	}
 	// One reason per try, never one per machine: with several machines the

@@ -36,6 +36,7 @@ func Register(reg *doctor.Registry) {
 		doctor.NewCheck("machine.github.timing", doctor.GroupMachine, M1, false, machineGitHubTiming),
 		doctor.NewCheck("machine.git.timing", doctor.GroupMachine, M1, false, machineGitTiming),
 		doctor.NewCheck("machine.git.mirror", doctor.GroupMachine, M1, false, machineGitMirror),
+		doctor.NewCheck("machine.vm.start", doctor.GroupMachine, M1, false, machineVMStart),
 		doctor.NewCheck("machine.disk", doctor.GroupMachine, M1, false, machineDisk),
 		doctor.NewCheck("machine.guard.disk", doctor.GroupMachine, M1, false, machineDiskGuard),
 		doctor.NewCheck("machine.docker.compact", doctor.GroupMachine, M1, false, machineDockerCompact),
