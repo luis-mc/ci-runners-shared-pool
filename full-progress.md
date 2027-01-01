@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 01 Jan 2027, 19:44 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
+**CI Runners Shared Pool** · last update 01 Jan 2027, 20:04 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
 
-| Needs you | Running | Built | Waiting | To do | Live in 24 h |
-|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**2**</sub> | <sub>**11**</sub> | <sub>**2**</sub> | <sub>**1**</sub> | <sub>**12**</sub> | <sub>**52**</sub> |
+| Needs you | Running | Built | To do | Live in 24 h |
+|:-:|:-:|:-:|:-:|:-:|
+| <sub>**2**</sub> | <sub>**11**</sub> | <sub>**2**</sub> | <sub>**12**</sub> | <sub>**52**</sub> |
 
 ![Needs you](https://img.shields.io/badge/2%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
 
@@ -18,19 +18,19 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-196
-  R196 agents :r196p0, 2027-01-01T19:50, 2027-01-01T21:30
+  R196 agents :active, r196p0, 2027-01-01T19:50, 2027-01-01T21:30
   R196 join :r196p1, 2027-01-01T21:30, 2027-01-01T21:50
   R196 ci :r196p2, 2027-01-01T21:50, 2027-01-01T22:20
   R196 merge :r196p3, 2027-01-01T22:20, 2027-01-01T22:30
   R196 Live :milestone, r196m, 2027-01-01T22:30, 0m
   section RELEASE-197
-  R197 agents :r197p0, 2027-01-01T19:50, 2027-01-01T22:10
+  R197 agents :active, r197p0, 2027-01-01T19:50, 2027-01-01T22:10
   R197 join :r197p1, 2027-01-01T22:10, 2027-01-01T22:30
   R197 ci :r197p2, 2027-01-01T22:30, 2027-01-01T23:00
   R197 merge :r197p3, 2027-01-01T23:00, 2027-01-01T23:10
   R197 Live :milestone, r197m, 2027-01-01T23:10, 0m
   section RELEASE-198
-  R198 agents :r198p0, 2027-01-01T19:50, 2027-01-01T23:00
+  R198 agents :active, r198p0, 2027-01-01T19:50, 2027-01-01T23:00
   R198 join :r198p1, 2027-01-01T23:00, 2027-01-01T23:20
   R198 ci :r198p2, 2027-01-01T23:20, 2027-01-01T23:50
   R198 merge :r198p3, 2027-01-01T23:50, 2027-01-02T00:00
@@ -48,7 +48,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>19:50</sub> | <sub>21:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>19:50</sub> | <sub>21:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>21:30</sub> | <sub>21:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>21:50</sub> | <sub>22:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>22:20</sub> | <sub>22:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
@@ -71,16 +71,16 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>19:50</sub> | <sub>22:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>19:50</sub> | <sub>22:10</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>22:10</sub> | <sub>22:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>22:30</sub> | <sub>23:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>23:00</sub> | <sub>23:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`OPS145`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Runner marked not clean after a failed job takes no job until cleaned</sub> | <sub>01 Jan ~22:10</sub> | <sub>CI 3 workflows: 3 passed · CI stale: as of 19:39 UTC, 96 h old</sub> |
+| <sub>`OPS145`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Runner marked not clean after a failed job takes no job until cleaned</sub> | <sub>01 Jan ~22:10</sub> | <sub>CI 2 workflows: 2 passed</sub> |
 | <sub>`OPS146`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Linux pool container: Access is denied on crsp cache folder</sub> | <sub>01 Jan ~22:10</sub> | <sub>—</sub> |
-| <sub>`OPS147`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>WSL hangs and crsp piles up wsl.exe probes</sub> | <sub>01 Jan ~22:10</sub> | <sub>—</sub> |
+| <sub>`OPS147`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>WSL hangs and crsp piles up wsl.exe probes</sub> | <sub>01 Jan ~22:10</sub> | <sub>CI 2 workflows: 2 passed</sub> |
 
 </details>
 
@@ -95,14 +95,14 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>19:50</sub> | <sub>23:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>19:50</sub> | <sub>23:00</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>23:00</sub> | <sub>23:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>23:20</sub> | <sub>23:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>23:50</sub> | <sub>00:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`CRSP918`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port LOOK511 + LOOK512 to the console (Linux switch, Apply changes)</sub> | <sub>01 Jan ~23:00</sub> | <sub>—</sub> |
+| <sub>`CRSP918`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port LOOK511 + LOOK512 to the console (Linux switch, Apply changes)</sub> | <sub>01 Jan ~23:00</sub> | <sub>CI 2 workflows: 2 passed</sub> |
 | <sub>`CRSP920`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port LOOK510 + CRSP863 to the console (removal flow, Terminal card)</sub> | <sub>01 Jan ~23:00</sub> | <sub>—</sub> |
 
 </details>
@@ -129,17 +129,6 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`OPS144`</sub> | <sub>comics-organizer: secret scan step times out after 2 min on Windows</sub> | <sub>01 Jan ~21:30</sub> | <sub>cloud agent ~1.7 h from 19:50</sub> |
-
-</details>
-
-## Waiting and on hold (1)
-
-<details>
-<summary><sub>Show / hide</sub></summary>
-
-| Task | Work | Expected | Waiting on |
-|:--|:--|:--|:--|
-| <sub>`CRSP280`</sub> | <sub>Row L: code signing (deferred)</sub> | <sub>31 Jan</sub> | <sub>deferred by owner to 31 Jan</sub> |
 
 </details>
 
@@ -246,7 +235,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>20</sub> | <sub>1</sub> | <sub>873</sub> | <sub>953</sub> | <sub>97%</sub> |
+| <sub>project</sub> | <sub>19</sub> | <sub>1</sub> | <sub>873</sub> | <sub>953</sub> | <sub>97%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
 | <sub>operations</sub> | <sub>6</sub> | <sub>0</sub> | <sub>133</sub> | <sub>148</sub> | <sub>95%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
