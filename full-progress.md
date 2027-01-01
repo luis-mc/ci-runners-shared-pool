@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 01 Jan 2027, 23:57 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
+**CI Runners Shared Pool** · last update 01 Jan 2027, 23:58 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -24,8 +24,8 @@ gantt
   R197 merge :done, r197p3, 2027-01-01T23:30, 2027-01-01T23:40
   R197 Live :milestone, r197m, 2027-01-01T23:40, 0m
   section RELEASE-198
-  R198 agents :active, r198p0, 2027-01-01T19:50, 2027-01-01T23:59
-  R198 join :r198p1, 2027-01-01T23:59, 2027-01-02T00:30
+  R198 agents :done, r198p0, 2027-01-01T19:50, 2027-01-01T23:59
+  R198 join :active, r198p1, 2027-01-01T23:59, 2027-01-02T00:30
   R198 ci :r198p2, 2027-01-02T00:30, 2027-01-02T01:10
   R198 merge :r198p3, 2027-01-02T01:10, 2027-01-02T01:20
   R198 Live :milestone, r198m, 2027-01-02T01:20, 0m
@@ -40,7 +40,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>**01 Jan ~23:40**</sub> | <sub>own run (not opened yet)</sub> | <sub>join 30 min, CI 40 min</sub> |
 
-**RELEASE-197 CI as of 23:57 UTC** · CI 7 workflows: 7 passed
+**RELEASE-197 CI as of 23:58 UTC** · CI 7 workflows: 7 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -78,8 +78,8 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>19:50</sub> | <sub>23:59</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>23:59</sub> | <sub>00:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>19:50</sub> | <sub>23:59</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>23:59</sub> | <sub>00:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>00:30</sub> | <sub>01:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>01:10</sub> | <sub>01:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
