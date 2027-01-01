@@ -112,7 +112,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`CRSP918`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port LOOK511 + LOOK512 to the console (Linux switch, Apply changes)</sub> | <sub>01 Jan ~23:00</sub> | <sub>CI 5 workflows: 1 queued, 4 passed</sub> |
+| <sub>`CRSP918`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port LOOK511 + LOOK512 to the console (Linux switch, Apply changes)</sub> | <sub>01 Jan ~23:00</sub> | <sub>CI 5 workflows: 1 running, 4 passed</sub> |
 | <sub>`CRSP920`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port LOOK510 + CRSP863 to the console (removal flow, Terminal card)</sub> | <sub>01 Jan ~23:00</sub> | <sub>—</sub> |
 
 </details>
