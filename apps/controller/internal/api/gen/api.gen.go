@@ -486,6 +486,33 @@ func (e AuditEventSource) Valid() bool {
 	}
 }
 
+// Defines values for AwsConnectionState.
+const (
+	AwsConnectionStateConnected    AwsConnectionState = "connected"
+	AwsConnectionStateConnecting   AwsConnectionState = "connecting"
+	AwsConnectionStateExpiring     AwsConnectionState = "expiring"
+	AwsConnectionStateFailed       AwsConnectionState = "failed"
+	AwsConnectionStateNotConnected AwsConnectionState = "not_connected"
+)
+
+// Valid indicates whether the value is a known member of the AwsConnectionState enum.
+func (e AwsConnectionState) Valid() bool {
+	switch e {
+	case AwsConnectionStateConnected:
+		return true
+	case AwsConnectionStateConnecting:
+		return true
+	case AwsConnectionStateExpiring:
+		return true
+	case AwsConnectionStateFailed:
+		return true
+	case AwsConnectionStateNotConnected:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for BackendName.
 const (
 	BackendNameDocker      BackendName = "docker"
@@ -1430,19 +1457,19 @@ func (e DoctorRunTrigger) Valid() bool {
 
 // Defines values for ElsewhereJobWhy.
 const (
-	Cloud  ElsewhereJobWhy = "cloud"
-	Labels ElsewhereJobWhy = "labels"
-	New    ElsewhereJobWhy = "new"
+	ElsewhereJobWhyCloud  ElsewhereJobWhy = "cloud"
+	ElsewhereJobWhyLabels ElsewhereJobWhy = "labels"
+	ElsewhereJobWhyNew    ElsewhereJobWhy = "new"
 )
 
 // Valid indicates whether the value is a known member of the ElsewhereJobWhy enum.
 func (e ElsewhereJobWhy) Valid() bool {
 	switch e {
-	case Cloud:
+	case ElsewhereJobWhyCloud:
 		return true
-	case Labels:
+	case ElsewhereJobWhyLabels:
 		return true
-	case New:
+	case ElsewhereJobWhyNew:
 		return true
 	default:
 		return false
@@ -3156,6 +3183,24 @@ func (e MachineJoinState) Valid() bool {
 	case MachineJoinStateNeedsYou:
 		return true
 	case MachineJoinStateReady:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MachineKind.
+const (
+	MachineKindCloud      MachineKind = "cloud"
+	MachineKindSelfHosted MachineKind = "self_hosted"
+)
+
+// Valid indicates whether the value is a known member of the MachineKind enum.
+func (e MachineKind) Valid() bool {
+	switch e {
+	case MachineKindCloud:
+		return true
+	case MachineKindSelfHosted:
 		return true
 	default:
 		return false
@@ -9020,6 +9065,35 @@ type AuditPage struct {
 	NextCursor *string      `json:"next_cursor,omitempty"`
 }
 
+// AwsConnectRequest defines model for AwsConnectRequest.
+type AwsConnectRequest struct {
+	// ConnectionString The one value copied from the stack's Outputs. Absent on the first call; with it the connection completes.
+	ConnectionString *string `json:"connection_string,omitempty"`
+
+	// Region The AWS region to connect, for example `eu-west-1`.
+	Region string `json:"region"`
+}
+
+// AwsConnection The one AWS connection (CRSP880). Carries no credential, key or account id.
+//
+// Example: {"checked_at":"2027-01-01T10:00:00Z","region":"eu-west-1","state":"connected"}
+type AwsConnection struct {
+	// CheckedAt When the last check of the connection ran.
+	CheckedAt *time.Time `json:"checked_at,omitempty"`
+
+	// Reason Why the state is `failed`, in plain words.
+	Reason *string `json:"reason,omitempty"`
+
+	// Region The AWS region of the connection, for example `eu-west-1`. Absent while `not_connected`.
+	Region *string `json:"region,omitempty"`
+
+	// State aws-overflow section 4.1. `connecting` waits for the stack's connection string.
+	State AwsConnectionState `json:"state"`
+}
+
+// AwsConnectionState aws-overflow section 4.1. `connecting` waits for the stack's connection string.
+type AwsConnectionState string
+
 // BackendName defines model for BackendName.
 type BackendName string
 
@@ -12291,6 +12365,9 @@ type Machine struct {
 	JoinState *MachineJoinState `json:"join_state,omitempty"`
 	JoinedAt  *time.Time        `json:"joined_at,omitempty"`
 
+	// Kind decision 0010 (CRSP880). `self_hosted` is a machine of the owner that joined with the agent; `cloud` is an AWS instance crsp starts and ends. A machine with no kind is `self_hosted`.
+	Kind *MachineKind `json:"kind,omitempty"`
+
 	// Kvm LOOK438 (port T6, R3-6). The machine has KVM (/dev/kvm), so it takes jobs that need it (the Android emulator).
 	Kvm        *bool     `json:"kvm,omitempty"`
 	LastSeenAt time.Time `json:"last_seen_at"`
@@ -12555,6 +12632,9 @@ type MachineJobsModelBudgetBasis string
 
 // MachineJoinState LOOK438 (D807). Where a machine's join is: joining (the agent joins, Get ready installs or the check runs; nothing is asked of the person), needs_you (something waits for the person, see needs) or ready (the check passed: the machine runs jobs and Turn on may make its runners). It moves on with no page open.
 type MachineJoinState string
+
+// MachineKind decision 0010 (CRSP880). `self_hosted` is a machine of the owner that joined with the agent; `cloud` is an AWS instance crsp starts and ends. A machine with no kind is `self_hosted`.
+type MachineKind string
 
 // MachineLimits Port P8. Per-machine limits the setup page shows.
 type MachineLimits struct {
@@ -18389,6 +18469,9 @@ type ConfirmTrayLinkJSONRequestBody = TrayLinkTicket
 // CancelTrayLinkJSONRequestBody defines body for CancelTrayLink for application/json ContentType.
 type CancelTrayLinkJSONRequestBody = TrayLinkTicket
 
+// ConnectAwsJSONRequestBody defines body for ConnectAws for application/json ContentType.
+type ConnectAwsJSONRequestBody = AwsConnectRequest
+
 // PutCacheSettingsJSONRequestBody defines body for PutCacheSettings for application/json ContentType.
 type PutCacheSettingsJSONRequestBody = CacheHubSettings
 
@@ -18751,6 +18834,15 @@ type ServerInterface interface {
 	// RemoveTrayLink Remove a tray link
 	// (DELETE /api/v1/auth/tray-links/{linkId})
 	RemoveTrayLink(w http.ResponseWriter, r *http.Request, linkId string)
+	// DisconnectAws Disconnect AWS
+	// (DELETE /api/v1/aws/connection)
+	DisconnectAws(w http.ResponseWriter, r *http.Request)
+	// GetAwsConnection Whether AWS is connected
+	// (GET /api/v1/aws/connection)
+	GetAwsConnection(w http.ResponseWriter, r *http.Request)
+	// ConnectAws Connect AWS
+	// (POST /api/v1/aws/connection)
+	ConnectAws(w http.ResponseWriter, r *http.Request)
 	// ListBackups Backups with date, size and check result
 	// (GET /api/v1/backups)
 	ListBackups(w http.ResponseWriter, r *http.Request)
@@ -19198,6 +19290,12 @@ type ServerInterface interface {
 	// FreeStaleSlots Free stale slots now
 	// (POST /api/v1/machines/{machineId}/slots/free-stale)
 	FreeStaleSlots(w http.ResponseWriter, r *http.Request, machineId MachineId)
+	// StartCloudMachine Start a cloud machine
+	// (POST /api/v1/machines/{machineId}/start)
+	StartCloudMachine(w http.ResponseWriter, r *http.Request, machineId MachineId)
+	// TerminateCloudMachine Terminate a cloud machine
+	// (POST /api/v1/machines/{machineId}/terminate)
+	TerminateCloudMachine(w http.ResponseWriter, r *http.Request, machineId MachineId)
 	// GetMachineUptime The uptime of one machine and why it took no jobs
 	// (GET /api/v1/machines/{machineId}/uptime)
 	GetMachineUptime(w http.ResponseWriter, r *http.Request, machineId MachineId)
@@ -20415,6 +20513,48 @@ func (siw *ServerInterfaceWrapper) RemoveTrayLink(w http.ResponseWriter, r *http
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.RemoveTrayLink(w, r, linkId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DisconnectAws operation middleware
+func (siw *ServerInterfaceWrapper) DisconnectAws(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DisconnectAws(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetAwsConnection operation middleware
+func (siw *ServerInterfaceWrapper) GetAwsConnection(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetAwsConnection(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ConnectAws operation middleware
+func (siw *ServerInterfaceWrapper) ConnectAws(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ConnectAws(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -25571,6 +25711,58 @@ func (siw *ServerInterfaceWrapper) FreeStaleSlots(w http.ResponseWriter, r *http
 	handler.ServeHTTP(w, r)
 }
 
+// StartCloudMachine operation middleware
+func (siw *ServerInterfaceWrapper) StartCloudMachine(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "machineId" -------------
+	var machineId MachineId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "machineId", r.PathValue("machineId"), &machineId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "machineId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.StartCloudMachine(w, r, machineId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// TerminateCloudMachine operation middleware
+func (siw *ServerInterfaceWrapper) TerminateCloudMachine(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "machineId" -------------
+	var machineId MachineId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "machineId", r.PathValue("machineId"), &machineId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "machineId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.TerminateCloudMachine(w, r, machineId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetMachineUptime operation middleware
 func (siw *ServerInterfaceWrapper) GetMachineUptime(w http.ResponseWriter, r *http.Request) {
 
@@ -30439,6 +30631,11 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/settings/queue", wrapper.GetQueueSettings)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/settings/queue", wrapper.UpdateQueueSettings)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/machines", wrapper.ListMachines)
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/aws/connection", wrapper.DisconnectAws)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/aws/connection", wrapper.GetAwsConnection)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/aws/connection", wrapper.ConnectAws)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/machines/{machineId}/start", wrapper.StartCloudMachine)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/machines/{machineId}/terminate", wrapper.TerminateCloudMachine)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/this-pc", wrapper.GetThisPc)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/this-pc", wrapper.AddThisPc)
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/machines/{machineId}", wrapper.RemoveMachine)
@@ -31725,6 +31922,121 @@ type RemoveTrayLinkdefaultJSONResponse struct {
 }
 
 func (response RemoveTrayLinkdefaultJSONResponse) VisitRemoveTrayLinkResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DisconnectAwsRequestObject struct {
+}
+
+type DisconnectAwsResponseObject interface {
+	VisitDisconnectAwsResponse(w http.ResponseWriter) error
+}
+
+type DisconnectAws200JSONResponse AwsConnection
+
+func (response DisconnectAws200JSONResponse) VisitDisconnectAwsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DisconnectAwsdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response DisconnectAwsdefaultJSONResponse) VisitDisconnectAwsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAwsConnectionRequestObject struct {
+}
+
+type GetAwsConnectionResponseObject interface {
+	VisitGetAwsConnectionResponse(w http.ResponseWriter) error
+}
+
+type GetAwsConnection200JSONResponse AwsConnection
+
+func (response GetAwsConnection200JSONResponse) VisitGetAwsConnectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAwsConnectiondefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response GetAwsConnectiondefaultJSONResponse) VisitGetAwsConnectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ConnectAwsRequestObject struct {
+	Body *ConnectAwsJSONRequestBody
+}
+
+type ConnectAwsResponseObject interface {
+	VisitConnectAwsResponse(w http.ResponseWriter) error
+}
+
+type ConnectAws202JSONResponse AwsConnection
+
+func (response ConnectAws202JSONResponse) VisitConnectAwsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ConnectAwsdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response ConnectAwsdefaultJSONResponse) VisitConnectAwsResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -37934,6 +38246,84 @@ type FreeStaleSlotsdefaultJSONResponse struct {
 }
 
 func (response FreeStaleSlotsdefaultJSONResponse) VisitFreeStaleSlotsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartCloudMachineRequestObject struct {
+	MachineId MachineId `json:"machineId"`
+}
+
+type StartCloudMachineResponseObject interface {
+	VisitStartCloudMachineResponse(w http.ResponseWriter) error
+}
+
+type StartCloudMachine202JSONResponse Machine
+
+func (response StartCloudMachine202JSONResponse) VisitStartCloudMachineResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartCloudMachinedefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response StartCloudMachinedefaultJSONResponse) VisitStartCloudMachineResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TerminateCloudMachineRequestObject struct {
+	MachineId MachineId `json:"machineId"`
+}
+
+type TerminateCloudMachineResponseObject interface {
+	VisitTerminateCloudMachineResponse(w http.ResponseWriter) error
+}
+
+type TerminateCloudMachine202JSONResponse Machine
+
+func (response TerminateCloudMachine202JSONResponse) VisitTerminateCloudMachineResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TerminateCloudMachinedefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response TerminateCloudMachinedefaultJSONResponse) VisitTerminateCloudMachineResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -45434,6 +45824,15 @@ type StrictServerInterface interface {
 	// RemoveTrayLink Remove a tray link
 	// (DELETE /api/v1/auth/tray-links/{linkId})
 	RemoveTrayLink(ctx context.Context, request RemoveTrayLinkRequestObject) (RemoveTrayLinkResponseObject, error)
+	// DisconnectAws Disconnect AWS
+	// (DELETE /api/v1/aws/connection)
+	DisconnectAws(ctx context.Context, request DisconnectAwsRequestObject) (DisconnectAwsResponseObject, error)
+	// GetAwsConnection Whether AWS is connected
+	// (GET /api/v1/aws/connection)
+	GetAwsConnection(ctx context.Context, request GetAwsConnectionRequestObject) (GetAwsConnectionResponseObject, error)
+	// ConnectAws Connect AWS
+	// (POST /api/v1/aws/connection)
+	ConnectAws(ctx context.Context, request ConnectAwsRequestObject) (ConnectAwsResponseObject, error)
 	// ListBackups Backups with date, size and check result
 	// (GET /api/v1/backups)
 	ListBackups(ctx context.Context, request ListBackupsRequestObject) (ListBackupsResponseObject, error)
@@ -45881,6 +46280,12 @@ type StrictServerInterface interface {
 	// FreeStaleSlots Free stale slots now
 	// (POST /api/v1/machines/{machineId}/slots/free-stale)
 	FreeStaleSlots(ctx context.Context, request FreeStaleSlotsRequestObject) (FreeStaleSlotsResponseObject, error)
+	// StartCloudMachine Start a cloud machine
+	// (POST /api/v1/machines/{machineId}/start)
+	StartCloudMachine(ctx context.Context, request StartCloudMachineRequestObject) (StartCloudMachineResponseObject, error)
+	// TerminateCloudMachine Terminate a cloud machine
+	// (POST /api/v1/machines/{machineId}/terminate)
+	TerminateCloudMachine(ctx context.Context, request TerminateCloudMachineRequestObject) (TerminateCloudMachineResponseObject, error)
 	// GetMachineUptime The uptime of one machine and why it took no jobs
 	// (GET /api/v1/machines/{machineId}/uptime)
 	GetMachineUptime(ctx context.Context, request GetMachineUptimeRequestObject) (GetMachineUptimeResponseObject, error)
@@ -47164,6 +47569,85 @@ func (sh *strictHandler) RemoveTrayLink(w http.ResponseWriter, r *http.Request, 
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(RemoveTrayLinkResponseObject); ok {
 		if err := validResponse.VisitRemoveTrayLinkResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// DisconnectAws operation middleware
+func (sh *strictHandler) DisconnectAws(w http.ResponseWriter, r *http.Request) {
+	var request DisconnectAwsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.DisconnectAws(ctx, request.(DisconnectAwsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DisconnectAws")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(DisconnectAwsResponseObject); ok {
+		if err := validResponse.VisitDisconnectAwsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetAwsConnection operation middleware
+func (sh *strictHandler) GetAwsConnection(w http.ResponseWriter, r *http.Request) {
+	var request GetAwsConnectionRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetAwsConnection(ctx, request.(GetAwsConnectionRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetAwsConnection")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetAwsConnectionResponseObject); ok {
+		if err := validResponse.VisitGetAwsConnectionResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ConnectAws operation middleware
+func (sh *strictHandler) ConnectAws(w http.ResponseWriter, r *http.Request) {
+	var request ConnectAwsRequestObject
+
+	var body ConnectAwsJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ConnectAws(ctx, request.(ConnectAwsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ConnectAws")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ConnectAwsResponseObject); ok {
+		if err := validResponse.VisitConnectAwsResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -51253,6 +51737,58 @@ func (sh *strictHandler) FreeStaleSlots(w http.ResponseWriter, r *http.Request, 
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(FreeStaleSlotsResponseObject); ok {
 		if err := validResponse.VisitFreeStaleSlotsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// StartCloudMachine operation middleware
+func (sh *strictHandler) StartCloudMachine(w http.ResponseWriter, r *http.Request, machineId MachineId) {
+	var request StartCloudMachineRequestObject
+
+	request.MachineId = machineId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.StartCloudMachine(ctx, request.(StartCloudMachineRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "StartCloudMachine")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(StartCloudMachineResponseObject); ok {
+		if err := validResponse.VisitStartCloudMachineResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// TerminateCloudMachine operation middleware
+func (sh *strictHandler) TerminateCloudMachine(w http.ResponseWriter, r *http.Request, machineId MachineId) {
+	var request TerminateCloudMachineRequestObject
+
+	request.MachineId = machineId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.TerminateCloudMachine(ctx, request.(TerminateCloudMachineRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "TerminateCloudMachine")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(TerminateCloudMachineResponseObject); ok {
+		if err := validResponse.VisitTerminateCloudMachineResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

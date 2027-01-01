@@ -1822,6 +1822,130 @@ paths:
                 $ref: '#/components/schemas/MachineList'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/aws/connection:
+    get:
+      operationId: getAwsConnection
+      x-cli: none
+      x-cli-reason: 'Later: the AWS wizard is drawn by the console first; the CLI follows in its own task (CRSP880 series).'
+      tags: [machines]
+      summary: Whether AWS is connected
+      description: >-
+        aws-overflow R5.30 and decision 0010 (CRSP880). The state of the one
+        AWS connection the per-job overflow and the cloud machine share. Never
+        carries a credential, a key or an account id. 501 until the backend
+        task builds it.
+      x-auth: user
+      x-rate-limit: 600/minute/user
+      responses:
+        '200':
+          description: The connection.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AwsConnection'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: connectAws
+      x-cli: none
+      x-cli-reason: 'Later: the AWS wizard is drawn by the console first; the CLI follows in its own task (CRSP880 series).'
+      tags: [machines]
+      summary: Connect AWS
+      description: >-
+        aws-overflow R5.10 to R5.14 and decision 0010 Q-A (CRSP880). Starts or
+        completes the one AWS connection (IAM Roles Anywhere, no stored AWS
+        secret). Without `connection_string` it starts the connection; with it
+        the pasted value from the stack's Outputs completes it. 409 when AWS
+        is connected already. 501 until the backend task builds it.
+      x-auth: admin
+      x-rate-limit: 10/minute/user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AwsConnectRequest'
+      responses:
+        '202':
+          description: The connection, in the state it reached.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AwsConnection'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: disconnectAws
+      x-cli: none
+      x-cli-reason: 'Later: the AWS wizard is drawn by the console first; the CLI follows in its own task (CRSP880 series).'
+      tags: [machines]
+      summary: Disconnect AWS
+      description: >-
+        aws-overflow R5.70 (CRSP880). Forgets the connection and its keys on
+        this controller. 404 when AWS is not connected. 501 until the backend
+        task builds it.
+      x-auth: admin
+      x-rate-limit: 10/minute/user
+      responses:
+        '200':
+          description: Disconnected; the connection is back to `not_connected`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AwsConnection'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/machines/{machineId}/start:
+    post:
+      operationId: startCloudMachine
+      x-cli: none
+      x-cli-reason: 'Later: the cloud machine page is drawn by the console first; the CLI follows in its own task (CRSP880 series).'
+      tags: [machines]
+      summary: Start a cloud machine
+      description: >-
+        decision 0010 (CRSP880). Starts a new instance for a machine of kind
+        `cloud` that is not running, so it joins the pool. 409 when the machine
+        is not of kind `cloud`, is running already, or AWS is not connected.
+        501 until the backend task builds it.
+      x-auth: admin
+      x-rate-limit: 30/minute/user
+      parameters:
+        - $ref: '#/components/parameters/MachineId'
+      responses:
+        '202':
+          description: Starting.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Machine'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/machines/{machineId}/terminate:
+    post:
+      operationId: terminateCloudMachine
+      x-cli: none
+      x-cli-reason: 'Later: the cloud machine page is drawn by the console first; the CLI follows in its own task (CRSP880 series).'
+      tags: [machines]
+      summary: Terminate a cloud machine
+      description: >-
+        decision 0010 Q-B (CRSP880). Ends the instance of a machine of kind
+        `cloud`; an instance is never kept stopped, so this is the only way to
+        end one by hand and there is no stop route. Nothing on its root disk is
+        kept. 409 when the machine is not of kind `cloud` or has a job
+        running. 501 until the backend task builds it.
+      x-auth: admin
+      x-rate-limit: 30/minute/user
+      parameters:
+        - $ref: '#/components/parameters/MachineId'
+      responses:
+        '202':
+          description: Terminating.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Machine'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/this-pc:
     get:
       operationId: getThisPc
@@ -13776,6 +13900,8 @@ components:
           last_seen_at,
         ]
       properties:
+        kind:
+          $ref: '#/components/schemas/MachineKind'
         join_state:
           $ref: '#/components/schemas/MachineJoinState'
           description: >-
@@ -13930,6 +14056,48 @@ components:
         logon_right:
           type: boolean
           description: True when the account holds the right to log on as a service now, so the reason is something else.
+    MachineKind:
+      type: string
+      description: >-
+        decision 0010 (CRSP880). `self_hosted` is a machine of the owner that
+        joined with the agent; `cloud` is an AWS instance crsp starts and
+        ends. A machine with no kind is `self_hosted`.
+      enum: [self_hosted, cloud]
+    AwsConnectionState:
+      type: string
+      description: aws-overflow section 4.1. `connecting` waits for the stack's connection string.
+      enum: [not_connected, connecting, connected, expiring, failed]
+    AwsConnection:
+      type: object
+      description: The one AWS connection (CRSP880). Carries no credential, key or account id.
+      required: [state]
+      properties:
+        state:
+          $ref: '#/components/schemas/AwsConnectionState'
+        region:
+          type: string
+          description: The AWS region of the connection, for example `eu-west-1`. Absent while `not_connected`.
+        checked_at:
+          type: string
+          format: date-time
+          description: When the last check of the connection ran.
+        reason:
+          type: string
+          description: Why the state is `failed`, in plain words.
+      example:
+        state: connected
+        region: eu-west-1
+        checked_at: '2027-01-01T10:00:00Z'
+    AwsConnectRequest:
+      type: object
+      required: [region]
+      properties:
+        region:
+          type: string
+          description: The AWS region to connect, for example `eu-west-1`.
+        connection_string:
+          type: string
+          description: The one value copied from the stack's Outputs. Absent on the first call; with it the connection completes.
     MachineList:
       type: object
       required: [items]
