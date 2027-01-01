@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"path/filepath"
 	"sort"
 	"strings"
 	"sync"
@@ -159,7 +160,7 @@ func (d *Driver) ListDisks(_ context.Context, dir string) ([]string, error) {
 	}
 	var out []string
 	for p := range d.disks {
-		if strings.HasSuffix(p, hypervvm.DiskSuffix) && strings.HasPrefix(p, dir) {
+		if strings.HasSuffix(p, hypervvm.DiskSuffix) && strings.HasPrefix(filepath.Clean(p), filepath.Clean(dir)) {
 			out = append(out, p)
 		}
 	}
