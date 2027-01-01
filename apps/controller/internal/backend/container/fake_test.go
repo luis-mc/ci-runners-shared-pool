@@ -113,8 +113,10 @@ type pairFake struct {
 	volumes       []string
 	liveVolumes   map[string]bool
 	failVolume    string
-	noUpdate      bool            // `docker update` fails: a pool cannot be lowered
-	noListener    map[string]bool // container -> no Runner.Listener in it
+	volLabels     map[string]string // volume -> "label=value" it was made with
+	volRemoved    []string          // volumes removed
+	noUpdate      bool              // `docker update` fails: a pool cannot be lowered
+	noListener    map[string]bool   // container -> no Runner.Listener in it
 	daemonLog     string
 	cgroupVersion string
 	infoOut       string
@@ -308,10 +310,40 @@ func (f *fakeDocker) handle(cmd sys.Command) sys.Result {
 			}
 			f.volumes = append(f.volumes, strings.Join(a[2:], " "))
 			f.liveVolumes[name] = true
+			for i, x := range a {
+				if x == "--label" && i+1 < len(a) {
+					if f.volLabels == nil {
+						f.volLabels = map[string]string{}
+					}
+					f.volLabels[name] = a[i+1]
+				}
+			}
 			return sys.Result{Stdout: name + "\n"}
 		}
+		if a[1] == "ls" { // docker volume ls -q --filter dangling=true --filter label=L
+			var out []string
+			label := ""
+			for i, x := range a {
+				if x == "--filter" && i+1 < len(a) {
+					if v, ok := strings.CutPrefix(a[i+1], "label="); ok {
+						label = v
+					}
+				}
+			}
+			for v := range f.liveVolumes {
+				if strings.HasPrefix(f.volLabels[v], label+"=") && !f.volumeInUse(v) {
+					out = append(out, v)
+				}
+			}
+			slices.Sort(out)
+			return sys.Result{Stdout: strings.Join(out, "\n") + "\n"}
+		}
 		if a[1] == "rm" {
+			if !slices.Contains(a, "-f") && f.volumeInUse(name) {
+				return fail1("Error response from daemon: remove " + name + ": volume is in use")
+			}
 			delete(f.liveVolumes, name)
+			f.volRemoved = append(f.volRemoved, name)
 		}
 		return ok0()
 	case "logs":
@@ -863,4 +895,16 @@ func setArg(args []string, flag, val string) []string {
 		}
 	}
 	return append(append([]string(nil), args...), flag, val)
+}
+
+// volumeInUse says whether a container that exists mounts the volume.
+func (f *fakeDocker) volumeInUse(name string) bool {
+	for _, c := range f.containers {
+		for _, x := range c.args {
+			if strings.HasPrefix(x, name+":") || strings.Contains(x, "src="+name+",") {
+				return true
+			}
+		}
+	}
+	return false
 }

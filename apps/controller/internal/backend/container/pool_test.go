@@ -98,7 +98,7 @@ func TestPoolStartsCarryShmSize(t *testing.T) {
 // ("nohup: failed to run command './run.sh': Permission denied"). Every work tmpfs says exec, and keeps nosuid and nodev.
 func TestWorkTmpfsAllowsExec(t *testing.T) {
 	for _, lane := range []bool{false, true} {
-		a := workTmpfsArgs(lane, 64010)
+		a := workTmpfsArgs(lane, 64010, "")
 		seen := map[string]bool{}
 		for i := 0; i+1 < len(a); i += 2 {
 			if a[i] != "--tmpfs" {
