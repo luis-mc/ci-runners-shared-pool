@@ -150,6 +150,19 @@ type RunnerSpec struct {
 	// R5.205). A native runner gets it in its environment; its hooks then ask
 	// the agent for one database for each job.
 	JobDatabase bool
+	// WindowsVM runs this one job in a fresh Hyper-V VM (runners R5.16,
+	// CRSP894). It is set only for a repository that turned Windows VM jobs
+	// on; the zero value starts the runner as before.
+	WindowsVM bool
+	// JobCPUs and JobMemoryMB are the admitted size of the job, for a job VM
+	// (runners R5.63, CRSP893). A VM start with no size is refused, so a VM is
+	// never as big as the pool.
+	JobCPUs, JobMemoryMB int
+	// CacheTrust is the trust of the job for the repository's cache disk:
+	// "trusted", "untrusted", or empty for unknown (caches R5.43, CRSP897).
+	CacheTrust string
+	// CacheRepo names the repository whose cache disk a Windows VM job gets.
+	CacheRepo string
 	// Need is what the job of this runner asks for, read from its workflow
 	// file (LOOK444, D778). Nil means it is not known: the container start then
 	// plans no service from images and keeps every cache kind on.
@@ -253,6 +266,11 @@ type Backend interface {
 	// ReportUsage gives the runner's usage so far.
 	ReportUsage(ctx context.Context, h Handle) (Usage, error)
 }
+
+// VMRefPrefix starts the Handle.Ref of a job VM: "hyperv:<VM name>". The colon
+// keeps it apart from the name of an OS service, as for a container ref, so no
+// service control touches a VM runner (CRSP894).
+const VMRefPrefix = "hyperv:"
 
 // Registry is the set of backends built into this binary for this OS.
 type Registry interface {

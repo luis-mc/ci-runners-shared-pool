@@ -24,6 +24,8 @@ const (
 const (
 	DefaultGitHubURL    = "https://github.com"
 	DefaultGitHubAPIURL = "https://api.github.com"
+	// AWSConsoleURL is the AWS console; the Connect AWS wizard opens its CloudFormation page there (CRSP882).
+	AWSConsoleURL = "https://console.aws.amazon.com"
 	// DefaultVMImageMirror is empty: the VM images are fetched from the hosts
 	// of the catalogue (internal/vmcheck/vm-images.json).
 	DefaultVMImageMirror = ""

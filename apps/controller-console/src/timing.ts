@@ -15,4 +15,6 @@ export const TIMING = {
   /** How often the repository list reads again while its first GitHub sync runs (CRSP657). */
   repoSyncPollMs: 3000,
   restartLimitMs: 5 * 60_000,
+  /** How often an AWS machine's page reads its state again while the instance starts or runs (CRSP884). */
+  cloudPollMs: 10_000,
 };

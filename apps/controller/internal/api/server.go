@@ -74,6 +74,8 @@ type Options struct {
 	GitHub *GitHubArea
 	// Profiles keeps the image profiles and each repository's choice (registry R5.77); nil answers 501.
 	Profiles profiles.Store
+	// Aws serves the AWS connection routes (handlers_aws.go, CRSP881). Nil answers 501.
+	Aws AwsService
 	// Machines serves the machines routes; nil answers 501 (machines area).
 	Machines MachinesService
 	// Deps serves the dependency setup routes (handlers_dependencies.go, CRSP248). Nil answers 501.

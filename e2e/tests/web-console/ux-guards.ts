@@ -267,6 +267,29 @@ export async function openRoute(
     textSize: opts.look?.textSize ?? 100,
     graphs: 'blocks',
   });
+  // The AWS machine page (CRSP884) reads the fleet: one running machine, id 1 as the sample route asks; none when empty.
+  mock.on('GET', '/api/v1/aws/machines', {
+    items:
+      state === 'empty'
+        ? []
+        : [
+            {
+              id: '1',
+              name: 'aws-linux-1',
+              kind: 'cloud',
+              region: 'eu-west-1',
+              type: 'c7a.large',
+              arch: 'x64',
+              system: 'linux-x64',
+              state: 'running',
+              hourly_usd: 0.1027,
+              instance: 'i-0123456789abcdef0',
+              launched_at: '2027-01-01T09:00:00Z',
+            },
+          ],
+    spent_usd: 0.41,
+    monthly_usd: 20,
+  });
   if (state === 'stress') stressData(mock);
   if (route.signedOut)
     mock.on('GET', '/api/v1/me', failure(401, 'unauthenticated', 'Sign in.'));

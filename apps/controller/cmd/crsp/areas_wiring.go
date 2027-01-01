@@ -19,6 +19,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/api"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/audit"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/auth"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/aws"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend/registry"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backup"
@@ -99,6 +100,8 @@ type controllerDeps struct {
 	Deps *depsetup.Service
 	// DepStore is the controller's own copy of the dependencies (DEP15); nil leaves the routes at 501.
 	DepStore *depstore.Service
+	// Aws is the AWS connection (CRSP881); nil leaves its routes at 501.
+	Aws *aws.Service
 	// Health is the machine health service (OPS83); nil leaves the health routes and checks off.
 	Health *machinehealth.Service
 	// MachineSecrets is the secret source the config export reads (mr.Secrets).
@@ -171,6 +174,7 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 	})
 	authStore := d.DB.Auth()
 	cbSettings := settings.New(d.DB)
+	applyWindowsVMRepos(ctx, logger, cbSettings, os.LookupEnv)
 	own := newOwnAddresses(ctx, d.Cfg.ListenAddr, d.PublicHost, cbSettings)
 	c.Own = own
 	c.Options.Own = own
@@ -466,7 +470,8 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 			}
 			return c.Options.TurnOn.RunnerProposal(ctx, machineID)
 		}}, runnerSvc, poolName, d.Cfg.DemandQuiet, d.Cfg.ScaleSetDemand, health.PollSawQueued, jobsIngest.Job,
-		func() runners.ClassSizes { return d.DB.ClassSizes(ctx) }, runnerAudit{auth: asvc})
+		func() runners.ClassSizes { return d.DB.ClassSizes(ctx) }, runnerAudit{auth: asvc},
+		&windowsVMRoute{set: cbSettings, machines: d.Machines, repos: repoStore})
 	c.Options.RunnerWaiting = demandRun.Reason
 	// crsp's own facts about each job: wait reason, slot, machine, runner (observability R5.7).
 	jobsIngest.attach(d.Queue, runnerSvc, d.Machines)
@@ -509,7 +514,8 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 		GitHubTiming:  reportSources{fleet: fleet, link: d.Link},
 		GitRunner:     reportSources{fleet: fleet, link: d.Link},
 		MirrorRepos:   gitMirrorRepos(d.Hub),
-		Extra:         append(append(append(append(checks.KVMReportedChecks(), checks.HealthChecks()...), checks.CapacityChecks(waitSource{src: overviewSrc})...), checks.BlockedChecks(blockedSource{dr: demandRun})...), checks.DockerJobsCheck(dockerJobsSource{machines: d.Machines})),
+		VMStarts:      reportSources{fleet: fleet, link: d.Link},
+		Extra:         awsDoctorChecks(append(append(append(append(checks.KVMReportedChecks(), checks.HealthChecks()...), checks.CapacityChecks(waitSource{src: overviewSrc})...), checks.BlockedChecks(blockedSource{dr: demandRun})...), checks.DockerJobsCheck(dockerJobsSource{machines: d.Machines})), d.Aws, d.Machines),
 		Demand:        quietSource{wd: quietDemand, dr: demandRun},
 		Ephemeral:     runnerSvc,
 		Timers:        timerSvc,
@@ -539,6 +545,9 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 		c.Options.Health = d.Health
 	}
 	c.Options.Packages = d.Packages
+	if d.Aws != nil {
+		c.Options.Aws = d.Aws
+	}
 	if d.DepStore != nil {
 		c.Options.DepStore = d.DepStore
 	}

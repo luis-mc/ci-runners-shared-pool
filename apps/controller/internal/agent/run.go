@@ -98,6 +98,8 @@ type Config struct {
 	Images ImageSource
 	// RunnerAppVersion gives the oldest runner app version installed on this machine, "" when none (CRSP848); nil reports none.
 	RunnerAppVersion func() string
+	// VMStarts reads the start-stage times of Windows VM jobs for the machine report (CRSP901). Nil or a nil answer reports none.
+	VMStarts func() *agentv1.VmStartReport
 	// MacVMs counts the macOS VMs of this Mac for the machine report (machines
 	// R5.14); nil on any OS but macOS, and the report then says nothing.
 	MacVMs MacVMSource

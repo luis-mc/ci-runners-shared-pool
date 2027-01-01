@@ -11,7 +11,7 @@ import {
   type SettingGroup,
 } from '../settings/settingTabs';
 import { JOBS_HISTORY, JOBS_TIMELINE, MACHINES_PATH } from '../crsp/common/paths';
-import { WHERE_PATH } from '../crsp/setup/configuration/configPaths';
+import { AWS_PATH, WHERE_PATH } from '../crsp/setup/configuration/configPaths';
 import {
   ADD_MACHINE,
   GITHUB_PATH,
@@ -391,24 +391,54 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
   'aws-two-ways': {
     id: 'aws-two-ways',
     section: 'concepts',
-    title: 'AWS machines',
-    intro:
-      'AWS is a place where jobs can run when your machines are full. crsp cannot start AWS machines yet.',
+    title: 'AWS machines: pay per job, or persistent',
+    intro: 'Two ways to use AWS. Both run in your own AWS account.',
     keywords:
       'aws ec2 where jobs run instance cost hour cache persistent aws machine cloud machine per job',
     blocks: [
-      h('overflow', 'How it will work'),
+      h('overflow', 'AWS as a place: pay per job'),
+      p('crsp starts one machine for one waiting job and ends it when the job ends.'),
+      list([
+        <>
+          {b('Cost')}: only the minutes a job ran. Nothing runs, and nothing is billed,
+          while no job waits.
+        </>,
+        <>{b('Caches')}: none are kept. Every job starts on a clean machine.</>,
+        <>
+          {b('Best for')}: a few jobs now and then, when your own machines are full or
+          off.
+        </>,
+      ]),
       p(
-        'When this works, crsp starts one AWS machine for one waiting job and ends it when the job ends.',
+        'Today this way keeps your choice only: you connect AWS and turn the place on in Where jobs run, but crsp does not start a machine for a waiting job yet.',
+      ),
+      go({ to: WHERE_PATH, label: 'Open Where jobs run' }),
+      h('cloud-machine', 'Persistent AWS machine: always on'),
+      p(
+        'crsp starts an instance that joins the pool like any machine. It stays until you terminate it, or until it has had no job for the idle hours you chose.',
       ),
       list([
-        <>You pay only for the minutes a job runs.</>,
-        <>Nothing is kept between jobs.</>,
+        <>
+          {b('Cost')}: by the hour, all the time the instance exists, with or without
+          jobs. crsp ends every AWS machine when the month reaches the limit you set.
+        </>,
+        <>
+          {b('Caches')}: they stay warm between jobs while the instance exists. Nothing on
+          its disk is kept after it ends.
+        </>,
+        <>
+          {b('Best for')}: steady work that needs a bigger or different machine than
+          yours.
+        </>,
       ]),
-      go({ to: WHERE_PATH, label: 'Open Where jobs run' }),
-      h('cloud-machine', 'Persistent AWS machine (not available yet)'),
-      p('An AWS machine that stays on and joins the pool like your other machines.'),
+      p(
+        'First connect AWS on the AWS tab. Then Add a machine, and pick the AWS machine row: choose Linux x64 or Arm64 and a size, and crsp starts it. Each AWS machine has its own page with Terminate, and Start a new machine once it has ended. There is no Stop.',
+      ),
       go({ to: ADD_MACHINE, label: 'Add a machine' }),
+      go({ to: AWS_PATH, label: 'Open the AWS tab' }),
+      p(
+        'An AWS account connected for a persistent AWS machine also opens the AWS tab in Pool configuration, even while AWS is off in Where jobs run.',
+      ),
     ],
   },
 
