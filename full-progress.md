@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 01 Jan 2027, 23:22 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
+**CI Runners Shared Pool** · last update 01 Jan 2027, 23:23 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**3**</sub> | <sub>**4**</sub> | <sub>**6**</sub> | <sub>**12**</sub> | <sub>**56**</sub> |
+| <sub>**3**</sub> | <sub>**3**</sub> | <sub>**7**</sub> | <sub>**12**</sub> | <sub>**56**</sub> |
 
 ![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS144` comics-organizer: secret scan step times out after 2 min on Windows
 
@@ -40,15 +40,15 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**01 Jan ~23:40**</sub> | <sub>own run (not opened yet)</sub> | <sub>join 30 min, CI 40 min</sub> |
 
-**RELEASE-197 CI as of 23:22 UTC** · CI 6 workflows: 3 running, 1 queued, 2 passed
+**RELEASE-197 CI as of 23:23 UTC** · CI 6 workflows: 3 running, 1 queued, 2 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
 | <sub>CI</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>23:21 UTC</sub> | <sub>—</sub> | <sub>[CI run 53215574055 · pull request on CRSP926-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53215574055 "CI run 53215574055 · pull request on CRSP926-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>23:21 UTC</sub> | <sub>in 44s</sub> | <sub>[dev-standards run 53215573948 · pull request on CRSP926-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53215573948 "dev-standards run 53215573948 · pull request on CRSP926-integration")</sub> |
-| <sub>Installer packages</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>23:21 UTC</sub> | <sub>elapsed 27s</sub> | <sub>[Installer packages run 53215573942 · pull request on CRSP926-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53215573942 "Installer packages run 53215573942 · pull request on CRSP926-integration")</sub> |
-| <sub>Package</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>23:21 UTC</sub> | <sub>elapsed 27s</sub> | <sub>[Package run 53215573970 · pull request on CRSP926-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53215573970 "Package run 53215573970 · pull request on CRSP926-integration")</sub> |
-| <sub>Tray smoke</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>23:21 UTC</sub> | <sub>elapsed 27s</sub> | <sub>[Tray smoke run 53215573958 · pull request on CRSP926-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53215573958 "Tray smoke run 53215573958 · pull request on CRSP926-integration")</sub> |
+| <sub>Installer packages</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>23:21 UTC</sub> | <sub>elapsed 1m 27s</sub> | <sub>[Installer packages run 53215573942 · pull request on CRSP926-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53215573942 "Installer packages run 53215573942 · pull request on CRSP926-integration")</sub> |
+| <sub>Package</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>23:21 UTC</sub> | <sub>elapsed 1m 27s</sub> | <sub>[Package run 53215573970 · pull request on CRSP926-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53215573970 "Package run 53215573970 · pull request on CRSP926-integration")</sub> |
+| <sub>Tray smoke</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>23:21 UTC</sub> | <sub>elapsed 1m 27s</sub> | <sub>[Tray smoke run 53215573958 · pull request on CRSP926-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53215573958 "Tray smoke run 53215573958 · pull request on CRSP926-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>23:21 UTC</sub> | <sub>in 1m 16s</sub> | <sub>[website run 53215573929 · pull request on CRSP926-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53215573929 "website run 53215573929 · pull request on CRSP926-integration")</sub> |
 
 | Phase | Start | End | State |
@@ -84,8 +84,8 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`CRSP918`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port LOOK511 + LOOK512 to the console (Linux switch, Apply changes)</sub> | <sub>01 Jan ~23:59</sub> | <sub>CI 5 workflows: 5 passed</sub> |
 | <sub>`CRSP920`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port LOOK510 + CRSP863 to the console (removal flow, Terminal card)</sub> | <sub>01 Jan ~23:59</sub> | <sub>—</sub> |
+| <sub>`CRSP918`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port LOOK511 + LOOK512 to the console (Linux switch, Apply changes)</sub> | <sub>02 Jan ~01:20</sub> | <sub>CI 5 workflows: 5 passed</sub> |
 
 </details>
 
@@ -212,7 +212,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>16</sub> | <sub>2</sub> | <sub>877</sub> | <sub>955</sub> | <sub>98%</sub> |
+| <sub>project</sub> | <sub>15</sub> | <sub>3</sub> | <sub>877</sub> | <sub>955</sub> | <sub>98%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
 | <sub>operations</sub> | <sub>3</sub> | <sub>3</sub> | <sub>133</sub> | <sub>148</sub> | <sub>95%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
