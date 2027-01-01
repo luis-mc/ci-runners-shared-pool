@@ -19,13 +19,9 @@ import (
 // new instance (CRSP883); runAwsTick runs the periodic end and sweep.
 func newAwsService(ctx context.Context, sec secrets.Store, version string, pool *machines.Service) (*aws.Service, error) {
 	st := &aws.Store{Secrets: sec}
-	id, err := st.ControllerID(ctx)
-	if err != nil {
-		return nil, err
-	}
 	cloud := &aws.HTTPCloud{}
 	return &aws.Service{
-		Store: st, ControllerID: id, Version: version, Pool: awsPool{pool}, Join: awsJoin(pool),
+		Store: st, Version: version, Pool: awsPool{pool}, Join: awsJoin(pool),
 		Deps: aws.Deps{Creds: &aws.CachedSource{Inner: &aws.RolesAnywhere{Store: st}}, STS: cloud, EC2: cloud},
 	}, nil
 }

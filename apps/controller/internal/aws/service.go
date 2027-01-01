@@ -64,7 +64,16 @@ func (s *Service) Stack(ctx context.Context) (StackFile, error) {
 	if err != nil {
 		return StackFile{}, err
 	}
-	return RenderStack(s.Version, s.ControllerID, c.Region, c.Limits, a.CACertPEM), nil
+	return RenderStack(s.Version, c.ControllerID, c.Region, c.Limits, a.CACertPEM), nil
+}
+
+// controllerID is the id that tags this controller's instances. It is made the first time it is needed (Begin), never at
+// start: a new secret file at start would change an upgraded install's data for nothing (lifecycle LC-11).
+func (s *Service) controllerID(ctx context.Context) (string, error) {
+	if s.ControllerID != "" {
+		return s.ControllerID, nil
+	}
+	return s.Store.ControllerID(ctx)
 }
 
 // StoreName says which secret store holds the keys ("keychain", "file", ...).
@@ -93,18 +102,22 @@ func (s *Service) Begin(ctx context.Context, region string, lim Limits) (Connect
 		return Connection{}, StackFile{}, err
 	}
 	lim = fillLimits(lim)
-	a, err := NewAuthority(s.ControllerID, s.Deps.now())
+	id, err := s.controllerID(ctx)
+	if err != nil {
+		return Connection{}, StackFile{}, err
+	}
+	a, err := NewAuthority(id, s.Deps.now())
 	if err != nil {
 		return Connection{}, StackFile{}, err
 	}
 	if err := s.Store.SaveAuthority(ctx, a); err != nil {
 		return Connection{}, StackFile{}, err
 	}
-	c := Connection{State: Connecting, Region: region, ControllerID: s.ControllerID, CAHash: CAHash(a.CACertPEM), Limits: lim}
+	c := Connection{State: Connecting, Region: region, ControllerID: id, CAHash: CAHash(a.CACertPEM), Limits: lim}
 	if err := s.Store.Save(ctx, c); err != nil {
 		return Connection{}, StackFile{}, err
 	}
-	return c, RenderStack(s.Version, s.ControllerID, region, lim, a.CACertPEM), nil
+	return c, RenderStack(s.Version, id, region, lim, a.CACertPEM), nil
 }
 
 // Complete takes the pasted connection string, runs the 7 checks and ends connected or failed. A refused string

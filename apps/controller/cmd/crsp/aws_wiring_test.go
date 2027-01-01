@@ -2,14 +2,16 @@ package main
 
 import (
 	"context"
+	"errors"
 	"testing"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/aws"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/secrets"
 )
 
-// CRSP881: the AWS connection starts not connected, makes no AWS call at start, and keeps one controller id.
-func TestNewAwsServiceStartsNotConnectedWithAStableControllerID(t *testing.T) {
+// CRSP881: the AWS connection starts not connected, makes no AWS call at start, and writes no secret at start (an
+// upgraded install must not gain a file just by starting, lifecycle LC-11). The controller id is made on first need and kept.
+func TestNewAwsServiceStartsNotConnectedAndWritesNothing(t *testing.T) {
 	sec := secrets.NewMemory()
 	a, err := newAwsService(context.Background(), sec, "test", nil)
 	if err != nil {
@@ -19,9 +21,19 @@ func TestNewAwsServiceStartsNotConnectedWithAStableControllerID(t *testing.T) {
 	if err != nil || c.State != aws.NotConnected {
 		t.Fatalf("%v %v", c.State, err)
 	}
+	if _, err := sec.Get(context.Background(), "crsp/aws/controller-id"); !errors.Is(err, secrets.ErrNotFound) {
+		t.Fatalf("start wrote the controller id: %v", err)
+	}
+	id, err := a.Store.ControllerID(context.Background())
+	if err != nil || id == "" {
+		t.Fatalf("first need: %q %v", id, err)
+	}
 	b, err := newAwsService(context.Background(), sec, "test", nil)
-	if err != nil || a.ControllerID == "" || a.ControllerID != b.ControllerID {
-		t.Fatalf("controller ids %q %q %v", a.ControllerID, b.ControllerID, err)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if again, err := b.Store.ControllerID(context.Background()); err != nil || again != id {
+		t.Fatalf("controller ids %q %q %v", id, again, err)
 	}
 }
 
