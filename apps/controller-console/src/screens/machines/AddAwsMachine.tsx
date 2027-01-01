@@ -18,6 +18,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { errorText, unwrap, useClient, type Schemas } from '../../api/api';
 import { useSession } from '../../auth/session';
+import { AWS_PATH } from '../crsp/setup/configuration/configPaths';
 import { AWS_MACHINE_WORDS as W } from './awsMachineWords';
 import { SIZE_FACTS } from './awsSizes';
 
@@ -127,7 +128,7 @@ export function AddAwsMachinePage() {
     ) : (
       <Stack>
         <Message tone="needs-you">{W.notConnected}</Message>
-        <TextLink to="/pool/configuration/aws">{W.openSetup}</TextLink>
+        <TextLink to={AWS_PATH}>{W.openSetup}</TextLink>
       </Stack>
     );
     primary = {

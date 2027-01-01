@@ -1787,7 +1787,7 @@ The ten guide sections of the Help side menu, written from how the scheduler rea
 
 ## AWS Help topic words (CRSP878)
 
-The Help topic *AWS machines* says only what exists today. It is reworded back when the AWS machine is built (LOOK479). Words only; no rule or token changed.
+*Superseded by AWS Help topic words, CRSP885 and LOOK479 (below).* The Help topic *AWS machines* said only what existed then. Words only; no rule or token changed.
 
 | Word | Where and meaning |
 |---|---|
@@ -10859,3 +10859,21 @@ The Add an AWS machine wizard (`/pool/machines/add/aws`), the page of one AWS ma
 | Machine page, buttons | Terminate (question: Terminate this machine?; The instance ends in AWS. This cannot be undone.; Nothing on its disk is kept. / A machine with a job running is not ended; wait for the job. / You can start a new machine with the same name afterwards.; busy: Ending the machine); for an ended machine Start a new machine (busy: Starting the machine); link Back to the AWS tab. There is no Stop. |
 | Machine page, note | The machine page costs are estimates at AWS list prices. |
 | Not found | There is no such AWS machine. |
+
+## AWS Help topic words, CRSP885 and LOOK479
+
+The Help topic *AWS machines: pay per job, or persistent* (`apps/controller-console/src/screens/help/topics.tsx`) has both ways again (CRSP885) and each sentence says what the console does now (LOOK479). Words only; no rule or token changed. Rules: CORE-1 (honest), CORE-3.
+
+| Word | Where and meaning |
+|---|---|
+| AWS machines: pay per job, or persistent | Title of the topic. |
+| Two ways to use AWS. Both run in your own AWS account. | Lead of the topic. |
+| AWS as a place: pay per job | Heading of the first way. |
+| crsp starts one machine for one waiting job and ends it when the job ends. / Cost: only the minutes a job ran. Nothing runs, and nothing is billed, while no job waits. / Caches: none are kept. Every job starts on a clean machine. / Best for: a few jobs now and then, when your own machines are full or off. | The first way, as it was before CRSP878. |
+| Today this way keeps your choice only: you connect AWS and turn the place on in Where jobs run, but crsp does not start a machine for a waiting job yet. | The one sentence that keeps the first way honest until a machine per job is built. |
+| Persistent AWS machine: always on | Heading of the second way (it no longer says "not available yet"). |
+| crsp starts an instance that joins the pool like any machine. It stays until you terminate it, or until it has had no job for the idle hours you chose. | Its line. It does not say "until you stop it": there is no Stop. |
+| Cost: by the hour, all the time the instance exists, with or without jobs. crsp ends every AWS machine when the month reaches the limit you set. / Caches: they stay warm between jobs while the instance exists. Nothing on its disk is kept after it ends. / Best for: steady work that needs a bigger or different machine than yours. | Its cost, caches and best-for lines. |
+| First connect AWS on the AWS tab. Then Add a machine, and pick the AWS machine row: choose Linux x64 or Arm64 and a size, and crsp starts it. Each AWS machine has its own page with Terminate, and Start a new machine once it has ended. There is no Stop. | How to get one. |
+| Open Where jobs run / Add a machine / Open the AWS tab | The three buttons. |
+| An AWS account connected for a persistent AWS machine also opens the AWS tab in Pool configuration, even while AWS is off in Where jobs run. | The closing sentence, as before CRSP878. |

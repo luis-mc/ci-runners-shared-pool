@@ -19,6 +19,7 @@ import { useLoad } from '../../api/hooks';
 import { useSession } from '../../auth/session';
 import { TIMING } from '../../timing';
 import { Load } from '../common';
+import { AWS_PATH } from '../crsp/setup/configuration/configPaths';
 import { AWS_MACHINE_WORDS as W } from './awsMachineWords';
 import { SIZE_FACTS } from './awsSizes';
 
@@ -75,7 +76,7 @@ export function CloudMachinePage() {
             <Page>
               <PageHeader title="AWS machine" />
               <Message tone="note">{W.pageNotFound}</Message>
-              <TextLink to="/pool/configuration/aws">{W.back}</TextLink>
+              <TextLink to={AWS_PATH}>{W.back}</TextLink>
             </Page>
           );
         }
@@ -156,7 +157,7 @@ export function CloudMachinePage() {
                       {W.terminate}
                     </Button>
                   )}
-                  <TextLink to="/pool/configuration/aws">{W.back}</TextLink>
+                  <TextLink to={AWS_PATH}>{W.back}</TextLink>
                 </Cluster>
               )}
             </Stack>
