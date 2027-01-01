@@ -69,7 +69,7 @@ func PersistentRunArgs(p PersistentSpec) ([]string, error) {
 		"--label", LabelImage + "=" + p.ImageKey,
 	}
 	a = append(a, DNSArgs(p.DNS)...)
-	a = append(a, workTmpfsArgs(false, uid)...)
+	a = append(a, workTmpfsArgs(false, uid, "")...)
 	a = append(a, ResourceArgs(p.Limits.MemoryMB, p.CPUSet)...)
 	if p.Limits.CPUs > 0 {
 		a = append(a, "--cpus", strconv.FormatFloat(p.Limits.CPUs, 'f', -1, 64))

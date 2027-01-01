@@ -64,7 +64,8 @@ func (r *rig) startSpec(s backend.RunnerSpec) (backend.Handle, error) {
 
 func runCall(f *fakeDocker) string {
 	for _, c := range f.calls {
-		if strings.HasPrefix(c, "docker run ") {
+		// The one-shot owner of the home volume (CRSP922) is not the pool container.
+		if strings.HasPrefix(c, "docker run ") && !strings.Contains(c, "--entrypoint chown") {
 			return c
 		}
 	}
@@ -125,14 +126,14 @@ func TestPoolStartWithoutLaneConditions(t *testing.T) {
 	if _, err := r.startSpec(r.specWith("j1", nil)); err != nil {
 		t.Fatal(err)
 	}
-	hasNot(t, runCall(r.f), "--mount", "CI_TOOLS_DIR")
+	hasNot(t, runCall(r.f), "type=bind", "CI_TOOLS_DIR")
 	hasNot(t, startCall(r.f), "CI_MAX_PARALLEL", "CI_TOOLS_QUOTA_GIB")
 
 	r2 := newRig(t, withLane(t))
 	if _, err := r2.startSpec(r2.specWith("j1", func(s *backend.RunnerSpec) { s.Pool.RepoID = "" })); err != nil {
 		t.Fatal(err)
 	}
-	hasNot(t, runCall(r2.f), "--mount")
+	hasNot(t, runCall(r2.f), "type=bind")
 }
 
 // A second runner of the pool reuses the container: no second lane, no second run.
@@ -143,7 +144,7 @@ func TestSecondRunnerKeepsThePoolAndItsLane(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if n := r.f.count("run "); n != 1 {
+	if n := r.f.count("run -d"); n != 1 {
 		t.Fatalf("pool made %d times", n)
 	}
 }
