@@ -1,11 +1,54 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 01 Jan 2027, 19:32 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
+**CI Runners Shared Pool** · last update 01 Jan 2027, 19:34 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
 
-| Needs you | Built | Waiting | To do | Live in 24 h |
-|:-:|:-:|:-:|:-:|:-:|
-| <sub>**6**</sub> | <sub>**2**</sub> | <sub>**1**</sub> | <sub>**16**</sub> | <sub>**52**</sub> |
+| Needs you | Running | Built | Waiting | To do | Live in 24 h |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| <sub>**6**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**1**</sub> | <sub>**14**</sub> | <sub>**52**</sub> |
 
 ![Needs you](https://img.shields.io/badge/6%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS144` comics-organizer: secret scan step times out after 2 min on Windows; `OPS145` Runner marked not clean after a failed job takes no job until cleaned; `OPS146` Linux pool container: Access is denied on crsp cache folder; `OPS147` WSL hangs and crsp piles up wsl.exe probes
+
+## Releases in flight (1)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'doneTaskBkgColor': '#DCEFE4', 'doneTaskBorderColor': '#17784A', 'activeTaskBkgColor': '#FBEBC8', 'activeTaskBorderColor': '#B26A00', 'taskBkgColor': '#DDE6FA', 'taskBorderColor': '#2D46C8', 'taskTextColor': '#141A23', 'taskTextDarkColor': '#141A23', 'taskTextOutsideColor': '#141A23', 'taskTextLightColor': '#141A23', 'todayLineColor': '#C0352B', 'gridColor': '#D5DAE1', 'sectionBkgColor': '#3D63DD', 'altSectionBkgColor': '#9A6BE8', 'sectionBkgColor2': '#3D63DD', 'fontSize': '12px'}, 'gantt': {'barHeight': 18, 'fontSize': 12, 'sectionFontSize': 12}}}%%
+gantt
+  dateFormat YYYY-MM-DDTHH:mm
+  axisFormat %H:%M
+  section RELEASE-196
+  R196 agents :r196p0, 2027-01-01T19:50, 2027-01-01T21:30
+  R196 join :r196p1, 2027-01-01T21:30, 2027-01-01T21:50
+  R196 ci :r196p2, 2027-01-01T21:50, 2027-01-01T22:20
+  R196 merge :r196p3, 2027-01-01T22:20, 2027-01-01T22:30
+  R196 Live :milestone, r196m, 2027-01-01T22:30, 0m
+```
+
+### RELEASE-196 — job folder on disk, flaky web test
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**01 Jan ~22:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>2 cloud agents ~1.7 h, join 20 min, CI 30 min</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Agents</sub> | <sub>19:50</sub> | <sub>21:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>21:30</sub> | <sub>21:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>21:50</sub> | <sub>22:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>22:20</sub> | <sub>22:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`CRSP922`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Linux job containers killed at git checkout (exit 137)</sub> | <sub>01 Jan ~21:30</sub> | <sub>—</sub> |
+| <sub>`CRSP924`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Flaky web test: Runner proposal Applying button</sub> | <sub>01 Jan ~21:30</sub> | <sub>—</sub> |
+
+</details>
+
+</details>
 
 ## Needs you (6)
 
@@ -34,7 +77,7 @@
 
 </details>
 
-## To do (16)
+## To do (14)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -53,9 +96,7 @@
 | <sub>`CRSP918`</sub> | <sub>Port LOOK511 + LOOK512 to the console (Linux switch, Apply changes)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP920`</sub> | <sub>Port LOOK510 + CRSP863 to the console (removal flow, Terminal card)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP921`</sub> | <sub>VM start stages and median on the runner page</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`CRSP922`</sub> | <sub>Linux job containers killed at git checkout (exit 137)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP923`</sub> | <sub>Plugin config update 1.102.0 / 2.50.3 (own release)</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`CRSP924`</sub> | <sub>Flaky web test: Runner proposal Applying button</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS135`</sub> | <sub>Windows job VMs: fresh Hyper-V VM per job, per-repo cache disk</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
@@ -134,14 +175,14 @@
 
 </details>
 
-## All tasks by feature (1699)
+## All tasks by feature (1700)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>17</sub> | <sub>1</sub> | <sub>873</sub> | <sub>950</sub> | <sub>98%</sub> |
+| <sub>project</sub> | <sub>18</sub> | <sub>1</sub> | <sub>873</sub> | <sub>951</sub> | <sub>98%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
 | <sub>operations</sub> | <sub>6</sub> | <sub>0</sub> | <sub>133</sub> | <sub>148</sub> | <sub>95%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
