@@ -1179,6 +1179,11 @@ message RunnerServiceReport {
   // named one (an old limit from before an update), so it can run slowly until
   // it is started again (CRSP832).
   bool stuck_in_old_limit = 9;
+  // The CPU limit of that old job in percent of all cores (1 to 99), 0 when it has
+  // none or it could not be read (CRSP868).
+  int32 old_limit_cpu_pct = 10;
+  // True when that old job has a time limit (CRSP868).
+  bool old_limit_time = 11;
 }
 
 // DockerDiskReport is what the agent read about Docker's disk file: the size of

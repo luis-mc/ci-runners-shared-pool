@@ -66,3 +66,16 @@ func TestRunnerServiceRestartAndFailureAreAudited(t *testing.T) {
 		t.Errorf("only the failed service is a problem: %+v", p)
 	}
 }
+
+// CRSP868: the old limit of a stuck service reaches the machine view.
+func TestRunnerServiceKeepsTheOldLimit(t *testing.T) {
+	e, id, key := setup(t)
+	_, _ = e.session(id, key, nil)
+	e.Svc.HandleMachineReport(id, &agentv1.MachineReport{RunnerServices: []*agentv1.RunnerServiceReport{
+		{RunnerName: "crsp-a", ServiceName: "actions.runner.o-r.crsp-a", Running: true, StuckInOldLimit: true, OldLimitCpuPct: 25, OldLimitTime: true},
+	}})
+	v, _ := e.Svc.Get(context.Background(), id)
+	if len(v.RunnerServices) != 1 || !v.RunnerServices[0].StuckInOldLimit || v.RunnerServices[0].OldLimitCPUPct != 25 || !v.RunnerServices[0].OldLimitTime {
+		t.Fatalf("%+v", v.RunnerServices)
+	}
+}

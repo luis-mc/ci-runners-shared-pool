@@ -60,6 +60,25 @@ func TestRunnerOldLimitFailsAndNamesTheServices(t *testing.T) {
 	}
 }
 
+// CRSP868: the Doctor shows the CPU percent of the old limit, and the time limit, when the agent read them.
+func TestRunnerOldLimitShowsThePercentAndTheTimeLimit(t *testing.T) {
+	src := limitSource{sts: []doctor.RunnerLimitState{
+		{Machine: dnsMachine("pc"), CanFix: true, Services: 2, Stuck: []string{"svc-a"}, CPUPct: 25},
+		{Machine: dnsMachine("t"), CanFix: true, Services: 1, Stuck: []string{"svc-b"}, Time: true},
+	}}
+	fs := run(t, doctor.Env{Fleet: &fleet{machines: []doctor.Machine{dnsMachine("pc")}}, RunnerLimits: src}, "machine.runner.oldlimit")
+	got := map[string]doctor.Finding{}
+	for _, f := range fs {
+		got[f.Subject.Name] = f
+	}
+	if w := got["pc"].Saw; w != "1 runner on pc still run under the old limit. They may use 25% of the CPU." {
+		t.Fatalf("saw %q", w)
+	}
+	if w := got["t"].Saw; !strings.Contains(w, "stops a process after a set time") || strings.Contains(w, "%") {
+		t.Fatalf("saw %q", w)
+	}
+}
+
 func TestRunnerOldLimitSkipsWithoutASourceOrWhenUnreachable(t *testing.T) {
 	for _, env := range []doctor.Env{{}, {RunnerLimits: limitSource{err: errors.New("x")}}, {RunnerLimits: limitSource{}}} {
 		fs := run(t, env, "machine.runner.oldlimit")
