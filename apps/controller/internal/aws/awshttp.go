@@ -54,7 +54,7 @@ func (h *HTTPCloud) do(ctx context.Context, cr Credentials, region, service stri
 	if err != nil {
 		return nil, err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	out, err := io.ReadAll(io.LimitReader(resp.Body, 8<<20))
 	if err != nil {
 		return nil, err

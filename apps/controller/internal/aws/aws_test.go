@@ -294,17 +294,17 @@ func TestCachedSourceRefreshesFiveMinutesBeforeExpiry(t *testing.T) { // R5.10
 		t.Fatalf("%d fetches while fresh", n)
 	}
 	now = t0.Add(54 * time.Minute)
-	src.Session(ctx, aws.Connection{})
+	_, _ = src.Session(ctx, aws.Connection{})
 	if n := count(f.Calls, "session"); n != 1 {
 		t.Fatalf("%d fetches at 54 minutes", n)
 	}
 	now = t0.Add(56 * time.Minute)
-	src.Session(ctx, aws.Connection{})
+	_, _ = src.Session(ctx, aws.Connection{})
 	if n := count(f.Calls, "session"); n != 2 {
 		t.Fatalf("%d fetches at 56 minutes", n)
 	}
 	src.Forget()
-	src.Session(ctx, aws.Connection{})
+	_, _ = src.Session(ctx, aws.Connection{})
 	if n := count(f.Calls, "session"); n != 3 {
 		t.Fatalf("%d fetches after Forget", n)
 	}

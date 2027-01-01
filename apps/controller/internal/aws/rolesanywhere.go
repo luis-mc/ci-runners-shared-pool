@@ -70,7 +70,7 @@ func (r *RolesAnywhere) Session(ctx context.Context, c Connection) (Credentials,
 	if err != nil {
 		return Credentials{}, err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	out, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 	if resp.StatusCode/100 != 2 {
 		var e struct{ Message string }

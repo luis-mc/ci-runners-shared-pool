@@ -44,7 +44,7 @@ func TestSigV4HeadersCarryTheSessionAndNeverTheSecret(t *testing.T) {
 	var got http.Header
 	c, stop := cloudAt(func(w http.ResponseWriter, r *http.Request) {
 		got = r.Header.Clone()
-		io.WriteString(w, `<GetCallerIdentityResponse><GetCallerIdentityResult><Account>acct-fake</Account><Arn>arn:fake</Arn></GetCallerIdentityResult></GetCallerIdentityResponse>`)
+		_, _ = io.WriteString(w, `<GetCallerIdentityResponse><GetCallerIdentityResult><Account>acct-fake</Account><Arn>arn:fake</Arn></GetCallerIdentityResult></GetCallerIdentityResponse>`)
 	})
 	defer stop()
 	id, err := c.CallerIdentity(context.Background(), cr, "eu-west-1")
@@ -66,7 +66,7 @@ func TestInstancesFiltersByControllerTagAndReadsTags(t *testing.T) {
 		if v.Get("Action") != "DescribeInstances" || v.Get("Filter.1.Name") != "tag:crsp-controller" || v.Get("Filter.1.Value.1") != "ctl1" {
 			t.Errorf("request %v", v)
 		}
-		io.WriteString(w, `<DescribeInstancesResponse><reservationSet><item><instancesSet><item>
+		_, _ = io.WriteString(w, `<DescribeInstancesResponse><reservationSet><item><instancesSet><item>
 <instanceId>i-1</instanceId><instanceType>c7a.large</instanceType><instanceState><name>running</name></instanceState>
 <launchTime>2027-01-01T10:00:00Z</launchTime><tagSet><item><key>crsp-controller</key><value>ctl1</value></item></tagSet>
 </item></instancesSet></item></reservationSet></DescribeInstancesResponse>`)
@@ -86,7 +86,7 @@ func TestLaunchDryRunAnswersMapToTheSentinels(t *testing.T) {
 				t.Errorf("request %v", v)
 			}
 			w.WriteHeader(http.StatusPreconditionFailed)
-			io.WriteString(w, `<Response><Errors><Error><Code>`+code+`</Code><Message>m</Message></Error></Errors></Response>`)
+			_, _ = io.WriteString(w, `<Response><Errors><Error><Code>`+code+`</Code><Message>m</Message></Error></Errors></Response>`)
 		})
 		_, err := c.Launch(context.Background(), cr, aws.LaunchSpec{Region: "eu-west-1", Type: "c7a.large", Image: "ami-fake", DryRun: true, Tags: map[string]string{aws.TagController: "ctl1"}})
 		stop()
@@ -103,7 +103,7 @@ func TestTerminateAndOtherErrors(t *testing.T) {
 			t.Errorf("ids %v", v)
 		}
 		w.WriteHeader(http.StatusBadRequest)
-		io.WriteString(w, `<Response><Errors><Error><Code>InvalidInstanceID.NotFound</Code><Message>gone</Message></Error></Errors></Response>`)
+		_, _ = io.WriteString(w, `<Response><Errors><Error><Code>InvalidInstanceID.NotFound</Code><Message>gone</Message></Error></Errors></Response>`)
 	})
 	defer stop()
 	if err := c.Terminate(context.Background(), cr, "eu-west-1", []string{"i-1", "i-2"}, false); err == nil || !strings.Contains(err.Error(), "InvalidInstanceID.NotFound") {
@@ -130,7 +130,7 @@ func TestRolesAnywhereSignatureVerifiesWithTheLeafKeyAndSendsNoPrivateKey(t *tes
 		hdr = r.Header.Clone()
 		b, _ := io.ReadAll(r.Body)
 		body = string(b)
-		io.WriteString(w, `{"credentialSet":[{"credentials":{"accessKeyId":"k","secretAccessKey":"s","sessionToken":"t","expiration":"2027-01-01T11:00:00Z"}}]}`)
+		_, _ = io.WriteString(w, `{"credentialSet":[{"credentials":{"accessKeyId":"k","secretAccessKey":"s","sessionToken":"t","expiration":"2027-01-01T11:00:00Z"}}]}`)
 	}))
 	defer srv.Close()
 	ra := &aws.RolesAnywhere{Store: st, Now: func() time.Time { return t0 }, Endpoint: func(string) string { return srv.URL + "/sessions" }}
@@ -169,10 +169,10 @@ func TestRolesAnywhereSignatureVerifiesWithTheLeafKeyAndSendsNoPrivateKey(t *tes
 func TestRolesAnywhereRefusedCertificateIsDenied(t *testing.T) {
 	st := &aws.Store{Secrets: secrets.NewMemory()}
 	a, _ := aws.NewAuthority("ctl1", t0)
-	st.SaveAuthority(context.Background(), a)
+	_ = st.SaveAuthority(context.Background(), a)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusForbidden)
-		io.WriteString(w, `{"message":"not trusted"}`)
+		_, _ = io.WriteString(w, `{"message":"not trusted"}`)
 	}))
 	defer srv.Close()
 	ra := &aws.RolesAnywhere{Store: st, Endpoint: func(string) string { return srv.URL }}

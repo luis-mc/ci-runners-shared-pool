@@ -222,7 +222,7 @@ func validRegion(r string) error {
 	parts := strings.Split(r, "-")
 	ok := len(parts) == 3 && len(parts[0]) >= 2 && len(r) <= 20
 	for _, c := range r {
-		if !(c == '-' || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) {
+		if c != '-' && (c < 'a' || c > 'z') && (c < '0' || c > '9') {
 			ok = false
 		}
 	}
