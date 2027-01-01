@@ -3,9 +3,9 @@
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**4**</sub> | <sub>**11**</sub> | <sub>**2**</sub> | <sub>**12**</sub> | <sub>**52**</sub> |
+| <sub>**2**</sub> | <sub>**11**</sub> | <sub>**2**</sub> | <sub>**12**</sub> | <sub>**54**</sub> |
 
-![Needs you](https://img.shields.io/badge/4%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `CRSP906` AWS setup: optional S3 cache for AWS machines (off by default); `CRSP921` VM start stages and median on the runner page; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
+![Needs you](https://img.shields.io/badge/2%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
 
 ## Releases in flight (3)
 
@@ -56,7 +56,7 @@ gantt
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`CRSP922`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Linux job containers killed at git checkout (exit 137)</sub> | <sub>01 Jan ~21:30</sub> | <sub>CI 4 workflows: 1 running, 3 passed</sub> |
-| <sub>`CRSP924`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Flaky web test: Runner proposal Applying button</sub> | <sub>01 Jan ~21:30</sub> | <sub>CI 3 workflows: 1 queued, 2 passed</sub> |
+| <sub>`CRSP924`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Flaky web test: Runner proposal Applying button</sub> | <sub>01 Jan ~21:30</sub> | <sub>CI 3 workflows: 1 running, 2 passed</sub> |
 
 </details>
 
@@ -78,7 +78,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`OPS145`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Runner marked not clean after a failed job takes no job until cleaned</sub> | <sub>01 Jan ~22:10</sub> | <sub>CI 4 workflows: 1 queued, 3 passed</sub> |
+| <sub>`OPS145`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Runner marked not clean after a failed job takes no job until cleaned</sub> | <sub>01 Jan ~22:10</sub> | <sub>CI 4 workflows: 1 running, 3 passed</sub> |
 | <sub>`OPS146`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Linux pool container: Access is denied on crsp cache folder</sub> | <sub>01 Jan ~22:10</sub> | <sub>—</sub> |
 | <sub>`OPS147`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>WSL hangs and crsp piles up wsl.exe probes</sub> | <sub>01 Jan ~22:10</sub> | <sub>CI 6 workflows: 1 running, 5 passed</sub> |
 
@@ -109,7 +109,7 @@ gantt
 
 </details>
 
-## Needs you (4)
+## Needs you (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -117,8 +117,6 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`CRSP889`</sub> | <sub>Windows VMs: hand spike (boot, clone, guest socket, LAN block)</sub> | <sub>01 Jan ~12:00</sub> | <sub>your answers on the spike plan</sub> |
-| <sub>`CRSP906`</sub> | <sub>AWS setup: optional S3 cache for AWS machines (off by default)</sub> | <sub>01 Jan ~22:30</sub> | <sub>prototype ready at 127.0.0.1:5292, waits for your review</sub> |
-| <sub>`CRSP921`</sub> | <sub>VM start stages and median on the runner page</sub> | <sub>01 Jan ~22:30</sub> | <sub>prototype ready at 127.0.0.1:5292, waits for your review</sub> |
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>31 Dec ~09:00</sub> | <sub>owner picks fix for two runner gaps</sub> |
 
 </details>
@@ -168,13 +166,15 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (52)
+## Shipped in the last 48 hours (54)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`CRSP906`</sub> | <sub>AWS setup: optional S3 cache for AWS machines (off by default)</sub> | <sub>—</sub> | <sub>01 Jan 20:28</sub> |
+| <sub>`CRSP921`</sub> | <sub>VM start stages and median on the runner page</sub> | <sub>—</sub> | <sub>01 Jan 20:28</sub> |
 | <sub>`CRSP896`</sub> | <sub>Windows VMs: cache quota, list and wipe</sub> | <sub>CRSP919</sub> | <sub>01 Jan 19:15</sub> |
 | <sub>`CRSP897`</sub> | <sub>Windows VMs: trust rule for cache writes</sub> | <sub>CRSP919</sub> | <sub>01 Jan 19:15</sub> |
 | <sub>`CRSP899`</sub> | <sub>Windows VMs: image refresh and expiry</sub> | <sub>CRSP919</sub> | <sub>01 Jan 19:15</sub> |
@@ -237,7 +237,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>21</sub> | <sub>1</sub> | <sub>873</sub> | <sub>955</sub> | <sub>97%</sub> |
+| <sub>project</sub> | <sub>19</sub> | <sub>1</sub> | <sub>875</sub> | <sub>955</sub> | <sub>97%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
 | <sub>operations</sub> | <sub>6</sub> | <sub>0</sub> | <sub>133</sub> | <sub>148</sub> | <sub>95%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
