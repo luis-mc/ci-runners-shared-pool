@@ -2,6 +2,7 @@ package checks
 
 import (
 	"context"
+	"strconv"
 	"strings"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor"
@@ -36,6 +37,12 @@ func machineRunnerOldLimit(ctx context.Context, env doctor.Env) []doctor.Finding
 		// stay in the details.
 		f.Title = "Runners on " + s.Machine.Name + " are running slowly after the update"
 		f.Saw = plural(len(s.Stuck), "runner") + " on " + s.Machine.Name + " still run under the old limit."
+		if s.CPUPct > 0 {
+			f.Saw += " They may use " + strconv.Itoa(s.CPUPct) + "% of the CPU."
+		}
+		if s.Time {
+			f.Saw += " The limit also stops a process after a set time."
+		}
 		f.Detail = "An update left them under an old speed limit, so jobs can run 20 to 100 times slower. Restarting the computer also clears it. Services: " +
 			strings.Join(s.Stuck, ", ") + "."
 		f.Fix = doctor.Fix{Text: "crsp starts its own runners on " + s.Machine.Name + " again. No other program is touched, and a runner with a job running waits."}

@@ -190,6 +190,10 @@ func (r reportSources) RunnerLimits(ctx context.Context) ([]doctor.RunnerLimitSt
 		for _, s := range svcs {
 			if s.GetStuckInOldLimit() {
 				st.Stuck = append(st.Stuck, s.GetServiceName())
+				if p := int(s.GetOldLimitCpuPct()); p > 0 && (st.CPUPct == 0 || p < st.CPUPct) {
+					st.CPUPct = p
+				}
+				st.Time = st.Time || s.GetOldLimitTime()
 			}
 		}
 		out = append(out, st)
