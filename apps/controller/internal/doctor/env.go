@@ -550,6 +550,9 @@ type EngineState struct {
 	Usable  bool
 	Version string
 	Reason  string
+	// WSLSilent is true when wsl.exe is there and does not answer (OPS147): the row says so in plain words,
+	// with the one fix, and offers no button (the fix engine has no action that restarts the WSL service).
+	WSLSilent bool
 }
 
 // EngineSource lists the engine per machine; ErrUnreachable when an agent does not answer.

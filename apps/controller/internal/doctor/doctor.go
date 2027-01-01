@@ -173,7 +173,9 @@ type Finding struct {
 	// CapacityHint is set only while jobs wait for a label no machine can take soon.
 	CapacityHint *CapacityHint `json:"capacity_hint,omitempty"`
 	// Machine is the machine a runner finding belongs to (LOOK237): the console groups the runners of one machine.
-	Machine   *Subject  `json:"machine,omitempty"`
+	Machine *Subject `json:"machine,omitempty"`
+	// NoAction keeps the decorator from adding a button: the check set the steps by hand and crsp has no fix to run.
+	NoAction  bool      `json:"-"`
 	Milestone int       `json:"milestone"`
 	CheckedAt time.Time `json:"checked_at"`
 }
