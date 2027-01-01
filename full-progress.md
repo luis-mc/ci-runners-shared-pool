@@ -55,7 +55,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`CRSP922`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Linux job containers killed at git checkout (exit 137)</sub> | <sub>01 Jan ~21:30</sub> | <sub>CI 4 workflows: 2 running, 2 passed</sub> |
+| <sub>`CRSP922`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Linux job containers killed at git checkout (exit 137)</sub> | <sub>01 Jan ~21:30</sub> | <sub>CI 4 workflows: 1 running, 3 passed</sub> |
 | <sub>`CRSP924`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Flaky web test: Runner proposal Applying button</sub> | <sub>01 Jan ~21:30</sub> | <sub>—</sub> |
 
 </details>
