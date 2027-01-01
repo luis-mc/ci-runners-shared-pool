@@ -1,13 +1,13 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 01 Jan 2027, 19:39 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
+**CI Runners Shared Pool** · last update 01 Jan 2027, 19:41 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**6**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**1**</sub> | <sub>**14**</sub> | <sub>**52**</sub> |
+| <sub>**5**</sub> | <sub>**6**</sub> | <sub>**2**</sub> | <sub>**1**</sub> | <sub>**14**</sub> | <sub>**52**</sub> |
 
-![Needs you](https://img.shields.io/badge/6%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS144` comics-organizer: secret scan step times out after 2 min on Windows; `OPS145` Runner marked not clean after a failed job takes no job until cleaned; `OPS146` Linux pool container: Access is denied on crsp cache folder; `OPS147` WSL hangs and crsp piles up wsl.exe probes
+![Needs you](https://img.shields.io/badge/5%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS144` comics-organizer: secret scan step times out after 2 min on Windows; `OPS146` Linux pool container: Access is denied on crsp cache folder; `OPS147` WSL hangs and crsp piles up wsl.exe probes
 
-## Releases in flight (1)
+## Releases in flight (3)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -23,6 +23,18 @@ gantt
   R196 ci :r196p2, 2027-01-01T21:50, 2027-01-01T22:20
   R196 merge :r196p3, 2027-01-01T22:20, 2027-01-01T22:30
   R196 Live :milestone, r196m, 2027-01-01T22:30, 0m
+  section RELEASE-197
+  R197 agents :r197p0, 2027-01-01T19:50, 2027-01-01T22:10
+  R197 join :r197p1, 2027-01-01T22:10, 2027-01-01T22:30
+  R197 ci :r197p2, 2027-01-01T22:30, 2027-01-01T23:00
+  R197 merge :r197p3, 2027-01-01T23:00, 2027-01-01T23:10
+  R197 Live :milestone, r197m, 2027-01-01T23:10, 0m
+  section RELEASE-198
+  R198 agents :r198p0, 2027-01-01T19:50, 2027-01-01T23:00
+  R198 join :r198p1, 2027-01-01T23:00, 2027-01-01T23:20
+  R198 ci :r198p2, 2027-01-01T23:20, 2027-01-01T23:50
+  R198 merge :r198p3, 2027-01-01T23:50, 2027-01-02T00:00
+  R198 Live :milestone, r198m, 2027-01-02T00:00, 0m
 ```
 
 ### RELEASE-196 — job folder on disk, flaky web test
@@ -48,9 +60,49 @@ gantt
 
 </details>
 
+### RELEASE-197 — runner clean-up, cache folder, WSL probe fixes
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**01 Jan ~23:10**</sub> | <sub>own run (not opened yet)</sub> | <sub>3 cloud agents ~2.3 h, join 20 min, CI 30 min</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Agents</sub> | <sub>19:50</sub> | <sub>22:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>22:10</sub> | <sub>22:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>22:30</sub> | <sub>23:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>23:00</sub> | <sub>23:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`OPS145`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Runner marked not clean after a failed job takes no job until cleaned</sub> | <sub>01 Jan ~22:10</sub> | <sub>CI 3 workflows: 3 passed · CI stale: as of 19:39 UTC, 96 h old</sub> |
+
 </details>
 
-## Needs you (6)
+### RELEASE-198 — console ports of LOOK510/511/512 and CRSP863
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~00:00**</sub> | <sub>own run (not opened yet)</sub> | <sub>1 local agent ~3.2 h, join 20 min, CI 30 min</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Agents</sub> | <sub>19:50</sub> | <sub>23:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>23:00</sub> | <sub>23:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>23:20</sub> | <sub>23:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>23:50</sub> | <sub>00:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+
+</details>
+
+</details>
+
+## Needs you (5)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -60,7 +112,6 @@ gantt
 | <sub>`CRSP889`</sub> | <sub>Windows VMs: hand spike (boot, clone, guest socket, LAN block)</sub> | <sub>01 Jan ~12:00</sub> | <sub>your answers on the spike plan</sub> |
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>31 Dec ~09:00</sub> | <sub>owner picks fix for two runner gaps</sub> |
 | <sub>`OPS144`</sub> | <sub>comics-organizer: secret scan step times out after 2 min on Windows</sub> | <sub>31 Dec ~02:00</sub> | <sub>local agent resumed, ~2 h</sub> |
-| <sub>`OPS145`</sub> | <sub>Runner marked not clean after a failed job takes no job until cleaned</sub> | <sub>30 Dec ~17:00</sub> | <sub>cloud study agent ~2 h</sub> |
 | <sub>`OPS146`</sub> | <sub>Linux pool container: Access is denied on crsp cache folder</sub> | <sub>30 Dec ~11:00</sub> | <sub>investigated by CRSP fix tasks</sub> |
 | <sub>`OPS147`</sub> | <sub>WSL hangs and crsp piles up wsl.exe probes</sub> | <sub>30 Dec ~11:00</sub> | <sub>investigated by CRSP fix tasks</sub> |
 
@@ -175,14 +226,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1700)
+## All tasks by feature (1702)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>18</sub> | <sub>1</sub> | <sub>873</sub> | <sub>951</sub> | <sub>98%</sub> |
+| <sub>project</sub> | <sub>20</sub> | <sub>1</sub> | <sub>873</sub> | <sub>953</sub> | <sub>97%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
 | <sub>operations</sub> | <sub>6</sub> | <sub>0</sub> | <sub>133</sub> | <sub>148</sub> | <sub>95%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
