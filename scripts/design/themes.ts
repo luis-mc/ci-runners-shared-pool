@@ -323,7 +323,10 @@ function renderPaletteBlocks(decl: Declarations, scope: Scope): string[] {
     const samples = (b: string, mode: 'dark' | 'light'): string[] => {
       const swatch = `.ds-theme-swatch${b}[data-theme='${mode}']`;
       const preview = `.ds-theme-preview${b}[data-theme='${mode}']`;
-      return decl === themeDeclarations ? [swatch, preview] : [preview, swatch];
+      // CRSP863: the picture on the Terminal layout card is always dark, in its default palette, in every layout.
+      const card = `.ds-terminal-preview${b}[data-theme='dark']`;
+      if (decl !== themeDeclarations) return [preview, swatch];
+      return mode === 'dark' ? [swatch, preview, card] : [swatch, preview];
     };
     const dark = decl(both, 'dark', '  ');
     const light = decl(both, 'light', '  ');

@@ -9360,6 +9360,111 @@ body:has(.ds-tabbar) {
   inline-size: 100%;
   block-size: 100%;
 }
+
+/* CRSP863: the picker picture of the Terminal is a small picture of its real default screen, in the default theme
+   (Terminal Dracula, colour tokens by the preview's own data-theme-id): the block-pixel CRSP mark (the header's own mask) and
+   its cursor, the tab row with the first tab lit, and three bordered panes with the title cut into the border. Shapes
+   only, no words. A picture, not a control. */
+.ds-terminal-preview[data-layout-preview] {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-2);
+  inline-size: 100%;
+  aspect-ratio: 3 / 2;
+  box-sizing: border-box;
+  color: var(--ds-color-text);
+  background: var(--ds-color-page);
+  border: var(--ds-border-thin) solid var(--ds-color-divider);
+  pointer-events: none;
+  overflow: hidden;
+}
+.ds-terminal-preview__head {
+  display: flex;
+  align-items: stretch;
+  gap: var(--ds-space-1);
+  block-size: 0.85rem;
+}
+.ds-terminal-preview__logo {
+  aspect-ratio: var(--tc-logo-blocks-ratio, 3.2857);
+  background: var(--ds-color-primary);
+  -webkit-mask: var(--tc-logo-blocks) center / contain no-repeat;
+  mask: var(--tc-logo-blocks) center / contain no-repeat;
+}
+.ds-terminal-preview__cursor {
+  inline-size: 0.3rem;
+  background: var(--ds-color-primary);
+  opacity: 0.85;
+}
+.ds-terminal-preview__tabs {
+  display: flex;
+  gap: var(--ds-space-1);
+}
+.ds-terminal-preview__tab {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  block-size: 0.45rem;
+  background: var(--ds-color-text-muted);
+  opacity: 0.6;
+}
+.ds-terminal-preview__tab[data-current] {
+  background: var(--ds-color-primary);
+  opacity: 1;
+}
+.ds-terminal-preview__panes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ds-space-2);
+  min-block-size: 0;
+}
+.ds-terminal-preview__pane {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--ds-space-1);
+  min-inline-size: 0;
+  padding: var(--ds-space-3) var(--ds-space-1) var(--ds-space-1);
+  border: var(--ds-border-thin) solid var(--ds-color-note);
+}
+.ds-terminal-preview__pane[data-pane='2'] {
+  border-color: var(--ds-color-accent);
+}
+.ds-terminal-preview__pane[data-pane='3'] {
+  border-color: color-mix(in srgb, var(--ds-color-problem) 40%, var(--ds-color-accent));
+}
+.ds-terminal-preview__title {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: var(--ds-space-1);
+  inline-size: 55%;
+  block-size: 0.2rem;
+  transform: translateY(-50%);
+  background: var(--ds-color-note);
+  outline: var(--ds-space-1) solid var(--ds-color-page);
+}
+.ds-terminal-preview__pane[data-pane='2'] .ds-terminal-preview__title {
+  background: var(--ds-color-accent);
+}
+.ds-terminal-preview__pane[data-pane='3'] .ds-terminal-preview__title {
+  background: color-mix(in srgb, var(--ds-color-problem) 40%, var(--ds-color-accent));
+}
+.ds-terminal-preview__meter {
+  block-size: 0.25rem;
+  background: linear-gradient(
+    to right,
+    var(--ds-color-done) 0 60%,
+    var(--ds-color-neutral) 60% 100%
+  );
+}
+.ds-terminal-preview__line {
+  block-size: 0.15rem;
+  background: var(--ds-color-text-muted);
+  opacity: 0.7;
+}
+.ds-terminal-preview__line[data-short] {
+  inline-size: 60%;
+}
 .ds-layout-card__text {
   display: grid;
   gap: var(--ds-space-1);

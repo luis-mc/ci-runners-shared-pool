@@ -319,7 +319,7 @@ export function RemovalPanel({ m }: { m: RemovalModel }) {
       <Button onPress={m.close} disabled={m.busy}>
         {W.close}
       </Button>
-      <Button kind="primary" onPress={m.retry} busy={m.busy} busyLabel={W.tryAgain}>
+      <Button onPress={m.retry} busy={m.busy} busyLabel={W.tryAgain}>
         {W.tryAgain}
       </Button>
     </Cluster>
