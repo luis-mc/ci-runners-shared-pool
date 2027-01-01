@@ -53,7 +53,7 @@ func TestRunArgsCapsTheTmpfsSumByTheMemoryLimit(t *testing.T) {
 }
 
 func TestCapTmpfsSizesKeepsMountOptionsAndNoLimitKeepsSizes(t *testing.T) {
-	in := workTmpfsArgs(false, 1001)
+	in := workTmpfsArgs(false, 1001, "")
 	if got := capTmpfsSizes(in, 0); strings.Join(got, " ") != strings.Join(in, " ") {
 		t.Fatalf("no memory limit changed the args: %v", got)
 	}

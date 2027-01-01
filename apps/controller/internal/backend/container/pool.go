@@ -35,7 +35,43 @@ const (
 	// with. A container without it, or with another value, is out of date
 	// (CRSP852).
 	LabelConfig = "crsp.config"
+	// LabelJobVolume is on every work-disk volume of a pool container (CRSP922, runners R5.63);
+	// its value is the name of the pool container. The start-up sweep reads it.
+	LabelJobVolume = "crsp.job-volume"
 )
+
+// PoolHomeVolume is the named volume that holds the runner home of a pool container. It lives on
+// the disk of the engine, so the files of a checkout are not counted in the container's memory
+// cap (CRSP922, owner decision D286). It is made with the container and removed with it.
+func PoolHomeVolume(pool string) string {
+	return "crsp-home-" + strings.TrimPrefix(pool, poolNamePrefix)
+}
+
+// HomeVolumeArgs is the `docker volume create` of the runner home of a pool container.
+func HomeVolumeArgs(pool string) []string {
+	return []string{"volume", "create", "--driver", "local", "--label", LabelJobVolume + "=" + pool, PoolHomeVolume(pool)}
+}
+
+// HomeOwnArgs is the one short container that gives the pool's uid the new home volume: a new
+// volume is owned by root, and the job user could not write to it. It runs as root with no network
+// and one capability (CHOWN), reads nothing else and is removed when it ends.
+func HomeOwnArgs(pool string, uid int, image string) []string {
+	id := strconv.Itoa(uid)
+	return []string{"run", "--rm", "--label", LabelJobVolume + "=" + pool, "--network", "none", "--user", "0:0",
+		"--cap-drop", CapDrop, "--cap-add", "CHOWN", "--read-only", "--pids-limit", "16", "--memory", "64m",
+		"--mount", homeMount(pool), "--entrypoint", "chown", image, id + ":" + id, RunnerHome}
+}
+
+// homeMount is the `--mount` value of the runner home volume. No copy-up: the folder starts empty,
+// as the tmpfs it replaces did, and the owner the start gave it stays.
+func homeMount(pool string) string {
+	return "type=volume,src=" + PoolHomeVolume(pool) + ",dst=" + RunnerHome + ",volume-nocopy"
+}
+
+// WorkDiskFloorMB is the free disk below which a job does not start on a pool container: the
+// runner home is on disk now, and a checkout needs room (CRSP922). The engine's local volume driver
+// has no size limit for a volume on most file systems, so this floor is the limit.
+const WorkDiskFloorMB int64 = 10 * 1024
 
 // PoolConfigVersion is bumped when RunArgs changes a setting this file does
 // not list in PoolConfigHash (a flag, a constant), so every container made
@@ -159,7 +195,7 @@ func RunArgs(p PoolSpec) ([]string, error) {
 		a = append(a, capTmpfsSizes(pairWorkArgs(p, uid), p.Limits.MemoryMB)...)
 	} else {
 		// The tmpfs sizes add up to no more than the memory limit (CRSP845).
-		a = append(a, capTmpfsSizes(workTmpfsArgs(p.Lane != nil, uid), p.Limits.MemoryMB)...)
+		a = append(a, capTmpfsSizes(workTmpfsArgs(p.Lane != nil, uid, PoolHomeVolume(name)), p.Limits.MemoryMB)...)
 	}
 	a = append(a, ResourceArgs(p.Limits.MemoryMB, p.CPUSet)...)
 	if p.Limits.CPUs > 0 {
@@ -208,7 +244,7 @@ func RunArgs(p PoolSpec) ([]string, error) {
 func PoolConfigHash(p PoolSpec) string {
 	parts := []string{"v" + strconv.Itoa(PoolConfigVersion), CapDrop, ShmSize, "read-only"}
 	lane := p.Lane != nil || p.LaneRepoID != ""
-	parts = append(parts, workTmpfsArgs(lane, JobUID)...)
+	parts = append(parts, workTmpfsArgs(lane, JobUID, "home-volume")...)
 	parts = append(parts, IsolationArgs(p.Isolation)...)
 	parts = append(parts,
 		"kvm="+strconv.FormatBool(p.KVM),
@@ -223,17 +259,23 @@ func PoolConfigHash(p PoolSpec) string {
 // workTmpfsArgs makes the writable work dirs of a read-only root: the runner
 // home (jobs and the job's own files), /tmp and /var/tmp. The tool cache is a
 // tmpfs only when no cache lane mounts it. Sizes are caps, not reservations; the
-// container's memory limit still bounds them. Docker mounts a tmpfs `noexec`
+// container's memory limit still bounds them. A homeVolume names the volume that
+// holds the runner home on disk, outside the memory cap (CRSP922); empty keeps the
+// home a tmpfs. Docker mounts a tmpfs `noexec`
 // unless `exec` is given, so every work dir says `exec` (CRSP849): the runner's
 // run.sh is copied into home and a build output is run from home, /tmp, /var/tmp
 // or the tool cache. Setuid files and device nodes never work (nosuid, nodev).
-func workTmpfsArgs(laneMountsToolCache bool, uid int) []string {
+func workTmpfsArgs(laneMountsToolCache bool, uid int, homeVolume string) []string {
 	own := fmt.Sprintf("uid=%d,gid=%d,mode=0755", uid, uid)
-	a := []string{
-		"--tmpfs", WorkTmpfsHome + ":rw,exec,nosuid,nodev,size=8g," + own,
-		"--tmpfs", WorkTmpfsTmp + ":rw,exec,nosuid,nodev,size=2g,mode=1777",
-		"--tmpfs", WorkTmpfsVarTmp + ":rw,exec,nosuid,nodev,size=1g,mode=1777",
+	var a []string
+	if homeVolume != "" {
+		a = append(a, "--mount", "type=volume,src="+homeVolume+",dst="+WorkTmpfsHome+",volume-nocopy")
+	} else {
+		a = append(a, "--tmpfs", WorkTmpfsHome+":rw,exec,nosuid,nodev,size=8g,"+own)
 	}
+	a = append(a,
+		"--tmpfs", WorkTmpfsTmp+":rw,exec,nosuid,nodev,size=2g,mode=1777",
+		"--tmpfs", WorkTmpfsVarTmp+":rw,exec,nosuid,nodev,size=1g,mode=1777")
 	if !laneMountsToolCache {
 		a = append(a, "--tmpfs", WorkTmpfsToolCache+":rw,exec,nosuid,nodev,size=4g,"+own)
 	}

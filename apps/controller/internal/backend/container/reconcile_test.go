@@ -105,14 +105,16 @@ func TestBuildRefusedBelowDiskFloor(t *testing.T) {
 // IMG6: the disk budget prunes the oldest unused images; an image a pool uses
 // is never pruned, however old and however far over budget.
 func TestPruneNeverTakesAnImageInUse(t *testing.T) {
+	free := int64(20 << 10) // room for the job's work folder (CRSP922)
 	r := newRig(t, func(c *Config) {
 		c.KeepImages = 5
 		c.DiskBudgetPercent = 20
 		c.DiskFloorMB = 1
-		c.DiskFree = func(context.Context) (int64, error) { return 100, nil } // budget far below the images
+		c.DiskFree = func(context.Context) (int64, error) { return free, nil }
 	})
 	used := r.image("node")
 	r.start("job-1", "demo", used)
+	free = 100 // budget far below the images
 	for _, l := range []string{"go", "rust", "java"} {
 		r.image(l)
 	}

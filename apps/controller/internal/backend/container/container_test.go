@@ -80,7 +80,7 @@ func TestNoPrivilegedNoSocketKvmDevice(t *testing.T) {
 			t.Errorf("run args hold %q: %s", bad, args)
 		}
 	}
-	for _, want := range []string{"--user 1001:1001", "--cap-drop ALL", "--security-opt no-new-privileges", "--read-only", "--tmpfs /home/runner:", "--tmpfs /tmp:", "--memory 8192m", "--cpus 4", "sleep infinity"} {
+	for _, want := range []string{"--user 1001:1001", "--cap-drop ALL", "--security-opt no-new-privileges", "--read-only", "dst=/home/runner,volume-nocopy", "--tmpfs /tmp:", "--memory 8192m", "--cpus 4", "sleep infinity"} {
 		if !strings.Contains(args, want) {
 			t.Errorf("run args miss %q: %s", want, args)
 		}
@@ -144,8 +144,8 @@ func TestOnePoolContainerPerRepository(t *testing.T) {
 	r.start("job-1", "demo", img)
 	r.start("job-2", "demo", img)
 	r.start("job-3", "other", img)
-	if r.f.count("run") != 2 || len(r.f.containers) != 2 {
-		t.Fatalf("pools: %d runs, %d containers\n%s", r.f.count("run"), len(r.f.containers), r.f.text())
+	if r.f.count("run -d") != 2 || len(r.f.containers) != 2 { // the one-shot home owner (CRSP922) is `run --rm`
+		t.Fatalf("pools: %d runs, %d containers\n%s", r.f.count("run -d"), len(r.f.containers), r.f.text())
 	}
 	if PoolName("luis-mc", "demo") == PoolName("luis-mc", "other") || PoolName("a", "b-c") == PoolName("a-b", "c") {
 		t.Fatal("two repositories must never share a pool name")
@@ -524,12 +524,13 @@ func TestReadOnlyRootWorkTmpfs(t *testing.T) {
 		t.Fatal(err)
 	}
 	joined := strings.Join(a, " ")
-	for _, want := range []string{"--read-only", "--tmpfs /home/runner:", "--tmpfs /tmp:", "--tmpfs /var/tmp:", "--tmpfs /opt/hostedtoolcache:"} {
+	// CRSP922, owner decision D286 (runners R5.63): the runner home is a volume on disk, not a tmpfs.
+	for _, want := range []string{"--read-only", "--mount type=volume,src=" + PoolHomeVolume(PoolName("o", "r")) + ",dst=/home/runner,volume-nocopy", "--tmpfs /tmp:", "--tmpfs /var/tmp:", "--tmpfs /opt/hostedtoolcache:"} {
 		if !strings.Contains(joined, want) {
 			t.Errorf("args miss %q: %s", want, joined)
 		}
 	}
-	for _, bad := range []string{"seccomp", "--network", "--cap-add", "--privileged"} {
+	for _, bad := range []string{"seccomp", "--network", "--cap-add", "--privileged", "--tmpfs /home/runner"} {
 		if strings.Contains(joined, bad) {
 			t.Errorf("args hold %q: %s", bad, joined)
 		}

@@ -259,6 +259,11 @@ func (b *Backend) WatchPools(ctx context.Context) error {
 	w.adopted = true
 	w.mu.Unlock()
 	if adopt { // the first pass after the agent started
+		if gone, err := b.SweepJobVolumes(ctx); err != nil {
+			b.log("watch", "the work volumes could not be swept: "+err.Error())
+		} else if len(gone) > 0 {
+			b.log("watch", "removed work volumes a crash left behind: "+strings.Join(gone, ", "))
+		}
 		for _, bad := range b.adoptPairs(ctx) {
 			b.log("watch", "a Docker pair keeps running but its CPUs were not adopted: "+bad)
 		}
