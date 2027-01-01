@@ -5,6 +5,7 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/agent"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/agentlink"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor"
 	agentv1 "github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/gen/agent/v1"
@@ -86,5 +87,24 @@ func TestRunnerLimitsCarryTheOldLimit(t *testing.T) {
 	sts, err := src.RunnerLimits(context.Background())
 	if err != nil || len(sts) != 1 || sts[0].CPUPct != 25 || !sts[0].Time || len(sts[0].Stuck) != 2 || sts[0].Services != 3 {
 		t.Fatalf("%+v %v", sts, err)
+	}
+}
+
+// OPS147: the engine a machine reports with the WSL-not-answering words is marked, so the Doctor row says it in plain
+// words; an engine that is only down is not.
+func TestEnginesMarkASilentWSL(t *testing.T) {
+	lk := agentlink.New(nopSender{})
+	report(lk, "w", &agentv1.MachineReport{Engine: &agentv1.EngineReport{Kind: "none", Reason: agent.WSLSilentReason}})
+	report(lk, "d", &agentv1.MachineReport{Engine: &agentv1.EngineReport{Kind: "docker-desktop", Reason: "the engine does not answer"}})
+	src := reportSources{fleet: fleetStub{ms: []doctor.Machine{
+		{ID: "w", Name: "pc", OS: "windows", Online: true}, {ID: "d", Name: "desk", OS: "windows", Online: true}}}, link: lk}
+	en, err := src.Engines(context.Background())
+	if err != nil || len(en) != 2 {
+		t.Fatalf("%+v %v", en, err)
+	}
+	for _, e := range en {
+		if want := e.Machine.ID == "w"; e.WSLSilent != want {
+			t.Fatalf("%s: WSLSilent=%v, want %v", e.Machine.ID, e.WSLSilent, want)
+		}
 	}
 }
