@@ -13,7 +13,12 @@ const settings = {
   ],
   overflow_usage: [],
 };
-const stack = { name: 'crsp-aws-ctl1.yaml', body: 'Description: x', sha256: 'abc123' };
+const stack = {
+  name: 'crsp-aws-ctl1.yaml',
+  body: 'Description: x',
+  sha256: 'abc123',
+  open_url: 'https://aws.example.com/cloudformation',
+};
 const seven = (over: Record<number, { state: string; detail?: string }> = {}) =>
   ['session', 'identity', 'region', 'read', 'launch', 'end', 'scope'].map((id, i) => ({
     id,
@@ -90,6 +95,9 @@ describe('Connect AWS', () => {
     expect(await screen.findByText('Waiting for you in AWS')).toBeTruthy();
     expect(screen.getByText(/crsp-aws-ctl1\.yaml\. SHA-256 abc123/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Download the AWS file' })).toBeTruthy();
+    expect(
+      screen.getByRole('link', { name: /Open AWS CloudFormation/ }).getAttribute('href'),
+    ).toBe('https://aws.example.com/cloudformation');
     // Test connection waits for a connection string, and says so.
     const test = screen.getByRole<HTMLButtonElement>('button', {
       name: 'Test connection',

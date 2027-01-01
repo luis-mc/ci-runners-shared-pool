@@ -378,10 +378,7 @@ export function AwsConnect({
                 return Promise.resolve();
               }}
             />
-            <TextLink
-              external
-              to={`https://console.aws.amazon.com/cloudformation/home?region=${conn.region ?? draft.region}#/stacks/create`}
-            >
+            <TextLink external to={conn.stack.open_url ?? ''}>
               {W.openAws}
             </TextLink>
           </Stack>

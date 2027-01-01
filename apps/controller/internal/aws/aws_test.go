@@ -84,6 +84,9 @@ func TestBeginKeepsKeysInStoreAndWritesAStackFileWithoutSecrets(t *testing.T) { 
 	if strings.Contains(sf.Body, "{{") {
 		t.Error("a placeholder is left in the stack file")
 	}
+	if !strings.Contains(sf.OpenURL, "region=eu-west-1") {
+		t.Errorf("open url %q", sf.OpenURL)
+	}
 	if sf.Name != "crsp-aws-ctl1.yaml" {
 		t.Errorf("name %q", sf.Name)
 	}

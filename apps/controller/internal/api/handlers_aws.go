@@ -60,7 +60,7 @@ func awsView(ctx context.Context, svc AwsService, c aws.Connection, sf *aws.Stac
 		out.Checks = &cs
 	}
 	if sf != nil {
-		out.Stack = &gen.AwsStackFile{Name: sf.Name, Body: sf.Body, Sha256: sf.SHA256}
+		out.Stack = &gen.AwsStackFile{Name: sf.Name, Body: sf.Body, Sha256: sf.SHA256, OpenUrl: &sf.OpenURL}
 	}
 	return out
 }

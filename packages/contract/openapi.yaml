@@ -14973,6 +14973,9 @@ components:
           description: The controller has an address to download it from.
         sha256:
           type: string
+        open_url:
+          type: string
+          description: The AWS CloudFormation page where the owner uploads the file, in the connection's region. The controller builds it; the console holds no AWS address.
         stored_bytes:
           type: integer
           format: int64
@@ -22542,3 +22545,6 @@ components:
           type: string
         sha256:
           type: string
+        open_url:
+          type: string
+          description: The AWS CloudFormation page where the owner uploads the file, in the connection region. The controller builds it; the console holds no AWS address.

@@ -9497,6 +9497,8 @@ export interface components {
             /** @description The controller has an address to download it from. */
             can_fetch: boolean;
             sha256?: string;
+            /** @description The AWS CloudFormation page where the owner uploads the file, in the connection's region. The controller builds it; the console holds no AWS address. */
+            open_url?: string;
             /** Format: int64 */
             stored_bytes?: number;
             /** Format: date-time */
@@ -14007,6 +14009,8 @@ export interface components {
             name: string;
             body: string;
             sha256: string;
+            /** @description The AWS CloudFormation page where the owner uploads the file, in the connection region. The controller builds it; the console holds no AWS address. */
+            open_url?: string;
         };
     };
     responses: {

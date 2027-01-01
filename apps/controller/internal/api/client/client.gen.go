@@ -9169,8 +9169,11 @@ type AwsStackFile struct {
 	Body string `json:"body"`
 
 	// Name crsp-aws-<controller-id>.yaml
-	Name   string `json:"name"`
-	Sha256 string `json:"sha256"`
+	Name string `json:"name"`
+
+	// OpenUrl The AWS CloudFormation page where the owner uploads the file, in the connection region. The controller builds it; the console holds no AWS address.
+	OpenUrl *string `json:"open_url,omitempty"`
+	Sha256  string  `json:"sha256"`
 }
 
 // BackendName defines model for BackendName.
@@ -9917,14 +9920,17 @@ type DependencyStoreEntry struct {
 	Arch *string `json:"arch,omitempty"`
 
 	// CanFetch The controller has an address to download it from.
-	CanFetch  bool                        `json:"can_fetch"`
-	Error     *string                     `json:"error,omitempty"`
-	FetchedAt *time.Time                  `json:"fetched_at,omitempty"`
-	Id        string                      `json:"id"`
-	Kind      DependencyStoreEntryKind    `json:"kind"`
-	Name      string                      `json:"name"`
-	Origin    *DependencyStoreEntryOrigin `json:"origin,omitempty"`
-	Os        *string                     `json:"os,omitempty"`
+	CanFetch  bool                     `json:"can_fetch"`
+	Error     *string                  `json:"error,omitempty"`
+	FetchedAt *time.Time               `json:"fetched_at,omitempty"`
+	Id        string                   `json:"id"`
+	Kind      DependencyStoreEntryKind `json:"kind"`
+	Name      string                   `json:"name"`
+
+	// OpenUrl The AWS CloudFormation page where the owner uploads the file, in the connection's region. The controller builds it; the console holds no AWS address.
+	OpenUrl *string                     `json:"open_url,omitempty"`
+	Origin  *DependencyStoreEntryOrigin `json:"origin,omitempty"`
+	Os      *string                     `json:"os,omitempty"`
 
 	// Pinned This release lists a SHA-256 for it, so a file can be checked.
 	Pinned bool    `json:"pinned"`

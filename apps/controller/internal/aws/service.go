@@ -72,6 +72,8 @@ type StackFile struct {
 	Name   string
 	Body   string
 	SHA256 string
+	// OpenURL is the AWS CloudFormation page to upload it on, in the connection's region.
+	OpenURL string
 }
 
 // Begin makes the authority, keeps its keys in the secret store, writes the connecting state and the stack file.

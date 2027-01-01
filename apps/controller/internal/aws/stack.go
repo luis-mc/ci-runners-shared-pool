@@ -35,5 +35,6 @@ func RenderStack(version, controllerID, region string, lim Limits, caCertPEM []b
 		"{{CA}}", caBody,
 	)
 	body := r.Replace(stackTemplate)
-	return StackFile{Name: "crsp-aws-" + controllerID + ".yaml", Body: body, SHA256: sum([]byte(body))}
+	return StackFile{Name: "crsp-aws-" + controllerID + ".yaml", Body: body, SHA256: sum([]byte(body)),
+		OpenURL: "https://console.aws.amazon.com/cloudformation/home?region=" + region + "#/stacks/create"}
 }
