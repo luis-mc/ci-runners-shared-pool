@@ -109,6 +109,7 @@ func (b *Backend) removeIdlePool(ctx context.Context, name string) bool {
 		return false
 	}
 	b.unpin(name)
+	b.removeHome(ctx, name)
 	b.log("start", "the idle pool container "+name+" was removed to make room for a Docker job; it is made again at the next job")
 	return true
 }

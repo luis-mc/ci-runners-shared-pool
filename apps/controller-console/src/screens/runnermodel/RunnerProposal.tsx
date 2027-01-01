@@ -24,7 +24,7 @@ import {
   Pane,
   type Column,
 } from '@crsp/ui';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useClient } from '../../api/api';
 import { useCommand } from '../../api/hooks';
 import { useSession } from '../../auth/session';
@@ -122,17 +122,18 @@ export function useProposalModel(
   const client = useClient();
   const session = useSession();
   const sig = p ? sigOf(p) : '';
-  const [draft, setDraft] = useState<Draft | undefined>(undefined);
+  // The draft belongs to the machine and the signature it was edited on: when what is made, the share or the machine changes, the
+  // stored draft no longer matches the key and the rows start again from the new numbers. It is decided while drawing, not by an
+  // effect after the first paint: an effect would run after the first row the person changed in that gap and wipe it (CRSP924).
+  const key = `${machineId}|${sig}`;
+  const [edited, setEdited] = useState<{ key: string; draft: Draft } | undefined>(
+    undefined,
+  );
+  const draft = edited?.key === key ? edited.draft : undefined;
+  const setDraft = (next: Draft) => setEdited({ key, draft: next });
   const [prog, setProg] = useState<
     { i: number; n: number; verb: 'add' | 'remove' } | undefined
   >(undefined);
-  // The draft starts again from the new numbers when what is made (the signature) or the machine changes.
-  const latest = useRef(p);
-  latest.current = p;
-  useEffect(() => {
-    const now = latest.current;
-    setDraft(now ? initialOf(now) : undefined);
-  }, [sig, machineId]);
   const run = useCommand(
     async (lines: Draft, steps: { adds: number; removes: number }, made: number) => {
       const total = steps.adds + steps.removes;
