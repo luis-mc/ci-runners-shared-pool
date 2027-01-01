@@ -116,5 +116,6 @@ func (l *link) reportMachine(ctx context.Context, commandID string) {
 	l.autoRestartStuck(ctx)
 	rep.RunnerRestartFix = l.cfg.serviceRestarter() != nil
 	rep.GithubTiming = l.githubTimingReport(ctx)
+	rep.GitRunner = l.gitRunnerReport(ctx, rep.RunnerServices)
 	_ = l.send(&agentv1.SessionRequest{Message: &agentv1.SessionRequest_MachineReport{MachineReport: rep}})
 }

@@ -257,3 +257,4 @@ One entry per change, `- C<n>: what changed (file; source)`.
 
 - C3423: content.md Fix it words: on the PC that runs the controller the old-limit finding has no fix button; its one button is Open Updates; a fix refused because a machine is held names the fix and since when (content.md; CRSP908, CRSP909; UX-116, CORE-3)
 - C-CRSP907-1 (words only, no rule or token changed): content.md Load deadline words: the failed state of a load that ran past the deadline says it asks again by itself (content.md; CRSP907)
+- C-CRSP869-1 (words only; no rule or token changed): content.md Doctor words: the slow git problem (Git is slow for the runners on {machine}, very slow after 10 s, fails) and the git mirror problem (Runners on {machine} do not use the git mirror), with their ok lines; no button (content.md; CRSP869, CRSP870)
