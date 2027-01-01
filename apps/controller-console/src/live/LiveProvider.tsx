@@ -7,12 +7,19 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
+import { createSharedFactory, browserEnv } from './sharedStream';
 import { LiveStore, useLive, type EventSourceFactory, type LiveState } from './store';
 
 const LiveContext = createContext<LiveStore | null>(null);
 
-const browserFactory: EventSourceFactory = (url) =>
+const plainFactory: EventSourceFactory = (url) =>
   new EventSource(url) as unknown as ReturnType<EventSourceFactory>;
+
+// One stream for all the tabs of a browser, not one per tab (CRSP907).
+const browserFactory: EventSourceFactory = createSharedFactory(
+  browserEnv(plainFactory),
+  plainFactory,
+);
 
 /** Starts the one stream while a user is signed in. */
 export function LiveProvider({

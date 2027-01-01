@@ -11,7 +11,7 @@ import {
 import { Component, useEffect, type ReactNode } from 'react';
 import { useRouteError } from 'react-router-dom';
 import { ApiError } from '../api/api';
-import type { Loaded } from '../api/hooks';
+import { LOAD_TIMEOUT_TEXT, type Loaded } from '../api/hooks';
 import { UPDATED_WORDS } from '../shell/buildVersion';
 
 /** How soon a screen asks again while the service restarts. */
@@ -21,6 +21,9 @@ export const RESTARTING = 'The service is restarting, back in a moment.';
 /** The service did not answer at all (a lost connection, as during an install restart), not a refusal. */
 const isUnreachable = (e: Error): boolean =>
   e instanceof ApiError && e.code === 'unavailable';
+
+/** A load that ran past its deadline says so and asks again by itself (CRSP907). */
+const LOAD_RETRY_TEXT = `${LOAD_TIMEOUT_TEXT} Trying again in a moment, or press Try again.`;
 
 export function Load<T>({
   result,
@@ -73,7 +76,9 @@ export function Load<T>({
       );
     }
     const why =
-      result.error instanceof ApiError && result.error.code === 'github_unavailable'
+      result.error.message === LOAD_TIMEOUT_TEXT
+        ? LOAD_RETRY_TEXT
+        : result.error instanceof ApiError && result.error.code === 'github_unavailable'
         ? 'GitHub is not answering.'
         : result.error.message;
     return (
@@ -81,7 +86,7 @@ export function Load<T>({
         {title}
         <Failed
           what={`Could not load ${what}.`}
-          why={`${why} Try again.`}
+          why={why === LOAD_RETRY_TEXT ? why : `${why} Try again.`}
           action={<Button onPress={reload}>Try again</Button>}
         />
       </>
