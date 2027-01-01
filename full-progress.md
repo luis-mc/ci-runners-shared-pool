@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 01 Jan 2027, 20:22 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
+**CI Runners Shared Pool** · last update 01 Jan 2027, 20:23 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -56,7 +56,7 @@ gantt
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`CRSP922`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Linux job containers killed at git checkout (exit 137)</sub> | <sub>01 Jan ~21:30</sub> | <sub>CI 4 workflows: 1 running, 3 passed</sub> |
-| <sub>`CRSP924`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Flaky web test: Runner proposal Applying button</sub> | <sub>01 Jan ~21:30</sub> | <sub>—</sub> |
+| <sub>`CRSP924`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Flaky web test: Runner proposal Applying button</sub> | <sub>01 Jan ~21:30</sub> | <sub>CI 3 workflows: 1 running, 1 queued, 1 passed</sub> |
 
 </details>
 
@@ -80,7 +80,7 @@ gantt
 |:--|:--|:--|:--|:--|
 | <sub>`OPS145`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Runner marked not clean after a failed job takes no job until cleaned</sub> | <sub>01 Jan ~22:10</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`OPS146`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Linux pool container: Access is denied on crsp cache folder</sub> | <sub>01 Jan ~22:10</sub> | <sub>—</sub> |
-| <sub>`OPS147`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>WSL hangs and crsp piles up wsl.exe probes</sub> | <sub>01 Jan ~22:10</sub> | <sub>CI 6 workflows: 2 running, 4 passed</sub> |
+| <sub>`OPS147`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>WSL hangs and crsp piles up wsl.exe probes</sub> | <sub>01 Jan ~22:10</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 
 </details>
 
