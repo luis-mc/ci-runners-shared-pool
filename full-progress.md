@@ -40,6 +40,17 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**01 Jan ~23:40**</sub> | <sub>own run (not opened yet)</sub> | <sub>join 30 min, CI 40 min</sub> |
 
+**RELEASE-197 CI as of 23:21 UTC** · CI 6 workflows: 5 running, 1 queued
+
+| CI workflow | State | Started | Time | Run |
+|:--|:--|:-:|--:|:-:|
+| <sub>CI</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>23:21 UTC</sub> | <sub>—</sub> | <sub>[CI run 53215574055 · pull request on CRSP926-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53215574055 "CI run 53215574055 · pull request on CRSP926-integration")</sub> |
+| <sub>dev-standards</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>23:21 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[dev-standards run 53215573948 · pull request on CRSP926-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53215573948 "dev-standards run 53215573948 · pull request on CRSP926-integration")</sub> |
+| <sub>Installer packages</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>23:21 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[Installer packages run 53215573942 · pull request on CRSP926-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53215573942 "Installer packages run 53215573942 · pull request on CRSP926-integration")</sub> |
+| <sub>Package</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>23:21 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[Package run 53215573970 · pull request on CRSP926-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53215573970 "Package run 53215573970 · pull request on CRSP926-integration")</sub> |
+| <sub>Tray smoke</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>23:21 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[Tray smoke run 53215573958 · pull request on CRSP926-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53215573958 "Tray smoke run 53215573958 · pull request on CRSP926-integration")</sub> |
+| <sub>website</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>23:21 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[website run 53215573929 · pull request on CRSP926-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53215573929 "website run 53215573929 · pull request on CRSP926-integration")</sub> |
+
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Agents</sub> | <sub>19:50</sub> | <sub>22:20</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
@@ -73,7 +84,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`CRSP918`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port LOOK511 + LOOK512 to the console (Linux switch, Apply changes)</sub> | <sub>01 Jan ~23:59</sub> | <sub>CI 5 workflows: 1 queued, 4 passed</sub> |
+| <sub>`CRSP918`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port LOOK511 + LOOK512 to the console (Linux switch, Apply changes)</sub> | <sub>01 Jan ~23:59</sub> | <sub>CI 5 workflows: 5 passed</sub> |
 | <sub>`CRSP920`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port LOOK510 + CRSP863 to the console (removal flow, Terminal card)</sub> | <sub>01 Jan ~23:59</sub> | <sub>—</sub> |
 
 </details>
