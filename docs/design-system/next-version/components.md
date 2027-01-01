@@ -199,6 +199,7 @@ The body scrolls when the content is taller than the space. The overlay never gr
 - **Source:** `src/ui/field`; `packages/ui/src/components/FileField.tsx`, `packages/ui/src/components/Fields.tsx`
 - **Rules:** UX-20, UX-21, UX-22, UX-23, UX-24, UX-10, UX-16.
 - **Guard:** `packages/ui/src/components/look6-8.test.tsx` (file field states, drop and accept; file list field).
+- **Select field `disabled` (CRSP920, LOOK510):** the drop-down (also its `compact` form) can be disabled while a change it belongs to cannot be edited, such as the rows of the Runners pane while a removal runs; the page says why where the action is (UX-38).
 - **File list field (component 14c, CRSP347):** the file field for many files. One dashed drop zone takes several files at once (drop, or *Choose files*, then *Add more files*); each file is one row with its name, its size (`formatSize`) and *Remove {name}*; a file with the same name replaces the earlier one. It keeps the name, help and error places of the field family, never shows the content of a file, and takes `initial` for a wizard that comes back to its Files step. Source: `packages/ui/src/components/FileListField.tsx`, `packages/ui/src/components/Fields.tsx`, rows in `components.css` (`.ds-file__list`, `.ds-file__row`). Rules: UX-10, UX-20, UX-21, UX-23. Guard: `packages/ui/src/components/look6-8.test.tsx` (FileListField).
 
 ## 15. Tables and list rows
@@ -1105,6 +1106,7 @@ Where several layouts hand-roll the same part, the NEW or EXTEND row names the o
 - **Props:** `layouts` (`{slug, name, description, preview}`), `current`, `onPick(slug)`, `variant: cards | rows`.
 - **States:** normal, hover, focus-visible, current (`aria-pressed`, marked in words), busy while the new layout loads (`Loading the layout`).
 - **Layouts:** all 16 hand-roll it today (inventory row "Layout picker card"); Terminal uses `Card` and `Button`.
+- **Terminal card (CRSP863):** its picture is a small drawing of the real default screen in the default theme (Terminal Dracula): black page, the block-pixel CRSP mark with its cursor (the header's own `--tc-logo-blocks` mask), a tab row with the first tab lit and three bordered panes with the title cut into the border. Always dark, shapes only, no words; tokens only.
 - **Keyboard and screen reader:** a group named Layout; each card is one button and one stop of the page's arrow walk (UX-57): Down and Up move to the next and previous card in reading order and, from the last or first card, on to the control after or before the picker; Left and Right move between cards and stop at the ends; Home and End go to the first and last card.
 - **Source:** `packages/ui/src/components/LayoutPicker.tsx`; the page passes each registered layout's own `Preview` (`packages/ui/src/layouts/registry.ts`). Only registered layouts are listed.
 - **Rules:** UX-109, UX-22, UX-60, CORE-1, CORE-7.

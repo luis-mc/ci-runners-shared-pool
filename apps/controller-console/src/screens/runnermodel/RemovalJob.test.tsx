@@ -83,7 +83,7 @@ const world = (now: { plan: Plan | undefined }) => {
     )
     .on('GET', '/api/v1/runners/:id/removal', (call) =>
       call.path.includes('/r1/') && now.plan
-        ? (now.plan as unknown as Record<string, unknown>)
+        ? now.plan
         : new Response(
             JSON.stringify({ error: { code: 'not_found', message: 'No removal.' } }),
             { status: 404, headers: { 'content-type': 'application/json' } },
@@ -127,9 +127,10 @@ describe('Removing runners is one job (LOOK510)', () => {
       name: /Removing 1 runner/,
     });
     expect(primary.disabled).toBe(true);
-    expect(screen.getByRole('combobox', { name: /How many, Windows/ }).disabled).toBe(
-      true,
-    );
+    expect(
+      screen.getByRole<HTMLSelectElement>('combobox', { name: /How many, Windows/ })
+        .disabled,
+    ).toBe(true);
     expect(screen.getByRole('button', { name: 'Stop' })).toBeTruthy();
     expect(
       screen.getAllByText(/the runners cannot be changed until it ends/).length,
@@ -171,9 +172,10 @@ describe('Removing runners is one job (LOOK510)', () => {
     );
     expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
     // The pane can be changed again; the message stays until Close.
-    expect(screen.getByRole('combobox', { name: /How many, Windows/ }).disabled).toBe(
-      false,
-    );
+    expect(
+      screen.getByRole<HTMLSelectElement>('combobox', { name: /How many, Windows/ })
+        .disabled,
+    ).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     await waitFor(() => expect(screen.queryByText(/was not removed/)).toBeNull());
   });

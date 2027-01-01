@@ -396,7 +396,7 @@ Look is one setting of Settings (4.9, `/settings/look`). It saves every choice a
 
 | Part | What the user sees | Rules |
 |---|---|---|
-| Layout (component 94) | One card per layout: a small picture drawn in the theme in force, the name, one line, and `Current` on the chosen one. 3 cards a row on a desktop, 2 on a tablet, 1 on a phone. | UX-109, UX-22, UX-60 | LOOK260: a pick applies at once (live preview).
+| Layout (component 94) | One card per layout: a small picture drawn in the theme in force (the Terminal card is a picture of its real default screen, Terminal Dracula, always dark and shapes only: the block-pixel CRSP mark with its cursor from the header's own mask `--tc-logo-blocks`, the tab row and three bordered panes; CRSP863), the name, one line, and `Current` on the chosen one. 3 cards a row on a desktop, 2 on a tablet, 1 on a phone. | UX-109, UX-22, UX-60 | LOOK260: a pick applies at once (live preview).
 | Colour scheme (components 42, 95) | LOOK287: one list of 24 schemes, no *Default colours* entry, the Terminal palettes named without "Terminal". Each row has a dark and a light swatch drawn in that scheme's own colours. | UX-109, UX-104, UX-58 |
 | Graphs, Mode, CRT (Segmented) | One segmented row each in the Display section: Blocks or Dots; System, Dark or Light; Off, Subtle or Full. | UX-100 |
 | Text size (component 105) | One segmented row of seven buttons from 70 % to 130 %, 100 % in the middle, on one line at every width; the chosen one is pressed. Arrows, Home and End move focus, Enter, Space or a click choose. | UX-109, UX-111, UX-107 |

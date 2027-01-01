@@ -2741,6 +2741,7 @@
 }
 /* Terminal, dracula palette: dark, then light under the system setting, then light and dark by choice. */
 :root[data-theme-id='terminal-dracula'],
+.ds-terminal-preview[data-theme-id='terminal-dracula'][data-theme='dark'],
 .ds-theme-swatch[data-theme-id='terminal-dracula'][data-theme='dark'],
 .ds-theme-preview[data-theme-id='terminal-dracula'][data-theme='dark'],
 :root[data-theme-name='terminal'][data-pal='dracula'],
