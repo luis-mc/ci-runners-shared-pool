@@ -21,7 +21,7 @@ gantt
   R197 agents :done, r197p0, 2027-01-01T19:50, 2027-01-01T22:20
   R197 join :done, r197p1, 2027-01-01T22:20, 2027-01-01T22:50
   R197 ci :done, r197p2, 2027-01-01T22:50, 2027-01-01T23:30
-  R197 merge :active, r197p3, 2027-01-01T23:30, 2027-01-01T23:40
+  R197 merge :done, r197p3, 2027-01-01T23:30, 2027-01-01T23:40
   R197 Live :milestone, r197m, 2027-01-01T23:40, 0m
   section RELEASE-198
   R198 agents :active, r198p0, 2027-01-01T19:50, 2027-01-01T23:59
@@ -56,7 +56,7 @@ gantt
 | <sub>Agents</sub> | <sub>19:50</sub> | <sub>22:20</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>22:20</sub> | <sub>22:50</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>22:50</sub> | <sub>23:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>23:30</sub> | <sub>23:40</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>23:30</sub> | <sub>23:40</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
