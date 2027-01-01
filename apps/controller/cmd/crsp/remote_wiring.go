@@ -165,7 +165,8 @@ func (r reportSources) Engines(ctx context.Context) ([]doctor.EngineState, error
 		if e == nil {
 			continue
 		}
-		out = append(out, doctor.EngineState{Machine: m, Kind: e.GetKind(), Usable: e.GetUsable(), Version: e.GetVersion(), Reason: e.GetReason()})
+		out = append(out, doctor.EngineState{Machine: m, Kind: e.GetKind(), Usable: e.GetUsable(), Version: e.GetVersion(), Reason: e.GetReason(),
+			WSLSilent: !e.GetUsable() && e.GetReason() == agent.WSLSilentReason})
 	}
 	return out, nil
 }

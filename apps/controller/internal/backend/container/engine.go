@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend/sys"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/userexec"
 )
 
 // Route says how the engine is reached.
@@ -44,7 +45,7 @@ type Status struct {
 	Usable  bool
 	Route   Route
 	Version string // engine (server) version
-	WSL2    string // WSL2 state on Windows: "ok", "missing" or "" when not asked
+	WSL2    string // WSL2 state on Windows: "ok", "missing", "silent" (wsl.exe did not answer) or "" when not asked
 	Reason  string // why it is not usable
 }
 
@@ -134,10 +135,14 @@ func (d *Docker) find(ctx context.Context) Status {
 		return Status{Present: true, Route: RouteWindowsCLI, WSL2: st, Reason: ReasonEngineDown + " (" + why + ")"}
 	}
 	// 2. The CLI cannot run at all: `wsl docker`.
-	if v, present, _ := d.probe(ctx, "wsl", "docker"); v != "" {
+	if v, present, why := d.probe(ctx, "wsl", "docker"); v != "" {
 		return Status{Present: true, Usable: true, Route: RouteWSL, Version: v, WSL2: st}
 	} else if present {
-		return Status{Present: true, Route: RouteWSL, WSL2: st, Reason: ReasonWSLNoDocker}
+		reason := ReasonWSLNoDocker
+		if why == userexec.WaitingText {
+			reason = userexec.WaitingText
+		}
+		return Status{Present: true, Route: RouteWSL, WSL2: st, Reason: reason}
 	}
 	reason := ReasonNoEngineWinOS
 	if st == "missing" {
@@ -162,7 +167,11 @@ func (d *Docker) detectNative(ctx context.Context) Status {
 // reason otherwise.
 func (d *Docker) probe(ctx context.Context, prog string, pre ...string) (version string, ran bool, why string) {
 	args := append(append([]string{}, pre...), "version", "--format", serverVersionFormat)
-	res, err := d.Cmd.Run(ctx, sys.Command{Name: prog, Args: args})
+	res, err := d.runProbe(ctx, sys.Command{Name: prog, Args: args})
+	if errors.Is(err, errWSLSilent) {
+		// wsl.exe is there and is stuck, or an earlier one still runs: present, never "not installed" (OPS147).
+		return "", true, userexec.WaitingText
+	}
 	if err != nil {
 		return "", false, err.Error()
 	}
@@ -174,8 +183,39 @@ func (d *Docker) probe(ctx context.Context, prog string, pre ...string) (version
 	return "", true, firstLine(res.Stderr, fmt.Sprintf("exit %d", res.ExitCode))
 }
 
+// errWSLSilent is the error of a wsl.exe probe that did not start (an earlier one still runs, or backs off) or that
+// did not answer in time.
+var errWSLSilent = errors.New("wsl.exe did not answer")
+
+// runProbe runs one probe command. A wsl.exe probe goes through the single-flight gate of userexec: it never starts
+// while an earlier wsl.exe of crsp still runs, and after a silent one it waits out the back-off (OPS147). Other
+// programs run as they are.
+func (d *Docker) runProbe(ctx context.Context, c sys.Command) (res sys.Result, err error) {
+	if !userexec.ForUser(c.Name) {
+		return d.Cmd.Run(ctx, c)
+	}
+	wait := detectTimeout
+	if dl, ok := ctx.Deadline(); ok {
+		wait = time.Until(dl)
+	}
+	blocked, abandoned := userexec.Guard(c.Name, true, wait+5*time.Second, func() bool {
+		res, err = d.Cmd.Run(ctx, c)
+		return ctx.Err() != nil
+	})
+	if blocked || abandoned {
+		return sys.Result{}, errWSLSilent
+	}
+	if ctx.Err() != nil {
+		return res, errWSLSilent
+	}
+	return res, err
+}
+
 func (d *Docker) wslState(ctx context.Context) string {
-	res, err := d.Cmd.Run(ctx, sys.Command{Name: "wsl", Args: []string{"--status"}})
+	res, err := d.runProbe(ctx, sys.Command{Name: "wsl", Args: []string{"--status"}})
+	if errors.Is(err, errWSLSilent) {
+		return "silent"
+	}
 	if err != nil || res.ExitCode != 0 {
 		return "missing"
 	}

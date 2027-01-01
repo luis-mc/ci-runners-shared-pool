@@ -10884,3 +10884,27 @@ The Help topic *AWS machines: pay per job, or persistent* (`apps/controller-cons
 | First connect AWS on the AWS tab. Then Add a machine, and pick the AWS machine row: choose Linux x64 or Arm64 and a size, and crsp starts it. Each AWS machine has its own page with Terminate, and Start a new machine once it has ended. There is no Stop. | How to get one. |
 | Open Where jobs run / Add a machine / Open the AWS tab | The three buttons. |
 | An AWS account connected for a persistent AWS machine also opens the AWS tab in Pool configuration, even while AWS is off in Where jobs run. | The closing sentence, as before CRSP878. |
+
+## Runner clean-up reason words, OPS145
+
+The reason that follows *Not clean:* on the runner's page and in the State cell (the existing line `Not clean: {reason}. It takes no new job until it is clean.`) when a program still holds a file of the last job. Words only; no rule, token or component changed. The reason is written by the hook and the agent (`apps/controller/internal/hooks/clean.go`) and shown as it is. Rules: CORE-1 (honest state), CORE-5 (plain words), CORE-6 (say what the owner can do).
+
+| Word | Where and meaning |
+|---|---|
+| the clean-up of the last job left {path} in place | The start of the reason: what stayed. |
+| held by {program} (pid {n}) | The program that holds the file. |
+| after {n} tries | How many times crsp tried to remove it, with a growing wait, before it gave up. |
+| crsp left {program} (pid {n}) running because the job did not start it | A program that holds a file but is not the job's (the container engine, a scan): crsp does not end it, and says so. |
+
+## WSL that does not answer, OPS147
+
+Words of the Doctor row `machine.engine` and of the Dependencies and machine lines while `wsl.exe` does not answer. They use the Doctor row and its Why, Fix and steps-by-hand parts; no button, no new component. `{machine}` is the machine's name.
+
+| Where | Words |
+|---|---|
+| The line on the machine and in Dependencies | WSL is not answering. Restart the WSL service. crsp waits and restarts nothing by itself. |
+| Doctor row, title | WSL is not answering on {machine} |
+| Doctor row, Saw | WSL is not answering on {machine}. crsp started no second wsl.exe while it waits. |
+| Doctor row, Why | Container runners cannot start here until WSL answers. crsp waits and restarts nothing by itself. |
+| Doctor row, Fix it (by hand, admin, no button) | Restart the WSL service: open PowerShell as administrator, run the line below, then run the check again. Code: Restart-Service WSLService |
+| Doctor row, steps by hand (Windows) | 1. Open PowerShell as administrator. 2. Run the line below. It restarts the WSL service. Do not use wsl --shutdown: it hangs while WSL is stuck. 3. Check it worked with wsl --status in the same PowerShell. |

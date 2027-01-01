@@ -56,7 +56,7 @@ func Decorator(supports func(action string) bool) func(doctor.Finding) doctor.Fi
 // an agent that lacks a fix gets no button for it, and its steps by hand come first instead.
 func DecoratorFor(can func(action string, f doctor.Finding) bool) func(doctor.Finding) doctor.Finding {
 	return func(f doctor.Finding) doctor.Finding {
-		if f.Severity == doctor.OK || f.Severity == doctor.Info || f.Action != nil {
+		if f.Severity == doctor.OK || f.Severity == doctor.Info || f.Action != nil || f.NoAction {
 			return f
 		}
 		for _, r := range rules {
