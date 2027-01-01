@@ -30,6 +30,7 @@ import { useCommand } from '../../api/hooks';
 import { useSession } from '../../auth/session';
 import { SIZES_PATH, machineSpotPath, machineTabPath } from '../crsp/common/paths';
 import { modelPost, type ProposalLine, type RunnerProposalData } from './api';
+import { RemovalPanel, useRemovalJob } from './RemovalJob';
 import {
   LinuxBlock,
   LinuxSizeCell,
@@ -54,6 +55,7 @@ import {
 import {
   COMPONENT_WORDS,
   LINUX_WORDS,
+  REMOVAL_WORDS as RM,
   PROPOSAL_WORDS as W,
   KEPT_WORDS as K,
   SYSTEM_WORD,
@@ -90,6 +92,10 @@ export interface ProposalModel {
   back: () => void;
   isSuggestion: boolean;
   make: () => Promise<void>;
+  /** LOOK510: presses Apply without the step-by-step animation; the pane follows the removals by their own plans. */
+  makeNow: () => Promise<void>;
+  /** LOOK510: how many runners this change removes (a Linux container switch removes none). */
+  removals: number;
   makeLine: (ids: readonly string[]) => Promise<void>;
   keep: () => Promise<void>;
   busy: boolean;
@@ -286,6 +292,8 @@ export function useProposalModel(
       setDraft(Object.fromEntries(avail.map((l) => [l.id, { ...l.suggested }]))),
     isSuggestion: same((l) => l.suggested),
     make: () => makeWith(d, stepsOf(d), total),
+    makeNow: () => makeWith(d, { adds: 0, removes: 0 }, total),
+    removals: stepsOf(d).removes,
     // "Make it" for the lines crsp asked about: the others stay as they are made.
     makeLine: (ids) => {
       const lines: Draft = Object.fromEntries(
@@ -365,9 +373,12 @@ export function ProposalTable({
   m,
   button,
   inPane = false,
+  locked = false,
 }: {
   m: ProposalModel;
   button?: string;
+  /** LOOK510: a removal goes; nothing on the table can be changed until it ends. */
+  locked?: boolean;
   /** LOOK512: the pane's own lead (the button is in the pane's bottom row, "Apply changes below"). */
   inPane?: boolean;
 }) {
@@ -402,10 +413,16 @@ export function ProposalTable({
       grow: 1,
       cell: (l) =>
         isLinuxContainer(l) ? (
-          <LinuxSwitch l={l} draft={draft} onChange={(on) => m.setLinuxOn(l.id, on)} />
+          <LinuxSwitch
+            l={l}
+            draft={draft}
+            locked={locked}
+            onChange={(on) => m.setLinuxOn(l.id, on)}
+          />
         ) : (
           <SelectField
             compact
+            disabled={locked}
             label={W.countLabel(SYSTEM_WORD[l.system], l.how)}
             value={String(draft[l.id]?.count ?? 0)}
             choices={countChoices(
@@ -429,6 +446,7 @@ export function ProposalTable({
         ) : l.kind === 'persistent' ? (
           <SelectField
             compact
+            disabled={locked}
             label={W.sizeLabel(SYSTEM_WORD[l.system], l.how)}
             value={draft[l.id]?.size ?? 'medium'}
             choices={SIZES.map((s) => {
@@ -444,6 +462,7 @@ export function ProposalTable({
         ) : (
           <SelectField
             compact
+            disabled={locked}
             label={W.capLabel(SYSTEM_WORD[l.system], l.how)}
             value={draft[l.id]?.cap ?? ''}
             choices={[
@@ -504,12 +523,16 @@ export function ProposalTable({
           dismissible={false}
           action={
             <Cluster>
-              <Button onPress={() => void m.keep()} disabled={m.busy} busy={false}>
+              <Button
+                onPress={() => void m.keep()}
+                disabled={m.busy || locked}
+                busy={false}
+              >
                 {W.keepAsIs}
               </Button>
               <Button
                 onPress={() => void m.makeLine(p.difference?.ids ?? [])}
-                disabled={m.busy}
+                disabled={m.busy || locked}
                 busy={false}
               >
                 {W.makeIt}
@@ -541,6 +564,7 @@ export function ProposalTable({
           line={l}
           p={p}
           draft={draft}
+          locked={locked}
           onLimit={(most) => m.setLinuxLimit(l.id, most)}
         />
       ))}
@@ -634,11 +658,17 @@ export function ProposalTable({
 }
 
 /** Back to the suggestion: the secondary button of the proposal. */
-export function BackToSuggestion({ m }: { m: ProposalModel }) {
+export function BackToSuggestion({
+  m,
+  locked = false,
+}: {
+  m: ProposalModel;
+  locked?: boolean;
+}) {
   // LOOK508: when the rows already are crsp's suggestion the button is not drawn (a disabled button read as broken); the status line says so.
   if (m.isSuggestion) return null;
   return (
-    <Button onPress={m.back} disabled={m.busy}>
+    <Button onPress={m.back} disabled={m.busy || locked}>
       {W.back}
     </Button>
   );
@@ -646,7 +676,7 @@ export function BackToSuggestion({ m }: { m: ProposalModel }) {
 
 /**
  * The machine's Runners tab: the proposal in its pane, with Back to the suggestion and Apply changes. LOOK463: the buttons never move.
- * LOOK512: the primary is always "Apply changes". Disabled, its reason is drawn beside it ("No changes", or the machine is offline); while it
+ * LOOK512: the primary is always "Apply changes". Disabled, its reason ("No changes", or the machine is offline) is read out and drawn once, in the footer (D832); while it
  * works it says "Applying"; the one status line sits under the buttons (the pane footer) and says what it will do, the progress, or
  * "Applied. N runner rules saved." (which goes when a row is edited again).
  */
@@ -670,6 +700,9 @@ export function ProposalPane({
   offline?: string | undefined;
 }) {
   const m = useProposalModel(machineId, data, reload, () => onMade?.(), notOnline);
+  // LOOK510: a change that removes runners is one job with one progress; the pane is locked while it runs.
+  const rm = useRemovalJob(machineId, reload, () => onMade?.());
+  const locked = rm.locked;
   const [applied, setApplied] = useState<number | undefined>(undefined);
   const dirty = m ? !m.unchanged : false;
   // The result line goes when the person changes a row again.
@@ -691,44 +724,65 @@ export function ProposalPane({
         (l.kind === 'persistent' ? d.size !== l.made.size : d.cap !== l.made.cap)
       );
     }).length;
-    void m.make().then(() => setApplied(rules));
+    // A change that removes runners is followed by the controller's own removal plans (one job); when none began, it is just applied.
+    if (m.removals > 0)
+      void rm.start(m.makeNow).then((began) => !began && setApplied(rules));
+    else void m.make().then(() => setApplied(rules));
   };
   const reason = offline
     ? W.offlineApply(offline)
     : m.unchanged && !m.busy && m.reason === W.nothingChanged
       ? W.makeNone
       : m.reason;
-  const footerText = m.busy
-    ? m.busyLabel
-    : offline
-      ? W.offlineApply(offline)
-      : applied !== undefined && !dirty && !m.error
-        ? W.applied(applied)
-        : m.isSuggestion
-          ? `${W.isSuggestion} ${m.status}`
-          : m.status;
-  // The reason beside the button is not said twice: the footer keeps only what is not already there.
-  const footer = footerText === reason ? '' : footerText;
+  const footerText = locked
+    ? RM.lockedWhy(rm.count)
+    : m.busy
+      ? m.busyLabel
+      : offline
+        ? W.offlineApply(offline)
+        : applied !== undefined && !dirty && !m.error
+          ? W.applied(applied)
+          : m.isSuggestion
+            ? `${W.isSuggestion} ${m.status}`
+            : m.status;
+  // LOOK512 (D832): the disabled reason is read out (aria-describedby) and drawn once, in the footer; never beside the button.
+  const footer = footerText;
   return (
     <Pane
       title={title ?? (data.state === 'pending' ? W.title : W.titleMade)}
       actions={
         <Cluster>
-          <BackToSuggestion m={m} />
+          <BackToSuggestion m={m} locked={locked} />
+          {locked ? (
+            <Button
+              kind="stop"
+              part="stop"
+              onPress={rm.stop}
+              disabled={rm.job?.stopping === true || rm.busy}
+              busy={rm.job?.stopping === true}
+              busyLabel={RM.stopBusy}
+            >
+              {RM.stop}
+            </Button>
+          ) : null}
           <Button
             onPress={press}
-            busy={m.busy}
-            busyLabel={W.applying}
-            disabled={m.busy || Boolean(reason)}
-            reason={m.busy ? m.busyLabel : reason}
+            busy={locked || m.busy || rm.starting}
+            busyLabel={locked ? RM.removingN(rm.count) : W.applying}
+            disabled={m.busy || rm.starting || locked || Boolean(reason)}
+            reason={locked ? RM.lockedWhy(rm.count) : m.busy ? m.busyLabel : reason}
+            reasonQuiet
           >
             {W.apply}
           </Button>
         </Cluster>
       }
-      footer={footer ? <Text tone="muted">{footer}</Text> : undefined}
+      footer={<Text tone="muted">{footer}</Text>}
     >
-      <ProposalTable m={m} inPane />
+      <Stack>
+        <RemovalPanel m={rm} />
+        <ProposalTable m={m} inPane locked={locked} />
+      </Stack>
     </Pane>
   );
 }

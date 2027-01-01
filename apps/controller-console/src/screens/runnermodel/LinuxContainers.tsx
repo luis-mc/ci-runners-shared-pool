@@ -25,10 +25,13 @@ const typicalOf = (p: RunnerProposalData) =>
 export function LinuxSwitch({
   l,
   draft,
+  locked = false,
   onChange,
 }: {
   l: ProposalLine;
   draft: Draft;
+  /** LOOK510: a removal goes; the switch cannot change until it ends. */
+  locked?: boolean;
   onChange: (on: boolean) => void;
 }) {
   const on = (draft[l.id]?.count ?? 0) > 0;
@@ -36,6 +39,7 @@ export function LinuxSwitch({
     <Switch
       label={L.switchLabel}
       on={on}
+      busy={locked}
       disabledReason={!on && atOnceOf(l) < 1 ? L.tooSmallShort : undefined}
       onChange={onChange}
     />
@@ -50,11 +54,13 @@ export function LinuxBlock({
   line,
   p,
   draft,
+  locked = false,
   onLimit,
 }: {
   line: ProposalLine;
   p: RunnerProposalData;
   draft: Draft;
+  locked?: boolean;
   onLimit: (most: number | null) => void;
 }) {
   const t = typicalOf(p);
@@ -110,6 +116,7 @@ export function LinuxBlock({
             label={L.capLabel}
             value={lowered ? String(lowered) : ''}
             choices={choices}
+            disabled={locked}
             help={L.capHelp}
             onChange={(v) => onLimit(v === '' ? null : Number(v))}
           />
