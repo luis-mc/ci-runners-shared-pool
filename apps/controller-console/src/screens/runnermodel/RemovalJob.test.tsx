@@ -100,10 +100,14 @@ const apply = () =>
 
 const startRemoval = async (api: ReturnType<typeof world>) => {
   renderApp(api, '/pool/machines/m1?tab=runners');
-  const count = await screen.findByRole<HTMLSelectElement>('combobox', {
-    name: /How many, Windows/,
-  });
+  const count = await screen.findByRole<HTMLSelectElement>(
+    'combobox',
+    { name: /How many, Windows/ },
+    { timeout: 10_000 },
+  );
   fireEvent.change(count, { target: { value: '1' } });
+  // The press is only possible once the edited row is a change (a slow first render must not click a disabled button).
+  await waitFor(() => expect(apply().disabled).toBe(false), { timeout: 10_000 });
   fireEvent.click(apply());
 };
 
