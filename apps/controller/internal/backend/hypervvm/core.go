@@ -369,3 +369,18 @@ func (c *Core) List(ctx context.Context) ([]VMInfo, error) {
 	}
 	return ours, nil
 }
+
+// JobRuns says whether a VM of this agent still exists for the job. A host that
+// cannot be listed counts as "yes": nothing that might still run is dropped.
+func (c *Core) JobRuns(ctx context.Context, jobID string) bool {
+	vms, err := c.List(ctx)
+	if err != nil {
+		return true
+	}
+	for _, v := range vms {
+		if NotesJob(v.Notes) == jobID {
+			return true
+		}
+	}
+	return false
+}

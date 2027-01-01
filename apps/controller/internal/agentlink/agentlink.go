@@ -230,7 +230,7 @@ func (a *Agent) AddRunner(ctx context.Context, machineID string, spec backend.Ru
 			Labels: spec.Labels, GithubUrl: spec.GitHubURL, RunnerGroup: spec.Group,
 			RunnerVersion: spec.RunnerVersion, RunnerSha256: spec.RunnerSHA256, WindowsSymlinkRight: spec.WindowsSymlinkRight,
 			ExtraPackages: spec.ExtraPackages, KeepDependencies: &spec.KeepDependencies, JobDatabase: spec.JobDatabase,
-			WindowsVm: spec.WindowsVM, JobCpus: int32(spec.JobCPUs), JobMemoryMb: int32(spec.JobMemoryMB), CacheTrust: spec.CacheTrust, //nolint:gosec // a CPU or MB count fits int32
+			WindowsVm: spec.WindowsVM, JobCpus: int32(spec.JobCPUs), JobMemoryMb: int32(spec.JobMemoryMB), CacheTrust: spec.CacheTrust, CacheRepo: spec.Pool.RepoID, //nolint:gosec // a CPU or MB count fits int32
 		}}
 		if spec.Need != nil {
 			add.Runner.JobNeed = &agentv1.JobNeed{ServiceImages: spec.Need.Images, Uses: spec.Need.Uses, Docker: spec.Need.Docker, DockerReason: spec.Need.DockerWhy}

@@ -83,8 +83,32 @@ func Env(base []string, j vmguest.Job) []string {
 // CacheMount is the folder where the cache disk is mounted in the guest.
 const CacheMount = `E:\crsp-cache`
 
+// MountCache makes the attached cache disk the E: drive: it formats a raw disk
+// once and creates CacheMount. Windows sets it; nil means no mount is possible.
+var MountCache func(ctx context.Context) error
+
+// PrepareCache mounts the cache disk of a job that has one. A disk that cannot
+// be mounted is a cache miss, never a failed job: the job runs with CacheDisk
+// off and the runner's default folders (caches R5.43).
+func PrepareCache(ctx context.Context, j vmguest.Job, log func(level, msg string)) vmguest.Job {
+	if !j.CacheDisk {
+		return j
+	}
+	if MountCache == nil {
+		log("warn", "the cache disk cannot be mounted here; the job runs with no cache")
+		j.CacheDisk = false
+		return j
+	}
+	if err := MountCache(ctx); err != nil {
+		log("warn", "the cache disk could not be mounted; the job runs with no cache: "+err.Error())
+		j.CacheDisk = false
+	}
+	return j
+}
+
 // RunRealRunner starts the runner and forwards its lines.
 func RunRealRunner(ctx context.Context, j vmguest.Job, log func(level, msg string)) vmguest.Result {
+	j = PrepareCache(ctx, j, log)
 	cmd := exec.CommandContext(ctx, RunnerDir+`\run.cmd`) //nolint:gosec // fixed path in the image
 	cmd.Dir = RunnerDir
 	cmd.Env = Env(os.Environ(), j)

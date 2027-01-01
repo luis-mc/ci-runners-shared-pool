@@ -431,6 +431,8 @@ message RunnerSpec {
   // CRSP897): "trusted" (the default branch), "untrusted" (a pull request or
   // another branch) or empty for unknown. Unknown never writes the cache disk.
   string cache_trust = 21;
+  // cache_repo names the repository cache disk of a Windows VM job (caches R5.43).
+  string cache_repo = 22;
 }
 
 // JobNeed is what one job's workflow asks for: the images of its services and
@@ -1044,6 +1046,36 @@ message MachineReport {
   bool runner_restart_fix = 24;
   // How long this agent's own process takes to reach GitHub (CRSP832). Unset by an older agent.
   GithubTimingReport github_timing = 25;
+  // How long the start stages of Windows VM jobs took on this machine (CRSP901). Unset by an older agent or a machine with no VM jobs.
+  VmStartReport vm_start = 26;
+}
+
+// VmStartReport is the median start time of Windows VM jobs and of each start
+// stage, over the latest starts, and the stage times of the latest few starts.
+message VmStartReport {
+  // False when no VM job has started since the agent began.
+  bool known = 1;
+  // How many starts the medians read.
+  int32 count = 2;
+  int64 median_ms = 3;
+  // The target median, for the reader (90 s).
+  int64 target_ms = 4;
+  repeated VmStartStage stages = 5;
+  // The stage with the largest median, empty with no starts.
+  string slowest = 6;
+  repeated VmStartOne recent = 7;
+}
+
+message VmStartStage {
+  string name = 1;
+  int64 ms = 2;
+}
+
+// VmStartOne is the timed start of one runner.
+message VmStartOne {
+  string runner_id = 1;
+  int64 total_ms = 2;
+  repeated VmStartStage stages = 3;
 }
 
 // GithubTimingReport is the DNS lookup and TLS connect time to GitHub, measured

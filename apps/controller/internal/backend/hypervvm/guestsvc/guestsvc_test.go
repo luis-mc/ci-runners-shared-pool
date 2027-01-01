@@ -2,6 +2,7 @@ package guestsvc
 
 import (
 	"context"
+	"errors"
 	"net"
 	"strings"
 	"testing"
@@ -75,5 +76,29 @@ func TestEnvHasJITAndSize(t *testing.T) {
 	}
 	if strings.Contains(strings.Join(Env(nil, vmguest.Job{JITConfig: "c"}), "\n"), "CI_TOOLS_DIR") {
 		t.Fatal("cache variables without a cache disk")
+	}
+}
+
+// CRSP895: a cache disk that cannot be mounted is a miss, not a failed job.
+func TestPrepareCache(t *testing.T) {
+	var lines []string
+	log := func(_, m string) { lines = append(lines, m) }
+	saved := MountCache
+	defer func() { MountCache = saved }()
+
+	MountCache = nil
+	if j := PrepareCache(context.Background(), vmguest.Job{CacheDisk: true}, log); j.CacheDisk || len(lines) != 1 {
+		t.Fatalf("no mount: %+v %v", j, lines)
+	}
+	MountCache = func(context.Context) error { return errors.New("boom") }
+	if j := PrepareCache(context.Background(), vmguest.Job{CacheDisk: true}, log); j.CacheDisk || len(lines) != 2 {
+		t.Fatalf("failed mount: %+v %v", j, lines)
+	}
+	MountCache = func(context.Context) error { return nil }
+	if j := PrepareCache(context.Background(), vmguest.Job{CacheDisk: true}, log); !j.CacheDisk {
+		t.Fatal("a good mount dropped the cache")
+	}
+	if j := PrepareCache(context.Background(), vmguest.Job{}, log); j.CacheDisk {
+		t.Fatal("no cache asked, one given")
 	}
 }

@@ -161,6 +161,8 @@ type RunnerSpec struct {
 	// CacheTrust is the trust of the job for the repository's cache disk:
 	// "trusted", "untrusted", or empty for unknown (caches R5.43, CRSP897).
 	CacheTrust string
+	// CacheRepo names the repository whose cache disk a Windows VM job gets.
+	CacheRepo string
 	// Need is what the job of this runner asks for, read from its workflow
 	// file (LOOK444, D778). Nil means it is not known: the container start then
 	// plans no service from images and keeps every cache kind on.

@@ -288,3 +288,25 @@ func TestNotes(t *testing.T) {
 		t.Fatal(hypervvm.SafeName("a/b c.."))
 	}
 }
+
+// CRSP895: a VM of this agent that still exists means its job still runs; a
+// host that cannot be listed drops nothing.
+func TestJobRuns(t *testing.T) {
+	d := fakedriver.New()
+	c := newCore(d)
+	in, err := c.Start(context.Background(), launch("job-r"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !c.JobRuns(context.Background(), "job-r") || c.JobRuns(context.Background(), "job-other") {
+		t.Fatal("job presence wrong")
+	}
+	_ = in.Close(context.Background())
+	if c.JobRuns(context.Background(), "job-r") {
+		t.Fatal("job runs after close")
+	}
+	d.Fail["List"] = context.DeadlineExceeded
+	if !c.JobRuns(context.Background(), "job-r") {
+		t.Fatal("an unreadable host dropped a job")
+	}
+}

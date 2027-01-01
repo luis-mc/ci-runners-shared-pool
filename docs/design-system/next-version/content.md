@@ -8700,6 +8700,8 @@ Every fix has the button `Fix it` (UX-116). The label says what crsp will do, in
 | Flaky | {repository} failed a time zone test | {file} fails only in UTC+13; it passed on the last 5 runs of main. Likely the test, not the runner. |
 | Old limit | Runners on {machine} are running slowly after the update | Why: An update left them under an old speed limit, so jobs can run 20 to 100 times slower. Restarting the computer also clears it. Services: {services}. (The service names are only in this line, behind Details.) Saw: {n} runner(s) on {machine} still run under the old limit. What the button does: crsp starts its own runners on {machine} again. No other program is touched, and a runner with a job running waits. Ok: Runners on {machine} run at full speed. After the fix: {n} runner(s) started again. Details: {each service and what happened}. |
 | Slow GitHub | GitHub is slow to reach from {machine} | The agent on {machine} took {n} s to look up and connect to GitHub. The lookup took {n} s and the secure connection {n} s. Runner services on this machine go through the same network, so jobs start late. (no button; a lookup or connect that fails says {machine} cannot reach GitHub from the agent) |
+| Slow Windows start | Windows jobs are slow to start on {machine} | A Windows VM job on {machine} takes {n} s to start, in the middle of the last {n} starts. The aim is {n} s. The longest part is {part}. Each part took, in the middle of the last {n} starts: {parts}. (no button; the parts are making the job disk, creating the VM, closing the network, booting Windows, waiting for the runner service in the VM) |
+| Windows start fine | Windows jobs start in {n} s on {machine} | Each part took, in the middle of the last {n} starts: {parts}. |
 | Leftovers | {n} runner services left by an older install | They take no jobs; removing them frees their names and disk. |
 | Link | Open {machine} (to the machine's page) |
 
@@ -10823,4 +10825,3 @@ Owner decision 29 Dec 2026 (prototype LOOK511, port CRSP859). One source: `LINUX
 | Share too small | Switch disabled with "The share is too small"; line "Cannot be turned on: this machine's share ({c} CPUs, {g} GB) is smaller than one typical Linux job ({jc} CPUs and {jg} GB). Raise the share, or lower the job size in Job sizes."; link "Raise the share in Settings". The controller refuses On with the same sentence. |
 | Docker or WSL 2 missing | Disabled Off switch with "Not set up"; line "Cannot be turned on: {why}"; link "Set up" (Components tab) |
 | Footer when changed | "Will turn on Linux containers.", "Will turn off Linux containers.", "Will change the most jobs at once of Linux containers." |
-

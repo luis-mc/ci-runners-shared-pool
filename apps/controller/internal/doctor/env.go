@@ -32,6 +32,8 @@ type Env struct {
 	RunnerLimits RunnerLimitSource
 	// GitHubTiming is nil when no agent reports its time to GitHub; machine.github.timing then skips (CRSP832).
 	GitHubTiming GitHubTimingSource
+	// VMStarts is nil when no agent reports start times of Windows VM jobs; machine.vm.start then reports nothing (CRSP901).
+	VMStarts VMStartSource
 	// Demand is nil when the demand source is not running; demand.quiet then skips.
 	Demand DemandSource
 	// Ephemeral says whether the pool can make an ephemeral runner; nil makes
@@ -599,6 +601,29 @@ type GitHubTimingState struct {
 // GitHubTimingSource lists the time to GitHub per machine; ErrUnreachable when no agent answers.
 type GitHubTimingSource interface {
 	GitHubTiming(ctx context.Context) ([]GitHubTimingState, error)
+}
+
+// VMStartState is how long the start of Windows VM jobs took on a machine: the median over its latest starts and of
+// each start stage (CRSP901, runners R5.161).
+type VMStartState struct {
+	Machine  Machine
+	Count    int
+	MedianMs int64
+	TargetMs int64
+	Stages   []VMStartStage
+	// Slowest is the stage with the largest median.
+	Slowest string
+}
+
+// VMStartStage is the median of one start stage, in milliseconds.
+type VMStartStage struct {
+	Name string
+	Ms   int64
+}
+
+// VMStartSource lists the start times per machine that has started a Windows VM job; ErrUnreachable when no agent answers.
+type VMStartSource interface {
+	VMStarts(ctx context.Context) ([]VMStartState, error)
 }
 
 // KVMSource lists the KVM state per machine; ErrUnreachable when an agent does not answer.

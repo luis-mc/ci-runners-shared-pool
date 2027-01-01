@@ -35,6 +35,9 @@ type Backend struct {
 	Pool func(ctx context.Context) Pool
 	// Image gives the golden disk new jobs start from (CRSP899).
 	Image func(ctx context.Context) (string, error)
+	// ImageLease, when set, is used instead of Image: it also holds the disk
+	// until the job's VM is gone, so expiry never deletes a parent in use.
+	ImageLease func(ctx context.Context, jobID string) (path string, release func(), err error)
 	// Fence gives the addresses the pool lists: the controller, mirrors, the hub.
 	Fence func(ctx context.Context) FenceSpec
 	// Cache gives the cache disk of a repository; nil runs every job with none.
@@ -86,8 +89,16 @@ func (b *Backend) Detect(ctx context.Context) (backend.Support, error) {
 // PrepareImage implements backend.Backend: the golden disk is built by the
 // image flow (CRSP899), so this only says which one is current.
 func (b *Backend) PrepareImage(ctx context.Context, _ backend.ImageSpec) (backend.ImageRef, error) {
-	if b.Image == nil {
+	if b.Image == nil && b.ImageLease == nil {
 		return backend.ImageRef{}, errors.New("no Windows VM image is built on this machine")
+	}
+	if b.Image == nil {
+		p, rel, err := b.ImageLease(ctx, "prepare")
+		if err != nil {
+			return backend.ImageRef{}, err
+		}
+		rel()
+		return backend.ImageRef{ID: p}, nil
 	}
 	p, err := b.Image(ctx)
 	if err != nil {
@@ -107,21 +118,32 @@ func (b *Backend) Start(ctx context.Context, r backend.RunnerSpec, cfg backend.S
 		return backend.Handle{}, errors.New("hypervvm: a VM runner takes a JIT config only")
 	}
 	size := Size{CPUs: r.JobCPUs, MemoryMB: r.JobMemoryMB}
-	if b.Pool == nil || b.Image == nil || b.Fence == nil {
+	if b.Pool == nil || (b.Image == nil && b.ImageLease == nil) || b.Fence == nil {
 		return backend.Handle{}, errors.New("hypervvm: the backend is not set up")
 	}
 	pool := b.Pool(ctx)
 	if err := b.Core.Admit(ctx, pool, size, 0); err != nil {
 		return backend.Handle{}, err
 	}
-	parent, err := b.Image(ctx)
+	var parent string
+	releaseImage := func() {}
+	var err error
+	if b.ImageLease != nil {
+		parent, releaseImage, err = b.ImageLease(ctx, r.ID)
+	} else {
+		parent, err = b.Image(ctx)
+	}
 	if err != nil {
 		return backend.Handle{}, fmt.Errorf("find the Windows VM image: %w", err)
 	}
 	l := Launch{JobID: r.ID, Parent: parent, Size: size, JITConfig: cfg.JITConfig, Fence: b.Fence(ctx)}
 	release := func() {}
-	if b.Cache != nil && r.Pool.RepoID != "" {
-		disk, rel, err := b.Cache.Lease(ctx, r.Pool.RepoID, r.ID, r.CacheTrust)
+	repo := r.CacheRepo
+	if repo == "" {
+		repo = r.Pool.RepoID
+	}
+	if b.Cache != nil && repo != "" {
+		disk, rel, err := b.Cache.Lease(ctx, repo, r.ID, r.CacheTrust)
 		switch {
 		case err != nil:
 			b.log(r.ID, "warn", "no cache disk for this job: "+err.Error())
@@ -129,6 +151,8 @@ func (b *Backend) Start(ctx context.Context, r backend.RunnerSpec, cfg backend.S
 			l.CacheDisk, release = disk, rel
 		}
 	}
+	cacheRelease := release
+	release = func() { cacheRelease(); releaseImage() }
 	// The VM outlives this call, so it runs on its own context, not the
 	// request's (the request ends when the runner has started).
 	runCtx, cancel := context.WithCancel(context.WithoutCancel(ctx))

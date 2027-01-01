@@ -14,23 +14,28 @@ import (
 // With CRSP_WINDOWS_VM_IMAGE unset nothing is built and the machine runs jobs
 // as it always did (runners R5.160, CRSP892).
 const (
-	envVMImage   = "CRSP_WINDOWS_VM_IMAGE"     // the golden disk (VHDX) new jobs start from
-	envVMDir     = "CRSP_WINDOWS_VM_DIR"       // where job disks live
-	envVMAllow   = "CRSP_WINDOWS_VM_ALLOW"     // comma list of address:port a job VM may reach (controller, mirrors, hub)
-	envVMHost    = "CRSP_WINDOWS_VM_HOST"      // the host address on the VM switch
-	envVMPorts   = "CRSP_WINDOWS_VM_PORTS"     // comma list of host ports a job VM may reach
-	envVMFloorGB = "CRSP_WINDOWS_VM_FLOOR_GB"  // the disk floor, default 10
-	envVMMemMB   = "CRSP_WINDOWS_VM_MEMORY_MB" // the pool's memory for all job VMs together; unset is no cap of crsp's own
-	envVMCPUs    = "CRSP_WINDOWS_VM_CPUS"      // the pool's CPUs for all job VMs together
+	envVMImage   = "CRSP_WINDOWS_VM_IMAGE"           // the golden disk (VHDX) new jobs start from
+	envVMImages  = "CRSP_WINDOWS_VM_IMAGE_DIR"       // a folder of golden disks kept by crsp: newest is current, older ones expire (CRSP899); wins over the single disk
+	envVMDir     = "CRSP_WINDOWS_VM_DIR"             // where job disks live
+	envVMAllow   = "CRSP_WINDOWS_VM_ALLOW"           // comma list of address:port a job VM may reach (controller, mirrors, hub)
+	envVMHost    = "CRSP_WINDOWS_VM_HOST"            // the host address on the VM switch
+	envVMPorts   = "CRSP_WINDOWS_VM_PORTS"           // comma list of host ports a job VM may reach
+	envVMFloorGB = "CRSP_WINDOWS_VM_FLOOR_GB"        // the disk floor, default 10
+	envVMMemMB   = "CRSP_WINDOWS_VM_MEMORY_MB"       // the pool's memory for all job VMs together; unset is no cap of crsp's own
+	envVMCPUs    = "CRSP_WINDOWS_VM_CPUS"            // the pool's CPUs for all job VMs together
+	envVMCacheGB = "CRSP_WINDOWS_VM_CACHE_GB"        // the most one repository cache disk may hold; default 20, 0 turns cache disks off
+	envVMBudget  = "CRSP_WINDOWS_VM_CACHE_BUDGET_GB" // all cache disks together; unset is no budget
 )
 
 // vmConfig is what the owner set; zero Image means off.
 type vmConfig struct {
-	Image, Dir, Host string
-	Allow            []string
-	Ports            []string
-	FloorGB          int
-	MemoryMB, CPUs   int
+	Image, ImageDir, Dir, Host string
+	Allow                      []string
+	Ports                      []string
+	FloorGB                    int
+	MemoryMB, CPUs             int
+	// CacheGB is the quota of one cache disk (0 is no cache disks); CacheBudgetGB the total (0 is none set).
+	CacheGB, CacheBudgetGB int
 }
 
 func readVMConfig(get func(string) string) vmConfig {
@@ -43,13 +48,18 @@ func readVMConfig(get func(string) string) vmConfig {
 		}
 		return out
 	}
-	c := vmConfig{Image: strings.TrimSpace(get(envVMImage)), Dir: strings.TrimSpace(get(envVMDir)),
+	c := vmConfig{Image: strings.TrimSpace(get(envVMImage)), ImageDir: strings.TrimSpace(get(envVMImages)), Dir: strings.TrimSpace(get(envVMDir)),
 		Host: strings.TrimSpace(get(envVMHost)), Allow: split(get(envVMAllow)), Ports: split(get(envVMPorts)), FloorGB: 10}
 	if v, ok := digits(get(envVMFloorGB)); ok {
 		c.FloorGB = v
 	}
 	c.MemoryMB, _ = digits(get(envVMMemMB))
 	c.CPUs, _ = digits(get(envVMCPUs))
+	c.CacheGB = 20
+	if v, ok := digits(get(envVMCacheGB)); ok {
+		c.CacheGB = v
+	}
+	c.CacheBudgetGB, _ = digits(get(envVMBudget))
 	return c
 }
 
@@ -74,7 +84,7 @@ func digits(s string) (int, bool) {
 // an earlier agent run left behind (CRSP894).
 func agentWindowsVM(logger *slog.Logger, owner string) backend.Backend {
 	cfg := readVMConfig(os.Getenv)
-	if cfg.Image == "" || cfg.Dir == "" {
+	if (cfg.Image == "" && cfg.ImageDir == "") || cfg.Dir == "" {
 		return nil
 	}
 	b := newWindowsVMBackend(logger, owner, cfg)
