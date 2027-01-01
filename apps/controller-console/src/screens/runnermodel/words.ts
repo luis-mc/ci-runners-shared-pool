@@ -904,3 +904,63 @@ export const LINUX_WORDS = {
     'Lower this only to leave room on the machine. Automatic follows the share and the job sizes.',
   sizeCell: 'Each job gets the size it needed before',
 } as const;
+
+/**
+ * LOOK510 (owner 29 Dec; ported by CRSP920): removing runners is one change with one progress. The headline names the runner and its step,
+ * one bar counts the steps of the whole change, a table shows the steps of the runner that goes now, the pane is locked until it ends, and
+ * a failed or stopped removal stays on screen until Close. The step names come from the controller's own plan (`REMOVE_WORDS` of the
+ * runner page). They go in content.md, "Removing runners words, LOOK510".
+ */
+export const REMOVAL_WORDS = {
+  caption: (runner: string) => `Steps to remove ${runner}`,
+  colStep: 'Step',
+  colState: 'State',
+  headline: (
+    n: number,
+    runner: string,
+    k: number,
+    step: number,
+    total: number,
+    what: string,
+  ) =>
+    `Removing ${n} ${n === 1 ? 'runner' : 'runners'}: ${runner}${n > 1 ? ` (${k} of ${n})` : ''}, step ${step} of ${total}: ${what}`,
+  stoppingHeadline: (
+    n: number,
+    runner: string,
+    k: number,
+    step: number,
+    total: number,
+    what: string,
+  ) =>
+    `Stopping after this step: ${runner}${n > 1 ? ` (${k} of ${n})` : ''}, step ${step} of ${total}: ${what}`,
+  progressLabel: (done: number, all: number) => `${done} of ${all} steps done`,
+  removingN: (n: number) => `Removing ${n} ${n === 1 ? 'runner' : 'runners'}`,
+  lockedWhy: (n: number) =>
+    `Removing ${n} ${n === 1 ? 'runner' : 'runners'}: the runners cannot be changed until it ends. Press Stop to end it.`,
+  lockedNote: 'The runners cannot be changed while they are being removed.',
+  stop: 'Stop',
+  stopBusy: 'Stopping',
+  stopping:
+    'The step that runs now finishes first; the runners not started stay untouched.',
+  stepState: {
+    waiting: 'waiting',
+    running: 'now',
+    done: 'done',
+    failed: 'failed',
+    skipped: 'skipped',
+  },
+  stoppedTitle: (done: number, n: number) =>
+    `Stopped. ${done} of ${n} ${n === 1 ? 'runner' : 'runners'} removed.`,
+  stoppedRest: (removed: string, left: string) =>
+    `Removed: ${removed || 'none'}. Left untouched: ${left || 'none'}.`,
+  failedTitle: (runner: string, what: string) =>
+    `${runner} was not removed: ${what} failed.`,
+  noReason: 'The controller gave no reason.',
+  failedRetry: (names: string) =>
+    `Press Try again to continue with ${names}. The steps already done are not repeated.`,
+  tryAgain: 'Try again',
+  doneTitle: (n: number, names: string) =>
+    `${n} ${n === 1 ? 'runner' : 'runners'} removed: ${names}.`,
+  close: 'Close',
+  lost: 'The console could not read the removal. Close this and open Runners again.',
+} as const;

@@ -1,5 +1,5 @@
 // LOOK511 and LOOK512 (CRSP859): the machine's Runners pane at 360, 393 and 1300 px. The Linux container line is the switch "Containers"
-// (no "How many" box on it), the primary is always "Apply changes" with its reason beside it when disabled, and nothing runs over the edge.
+// (no "How many" box on it), the primary is always "Apply changes", disabled with its reason in the footer only (D832), and nothing runs over the edge.
 import { expect, test } from '@playwright/test';
 import { machine, signedIn } from './fixtures';
 
@@ -70,7 +70,12 @@ for (const width of [360, 393, 1300]) {
       );
       const apply = page.getByRole('button', { name: /^Apply changes/ });
       await expect(apply).toBeDisabled();
-      await expect(page.getByText('No changes')).toBeVisible();
+      // D832: the reason is read out and drawn once, in the footer.
+      await expect(
+        page.getByText(
+          /Nothing has changed since the runners were made\.|Choose at least one runner\./,
+        ),
+      ).toBeVisible();
       await noOverflow(page);
     });
 
@@ -99,6 +104,53 @@ for (const width of [360, 393, 1300]) {
       await page.getByRole('switch', { name: 'Containers' }).click();
       await expect(page.getByText(/Will turn off Linux containers\./)).toBeVisible();
       await expect(page.getByRole('button', { name: /^Apply changes/ })).toBeEnabled();
+      await noOverflow(page);
+    });
+
+    test('a removal is one locked job: one headline, one bar, the steps, Stop (LOOK510)', async ({
+      page,
+    }) => {
+      const step = (kind: string, state: string) => ({
+        id: kind,
+        kind,
+        target: 'win-1',
+        state,
+      });
+      await world([linux()])
+        .on('GET', '/api/v1/runners/r1/removal', {
+          runner_id: 'r1',
+          runner_name: 'win-1',
+          state: 'running',
+          steps: [
+            step('wait', 'done'),
+            step('unregister', 'running'),
+            step('stop', 'waiting'),
+            step('files', 'waiting'),
+            step('record', 'waiting'),
+          ],
+          current: 2,
+          total: 5,
+          can_stop: true,
+          can_retry: false,
+          record_gone: false,
+          attempt: 1,
+        })
+        .install(page);
+      await page.addInitScript(() =>
+        sessionStorage.setItem('crsp-removal-job-m1', JSON.stringify(['r1'])),
+      );
+      await page.goto('/pool/machines/m1?tab=runners');
+      await expect(
+        page.getByText(/Removing 1 runner: win-1, step 2 of 5: Take win-1 off GitHub/),
+      ).toBeVisible();
+      await expect(
+        page.getByRole('progressbar', { name: '1 of 5 steps done' }),
+      ).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible();
+      await expect(
+        page.getByRole('button', { name: /Removing 1 runner/ }),
+      ).toBeDisabled();
+      await expect(page.getByRole('switch', { name: 'Containers' })).toBeDisabled();
       await noOverflow(page);
     });
 
