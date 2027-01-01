@@ -10884,3 +10884,14 @@ The Help topic *AWS machines: pay per job, or persistent* (`apps/controller-cons
 | First connect AWS on the AWS tab. Then Add a machine, and pick the AWS machine row: choose Linux x64 or Arm64 and a size, and crsp starts it. Each AWS machine has its own page with Terminate, and Start a new machine once it has ended. There is no Stop. | How to get one. |
 | Open Where jobs run / Add a machine / Open the AWS tab | The three buttons. |
 | An AWS account connected for a persistent AWS machine also opens the AWS tab in Pool configuration, even while AWS is off in Where jobs run. | The closing sentence, as before CRSP878. |
+
+## Runner clean-up reason words, OPS145
+
+The reason that follows *Not clean:* on the runner's page and in the State cell (the existing line `Not clean: {reason}. It takes no new job until it is clean.`) when a program still holds a file of the last job. Words only; no rule, token or component changed. The reason is written by the hook and the agent (`apps/controller/internal/hooks/clean.go`) and shown as it is. Rules: CORE-1 (honest state), CORE-5 (plain words), CORE-6 (say what the owner can do).
+
+| Word | Where and meaning |
+|---|---|
+| the clean-up of the last job left {path} in place | The start of the reason: what stayed. |
+| held by {program} (pid {n}) | The program that holds the file. |
+| after {n} tries | How many times crsp tried to remove it, with a growing wait, before it gave up. |
+| crsp left {program} (pid {n}) running because the job did not start it | A program that holds a file but is not the job's (the container engine, a scan): crsp does not end it, and says so. |
