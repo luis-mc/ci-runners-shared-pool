@@ -1,8 +1,8 @@
 // CRSP884 (decision 0010): the page of one AWS machine. It shows the instance, its size and what it costs, and ends it with
 // Terminate. There is no Stop: an AWS machine is terminated, and a new one starts in its place with Start a new machine (Q-B).
 import {
+  ActionBar,
   Button,
-  Cluster,
   FactGrid,
   Message,
   Page,
@@ -142,30 +142,21 @@ export function CloudMachinePage() {
                   onConfirm={() => void act('terminate')}
                 />
               ) : (
-                <Cluster>
-                  {ended ? (
+                <ActionBar
+                  secondary={<TextLink to={AWS_PATH}>{W.back}</TextLink>}
+                  primary={
                     <Button
-                      onPress={() => void act('start')}
+                      onPress={() => (ended ? void act('start') : setAsking(true))}
                       kind="primary"
                       busy={busy === 'start'}
                       busyLabel={W.starting}
                       disabled={Boolean(blocked)}
                       {...(blocked ? { reason: blocked } : {})}
                     >
-                      {W.startNew}
+                      {ended ? W.startNew : W.terminate}
                     </Button>
-                  ) : (
-                    <Button
-                      onPress={() => setAsking(true)}
-                      kind="primary"
-                      disabled={Boolean(blocked)}
-                      {...(blocked ? { reason: blocked } : {})}
-                    >
-                      {W.terminate}
-                    </Button>
-                  )}
-                  <TextLink to={AWS_PATH}>{W.back}</TextLink>
-                </Cluster>
+                  }
+                />
               )}
             </Stack>
           );
