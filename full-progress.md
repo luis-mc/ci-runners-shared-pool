@@ -3,104 +3,11 @@
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**10**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**12**</sub> | <sub>**44**</sub> |
+| <sub>**6**</sub> | <sub>**1**</sub> | <sub>**7**</sub> | <sub>**11**</sub> | <sub>**45**</sub> |
 
-![Needs you](https://img.shields.io/badge/10%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `CRSP929` Port S3 cache switch in AWS setup (CRSP906 prototype); `CRSP932` RELEASE-201: plugin config update 1.102.0 / 2.50.3 (CRSP923); `CRSP934` Pool Repositories and Timeline load slowly (2027-01-02); `CRSP935` Runner page: merge Overview and About into one screen; size wording; `CRSP936` Repositories: TURN OFF and opt-out for every repo using the pool; `CRSP937` Components: Git update on Debian shows the real error; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS144` comics-organizer: secret scan step times out after 2 min on Windows; `OPS150` A runner for a cancelled job must not hold a slot or show in use
+![Needs you](https://img.shields.io/badge/6%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `CRSP929` Port S3 cache switch in AWS setup (CRSP906 prototype); `CRSP937` Components: Git update on Debian shows the real error; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS144` comics-organizer: secret scan step times out after 2 min on Windows; `OPS150` A runner for a cancelled job must not hold a slot or show in use
 
-## Releases in flight (2)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'doneTaskBkgColor': '#DCEFE4', 'doneTaskBorderColor': '#17784A', 'activeTaskBkgColor': '#FBEBC8', 'activeTaskBorderColor': '#B26A00', 'taskBkgColor': '#DDE6FA', 'taskBorderColor': '#2D46C8', 'taskTextColor': '#141A23', 'taskTextDarkColor': '#141A23', 'taskTextOutsideColor': '#141A23', 'taskTextLightColor': '#141A23', 'todayLineColor': '#C0352B', 'gridColor': '#D5DAE1', 'sectionBkgColor': '#3D63DD', 'altSectionBkgColor': '#9A6BE8', 'sectionBkgColor2': '#3D63DD', 'fontSize': '12px'}, 'gantt': {'barHeight': 18, 'fontSize': 12, 'sectionFontSize': 12}}}%%
-gantt
-  dateFormat YYYY-MM-DDTHH:mm
-  axisFormat %H:%M
-  section RELEASE-201
-  R201 agents :done, r201p0, 2027-01-02T02:00, 2027-01-02T03:30
-  R201 join :done, r201p1, 2027-01-02T06:00, 2027-01-02T06:15
-  R201 ci :done, r201p2, 2027-01-02T06:15, 2027-01-02T06:55
-  R201 merge :done, r201p3, 2027-01-02T06:55, 2027-01-02T07:05
-  R201 Live :milestone, r201m, 2027-01-02T07:05, 0m
-  section RELEASE-202
-  R202 agents :done, r202p0, 2027-01-02T02:30, 2027-01-02T05:00
-  R202 join :done, r202p1, 2027-01-02T07:05, 2027-01-02T07:30
-  R202 ci :done, r202p2, 2027-01-02T07:30, 2027-01-02T08:10
-  R202 merge :done, r202p3, 2027-01-02T08:10, 2027-01-02T08:20
-  R202 Live :milestone, r202m, 2027-01-02T08:20, 0m
-```
-
-### RELEASE-201 — plugin config update 1.102.0 / 2.50.3 (CRSP923)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>**02 Jan ~07:05**</sub> | <sub>own run (not opened yet)</sub> | <sub>agent ~1.5 h, then waits for R200 CI, CI 40 min</sub> |
-
-**RELEASE-201 CI as of 10:34 UTC** · CI 4 workflows: 4 passed
-
-| CI workflow | State | Started | Time | Run |
-|:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>08:54 UTC</sub> | <sub>in 14m 35s</sub> | <sub>[CI run 53274947218 · pull request on CRSP932-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53274947218 "CI run 53274947218 · pull request on CRSP932-integration")</sub> |
-| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>08:54 UTC</sub> | <sub>in 53s</sub> | <sub>[dev-standards run 53274947163 · pull request on CRSP932-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53274947163 "dev-standards run 53274947163 · pull request on CRSP932-integration")</sub> |
-| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>09:10 UTC</sub> | <sub>in 17s</sub> | <sub>[Train cleanup run 53276622156 · pull request on CRSP932-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53276622156 "Train cleanup run 53276622156 · pull request on CRSP932-integration")</sub> |
-| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>08:54 UTC</sub> | <sub>in 1m 18s</sub> | <sub>[website run 53274947200 · pull request on CRSP932-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53274947200 "website run 53274947200 · pull request on CRSP932-integration")</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>02:00</sub> | <sub>03:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>06:00</sub> | <sub>06:15</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>06:15</sub> | <sub>06:55</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>06:55</sub> | <sub>07:05</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`CRSP923`</sub> | <sub>![Live](https://img.shields.io/badge/Live-1a7f37?style=flat-square)</sub> | <sub>Plugin config update 1.102.0 / 2.50.3 (own release)</sub> | <sub>02 Jan</sub> | <sub>CI 3 workflows: 3 passed · CI stale: as of 09:14 UTC, 1 h old</sub> |
-
-</details>
-
-### RELEASE-202 — fast pool pages, runner page, stale runners, Git, repo opt-out
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>**02 Jan ~08:20**</sub> | <sub>own run (not opened yet)</sub> | <sub>after RELEASE-201 merge ~07:05, join+CI ~75 min</sub> |
-
-**RELEASE-202 CI as of 10:34 UTC** · CI 5 workflows: 5 passed
-
-| CI workflow | State | Started | Time | Run |
-|:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>09:54 UTC</sub> | <sub>in 30m 59s</sub> | <sub>[CI run 53281145054 · pull request on CRSP933-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53281145054 "CI run 53281145054 · pull request on CRSP933-integration")</sub> |
-| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>09:54 UTC</sub> | <sub>in 40s</sub> | <sub>[dev-standards run 53281144839 · pull request on CRSP933-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53281144839 "dev-standards run 53281144839 · pull request on CRSP933-integration")</sub> |
-| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>09:54 UTC</sub> | <sub>in 1m 47s</sub> | <sub>[Package run 53281144841 · pull request on CRSP933-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53281144841 "Package run 53281144841 · pull request on CRSP933-integration")</sub> |
-| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>10:28 UTC</sub> | <sub>in 21s</sub> | <sub>[Train cleanup run 53284704632 · pull request on CRSP933-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53284704632 "Train cleanup run 53284704632 · pull request on CRSP933-integration")</sub> |
-| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>09:54 UTC</sub> | <sub>in 1m 07s</sub> | <sub>[website run 53281144863 · pull request on CRSP933-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53281144863 "website run 53281144863 · pull request on CRSP933-integration")</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>02:30</sub> | <sub>05:00</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>07:05</sub> | <sub>07:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>07:30</sub> | <sub>08:10</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>08:10</sub> | <sub>08:20</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`CRSP934`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Pool Repositories and Timeline load slowly (2027-01-02)</sub> | <sub>02 Jan ~04:30</sub> | <sub>CI 3 workflows: 3 passed</sub> |
-| <sub>`CRSP935`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Runner page: merge Overview and About into one screen; size wording</sub> | <sub>02 Jan ~04:30</sub> | <sub>CI 3 workflows: 3 passed</sub> |
-| <sub>`CRSP936`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Repositories: TURN OFF and opt-out for every repo using the pool</sub> | <sub>02 Jan ~04:30</sub> | <sub>—</sub> |
-| <sub>`CRSP937`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Components: Git update on Debian shows the real error</sub> | <sub>02 Jan ~04:30</sub> | <sub>—</sub> |
-| <sub>`OPS150`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>A runner for a cancelled job must not hold a slot or show in use</sub> | <sub>02 Jan ~04:30</sub> | <sub>CI 4 workflows: 4 passed</sub> |
-
-</details>
-
-</details>
-
-## Needs you (4)
+## Needs you (6)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -109,8 +16,10 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`CRSP889`</sub> | <sub>Windows VMs: hand spike (boot, clone, guest socket, LAN block)</sub> | <sub>01 Jan ~12:00</sub> | <sub>your answers on the spike plan</sub> |
 | <sub>`CRSP929`</sub> | <sub>Port S3 cache switch in AWS setup (CRSP906 prototype)</sub> | <sub>02 Jan ~04:30</sub> | <sub>local agent ~2 h from 02:30</sub> |
+| <sub>`CRSP937`</sub> | <sub>Components: Git update on Debian shows the real error</sub> | <sub>02 Jan ~04:30</sub> | <sub>cloud agent ~2 h</sub> |
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>31 Dec ~09:00</sub> | <sub>owner picks fix for two runner gaps</sub> |
 | <sub>`OPS144`</sub> | <sub>comics-organizer: secret scan step times out after 2 min on Windows</sub> | <sub>01 Jan ~21:30</sub> | <sub>comics PR 2026 is a draft; you merge it (2025 is the older copy)</sub> |
+| <sub>`OPS150`</sub> | <sub>A runner for a cancelled job must not hold a slot or show in use</sub> | <sub>02 Jan ~04:30</sub> | <sub>cloud agent ~2 h</sub> |
 
 </details>
 
@@ -146,7 +55,7 @@ gantt
 
 </details>
 
-## Built, not released (3)
+## Built, not released (7)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -155,11 +64,15 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`CRSP861`</sub> | <sub>Jobs with services: containers fail in the pool (no docker)</sub> | <sub>30 Dec</sub> | <sub>—</sub> |
 | <sub>`CRSP922`</sub> | <sub>Linux job containers killed at git checkout (exit 137)</sub> | <sub>01 Jan ~23:00</sub> | <sub>—</sub> |
+| <sub>`CRSP933`</sub> | <sub>RELEASE-202: fast pool pages, runner page, stale runners, Git, repo opt-out</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
+| <sub>`CRSP934`</sub> | <sub>Pool Repositories and Timeline load slowly (2027-01-02)</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
+| <sub>`CRSP935`</sub> | <sub>Runner page: merge Overview and About into one screen; size wording</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
+| <sub>`CRSP936`</sub> | <sub>Repositories: TURN OFF and opt-out for every repo using the pool</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 | <sub>`LOOK464`</sub> | <sub>Console port 2: prototype LOOK446-LOOK461</sub> | <sub>18 Dec</sub> | <sub>—</sub> |
 
 </details>
 
-## Shipped in the last 48 hours (69)
+## Shipped in the last 48 hours (70)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -167,6 +80,7 @@ gantt
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
 | <sub>`CRSP931`</sub> | <sub>RELEASE-200: VM start stages + S3 cache switch ports (CRSP928, CRSP929)</sub> | <sub>RELEASE-200</sub> | <sub>02 Jan 10:35</sub> |
+| <sub>`CRSP932`</sub> | <sub>RELEASE-201: plugin config update 1.102.0 / 2.50.3 (CRSP923)</sub> | <sub>RELEASE-201</sub> | <sub>02 Jan 10:35</sub> |
 | <sub>`CRSP923`</sub> | <sub>Plugin config update 1.102.0 / 2.50.3 (own release)</sub> | <sub>CRSP932</sub> | <sub>02 Jan 10:34</sub> |
 | <sub>`CRSP928`</sub> | <sub>Port VM start stages (machine page, CRSP921 prototype)</sub> | <sub>CRSP931</sub> | <sub>02 Jan 10:34</sub> |
 | <sub>`CRSP938`</sub> | <sub>Images page: Windows base row (ISO source, hash, expiry) prototype</sub> | <sub>—</sub> | <sub>02 Jan 10:25</sub> |
@@ -245,7 +159,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>18</sub> | <sub>2</sub> | <sub>886</sub> | <sub>966</sub> | <sub>97%</sub> |
+| <sub>project</sub> | <sub>13</sub> | <sub>6</sub> | <sub>887</sub> | <sub>966</sub> | <sub>98%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
 | <sub>operations</sub> | <sub>5</sub> | <sub>0</sub> | <sub>137</sub> | <sub>151</sub> | <sub>96%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
