@@ -258,7 +258,7 @@ States:
 
 | Check | Finding | Severity |
 |---|---|---|
-| `machine.health.disk` | a volume is full in fewer than N days (trend of the last 24 h) or has under N % free (defaults 3 days, 10 %) | fail |
+| `machine.health.disk` | a filesystem is full in fewer than N days (trend, only with 24 h of samples) or has under N % free (defaults 3 days, 10 %); one finding per filesystem, naming all it holds, and the fix says what to remove (machines R5.73, R5.75) | fail |
 | `machine.health.restart` | a restart is pending and may start while jobs run (machines R5.76) | warn |
 | `machine.health.sleep` | a sleep or hibernate setting can suspend a pool machine | warn |
 | `machine.health.battery` | the machine runs on battery | warn |

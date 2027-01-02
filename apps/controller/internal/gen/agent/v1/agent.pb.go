@@ -10946,6 +10946,9 @@ type VolumeHealth struct {
 	UnknownReason string                 `protobuf:"bytes,4,opt,name=unknown_reason,json=unknownReason,proto3" json:"unknown_reason,omitempty"`
 	TotalBytes    int64                  `protobuf:"varint,5,opt,name=total_bytes,json=totalBytes,proto3" json:"total_bytes,omitempty"`
 	FreeBytes     int64                  `protobuf:"varint,6,opt,name=free_bytes,json=freeBytes,proto3" json:"free_bytes,omitempty"`
+	// other_roles are the further roles that live on the same filesystem as path (CRSP945): one filesystem is
+	// reported once, under its first role. An agent older than CRSP945 leaves it empty and repeats the filesystem.
+	OtherRoles    []string `protobuf:"bytes,7,rep,name=other_roles,json=otherRoles,proto3" json:"other_roles,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -11020,6 +11023,13 @@ func (x *VolumeHealth) GetFreeBytes() int64 {
 		return x.FreeBytes
 	}
 	return 0
+}
+
+func (x *VolumeHealth) GetOtherRoles() []string {
+	if x != nil {
+		return x.OtherRoles
+	}
+	return nil
 }
 
 type SwapHealth struct {
@@ -14375,7 +14385,7 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"\x0eunknown_reason\x18\x02 \x01(\tR\runknownReason\x12%\n" +
 	"\x0euptime_seconds\x18\x03 \x01(\x03R\ruptimeSeconds\x12)\n" +
 	"\x11last_boot_unix_ms\x18\x04 \x01(\x03R\x0elastBootUnixMs\x12-\n" +
-	"\x12unexpected_restart\x18\x05 \x01(\bR\x11unexpectedRestart\"\xb3\x01\n" +
+	"\x12unexpected_restart\x18\x05 \x01(\bR\x11unexpectedRestart\"\xd4\x01\n" +
 	"\fVolumeHealth\x12\x12\n" +
 	"\x04role\x18\x01 \x01(\tR\x04role\x12\x12\n" +
 	"\x04path\x18\x02 \x01(\tR\x04path\x12\x14\n" +
@@ -14384,7 +14394,9 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"\vtotal_bytes\x18\x05 \x01(\x03R\n" +
 	"totalBytes\x12\x1d\n" +
 	"\n" +
-	"free_bytes\x18\x06 \x01(\x03R\tfreeBytes\"\x89\x01\n" +
+	"free_bytes\x18\x06 \x01(\x03R\tfreeBytes\x12\x1f\n" +
+	"\vother_roles\x18\a \x03(\tR\n" +
+	"otherRoles\"\x89\x01\n" +
 	"\n" +
 	"SwapHealth\x12\x14\n" +
 	"\x05known\x18\x01 \x01(\bR\x05known\x12%\n" +

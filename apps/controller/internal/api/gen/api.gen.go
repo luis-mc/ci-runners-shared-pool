@@ -1950,6 +1950,30 @@ func (e HealthVmStartStageName) Valid() bool {
 	}
 }
 
+// Defines values for HealthVolumeOtherRoles.
+const (
+	HealthVolumeOtherRolesDataDir    HealthVolumeOtherRoles = "data_dir"
+	HealthVolumeOtherRolesDocker     HealthVolumeOtherRoles = "docker"
+	HealthVolumeOtherRolesRunnerWork HealthVolumeOtherRoles = "runner_work"
+	HealthVolumeOtherRolesSystem     HealthVolumeOtherRoles = "system"
+)
+
+// Valid indicates whether the value is a known member of the HealthVolumeOtherRoles enum.
+func (e HealthVolumeOtherRoles) Valid() bool {
+	switch e {
+	case HealthVolumeOtherRolesDataDir:
+		return true
+	case HealthVolumeOtherRolesDocker:
+		return true
+	case HealthVolumeOtherRolesRunnerWork:
+		return true
+	case HealthVolumeOtherRolesSystem:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for HealthVolumeRole.
 const (
 	HealthVolumeRoleDataDir    HealthVolumeRole = "data_dir"
@@ -11009,15 +11033,21 @@ type HealthVolume struct {
 	// DaysNote Why days_until_full is absent.
 	DaysNote *string `json:"days_note,omitempty"`
 
-	// DaysUntilFull From the trend of the last 24 hours; absent when free space is not falling or there are too few samples.
-	DaysUntilFull *float32         `json:"days_until_full,omitempty"`
-	FreeBytes     *int64           `json:"free_bytes,omitempty"`
-	FreePct       *float32         `json:"free_pct,omitempty"`
-	Path          string           `json:"path"`
-	Role          HealthVolumeRole `json:"role"`
-	TotalBytes    *int64           `json:"total_bytes,omitempty"`
-	UnknownReason *string          `json:"unknown_reason,omitempty"`
+	// DaysUntilFull From the trend of the last day; absent when free space is not falling or the samples cover less than 24 hours.
+	DaysUntilFull *float32 `json:"days_until_full,omitempty"`
+	FreeBytes     *int64   `json:"free_bytes,omitempty"`
+	FreePct       *float32 `json:"free_pct,omitempty"`
+
+	// OtherRoles Further roles on the same filesystem; each filesystem is listed once.
+	OtherRoles    *[]HealthVolumeOtherRoles `json:"other_roles,omitempty"`
+	Path          string                    `json:"path"`
+	Role          HealthVolumeRole          `json:"role"`
+	TotalBytes    *int64                    `json:"total_bytes,omitempty"`
+	UnknownReason *string                   `json:"unknown_reason,omitempty"`
 }
+
+// HealthVolumeOtherRoles defines model for HealthVolume.OtherRoles.
+type HealthVolumeOtherRoles string
 
 // HealthVolumeRole defines model for HealthVolume.Role.
 type HealthVolumeRole string

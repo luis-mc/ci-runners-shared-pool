@@ -39,10 +39,15 @@ func TestIngestAndDaysUntilFull(t *testing.T) {
 	if v, err := s.View(ctx, "m1"); err != nil || v.Reported {
 		t.Fatalf("nothing yet: %+v %v", v, err)
 	}
-	// Free space falls 10 GiB per hour from 100 GiB: 240 GiB per day, so 100 GiB lasts 10/24 day.
-	for i := 0; i <= 120; i += 10 {
+	// Free space falls 1 GiB per hour from 100 GiB: 24 GiB per day. No figure before 24 hours of samples.
+	for i := 0; i <= 24*60; i += 10 {
 		c.t = t0.Add(time.Duration(i) * time.Minute)
-		free := int64(100<<30) - int64(i)*(10<<30)/60
+		free := int64(100<<30) - int64(i)*(1<<30)/60
+		if i == 23*60+50 {
+			if v, err := s.View(ctx, "m1"); err != nil || v.Disks[0].DaysUntilFull != nil || v.Disks[0].DaysNote != "needs 24 hours of samples" {
+				t.Fatalf("a figure before 24 hours: %+v %v", v.Disks, err)
+			}
+		}
 		if err := s.Ingest(ctx, "m1", vol(free, c.t)); err != nil {
 			t.Fatal(err)
 		}
@@ -55,8 +60,8 @@ func TestIngestAndDaysUntilFull(t *testing.T) {
 	if !d.Known || d.DaysUntilFull == nil {
 		t.Fatalf("%+v", d)
 	}
-	// 80 GiB left at the end, falling 240 GiB a day.
-	if want := 80.0 / 240; *d.DaysUntilFull < want*0.99 || *d.DaysUntilFull > want*1.01 {
+	// 76 GiB left at the end, falling 24 GiB a day.
+	if want := 76.0 / 24; *d.DaysUntilFull < want*0.99 || *d.DaysUntilFull > want*1.01 {
 		t.Fatalf("days %v want %v", *d.DaysUntilFull, want)
 	}
 	if v.Disks[1].Known || v.Disks[1].UnknownReason != "not mounted" || v.Disks[1].DaysUntilFull != nil {
@@ -76,12 +81,13 @@ func TestTrendNeedsData(t *testing.T) {
 		in   []store.DiskSample
 		days bool
 	}{
-		"one sample": {[]store.DiskSample{at(0, 10)}, false},
-		"short span": {[]store.DiskSample{at(0, 10), at(10, 5)}, false},
-		"flat":       {[]store.DiskSample{at(0, 10), at(60, 10)}, false},
-		"growing":    {[]store.DiskSample{at(0, 10), at(60, 20)}, false},
-		"falling":    {[]store.DiskSample{at(0, 20), at(60, 10)}, true},
-		"same time":  {[]store.DiskSample{at(60, 20), at(60, 10)}, false},
+		"one sample":  {[]store.DiskSample{at(0, 10)}, false},
+		"short span":  {[]store.DiskSample{at(0, 10), at(10, 5)}, false},
+		"under a day": {[]store.DiskSample{at(0, 20), at(24*60-1, 10)}, false},
+		"flat":        {[]store.DiskSample{at(0, 10), at(24*60, 10)}, false},
+		"growing":     {[]store.DiskSample{at(0, 10), at(24*60, 20)}, false},
+		"falling":     {[]store.DiskSample{at(0, 20), at(24*60, 10)}, true},
+		"same time":   {[]store.DiskSample{at(60, 20), at(60, 10)}, false},
 	} {
 		got := DaysUntilFull(c.in)
 		if (got.Days != nil) != c.days || (got.Days == nil && got.Note == "") {

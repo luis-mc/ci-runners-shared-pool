@@ -13152,13 +13152,15 @@ export interface components {
             /** @enum {string} */
             role: "system" | "data_dir" | "docker" | "runner_work";
             path: string;
+            /** @description Further roles on the same filesystem; each filesystem is listed once. */
+            other_roles?: ("system" | "data_dir" | "docker" | "runner_work")[];
             unknown_reason?: string;
             /** Format: int64 */
             total_bytes?: number;
             /** Format: int64 */
             free_bytes?: number;
             free_pct?: number;
-            /** @description From the trend of the last 24 hours; absent when free space is not falling or there are too few samples. */
+            /** @description From the trend of the last day; absent when free space is not falling or the samples cover less than 24 hours. */
             days_until_full?: number;
             /** @description Why days_until_full is absent. */
             days_note?: string;
