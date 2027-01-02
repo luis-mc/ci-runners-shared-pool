@@ -72,6 +72,10 @@ type Sampler struct {
 	cgPrev    cgSample
 	cgPrevSet bool
 	use       HostUse
+	// wslUse is the memory really in use inside WSL (CRSP974).
+	wslUse     HostUse
+	wslOOM     int64
+	wslOOMSeen bool
 
 	refreshing sync.Mutex // one Refresh at a time
 	docker     dockerGuard

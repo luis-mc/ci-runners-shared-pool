@@ -407,8 +407,13 @@ func joinFirst(ctx context.Context, cfg Config) error {
 const hostUseSaveEvery = 60
 
 func sampleLoop(ctx context.Context, cfg Config) {
-	usePath := ""
+	usePath, wslPath := "", ""
 	if cfg.DataDir != "" {
+		wslPath = filepath.Join(cfg.DataDir, "wsluse.json")
+		if err := cfg.Sampler.WSLUse().Restore(wslPath, time.Now()); err != nil {
+			cfg.Logger.Warn("the saved WSL use could not be read; measuring again", "err", err)
+		}
+		defer func() { _ = cfg.Sampler.WSLUse().Save(wslPath) }()
 		usePath = filepath.Join(cfg.DataDir, "hostuse.json")
 		if err := cfg.Sampler.HostUse().Restore(usePath, time.Now()); err != nil {
 			cfg.Logger.Warn("the saved host use could not be read; measuring again", "err", err)
@@ -433,6 +438,9 @@ func sampleLoop(ctx context.Context, cfg Config) {
 			if usePath != "" && n%hostUseSaveEvery == 0 {
 				if err := cfg.Sampler.HostUse().Save(usePath); err != nil {
 					cfg.Logger.Warn("the host use could not be saved", "err", err)
+				}
+				if err := cfg.Sampler.WSLUse().Save(wslPath); err != nil {
+					cfg.Logger.Warn("the WSL use could not be saved", "err", err)
 				}
 			}
 		}

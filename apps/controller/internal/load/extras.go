@@ -26,6 +26,10 @@ func (s *Sampler) Refresh() {
 		e.containers = int64(cont.Pool + cont.Other)
 		e.dockerNote = note
 		e.ownBytes = ownUse(s.p)
+		// Only while the VM runs and Docker answers: a probe must never start WSL.
+		if e.wsBytes > 0 && note == "" {
+			s.sampleWSLUse()
+		}
 	case "darwin":
 		if res, ok := s.p.Run([]string{"top", "-l", "2", "-n", "0", "-s", "1"}); ok && res.Code == 0 {
 			if v, err := ParseTopCPU(res.Out); err == nil {
