@@ -27,6 +27,7 @@ import {
   type RunView,
   type StepView,
 } from './data';
+import { CRSP_JOBS, CRSP_RUNS } from './crsp957';
 import { FEED_JOBS, FEED_RUNS } from './runlists10';
 import { demoRand as rand, demoSeed as seedOf } from './fleet';
 
@@ -35,8 +36,8 @@ export { GITHUB_HOSTED, machineLabel };
 
 // ------------------------------------------------------------------------------------------ records
 
-export const RUN_RECS: readonly RunDef[] = [...SCENARIO_RUNS, ...FEED_RUNS];
-export const JOB_RECS: readonly JobDef[] = [...SCENARIO_JOBS, ...FEED_JOBS];
+export const RUN_RECS: readonly RunDef[] = [...SCENARIO_RUNS, ...FEED_RUNS, ...CRSP_RUNS];
+export const JOB_RECS: readonly JobDef[] = [...SCENARIO_JOBS, ...FEED_JOBS, ...CRSP_JOBS];
 
 const RUN_BY_ID = new Map(RUN_RECS.map((r) => [r.id, r]));
 const JOB_BY_ID = new Map(JOB_RECS.map((j) => [j.id, j]));

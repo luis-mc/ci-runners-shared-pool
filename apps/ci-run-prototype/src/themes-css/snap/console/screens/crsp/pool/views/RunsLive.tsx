@@ -3,6 +3,7 @@
 // the layout's pictures) with the filters on the same row (repository, machine, runner). Machine and runner narrow the
 // runs to those with a live job there (read from the live jobs: the runs list cannot say where a run's jobs ran). A row
 // opens the run's page.
+import { matchesRunsOn, runsOnDef, runsOnFilterOf } from '../../common/runsOn';
 import { usePoolFilters as useListFilters } from '../../common/poolFilters';
 import {
   Empty,
@@ -84,16 +85,20 @@ function RunsLive({ view, reload }: { view: RunsView; reload: () => void }) {
     <Page>
       <Load result={live} what="runs" reload={reload} heading="Runs">
         {({ rows }) => {
-          const running = ids ? rows.filter((r) => ids.has(r.def.id)) : rows;
+          const here = ids ? rows.filter((r) => ids.has(r.def.id)) : rows;
+          const on = runsOnFilterOf(f.on);
+          const running = here.filter((r) => matchesRunsOn(r.def.runsOn, on));
           const failing = running.filter((r) => r.state === 'failing').length;
           const waiting = running.filter((r) => r.state === 'waiting').length;
-          const going = running.filter((r) => r.state === 'running').length;
+          // CRSP959: one count of runs going for the title line, the Running button and the timeline.
+          const going = running.length - waiting;
           const runState = liveStateOf(f.state ?? '');
           const byState = (s: string) => running.filter((r) => r.state === s);
+          const inProgress = running.filter((r) => r.state !== 'waiting');
           // LOOK281 (D521): the State buttons narrow Timeline and Board (Radar and Pool map draw the whole pool).
           const shownRuns =
             runState === 'running'
-              ? byState('running')
+              ? inProgress
               : runState === 'waiting'
                 ? byState('waiting')
                 : runState === 'failed'
@@ -101,10 +106,13 @@ function RunsLive({ view, reload }: { view: RunsView; reload: () => void }) {
                   : running;
           // LOOK314 (D548): on the Board the State buttons are its columns (Waiting, Running, Done) and Failed, which finds every
           // red card (a run still going with a failed job, in Running, and a run that ended failed, in Done).
-          const finishedRows =
+          const doneRows =
             doneList && doneList.state === 'ready' ? doneList.data.rows : [];
+          const finishedRows = doneRows.filter((r) => matchesRunsOn(r.def.runsOn, on));
           const doneAll =
-            doneList && doneList.state === 'ready' ? doneList.data.total : 0;
+            doneList && doneList.state === 'ready'
+              ? doneList.data.total - (doneRows.length - finishedRows.length)
+              : 0;
           const redDone = finishedRows.filter((r) => r.state === 'failed');
           const redOnly = runState === 'failed';
           const boardWaiting = redOnly ? [] : byState('waiting');
@@ -125,6 +133,10 @@ function RunsLive({ view, reload }: { view: RunsView; reload: () => void }) {
                 }),
             repoDef(f.repo ?? '', repos.state === 'ready' ? repos.data : []),
             ...where,
+            runsOnDef(
+              f.on,
+              here.map((r) => r.def.runsOn),
+            ),
           ];
           return (
             <>
@@ -139,7 +151,7 @@ function RunsLive({ view, reload }: { view: RunsView; reload: () => void }) {
                         fact(failing + redDone.length, TOP_WORDS.failed, 'danger'),
                       ]
                     : [
-                        fact(running.length, TOP_WORDS.going),
+                        fact(going, TOP_WORDS.going),
                         fact(waiting, TOP_WORDS.waiting, 'warning'),
                         fact(failing, TOP_WORDS.failed, 'danger'),
                       ]

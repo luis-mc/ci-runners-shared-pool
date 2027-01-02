@@ -18,7 +18,14 @@ import {
   REPOSITORIES_LIVE,
 } from './paths';
 
-export const POOL_FILTER_KEYS = ['repo', 'machine', 'runner', 'state', 'q'] as const;
+export const POOL_FILTER_KEYS = [
+  'repo',
+  'machine',
+  'runner',
+  'state',
+  'q',
+  'on',
+] as const;
 
 /** The last values of the Pool filters (only those that are on). Reset when the person leaves Pool. */
 let kept: Record<string, string> = {};

@@ -2,6 +2,8 @@
 // line, Live/History/Issues tabs), one view tab row (List, Timeline, the layout's pictures) with the filters on the same
 // row (state, repository, machine, runner), and the one job list (a row opens the job's page). Kept from the old Now
 // page, in the one More section: the timer alert and the busy runners the pool does not track.
+import { matchesRunsOn, runsOnDef, runsOnFilterOf } from '../../common/runsOn';
+import type { JobItem } from '../../common/model/types';
 import { usePoolFilters as useListFilters } from '../../common/poolFilters';
 import { Empty, FilterBar, MoreSection, Page, ViewFrame, useNow } from '@snap/ui';
 import { Load } from '../../../common';
@@ -64,9 +66,15 @@ function JobsLive({ view, reload }: { view: JobsView; reload: () => void }) {
           const activeRuns = new Set(
             liveRuns.state === 'ready' ? liveRuns.data.rows.map((r) => r.def.id) : [],
           );
-          const failed = (issues?.failed ?? []).filter((j) => activeRuns.has(j.run.id));
-          const running = liveRows.filter((j) => j.state === 'running');
-          const waiting = liveRows.filter((j) => j.state === 'waiting');
+          const on = runsOnFilterOf(f.on);
+          const mine = (j: JobItem) => matchesRunsOn(j.view.def.runsOn, on);
+          const failedAll = (issues?.failed ?? []).filter((j) =>
+            activeRuns.has(j.run.id),
+          );
+          const failed = failedAll.filter(mine);
+          const liveHere = liveRows.filter(mine);
+          const running = liveHere.filter((j) => j.state === 'running');
+          const waiting = liveHere.filter((j) => j.state === 'waiting');
           const rows = [...failed, ...waiting, ...running];
           const shown =
             jobState === 'running'
@@ -79,8 +87,9 @@ function JobsLive({ view, reload }: { view: JobsView; reload: () => void }) {
           const done = finished.state === 'ready' ? finished.data : undefined;
           // LOOK314 (D548): on the Board the State buttons are its columns (Waiting, Running, Done) and Failed, which finds every red
           // card (a job that failed in a run still going, shown in Running, and a job that ended failed, in Done).
-          const finishedRows = done?.rows ?? [];
-          const doneAll = done?.total ?? 0;
+          const finishedRows = (done?.rows ?? []).filter(mine);
+          const doneAll =
+            (done?.total ?? 0) - (done?.rows.length ?? 0) + finishedRows.length;
           const redDone = finishedRows.filter(
             (j) => j.state === 'failed' || j.state === 'timed out',
           );
@@ -105,6 +114,10 @@ function JobsLive({ view, reload }: { view: JobsView; reload: () => void }) {
                 }),
             repoDef(f.repo ?? '', repos.state === 'ready' ? repos.data : []),
             ...where,
+            runsOnDef(
+              f.on,
+              [...failedAll, ...liveRows].map((j) => j.view.def.runsOn),
+            ),
           ];
           return (
             <>

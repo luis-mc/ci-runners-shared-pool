@@ -3,6 +3,17 @@
 import { dur, repoShort } from './format';
 import type { JobView, RunDef } from './model/types';
 
+// CRSP957: the words of "Runs on".
+export const RUNS_ON_WORDS = {
+  runsOn: 'Runs on',
+  mine: 'My machines',
+  github: 'GitHub-hosted',
+  aws: 'AWS',
+  all: 'All',
+  planned: (target: string) => `Not started, planned: ${target}`,
+  cancelOnGitHub: 'Cancel on GitHub',
+} as const;
+
 export const WORDS = {
   // States and times of a job and a step.
   wait: 'Waiting for a runner',

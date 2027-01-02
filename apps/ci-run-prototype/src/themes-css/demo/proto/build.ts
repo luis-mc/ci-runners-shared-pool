@@ -31,6 +31,7 @@ import { isoOf } from './clock';
 import { DISK_FILLING } from './uptime';
 import { backendsOf } from './backends';
 import { flowOf } from './flow';
+import { AWS_MACHINE, CARRIED } from '../../../crsp957';
 import { isPaused, resizeOf, sizeOfRunner } from './runnerState';
 
 export type Schemas = components['schemas'];
@@ -138,6 +139,15 @@ export const runUrl = (repo: string, id: number) =>
 export function runnerRef(v: JobView): Schemas['RunnerRef'] | undefined {
   const d = v.def;
   if (!d.runner) return undefined;
+  if (d.machine === AWS_MACHINE)
+    return {
+      id: d.runner,
+      name: d.runner,
+      kind: 'ephemeral',
+      machine_id: AWS_MACHINE,
+      machine_name: 'AWS',
+      backend: 'docker',
+    };
   if (d.machine === GITHUB_HOSTED)
     return {
       id: d.runner,
@@ -158,6 +168,31 @@ export function runnerRef(v: JobView): Schemas['RunnerRef'] | undefined {
     isolation: r ? ISOLATION[r.backend] : undefined,
     cache: 'warm',
   });
+}
+
+/** CRSP957: where a job runs; while it has no runner, where it is planned to run. */
+export function runsOnOf(v: JobView): Schemas['RunsOn'] {
+  const d = v.def;
+  const kind =
+    d.machine === GITHUB_HOSTED ? 'github' : d.machine === AWS_MACHINE ? 'aws' : 'crsp';
+  const name =
+    kind === 'github'
+      ? 'GitHub-hosted'
+      : kind === 'aws'
+        ? 'AWS'
+        : (machineOf(d.machine)?.name ?? d.machine);
+  return d.runner ? { kind, name } : { kind: 'none', planned: name, planned_kind: kind };
+}
+
+/** The places of a run, once each, in job order; skipped jobs ran nowhere. */
+export function runsOnOfRun(r: RunView): Schemas['RunsOn'][] {
+  const out = new Map<string, Schemas['RunsOn']>();
+  for (const j of r.jobs) {
+    if (j.state === 'skipped') continue;
+    const x = runsOnOf(j);
+    out.set(`${x.kind}:${x.name ?? x.planned}`, x);
+  }
+  return [...out.values()];
 }
 
 /** One job as the controller lists it, at second `t`. */
@@ -209,7 +244,9 @@ export function apiJob(v: JobView): Schemas['Job'] {
     job_name: d.name,
     head_sha: run.sha,
     trigger: run.event,
-    labels: ['self-hosted', ...d.labels],
+    labels: hosted ? [...d.labels] : ['self-hosted', ...d.labels],
+    runs_on: v.state === 'skipped' ? undefined : runsOnOf(v),
+    carried_from_attempt: CARRIED.get(d.id),
     state: running ? 'running' : done ? 'done' : 'queued',
     wait_reason: waiting ? (WAIT_REASON[d.waitReason ?? ''] ?? 'free_slot') : undefined,
     wait_text: waiting ? v.waitText : undefined,
@@ -356,6 +393,7 @@ export function apiRunSummary(r: RunView): Schemas['RunSummary'] {
     : undefined;
   const state = runApiState(r);
   return exact<Schemas['RunSummary']>({
+    runs_on: runsOnOfRun(r),
     workflow_name: d.workflow,
     run_number: d.number,
     title: d.title,
@@ -399,6 +437,7 @@ export function apiRunItem(r: RunView): Schemas['RunItem'] {
     .filter((j) => j.state !== 'skipped')
     .sort((a, b) => (b.endedAt ?? b.def.startAt) - (a.endedAt ?? a.def.startAt))[0];
   return exact<Schemas['RunItem']>({
+    runs_on: s.runs_on,
     workflow_name: s.workflow_name,
     run_number: s.run_number,
     title: s.title,

@@ -79,9 +79,10 @@ export const RUN_WORDS = {
   waiting: 'Waiting',
   notQueued: (needs: readonly string[]) =>
     `Not queued yet. It queues when ${needs.join(' and ')} finish.`,
-  needsLabels: (labels: readonly string[]) =>
-    `It needs: ${[...new Set(['self-hosted', ...labels])].join(', ')}.`,
+  needsLabels: (labels: readonly string[]) => `It needs: ${labels.join(', ')}.`,
   debugShell: 'Debug shell',
+  by: (who: string) => `by ${who}`,
+  carried: (a: number) => `Carried from attempt ${a}`,
   started: 'Started',
   allChecksOf: (sha: string) => `all checks of ${sha}`,
 } as const;

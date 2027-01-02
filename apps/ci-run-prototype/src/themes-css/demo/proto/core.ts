@@ -436,6 +436,7 @@ export function installCore(mock: Mock): void {
                 : {}),
               required: false,
               external: false,
+              ...(j.runs_on ? { runs_on: j.runs_on } : {}),
               run_id: r.id,
               job_id: j.id,
             };

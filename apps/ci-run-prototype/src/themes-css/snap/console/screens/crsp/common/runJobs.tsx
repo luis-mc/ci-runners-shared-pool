@@ -6,11 +6,12 @@
 import { DateTime, Status, Table, type Column } from '@snap/ui';
 import { useNavigate } from 'react-router-dom';
 import { dur, repoShort } from './format';
-import { JobLink, MachineLink, RunLink } from './links';
+import { JobLink, RunLink } from './links';
+import { RunsOnChips, runsOnText } from './runsOn';
 import { runPath } from './paths';
 import type { JobItem, RunView } from './model/types';
 import { jobStatus, runStatus } from './states';
-import { WORDS, refOf, runLabel, workflowRun } from './words';
+import { RUNS_ON_WORDS, WORDS, refOf, runLabel, workflowRun } from './words';
 
 /** Which time a list shows: a live list the running time, a history list the time it took. */
 export type TimeKind = 'live' | 'history';
@@ -58,6 +59,13 @@ export function RunJobsTable({
       cell: (r) => repoShort(r.def.repo),
       sort: (r) => repoShort(r.def.repo),
       title: (r) => r.def.repo,
+      line: 2,
+    },
+    {
+      id: 'on',
+      header: RUNS_ON_WORDS.runsOn,
+      cell: (r) => <RunsOnChips on={r.def.runsOn} />,
+      sort: (r) => runsOnText(r.def.runsOn),
       line: 2,
     },
     {
@@ -170,16 +178,11 @@ export function JobsByRun({
       line: 2,
     },
     {
-      id: 'machine',
-      header: WORDS.machine,
-      cell: (j) =>
-        j.job.machine ? (
-          <MachineLink id={j.job.machine} name={j.view.def.machineName} />
-        ) : (
-          ''
-        ),
-      sort: (j) => j.view.def.machineName,
-      secondary: true,
+      id: 'on',
+      header: RUNS_ON_WORDS.runsOn,
+      cell: (j) => <RunsOnChips on={j.view.def.runsOn} />,
+      sort: (j) => runsOnText(j.view.def.runsOn),
+      line: 2,
     },
     {
       id: 'runner',

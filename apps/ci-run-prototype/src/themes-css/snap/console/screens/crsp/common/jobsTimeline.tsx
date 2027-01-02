@@ -16,6 +16,7 @@ import { clock, dur, repoShort } from './format';
 import { stepItems } from './jobTimeline';
 import { stepsData, useLazyJobLog } from './jobLog';
 import { runPath } from './paths';
+import { runsOnText } from './runsOn';
 import { useJobView } from './model/hooks';
 import type { JobItem, JobView, RunView } from './model/types';
 import { jobStatus } from './states';
@@ -126,6 +127,7 @@ export function JobsTimeline({
       items: [],
       title: j.job.name,
       lead: repoShort(j.run.repo),
+      tag: runsOnText(j.view.def.runsOn) || undefined,
       status: st.kind,
       statusWord: st.word,
       meta: whereOf(j),
@@ -197,6 +199,7 @@ export function RunJobsTimeline({
       id: String(j.def.id),
       items: [],
       title: j.def.name,
+      tag: runsOnText(j.def.runsOn) || undefined,
       status: st.kind,
       statusWord: st.word,
       meta: whereOfView(j) || st.word,

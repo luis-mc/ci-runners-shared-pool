@@ -60,6 +60,7 @@ export function runDefOf(r: RunItem | RunSummary, jobs: readonly number[] = []):
     workflow: r.workflow_name || r.workflow,
     workflowFile: workflowFile(r.workflow),
     sha: r.head_sha.slice(0, 7),
+    runsOn: r.runs_on ?? [],
     jobs,
     artifacts: [],
     previousAttempt: previous,
@@ -80,6 +81,8 @@ export function jobDefOf(j: Job): JobDef {
   const machineName = hosted ? 'GitHub-hosted' : (j.runner?.machine_name ?? machine);
   return {
     id: j.id,
+    runsOn: j.runs_on ? [j.runs_on] : [],
+    carriedFrom: j.carried_from_attempt,
     name: j.job_name,
     runId: j.run_id,
     queuedAt: queued,
@@ -88,7 +91,7 @@ export function jobDefOf(j: Job): JobDef {
     machineName,
     runnerId: hosted ? '' : (j.runner?.id ?? j.runner_id ?? ''),
     runner: runnerName,
-    labels: j.labels.filter((l) => l !== 'self-hosted'),
+    labels: j.labels,
     slot: 0,
     waitWhy: j.wait_text,
     waitReason: j.wait_reason,
@@ -267,6 +270,7 @@ export function jobItemOf(j: Job, now: number): JobItem {
     workflow: j.workflow ?? '',
     workflowFile: workflowFile(j.workflow ?? ''),
     sha: (j.head_sha ?? '').slice(0, 7),
+    runsOn: j.runs_on ? [j.runs_on] : [],
     jobs: [],
     artifacts: [],
   };

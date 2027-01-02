@@ -160,7 +160,7 @@ export function jobFacts(job: JobView, ctx: 'page' | 'row' | 'line'): Fact[] {
       />
     ) : (
       <>
-        {['self-hosted', ...d.labels].join(', ')}
+        {d.labels.join(', ')}
         {d.machine && d.machine !== GITHUB_HOSTED ? (
           <>
             {' '}
@@ -226,7 +226,7 @@ export function jobFacts(job: JobView, ctx: 'page' | 'row' | 'line'): Fact[] {
   return [
     result,
     { name: WORDS.run, value: <RunLink run={job.run} job={d.id} /> },
-    { name: 'Runner labels', value: ['self-hosted', ...d.labels].join(', ') },
+    { name: 'Runner labels', value: d.labels.join(', ') },
     where,
     ...queue,
     ...step,

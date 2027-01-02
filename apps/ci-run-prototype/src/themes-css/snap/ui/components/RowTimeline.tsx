@@ -14,7 +14,7 @@ import { formatDuration } from './format';
 import { Message } from './Message';
 import type { JobLogStepData } from './LogLines';
 import { useRowLogs, type RowLogsConfig } from './RowLogs';
-import { STATUS_GLYPH, Status, type StatusKind } from './Status';
+import { STATUS_GLYPH, Status, Tag, type StatusKind } from './Status';
 import { StateLegend } from './StateSwatch';
 import type { TimelineBarData, TimelineRowData, TimelineState } from './Timeline.types';
 
@@ -83,6 +83,8 @@ export interface TLGroup {
   meta?: string | undefined;
   /** LOOK268: the group is a run header: the run bar on the header row, the jobs nested under it. */
   bar?: { start: number; end: number; live: boolean } | undefined;
+  /** CRSP957: where it runs, a small tag before the name. */
+  tag?: string | undefined;
   /** The run's repository, a short word before its name. */
   lead?: string | undefined;
   /** The elapsed time at the right end of the header row. */
@@ -402,6 +404,7 @@ export function RowTimeline({
                       {g.lead ? (
                         <span className="ds-row-timeline__lead">{g.lead}</span>
                       ) : null}
+                      {g.tag ? <Tag>{g.tag}</Tag> : null}
                       {g.to && !g.onSelect ? (
                         <Link
                           className="ds-link ds-row-timeline__runname"

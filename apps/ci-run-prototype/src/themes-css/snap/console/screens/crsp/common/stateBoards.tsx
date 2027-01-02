@@ -4,6 +4,7 @@
 import { StateBoard, type BoardCardData, type BoardColumnData } from '@snap/ui';
 import { dur, repoShort } from './format';
 import { runPath } from './paths';
+import { runsOnText } from './runsOn';
 import type { JobItem, RunView } from './model/types';
 import { jobStatus, runStatus } from './states';
 import { isStuck } from '../pool/views/jobsTop';
@@ -31,6 +32,7 @@ const jobCard = (j: JobItem): BoardCardData => {
     id: String(j.id),
     to: runPath(j.run.id, j.id),
     title: j.job.name,
+    tag: runsOnText(d.runsOn) || undefined,
     status: st.kind,
     // LOOK316 (D553): the header no longer counts stuck jobs; a stuck job keeps its mark on the card.
     word: isStuck(j) ? `${st.word}, ${TOP_WORDS.stuck}` : st.word,
@@ -57,6 +59,7 @@ const runCard = (r: RunView): BoardCardData => {
     title: r.def.title === r.def.workflow ? workflowRun(r.def) : r.def.title,
     status: st.kind,
     word: st.word,
+    tag: runsOnText(r.def.runsOn) || undefined,
     lines: [
       `${workflowRun(r.def)} · ${repoShort(r.def.repo)}`,
       `${refOf(r.def)} · ${r.jobTotal ?? r.jobs.length} jobs · ${dur(r.elapsed)}`,

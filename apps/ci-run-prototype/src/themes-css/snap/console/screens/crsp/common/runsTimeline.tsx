@@ -16,6 +16,7 @@ import { useSearchParams } from 'react-router-dom';
 import { clock, dur, repoShort } from './format';
 import { jobFacts } from './facts';
 import { runPath } from './paths';
+import { runsOnText } from './runsOn';
 import type { JobView, RunView } from './model/types';
 import { jobStatus, runStatus } from './states';
 import { WORDS, jobTimeWord, refOf, runLabel, workflowRun } from './words';
@@ -268,6 +269,7 @@ export function RunsTimeline({
           .filter(Boolean)
           .join(' · '),
         lead: repoShort(run.def.repo),
+        tag: runsOnText(run.def.runsOn) || undefined,
         status: st.kind,
         statusWord: st.word,
         meta: counts(jobs),

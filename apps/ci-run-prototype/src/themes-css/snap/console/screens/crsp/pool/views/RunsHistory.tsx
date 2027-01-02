@@ -3,6 +3,7 @@
 // and its jobs on a clock. Workflow and actor filters appear when the controller can filter on them (CRSP729/730).
 // CRSP770 (owner 08 Dec): the prototype's title line (counts, live mark), Live/History tabs, the filters in the page's
 // control row, the one run list (a row opens the run's page) and the empty wording inside the pane.
+import { matchesRunsOn, runsOnDef, runsOnFilterOf } from '../../common/runsOn';
 import { usePoolFilters as useListFilters } from '../../common/poolFilters';
 import { Empty, FilterBar, Page, PageHeader, ViewFrame, useNow } from '@snap/ui';
 import { Load } from '../../../common';
@@ -61,6 +62,7 @@ function RunsHistory({ reload }: { reload: () => void }) {
         {({ rows, total }) => {
           const past = rows.filter(
             (r) =>
+              matchesRunsOn(r.def.runsOn, runsOnFilterOf(f.on)) &&
               (!result || r.state === result) &&
               (ids === undefined || (ids !== null && ids.has(r.def.id))) &&
               (!f.workflow || r.def.workflow === f.workflow) &&
@@ -70,6 +72,10 @@ function RunsHistory({ reload }: { reload: () => void }) {
             doneStateDef(result, rows, false),
             repoDef(f.repo ?? '', repos.state === 'ready' ? repos.data : []),
             ...where,
+            runsOnDef(
+              f.on,
+              rows.map((r) => r.def.runsOn),
+            ),
             ...(text
               ? [
                   {

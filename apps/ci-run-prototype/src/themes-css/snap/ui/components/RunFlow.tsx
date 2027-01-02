@@ -15,6 +15,8 @@ export interface RunFlowNode {
   word: string;
   /** A muted second line ("4 min 12 s"). */
   sub?: string | undefined;
+  /** CRSP957: where it runs, a small tag. */
+  tag?: string | undefined;
   /** The matrix this job belongs to; three or more of one group in one column fold into one box. */
   group?: string | undefined;
   /** The job waits for a job that has not finished: hatched, with the words of `blockedText`. */

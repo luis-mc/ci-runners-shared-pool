@@ -1,7 +1,7 @@
 // LOOK281 (D521): the ONE board of Runs and Jobs: three columns (Waiting, Running, Done), one card per job or run. A card
 // is a link to its page: the state icon and name, then up to two short lines. A failed card is red. Pages pass data only.
 import { Link } from 'react-router-dom';
-import { Status, type StatusKind } from './Status';
+import { Status, Tag, type StatusKind } from './Status';
 
 export interface BoardCardData {
   id: string;
@@ -10,6 +10,8 @@ export interface BoardCardData {
   status: StatusKind;
   word: string;
   lines: readonly string[];
+  /** CRSP957: where it runs. */
+  tag?: string | undefined;
 }
 
 export interface BoardColumnData {
@@ -48,6 +50,7 @@ export function StateBoard({
                   >
                     <Status kind={k.status} word={k.word} iconOnly /> {k.title}
                   </Link>
+                  {k.tag ? <Tag>{k.tag}</Tag> : null}
                   {k.lines.map((l, i) => (
                     <span key={i} className="ds-state-board__line">
                       {l}

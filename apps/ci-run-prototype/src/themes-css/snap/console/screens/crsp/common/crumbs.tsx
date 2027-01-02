@@ -4,6 +4,8 @@ import { Text, TextLink } from '@snap/ui';
 import { BranchLink, CommitLink, PrLink, RepoLink, RunLink } from './links';
 import type { JobView, RunDef } from './model/types';
 import { RUN_WORDS as WORDS } from './runPageWords';
+import { RunsOnChips } from './runsOn';
+import { RUNS_ON_WORDS } from './words';
 
 /** The line under a run's or a job's title: repository, run, PR, branch, commit and author, each a link. */
 export function RunLead({
@@ -35,7 +37,9 @@ export function RunLead({
       <BranchLink runUrl={run.htmlUrl} branch={run.branch} />
       {' · commit '}
       <CommitLink runUrl={run.htmlUrl} sha={run.sha} />
-      {` · by ${run.actor}`}
+      {run.actor ? ` · ${WORDS.by(run.actor)}` : ''}
+      {' · '}
+      {RUNS_ON_WORDS.runsOn} <RunsOnChips on={job ? job.def.runsOn : run.runsOn} />
       {job?.def.matrix ? ` · matrix ${job.def.matrix}` : ''}
       {extra ? ` · ${extra}` : ''}
       {started ? ` · ${WORDS.started} ${started}` : ''}

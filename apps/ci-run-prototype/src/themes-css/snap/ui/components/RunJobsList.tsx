@@ -2,7 +2,7 @@
 // each a button with its status glyph and word; three or more jobs of one matrix fold into one row with a chevron and
 // the worst state of the group (the same folding rule as `RunFlow`). The job on show is marked.
 import { useState } from 'react';
-import { STATUS_GLYPH, type StatusKind } from './Status';
+import { STATUS_GLYPH, Tag, type StatusKind } from './Status';
 import type { RunFlowNode } from './RunFlow';
 
 const RANK = ['failed', 'running', 'waiting', 'info', 'off', 'ok'] as const;
@@ -72,6 +72,7 @@ export function RunJobsList({
           {n.label}
         </span>
         <span className="ds-runflow__sub">{n.sub ?? n.word}</span>
+        {n.tag ? <Tag>{n.tag}</Tag> : null}
       </>
     );
     return (

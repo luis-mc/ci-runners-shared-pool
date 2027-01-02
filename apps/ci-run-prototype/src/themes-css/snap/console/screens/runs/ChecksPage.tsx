@@ -22,6 +22,8 @@ import { ApiError, unwrap, useClient } from '../../api/api';
 import { useLoad } from '../../api/hooks';
 import { Load } from '../common';
 import { GrantGuide } from '../GrantGuide';
+import { RunsOnChips } from '../crsp/common/runsOn';
+import { RUNS_ON_WORDS } from '../crsp/common/words';
 import { useNoCrumbs } from '../crsp/common/listParts';
 import {
   CHECKS_PERMISSIONS,
@@ -64,7 +66,11 @@ const columns: Column<CommitCheck>[] = [
     cell: (c) => c.note ?? '',
     title: (c) => c.note ?? '',
   },
-  { id: 'where', header: 'Runs on', secondary: true, cell: (c) => c.where ?? '' },
+  {
+    id: 'where',
+    header: RUNS_ON_WORDS.runsOn,
+    cell: (c) => (c.runs_on ? <RunsOnChips on={[c.runs_on]} /> : (c.where ?? '')),
+  },
   {
     id: 'req',
     header: 'Needed to merge',

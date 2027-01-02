@@ -8,6 +8,8 @@
 // SEAMS: a field the controller does not report yet (CRSP728 builds the APIs) is optional here and left `undefined`
 // by the adapter; the page shows nothing for it (no "not yet" text). They are listed in `seams.ts`.
 
+import type { RunsOn } from '../runsOn';
+
 export type JobState =
   | 'upcoming'
   | 'waiting'
@@ -29,6 +31,8 @@ export type StepState =
 export const GITHUB_HOSTED = 'github';
 
 export interface RunDef {
+  /** CRSP957: the places its jobs run on, or are planned to. */
+  runsOn: readonly RunsOn[];
   /** The id of the run page: /runs/<id>. */
   id: number;
   /** The run number GitHub shows (`#2731`); undefined while the controller does not know it (never the run id). */
@@ -61,6 +65,9 @@ export interface RunDef {
 }
 
 export interface JobDef {
+  runsOn: readonly RunsOn[];
+  /** CRSP958: the attempt this job's result comes from, when the re-run did not run it. */
+  carriedFrom?: number | undefined;
   id: number;
   name: string;
   runId: number;

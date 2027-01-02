@@ -10,7 +10,8 @@ import { JobLink, RanOn } from '../../common/links';
 import type { JobPageData } from '../../common/model/pages';
 import { runPath } from '../../common/paths';
 import { RUN_WORDS } from '../../common/runPageWords';
-import { WORDS } from '../../common/words';
+import { RunsOnChips } from '../../common/runsOn';
+import { RUNS_ON_WORDS, WORDS } from '../../common/words';
 
 export function JobInfo({ data }: { data: JobPageData }) {
   const job = data.view;
@@ -73,6 +74,10 @@ export function JobInfo({ data }: { data: JobPageData }) {
       : []),
   ];
   const where = [
+    { name: RUNS_ON_WORDS.runsOn, value: <RunsOnChips on={d.runsOn} /> },
+    ...(d.carriedFrom
+      ? [{ name: WORDS.result, value: RUN_WORDS.carried(d.carriedFrom) }]
+      : []),
     ...(ran
       ? [
           {
@@ -90,7 +95,7 @@ export function JobInfo({ data }: { data: JobPageData }) {
             name: RUN_WORDS.runnerLabels,
             value: (
               <Cluster>
-                {[...new Set(['self-hosted', ...d.labels])].map((l) => (
+                {d.labels.map((l) => (
                   <Tag key={l}>{l}</Tag>
                 ))}
               </Cluster>

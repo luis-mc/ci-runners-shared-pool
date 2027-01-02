@@ -9,8 +9,9 @@ import type { RunActionRun } from '../../runs/runActions';
 import { RerunDialog } from '../../runs/RerunDialog';
 import { StopDialog } from '../../runs/StopDialog';
 import { isOpenRun } from './model/map';
+import { ownedByCrsp } from './runsOn';
 import type { JobView, RunView } from './model/types';
-import { WORDS } from './words';
+import { RUNS_ON_WORDS, WORDS } from './words';
 
 /** A cancel that has not ended the run after this long offers Force cancel. */
 export const CANCEL_HANG_MS = 8000;
@@ -80,11 +81,7 @@ export function RunActions(props: RunActionsProps) {
   return (
     <>
       {parts.cancel ? (
-        <span className="ds-run-primary">
-          <Button kind="primary" {...parts.cancel.props}>
-            {parts.cancel.label}
-          </Button>
-        </span>
+        <Button {...parts.cancel.props}>{parts.cancel.label}</Button>
       ) : null}
       {parts.force ? (
         <Button kind="stop" {...parts.force.props}>
@@ -98,7 +95,7 @@ export function RunActions(props: RunActionsProps) {
           </Button>
         </span>
       ) : null}
-      {href ? <ExternalButton href={href}>{WORDS.onGitHub}</ExternalButton> : null}
+      {href ? <ExternalButton href={href}>{parts.github}</ExternalButton> : null}
       {extra}
       {parts.dialogs}
     </>
@@ -117,6 +114,8 @@ function useRunActionParts({
   const [dialog, setDialog] = useState<Dialog>(null);
   const [said, setSaid] = useState('');
   const live = isOpenRun(run.state);
+  // CRSP957 (D332): a run crsp does not own is cancelled on GitHub, never from here.
+  const owned = ownedByCrsp(run.def.runsOn);
   const cancel = useCancelState(live);
   const data = actionRunOf(run);
   const failed = data.jobs.filter((j) => j.state === 'failed').length;
@@ -129,7 +128,7 @@ function useRunActionParts({
     onChanged?.();
   };
   const cancelButton =
-    live && !cancel.hangs && !cancel.forced
+    live && owned && !cancel.hangs && !cancel.forced
       ? {
           label: WORDS.cancelRun,
           props: {
@@ -141,7 +140,7 @@ function useRunActionParts({
         }
       : null;
   const forceButton =
-    live && (cancel.hangs || cancel.forced)
+    live && owned && (cancel.hangs || cancel.forced)
       ? {
           label: WORDS.forceCancel,
           props: {
@@ -193,13 +192,13 @@ function useRunActionParts({
       : '');
   return {
     cancel: cancelButton,
-    main: cancelButton ?? rerunButton,
     force: forceButton,
     rerun: rerunButton,
     dialogs,
     status,
     live,
     failed,
+    github: live && !owned ? RUNS_ON_WORDS.cancelOnGitHub : WORDS.onGitHub,
   };
 }
 
@@ -233,13 +232,18 @@ export function RunActionBar({
       <ActionBar
         status={parts.status || idle}
         secondary={
-          href ? <ExternalButton href={href}>{WORDS.onGitHub}</ExternalButton> : null
+          <>
+            {parts.cancel ? (
+              <Button {...parts.cancel.props}>{parts.cancel.label}</Button>
+            ) : null}
+            {href ? <ExternalButton href={href}>{parts.github}</ExternalButton> : null}
+          </>
         }
         primary={
           <>
-            {parts.main ? (
-              <Button kind="primary" {...parts.main.props}>
-                {parts.main.label}
+            {parts.rerun ? (
+              <Button kind="primary" {...parts.rerun.props}>
+                {parts.rerun.label}
               </Button>
             ) : null}
             {parts.force ? (

@@ -4,6 +4,7 @@
 // the CSV export of every job that matches (the search box sits in the filter bar). CRSP770: the Jobs top (title line,
 // Live/History/Issues tabs), the filters in the page's control row, the one job list (a row opens the job's page) and the
 // empty wording inside the pane.
+import { matchesRunsOn, runsOnDef, runsOnFilterOf } from '../../common/runsOn';
 import { usePoolFilters as useListFilters } from '../../common/poolFilters';
 import {
   Empty,
@@ -89,11 +90,17 @@ function JobsHistory({ reload }: { reload: () => void }) {
       <JobsTop />
       <Load result={finished} what="finished jobs" reload={reload}>
         {({ rows: all, total }) => {
-          const rows = result ? all.filter((j) => j.state === result) : all;
+          const on = runsOnFilterOf(f.on);
+          const here = all.filter((j) => matchesRunsOn(j.view.def.runsOn, on));
+          const rows = result ? here.filter((j) => j.state === result) : here;
           const defs = [
-            doneStateDef(result, all, true),
+            doneStateDef(result, here, true),
             repoDef(f.repo ?? '', repos.state === 'ready' ? repos.data : []),
             ...where,
+            runsOnDef(
+              f.on,
+              all.map((j) => j.view.def.runsOn),
+            ),
           ];
           return (
             <>

@@ -6748,6 +6748,7 @@ export interface components {
         };
         /** @description Port P7. One check of a commit, from GitHub's check runs and commit statuses. */
         CommitCheck: {
+            runs_on?: components["schemas"]["RunsOn"];
             name: string;
             /** @enum {string} */
             state: "queued" | "running" | "passed" | "failed" | "cancelled" | "skipped";
@@ -10055,6 +10056,9 @@ export interface components {
          *     }
          */
         Job: {
+            runs_on?: components["schemas"]["RunsOn"];
+            /** CRSP958: a re-run did not run this job again; its result is from this attempt. */
+            carried_from_attempt?: number;
             /**
              * @description Port P5. The run's title as GitHub shows it (`display_title`: the commit or pull request title). Absent until the webhook carried it.
              * @example Add import dates (#412)
@@ -10260,7 +10264,18 @@ export interface components {
             run_eta?: components["schemas"]["Eta"];
         };
         /** @description One run attempt in a list. */
+        /** CRSP957: where a job runs, or where it is planned to run while it has not started. */
+        RunsOn: {
+            /** @enum {string} */
+            kind: "crsp" | "github" | "aws" | "none";
+            /** The machine or service that runs it. */
+            name?: string;
+            /** With kind none: the planned target and whether crsp owns it. */
+            planned?: string;
+            planned_kind?: "crsp" | "github" | "aws";
+        };
         RunSummary: {
+            runs_on?: components["schemas"]["RunsOn"][];
             /** @description CRSP767. The workflow's `name:` as GitHub shows it. Absent when unknown. */
             workflow_name?: string;
             /** @description CRSP767. GitHub's run number of the workflow (the `#777` in `CI */
@@ -10511,6 +10526,7 @@ export interface components {
         };
         /** @description A run attempt with its jobs and needs graph. */
         RunItem: {
+            runs_on?: components["schemas"]["RunsOn"][];
             /** @description CRSP767. The workflow's `name:` as GitHub shows it. Absent when unknown. */
             workflow_name?: string;
             /** @description CRSP767. GitHub's run number of the workflow (the `#777` in `CI */

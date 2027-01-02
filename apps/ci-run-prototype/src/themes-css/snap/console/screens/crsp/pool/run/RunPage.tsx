@@ -33,6 +33,7 @@ import { useRunPage, type RunPageData } from '../../common/model/pages';
 import type { RunDef } from '../../common/model/types';
 import { RunFlowView, RunJobsView } from '../../common/runFlow';
 import { RUN_WORDS } from '../../common/runPageWords';
+import { ownedByCrsp } from '../../common/runsOn';
 import { checksPath, runPath } from '../../common/paths';
 import { runStatus } from '../../common/states';
 import { GITHUB_HOSTED } from '../../common/model/types';
@@ -122,7 +123,8 @@ function RunBody({
     job !== undefined &&
     job.state === 'running' &&
     job.def.runner !== '' &&
-    job.def.machine !== GITHUB_HOSTED;
+    job.def.machine !== GITHUB_HOSTED &&
+    ownedByCrsp(def.runsOn);
   const fail = run.jobs.find((j) => j.state === 'failed' || j.state === 'timed out');
   const st = runStatus(run.state);
   return (
