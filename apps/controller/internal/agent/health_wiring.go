@@ -58,6 +58,10 @@ func (c Config) newHealth() *health.Monitor {
 			return string(e.Kind), e.Version
 		},
 	}
+	// Only a real machine is asked which filesystem a path is on, so no unit test reads the disks of its host.
+	if _, real := sys.(OSSys); real {
+		cfg.Filesystem = filesystemOf
+	}
 	if c.DataDir == "" {
 		cfg.StateFile = ""
 	}

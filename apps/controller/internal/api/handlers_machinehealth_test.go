@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -70,7 +71,7 @@ func TestMachineHealthRoute(t *testing.T) {
 		Connectivity: &agentv1.ConnectivityHealth{RttKnown: true, RttMs: 12, Reconnects_24H: 0, SkewKnown: true, ClockSkewSeconds: 0},
 	}
 	f := &healthFake{view: machinehealth.View{Reported: true, ReceivedAt: time.Now(), Report: rep, ControllerVersion: "1.4.0", RestartMayHappenNow: true, RestartMayHitJobs: true,
-		Disks: []machinehealth.Disk{{Role: "system", Path: "/", Known: true, Total: 100, Free: 10, FreePct: 10, DaysUntilFull: &days}, {Role: "docker", Path: "/d", UnknownReason: "gone"}}}}
+		Disks: []machinehealth.Disk{{Role: "system", OtherRoles: []string{"data_dir"}, Path: "/", Known: true, Total: 100, Free: 10, FreePct: 10, DaysUntilFull: &days}, {Role: "docker", Path: "/d", UnknownReason: "gone"}}}}
 	mux, id := healthMux(t, auth.RoleViewer, f)
 	rec := do(mux, http.MethodGet, "/api/v1/machines/"+id+"/health", "")
 	if rec.Code != 200 {
@@ -87,7 +88,7 @@ func TestMachineHealthRoute(t *testing.T) {
 		t.Fatalf("unknown must be absent with a reason, never 0: %v", th)
 	}
 	vols := out["volumes"].([]any)
-	if len(vols) != 2 || vols[0].(map[string]any)["days_until_full"].(float64) != 2.5 {
+	if len(vols) != 2 || fmt.Sprint(vols[0].(map[string]any)["other_roles"]) != "[data_dir]" || vols[0].(map[string]any)["days_until_full"].(float64) != 2.5 {
 		t.Fatalf("%v", vols)
 	}
 	if _, has := vols[1].(map[string]any)["free_bytes"]; has {

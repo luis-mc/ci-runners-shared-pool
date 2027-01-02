@@ -1974,6 +1974,30 @@ func (e HealthVmStartStageName) Valid() bool {
 	}
 }
 
+// Defines values for HealthVolumeOtherRoles.
+const (
+	HealthVolumeOtherRolesDataDir    HealthVolumeOtherRoles = "data_dir"
+	HealthVolumeOtherRolesDocker     HealthVolumeOtherRoles = "docker"
+	HealthVolumeOtherRolesRunnerWork HealthVolumeOtherRoles = "runner_work"
+	HealthVolumeOtherRolesSystem     HealthVolumeOtherRoles = "system"
+)
+
+// Valid indicates whether the value is a known member of the HealthVolumeOtherRoles enum.
+func (e HealthVolumeOtherRoles) Valid() bool {
+	switch e {
+	case HealthVolumeOtherRolesDataDir:
+		return true
+	case HealthVolumeOtherRolesDocker:
+		return true
+	case HealthVolumeOtherRolesRunnerWork:
+		return true
+	case HealthVolumeOtherRolesSystem:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for HealthVolumeRole.
 const (
 	HealthVolumeRoleDataDir    HealthVolumeRole = "data_dir"
@@ -9608,12 +9632,15 @@ type CliTokenList struct {
 // CommitCheck Port P7. One check of a commit, from GitHub's check runs and commit statuses.
 type CommitCheck struct {
 	// External Not a GitHub Actions job (another service).
-	External bool    `json:"external"`
-	JobId    *int64  `json:"job_id,omitempty"`
-	Name     string  `json:"name"`
-	Note     *string `json:"note,omitempty"`
+	External bool `json:"external"`
 
-	// Required Branch protection needs it to merge. False when crsp cannot read the rules.
+	// FailedStep The first step that failed, when crsp has the job's steps.
+	FailedStep *string `json:"failed_step,omitempty"`
+	JobId      *int64  `json:"job_id,omitempty"`
+	Name       string  `json:"name"`
+	Note       *string `json:"note,omitempty"`
+
+	// Required Branch protection or a ruleset needs it to merge. When `required_known` is false, false means unknown.
 	Required bool             `json:"required"`
 	RunId    *int64           `json:"run_id,omitempty"`
 	Seconds  *int             `json:"seconds,omitempty"`
@@ -9644,7 +9671,7 @@ type CommitChecks struct {
 	} `json:"pull_request,omitempty"`
 	Repository string `json:"repository"`
 
-	// RequiredKnown False when the App lacks `administration: read`; no check is marked required then.
+	// RequiredKnown False when a rule could not be read (no `administration: read`, no pull request, a required workflow).
 	RequiredKnown bool   `json:"required_known"`
 	Sha           string `json:"sha"`
 }
@@ -10204,7 +10231,7 @@ type DockerCompactStatus struct {
 	// LastResult Sizes of the last compact, or why it failed.
 	LastResult *string `json:"last_result,omitempty"`
 
-	// Reason Why the last look did not compact, or `run`. One of off, offline, not_active, no_report, no_admin, below_threshold, busy, not_idle_long_enough, done_today, already_running, change_open.
+	// Reason Why the last look did not compact, or `run`. One of off, offline, not_active, no_report, no_admin, below_threshold, busy, not_idle_long_enough, done_today, already_running, change_open, needs_approval (a Windows compact restarts WSL, so a person starts it).
 	Reason           *string `json:"reason,omitempty"`
 	ReclaimableBytes *int64  `json:"reclaimable_bytes,omitempty"`
 	Running          bool    `json:"running"`
@@ -11058,15 +11085,21 @@ type HealthVolume struct {
 	// DaysNote Why days_until_full is absent.
 	DaysNote *string `json:"days_note,omitempty"`
 
-	// DaysUntilFull From the trend of the last 24 hours; absent when free space is not falling or there are too few samples.
-	DaysUntilFull *float32         `json:"days_until_full,omitempty"`
-	FreeBytes     *int64           `json:"free_bytes,omitempty"`
-	FreePct       *float32         `json:"free_pct,omitempty"`
-	Path          string           `json:"path"`
-	Role          HealthVolumeRole `json:"role"`
-	TotalBytes    *int64           `json:"total_bytes,omitempty"`
-	UnknownReason *string          `json:"unknown_reason,omitempty"`
+	// DaysUntilFull From the trend of the last day; absent when free space is not falling or the samples cover less than 24 hours.
+	DaysUntilFull *float32 `json:"days_until_full,omitempty"`
+	FreeBytes     *int64   `json:"free_bytes,omitempty"`
+	FreePct       *float32 `json:"free_pct,omitempty"`
+
+	// OtherRoles Further roles on the same filesystem; each filesystem is listed once.
+	OtherRoles    *[]HealthVolumeOtherRoles `json:"other_roles,omitempty"`
+	Path          string                    `json:"path"`
+	Role          HealthVolumeRole          `json:"role"`
+	TotalBytes    *int64                    `json:"total_bytes,omitempty"`
+	UnknownReason *string                   `json:"unknown_reason,omitempty"`
 }
+
+// HealthVolumeOtherRoles defines model for HealthVolume.OtherRoles.
+type HealthVolumeOtherRoles string
 
 // HealthVolumeRole defines model for HealthVolume.Role.
 type HealthVolumeRole string
@@ -13379,10 +13412,10 @@ type MachineWslCap struct {
 	// AppliedProcessors The processor cap `.wslconfig` holds now. Absent when the file sets none.
 	AppliedProcessors *int `json:"applied_processors,omitempty"`
 
-	// DesiredMemoryGib The memory cap the share of the PC asks for, in GiB. 0 when the agent has none to ask yet.
+	// DesiredMemoryGib The memory cap in GiB; the same as the applied one. An older agent sends what the share of the PC asks for.
 	DesiredMemoryGib int `json:"desired_memory_gib"`
 
-	// DesiredProcessors The processor cap the share of the PC asks for. 0 when none.
+	// DesiredProcessors The processor cap; the same as the applied one, 0 when the file sets none.
 	DesiredProcessors int `json:"desired_processors"`
 
 	// Detail Why the state is failed, in words fit to show.
@@ -13394,7 +13427,7 @@ type MachineWslCap struct {
 	// RunningLinuxJobs Linux jobs that run now, which a pending restart waits for.
 	RunningLinuxJobs int `json:"running_linux_jobs"`
 
-	// State What the agent did with the WSL cap in `.wslconfig` (machines R5.105, owner D769). applied is written and WSL runs with it. pending_idle is written or waiting, and WSL restarts when no job runs and nobody uses WSL. restarting is the `wsl --shutdown` now. failed has a reason in `detail`.
+	// State The WSL cap in `.wslconfig` (machines R5.105). applied is what the file holds; the agent only reads it. pending_idle, restarting and failed come from an older agent that wrote the file itself.
 	State WslCapState `json:"state"`
 }
 
@@ -17891,7 +17924,7 @@ type WorkflowFailures struct {
 	Items      []WorkflowFailure `json:"items"`
 }
 
-// WslCapState What the agent did with the WSL cap in `.wslconfig` (machines R5.105, owner D769). applied is written and WSL runs with it. pending_idle is written or waiting, and WSL restarts when no job runs and nobody uses WSL. restarting is the `wsl --shutdown` now. failed has a reason in `detail`.
+// WslCapState The WSL cap in `.wslconfig` (machines R5.105). applied is what the file holds; the agent only reads it. pending_idle, restarting and failed come from an older agent that wrote the file itself.
 type WslCapState string
 
 // BackupId defines model for BackupId.

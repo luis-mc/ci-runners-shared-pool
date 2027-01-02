@@ -82,6 +82,27 @@ func TestHealthDisk(t *testing.T) {
 	}
 }
 
+// CRSP945: three roles on one filesystem give one finding that names them all and says what to remove.
+func TestHealthDiskSharedFilesystem(t *testing.T) {
+	d := doctor.DiskHealth{Role: "system", Path: "/", OtherRoles: []string{"data_dir", "docker"}, Known: true, FreePct: 5}
+	h := doctor.MachineHealth{Disks: []doctor.DiskHealth{d}, Docker: &doctor.DockerHolds{ImagesBytes: 6 * gib, BuildCacheBytes: 2 * gib, VolumesBytes: 47 * gib}}
+	f := oneHealth(t, runHealth(t, hEnv(h), "machine.health.disk"))
+	if !strings.HasSuffix(f.Title, "for system, crsp data and Docker is filling up") || !strings.HasPrefix(f.Detail, "/ (system, crsp data, Docker, ") {
+		t.Fatalf("%q / %q", f.Title, f.Detail)
+	}
+	for _, want := range []string{"unused Docker images (all images take 6.0 GiB)", "build cache (2.0 GiB)", "Docker volumes (47.0 GiB)"} {
+		if !strings.Contains(f.Fix.Text, want) {
+			t.Errorf("fix %q lacks %q", f.Fix.Text, want)
+		}
+	}
+	for role, want := range map[string]string{"docker": "unused Docker images and", "runner_work": "old job folders", "system": "files you no longer need on /"} {
+		h := doctor.MachineHealth{Disks: []doctor.DiskHealth{{Role: role, Path: "/", Known: true, FreePct: 5}}}
+		if f := oneHealth(t, runHealth(t, hEnv(h), "machine.health.disk")); !strings.Contains(f.Fix.Text, want) {
+			t.Errorf("%s: fix %q lacks %q", role, f.Fix.Text, want)
+		}
+	}
+}
+
 func TestHealthRestartSleepBattery(t *testing.T) {
 	cases := []struct {
 		check string

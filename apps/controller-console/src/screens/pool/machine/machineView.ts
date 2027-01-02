@@ -305,9 +305,11 @@ export function mergeDrives(volumes: readonly Volume[]): DriveRow[] {
       };
       rows.set(key, e);
     }
-    const role = ROLE_SHORT[v.role];
-    if (!e.roles.includes(role)) e.roles.push(role);
-    if (v.role === 'docker') e.row.hasDocker = true;
+    for (const r of [v.role, ...(v.other_roles ?? [])]) {
+      const role = ROLE_SHORT[r];
+      if (!e.roles.includes(role)) e.roles.push(role);
+      if (r === 'docker') e.row.hasDocker = true;
+    }
     if (e.row.total === undefined) e.row.total = v.total_bytes;
     if (e.row.free === undefined) e.row.free = v.free_bytes;
     if (e.row.freePct === undefined) e.row.freePct = v.free_pct;

@@ -1,6 +1,6 @@
 // Package machinehealth is the controller side of the machine health report
 // (machines R5.72 to R5.77, OPS83): it keeps the last HealthReport of each
-// machine and 24 hours of disk samples, works out the days until a disk is
+// machine and a day of disk samples, works out the days until a disk is
 // full, flags what is out of date, and serves the job stats per machine and
 // per runner from the store.
 package machinehealth
@@ -40,8 +40,9 @@ type Store interface {
 
 var _ Store = (*store.Store)(nil)
 
-// SampleRetention is how long the disk samples are kept.
-const SampleRetention = 24 * time.Hour
+// SampleRetention is how long the disk samples are kept and read. It is longer than MinTrendSpan, so that
+// samples taken minutes apart can cover that span (CRSP945).
+const SampleRetention = 25 * time.Hour
 
 // StaleAfter is how old a report may be before the view says it is stale.
 const StaleAfter = 3 * time.Minute
@@ -126,7 +127,7 @@ func (s *Service) Ingest(ctx context.Context, machineID string, r *agentv1.Healt
 	return s.prune(ctx, now)
 }
 
-// prune drops disk samples older than 24 hours, at most once an hour.
+// prune drops disk samples older than SampleRetention, at most once an hour.
 func (s *Service) prune(ctx context.Context, now time.Time) error {
 	s.mu.Lock()
 	due := now.Sub(s.lastPrune) >= time.Hour
@@ -159,6 +160,7 @@ func (s *Service) OnMessage(ctx context.Context, machineID string, m *agentv1.Se
 // Disk is one volume with its trend.
 type Disk struct {
 	Role, Path    string
+	OtherRoles    []string // further roles on the same filesystem
 	Known         bool
 	UnknownReason string
 	Total, Free   int64
@@ -253,7 +255,7 @@ func (s *Service) build(ctx context.Context, row store.MachineHealthRow) (View, 
 		by[k] = append(by[k], d)
 	}
 	for _, vol := range rep.GetVolumes() {
-		d := Disk{Role: vol.GetRole(), Path: vol.GetPath(), Known: vol.GetKnown(), UnknownReason: vol.GetUnknownReason(), Total: vol.GetTotalBytes(), Free: vol.GetFreeBytes()}
+		d := Disk{Role: vol.GetRole(), OtherRoles: vol.GetOtherRoles(), Path: vol.GetPath(), Known: vol.GetKnown(), UnknownReason: vol.GetUnknownReason(), Total: vol.GetTotalBytes(), Free: vol.GetFreeBytes()}
 		if d.Known && d.Total > 0 {
 			d.FreePct = 100 * float64(d.Free) / float64(d.Total)
 			t := DaysUntilFull(by[[2]string{d.Role, d.Path}])
