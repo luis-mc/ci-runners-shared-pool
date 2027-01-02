@@ -283,10 +283,11 @@ func TestSupervisorRestartsARunnerOnlyWhenIdle(t *testing.T) {
 		t.Fatal("runner not started")
 	}
 	// the first start has read its env file once it wrote its line (bounded)
-	for end := time.Now().Add(5 * time.Second); time.Now().Before(end); time.Sleep(10 * time.Millisecond) {
-		if b, err := os.ReadFile(filepath.Join(rd, "started")); err == nil && string(b) == "\n" {
-			break
-		}
+	if !until(5*time.Second, func() bool {
+		b, err := os.ReadFile(filepath.Join(rd, "started"))
+		return err == nil && string(b) == "\n"
+	}) {
+		t.Fatal("the first start wrote no line")
 	}
 	r.write(envFile, "CRSP_LAYER_TEST=new; export CRSP_LAYER_TEST\n", 0o644)
 	r.write(filepath.Join(r.state, "runners.d", "r1.restart"), "", 0o644)
