@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/load"
-	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
 )
 
 // wireSys answers GOOS and Run only; any other call would panic on the nil
@@ -23,49 +22,41 @@ func (w wireSys) Run(argv []string) (load.Result, bool) {
 	return r, ok
 }
 
+// wireWSLOS answers reads only; a write or a restart panics on the nil embedded
+// WSLCapOS.
 type wireWSLOS struct {
-	file  string
-	downs int
+	WSLCapOS
+	file string
 }
 
-func (f *wireWSLOS) ReadConfig() (string, bool, error) { return f.file, f.file != "", nil }
-func (f *wireWSLOS) WriteBackup(string) error          { return nil }
-func (f *wireWSLOS) WriteConfig(t string) error        { f.file = t; return nil }
-func (f *wireWSLOS) RestoreBackup() error              { return nil }
-func (f *wireWSLOS) RemoveConfig() error               { return nil }
-func (f *wireWSLOS) Shutdown() error                   { f.downs++; return nil }
-func (f *wireWSLOS) RunningLinuxJobs() int             { return 0 }
-func (f *wireWSLOS) InteractiveSession() (bool, error) { return false, nil }
-func (f *wireWSLOS) TotalMemoryBytes() int64           { return 32 << 30 }
-func (f *wireWSLOS) LogicalCPUs() int                  { return 16 }
+func (f wireWSLOS) ReadConfig() (string, bool, error) { return f.file, f.file != "", nil }
 
-func TestSyncWSLCapOnlyWhereLinuxRunsInWSL(t *testing.T) {
+func TestReadWSLCapOnlyReads(t *testing.T) {
 	dockerLinux := map[string]load.Result{
 		"docker version": {Out: "27.3.1\n"}, "docker info": {Out: "linux\n"},
 	}
-	set := machines.Settings{BudgetMemoryPct: 50, BudgetCPUPct: 25}
+	const set = "[wsl2]\nmemory=16GB\nprocessors=4\n"
 	for _, c := range []struct {
 		name string
 		goos string
 		out  map[string]load.Result
+		file string
 		want bool
 	}{
-		{"linux host: nothing", "linux", dockerLinux, false},
-		{"windows without an engine: nothing", "windows", nil, false},
-		{"windows with Linux containers: reported", "windows", dockerLinux, true},
+		{"linux host: nothing", "linux", dockerLinux, set, false},
+		{"windows without an engine: nothing", "windows", nil, set, false},
+		{"windows, the file sets no memory: nothing", "windows", dockerLinux, "[wsl2]\nswap=0\n", false},
+		{"windows without a file: nothing", "windows", dockerLinux, "", false},
+		{"windows with Linux containers: the cap is reported", "windows", dockerLinux, set, true},
 	} {
 		t.Run(c.name, func(t *testing.T) {
-			os := &wireWSLOS{}
-			l := &link{cfg: Config{Sys: wireSys{goos: c.goos, out: c.out}, WSLCapOS: os, Logger: slog.New(slog.NewTextHandler(io.Discard, nil)), Gate: NewGate(nil)}}
-			r := l.syncWSLCap(set)
+			l := &link{cfg: Config{Sys: wireSys{goos: c.goos, out: c.out}, WSLCapOS: wireWSLOS{file: c.file}, Logger: slog.New(slog.NewTextHandler(io.Discard, nil)), Gate: NewGate(nil)}}
+			r := l.readWSLCap()
 			if (r != nil) != c.want {
 				t.Fatalf("report = %v", r)
 			}
-			if c.want && (r.GetState() != WSLCapRestarting || r.GetDesiredMemoryGib() != 16 || r.GetDesiredProcessors() != 4 || os.downs != 1) {
-				t.Fatalf("report = %v downs=%d", r, os.downs)
-			}
-			if !c.want && os.file != "" {
-				t.Fatal("a file was written")
+			if c.want && (r.GetState() != WSLCapApplied || r.GetAppliedMemoryGib() != 16 || r.GetDesiredMemoryGib() != 16 || r.GetAppliedProcessors() != 4) {
+				t.Fatalf("report = %v", r)
 			}
 		})
 	}
