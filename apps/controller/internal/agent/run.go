@@ -295,6 +295,7 @@ func SettingsFromProto(p *agentv1.MachineSettings) machines.Settings {
 		PoolMemoryGiB: p.GetPoolMemoryGib(), PoolCPUs: int(p.GetPoolCpus()),
 		Mode: p.GetMode(), PauseOnBattery: p.GetPauseOnBattery(), PauseUntil: untilTime(p.GetPauseUntilUnixMs()),
 		PausedUntilResumed: p.GetPauseUntilResumed(), CPUCapPct: int(p.GetCpuCapPct()), DiskFloorGiB: int(p.GetDiskFloorGib()),
+		WSLApproval: machines.WSLApprovalFromProto(p.GetWslCapApproval()),
 	}
 }
 

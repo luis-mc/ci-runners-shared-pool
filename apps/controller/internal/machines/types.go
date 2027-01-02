@@ -196,6 +196,10 @@ type Settings struct {
 	// once on the machine (LOOK475, D718, D721). A system left out has no saved
 	// limit; the jobs model then works the default out from the share.
 	JobLimits map[string]int `json:",omitempty"`
+	// WSLApproval and WSLDismissed are the owner's answer to a proposed WSL cap
+	// (R5.105, CRSP976).
+	WSLApproval  *WSLApproval  `json:",omitempty"`
+	WSLDismissed *WSLDismissal `json:",omitempty"`
 }
 
 // Machine modes (R5.61).

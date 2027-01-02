@@ -12,19 +12,26 @@ import (
 	"testing"
 )
 
-// CRSP975: no code path writes .wslconfig or restarts WSL without an explicit
-// approval argument. The source of the controller and the agent is read:
+// CRSP975, CRSP976: no code path writes .wslconfig or restarts WSL without the
+// owner's approval. The source of the controller and the agent is read:
 //   - the calls that change the file or restart WSL are made only by
 //     ApplyWSLCap (which refuses without a WSLApproval, see
-//     TestApplyWSLCapNeedsAnApproval) and its write helper;
-//   - nothing calls ApplyWSLCap;
+//     TestApplyWSLCapNeedsAnApproval), its write helper and its undo;
+//   - only the consent keeper's apply calls ApplyWSLCap (it needs an approval
+//     of the exact proposal, see wslconsent_test.go);
+//   - the undo is called only for the change that approval started.
 //   - "--shutdown" is written only in the two files below. The Docker disk
 //     compact is the second: a person starts it with a confirm argument
 //     (machines.StartCompact), and the automatic pass never runs it where it
 //     restarts WSL (TestCompactPassNeverRestartsWSL).
 func TestNoUnapprovedWSLWriteOrRestart(t *testing.T) {
 	writes := []string{"WriteConfig", "WriteBackup", "RestoreBackup", "RemoveConfig"}
-	allowed := []string{"ApplyWSLCap", "writeWSLCap"}
+	allowed := []string{"ApplyWSLCap", "writeWSLCap", "undoWSLCap"}
+	// The only callers of the calls that start or undo a change.
+	only := map[string][]string{
+		"ApplyWSLCap": {"internal/agent/wslconsent.go apply"},
+		"undoWSLCap":  {"internal/agent/wslcap.go ApplyWSLCap", "internal/agent/wslconsent.go apply", "internal/agent/wslconsent.go readBack"},
+	}
 	var shutdownFiles, writeCallers []string
 	root := filepath.Join("..", "..")
 	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
@@ -53,10 +60,14 @@ func TestNoUnapprovedWSLWriteOrRestart(t *testing.T) {
 				case *ast.CallExpr:
 					name := calleeName(n.Fun)
 					// Shutdown() with no argument is also how servers stop; only the WSL file's calls count.
-					wsl := slices.Contains(writes, name) || (name == "Shutdown" && rel == "internal/agent/wslcap.go") || name == "ApplyWSLCap"
+					wsl := slices.Contains(writes, name) || (name == "Shutdown" && rel == "internal/agent/wslcap.go") || only[name] != nil
 					if wsl {
 						writeCallers = append(writeCallers, rel+" "+fn+" "+name)
-						if name == "ApplyWSLCap" || !slices.Contains(allowed, fn) {
+						ok := slices.Contains(allowed, fn)
+						if callers := only[name]; callers != nil {
+							ok = slices.Contains(callers, rel+" "+fn)
+						}
+						if !ok {
 							t.Errorf("%s: %s calls %s, which changes WSL without the owner's approval", rel, fn, name)
 						}
 					}

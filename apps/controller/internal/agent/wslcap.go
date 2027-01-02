@@ -6,6 +6,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -13,20 +14,22 @@ import (
 	"unicode/utf16"
 
 	agentv1 "github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/gen/agent/v1"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/load"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/poolsize"
 )
 
 // The WSL cap (machines R5.105, CRSP975): crsp writes `.wslconfig` and restarts
 // WSL only after the owner approves it, each time, and only when nothing uses
-// WSL. Nothing here does it by itself: the agent only reads the file and reports
-// the cap it holds. ApplyWSLCap is the one way to change it and no code calls it
-// yet; the console's approval screen is a later task.
+// WSL. ApplyWSLCap is the one way to change the file, and only the consent
+// keeper (wslconsent.go, CRSP976) calls it, with an approval. The console's
+// approval screen is a later task (CRSP944).
 
 // WSLCapBackupSuffix is added to the file name for the copy made before a change.
 const WSLCapBackupSuffix = ".crsp-backup"
 
-// WSLCapApplied is the one state this agent reports: the values are the ones the
-// file holds. Older agents also report other states (machines.WSLCap*).
+// WSLCapApplied is the state of a cap nothing is proposed for: the values are the
+// ones the file holds. The other states are in wslconsent.go.
 const WSLCapApplied = "applied"
 
 // WSLCapOS is every OS call of the WSL cap, so tests run with an in-memory fake
@@ -57,14 +60,52 @@ type WSLCapOS interface {
 // the end of the section; a missing section at the end of the file. Empty text
 // gives a new file with CRLF.
 func MergeWSLCap(text string, memGiB, procs int) string {
+	return mergeSection(text, "wsl2", []string{"memory", "processors"},
+		map[string]string{"memory": strconv.Itoa(memGiB) + "GB", "processors": strconv.Itoa(procs)})
+}
+
+// reclaimKey is where WSL reads how it gives cached memory back to Windows.
+const reclaimKey = "autoMemoryReclaim"
+
+// MergeWSLReclaim sets autoMemoryReclaim under [experimental], with the rules of
+// MergeWSLCap.
+func MergeWSLReclaim(text, value string) string {
+	return mergeSection(text, "experimental", []string{reclaimKey}, map[string]string{reclaimKey: value})
+}
+
+// WSLReclaim is the autoMemoryReclaim the file sets; "" when it sets none.
+func WSLReclaim(text string) string {
+	in, out := false, ""
+	for _, ln := range strings.Split(text, "\n") {
+		t := strings.TrimSpace(strings.TrimPrefix(ln, "\xef\xbb\xbf"))
+		if strings.HasPrefix(t, "[") {
+			in = strings.EqualFold(strings.TrimSpace(strings.Trim(t, "[]")), "experimental")
+			continue
+		}
+		k, v, ok := strings.Cut(t, "=")
+		if in && ok && strings.EqualFold(strings.TrimSpace(k), reclaimKey) {
+			if c := strings.IndexAny(v, "#;"); c >= 0 {
+				v = v[:c]
+			}
+			out = strings.TrimSpace(v)
+		}
+	}
+	return out
+}
+
+// mergeSection sets the keys of one section and keeps every other byte.
+func mergeSection(text, section string, keys []string, values map[string]string) string {
 	crlf := text == "" || strings.Contains(text, "\r\n")
 	eol := "\n"
 	if crlf {
 		eol = "\r\n"
 	}
-	want := map[string]string{"memory": strconv.Itoa(memGiB) + "GB", "processors": strconv.Itoa(procs)}
+	want := map[string]string{}
+	for _, k := range keys {
+		want[strings.ToLower(k)] = values[k]
+	}
 	lines := strings.Split(text, "\n")
-	inSec, lastIn := false, -1 // lastIn: last non-blank line of [wsl2]
+	inSec, lastIn := false, -1 // lastIn: last non-blank line of the section
 	have := map[string]bool{}
 	sawSection := false
 	for i, ln := range lines {
@@ -73,7 +114,7 @@ func MergeWSLCap(text string, memGiB, procs int) string {
 		case t == "":
 			continue
 		case t[0] == '[':
-			inSec = strings.EqualFold(strings.TrimSpace(strings.Trim(t, "[]")), "wsl2")
+			inSec = strings.EqualFold(strings.TrimSpace(strings.Trim(t, "[]")), section)
 			sawSection = sawSection || inSec
 			if inSec {
 				lastIn = i
@@ -95,9 +136,9 @@ func MergeWSLCap(text string, memGiB, procs int) string {
 		}
 	}
 	var add []string
-	for _, k := range []string{"memory", "processors"} {
-		if !have[k] {
-			add = append(add, k+"="+want[k])
+	for _, k := range keys {
+		if !have[strings.ToLower(k)] {
+			add = append(add, k+"="+values[k])
 		}
 	}
 	if len(add) == 0 {
@@ -105,13 +146,13 @@ func MergeWSLCap(text string, memGiB, procs int) string {
 	}
 	if !sawSection {
 		if strings.TrimSpace(text) == "" {
-			return "[wsl2]" + eol + strings.Join(add, eol) + eol
+			return "[" + section + "]" + eol + strings.Join(add, eol) + eol
 		}
 		out := text
 		if !strings.HasSuffix(out, "\n") {
 			out += eol
 		}
-		return out + eol + "[wsl2]" + eol + strings.Join(add, eol) + eol
+		return out + eol + "[" + section + "]" + eol + strings.Join(add, eol) + eol
 	}
 	atEnd := lastIn == len(lines)-1 // the last line has no line break
 	if atEnd && crlf && !strings.HasSuffix(lines[lastIn], "\r") {
@@ -153,6 +194,8 @@ func replaceValue(line, val string) string {
 type WSLApproval struct {
 	ApprovedBy            string
 	MemoryGiB, Processors int
+	// Reclaim is the autoMemoryReclaim to set; "" leaves the file's value.
+	Reclaim string
 }
 
 // The refusals of ApplyWSLCap.
@@ -163,11 +206,42 @@ var (
 
 // ApplyWSLCap writes the approved values into `.wslconfig` and restarts WSL. It
 // refuses, and touches nothing, without an approval or while a Linux job runs or
-// a WSL session is open. Nothing calls it by itself.
+// a WSL session is open. It asks again right before the restart, and puts the old
+// file back when something arrived in between (CRSP976).
 func ApplyWSLCap(o WSLCapOS, a WSLApproval) error {
 	if a.ApprovedBy == "" || a.MemoryGiB <= 0 || a.Processors <= 0 {
 		return ErrWSLNotApproved
 	}
+	if err := wslFree(o); err != nil {
+		return err
+	}
+	text, exists, err := o.ReadConfig()
+	if err != nil {
+		return fmt.Errorf("the .wslconfig file could not be read: %w", err)
+	}
+	next := MergeWSLCap(text, a.MemoryGiB, a.Processors)
+	if a.Reclaim != "" {
+		next = MergeWSLReclaim(next, a.Reclaim)
+	}
+	if msg := writeWSLCap(o, text, exists, next); msg != "" {
+		return errors.New(msg)
+	}
+	if err := wslFree(o); err != nil {
+		if rerr := undoWSLCap(o, text, exists); rerr != nil {
+			return fmt.Errorf("%w; the old file could not be put back: %w", err, rerr)
+		}
+		return err
+	}
+	if err := o.Shutdown(); err != nil {
+		return fmt.Errorf("%w (wsl --shutdown): %w", errWSLRestart, err)
+	}
+	return nil
+}
+
+var errWSLRestart = errors.New("the file is written but WSL could not be restarted")
+
+// wslFree is nil when no Linux job runs and no WSL session is open.
+func wslFree(o WSLCapOS) error {
 	if o.RunningLinuxJobs() > 0 {
 		return ErrWSLInUse
 	}
@@ -178,23 +252,20 @@ func ApplyWSLCap(o WSLCapOS, a WSLApproval) error {
 	if busy {
 		return ErrWSLInUse
 	}
-	text, exists, err := o.ReadConfig()
-	if err != nil {
-		return fmt.Errorf("the .wslconfig file could not be read: %w", err)
-	}
-	if msg := writeWSLCap(o, text, exists, a.MemoryGiB, a.Processors); msg != "" {
-		return errors.New(msg)
-	}
-	if err := o.Shutdown(); err != nil {
-		return fmt.Errorf("the file is written but WSL could not be restarted (wsl --shutdown): %w", err)
-	}
 	return nil
 }
 
-// writeWSLCap merges the keys into the file: backup first, then the atomic write; a
+// undoWSLCap puts back what the file held before.
+func undoWSLCap(o WSLCapOS, old string, exists bool) error {
+	if !exists {
+		return o.RemoveConfig()
+	}
+	return o.WriteConfig(old)
+}
+
+// writeWSLCap writes the new text: backup first, then the atomic write; a
 // failed write puts the old file back. It returns the reason in words, or "".
-func writeWSLCap(o WSLCapOS, old string, exists bool, mem, procs int) string {
-	next := MergeWSLCap(old, mem, procs)
+func writeWSLCap(o WSLCapOS, old string, exists bool, next string) string {
 	backed := false
 	if exists && next != old {
 		if err := o.WriteBackup(old); err != nil {
@@ -403,11 +474,20 @@ func (o sysWSLCapOS) InteractiveSession() (bool, error) {
 // wslCapEvery is how often the WSL cap is read again.
 const wslCapEvery = time.Minute
 
+// wslCapSoon is the step of a change that waits or restarts.
+const wslCapSoon = 10 * time.Second
+
 // wslCapLink is the link's memory of the WSL cap.
 type wslCapLink struct {
 	mu   sync.Mutex
 	at   time.Time
 	last *agentv1.WslCapReport
+
+	keeper   *WSLKeeper
+	stepAt   time.Time
+	stepped  *agentv1.WslCapReport
+	approval string
+	waiting  bool
 }
 
 // readWSLCap reports the cap `.wslconfig` holds, or nil on a machine that has
@@ -447,4 +527,70 @@ func (l *link) readWSLCap() *agentv1.WslCapReport {
 		State: WSLCapApplied,
 	}
 	return w.last
+}
+
+// wslCapReport is the report of the WSL cap with the proposal and the approved
+// change (CRSP976). It is nil where there is no WSL to speak of.
+func (l *link) wslCapReport() *agentv1.WslCapReport {
+	sys := l.cfg.sys()
+	if sys.GOOS() != "windows" {
+		return nil
+	}
+	base := l.readWSLCap()
+	w := &l.wsl
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	set, have := l.cfg.Gate.Settings()
+	if !have {
+		return base
+	}
+	approval := ""
+	if set.WSLApproval != nil {
+		approval = set.WSLApproval.ID
+	}
+	every := wslCapEvery
+	if w.keeper != nil && w.waiting {
+		every = wslCapSoon
+	}
+	if !w.stepAt.IsZero() && approval == w.approval && time.Since(w.stepAt) < every {
+		return w.stepped
+	}
+	if w.keeper == nil {
+		o := l.cfg.WSLCapOS
+		if o == nil {
+			o = NewWSLCapOS(sys, l.cfg.Gate.SlotsUsed)
+		}
+		w.keeper = &WSLKeeper{OS: o, Gate: l.cfg.Gate, Sys: sys, Facts: l.wslFacts, Now: time.Now, Log: l.cfg.Logger}
+		if l.cfg.DataDir != "" {
+			w.keeper.Path = filepath.Join(l.cfg.DataDir, "wslcap.json")
+		}
+	}
+	e := DetectEngine(sys)
+	w.stepAt, w.approval = time.Now(), approval
+	w.stepped = w.keeper.Step(set, base, e.Usable && e.ContainerOS == "linux")
+	s := w.stepped.GetState()
+	w.waiting = s == machines.WSLCapRestarting || s == machines.WSLCapApprovedWaiting
+	return w.stepped
+}
+
+// wslFacts are the sampler's figures for a proposal.
+func (l *link) wslFacts() WSLFacts {
+	f := WSLFacts{LogicalCPUs: runtime.NumCPU()}
+	if l.cfg.Sampler == nil {
+		return f
+	}
+	l.factMu.Lock()
+	f.TotalBytes = uint64(max(l.facts.GetMemoryBytes(), 0)) //nolint:gosec // not negative
+	l.factMu.Unlock()
+	f.Host, f.WSL = l.cfg.Sampler.HostUse().Stats(time.Now()), l.cfg.Sampler.WSLUse().Stats(time.Now())
+	// Asking a stopped WSL would start it: ask only while its machine is up.
+	if rep, ok := l.cfg.Sampler.Latest(); !ok || rep.WSLVMBytes <= 0 {
+		return f
+	}
+	if res, ok := l.cfg.sys().Run(load.WSLMemoryArgs); ok && res.Code == 0 {
+		if g, ok := load.ParseGuestMemory(res.Out); ok {
+			f.GuestTotalBytes = uint64(max(g.TotalBytes, 0))
+		}
+	}
+	return f
 }

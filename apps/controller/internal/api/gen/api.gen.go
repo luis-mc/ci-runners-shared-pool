@@ -6239,22 +6239,22 @@ func (e RunnerFitHeldSize) Valid() bool {
 
 // Defines values for RunnerFitReasonCode.
 const (
-	BudgetUnknown RunnerFitReasonCode = "budget_unknown"
-	JobHistory    RunnerFitReasonCode = "job_history"
-	NoJobHistory  RunnerFitReasonCode = "no_job_history"
-	NoRoom        RunnerFitReasonCode = "no_room"
+	RunnerFitReasonCodeBudgetUnknown RunnerFitReasonCode = "budget_unknown"
+	RunnerFitReasonCodeJobHistory    RunnerFitReasonCode = "job_history"
+	RunnerFitReasonCodeNoJobHistory  RunnerFitReasonCode = "no_job_history"
+	RunnerFitReasonCodeNoRoom        RunnerFitReasonCode = "no_room"
 )
 
 // Valid indicates whether the value is a known member of the RunnerFitReasonCode enum.
 func (e RunnerFitReasonCode) Valid() bool {
 	switch e {
-	case BudgetUnknown:
+	case RunnerFitReasonCodeBudgetUnknown:
 		return true
-	case JobHistory:
+	case RunnerFitReasonCodeJobHistory:
 		return true
-	case NoJobHistory:
+	case RunnerFitReasonCodeNoJobHistory:
 		return true
-	case NoRoom:
+	case RunnerFitReasonCodeNoRoom:
 		return true
 	default:
 		return false
@@ -7961,10 +7961,15 @@ func (e WorkflowCheckStatus) Valid() bool {
 
 // Defines values for WslCapState.
 const (
-	WslCapStateApplied     WslCapState = "applied"
-	WslCapStateFailed      WslCapState = "failed"
-	WslCapStatePendingIdle WslCapState = "pending_idle"
-	WslCapStateRestarting  WslCapState = "restarting"
+	WslCapStateApplied         WslCapState = "applied"
+	WslCapStateApprovedWaiting WslCapState = "approved_waiting"
+	WslCapStateDismissed       WslCapState = "dismissed"
+	WslCapStateFailed          WslCapState = "failed"
+	WslCapStateMeasuring       WslCapState = "measuring"
+	WslCapStateNoRoom          WslCapState = "no_room"
+	WslCapStatePendingIdle     WslCapState = "pending_idle"
+	WslCapStateProposed        WslCapState = "proposed"
+	WslCapStateRestarting      WslCapState = "restarting"
 )
 
 // Valid indicates whether the value is a known member of the WslCapState enum.
@@ -7972,9 +7977,19 @@ func (e WslCapState) Valid() bool {
 	switch e {
 	case WslCapStateApplied:
 		return true
+	case WslCapStateApprovedWaiting:
+		return true
+	case WslCapStateDismissed:
+		return true
 	case WslCapStateFailed:
 		return true
+	case WslCapStateMeasuring:
+		return true
+	case WslCapStateNoRoom:
+		return true
 	case WslCapStatePendingIdle:
+		return true
+	case WslCapStateProposed:
 		return true
 	case WslCapStateRestarting:
 		return true
@@ -13342,14 +13357,45 @@ type MachineWslCap struct {
 	// Detail Why the state is failed, in words fit to show.
 	Detail *string `json:"detail,omitempty"`
 
+	// Proposal One change of the WSL cap that needs the owner's approval (machines R5.105).
+	Proposal *MachineWslProposal `json:"proposal,omitempty"`
+
 	// RestartedIdle WSL was restarted for the last change because no Linux job was running.
 	RestartedIdle bool `json:"restarted_idle"`
 
 	// RunningLinuxJobs Linux jobs that run now, which a pending restart waits for.
 	RunningLinuxJobs int `json:"running_linux_jobs"`
 
-	// State The WSL cap in `.wslconfig` (machines R5.105). applied is what the file holds; the agent only reads it. pending_idle, restarting and failed come from an older agent that wrote the file itself.
+	// State The WSL cap in `.wslconfig` (machines R5.105). applied is what the file holds, nothing proposed. measuring has under 24 hours of samples, no_room finds no size that fits. proposed waits for the owner, dismissed got "Not now", approved_waiting waits for an idle machine, restarting restarts WSL, failed put the old file back. pending_idle comes from an older agent.
 	State WslCapState `json:"state"`
+}
+
+// MachineWslProposal One change of the WSL cap that needs the owner's approval (machines R5.105).
+type MachineWslProposal struct {
+	// Censored A job was cut short or the peak sat at the cap, so the real need is higher.
+	Censored bool `json:"censored"`
+
+	// Containers Running containers that are not CRSP's; the restart of WSL stops them.
+	Containers        []string `json:"containers"`
+	CurrentMemoryGib  int      `json:"current_memory_gib"`
+	CurrentProcessors int      `json:"current_processors"`
+
+	// CurrentReclaim The autoMemoryReclaim the file sets; empty when it sets none.
+	CurrentReclaim string `json:"current_reclaim"`
+
+	// HostP95Gib The memory Windows itself used (95th percentile of 7 days).
+	HostP95Gib float64 `json:"host_p95_gib"`
+
+	// Id Names these values; an approval carries it back.
+	Id        string `json:"id"`
+	MemoryGib int    `json:"memory_gib"`
+
+	// PeakGib The 7-day peak memory of the WSL machine.
+	PeakGib    float64 `json:"peak_gib"`
+	Processors int     `json:"processors"`
+
+	// Reclaim The autoMemoryReclaim to write; empty keeps the current one.
+	Reclaim string `json:"reclaim"`
 }
 
 // MetricsSettings defines model for MetricsSettings.
@@ -17845,7 +17891,12 @@ type WorkflowFailures struct {
 	Items      []WorkflowFailure `json:"items"`
 }
 
-// WslCapState The WSL cap in `.wslconfig` (machines R5.105). applied is what the file holds; the agent only reads it. pending_idle, restarting and failed come from an older agent that wrote the file itself.
+// WslCapDecision Example: {"proposal_id":"9f2c1a7b3d4e5f60"}
+type WslCapDecision struct {
+	ProposalId string `json:"proposal_id"`
+}
+
+// WslCapState The WSL cap in `.wslconfig` (machines R5.105). applied is what the file holds, nothing proposed. measuring has under 24 hours of samples, no_room finds no size that fits. proposed waits for the owner, dismissed got "Not now", approved_waiting waits for an idle machine, restarting restarts WSL, failed put the old file back. pending_idle comes from an older agent.
 type WslCapState string
 
 // BackupId defines model for BackupId.
@@ -18927,6 +18978,12 @@ type MakeMachineRunnerProposalJSONRequestBody = RunnerProposalMake
 // FreeStaleSlotsJSONRequestBody defines body for FreeStaleSlots for application/json ContentType.
 type FreeStaleSlotsJSONRequestBody = FreeSlotsRequest
 
+// ApproveMachineWslCapJSONRequestBody defines body for ApproveMachineWslCap for application/json ContentType.
+type ApproveMachineWslCapJSONRequestBody = WslCapDecision
+
+// DismissMachineWslCapJSONRequestBody defines body for DismissMachineWslCap for application/json ContentType.
+type DismissMachineWslCapJSONRequestBody = WslCapDecision
+
 // UpdatePreferencesJSONRequestBody defines body for UpdatePreferences for application/json ContentType.
 type UpdatePreferencesJSONRequestBody = PreferencesUpdate
 
@@ -19658,6 +19715,12 @@ type ServerInterface interface {
 	// GetMachineUptime The uptime of one machine and why it took no jobs
 	// (GET /api/v1/machines/{machineId}/uptime)
 	GetMachineUptime(w http.ResponseWriter, r *http.Request, machineId MachineId)
+	// ApproveMachineWslCap Approve one proposed change of the WSL cap
+	// (POST /api/v1/machines/{machineId}/wsl-cap/approve)
+	ApproveMachineWslCap(w http.ResponseWriter, r *http.Request, machineId MachineId)
+	// DismissMachineWslCap Decline a proposed change of the WSL cap
+	// (POST /api/v1/machines/{machineId}/wsl-cap/dismiss)
+	DismissMachineWslCap(w http.ResponseWriter, r *http.Request, machineId MachineId)
 	// GetSession The signed-in user, role and CSRF token
 	// (GET /api/v1/me)
 	GetSession(w http.ResponseWriter, r *http.Request)
@@ -26202,6 +26265,58 @@ func (siw *ServerInterfaceWrapper) GetMachineUptime(w http.ResponseWriter, r *ht
 	handler.ServeHTTP(w, r)
 }
 
+// ApproveMachineWslCap operation middleware
+func (siw *ServerInterfaceWrapper) ApproveMachineWslCap(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "machineId" -------------
+	var machineId MachineId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "machineId", r.PathValue("machineId"), &machineId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "machineId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ApproveMachineWslCap(w, r, machineId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DismissMachineWslCap operation middleware
+func (siw *ServerInterfaceWrapper) DismissMachineWslCap(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "machineId" -------------
+	var machineId MachineId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "machineId", r.PathValue("machineId"), &machineId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "machineId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DismissMachineWslCap(w, r, machineId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetSession operation middleware
 func (siw *ServerInterfaceWrapper) GetSession(w http.ResponseWriter, r *http.Request) {
 
@@ -31076,6 +31191,8 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/machines/{machineId}/runner-leftovers/remove", wrapper.RemoveRunnerLeftovers)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/machines/{machineId}/resume", wrapper.ResumeMachine)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/machines/{machineId}/restart", wrapper.RestartMachineService)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/machines/{machineId}/wsl-cap/approve", wrapper.ApproveMachineWslCap)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/machines/{machineId}/wsl-cap/dismiss", wrapper.DismissMachineWslCap)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/machines/{machineId}/pool-size-check", wrapper.CheckMachinePoolSize)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/machines/{machineId}/runner-fit", wrapper.GetMachineRunnerFit)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/machines/{machineId}/runner-app/update", wrapper.UpdateMachineRunnerApp)
@@ -38895,6 +39012,86 @@ type GetMachineUptimedefaultJSONResponse struct {
 }
 
 func (response GetMachineUptimedefaultJSONResponse) VisitGetMachineUptimeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ApproveMachineWslCapRequestObject struct {
+	MachineId MachineId `json:"machineId"`
+	Body      *ApproveMachineWslCapJSONRequestBody
+}
+
+type ApproveMachineWslCapResponseObject interface {
+	VisitApproveMachineWslCapResponse(w http.ResponseWriter) error
+}
+
+type ApproveMachineWslCap200JSONResponse Machine
+
+func (response ApproveMachineWslCap200JSONResponse) VisitApproveMachineWslCapResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ApproveMachineWslCapdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response ApproveMachineWslCapdefaultJSONResponse) VisitApproveMachineWslCapResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DismissMachineWslCapRequestObject struct {
+	MachineId MachineId `json:"machineId"`
+	Body      *DismissMachineWslCapJSONRequestBody
+}
+
+type DismissMachineWslCapResponseObject interface {
+	VisitDismissMachineWslCapResponse(w http.ResponseWriter) error
+}
+
+type DismissMachineWslCap200JSONResponse Machine
+
+func (response DismissMachineWslCap200JSONResponse) VisitDismissMachineWslCapResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DismissMachineWslCapdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response DismissMachineWslCapdefaultJSONResponse) VisitDismissMachineWslCapResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -46830,6 +47027,12 @@ type StrictServerInterface interface {
 	// GetMachineUptime The uptime of one machine and why it took no jobs
 	// (GET /api/v1/machines/{machineId}/uptime)
 	GetMachineUptime(ctx context.Context, request GetMachineUptimeRequestObject) (GetMachineUptimeResponseObject, error)
+	// ApproveMachineWslCap Approve one proposed change of the WSL cap
+	// (POST /api/v1/machines/{machineId}/wsl-cap/approve)
+	ApproveMachineWslCap(ctx context.Context, request ApproveMachineWslCapRequestObject) (ApproveMachineWslCapResponseObject, error)
+	// DismissMachineWslCap Decline a proposed change of the WSL cap
+	// (POST /api/v1/machines/{machineId}/wsl-cap/dismiss)
+	DismissMachineWslCap(ctx context.Context, request DismissMachineWslCapRequestObject) (DismissMachineWslCapResponseObject, error)
 	// GetSession The signed-in user, role and CSRF token
 	// (GET /api/v1/me)
 	GetSession(ctx context.Context, request GetSessionRequestObject) (GetSessionResponseObject, error)
@@ -52437,6 +52640,72 @@ func (sh *strictHandler) GetMachineUptime(w http.ResponseWriter, r *http.Request
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GetMachineUptimeResponseObject); ok {
 		if err := validResponse.VisitGetMachineUptimeResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ApproveMachineWslCap operation middleware
+func (sh *strictHandler) ApproveMachineWslCap(w http.ResponseWriter, r *http.Request, machineId MachineId) {
+	var request ApproveMachineWslCapRequestObject
+
+	request.MachineId = machineId
+
+	var body ApproveMachineWslCapJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ApproveMachineWslCap(ctx, request.(ApproveMachineWslCapRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ApproveMachineWslCap")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ApproveMachineWslCapResponseObject); ok {
+		if err := validResponse.VisitApproveMachineWslCapResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// DismissMachineWslCap operation middleware
+func (sh *strictHandler) DismissMachineWslCap(w http.ResponseWriter, r *http.Request, machineId MachineId) {
+	var request DismissMachineWslCapRequestObject
+
+	request.MachineId = machineId
+
+	var body DismissMachineWslCapJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.DismissMachineWslCap(ctx, request.(DismissMachineWslCapRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DismissMachineWslCap")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(DismissMachineWslCapResponseObject); ok {
+		if err := validResponse.VisitDismissMachineWslCapResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
