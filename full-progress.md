@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 10:15 UTC · generated from `docs/project/registry.json` by luismc-docs 2.51.0
+**CI Runners Shared Pool** · last update 02 Jan 2027, 10:16 UTC · generated from `docs/project/registry.json` by luismc-docs 2.51.0
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -46,7 +46,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>**02 Jan ~05:50**</sub> | <sub>own run (not opened yet)</sub> | <sub>2 local agents ~2.5 h, join 30 min, CI 40 min</sub> |
 
-**RELEASE-200 CI as of 10:15 UTC** · CI 7 workflows: 7 passed
+**RELEASE-200 CI as of 10:16 UTC** · CI 7 workflows: 7 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -81,7 +81,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>**02 Jan ~07:05**</sub> | <sub>own run (not opened yet)</sub> | <sub>agent ~1.5 h, then waits for R200 CI, CI 40 min</sub> |
 
-**RELEASE-201 CI as of 10:15 UTC** · CI 4 workflows: 4 passed
+**RELEASE-201 CI as of 10:16 UTC** · CI 4 workflows: 4 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -112,7 +112,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>**02 Jan ~08:20**</sub> | <sub>own run (not opened yet)</sub> | <sub>after RELEASE-201 merge ~07:05, join+CI ~75 min</sub> |
 
-**RELEASE-202 CI as of 10:15 UTC** · CI 4 workflows: 1 failed, 3 passed
+**RELEASE-202 CI as of 10:16 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
