@@ -24,7 +24,12 @@ import {
   type RowPress,
 } from '@crsp/ui';
 import { useEffect, useState } from 'react';
-import { KEPT_WORDS as K, LARGEST_JOB, upTo, type SizeName } from '../runnermodel/words';
+import {
+  JOB_LIMIT,
+  KEPT_WORDS as K,
+  SIZE_NAME,
+  type SizeName,
+} from '../runnermodel/words';
 import { useRunnerBulk } from './RunnerBulk';
 import {
   removeRegistration,
@@ -334,8 +339,8 @@ const RUNNER_LIST_COLUMNS: Column<Runner>[] = [
   },
   {
     id: 'size',
-    header: LARGEST_JOB,
-    cell: (r) => (isSize(r.size_class) ? upTo(r.size_class) : 'not set'),
+    header: JOB_LIMIT,
+    cell: (r) => (isSize(r.size_class) ? SIZE_NAME[r.size_class] : 'not set'),
     sort: (r) => r.size_class ?? '',
     secondary: true,
   },

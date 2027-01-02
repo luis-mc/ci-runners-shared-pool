@@ -34,3 +34,16 @@ func TestRunnerAppResultMapsEachRunner(t *testing.T) {
 		t.Fatal("results must be an empty list, not null")
 	}
 }
+
+// CRSP937: Git that comes from the distribution says so, and its newest version is the package manager's.
+func TestComponentVersionsMarksGitFromTheDistribution(t *testing.T) {
+	vs := &agentv1.VersionHealth{GitVersion: "2.47.3"}
+	got := *componentVersions(vs, machinehealth.View{LatestGit: "2.47.3", GitFromDistribution: true})
+	if len(got) != 1 || got[0].UpdateAvailable || got[0].FromDistribution == nil || !*got[0].FromDistribution || *got[0].LatestVersion != "2.47.3" {
+		t.Fatalf("%+v", got)
+	}
+	up := *componentVersions(vs, machinehealth.View{LatestGit: "2.52.0", GitUpdateAvailable: true})
+	if up[0].FromDistribution != nil {
+		t.Fatalf("an upstream Git is not marked: %+v", up[0])
+	}
+}

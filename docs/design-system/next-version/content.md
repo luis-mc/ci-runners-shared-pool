@@ -4156,6 +4156,7 @@ Setup > Repositories, the Add and Remove repository wizards, the repository page
 | `removeFacts` | Its jobs go back to GitHub-hosted runners. The pool keeps its other repositories. |
 | `removeGuide` | Nothing changes until you press Remove. |
 | `removeDone` | is off the pool. |
+| `turnOnAgain` | Turn it on again |
 | `removeNotOn` | This repository is not on the pool. |
 | `stoppedNote` | Stopped. What finished stays; Continue picks up where it stopped. |
 | `failedNote` | Nothing else was changed. Try again runs the work again. |
@@ -5233,7 +5234,8 @@ Owner D819 (17 Dec), #415, #416. Setup > Pool gets the tab *Job sizes* at `/pool
 | Repository page, Overview | The setup steps are on the Overview under the sentence of the state. A done step is one line with no "Show" fold. The one next step is the one button of the page: "Turn on the pool" is not repeated in the step list. |
 | Runner page, tabs | Overview; Settings; About; Issues. Issues is last and its label has the count ("Issues 0" with none). An ephemeral runner has no Settings tab. The row of tabs is named "Runner sections". |
 | Runner page, Issues | Pane "Runner issues". Empty: "This runner has no issue." |
-| Runner page, facts | "System", "Runs as" (Persistent or Ephemeral), "Largest job", "State". The lead under the name: "{system}, persistent." or "{system}, ephemeral." |
+| Runner page, facts (CRSP935) | One grid on Overview: "State", "Largest job", "Labels (runs-on)", "Isolation", "Backend", "Machine", "Registered", "Runner version", "GitHub runner ID". No "System" row: the labels say it. "Runs as" only for "Ephemeral VM". No About tab. |
+| Machine Runners tab, job limit (CRSP935) | Column "Job limit" with "Small", "Medium" or "Large" ("not set" when none). The line above the table: "One job can use up to {n} CPUs, {n} GB of the machine's shared CI budget. Nothing is reserved for a runner." With several sizes: "One job can use up to 2 CPUs, 4 GB (Small), 4 CPUs, 8 GB (Medium) of the machine's shared CI budget. Nothing is reserved for a runner." |
 
 ## Machine page, one share and no Save (LOOK413, ported by LOOK430)
 
@@ -9550,6 +9552,7 @@ Setup > Repositories, the Add and Remove repository wizards, the repository page
 | `removeFacts` | Its jobs go back to GitHub-hosted runners. The pool keeps its other repositories. |
 | `removeGuide` | Nothing changes until you press Remove. |
 | `removeDone` | is off the pool. |
+| `turnOnAgain` | Turn it on again |
 | `removeNotOn` | This repository is not on the pool. |
 | `stoppedNote` | Stopped. What finished stays; Continue picks up where it stopped. |
 | `failedNote` | Nothing else was changed. Try again runs the work again. |
@@ -10648,7 +10651,7 @@ Owner D819 (17 Dec), #415, #416. Setup > Pool gets the tab *Job sizes* at `/pool
 | Repository page, Overview | The setup steps are on the Overview under the sentence of the state. A done step is one line with no "Show" fold. The one next step is the one button of the page: "Turn on the pool" is not repeated in the step list. |
 | Runner page, tabs | Overview; Settings; About; Issues. Issues is last and its label has the count ("Issues 0" with none). An ephemeral runner has no Settings tab. The row of tabs is named "Runner sections". |
 | Runner page, Issues | Pane "Runner issues". Empty: "This runner has no issue." |
-| Runner page, facts | "System", "Runs as" (Persistent or Ephemeral), "Largest job", "State". The lead under the name: "{system}, persistent." or "{system}, ephemeral." |
+| Runner page, facts (CRSP935) | One grid on Overview: "State", "Largest job", "Labels (runs-on)", "Isolation", "Backend", "Machine", "Registered", "Runner version", "GitHub runner ID". No "System" row: the labels say it. "Runs as" only for "Ephemeral VM". No About tab. |
 
 ## Machine page, one share and no Save (LOOK413, ported by LOOK430)
 
@@ -10754,6 +10757,57 @@ Owner D826 and D827 (29 Dec 2026), prototype approved the same day; the button i
 | Not needed row | State Not needed; Needed by line: "{Needed by} Nothing on this machine uses {name}. It becomes a problem only when a runner or a setting needs it." |
 | Stopped row | "{Needed by} It is installed but not running." |
 | Git and runner app rows (CRSP848) | Names Git and Runner app; version = the installed one; state Up to date or Update available; Needed by: Every runner needs it. and, when a newer one is out, Version {latest} is out.; button Update (busy Updating). After a failed update, under the table: {name} was not updated. {reason}; when a runner waits for its job: {runner} waits for a job to end. Press Update again when it has. (no reason given: The machine gave no reason.). An update is never an issue and never counts in "needs {n} components". |
+| Git from the distribution (CRSP937) | On Debian, Ubuntu and Fedora the Git row is compared with what the package manager can install, not with upstream. When nothing newer can be installed the state is Up to date, there is no button, and Needed by reads: Git comes from this machine's distribution: {version} is the newest it offers. When the package manager offers a newer one the row reads Update available with Version {latest} is out. and the button Update (busy Updating). Windows and macOS keep the upstream check. |
+| Git update result (CRSP937) | After a press that worked, under the table: Git is now {version}. After a failure the real text the machine or the controller gave: Git was not updated. {reason}; a machine that takes jobs: Git was not updated. Drain the machine first; a command runs only when no job can start or run. The same words are in the machine's Activity as An update of a program on a machine failed: Git: {reason}. |
+| Queued job has no runner: slots (OPS150) | One line: A queued job in {repo} gets no runner: every ephemeral runner of the machine is in use ({used} of {limit} slots: {n} running a job, {n} waiting for GitHub with no job yet, {n} waiting for GitHub for a job that ended, being removed, {n} not made by the demand loop). Only the kinds that are present are named; the line has no clock, so it does not change each minute. |
+| Issues tab | Only needed components that are missing, stopped or do not answer: "{name} is missing", "{name} is stopped" (word stopped), "{name} does not answer". A Not needed component never appears. |
+
+## Repository list tick words and AWS tab words (LOOK370, LOOK-compare112)
+
+| Where | Words |
+|---|---|
+| Repository list, bar under the list (a row that does not use the pool has a tick) | Nothing selected; {n} selected; the primary Turn on, or Turn on {n}; disabled reason: Tick at least one repository under Not using the pool.; tick label: Tick {name} to turn it on |
+| AWS tab (Setup > Pool configuration) | Note: AWS is off in Where jobs run, so no job goes to it. (Open Where jobs run); lead: When a job leaves your machines and AWS is the next place, crsp starts one AWS machine for that job...; panes AWS (Status on or off, Label, Spent this month), Limits (Label, Price per minute (USD), Most money a month, Minutes for one repository a month, Minutes for all repositories a month, Runs {system}) and AWS machines now (empty line: No job runs on AWS now.); errors: AWS needs a label while it is on.; saved: AWS saved. |
+
+## Doctor words (LOOK492, LOOK493)
+
+The words the port of the prototype's Doctor adds or changes (owner 21 Dec 2026). One source in the code: `apps/controller-console/src/screens/doctor/doctorWords.ts`. They replace the CRSP745 rows where both say the same thing.
+
+| Where | Words |
+|---|---|
+| Title line counts | {n} to fix · {f} failed · {w} warnings · {p} pass (to fix = the rows of the To fix tab) |
+| Live mark sentence | {n} to fix · {f} failed · {w} warnings · {p} pass · {time} / Nothing to fix · 0 failed · {w} warnings · {p} pass · {time} |
+| Tabs of the page (label Doctor) | To fix {n} (To fix when none) / Checks {n} / Failed {n} / Warnings {n} / OK {n} |
+| Empty tabs | Nothing to fix. Every check passes or only gives a note. / No check failed. / No check gives a warning. / No check passed yet. |
+| Tab notes | Every check crsp runs, each with its last status and the time it ran. While a run is going, each row shows its own state. / The checks that failed, each with its own result. The To fix tab says what to do. / The checks that give a warning. Nothing stops, but each needs a look. / The checks that passed at the last run. |
+| Checks table | Last checked, Status, Area, Machine or item, Issue; link See issue; caption All checks; line {f} failed · {w} warnings · {p} passed · Last run {time} |
+| Checking | Checking {done} of {total} (button and header); Starting the checks; Stop checking (busy Stopping); Checks done (the Progress bar) |
+| While it checks | Each check keeps its result of {time} until its new result arrives. / Each result appears as its check ends.; Waiting on {check} ({s} s) / Waiting on {check} ({s} s) and {n} more; row states waiting, checking, last result, no result yet |
+| After it | Checked {total} checks at {time}, in {s} s. / Stopped after {done} of {total}. The other checks keep their result of {time}. |
+| Row button, nothing for the owner to press here | Check again (busy Checking); it replaces I did this, check again |
+| Missing-runner finding | Open {machine} runners / Add a machine |
+| App permission row and dialog | Give the App the permission; title Give the App the Actions permission; step 1 the App's permissions page, toggle Actions: Read and write; step 2 accept on the installation page; status words done, now, later; Close; line while it waits; Done, the permission is on |
+
+## Runners pane counts and jobs line, CRSP830
+
+Words on the machine's Runners tab, pane "Runners" (source `PROPOSAL_WORDS`, `runnermodel/words.ts`). The pane no longer shows one number: rules and running runners are counted apart.
+
+| Where | Words |
+|---|---|
+| Counts line | {r} rule(s), {n} running now (for example "1 rule, 0 running now") |
+| Jobs line, one per per-job rule | Jobs start containers as needed, up to {n} at once (virtual machines for a VM rule) |
+| Primary after a per-job line is turned on | Create {n} Linux runners |
+| Secondary while the rows equal the suggestion | This is crsp's suggestion (disabled) |
+
+## Fix did not finish and a component that is silent, CRSP829
+
+| Where | Words |
+|---|---|
+| Fix row after 90 s without an end | Did not finish in 90 s (the fix button is there again) |
+| Components, State | Does not answer (installed but silent); reason: It is installed but does not answer. when the server gives none |
+| Issues row of such a component | {name} does not answer |
+| Components, Version | not reported (installed, the agent gave no version) |
+
 | Issues tab | Only needed components that are missing, stopped or do not answer: "{name} is missing", "{name} is stopped" (word stopped), "{name} does not answer". A Not needed component never appears. |
 
 ## Repository list tick words and AWS tab words (LOOK370, LOOK-compare112)

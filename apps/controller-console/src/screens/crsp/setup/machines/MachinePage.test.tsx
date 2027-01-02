@@ -131,6 +131,33 @@ describe('Setup machine page tabs', () => {
     expect(await screen.findByText('Runners: 1 rule, 1 running now')).toBeTruthy();
   });
 
+  // CRSP935: the column is Job limit with the size's name; the numbers are said once, above the table, as a share of the budget.
+  it('says the job limit once on the Runners tab, not a size for each runner', async () => {
+    const m = machine({ facts: spec });
+    const api = signedIn()
+      .on('GET', '/api/v1/machines/:id', m)
+      .on('GET', '/api/v1/machines', { items: [m] })
+      .on('GET', '/api/v1/runners', {
+        items: [
+          runner({ id: 'r1', machine_id: 'm1', size_class: 'medium' }),
+          runner({ id: 'r2', machine_id: 'm1', size_class: 'medium' }),
+        ],
+      })
+      .on('GET', '/api/v1/audit', { items: [] })
+      .on('GET', '/api/v1/doctor/findings', { items: [] });
+    renderApp(api, '/pool/machines/m1?tab=runners');
+    const table = await screen.findByRole('table', { name: 'Runners on build-1' });
+    expect(within(table).getByRole('columnheader', { name: 'Job limit' })).toBeTruthy();
+    expect(within(table).queryByRole('columnheader', { name: 'Largest job' })).toBeNull();
+    expect(within(table).getAllByText('Medium')).toHaveLength(2);
+    expect(within(table).queryByText(/up to/)).toBeNull();
+    expect(
+      screen.getAllByText(
+        "One job can use up to 4 CPUs, 8 GB of the machine's shared CI budget. Nothing is reserved for a runner.",
+      ),
+    ).toHaveLength(1);
+  });
+
   it('selects the tab named by ?tab=', async () => {
     renderApp(base(), '/pool/machines/m1?tab=about');
     expect(await screen.findByText('Found on this machine')).toBeTruthy();
@@ -642,18 +669,68 @@ describe('Setup machine page Components, updates (CRSP848)', () => {
     expect(screen.queryByText('Runner app')).toBeNull();
   });
 
-  it('offers Update on Git when a newer version is out, and it opens the Get-ready wizard (no Git update flow of its own)', async () => {
-    open(versions([git()]));
+  it('offers Update on Git when a newer version is out, as a press that calls the Git update (CRSP937)', async () => {
+    const api = open(versions([git()]));
+    api.on('POST', '/api/v1/machines/:id/git/update', { ok: true, version: '2.52.0' });
     expect(await screen.findByText('Update available')).toBeTruthy();
     expect(screen.getByText(/Version 2\.52\.0 is out\./)).toBeTruthy();
     const update = screen.getByRole('button', { name: 'Update' });
-    const href = update.getAttribute('href') ?? '';
-    expect(href).toContain('/pool/machines/m1/ready?');
-    expect(decodeURIComponent(href)).toContain('return=/pool/machines/m1?tab=components');
+    expect(update.getAttribute('href')).toBeNull();
     // An update never makes the machine "not ready": the line above the table stays calm.
     expect(
       screen.getByText('build-1 has everything its runners and settings need.'),
     ).toBeTruthy();
+    fireEvent.click(update);
+    expect(await screen.findByText('Git is now 2.52.0.')).toBeTruthy();
+    expect(api.calls.filter((c) => c.method === 'POST')).toHaveLength(1);
+  });
+
+  it('shows the real reason when the Git update fails, under the table (CRSP937)', async () => {
+    const api = open(versions([git()]));
+    api.on('POST', '/api/v1/machines/:id/git/update', {
+      ok: false,
+      reason:
+        'apt-get could not update Git: E: Could not get lock /var/lib/dpkg/lock-frontend',
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Update' }));
+    expect(
+      await screen.findByText(
+        'Git was not updated. apt-get could not update Git: E: Could not get lock /var/lib/dpkg/lock-frontend',
+      ),
+    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Update' })).toBeTruthy();
+  });
+
+  it('says why when the Git update call itself is refused (CRSP937)', async () => {
+    const api = open(versions([git()]));
+    api.on(
+      'POST',
+      '/api/v1/machines/:id/git/update',
+      apiError(404, 'not_found', 'machine not found'),
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Update' }));
+    expect(await screen.findByText(/^Git was not updated\. .+/)).toBeTruthy();
+  });
+
+  it('hides Update and says Git comes from the distribution when nothing newer can be installed (CRSP937)', async () => {
+    open(
+      versions([
+        git({
+          installed_version: '2.47.3',
+          latest_version: '2.47.3',
+          update_available: false,
+          from_distribution: true,
+        }),
+      ]),
+    );
+    expect(await screen.findByText('Up to date')).toBeTruthy();
+    expect(
+      screen.getByText(
+        /Git comes from this machine's distribution: 2\.47\.3 is the newest it offers\./,
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Update' })).toBeNull();
+    expect(screen.queryByText(/Version 2\.52\.0 is out/)).toBeNull();
   });
 
   it('updates the runner app: the button is busy and off while it runs, then the row is read again', async () => {

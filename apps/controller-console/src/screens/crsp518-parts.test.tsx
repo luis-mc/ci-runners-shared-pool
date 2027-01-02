@@ -59,7 +59,7 @@ describe('CRSP518 shared parts on the screens', () => {
     expect(pane.querySelector('dl.ds-facts')).toBeNull();
   });
 
-  it('Runner page: the Setup pane is a fact grid and the machine stays a link', async () => {
+  it('Runner page: the merged facts are one fact grid and the machine stays a link (CRSP935)', async () => {
     renderApp(
       signedIn()
         .on('GET', '/api/v1/runners', { items: [runner()] })
@@ -67,9 +67,8 @@ describe('CRSP518 shared parts on the screens', () => {
         .on('GET', '/api/v1/jobs', { items: [], total: 0 }),
       '/pool/runners/r1?tab=about',
     );
-    const pane = await screen.findByRole('region', { name: 'Setup' });
-    expect(pane.querySelector('dl.ds-fact-grid')).not.toBeNull();
-    const link = within(pane).getByRole('link', { name: 'box' });
+    const link = await screen.findByRole('link', { name: 'box' });
+    expect(link.closest('dl.ds-fact-grid')).not.toBeNull();
     expect(link.getAttribute('href')).toBe('/pool/machines/m1');
   });
 });

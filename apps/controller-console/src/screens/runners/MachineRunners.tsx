@@ -15,7 +15,12 @@ import { modelGet, type ProposalLine, type RunnerProposalData } from '../runnerm
 import { HOLD } from '../runnermodel/capacity';
 import { ProposalPane, proposalPath } from '../runnermodel/RunnerProposal';
 import { rulesOf, runningNow } from '../runnermodel/runnerCounts';
-import { KEPT_WORDS as K, PROPOSAL_WORDS as PW, SYSTEM_WORD } from '../runnermodel/words';
+import {
+  KEPT_WORDS as K,
+  PROPOSAL_WORDS as PW,
+  SYSTEM_WORD,
+  jobLimitLine,
+} from '../runnermodel/words';
 import { REMOVE_WORDS as RW } from '../crsp/setup/runners/words';
 import { RunnerListTable, canPause, resizeOf } from './Runners';
 import { WAITING_WORDS, isOnline } from './waiting';
@@ -242,6 +247,17 @@ export function MachineRunners({ m, flat = false }: { m: Machine; flat?: boolean
             (l) => l.available && l.kind === 'ephemeral' && l.made.count > 0,
           );
           const off = lines?.state === 'approved';
+          const sizesOf = [
+            ...new Set(
+              rows.flatMap((r) =>
+                r.size_class === 'small' ||
+                r.size_class === 'medium' ||
+                r.size_class === 'large'
+                  ? [r.size_class]
+                  : [],
+              ),
+            ),
+          ];
           return (
             <>
               <Pane
@@ -291,11 +307,16 @@ export function MachineRunners({ m, flat = false }: { m: Machine; flat?: boolean
                       />
                     ) : null}
                     {rows.length > 0 ? (
-                      <RunnerListTable
-                        rows={rows}
-                        caption={`Runners on ${m.name}`}
-                        hideMachine
-                      />
+                      <>
+                        {sizesOf.length > 0 ? (
+                          <Text tone="muted">{jobLimitLine(sizesOf)}</Text>
+                        ) : null}
+                        <RunnerListTable
+                          rows={rows}
+                          caption={`Runners on ${m.name}`}
+                          hideMachine
+                        />
+                      </>
                     ) : null}
                   </>
                 )}

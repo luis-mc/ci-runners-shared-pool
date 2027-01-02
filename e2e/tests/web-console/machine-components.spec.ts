@@ -211,8 +211,8 @@ for (const width of [360, 393, 1300]) {
       await expect(page.getByText('Update available', { exact: true })).toHaveCount(2);
       const updates = page.getByRole('button', { name: 'Update', exact: true });
       await expect(updates).toHaveCount(2);
-      // Git opens the Get-ready wizard; the runner app presses.
-      await expect(updates.first()).toHaveAttribute('href', /\/ready\?/);
+      // CRSP937: both presses (Git has its own update now, not the Get-ready wizard).
+      await expect(updates.first()).not.toHaveAttribute('href', /.*/);
       await stable(page);
       await shot(page, 'components-updates-available', width);
     });
@@ -253,6 +253,30 @@ for (const width of [360, 393, 1300]) {
       ).toBeVisible();
       await stable(page);
       await shot(page, 'components-update-failed', width);
+    });
+
+    test('a failed Git update says the real reason under the table (CRSP937)', async ({
+      page,
+    }) => {
+      const a = api(LINUX_RUNNING, true, [], withVersions([UPDATES[0]])).on(
+        'POST',
+        '/api/v1/machines/:id/git/update',
+        {
+          ok: false,
+          reason:
+            'drain the machine first; a command runs only when no job can start or run',
+        },
+      );
+      await a.install(page);
+      await page.goto('/pool/machines/m1?tab=components');
+      await page.getByRole('button', { name: 'Update', exact: true }).click();
+      await expect(
+        page.getByText(
+          'Git was not updated. drain the machine first; a command runs only when no job can start or run',
+        ),
+      ).toBeVisible();
+      await stable(page);
+      await shot(page, 'components-git-update-failed', width);
     });
 
     test('Docker waits for WSL 2 on Windows and says so', async ({ page }) => {

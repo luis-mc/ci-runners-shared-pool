@@ -46,6 +46,23 @@ describe('componentsOf, updates', () => {
     expect(list.find((c) => c.id === 'runner_app')?.why).toBeUndefined();
   });
 
+  it('a Git from the distribution that has nothing newer says where it comes from (CRSP937)', () => {
+    const list = componentsOf(m, undefined, [
+      {
+        name: 'git',
+        installed_version: '2.47.3',
+        latest_version: '2.47.3',
+        update_available: false,
+        from_distribution: true,
+      },
+    ]);
+    expect(list.find((c) => c.id === 'git')).toMatchObject({
+      state: 'current',
+      why: "Git comes from this machine's distribution: 2.47.3 is the newest it offers.",
+    });
+    expect(wantedOf(list)).toEqual([]);
+  });
+
   it('adds no row without a health report', () => {
     expect(componentsOf(m).map((c) => c.id)).toEqual(['agent']);
   });
