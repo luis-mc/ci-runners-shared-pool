@@ -253,3 +253,25 @@ func TestHealthVmStartToAPI(t *testing.T) {
 		t.Fatalf("a start with no time or repository leaves them out: %+v", second)
 	}
 }
+
+// CRSP969: the size of each Docker volume, with its own time and reason; a volume with no size has none.
+func TestMachineHealthRouteCarriesVolumeSizes(t *testing.T) {
+	at := time.Date(2027, 1, 2, 10, 0, 0, 0, time.UTC)
+	rep := &agentv1.HealthReport{DockerUse: &agentv1.DockerUseHealth{UnknownReason: "not read yet", VolumesReadUnixMs: at.UnixMilli(), VolumesOmitted: 2,
+		Volumes: []*agentv1.DockerVolumeUse{
+			{Name: "crsp-a-home", Kind: "home", Pool: "crsp-a", Bytes: 7, SizeKnown: true, MadeByCrsp: true},
+			{Name: "mine", Kind: "other", InUse: true},
+		}}}
+	mux, id := healthMux(t, auth.RoleViewer, &healthFake{view: machinehealth.View{Reported: true, ReceivedAt: time.Now(), Report: rep}})
+	var out map[string]any
+	_ = json.Unmarshal(do(mux, http.MethodGet, "/api/v1/machines/"+id+"/health", "").Body.Bytes(), &out)
+	d := out["docker_use"].(map[string]any)
+	vols := d["volumes"].([]any)
+	a, b := vols[0].(map[string]any), vols[1].(map[string]any)
+	if a["bytes"].(float64) != 7 || a["pool"] != "crsp-a" || a["made_by_crsp"] != true || d["volumes_omitted"].(float64) != 2 || d["volumes_read_at"] == nil {
+		t.Fatalf("%v", d)
+	}
+	if _, has := b["bytes"]; has || b["made_by_crsp"] != false || b["in_use"] != true {
+		t.Fatalf("a volume with no size has no figure: %v", b)
+	}
+}
