@@ -765,6 +765,8 @@ export function backendWord(name: string): string {
         'tart-vm': 'a Tart macOS VM',
         host: 'a host service',
         native: 'a native Windows service',
+        'kvm-vm': 'a Windows VM on KVM',
+        'hyperv-vm': 'a Windows VM on Hyper-V',
       }[r.backend]
     : 'a runner';
 }

@@ -1399,7 +1399,7 @@ export function AddMachineWizard({ onDone }: Props) {
         id: 'join',
         header: 'How it can join',
         cell: (f: FoundMachine) => pool.joinOf(f),
-        wrap: true,
+        wrap: true as const,
       },
     ];
     const sourceLine = !scan
@@ -1526,7 +1526,7 @@ export function AddMachineWizard({ onDone }: Props) {
                           const r = ruling(f);
                           return r ? `${r.why} crsp saw: ${r.seen}.` : '';
                         },
-                        wrap: true,
+                        wrap: true as const,
                       },
                     ]}
                     rows={notValidRows}

@@ -3930,3 +3930,16 @@ The Setup > Runners list shows every runner record in one table (Pool slot and G
 - Under a registration's name: "Pool slot: <name>", "Its pool slot is gone", or "Not made by crsp" (Why: "Made by hand on GitHub. crsp cannot start or clean it.").
 - A registration whose slot is gone: State offline, Why "Its pool slot on <machine> was removed, so nothing runs this registration.", one button "Remove registration" (question: "Remove the registration <name>?", "The registration <name> on GitHub for <repo>.", "Nothing runs it now. No job is lost.").
 - Slot rows with no job: "No job running".
+
+## Windows base words, CRSP938
+
+Owner decisions 02 Jan 2027: the Windows ISOs belong on the Images page, and the evaluation and an own ISO coexist. Prototype only. One source: `WINDOWS_BASE_WORDS` (`screens/images/WindowsBasePane.tsx`).
+
+| Where | Words |
+|---|---|
+| Pane | "Windows bases". "The ISOs that crsp builds Windows VM images from. Jobs use the default one." Empty: "No Windows base yet. Windows VM runners cannot start until there is one." |
+| Columns | Base (edition, "Evaluation download" or "Own ISO", "Default"; "Edition read after the import"), ISO file (name, short hash), Evaluation ends ("{date}, {n} days left", "{date}, ended {n} days ago", "Set when built", "No end date (your licence)"), State, Action. |
+| States | "Missing", "Downloading", "Importing", "Building", "Built", "Expires soon", "Expired", "Error". |
+| State notes | "{done} of {total} downloaded", "{done} of {total} copied to the controller", "Takes 45 to 90 minutes. You can leave this page.", "Download a new one; jobs move to it after it passes a test.", "Jobs on this image may stop partway.", "Could not download. {why}" |
+| Row buttons | "Make default" (the default row reads "Used by jobs"), "Download", "Download a new evaluation", "Rebuild with a new evaluation", "Try again", "Stop download", "Stop import", "Stop build" (busy "Stopping"). |
+| Add | "Add a base", choice "Where the ISO comes from": "Download evaluation" ("crsp downloads the evaluation from Microsoft, about 5.6 GB. It works for 180 days and needs no key."; disabled "You already have the evaluation.") or "Use my ISO" (file field "Your ISO file", button "Choose ISO file", "Short hash"; "For a licensed copy. crsp imports the file: it copies it to the controller's disk, 5 to 9 GB."). Buttons "Download evaluation" (busy "Downloading"), "Use this ISO" (busy "Importing", disabled "Choose an .iso file first."), "Cancel". No licence key field. |

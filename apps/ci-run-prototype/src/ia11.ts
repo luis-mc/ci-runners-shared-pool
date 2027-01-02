@@ -20,12 +20,13 @@ export {
 // ---------------------------------------------------------------------------------------------------------------
 // Machine and runner facts
 
-export type MachineKind = 'docker' | 'tart' | 'host' | 'native' | 'mix';
+export type MachineKind = 'docker' | 'tart' | 'host' | 'native' | 'vm' | 'mix';
 export const KIND_WORD: Record<MachineKind, string> = {
   docker: 'Docker containers',
   tart: 'Tart VMs',
   host: 'Host runners',
   native: 'Native Windows',
+  vm: 'Virtual machines',
   mix: 'Mixed',
 };
 
@@ -33,11 +34,23 @@ export function kindOf(m: MachineDef): MachineKind {
   const kinds = new Set(m.runners.map((r) => r.backend));
   if (kinds.size > 1) return 'mix';
   const k = [...kinds][0];
-  return k === 'container' ? 'docker' : k === 'tart-vm' ? 'tart' : (k ?? 'host');
+  return k === 'container'
+    ? 'docker'
+    : k === 'tart-vm'
+      ? 'tart'
+      : k === 'kvm-vm' || k === 'hyperv-vm'
+        ? 'vm'
+        : (k ?? 'host');
 }
 
 export const backendKind = (r: RunnerDef): Exclude<MachineKind, 'mix'> =>
-  r.backend === 'container' ? 'docker' : r.backend === 'tart-vm' ? 'tart' : r.backend;
+  r.backend === 'container'
+    ? 'docker'
+    : r.backend === 'tart-vm'
+      ? 'tart'
+      : r.backend === 'kvm-vm' || r.backend === 'hyperv-vm'
+        ? 'vm'
+        : r.backend;
 
 export type MachineSize = 'small' | 'medium' | 'large';
 export const SIZE_WORD: Record<MachineSize, string> = {

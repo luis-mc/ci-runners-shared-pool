@@ -219,6 +219,11 @@ function launchOf(l: Launch) {
 type P = Record<string, string>;
 type Body<T> = { body?: T };
 
+/** CRSP906: the account number and the region the S3 cache bucket is named from (`awscache.ts`). */
+export function awsBucketFacts(): { account: string; region: string } {
+  return { account, region: settings.region };
+}
+
 export function installAws(mock: Mock): void {
   mock
     .on('GET', '/api/v1/aws/catalog', () => ({

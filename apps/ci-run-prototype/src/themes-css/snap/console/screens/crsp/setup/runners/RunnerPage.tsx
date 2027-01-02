@@ -39,6 +39,7 @@ import { MACHINES_PATH, RUNNERS_PATH } from '../../common/paths';
 import { Recommendations } from '../../common/runnerParts';
 import { RUNNER_WORDS as W } from './words';
 import { RemoveRunnerPage, readRemoval } from './RemoveRunnerPage';
+import { VmStartPane, vmStartOfRunner } from './VmStartPane';
 
 type Runner = Schemas['Runner'];
 type FactItem = { name: string; value: ReactNode };
@@ -89,6 +90,8 @@ function RunnerBodyView({
   const recommendations = useRecommendations({ runner: r.id });
   const s = runnerStatus(r);
   const persistent = r.kind === 'persistent';
+  // CRSP921: a Windows VM runner shows the start stage times of its machine.
+  const vmStart = vmStartOfRunner(r);
   // LOOK456 (D816): Overview, Settings, About, Issues. A tab with nothing to show is left out (no controls on an ephemeral runner, no jobs or
   // events are kept for a runner), the order of the rest stays and Issues is always last.
   const tabIds = ['overview', ...(persistent ? ['settings'] : []), 'about', 'issues'] as const;
@@ -98,7 +101,8 @@ function RunnerBodyView({
     { name: 'System', value: SYSTEM(r) },
     {
       name: 'Runs as',
-      value: KIND_NAMES[r.kind],
+      // CRSP921: a Windows VM runner is a fresh virtual machine for every job, not a container.
+      value: r.backend === 'hyperv' ? 'Ephemeral VM' : KIND_NAMES[r.kind],
     },
     ...(r.size_class
       ? [
@@ -167,6 +171,7 @@ function RunnerBodyView({
               <Recommendations items={recommendations} />
             </Pane>
           ) : null}
+          {vmStart ? <VmStartPane report={vmStart} /> : null}
           {gate}
           {actions}
         </>
@@ -226,7 +231,7 @@ function PageTitle({ r }: { r: Runner }) {
   return (
     <PageHeader
       title={r.name}
-      lead={`${SYSTEM(r)}, ${KIND_NAMES[r.kind].toLowerCase()}.`}
+      lead={`${SYSTEM(r)}, ${(r.backend === 'hyperv' ? 'Ephemeral VM' : KIND_NAMES[r.kind]).toLowerCase()}.`}
     />
   );
 }

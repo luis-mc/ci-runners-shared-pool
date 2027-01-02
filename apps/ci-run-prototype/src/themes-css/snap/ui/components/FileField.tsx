@@ -8,7 +8,8 @@ import type { FieldShellProps } from './Fields';
 export function fileSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1).replace(/\.0$/, '')} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1).replace(/\.0$/, '')} MB`;
+  if (bytes < 1024 ** 3) return `${(bytes / (1024 * 1024)).toFixed(1).replace(/\.0$/, '')} MB`;
+  return `${(bytes / 1024 ** 3).toFixed(1).replace(/\.0$/, '')} GB`;
 }
 
 function accepts(file: File, accept: string | undefined): boolean {
@@ -38,10 +39,13 @@ export function FileField({
   accept,
   disabled,
   validate,
+  chooseLabel = 'Choose a file',
 }: FieldShellProps & {
   /** Called with the chosen file, or null when the choice is cleared or refused. */
   onChange: (file: File | null) => void;
   accept?: string | undefined;
+  /** The words of the button that opens the system file browser (CRSP938). */
+  chooseLabel?: string | undefined;
   disabled?: boolean | undefined;
   /** Returns the reason a file is refused, or nothing when it is fine. */
   validate?: ((file: File) => string | undefined) | undefined;
@@ -179,7 +183,7 @@ export function FileField({
               disabled={disabled}
               onClick={choose}
             >
-              Choose a file
+              {chooseLabel}
             </button>
           </>
         )}

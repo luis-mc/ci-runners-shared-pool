@@ -11,6 +11,8 @@ import { installRunnerFit } from './runnerFit';
 import { installRunnerModel } from './runnerModel';
 import './firstJobRun';
 import { installAws } from './aws';
+import { installAwsCache } from './awscache';
+import { installWindowsBase } from './winbase';
 import { installPlaces } from './places';
 import { installFirstRun } from './firstrun';
 import { applyFirstRunFleet } from './world';
@@ -35,6 +37,8 @@ export function installProtoApi(mock: Mock): void {
   installRunnerFit(mock);
   installRunnerModel(mock);
   installAws(mock);
+  installAwsCache(mock);
+  installWindowsBase(mock);
   installPlaces(mock);
   installFirstRun(mock);
   installScan(mock);

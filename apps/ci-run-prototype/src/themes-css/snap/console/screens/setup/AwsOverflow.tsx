@@ -30,6 +30,7 @@ import { useClient } from '../../api/api';
 import { useCommand, useLoad } from '../../api/hooks';
 import { useSession } from '../../auth/session';
 import { Ask, Load } from '../common';
+import { AwsCachePane } from './AwsCache';
 import { WHERE_PATH } from '../crsp/common/paths';
 import { placeOf, placesGet, placesPut, usePlaces } from '../crsp/setup/configuration/placesApi';
 import {
@@ -398,6 +399,7 @@ export function AwsOverflowSection() {
                     onSaved={reload}
                   />
                 </Pane>
+                <AwsCachePane />
                 <Pane title={AWS_OVERFLOW_WORDS.nowTitle}>
                   {data.instances.length === 0 ? (
                     <Stack>

@@ -25,6 +25,7 @@ import { useVersion } from '../../../live/LiveProvider';
 import { Load } from '../../common';
 import { imageName, shortKey, stateOf, type Summary } from '../../registry/words';
 import { SCAN_WORD, buildWord } from '../imagesWords';
+import { WindowsBasePane } from '../WindowsBasePane';
 
 type Build = Schemas['ImageBuild'];
 
@@ -195,6 +196,7 @@ function ImagesBody({
       ) : null}
       {clean.busy ? <Message tone="note">Cleaning up the images nobody uses.</Message> : null}
       {clean.error ? <Message tone="problem">{`Could not clean up. ${clean.error}`}</Message> : null}
+      <WindowsBasePane />
       <Text tone="muted">
         {`${upToDate} of ${images.length} images up to date. crsp keeps images and caches in ${formatSize(shareBytes)} of the controller's disk and removes the least used first.`}
       </Text>

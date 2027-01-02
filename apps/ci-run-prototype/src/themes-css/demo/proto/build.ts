@@ -32,6 +32,7 @@ import { DISK_FILLING } from './uptime';
 import { backendsOf } from './backends';
 import { flowOf } from './flow';
 import { isPaused, resizeOf, sizeOfRunner } from './runnerState';
+import { vmStartOf } from './vmstart';
 
 export type Schemas = components['schemas'];
 type Loose<T> = { [K in keyof T]: T[K] | undefined };
@@ -94,6 +95,7 @@ const BACKEND: Record<string, Schemas['BackendName']> = {
   container: 'docker',
   'tart-vm': 'tart',
   'kvm-vm': 'kvm',
+  'hyperv-vm': 'hyperv',
   host: 'persistent',
   native: 'persistent',
 };
@@ -101,6 +103,7 @@ const ISOLATION: Record<string, Schemas['Isolation']> = {
   container: 'container',
   'tart-vm': 'VM',
   'kvm-vm': 'VM',
+  'hyperv-vm': 'VM',
   host: 'persistent',
   native: 'persistent',
 };
@@ -437,6 +440,7 @@ const SIZE_CLASS: Record<string, Schemas['Runner']['size_class']> = {
   container: 'medium',
   'tart-vm': 'medium',
   'kvm-vm': 'medium',
+  'hyperv-vm': 'medium',
   host: 'medium',
   native: 'medium',
 };
@@ -574,7 +578,7 @@ export function apiRunner(r: RunnerDef, t: number): Schemas['Runner'] {
     // LOOK461: a Windows VM on a Linux host runs Windows jobs: the runner has its own system.
     os: r.os ?? m?.os ?? 'linux',
     arch: m?.arch === 'arm64' ? 'arm64' : 'x64',
-    kind: 'persistent',
+    kind: r.backend === 'hyperv-vm' ? 'ephemeral' : 'persistent',
     backend: BACKEND[r.backend] ?? 'persistent',
     isolation: ISOLATION[r.backend] ?? 'persistent',
     labels: ['self-hosted', ...r.labels],
@@ -588,7 +592,10 @@ export function apiRunner(r: RunnerDef, t: number): Schemas['Runner'] {
     current_job: cur ? apiJob(cur) : undefined,
     created_at: isoOf(-86400 * 30),
   });
-  return resize ? ({ ...out, resize: { to: resize } } as Schemas['Runner']) : out;
+  // CRSP921: the start stage times of a Windows VM runner ride on the runner as `vm_start` (API ask in the PORT-LEDGER).
+  const vm = r.backend === 'hyperv-vm' ? vmStartOf(runnerApiName(r)) : undefined;
+  const withVm = vm ? ({ ...out, vm_start: vm } as Schemas['Runner']) : out;
+  return resize ? ({ ...withVm, resize: { to: resize } } as Schemas['Runner']) : withVm;
 }
 
 export const allRunners = (t: number): Schemas['Runner'][] =>
