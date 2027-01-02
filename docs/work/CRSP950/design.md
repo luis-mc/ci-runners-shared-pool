@@ -16,20 +16,20 @@ The design in five lines:
 Facts checked in the code:
 
 - **(a) Home volume: confirmed gap.** `internal/backend/container/pool.go` (`PoolHomeVolume`) makes one volume per pool container with no size limit. `container.go` (`cleanUp`) removes only `/home/runner/jobs/<runner>` after a job. So `~/.cache`, `~/.npm` and `~/.nuget` pass to the next job. Runners spec R5.63 says a volume per job is "not possible" because one container holds several jobs; R5.26 says no state passes between jobs. Both cannot be true. D286 itself is only cited in the repo, so I could not read its wording.
-- **Also found:** `cleanUp` counts "the container is not running" as success, so a job folder stays after a crash. `/tmp` and `/var/tmp` are memory (tmpfs) and are not emptied after a job either, so leftovers hold RAM.
+- **Also found:** `cleanUp` counts "the container is not running" as success, so a job folder stays after a crash. `/tmp` and `/var/tmp` are memory (tmpfs) and are not emptied after a job either, so leftovers hold RAM. And `poolIdle` calls a pool idle only when its jobs folder is empty, so one leftover folder keeps the container and its volume for good.
 - **(b) OPS151: read.** Volumes hold 47.5 GB of 55.6 GB. The report did not prove **which** volume; that needs `docker system df -v` on the machine (row 17).
 - **(c) WSL cap: the fact is out of date, and this matters most.** crsp already applies a cap. `internal/agent/wslcap.go` (LOOK476, decision D769, machines R5.105) writes `memory` and `processors` and runs `wsl --shutdown` when no job runs, **with no approval**. Its formula is total RAM x share: 32 GB x 85% = 27 GB. That is exactly the `memory=27GB` on GameRoomPC, so crsp very probably wrote it. It does not look at what Windows uses. The new owner rule contradicts D769.
 - **(d) Caches: more exists than stated, but jobs do not get it.** Built: a content store with a cap and oldest-first eviction plus an `actions/cache` receiver (`internal/lancache/`), package proxies, a git mirror, a tool store. But the receiver is made with no address and no login (`cmd/crsp/mirror_wiring.go`), and the package proxy skips container runners (`internal/agent/pkgproxy.go`).
 - **Live and without a cap: cache lanes.** `internal/runnercache/lane.go` mounts `/ci-tools`, `/rust-target`, `/opt/hostedtoolcache`, `/wine` and `/ms-playwright` read-write from the host. The code that caps and sweeps them (`LaneCaps`, `SweepLane`, `LaneTotal`) is never called. `cache_cap_bytes` is stored and sent to the agent, and nothing reads it there.
 - **(e) Read-only root and tmpfs: confirmed**, except that `/dev/shm` (1 GB) is left out of the sum that `capTmpfsSizes` keeps under the limit.
-- **Also found: the Windows PC has no disk floor in the container backend.** `disk_other.go` returns nothing on Windows, so `checkWorkDisk` always passes there. A separate agent floor (`disk_low`, R5.83) watches the drive of the data folder only.
+- **Also found: the Windows PC has no disk floor in the container backend.** `disk_other.go` returns nothing on Windows, so `checkWorkDisk` always passes there, and the disk budget for images does not work either. A separate agent floor (`disk_low`, R5.83) watches the drive of the data folder only.
 
 ## 1. Work area on disk
 
 **What is emptied, and when**
 
 - **Job ends:** remove `/home/runner/jobs/<runner>`. New: each job gets `HOME=/home/runner/jobs/<runner>/home`, so its package caches go with it and two jobs at once do not share them.
-- **Last job in the container ends:** stop leftover processes of the pool user, then empty all of `/home/runner`, `/tmp` and `/var/tmp`. Lane mounts are outside these folders and are not touched. The check and the wipe run under the backend lock, so no job can start in between.
+- **Last job in the container ends:** stop leftover processes of the pool user, then empty all of `/home/runner`, `/tmp` and `/var/tmp`. Lane mounts are outside these folders and are not touched. A runner that is still waiting for its job counts as a job here. The check and the wipe run under the backend lock, so no job can start in between.
 - **Pool idle for 30 minutes:** remove the container and its volume with the existing `removeIdlePool` (`dockerjob_budget.go`). The next job makes them again.
 - **Wipe fails, or the container is stopped:** remove the container and the volume. Never report a clean-up that did not happen as done.
 
@@ -67,7 +67,7 @@ At 200 MB/s a job can write 24 GB between two size readings. The size limit is t
 - its files stay on the Linux side of WSL, which avoids the slow path to drive C;
 - it has its own memory limit (512 MB), read-only root, no capabilities and no Docker socket.
 
-Each pool has its own Docker network with only that pool and `crsp-cache` on it (the pattern of `connectDB` in `poolstart.go`). Pools cannot reach each other through it. Nothing is published on the machine's own network. Docker jobs (pairs) join the same way.
+Each pool has its own Docker network with only that pool and `crsp-cache` on it (the pattern of `connectDB` in `poolstart.go`). Pools cannot reach each other through it. (Pool containers are started without a network option, so today they all share Docker's default network; row 8 moves them off it.) Nothing is published on the machine's own network. Docker jobs (pairs) join the same way.
 
 **What it serves, in order of build**
 
@@ -152,7 +152,7 @@ The agent itself refuses to write or restart without a valid approval; the conso
 - Pool share = WSL cap (on the NUC: `room`, same formula) - 1 for the system - 0.5 for the cache service.
 - The sum of `--memory` of all crsp containers never passes the pool share. `SplitShare`, `alignPool` and `admitPair` already do this; count `crsp-cache` too.
 - `--memory-swap` stays equal to `--memory`, so a job never swaps.
-- tmpfs counts inside the limit. All tmpfs sizes together, now with `/dev/shm`, may be at most half of it. At 4 GB: `/tmp` 1, `/var/tmp` 0.5, `/dev/shm` 0.5. The 4 GB tool-cache tmpfs goes away where the cache service runs.
+- tmpfs counts inside the limit. All tmpfs sizes together, now with `/dev/shm`, may be at most half of it; today `capTmpfsSizes` allows all of it. At 4 GB: `/tmp` 1, `/var/tmp` 0.5, `/dev/shm` 0.5. The 4 GB tool-cache tmpfs goes away where the cache service runs.
 - When the machine's size is unknown there is no limit today. Use 4 GB instead.
 
 **Early warning.** Host memory at 80% or more for 5 minutes: a Doctor warning and a line on the machine page, naming how much is WSL, crsp and everything else. At 90% for 1 minute: no new jobs, reason `memory_low`, until it is under 85% for 2 minutes. Running jobs are not stopped. Files: `internal/load/sampler.go`, `internal/machinehealth/{derive,thresholds}.go`, `internal/agent/gate.go`, `internal/doctor/checks/`. `machine.pool.memory` stays and links to the proposal.
@@ -200,7 +200,7 @@ I know these tasks only from the brief; their texts are not in the repository.
 
 ## Decisions for the owner
 
-1. **May crsp stop writing `.wslconfig` by itself now, before the approval screen exists?** Recommended: yes. D769 breaks your new rule today and gives WSL 27 of 32 GB. Until row 12 ships, the cap then changes only by hand.
+1. **May crsp stop writing `.wslconfig` by itself now, before the approval screen exists?** Recommended: yes. D769 breaks your new rule today and gives WSL 27 of 32 GB. Until row 12 ships, the cap then changes only by hand, and the 27 stays until someone changes it.
 2. **One container per job later, in place of one per repository?** Recommended: yes, as row 6, with the wipe of row 1 now. It is what D286 asked for and the only full separation between a fork's job and a trusted one. Cost: a large change and a slower start per job, to be measured.
 3. **What happens to a running job that passes 10 GiB?** Recommended: let it finish while the disk has room, and stop it only when the disk is under 5 GB free. A hard stop at 10 would break large builds on an almost empty disk.
 4. **Is the 20 GiB cache cap for everything, lanes included?** Recommended: yes, 12 for the service and 8 for lanes. Otherwise the lanes stay a second cache with no limit. Large Rust repositories will rebuild more often; the cap is a setting.
