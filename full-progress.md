@@ -3,7 +3,7 @@
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**3**</sub> | <sub>**27**</sub> | <sub>**8**</sub> | <sub>**1**</sub> | <sub>**12**</sub> | <sub>**45**</sub> |
+| <sub>**3**</sub> | <sub>**26**</sub> | <sub>**9**</sub> | <sub>**1**</sub> | <sub>**12**</sub> | <sub>**45**</sub> |
 
 ![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS152` NUC host: find why it resets (power, heat, firmware); `OPS153` Docker volumes: confirm what fills the disk and clear
 
@@ -60,7 +60,7 @@ gantt
 | <sub>`CRSP947`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Registry spec and empty Images page: say builds are not pushed yet</sub> | <sub>02 Jan ~18:30</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`CRSP966`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Disk: empty the pool home after the last job, HOME per job</sub> | <sub>02 Jan ~18:00</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`CRSP967`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Disk: measure the home, home_full reason, 5 GB stop line</sub> | <sub>02 Jan ~18:00</sub> | <sub>—</sub> |
-| <sub>`CRSP968`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Disk: read the right disk on Windows and Linux, disk_unknown</sub> | <sub>02 Jan ~16:30</sub> | <sub>—</sub> |
+| <sub>`CRSP968`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Disk: read the right disk on Windows and Linux, disk_unknown</sub> | <sub>02 Jan ~18:00</sub> | <sub>—</sub> |
 | <sub>`CRSP969`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Health: size per Docker volume in the machine report</sub> | <sub>02 Jan ~18:30</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`CRSP970`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Cache lanes: cap at 8 GiB and clear after an untrusted job</sub> | <sub>02 Jan ~18:30</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`CRSP971`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Cache service: crsp-cache container, job token, partitions, 12 GiB cap</sub> | <sub>02 Jan ~18:30</sub> | <sub>—</sub> |
@@ -95,14 +95,13 @@ gantt
 
 </details>
 
-## Running outside a release (10)
+## Running outside a release (9)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`CRSP929`</sub> | <sub>Port S3 cache switch in AWS setup (CRSP906 prototype)</sub> | <sub>02 Jan ~16:55</sub> | <sub>cloud agent starts 14:52, ~2 h</sub> |
 | <sub>`CRSP944`</sub> | <sub>Machine page: Docker split, VM fact, last boot</sub> | <sub>02 Jan ~18:00</sub> | <sub>cloud prototype agent ~2 h</sub> |
 | <sub>`CRSP956`</sub> | <sub>Checks page: permission banner below the result, one line (UX prototype first)</sub> | <sub>02 Jan ~18:00</sub> | <sub>cloud prototype agent ~2 h</sub> |
 | <sub>`CRSP957`</sub> | <sub>Runs on identity: GitHub-hosted runs not shown as crsp (UX prototype first)</sub> | <sub>02 Jan ~18:00</sub> | <sub>cloud prototype agent ~2 h</sub> |
@@ -146,7 +145,7 @@ gantt
 
 </details>
 
-## Built, not released (3)
+## Built, not released (4)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -155,6 +154,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`CRSP861`</sub> | <sub>Jobs with services: containers fail in the pool (no docker)</sub> | <sub>30 Dec</sub> | <sub>—</sub> |
 | <sub>`CRSP922`</sub> | <sub>Linux job containers killed at git checkout (exit 137)</sub> | <sub>01 Jan ~23:00</sub> | <sub>—</sub> |
+| <sub>`CRSP929`</sub> | <sub>Port S3 cache switch in AWS setup (CRSP906 prototype)</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 | <sub>`LOOK464`</sub> | <sub>Console port 2: prototype LOOK446-LOOK461</sub> | <sub>18 Dec</sub> | <sub>—</sub> |
 
 </details>
@@ -258,7 +258,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>40</sub> | <sub>7</sub> | <sub>897</sub> | <sub>1009</sub> | <sub>95%</sub> |
+| <sub>project</sub> | <sub>39</sub> | <sub>8</sub> | <sub>897</sub> | <sub>1009</sub> | <sub>95%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
 | <sub>operations</sub> | <sub>3</sub> | <sub>0</sub> | <sub>139</sub> | <sub>153</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
