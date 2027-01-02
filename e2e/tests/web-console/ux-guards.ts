@@ -291,6 +291,40 @@ export async function openRoute(
     monthly_usd: 20,
   });
   if (state === 'stress') stressData(mock);
+  // CRSP934: the Repositories page reads the activity of its repositories. The route is registered after the
+  // repository-by-id routes, which would take its path for an id.
+  const activity = (items: unknown[]) => ({
+    items,
+    window_hours: 24,
+    total: items.length,
+    truncated: false,
+    generated_at: '2026-11-14T10:00:00Z',
+  });
+  mock.on(
+    'GET',
+    '/api/v1/repositories/activity',
+    activity([
+      {
+        repository_id: 7,
+        repository: 'octo/app',
+        state: 'active',
+        runs_active: 1,
+        runs_waiting: 0,
+        jobs_running: 1,
+        jobs_waiting: 2,
+        jobs_finished: 4,
+        jobs_failed: 1,
+        last_runs: [
+          {
+            run_id: 5,
+            attempt: 1,
+            result: 'success',
+            created_at: '2026-11-14T09:00:00Z',
+          },
+        ],
+      },
+    ]),
+  );
   if (route.signedOut)
     mock.on('GET', '/api/v1/me', failure(401, 'unauthenticated', 'Sign in.'));
   if (state === 'empty') {
@@ -303,6 +337,7 @@ export async function openRoute(
     );
     mock.on('GET', '/api/v1/jobs/:id', failure(404, 'not_found', 'No such job.'));
     mock.on('GET', '/api/v1/runs/:id', failure(404, 'not_found', 'No such run.'));
+    mock.on('GET', '/api/v1/repositories/activity', activity([]));
   }
   await mock.install(page);
   if (state === 'failed' || state === 'loading')

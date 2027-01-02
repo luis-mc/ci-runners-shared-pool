@@ -141,127 +141,143 @@ export function jobsAndDoctor(
     total: items.length,
     stale: { stale: false },
   });
-  return mock
-    .on('GET', '/api/v1/jobs', (call: Call) => {
-      const state = call.query.get('state');
-      if (state === 'queued') return page([queuedJob], call);
-      if (state === 'running') return page([runningJob], call);
-      return page(history, call);
-    })
-    .on('GET', '/api/v1/jobs/:id', (_call: Call, params: Record<string, string>) => ({
-      ...doneJob(Number(params.id) || 1),
-      steps: [
-        {
-          number: 1,
-          name: 'Set up job',
-          state: 'done',
-          result: 'success',
-          started_at: '2026-11-13T09:00:30Z',
-          completed_at: '2026-11-13T09:00:40Z',
-          run_seconds: 10,
-        },
-      ],
-      history: [
-        { at: '2026-11-11T09:00:00Z', seconds: 250, result: 'success', branch: 'main' },
-        { at: '2026-11-12T09:00:00Z', seconds: 280, result: 'success', branch: 'main' },
-      ],
-      attempts: [
-        { attempt: 1, job_id: Number(params.id) || 1, result: 'success', state: 'done' },
-      ],
-    }))
-    .on('GET', '/api/v1/runs', (call: Call) => {
-      const state = call.query.get('state');
-      if (state === 'queued') return page([], call);
-      if (state === 'running')
+  return (
+    mock
+      // CRSP934: the Repositories page reads the activity of its repositories (added after the repository-by-id routes
+      // of the base mock, which would take its path for an id).
+      .on('GET', '/api/v1/repositories/activity', {
+        items: [],
+        window_hours: 24,
+        total: 0,
+        truncated: false,
+        generated_at: '2026-11-14T10:00:00Z',
+      })
+      .on('GET', '/api/v1/jobs', (call: Call) => {
+        const state = call.query.get('state');
+        if (state === 'queued') return page([queuedJob], call);
+        if (state === 'running') return page([runningJob], call);
+        return page(history, call);
+      })
+      .on('GET', '/api/v1/jobs/:id', (_call: Call, params: Record<string, string>) => ({
+        ...doneJob(Number(params.id) || 1),
+        steps: [
+          {
+            number: 1,
+            name: 'Set up job',
+            state: 'done',
+            result: 'success',
+            started_at: '2026-11-13T09:00:30Z',
+            completed_at: '2026-11-13T09:00:40Z',
+            run_seconds: 10,
+          },
+        ],
+        history: [
+          { at: '2026-11-11T09:00:00Z', seconds: 250, result: 'success', branch: 'main' },
+          { at: '2026-11-12T09:00:00Z', seconds: 280, result: 'success', branch: 'main' },
+        ],
+        attempts: [
+          {
+            attempt: 1,
+            job_id: Number(params.id) || 1,
+            result: 'success',
+            state: 'done',
+          },
+        ],
+      }))
+      .on('GET', '/api/v1/runs', (call: Call) => {
+        const state = call.query.get('state');
+        if (state === 'queued') return page([], call);
+        if (state === 'running')
+          return page(
+            [
+              {
+                ...runOf(2),
+                state: 'running',
+                result: undefined,
+                // Relative to the clock: a fixed date would read as "471 h so far" and widen the Took cell.
+                created_at: new Date(Date.now() - 90_000).toISOString(),
+                completed_at: undefined,
+                total_seconds: undefined,
+                jobs_total: 2,
+                jobs_done: 1,
+                eta: { p50: 300, lo: 240, hi: 420 },
+              },
+            ],
+            call,
+          );
         return page(
-          [
-            {
-              ...runOf(2),
-              state: 'running',
-              result: undefined,
-              // Relative to the clock: a fixed date would read as "471 h so far" and widen the Took cell.
-              created_at: new Date(Date.now() - 90_000).toISOString(),
-              completed_at: undefined,
-              total_seconds: undefined,
-              jobs_total: 2,
-              jobs_done: 1,
-              eta: { p50: 300, lo: 240, hi: 420 },
-            },
-          ],
+          history.map((j) => runOf(Number(j.id))),
           call,
         );
-      return page(
-        history.map((j) => runOf(Number(j.id))),
-        call,
-      );
-    })
-    .on('GET', '/api/v1/runs/:id', (_call: Call, params: Record<string, string>) => ({
-      ...runOf(Number(params.id) || 1),
-      overall_state: 'done',
-      started_next: [],
-      jobs: [doneJob(Number(params.id) || 1)],
-      edges: [],
-      critical_path: ['test-1'],
-      graph: { source: 'workflow_file', dynamic_nodes: [] },
-    }))
-    .on('GET', '/api/v1/jobs/groups', (call: Call) => {
-      const by = call.query.get('by');
-      const rows: Record<string, unknown[]> = {
-        repository: [group('octo/app', 'repository=octo/app')],
-        machine: [group('build-1', 'machine=m1')],
-        runner: [group('runner-1', 'runner=runner-1')],
-        'runner-type': [
-          group('persistent/docker', 'runner_kind=persistent&backend=docker'),
+      })
+      .on('GET', '/api/v1/runs/:id', (_call: Call, params: Record<string, string>) => ({
+        ...runOf(Number(params.id) || 1),
+        overall_state: 'done',
+        started_next: [],
+        jobs: [doneJob(Number(params.id) || 1)],
+        edges: [],
+        critical_path: ['test-1'],
+        graph: { source: 'workflow_file', dynamic_nodes: [] },
+      }))
+      .on('GET', '/api/v1/jobs/groups', (call: Call) => {
+        const by = call.query.get('by');
+        const rows: Record<string, unknown[]> = {
+          repository: [group('octo/app', 'repository=octo/app')],
+          machine: [group('build-1', 'machine=m1')],
+          runner: [group('runner-1', 'runner=runner-1')],
+          'runner-type': [
+            group('persistent/docker', 'runner_kind=persistent&backend=docker'),
+          ],
+          'job-type': [group('test', 'job_type=test', { light: false })],
+        };
+        return { items: rows[by ?? 'repository'] ?? [] };
+      })
+      .on('GET', '/api/v1/jobs/stats', {
+        days: [
+          {
+            day: '2026-11-12',
+            jobs: 3,
+            failed: 0,
+            wait_p50: 30,
+            wait_p90: 50,
+            run_p50: 270,
+            run_p90: 330,
+          },
+          {
+            day: '2026-11-13',
+            jobs: 4,
+            failed: 1,
+            wait_p50: 20,
+            wait_p90: 40,
+            run_p50: 260,
+            run_p90: 320,
+          },
         ],
-        'job-type': [group('test', 'job_type=test', { light: false })],
-      };
-      return { items: rows[by ?? 'repository'] ?? [] };
-    })
-    .on('GET', '/api/v1/jobs/stats', {
-      days: [
-        {
-          day: '2026-11-12',
-          jobs: 3,
-          failed: 0,
-          wait_p50: 30,
-          wait_p90: 50,
-          run_p50: 270,
-          run_p90: 330,
-        },
-        {
-          day: '2026-11-13',
-          jobs: 4,
-          failed: 1,
-          wait_p50: 20,
-          wait_p90: 40,
-          run_p50: 260,
-          run_p90: 320,
-        },
-      ],
-      hours: [{ weekday: 3, hour: 9, count: 4 }],
-      forecast_points: [
-        {
-          job_id: 1,
-          forecast_seconds: 270,
-          actual_seconds: 280,
-          lo: 240,
-          hi: 330,
-          basis: 'job_key',
-        },
-      ],
-    })
-    .on('GET', '/api/v1/doctor/findings', {
-      items: [
-        finding(),
-        finding({
-          check: 'machine.online',
-          severity: 'warn',
-          title: 'build-2 is offline',
-          detail: undefined,
-          subject: { kind: 'machine', id: 'm2', name: 'build-2' },
-          fix: { text: 'Start the agent.', command: 'crsp agent start' },
-        }),
-      ],
-      last_run_at: '2026-11-14T10:00:12Z',
-    });
+        hours: [{ weekday: 3, hour: 9, count: 4 }],
+        forecast_points: [
+          {
+            job_id: 1,
+            forecast_seconds: 270,
+            actual_seconds: 280,
+            lo: 240,
+            hi: 330,
+            basis: 'job_key',
+          },
+        ],
+      })
+      .on('GET', '/api/v1/doctor/findings', {
+        items: [
+          finding(),
+          finding({
+            check: 'machine.online',
+            severity: 'warn',
+            title: 'build-2 is offline',
+            detail: undefined,
+            subject: { kind: 'machine', id: 'm2', name: 'build-2' },
+            fix: { text: 'Start the agent.', command: 'crsp agent start' },
+          }),
+        ],
+        last_run_at: '2026-11-14T10:00:12Z',
+      })
+  );
 }
