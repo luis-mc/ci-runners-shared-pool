@@ -1,0 +1,5085 @@
+diff --git a/apps/ci-run-prototype/src/data.ts b/apps/ci-run-prototype/src/data.ts
+index 89fc56a98..de74e27d5 100644
+--- a/apps/ci-run-prototype/src/data.ts
++++ b/apps/ci-run-prototype/src/data.ts
+@@ -1,770 +1,772 @@
+-// Demo data for the LOOK119/121 prototype. The first scenario is modelled on the recording of 04 Dec 2026:
+-// luis-mc/moobable run #777 "RELEASE-42 …", PR #374, attempt 4 (jobs lint-typecheck-test and web E2E, 24 steps, fails
+-// in "E2E (gating specs)"). LOOK121 adds four more machines and eleven more runs along the same clock.
+-// Everything is computed from one simulated clock `t` (seconds since the recording started, 07:53:32), so a screen
+-// can be drawn at any moment and the live updates are the same on every reload. Log lines are illustrative.
+-//
+-// EXPORTS FOR OTHER PAGES (read-only data, never mutate)
+-//   Machines   MACHINES: MachineDef[]  MACHINE (= GameRoomPC)  machineById(id)  machineStateAt(m, t) -> online|draining|offline
+-//              machineLoadAt(m, t) -> {memory, cpu, busy}  loadAt(t) (GameRoomPC)  machinesOnline(t)
+-//              MachineDef has id, name, os, osLabel, arch, hardware, cores, memoryGb, slots, budgets, backendText,
+-//              labels, runners: RunnerDef[] (name, slot, backend, labels, note), windows (offline/draining spans)
+-//   Runs       RUNS: RunDef[] (15 runs)  RUNS_BY_ID  runAt(def, t) -> RunView {state, jobs, startAt, endedAt, elapsed}
+-//   Jobs       JOBS: JobDef[] (all jobs)  jobAt(def, t) -> JobView {state, waited, waitText, steps, current, failedStep}
+-//   Repos      REPOS: string[] (owner/name, unique, in the order of first run)  repoShort(repo)
+-//   Helpers    clock(t) -> 'HH:MM:SS'  dur(secs)  runnerShort(name, machineId)  runnerByName(name)
+-// Job states: waiting | running | passed | failed | skipped | cancelled | upcoming (queued later, e.g. needs a job).
+-// Run states: upcoming | waiting | running | passed | failed | cancelled.
+-// The timeline runs from t = -25 to t = END (960). `pool.ts` draws the same data as `SimPool`; `sim.tsx` has the
+-// named moments (`PRESETS`).
+-
+-import { formatDuration } from '@crsp/ui';
+-import type { MachineDef } from './fleet';
+-import { MACHINES, machineStateAt, runnerByName } from './fleet';
+-import { NEW_RUNS, schedule } from './scenario';
+-
+-export * from './fleet';
+-export const END = 960;
+-
+-export type JobState =
+-  | 'upcoming'
+-  | 'waiting'
+-  | 'running'
+-  | 'passed'
+-  | 'failed'
+-  /** LOOK207: GitHub's `timed_out` conclusion: the job ran out its `timeout-minutes`. */
+-  | 'timed out'
+-  | 'skipped'
+-  | 'cancelled';
+-export type StepState =
+-  'pending' | 'running' | 'passed' | 'failed' | 'skipped' | 'cancelled';
+-
+-export interface StepDef {
+-  name: string;
+-  secs: number;
+-  fail?: boolean;
+-  skip?: boolean;
+-  log?: readonly string[];
+-}
+-
+-export interface JobDef {
+-  id: number;
+-  name: string;
+-  runId: number;
+-  queuedAt: number;
+-  startAt: number;
+-  /** The machine whose runner takes it, and the labels it asks for (after `self-hosted`). */
+-  machine: string;
+-  labels: readonly string[];
+-  /** '' when it never ran (skipped, or cancelled before a runner took it). */
+-  runner: string;
+-  slot: number;
+-  waitWhy?: string;
+-  /** The crsp wait reason: free_slot, over_memory, machine_drained, no_runner_with_labels. */
+-  waitReason?: string;
+-  /** Second the job was cancelled; the run was cancelled at that moment. */
+-  cancelAt?: number;
+-  /** Text added to the failure note: what the failure probably is. */
+-  failHint?: string;
+-  /** Matrix value, e.g. 'macos, arm64'. */
+-  matrix?: string;
+-  /** What it waits for before it is queued, e.g. 'prepare'. */
+-  needsText?: string;
+-  /** Skipped (never starts) once the job with this id has failed. */
+-  skipWhenFailed?: number;
+-  steps: readonly StepDef[];
+-  /** A job that never ran (skipped by an `if:`). */
+-  skipped?: boolean;
+-  /** LOOK207: its failing step ran out the time limit; GitHub concludes it `timed_out`, not `failure`. */
+-  timedOut?: boolean;
+-  /** LOOK212: the LOOK196 list id of a feed job (`r1-19`), so an old `?job=` address still finds it. */
+-  legacyId?: string;
+-}
+-
+-export interface RunDef {
+-  id: number;
+-  number: number;
+-  title: string;
+-  repo: string;
+-  pr?: { number: number; title: string };
+-  branch: string;
+-  event: string;
+-  actor: string;
+-  attempt: number;
+-  attempts: number;
+-  workflow: string;
+-  workflowFile: string;
+-  sha: string;
+-  jobs: readonly number[];
+-  artifacts: readonly { name: string; size: string }[];
+-  /** One line on how the run ended, when GitHub says (e.g. cancelled by a newer push). */
+-  note?: string;
+-  /** The earlier attempt of this run (a re-run has its own run record here). */
+-  previousRunId?: number;
+-  /** LOOK212: how the run was started, as the lists say it: `ready PR #866`, `push to main`, `tag v1.12.0`. */
+-  ref?: string;
+-  /** LOOK212: the LOOK196 list id of a feed run (`run-2731`), so an old `?run=` address still finds it. */
+-  legacyId?: string;
+-}
+-
+-const checkout = (s: number): StepDef => ({
+-  name: 'Run actions/checkout@v5',
+-  secs: s,
+-  log: [
+-    'Fetching the repository',
+-    'From https://github.com/luis-mc/moobable',
+-    ' * [new ref] f4bb956 -> pull/374/merge',
+-    'HEAD is now at f4bb956',
+-  ],
+-});
+-const setup: StepDef[] = [
+-  {
+-    name: 'Set up job',
+-    secs: 2,
+-    log: ['Current runner version: 2.330.0', 'Runner name: gameroompc-pool'],
+-  },
+-  {
+-    name: 'Set up runner',
+-    secs: 2,
+-    log: [
+-      'crsp clean (job-started): removed 3 entries, dependencies kept',
+-      'crsp: slot free, load 63% of 85% memory, go',
+-    ],
+-  },
+-];
+-
+-const LINT_STEPS: StepDef[] = [
+-  ...setup,
+-  checkout(33),
+-  { name: 'Set up pnpm', secs: 4 },
+-  { name: 'Set up Node 24', secs: 6 },
+-  {
+-    name: 'Install dependencies',
+-    secs: 28,
+-    log: ['Lockfile is up to date', 'Packages: +1184', 'Done in 26.8s'],
+-  },
+-  { name: 'Lint', secs: 12, log: ['> eslint .', '0 problems'] },
+-  { name: 'Typecheck', secs: 14, log: ['> tsc -b', 'done'] },
+-  {
+-    name: 'Unit tests',
+-    secs: 16,
+-    log: ['Test Files  64 passed (64)', 'Tests  812 passed (812)'],
+-  },
+-  {
+-    name: 'Dependency scan (report only)',
+-    secs: 3,
+-    log: [
+-      '1 advisory (low): esbuild',
+-      'Error: Process completed with exit code 1.',
+-      'continue-on-error: the job goes on',
+-    ],
+-  },
+-  { name: 'Post Set up Node 24', secs: 1 },
+-  { name: 'Post Run actions/checkout@v5', secs: 1 },
+-  { name: 'Complete job', secs: 3, log: ['Cleaning up orphan processes'] },
+-];
+-
+-const E2E_FAIL_LOG = [
+-  '> moobable-web@0.42.0 e2e:gating',
+-  '> playwright test --project=gating',
+-  'Running 232 tests using 4 workers',
+-  '  ✘   1 [gating] › auth.spec.ts:12:3 › signs in with a passkey (1ms)',
+-  '  ✘   2 [gating] › board.spec.ts:8:3 › shows the board (1ms)',
+-  '  ✘   3 [gating] › board.spec.ts:31:3 › moves a card (1ms)',
+-  '  …',
+-  "Error: browserType.launch: Executable doesn't exist at /state/ms-playwright/chromium_headless_shell-1255/chrome-linux/headless_shell",
+-  '  232 failed',
+-  'Error: Process completed with exit code 1.',
+-];
+-
+-const E2E_STEPS: StepDef[] = [
+-  ...setup,
+-  checkout(28),
+-  { name: 'Set up pnpm', secs: 3 },
+-  { name: 'Set up Node 24', secs: 5 },
+-  { name: 'Get pnpm store path', secs: 1 },
+-  {
+-    name: 'Restore pnpm cache',
+-    secs: 4,
+-    log: ['Cache restored from key: pnpm-linux-9f2c'],
+-  },
+-  { name: 'Install dependencies', secs: 18 },
+-  {
+-    name: 'Restore Playwright browsers',
+-    secs: 3,
+-    log: ['Cache not found for key: pw-1255-linux'],
+-  },
+-  {
+-    name: 'Install Playwright browsers',
+-    secs: 1,
+-    log: ['Skipped: PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1'],
+-  },
+-  {
+-    name: 'Build web',
+-    secs: 14,
+-    log: [
+-      'vite v8.3.8 building for production',
+-      '✓ 412 modules transformed',
+-      'built in 12.9s',
+-    ],
+-  },
+-  { name: 'Start preview server', secs: 2 },
+-  { name: 'Wait for preview server', secs: 2, log: ['http://127.0.0.1:4173 is up'] },
+-  { name: 'E2E (gating specs)', secs: 9, fail: true, log: E2E_FAIL_LOG },
+-  { name: 'E2E (quarantined, report only)', secs: 0, skip: true },
+-  {
+-    name: 'Upload playwright-report',
+-    secs: 4,
+-    log: ['Artifact playwright-report uploaded, 4.03 MB'],
+-  },
+-  { name: 'Upload test results', secs: 2 },
+-  { name: 'Write job summary', secs: 1 },
+-  { name: 'Post Restore Playwright browsers', secs: 1 },
+-  { name: 'Post Restore pnpm cache', secs: 1 },
+-  { name: 'Post Set up Node 24', secs: 1 },
+-  { name: 'Post Set up pnpm', secs: 1 },
+-  { name: 'Post Run actions/checkout@v5', secs: 1 },
+-  { name: 'Complete job', secs: 1 },
+-];
+-
+-const GO_STEPS: StepDef[] = [
+-  ...setup,
+-  checkout(12),
+-  { name: 'Set up Go 1.27', secs: 8 },
+-  { name: 'go vet', secs: 40 },
+-  {
+-    name: 'go test ./... (short)',
+-    secs: 210,
+-    log: [
+-      'ok  internal/assign  3.1s',
+-      'ok  internal/events  0.8s',
+-      'ok  internal/scheduler  12.4s',
+-    ],
+-  },
+-  { name: 'Complete job', secs: 2 },
+-];
+-
+-const SHARD_STEPS: StepDef[] = [
+-  ...setup,
+-  checkout(10),
+-  { name: 'Set up pnpm', secs: 3 },
+-  { name: 'Install dependencies', secs: 20 },
+-  {
+-    name: 'Playwright (shard 2 of 4)',
+-    secs: 150,
+-    log: ['Running 61 tests using 2 workers', '  ✓  31 passed'],
+-  },
+-  { name: 'Complete job', secs: 2 },
+-];
+-
+-const FIRST_RUNS: readonly RunDef[] = [
+-  {
+-    id: 46929866464,
+-    number: 777,
+-    title: 'RELEASE-42: Navy theme, public site, agent config, plugin update',
+-    repo: 'luis-mc/moobable',
+-    pr: {
+-      number: 374,
+-      title: 'RELEASE-42: Navy theme, public site, agent config, plugin update',
+-    },
+-    branch: 'PS6-integration',
+-    event: 'pull_request',
+-    actor: 'luis-mc',
+-    attempt: 4,
+-    attempts: 4,
+-    workflow: 'CI',
+-    workflowFile: '.github/workflows/ci.yml',
+-    sha: 'f4bb956',
+-    jobs: [1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008],
+-    artifacts: [{ name: 'playwright-report', size: '4.03 MB' }],
+-  },
+-  {
+-    id: 46929870120,
+-    number: 1204,
+-    title: 'CRSP612: tray shows the run title',
+-    repo: 'luis-mc/ci-runners-shared-pool',
+-    pr: { number: 741, title: 'CRSP612: tray shows the run title' },
+-    branch: 'CRSP612-tray-run-title',
+-    event: 'pull_request',
+-    actor: 'luis-mc',
+-    attempt: 1,
+-    attempts: 1,
+-    workflow: 'CI',
+-    workflowFile: '.github/workflows/ci.yml',
+-    sha: '8e1d03a',
+-    jobs: [2001, 2002, 2003],
+-    artifacts: [],
+-  },
+-  {
+-    id: 46929811002,
+-    number: 318,
+-    title: 'Bump luismc-docs to 2.32.1',
+-    repo: 'luis-mc/dev-standards',
+-    branch: 'main',
+-    event: 'push',
+-    actor: 'luis-mc',
+-    attempt: 1,
+-    attempts: 1,
+-    workflow: 'Checks',
+-    workflowFile: '.github/workflows/checks.yml',
+-    sha: '2c9b7f0',
+-    jobs: [3001],
+-    artifacts: [],
+-  },
+-];
+-
+-const FIRST_JOBS: readonly JobDef[] = [
+-  {
+-    id: 1000,
+-    machine: 'gameroompc',
+-    labels: ['linux', 'x64'],
+-    name: 'decide: skip a tree already tested',
+-    runId: 46929866464,
+-    queuedAt: -22,
+-    startAt: -22,
+-    runner: '',
+-    slot: 0,
+-    steps: [],
+-    skipped: true,
+-  },
+-  {
+-    id: 1001,
+-    machine: 'gameroompc',
+-    labels: ['linux', 'x64'],
+-    name: 'lint-typecheck-test',
+-    runId: 46929866464,
+-    queuedAt: -20,
+-    startAt: -17,
+-    runner: 'gameroompc-pool-2-r1298239042',
+-    slot: 2,
+-    steps: LINT_STEPS,
+-  },
+-  {
+-    id: 1002,
+-    machine: 'gameroompc',
+-    labels: ['linux', 'x64'],
+-    name: 'web E2E',
+-    runId: 46929866464,
+-    queuedAt: -21,
+-    startAt: -19,
+-    runner: 'gameroompc-pool-4-r1298239077',
+-    slot: 4,
+-    failHint:
+-      'Every test failed in about 1 ms on pool-4: probably the runner, not the code. Likely.',
+-    steps: E2E_STEPS,
+-  },
+-  // LOOK276: the rest of the CI graph of run #777: three unit-test systems after the lint job, two more e2e shards,
+-  // and the package job that never ran because the gating e2e failed.
+-  ...(['linux', 'windows', 'macos'] as const).map((os, i): JobDef => ({
+-    id: 1003 + i,
+-    machine: 'gameroompc',
+-    labels: ['linux', 'x64'],
+-    name: `unit tests (${os})`,
+-    runId: 46929866464,
+-    queuedAt: -16,
+-    startAt: -14 + i,
+-    runner: [
+-      'gameroompc-pool-1-r1298238811',
+-      'gameroompc-pool-3-r1298230001',
+-      'gameroompc-pool-2-r1298239042',
+-    ][i] as string,
+-    slot: [1, 3, 2][i] as number,
+-    matrix: os,
+-    steps: [
+-      ...setup,
+-      checkout(6),
+-      { name: 'Unit tests', secs: 40 + i * 9 },
+-      { name: 'Complete job', secs: 2 },
+-    ],
+-  })),
+-  ...[2, 3].map((n, i): JobDef => ({
+-    id: 1006 + i,
+-    machine: 'gameroompc',
+-    labels: ['linux', 'x64'],
+-    name: `web E2E (shard ${n} of 3)`,
+-    runId: 46929866464,
+-    queuedAt: -21,
+-    startAt: -18,
+-    runner: ['gameroompc-pool-1-r1298238811', 'gameroompc-pool-3-r1298230001'][
+-      i
+-    ] as string,
+-    slot: [1, 3][i] as number,
+-    matrix: `shard ${n}`,
+-    steps: E2E_STEPS.map((st) => ({ ...st, fail: false })),
+-  })),
+-  {
+-    id: 1008,
+-    machine: 'gameroompc',
+-    labels: ['linux', 'x64'],
+-    name: 'package',
+-    runId: 46929866464,
+-    queuedAt: -21,
+-    startAt: -21,
+-    runner: '',
+-    slot: 0,
+-    steps: [],
+-    skipped: true,
+-    needsText: 'web E2E',
+-  },
+-  {
+-    id: 2001,
+-    machine: 'gameroompc',
+-    labels: ['linux', 'x64'],
+-    name: 'go test (linux)',
+-    runId: 46929870120,
+-    queuedAt: -45,
+-    startAt: -40,
+-    runner: 'gameroompc-pool-1-r1298238811',
+-    slot: 1,
+-    steps: GO_STEPS,
+-  },
+-  {
+-    id: 2002,
+-    machine: 'gameroompc',
+-    labels: ['linux', 'x64'],
+-    name: 'web e2e (shard 2 of 4)',
+-    runId: 46929870120,
+-    queuedAt: -6,
+-    startAt: 34,
+-    runner: 'gameroompc-pool-5-r1298239310',
+-    slot: 5,
+-    waitReason: 'over_memory',
+-    waitWhy:
+-      'Waits for memory on GameRoomPC: 63% used of the 85% budget, this job needs about 8 GB more',
+-    steps: SHARD_STEPS,
+-  },
+-  {
+-    // LOOK268: queued only when "go test (linux)" and the shard have passed, so until then it is "not queued yet".
+-    id: 2003,
+-    machine: 'gameroompc',
+-    labels: ['linux', 'x64'],
+-    name: 'package (linux)',
+-    runId: 46929870120,
+-    queuedAt: 150,
+-    startAt: 156,
+-    runner: 'gameroompc-pool-1-r1298238811',
+-    slot: 1,
+-    needsText: 'go test (linux) and web e2e (shard 2 of 4)',
+-    steps: [
+-      ...setup,
+-      checkout(12),
+-      { name: 'Download artifacts', secs: 14, log: ['2 artifacts, 41 MB'] },
+-      { name: 'Build packages', secs: 60, log: ['3 packages built'] },
+-      { name: 'Upload artifact', secs: 6 },
+-      { name: 'Complete job', secs: 2 },
+-    ],
+-  },
+-  {
+-    id: 3001,
+-    machine: 'gameroompc',
+-    labels: ['linux', 'x64'],
+-    name: 'check',
+-    runId: 46929811002,
+-    queuedAt: -330,
+-    startAt: -326,
+-    runner: 'gameroompc-pool-3-r1298230001',
+-    slot: 3,
+-    steps: [
+-      ...setup,
+-      checkout(6),
+-      { name: 'Run docs_check.py', secs: 40 },
+-      { name: 'Complete job', secs: 2 },
+-    ],
+-  },
+-];
+-
+-const FIRST_RUN_IDS = new Map(FIRST_RUNS.map((r) => [r.id, r.repo]));
+-const NEW_REPOS = new Map(NEW_RUNS.map((r) => [r.id, r.repo]));
+-const ALL_REPOS = new Map([...FIRST_RUN_IDS, ...NEW_REPOS]);
+-
+-export const JOBS: readonly JobDef[] = [
+-  ...FIRST_JOBS,
+-  ...schedule(FIRST_JOBS, ALL_REPOS),
+-];
+-const JOB_BY_ID = new Map(JOBS.map((j) => [j.id, j]));
+-
+-const firstQueue = (r: RunDef) =>
+-  Math.min(...r.jobs.map((id) => (JOB_BY_ID.get(id) as JobDef).queuedAt));
+-export const RUNS: readonly RunDef[] = [
+-  ...FIRST_RUNS,
+-  ...[...NEW_RUNS].sort((a, b) => firstQueue(a) - firstQueue(b)),
+-];
+-export const RUNS_BY_ID = new Map(RUNS.map((r) => [r.id, r]));
+-
+-/** The repositories of the runs (`owner/name`), unique, in the order of the first run. */
+-export const REPOS: readonly string[] = [...new Set(RUNS.map((r) => r.repo))];
+-export const repoShort = (repo: string) => repo.replace(/^[^/]+\//, '');
+-
+-export interface StepView {
+-  n: number;
+-  name: string;
+-  state: StepState;
+-  secs: number;
+-  log: readonly string[];
+-}
+-
+-export interface JobView {
+-  def: JobDef;
+-  run: RunDef;
+-  state: JobState;
+-  /** Seconds waited before the runner took the job (so far, while it waits). */
+-  waited: number;
+-  /** The wait in words, with the place in the line when others wait for the same machine. */
+-  waitText?: string | undefined;
+-  /** Seconds since the job started, or its full run time when done. */
+-  elapsed: number;
+-  steps: readonly StepView[];
+-  current?: StepView | undefined;
+-  failedStep?: StepView | undefined;
+-  /** How the newest change reached crsp: the runner at once, then GitHub a few seconds later. */
+-  seen: 'runner' | 'github';
+-  endedAt?: number | undefined;
+-}
+-
+-const total = (d: JobDef) => d.steps.reduce((s, x) => s + x.secs, 0);
+-
+-const pendingSteps = (d: JobDef): StepView[] =>
+-  d.steps.map((s, i) => ({
+-    n: i + 1,
+-    name: s.name,
+-    state: 'pending' as const,
+-    secs: 0,
+-    log: [],
+-  }));
+-
+-function waitTextOf(def: JobDef, t: number): string {
+-  const why = def.waitWhy ?? 'Waits for a runner';
+-  if (def.waitReason !== 'free_slot') return why;
+-  const line = JOBS.filter(
+-    (j) =>
+-      j.machine === def.machine &&
+-      j.waitReason === 'free_slot' &&
+-      j.queuedAt <= t &&
+-      t < j.startAt &&
+-      !(j.cancelAt !== undefined && j.cancelAt <= t),
+-  ).sort((a, b) => a.queuedAt - b.queuedAt || a.id - b.id);
+-  const pos = line.findIndex((j) => j.id === def.id) + 1;
+-  return line.length > 1 && pos > 0
+-    ? `${why} Place ${pos} of ${line.length} in line.`
+-    : why;
+-}
+-
+-/** The job at second t. LOOK207: `runDef` gives the run of a job that is not in RUNS (a list job made truthful). */
+-export function jobAt(def: JobDef, t: number, runDef?: RunDef): JobView {
+-  const run = runDef ?? (RUNS_BY_ID.get(def.runId) as RunDef);
+-  const view = (state: JobState, extra: Partial<JobView> = {}): JobView => ({
+-    def,
+-    run,
+-    state,
+-    waited: 0,
+-    elapsed: 0,
+-    steps: state === 'skipped' ? [] : pendingSteps(def),
+-    seen: 'github',
+-    ...extra,
+-  });
+-  if (def.skipped) return view('skipped');
+-  if (def.skipWhenFailed !== undefined) {
+-    const dep = jobAt(JOB_BY_ID.get(def.skipWhenFailed) as JobDef, t);
+-    if (isFailedState(dep.state) || dep.state === 'skipped') return view('skipped');
+-  }
+-  const cancelAt = def.cancelAt;
+-  if (cancelAt !== undefined && t >= cancelAt && cancelAt <= def.startAt)
+-    return view('cancelled', {
+-      waited: Math.max(0, cancelAt - def.queuedAt),
+-      endedAt: cancelAt,
+-      seen: t - cancelAt < 4 ? 'runner' : 'github',
+-    });
+-  if (t < def.queuedAt) return view('upcoming');
+-  if (t < def.startAt)
+-    return view('waiting', {
+-      waited: t - def.queuedAt,
+-      waitText: waitTextOf(def, t),
+-    });
+-  const cut =
+-    cancelAt !== undefined && cancelAt < def.startAt + total(def) && t >= cancelAt
+-      ? cancelAt
+-      : undefined;
+-  const since = (cut ?? t) - def.startAt;
+-  let at = 0;
+-  let failed: StepView | undefined;
+-  let current: StepView | undefined;
+-  const steps: StepView[] = def.steps.map((s, i) => {
+-    const n = i + 1;
+-    if (s.skip)
+-      return {
+-        n,
+-        name: s.name,
+-        state: since >= at ? 'skipped' : 'pending',
+-        secs: 0,
+-        log: [],
+-      };
+-    const start = at;
+-    at += s.secs;
+-    if (since >= at) {
+-      const v: StepView = {
+-        n,
+-        name: s.name,
+-        state: s.fail ? 'failed' : 'passed',
+-        secs: s.secs,
+-        log: s.log ?? [],
+-      };
+-      if (s.fail && !failed) failed = v;
+-      return v;
+-    }
+-    if (since >= start) {
+-      const lines = s.log ?? [];
+-      const part = Math.max(
+-        1,
+-        Math.ceil((lines.length * (since - start + 1)) / Math.max(1, s.secs)),
+-      );
+-      const v: StepView = {
+-        n,
+-        name: s.name,
+-        state: cut === undefined ? 'running' : 'cancelled',
+-        secs: since - start,
+-        log: lines.slice(0, part),
+-      };
+-      if (cut === undefined) current = v;
+-      return v;
+-    }
+-    return { n, name: s.name, state: 'pending', secs: 0, log: [] };
+-  });
+-  const done = since >= total(def);
+-  const state: JobState =
+-    cut !== undefined
+-      ? 'cancelled'
+-      : done
+-        ? failed
+-          ? def.timedOut
+-            ? 'timed out'
+-            : 'failed'
+-          : 'passed'
+-        : 'running';
+-  const sinceChange = done ? since - total(def) : since;
+-  return {
+-    def,
+-    run,
+-    state,
+-    waited: def.startAt - def.queuedAt,
+-    waitText: def.waitWhy,
+-    elapsed: cut !== undefined ? since : done ? total(def) : since,
+-    steps,
+-    current,
+-    failedStep: failed,
+-    seen:
+-      cut !== undefined
+-        ? t - cut < 4
+-          ? 'runner'
+-          : 'github'
+-        : sinceChange < 4
+-          ? 'runner'
+-          : 'github',
+-    endedAt: cut ?? (done ? def.startAt + total(def) : undefined),
+-  };
+-}
+-
+-/** LOOK207: a failure in any form: `failed`, or `timed out` (GitHub's timed_out). */
+-export const isFailedState = (s: string): boolean => s === 'failed' || s === 'timed out';
+-
+-export type RunState =
+-  /** LOOK207: `failing` is a run still going with a failed job, the word the lists use. */
+-  'upcoming' | 'waiting' | 'running' | 'failing' | 'passed' | 'failed' | 'cancelled';
+-
+-export interface RunView {
+-  def: RunDef;
+-  jobs: readonly JobView[];
+-  state: RunState;
+-  elapsed: number;
+-  startAt: number;
+-  endedAt?: number | undefined;
+-}
+-
+-/** The run at second t. LOOK207: `jobDefs` gives the jobs of a run that is not in RUNS (a list run made truthful). */
+-export function runAt(def: RunDef, t: number, jobDefs?: readonly JobDef[]): RunView {
+-  const jobs = jobDefs
+-    ? jobDefs.map((j) => jobAt(j, t, def))
+-    : def.jobs.map((id) => jobAt(JOB_BY_ID.get(id) as JobDef, t));
+-  const real = jobs.filter((j) => j.state !== 'skipped');
+-  const startAt = Math.min(...real.map((j) => j.def.queuedAt));
+-  const started = real.some((j) => j.state !== 'upcoming');
+-  const open = real.some(
+-    (j) => j.state === 'running' || j.state === 'waiting' || j.state === 'upcoming',
+-  );
+-  const anyFail = real.some((j) => j.state === 'failed' || j.state === 'timed out');
+-  const anyCancel = real.some((j) => j.state === 'cancelled');
+-  const state: RunState = !started
+-    ? 'upcoming'
+-    : open
+-      ? real.every((j) => j.state === 'waiting' || j.state === 'upcoming')
+-        ? 'waiting'
+-        : anyFail
+-          ? 'failing'
+-          : 'running'
+-      : anyFail
+-        ? 'failed'
+-        : anyCancel
+-          ? 'cancelled'
+-          : 'passed';
+-  const endedAt =
+-    open || !started ? undefined : Math.max(...real.map((j) => j.endedAt ?? 0));
+-  return {
+-    def,
+-    jobs,
+-    state,
+-    startAt,
+-    endedAt,
+-    elapsed: started ? (endedAt ?? t) - startAt : 0,
+-  };
+-}
+-
+-/** Memory and CPU of a machine: a base load plus a share per running job; nothing while it is offline. */
+-export function machineLoadAt(
+-  m: MachineDef,
+-  t: number,
+-): { memory: number; cpu: number; busy: number } {
+-  if (machineStateAt(m, t) === 'offline') return { memory: 0, cpu: 0, busy: 0 };
+-  const busy = JOBS.filter(
+-    (j) => j.machine === m.id && jobAt(j, t).state === 'running',
+-  ).length;
+-  const wave = Math.round(3 * Math.sin(t / 7 + m.phase));
+-  return {
+-    memory: Math.max(1, m.base.memory + busy * m.perJob.memory + wave),
+-    cpu: Math.max(1, m.base.cpu + busy * m.perJob.cpu + wave),
+-    busy,
+-  };
+-}
+-
+-/** Memory and CPU of GameRoomPC. */
+-export function loadAt(t: number): { memory: number; cpu: number; busy: number } {
+-  return machineLoadAt(MACHINES[0] as MachineDef, t);
+-}
+-
+-/** How many machines take jobs (online) out of all. */
+-export function machinesOnline(t: number): {
+-  online: number;
+-  draining: number;
+-  all: number;
+-} {
+-  const states = MACHINES.map((m) => machineStateAt(m, t));
+-  return {
+-    online: states.filter((s) => s === 'online').length,
+-    draining: states.filter((s) => s === 'draining').length,
+-    all: states.length,
+-  };
+-}
+-
+-/** LOOK212: a duration in words is the shared `formatDuration` (it says hours: "1 h 15 min"). */
+-export const dur = formatDuration;
+-
+-/** What kind of thing a runner is, in words. */
+-export function backendWord(name: string): string {
+-  const r = runnerByName(name);
+-  return r
+-    ? {
+-        container: 'a Docker container',
+-        'tart-vm': 'a Tart macOS VM',
+-        host: 'a host service',
+-        native: 'a native Windows service',
+-      }[r.backend]
+-    : 'a runner';
+-}
++// Demo data for the LOOK119/121 prototype. The first scenario is modelled on the recording of 04 Dec 2026:
++// luis-mc/moobable run #777 "RELEASE-42 …", PR #374, attempt 4 (jobs lint-typecheck-test and web E2E, 24 steps, fails
++// in "E2E (gating specs)"). LOOK121 adds four more machines and eleven more runs along the same clock.
++// Everything is computed from one simulated clock `t` (seconds since the recording started, 07:53:32), so a screen
++// can be drawn at any moment and the live updates are the same on every reload. Log lines are illustrative.
++//
++// EXPORTS FOR OTHER PAGES (read-only data, never mutate)
++//   Machines   MACHINES: MachineDef[]  MACHINE (= GameRoomPC)  machineById(id)  machineStateAt(m, t) -> online|draining|offline
++//              machineLoadAt(m, t) -> {memory, cpu, busy}  loadAt(t) (GameRoomPC)  machinesOnline(t)
++//              MachineDef has id, name, os, osLabel, arch, hardware, cores, memoryGb, slots, budgets, backendText,
++//              labels, runners: RunnerDef[] (name, slot, backend, labels, note), windows (offline/draining spans)
++//   Runs       RUNS: RunDef[] (15 runs)  RUNS_BY_ID  runAt(def, t) -> RunView {state, jobs, startAt, endedAt, elapsed}
++//   Jobs       JOBS: JobDef[] (all jobs)  jobAt(def, t) -> JobView {state, waited, waitText, steps, current, failedStep}
++//   Repos      REPOS: string[] (owner/name, unique, in the order of first run)  repoShort(repo)
++//   Helpers    clock(t) -> 'HH:MM:SS'  dur(secs)  runnerShort(name, machineId)  runnerByName(name)
++// Job states: waiting | running | passed | failed | skipped | cancelled | upcoming (queued later, e.g. needs a job).
++// Run states: upcoming | waiting | running | passed | failed | cancelled.
++// The timeline runs from t = -25 to t = END (960). `pool.ts` draws the same data as `SimPool`; `sim.tsx` has the
++// named moments (`PRESETS`).
++
++import { formatDuration } from '@crsp/ui';
++import type { MachineDef } from './fleet';
++import { MACHINES, machineStateAt, runnerByName } from './fleet';
++import { NEW_RUNS, schedule } from './scenario';
++
++export * from './fleet';
++export const END = 960;
++
++export type JobState =
++  | 'upcoming'
++  | 'waiting'
++  | 'running'
++  | 'passed'
++  | 'failed'
++  /** LOOK207: GitHub's `timed_out` conclusion: the job ran out its `timeout-minutes`. */
++  | 'timed out'
++  | 'skipped'
++  | 'cancelled';
++export type StepState =
++  'pending' | 'running' | 'passed' | 'failed' | 'skipped' | 'cancelled';
++
++export interface StepDef {
++  name: string;
++  secs: number;
++  fail?: boolean;
++  skip?: boolean;
++  log?: readonly string[];
++}
++
++export interface JobDef {
++  id: number;
++  name: string;
++  runId: number;
++  queuedAt: number;
++  startAt: number;
++  /** The machine whose runner takes it, and the labels it asks for (after `self-hosted`). */
++  machine: string;
++  labels: readonly string[];
++  /** '' when it never ran (skipped, or cancelled before a runner took it). */
++  runner: string;
++  slot: number;
++  waitWhy?: string;
++  /** The crsp wait reason: free_slot, over_memory, machine_drained, no_runner_with_labels. */
++  waitReason?: string;
++  /** Second the job was cancelled; the run was cancelled at that moment. */
++  cancelAt?: number;
++  /** Text added to the failure note: what the failure probably is. */
++  failHint?: string;
++  /** Matrix value, e.g. 'macos, arm64'. */
++  matrix?: string;
++  /** What it waits for before it is queued, e.g. 'prepare'. */
++  needsText?: string;
++  /** Skipped (never starts) once the job with this id has failed. */
++  skipWhenFailed?: number;
++  steps: readonly StepDef[];
++  /** A job that never ran (skipped by an `if:`). */
++  skipped?: boolean;
++  /** LOOK207: its failing step ran out the time limit; GitHub concludes it `timed_out`, not `failure`. */
++  timedOut?: boolean;
++  /** LOOK212: the LOOK196 list id of a feed job (`r1-19`), so an old `?job=` address still finds it. */
++  legacyId?: string;
++}
++
++export interface RunDef {
++  id: number;
++  number: number;
++  title: string;
++  repo: string;
++  pr?: { number: number; title: string };
++  branch: string;
++  event: string;
++  actor: string;
++  attempt: number;
++  attempts: number;
++  workflow: string;
++  workflowFile: string;
++  sha: string;
++  jobs: readonly number[];
++  artifacts: readonly { name: string; size: string }[];
++  /** One line on how the run ended, when GitHub says (e.g. cancelled by a newer push). */
++  note?: string;
++  /** The earlier attempt of this run (a re-run has its own run record here). */
++  previousRunId?: number;
++  /** LOOK212: how the run was started, as the lists say it: `ready PR #866`, `push to main`, `tag v1.12.0`. */
++  ref?: string;
++  /** LOOK212: the LOOK196 list id of a feed run (`run-2731`), so an old `?run=` address still finds it. */
++  legacyId?: string;
++}
++
++const checkout = (s: number): StepDef => ({
++  name: 'Run actions/checkout@v5',
++  secs: s,
++  log: [
++    'Fetching the repository',
++    'From https://github.com/luis-mc/moobable',
++    ' * [new ref] f4bb956 -> pull/374/merge',
++    'HEAD is now at f4bb956',
++  ],
++});
++const setup: StepDef[] = [
++  {
++    name: 'Set up job',
++    secs: 2,
++    log: ['Current runner version: 2.330.0', 'Runner name: gameroompc-pool'],
++  },
++  {
++    name: 'Set up runner',
++    secs: 2,
++    log: [
++      'crsp clean (job-started): removed 3 entries, dependencies kept',
++      'crsp: slot free, load 63% of 85% memory, go',
++    ],
++  },
++];
++
++const LINT_STEPS: StepDef[] = [
++  ...setup,
++  checkout(33),
++  { name: 'Set up pnpm', secs: 4 },
++  { name: 'Set up Node 24', secs: 6 },
++  {
++    name: 'Install dependencies',
++    secs: 28,
++    log: ['Lockfile is up to date', 'Packages: +1184', 'Done in 26.8s'],
++  },
++  { name: 'Lint', secs: 12, log: ['> eslint .', '0 problems'] },
++  { name: 'Typecheck', secs: 14, log: ['> tsc -b', 'done'] },
++  {
++    name: 'Unit tests',
++    secs: 16,
++    log: ['Test Files  64 passed (64)', 'Tests  812 passed (812)'],
++  },
++  {
++    name: 'Dependency scan (report only)',
++    secs: 3,
++    log: [
++      '1 advisory (low): esbuild',
++      'Error: Process completed with exit code 1.',
++      'continue-on-error: the job goes on',
++    ],
++  },
++  { name: 'Post Set up Node 24', secs: 1 },
++  { name: 'Post Run actions/checkout@v5', secs: 1 },
++  { name: 'Complete job', secs: 3, log: ['Cleaning up orphan processes'] },
++];
++
++const E2E_FAIL_LOG = [
++  '> moobable-web@0.42.0 e2e:gating',
++  '> playwright test --project=gating',
++  'Running 232 tests using 4 workers',
++  '  ✘   1 [gating] › auth.spec.ts:12:3 › signs in with a passkey (1ms)',
++  '  ✘   2 [gating] › board.spec.ts:8:3 › shows the board (1ms)',
++  '  ✘   3 [gating] › board.spec.ts:31:3 › moves a card (1ms)',
++  '  …',
++  "Error: browserType.launch: Executable doesn't exist at /state/ms-playwright/chromium_headless_shell-1255/chrome-linux/headless_shell",
++  '  232 failed',
++  'Error: Process completed with exit code 1.',
++];
++
++const E2E_STEPS: StepDef[] = [
++  ...setup,
++  checkout(28),
++  { name: 'Set up pnpm', secs: 3 },
++  { name: 'Set up Node 24', secs: 5 },
++  { name: 'Get pnpm store path', secs: 1 },
++  {
++    name: 'Restore pnpm cache',
++    secs: 4,
++    log: ['Cache restored from key: pnpm-linux-9f2c'],
++  },
++  { name: 'Install dependencies', secs: 18 },
++  {
++    name: 'Restore Playwright browsers',
++    secs: 3,
++    log: ['Cache not found for key: pw-1255-linux'],
++  },
++  {
++    name: 'Install Playwright browsers',
++    secs: 1,
++    log: ['Skipped: PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1'],
++  },
++  {
++    name: 'Build web',
++    secs: 14,
++    log: [
++      'vite v8.3.8 building for production',
++      '✓ 412 modules transformed',
++      'built in 12.9s',
++    ],
++  },
++  { name: 'Start preview server', secs: 2 },
++  { name: 'Wait for preview server', secs: 2, log: ['http://127.0.0.1:4173 is up'] },
++  { name: 'E2E (gating specs)', secs: 9, fail: true, log: E2E_FAIL_LOG },
++  { name: 'E2E (quarantined, report only)', secs: 0, skip: true },
++  {
++    name: 'Upload playwright-report',
++    secs: 4,
++    log: ['Artifact playwright-report uploaded, 4.03 MB'],
++  },
++  { name: 'Upload test results', secs: 2 },
++  { name: 'Write job summary', secs: 1 },
++  { name: 'Post Restore Playwright browsers', secs: 1 },
++  { name: 'Post Restore pnpm cache', secs: 1 },
++  { name: 'Post Set up Node 24', secs: 1 },
++  { name: 'Post Set up pnpm', secs: 1 },
++  { name: 'Post Run actions/checkout@v5', secs: 1 },
++  { name: 'Complete job', secs: 1 },
++];
++
++const GO_STEPS: StepDef[] = [
++  ...setup,
++  checkout(12),
++  { name: 'Set up Go 1.27', secs: 8 },
++  { name: 'go vet', secs: 40 },
++  {
++    name: 'go test ./... (short)',
++    secs: 210,
++    log: [
++      'ok  internal/assign  3.1s',
++      'ok  internal/events  0.8s',
++      'ok  internal/scheduler  12.4s',
++    ],
++  },
++  { name: 'Complete job', secs: 2 },
++];
++
++const SHARD_STEPS: StepDef[] = [
++  ...setup,
++  checkout(10),
++  { name: 'Set up pnpm', secs: 3 },
++  { name: 'Install dependencies', secs: 20 },
++  {
++    name: 'Playwright (shard 2 of 4)',
++    secs: 150,
++    log: ['Running 61 tests using 2 workers', '  ✓  31 passed'],
++  },
++  { name: 'Complete job', secs: 2 },
++];
++
++const FIRST_RUNS: readonly RunDef[] = [
++  {
++    id: 46929866464,
++    number: 777,
++    title: 'RELEASE-42: Navy theme, public site, agent config, plugin update',
++    repo: 'luis-mc/moobable',
++    pr: {
++      number: 374,
++      title: 'RELEASE-42: Navy theme, public site, agent config, plugin update',
++    },
++    branch: 'PS6-integration',
++    event: 'pull_request',
++    actor: 'luis-mc',
++    attempt: 4,
++    attempts: 4,
++    workflow: 'CI',
++    workflowFile: '.github/workflows/ci.yml',
++    sha: 'f4bb956',
++    jobs: [1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008],
++    artifacts: [{ name: 'playwright-report', size: '4.03 MB' }],
++  },
++  {
++    id: 46929870120,
++    number: 1204,
++    title: 'CRSP612: tray shows the run title',
++    repo: 'luis-mc/ci-runners-shared-pool',
++    pr: { number: 741, title: 'CRSP612: tray shows the run title' },
++    branch: 'CRSP612-tray-run-title',
++    event: 'pull_request',
++    actor: 'luis-mc',
++    attempt: 1,
++    attempts: 1,
++    workflow: 'CI',
++    workflowFile: '.github/workflows/ci.yml',
++    sha: '8e1d03a',
++    jobs: [2001, 2002, 2003],
++    artifacts: [],
++  },
++  {
++    id: 46929811002,
++    number: 318,
++    title: 'Bump luismc-docs to 2.32.1',
++    repo: 'luis-mc/dev-standards',
++    branch: 'main',
++    event: 'push',
++    actor: 'luis-mc',
++    attempt: 1,
++    attempts: 1,
++    workflow: 'Checks',
++    workflowFile: '.github/workflows/checks.yml',
++    sha: '2c9b7f0',
++    jobs: [3001],
++    artifacts: [],
++  },
++];
++
++const FIRST_JOBS: readonly JobDef[] = [
++  {
++    id: 1000,
++    machine: 'gameroompc',
++    labels: ['linux', 'x64'],
++    name: 'decide: skip a tree already tested',
++    runId: 46929866464,
++    queuedAt: -22,
++    startAt: -22,
++    runner: '',
++    slot: 0,
++    steps: [],
++    skipped: true,
++  },
++  {
++    id: 1001,
++    machine: 'gameroompc',
++    labels: ['linux', 'x64'],
++    name: 'lint-typecheck-test',
++    runId: 46929866464,
++    queuedAt: -20,
++    startAt: -17,
++    runner: 'gameroompc-pool-2-r1298239042',
++    slot: 2,
++    steps: LINT_STEPS,
++  },
++  {
++    id: 1002,
++    machine: 'gameroompc',
++    labels: ['linux', 'x64'],
++    name: 'web E2E',
++    runId: 46929866464,
++    queuedAt: -21,
++    startAt: -19,
++    runner: 'gameroompc-pool-4-r1298239077',
++    slot: 4,
++    failHint:
++      'Every test failed in about 1 ms on pool-4: probably the runner, not the code. Likely.',
++    steps: E2E_STEPS,
++  },
++  // LOOK276: the rest of the CI graph of run #777: three unit-test systems after the lint job, two more e2e shards,
++  // and the package job that never ran because the gating e2e failed.
++  ...(['linux', 'windows', 'macos'] as const).map((os, i): JobDef => ({
++    id: 1003 + i,
++    machine: 'gameroompc',
++    labels: ['linux', 'x64'],
++    name: `unit tests (${os})`,
++    runId: 46929866464,
++    queuedAt: -16,
++    startAt: -14 + i,
++    runner: [
++      'gameroompc-pool-1-r1298238811',
++      'gameroompc-pool-3-r1298230001',
++      'gameroompc-pool-2-r1298239042',
++    ][i] as string,
++    slot: [1, 3, 2][i] as number,
++    matrix: os,
++    steps: [
++      ...setup,
++      checkout(6),
++      { name: 'Unit tests', secs: 40 + i * 9 },
++      { name: 'Complete job', secs: 2 },
++    ],
++  })),
++  ...[2, 3].map((n, i): JobDef => ({
++    id: 1006 + i,
++    machine: 'gameroompc',
++    labels: ['linux', 'x64'],
++    name: `web E2E (shard ${n} of 3)`,
++    runId: 46929866464,
++    queuedAt: -21,
++    startAt: -18,
++    runner: ['gameroompc-pool-1-r1298238811', 'gameroompc-pool-3-r1298230001'][
++      i
++    ] as string,
++    slot: [1, 3][i] as number,
++    matrix: `shard ${n}`,
++    steps: E2E_STEPS.map((st) => ({ ...st, fail: false })),
++  })),
++  {
++    id: 1008,
++    machine: 'gameroompc',
++    labels: ['linux', 'x64'],
++    name: 'package',
++    runId: 46929866464,
++    queuedAt: -21,
++    startAt: -21,
++    runner: '',
++    slot: 0,
++    steps: [],
++    skipped: true,
++    needsText: 'web E2E',
++  },
++  {
++    id: 2001,
++    machine: 'gameroompc',
++    labels: ['linux', 'x64'],
++    name: 'go test (linux)',
++    runId: 46929870120,
++    queuedAt: -45,
++    startAt: -40,
++    runner: 'gameroompc-pool-1-r1298238811',
++    slot: 1,
++    steps: GO_STEPS,
++  },
++  {
++    id: 2002,
++    machine: 'gameroompc',
++    labels: ['linux', 'x64'],
++    name: 'web e2e (shard 2 of 4)',
++    runId: 46929870120,
++    queuedAt: -6,
++    startAt: 34,
++    runner: 'gameroompc-pool-5-r1298239310',
++    slot: 5,
++    waitReason: 'over_memory',
++    waitWhy:
++      'Waits for memory on GameRoomPC: 63% used of the 85% budget, this job needs about 8 GB more',
++    steps: SHARD_STEPS,
++  },
++  {
++    // LOOK268: queued only when "go test (linux)" and the shard have passed, so until then it is "not queued yet".
++    id: 2003,
++    machine: 'gameroompc',
++    labels: ['linux', 'x64'],
++    name: 'package (linux)',
++    runId: 46929870120,
++    queuedAt: 150,
++    startAt: 156,
++    runner: 'gameroompc-pool-1-r1298238811',
++    slot: 1,
++    needsText: 'go test (linux) and web e2e (shard 2 of 4)',
++    steps: [
++      ...setup,
++      checkout(12),
++      { name: 'Download artifacts', secs: 14, log: ['2 artifacts, 41 MB'] },
++      { name: 'Build packages', secs: 60, log: ['3 packages built'] },
++      { name: 'Upload artifact', secs: 6 },
++      { name: 'Complete job', secs: 2 },
++    ],
++  },
++  {
++    id: 3001,
++    machine: 'gameroompc',
++    labels: ['linux', 'x64'],
++    name: 'check',
++    runId: 46929811002,
++    queuedAt: -330,
++    startAt: -326,
++    runner: 'gameroompc-pool-3-r1298230001',
++    slot: 3,
++    steps: [
++      ...setup,
++      checkout(6),
++      { name: 'Run docs_check.py', secs: 40 },
++      { name: 'Complete job', secs: 2 },
++    ],
++  },
++];
++
++const FIRST_RUN_IDS = new Map(FIRST_RUNS.map((r) => [r.id, r.repo]));
++const NEW_REPOS = new Map(NEW_RUNS.map((r) => [r.id, r.repo]));
++const ALL_REPOS = new Map([...FIRST_RUN_IDS, ...NEW_REPOS]);
++
++export const JOBS: readonly JobDef[] = [
++  ...FIRST_JOBS,
++  ...schedule(FIRST_JOBS, ALL_REPOS),
++];
++const JOB_BY_ID = new Map(JOBS.map((j) => [j.id, j]));
++
++const firstQueue = (r: RunDef) =>
++  Math.min(...r.jobs.map((id) => (JOB_BY_ID.get(id) as JobDef).queuedAt));
++export const RUNS: readonly RunDef[] = [
++  ...FIRST_RUNS,
++  ...[...NEW_RUNS].sort((a, b) => firstQueue(a) - firstQueue(b)),
++];
++export const RUNS_BY_ID = new Map(RUNS.map((r) => [r.id, r]));
++
++/** The repositories of the runs (`owner/name`), unique, in the order of the first run. */
++export const REPOS: readonly string[] = [...new Set(RUNS.map((r) => r.repo))];
++export const repoShort = (repo: string) => repo.replace(/^[^/]+\//, '');
++
++export interface StepView {
++  n: number;
++  name: string;
++  state: StepState;
++  secs: number;
++  log: readonly string[];
++}
++
++export interface JobView {
++  def: JobDef;
++  run: RunDef;
++  state: JobState;
++  /** Seconds waited before the runner took the job (so far, while it waits). */
++  waited: number;
++  /** The wait in words, with the place in the line when others wait for the same machine. */
++  waitText?: string | undefined;
++  /** Seconds since the job started, or its full run time when done. */
++  elapsed: number;
++  steps: readonly StepView[];
++  current?: StepView | undefined;
++  failedStep?: StepView | undefined;
++  /** How the newest change reached crsp: the runner at once, then GitHub a few seconds later. */
++  seen: 'runner' | 'github';
++  endedAt?: number | undefined;
++}
++
++const total = (d: JobDef) => d.steps.reduce((s, x) => s + x.secs, 0);
++
++const pendingSteps = (d: JobDef): StepView[] =>
++  d.steps.map((s, i) => ({
++    n: i + 1,
++    name: s.name,
++    state: 'pending' as const,
++    secs: 0,
++    log: [],
++  }));
++
++function waitTextOf(def: JobDef, t: number): string {
++  const why = def.waitWhy ?? 'Waits for a runner';
++  if (def.waitReason !== 'free_slot') return why;
++  const line = JOBS.filter(
++    (j) =>
++      j.machine === def.machine &&
++      j.waitReason === 'free_slot' &&
++      j.queuedAt <= t &&
++      t < j.startAt &&
++      !(j.cancelAt !== undefined && j.cancelAt <= t),
++  ).sort((a, b) => a.queuedAt - b.queuedAt || a.id - b.id);
++  const pos = line.findIndex((j) => j.id === def.id) + 1;
++  return line.length > 1 && pos > 0
++    ? `${why} Place ${pos} of ${line.length} in line.`
++    : why;
++}
++
++/** The job at second t. LOOK207: `runDef` gives the run of a job that is not in RUNS (a list job made truthful). */
++export function jobAt(def: JobDef, t: number, runDef?: RunDef): JobView {
++  const run = runDef ?? (RUNS_BY_ID.get(def.runId) as RunDef);
++  const view = (state: JobState, extra: Partial<JobView> = {}): JobView => ({
++    def,
++    run,
++    state,
++    waited: 0,
++    elapsed: 0,
++    steps: state === 'skipped' ? [] : pendingSteps(def),
++    seen: 'github',
++    ...extra,
++  });
++  if (def.skipped) return view('skipped');
++  if (def.skipWhenFailed !== undefined) {
++    const dep = jobAt(JOB_BY_ID.get(def.skipWhenFailed) as JobDef, t);
++    if (isFailedState(dep.state) || dep.state === 'skipped') return view('skipped');
++  }
++  const cancelAt = def.cancelAt;
++  if (cancelAt !== undefined && t >= cancelAt && cancelAt <= def.startAt)
++    return view('cancelled', {
++      waited: Math.max(0, cancelAt - def.queuedAt),
++      endedAt: cancelAt,
++      seen: t - cancelAt < 4 ? 'runner' : 'github',
++    });
++  if (t < def.queuedAt) return view('upcoming');
++  if (t < def.startAt)
++    return view('waiting', {
++      waited: t - def.queuedAt,
++      waitText: waitTextOf(def, t),
++    });
++  const cut =
++    cancelAt !== undefined && cancelAt < def.startAt + total(def) && t >= cancelAt
++      ? cancelAt
++      : undefined;
++  const since = (cut ?? t) - def.startAt;
++  let at = 0;
++  let failed: StepView | undefined;
++  let current: StepView | undefined;
++  const steps: StepView[] = def.steps.map((s, i) => {
++    const n = i + 1;
++    if (s.skip)
++      return {
++        n,
++        name: s.name,
++        state: since >= at ? 'skipped' : 'pending',
++        secs: 0,
++        log: [],
++      };
++    const start = at;
++    at += s.secs;
++    if (since >= at) {
++      const v: StepView = {
++        n,
++        name: s.name,
++        state: s.fail ? 'failed' : 'passed',
++        secs: s.secs,
++        log: s.log ?? [],
++      };
++      if (s.fail && !failed) failed = v;
++      return v;
++    }
++    if (since >= start) {
++      const lines = s.log ?? [];
++      const part = Math.max(
++        1,
++        Math.ceil((lines.length * (since - start + 1)) / Math.max(1, s.secs)),
++      );
++      const v: StepView = {
++        n,
++        name: s.name,
++        state: cut === undefined ? 'running' : 'cancelled',
++        secs: since - start,
++        log: lines.slice(0, part),
++      };
++      if (cut === undefined) current = v;
++      return v;
++    }
++    return { n, name: s.name, state: 'pending', secs: 0, log: [] };
++  });
++  const done = since >= total(def);
++  const state: JobState =
++    cut !== undefined
++      ? 'cancelled'
++      : done
++        ? failed
++          ? def.timedOut
++            ? 'timed out'
++            : 'failed'
++          : 'passed'
++        : 'running';
++  const sinceChange = done ? since - total(def) : since;
++  return {
++    def,
++    run,
++    state,
++    waited: def.startAt - def.queuedAt,
++    waitText: def.waitWhy,
++    elapsed: cut !== undefined ? since : done ? total(def) : since,
++    steps,
++    current,
++    failedStep: failed,
++    seen:
++      cut !== undefined
++        ? t - cut < 4
++          ? 'runner'
++          : 'github'
++        : sinceChange < 4
++          ? 'runner'
++          : 'github',
++    endedAt: cut ?? (done ? def.startAt + total(def) : undefined),
++  };
++}
++
++/** LOOK207: a failure in any form: `failed`, or `timed out` (GitHub's timed_out). */
++export const isFailedState = (s: string): boolean => s === 'failed' || s === 'timed out';
++
++export type RunState =
++  /** LOOK207: `failing` is a run still going with a failed job, the word the lists use. */
++  'upcoming' | 'waiting' | 'running' | 'failing' | 'passed' | 'failed' | 'cancelled';
++
++export interface RunView {
++  def: RunDef;
++  jobs: readonly JobView[];
++  state: RunState;
++  elapsed: number;
++  startAt: number;
++  endedAt?: number | undefined;
++}
++
++/** The run at second t. LOOK207: `jobDefs` gives the jobs of a run that is not in RUNS (a list run made truthful). */
++export function runAt(def: RunDef, t: number, jobDefs?: readonly JobDef[]): RunView {
++  const jobs = jobDefs
++    ? jobDefs.map((j) => jobAt(j, t, def))
++    : def.jobs.map((id) => jobAt(JOB_BY_ID.get(id) as JobDef, t));
++  const real = jobs.filter((j) => j.state !== 'skipped');
++  const startAt = Math.min(...real.map((j) => j.def.queuedAt));
++  const started = real.some((j) => j.state !== 'upcoming');
++  const open = real.some(
++    (j) => j.state === 'running' || j.state === 'waiting' || j.state === 'upcoming',
++  );
++  const anyFail = real.some((j) => j.state === 'failed' || j.state === 'timed out');
++  const anyCancel = real.some((j) => j.state === 'cancelled');
++  const state: RunState = !started
++    ? 'upcoming'
++    : open
++      ? real.every((j) => j.state === 'waiting' || j.state === 'upcoming')
++        ? 'waiting'
++        : anyFail
++          ? 'failing'
++          : 'running'
++      : anyFail
++        ? 'failed'
++        : anyCancel
++          ? 'cancelled'
++          : 'passed';
++  const endedAt =
++    open || !started ? undefined : Math.max(...real.map((j) => j.endedAt ?? 0));
++  return {
++    def,
++    jobs,
++    state,
++    startAt,
++    endedAt,
++    elapsed: started ? (endedAt ?? t) - startAt : 0,
++  };
++}
++
++/** Memory and CPU of a machine: a base load plus a share per running job; nothing while it is offline. */
++export function machineLoadAt(
++  m: MachineDef,
++  t: number,
++): { memory: number; cpu: number; busy: number } {
++  if (machineStateAt(m, t) === 'offline') return { memory: 0, cpu: 0, busy: 0 };
++  const busy = JOBS.filter(
++    (j) => j.machine === m.id && jobAt(j, t).state === 'running',
++  ).length;
++  const wave = Math.round(3 * Math.sin(t / 7 + m.phase));
++  return {
++    memory: Math.max(1, m.base.memory + busy * m.perJob.memory + wave),
++    cpu: Math.max(1, m.base.cpu + busy * m.perJob.cpu + wave),
++    busy,
++  };
++}
++
++/** Memory and CPU of GameRoomPC. */
++export function loadAt(t: number): { memory: number; cpu: number; busy: number } {
++  return machineLoadAt(MACHINES[0] as MachineDef, t);
++}
++
++/** How many machines take jobs (online) out of all. */
++export function machinesOnline(t: number): {
++  online: number;
++  draining: number;
++  all: number;
++} {
++  const states = MACHINES.map((m) => machineStateAt(m, t));
++  return {
++    online: states.filter((s) => s === 'online').length,
++    draining: states.filter((s) => s === 'draining').length,
++    all: states.length,
++  };
++}
++
++/** LOOK212: a duration in words is the shared `formatDuration` (it says hours: "1 h 15 min"). */
++export const dur = formatDuration;
++
++/** What kind of thing a runner is, in words. */
++export function backendWord(name: string): string {
++  const r = runnerByName(name);
++  return r
++    ? {
++        container: 'a Docker container',
++        'tart-vm': 'a Tart macOS VM',
++        host: 'a host service',
++        native: 'a native Windows service',
++        'kvm-vm': 'a Windows VM on KVM',
++        'hyperv-vm': 'a Windows VM on Hyper-V',
++      }[r.backend]
++    : 'a runner';
++}
+diff --git a/apps/ci-run-prototype/src/fleet.ts b/apps/ci-run-prototype/src/fleet.ts
+index 0fe26fff4..947eda7b1 100644
+--- a/apps/ci-run-prototype/src/fleet.ts
++++ b/apps/ci-run-prototype/src/fleet.ts
+@@ -2,7 +2,7 @@
+ // seconds (t = 0 is 07:53:32). A machine may be offline or draining in a time window. `data.ts` re-exports all of
+ // this, so other pages import from './data'.
+ 
+-export type Backend = 'container' | 'tart-vm' | 'host' | 'native' | 'kvm-vm';
++export type Backend = 'container' | 'tart-vm' | 'host' | 'native' | 'kvm-vm' | 'hyperv-vm';
+ export type MachineState = 'online' | 'draining' | 'offline';
+ 
+ export interface RunnerDef {
+@@ -96,6 +96,9 @@ export const MACHINES: readonly MachineDef[] = [
+       ...[1298241101, 1298241102].map((id, i) =>
+         rn('gameroompc', 'native', i + 7, id, 'native', ['windows', 'x64'], 'Windows service; D:\\work wiped before each job'),
+       ),
++      // CRSP921: the Windows VM backend (RELEASE-195, off by default): a Hyper-V VM made from the image for each job. Its page shows
++      // the start stage times.
++      rn('gameroompc', 'vm', 9, 1298241201, 'hyperv-vm', ['windows', 'x64', 'hyperv'], 'Windows 11 VM on Hyper-V, made from the image for each job and deleted after it'),
+     ],
+     base: { memory: 41, cpu: 8 },
+     perJob: { memory: 7, cpu: 6 },
+diff --git a/apps/ci-run-prototype/src/themes-css/demo/proto/aws.ts b/apps/ci-run-prototype/src/themes-css/demo/proto/aws.ts
+index 84097dc7e..f2afe3fd8 100644
+--- a/apps/ci-run-prototype/src/themes-css/demo/proto/aws.ts
++++ b/apps/ci-run-prototype/src/themes-css/demo/proto/aws.ts
+@@ -219,6 +219,11 @@ function launchOf(l: Launch) {
+ type P = Record<string, string>;
+ type Body<T> = { body?: T };
+ 
++/** CRSP906: the account number and the region the S3 cache bucket is named from (`awscache.ts`). */
++export function awsBucketFacts(): { account: string; region: string } {
++  return { account, region: settings.region };
++}
++
+ export function installAws(mock: Mock): void {
+   mock
+     .on('GET', '/api/v1/aws/catalog', () => ({
+diff --git a/apps/ci-run-prototype/src/themes-css/demo/proto/awscache.ts b/apps/ci-run-prototype/src/themes-css/demo/proto/awscache.ts
+new file mode 100644
+index 000000000..bbe9ef1f0
+--- /dev/null
++++ b/apps/ci-run-prototype/src/themes-css/demo/proto/awscache.ts
+@@ -0,0 +1,140 @@
++// CRSP906 (owner 31 Dec): the fake controller side of the optional S3 cache of the AWS setup. Off by default. When on, the git
++// mirrors, the downloaded dependencies and the build caches of AWS machines live in a bucket in the owner's account: a machine
++// copies them in when it starts and copies changes back when its job ends (docs/features/aws-overflow, "S3 cache (DECIDED,
++// opt-in)"). None of these paths is in the contract yet (the API asks are in the PORT-LEDGER CRSP906 section).
++//   GET  /api/v1/aws/cache          the switch, the bucket, its size by part, the last copy in and the last copy back
++//   PUT  /api/v1/aws/cache          { enabled, cap_gb, expire_days }  turning on makes the bucket (state `making`, then `ready`)
++//   POST /api/v1/aws/cache/empty    deletes the files in the bucket (state `emptying`, then `ready`); the bucket stays
++// Review switch `?s3=on` (on, with files), `?s3=new` (on, the bucket made, nothing copied back yet), `?s3=kept` (off, the bucket
++// still holds files); the default is off, never turned on. Kept in sessionStorage for this tab; `?s3=off` goes back to the default.
++import { awsBucketFacts } from './aws';
++import type { Mock } from '../fixtures';
++
++const KEY = 'crsp-proto-s3';
++type Mode = 'off' | 'on' | 'new' | 'kept';
++const asked = new URL(window.location.href).searchParams.get('s3');
++try {
++  if (asked === 'on' || asked === 'new' || asked === 'kept') window.sessionStorage.setItem(KEY, asked);
++  else if (asked === 'off') window.sessionStorage.removeItem(KEY);
++} catch {
++  // No storage: the switch then holds for this load only.
++}
++function mode(): Mode {
++  try {
++    const kept = window.sessionStorage.getItem(KEY);
++    return kept === 'on' || kept === 'new' || kept === 'kept' ? kept : 'off';
++  } catch {
++    return asked === 'on' || asked === 'new' || asked === 'kept' ? asked : 'off';
++  }
++}
++
++const GB = 1024 ** 3;
++const real = (): number => performance.now();
++const ago = (minutes: number): string => new Date(Date.now() - minutes * 60000).toISOString();
++
++export interface CachePart {
++  name: string;
++  bytes: number;
++}
++export interface AwsCache {
++  enabled: boolean;
++  state: 'off' | 'making' | 'ready' | 'emptying';
++  /** The bucket name, once it exists (or would be made): crsp-cache-<account>-<region>, in the connected account and region. */
++  bucket: string;
++  region: string;
++  cap_gb: number;
++  expire_days: number;
++  size_bytes: number;
++  parts: CachePart[];
++  /** When a machine last copied changes back into the bucket; undefined until one did. */
++  last_push_at?: string;
++  /** When a machine last copied from the bucket when it started. */
++  last_pull_at?: string;
++}
++
++interface Inner {
++  enabled: boolean;
++  made: boolean;
++  cap_gb: number;
++  expire_days: number;
++  parts: CachePart[];
++  push?: string;
++  pull?: string;
++  makingAt?: number | undefined;
++  emptyAt?: number | undefined;
++}
++const FILLED: CachePart[] = [
++  { name: 'Git copies', bytes: 1.3 * GB },
++  { name: 'Downloaded dependencies', bytes: 2.4 * GB },
++  { name: 'Build caches', bytes: 0.9 * GB },
++];
++const EMPTY: CachePart[] = FILLED.map((p) => ({ name: p.name, bytes: 0 }));
++
++let s: Inner | undefined;
++function inner(): Inner {
++  if (s) return s;
++  const m = mode();
++  s = {
++    enabled: m === 'on' || m === 'new',
++    made: m !== 'off',
++    cap_gb: 20,
++    expire_days: 30,
++    parts: m === 'on' || m === 'kept' ? FILLED : EMPTY,
++    ...(m === 'on' ? { push: ago(52), pull: ago(9) } : {}),
++    ...(m === 'kept' ? { push: ago(60 * 26), pull: ago(60 * 26) } : {}),
++  };
++  return s;
++}
++
++function view(): AwsCache {
++  const x = inner();
++  const { account, region } = awsBucketFacts();
++  let state: AwsCache['state'] = x.enabled || x.made ? 'ready' : 'off';
++  if (x.makingAt !== undefined) {
++    if (real() - x.makingAt < 4000) state = 'making';
++    else {
++      x.makingAt = undefined;
++      x.made = true;
++    }
++  }
++  if (x.emptyAt !== undefined) {
++    if (real() - x.emptyAt < 3000) state = 'emptying';
++    else {
++      x.emptyAt = undefined;
++      x.parts = EMPTY;
++    }
++  }
++  if (!x.enabled && state === 'ready') state = 'off';
++  return {
++    enabled: x.enabled,
++    state,
++    bucket: `crsp-cache-${account}-${region}`,
++    region,
++    cap_gb: x.cap_gb,
++    expire_days: x.expire_days,
++    size_bytes: state === 'making' ? 0 : x.parts.reduce((t, p) => t + p.bytes, 0),
++    parts: x.parts,
++    ...(x.push ? { last_push_at: x.push } : {}),
++    ...(x.pull ? { last_pull_at: x.pull } : {}),
++  };
++}
++
++export function installAwsCache(mock: Mock): void {
++  mock
++    .on('GET', '/api/v1/aws/cache', () => view())
++    .on('PUT', '/api/v1/aws/cache', (c: { body?: { enabled?: boolean; cap_gb?: number; expire_days?: number } }) => {
++      const x = inner();
++      const b = c.body ?? {};
++      if (typeof b.cap_gb === 'number') x.cap_gb = b.cap_gb;
++      if (typeof b.expire_days === 'number') x.expire_days = b.expire_days;
++      if (typeof b.enabled === 'boolean') {
++        if (b.enabled && !x.made) x.makingAt = real();
++        x.enabled = b.enabled;
++      }
++      return view();
++    })
++    .on('POST', '/api/v1/aws/cache/empty', () => {
++      inner().emptyAt = real();
++      return view();
++    });
++}
+diff --git a/apps/ci-run-prototype/src/themes-css/demo/proto/build.ts b/apps/ci-run-prototype/src/themes-css/demo/proto/build.ts
+index 90687e083..47de31637 100644
+--- a/apps/ci-run-prototype/src/themes-css/demo/proto/build.ts
++++ b/apps/ci-run-prototype/src/themes-css/demo/proto/build.ts
+@@ -1,719 +1,726 @@
+-// LOOK270 (WP1): the prototype's records as the console's API objects. Pure functions of the sim second `t`; every
+-// builder returns a type of the controller contract (`@snap/contract`), so tsc catches a field that drifts.
+-import { PERSONA_FULL } from './personaRepos';
+-import type { components } from '@snap/contract';
+-import {
+-  MACHINES,
+-  GITHUB_HOSTED,
+-  type JobDef,
+-  type MachineDef,
+-  type RunnerDef,
+-} from '../../../data';
+-import {
+-  JOB_RECS,
+-  RUN_RECS,
+-  RUN_REPOS,
+-  jobAt,
+-  runAt,
+-  runRec,
+-  jobRec,
+-  type JobView,
+-  type RunView,
+-  type StepView,
+-} from '../../../model';
+-import {
+-  machineLoadAt,
+-  machineStateAt,
+-  machineWindowAt,
+-  runnerShort,
+-} from '../../../data';
+-import { isoOf } from './clock';
+-import { DISK_FILLING } from './uptime';
+-import { backendsOf } from './backends';
+-import { flowOf } from './flow';
+-import { isPaused, resizeOf, sizeOfRunner } from './runnerState';
+-
+-export type Schemas = components['schemas'];
+-type Loose<T> = { [K in keyof T]: T[K] | undefined };
+-
+-/** An object of the contract: keys whose value is `undefined` are left out (exactOptionalPropertyTypes). */
+-export function exact<T>(o: Loose<T>): T {
+-  const out: Record<string, unknown> = {};
+-  for (const [k, v] of Object.entries(o as Record<string, unknown>))
+-    if (v !== undefined) out[k] = v;
+-  return out as T;
+-}
+-
+-// ---------------------------------------------------------------------------------------------------------------
+-// Ids and names
+-
+-/** The repository ids of the controller: the position of the repository in the prototype's list (from 1). */
+-/** LOOK408 (D747): two public repositories that have no runs yet, so the list shows both states of the Public repositories switch. */
+-export const EXTRA_REPOS: readonly string[] = ['luis-mc/aboutme', 'luis-mc/wc26-sticker-tracker', ...PERSONA_FULL];
+-const LISTED_REPOS: readonly string[] = [...RUN_REPOS, ...EXTRA_REPOS];
+-/** The public repositories of the demo (the others are private). */
+-export const PUBLIC_REPOS: readonly string[] = ['lan-link', 'aboutme', 'wc26-sticker-tracker', 'linux-ci'];
+-export const repoId = (repo: string): number => LISTED_REPOS.indexOf(repo) + 1;
+-export const repoOfId = (id: number): string | undefined => LISTED_REPOS[id - 1];
+-const owner = (repo: string) => repo.split('/')[0] ?? '';
+-const shortName = (repo: string) => repo.replace(/^[^/]+\//, '');
+-
+-export const machineOf = (id: string): MachineDef | undefined =>
+-  MACHINES.find((m) => m.id === id);
+-
+-/** `GameRoomPC-pool-2`: the name the console shortens with the machine name (`runnerShort` of the console). */
+-export function runnerApiName(r: RunnerDef): string {
+-  const m = machineOf(r.machineId);
+-  return `${m?.name ?? r.machineId}-${runnerShort(r.name, r.machineId)}`;
+-}
+-const RUNNER_BY_NAME = new Map(
+-  MACHINES.flatMap((m) => m.runners.map((r) => [r.name, r] as const)),
+-);
+-/** A runner id of the API is the runner's name in the API. */
+-export const runnerIdOf = (name: string, machineId?: string): string => {
+-  const r = RUNNER_BY_NAME.get(name);
+-  if (r) return runnerApiName(r);
+-  // A job names the runner it ran on; an old name that the fleet no longer has opens one runner of the same machine, so the link always lands on a runner page.
+-  const own = machineId ? (machineOf(machineId)?.runners ?? []) : [];
+-  if (own.length > 0) {
+-    const sum = [...name].reduce((n, c) => n + c.charCodeAt(0), 0);
+-    return runnerApiName(own[sum % own.length] as RunnerDef);
+-  }
+-  return name;
+-};
+-export const runnerByApiId = (id: string): RunnerDef | undefined => {
+-  const all = MACHINES.flatMap((m) => m.runners);
+-  const hit = all.find((r) => runnerApiName(r) === id);
+-  if (hit) return hit;
+-  // A finding or a job may name a runner the fleet has renamed (`gameroompc-pool-2-r1298239042`): the link opens a runner of the same machine.
+-  const m = MACHINES.find((x) => id.toLowerCase().startsWith(`${x.id.toLowerCase()}-`));
+-  return m ? all.find((r) => runnerApiName(r) === runnerIdOf(id, m.id)) : undefined;
+-};
+-
+-const BACKEND: Record<string, Schemas['BackendName']> = {
+-  container: 'docker',
+-  'tart-vm': 'tart',
+-  'kvm-vm': 'kvm',
+-  host: 'persistent',
+-  native: 'persistent',
+-};
+-const ISOLATION: Record<string, Schemas['Isolation']> = {
+-  container: 'container',
+-  'tart-vm': 'VM',
+-  'kvm-vm': 'VM',
+-  host: 'persistent',
+-  native: 'persistent',
+-};
+-
+-// ---------------------------------------------------------------------------------------------------------------
+-// Jobs
+-
+-const RESULT: Record<string, Schemas['JobResult'] | undefined> = {
+-  passed: 'success',
+-  failed: 'failure',
+-  'timed out': 'timed_out',
+-  cancelled: 'cancelled',
+-  skipped: 'skipped',
+-};
+-
+-const WAIT_REASON: Record<string, Schemas['WaitReason']> = {
+-  free_slot: 'free_slot',
+-  over_memory: 'over_memory',
+-  machine_drained: 'machine_drained',
+-  no_runner_with_labels: 'no_runner_with_labels',
+-};
+-
+-export const runUrl = (repo: string, id: number) =>
+-  `https://github.com/${repo}/actions/runs/${id}`;
+-
+-export function runnerRef(v: JobView): Schemas['RunnerRef'] | undefined {
+-  const d = v.def;
+-  if (!d.runner) return undefined;
+-  if (d.machine === GITHUB_HOSTED)
+-    return {
+-      id: d.runner,
+-      name: d.runner,
+-      kind: 'ephemeral',
+-      machine_name: 'GitHub-hosted',
+-      backend: 'hosted',
+-    };
+-  const r = RUNNER_BY_NAME.get(d.runner);
+-  const m = machineOf(d.machine);
+-  return exact<Schemas['RunnerRef']>({
+-    id: runnerIdOf(d.runner, d.machine),
+-    name: runnerIdOf(d.runner, d.machine),
+-    kind: 'persistent',
+-    machine_id: d.machine,
+-    machine_name: m?.name ?? d.machine,
+-    backend: r ? BACKEND[r.backend] : undefined,
+-    isolation: r ? ISOLATION[r.backend] : undefined,
+-    cache: 'warm',
+-  });
+-}
+-
+-/** One job as the controller lists it, at second `t`. */
+-function usualOf(d: JobDef): Schemas['Forecast'] {
+-  const secs = d.steps.reduce((s, x) => (x.skip ? s : s + x.secs), 0);
+-  const p50 = Math.max(10, Math.round(d.id % 4 === 0 ? secs * 0.75 : secs));
+-  return {
+-    p50,
+-    lo: Math.round(p50 * 0.85),
+-    hi: Math.round(p50 * 1.2),
+-    basis: 'job_key',
+-    samples: 20,
+-  };
+-}
+-
+-export function apiJob(v: JobView): Schemas['Job'] {
+-  const d = v.def;
+-  const run = v.run;
+-  const hosted = d.machine === GITHUB_HOSTED;
+-  const waiting = v.state === 'waiting';
+-  const upcoming = v.state === 'upcoming';
+-  const running = v.state === 'running';
+-  const done = !waiting && !upcoming && !running;
+-  const ranAny = v.state !== 'skipped' && !(v.state === 'cancelled' && !d.runner);
+-  const ref = runnerRef(v);
+-  const stepCur = v.current;
+-  const failed = v.failedStep;
+-  return exact<Schemas['Job']>({
+-    run_title: run.title,
+-    actor: run.actor,
+-    pull_request_title: run.pr?.title,
+-    step_current: stepCur
+-      ? { number: stepCur.n, name: stepCur.name, seconds: stepCur.secs }
+-      : undefined,
+-    steps_total: v.steps.length || undefined,
+-    failed_step: failed
+-      ? { number: failed.n, name: failed.name, seconds: failed.secs }
+-      : undefined,
+-    failure_summary: failed
+-      ? (d.failHint ?? `Step ${failed.n} failed: ${failed.name}.`)
+-      : undefined,
+-    id: d.id,
+-    repository: run.repo,
+-    repository_id: repoId(run.repo),
+-    run_id: run.id,
+-    run_attempt: run.attempt,
+-    github_job_id: d.id,
+-    workflow: run.workflowFile,
+-    job_name: d.name,
+-    head_sha: run.sha,
+-    trigger: run.event,
+-    labels: ['self-hosted', ...d.labels],
+-    state: running ? 'running' : done ? 'done' : 'queued',
+-    wait_reason: waiting ? (WAIT_REASON[d.waitReason ?? ''] ?? 'free_slot') : undefined,
+-    wait_text: waiting ? v.waitText : undefined,
+-    machine_id: hosted ? undefined : d.machine || undefined,
+-    runner_id: ref?.id,
+-    runner_name: ref?.name,
+-    backend: ref?.backend,
+-    isolation: ref?.isolation,
+-    created_at: isoOf(d.queuedAt),
+-    queued_at: upcoming ? undefined : isoOf(d.queuedAt),
+-    slot_at: running || (done && ranAny) ? isoOf(d.startAt) : undefined,
+-    started_at: running || (done && ranAny) ? isoOf(d.startAt) : undefined,
+-    completed_at: done ? isoOf(v.endedAt ?? d.queuedAt) : undefined,
+-    github_wait_seconds: !waiting && !upcoming ? v.waited : undefined,
+-    slot_wait_seconds: !waiting && !upcoming ? v.waited : undefined,
+-    run_seconds: running || (done && ranAny) ? v.elapsed : undefined,
+-    result: done ? RESULT[v.state] : undefined,
+-    html_url: `${runUrl(run.repo, run.id)}/job/${d.id}`,
+-    job_ident: `${run.repo} / ${run.workflowFile} / ${d.name}`,
+-    node_id: d.name,
+-    matrix: d.matrix ? d.matrix.split(', ') : undefined,
+-    branch: run.branch,
+-    pull_request: run.pr?.number,
+-    needs: flowOf(run.id).get(d.name)?.length
+-      ? [...(flowOf(run.id).get(d.name) ?? [])]
+-      : undefined,
+-    runner: ref,
+-    runner_origin: hosted ? 'hosted' : ref ? 'crsp' : undefined,
+-    runner_labels:
+-      ref && !hosted
+-        ? ['self-hosted', ...(RUNNER_BY_NAME.get(d.runner)?.labels ?? [])]
+-        : undefined,
+-    steps_source: v.seen === 'github' ? 'rest' : 'events',
+-    // LOOK315: the job's usual length (the Radar's progress ring fills against it). The demo's usual length is the length of
+-    // this run, except for every fourth job, which usually takes 3/4 of it, so some jobs run past their usual length.
+-    forecast: running ? usualOf(d) : undefined,
+-    queue_position: waiting
+-      ? Number(/Place (\d+) of/.exec(v.waitText ?? '')?.[1] ?? 1)
+-      : undefined,
+-  });
+-}
+-
+-const stepItemState = (s: StepView): Pick<Schemas['StepItem'], 'state' | 'result'> => {
+-  switch (s.state) {
+-    case 'pending':
+-      return { state: 'queued' };
+-    case 'running':
+-      return { state: 'running' };
+-    case 'skipped':
+-      return { state: 'skipped', result: 'skipped' };
+-    case 'failed':
+-      return { state: 'done', result: 'failure' };
+-    case 'cancelled':
+-      return { state: 'done', result: 'cancelled' };
+-    default:
+-      return { state: 'done', result: 'success' };
+-  }
+-};
+-
+-export function apiSteps(v: JobView): Schemas['StepItem'][] {
+-  let at = v.def.startAt;
+-  return v.steps.map((s) => {
+-    const start = at;
+-    const ran = s.state !== 'pending' && s.state !== 'skipped';
+-    if (ran) at += s.secs;
+-    const { state, result } = stepItemState(s);
+-    return exact<Schemas['StepItem']>({
+-      number: s.n,
+-      name: s.name,
+-      state,
+-      result,
+-      started_at: ran ? isoOf(start) : undefined,
+-      completed_at: ran && s.state !== 'running' ? isoOf(start + s.secs) : undefined,
+-      run_seconds: ran ? s.secs : undefined,
+-    });
+-  });
+-}
+-
+-export function apiJobDetail(v: JobView, t: number): Schemas['JobDetail'] {
+-  const run = runAt(v.run.id, t);
+-  const siblings = run.jobs.filter((j) => j.def.name === v.def.name);
+-  return {
+-    ...apiJob(v),
+-    steps: apiSteps(v),
+-    history: [],
+-    attempts: [{ attempt: v.run.attempt, job_id: v.def.id, state: 'done' }].map((a) => ({
+-      ...a,
+-      state:
+-        v.state === 'running'
+-          ? 'running'
+-          : v.state === 'waiting' || v.state === 'upcoming'
+-            ? 'queued'
+-            : 'done',
+-      ...(RESULT[v.state] ? { result: RESULT[v.state] as Schemas['JobResult'] } : {}),
+-    })),
+-    ...(siblings.length ? {} : {}),
+-  };
+-}
+-
+-// ---------------------------------------------------------------------------------------------------------------
+-// Runs
+-
+-const runApiState = (r: RunView): 'queued' | 'running' | 'done' =>
+-  r.state === 'waiting' || r.state === 'upcoming'
+-    ? 'queued'
+-    : r.state === 'running' || r.state === 'failing'
+-      ? 'running'
+-      : 'done';
+-const runResult = (r: RunView): Schemas['JobResult'] | undefined =>
+-  r.state === 'passed'
+-    ? 'success'
+-    : r.state === 'failed'
+-      ? 'failure'
+-      : r.state === 'cancelled'
+-        ? 'cancelled'
+-        : undefined;
+-
+-function runCounts(r: RunView) {
+-  const real = r.jobs.filter((j) => j.state !== 'skipped');
+-  const done = r.jobs.filter(
+-    (j) => !['waiting', 'running', 'upcoming'].includes(j.state),
+-  );
+-  return {
+-    total: r.jobs.length,
+-    done: done.length,
+-    failed: r.jobs.filter((j) => j.state === 'failed' || j.state === 'timed out').length,
+-    passed: r.jobs.filter((j) => j.state === 'passed').length,
+-    cancelled: r.jobs.filter((j) => j.state === 'cancelled').length,
+-    skipped: r.jobs.filter((j) => j.state === 'skipped').length,
+-    real: real.length,
+-  };
+-}
+-
+-export function apiRunSummary(r: RunView): Schemas['RunSummary'] {
+-  const d = r.def;
+-  const c = runCounts(r);
+-  const started = r.jobs.filter(
+-    (j) =>
+-      j.state === 'running' ||
+-      (j.state !== 'waiting' && j.state !== 'upcoming' && j.state !== 'skipped'),
+-  );
+-  const firstStart = started.length
+-    ? Math.min(...started.map((j) => j.def.startAt))
+-    : undefined;
+-  const state = runApiState(r);
+-  return exact<Schemas['RunSummary']>({
+-    workflow_name: d.workflow,
+-    run_number: d.number,
+-    title: d.title,
+-    actor: d.actor,
+-    id: d.id,
+-    attempt: d.attempt,
+-    attempts: Array.from({ length: Math.max(1, d.attempts) }, (_, i) => i + 1),
+-    repository: d.repo,
+-    repository_id: repoId(d.repo),
+-    workflow: d.workflowFile,
+-    branch: d.branch,
+-    head_sha: d.sha,
+-    pull_request: d.pr?.number,
+-    trigger: d.event,
+-    html_url: runUrl(d.repo, d.id),
+-    state,
+-    result: runResult(r),
+-    created_at: isoOf(r.startAt),
+-    completed_at:
+-      state === 'done' && r.endedAt !== undefined ? isoOf(r.endedAt) : undefined,
+-    jobs_total: c.total,
+-    jobs_done: c.done,
+-    jobs_failed: c.failed,
+-    jobs_passed: c.passed,
+-    jobs_cancelled: c.cancelled,
+-    jobs_skipped: c.skipped,
+-    started_at: firstStart !== undefined ? isoOf(firstStart) : undefined,
+-    overall_state: state,
+-    total_seconds: Math.round(r.elapsed),
+-  });
+-}
+-
+-export function apiRunItem(r: RunView): Schemas['RunItem'] {
+-  const d = r.def;
+-  const s = apiRunSummary(r);
+-  const jobs = r.jobs.map(apiJob);
+-  const edges: string[][] = [];
+-  for (const j of r.jobs)
+-    for (const n of flowOf(r.def.id).get(j.def.name) ?? []) edges.push([n, j.def.name]);
+-  const last = r.jobs
+-    .filter((j) => j.state !== 'skipped')
+-    .sort((a, b) => (b.endedAt ?? b.def.startAt) - (a.endedAt ?? a.def.startAt))[0];
+-  return exact<Schemas['RunItem']>({
+-    workflow_name: s.workflow_name,
+-    run_number: s.run_number,
+-    title: s.title,
+-    actor: s.actor,
+-    pull_request_title: d.pr?.title,
+-    id: s.id,
+-    attempt: s.attempt,
+-    attempts: s.attempts ?? [1],
+-    repository: s.repository,
+-    repository_id: s.repository_id,
+-    workflow: s.workflow,
+-    branch: s.branch,
+-    head_sha: s.head_sha,
+-    pull_request: s.pull_request,
+-    trigger: s.trigger,
+-    html_url: s.html_url,
+-    state: s.state,
+-    result: s.result,
+-    created_at: s.created_at,
+-    started_at: s.started_at,
+-    completed_at: s.completed_at,
+-    overall_state: s.overall_state,
+-    started_next: [],
+-    jobs,
+-    edges,
+-    critical_path: last ? [last.def.name] : [],
+-    graph: { source: 'workflow_file', dynamic_nodes: [] },
+-  });
+-}
+-
+-/** Every run that has started by `t`, with its jobs. */
+-export const runsNow = (t: number): RunView[] =>
+-  RUN_RECS.map((r) => runAt(r, t)).filter((r) => r.state !== 'upcoming');
+-
+-/** Every job that is queued by `t` (an upcoming job has no place yet). */
+-export const jobsNow = (t: number): JobView[] =>
+-  JOB_RECS.map((d) => jobAt(d, t)).filter((v) => v.state !== 'upcoming');
+-
+-export { runRec, jobRec, jobAt, runAt };
+-
+-// ---------------------------------------------------------------------------------------------------------------
+-// Machines and runners
+-
+-const SIZE_CLASS: Record<string, Schemas['Runner']['size_class']> = {
+-  container: 'medium',
+-  'tart-vm': 'medium',
+-  'kvm-vm': 'medium',
+-  host: 'medium',
+-  native: 'medium',
+-};
+-
+-/** The size a persistent runner of this backend starts at (the sizes the runner model has: small, medium, large). */
+-export function baseSize(backend: string): 'small' | 'medium' | 'large' {
+-  const s = SIZE_CLASS[backend];
+-  return s === 'small' || s === 'large' ? s : 'medium';
+-}
+-
+-/** LOOK394 (D720): no runner starts with a Largest job above its machine's whole CI budget; it gets the largest size that fits. */
+-export function fitSize(size: 'small' | 'medium' | 'large', machineId: string): 'small' | 'medium' | 'large' {
+-  const m = MACHINES.find((x) => x.id === machineId);
+-  if (!m) return size;
+-  const cpus = Math.round((m.cores * cpuBudgetOf(m)) / 100);
+-  const gb = Math.round((m.memoryGb * memoryBudgetOf(m)) / 100);
+-  const need = { small: [2, 4], medium: [4, 8], large: [8, 16] } as const;
+-  const order = ['large', 'medium', 'small'] as const;
+-  const from = order.indexOf(size);
+-  return order.slice(from).find((s) => need[s][0] <= cpus && need[s][1] <= gb) ?? 'small';
+-}
+-
+-export function machineLoad(m: MachineDef, t: number): Schemas['Load'] {
+-  const l = machineLoadAt(m, t);
+-  const off = machineStateAt(m, t) === 'offline';
+-  return exact<Schemas['Load']>({
+-    memory_pct: off ? undefined : l.memory,
+-    cpu_pct: off ? undefined : l.cpu,
+-    memory_known: !off,
+-    cpu_known: !off,
+-    unknown_reason: off ? 'The machine is offline.' : undefined,
+-    sampled_at: isoOf(t),
+-    stale: off,
+-  });
+-}
+-
+-/** LOOK372 (D646): a CI budget saved from the machine page (shares of the machine), kept for this page. */
+-export const BUDGET_SAVED = new Map<string, { cpu: number; memory: number }>();
+-export const cpuBudgetOf = (m: MachineDef) => BUDGET_SAVED.get(m.id)?.cpu ?? m.cpuBudget;
+-export const memoryBudgetOf = (m: MachineDef) => BUDGET_SAVED.get(m.id)?.memory ?? m.memoryBudget;
+-
+-export function apiMachine(
+-  m: MachineDef,
+-  t: number,
+-  withJobs = true,
+-): Schemas['Machine'] {
+-  const st = machineStateAt(m, t);
+-  const win = machineWindowAt(m, t);
+-  const running = withJobs
+-    ? jobsNow(t)
+-        .filter((v) => v.def.machine === m.id && v.state === 'running')
+-        .slice(0, m.slots) // LOOK373: a machine never runs more jobs than it has slots ("19 of 6 in use" was untrue)
+-        .map(apiJob)
+-    : [];
+-  const off = st === 'offline';
+-  const draining = st === 'draining';
+-  return exact<Schemas['Machine']>({
+-    agent_version: '0.1.82',
+-    state_since: win ? isoOf(win.from) : undefined,
+-    state_reason: win?.why,
+-    os_label: m.osLabel,
+-    hardware: m.hardware,
+-    id: m.id,
+-    name: m.name,
+-    os: m.os,
+-    arch: m.arch === 'amd64' ? 'x64' : 'arm64',
+-    state: draining ? 'draining' : 'active',
+-    online: !off,
+-    accepting: !off && !draining,
+-    taking: off
+-      ? { taking_jobs: false, reason: 'offline' }
+-      : draining
+-        ? { taking_jobs: false, reason: 'stopped' }
+-        : { taking_jobs: true },
+-    is_controller: m.id === 'gameroompc',
+-    // LOOK388: what the controller says is wrong, the same fact the machine's health shows (uptime.ts), so every page counts it.
+-    ...(m.id === DISK_FILLING.machine ? { problem: DISK_FILLING.problem } : {}),
+-    // LOOK372 (D650): a Windows machine with Docker in WSL2 runs Linux containers.
+-    // LOOK421 (N13): also a Windows machine whose WSL 2 and Docker answer (This PC right after Add a machine, before any runner exists).
+-    ...(m.os === 'windows' &&
+-    (m.runners.some((r) => r.backend === 'container') ||
+-      backendsOf(m.id).backends.some((x) => x.name === 'docker' && x.usable))
+-      ? { container_os: 'linux' as const }
+-      : {}),
+-    // LOOK388: the places this machine's own system can run jobs (backends.ts), not a list made from its runners.
+-    backends: backendsOf(m.id).backends,
+-    settings: {
+-      budget_memory_pct: memoryBudgetOf(m),
+-      budget_cpu_pct: cpuBudgetOf(m),
+-      job_slots: m.slots,
+-      light_slots: Math.max(1, Math.floor(m.slots / 3)),
+-      heavy_slots: Math.max(1, Math.floor(m.slots / 3)),
+-      allowed_backends: backendsOf(m.id).allowed,
+-      drain_timeout_minutes: 30,
+-      windows_symlink_right: m.os === 'windows',
+-    },
+-    load: machineLoad(m, t),
+-    slots_used: running.length,
+-    running_jobs: running,
+-    last_seen_at: off ? isoOf(win?.from ?? t) : isoOf(t),
+-    joined_at: isoOf(-86400 * 40),
+-    facts: {
+-      host_name: m.name,
+-      os_name: m.osLabel,
+-      cores: m.cores,
+-      threads: m.cores * 2,
+-      memory_bytes: m.memoryGb * 1024 ** 3,
+-      cpu_model: m.hardware,
+-      agent_version: '0.1.82',
+-    },
+-  });
+-}
+-
+-export function apiRunner(r: RunnerDef, t: number): Schemas['Runner'] {
+-  const m = machineOf(r.machineId);
+-  const st = m ? machineStateAt(m, t) : 'online';
+-  const cur = jobsNow(t).find((v) => v.def.runner === r.name && v.state === 'running');
+-  const state: Schemas['RunnerState'] =
+-    st === 'offline'
+-      ? 'offline'
+-      : st === 'draining' && !cur
+-        ? 'draining'
+-        : isPaused(r.name)
+-          ? 'paused'
+-          : cur
+-            ? 'busy'
+-            : 'idle';
+-  // LOOK393 (D716): a size change drains the runner and recycles it at the new size; the row says so meanwhile.
+-  const resize = resizeOf(r.name);
+-  const out = exact<Schemas['Runner']>({
+-    id: runnerApiName(r),
+-    name: runnerApiName(r),
+-    machine_id: r.machineId,
+-    machine_name: m?.name ?? r.machineId,
+-    // LOOK461: a Windows VM on a Linux host runs Windows jobs: the runner has its own system.
+-    os: r.os ?? m?.os ?? 'linux',
+-    arch: m?.arch === 'arm64' ? 'arm64' : 'x64',
+-    kind: 'persistent',
+-    backend: BACKEND[r.backend] ?? 'persistent',
+-    isolation: ISOLATION[r.backend] ?? 'persistent',
+-    labels: ['self-hosted', ...r.labels],
+-    scope: { kind: 'pool' },
+-    runner_version: '2.330.0',
+-    state,
+-    managed: true,
+-    keeps_state: r.backend === 'host' || r.backend === 'native',
+-    size_class: fitSize(sizeOfRunner(r.name, baseSize(r.backend)), r.machineId),
+-    github_runner_id: Number(/-r(\d+)$/.exec(r.name)?.[1] ?? 0) || undefined,
+-    current_job: cur ? apiJob(cur) : undefined,
+-    created_at: isoOf(-86400 * 30),
+-  });
+-  return resize ? ({ ...out, resize: { to: resize } } as Schemas['Runner']) : out;
+-}
+-
+-export const allRunners = (t: number): Schemas['Runner'][] =>
+-  MACHINES.flatMap((m) => m.runners.map((r) => apiRunner(r, t)));
+-
+-/** LOOK320 (owner 11 Dec): a seventh step, Starting (a slot was found and a runner is starting for the job; no wait reason yet),
+- * so the Radar shows a job at the outer lip of a runner wedge.
+- * LOOK319 (owner 11 Dec): the demo's waits all came from one gate (a free slot), so five of the Radar's six wait rings
+- * never showed a job. These are the other waits of a pool, one per step: a job is queued every `AMBIENT_STEP` seconds and
+- * moves inward one step each time, so at every second one job waits at each of the six steps (the last step is the usual
+- * wait for a free slot). They exist in the Overview's queue only: a runner never takes them in the recording. */
+-const AMBIENT_STEP = 24;
+-const AMBIENT_STEPS: readonly {
+-  reason: Schemas['WaitReason'];
+-  name: string;
+-  labels: readonly string[];
+-  machine: string;
+-  text: (repo: string) => string;
+-}[] = [
+-  {
+-    reason: 'no_runner_with_labels',
+-    name: 'GPU inference tests',
+-    labels: ['gpu'],
+-    machine: '',
+-    text: () => 'No online runner has the labels self-hosted, gpu: add the label to a runner or change the workflow.',
+-  },
+-  {
+-    reason: 'machine_drained',
+-    name: 'Windows installer',
+-    labels: ['windows', 'x64'],
+-    machine: 'winbuild',
+-    text: () => 'Windows build box is not taking jobs: it is offline for a restart. The job starts when it is back.',
+-  },
+-  {
+-    reason: 'over_memory',
+-    name: 'E2E (memory heavy)',
+-    labels: ['linux', 'x64'],
+-    machine: 'gameroompc',
+-    text: () => 'GameRoomPC has no room: memory is at 81% of its 80% budget. The job starts when the load falls.',
+-  },
+-  {
+-    reason: 'reserved',
+-    name: 'Release build',
+-    labels: ['linux', 'x64'],
+-    machine: 'linuxsrv',
+-    text: (repo) => `Linux server keeps its next free slot for an older job of ${repo.split('/').pop() ?? repo}.`,
+-  },
+-  {
+-    reason: 'repository_parallel_limit',
+-    name: 'Lint and unit tests',
+-    labels: ['linux', 'x64'],
+-    machine: 'linuxsrv',
+-    text: (repo) => `${repo} already has 2 jobs running, the most it may run at once. This one is next in the queue order.`,
+-  },
+-  {
+-    reason: 'free_slot',
+-    name: 'Package',
+-    labels: ['linux', 'arm64'],
+-    machine: 'rpi5',
+-    text: () => 'Waits for a free runner on Raspberry Pi 5: its one runner is busy.',
+-  },
+-  {
+-    reason: 'unknown',
+-    name: 'Docs build',
+-    labels: ['macos', 'arm64'],
+-    machine: 'macmini',
+-    text: () => 'A runner on Mac mini is starting for it.',
+-  },
+-];
+-
+-function ambientQueued(t: number): Schemas['Job'][] {
+-  const out: Schemas['Job'][] = [];
+-  const last = Math.floor(t / AMBIENT_STEP);
+-  for (let s = 0; s < AMBIENT_STEPS.length; s++) {
+-    const m = last - s;
+-    if (m < -10) continue;
+-    const queued = m * AMBIENT_STEP;
+-    const at = queued + s * AMBIENT_STEP;
+-    // the job moved to step s at `at`; it was queued at its first step
+-    const def = AMBIENT_STEPS[s];
+-    if (!def || t < at || t >= at + AMBIENT_STEP) continue;
+-    const repo = RUN_REPOS[((m % RUN_REPOS.length) + RUN_REPOS.length) % RUN_REPOS.length] ?? RUN_REPOS[0] ?? '';
+-    const id = 8100000 + m + 10;
+-    out.push(
+-      exact<Schemas['Job']>({
+-        id,
+-        repository: repo,
+-        repository_id: repoId(repo),
+-        run_id: 8100000 + m + 10,
+-        run_attempt: 1,
+-        github_job_id: id,
+-        job_name: def.name,
+-        labels: ['self-hosted', ...def.labels],
+-        state: 'queued',
+-        wait_reason: def.reason,
+-        wait_text: def.text(repo),
+-        machine_id: def.machine || undefined,
+-        created_at: isoOf(queued),
+-        queued_at: isoOf(queued),
+-        queue_position: s + 1,
+-      }),
+-    );
+-  }
+-  return out;
+-}
+-
+-export function apiOverview(t: number): Schemas['Overview'] {
+-  const jobs = jobsNow(t);
+-  const queued = [...jobs.filter((v) => v.state === 'waiting').map(apiJob), ...ambientQueued(t)];
+-  const running = jobs.filter((v) => v.state === 'running').map(apiJob);
+-  return exact<Schemas['Overview']>({
+-    machines: MACHINES.map((m) => apiMachine(m, t)),
+-    queued_count: queued.length,
+-    queued,
+-    running,
+-    minutes_saved_today: [
+-      { os: 'linux', minutes: 214 },
+-      { os: 'windows', minutes: 96 },
+-      { os: 'macos', minutes: 58 },
+-    ],
+-    last_event_id: String(Math.round(t)),
+-    waiting: undefined,
+-    untracked_busy: undefined,
+-  });
+-}
+-
+-export { repoOfId as repositoryOfId, shortName, owner as ownerOf };
+-export type { StepView };
++// LOOK270 (WP1): the prototype's records as the console's API objects. Pure functions of the sim second `t`; every
++// builder returns a type of the controller contract (`@snap/contract`), so tsc catches a field that drifts.
++import { PERSONA_FULL } from './personaRepos';
++import type { components } from '@snap/contract';
++import {
++  MACHINES,
++  GITHUB_HOSTED,
++  type JobDef,
++  type MachineDef,
++  type RunnerDef,
++} from '../../../data';
++import {
++  JOB_RECS,
++  RUN_RECS,
++  RUN_REPOS,
++  jobAt,
++  runAt,
++  runRec,
++  jobRec,
++  type JobView,
++  type RunView,
++  type StepView,
++} from '../../../model';
++import {
++  machineLoadAt,
++  machineStateAt,
++  machineWindowAt,
++  runnerShort,
++} from '../../../data';
++import { isoOf } from './clock';
++import { DISK_FILLING } from './uptime';
++import { backendsOf } from './backends';
++import { flowOf } from './flow';
++import { isPaused, resizeOf, sizeOfRunner } from './runnerState';
++import { vmStartOf } from './vmstart';
++
++export type Schemas = components['schemas'];
++type Loose<T> = { [K in keyof T]: T[K] | undefined };
++
++/** An object of the contract: keys whose value is `undefined` are left out (exactOptionalPropertyTypes). */
++export function exact<T>(o: Loose<T>): T {
++  const out: Record<string, unknown> = {};
++  for (const [k, v] of Object.entries(o as Record<string, unknown>))
++    if (v !== undefined) out[k] = v;
++  return out as T;
++}
++
++// ---------------------------------------------------------------------------------------------------------------
++// Ids and names
++
++/** The repository ids of the controller: the position of the repository in the prototype's list (from 1). */
++/** LOOK408 (D747): two public repositories that have no runs yet, so the list shows both states of the Public repositories switch. */
++export const EXTRA_REPOS: readonly string[] = ['luis-mc/aboutme', 'luis-mc/wc26-sticker-tracker', ...PERSONA_FULL];
++const LISTED_REPOS: readonly string[] = [...RUN_REPOS, ...EXTRA_REPOS];
++/** The public repositories of the demo (the others are private). */
++export const PUBLIC_REPOS: readonly string[] = ['lan-link', 'aboutme', 'wc26-sticker-tracker', 'linux-ci'];
++export const repoId = (repo: string): number => LISTED_REPOS.indexOf(repo) + 1;
++export const repoOfId = (id: number): string | undefined => LISTED_REPOS[id - 1];
++const owner = (repo: string) => repo.split('/')[0] ?? '';
++const shortName = (repo: string) => repo.replace(/^[^/]+\//, '');
++
++export const machineOf = (id: string): MachineDef | undefined =>
++  MACHINES.find((m) => m.id === id);
++
++/** `GameRoomPC-pool-2`: the name the console shortens with the machine name (`runnerShort` of the console). */
++export function runnerApiName(r: RunnerDef): string {
++  const m = machineOf(r.machineId);
++  return `${m?.name ?? r.machineId}-${runnerShort(r.name, r.machineId)}`;
++}
++const RUNNER_BY_NAME = new Map(
++  MACHINES.flatMap((m) => m.runners.map((r) => [r.name, r] as const)),
++);
++/** A runner id of the API is the runner's name in the API. */
++export const runnerIdOf = (name: string, machineId?: string): string => {
++  const r = RUNNER_BY_NAME.get(name);
++  if (r) return runnerApiName(r);
++  // A job names the runner it ran on; an old name that the fleet no longer has opens one runner of the same machine, so the link always lands on a runner page.
++  const own = machineId ? (machineOf(machineId)?.runners ?? []) : [];
++  if (own.length > 0) {
++    const sum = [...name].reduce((n, c) => n + c.charCodeAt(0), 0);
++    return runnerApiName(own[sum % own.length] as RunnerDef);
++  }
++  return name;
++};
++export const runnerByApiId = (id: string): RunnerDef | undefined => {
++  const all = MACHINES.flatMap((m) => m.runners);
++  const hit = all.find((r) => runnerApiName(r) === id);
++  if (hit) return hit;
++  // A finding or a job may name a runner the fleet has renamed (`gameroompc-pool-2-r1298239042`): the link opens a runner of the same machine.
++  const m = MACHINES.find((x) => id.toLowerCase().startsWith(`${x.id.toLowerCase()}-`));
++  return m ? all.find((r) => runnerApiName(r) === runnerIdOf(id, m.id)) : undefined;
++};
++
++const BACKEND: Record<string, Schemas['BackendName']> = {
++  container: 'docker',
++  'tart-vm': 'tart',
++  'kvm-vm': 'kvm',
++  'hyperv-vm': 'hyperv',
++  host: 'persistent',
++  native: 'persistent',
++};
++const ISOLATION: Record<string, Schemas['Isolation']> = {
++  container: 'container',
++  'tart-vm': 'VM',
++  'kvm-vm': 'VM',
++  'hyperv-vm': 'VM',
++  host: 'persistent',
++  native: 'persistent',
++};
++
++// ---------------------------------------------------------------------------------------------------------------
++// Jobs
++
++const RESULT: Record<string, Schemas['JobResult'] | undefined> = {
++  passed: 'success',
++  failed: 'failure',
++  'timed out': 'timed_out',
++  cancelled: 'cancelled',
++  skipped: 'skipped',
++};
++
++const WAIT_REASON: Record<string, Schemas['WaitReason']> = {
++  free_slot: 'free_slot',
++  over_memory: 'over_memory',
++  machine_drained: 'machine_drained',
++  no_runner_with_labels: 'no_runner_with_labels',
++};
++
++export const runUrl = (repo: string, id: number) =>
++  `https://github.com/${repo}/actions/runs/${id}`;
++
++export function runnerRef(v: JobView): Schemas['RunnerRef'] | undefined {
++  const d = v.def;
++  if (!d.runner) return undefined;
++  if (d.machine === GITHUB_HOSTED)
++    return {
++      id: d.runner,
++      name: d.runner,
++      kind: 'ephemeral',
++      machine_name: 'GitHub-hosted',
++      backend: 'hosted',
++    };
++  const r = RUNNER_BY_NAME.get(d.runner);
++  const m = machineOf(d.machine);
++  return exact<Schemas['RunnerRef']>({
++    id: runnerIdOf(d.runner, d.machine),
++    name: runnerIdOf(d.runner, d.machine),
++    kind: 'persistent',
++    machine_id: d.machine,
++    machine_name: m?.name ?? d.machine,
++    backend: r ? BACKEND[r.backend] : undefined,
++    isolation: r ? ISOLATION[r.backend] : undefined,
++    cache: 'warm',
++  });
++}
++
++/** One job as the controller lists it, at second `t`. */
++function usualOf(d: JobDef): Schemas['Forecast'] {
++  const secs = d.steps.reduce((s, x) => (x.skip ? s : s + x.secs), 0);
++  const p50 = Math.max(10, Math.round(d.id % 4 === 0 ? secs * 0.75 : secs));
++  return {
++    p50,
++    lo: Math.round(p50 * 0.85),
++    hi: Math.round(p50 * 1.2),
++    basis: 'job_key',
++    samples: 20,
++  };
++}
++
++export function apiJob(v: JobView): Schemas['Job'] {
++  const d = v.def;
++  const run = v.run;
++  const hosted = d.machine === GITHUB_HOSTED;
++  const waiting = v.state === 'waiting';
++  const upcoming = v.state === 'upcoming';
++  const running = v.state === 'running';
++  const done = !waiting && !upcoming && !running;
++  const ranAny = v.state !== 'skipped' && !(v.state === 'cancelled' && !d.runner);
++  const ref = runnerRef(v);
++  const stepCur = v.current;
++  const failed = v.failedStep;
++  return exact<Schemas['Job']>({
++    run_title: run.title,
++    actor: run.actor,
++    pull_request_title: run.pr?.title,
++    step_current: stepCur
++      ? { number: stepCur.n, name: stepCur.name, seconds: stepCur.secs }
++      : undefined,
++    steps_total: v.steps.length || undefined,
++    failed_step: failed
++      ? { number: failed.n, name: failed.name, seconds: failed.secs }
++      : undefined,
++    failure_summary: failed
++      ? (d.failHint ?? `Step ${failed.n} failed: ${failed.name}.`)
++      : undefined,
++    id: d.id,
++    repository: run.repo,
++    repository_id: repoId(run.repo),
++    run_id: run.id,
++    run_attempt: run.attempt,
++    github_job_id: d.id,
++    workflow: run.workflowFile,
++    job_name: d.name,
++    head_sha: run.sha,
++    trigger: run.event,
++    labels: ['self-hosted', ...d.labels],
++    state: running ? 'running' : done ? 'done' : 'queued',
++    wait_reason: waiting ? (WAIT_REASON[d.waitReason ?? ''] ?? 'free_slot') : undefined,
++    wait_text: waiting ? v.waitText : undefined,
++    machine_id: hosted ? undefined : d.machine || undefined,
++    runner_id: ref?.id,
++    runner_name: ref?.name,
++    backend: ref?.backend,
++    isolation: ref?.isolation,
++    created_at: isoOf(d.queuedAt),
++    queued_at: upcoming ? undefined : isoOf(d.queuedAt),
++    slot_at: running || (done && ranAny) ? isoOf(d.startAt) : undefined,
++    started_at: running || (done && ranAny) ? isoOf(d.startAt) : undefined,
++    completed_at: done ? isoOf(v.endedAt ?? d.queuedAt) : undefined,
++    github_wait_seconds: !waiting && !upcoming ? v.waited : undefined,
++    slot_wait_seconds: !waiting && !upcoming ? v.waited : undefined,
++    run_seconds: running || (done && ranAny) ? v.elapsed : undefined,
++    result: done ? RESULT[v.state] : undefined,
++    html_url: `${runUrl(run.repo, run.id)}/job/${d.id}`,
++    job_ident: `${run.repo} / ${run.workflowFile} / ${d.name}`,
++    node_id: d.name,
++    matrix: d.matrix ? d.matrix.split(', ') : undefined,
++    branch: run.branch,
++    pull_request: run.pr?.number,
++    needs: flowOf(run.id).get(d.name)?.length
++      ? [...(flowOf(run.id).get(d.name) ?? [])]
++      : undefined,
++    runner: ref,
++    runner_origin: hosted ? 'hosted' : ref ? 'crsp' : undefined,
++    runner_labels:
++      ref && !hosted
++        ? ['self-hosted', ...(RUNNER_BY_NAME.get(d.runner)?.labels ?? [])]
++        : undefined,
++    steps_source: v.seen === 'github' ? 'rest' : 'events',
++    // LOOK315: the job's usual length (the Radar's progress ring fills against it). The demo's usual length is the length of
++    // this run, except for every fourth job, which usually takes 3/4 of it, so some jobs run past their usual length.
++    forecast: running ? usualOf(d) : undefined,
++    queue_position: waiting
++      ? Number(/Place (\d+) of/.exec(v.waitText ?? '')?.[1] ?? 1)
++      : undefined,
++  });
++}
++
++const stepItemState = (s: StepView): Pick<Schemas['StepItem'], 'state' | 'result'> => {
++  switch (s.state) {
++    case 'pending':
++      return { state: 'queued' };
++    case 'running':
++      return { state: 'running' };
++    case 'skipped':
++      return { state: 'skipped', result: 'skipped' };
++    case 'failed':
++      return { state: 'done', result: 'failure' };
++    case 'cancelled':
++      return { state: 'done', result: 'cancelled' };
++    default:
++      return { state: 'done', result: 'success' };
++  }
++};
++
++export function apiSteps(v: JobView): Schemas['StepItem'][] {
++  let at = v.def.startAt;
++  return v.steps.map((s) => {
++    const start = at;
++    const ran = s.state !== 'pending' && s.state !== 'skipped';
++    if (ran) at += s.secs;
++    const { state, result } = stepItemState(s);
++    return exact<Schemas['StepItem']>({
++      number: s.n,
++      name: s.name,
++      state,
++      result,
++      started_at: ran ? isoOf(start) : undefined,
++      completed_at: ran && s.state !== 'running' ? isoOf(start + s.secs) : undefined,
++      run_seconds: ran ? s.secs : undefined,
++    });
++  });
++}
++
++export function apiJobDetail(v: JobView, t: number): Schemas['JobDetail'] {
++  const run = runAt(v.run.id, t);
++  const siblings = run.jobs.filter((j) => j.def.name === v.def.name);
++  return {
++    ...apiJob(v),
++    steps: apiSteps(v),
++    history: [],
++    attempts: [{ attempt: v.run.attempt, job_id: v.def.id, state: 'done' }].map((a) => ({
++      ...a,
++      state:
++        v.state === 'running'
++          ? 'running'
++          : v.state === 'waiting' || v.state === 'upcoming'
++            ? 'queued'
++            : 'done',
++      ...(RESULT[v.state] ? { result: RESULT[v.state] as Schemas['JobResult'] } : {}),
++    })),
++    ...(siblings.length ? {} : {}),
++  };
++}
++
++// ---------------------------------------------------------------------------------------------------------------
++// Runs
++
++const runApiState = (r: RunView): 'queued' | 'running' | 'done' =>
++  r.state === 'waiting' || r.state === 'upcoming'
++    ? 'queued'
++    : r.state === 'running' || r.state === 'failing'
++      ? 'running'
++      : 'done';
++const runResult = (r: RunView): Schemas['JobResult'] | undefined =>
++  r.state === 'passed'
++    ? 'success'
++    : r.state === 'failed'
++      ? 'failure'
++      : r.state === 'cancelled'
++        ? 'cancelled'
++        : undefined;
++
++function runCounts(r: RunView) {
++  const real = r.jobs.filter((j) => j.state !== 'skipped');
++  const done = r.jobs.filter(
++    (j) => !['waiting', 'running', 'upcoming'].includes(j.state),
++  );
++  return {
++    total: r.jobs.length,
++    done: done.length,
++    failed: r.jobs.filter((j) => j.state === 'failed' || j.state === 'timed out').length,
++    passed: r.jobs.filter((j) => j.state === 'passed').length,
++    cancelled: r.jobs.filter((j) => j.state === 'cancelled').length,
++    skipped: r.jobs.filter((j) => j.state === 'skipped').length,
++    real: real.length,
++  };
++}
++
++export function apiRunSummary(r: RunView): Schemas['RunSummary'] {
++  const d = r.def;
++  const c = runCounts(r);
++  const started = r.jobs.filter(
++    (j) =>
++      j.state === 'running' ||
++      (j.state !== 'waiting' && j.state !== 'upcoming' && j.state !== 'skipped'),
++  );
++  const firstStart = started.length
++    ? Math.min(...started.map((j) => j.def.startAt))
++    : undefined;
++  const state = runApiState(r);
++  return exact<Schemas['RunSummary']>({
++    workflow_name: d.workflow,
++    run_number: d.number,
++    title: d.title,
++    actor: d.actor,
++    id: d.id,
++    attempt: d.attempt,
++    attempts: Array.from({ length: Math.max(1, d.attempts) }, (_, i) => i + 1),
++    repository: d.repo,
++    repository_id: repoId(d.repo),
++    workflow: d.workflowFile,
++    branch: d.branch,
++    head_sha: d.sha,
++    pull_request: d.pr?.number,
++    trigger: d.event,
++    html_url: runUrl(d.repo, d.id),
++    state,
++    result: runResult(r),
++    created_at: isoOf(r.startAt),
++    completed_at:
++      state === 'done' && r.endedAt !== undefined ? isoOf(r.endedAt) : undefined,
++    jobs_total: c.total,
++    jobs_done: c.done,
++    jobs_failed: c.failed,
++    jobs_passed: c.passed,
++    jobs_cancelled: c.cancelled,
++    jobs_skipped: c.skipped,
++    started_at: firstStart !== undefined ? isoOf(firstStart) : undefined,
++    overall_state: state,
++    total_seconds: Math.round(r.elapsed),
++  });
++}
++
++export function apiRunItem(r: RunView): Schemas['RunItem'] {
++  const d = r.def;
++  const s = apiRunSummary(r);
++  const jobs = r.jobs.map(apiJob);
++  const edges: string[][] = [];
++  for (const j of r.jobs)
++    for (const n of flowOf(r.def.id).get(j.def.name) ?? []) edges.push([n, j.def.name]);
++  const last = r.jobs
++    .filter((j) => j.state !== 'skipped')
++    .sort((a, b) => (b.endedAt ?? b.def.startAt) - (a.endedAt ?? a.def.startAt))[0];
++  return exact<Schemas['RunItem']>({
++    workflow_name: s.workflow_name,
++    run_number: s.run_number,
++    title: s.title,
++    actor: s.actor,
++    pull_request_title: d.pr?.title,
++    id: s.id,
++    attempt: s.attempt,
++    attempts: s.attempts ?? [1],
++    repository: s.repository,
++    repository_id: s.repository_id,
++    workflow: s.workflow,
++    branch: s.branch,
++    head_sha: s.head_sha,
++    pull_request: s.pull_request,
++    trigger: s.trigger,
++    html_url: s.html_url,
++    state: s.state,
++    result: s.result,
++    created_at: s.created_at,
++    started_at: s.started_at,
++    completed_at: s.completed_at,
++    overall_state: s.overall_state,
++    started_next: [],
++    jobs,
++    edges,
++    critical_path: last ? [last.def.name] : [],
++    graph: { source: 'workflow_file', dynamic_nodes: [] },
++  });
++}
++
++/** Every run that has started by `t`, with its jobs. */
++export const runsNow = (t: number): RunView[] =>
++  RUN_RECS.map((r) => runAt(r, t)).filter((r) => r.state !== 'upcoming');
++
++/** Every job that is queued by `t` (an upcoming job has no place yet). */
++export const jobsNow = (t: number): JobView[] =>
++  JOB_RECS.map((d) => jobAt(d, t)).filter((v) => v.state !== 'upcoming');
++
++export { runRec, jobRec, jobAt, runAt };
++
++// ---------------------------------------------------------------------------------------------------------------
++// Machines and runners
++
++const SIZE_CLASS: Record<string, Schemas['Runner']['size_class']> = {
++  container: 'medium',
++  'tart-vm': 'medium',
++  'kvm-vm': 'medium',
++  'hyperv-vm': 'medium',
++  host: 'medium',
++  native: 'medium',
++};
++
++/** The size a persistent runner of this backend starts at (the sizes the runner model has: small, medium, large). */
++export function baseSize(backend: string): 'small' | 'medium' | 'large' {
++  const s = SIZE_CLASS[backend];
++  return s === 'small' || s === 'large' ? s : 'medium';
++}
++
++/** LOOK394 (D720): no runner starts with a Largest job above its machine's whole CI budget; it gets the largest size that fits. */
++export function fitSize(size: 'small' | 'medium' | 'large', machineId: string): 'small' | 'medium' | 'large' {
++  const m = MACHINES.find((x) => x.id === machineId);
++  if (!m) return size;
++  const cpus = Math.round((m.cores * cpuBudgetOf(m)) / 100);
++  const gb = Math.round((m.memoryGb * memoryBudgetOf(m)) / 100);
++  const need = { small: [2, 4], medium: [4, 8], large: [8, 16] } as const;
++  const order = ['large', 'medium', 'small'] as const;
++  const from = order.indexOf(size);
++  return order.slice(from).find((s) => need[s][0] <= cpus && need[s][1] <= gb) ?? 'small';
++}
++
++export function machineLoad(m: MachineDef, t: number): Schemas['Load'] {
++  const l = machineLoadAt(m, t);
++  const off = machineStateAt(m, t) === 'offline';
++  return exact<Schemas['Load']>({
++    memory_pct: off ? undefined : l.memory,
++    cpu_pct: off ? undefined : l.cpu,
++    memory_known: !off,
++    cpu_known: !off,
++    unknown_reason: off ? 'The machine is offline.' : undefined,
++    sampled_at: isoOf(t),
++    stale: off,
++  });
++}
++
++/** LOOK372 (D646): a CI budget saved from the machine page (shares of the machine), kept for this page. */
++export const BUDGET_SAVED = new Map<string, { cpu: number; memory: number }>();
++export const cpuBudgetOf = (m: MachineDef) => BUDGET_SAVED.get(m.id)?.cpu ?? m.cpuBudget;
++export const memoryBudgetOf = (m: MachineDef) => BUDGET_SAVED.get(m.id)?.memory ?? m.memoryBudget;
++
++export function apiMachine(
++  m: MachineDef,
++  t: number,
++  withJobs = true,
++): Schemas['Machine'] {
++  const st = machineStateAt(m, t);
++  const win = machineWindowAt(m, t);
++  const running = withJobs
++    ? jobsNow(t)
++        .filter((v) => v.def.machine === m.id && v.state === 'running')
++        .slice(0, m.slots) // LOOK373: a machine never runs more jobs than it has slots ("19 of 6 in use" was untrue)
++        .map(apiJob)
++    : [];
++  const off = st === 'offline';
++  const draining = st === 'draining';
++  return exact<Schemas['Machine']>({
++    agent_version: '0.1.82',
++    state_since: win ? isoOf(win.from) : undefined,
++    state_reason: win?.why,
++    os_label: m.osLabel,
++    hardware: m.hardware,
++    id: m.id,
++    name: m.name,
++    os: m.os,
++    arch: m.arch === 'amd64' ? 'x64' : 'arm64',
++    state: draining ? 'draining' : 'active',
++    online: !off,
++    accepting: !off && !draining,
++    taking: off
++      ? { taking_jobs: false, reason: 'offline' }
++      : draining
++        ? { taking_jobs: false, reason: 'stopped' }
++        : { taking_jobs: true },
++    is_controller: m.id === 'gameroompc',
++    // LOOK388: what the controller says is wrong, the same fact the machine's health shows (uptime.ts), so every page counts it.
++    ...(m.id === DISK_FILLING.machine ? { problem: DISK_FILLING.problem } : {}),
++    // LOOK372 (D650): a Windows machine with Docker in WSL2 runs Linux containers.
++    // LOOK421 (N13): also a Windows machine whose WSL 2 and Docker answer (This PC right after Add a machine, before any runner exists).
++    ...(m.os === 'windows' &&
++    (m.runners.some((r) => r.backend === 'container') ||
++      backendsOf(m.id).backends.some((x) => x.name === 'docker' && x.usable))
++      ? { container_os: 'linux' as const }
++      : {}),
++    // LOOK388: the places this machine's own system can run jobs (backends.ts), not a list made from its runners.
++    backends: backendsOf(m.id).backends,
++    settings: {
++      budget_memory_pct: memoryBudgetOf(m),
++      budget_cpu_pct: cpuBudgetOf(m),
++      job_slots: m.slots,
++      light_slots: Math.max(1, Math.floor(m.slots / 3)),
++      heavy_slots: Math.max(1, Math.floor(m.slots / 3)),
++      allowed_backends: backendsOf(m.id).allowed,
++      drain_timeout_minutes: 30,
++      windows_symlink_right: m.os === 'windows',
++    },
++    load: machineLoad(m, t),
++    slots_used: running.length,
++    running_jobs: running,
++    last_seen_at: off ? isoOf(win?.from ?? t) : isoOf(t),
++    joined_at: isoOf(-86400 * 40),
++    facts: {
++      host_name: m.name,
++      os_name: m.osLabel,
++      cores: m.cores,
++      threads: m.cores * 2,
++      memory_bytes: m.memoryGb * 1024 ** 3,
++      cpu_model: m.hardware,
++      agent_version: '0.1.82',
++    },
++  });
++}
++
++export function apiRunner(r: RunnerDef, t: number): Schemas['Runner'] {
++  const m = machineOf(r.machineId);
++  const st = m ? machineStateAt(m, t) : 'online';
++  const cur = jobsNow(t).find((v) => v.def.runner === r.name && v.state === 'running');
++  const state: Schemas['RunnerState'] =
++    st === 'offline'
++      ? 'offline'
++      : st === 'draining' && !cur
++        ? 'draining'
++        : isPaused(r.name)
++          ? 'paused'
++          : cur
++            ? 'busy'
++            : 'idle';
++  // LOOK393 (D716): a size change drains the runner and recycles it at the new size; the row says so meanwhile.
++  const resize = resizeOf(r.name);
++  const out = exact<Schemas['Runner']>({
++    id: runnerApiName(r),
++    name: runnerApiName(r),
++    machine_id: r.machineId,
++    machine_name: m?.name ?? r.machineId,
++    // LOOK461: a Windows VM on a Linux host runs Windows jobs: the runner has its own system.
++    os: r.os ?? m?.os ?? 'linux',
++    arch: m?.arch === 'arm64' ? 'arm64' : 'x64',
++    kind: r.backend === 'hyperv-vm' ? 'ephemeral' : 'persistent',
++    backend: BACKEND[r.backend] ?? 'persistent',
++    isolation: ISOLATION[r.backend] ?? 'persistent',
++    labels: ['self-hosted', ...r.labels],
++    scope: { kind: 'pool' },
++    runner_version: '2.330.0',
++    state,
++    managed: true,
++    keeps_state: r.backend === 'host' || r.backend === 'native',
++    size_class: fitSize(sizeOfRunner(r.name, baseSize(r.backend)), r.machineId),
++    github_runner_id: Number(/-r(\d+)$/.exec(r.name)?.[1] ?? 0) || undefined,
++    current_job: cur ? apiJob(cur) : undefined,
++    created_at: isoOf(-86400 * 30),
++  });
++  // CRSP921: the start stage times of a Windows VM runner ride on the runner as `vm_start` (API ask in the PORT-LEDGER).
++  const vm = r.backend === 'hyperv-vm' ? vmStartOf(runnerApiName(r)) : undefined;
++  const withVm = vm ? ({ ...out, vm_start: vm } as Schemas['Runner']) : out;
++  return resize ? ({ ...withVm, resize: { to: resize } } as Schemas['Runner']) : withVm;
++}
++
++export const allRunners = (t: number): Schemas['Runner'][] =>
++  MACHINES.flatMap((m) => m.runners.map((r) => apiRunner(r, t)));
++
++/** LOOK320 (owner 11 Dec): a seventh step, Starting (a slot was found and a runner is starting for the job; no wait reason yet),
++ * so the Radar shows a job at the outer lip of a runner wedge.
++ * LOOK319 (owner 11 Dec): the demo's waits all came from one gate (a free slot), so five of the Radar's six wait rings
++ * never showed a job. These are the other waits of a pool, one per step: a job is queued every `AMBIENT_STEP` seconds and
++ * moves inward one step each time, so at every second one job waits at each of the six steps (the last step is the usual
++ * wait for a free slot). They exist in the Overview's queue only: a runner never takes them in the recording. */
++const AMBIENT_STEP = 24;
++const AMBIENT_STEPS: readonly {
++  reason: Schemas['WaitReason'];
++  name: string;
++  labels: readonly string[];
++  machine: string;
++  text: (repo: string) => string;
++}[] = [
++  {
++    reason: 'no_runner_with_labels',
++    name: 'GPU inference tests',
++    labels: ['gpu'],
++    machine: '',
++    text: () => 'No online runner has the labels self-hosted, gpu: add the label to a runner or change the workflow.',
++  },
++  {
++    reason: 'machine_drained',
++    name: 'Windows installer',
++    labels: ['windows', 'x64'],
++    machine: 'winbuild',
++    text: () => 'Windows build box is not taking jobs: it is offline for a restart. The job starts when it is back.',
++  },
++  {
++    reason: 'over_memory',
++    name: 'E2E (memory heavy)',
++    labels: ['linux', 'x64'],
++    machine: 'gameroompc',
++    text: () => 'GameRoomPC has no room: memory is at 81% of its 80% budget. The job starts when the load falls.',
++  },
++  {
++    reason: 'reserved',
++    name: 'Release build',
++    labels: ['linux', 'x64'],
++    machine: 'linuxsrv',
++    text: (repo) => `Linux server keeps its next free slot for an older job of ${repo.split('/').pop() ?? repo}.`,
++  },
++  {
++    reason: 'repository_parallel_limit',
++    name: 'Lint and unit tests',
++    labels: ['linux', 'x64'],
++    machine: 'linuxsrv',
++    text: (repo) => `${repo} already has 2 jobs running, the most it may run at once. This one is next in the queue order.`,
++  },
++  {
++    reason: 'free_slot',
++    name: 'Package',
++    labels: ['linux', 'arm64'],
++    machine: 'rpi5',
++    text: () => 'Waits for a free runner on Raspberry Pi 5: its one runner is busy.',
++  },
++  {
++    reason: 'unknown',
++    name: 'Docs build',
++    labels: ['macos', 'arm64'],
++    machine: 'macmini',
++    text: () => 'A runner on Mac mini is starting for it.',
++  },
++];
++
++function ambientQueued(t: number): Schemas['Job'][] {
++  const out: Schemas['Job'][] = [];
++  const last = Math.floor(t / AMBIENT_STEP);
++  for (let s = 0; s < AMBIENT_STEPS.length; s++) {
++    const m = last - s;
++    if (m < -10) continue;
++    const queued = m * AMBIENT_STEP;
++    const at = queued + s * AMBIENT_STEP;
++    // the job moved to step s at `at`; it was queued at its first step
++    const def = AMBIENT_STEPS[s];
++    if (!def || t < at || t >= at + AMBIENT_STEP) continue;
++    const repo = RUN_REPOS[((m % RUN_REPOS.length) + RUN_REPOS.length) % RUN_REPOS.length] ?? RUN_REPOS[0] ?? '';
++    const id = 8100000 + m + 10;
++    out.push(
++      exact<Schemas['Job']>({
++        id,
++        repository: repo,
++        repository_id: repoId(repo),
++        run_id: 8100000 + m + 10,
++        run_attempt: 1,
++        github_job_id: id,
++        job_name: def.name,
++        labels: ['self-hosted', ...def.labels],
++        state: 'queued',
++        wait_reason: def.reason,
++        wait_text: def.text(repo),
++        machine_id: def.machine || undefined,
++        created_at: isoOf(queued),
++        queued_at: isoOf(queued),
++        queue_position: s + 1,
++      }),
++    );
++  }
++  return out;
++}
++
++export function apiOverview(t: number): Schemas['Overview'] {
++  const jobs = jobsNow(t);
++  const queued = [...jobs.filter((v) => v.state === 'waiting').map(apiJob), ...ambientQueued(t)];
++  const running = jobs.filter((v) => v.state === 'running').map(apiJob);
++  return exact<Schemas['Overview']>({
++    machines: MACHINES.map((m) => apiMachine(m, t)),
++    queued_count: queued.length,
++    queued,
++    running,
++    minutes_saved_today: [
++      { os: 'linux', minutes: 214 },
++      { os: 'windows', minutes: 96 },
++      { os: 'macos', minutes: 58 },
++    ],
++    last_event_id: String(Math.round(t)),
++    waiting: undefined,
++    untracked_busy: undefined,
++  });
++}
++
++export { repoOfId as repositoryOfId, shortName, owner as ownerOf };
++export type { StepView };
+diff --git a/apps/ci-run-prototype/src/themes-css/demo/proto/index.ts b/apps/ci-run-prototype/src/themes-css/demo/proto/index.ts
+index 50713764f..dcad8237a 100644
+--- a/apps/ci-run-prototype/src/themes-css/demo/proto/index.ts
++++ b/apps/ci-run-prototype/src/themes-css/demo/proto/index.ts
+@@ -1,56 +1,60 @@
+-// LOOK270: the prototype's sample data behind the console's /api/v1 calls (WP1: runs, jobs, machines, runners, overview,
+-// timeline, logs, repositories; later work packages add analytics, services, registry, doctor and settings).
+-import type { Mock } from '../fixtures';
+-import { installSimDate, protoClock } from './clock';
+-import { installAnalytics } from './analytics';
+-import { installCore } from './core';
+-import { installServices } from './services';
+-import { startEvents } from './events';
+-import { installRemoval } from './removal';
+-import { installRunnerFit } from './runnerFit';
+-import { installRunnerModel } from './runnerModel';
+-import './firstJobRun';
+-import { installAws } from './aws';
+-import { installPlaces } from './places';
+-import { installFirstRun } from './firstrun';
+-import { applyFirstRunFleet } from './world';
+-import { installScan } from './scan';
+-import { installJoin } from './join';
+-import { installUptime } from './uptime';
+-import { installProfiles } from './profiles';
+-import { installRunnerPlans } from './runnerPlans';
+-import { installRunnerOps } from './runnerOps';
+-import { installRegistrations } from './registrations';
+-import { installMachinePrefs } from './machinePrefs';
+-
+-export { ProtoClockBridge } from './bridge';
+-
+-export function installProtoApi(mock: Mock): void {
+-  installSimDate();
+-  protoClock.start();
+-  mock.protoMode = true;
+-  installCore(mock);
+-  installServices(mock);
+-  installRemoval(mock);
+-  installRunnerFit(mock);
+-  installRunnerModel(mock);
+-  installAws(mock);
+-  installPlaces(mock);
+-  installFirstRun(mock);
+-  installScan(mock);
+-  installJoin(mock);
+-  installRunnerPlans(mock);
+-  installRunnerOps(mock);
+-  installRegistrations(mock);
+-  installMachinePrefs(mock);
+-  installUptime(mock);
+-  installProfiles(mock);
+-  // LOOK388: last, so `/api/v1/jobs/stats` is not read as the job "stats" of `/api/v1/jobs/:id` (the last handler added wins).
+-  installAnalytics(mock);
+-  // LOOK416: after every module read the full fleet, a fresh install (First run) empties it.
+-  applyFirstRunFleet();
+-  mock.protoMode = false;
+-  startEvents(mock);
+-  const w = window as unknown as { __demo?: Record<string, unknown> };
+-  w.__demo = { ...(w.__demo ?? {}), clock: protoClock };
+-}
++// LOOK270: the prototype's sample data behind the console's /api/v1 calls (WP1: runs, jobs, machines, runners, overview,
++// timeline, logs, repositories; later work packages add analytics, services, registry, doctor and settings).
++import type { Mock } from '../fixtures';
++import { installSimDate, protoClock } from './clock';
++import { installAnalytics } from './analytics';
++import { installCore } from './core';
++import { installServices } from './services';
++import { startEvents } from './events';
++import { installRemoval } from './removal';
++import { installRunnerFit } from './runnerFit';
++import { installRunnerModel } from './runnerModel';
++import './firstJobRun';
++import { installAws } from './aws';
++import { installAwsCache } from './awscache';
++import { installWindowsBase } from './winbase';
++import { installPlaces } from './places';
++import { installFirstRun } from './firstrun';
++import { applyFirstRunFleet } from './world';
++import { installScan } from './scan';
++import { installJoin } from './join';
++import { installUptime } from './uptime';
++import { installProfiles } from './profiles';
++import { installRunnerPlans } from './runnerPlans';
++import { installRunnerOps } from './runnerOps';
++import { installRegistrations } from './registrations';
++import { installMachinePrefs } from './machinePrefs';
++
++export { ProtoClockBridge } from './bridge';
++
++export function installProtoApi(mock: Mock): void {
++  installSimDate();
++  protoClock.start();
++  mock.protoMode = true;
++  installCore(mock);
++  installServices(mock);
++  installRemoval(mock);
++  installRunnerFit(mock);
++  installRunnerModel(mock);
++  installAws(mock);
++  installAwsCache(mock);
++  installWindowsBase(mock);
++  installPlaces(mock);
++  installFirstRun(mock);
++  installScan(mock);
++  installJoin(mock);
++  installRunnerPlans(mock);
++  installRunnerOps(mock);
++  installRegistrations(mock);
++  installMachinePrefs(mock);
++  installUptime(mock);
++  installProfiles(mock);
++  // LOOK388: last, so `/api/v1/jobs/stats` is not read as the job "stats" of `/api/v1/jobs/:id` (the last handler added wins).
++  installAnalytics(mock);
++  // LOOK416: after every module read the full fleet, a fresh install (First run) empties it.
++  applyFirstRunFleet();
++  mock.protoMode = false;
++  startEvents(mock);
++  const w = window as unknown as { __demo?: Record<string, unknown> };
++  w.__demo = { ...(w.__demo ?? {}), clock: protoClock };
++}
+diff --git a/apps/ci-run-prototype/src/themes-css/demo/proto/vmstart.ts b/apps/ci-run-prototype/src/themes-css/demo/proto/vmstart.ts
+new file mode 100644
+index 000000000..98df2685b
+--- /dev/null
++++ b/apps/ci-run-prototype/src/themes-css/demo/proto/vmstart.ts
+@@ -0,0 +1,105 @@
++// CRSP921: the fake controller side of "VM start stages and median on the runner page". The shape follows the agent's
++// report of the merged code (apps/controller/cmd/crsp/windowsvm_starts.go, VmStartReport): `known`, `count` (at most 50 starts),
++// `median_ms` of the total, `target_ms` (90 s, runners R5.161), `slowest` (the stage with the largest median), `stages` (the
++// median of each stage in start order) and `recent` (the latest 10 starts, each with its stages). The field `at` on a recent
++// start is an ask: the recorder keeps it (startstats.Start.At) but the report does not send it yet. The five stage names are the
++// backend's own (hypervvm.StageOrder): disk, create, fence, boot, guest.
++// Review switch `?vmstart=slow` (median above the aim), `few` (three starts so far), `none` (this machine never started a VM job);
++// the default is a median inside the aim. Kept in sessionStorage for the tab; `?vmstart=ok` goes back.
++import { isoOf } from './clock';
++
++export interface VmStage {
++  name: string;
++  ms: number;
++}
++export interface VmStartOne {
++  /** The job the VM was made for (the agent's `runner_id` field holds the job). */
++  job: string;
++  at: string;
++  total_ms: number;
++  stages: VmStage[];
++}
++export interface VmStartReport {
++  known: boolean;
++  count: number;
++  median_ms: number;
++  target_ms: number;
++  slowest: string;
++  stages: VmStage[];
++  recent: VmStartOne[];
++}
++
++const KEY = 'crsp-proto-vmstart';
++type Mode = 'ok' | 'slow' | 'few' | 'none';
++const asked = new URL(window.location.href).searchParams.get('vmstart');
++try {
++  if (asked === 'slow' || asked === 'few' || asked === 'none') window.sessionStorage.setItem(KEY, asked);
++  else if (asked === 'ok') window.sessionStorage.removeItem(KEY);
++} catch {
++  // No storage: the switch then holds for this load only.
++}
++function mode(): Mode {
++  try {
++    const kept = window.sessionStorage.getItem(KEY);
++    return kept === 'slow' || kept === 'few' || kept === 'none' ? kept : 'ok';
++  } catch {
++    return asked === 'slow' || asked === 'few' || asked === 'none' ? asked : 'ok';
++  }
++}
++
++const ORDER = ['disk', 'create', 'fence', 'boot', 'guest'] as const;
++const TARGET_MS = 90_000;
++// The median of each stage, in seconds.
++const OK_MEDIAN = [6, 4, 2, 38, 22] as const;
++const SLOW_MEDIAN = [31, 6, 2, 52, 24] as const;
++const JOBS = [
++  'luis-mc/padevia: build (windows)',
++  'luis-mc/lan-link: test (windows)',
++  'luis-mc/padevia: e2e (windows)',
++  'luis-mc/comics-organizer: package',
++  'luis-mc/lan-link: installer',
++] as const;
++// Fixed offsets (seconds) from each stage's median, so the list is the same on every load: no random numbers.
++const WOBBLE: readonly (readonly number[])[] = [
++  [0, 1, 0, -3, 2],
++  [2, 0, 0, 5, -2],
++  [-1, -1, 1, -6, 4],
++  [0, 2, 0, 9, 1],
++  [1, 0, -1, -2, -3],
++  [-2, 1, 0, 3, 6],
++  [0, 0, 1, -4, 0],
++  [3, -1, 0, 1, -1],
++  [0, 1, 0, 7, 3],
++  [-1, 0, 0, 0, -2],
++];
++
++const median = (ds: number[]): number => {
++  const s = [...ds].sort((a, b) => a - b);
++  const n = s.length;
++  return n === 0 ? 0 : n % 2 === 1 ? s[(n - 1) / 2]! : (s[n / 2 - 1]! + s[n / 2]!) / 2;
++};
++
++/** The report of the machine that runs this runner, or undefined while it never started a VM job (the page then shows nothing to read). */
++export function vmStartOf(_runner: string): VmStartReport | undefined {
++  const m = mode();
++  if (m === 'none')
++    return { known: false, count: 0, median_ms: 0, target_ms: TARGET_MS, slowest: '', stages: [], recent: [] };
++  const base = m === 'slow' ? SLOW_MEDIAN : OK_MEDIAN;
++  const recent: VmStartOne[] = WOBBLE.slice(0, m === 'few' ? 3 : 10).map((w, i) => {
++    const stages = ORDER.map((name, k) => ({ name, ms: Math.max(1, base[k]! + w[k]!) * 1000 }));
++    return {
++      job: JOBS[i % JOBS.length]!,
++      at: isoOf(-(1500 + i * 2100)),
++      total_ms: stages.reduce((t, s) => t + s.ms, 0),
++      stages,
++    };
++  });
++  const count = m === 'few' ? 3 : 50;
++  const stages = ORDER.map((name, k) => ({
++    name,
++    ms: m === 'few' ? median(recent.map((r) => r.stages[k]!.ms)) : base[k]! * 1000,
++  }));
++  const total = m === 'few' ? median(recent.map((r) => r.total_ms)) : stages.reduce((t, s) => t + s.ms, 0);
++  const slowest = stages.reduce((a, b) => (b.ms > a.ms ? b : a)).name;
++  return { known: true, count, median_ms: total, target_ms: TARGET_MS, slowest, stages, recent };
++}
+diff --git a/apps/ci-run-prototype/src/themes-css/demo/proto/winbase.ts b/apps/ci-run-prototype/src/themes-css/demo/proto/winbase.ts
+new file mode 100644
+index 000000000..16617a6ae
+--- /dev/null
++++ b/apps/ci-run-prototype/src/themes-css/demo/proto/winbase.ts
+@@ -0,0 +1,195 @@
++// CRSP938 (owner 02 Jan): the fake controller side of the Windows bases on the Images page: the ISOs the Windows golden
++// images are built from (docs/work/OPS133-windows-vm-backend.md, 2.3 Source). An image is keyed by ISO hash, so crsp holds
++// several side by side; one is the default, the one jobs use. None of these paths is in the contract yet.
++//   GET  /api/v1/windows/bases                    the list and the default
++//   POST /api/v1/windows/bases                    { source: 'evaluation' | 'own', name?, size? } adds one
++//   POST /api/v1/windows/bases/:id/download       downloads the evaluation again (retry, renew, rebuild), then builds
++//   POST /api/v1/windows/bases/:id/stop           stops a running download, import or build
++//   POST /api/v1/windows/bases/:id/default        makes it the default
++// An own ISO is imported (copied) to the controller. The real build takes 45 to 90 minutes; here 8 seconds.
++// Review switch `?winbase=none|downloading|building|expiring|expired|own|error` (default: evaluation Built and own ISO
++// Building), kept for this tab.
++import type { Mock } from '../fixtures';
++
++const KEY = 'crsp-proto-winbase';
++const MODES = ['two', 'none', 'downloading', 'building', 'expiring', 'expired', 'own', 'error'] as const;
++type Mode = (typeof MODES)[number];
++
++export type BaseState =
++  | 'missing'
++  | 'downloading'
++  | 'importing'
++  | 'building'
++  | 'built'
++  | 'expiring'
++  | 'expired'
++  | 'failed';
++export interface WindowsBase {
++  id: string;
++  source: 'evaluation' | 'own';
++  state: BaseState;
++  edition?: string;
++  iso_name: string;
++  iso_hash: string;
++  eval_ends_at?: string;
++  done_bytes?: number;
++  total_bytes?: number;
++  error?: string;
++}
++export interface WindowsBases {
++  items: WindowsBase[];
++  default_id?: string;
++}
++
++const GB = 1e9;
++const TOTAL = 5.6 * GB;
++const DAY = 86_400_000;
++const inDays = (d: number): string => new Date(Date.now() + d * DAY).toISOString();
++
++const evaluation = (state: BaseState, more: Partial<WindowsBase> = {}): WindowsBase => ({
++  id: 'eval',
++  source: 'evaluation',
++  state,
++  edition: 'Windows Server 2025 Standard evaluation, Server Core',
++  iso_name: 'windows-server-2025-eval-x64.iso',
++  iso_hash: '9f2c4a81',
++  ...more,
++});
++const own = (state: BaseState): WindowsBase => ({
++  id: 'own',
++  source: 'own',
++  state,
++  edition: 'Windows 11 Enterprise',
++  iso_name: 'windows11-enterprise-volume.iso',
++  iso_hash: '3be07d15',
++});
++
++interface Run {
++  at: number;
++  /** The review states stand still; what the person starts runs to the end. */
++  hold: boolean;
++  from: number;
++  /** The row as it was; undefined for a row that was just added (stop removes it). */
++  before: WindowsBase | undefined;
++}
++let list: WindowsBase[] | undefined;
++let def: string | undefined;
++const runs = new Map<string, Run>();
++
++function start(m: Mode): void {
++  def = 'own';
++  const held = (id: string, from = 0): void => {
++    runs.set(id, { at: performance.now(), hold: true, from, before: id === 'eval' ? evaluation('missing') : undefined });
++  };
++  if (m === 'none') {
++    list = [];
++    def = undefined;
++  } else if (m === 'own') list = [own('built')];
++  else if (m === 'downloading') {
++    list = [evaluation('downloading', { done_bytes: 2.1 * GB, total_bytes: TOTAL }), own('built')];
++    held('eval', 2.1 * GB);
++  } else if (m === 'building') {
++    list = [evaluation('building'), own('built')];
++    held('eval');
++  } else if (m === 'expiring') {
++    list = [evaluation('expiring', { eval_ends_at: inDays(9) }), own('built')];
++    def = 'eval';
++  } else if (m === 'expired') {
++    list = [evaluation('expired', { eval_ends_at: inDays(-3) }), own('built')];
++    def = 'eval';
++  } else if (m === 'error')
++    list = [evaluation('failed', { error: 'The connection to Microsoft dropped after 2.1 GB.' }), own('built')];
++  else {
++    list = [evaluation('built', { eval_ends_at: inDays(143) }), own('building')];
++    def = 'eval';
++    held('own');
++  }
++}
++
++function advance(b: WindowsBase): WindowsBase {
++  const run = runs.get(b.id);
++  if (!run) return b;
++  const seconds = (performance.now() - run.at) / 1000;
++  if (b.state === 'downloading' || b.state === 'importing') {
++    const done = run.from + seconds * (run.hold ? 0.004 * GB : 0.45 * GB);
++    if (done < (b.total_bytes ?? TOTAL)) return { ...b, done_bytes: done };
++    const { done_bytes: _done, total_bytes: _total, ...rest } = b;
++    runs.set(b.id, { ...run, at: performance.now() });
++    return { ...rest, state: 'building' };
++  }
++  if (b.state === 'building' && !run.hold && seconds > 8) {
++    runs.delete(b.id);
++    def ??= b.id;
++    return {
++      ...b,
++      state: 'built',
++      edition: b.edition ?? 'Windows Server 2025 Datacenter, Server Core',
++      ...(b.source === 'evaluation' ? { eval_ends_at: inDays(180) } : {}),
++    };
++  }
++  return b;
++}
++
++function read(): WindowsBases {
++  if (!list) {
++    const asked = new URL(window.location.href).searchParams.get('winbase') as Mode | null;
++    let mode: Mode = asked && MODES.includes(asked) ? asked : 'two';
++    try {
++      if (asked && MODES.includes(asked)) window.sessionStorage.setItem(KEY, asked);
++      else mode = (window.sessionStorage.getItem(KEY) as Mode | null) ?? 'two';
++    } catch {
++      // No storage: the switch holds for this load only.
++    }
++    start(mode);
++  }
++  list = (list ?? []).map(advance);
++  return { items: list, ...(def ? { default_id: def } : {}) };
++}
++
++function put(next: WindowsBase, before: WindowsBase | undefined): void {
++  const items = read().items;
++  list = items.some((b) => b.id === next.id)
++    ? items.map((b) => (b.id === next.id ? next : b))
++    : [...items, next];
++  runs.set(next.id, { at: performance.now(), hold: false, from: 0, before });
++}
++
++export function installWindowsBase(mock: Mock): void {
++  mock
++    .on('GET', '/api/v1/windows/bases', () => read())
++    .on('POST', '/api/v1/windows/bases', (c: { body?: { source?: string; name?: string; size?: number } }) => {
++      read();
++      if (c.body?.source === 'own') {
++        const { edition: _unknownUntilRead, ...row } = own('importing');
++        put(
++          {
++            ...row,
++            id: `own-${Date.now()}`,
++            iso_name: c.body.name ?? '',
++            iso_hash: 'b71f9c2e',
++            done_bytes: 0,
++            total_bytes: c.body.size ?? TOTAL,
++          },
++          undefined,
++        );
++      } else put(evaluation('downloading', { done_bytes: 0, total_bytes: TOTAL }), undefined);
++      return read();
++    })
++    .on('POST', '/api/v1/windows/bases/:id/download', (_c: unknown, params: Record<string, string>) => {
++      const b = read().items.find((x) => x.id === params.id);
++      if (b) put(evaluation('downloading', { done_bytes: 0, total_bytes: TOTAL }), b);
++      return read();
++    })
++    .on('POST', '/api/v1/windows/bases/:id/stop', (_c: unknown, params: Record<string, string>) => {
++      const id = params.id ?? '';
++      read();
++      const before = runs.get(id)?.before;
++      runs.delete(id);
++      list = (list ?? []).flatMap((b) => (b.id !== id ? [b] : before ? [before] : []));
++      return read();
++    })
++    .on('POST', '/api/v1/windows/bases/:id/default', (_c: unknown, params: Record<string, string>) => {
++      def = params.id;
++      return read();
++    });
++}
+diff --git a/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/setup/runners/RunnerPage.tsx b/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/setup/runners/RunnerPage.tsx
+index da9552384..6ffcd0041 100644
+--- a/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/setup/runners/RunnerPage.tsx
++++ b/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/setup/runners/RunnerPage.tsx
+@@ -1,232 +1,237 @@
+-// CRSP735 WP-C2, LOOK335 (owner D564, D565): Setup > Runners > one runner, ONE page, nothing collapsible: the head with
+-// its facts (system, type, size, state), what needs the person, Setup (labels, isolation, backend, machine, registered,
+-// runner version, GitHub runner id), Dependencies (the keep setting with its pool default, the cache size when measured,
+-// Clear now with one confirmation), the recommendations and the actions. The one primary is Save in the bottom bar for
+-// the keep setting; it says nothing until the setting changed. No Now pane, no last jobs (LOOK327).
+-// LOOK455, LOOK456 (D694, D816): Overview, Settings (the keep setting, persistent only), About (Setup) and Issues, always last.
+-import {
+-  ElementProblems,
+-  onRunner,
+-  useProblemCount,
+-} from '../../../doctor/ElementProblems';
+-import {
+-  DateTime,
+-  FactGrid,
+-  ActionBar,
+-  Button,
+-  Message,
+-  PageHeader,
+-  Pane,
+-  SettingRow,
+-  SettingRows,
+-  Stack,
+-  Status,
+-  Tabs,
+-  Text,
+-  TextLink,
+-} from '@snap/ui';
+-import { useEffect, useState, type ReactNode } from 'react';
+-import { useLocation, useParams, useSearchParams } from 'react-router-dom';
+-import type { Schemas } from '../../../../api/api';
+-import { KIND_NAMES, OS_WORD } from '../../../runners/kinds';
+-import { LARGEST_JOB, SIZE_WORD, type SizeName } from '../../../runnermodel/words';
+-import { RunnerDetail, TEMP_LINE, type RunnerParts } from '../../../runners/RunnerPage';
+-import { isolationText, runnerStatus } from '../../../runners/Runners';
+-import { useRecommendations } from '../../common/model/seams';
+-import { usePageCrumbs } from '../../common/crumbs';
+-import { issuesLabel } from '../../common/pageTabs';
+-import { MACHINES_PATH, RUNNERS_PATH } from '../../common/paths';
+-import { Recommendations } from '../../common/runnerParts';
+-import { RUNNER_WORDS as W } from './words';
+-import { RemoveRunnerPage, readRemoval } from './RemoveRunnerPage';
+-
+-type Runner = Schemas['Runner'];
+-type FactItem = { name: string; value: ReactNode };
+-
+-const SYSTEM = (r: Runner) => `${OS_WORD[r.os]} ${r.arch}`;
+-
+-export function RunnerPage() {
+-  const { id = '' } = useParams();
+-  // LOOK363: a runner that was removed has no page any more; its address shows the removal as done, not an error.
+-  const [removed, setRemoved] = useState<boolean | undefined>(undefined);
+-  useEffect(() => {
+-    let on = true;
+-    readRemoval(id)
+-      .then((p) => on && setRemoved(p?.status === 'done'))
+-      .catch(() => on && setRemoved(false));
+-    return () => {
+-      on = false;
+-    };
+-  }, [id]);
+-  if (removed === undefined) return null;
+-  if (removed) return <RemoveRunnerPage />;
+-  return <RunnerDetail compose={(p) => <RunnerBodyView {...p} />} />;
+-}
+-
+-function RunnerBodyView({
+-  r,
+-  admin,
+-  why,
+-  problems,
+-  keepControl,
+-  keeps,
+-  keepSaved,
+-  setKeeps,
+-  saveDraft,
+-  saving,
+-  saveError,
+-  cache,
+-  actions,
+-  gate,
+-}: RunnerParts) {
+-  usePageCrumbs([
+-    { label: 'Pool', to: '/repositories' },
+-    { label: 'Runners', to: RUNNERS_PATH },
+-    { label: r.name },
+-  ]);
+-  const [query, setQuery] = useSearchParams();
+-  const issueCount = useProblemCount(onRunner(r.name));
+-  const recommendations = useRecommendations({ runner: r.id });
+-  const s = runnerStatus(r);
+-  const persistent = r.kind === 'persistent';
+-  // LOOK456 (D816): Overview, Settings, About, Issues. A tab with nothing to show is left out (no controls on an ephemeral runner, no jobs or
+-  // events are kept for a runner), the order of the rest stays and Issues is always last.
+-  const tabIds = ['overview', ...(persistent ? ['settings'] : []), 'about', 'issues'] as const;
+-  const { hash } = useLocation();
+-  const tab = tabIds.find((t) => t === query.get('tab')) ?? (hash.startsWith('#problem-') ? 'issues' : 'overview');
+-  const facts: FactItem[] = [
+-    { name: 'System', value: SYSTEM(r) },
+-    {
+-      name: 'Runs as',
+-      value: KIND_NAMES[r.kind],
+-    },
+-    ...(r.size_class
+-      ? [
+-          {
+-            name: LARGEST_JOB,
+-            value: SIZE_WORD[r.size_class as SizeName] ?? r.size_class,
+-          },
+-        ]
+-      : []),
+-    { name: 'State', value: <Status kind={s.kind} word={s.word} /> },
+-  ];
+-  const setup: FactItem[] = [
+-    { name: 'Labels (runs-on)', value: r.labels.join(', ') },
+-    { name: 'Isolation', value: isolationText(r) },
+-    { name: 'Backend', value: r.backend },
+-    {
+-      name: 'Machine',
+-      value: (
+-        <TextLink to={`${MACHINES_PATH}/${r.machine_id}`}>{r.machine_name}</TextLink>
+-      ),
+-    },
+-    ...(r.created_at
+-      ? [{ name: 'Registered', value: <DateTime value={r.created_at} /> }]
+-      : []),
+-    ...(r.runner_version ? [{ name: 'Runner version', value: r.runner_version }] : []),
+-    ...(r.github_runner_id !== undefined
+-      ? [{ name: 'GitHub runner ID', value: String(r.github_runner_id) }]
+-      : []),
+-  ];
+-  return (
+-    <>
+-      <PageTitle r={r} />
+-      <Tabs
+-        label="Runner sections"
+-        tabs={tabIds.map((t) =>
+-          t === 'issues'
+-            ? { id: t, label: issuesLabel(issueCount), tone: issueCount > 0 ? ('problem' as const) : undefined }
+-            : { id: t, label: { overview: 'Overview', settings: 'Settings', about: 'About' }[t] ?? t },
+-        )}
+-        current={tab}
+-        onChange={(next) =>
+-          setQuery(
+-            (q) => {
+-              const n = new URLSearchParams(q);
+-              if (next === 'overview') n.delete('tab');
+-              else n.set('tab', next);
+-              return n;
+-            },
+-            { replace: true },
+-          )
+-        }
+-      />
+-      {tab === 'issues' ? (
+-        <ElementProblems
+-          match={onRunner(r.name)}
+-          title="Runner issues"
+-          emptyText="This runner has no issue."
+-        />
+-      ) : null}
+-      {tab === 'overview' ? (
+-        <>
+-          <FactGrid dense items={facts} />
+-          {problems}
+-          {recommendations && recommendations.length > 0 ? (
+-            <Pane title="Recommendations" count={recommendations.length}>
+-              <Recommendations items={recommendations} />
+-            </Pane>
+-          ) : null}
+-          {gate}
+-          {actions}
+-        </>
+-      ) : null}
+-      {tab === 'about' ? (
+-        <Pane title="Setup">
+-          <FactGrid dense items={setup} />
+-        </Pane>
+-      ) : null}
+-      {tab === 'settings' && persistent ? (
+-        <>
+-          <Pane title="Dependencies">
+-            <Stack>
+-              <SettingRows>
+-                <SettingRow
+-                  follows
+-                  name={W.keepName}
+-                  scope={W.keepScope}
+-                  defaultText={W.keepDefault}
+-                  same={keeps}
+-                  onUseDefault={() => setKeeps(true)}
+-                  control={keepControl}
+-                />
+-              </SettingRows>
+-              <Text>
+-                {keeps
+-                  ? `${TEMP_LINE} Downloaded dependencies stay for the next job.`
+-                  : `${TEMP_LINE} Downloaded dependencies are removed after each job too.`}
+-              </Text>
+-              {cache}
+-            </Stack>
+-          </Pane>
+-          {saveError ? <Message tone="problem">{`Could not save. ${saveError}`}</Message> : null}
+-          <ActionBar
+-            label="Runner"
+-            status={keeps !== keepSaved ? `Keep downloaded dependencies: ${keeps ? 'Yes' : 'No'}` : ''}
+-            primary={
+-              <Button
+-                kind="primary"
+-                busy={saving}
+-                busyLabel="Saving"
+-                disabled={!admin || keeps === keepSaved}
+-                reason={admin ? undefined : why}
+-                onPress={saveDraft}
+-              >
+-                Save
+-              </Button>
+-            }
+-          />
+-        </>
+-      ) : null}
+-    </>
+-  );
+-}
+-
+-function PageTitle({ r }: { r: Runner }) {
+-  return (
+-    <PageHeader
+-      title={r.name}
+-      lead={`${SYSTEM(r)}, ${KIND_NAMES[r.kind].toLowerCase()}.`}
+-    />
+-  );
+-}
++// CRSP735 WP-C2, LOOK335 (owner D564, D565): Setup > Runners > one runner, ONE page, nothing collapsible: the head with
++// its facts (system, type, size, state), what needs the person, Setup (labels, isolation, backend, machine, registered,
++// runner version, GitHub runner id), Dependencies (the keep setting with its pool default, the cache size when measured,
++// Clear now with one confirmation), the recommendations and the actions. The one primary is Save in the bottom bar for
++// the keep setting; it says nothing until the setting changed. No Now pane, no last jobs (LOOK327).
++// LOOK455, LOOK456 (D694, D816): Overview, Settings (the keep setting, persistent only), About (Setup) and Issues, always last.
++import {
++  ElementProblems,
++  onRunner,
++  useProblemCount,
++} from '../../../doctor/ElementProblems';
++import {
++  DateTime,
++  FactGrid,
++  ActionBar,
++  Button,
++  Message,
++  PageHeader,
++  Pane,
++  SettingRow,
++  SettingRows,
++  Stack,
++  Status,
++  Tabs,
++  Text,
++  TextLink,
++} from '@snap/ui';
++import { useEffect, useState, type ReactNode } from 'react';
++import { useLocation, useParams, useSearchParams } from 'react-router-dom';
++import type { Schemas } from '../../../../api/api';
++import { KIND_NAMES, OS_WORD } from '../../../runners/kinds';
++import { LARGEST_JOB, SIZE_WORD, type SizeName } from '../../../runnermodel/words';
++import { RunnerDetail, TEMP_LINE, type RunnerParts } from '../../../runners/RunnerPage';
++import { isolationText, runnerStatus } from '../../../runners/Runners';
++import { useRecommendations } from '../../common/model/seams';
++import { usePageCrumbs } from '../../common/crumbs';
++import { issuesLabel } from '../../common/pageTabs';
++import { MACHINES_PATH, RUNNERS_PATH } from '../../common/paths';
++import { Recommendations } from '../../common/runnerParts';
++import { RUNNER_WORDS as W } from './words';
++import { RemoveRunnerPage, readRemoval } from './RemoveRunnerPage';
++import { VmStartPane, vmStartOfRunner } from './VmStartPane';
++
++type Runner = Schemas['Runner'];
++type FactItem = { name: string; value: ReactNode };
++
++const SYSTEM = (r: Runner) => `${OS_WORD[r.os]} ${r.arch}`;
++
++export function RunnerPage() {
++  const { id = '' } = useParams();
++  // LOOK363: a runner that was removed has no page any more; its address shows the removal as done, not an error.
++  const [removed, setRemoved] = useState<boolean | undefined>(undefined);
++  useEffect(() => {
++    let on = true;
++    readRemoval(id)
++      .then((p) => on && setRemoved(p?.status === 'done'))
++      .catch(() => on && setRemoved(false));
++    return () => {
++      on = false;
++    };
++  }, [id]);
++  if (removed === undefined) return null;
++  if (removed) return <RemoveRunnerPage />;
++  return <RunnerDetail compose={(p) => <RunnerBodyView {...p} />} />;
++}
++
++function RunnerBodyView({
++  r,
++  admin,
++  why,
++  problems,
++  keepControl,
++  keeps,
++  keepSaved,
++  setKeeps,
++  saveDraft,
++  saving,
++  saveError,
++  cache,
++  actions,
++  gate,
++}: RunnerParts) {
++  usePageCrumbs([
++    { label: 'Pool', to: '/repositories' },
++    { label: 'Runners', to: RUNNERS_PATH },
++    { label: r.name },
++  ]);
++  const [query, setQuery] = useSearchParams();
++  const issueCount = useProblemCount(onRunner(r.name));
++  const recommendations = useRecommendations({ runner: r.id });
++  const s = runnerStatus(r);
++  const persistent = r.kind === 'persistent';
++  // CRSP921: a Windows VM runner shows the start stage times of its machine.
++  const vmStart = vmStartOfRunner(r);
++  // LOOK456 (D816): Overview, Settings, About, Issues. A tab with nothing to show is left out (no controls on an ephemeral runner, no jobs or
++  // events are kept for a runner), the order of the rest stays and Issues is always last.
++  const tabIds = ['overview', ...(persistent ? ['settings'] : []), 'about', 'issues'] as const;
++  const { hash } = useLocation();
++  const tab = tabIds.find((t) => t === query.get('tab')) ?? (hash.startsWith('#problem-') ? 'issues' : 'overview');
++  const facts: FactItem[] = [
++    { name: 'System', value: SYSTEM(r) },
++    {
++      name: 'Runs as',
++      // CRSP921: a Windows VM runner is a fresh virtual machine for every job, not a container.
++      value: r.backend === 'hyperv' ? 'Ephemeral VM' : KIND_NAMES[r.kind],
++    },
++    ...(r.size_class
++      ? [
++          {
++            name: LARGEST_JOB,
++            value: SIZE_WORD[r.size_class as SizeName] ?? r.size_class,
++          },
++        ]
++      : []),
++    { name: 'State', value: <Status kind={s.kind} word={s.word} /> },
++  ];
++  const setup: FactItem[] = [
++    { name: 'Labels (runs-on)', value: r.labels.join(', ') },
++    { name: 'Isolation', value: isolationText(r) },
++    { name: 'Backend', value: r.backend },
++    {
++      name: 'Machine',
++      value: (
++        <TextLink to={`${MACHINES_PATH}/${r.machine_id}`}>{r.machine_name}</TextLink>
++      ),
++    },
++    ...(r.created_at
++      ? [{ name: 'Registered', value: <DateTime value={r.created_at} /> }]
++      : []),
++    ...(r.runner_version ? [{ name: 'Runner version', value: r.runner_version }] : []),
++    ...(r.github_runner_id !== undefined
++      ? [{ name: 'GitHub runner ID', value: String(r.github_runner_id) }]
++      : []),
++  ];
++  return (
++    <>
++      <PageTitle r={r} />
++      <Tabs
++        label="Runner sections"
++        tabs={tabIds.map((t) =>
++          t === 'issues'
++            ? { id: t, label: issuesLabel(issueCount), tone: issueCount > 0 ? ('problem' as const) : undefined }
++            : { id: t, label: { overview: 'Overview', settings: 'Settings', about: 'About' }[t] ?? t },
++        )}
++        current={tab}
++        onChange={(next) =>
++          setQuery(
++            (q) => {
++              const n = new URLSearchParams(q);
++              if (next === 'overview') n.delete('tab');
++              else n.set('tab', next);
++              return n;
++            },
++            { replace: true },
++          )
++        }
++      />
++      {tab === 'issues' ? (
++        <ElementProblems
++          match={onRunner(r.name)}
++          title="Runner issues"
++          emptyText="This runner has no issue."
++        />
++      ) : null}
++      {tab === 'overview' ? (
++        <>
++          <FactGrid dense items={facts} />
++          {problems}
++          {recommendations && recommendations.length > 0 ? (
++            <Pane title="Recommendations" count={recommendations.length}>
++              <Recommendations items={recommendations} />
++            </Pane>
++          ) : null}
++          {vmStart ? <VmStartPane report={vmStart} /> : null}
++          {gate}
++          {actions}
++        </>
++      ) : null}
++      {tab === 'about' ? (
++        <Pane title="Setup">
++          <FactGrid dense items={setup} />
++        </Pane>
++      ) : null}
++      {tab === 'settings' && persistent ? (
++        <>
++          <Pane title="Dependencies">
++            <Stack>
++              <SettingRows>
++                <SettingRow
++                  follows
++                  name={W.keepName}
++                  scope={W.keepScope}
++                  defaultText={W.keepDefault}
++                  same={keeps}
++                  onUseDefault={() => setKeeps(true)}
++                  control={keepControl}
++                />
++              </SettingRows>
++              <Text>
++                {keeps
++                  ? `${TEMP_LINE} Downloaded dependencies stay for the next job.`
++                  : `${TEMP_LINE} Downloaded dependencies are removed after each job too.`}
++              </Text>
++              {cache}
++            </Stack>
++          </Pane>
++          {saveError ? <Message tone="problem">{`Could not save. ${saveError}`}</Message> : null}
++          <ActionBar
++            label="Runner"
++            status={keeps !== keepSaved ? `Keep downloaded dependencies: ${keeps ? 'Yes' : 'No'}` : ''}
++            primary={
++              <Button
++                kind="primary"
++                busy={saving}
++                busyLabel="Saving"
++                disabled={!admin || keeps === keepSaved}
++                reason={admin ? undefined : why}
++                onPress={saveDraft}
++              >
++                Save
++              </Button>
++            }
++          />
++        </>
++      ) : null}
++    </>
++  );
++}
++
++function PageTitle({ r }: { r: Runner }) {
++  return (
++    <PageHeader
++      title={r.name}
++      lead={`${SYSTEM(r)}, ${(r.backend === 'hyperv' ? 'Ephemeral VM' : KIND_NAMES[r.kind]).toLowerCase()}.`}
++    />
++  );
++}
+diff --git a/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/setup/runners/VmStartPane.tsx b/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/setup/runners/VmStartPane.tsx
+new file mode 100644
+index 000000000..9fe37a379
+--- /dev/null
++++ b/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/setup/runners/VmStartPane.tsx
+@@ -0,0 +1,114 @@
++// CRSP921: "Start time" on the page of a Windows VM runner (runners R5.161, CRSP901 part 2). The agent times each stage of a
++// job's VM start and keeps the latest 50 starts; this page shows the middle of them, where the time goes, and the latest 10.
++// Shared parts only: FactGrid, MeterList + LevelBar (one bar per stage, against the whole start), Table, Message. No button:
++// the cause is the image, the disk or the machine (doctor check machine.vm.start).
++import {
++  DateTime,
++  FactGrid,
++  LevelBar,
++  Message,
++  MeterList,
++  Pane,
++  Stack,
++  Status,
++  Table,
++  Text,
++  formatDuration,
++  type Column,
++} from '@snap/ui';
++import type { Schemas } from '../../../../api/api';
++import type { VmStartOne, VmStartReport } from '../../../../../../demo/proto/vmstart';
++import { VM_START_WORDS as W, stageWord } from './words';
++
++type Runner = Schemas['Runner'];
++
++/** The start report the runner carries (an API ask: the field `vm_start`); undefined on a runner that is not a Windows VM. */
++export const vmStartOfRunner = (r: Runner): VmStartReport | undefined =>
++  (r as Runner & { vm_start?: VmStartReport }).vm_start;
++
++const secs = (ms: number): string => formatDuration(ms / 1000);
++
++const STAGES = ['disk', 'create', 'fence', 'boot', 'guest'] as const;
++
++export function VmStartPane({ report }: { report: VmStartReport }) {
++  if (!report.known)
++    return (
++      <Pane title={W.title}>
++        <Text tone="muted">{W.none}</Text>
++      </Pane>
++    );
++  const over = report.target_ms > 0 && report.median_ms > report.target_ms;
++  const longest = report.stages.find((s) => s.name === report.slowest);
++  const few = report.count < W.fewBelow;
++  const columns: Column<VmStartOne>[] = [
++    { id: 'at', header: 'Started', cell: (s) => <DateTime value={s.at} />, line: 1 },
++    { id: 'job', header: 'Job', cell: (s) => s.job, kind: 'grow', line: 1 },
++    ...STAGES.map((name) => ({
++      id: name,
++      header: W.stageShort[name],
++      cell: (s: VmStartOne) => secs(s.stages.find((g) => g.name === name)?.ms ?? 0),
++      secondary: true,
++    })),
++    {
++      id: 'total',
++      header: 'Total',
++      cell: (s) => (
++        <Status
++          kind={s.total_ms > report.target_ms ? 'waiting' : 'ok'}
++          word={secs(s.total_ms)}
++        />
++      ),
++      end: true,
++      line: 1,
++    },
++  ];
++  return (
++    <Stack>
++      <Pane title={W.title}>
++        <Stack>
++          <Text tone="muted">{W.lead}</Text>
++          <FactGrid
++            dense
++            items={[
++              {
++                name: W.usual,
++                value: (
++                  <Status
++                    kind={over ? 'waiting' : 'ok'}
++                    word={`${secs(report.median_ms)}${over ? W.overAim : W.withinAim}`}
++                  />
++                ),
++              },
++              { name: W.aim, value: secs(report.target_ms) },
++              ...(longest
++                ? [{ name: W.longest, value: `${stageWord(longest.name)}, ${secs(longest.ms)}` }]
++                : []),
++              { name: W.basedOn, value: W.starts(report.count) },
++            ]}
++          />
++          {few ? <Message tone="note">{W.few(report.count)}</Message> : null}
++          {over ? <Message tone="note">{W.slow(stageWord(report.slowest).toLowerCase())}</Message> : null}
++          <MeterList label={W.whereTitle}>
++            {report.stages.map((s) => (
++              <LevelBar
++                key={s.name}
++                label={stageWord(s.name)}
++                value={s.ms}
++                max={report.median_ms}
++                text={secs(s.ms)}
++              />
++            ))}
++          </MeterList>
++        </Stack>
++      </Pane>
++      <Table
++        title={W.latestTitle}
++        caption={W.latestTitle}
++        columns={columns}
++        rows={report.recent}
++        rowKey={(s) => `${s.at}-${s.job}`}
++        fold="lines"
++      />
++    </Stack>
++  );
++}
+diff --git a/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/setup/runners/words.ts b/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/setup/runners/words.ts
+index ff03c7e05..bd3bb1f1e 100644
+--- a/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/setup/runners/words.ts
++++ b/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/setup/runners/words.ts
+@@ -93,3 +93,39 @@ export const REMOVE_WORDS = {
+   open: 'Open',
+   openWhy: 'The removal is on its way.',
+ } as const;
++
++// CRSP921: "Start time" on the page of a Windows VM runner. The part names are the doctor's (machine.vm.start), in sentence case.
++const STAGE_WORD: Record<string, string> = {
++  disk: 'Making the job disk',
++  create: 'Creating the VM',
++  fence: 'Closing the network',
++  boot: 'Booting Windows',
++  guest: 'Waiting for the runner service in the VM',
++};
++export const stageWord = (name: string): string => STAGE_WORD[name] ?? name;
++
++export const VM_START_WORDS = {
++  title: 'Start time',
++  lead: 'Each Windows job starts its own virtual machine. This is where that wait goes.',
++  usual: 'Usual start',
++  aim: 'Aim',
++  longest: 'Longest part',
++  basedOn: 'Read from',
++  starts: (n: number) => `the last ${n} ${n === 1 ? 'start' : 'starts'} on this machine`,
++  withinAim: ', within the aim',
++  overAim: ', over the aim',
++  fewBelow: 10,
++  few: (n: number) => `Only ${n} ${n === 1 ? 'start' : 'starts'} so far. The usual time firms up as more jobs start.`,
++  slow: (part: string) =>
++    `Windows jobs start slower than the aim. The longest part is ${part}. The cause is the image, the disk or this machine, so there is nothing to press here.`,
++  none: 'No Windows job has started a virtual machine on this machine yet. The times show here after the first one.',
++  whereTitle: 'Where the start time goes',
++  latestTitle: 'Latest starts',
++  stageShort: {
++    disk: 'Disk',
++    create: 'Create',
++    fence: 'Network',
++    boot: 'Boot',
++    guest: 'Runner',
++  },
++} as const;
+diff --git a/apps/ci-run-prototype/src/themes-css/snap/console/screens/images/WindowsBasePane.tsx b/apps/ci-run-prototype/src/themes-css/snap/console/screens/images/WindowsBasePane.tsx
+new file mode 100644
+index 000000000..fe96bc5ea
+--- /dev/null
++++ b/apps/ci-run-prototype/src/themes-css/snap/console/screens/images/WindowsBasePane.tsx
+@@ -0,0 +1,353 @@
++// CRSP938 (owner 02 Jan): the Windows bases on the Images page: the ISOs the Windows golden images are built from. One
++// table row per ISO (evaluation and the person's own side by side), one row marked Default (the one jobs use), and
++// "Add a base". Shared parts only: Pane, Table, Status, Progress, Code, DateTime, ChoiceChips, FileField, Facts,
++// Message, ActionBar.
++import {
++  ActionBar,
++  Button,
++  ChoiceChips,
++  Code,
++  DateTime,
++  Empty,
++  Facts,
++  FileField,
++  Message,
++  Pane,
++  Progress,
++  Stack,
++  Status,
++  Table,
++  Text,
++  formatSize,
++  useNow,
++  type Column,
++  type StatusKind,
++} from '@snap/ui';
++import { useEffect, useState } from 'react';
++import { useClient } from '../../api/api';
++import { useCommand, useLoad } from '../../api/hooks';
++import { useSession } from '../../auth/session';
++import { Load } from '../common';
++import { awsGet, awsPost } from '../setup/awsApi';
++import type { BaseState, WindowsBase, WindowsBases } from '../../../../demo/proto/winbase';
++
++export const WINDOWS_BASE_WORDS = {
++  title: 'Windows bases',
++  lead: 'The ISOs that crsp builds Windows VM images from. Jobs use the default one.',
++  none: 'No Windows base yet. Windows VM runners cannot start until there is one.',
++  base: 'Base',
++  file: 'ISO file',
++  ends: 'Evaluation ends',
++  state: 'State',
++  action: 'Action',
++  isDefault: 'Default',
++  sourceName: { evaluation: 'Evaluation download', own: 'Own ISO' },
++  unread: 'Edition read after the import',
++  daysLeft: (n: number) => (n === 1 ? '1 day left' : `${n} days left`),
++  daysAgo: (n: number) => (n === 1 ? 'ended 1 day ago' : `ended ${n} days ago`),
++  noEnd: 'No end date (your licence)',
++  endsLater: 'Set when built',
++  states: {
++    missing: 'Missing',
++    downloading: 'Downloading',
++    importing: 'Importing',
++    building: 'Building',
++    built: 'Built',
++    expiring: 'Expires soon',
++    expired: 'Expired',
++    failed: 'Error',
++  },
++  progress: (done: string, total: string) => `${done} of ${total} downloaded`,
++  imported: (done: string, total: string) => `${done} of ${total} copied to the controller`,
++  building: 'Takes 45 to 90 minutes. You can leave this page.',
++  expiring: 'Download a new one; jobs move to it after it passes a test.',
++  expired: 'Jobs on this image may stop partway.',
++  failed: (why: string) => `Could not download. ${why}`,
++  download: 'Download',
++  downloadNew: 'Download a new evaluation',
++  rebuild: 'Rebuild with a new evaluation',
++  retry: 'Try again',
++  makeDefault: 'Make default',
++  used: 'Used by jobs',
++  stop: 'Stop download',
++  stopImport: 'Stop import',
++  stopBuild: 'Stop build',
++  stopping: 'Stopping',
++  add: 'Add a base',
++  adding: 'Where the ISO comes from',
++  evaluation: 'Download evaluation',
++  own: 'Use my ISO',
++  have: 'You already have the evaluation.',
++  evaluationNote:
++    'crsp downloads the evaluation from Microsoft, about 5.6 GB. It works for 180 days and needs no key.',
++  ownNote: "For a licensed copy. crsp imports the file: it copies it to the controller's disk, 5 to 9 GB.",
++  fileLabel: 'Your ISO file',
++  choose: 'Choose ISO file',
++  hash: 'Short hash',
++  use: 'Use this ISO',
++  importing: 'Importing',
++  downloading: 'Downloading',
++  needFile: 'Choose an .iso file first.',
++  cancel: 'Cancel',
++} as const;
++
++const KIND: Record<BaseState, StatusKind> = {
++  missing: 'off',
++  downloading: 'running',
++  importing: 'running',
++  building: 'running',
++  built: 'ok',
++  expiring: 'waiting',
++  expired: 'failed',
++  failed: 'failed',
++};
++
++const BUSY: readonly BaseState[] = ['downloading', 'importing', 'building'];
++
++export function WindowsBasePane() {
++  const client = useClient();
++  const { result, reload } = useLoad(
++    () => awsGet<WindowsBases>(client, '/api/v1/windows/bases'),
++    [client],
++  );
++  // Downloads and builds move while the page is open.
++  useEffect(() => {
++    const t = setInterval(reload, 1000);
++    return () => clearInterval(t);
++  }, [reload]);
++  return (
++    <Pane title={WINDOWS_BASE_WORDS.title}>
++      <Load result={result} what="the Windows bases" reload={reload}>
++        {(d) => <Body data={d} onChanged={reload} />}
++      </Load>
++    </Pane>
++  );
++}
++
++function Body({ data, onChanged }: { data: WindowsBases; onChanged: () => void }) {
++  const W = WINDOWS_BASE_WORDS;
++  const client = useClient();
++  const session = useSession();
++  const now = useNow();
++  const admin = session.can('admin');
++  const why = admin ? undefined : session.whyNot('admin');
++  const [adding, setAdding] = useState(false);
++  const [choice, setChoice] = useState<string | undefined>(undefined);
++  const [file, setFile] = useState<File | null>(null);
++  /** The row and action of the last press, so only its button says it runs. */
++  const [pressed, setPressed] = useState('');
++  const close = () => {
++    setAdding(false);
++    setChoice(undefined);
++    setFile(null);
++  };
++  const add = useCommand(async () => {
++    await awsPost(
++      client,
++      '/api/v1/windows/bases',
++      source === 'own' ? { source, name: file?.name, size: file?.size } : { source },
++    );
++    close();
++    onChanged();
++  });
++  const act = useCommand(async (id: string, what: string) => {
++    setPressed(`${id}/${what}`);
++    await awsPost(client, `/api/v1/windows/bases/${id}/${what}`);
++    onChanged();
++  });
++  const hasEval = data.items.some((b) => b.source === 'evaluation');
++  const source = choice ?? (hasEval ? 'own' : 'evaluation');
++
++  const press = (b: WindowsBase, what: string, label: string, busyLabel: string) => ({
++    label,
++    busy: act.busy && pressed === `${b.id}/${what}`,
++    busyLabel,
++    disabled: !admin,
++    reason: why,
++    onPress: () => void act.run(b.id, what),
++  });
++
++  const rowPress = (b: WindowsBase) => {
++    const isDefault = data.default_id === b.id;
++    if (BUSY.includes(b.state))
++      return {
++        label: W.states[b.state],
++        busy: true,
++        busyLabel: W.states[b.state],
++        onPress: () => undefined,
++        then: press(
++          b,
++          'stop',
++          b.state === 'downloading' ? W.stop : b.state === 'importing' ? W.stopImport : W.stopBuild,
++          W.stopping,
++        ),
++      };
++    const makeDefault = press(b, 'default', W.makeDefault, W.makeDefault);
++    if (b.state === 'expiring' || b.state === 'expired') {
++      const renew = press(
++        b,
++        'download',
++        b.state === 'expired' ? W.rebuild : W.downloadNew,
++        W.downloading,
++      );
++      return isDefault || b.state === 'expired' ? renew : { ...renew, then: makeDefault };
++    }
++    if (b.state === 'failed') return press(b, 'download', W.retry, W.downloading);
++    if (b.state === 'missing') return press(b, 'download', W.download, W.downloading);
++    return isDefault ? { text: W.used, onPress: () => undefined } : makeDefault;
++  };
++
++  const ends = (b: WindowsBase) => {
++    if (b.source === 'own') return W.noEnd;
++    if (!b.eval_ends_at) return W.endsLater;
++    const left = Math.round((Date.parse(b.eval_ends_at) - now) / 86_400_000);
++    return (
++      <>
++        <DateTime value={b.eval_ends_at} />, {left < 0 ? W.daysAgo(-left) : W.daysLeft(left)}
++      </>
++    );
++  };
++
++  const state = (b: WindowsBase) => {
++    const done = b.done_bytes ?? 0;
++    const total = b.total_bytes ?? 1;
++    const moving = b.state === 'downloading' || b.state === 'importing';
++    const note =
++      b.state === 'building'
++        ? W.building
++        : b.state === 'expiring'
++          ? W.expiring
++          : b.state === 'expired'
++            ? W.expired
++            : b.state === 'failed' && b.error
++              ? W.failed(b.error)
++              : moving
++                ? (b.state === 'downloading' ? W.progress : W.imported)(
++                    formatSize(done),
++                    formatSize(total),
++                  )
++                : undefined;
++    return (
++      <Stack>
++        <Status kind={KIND[b.state]} word={W.states[b.state]} />
++        {moving ? (
++          <Progress label={W.states[b.state]} value={Math.round((done / total) * 100)} max={100} />
++        ) : null}
++        {b.state === 'building' ? <Progress label={W.states.building} /> : null}
++        {note ? <Text tone="muted">{note}</Text> : null}
++      </Stack>
++    );
++  };
++
++  const cols: Column<WindowsBase>[] = [
++    {
++      id: 'base',
++      header: W.base,
++      grow: 3,
++      cell: (b) => (
++        <Stack>
++          <Text>{b.edition ?? W.unread}</Text>
++          <Text tone="muted">{W.sourceName[b.source]}</Text>
++          {data.default_id === b.id ? <Status kind="ok" word={W.isDefault} /> : null}
++        </Stack>
++      ),
++      line: 1,
++      wrap: true,
++    },
++    {
++      id: 'file',
++      header: W.file,
++      grow: 2,
++      cell: (b) => (
++        <>
++          {b.iso_name} <Code>{b.iso_hash}</Code>
++        </>
++      ),
++      line: 2,
++      wrap: true,
++    },
++    { id: 'ends', header: W.ends, grow: 2, cell: ends, line: 2, wrap: true },
++    { id: 'state', header: W.state, grow: 3, cell: state, line: 2, wrap: true },
++  ];
++
++  return (
++    <Stack>
++      <Text tone="muted">{W.lead}</Text>
++      {data.items.length === 0 ? (
++        <Empty title={W.none} />
++      ) : (
++        <Table
++          caption={W.title}
++          columns={cols}
++          rows={data.items}
++          rowKey={(b) => b.id}
++          fold="lines"
++          rowLabel={(b) => b.edition ?? b.iso_name}
++          action={{
++            label: W.action,
++            wide: true,
++            name: (b) => b.edition ?? b.iso_name,
++            press: rowPress,
++          }}
++        />
++      )}
++      {act.error ? <Message tone="problem">{act.error}</Message> : null}
++      {adding ? (
++        <Stack>
++          <ChoiceChips
++            label={W.adding}
++            value={source}
++            choices={[
++              {
++                value: 'evaluation',
++                label: W.evaluation,
++                disabledReason: hasEval ? W.have : undefined,
++              },
++              { value: 'own', label: W.own },
++            ]}
++            onChange={setChoice}
++          />
++          {source === 'own' ? (
++            <Stack>
++              <FileField label={W.fileLabel} accept=".iso" chooseLabel={W.choose} onChange={setFile} />
++              {file ? <Facts items={[{ name: W.hash, value: <Code>b71f9c2e</Code> }]} /> : null}
++              <Text tone="muted">{W.ownNote}</Text>
++            </Stack>
++          ) : (
++            <Text tone="muted">{W.evaluationNote}</Text>
++          )}
++          {add.error ? <Message tone="problem">{add.error}</Message> : null}
++          <ActionBar
++            label={W.add}
++            sticky={false}
++            status=""
++            secondary={<Button onPress={close}>{W.cancel}</Button>}
++            primary={
++              <Button
++                kind="primary"
++                busy={add.busy}
++                busyLabel={source === 'own' ? W.importing : W.downloading}
++                disabled={!admin || (source === 'own' && !file)}
++                reason={why ?? W.needFile}
++                onPress={() => void add.run()}
++              >
++                {source === 'own' ? W.use : W.evaluation}
++              </Button>
++            }
++          />
++        </Stack>
++      ) : (
++        <ActionBar
++          label={W.title}
++          sticky={false}
++          status=""
++          primary={
++            <Button disabled={!admin} reason={why} onPress={() => setAdding(true)}>
++              {W.add}
++            </Button>
++          }
++        />
++      )}
++    </Stack>
++  );
++}
+diff --git a/apps/ci-run-prototype/src/themes-css/snap/console/screens/images/tabs/ImagesTab.tsx b/apps/ci-run-prototype/src/themes-css/snap/console/screens/images/tabs/ImagesTab.tsx
+index ec1fd5985..c797c71a3 100644
+--- a/apps/ci-run-prototype/src/themes-css/snap/console/screens/images/tabs/ImagesTab.tsx
++++ b/apps/ci-run-prototype/src/themes-css/snap/console/screens/images/tabs/ImagesTab.tsx
+@@ -25,6 +25,7 @@ import { useVersion } from '../../../live/LiveProvider';
+ import { Load } from '../../common';
+ import { imageName, shortKey, stateOf, type Summary } from '../../registry/words';
+ import { SCAN_WORD, buildWord } from '../imagesWords';
++import { WindowsBasePane } from '../WindowsBasePane';
+ 
+ type Build = Schemas['ImageBuild'];
+ 
+@@ -195,6 +196,7 @@ function ImagesBody({
+       ) : null}
+       {clean.busy ? <Message tone="note">Cleaning up the images nobody uses.</Message> : null}
+       {clean.error ? <Message tone="problem">{`Could not clean up. ${clean.error}`}</Message> : null}
++      <WindowsBasePane />
+       <Text tone="muted">
+         {`${upToDate} of ${images.length} images up to date. crsp keeps images and caches in ${formatSize(shareBytes)} of the controller's disk and removes the least used first.`}
+       </Text>
+diff --git a/apps/ci-run-prototype/src/themes-css/snap/console/screens/setup/AwsCache.tsx b/apps/ci-run-prototype/src/themes-css/snap/console/screens/setup/AwsCache.tsx
+new file mode 100644
+index 000000000..a1a565063
+--- /dev/null
++++ b/apps/ci-run-prototype/src/themes-css/snap/console/screens/setup/AwsCache.tsx
+@@ -0,0 +1,312 @@
++// CRSP906 (owner 31 Dec): Setup > Pool configuration > AWS > Cache in S3. An opt-in switch, off by default. When on, the git
++// copies, downloaded dependencies and build caches of AWS machines live in a bucket in the connected account and region, so a
++// new machine copies them in instead of building them again. The page says what it stores, what it costs, how the bucket is
++// named, and (when on) its size and its last refresh. Shared parts only: Pane, CheckRow, FieldGrid, NumberField, Facts,
++// MeterList + LevelBar, Message, ActionBar, Ask. The words are in `AWS_CACHE_WORDS` (design system content, CRSP906).
++import {
++  ActionBar,
++  Button,
++  CheckRow,
++  DateTime,
++  Facts,
++  FieldGrid,
++  LevelBar,
++  Message,
++  MeterList,
++  NumberField,
++  Pane,
++  Stack,
++  Status,
++  Text,
++  formatSize,
++} from '@snap/ui';
++import { useEffect, useState } from 'react';
++import { useClient } from '../../api/api';
++import { useCommand, useLoad } from '../../api/hooks';
++import { useSession } from '../../auth/session';
++import { Ask, Load } from '../common';
++import { awsGet, awsPost, awsPut } from './awsApi';
++import type { AwsCache } from '../../../../demo/proto/awscache';
++
++/** S3 Standard, a GB kept for a month (about; the page says "about"). */
++const USD_PER_GB_MONTH = 0.023;
++
++export const AWS_CACHE_WORDS = {
++  title: 'Cache in S3',
++  lead: 'Off: each AWS machine starts with no caches and downloads and builds everything again. On: crsp keeps the caches in a bucket in your AWS account. A new machine copies them in when it starts, and copies changes back when its job ends.',
++  switchLabel: 'Keep caches in an S3 bucket',
++  switchHelp: 'Off until you turn it on.',
++  keeps: 'It keeps git copies of your repositories, downloaded dependencies and build caches. It keeps no job logs, no secrets and no artifacts.',
++  bucket: 'Bucket',
++  bucketNote: 'crsp makes it in your account and the region above, private and encrypted, with the tag crsp-controller.',
++  cap: 'Size limit',
++  capHelp: 'When the bucket is bigger, crsp deletes the oldest files first. 0 is not allowed.',
++  expire: 'Delete files not used for',
++  expireHelp: 'Files nobody read for this many days are deleted by S3.',
++  cost: (cap: number) =>
++    `About $${USD_PER_GB_MONTH.toFixed(3)} for each GB kept for a month. At the size limit of ${cap} GB that is about $${(cap * USD_PER_GB_MONTH).toFixed(2)} a month. Copying between the bucket and a machine in the same region costs nothing; requests cost a few cents a month.`,
++  turnOnTitle: 'Turn on the S3 cache?',
++  turnOnItems: (bucket: string, region: string, cost: string) => [
++    `crsp makes the bucket ${bucket} in ${region} in your AWS account, private and encrypted.`,
++    'crsp gives its AWS role read and write on this one bucket and nothing else.',
++    `It costs about ${cost} a month at most. You can turn it off any time; the files stay until you empty the cache.`,
++  ],
++  turnOn: 'Turn on',
++  turningOn: 'Turning on',
++  turnOffTitle: 'Turn off the S3 cache?',
++  turnOffItems: (bucket: string) => [
++    'AWS machines start with no caches again, so jobs on them take longer.',
++    `The bucket ${bucket} and its files stay in your account, and you keep paying for them, until you empty the cache.`,
++  ],
++  turnOff: 'Turn off',
++  turningOff: 'Turning off',
++  making: 'Making the bucket',
++  ready: 'Ready',
++  emptying: 'Emptying the cache',
++  used: 'Size',
++  partsTitle: 'What is in it',
++  lastBack: 'Last copied back',
++  lastIn: 'Last copied in',
++  none: 'Not yet',
++  noneHelp: 'The first AWS machine that ends a job copies its caches into the bucket.',
++  empty: 'Empty the cache',
++  emptyTitle: 'Empty the S3 cache?',
++  emptyItems: (size: string) => [
++    `Deletes every file in the bucket. About ${size} is freed.`,
++    'The next AWS machine starts with no caches and copies them back when its job ends.',
++  ],
++  emptyAction: 'Empty the cache',
++  emptyBusy: 'Emptying',
++  keptNote: (bucket: string, size: string) =>
++    `The cache is off. The bucket ${bucket} still holds ${size}. Empty the cache to stop paying for it.`,
++  saved: 'Cache in S3 saved.',
++} as const;
++
++const blockedOf = (can: boolean, whyNot: string | undefined): string | undefined => (can ? undefined : whyNot);
++
++export function AwsCachePane() {
++  const client = useClient();
++  const { result, reload } = useLoad(() => awsGet<AwsCache>(client, '/api/v1/aws/cache'), [client]);
++  // The bucket is made and emptied while the page is open.
++  useEffect(() => {
++    const t = setInterval(reload, 2000);
++    return () => clearInterval(t);
++  }, [reload]);
++  return (
++    <Pane title={AWS_CACHE_WORDS.title}>
++      <Load result={result} what="the S3 cache" reload={reload}>
++        {(c) => <CacheBody saved={c} onChanged={reload} />}
++      </Load>
++    </Pane>
++  );
++}
++
++function CacheBody({ saved, onChanged }: { saved: AwsCache; onChanged: () => void }) {
++  const W = AWS_CACHE_WORDS;
++  const client = useClient();
++  const session = useSession();
++  const blocked = blockedOf(session.can('owner'), session.can('owner') ? undefined : session.whyNot('owner'));
++  const [on, setOn] = useState(saved.enabled);
++  const [cap, setCap] = useState(saved.cap_gb);
++  const [days, setDays] = useState(saved.expire_days);
++  const [asking, setAsking] = useState<'on' | 'off' | 'empty' | undefined>(undefined);
++  const [done, setDone] = useState(false);
++  // Follow what is saved when it changes under the page (not an effect that undoes an early click).
++  const [seen, setSeen] = useState(`${saved.enabled}|${saved.cap_gb}|${saved.expire_days}`);
++  const now = `${saved.enabled}|${saved.cap_gb}|${saved.expire_days}`;
++  if (seen !== now) {
++    setSeen(now);
++    setOn(saved.enabled);
++    setCap(saved.cap_gb);
++    setDays(saved.expire_days);
++  }
++  const pending = on !== saved.enabled || cap !== saved.cap_gb || days !== saved.expire_days;
++  const busyState = saved.state === 'making' || saved.state === 'emptying';
++  const save = useCommand(async () => {
++    setDone(false);
++    await awsPut(client, '/api/v1/aws/cache', { enabled: on, cap_gb: cap, expire_days: days });
++    setAsking(undefined);
++    setDone(true);
++    onChanged();
++  });
++  const empty = useCommand(async () => {
++    await awsPost(client, '/api/v1/aws/cache/empty');
++    setAsking(undefined);
++    onChanged();
++  });
++  const total = saved.size_bytes;
++  const capBytes = Math.max(1, saved.cap_gb) * 1024 ** 3;
++  const kept = !saved.enabled && saved.size_bytes > 0;
++  // Turning on or off asks once; a change of the limits alone saves at once.
++  const press = () => {
++    if (on !== saved.enabled) setAsking(on ? 'on' : 'off');
++    else void save.run();
++  };
++  return (
++    <Stack>
++      <Text tone="muted">{W.lead}</Text>
++      <CheckRow
++        label={W.switchLabel}
++        help={W.switchHelp}
++        checked={on}
++        changed={on !== saved.enabled}
++        onChange={setOn}
++        {...(blocked ? { disabledReason: blocked } : {})}
++      />
++      {on ? (
++        <Stack>
++          <Text tone="muted">{W.keeps}</Text>
++          <Facts
++            items={[
++              { name: W.bucket, value: <code>{saved.bucket}</code> },
++              { name: 'Region', value: saved.region },
++            ]}
++          />
++          <Text tone="muted">{W.bucketNote}</Text>
++          <FieldGrid>
++            <NumberField
++              label={W.cap}
++              help={W.capHelp}
++              value={cap}
++              changed={cap !== saved.cap_gb}
++              unit=" GB"
++              min={1}
++              max={1000}
++              onChange={setCap}
++            />
++            <NumberField
++              label={W.expire}
++              help={W.expireHelp}
++              value={days}
++              changed={days !== saved.expire_days}
++              unit=" days"
++              min={1}
++              max={365}
++              onChange={setDays}
++            />
++          </FieldGrid>
++          <Message tone="note">{W.cost(cap)}</Message>
++        </Stack>
++      ) : null}
++      {kept ? (
++        <Message tone="note">{W.keptNote(saved.bucket, formatSize(saved.size_bytes))}</Message>
++      ) : null}
++      {saved.enabled && saved.state !== 'off' ? (
++        <Stack>
++          <Facts
++            items={[
++              {
++                name: 'Status',
++                value:
++                  saved.state === 'making' ? (
++                    <Status kind="running" word={W.making} />
++                  ) : saved.state === 'emptying' ? (
++                    <Status kind="running" word={W.emptying} />
++                  ) : (
++                    <Status kind="ok" word={W.ready} />
++                  ),
++              },
++              {
++                name: W.lastBack,
++                value: saved.last_push_at ? <DateTime value={saved.last_push_at} /> : W.none,
++              },
++              {
++                name: W.lastIn,
++                value: saved.last_pull_at ? <DateTime value={saved.last_pull_at} /> : W.none,
++              },
++            ]}
++          />
++          {!saved.last_push_at && saved.state === 'ready' ? <Text tone="muted">{W.noneHelp}</Text> : null}
++          <MeterList label={W.partsTitle}>
++            <LevelBar
++              label={W.used}
++              value={total}
++              max={capBytes}
++              text={`${formatSize(total)} of ${saved.cap_gb} GB`}
++            />
++            {saved.parts.map((p) => (
++              <LevelBar
++                key={p.name}
++                label={p.name}
++                value={p.bytes}
++                max={Math.max(total, 1)}
++                text={formatSize(p.bytes)}
++              />
++            ))}
++          </MeterList>
++        </Stack>
++      ) : null}
++      {done && !pending ? <Message tone="done">{W.saved}</Message> : null}
++      {save.error ? <Message tone="problem">Could not save. {save.error}</Message> : null}
++      <ActionBar
++        label={W.title}
++        sticky={false}
++        status={save.busy ? 'Saving' : pending ? 'Unsaved change' : ''}
++        secondary={
++          saved.size_bytes > 0 ? (
++            <Button
++              disabled={busyState || Boolean(blocked)}
++              reason={blocked}
++              reasonQuiet
++              onPress={() => setAsking('empty')}
++            >
++              {W.empty}
++            </Button>
++          ) : (
++            <Button
++              disabled={!pending || save.busy}
++              onPress={() => {
++                setOn(saved.enabled);
++                setCap(saved.cap_gb);
++                setDays(saved.expire_days);
++                setDone(false);
++                save.clear();
++              }}
++            >
++              Cancel
++            </Button>
++          )
++        }
++        primary={
++          <Button
++            kind="primary"
++            busy={save.busy}
++            busyLabel="Saving"
++            disabled={!pending || busyState || Boolean(blocked)}
++            reason={blocked}
++            reasonQuiet
++            onPress={press}
++          >
++            Save
++          </Button>
++        }
++      />
++      <Ask
++        title={asking === 'off' ? W.turnOffTitle : W.turnOnTitle}
++        action={asking === 'off' ? W.turnOff : W.turnOn}
++        busyLabel={asking === 'off' ? W.turningOff : W.turningOn}
++        q={
++          asking === 'on'
++            ? { items: W.turnOnItems(saved.bucket, saved.region, `$${(cap * USD_PER_GB_MONTH).toFixed(2)}`), waitsFor: [] }
++            : asking === 'off'
++              ? { items: W.turnOffItems(saved.bucket), waitsFor: [] }
++              : undefined
++        }
++        busy={save.busy}
++        error={save.error}
++        onCancel={() => setAsking(undefined)}
++        onConfirm={() => void save.run()}
++      />
++      <Ask
++        title={W.emptyTitle}
++        action={W.emptyAction}
++        busyLabel={W.emptyBusy}
++        q={asking === 'empty' ? { items: W.emptyItems(formatSize(saved.size_bytes)), waitsFor: [] } : undefined}
++        busy={empty.busy}
++        error={empty.error}
++        onCancel={() => setAsking(undefined)}
++        onConfirm={() => void empty.run()}
++      />
++    </Stack>
++  );
++}
+diff --git a/apps/ci-run-prototype/src/themes-css/snap/console/screens/setup/AwsOverflow.tsx b/apps/ci-run-prototype/src/themes-css/snap/console/screens/setup/AwsOverflow.tsx
+index c035c6803..1cd7ed28b 100644
+--- a/apps/ci-run-prototype/src/themes-css/snap/console/screens/setup/AwsOverflow.tsx
++++ b/apps/ci-run-prototype/src/themes-css/snap/console/screens/setup/AwsOverflow.tsx
+@@ -30,6 +30,7 @@ import { useClient } from '../../api/api';
+ import { useCommand, useLoad } from '../../api/hooks';
+ import { useSession } from '../../auth/session';
+ import { Ask, Load } from '../common';
++import { AwsCachePane } from './AwsCache';
+ import { WHERE_PATH } from '../crsp/common/paths';
+ import { placeOf, placesGet, placesPut, usePlaces } from '../crsp/setup/configuration/placesApi';
+ import {
+@@ -398,6 +399,7 @@ export function AwsOverflowSection() {
+                     onSaved={reload}
+                   />
+                 </Pane>
++                <AwsCachePane />
+                 <Pane title={AWS_OVERFLOW_WORDS.nowTitle}>
+                   {data.instances.length === 0 ? (
+                     <Stack>
+diff --git a/apps/ci-run-prototype/src/themes-css/snap/ui/components/FileField.tsx b/apps/ci-run-prototype/src/themes-css/snap/ui/components/FileField.tsx
+index a0dedbe68..d63b4f805 100644
+--- a/apps/ci-run-prototype/src/themes-css/snap/ui/components/FileField.tsx
++++ b/apps/ci-run-prototype/src/themes-css/snap/ui/components/FileField.tsx
+@@ -8,7 +8,8 @@ import type { FieldShellProps } from './Fields';
+ export function fileSize(bytes: number): string {
+   if (bytes < 1024) return `${bytes} B`;
+   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1).replace(/\.0$/, '')} KB`;
+-  return `${(bytes / (1024 * 1024)).toFixed(1).replace(/\.0$/, '')} MB`;
++  if (bytes < 1024 ** 3) return `${(bytes / (1024 * 1024)).toFixed(1).replace(/\.0$/, '')} MB`;
++  return `${(bytes / 1024 ** 3).toFixed(1).replace(/\.0$/, '')} GB`;
+ }
+ 
+ function accepts(file: File, accept: string | undefined): boolean {
+@@ -38,10 +39,13 @@ export function FileField({
+   accept,
+   disabled,
+   validate,
++  chooseLabel = 'Choose a file',
+ }: FieldShellProps & {
+   /** Called with the chosen file, or null when the choice is cleared or refused. */
+   onChange: (file: File | null) => void;
+   accept?: string | undefined;
++  /** The words of the button that opens the system file browser (CRSP938). */
++  chooseLabel?: string | undefined;
+   disabled?: boolean | undefined;
+   /** Returns the reason a file is refused, or nothing when it is fine. */
+   validate?: ((file: File) => string | undefined) | undefined;
+@@ -179,7 +183,7 @@ export function FileField({
+               disabled={disabled}
+               onClick={choose}
+             >
+-              Choose a file
++              {chooseLabel}
+             </button>
+           </>
+         )}
+diff --git a/docs/design-system/next-version/CHANGES.md b/docs/design-system/next-version/CHANGES.md
+index 389c7df84..1f265a40c 100644
+--- a/docs/design-system/next-version/CHANGES.md
++++ b/docs/design-system/next-version/CHANGES.md
+@@ -364,3 +364,4 @@ One entry per change, `- C<n>: what changed (file; source)`.
+ - C-LOOK463 (owner D823, D824, D825; prototype only; no shared part added, one style rule): a primary button that cannot be pressed looks like a plain disabled button (muted text, surface fill), so "No changes" never reads as an action. Content changed: runner words, the Components tab and the Get-ready wizard without its Look step (content.md, "Runner words, LOOK463").
+ - C110: content.md gains the Runner words of LOOK508 (the Runners tab heading counts rules and running runners, buttons named by result, no Turn on Linux containers, the suggestion button is hidden when it equals the rows, the Review runner count of Add a machine, the Done line, the read-only Setup > Runners list); the stand-alone Add runners wizard is removed (content.md, Runner words, LOOK508; RES26, owner 25 and 27 Dec).
+ - C111 (LOOK509, owner 27 Dec; prototype only; no shared part added, content changed): Setup > Runners lists every runner record, pool slots and GitHub registrations, in one table with Kind, Machine, Repo, State, Labels, Last job and Why; filters Kind, Machine, Repo, State; a registration whose pool slot is gone has the one button Remove registration (content.md, Runner words, LOOK509).
++- C-CRSP938 (owner 02 Jan 2027; prototype only; no shared part, rule or token added, content changed): the Images page has a "Windows bases" list above "Images in the registry": one row per ISO with its source, edition, file and hash, end of the evaluation and state, one default, and "Add a base" (content.md, "Windows base words, CRSP938"). The file field (component 14b) takes the words of its button (`chooseLabel`, default unchanged) and says GB above 1 GB.
+diff --git a/docs/design-system/next-version/content.md b/docs/design-system/next-version/content.md
+index c0ee83d89..55013ee26 100644
+--- a/docs/design-system/next-version/content.md
++++ b/docs/design-system/next-version/content.md
+@@ -3930,3 +3930,16 @@ The Setup > Runners list shows every runner record in one table (Pool slot and G
+ - Under a registration's name: "Pool slot: <name>", "Its pool slot is gone", or "Not made by crsp" (Why: "Made by hand on GitHub. crsp cannot start or clean it.").
+ - A registration whose slot is gone: State offline, Why "Its pool slot on <machine> was removed, so nothing runs this registration.", one button "Remove registration" (question: "Remove the registration <name>?", "The registration <name> on GitHub for <repo>.", "Nothing runs it now. No job is lost.").
+ - Slot rows with no job: "No job running".
++
++## Windows base words, CRSP938
++
++Owner decisions 02 Jan 2027: the Windows ISOs belong on the Images page, and the evaluation and an own ISO coexist. Prototype only. One source: `WINDOWS_BASE_WORDS` (`screens/images/WindowsBasePane.tsx`).
++
++| Where | Words |
++|---|---|
++| Pane | "Windows bases". "The ISOs that crsp builds Windows VM images from. Jobs use the default one." Empty: "No Windows base yet. Windows VM runners cannot start until there is one." |
++| Columns | Base (edition, "Evaluation download" or "Own ISO", "Default"; "Edition read after the import"), ISO file (name, short hash), Evaluation ends ("{date}, {n} days left", "{date}, ended {n} days ago", "Set when built", "No end date (your licence)"), State, Action. |
++| States | "Missing", "Downloading", "Importing", "Building", "Built", "Expires soon", "Expired", "Error". |
++| State notes | "{done} of {total} downloaded", "{done} of {total} copied to the controller", "Takes 45 to 90 minutes. You can leave this page.", "Download a new one; jobs move to it after it passes a test.", "Jobs on this image may stop partway.", "Could not download. {why}" |
++| Row buttons | "Make default" (the default row reads "Used by jobs"), "Download", "Download a new evaluation", "Rebuild with a new evaluation", "Try again", "Stop download", "Stop import", "Stop build" (busy "Stopping"). |
++| Add | "Add a base", choice "Where the ISO comes from": "Download evaluation" ("crsp downloads the evaluation from Microsoft, about 5.6 GB. It works for 180 days and needs no key."; disabled "You already have the evaluation.") or "Use my ISO" (file field "Your ISO file", button "Choose ISO file", "Short hash"; "For a licensed copy. crsp imports the file: it copies it to the controller's disk, 5 to 9 GB."). Buttons "Download evaluation" (busy "Downloading"), "Use this ISO" (busy "Importing", disabled "Choose an .iso file first."), "Cancel". No licence key field. |
+diff --git a/docs/work/CRSP938/report.md b/docs/work/CRSP938/report.md
+new file mode 100644
+index 000000000..8734d62cd
+--- /dev/null
++++ b/docs/work/CRSP938/report.md
+@@ -0,0 +1,42 @@
++# CRSP938: Windows bases on the Images page (local prototype)
++
++Prototype only. Worktree `C:/w/proto-vm-s3` (branch `proto-CRSP921-906`). Nothing committed or pushed. Radar layout, Tokyo Night.
++
++## Open it
++http://127.0.0.1:5292/pool/configuration/images?preset=running&scheme=tokyo-night&crt=off
++
++Server: vite on port 5292, node PID 5544.
++
++Without `winbase` the demo has two bases: the Server 2025 evaluation (Built, default) and a Windows 11 own ISO (Building). Presets: `&winbase=none`, `downloading`, `building`, `expiring`, `expired`, `own`, `error`. `&winbase=two` goes back to the two bases (the choice is kept for the tab).
++
++## What is there
++A "Windows bases" pane above "Images in the registry", one row per ISO: edition and source (Evaluation download or Own ISO), file name and short hash, evaluation end (evaluation only), state (Missing, Downloading, Importing, Building, Built, Expires soon, Expired, Error). One row is marked Default; other built rows have "Make default". Row actions: Stop download, import or build; Download a new evaluation; Rebuild with a new evaluation; Try again. "Add a base" opens Download evaluation or Use my ISO ("Choose ISO file", the system file browser, `.iso`; name, size and short hash once picked). No licence key field. The evaluation choice is disabled while that evaluation is already listed. The two choices stay stacked (shared part as is).
++
++## Open points
++- **Upload of 5 to 9 GB.** A browser file picker gives no path, so crsp must import the file: upload and copy it to the controller's disk. A browser upload of that size is not solved: resume after a drop, the size limit of the server and any proxy, free disk on the controller, and what happens if the tab is closed. The prototype fakes the transfer.
++- The short hash shown when a file is picked is demo data. A real hash covers the whole file and would be computed by crsp during or after the import.
++- The build takes 45 to 90 minutes; the demo finishes a started one in 8 seconds (preset rows stand still).
++- `/api/v1/windows/bases` does not exist in the contract.
++
++## Questions
++1. Removing a base is not drawn. Add "Remove"?
++2. A new evaluation is drawn in the same row. The old image should stay in use until the new one passes its test; should the row show both?
++3. A row in state Missing is not drawn by any preset; with no base at all the pane shows an empty text.
++
++## Screenshots
++`C:/Users/Luis/AppData/Local/Temp/claude/794ea5571bcdd477/7c008945-0ada-44c2-a2f7-9a62f0921074/scratchpad/shots938/`, each at 1300, 393 and 360 (the older single-choice shots are removed): `two`, `none`, `downloading`, `building`, `expiring`, `expired`, `own`, `error`, `add-evaluation`, `add-own`, `add-own-chosen`, `add-own-importing`, `made-default`.
++
++## Checks
++- `node walk938.mjs` (rewritten for the list): passes, 0 fails, no sideways overflow at 1300, 393, 360.
++- Typecheck: no errors in the new or touched files; old ones in `ia11.ts` and `AddMachine.tsx` remain.
++
++## Design rules (v4)
++- CORE-1, CORE-2: shared parts only (Pane, Table, Status, Progress, Code, DateTime, ChoiceChips, FileField, Facts, Message, ActionBar, Button).
++- CORE-3: plain words; no file paths. CORE-4: only actions that apply to the row.
++- CORE-5: at most one primary in the pane (inside "Add a base"). A registry recommendation also draws a page primary.
++- CORE-6: not a wizard. CORE-7: no test of its own.
++- One change to a shared part, in the prototype's snapshot only (`themes-css/snap/ui/components/FileField.tsx`): an optional `chooseLabel` for the button words, and sizes above 1 GB read in GB. Recorded in `next-version/CHANGES.md`; `components.md` is not updated.
++
++## Files
++- New: `themes-css/demo/proto/winbase.ts`, `themes-css/snap/console/screens/images/WindowsBasePane.tsx`, `walk938.mjs`.
++- Edited: `demo/proto/index.ts`, `screens/images/tabs/ImagesTab.tsx`, `snap/ui/components/FileField.tsx`, `docs/design-system/next-version/{content.md,CHANGES.md}`.
