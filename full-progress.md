@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 02:05 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
+**CI Runners Shared Pool** · last update 02 Jan 2027, 02:09 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -55,7 +55,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`OPS149`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Windows jobs fail at git.exe: AssignProcessToJobObject (50)</sub> | <sub>02 Jan ~02:30</sub> | <sub>CI 4 workflows: 1 running, 3 passed</sub> |
+| <sub>`OPS149`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Windows jobs fail at git.exe: AssignProcessToJobObject (50)</sub> | <sub>02 Jan ~02:30</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 
 </details>
 
@@ -77,7 +77,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`CRSP928`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port VM start stages (machine page, CRSP921 prototype)</sub> | <sub>02 Jan ~04:00</sub> | <sub>—</sub> |
+| <sub>`CRSP928`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port VM start stages (machine page, CRSP921 prototype)</sub> | <sub>02 Jan ~04:00</sub> | <sub>CI 2 workflows: 2 passed</sub> |
 | <sub>`CRSP929`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port S3 cache switch in AWS setup (CRSP906 prototype)</sub> | <sub>02 Jan ~04:30</sub> | <sub>—</sub> |
 
 </details>
