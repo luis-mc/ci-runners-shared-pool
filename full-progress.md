@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 00:53 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
+**CI Runners Shared Pool** · last update 02 Jan 2027, 00:54 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**3**</sub> | <sub>**3**</sub> | <sub>**5**</sub> | <sub>**12**</sub> | <sub>**60**</sub> |
+| <sub>**3**</sub> | <sub>**3**</sub> | <sub>**5**</sub> | <sub>**12**</sub> | <sub>**59**</sub> |
 
 ![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS144` comics-organizer: secret scan step times out after 2 min on Windows
 
@@ -40,7 +40,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~01:20**</sub> | <sub>own run (not opened yet)</sub> | <sub>agent ~1 h more, join 30 min, CI 40 min</sub> |
 
-**RELEASE-198 CI as of 00:53 UTC** · CI 5 workflows: 5 passed
+**RELEASE-198 CI as of 00:54 UTC** · CI 5 workflows: 5 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
