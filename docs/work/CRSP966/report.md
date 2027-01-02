@@ -10,7 +10,7 @@ Branch `CRSP966-home-disk`, draft PR 1200. Do not mark ready, do not merge.
 - Unchanged: one container per repository.
 
 ## Result
-READY (draft PR 1200, head 096505c9). Not marked ready, not merged.
+READY (draft PR 1200, head 1a3a08c0: main with RELEASE-205 merged in, requirements now R5.243 to R5.245; gate PASS on it; real-Docker tests last run before the merge). Not marked ready, not merged.
 
 - Branch gate: PASS on the head.
 - `go test` for backend, dockercompact, agent, doctor, machines, runnercache, cmd/crsp: pass.
