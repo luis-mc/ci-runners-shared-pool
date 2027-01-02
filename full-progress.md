@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 14:33 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**CI Runners Shared Pool** · last update 02 Jan 2027, 14:34 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
-| Needs you | Running | Built | To do | Live in 24 h |
-|:-:|:-:|:-:|:-:|:-:|
-| <sub>**4**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**48**</sub> | <sub>**43**</sub> |
+| Needs you | Built | To do | Live in 24 h |
+|:-:|:-:|:-:|:-:|
+| <sub>**4**</sub> | <sub>**3**</sub> | <sub>**45**</sub> | <sub>**44**</sub> |
 
 ![Needs you](https://img.shields.io/badge/4%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS144` comics-organizer: secret scan step times out after 2 min on Windows; `OPS152` NUC host: find why it resets (power, heat, firmware); `OPS153` Docker volumes: confirm what fills the disk and clear
 
@@ -61,18 +61,7 @@ gantt
 
 </details>
 
-## Running outside a release (1)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Task | Work | Expected | Waiting on |
-|:--|:--|:--|:--|
-| <sub>`CRSP950`</sub> | <sub>Design: disk and memory budget per machine, cache service for pool jobs</sub> | <sub>02 Jan ~15:30</sub> | <sub>cloud Opus agent, about 2 h after 13:13 start</sub> |
-
-</details>
-
-## To do (46)
+## To do (43)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -88,15 +77,12 @@ gantt
 | <sub>`CRSP904`</sub> | <sub>Windows VMs: roll-out (Help, guide, site, defaults)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP916`</sub> | <sub>Main goes red on docs freshness after each release</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP929`</sub> | <sub>Port S3 cache switch in AWS setup (CRSP906 prototype)</sub> | <sub>02 Jan ~15:00</sub> | <sub>cloud agent after notes branch push, ~2 h</sub> |
-| <sub>`CRSP941`</sub> | <sub>Runner home: empty after each job, bounded size</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP942`</sub> | <sub>Registry: wire the image push from builds</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP943`</sub> | <sub>Activity: say the machine restarted, ignore small memory change</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP944`</sub> | <sub>Machine page: Docker split, VM fact, last boot</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP945`</sub> | <sub>Disk warning: one per filesystem, longer sample span</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP946`</sub> | <sub>Prune old release images on machines</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP947`</sub> | <sub>Registry spec and empty Images page: say builds are not pushed yet</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`CRSP949`</sub> | <sub>WSL memory: cap below PC needs, give cache back, warn early</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`CRSP952`</sub> | <sub>GitHub App grant words: ask for Read, not Read and write</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP954`</sub> | <sub>Checks page: durations show 1000x too long (seconds read as ms)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP955`</sub> | <sub>Checks page: Needed to merge shows unknown, list every failed check</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP956`</sub> | <sub>Checks page: permission banner below the result, one line (UX prototype first)</sub> | <sub>—</sub> | <sub>—</sub> |
@@ -141,13 +127,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (80)
+## Shipped in the last 48 hours (81)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`CRSP950`</sub> | <sub>Design: disk and memory budget per machine, cache service for pool jobs</sub> | <sub>—</sub> | <sub>02 Jan 14:34</sub> |
 | <sub>`CRSP939`</sub> | <sub>Fix flaky update test: TempDir cleanup not empty</sub> | <sub>CRSP948</sub> | <sub>02 Jan 13:27</sub> |
 | <sub>`CRSP948`</sub> | <sub>Release: flaky update test fix (CRSP939)</sub> | <sub>RELEASE-203</sub> | <sub>02 Jan 13:27</sub> |
 | <sub>`OPS151`</sub> | <sub>NUC drops offline often; its 3 disks fill in a day</sub> | <sub>—</sub> | <sub>02 Jan 13:27</sub> |
@@ -238,7 +225,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>49</sub> | <sub>2</sub> | <sub>895</sub> | <sub>1007</sub> | <sub>94%</sub> |
+| <sub>project</sub> | <sub>45</sub> | <sub>2</sub> | <sub>896</sub> | <sub>1007</sub> | <sub>95%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
 | <sub>operations</sub> | <sub>4</sub> | <sub>0</sub> | <sub>139</sub> | <sub>153</sub> | <sub>97%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
