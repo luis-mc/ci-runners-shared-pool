@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 10:36 UTC · generated from `docs/project/registry.json` by luismc-docs 2.51.0
+**CI Runners Shared Pool** · last update 02 Jan 2027, 10:38 UTC · generated from `docs/project/registry.json` by luismc-docs 2.51.0
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**3**</sub> | <sub>**1**</sub> | <sub>**9**</sub> | <sub>**12**</sub> | <sub>**45**</sub> |
+| <sub>**3**</sub> | <sub>**1**</sub> | <sub>**9**</sub> | <sub>**13**</sub> | <sub>**45**</sub> |
 
 ![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS144` comics-organizer: secret scan step times out after 2 min on Windows
 
@@ -31,7 +31,7 @@
 
 </details>
 
-## To do (12)
+## To do (13)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -50,6 +50,7 @@
 | <sub>`CRSP939`</sub> | <sub>Fix flaky update test: TempDir cleanup not empty</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS135`</sub> | <sub>Windows job VMs: fresh Hyper-V VM per job, per-repo cache disk</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS151`</sub> | <sub>NUC drops offline often; its 3 disks fill in a day</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`OPS152`</sub> | <sub>NUC host: find why it resets (power, heat, firmware)</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
 
@@ -152,7 +153,7 @@
 
 </details>
 
-## All tasks by feature (1718)
+## All tasks by feature (1719)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -161,7 +162,7 @@
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>12</sub> | <sub>7</sub> | <sub>887</sub> | <sub>966</sub> | <sub>98%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
-| <sub>operations</sub> | <sub>4</sub> | <sub>1</sub> | <sub>137</sub> | <sub>151</sub> | <sub>96%</sub> |
+| <sub>operations</sub> | <sub>5</sub> | <sub>1</sub> | <sub>137</sub> | <sub>152</sub> | <sub>96%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
