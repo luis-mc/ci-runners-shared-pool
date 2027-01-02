@@ -10808,12 +10808,29 @@ Owner decision 30 Dec 2026 (prototype LOOK512, port CRSP859). One source: `PROPO
 | Where | Words |
 |---|---|
 | Primary button of the pane | "Apply changes", always. Busy: "Applying". |
-| Reason beside the button while it is disabled | "No changes" (the rows equal what is made); "Apply changes waits for {machine} to come back." (offline); "{n} runner(s) is/are not online yet. Nothing else has changed."; "Choose at least one runner." (nothing is on and nothing is made) |
+| Reason of the button while it is disabled (read out; drawn once, in the footer, D832) | "No changes" (the rows equal what is made); "Apply changes waits for {machine} to come back." (offline); "{n} runner(s) is/are not online yet. Nothing else has changed."; "Choose at least one runner." (nothing is on and nothing is made) |
 | Footer line | Progress while it works ("Adding runner {i} of {n}"); then "Applied. {n} runner rule(s) saved." (n = the rules this press saved; it goes when a row is edited again); else "Will {list}." ("Will turn on Linux containers.", "Will add 2 Windows runners."); "Nothing has changed since the runners were made." only when the numbers match and runners exist |
 | Lead of the pane | Made: "Change a count or a size, then press Apply changes below. Nothing changes before that." Pending: "crsp looked at {machine} and suggests these runners. Nothing is made until you press Apply changes below." |
 | Offline banner (note) | "The machine is offline. Waiting for {machine} to come back; nothing to change here." |
 | Job banner (needs you) | "A queued job in {repo} gets no runner: this machine makes no {System} runner. Set a number below, then press Apply changes." ("{n} queued jobs in {repo} get no runner: ..."). Shown only while the job is queued with wait reason `no_runner_with_labels`, not while the machine is offline. |
 | Removed | The circular line "Linux containers are off for this machine. Turn them on in Runners." ends at "Linux containers are off for this machine." |
+
+## Removing runners words, LOOK510
+
+Owner decision D834 (prototype LOOK510, port CRSP920). One source: `REMOVAL_WORDS` (`screens/runnermodel/words.ts`); the step names come from the controller's plan, `REMOVE_WORDS` of the runner page. Rules: CORE-3, CORE-4, CORE-5, UX-6, UX-13, UX-38. The change is one job: one headline, one bar, the steps of the runner that goes now; the pane is locked until it ends.
+
+| Where | Words |
+|---|---|
+| Headline (note) | "Removing {n} runner(s): {runner} ({k} of {n}), step {i} of {total}: {step}" (the "({k} of {n})" only when n is more than 1); after Stop: "Stopping after this step: {runner} ..., step {i} of {total}: {step}" |
+| Bar | Name "{done} of {all} steps done" |
+| Steps table | Caption "Steps to remove {runner}"; columns Step, State; states waiting, now, done, failed, skipped |
+| Note under the table | "The runners cannot be changed while they are being removed."; after Stop: "The step that runs now finishes first; the runners not started stay untouched." |
+| Primary while it runs | "Removing {n} runner(s)" (disabled); footer and reason: "Removing {n} runner(s): the runners cannot be changed until it ends. Press Stop to end it." |
+| Stop | "Stop", busy "Stopping" |
+| Stopped (needs you) | "Stopped. {x} of {n} runner(s) removed. Removed: {names or none}. Left untouched: {names or none}."; buttons Close, Try again |
+| Failed (problem) | "{runner} was not removed: {step} failed. {reason, or The controller gave no reason.} Press Try again to continue with {names}. The steps already done are not repeated."; buttons Close, Try again (busy Try again) |
+| Done | "{n} runner(s) removed: {names}."; button Close |
+| No confirm dialog | The edited rows and the footer "Will remove 2 Windows runners." are the confirm |
 
 ## Linux containers on or off words, LOOK511
 

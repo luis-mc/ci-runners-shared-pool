@@ -341,6 +341,8 @@ export function SelectField(
     onChange: (value: string) => void;
     /** The bare box of a filter bar (LOOK211): no field frame, the name is the box's label; the page draws the visible name. */
     compact?: boolean | undefined;
+    /** The choice cannot change now (a removal goes, LOOK510); the page says why where the action is. */
+    disabled?: boolean | undefined;
   },
 ) {
   const id = useId();
@@ -351,6 +353,7 @@ export function SelectField(
         className="ds-input ds-filter__box"
         aria-label={props.label}
         title={props.choices.find((c) => c.value === props.value)?.label ?? props.label}
+        disabled={props.disabled}
         value={props.value}
         onChange={(e) => props.onChange(e.target.value)}
       >
@@ -367,6 +370,7 @@ export function SelectField(
       <select
         id={id}
         className="ds-input"
+        disabled={props.disabled}
         value={props.value}
         onChange={(e) => props.onChange(e.target.value)}
       >

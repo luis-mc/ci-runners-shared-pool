@@ -366,10 +366,10 @@ describe('Runner proposal (D821, D823)', () => {
     );
     renderApp(api, '/pool/machines/m1?tab=runners');
     await screen.findByText(heading);
-    // Nothing changed: disabled, the reason "No changes" is drawn beside the button, and the footer says nothing has changed.
+    // Nothing changed: disabled, the reason "No changes" is read out but not drawn (D832), and the footer says nothing has changed.
     expect(primary().textContent).toBe('Apply changes');
     expect(primary().disabled).toBe(true);
-    expect(screen.getByText('No changes')).toBeTruthy();
+    expect(screen.getByText('No changes').className).toContain('ds-visually-hidden');
     expect(
       screen.getAllByText('Nothing has changed since the runners were made.').length,
     ).toBeGreaterThan(0);
@@ -409,9 +409,6 @@ describe('Runner proposal (D821, D823)', () => {
     // The label is Applying while it works and the button is disabled; the footer carries the progress.
     await waitFor(() =>
       expect(screen.getByRole('button', { name: /Applying/ })).toBeTruthy(),
-    );
-    await waitFor(() =>
-      expect(document.body.textContent).toMatch(/Removing runner 1 of 2/),
     );
     await waitFor(() =>
       expect(api.count('POST', '/api/v1/machines/m1/runner-proposal/make')).toBe(1),
