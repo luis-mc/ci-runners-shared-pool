@@ -9269,6 +9269,42 @@ type AuditPage struct {
 	NextCursor *string      `json:"next_cursor,omitempty"`
 }
 
+// AwsCache The S3 cache of the AWS machines (CRSP929). The bucket name holds the account id.
+type AwsCache struct {
+	// Bucket crsp-cache-<account>-<region>
+	Bucket     string `json:"bucket"`
+	CapGb      int    `json:"cap_gb"`
+	Enabled    bool   `json:"enabled"`
+	ExpireDays int    `json:"expire_days"`
+
+	// LastPullAt When a machine last copied from the bucket as it started.
+	LastPullAt *time.Time `json:"last_pull_at,omitempty"`
+
+	// LastPushAt When a machine last copied changes back. Absent until one did.
+	LastPushAt *time.Time     `json:"last_push_at,omitempty"`
+	Parts      []AwsCachePart `json:"parts"`
+	Region     string         `json:"region"`
+	SizeBytes  int64          `json:"size_bytes"`
+
+	// State `off`, `making`, `ready`, `emptying` or `removing`.
+	State string `json:"state"`
+}
+
+// AwsCachePart defines model for AwsCachePart.
+type AwsCachePart struct {
+	Bytes int64 `json:"bytes"`
+
+	// Id `git`, `deps` or `build`: the top folder of the bucket.
+	Id string `json:"id"`
+}
+
+// AwsCacheRequest defines model for AwsCacheRequest.
+type AwsCacheRequest struct {
+	CapGb      int  `json:"cap_gb"`
+	Enabled    bool `json:"enabled"`
+	ExpireDays int  `json:"expire_days"`
+}
+
 // AwsCheck defines model for AwsCheck.
 type AwsCheck struct {
 	// Detail The AWS answer in plain words when the check failed.
@@ -18895,6 +18931,9 @@ type ConfirmTrayLinkJSONRequestBody = TrayLinkTicket
 // CancelTrayLinkJSONRequestBody defines body for CancelTrayLink for application/json ContentType.
 type CancelTrayLinkJSONRequestBody = TrayLinkTicket
 
+// SetAwsCacheJSONRequestBody defines body for SetAwsCache for application/json ContentType.
+type SetAwsCacheJSONRequestBody = AwsCacheRequest
+
 // ConnectAwsJSONRequestBody defines body for ConnectAws for application/json ContentType.
 type ConnectAwsJSONRequestBody = AwsConnectRequest
 
@@ -19495,6 +19534,38 @@ type ClientInterface interface {
 	//
 	// Corresponds with DELETE /api/v1/auth/tray-links/{linkId} (the `RemoveTrayLink` operationId).
 	RemoveTrayLink(ctx context.Context, linkId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAwsCache The S3 cache of the AWS machines
+	//
+	// CRSP929. The switch, the bucket, its size by part. 404 when AWS is not connected.
+	//
+	// Corresponds with GET /api/v1/aws/cache (the `GetAwsCache` operationId).
+	GetAwsCache(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetAwsCacheWithBody Turn the S3 cache on or off, or change its limits
+	//
+	// CRSP929. Turning on makes the bucket, tags it and sets its lifecycle. Turning off deletes the bucket and its files. 409 when the AWS role may not use S3, a bucket of that name is not crsp's, or a change runs now.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /api/v1/aws/cache (the `SetAwsCache` operationId).
+	SetAwsCacheWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetAwsCache Turn the S3 cache on or off, or change its limits
+	//
+	// CRSP929. Turning on makes the bucket, tags it and sets its lifecycle. Turning off deletes the bucket and its files. 409 when the AWS role may not use S3, a bucket of that name is not crsp's, or a change runs now.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /api/v1/aws/cache (the `SetAwsCache` operationId).
+	SetAwsCache(ctx context.Context, body SetAwsCacheJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// EmptyAwsCache Empty the S3 cache
+	//
+	// CRSP929. Deletes every file of the bucket; the bucket stays. 409 when the cache is off or a change runs now.
+	//
+	// Corresponds with POST /api/v1/aws/cache/empty (the `EmptyAwsCache` operationId).
+	EmptyAwsCache(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DisconnectAws Disconnect AWS
 	//
@@ -23454,6 +23525,78 @@ func (c *Client) ListTrayLinks(ctx context.Context, reqEditors ...RequestEditorF
 // Corresponds with DELETE /api/v1/auth/tray-links/{linkId} (the `RemoveTrayLink` operationId).
 func (c *Client) RemoveTrayLink(ctx context.Context, linkId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewRemoveTrayLinkRequest(c.Server, linkId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetAwsCache The S3 cache of the AWS machines
+//
+// CRSP929. The switch, the bucket, its size by part. 404 when AWS is not connected.
+//
+// Corresponds with GET /api/v1/aws/cache (the `GetAwsCache` operationId).
+func (c *Client) GetAwsCache(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAwsCacheRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetAwsCacheWithBody Turn the S3 cache on or off, or change its limits
+//
+// CRSP929. Turning on makes the bucket, tags it and sets its lifecycle. Turning off deletes the bucket and its files. 409 when the AWS role may not use S3, a bucket of that name is not crsp's, or a change runs now.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /api/v1/aws/cache (the `SetAwsCache` operationId).
+func (c *Client) SetAwsCacheWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetAwsCacheRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetAwsCache Turn the S3 cache on or off, or change its limits
+//
+// CRSP929. Turning on makes the bucket, tags it and sets its lifecycle. Turning off deletes the bucket and its files. 409 when the AWS role may not use S3, a bucket of that name is not crsp's, or a change runs now.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /api/v1/aws/cache (the `SetAwsCache` operationId).
+func (c *Client) SetAwsCache(ctx context.Context, body SetAwsCacheJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetAwsCacheRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// EmptyAwsCache Empty the S3 cache
+//
+// CRSP929. Deletes every file of the bucket; the bucket stays. 409 when the cache is off or a change runs now.
+//
+// Corresponds with POST /api/v1/aws/cache/empty (the `EmptyAwsCache` operationId).
+func (c *Client) EmptyAwsCache(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewEmptyAwsCacheRequest(c.Server)
 	if err != nil {
 		return nil, err
 	}
@@ -32344,6 +32487,100 @@ func NewRemoveTrayLinkRequest(server string, linkId string) (*http.Request, erro
 	}
 
 	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetAwsCacheRequest constructs an http.Request for the GetAwsCache method
+func NewGetAwsCacheRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/v1/aws/cache"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSetAwsCacheRequest calls the generic SetAwsCache builder with application/json body
+func NewSetAwsCacheRequest(server string, body SetAwsCacheJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSetAwsCacheRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewSetAwsCacheRequestWithBody constructs an http.Request for the SetAwsCache method, with any body, and a specified content type
+func NewSetAwsCacheRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/v1/aws/cache"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewEmptyAwsCacheRequest constructs an http.Request for the EmptyAwsCache method
+func NewEmptyAwsCacheRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/v1/aws/cache/empty"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -48050,6 +48287,42 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with DELETE /api/v1/auth/tray-links/{linkId} (the `RemoveTrayLink` operationId).
 	RemoveTrayLinkWithResponse(ctx context.Context, linkId string, reqEditors ...RequestEditorFn) (*RemoveTrayLinkResponse, error)
 
+	// GetAwsCacheWithResponse The S3 cache of the AWS machines
+	//
+	// CRSP929. The switch, the bucket, its size by part. 404 when AWS is not connected.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/aws/cache (the `GetAwsCache` operationId).
+	GetAwsCacheWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetAwsCacheResponse, error)
+
+	// SetAwsCacheWithBodyWithResponse Turn the S3 cache on or off, or change its limits
+	//
+	// CRSP929. Turning on makes the bucket, tags it and sets its lifecycle. Turning off deletes the bucket and its files. 409 when the AWS role may not use S3, a bucket of that name is not crsp's, or a change runs now.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/aws/cache (the `SetAwsCache` operationId).
+	SetAwsCacheWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetAwsCacheResponse, error)
+
+	// SetAwsCacheWithResponse Turn the S3 cache on or off, or change its limits
+	//
+	// CRSP929. Turning on makes the bucket, tags it and sets its lifecycle. Turning off deletes the bucket and its files. 409 when the AWS role may not use S3, a bucket of that name is not crsp's, or a change runs now.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/aws/cache (the `SetAwsCache` operationId).
+	SetAwsCacheWithResponse(ctx context.Context, body SetAwsCacheJSONRequestBody, reqEditors ...RequestEditorFn) (*SetAwsCacheResponse, error)
+
+	// EmptyAwsCacheWithResponse Empty the S3 cache
+	//
+	// CRSP929. Deletes every file of the bucket; the bucket stays. 409 when the cache is off or a change runs now.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/aws/cache/empty (the `EmptyAwsCache` operationId).
+	EmptyAwsCacheWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*EmptyAwsCacheResponse, error)
+
 	// DisconnectAwsWithResponse Disconnect AWS
 	//
 	// aws-overflow R5.70 (CRSP880). Forgets the connection and its keys on this controller. 404 when AWS is not connected. 501 until the backend task builds it.
@@ -53163,6 +53436,150 @@ func (r RemoveTrayLinkResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r RemoveTrayLinkResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetAwsCacheResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AwsCache
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetAwsCacheResponse) GetJSON200() *AwsCache {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetAwsCacheResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetAwsCacheResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetAwsCacheResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetAwsCacheResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetAwsCacheResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SetAwsCacheResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AwsCache
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SetAwsCacheResponse) GetJSON200() *AwsCache {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r SetAwsCacheResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r SetAwsCacheResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SetAwsCacheResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SetAwsCacheResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SetAwsCacheResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type EmptyAwsCacheResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AwsCache
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r EmptyAwsCacheResponse) GetJSON200() *AwsCache {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r EmptyAwsCacheResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r EmptyAwsCacheResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r EmptyAwsCacheResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r EmptyAwsCacheResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r EmptyAwsCacheResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -70202,6 +70619,66 @@ func (c *ClientWithResponses) RemoveTrayLinkWithResponse(ctx context.Context, li
 	return ParseRemoveTrayLinkResponse(rsp)
 }
 
+// GetAwsCacheWithResponse The S3 cache of the AWS machines
+//
+// CRSP929. The switch, the bucket, its size by part. 404 when AWS is not connected.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/aws/cache (the `GetAwsCache` operationId).
+func (c *ClientWithResponses) GetAwsCacheWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetAwsCacheResponse, error) {
+	rsp, err := c.GetAwsCache(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetAwsCacheResponse(rsp)
+}
+
+// SetAwsCacheWithBodyWithResponse Turn the S3 cache on or off, or change its limits
+//
+// CRSP929. Turning on makes the bucket, tags it and sets its lifecycle. Turning off deletes the bucket and its files. 409 when the AWS role may not use S3, a bucket of that name is not crsp's, or a change runs now.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/aws/cache (the `SetAwsCache` operationId).
+func (c *ClientWithResponses) SetAwsCacheWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetAwsCacheResponse, error) {
+	rsp, err := c.SetAwsCacheWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetAwsCacheResponse(rsp)
+}
+
+// SetAwsCacheWithResponse Turn the S3 cache on or off, or change its limits
+//
+// CRSP929. Turning on makes the bucket, tags it and sets its lifecycle. Turning off deletes the bucket and its files. 409 when the AWS role may not use S3, a bucket of that name is not crsp's, or a change runs now.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/aws/cache (the `SetAwsCache` operationId).
+func (c *ClientWithResponses) SetAwsCacheWithResponse(ctx context.Context, body SetAwsCacheJSONRequestBody, reqEditors ...RequestEditorFn) (*SetAwsCacheResponse, error) {
+	rsp, err := c.SetAwsCache(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetAwsCacheResponse(rsp)
+}
+
+// EmptyAwsCacheWithResponse Empty the S3 cache
+//
+// CRSP929. Deletes every file of the bucket; the bucket stays. 409 when the cache is off or a change runs now.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/aws/cache/empty (the `EmptyAwsCache` operationId).
+func (c *ClientWithResponses) EmptyAwsCacheWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*EmptyAwsCacheResponse, error) {
+	rsp, err := c.EmptyAwsCache(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseEmptyAwsCacheResponse(rsp)
+}
+
 // DisconnectAwsWithResponse Disconnect AWS
 //
 // aws-overflow R5.70 (CRSP880). Forgets the connection and its keys on this controller. 404 when AWS is not connected. 501 until the backend task builds it.
@@ -77575,6 +78052,105 @@ func ParseRemoveTrayLinkResponse(rsp *http.Response) (*RemoveTrayLinkResponse, e
 	switch {
 	case rsp.StatusCode == 204:
 		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetAwsCacheResponse parses an HTTP response from a GetAwsCacheWithResponse call
+func ParseGetAwsCacheResponse(rsp *http.Response) (*GetAwsCacheResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetAwsCacheResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AwsCache
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSetAwsCacheResponse parses an HTTP response from a SetAwsCacheWithResponse call
+func ParseSetAwsCacheResponse(rsp *http.Response) (*SetAwsCacheResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SetAwsCacheResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AwsCache
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseEmptyAwsCacheResponse parses an HTTP response from a EmptyAwsCacheWithResponse call
+func ParseEmptyAwsCacheResponse(rsp *http.Response) (*EmptyAwsCacheResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &EmptyAwsCacheResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AwsCache
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest Error

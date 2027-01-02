@@ -10,11 +10,12 @@ import (
 	"time"
 )
 
-// Deps are the three seams to AWS and the clock. Tests pass the fake of fake.go; main passes the real adapter.
+// Deps are the seams to AWS and the clock. Tests pass the fake of fake.go; main passes the real adapter.
 type Deps struct {
 	Creds CredentialSource
 	STS   STS
 	EC2   EC2
+	S3    S3
 	Now   func() time.Time
 }
 
@@ -37,6 +38,8 @@ type Service struct {
 	Join JoinSource
 	// Version is the crsp version written into the stack file's description.
 	Version string
+	// cache is the in-memory state of the S3 cache (cache.go).
+	cache cacheRun
 }
 
 // Status returns the connection. A connected one whose last check is older than 24 hours reads expiring.

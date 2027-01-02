@@ -9269,6 +9269,42 @@ type AuditPage struct {
 	NextCursor *string      `json:"next_cursor,omitempty"`
 }
 
+// AwsCache The S3 cache of the AWS machines (CRSP929). The bucket name holds the account id.
+type AwsCache struct {
+	// Bucket crsp-cache-<account>-<region>
+	Bucket     string `json:"bucket"`
+	CapGb      int    `json:"cap_gb"`
+	Enabled    bool   `json:"enabled"`
+	ExpireDays int    `json:"expire_days"`
+
+	// LastPullAt When a machine last copied from the bucket as it started.
+	LastPullAt *time.Time `json:"last_pull_at,omitempty"`
+
+	// LastPushAt When a machine last copied changes back. Absent until one did.
+	LastPushAt *time.Time     `json:"last_push_at,omitempty"`
+	Parts      []AwsCachePart `json:"parts"`
+	Region     string         `json:"region"`
+	SizeBytes  int64          `json:"size_bytes"`
+
+	// State `off`, `making`, `ready`, `emptying` or `removing`.
+	State string `json:"state"`
+}
+
+// AwsCachePart defines model for AwsCachePart.
+type AwsCachePart struct {
+	Bytes int64 `json:"bytes"`
+
+	// Id `git`, `deps` or `build`: the top folder of the bucket.
+	Id string `json:"id"`
+}
+
+// AwsCacheRequest defines model for AwsCacheRequest.
+type AwsCacheRequest struct {
+	CapGb      int  `json:"cap_gb"`
+	Enabled    bool `json:"enabled"`
+	ExpireDays int  `json:"expire_days"`
+}
+
 // AwsCheck defines model for AwsCheck.
 type AwsCheck struct {
 	// Detail The AWS answer in plain words when the check failed.
@@ -18895,6 +18931,9 @@ type ConfirmTrayLinkJSONRequestBody = TrayLinkTicket
 // CancelTrayLinkJSONRequestBody defines body for CancelTrayLink for application/json ContentType.
 type CancelTrayLinkJSONRequestBody = TrayLinkTicket
 
+// SetAwsCacheJSONRequestBody defines body for SetAwsCache for application/json ContentType.
+type SetAwsCacheJSONRequestBody = AwsCacheRequest
+
 // ConnectAwsJSONRequestBody defines body for ConnectAws for application/json ContentType.
 type ConnectAwsJSONRequestBody = AwsConnectRequest
 
@@ -19263,6 +19302,15 @@ type ServerInterface interface {
 	// RemoveTrayLink Remove a tray link
 	// (DELETE /api/v1/auth/tray-links/{linkId})
 	RemoveTrayLink(w http.ResponseWriter, r *http.Request, linkId string)
+	// GetAwsCache The S3 cache of the AWS machines
+	// (GET /api/v1/aws/cache)
+	GetAwsCache(w http.ResponseWriter, r *http.Request)
+	// SetAwsCache Turn the S3 cache on or off, or change its limits
+	// (PUT /api/v1/aws/cache)
+	SetAwsCache(w http.ResponseWriter, r *http.Request)
+	// EmptyAwsCache Empty the S3 cache
+	// (POST /api/v1/aws/cache/empty)
+	EmptyAwsCache(w http.ResponseWriter, r *http.Request)
 	// DisconnectAws Disconnect AWS
 	// (DELETE /api/v1/aws/connection)
 	DisconnectAws(w http.ResponseWriter, r *http.Request)
@@ -20951,6 +20999,48 @@ func (siw *ServerInterfaceWrapper) RemoveTrayLink(w http.ResponseWriter, r *http
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.RemoveTrayLink(w, r, linkId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetAwsCache operation middleware
+func (siw *ServerInterfaceWrapper) GetAwsCache(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetAwsCache(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SetAwsCache operation middleware
+func (siw *ServerInterfaceWrapper) SetAwsCache(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SetAwsCache(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// EmptyAwsCache operation middleware
+func (siw *ServerInterfaceWrapper) EmptyAwsCache(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.EmptyAwsCache(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -31126,6 +31216,9 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/aws/connection", wrapper.DisconnectAws)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/aws/connection", wrapper.GetAwsConnection)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/aws/connection", wrapper.ConnectAws)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/aws/cache", wrapper.GetAwsCache)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/aws/cache", wrapper.SetAwsCache)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/aws/cache/empty", wrapper.EmptyAwsCache)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/aws/machines", wrapper.ListCloudMachines)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/aws/machines", wrapper.LaunchCloudMachine)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/machines/{machineId}/start", wrapper.StartCloudMachine)
@@ -32417,6 +32510,121 @@ type RemoveTrayLinkdefaultJSONResponse struct {
 }
 
 func (response RemoveTrayLinkdefaultJSONResponse) VisitRemoveTrayLinkResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAwsCacheRequestObject struct {
+}
+
+type GetAwsCacheResponseObject interface {
+	VisitGetAwsCacheResponse(w http.ResponseWriter) error
+}
+
+type GetAwsCache200JSONResponse AwsCache
+
+func (response GetAwsCache200JSONResponse) VisitGetAwsCacheResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAwsCachedefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response GetAwsCachedefaultJSONResponse) VisitGetAwsCacheResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SetAwsCacheRequestObject struct {
+	Body *SetAwsCacheJSONRequestBody
+}
+
+type SetAwsCacheResponseObject interface {
+	VisitSetAwsCacheResponse(w http.ResponseWriter) error
+}
+
+type SetAwsCache200JSONResponse AwsCache
+
+func (response SetAwsCache200JSONResponse) VisitSetAwsCacheResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SetAwsCachedefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response SetAwsCachedefaultJSONResponse) VisitSetAwsCacheResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type EmptyAwsCacheRequestObject struct {
+}
+
+type EmptyAwsCacheResponseObject interface {
+	VisitEmptyAwsCacheResponse(w http.ResponseWriter) error
+}
+
+type EmptyAwsCache200JSONResponse AwsCache
+
+func (response EmptyAwsCache200JSONResponse) VisitEmptyAwsCacheResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type EmptyAwsCachedefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response EmptyAwsCachedefaultJSONResponse) VisitEmptyAwsCacheResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -46435,6 +46643,15 @@ type StrictServerInterface interface {
 	// RemoveTrayLink Remove a tray link
 	// (DELETE /api/v1/auth/tray-links/{linkId})
 	RemoveTrayLink(ctx context.Context, request RemoveTrayLinkRequestObject) (RemoveTrayLinkResponseObject, error)
+	// GetAwsCache The S3 cache of the AWS machines
+	// (GET /api/v1/aws/cache)
+	GetAwsCache(ctx context.Context, request GetAwsCacheRequestObject) (GetAwsCacheResponseObject, error)
+	// SetAwsCache Turn the S3 cache on or off, or change its limits
+	// (PUT /api/v1/aws/cache)
+	SetAwsCache(ctx context.Context, request SetAwsCacheRequestObject) (SetAwsCacheResponseObject, error)
+	// EmptyAwsCache Empty the S3 cache
+	// (POST /api/v1/aws/cache/empty)
+	EmptyAwsCache(ctx context.Context, request EmptyAwsCacheRequestObject) (EmptyAwsCacheResponseObject, error)
 	// DisconnectAws Disconnect AWS
 	// (DELETE /api/v1/aws/connection)
 	DisconnectAws(ctx context.Context, request DisconnectAwsRequestObject) (DisconnectAwsResponseObject, error)
@@ -48189,6 +48406,85 @@ func (sh *strictHandler) RemoveTrayLink(w http.ResponseWriter, r *http.Request, 
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(RemoveTrayLinkResponseObject); ok {
 		if err := validResponse.VisitRemoveTrayLinkResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetAwsCache operation middleware
+func (sh *strictHandler) GetAwsCache(w http.ResponseWriter, r *http.Request) {
+	var request GetAwsCacheRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetAwsCache(ctx, request.(GetAwsCacheRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetAwsCache")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetAwsCacheResponseObject); ok {
+		if err := validResponse.VisitGetAwsCacheResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SetAwsCache operation middleware
+func (sh *strictHandler) SetAwsCache(w http.ResponseWriter, r *http.Request) {
+	var request SetAwsCacheRequestObject
+
+	var body SetAwsCacheJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SetAwsCache(ctx, request.(SetAwsCacheRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SetAwsCache")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SetAwsCacheResponseObject); ok {
+		if err := validResponse.VisitSetAwsCacheResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// EmptyAwsCache operation middleware
+func (sh *strictHandler) EmptyAwsCache(w http.ResponseWriter, r *http.Request) {
+	var request EmptyAwsCacheRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.EmptyAwsCache(ctx, request.(EmptyAwsCacheRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "EmptyAwsCache")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(EmptyAwsCacheResponseObject); ok {
+		if err := validResponse.VisitEmptyAwsCacheResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

@@ -26,6 +26,8 @@ const (
 	DefaultGitHubAPIURL = "https://api.github.com"
 	// AWSConsoleURL is the AWS console; the Connect AWS wizard opens its CloudFormation page there (CRSP882).
 	AWSConsoleURL = "https://console.aws.amazon.com"
+	// S3XMLNamespace is the XML namespace of the S3 request bodies (CRSP929). It is a name, nothing opens it.
+	S3XMLNamespace = "http://s3.amazonaws.com/doc/2006-03-01/"
 	// DefaultVMImageMirror is empty: the VM images are fetched from the hosts
 	// of the catalogue (internal/vmcheck/vm-images.json).
 	DefaultVMImageMirror = ""

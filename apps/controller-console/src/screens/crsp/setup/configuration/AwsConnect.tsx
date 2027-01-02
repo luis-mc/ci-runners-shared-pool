@@ -119,9 +119,12 @@ const CONNECT = '/api/v1/aws/connection' as const;
 
 export function AwsConnect({
   initial,
+  cacheOn,
   reload,
 }: {
   initial: AwsConnection;
+  /** The S3 cache is on, so Disconnect leaves its bucket in AWS and says so (CRSP929). */
+  cacheOn?: boolean;
   /** Asks the page to read the connection and the places again (the switch follows the connection). */
   reload: () => void;
 }) {
@@ -467,7 +470,7 @@ export function AwsConnect({
         <QuestionCard
           title={W.disconnectTitle}
           intro={W.disconnectIntro}
-          items={W.disconnectItems}
+          items={cacheOn ? [...W.disconnectItems, W.disconnectCache] : W.disconnectItems}
           action={W.disconnect}
           busyLabel={W.disconnecting}
           busy={busy}

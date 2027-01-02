@@ -1895,6 +1895,75 @@ paths:
                 $ref: '#/components/schemas/AwsConnection'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/aws/cache:
+    get:
+      operationId: getAwsCache
+      x-cli: none
+      x-cli-reason: 'Later: the S3 cache is set in the console first; the CLI follows with the other AWS commands.'
+      tags: [machines]
+      summary: The S3 cache of the AWS machines
+      description: >-
+        CRSP929. The switch, the bucket, its size by part. 404 when AWS is not
+        connected.
+      x-auth: user
+      x-rate-limit: 600/minute/user
+      responses:
+        '200':
+          description: The cache.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AwsCache'
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: setAwsCache
+      x-cli: none
+      x-cli-reason: 'Later: the S3 cache is set in the console first; the CLI follows with the other AWS commands.'
+      tags: [machines]
+      summary: Turn the S3 cache on or off, or change its limits
+      description: >-
+        CRSP929. Turning on makes the bucket, tags it and sets its lifecycle.
+        Turning off deletes the bucket and its files. 409 when the AWS role may
+        not use S3, a bucket of that name is not crsp's, or a change runs now.
+      x-auth: owner
+      x-rate-limit: 10/minute/user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AwsCacheRequest'
+      responses:
+        '200':
+          description: The cache.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AwsCache'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/aws/cache/empty:
+    post:
+      operationId: emptyAwsCache
+      x-cli: none
+      x-cli-reason: 'Later: the S3 cache is set in the console first; the CLI follows with the other AWS commands.'
+      tags: [machines]
+      summary: Empty the S3 cache
+      description: >-
+        CRSP929. Deletes every file of the bucket; the bucket stays. 409 when
+        the cache is off or a change runs now.
+      x-auth: owner
+      x-rate-limit: 10/minute/user
+      responses:
+        '200':
+          description: The cache.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AwsCache'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/aws/machines:
     get:
       operationId: listCloudMachines
@@ -14184,6 +14253,68 @@ components:
         state: connected
         region: eu-west-1
         checked_at: '2027-01-01T10:00:00Z'
+    AwsCache:
+      type: object
+      description: The S3 cache of the AWS machines (CRSP929). The bucket name holds the account id.
+      required: [enabled, state, bucket, region, cap_gb, expire_days, size_bytes, parts]
+      properties:
+        enabled:
+          type: boolean
+        state:
+          type: string
+          description: '`off`, `making`, `ready`, `emptying` or `removing`.'
+        bucket:
+          type: string
+          description: crsp-cache-<account>-<region>
+        region:
+          type: string
+        cap_gb:
+          type: integer
+          minimum: 1
+          maximum: 1000
+        expire_days:
+          type: integer
+          minimum: 1
+          maximum: 365
+        size_bytes:
+          type: integer
+          format: int64
+        parts:
+          type: array
+          items:
+            $ref: '#/components/schemas/AwsCachePart'
+        last_push_at:
+          type: string
+          format: date-time
+          description: When a machine last copied changes back. Absent until one did.
+        last_pull_at:
+          type: string
+          format: date-time
+          description: When a machine last copied from the bucket as it started.
+    AwsCachePart:
+      type: object
+      required: [id, bytes]
+      properties:
+        id:
+          type: string
+          description: '`git`, `deps` or `build`: the top folder of the bucket.'
+        bytes:
+          type: integer
+          format: int64
+    AwsCacheRequest:
+      type: object
+      required: [enabled, cap_gb, expire_days]
+      properties:
+        enabled:
+          type: boolean
+        cap_gb:
+          type: integer
+          minimum: 1
+          maximum: 1000
+        expire_days:
+          type: integer
+          minimum: 1
+          maximum: 365
     AwsConnectRequest:
       type: object
       required: [region]

@@ -24,6 +24,7 @@ import { unwrap, useClient } from '../../../../api/api';
 import { useCommand, useLoad } from '../../../../api/hooks';
 import { useSession } from '../../../../auth/session';
 import { Load } from '../../../common';
+import { AwsCachePane } from './AwsCache';
 import { AwsConnect, type AwsConnection } from './AwsConnect';
 import { AwsMachines } from './AwsMachines';
 import { AWS_CONNECT_WORDS as CW } from './awsConnectWords';
@@ -90,7 +91,16 @@ function Now({ rows }: { rows: readonly GoingRow[] }) {
   );
 }
 
-function AwsForm({ saved, reload }: { saved: PlacesAnswer; reload: () => void }) {
+function AwsForm({
+  saved,
+  connected,
+  reload,
+}: {
+  saved: PlacesAnswer;
+  /** The S3 cache shows only while AWS is connected (CRSP929). */
+  connected: boolean;
+  reload: () => void;
+}) {
   const client = useClient();
   const session = useSession();
   const place = placeOf(saved, 'aws');
@@ -224,6 +234,7 @@ function AwsForm({ saved, reload }: { saved: PlacesAnswer; reload: () => void })
           ))}
         </Stack>
       </Pane>
+      {connected ? <AwsCachePane onChanged={reload} /> : null}
       <Pane title={W.nowTitle}>
         <Now rows={going} />
       </Pane>
@@ -274,11 +285,16 @@ export function AwsPage() {
       client.GET('/api/v1/aws/connection'),
     ).catch(() => undefined);
     const fleet = await unwrap(client.GET('/api/v1/aws/machines')).catch(() => undefined);
-    return { places, conn, fleet };
+    // The disconnect question names the bucket that stays while the S3 cache is on (CRSP929).
+    const cache =
+      conn?.state === 'connected' || conn?.state === 'expiring'
+        ? await unwrap(client.GET('/api/v1/aws/cache')).catch(() => undefined)
+        : undefined;
+    return { places, conn, fleet, cache };
   }, [client]);
   return (
     <Load result={result} what={PLACE_NAME.aws} reload={reload}>
-      {({ places, conn, fleet }) => {
+      {({ places, conn, fleet, cache }) => {
         const connected = conn?.state === 'connected' || conn?.state === 'expiring';
         const why = connected ? undefined : conn ? CW.connectFirst : W.unavailable;
         return (
@@ -291,9 +307,15 @@ export function AwsPage() {
               cannotTurnOn={why}
               reload={reload}
             />
-            {conn ? <AwsConnect initial={conn} reload={reload} /> : null}
+            {conn ? (
+              <AwsConnect
+                initial={conn}
+                cacheOn={Boolean(cache?.enabled)}
+                reload={reload}
+              />
+            ) : null}
             {connected && fleet ? <AwsMachines fleet={fleet} /> : null}
-            <AwsForm saved={places} reload={reload} />
+            <AwsForm saved={places} connected={connected} reload={reload} />
           </Stack>
         );
       }}

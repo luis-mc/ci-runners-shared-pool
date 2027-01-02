@@ -12,7 +12,7 @@ code:
   - apps/controller/internal/providers/aws/**
   - apps/controller/internal/secrets/**
 design_system: [CORE-1, CORE-2, CORE-3, CORE-4, CORE-5, CORE-6, CORE-7, UX-4, UX-5, UX-6, UX-8, UX-9, UX-13, UX-18, UX-20, UX-21, UX-22, UX-26, UX-27, UX-29, UX-30, UX-38, UX-42, UX-51, UX-52, UX-54, UX-58, UX-61, UX-62, UX-71]
-last_verified: 2027-01-01
+last_verified: 2027-01-02
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -371,15 +371,41 @@ A persistent AWS machine is an EC2 instance that crsp starts in the owner's conn
 - **No Stop (DECIDED).** An idle persistent AWS machine is always terminated, so no disk is billed; the machine page has Terminate, not Stop.
 - **Cost guard (DECIDED).** The instance hours count in the monthly money limit; reaching it terminates the instance and tells the owner; an instance with no job for N idle hours is terminated. Defaults 20 USD a month and 8 idle hours, both changeable.
 - **Systems (DECIDED).** Linux x64 and Arm64 first; Windows and macOS instances later.
-- **S3 cache (DECIDED, opt-in).** A switch in the AWS tab (the AWS setup for the pool), off by default, with a bucket name, a region and a line saying its monthly cost in plain words. When on, the git mirror, dependency downloads and build caches are pulled from the bucket when an AWS machine starts and pushed back when it ends, so they survive terminate. When off, AWS machines start with no caches. It applies to the per-job machine too.
-- **OPEN QUESTION (recommended: one bucket and prefix, same role).** The permissions on the bucket: the role may touch only that bucket and prefix.
-- **OPEN QUESTION (recommended: expire after 30 days without use).** The lifecycle expiry of cache objects.
-- **OPEN QUESTION (recommended: 20 GB, oldest dropped first).** The size cap of the cache.
+- **S3 cache.** The switch, the bucket and its life are built (section 14); a machine copying its caches to and from the bucket is not.
 - **OPEN QUESTION (recommended default stands).** Order: connection, then machine, then one smoke test on an AWS test account that the owner supplies.
 - **Contract (CRSP880, built: routes only).** The controller contract has `GET`, `POST` and `DELETE /api/v1/aws/connection` (`getAwsConnection`, `connectAws`, `disconnectAws`; states `not_connected`, `connecting`, `connected`, `expiring`, `failed`; no credential, key or account id in any answer), the machine field `kind` (`self_hosted` or `cloud`; absent means `self_hosted`), and `POST /api/v1/machines/{machineId}/start` and `.../terminate` (`startCloudMachine`, `terminateCloudMachine`). There is no stop route (No Stop, above). Every handler answers 501 `not_implemented` until the backend (CRSP881) and the cloud machine (CRSP883) replace it; the Go and TypeScript clients are generated from it.
 - **Console.** The AWS row of Add a machine opens only when an AWS connection exists; the machine page shows the instance, its hourly cost and Terminate.
 
 Until it exists the Help topic says crsp cannot start AWS machines yet, and the machines spec (non-goals) points to the record.
+
+## 14. S3 cache (BUILT in part, CRSP929)
+
+An AWS runner uses only AWS machines and this cache, nothing of the owner's machines. Owner answers of 1 Jan 2027.
+
+**BUILT.** The pane *Cache in S3* of Setup > Pool configuration > AWS (`AwsCache.tsx`), the routes `GET` and `PUT /api/v1/aws/cache` and `POST /api/v1/aws/cache/empty`, and the bucket's life in `apps/controller/internal/aws` (`cache.go`, `s3.go`). Tests use the fake S3 of `fake.go` or a local server; none calls AWS, and the real adapter has not run against a real account.
+
+**NOT BUILT.** No machine copies caches into the bucket or out of it. Until it is built the bucket stays empty, *Last copied back* and *Last copied in* read *Not yet*, and the sentences of the pane that say a machine copies the caches describe what is planned.
+
+**R5.90** — **Only while connected.** The pane shows only while AWS is connected. The cache is off by default, with a size limit of 20 GB (1 to 1000) and 30 days (1 to 365).
+
+**R5.91** — **crsp makes the bucket.** The name is `crsp-cache-<account>-<region>`, in the connected region, with the tag `crsp-controller=<id>`. S3 makes a new bucket private and encrypted. The lifecycle rule deletes a file that many days after it was written (S3 has no expiry by last use) and ends unfinished uploads after 7 days. Turning on asks once.
+
+**R5.92** — **Off deletes.** Turning the cache off deletes every file and then the bucket, after one question that says so.
+
+**R5.93** — **Only crsp's bucket.** crsp never writes to, empties or deletes a bucket of that name without its own tag. Turning on is then refused.
+
+**R5.94** — **Size limit.** With the 5-minute sweep the controller deletes the oldest files while the bucket is over the limit (1 GB is 1,000,000,000 bytes).
+
+**R5.95** — **Permissions at connect.** The stack file gives the role S3 rights on that one bucket and its files, and the Review step says so. A role made by an older stack file is refused by S3, and the page says to disconnect, delete the stack and connect again.
+
+**R5.96** — **Disconnect leaves the bucket.** Disconnecting does not delete it; the question says so while the cache is on.
+
+**R5.97** — **Nothing of the owner's machines.** A runner on an AWS machine gets no package proxy grant (caches R5.76).
+
+| Requirement | Proof |
+|---|---|
+| R5.90 to R5.95 | `apps/controller/internal/aws/cache_test.go`, `apps/controller/internal/api/handlers_aws_cache_test.go`, `AwsCache.test.tsx` |
+| R5.97 | `apps/controller/internal/runners/service_test.go` (TestAddPassesThePackageProxyGrant) |
 
 ## Versions
 

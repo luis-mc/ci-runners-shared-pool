@@ -47,6 +47,9 @@ type Service struct {
 	// PackageProxy gives a persistent runner of one repository the package
 	// proxy key and token while the proxy is on (caches R5.76); nil gives none.
 	PackageProxy func(ctx context.Context, githubURL string) lancache.ProxyGrant
+	// CloudMachine says whether a machine is an AWS machine. Its runners use nothing of the owner's machines, so they
+	// get no package proxy (CRSP929). Nil means no machine is.
+	CloudMachine func(ctx context.Context, machineID string) bool
 	// CacheQuota is the declared cache sizing every new runner gets (runners
 	// R5.39); a zero value takes the defaults.
 	CacheQuota runnercache.Quota
@@ -858,7 +861,7 @@ func (s *Service) runnerSpec(ctx context.Context, id string, a AddSpec, t Target
 		Container: a.Backend == string(backend.Docker), SharedTools: s.sharedTools(a, t)}
 	// Container runners cannot read the controller CA from the host yet, so
 	// only the other persistent runners get the package proxy (caches section 11).
-	if s.PackageProxy != nil && !spec.Container {
+	if s.PackageProxy != nil && !spec.Container && (s.CloudMachine == nil || !s.CloudMachine(ctx, a.MachineID)) {
 		spec.PackageProxy = s.PackageProxy(ctx, t.URL)
 	}
 	// The rule "A database for each job" reaches a native runner (not a pool

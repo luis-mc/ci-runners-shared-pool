@@ -1,5 +1,5 @@
 AWSTemplateFormatVersion: '2010-09-09'
-Description: 'crsp AWS connection (crsp {{VERSION}}, template sha256 {{TEMPLATE_SHA}}). One trust anchor, one profile, one role that can only start and end instances tagged crsp-controller={{CONTROLLER}}, one network with no inbound access, one budget.'
+Description: 'crsp AWS connection (crsp {{VERSION}}, template sha256 {{TEMPLATE_SHA}}). One trust anchor, one profile, one role that can only start and end instances tagged crsp-controller={{CONTROLLER}} and use the one S3 cache bucket, one network with no inbound access, one budget.'
 Parameters:
   ControllerId:
     Type: String
@@ -79,6 +79,14 @@ Resources:
                 Resource: !Sub 'arn:${AWS::Partition}:ec2:${Region}:${AWS::AccountId}:instance/*'
                 Condition:
                   StringEquals: { 'aws:ResourceTag/crsp-controller': !Ref ControllerId }
+              - Sid: CacheBucket
+                Effect: Allow
+                Action: [s3:CreateBucket, s3:DeleteBucket, s3:GetBucketTagging, s3:PutBucketTagging, s3:PutLifecycleConfiguration, s3:ListBucket]
+                Resource: !Sub 'arn:${AWS::Partition}:s3:::crsp-cache-${AWS::AccountId}-${Region}'
+              - Sid: CacheFiles
+                Effect: Allow
+                Action: [s3:GetObject, s3:PutObject, s3:DeleteObject, s3:AbortMultipartUpload]
+                Resource: !Sub 'arn:${AWS::Partition}:s3:::crsp-cache-${AWS::AccountId}-${Region}/*'
   Profile:
     Type: AWS::RolesAnywhere::Profile
     Properties:
