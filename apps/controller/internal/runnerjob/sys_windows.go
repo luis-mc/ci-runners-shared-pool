@@ -63,6 +63,12 @@ func (o *OSSys) job(name string) (windows.Handle, error) {
 	if err != nil {
 		return 0, fmt.Errorf("create job object %s: %w", name, err)
 	}
+	// A job an older crsp made keeps its name while the service stands in it, so the flags are
+	// set on the job we just opened too: this is what lets an update fix a service without a restart.
+	if err := AllowBreakaway(h, true); err != nil {
+		_ = windows.CloseHandle(h)
+		return 0, fmt.Errorf("allow breakaway in job object %s: %w", name, err)
+	}
 	if o.jobs == nil {
 		o.jobs = map[string]windows.Handle{}
 	}
@@ -119,4 +125,37 @@ func (o *OSSys) Assign(name string, pid uint32) error {
 		return fmt.Errorf("assign process %d to %s: %w", pid, name, err)
 	}
 	return nil
+}
+
+// AllowBreakaway adds the breakaway flags to a job and keeps every other limit it has (OPS149).
+// JOB_OBJECT_LIMIT_BREAKAWAY_OK lets a child that asks for CREATE_BREAKAWAY_FROM_JOB leave the job;
+// with silent true JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK is set too, and every child starts outside the
+// job. Silent is for a job that only marks a process (the named job of a runner service). A job that
+// caps or counts the runner tree (CPU cap, memory cap, job samples) must keep its children in it, so
+// it passes silent false. Neither flag sets KILL_ON_JOB_CLOSE, so a job never ends its processes.
+func AllowBreakaway(h windows.Handle, silent bool) error {
+	var info windows.JOBOBJECT_EXTENDED_LIMIT_INFORMATION
+	if err := windows.QueryInformationJobObject(h, windows.JobObjectExtendedLimitInformation,
+		uintptr(unsafe.Pointer(&info)), uint32(unsafe.Sizeof(info)), nil); err != nil { //nolint:gosec // fixed size
+		return fmt.Errorf("read the job limits: %w", err)
+	}
+	info.BasicLimitInformation.LimitFlags |= windows.JOB_OBJECT_LIMIT_BREAKAWAY_OK
+	if silent {
+		info.BasicLimitInformation.LimitFlags |= windows.JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK
+	}
+	if _, err := windows.SetInformationJobObject(h, windows.JobObjectExtendedLimitInformation,
+		uintptr(unsafe.Pointer(&info)), uint32(unsafe.Sizeof(info))); err != nil { //nolint:gosec // fixed size
+		return fmt.Errorf("set the job limits: %w", err)
+	}
+	return nil
+}
+
+// JobFlags reads the limit flags of a job.
+func JobFlags(h windows.Handle) (uint32, error) {
+	var info windows.JOBOBJECT_EXTENDED_LIMIT_INFORMATION
+	if err := windows.QueryInformationJobObject(h, windows.JobObjectExtendedLimitInformation,
+		uintptr(unsafe.Pointer(&info)), uint32(unsafe.Sizeof(info)), nil); err != nil { //nolint:gosec // fixed size
+		return 0, fmt.Errorf("read the job limits: %w", err)
+	}
+	return info.BasicLimitInformation.LimitFlags, nil
 }

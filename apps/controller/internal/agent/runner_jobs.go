@@ -52,6 +52,11 @@ type runnerJobs struct {
 	limit map[string]runnerjob.Limit
 	// restartedAt is when each service was last started again (CRSP867).
 	restartedAt map[string]time.Time
+	// pids are the process ids the last pass read; probedPID the ones the nesting probe ran on (OPS149).
+	pids      map[string]uint32
+	probedPID map[string]uint32
+	held      map[string]hold
+	probing   bool
 	// restarting is true while the agent's own restart runs: only one at a time.
 	restarting bool
 }
@@ -82,7 +87,11 @@ func (j *runnerJobs) mark(cfg Config, rs []*agentv1.RunnerServiceReport) {
 	}
 	j.stuck = map[string]bool{}
 	j.limit = map[string]runnerjob.Limit{}
+	j.pids = map[string]uint32{}
 	for _, res := range j.keep.Pass(svcs) {
+		if res.PID != 0 {
+			j.pids[res.Service] = res.PID
+		}
 		if res.Stuck {
 			j.stuck[res.Service] = true
 			j.limit[res.Service] = res.Limit
@@ -103,8 +112,17 @@ func (j *runnerJobs) mark(cfg Config, rs []*agentv1.RunnerServiceReport) {
 func (j *runnerJobs) dueForRestart(now time.Time) []string {
 	j.mu.Lock()
 	defer j.mu.Unlock()
-	var out []string
+	due := map[string]bool{}
 	for s := range j.stuck {
+		due[s] = true
+	}
+	for s, h := range j.held { // a runner held for its job is started again the same way (OPS149)
+		if h.reason != "" {
+			due[s] = true
+		}
+	}
+	var out []string
+	for s := range due {
 		if at, ok := j.restartedAt[s]; ok && now.Sub(at) < autoRestartEvery {
 			continue
 		}
@@ -145,8 +163,17 @@ func (j *runnerJobs) endAuto() {
 func (j *runnerJobs) stuckServices() []string {
 	j.mu.Lock()
 	defer j.mu.Unlock()
-	out := make([]string, 0, len(j.stuck))
+	set := map[string]bool{}
 	for s := range j.stuck {
+		set[s] = true
+	}
+	for s, h := range j.held {
+		if h.reason != "" {
+			set[s] = true
+		}
+	}
+	out := make([]string, 0, len(set))
+	for s := range set {
 		out = append(out, s)
 	}
 	sort.Strings(out)
