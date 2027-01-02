@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 20:22 UTC · generated from `docs/project/registry.json` by luismc-docs 2.53.1
+**CI Runners Shared Pool** · last update 02 Jan 2027, 20:23 UTC · generated from `docs/project/registry.json` by luismc-docs 2.53.1
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**3**</sub> | <sub>**10**</sub> | <sub>**7**</sub> | <sub>**1**</sub> | <sub>**23**</sub> | <sub>**53**</sub> |
+| <sub>**3**</sub> | <sub>**9**</sub> | <sub>**7**</sub> | <sub>**1**</sub> | <sub>**23**</sub> | <sub>**54**</sub> |
 
 ![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS152` NUC host: find why it resets (power, heat, firmware); `OPS153` Docker volumes: confirm what fills the disk and clear
 
@@ -33,11 +33,11 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>**02 Jan ~20:50**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
 
-**RELEASE-208 CI as of 20:22 UTC** · CI 6 workflows: 1 running, 5 passed
+**RELEASE-208 CI as of 20:23 UTC** · CI 6 workflows: 1 running, 5 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>20:18 UTC</sub> | <sub>elapsed 3m 41s</sub> | <sub>[CI run 53352532174 · pull request on CRSP999-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53352532174 "CI run 53352532174 · pull request on CRSP999-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>20:18 UTC</sub> | <sub>elapsed 4m 41s</sub> | <sub>[CI run 53352532174 · pull request on CRSP999-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53352532174 "CI run 53352532174 · pull request on CRSP999-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>20:18 UTC</sub> | <sub>in 50s</sub> | <sub>[dev-standards run 53352532064 · pull request on CRSP999-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53352532064 "dev-standards run 53352532064 · pull request on CRSP999-integration")</sub> |
 | <sub>Installer packages</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>20:18 UTC</sub> | <sub>in 4m 08s</sub> | <sub>[Installer packages run 53352532159 · pull request on CRSP999-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53352532159 "Installer packages run 53352532159 · pull request on CRSP999-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>20:18 UTC</sub> | <sub>in 2m 00s</sub> | <sub>[Package run 53352532099 · pull request on CRSP999-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53352532099 "Package run 53352532099 · pull request on CRSP999-integration")</sub> |
@@ -73,14 +73,13 @@ gantt
 
 </details>
 
-## Running outside a release (10)
+## Running outside a release (9)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`CRSP956`</sub> | <sub>Checks page: permission banner below the result, one line (UX prototype first)</sub> | <sub>02 Jan ~20:30</sub> | <sub>no push in 2 h; check at 20:30, relaunch if none</sub> |
 | <sub>`CRSP957`</sub> | <sub>Runs on identity: GitHub-hosted runs not shown as crsp (UX prototype first)</sub> | <sub>02 Jan ~20:30</sub> | <sub>no push in 2 h; check at 20:30, relaunch if none</sub> |
 | <sub>`CRSP958`</sub> | <sub>Run and job detail: author, attempt, re-run, failure excerpt, queue reason</sub> | <sub>02 Jan ~20:30</sub> | <sub>no push in 2 h; check at 20:30, relaunch if none</sub> |
 | <sub>`CRSP959`</sub> | <sub>Consistency: titles, counts, button hierarchy, clocks across run pages</sub> | <sub>02 Jan ~20:30</sub> | <sub>no push in 2 h; check at 20:30, relaunch if none</sub> |
@@ -150,13 +149,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (105)
+## Shipped in the last 48 hours (106)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`CRSP956`</sub> | <sub>Checks page: permission banner below the result, one line (UX prototype first)</sub> | <sub>—</sub> | <sub>02 Jan 20:23</sub> |
 | <sub>`CRSP971`</sub> | <sub>Cache service: crsp-cache container, job token, partitions, 12 GiB cap</sub> | <sub>CRSP997</sub> | <sub>02 Jan 20:08</sub> |
 | <sub>`CRSP972`</sub> | <sub>Cache service: actions/cache on the local service, earlier (owner)</sub> | <sub>CRSP997</sub> | <sub>02 Jan 20:08</sub> |
 | <sub>`CRSP997`</sub> | <sub>RELEASE-207: disk home, cache service</sub> | <sub>RELEASE-207</sub> | <sub>02 Jan 20:08</sub> |
@@ -272,7 +272,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>34</sub> | <sub>6</sub> | <sub>920</sub> | <sub>1025</sub> | <sub>96%</sub> |
+| <sub>project</sub> | <sub>33</sub> | <sub>6</sub> | <sub>921</sub> | <sub>1025</sub> | <sub>96%</sub> |
 | <sub>[look](https://github.com/luis-mc/ci-runners-shared-pool/blob/main/docs/project/feature-console-look.html)</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
 | <sub>[operations](https://github.com/luis-mc/ci-runners-shared-pool/blob/main/docs/project/feature-install-update-and-operations.html)</sub> | <sub>3</sub> | <sub>0</sub> | <sub>139</sub> | <sub>153</sub> | <sub>98%</sub> |
 | <sub>[handover](https://github.com/luis-mc/ci-runners-shared-pool/blob/main/docs/project/feature-runner-pool-handover.html)</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
