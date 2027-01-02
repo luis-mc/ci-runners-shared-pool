@@ -9,6 +9,7 @@ export type Forecast = Schemas['Forecast'];
 export type Eta = Schemas['Eta'];
 
 const REASON_WORDS: Record<Schemas['WaitReason'], string> = {
+  schedule_stuck: 'is not offered to a runner by GitHub',
   free_slot: 'waits for a free slot',
   reserved: 'is reserved: the machine keeps room free for it',
   load_over_budget: 'waits until the machine load is under its budget',
@@ -65,6 +66,7 @@ export function noRunnerWords(missing: string | undefined): string {
 }
 
 const REASON_SHORT: Record<Schemas['WaitReason'], string> = {
+  schedule_stuck: 'not offered to a runner',
   free_slot: 'waits for a slot',
   reserved: 'reserved',
   load_over_budget: 'machine load too high',

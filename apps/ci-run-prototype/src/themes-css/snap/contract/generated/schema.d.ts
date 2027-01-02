@@ -7511,7 +7511,7 @@ export interface components {
          * @description observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it. Port P5: `fork_approval` (a person with write access has to approve the run of a fork), `reviewer` (an environment needs a reviewer to approve) and `concurrency` (another run in the same concurrency group holds the turn); `wait_detail` names who or what.
          * @enum {string}
          */
-        WaitReason: "free_slot" | "reserved" | "load_over_budget" | "no_runner_with_labels" | "repository_parallel_limit" | "machine_drained" | "load_not_measured" | "paused" | "on_battery" | "over_memory" | "missing_layer" | "fork_approval" | "reviewer" | "concurrency" | "unknown";
+        WaitReason: "schedule_stuck" | "free_slot" | "reserved" | "load_over_budget" | "no_runner_with_labels" | "repository_parallel_limit" | "machine_drained" | "load_not_measured" | "paused" | "on_battery" | "over_memory" | "missing_layer" | "fork_approval" | "reviewer" | "concurrency" | "unknown";
         /** @description CRSP522. With wait_reason missing_layer: the pool layer a job of the run needs and the pool lacks, and the Needs row whose button adds it. */
         WaitLayer: {
             layer: string;

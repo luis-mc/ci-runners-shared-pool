@@ -8,10 +8,11 @@ type JobDetail = Schemas['JobDetail'];
 type StepItem = Schemas['StepItem'];
 type JobLog = Schemas['JobLog'];
 
-/** The seven reasons the page explains. Every wait reason of the controller maps to one of them. */
+/** The eight reasons the page explains. Every wait reason of the controller maps to one of them. */
 export type WaitId =
   | 'no_runner'
   | 'busy'
+  | 'stuck'
   | 'fork_approval'
   | 'reviewer'
   | 'concurrency'
@@ -34,6 +35,8 @@ export function waitId(reason: Schemas['WaitReason'] | undefined): WaitId {
     case 'paused':
     case 'on_battery':
       return 'drained';
+    case 'schedule_stuck':
+      return 'stuck';
     default:
       return 'busy';
   }
@@ -65,6 +68,13 @@ export const WAITS: Readonly<Record<WaitId, WaitWords>> = {
     sentence: 'Every slot that fits is in use. The job starts when one is free.',
     next: 'Wait for a slot',
     done: 'You will get a notice when it starts. Nothing else to do.',
+    external: false,
+  },
+  stuck: {
+    word: 'Not offered to a runner',
+    sentence: 'A slot is free, but GitHub has not offered the job to a runner.',
+    next: 'See the runners',
+    done: 'Opened Runners.',
     external: false,
   },
   fork_approval: {

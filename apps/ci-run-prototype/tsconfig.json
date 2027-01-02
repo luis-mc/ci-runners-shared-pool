@@ -9,8 +9,8 @@
     "types": ["vite/client"],
     "paths": {
       "@snap/ui": ["./src/themes-css/snap/ui/index.ts"],
-      "@snap/ui/visuals": ["./src/themes-css/snap/ui/layouts/visuals.ts"],
-      "@snap/ui/lifecycle": ["./src/themes-css/snap/ui/lifecycle.ts"],
+      "@snap/ui/visuals": ["../../packages/ui/src/layouts/visuals.ts"],
+      "@snap/ui/lifecycle": ["../../packages/ui/src/lifecycle.ts"],
       "@snap/contract": ["./src/themes-css/snap/contract/index.ts"]
     }
   },

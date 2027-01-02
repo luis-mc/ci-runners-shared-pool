@@ -2,7 +2,11 @@
 // each a button with its status glyph and word; three or more jobs of one matrix fold into one row with a chevron and
 // the worst state of the group (the same folding rule as `RunFlow`). The job on show is marked.
 import { useState } from 'react';
-import { STATUS_GLYPH, Tag, type StatusKind } from './Status';
+import {
+  STATUS_GLYPH,
+  Tag,
+  type StatusKind,
+} from '../../../../../../../packages/ui/src/components/Status';
 import type { RunFlowNode } from './RunFlow';
 
 const RANK = ['failed', 'running', 'waiting', 'info', 'off', 'ok'] as const;

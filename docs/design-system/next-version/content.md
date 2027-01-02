@@ -11016,5 +11016,6 @@ Words of the pane *Start time* on the Overview of a machine that starts Windows 
 | Waiting run | Why it waits |
 | No runner online | No runner online has the labels {labels}. Add the label to a runner or change runs-on. |
 | Schedule stuck | Schedule stuck: queued {time} while {machine} has a free slot. GitHub has not offered the job to a runner. |
+| Job GitHub has not offered to a free slot | Not offered to a runner; See the runners |
 | Next step of a run going with a failed job | Open the failed step |
 | Checks headline while a check is not done | not finished |

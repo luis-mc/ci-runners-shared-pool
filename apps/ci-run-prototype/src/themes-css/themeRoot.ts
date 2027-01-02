@@ -6,7 +6,7 @@ import {
   SCHEME_CHOICES,
   MACHINE_SCHEME_CHOICES as MACHINE_SCHEMES,
   TERMINAL_CHOICE_PREFIX,
-} from './snap/ui/themes';
+} from '../../../../packages/ui/src/themes';
 
 /** The layouts this section covers, in the order the switcher shows them. `rootClass` is the class main's CSS is scoped to. */
 export const THEME_LAYOUTS = [

@@ -136,15 +136,18 @@ function researchState(): Plugin {
 // second pass so the chunks of this app stay as they were), so its snapshot of main's console and stylesheets never
 // reach the other sections. `@snap/*` names that snapshot (`src/themes-css/snap`).
 const SNAP = resolve(dirname(fileURLToPath(import.meta.url)), 'src/themes-css/snap');
+const UI = resolve(dirname(fileURLToPath(import.meta.url)), '../../packages/ui/src');
 
 export default defineConfig({
   plugins: [react(), researchState()],
   resolve: {
+    // packages/ui has its own node_modules: one React and one router for the whole page.
+    dedupe: ['react', 'react-dom', 'react-router-dom'],
     alias: [
       { find: /^@snap\/ui$/, replacement: `${SNAP}/ui/index.ts` },
-      { find: /^@snap\/ui\/visuals$/, replacement: `${SNAP}/ui/layouts/visuals.ts` },
-      { find: /^@snap\/ui\/lifecycle$/, replacement: `${SNAP}/ui/lifecycle.ts` },
-      { find: /^@snap\/ui\/(.*\.css)$/, replacement: `${SNAP}/ui/$1` },
+      { find: /^@snap\/ui\/visuals$/, replacement: `${UI}/layouts/visuals.ts` },
+      { find: /^@snap\/ui\/lifecycle$/, replacement: `${UI}/lifecycle.ts` },
+      { find: /^@snap\/ui\/(.*\.css)$/, replacement: `${UI}/$1` },
       { find: /^@snap\/contract$/, replacement: `${SNAP}/contract/index.ts` },
     ],
   },

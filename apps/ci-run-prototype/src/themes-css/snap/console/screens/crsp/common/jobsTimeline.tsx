@@ -139,7 +139,12 @@ export function JobsTimeline({
       ]
         .filter(Boolean)
         .join(' \u00b7 '),
-      value: waiting ? `waits ${dur(j.waited)}` : dur(j.view.elapsed),
+      // A job cancelled before it started has no duration: its state says so.
+      value: waiting
+        ? `waits ${dur(j.waited)}`
+        : j.state === 'cancelled' && !j.view.elapsed
+          ? st.word
+          : dur(j.view.elapsed),
       bar: {
         start,
         end: j.state === 'running' || waiting ? t : (j.view.endedAt ?? t),

@@ -4,8 +4,11 @@
 // A job that waits for another is hatched and says so. Status is the shared glyph plus a word, never colour alone.
 // At phone width the columns stack and each job says "after: a, b" (no connectors).
 import { useLayoutEffect, useRef, useState } from 'react';
-import { layoutGraph } from './JobGraph';
-import { STATUS_GLYPH, type StatusKind } from './Status';
+import { layoutGraph } from '../../../../../../../packages/ui/src/components/JobGraph';
+import {
+  STATUS_GLYPH,
+  type StatusKind,
+} from '../../../../../../../packages/ui/src/components/Status';
 
 export interface RunFlowNode {
   id: string;

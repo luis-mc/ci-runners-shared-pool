@@ -148,7 +148,10 @@ export function jobViewOf(j: Job | JobDetail, run: RunDef, now: number): JobView
   const elapsed =
     state === 'running'
       ? Math.max(0, now - def.startAt)
-      : state === 'waiting' || state === 'upcoming' || state === 'skipped'
+      : state === 'waiting' ||
+          state === 'upcoming' ||
+          state === 'skipped' ||
+          (state === 'cancelled' && j.runs_on?.kind === 'none')
         ? 0
         : (j.run_seconds ?? Math.max(0, (endedAt ?? def.startAt) - def.startAt));
   return {

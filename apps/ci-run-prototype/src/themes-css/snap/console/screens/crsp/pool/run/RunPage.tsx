@@ -151,9 +151,11 @@ function RunBody({
               run={run}
               next={
                 fail && run.state === 'failing' ? (
-                  <LinkButton kind="primary" to={runPath(def.id, fail.def.id)}>
-                    {RUN_WORDS.openFailed}
-                  </LinkButton>
+                  <span className="ds-run-primary">
+                    <LinkButton kind="primary" to={runPath(def.id, fail.def.id)}>
+                      {RUN_WORDS.openFailed}
+                    </LinkButton>
+                  </span>
                 ) : undefined
               }
               canChange={session.can('admin')}

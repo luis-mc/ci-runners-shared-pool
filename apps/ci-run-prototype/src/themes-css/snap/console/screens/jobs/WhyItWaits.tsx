@@ -48,7 +48,7 @@ export function waitAction(
   const to =
     id === 'concurrency' && blocking
       ? `/runs/${blocking}`
-      : id === 'no_runner'
+      : id === 'no_runner' || id === 'stuck'
         ? '/pool/runners'
         : id === 'drained' && job.machine_id
           ? `/pool/machines/${job.machine_id}`

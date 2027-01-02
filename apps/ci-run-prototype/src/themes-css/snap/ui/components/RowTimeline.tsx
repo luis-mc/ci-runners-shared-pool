@@ -8,15 +8,27 @@
 // `ds-row-timeline` block of components.css; tokens only. Built from shared parts (Status, FactGrid, Message, STATUS_GLYPH).
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Button } from './Button';
-import { ExpandAll } from './ExpandAll';
-import { formatDuration } from './format';
-import { Message } from './Message';
-import type { JobLogStepData } from './LogLines';
-import { useRowLogs, type RowLogsConfig } from './RowLogs';
-import { STATUS_GLYPH, Status, Tag, type StatusKind } from './Status';
-import { StateLegend } from './StateSwatch';
-import type { TimelineBarData, TimelineRowData, TimelineState } from './Timeline.types';
+import { Button } from '../../../../../../../packages/ui/src/components/Button';
+import { ExpandAll } from '../../../../../../../packages/ui/src/components/ExpandAll';
+import { formatDuration } from '../../../../../../../packages/ui/src/components/format';
+import { Message } from '../../../../../../../packages/ui/src/components/Message';
+import type { JobLogStepData } from '../../../../../../../packages/ui/src/components/LogLines';
+import {
+  useRowLogs,
+  type RowLogsConfig,
+} from '../../../../../../../packages/ui/src/components/RowLogs';
+import {
+  STATUS_GLYPH,
+  Status,
+  Tag,
+  type StatusKind,
+} from '../../../../../../../packages/ui/src/components/Status';
+import { StateLegend } from '../../../../../../../packages/ui/src/components/StateSwatch';
+import type {
+  TimelineBarData,
+  TimelineRowData,
+  TimelineState,
+} from '../../../../../../../packages/ui/src/components/Timeline.types';
 
 /** The name of a line starts with what it shows (its label and value), then its words, so the spoken name
  * contains the visible text (WCAG 2.5.3, axe label-content-name-mismatch). */
