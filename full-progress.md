@@ -1,13 +1,13 @@
 # Full Progress
 **CI Runners Shared Pool** · last update 02 Jan 2027, 14:34 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
-| Needs you | Built | To do | Live in 24 h |
-|:-:|:-:|:-:|:-:|
-| <sub>**4**</sub> | <sub>**3**</sub> | <sub>**45**</sub> | <sub>**44**</sub> |
+| Needs you | Running | Built | To do | Live in 24 h |
+|:-:|:-:|:-:|:-:|:-:|
+| <sub>**4**</sub> | <sub>**6**</sub> | <sub>**3**</sub> | <sub>**40**</sub> | <sub>**44**</sub> |
 
 ![Needs you](https://img.shields.io/badge/4%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS144` comics-organizer: secret scan step times out after 2 min on Windows; `OPS152` NUC host: find why it resets (power, heat, firmware); `OPS153` Docker volumes: confirm what fills the disk and clear
 
-## Releases in flight (1)
+## Releases in flight (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -22,6 +22,12 @@ gantt
   R204 ci :r204p1, 2027-01-02T16:15, 2027-01-02T16:45
   R204 merge :r204p2, 2027-01-02T16:45, 2027-01-02T16:55
   R204 Live :milestone, r204m, 2027-01-02T16:55, 0m
+  section RELEASE-205
+  R205 agents :active, r205p0, 2027-01-02T14:30, 2027-01-02T16:30
+  R205 join :r205p1, 2027-01-02T16:30, 2027-01-02T16:45
+  R205 ci :r205p2, 2027-01-02T16:45, 2027-01-02T17:15
+  R205 merge :r205p3, 2027-01-02T17:15, 2027-01-02T17:25
+  R205 Live :milestone, r205m, 2027-01-02T17:25, 0m
 ```
 
 ### RELEASE-204 — Release: plugin config update (delivery 1.105.0, docs 2.52.0, setup 1.29.3)
@@ -45,6 +51,33 @@ gantt
 
 </details>
 
+### RELEASE-205 — Release: disk and memory first wave, checks page fixes
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>**02 Jan ~17:25**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud agents ~2 h, then join and CI</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Agents</sub> | <sub>14:30</sub> | <sub>16:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>16:30</sub> | <sub>16:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>16:45</sub> | <sub>17:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>17:15</sub> | <sub>17:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`CRSP945`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Disk warning: one per filesystem, longer sample span</sub> | <sub>02 Jan ~16:30</sub> | <sub>—</sub> |
+| <sub>`CRSP954`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Checks page: durations show 1000x too long (seconds read as ms)</sub> | <sub>02 Jan ~16:30</sub> | <sub>—</sub> |
+| <sub>`CRSP966`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Disk: empty the pool home after the last job, HOME per job</sub> | <sub>02 Jan ~16:30</sub> | <sub>—</sub> |
+| <sub>`CRSP967`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Disk: measure the home, home_full reason, 5 GB stop line</sub> | <sub>02 Jan ~16:30</sub> | <sub>—</sub> |
+| <sub>`CRSP968`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Disk: read the right disk on Windows and Linux, disk_unknown</sub> | <sub>02 Jan ~16:30</sub> | <sub>—</sub> |
+| <sub>`CRSP975`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>WSL: stop writing .wslconfig by itself (12a, now)</sub> | <sub>02 Jan ~16:30</sub> | <sub>—</sub> |
+
+</details>
+
 </details>
 
 ## Needs you (4)
@@ -61,7 +94,7 @@ gantt
 
 </details>
 
-## To do (43)
+## To do (37)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -80,10 +113,8 @@ gantt
 | <sub>`CRSP942`</sub> | <sub>Registry: wire the image push from builds</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP943`</sub> | <sub>Activity: say the machine restarted, ignore small memory change</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP944`</sub> | <sub>Machine page: Docker split, VM fact, last boot</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`CRSP945`</sub> | <sub>Disk warning: one per filesystem, longer sample span</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP946`</sub> | <sub>Prune old release images on machines</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP947`</sub> | <sub>Registry spec and empty Images page: say builds are not pushed yet</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`CRSP954`</sub> | <sub>Checks page: durations show 1000x too long (seconds read as ms)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP955`</sub> | <sub>Checks page: Needed to merge shows unknown, list every failed check</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP956`</sub> | <sub>Checks page: permission banner below the result, one line (UX prototype first)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP957`</sub> | <sub>Runs on identity: GitHub-hosted runs not shown as crsp (UX prototype first)</sub> | <sub>—</sub> | <sub>—</sub> |
@@ -95,16 +126,12 @@ gantt
 | <sub>`CRSP963`</sub> | <sub>Investigate moobable artifact-prune runs cancelled 23-29 Dec with no runner</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP964`</sub> | <sub>New project needing a database in CI works with no setup (UX prototype first)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP965`</sub> | <sub>Pool supervisor hangs on one stuck command; bound every tick command</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`CRSP966`</sub> | <sub>Disk: empty the pool home after the last job, HOME per job</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`CRSP967`</sub> | <sub>Disk: measure the home, home_full reason, 5 GB stop line</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`CRSP968`</sub> | <sub>Disk: read the right disk on Windows and Linux, disk_unknown</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP969`</sub> | <sub>Health: size per Docker volume in the machine report</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP970`</sub> | <sub>Cache lanes: cap at 8 GiB and clear after an untrusted job</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP971`</sub> | <sub>Cache service: crsp-cache container, job token, partitions, 12 GiB cap</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP972`</sub> | <sub>Cache service: actions/cache on the local service, earlier (owner)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP973`</sub> | <sub>Images: remove old base and daemon images, cap the build cache</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP974`</sub> | <sub>WSL: 7-day peak and the new memory cap formula</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`CRSP975`</sub> | <sub>WSL: stop writing .wslconfig by itself (12a, now)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP976`</sub> | <sub>WSL: ask in the console before changing .wslconfig (12b)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP977`</sub> | <sub>Pools: remove an idle pool after 30 min, count all tmpfs, default limit</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP978`</sub> | <sub>Memory: warn at 80 percent host memory, hold new jobs at 90 percent</sub> | <sub>—</sub> | <sub>—</sub> |
@@ -218,14 +245,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1761)
+## All tasks by feature (1762)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>45</sub> | <sub>2</sub> | <sub>896</sub> | <sub>1007</sub> | <sub>95%</sub> |
+| <sub>project</sub> | <sub>46</sub> | <sub>2</sub> | <sub>896</sub> | <sub>1008</sub> | <sub>95%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
 | <sub>operations</sub> | <sub>4</sub> | <sub>0</sub> | <sub>139</sub> | <sub>153</sub> | <sub>97%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
