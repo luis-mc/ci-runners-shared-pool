@@ -81,6 +81,7 @@ func TestRegistryJobLogWordsMatchContent(t *testing.T) {
 		pullFailOpen + reason + pullFailClose,
 		pushFailText + reason,
 		pushedText,
+		pushSkipText + reason,
 	}
 	got := map[string]bool{}
 	for _, l := range lines {

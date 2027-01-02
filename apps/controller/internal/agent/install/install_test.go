@@ -524,6 +524,20 @@ func TestSecondJobAndRestartHost(t *testing.T) {
 	}
 }
 
+// CRSP943: crsp says the restart is its own before it restarts the machine.
+func TestRestartHostMarksTheRestartFirst(t *testing.T) {
+	sys := newFake("linux")
+	marks, before := 0, -1
+	r := install.New(install.Config{Sys: sys, Emit: func(*agentv1.DepsEvent) {}, ExpectRestart: func() func() {
+		marks, before = marks+1, sys.reboots
+		return func() { marks-- }
+	}})
+	r.RestartHost("j1", "pc", "worker")
+	if marks != 1 || before != 0 || sys.reboots != 1 {
+		t.Fatalf("marks %d, reboots before the mark %d, reboots %d", marks, before, sys.reboots)
+	}
+}
+
 // DEP10: undo removes only what the record names.
 func TestUndoOnlyRecorded(t *testing.T) {
 	sys := newFake("linux")

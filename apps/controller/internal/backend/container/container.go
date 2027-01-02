@@ -50,6 +50,10 @@ type Config struct {
 	BuildRoot string
 	// BaseName names the base image in the image key.
 	BaseName string
+	// BaseRef and BaseDigest are the pinned base image of the build files. With a
+	// digest the image key is the registry's key (registry R5.21) and the built
+	// image carries the labels of R5.7.
+	BaseRef, BaseDigest string
 	// Pins are the pinned tool versions in the image key, such as the Actions
 	// runner (runners R5.33, R5.37).
 	Pins map[string]string
@@ -129,7 +133,8 @@ type Config struct {
 	// keeps the old behaviour (a local build, no push).
 	Controller Controller
 	// RegistryRequest tells the registry which key, arch and job an image is
-	// for; nil asks with the backend's own key.
+	// for; nil gives the key details of the image when BaseDigest is set, else
+	// the backend asks with its own key alone.
 	RegistryRequest func(spec backend.ImageSpec) RegistryRequest
 	// ControllerCA gives the PEM of the controller's CA certificate for a
 	// registry host:port; the engine is made to trust it before the first pull
@@ -226,6 +231,9 @@ func New(d sys.Deps, eng Engine, cfg Config) *Backend {
 	}
 	b := &Backend{d: d, eng: eng, cfg: cfg, draining: map[string]bool{}, dbRunners: map[string]string{}, buildGate: builds.NewGate(), protected: map[string]int{}}
 	b.buildHash = buildHashOf(cfg)
+	if b.cfg.RegistryRequest == nil {
+		b.cfg.RegistryRequest = b.imageDetails
+	}
 	if cfg.CPUBudget > 0 {
 		b.cpus = NewCPUAllocator(cfg.CPUBudget)
 	}
@@ -878,6 +886,8 @@ func DefaultConfig() Config {
 		cfg.CacheUser = SignedInUser
 	}
 	cfg.DNS = DNSConfigFromEnv(os.Getenv)
+	cfg.BaseRef, cfg.BaseDigest = baseOf(images.FS)
+	cfg.ControllerCA = ControllerCAs.Get
 	cfg.PublishedBase = func(arch string) string { return PublishedBaseRef(ProductVersion, arch) }
 	cfg.PublishedDockerd = func(arch string) string { return PublishedDockerdRef(ProductVersion, arch) }
 	cfg.RunnerIDRange = os.Getenv("CRSP_RUNNER_ID_RANGE")

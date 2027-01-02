@@ -43,6 +43,8 @@ type Config struct {
 	// Intervals of the slow collectors; 0 takes the defaults (GitHub 5 min,
 	// Docker use 10 min, power 10 min, updates 10 min and, on macOS, 1 hour).
 	GitHubEvery, DockerEvery, PowerEvery, UpdatesEvery time.Duration
+	// VolumesEvery is how often the size of each volume is read; 0 takes 30 min.
+	VolumesEvery time.Duration
 	// PoolUse gives what the pool watch last read from the engine (OPS104); nil
 	// reports no pool use, and says so.
 	PoolUse func() *agentv1.PoolUseHealth
@@ -77,6 +79,7 @@ func NewMonitor(cfg Config) *Monitor {
 	}
 	def(&cfg.GitHubEvery, 5*time.Minute)
 	def(&cfg.DockerEvery, 10*time.Minute)
+	def(&cfg.VolumesEvery, 30*time.Minute)
 	def(&cfg.PowerEvery, 10*time.Minute)
 	upd := 10 * time.Minute
 	if cfg.Env.GOOS() == "darwin" {
@@ -97,7 +100,9 @@ type slowTask struct {
 }
 
 // slowRead returns the last value of a slow collector and starts a new read when
-// it is due and none runs. It never waits for the read, except in Sync mode.
+// it is due and none runs. It never waits for the read, except in Sync mode. A
+// read that answers nil did not happen: the last value stays and the read is
+// still due.
 func (m *Monitor) slowRead(name string, every time.Duration, fn func() any) any {
 	m.mu.Lock()
 	t := m.slow[name]
@@ -117,7 +122,10 @@ func (m *Monitor) slowRead(name string, every time.Duration, fn func() any) any 
 		do := func() {
 			v := fn()
 			t.mu.Lock()
-			t.val, t.last, t.running = v, now, false
+			if v != nil {
+				t.val, t.last = v, now
+			}
+			t.running = false
 			t.mu.Unlock()
 		}
 		if m.cfg.Sync {
@@ -213,6 +221,7 @@ func (m *Monitor) Collect(ctx context.Context) *agentv1.HealthReport {
 	} else {
 		r.DockerUse = &agentv1.DockerUseHealth{UnknownReason: notYet}
 	}
+	r.DockerUse = m.withVolumes(r.DockerUse, r.PoolUse)
 	return r
 }
 

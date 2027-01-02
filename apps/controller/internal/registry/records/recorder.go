@@ -156,6 +156,7 @@ func (s *Service) RecordPush(ctx context.Context, r registry.PushRecord) error {
 	if r.State == "pushed" || r.State == "failed" {
 		finished = stamp(at)
 	}
+	s.markBuild(ctx, r.MachineID, r.Key.String(), state)
 	return s.q.UpsertRegistryPush(ctx, sqlcgen.UpsertRegistryPushParams{
 		PushID: r.PushID, MachineID: r.MachineID, ImageTag: r.Key.String(), StagedName: r.Name, TargetName: r.Target,
 		ManifestDigest: r.Manifest, State: state, ImageID: imageID, Seconds: r.Seconds, Error: r.Error,
@@ -176,10 +177,26 @@ func (s *Service) SetPushOutcome(ctx context.Context, pushID string, promoted bo
 	if promoted {
 		state = "promoted"
 	}
+	s.markBuild(ctx, prev.MachineID, prev.ImageTag, state)
 	return s.q.UpsertRegistryPush(ctx, sqlcgen.UpsertRegistryPushParams{
 		PushID: prev.PushID, MachineID: prev.MachineID, ImageTag: prev.ImageTag, StagedName: prev.StagedName,
 		TargetName: prev.TargetName, ManifestDigest: prev.ManifestDigest, State: state, ImageID: imageID,
 		Seconds: prev.Seconds, Error: why, StartedAt: prev.StartedAt, FinishedAt: stamp(s.now())})
+}
+
+// markBuild puts the push state on the newest build record of the key on the machine (the Builds tab, R5.68). A
+// push with no build record changes nothing, and a failure only goes to the log: the push record is the truth.
+func (s *Service) markBuild(ctx context.Context, machineID, key, state string) {
+	rows, err := s.q.ListImageBuildsOfMachine(ctx, sqlcgen.ListImageBuildsOfMachineParams{MachineID: machineID, Limit: 50})
+	for _, b := range rows {
+		if b.ImageTag == key {
+			err = s.q.SetImageBuildPushState(ctx, sqlcgen.SetImageBuildPushStateParams{PushState: state, ID: b.ID})
+			break
+		}
+	}
+	if err != nil {
+		s.cfg.Logger.Warn("registry: could not keep the push state of a build", "machine", machineID, "err", err)
+	}
 }
 
 // RecordEvent keeps a registry event. A pull of a promoted manifest moves the image's last pull time (it is what
