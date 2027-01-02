@@ -106,6 +106,10 @@ func (b *Backend) Reconcile(ctx context.Context, w Want, drain runners.Drain) (R
 	pool := w.pool()
 	key := b.KeyFor(w.Spec)
 	res := ReconcileResult{Pool: pool, To: key}
+	if err := b.claimLock(ctx); err != nil {
+		res.Action, res.Message = "waiting", err.Error()
+		return res, nil
+	}
 	exists, _, oldKey, err := b.poolState(ctx, pool)
 	if err != nil {
 		res.Action, res.Message = "failed", "the pool cannot be read: "+err.Error()

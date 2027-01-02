@@ -368,6 +368,9 @@ func (b *Backend) startDockerJob(ctx context.Context, r backend.RunnerSpec, cfg 
 	p.Pair = &PairSpec{Key: key}
 	var mounts []string
 	if p.LaneRepoID != "" {
+		if err := b.guardLane(ctx, pool, p.LaneRepoID, r.CacheTrust); err != nil {
+			return h, err
+		}
 		lane, err := b.takeLane(ctx, pool, p.LaneRepoID)
 		if err != nil {
 			return h, err
@@ -397,6 +400,7 @@ func (b *Backend) startDockerJob(ctx context.Context, r backend.RunnerSpec, cfg 
 		pools, _ := b.repoPoolNames(ctx)
 		for _, p := range pools {
 			if b.removeIdlePool(ctx, p) {
+				b.logMadeRoom(p)
 				if cpuset, err = b.pinHolder(jobName, part.CPUs); !errors.Is(err, ErrCPUBudget) {
 					break
 				}
@@ -423,6 +427,7 @@ func (b *Backend) startDockerJob(ctx context.Context, r backend.RunnerSpec, cfg 
 		return h, se
 	}
 	jobArgs, err := RunArgs(p)
+	jobArgs = b.withController(jobArgs)
 	if err != nil {
 		rollback()
 		return h, err
@@ -444,7 +449,7 @@ func (b *Backend) startDockerJob(ctx context.Context, r backend.RunnerSpec, cfg 
 		return h, err
 	}
 	for _, v := range VolumeArgs(key, uid, jobMB) {
-		if err := b.step(ctx, "pair volume", v, ""); err != nil {
+		if err := b.step(ctx, "pair volume", b.withController(v), ""); err != nil {
 			return fail(err)
 		}
 	}
@@ -454,7 +459,7 @@ func (b *Backend) startDockerJob(ctx context.Context, r backend.RunnerSpec, cfg 
 	if err := b.step(ctx, "pair job container", jobArgs, ""); err != nil {
 		return fail(err)
 	}
-	if err := b.step(ctx, "pair daemon container", daemonArgs, ""); err != nil {
+	if err := b.step(ctx, "pair daemon container", b.withController(daemonArgs), ""); err != nil {
 		return fail(err)
 	}
 	unlock() // the wait for the daemon holds no lock: other starts go on

@@ -164,6 +164,9 @@ func (b *Backend) StartPersistent(ctx context.Context, r backend.RunnerSpec, cfg
 	}
 	// The image comes the same way as a job pool's: local, registry, build
 	// (REG2). It is done before the lock: a pull takes the lock to install the CA.
+	if err := b.claimLock(ctx); err != nil {
+		return h, err
+	}
 	r, err := b.withImage(ctx, r)
 	if err != nil {
 		return h, err
@@ -253,7 +256,7 @@ func (b *Backend) ensurePersistentPool(ctx context.Context, r backend.RunnerSpec
 		if err != nil {
 			return nil, err
 		}
-		if err := b.step(ctx, "pool create", args, ""); err != nil {
+		if err := b.step(ctx, "pool create", b.withController(args), ""); err != nil {
 			return nil, err
 		}
 	}
@@ -544,6 +547,9 @@ func (b *Backend) Deregister(ctx context.Context, h backend.Handle, removeToken 
 // wanted. The runner folders are in the pool's volumes, so the supervisor
 // starts the runners again by itself (CRSP786).
 func (b *Backend) StartPersistentPool(ctx context.Context) error {
+	if err := b.claimLock(ctx); err != nil {
+		return err
+	}
 	r := backend.RunnerSpec{OS: "linux"}
 	if w, ok := b.LastWant(); ok {
 		r.Arch, r.Pool.Layers, r.ExtraPackages = w.Spec.Arch, w.Spec.Layers, w.Spec.Extras

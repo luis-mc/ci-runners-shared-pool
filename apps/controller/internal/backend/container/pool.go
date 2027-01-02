@@ -76,7 +76,7 @@ const WorkDiskFloorMB int64 = 10 * 1024
 // PoolConfigVersion is bumped when RunArgs changes a setting this file does
 // not list in PoolConfigHash (a flag, a constant), so every container made
 // before the change is rebuilt once (CRSP852).
-const PoolConfigVersion = 1
+const PoolConfigVersion = 2
 
 // CapDrop is the one capability set of a pool container: every capability is
 // dropped and none is added (runners R5.27; open question 14). No other set
@@ -95,6 +95,10 @@ const (
 	WorkTmpfsVarTmp    = "/var/tmp"
 	WorkTmpfsToolCache = "/opt/hostedtoolcache"
 )
+
+// DefaultMemoryMB is the memory limit of a container when the size of the
+// machine is not known (CRSP977).
+const DefaultMemoryMB = 4096
 
 // Limits are the caps from the machine's load budget (runners R5.27).
 type Limits struct {
@@ -165,6 +169,10 @@ func RunArgs(p PoolSpec) ([]string, error) {
 	if err := ValidateImageRef(p.ImageTag); err != nil {
 		return nil, err
 	}
+	// A machine whose size is not known still gets a limit (CRSP977).
+	if p.Limits.MemoryMB <= 0 {
+		p.Limits.MemoryMB = DefaultMemoryMB
+	}
 	name := PoolName(p.Owner, p.Repo)
 	uid := p.UID
 	if uid == 0 {
@@ -192,11 +200,12 @@ func RunArgs(p PoolSpec) ([]string, error) {
 	a = append(a, DNSArgs(p.DNS)...)
 	if p.Pair != nil {
 		a = append(a, "--restart", "no")
-		a = append(a, capTmpfsSizes(pairWorkArgs(p, uid), p.Limits.MemoryMB)...)
+		a = append(a, pairWorkArgs(p, uid)...)
 	} else {
-		// The tmpfs sizes add up to no more than the memory limit (CRSP845).
-		a = append(a, capTmpfsSizes(workTmpfsArgs(p.Lane != nil, uid, PoolHomeVolume(name)), p.Limits.MemoryMB)...)
+		a = append(a, workTmpfsArgs(p.Lane != nil, uid, PoolHomeVolume(name))...)
 	}
+	// The tmpfs and /dev/shm sizes stay inside half the memory limit (CRSP845, CRSP977).
+	a = capTmpfsSizes(a, p.Limits.MemoryMB)
 	a = append(a, ResourceArgs(p.Limits.MemoryMB, p.CPUSet)...)
 	if p.Limits.CPUs > 0 {
 		a = append(a, "--cpus", strconv.FormatFloat(p.Limits.CPUs, 'f', -1, 64))

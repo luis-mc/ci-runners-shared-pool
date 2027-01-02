@@ -935,7 +935,7 @@ func (l *Loop) try(ctx context.Context, j github.Job, w *waiting, hosts []Host, 
 		if j.ScaleSetID != 0 && l.ScaleJIT != nil {
 			jr.JIT = l.ScaleJIT(j, name)
 		}
-		jr.Need = need
+		jr.Need, jr.CacheTrust = need, l.laneTrust(j).String()
 		rec, err := l.Runners.StartJobRunner(ctx, jr, Actor)
 		if why, wait := backend.WaitReason(errText(err)); wait {
 			// The machine has no room yet (no free CPUs, or the pool container is

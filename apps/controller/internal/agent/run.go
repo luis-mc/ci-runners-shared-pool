@@ -350,6 +350,7 @@ func Run(ctx context.Context, cfg Config) error {
 		if err != nil {
 			return err // the secret store is down: fail closed
 		}
+		container.ThisController.Set(id) // pool containers carry it (CRSP979)
 		// The engine must trust the controller's certificate before it can push to
 		// or pull from the registry (registry R5.12); the join pin proves the CA.
 		container.ControllerCAs.Set(container.FetchControllerCA(pin, nil))

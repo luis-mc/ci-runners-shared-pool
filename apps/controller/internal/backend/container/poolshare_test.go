@@ -1,6 +1,7 @@
 package container
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -121,12 +122,13 @@ func TestAnOldUncappedPoolIsLoweredToItsPart(t *testing.T) {
 	r := newRig(t, func(c *Config) { c.Limits = Limits{} })
 	img := r.image()
 	for _, repo := range []string{"alpha", "beta", "gamma"} {
-		r.start("job-"+repo, repo, img) // no share: the pools are made with no limit
+		r.start("job-"+repo, repo, img) // no share
 	}
+	// A pool an older version made has no memory limit; one made now always has.
 	for _, repo := range []string{"alpha", "beta", "gamma"} {
-		if _, mem := limitsOf(r.pool(repo)); mem != 0 {
-			t.Fatalf("setup: %s already capped", repo)
-		}
+		c := r.pool(repo)
+		i := slices.Index(c.args, "--memory")
+		c.args = slices.Delete(c.args, i, i+4) // --memory and --memory-swap
 	}
 	s := r.spec("job-2", "alpha", img)
 	s.PoolCPUs, s.PoolMemoryMB = 3, 9000

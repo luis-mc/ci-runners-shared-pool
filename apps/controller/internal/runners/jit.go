@@ -171,10 +171,13 @@ func (s *Service) StartJobRunner(ctx context.Context, j JobRunner, actor string)
 	}
 	spec := backend.RunnerSpec{ID: id, Name: j.Name, OS: j.OS, Arch: j.Arch, Labels: j.Labels, GitHubURL: t.URL, Group: t.Group,
 		RunnerVersion: pin.Version, RunnerSHA256: pin.SHA256, CacheQuota: s.CacheQuota, ExtraPackages: j.ExtraPackages, Need: j.Need}
+	// The trust goes to every job: a container job's cache lane is cleared
+	// after an untrusted one (caches R5.43, D326).
+	spec.CacheTrust = j.CacheTrust
 	if j.WindowsVM {
 		// A VM gets the admitted size of its job and never the pool's size
 		// (R5.63): the pool fields stay empty, the job fields are set.
-		spec.WindowsVM, spec.JobCPUs, spec.JobMemoryMB, spec.CacheTrust = true, j.JobCPUs, j.JobMemoryMB, j.CacheTrust
+		spec.WindowsVM, spec.JobCPUs, spec.JobMemoryMB = true, j.JobCPUs, j.JobMemoryMB
 	} else if m, err := s.Machines.GetMachine(ctx, j.MachineID); err == nil {
 		// The pool size of the machine caps the pool container (R5.27). A
 		// machine with no pool size and no known share leaves the container uncapped.

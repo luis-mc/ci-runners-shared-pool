@@ -20,6 +20,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/config"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsvc"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/registry/builds"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runnercache"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/secrets"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/sizelabel"
@@ -38,6 +39,9 @@ var (
 
 // Config is what the backend is built with.
 type Config struct {
+	// ControllerID gives the id of this agent and the ids before it (CRSP979);
+	// nil labels and locks nothing.
+	ControllerID func() (id string, former []string)
 	// Dockerfile and BuildContext build the base image (images/linux-base)
 	// from a folder that is already there. They win over Assets.
 	Dockerfile   string
@@ -212,6 +216,8 @@ type Backend struct {
 	forceRebuild map[string]bool
 	// watch is what the pool watch remembers between passes (OPS104).
 	watch poolWatch
+	// lanesSwept is when the watch last trimmed the free cache lanes.
+	lanesSwept time.Time
 }
 
 type failedBuild struct {
@@ -312,6 +318,10 @@ func (b *Backend) Start(ctx context.Context, r backend.RunnerSpec, cfg backend.S
 	if err != nil {
 		return backend.Handle{}, err
 	}
+	// One agent runs the containers of a machine (CRSP979).
+	if err := b.claimLock(ctx); err != nil {
+		return backend.Handle{}, err
+	}
 	if WantsDockerPair(r) {
 		return b.startDockerJob(ctx, r, cfg)
 	}
@@ -321,6 +331,7 @@ func (b *Backend) Start(ctx context.Context, r backend.RunnerSpec, cfg backend.S
 
 	b.mu.Lock()
 	defer b.mu.Unlock()
+	b.jobSeen(pool)
 	if b.draining[pool] {
 		return h, ErrDraining
 	}
@@ -352,6 +363,9 @@ func (b *Backend) Start(ctx context.Context, r backend.RunnerSpec, cfg backend.S
 		return h, err
 	}
 	if err := b.ensurePool(ctx, plan.Pool); err != nil {
+		return h, err
+	}
+	if err := b.guardLane(ctx, pool, plan.Pool.LaneRepoID, r.CacheTrust); err != nil {
 		return h, err
 	}
 	if db != nil {
@@ -542,7 +556,9 @@ func (b *Backend) ensurePool(ctx context.Context, p PoolSpec) error {
 		if err != nil {
 			return err
 		}
-		if stale {
+		// This agent holds the lock, so a container of another controller is a
+		// left one: it is made again as this one's (CRSP979).
+		if stale || b.foreign(ctx, "inspect", name) {
 			busy, err := b.busy(ctx, name)
 			if err != nil {
 				return err
@@ -575,6 +591,10 @@ func (b *Backend) ensurePool(ctx context.Context, p PoolSpec) error {
 	}
 	p.UID = uid
 	if p.LaneRepoID != "" {
+		// No container holds the lane yet: the one time it can be trimmed before use.
+		if b.cfg.CacheRoot != "" && len(b.liveDockerJobs(ctx)) == 0 {
+			b.trimLane(runnercache.LaneFor(b.cfg.CacheRoot, p.LaneRepoID, 1))
+		}
 		lane, err := b.takeLane(ctx, name, p.LaneRepoID)
 		if err != nil {
 			return err
@@ -593,6 +613,7 @@ func (b *Backend) ensurePool(ctx context.Context, p PoolSpec) error {
 	}
 	p.DNS = b.ProbeDNS(ctx, p.ImageTag).Servers
 	args, err := RunArgs(p)
+	args = b.withController(args)
 	if err != nil {
 		b.unpin(name)
 		return err
@@ -690,6 +711,7 @@ func (b *Backend) CleanUp(ctx context.Context, h backend.Handle) error {
 		}
 		return err
 	}
+	b.jobSeen(pool) // the idle time counts from the end of a job
 	b.releaseIfGone(ctx, pool)
 	svcErr := b.stopServices(ctx, pool, name)
 	if err := b.removeDB(ctx, pool, h); err != nil {
@@ -872,6 +894,7 @@ func DefaultConfig() Config {
 		Limits:       Limits{CPUs: DefaultPoolCPUs(runtime.NumCPU(), os.Getenv)},
 		CacheRoot:    cacheRoot,
 		CacheRootOld: cacheOld,
+		ControllerID: ThisController.Current,
 		KVMProbe:     ProbeKVM,
 		DiskFree:     HostDiskFree(filepath.Join(root, "crsp")),
 		// The default CPU budget of a machine is 60% of its CPUs (machines

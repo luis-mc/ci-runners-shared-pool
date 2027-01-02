@@ -115,6 +115,7 @@ type pairFake struct {
 	failVolume    string
 	volLabels     map[string]string // volume -> "label=value" it was made with
 	volRemoved    []string          // volumes removed
+	controllers   map[string]string // volume -> its crsp.controller label (CRSP979)
 	noUpdate      bool              // `docker update` fails: a pool cannot be lowered
 	noListener    map[string]bool   // container -> no Runner.Listener in it
 	daemonLog     string
@@ -200,6 +201,9 @@ func (f *fakeDocker) handle(cmd sys.Command) sys.Result {
 		c, ok := f.containers[name]
 		if !ok {
 			return fail1("Error: No such object: " + name)
+		}
+		if strings.Contains(a[2], LabelController) {
+			return sys.Result{Stdout: labelOf(c.args, LabelController) + "\n"}
 		}
 		if strings.Contains(a[2], "HostConfig.Dns") {
 			var dns []string
@@ -304,11 +308,23 @@ func (f *fakeDocker) handle(cmd sys.Command) sys.Result {
 		return ok0()
 	case "volume": // docker volume create ... name | rm -f name
 		name := a[len(a)-1]
+		if a[1] == "inspect" {
+			if !f.liveVolumes[name] {
+				return fail1("Error response from daemon: get " + name + ": no such volume")
+			}
+			return sys.Result{Stdout: f.controllers[name] + "\n"}
+		}
 		if a[1] == "create" {
 			if f.failVolume != "" {
 				return fail1(f.failVolume)
 			}
 			f.volumes = append(f.volumes, strings.Join(a[2:], " "))
+			if !f.liveVolumes[name] { // a volume that is there keeps its labels
+				if f.controllers == nil {
+					f.controllers = map[string]string{}
+				}
+				f.controllers[name] = labelOf(a, LabelController)
+			}
 			f.liveVolumes[name] = true
 			for i, x := range a {
 				if x == "--label" && i+1 < len(a) {
@@ -925,4 +941,16 @@ func (f *fakeDocker) volumeInUse(name string) bool {
 		}
 	}
 	return false
+}
+
+// labelOf is the value a `--label key=value` argument gives to key, "" for none.
+func labelOf(args []string, key string) string {
+	for i, x := range args {
+		if x == "--label" && i+1 < len(args) {
+			if v, ok := strings.CutPrefix(args[i+1], key+"="); ok {
+				return v
+			}
+		}
+	}
+	return ""
 }

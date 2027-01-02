@@ -11061,3 +11061,13 @@ crsp writes `.wslconfig` and restarts WSL only with the owner's approval. Until 
 | Doctor, same machine without a WSL cap problem, fix | Open the Machine page: the Pool size section shows the recommended size. |
 | Doctor, Docker disk without administrator rights, why | Docker's disk file on {machine} is {size} on disk and the compact is on, but the agent does not run with administrator rights, so Compact now cannot run. |
 | Doctor, same, fix | Open the Machine page and use "Run the agent as administrator" to see the steps, or turn the compact off there. |
+
+## Wait reasons of a pool container, CRSP970 and CRSP979
+
+The reason a queued job shows when the machine holds it back. No button: the job starts by itself, except where the line says what to do.
+
+| Where | Words |
+|---|---|
+| A fork's job could write the cache, and jobs still run | a fork's job could write the cache of this repository; it is cleared when the running jobs end, and then this job starts |
+| The cache could not be cleared | the cache a fork's job could write is not cleared yet: {reason} |
+| Another agent holds the machine | other_controller: another crsp agent runs container jobs on this machine. Stop that agent, then run: docker volume rm crsp-controller-lock |

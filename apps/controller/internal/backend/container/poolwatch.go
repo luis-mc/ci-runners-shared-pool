@@ -136,6 +136,8 @@ type poolWatch struct {
 	usedAt  time.Time
 	failed  string // why the engine could not be read, "" when it could
 	adopted bool   // the first pass has adopted the pairs that live
+	// idleSince is since when each pool container has run no job (CRSP977).
+	idleSince map[string]time.Time
 }
 
 type startTries struct {
@@ -210,10 +212,15 @@ func (b *Backend) WatchPools(ctx context.Context) error {
 	cfg := func() WatchConfig { w.mu.Lock(); defer w.mu.Unlock(); return w.config() }()
 	stats := b.readStats(ctx)
 	var use []PoolUse
+	// An agent that does not hold the machine lock only reads (CRSP979).
+	clean := b.mayClean(ctx)
 	seen := map[string]bool{}
 	for _, r := range rows {
 		if IsDockerJobContainer(r.name) {
 			continue // a pair is not a pool: it is never started again, and WatchPairs looks after it
+		}
+		if clean && b.removeAfterIdle(ctx, r.name, now) {
+			continue
 		}
 		seen[r.name] = true
 		u := PoolUse{Name: r.name, Running: r.state == "running"}
@@ -232,7 +239,7 @@ func (b *Backend) WatchPools(ctx context.Context) error {
 			b.markRunning(r.name, now)
 		} else {
 			b.dropSpin(r.name)
-			if cfg.AutoStartOn {
+			if cfg.AutoStartOn && clean && !b.foreign(ctx, "inspect", r.name) {
 				b.autoStart(ctx, r.name, now, cfg)
 			}
 		}
@@ -244,6 +251,11 @@ func (b *Backend) WatchPools(ctx context.Context) error {
 		use = append(use, u)
 	}
 	w.mu.Lock()
+	for n := range w.idleSince {
+		if !seen[n] {
+			delete(w.idleSince, n)
+		}
+	}
 	for n := range w.spin {
 		if !seen[n] {
 			delete(w.spin, n)
@@ -255,8 +267,8 @@ func (b *Backend) WatchPools(ctx context.Context) error {
 		}
 	}
 	w.usage, w.usedAt, w.failed = use, now, ""
-	adopt := !w.adopted
-	w.adopted = true
+	adopt := clean && !w.adopted
+	w.adopted = w.adopted || clean
 	w.mu.Unlock()
 	if adopt { // the first pass after the agent started
 		if gone, err := b.SweepJobVolumes(ctx); err != nil {
@@ -268,6 +280,10 @@ func (b *Backend) WatchPools(ctx context.Context) error {
 			b.log("watch", "a Docker pair keeps running but its CPUs were not adopted: "+bad)
 		}
 	}
+	if !clean {
+		return nil
+	}
+	b.sweepLanes(ctx)
 	if _, err := b.WatchPairs(ctx); err != nil {
 		b.log("watch", "the Docker pairs could not be read: "+err.Error())
 	}

@@ -60,6 +60,19 @@ func Of(f Facts) Trust {
 	}
 }
 
+// LaneOf decides the trust of a container job for the repository's cache lane
+// (caches R5.43, D326): code of the repository's own branches writes it, a
+// fork never does. A job whose fork state is not known is Unknown.
+func LaneOf(f Facts) Trust {
+	if f.Partial || strings.TrimSpace(f.Event) == "" {
+		return Unknown
+	}
+	if f.FromFork {
+		return Untrusted
+	}
+	return Trusted
+}
+
 // MayWrite is true only for Trusted.
 func (t Trust) MayWrite() bool { return t == Trusted }
 
