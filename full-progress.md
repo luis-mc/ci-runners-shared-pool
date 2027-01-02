@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 18:38 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**CI Runners Shared Pool** · last update 02 Jan 2027, 18:39 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**3**</sub> | <sub>**19**</sub> | <sub>**10**</sub> | <sub>**1**</sub> | <sub>**20**</sub> | <sub>**55**</sub> |
+| <sub>**3**</sub> | <sub>**19**</sub> | <sub>**10**</sub> | <sub>**1**</sub> | <sub>**21**</sub> | <sub>**55**</sub> |
 
 ![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS152` NUC host: find why it resets (power, heat, firmware); `OPS153` Docker volumes: confirm what fills the disk and clear
 
@@ -33,16 +33,16 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~19:35**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
 
-**RELEASE-206 CI as of 18:38 UTC** · CI 6 workflows: 5 running, 1 queued
+**RELEASE-206 CI as of 18:39 UTC** · CI 6 workflows: 3 running, 1 queued, 2 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
 | <sub>CI</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>18:38 UTC</sub> | <sub>—</sub> | <sub>[CI run 53340517957 · pull request on CRSP995-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53340517957 "CI run 53340517957 · pull request on CRSP995-integration")</sub> |
-| <sub>dev-standards</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>18:38 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[dev-standards run 53340517841 · pull request on CRSP995-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53340517841 "dev-standards run 53340517841 · pull request on CRSP995-integration")</sub> |
-| <sub>Installer packages</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>18:38 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[Installer packages run 53340517869 · pull request on CRSP995-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53340517869 "Installer packages run 53340517869 · pull request on CRSP995-integration")</sub> |
-| <sub>Package</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>18:38 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[Package run 53340517784 · pull request on CRSP995-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53340517784 "Package run 53340517784 · pull request on CRSP995-integration")</sub> |
-| <sub>Tray smoke</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>18:38 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[Tray smoke run 53340517805 · pull request on CRSP995-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53340517805 "Tray smoke run 53340517805 · pull request on CRSP995-integration")</sub> |
-| <sub>website</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>18:38 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[website run 53340517856 · pull request on CRSP995-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53340517856 "website run 53340517856 · pull request on CRSP995-integration")</sub> |
+| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>18:38 UTC</sub> | <sub>in 47s</sub> | <sub>[dev-standards run 53340517841 · pull request on CRSP995-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53340517841 "dev-standards run 53340517841 · pull request on CRSP995-integration")</sub> |
+| <sub>Installer packages</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>18:38 UTC</sub> | <sub>elapsed 51s</sub> | <sub>[Installer packages run 53340517869 · pull request on CRSP995-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53340517869 "Installer packages run 53340517869 · pull request on CRSP995-integration")</sub> |
+| <sub>Package</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>18:38 UTC</sub> | <sub>elapsed 51s</sub> | <sub>[Package run 53340517784 · pull request on CRSP995-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53340517784 "Package run 53340517784 · pull request on CRSP995-integration")</sub> |
+| <sub>Tray smoke</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>18:38 UTC</sub> | <sub>elapsed 51s</sub> | <sub>[Tray smoke run 53340517805 · pull request on CRSP995-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53340517805 "Tray smoke run 53340517805 · pull request on CRSP995-integration")</sub> |
+| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>18:38 UTC</sub> | <sub>in 1m 13s</sub> | <sub>[website run 53340517856 · pull request on CRSP995-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53340517856 "website run 53340517856 · pull request on CRSP995-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
@@ -106,7 +106,7 @@ gantt
 
 </details>
 
-## To do (20)
+## To do (21)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -132,6 +132,7 @@ gantt
 | <sub>`CRSP991`</sub> | <sub>AWS page: one flow, OS and runner kinds clear (UX prototype first)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP992`</sub> | <sub>Checkbox: checked state clear in every theme (UX prototype first)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP994`</sub> | <sub>AWS stack fails in eu-north-1: Budget type, account region, no guidance</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`CRSP996`</sub> | <sub>Flaky tests: supervisor hang, revoked key, built-in agent wait</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS135`</sub> | <sub>Windows job VMs: fresh Hyper-V VM per job, per-repo cache disk</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
@@ -258,14 +259,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1775)
+## All tasks by feature (1776)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>40</sub> | <sub>9</sub> | <sub>907</sub> | <sub>1021</sub> | <sub>95%</sub> |
+| <sub>project</sub> | <sub>41</sub> | <sub>9</sub> | <sub>907</sub> | <sub>1022</sub> | <sub>95%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
 | <sub>operations</sub> | <sub>3</sub> | <sub>0</sub> | <sub>139</sub> | <sub>153</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
