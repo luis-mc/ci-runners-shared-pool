@@ -9,6 +9,20 @@ Branch `CRSP966-home-disk`, draft PR 1200. Do not mark ready, do not merge.
 - CRSP968: read the smaller of the disks that matter; `disk_unknown` when unreadable.
 - Unchanged: one container per repository.
 
-## State
-- Pushed: design-system words, rebuilt docs, draft PR 1200.
-- Code written, real-Docker tests pass; commit, feature specs, change notes and gate still to do.
+## Result
+READY (draft PR 1200, head 096505c9). Not marked ready, not merged.
+
+- Branch gate: PASS on the head.
+- `go test` for backend, dockercompact, agent, doctor, machines, runnercache, cmd/crsp: pass.
+- Real Docker: `TestRealEngineHomeStaysFlat`, `TestRealEngineStopJob` pass.
+- Lint (Linux and GOOS=windows) for backend and dockercompact: 0 issues. `docs_check.py`: 0 errors.
+
+## Not verified
+- The stop words in a real GitHub Actions job log.
+- Windows disk reading and Docker disk files on real Windows.
+- The new wait words on a console screen. No machine was measured.
+
+## Differs from the design
+- `agent/gate.go`, `machines/taking.go`, `runnercache/disk_windows.go` unchanged: the new reasons are per-job waits of the container backend; the machine's `accepting` answer is unchanged.
+- No channel carries a per-job stop reason to the console.
+- A killed process stays as a zombie under `sleep infinity` (PID 1) until the container goes; the real tests count live processes only.
