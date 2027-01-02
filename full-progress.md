@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 18:12 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**CI Runners Shared Pool** · last update 02 Jan 2027, 18:15 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**3**</sub> | <sub>**18**</sub> | <sub>**10**</sub> | <sub>**1**</sub> | <sub>**19**</sub> | <sub>**55**</sub> |
+| <sub>**3**</sub> | <sub>**18**</sub> | <sub>**10**</sub> | <sub>**1**</sub> | <sub>**20**</sub> | <sub>**55**</sub> |
 
 ![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS152` NUC host: find why it resets (power, heat, firmware); `OPS153` Docker volumes: confirm what fills the disk and clear
 
@@ -59,7 +59,7 @@
 
 </details>
 
-## To do (19)
+## To do (20)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -84,6 +84,7 @@
 | <sub>`CRSP990`</sub> | <sub>Where page: order list and table disagree; AWS says cannot start, no way forward</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP991`</sub> | <sub>AWS page: one flow, OS and runner kinds clear (UX prototype first)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP992`</sub> | <sub>Checkbox: checked state clear in every theme (UX prototype first)</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`CRSP994`</sub> | <sub>AWS stack fails in eu-north-1: Budget type, account region, no guidance</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS135`</sub> | <sub>Windows job VMs: fresh Hyper-V VM per job, per-repo cache disk</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
@@ -210,14 +211,14 @@
 
 </details>
 
-## All tasks by feature (1773)
+## All tasks by feature (1774)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>38</sub> | <sub>9</sub> | <sub>907</sub> | <sub>1019</sub> | <sub>95%</sub> |
+| <sub>project</sub> | <sub>39</sub> | <sub>9</sub> | <sub>907</sub> | <sub>1020</sub> | <sub>95%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
 | <sub>operations</sub> | <sub>3</sub> | <sub>0</sub> | <sub>139</sub> | <sub>153</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
