@@ -28,3 +28,7 @@ Branch `CRSP974-wsl-memory`, draft PR #1201. Built on CRSP975 (`a4c1bd0e`, merge
 ## Not verified
 
 No real Windows, WSL or Docker Desktop was used; `wsl.exe` and `docker` are fakes.
+
+## Checks
+
+Head `0253724b`, pushed. Branch gate PASS: go 6280 passed, 10 skipped; vitest 4129; e2e 21; docs_check 0 errors. The container's headless shell is build 1243 and the repo's Playwright asks for 1260, so the gate ran with a `PLAYWRIGHT_BROWSERS_PATH` of links to the installed build. PR #1201 stays draft; merge CRSP975 (#1196) first.
