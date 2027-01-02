@@ -20,7 +20,6 @@ import {
   PROPOSAL_WORDS as PW,
   SYSTEM_WORD,
   jobLimitLine,
-  type SizeName,
 } from '../runnermodel/words';
 import { REMOVE_WORDS as RW } from '../crsp/setup/runners/words';
 import { RunnerListTable, canPause, resizeOf } from './Runners';
@@ -254,7 +253,7 @@ export function MachineRunners({ m, flat = false }: { m: Machine; flat?: boolean
                 r.size_class === 'small' ||
                 r.size_class === 'medium' ||
                 r.size_class === 'large'
-                  ? [r.size_class as SizeName]
+                  ? [r.size_class]
                   : [],
               ),
             ),

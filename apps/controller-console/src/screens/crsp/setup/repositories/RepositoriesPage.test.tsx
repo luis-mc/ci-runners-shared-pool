@@ -78,7 +78,7 @@ describe('Setup repositories list', () => {
             code: 'repair_pool' as never,
             text: 'The workflow names big-box in runs-on.',
             actions: [],
-          } as never,
+          },
         }),
       ],
       stale: { stale: false },
