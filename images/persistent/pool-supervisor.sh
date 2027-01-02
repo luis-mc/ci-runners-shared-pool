@@ -49,32 +49,67 @@
 # The runners register with
 # `config.sh --unattended --replace` (never --ephemeral) when they are added by
 # add-runner.sh, so a restart only runs them.
+# CRSP965: a process stuck in the kernel (a soft lockup or the D state) never
+# returns and ignores SIGKILL, so the tick waits on no command without a bound.
+# String work is shell expansion and `read`; every other command runs in the
+# background under `bounded`, which gives up and moves on. The script runs under
+# bash so that the wait itself is a builtin (`read -t`), not a `sleep` process.
+# Each tick writes the time to $RUN/supervisor.beat (machine.pool.supervisor of
+# the doctor reads it).
+if [ -z "$BASH_VERSION" ] && command -v bash >/dev/null 2>&1; then exec bash "$0"; fi
 STATE=${CRSP_STATE_DIR:-/state}
 DEPS=${CRSP_DEPS_DIR:-/deps}
 RUN=${CRSP_SUPERVISOR_RUN:-/tmp/crsp-supervisor}
 TICK=${CRSP_SUPERVISOR_TICK:-5}
 BIN=$STATE/bin
 
-# bounded SECONDS CMD [ARG...] prints what CMD prints and waits at most SECONDS
-# for it (OPS120). A process in the D state (uninterruptible disk sleep) ignores
-# SIGKILL, and `timeout` and `$(...)` wait for it, so nothing here waits for a
-# helper that did not answer: it is left behind, its output is dropped, and the
-# status is 124. CMD may be a shell function.
-bounded() {
-  b_s=$1; shift
-  b_f=$(mktemp "${TMPDIR:-/tmp}/crsp-bounded.XXXXXX" 2>/dev/null) || return 125
-  rm -f "$b_f.done"
-  ( "$@" >"$b_f" 2>/dev/null; : >"$b_f.done" ) </dev/null >/dev/null 2>&1 &
-  b_i=0; b_n=$((b_s * 5))
-  while [ ! -e "$b_f.done" ]; do
-    if [ "$b_i" -ge "$b_n" ]; then rm -f "$b_f"; return 124; fi
-    sleep 0.2 2>/dev/null || sleep 1
-    b_i=$((b_i + 1))
-  done
-  cat "$b_f" 2>/dev/null; rm -f "$b_f" "$b_f.done"
+NL='
+'
+# nap waits $1 seconds with no process of its own: a builtin read with a time
+# limit on a pipe nothing writes to. Without bash it falls back to `sleep`.
+NAP_FD=
+nap_open() {
+  [ -n "$BASH_VERSION" ] || return 0
+  bounded "$CMD_TIMEOUT" mkfifo "$RUN/nap.$$"
+  # only a pipe blocks a read: anything else would make every wait end at once
+  [ -p "$RUN/nap.$$" ] && exec 9<>"$RUN/nap.$$" && NAP_FD=9
+  bounded "$CMD_TIMEOUT" rm -f "$RUN/nap.$$"
+}
+nap() {
+  if [ -n "$NAP_FD" ]; then
+    read -r -t "$1" NAP_LINE <&9
+  else
+    sleep "$1" 2>/dev/null || sleep 1
+  fi
   return 0
 }
+
+# bounded SECONDS CMD [ARG...] runs CMD in the background and waits at most
+# SECONDS for it (OPS120, CRSP965). What CMD printed is left in $OUT and its
+# status is returned. A process stuck in the kernel ignores SIGKILL, and
+# `timeout` and `$(...)` wait for it, so nothing here waits for a command that
+# did not answer: it is left behind, its output is dropped, and the status is
+# 124. CMD may be a shell function. Never call it inside `$(...)`.
+B_N=0
+bounded() {
+  b_ms=$(($1 * 1000)); shift
+  B_N=$((B_N + 1)); b_f=$RUN/bounded/$B_TAG.$B_N
+  OUT=
+  ( "$@" >"$b_f"; echo $? >"$b_f.done" ) </dev/null >/dev/null 2>&1 9>&- &
+  b_w=10
+  while [ ! -s "$b_f.done" ]; do
+    [ "$b_ms" -gt 0 ] || return 124
+    case $b_w in 10) b_s=0.01 ;; 20) b_s=0.02 ;; 40) b_s=0.04 ;; 80) b_s=0.08 ;; *) b_s=0.2; b_w=200 ;; esac
+    nap "$b_s"
+    b_ms=$((b_ms - b_w)); b_w=$((b_w * 2))
+  done
+  read -r b_rc <"$b_f.done"
+  while IFS= read -r b_l || [ -n "$b_l" ]; do OUT=$OUT${OUT:+$NL}$b_l; done <"$b_f"
+  rm -f "$b_f" "$b_f.done" >/dev/null 2>&1 9>&- &
+  return "${b_rc:-124}"
+}
 PROC_TIMEOUT=${CRSP_PROC_TIMEOUT:-20}
+CMD_TIMEOUT=${CRSP_CMD_TIMEOUT:-10}
 MANIFEST=$STATE/runners.manifest
 CONNECT_TIMEOUT=${CRSP_CONNECT_TIMEOUT:-300}
 PROBLEM_RETRY=${CRSP_PROBLEM_RETRY:-600}
@@ -86,14 +121,69 @@ SPIN_WINDOW=${CRSP_SPIN_WINDOW:-300}
 NOTE_TTL=${CRSP_NOTE_TTL:-86400}
 STOP_KILL_AFTER=${CRSP_STOP_KILL_AFTER:-10}
 BUSY_GRACE=${CRSP_BUSY_GRACE:-60}
-CLK=$(getconf CLK_TCK 2>/dev/null)
+# Only a first start makes the folders, before there is anything to bound with; a
+# reload finds them and starts no command here.
+[ -d "$RUN/bounded" ] && [ -d "$STATE/busy" ] || mkdir -p "$RUN/bounded" "$STATE/busy"
+# the names of bounded's files are new for every load of this script
+read -r B_TAG _ </proc/uptime
+B_TAG=$$.$B_TAG
+nap_open
+bounded "$CMD_TIMEOUT" printf '\r'
+CR=$OUT
+bounded "$CMD_TIMEOUT" getconf CLK_TCK
+CLK=$OUT
 case "$CLK" in '' | *[!0-9]*) CLK=100 ;; esac
-mkdir -p "$RUN" "$STATE/busy"
+bounded "$CMD_TIMEOUT" date +%s
+NOW=${OUT:-0}
 
-now() { date +%s; }
+# uptime_s sets UP to the whole seconds the kernel has run (a builtin read).
+uptime_s() {
+  UP=0
+  read -r UP _ </proc/uptime
+  UP=${UP%.*}
+}
+uptime_s; UP_AT=$UP
+# clock sets NOW once per use; when `date` does not answer it moves on by the
+# time the kernel counted since the last answer.
+clock() {
+  bounded "$CMD_TIMEOUT" date +%s
+  uptime_s
+  case "$OUT" in
+  '' | *[!0-9]*) NOW=$((NOW + UP - UP_AT)) ;;
+  *) NOW=$OUT ;;
+  esac
+  UP_AT=$UP
+}
 
-# self_sum is the checksum of this script's file as it is now on disk.
-self_sum() { cksum <"$0" 2>/dev/null; }
+# get sets VAL to the first line of file $1, or to $2 when there is none.
+get() {
+  VAL=
+  [ -f "$1" ] && IFS= read -r VAL <"$1"
+  [ -n "$VAL" ] || VAL=${2-}
+}
+
+# drop removes the files that are there, under the bound.
+drop() {
+  for x in "$@"; do
+    if [ -e "$x" ]; then bounded "$CMD_TIMEOUT" rm -f "$@"; return 0; fi
+  done
+  return 0
+}
+
+# plain sets VAL to $1 without `|` and carriage returns.
+plain() {
+  VAL=$1
+  while :; do
+    case $VAL in
+    *'|'*) VAL=${VAL%%'|'*}${VAL#*'|'} ;;
+    *"$CR"*) VAL=${VAL%%"$CR"*}${VAL#*"$CR"} ;;
+    *) return 0 ;;
+    esac
+  done
+}
+
+# self_sum sets OUT to the checksum of this script's file as it is now on disk.
+self_sum() { bounded "$CMD_TIMEOUT" sh -c 'cksum <"$1"' sh "$0"; }
 # idle is true when no runner of this container has a job.
 idle() {
   for b in "$STATE"/busy/*; do
@@ -101,29 +191,32 @@ idle() {
   done
   return 0
 }
-SELF_SUM=$(self_sum)
+self_sum
+SELF_SUM=$OUT
 echo "$SELF_SUM" >"$RUN/supervisor.sum"
+# the home of this user's passwd entry, read once: it does not change
+bounded "$CMD_TIMEOUT" sh -c 'getent passwd "$(id -u)" 2>/dev/null | cut -d: -f6'
+PW_HOME=$OUT
 
-# runner_env prints the environment of one runner as `env` arguments.
+# start_runner starts runner $1 in its own session.
 start_runner() {
   n=$1
   dir=$STATE/$n
   [ -x "$dir/run.sh" ] || return 1
-  mkdir -p "$DEPS/$n" "/tmp/crsp-run-$n" "$dir/_work/_temp"
+  bounded "$CMD_TIMEOUT" mkdir -p "$DEPS/$n/home" "$DEPS/$n/cache" "$DEPS/$n/config" "$DEPS/$n/share" "$DEPS/$n/corepack" \
+    "/tmp/crsp-run-$n" "$dir/_work/_temp"
   # this start reads the runner's env file as it is now
-  rm -f "$STATE/runners.d/$n.restart"
+  drop "$STATE/runners.d/$n.restart"
   # HOME must equal the home of the passwd entry of this user: rustup and other
   # tools compare the two and refuse to run when they differ. With an entry (the
   # image's runner user, /home/runner on a tmpfs) HOME is that home; the XDG, cache
   # and tool folders below stay per runner. Without an entry (HOME would be "/" on
   # a read-only root) each runner gets a home of its own under its deps folder.
-  pw_home=$(getent passwd "$(id -u)" 2>/dev/null | cut -d: -f6)
-  if [ -n "$pw_home" ] && [ -d "$pw_home" ] && [ -w "$pw_home" ]; then
-    runner_home=$pw_home
+  if [ -n "$PW_HOME" ] && [ -d "$PW_HOME" ] && [ -w "$PW_HOME" ]; then
+    runner_home=$PW_HOME
   else
     runner_home=$DEPS/$n/home
   fi
-  mkdir -p "$DEPS/$n/home" "$DEPS/$n/cache" "$DEPS/$n/config" "$DEPS/$n/share" "$DEPS/$n/corepack"
   (
     cd "$dir" || exit 1
     export CRSP_RUNNER_DIR=$dir CRSP_STATE_DIR=$STATE CRSP_DEPS=$DEPS/$n
@@ -146,10 +239,20 @@ start_runner() {
     [ -f "$STATE/runners.d/$n.env" ] && [ -d "$DEPS/layers" ] && sh "$BIN/layers-sync.sh" "$n" >/dev/null 2>&1
     [ -f "$STATE/runners.d/$n.env" ] && . "$STATE/runners.d/$n.env"
     exec setsid ./run.sh
-  ) >>"$dir/runner.log" 2>&1 &
+  ) >>"$dir/runner.log" 2>&1 9>&- &
   echo $! >"$RUN/$n.pid"
-  now >"$RUN/$n.since"
+  echo "$NOW" >"$RUN/$n.since"
   : >"$RUN/$n.since.file"
+}
+
+# newest_log sets LOG to the newest listener log of runner $1 (the names carry
+# the time, so the last one of the pattern is the newest).
+newest_log() {
+  LOG=
+  for l in "$STATE/$1/_diag"/Runner_*.log; do
+    [ -e "$l" ] && LOG=$l
+  done
+  [ -n "$LOG" ]
 }
 
 # registration_lost succeeds when the newest listener log of runner $1 says
@@ -158,13 +261,15 @@ start_runner() {
 # registration never counts). list.sh reads the same way.
 registration_lost() {
   d=$STATE/$1
-  f=$(ls -1 "$d/_diag"/Runner_*.log 2>/dev/null | sort | tail -n 1)
-  [ -n "$f" ] || return 1
-  [ ! -f "$d/.runner" ] || [ "$f" -nt "$d/.runner" ] || return 1
-  grep -qi -e 'registration has been deleted' -e 'registration was not found' "$f"
+  newest_log "$1" || return 1
+  [ ! -f "$d/.runner" ] || [ "$LOG" -nt "$d/.runner" ] || return 1
+  bounded "$CMD_TIMEOUT" grep -qi -e 'registration has been deleted' -e 'registration was not found' "$LOG"
 }
 
-alive() { [ -f "$RUN/$1.pid" ] && kill -0 "$(cat "$RUN/$1.pid")" 2>/dev/null; }
+alive() {
+  get "$RUN/$1.pid"
+  [ -n "$VAL" ] && kill -0 "$VAL" 2>/dev/null
+}
 
 # session_alive succeeds while process $1 still runs. An ended process that its
 # new parent has not reaped yet (a zombie: PID 1 in a container may reap late or
@@ -172,34 +277,39 @@ alive() { [ -f "$RUN/$1.pid" ] && kill -0 "$(cat "$RUN/$1.pid")" 2>/dev/null; }
 # A process of the session that outlived its leader (a listener whose run.sh
 # ended on TERM) keeps the session alive too (OPS111).
 session_alive() {
-  [ -n "$(session_pids "$1")" ] && return 0
+  session_pids "$1"
+  [ -n "$OUT" ] && return 0
   kill -0 "$1" 2>/dev/null || return 1
   [ -r "/proc/$1/stat" ] || return 0
   # a /proc read that does not answer counts as alive: never start a second one
-  st=$(bounded "$PROC_TIMEOUT" sh -c 'sed "s/.*) //" "/proc/$1/stat" | cut -c1' sh "$1") || return 0
-  [ "$st" != "Z" ]
+  bounded "$PROC_TIMEOUT" sh -c 'sed "s/.*) //" "/proc/$1/stat" | cut -c1' sh "$1" || return 0
+  [ "$OUT" != "Z" ]
 }
 
-# proc_stats prints every /proc/<pid>/stat line: one bounded read, never one
-# process at a time.
-proc_stats() {
-  bounded "$PROC_TIMEOUT" sh -c 'cat /proc/[0-9]*/stat 2>/dev/null'
-}
-
-# session_pids prints the pids of the processes of session $1 that still run.
+# session_pids sets OUT to the pids of the processes of session $1 that still
+# run: one bounded read of every stat file, never one process at a time.
+AWK_PIDS='{
+  i = index($0, ") "); if (!i) next
+  split(substr($0, i + 2), f, " "); if (f[4] == s && f[1] != "Z") print $1
+}'
 session_pids() {
-  proc_stats | awk -v s="$1" '{
-    i = index($0, ") "); if (!i) next
-    split(substr($0, i + 2), f, " "); if (f[4] == s && f[1] != "Z") print $1
-  }'
+  bounded "$PROC_TIMEOUT" sh -c 'cat /proc/[0-9]*/stat 2>/dev/null | awk -v s="$1" "$2"' sh "$1" "$AWK_PIDS"
 }
 
 # kill_session sends signal $2 to the process group $1 and to every process
 # left in its session.
 kill_session() {
   kill -"$2" -- "-$1" 2>/dev/null || kill -"$2" "$1" 2>/dev/null
-  for kp in $(session_pids "$1"); do kill -"$2" "$kp" 2>/dev/null; done
+  session_pids "$1"
+  for kp in $OUT; do kill -"$2" "$kp" 2>/dev/null; done
   return 0
+}
+
+# job_workers sets OUT to `read` and every command line that names a job worker,
+# from one bounded read of every command line, never one process at a time. OUT
+# stays empty when the read did not answer.
+job_workers() {
+  bounded "$PROC_TIMEOUT" sh -c 'c=$(cat /proc/[0-9]*/cmdline 2>/dev/null | tr "\0" "\n"); [ -n "$c" ] || exit 1; echo read; printf "%s\n" "$c" | grep -F /bin/Runner.Worker; exit 0'
 }
 
 # runner_idle is true when runner $1 has no job: no busy file (job-started.sh)
@@ -207,45 +317,51 @@ kill_session() {
 # job-started hook.
 runner_idle() {
   [ -e "$STATE/busy/$1" ] && return 1
-  # one read of every command line, bounded, never one process at a time; a
-  # read that does not answer means "not idle": a job is never cut (OPS120)
-  cmds=$(bounded "$PROC_TIMEOUT" sh -c 'cat /proc/[0-9]*/cmdline 2>/dev/null | tr "\0" "\n"') || return 1
-  case "$cmds" in *"$STATE/$1/bin/Runner.Worker"*) return 1 ;; esac
+  # a read that does not answer means "not idle": a job is never cut (OPS120)
+  job_workers || return 1
+  case "$OUT" in *"$STATE/$1/bin/Runner.Worker"*) return 1 ;; esac
   return 0
 }
 
 # wanted succeeds when crsp lists runner $1 (no manifest: every entry is wanted).
 wanted() {
   [ -f "$MANIFEST" ] || return 0
-  grep -qxF -- "$1" "$MANIFEST" 2>/dev/null
+  while IFS= read -r w || [ -n "$w" ]; do
+    [ "$w" = "$1" ] && return 0
+  done <"$MANIFEST"
+  return 1
 }
 
 # connected succeeds when the newest listener log, written since this start,
-# says the listener reached GitHub.
+# says the listener reached GitHub; 1 when it does not, 2 when the read did not
+# answer.
 connected() {
-  d=$STATE/$1
-  f=$(ls -1 "$d/_diag"/Runner_*.log 2>/dev/null | sort | tail -n 1)
-  [ -n "$f" ] || return 1
-  [ -f "$RUN/$1.since.file" ] && [ ! "$f" -nt "$RUN/$1.since.file" ] && return 1
-  tail -n 400 "$f" 2>/dev/null | grep -q -e 'Listening for Jobs' -e 'Connected to GitHub' -e 'Running job'
+  newest_log "$1" || return 1
+  [ -f "$RUN/$1.since.file" ] && [ ! "$LOG" -nt "$RUN/$1.since.file" ] && return 1
+  bounded "$CMD_TIMEOUT" sh -c 'tail -n 400 "$1" 2>/dev/null | grep -q -e "Listening for Jobs" -e "Connected to GitHub" -e "Running job"' sh "$LOG"
+  case $? in 0) return 0 ;; 1) return 1 ;; esac
+  return 2
 }
 
-# last_error prints the last error-looking line of the newest listener log.
+# last_error sets OUT to the last error-looking line of the newest listener log.
 last_error() {
-  f=$(ls -1 "$STATE/$1/_diag"/Runner_*.log 2>/dev/null | sort | tail -n 1)
-  [ -n "$f" ] || return 0
-  tail -n 200 "$f" 2>/dev/null | grep -i -e 'error' -e 'exception' -e 'fail' -e 'unauthorized' | tail -n 1 | cut -c1-160 | tr -d '|\r'
+  OUT=
+  newest_log "$1" || return 0
+  bounded "$CMD_TIMEOUT" sh -c 'tail -n 200 "$1" 2>/dev/null | grep -i -e error -e exception -e fail -e unauthorized | tail -n 1 | cut -c1-160' sh "$LOG"
+  plain "$OUT"
+  OUT=$VAL
 }
 
 end_runner() {
-  [ -f "$RUN/$1.pid" ] || return 0
-  p=$(cat "$RUN/$1.pid")
+  get "$RUN/$1.pid"
+  p=$VAL
+  [ -n "$p" ] || return 0
   # the runner's own session: the setsid child and everything it started
   kill_session "$p" TERM
   # kept until the session is gone, so a listener that ignores TERM is killed
   # and is never left running with no pid file (CRSP802)
-  echo "$p $(now)" >"$RUN/$1.dying"
-  rm -f "$RUN/$1.pid" "$RUN/$1.since" "$RUN/$1.since.file"
+  echo "$p $NOW" >"$RUN/$1.dying"
+  drop "$RUN/$1.pid" "$RUN/$1.since" "$RUN/$1.since.file"
 }
 
 # reap_dying kills the session of an ended runner that is still there after
@@ -254,35 +370,42 @@ reap_dying() {
   for d in "$RUN"/*.dying; do
     [ -e "$d" ] || continue
     read -r p t <"$d"
-    if ! session_alive "$p"; then rm -f "$d"; continue; fi
-    if [ $(($(now) - ${t:-0})) -ge "$KILL_AFTER" ]; then
+    if ! session_alive "$p"; then drop "$d"; continue; fi
+    if [ $((NOW - ${t:-0})) -ge "$KILL_AFTER" ]; then
       kill_session "$p" KILL
     fi
   done
 }
 
-# session_cpu prints "TICKS PID" for the session $1: the CPU time (user and
+# session_cpu sets OUT to "TICKS PID" for the session $1: the CPU time (user and
 # system, in clock ticks) of all its processes and the pid of the busiest one.
 # One bounded read of every stat file, never one process at a time.
+AWK_CPU='{
+  i = index($0, ") "); if (!i) next
+  n = split(substr($0, i + 2), f, " "); if (n < 13 || f[4] != s) next
+  c = f[12] + f[13]; t += c; if (c >= m) { m = c; p = $1 }
+} END { printf "%d %d\n", t, p }'
 session_cpu() {
-  proc_stats | awk -v s="$1" '{
-    i = index($0, ") "); if (!i) next
-    n = split(substr($0, i + 2), f, " "); if (n < 13 || f[4] != s) next
-    c = f[12] + f[13]; t += c; if (c >= m) { m = c; p = $1 }
-  } END { printf "%d %d\n", t, p }'
+  bounded "$PROC_TIMEOUT" sh -c 'cat /proc/[0-9]*/stat 2>/dev/null | awk -v s="$1" "$2"' sh "$1" "$AWK_CPU"
 }
 
-# threads_of prints what the threads of process $1 were doing: the three
-# busiest by CPU time, with their state, and where the process waits.
-threads_of() {
-  top=$(bounded 3 sh -c 'cat /proc/"$1"/task/*/stat 2>/dev/null' sh "$1" | awk -v clk="$CLK" '{
+# busiest_threads prints the three busiest threads of process $1; it runs under
+# bounded only.
+busiest_threads() {
+  cat /proc/"$1"/task/*/stat 2>/dev/null | awk -v clk="$CLK" '{
     a = index($0, "("); b = index($0, ") "); if (!a || !b) next
     split(substr($0, b + 2), f, " ")
     printf "%d %s (%s, %d s)\n", f[12] + f[13], substr($0, a + 1, b - a - 1), f[1], (f[12] + f[13]) / clk
-  }' | sort -rn | head -n 3 | cut -d' ' -f2- | tr '\n' ';' | sed 's/;$//; s/;/; /g')
-  w=$(bounded 3 cat /proc/"$1"/wchan)
-  printf '%s' "${top:-not readable}"
-  [ -n "$w" ] && [ "$w" != 0 ] && printf '; waiting in %s' "$w"
+  }' | sort -rn | head -n 3 | cut -d' ' -f2- | tr '\n' ';' | sed 's/;$//; s/;/; /g'
+}
+
+# threads_of sets WHAT to what the threads of process $1 were doing: the three
+# busiest by CPU time, with their state, and where the process waits.
+threads_of() {
+  bounded 3 busiest_threads "$1"
+  WHAT=${OUT:-not readable}
+  bounded 3 cat /proc/"$1"/wchan
+  [ -n "$OUT" ] && [ "$OUT" != 0 ] && WHAT="$WHAT; waiting in $OUT"
   return 0
 }
 
@@ -292,14 +415,17 @@ threads_of() {
 # used less than the bar since it was taken, or a job runs.
 spinning() {
   if [ -e "$STATE/busy/$1" ]; then
-    rm -f "$RUN/$1.cpu"
+    drop "$RUN/$1.cpu"
     return 1
   fi
-  sp=$(cat "$RUN/$1.pid" 2>/dev/null)
+  get "$RUN/$1.pid"
+  sp=$VAL
   [ -n "$sp" ] || return 1
-  set -- "$1" $(session_cpu "$sp")
+  session_cpu "$sp" || return 1
+  set -- "$1" $OUT
   used=${2:-0}
-  t=$(now)
+  busiest=${3:-$sp}
+  t=$NOW
   if [ ! -f "$RUN/$1.cpu" ]; then
     echo "$t $used" >"$RUN/$1.cpu"
     return 1
@@ -316,21 +442,22 @@ spinning() {
   [ "$el" -gt "$SPIN_WINDOW" ] || return 1
   # a job worker that started before its hook: a busy listener is left alone
   if ! runner_idle "$1"; then
-    rm -f "$RUN/$1.cpu"
+    drop "$RUN/$1.cpu"
     return 1
   fi
-  SPIN_PID=${3:-$sp}
+  SPIN_PID=$busiest
   return 0
 }
 
+# backoff_for sets DELAY to the wait before runner $1 is started again.
 backoff_for() {
-  c=0
-  [ -f "$RUN/$1.fails" ] && c=$(cat "$RUN/$1.fails")
-  d=2
+  get "$RUN/$1.fails" 0
+  c=$VAL
+  DELAY=2
   i=0
-  while [ "$i" -lt "$c" ] && [ "$d" -lt 60 ]; do d=$((d * 2)); i=$((i + 1)); done
-  [ "$d" -gt 60 ] && d=60
-  echo "$d"
+  while [ "$i" -lt "$c" ] && [ "$DELAY" -lt 60 ]; do DELAY=$((DELAY * 2)); i=$((i + 1)); done
+  [ "$DELAY" -gt 60 ] && DELAY=60
+  return 0
 }
 
 # drop_stale_busy removes the busy file of a runner that has no job worker once
@@ -342,33 +469,37 @@ drop_stale_busy() {
     [ -e "$b" ] && have=1
   done
   [ -n "$have" ] || return 0
-  cmds=$(bounded "$PROC_TIMEOUT" sh -c 'cat /proc/[0-9]*/cmdline 2>/dev/null | tr "\0" "\n"') || return 0
-  [ -n "$cmds" ] || return 0
+  job_workers || return 0
+  workers=$OUT
+  [ -n "$workers" ] || return 0
   for b in "$STATE"/busy/*; do
     [ -e "$b" ] || continue
-    bn=$(basename "$b")
-    case "$cmds" in *"$STATE/$bn/bin/Runner.Worker"*) continue ;; esac
-    mt=$(stat -c %Y "$b" 2>/dev/null) || continue
-    [ $(($(now) - mt)) -ge "$BUSY_GRACE" ] || continue
+    bn=${b##*/}
+    case "$workers" in *"$STATE/$bn/bin/Runner.Worker"*) continue ;; esac
+    bounded "$CMD_TIMEOUT" stat -c %Y "$b" || continue
+    [ $((NOW - OUT)) -ge "$BUSY_GRACE" ] || continue
     echo "crsp supervisor: runner $bn: no job runs, removing its stale busy file"
-    rm -f "$b"
+    drop "$b"
   done
 }
 
 tick() {
+  clock
+  echo "$NOW" >"$RUN/supervisor.beat"
   drop_stale_busy
   for f in "$STATE"/runners.d/*.env; do
     [ -e "$f" ] || continue
-    n=$(basename "$f" .env)
+    n=${f##*/}
+    n=${n%.env}
     # a restart note is shown for a day (OPS111)
     if [ -f "$STATE/runners.d/$n.note" ]; then
       read -r nt _ <"$STATE/runners.d/$n.note"
       case "$nt" in '' | *[!0-9]*) nt=0 ;; esac
-      [ $(($(now) - nt)) -ge "$NOTE_TTL" ] && rm -f "$STATE/runners.d/$n.note"
+      [ $((NOW - nt)) -ge "$NOTE_TTL" ] && drop "$STATE/runners.d/$n.note"
     fi
     # a runner that is not running reads its env file when it starts: no marker waits
     if [ -e "$STATE/runners.d/$n.restart" ] && ! alive "$n"; then
-      rm -f "$STATE/runners.d/$n.restart"
+      drop "$STATE/runners.d/$n.restart"
     fi
     if ! wanted "$n"; then
       # an entry crsp does not list (an orphan of an older install, or a runner
@@ -387,82 +518,88 @@ tick() {
     fi
     if [ -e "$STATE/runners.d/$n.restart" ] && alive "$n" && runner_idle "$n"; then
       echo "crsp supervisor: runner $n: starting it again with its new environment"
-      p=$(cat "$RUN/$n.pid")
+      get "$RUN/$n.pid"
+      ended=$VAL
       end_runner "$n"
-      echo "$p" >"$RUN/$n.ended"
-      rm -f "$RUN/$n.next" "$RUN/$n.fails"
+      echo "$ended" >"$RUN/$n.ended"
+      drop "$RUN/$n.next" "$RUN/$n.fails"
       continue
     fi
     if alive "$n"; then
-      since=$(cat "$RUN/$n.since" 2>/dev/null || now)
-      [ $(($(now) - since)) -ge 300 ] && rm -f "$RUN/$n.fails"
-      [ $(($(now) - since)) -ge "$QUICK_EXIT" ] && rm -f "$RUN/$n.quick"
+      get "$RUN/$n.since" "$NOW"
+      since=$VAL
+      [ $((NOW - since)) -ge 300 ] && drop "$RUN/$n.fails"
+      [ $((NOW - since)) -ge "$QUICK_EXIT" ] && drop "$RUN/$n.quick"
       if registration_lost "$n"; then
         # alive but with dead credentials: it would retry for ever
         echo "the registration of this runner was deleted at GitHub" >"$STATE/runners.d/$n.lost"
         echo "crsp supervisor: runner $n: its registration was deleted at GitHub; ending it"
         end_runner "$n"
-        rm -f "$RUN/$n.next" "$RUN/$n.fails"
+        drop "$RUN/$n.next" "$RUN/$n.fails"
         continue
       fi
-      if connected "$n"; then
-        rm -f "$STATE/runners.d/$n.problem"
+      connected "$n"
+      reached=$?
+      if [ "$reached" = 0 ]; then
+        drop "$STATE/runners.d/$n.problem"
         if spinning "$n"; then
           mins=$(((SPIN_WINDOW + 59) / 60))
-          what=$(threads_of "$SPIN_PID")
+          threads_of "$SPIN_PID"
+          bounded "$CMD_TIMEOUT" date -u +%H:%M
+          plain "its listener kept a CPU core busy for $mins minutes with no job, so crsp started it again at $OUT UTC; busiest threads: $WHAT"
           {
-            now
-            echo "its listener kept a CPU core busy for $mins minutes with no job, so crsp started it again at $(date -u +%H:%M) UTC; busiest threads: $what" | tr -d '|\r'
+            echo "$NOW"
+            echo "$VAL"
           } >"$STATE/runners.d/$n.note"
-          echo "crsp supervisor: runner $n: its listener keeps a CPU core busy with no job; starting it again ($what)"
+          echo "crsp supervisor: runner $n: its listener keeps a CPU core busy with no job; starting it again ($WHAT)"
           end_runner "$n"
-          rm -f "$RUN/$n.cpu" "$RUN/$n.next" "$RUN/$n.fails"
+          drop "$RUN/$n.cpu" "$RUN/$n.next" "$RUN/$n.fails"
           continue
         fi
-      elif [ $(($(now) - since)) -ge "$CONNECT_TIMEOUT" ]; then
-        why=$(last_error "$n")
+      elif [ "$reached" = 1 ] && [ $((NOW - since)) -ge "$CONNECT_TIMEOUT" ]; then
+        last_error "$n"
+        why=$OUT
         echo "its listener could not connect to GitHub for $((CONNECT_TIMEOUT / 60)) minutes${why:+: $why}" >"$STATE/runners.d/$n.problem"
         echo "crsp supervisor: runner $n: no connection to GitHub for $CONNECT_TIMEOUT s; ending it, trying again in $PROBLEM_RETRY s"
         end_runner "$n"
-        echo $(($(now) + PROBLEM_RETRY)) >"$RUN/$n.next"
-        rm -f "$RUN/$n.fails"
+        echo $((NOW + PROBLEM_RETRY)) >"$RUN/$n.next"
+        drop "$RUN/$n.fails"
       fi
       continue
     fi
     # dead, or never started: wait out the back-off, then start it again
-    if [ -f "$RUN/$n.next" ] && [ "$(now)" -lt "$(cat "$RUN/$n.next")" ]; then
+    get "$RUN/$n.next" 0
+    if [ "$NOW" -lt "$VAL" ]; then
       continue
     fi
     if [ -f "$RUN/$n.pid" ] && registration_lost "$n"; then
       # a deleted registration never comes back by restarting: stop here and say why
       echo "the registration of this runner was deleted at GitHub" >"$STATE/runners.d/$n.lost"
       echo "crsp supervisor: runner $n: its registration was deleted at GitHub; not starting it again until it registers again"
-      rm -f "$RUN/$n.pid" "$RUN/$n.since" "$RUN/$n.next" "$RUN/$n.fails"
+      drop "$RUN/$n.pid" "$RUN/$n.since" "$RUN/$n.next" "$RUN/$n.fails"
       continue
     fi
     if [ -f "$RUN/$n.pid" ]; then
       # the delay comes from the failures so far; the failure is counted after
-      c=0
-      [ -f "$RUN/$n.fails" ] && c=$(cat "$RUN/$n.fails")
-      delay=$(backoff_for "$n")
+      backoff_for "$n"
       echo $((c + 1)) >"$RUN/$n.fails"
-      echo "crsp supervisor: runner $n ended, starting it again in $delay s"
-      echo $(($(now) + delay)) >"$RUN/$n.next"
-      rm -f "$RUN/$n.pid"
+      echo "crsp supervisor: runner $n ended, starting it again in $DELAY s"
+      echo $((NOW + DELAY)) >"$RUN/$n.next"
+      drop "$RUN/$n.pid"
       # CRSP803: ended within seconds, again and again: its files are damaged
-      since=$(cat "$RUN/$n.since" 2>/dev/null || echo 0)
-      if [ $(($(now) - since)) -lt "$QUICK_EXIT" ]; then
-        q=0
-        [ -f "$RUN/$n.quick" ] && q=$(cat "$RUN/$n.quick")
-        q=$((q + 1))
+      get "$RUN/$n.since" 0
+      if [ $((NOW - VAL)) -lt "$QUICK_EXIT" ]; then
+        get "$RUN/$n.quick" 0
+        q=$((VAL + 1))
         echo "$q" >"$RUN/$n.quick"
         if [ "$q" -ge "$QUICK_EXITS" ]; then
           echo "crsp supervisor: runner $n ended within $QUICK_EXIT s, $q times in a row; setting its files aside"
-          CRSP_DAMAGED_REASON="its listener ended within $QUICK_EXIT seconds, $q times in a row" sh "$BIN/check-runner.sh" "$n"
-          rm -f "$RUN/$n.quick" "$RUN/$n.next" "$RUN/$n.fails" "$RUN/$n.since" "$RUN/$n.since.file"
+          bounded 60 env CRSP_DAMAGED_REASON="its listener ended within $QUICK_EXIT seconds, $q times in a row" sh -c 'exec sh "$1" "$2" 2>&1' sh "$BIN/check-runner.sh" "$n"
+          [ -n "$OUT" ] && echo "$OUT"
+          drop "$RUN/$n.quick" "$RUN/$n.next" "$RUN/$n.fails" "$RUN/$n.since" "$RUN/$n.since.file"
         fi
       else
-        rm -f "$RUN/$n.quick"
+        drop "$RUN/$n.quick"
       fi
       continue
     fi
@@ -472,11 +609,12 @@ tick() {
       # the old session is not gone yet: two listeners never hold one name
       read -r dp _ <"$RUN/$n.dying"
       session_alive "$dp" && continue
-      rm -f "$RUN/$n.dying"
+      drop "$RUN/$n.dying"
     fi
     if [ -f "$RUN/$n.ended" ]; then
-      session_alive "$(cat "$RUN/$n.ended")" && continue
-      rm -f "$RUN/$n.ended"
+      get "$RUN/$n.ended"
+      session_alive "$VAL" && continue
+      drop "$RUN/$n.ended"
     fi
     echo "crsp supervisor: starting runner $n"
     start_runner "$n" || echo "crsp supervisor: runner $n has no files yet"
@@ -484,7 +622,8 @@ tick() {
   # a runner whose file is gone
   for p in "$RUN"/*.pid; do
     [ -e "$p" ] || continue
-    n=$(basename "$p" .pid)
+    n=${p##*/}
+    n=${n%.pid}
     [ -e "$STATE/runners.d/$n.env" ] || end_runner "$n"
   done
   reap_dying
@@ -499,17 +638,23 @@ sessions_left() {
     [ -e "$d" ] || continue
     read -r p _ <"$d"
     if session_alive "$p"; then return 0; fi
-    rm -f "$d"
+    drop "$d"
   done
   return 1
 }
 term() {
   trap '' TERM INT
-  for p in "$RUN"/*.pid; do [ -e "$p" ] && end_runner "$(basename "$p" .pid)"; done
-  start=$(now)
+  for p in "$RUN"/*.pid; do
+    [ -e "$p" ] || continue
+    tn=${p##*/}
+    end_runner "${tn%.pid}"
+  done
+  uptime_s
+  start=$UP
   killed=
   while sessions_left; do
-    el=$(($(now) - start))
+    uptime_s
+    el=$((UP - start))
     if [ -z "$killed" ] && [ "$el" -ge "$STOP_KILL_AFTER" ]; then
       echo "crsp supervisor: stopping: a listener ignored TERM for $STOP_KILL_AFTER s; killing it"
       for d in "$RUN"/*.dying; do
@@ -520,7 +665,7 @@ term() {
       killed=1
     fi
     [ "$el" -ge $((STOP_KILL_AFTER + 5)) ] && break
-    sleep 0.2 2>/dev/null || sleep 1
+    nap 0.2
   done
   exit 0
 }
@@ -529,10 +674,12 @@ trap term TERM INT
 [ -n "$CRSP_SUPERVISOR_ONCE" ] && { tick; exit 0; }
 while :; do
   tick
-  if [ "$(self_sum)" != "$SELF_SUM" ] && idle; then
-    echo "crsp supervisor: a newer copy of this script is in place, loading it"
-    exec sh "$0"
+  if idle; then
+    self_sum
+    if [ -n "$OUT" ] && [ -n "$SELF_SUM" ] && [ "$OUT" != "$SELF_SUM" ]; then
+      echo "crsp supervisor: a newer copy of this script is in place, loading it"
+      exec sh "$0"
+    fi
   fi
-  sleep "$TICK" &
-  wait $!
+  nap "$TICK"
 done
