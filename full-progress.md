@@ -1,11 +1,11 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 04:45 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
+**CI Runners Shared Pool** · last update 02 Jan 2027, 04:46 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**11**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**10**</sub> | <sub>**47**</sub> |
+| <sub>**10**</sub> | <sub>**2**</sub> | <sub>**4**</sub> | <sub>**10**</sub> | <sub>**47**</sub> |
 
-![Needs you](https://img.shields.io/badge/11%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `CRSP923` Plugin config update 1.102.0 / 2.50.3 (own release); `CRSP928` Port VM start stages (machine page, CRSP921 prototype); `CRSP929` Port S3 cache switch in AWS setup (CRSP906 prototype); `CRSP934` Pool Repositories and Timeline load slowly (2027-01-02); `CRSP935` Runner page: merge Overview and About into one screen; size wording; `CRSP936` Repositories: TURN OFF and opt-out for every repo using the pool; `CRSP937` Components: Git update on Debian shows the real error; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS144` comics-organizer: secret scan step times out after 2 min on Windows; `OPS150` A runner for a cancelled job must not hold a slot or show in use
+![Needs you](https://img.shields.io/badge/10%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `CRSP923` Plugin config update 1.102.0 / 2.50.3 (own release); `CRSP929` Port S3 cache switch in AWS setup (CRSP906 prototype); `CRSP934` Pool Repositories and Timeline load slowly (2027-01-02); `CRSP935` Runner page: merge Overview and About into one screen; size wording; `CRSP936` Repositories: TURN OFF and opt-out for every repo using the pool; `CRSP937` Components: Git update on Debian shows the real error; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS144` comics-organizer: secret scan step times out after 2 min on Windows; `OPS150` A runner for a cancelled job must not hold a slot or show in use
 
 ## Releases in flight (3)
 
@@ -55,8 +55,8 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`CRSP928`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Port VM start stages (machine page, CRSP921 prototype)</sub> | <sub>02 Jan ~04:00</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`CRSP929`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Port S3 cache switch in AWS setup (CRSP906 prototype)</sub> | <sub>02 Jan ~04:30</sub> | <sub>—</sub> |
+| <sub>`CRSP928`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port VM start stages (machine page, CRSP921 prototype)</sub> | <sub>02 Jan</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 
 </details>
 
@@ -237,7 +237,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>19</sub> | <sub>2</sub> | <sub>882</sub> | <sub>963</sub> | <sub>97%</sub> |
+| <sub>project</sub> | <sub>18</sub> | <sub>3</sub> | <sub>882</sub> | <sub>963</sub> | <sub>97%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
 | <sub>operations</sub> | <sub>4</sub> | <sub>0</sub> | <sub>137</sub> | <sub>150</sub> | <sub>97%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
