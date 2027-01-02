@@ -420,6 +420,16 @@ func (f *fakeDocker) handle(cmd sys.Command) sys.Result {
 		}
 		return sys.Result{Stdout: strings.Join(out, "\n")}
 	case "ps":
+		if slices.Equal(a[1:], []string{"-a", "--no-trunc", "--format", "{{.Image}}"}) { // every container's image
+			if f.psFail != "" {
+				return fail1(f.psFail)
+			}
+			var used []string
+			for _, c := range f.containers {
+				used = append(used, c.image)
+			}
+			return sys.Result{Stdout: strings.Join(used, "\n")}
+		}
 		if slices.Contains(a, "label="+LabelDockerJob) { // the containers of Docker pairs
 			var names []string
 			for n, c := range f.containers {
@@ -936,6 +946,14 @@ func (f *fakeDocker) image(a []string) sys.Result {
 		}
 		return sys.Result{Stdout: fmt.Sprintf("%d\n", im.size)}
 	case "ls":
+		if strings.Contains(strings.Join(a, " "), "{{.Repository}}|{{.Tag}}|{{.ID}}") {
+			var rows []string
+			for t, im := range f.images {
+				i := strings.LastIndex(t, ":")
+				rows = append(rows, fmt.Sprintf("%s|%s|sha256:%x|%s", t[:i], t[i+1:], sha256.Sum256([]byte(t)), im.at.Format("2006-01-02 15:04:05 -0700 MST")))
+			}
+			return sys.Result{Stdout: strings.Join(rows, "\n")}
+		}
 		var tags []string
 		for t := range f.images {
 			tags = append(tags, t)

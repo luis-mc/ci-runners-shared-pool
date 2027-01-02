@@ -1851,6 +1851,31 @@ message DockerUseHealth {
   int64 volumes_bytes = 5;
   int64 containers_bytes = 6;
   int64 read_unix_ms = 7;
+  // The size of each Docker volume (CRSP969), largest first. It is read with
+  // `docker system df -v`, which is slow, at most every 30 minutes and only
+  // when no job runs, so it has its own time and reason.
+  repeated DockerVolumeUse volumes = 8;
+  string volumes_unknown_reason = 9;
+  int64 volumes_read_unix_ms = 10;
+  // The smaller volumes left out of the list.
+  int32 volumes_omitted = 11;
+}
+
+// DockerVolumeUse is one Docker volume. crsp never removes a volume it did not
+// make; it only lists it.
+message DockerVolumeUse {
+  string name = 1;
+  // home (the runner home of a pool container), docker_job (a Docker job's
+  // volume), database (the data of a repository's database) or other.
+  string kind = 2;
+  // The crsp pool the volume belongs to, "" when crsp cannot say.
+  string pool = 3;
+  int64 bytes = 4;
+  // False when the engine gave no size; bytes is then 0 and means nothing.
+  bool size_known = 5;
+  // True when a container, running or stopped, uses the volume.
+  bool in_use = 6;
+  bool made_by_crsp = 7;
 }
 
 message ThermalHealth {
