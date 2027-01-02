@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 01:35 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
+**CI Runners Shared Pool** · last update 02 Jan 2027, 01:36 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**4**</sub> | <sub>**2**</sub> | <sub>**5**</sub> | <sub>**12**</sub> | <sub>**48**</sub> |
+| <sub>**4**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**12**</sub> | <sub>**50**</sub> |
 
 ![Needs you](https://img.shields.io/badge/4%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `CRSP927` RELEASE-198: console ports of LOOK510/511/512 and CRSP863; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS144` comics-organizer: secret scan step times out after 2 min on Windows
 
@@ -40,7 +40,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>**02 Jan ~01:20**</sub> | <sub>own run (not opened yet)</sub> | <sub>agent ~1 h more, join 30 min, CI 40 min</sub> |
 
-**RELEASE-198 CI as of 01:35 UTC** · CI 6 workflows: 6 passed
+**RELEASE-198 CI as of 01:36 UTC** · CI 6 workflows: 6 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -60,8 +60,8 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`CRSP918`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port LOOK511 + LOOK512 to the console (Linux switch, Apply changes)</sub> | <sub>02 Jan ~01:20</sub> | <sub>CI 5 workflows: 5 passed</sub> |
-| <sub>`CRSP920`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port LOOK510 + CRSP863 to the console (removal flow, Terminal card)</sub> | <sub>02 Jan ~01:20</sub> | <sub>—</sub> |
+| <sub>`CRSP918`</sub> | <sub>![Live](https://img.shields.io/badge/Live-1a7f37?style=flat-square)</sub> | <sub>Port LOOK511 + LOOK512 to the console (Linux switch, Apply changes)</sub> | <sub>02 Jan</sub> | <sub>CI 5 workflows: 5 passed</sub> |
+| <sub>`CRSP920`</sub> | <sub>![Live](https://img.shields.io/badge/Live-1a7f37?style=flat-square)</sub> | <sub>Port LOOK510 + CRSP863 to the console (removal flow, Terminal card)</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 
 </details>
 
@@ -137,13 +137,15 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (60)
+## Shipped in the last 48 hours (62)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`CRSP918`</sub> | <sub>Port LOOK511 + LOOK512 to the console (Linux switch, Apply changes)</sub> | <sub>CRSP927</sub> | <sub>02 Jan 01:36</sub> |
+| <sub>`CRSP920`</sub> | <sub>Port LOOK510 + CRSP863 to the console (removal flow, Terminal card)</sub> | <sub>CRSP927</sub> | <sub>02 Jan 01:36</sub> |
 | <sub>`OPS146`</sub> | <sub>Linux pool container: Access is denied on crsp cache folder</sub> | <sub>CRSP926</sub> | <sub>02 Jan 00:02</sub> |
 | <sub>`OPS147`</sub> | <sub>WSL hangs and crsp piles up wsl.exe probes</sub> | <sub>CRSP926</sub> | <sub>02 Jan 00:02</sub> |
 | <sub>`CRSP926`</sub> | <sub>RELEASE-197: runner clean-up, cache folder, WSL probe fixes</sub> | <sub>RELEASE-197</sub> | <sub>02 Jan 00:01</sub> |
@@ -214,7 +216,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>14</sub> | <sub>4</sub> | <sub>878</sub> | <sub>956</sub> | <sub>98%</sub> |
+| <sub>project</sub> | <sub>14</sub> | <sub>2</sub> | <sub>880</sub> | <sub>956</sub> | <sub>98%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
 | <sub>operations</sub> | <sub>4</sub> | <sub>0</sub> | <sub>136</sub> | <sub>149</sub> | <sub>97%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
