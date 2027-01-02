@@ -81,11 +81,11 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>**02 Jan ~07:05**</sub> | <sub>own run (not opened yet)</sub> | <sub>agent ~1.5 h, then waits for R200 CI, CI 40 min</sub> |
 
-**RELEASE-201 CI as of 09:08 UTC** · CI 3 workflows: 1 running, 2 passed
+**RELEASE-201 CI as of 09:08 UTC** · CI 3 workflows: 1 queued, 2 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>08:54 UTC</sub> | <sub>elapsed 13m 21s</sub> | <sub>[CI run 53274947218 · pull request on CRSP932-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53274947218 "CI run 53274947218 · pull request on CRSP932-integration")</sub> |
+| <sub>CI</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>08:54 UTC</sub> | <sub>—</sub> | <sub>[CI run 53274947218 · pull request on CRSP932-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53274947218 "CI run 53274947218 · pull request on CRSP932-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>08:54 UTC</sub> | <sub>in 53s</sub> | <sub>[dev-standards run 53274947163 · pull request on CRSP932-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53274947163 "dev-standards run 53274947163 · pull request on CRSP932-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>08:54 UTC</sub> | <sub>in 1m 18s</sub> | <sub>[website run 53274947200 · pull request on CRSP932-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53274947200 "website run 53274947200 · pull request on CRSP932-integration")</sub> |
 
