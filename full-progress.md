@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 19:25 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**CI Runners Shared Pool** · last update 02 Jan 2027, 19:26 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -33,16 +33,16 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>**02 Jan ~20:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
 
-**RELEASE-207 CI as of 19:25 UTC** · CI 6 workflows: 5 running, 1 passed
+**RELEASE-207 CI as of 19:26 UTC** · CI 6 workflows: 3 running, 1 queued, 2 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>19:24 UTC</sub> | <sub>elapsed 36s</sub> | <sub>[CI run 53346079750 · pull request on CRSP997-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53346079750 "CI run 53346079750 · pull request on CRSP997-integration")</sub> |
+| <sub>CI</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>19:24 UTC</sub> | <sub>—</sub> | <sub>[CI run 53346079750 · pull request on CRSP997-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53346079750 "CI run 53346079750 · pull request on CRSP997-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>19:24 UTC</sub> | <sub>in 54s</sub> | <sub>[dev-standards run 53346079665 · pull request on CRSP997-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53346079665 "dev-standards run 53346079665 · pull request on CRSP997-integration")</sub> |
-| <sub>Installer packages</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>19:24 UTC</sub> | <sub>elapsed 36s</sub> | <sub>[Installer packages run 53346079811 · pull request on CRSP997-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53346079811 "Installer packages run 53346079811 · pull request on CRSP997-integration")</sub> |
-| <sub>Package</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>19:24 UTC</sub> | <sub>elapsed 36s</sub> | <sub>[Package run 53346079724 · pull request on CRSP997-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53346079724 "Package run 53346079724 · pull request on CRSP997-integration")</sub> |
-| <sub>Tray smoke</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>19:24 UTC</sub> | <sub>elapsed 36s</sub> | <sub>[Tray smoke run 53346079668 · pull request on CRSP997-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53346079668 "Tray smoke run 53346079668 · pull request on CRSP997-integration")</sub> |
-| <sub>website</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>19:24 UTC</sub> | <sub>elapsed 36s</sub> | <sub>[website run 53346079703 · pull request on CRSP997-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53346079703 "website run 53346079703 · pull request on CRSP997-integration")</sub> |
+| <sub>Installer packages</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>19:24 UTC</sub> | <sub>elapsed 1m 36s</sub> | <sub>[Installer packages run 53346079811 · pull request on CRSP997-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53346079811 "Installer packages run 53346079811 · pull request on CRSP997-integration")</sub> |
+| <sub>Package</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>19:24 UTC</sub> | <sub>elapsed 1m 36s</sub> | <sub>[Package run 53346079724 · pull request on CRSP997-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53346079724 "Package run 53346079724 · pull request on CRSP997-integration")</sub> |
+| <sub>Tray smoke</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>19:24 UTC</sub> | <sub>elapsed 1m 36s</sub> | <sub>[Tray smoke run 53346079668 · pull request on CRSP997-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53346079668 "Tray smoke run 53346079668 · pull request on CRSP997-integration")</sub> |
+| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>19:24 UTC</sub> | <sub>in 1m 20s</sub> | <sub>[website run 53346079703 · pull request on CRSP997-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53346079703 "website run 53346079703 · pull request on CRSP997-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
@@ -84,11 +84,11 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`CRSP956`</sub> | <sub>Checks page: permission banner below the result, one line (UX prototype first)</sub> | <sub>02 Jan ~20:30</sub> | <sub>no push in 2 h; check at 20:30, relaunch if none</sub> |
 | <sub>`CRSP957`</sub> | <sub>Runs on identity: GitHub-hosted runs not shown as crsp (UX prototype first)</sub> | <sub>02 Jan ~20:30</sub> | <sub>no push in 2 h; check at 20:30, relaunch if none</sub> |
-| <sub>`CRSP958`</sub> | <sub>Run and job detail: author, attempt, re-run, failure excerpt, queue reason</sub> | <sub>02 Jan ~19:15</sub> | <sub>cloud agent still pushing; 18:05 check</sub> |
-| <sub>`CRSP959`</sub> | <sub>Consistency: titles, counts, button hierarchy, clocks across run pages</sub> | <sub>02 Jan ~19:15</sub> | <sub>cloud agent still pushing; 18:05 check</sub> |
-| <sub>`CRSP960`</sub> | <sub>Speed: run, job and checks pages load under 1 s (cache and prefetch)</sub> | <sub>02 Jan ~19:15</sub> | <sub>cloud agent still pushing; 18:05 check</sub> |
-| <sub>`CRSP961`</sub> | <sub>Checks: as a tab on the Run page, latest run per workflow, PR headline</sub> | <sub>02 Jan ~19:15</sub> | <sub>cloud agent still pushing; 18:05 check</sub> |
-| <sub>`CRSP962`</sub> | <sub>GitHub App permissions: ask once, fill What happened from the jobs API</sub> | <sub>02 Jan ~19:15</sub> | <sub>cloud agent still pushing; 18:05 check</sub> |
+| <sub>`CRSP958`</sub> | <sub>Run and job detail: author, attempt, re-run, failure excerpt, queue reason</sub> | <sub>02 Jan ~20:30</sub> | <sub>no push in 2 h; check at 20:30, relaunch if none</sub> |
+| <sub>`CRSP959`</sub> | <sub>Consistency: titles, counts, button hierarchy, clocks across run pages</sub> | <sub>02 Jan ~20:30</sub> | <sub>no push in 2 h; check at 20:30, relaunch if none</sub> |
+| <sub>`CRSP960`</sub> | <sub>Speed: run, job and checks pages load under 1 s (cache and prefetch)</sub> | <sub>02 Jan ~20:30</sub> | <sub>no push in 2 h; check at 20:30, relaunch if none</sub> |
+| <sub>`CRSP961`</sub> | <sub>Checks: as a tab on the Run page, latest run per workflow, PR headline</sub> | <sub>02 Jan ~20:30</sub> | <sub>no push in 2 h; check at 20:30, relaunch if none</sub> |
+| <sub>`CRSP962`</sub> | <sub>GitHub App permissions: ask once, fill What happened from the jobs API</sub> | <sub>02 Jan ~20:30</sub> | <sub>no push in 2 h; check at 20:30, relaunch if none</sub> |
 | <sub>`CRSP970`</sub> | <sub>Cache lanes: cap at 8 GiB and clear after an untrusted job</sub> | <sub>02 Jan ~20:30</sub> | <sub>agents stopped without READY; asking them for it, 70 min</sub> |
 | <sub>`CRSP974`</sub> | <sub>WSL: 7-day peak and the new memory cap formula</sub> | <sub>02 Jan ~20:30</sub> | <sub>agents stopped without READY; asking them for it, 70 min</sub> |
 | <sub>`CRSP976`</sub> | <sub>WSL: ask in the console before changing .wslconfig (12b)</sub> | <sub>02 Jan ~20:30</sub> | <sub>agents stopped without READY; asking them for it, 70 min</sub> |
