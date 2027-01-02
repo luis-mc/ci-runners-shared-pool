@@ -14259,7 +14259,7 @@ components:
           type: boolean
         state:
           type: string
-          description: "`off`, `making`, `ready`, `emptying` or `removing`."
+          description: '`off`, `making`, `ready`, `emptying` or `removing`.'
         bucket:
           type: string
           description: crsp-cache-<account>-<region>
@@ -14294,7 +14294,7 @@ components:
       properties:
         id:
           type: string
-          description: "`git`, `deps` or `build`: the top folder of the bucket."
+          description: '`git`, `deps` or `build`: the top folder of the bucket.'
         bytes:
           type: integer
           format: int64
