@@ -3,7 +3,7 @@
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**3**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**12**</sub> | <sub>**51**</sub> |
+| <sub>**3**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**12**</sub> | <sub>**49**</sub> |
 
 ![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS144` comics-organizer: secret scan step times out after 2 min on Windows
 
