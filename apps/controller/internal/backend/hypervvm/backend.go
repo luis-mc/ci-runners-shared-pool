@@ -44,7 +44,7 @@ type Backend struct {
 	Cache CacheLeaser
 	// Stages gets the stage times of every start that got as far as the job,
 	// for the median (CRSP901).
-	Stages func(jobID string, stages []Stage)
+	Stages func(jobID, repo string, stages []Stage)
 	// Log gets log lines of the VM and of the start, already safe to show.
 	Log func(jobID, level, msg string)
 	// MaxJob is how long a job may run; 0 is DefaultMaxJob.
@@ -163,7 +163,7 @@ func (b *Backend) Start(ctx context.Context, r backend.RunnerSpec, cfg backend.S
 		return backend.Handle{}, err
 	}
 	if b.Stages != nil {
-		b.Stages(r.ID, inst.Stages)
+		b.Stages(r.ID, repo, inst.Stages)
 	}
 	lj := &liveJob{inst: inst, cancel: cancel, release: release, done: make(chan struct{}), started: b.Core.now()}
 	b.mu.Lock()

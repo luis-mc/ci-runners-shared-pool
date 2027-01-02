@@ -31,7 +31,7 @@ import {
   useProblemCount,
 } from '../../../doctor/ElementProblems';
 import type { Finding } from '../../../doctor/fixClient';
-import { KIND_NAMES, OS_WORD } from '../../../runners/kinds';
+import { OS_WORD, kindWord } from '../../../runners/kinds';
 import { LARGEST_JOB, SIZE_WORD, type SizeName } from '../../../runnermodel/words';
 import { RunnerDetail, TEMP_LINE, type RunnerParts } from '../../../runners/RunnerPage';
 import { isolationText, runnerStatus } from '../../../runners/Runners';
@@ -118,7 +118,7 @@ function RunnerBodyView({
     (hash.startsWith('#problem-') ? 'issues' : 'overview');
   const facts: FactItem[] = [
     { name: 'System', value: SYSTEM(r) },
-    { name: 'Runs as', value: KIND_NAMES[r.kind] },
+    { name: 'Runs as', value: kindWord(r) },
     ...(r.size_class
       ? [
           {
@@ -149,10 +149,7 @@ function RunnerBodyView({
   ];
   return (
     <>
-      <PageHeader
-        title={r.name}
-        lead={`${SYSTEM(r)}, ${KIND_NAMES[r.kind].toLowerCase()}.`}
-      />
+      <PageHeader title={r.name} lead={`${SYSTEM(r)}, ${kindWord(r).toLowerCase()}.`} />
       <Tabs
         label={W.sections}
         tabs={tabIds.map((t) =>

@@ -22,7 +22,7 @@ func TestAgentVMStartsReport(t *testing.T) {
 		t.Fatalf("no starts: %+v", rep)
 	}
 	for i, boot := range []time.Duration{40, 60, 100} {
-		r.Record("run-"+string(rune('a'+i)), []hypervvm.Stage{{Name: "disk", Took: 2 * time.Second}, {Name: "boot", Took: boot * time.Second}})
+		r.Record("run-"+string(rune(97+i)), "luis-mc/padevia", []hypervvm.Stage{{Name: "disk", Took: 2 * time.Second}, {Name: "boot", Took: boot * time.Second}})
 	}
 	rep := agentVMStarts()
 	if !rep.GetKnown() || rep.GetCount() != 3 || rep.GetMedianMs() != 62000 || rep.GetTargetMs() != 90000 || rep.GetSlowest() != "boot" {
@@ -30,5 +30,9 @@ func TestAgentVMStartsReport(t *testing.T) {
 	}
 	if len(rep.GetStages()) != 2 || len(rep.GetRecent()) != 3 || rep.GetRecent()[0].GetRunnerId() != "run-c" || rep.GetRecent()[0].GetTotalMs() != 102000 {
 		t.Fatalf("stages or recent %+v", rep)
+	}
+	// CRSP928: each start carries when it was made and the repository it was for.
+	if o := rep.GetRecent()[0]; o.GetRepository() != "luis-mc/padevia" || o.GetAtUnixMs() <= 0 {
+		t.Fatalf("start time or repository missing: %+v", o)
 	}
 }

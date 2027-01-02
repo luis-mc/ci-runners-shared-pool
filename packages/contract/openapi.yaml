@@ -21031,6 +21031,7 @@ components:
         thermal: { $ref: '#/components/schemas/HealthThermal' }
         load: { $ref: '#/components/schemas/HealthLoad' }
         pool_use: { $ref: '#/components/schemas/HealthPoolUse' }
+        vm_start: { $ref: '#/components/schemas/HealthVmStart' }
     HealthBoot:
       type: object
       properties:
@@ -21215,6 +21216,63 @@ components:
         max_temp_celsius: { type: number }
         throttled: { type: boolean }
         throttle_detail: { type: string }
+    HealthVmStart:
+      type: object
+      required: [known, count, median_ms, target_ms, stages, recent]
+      description: >-
+        CRSP928 (runners R5.161, CRSP901). How long the Windows VM jobs of this machine took to start: the median of the
+        total and of each of the five stages over the latest starts (at most 50), and the latest 10 starts one by one. It is
+        present only on a machine whose agent has the Windows VM backend. `known` is false until the first start; the
+        median is shown to a person only from 10 starts (runners R6.5).
+      properties:
+        known: { type: boolean }
+        count: { type: integer, description: 'How many starts the medians read.' }
+        median_ms: { type: integer, format: int64 }
+        target_ms:
+          {
+            type: integer,
+            format: int64,
+            description: 'The aim for the median total (90 s).',
+          }
+        slowest:
+          {
+            type: string,
+            description: 'The stage with the largest median: disk, create, fence, boot or guest. Empty with no starts.',
+          }
+        stages:
+          type: array
+          description: The median of each stage, in start order.
+          items: { $ref: '#/components/schemas/HealthVmStartStage' }
+        recent:
+          type: array
+          description: The latest starts, newest first.
+          items: { $ref: '#/components/schemas/HealthVmStartOne' }
+    HealthVmStartStage:
+      type: object
+      required: [name, ms]
+      properties:
+        name: { type: string, enum: [disk, create, fence, boot, guest] }
+        ms: { type: integer, format: int64 }
+    HealthVmStartOne:
+      type: object
+      required: [job, total_ms, stages]
+      properties:
+        job: { type: string, description: 'The runner the VM was made for.' }
+        repository:
+          {
+            type: string,
+            description: 'The repository the job was for; absent when the start did not know it.',
+          }
+        at:
+          {
+            type: string,
+            format: date-time,
+            description: 'When the start was made; absent when unknown.',
+          }
+        total_ms: { type: integer, format: int64 }
+        stages:
+          type: array
+          items: { $ref: '#/components/schemas/HealthVmStartStage' }
     HealthPoolUse:
       type: object
       description: >-

@@ -1108,6 +1108,10 @@ message VmStartOne {
   string runner_id = 1;
   int64 total_ms = 2;
   repeated VmStartStage stages = 3;
+  // When the start was made (CRSP928), in milliseconds since 1970; 0 when unknown.
+  int64 at_unix_ms = 4;
+  // The repository the job was for (CRSP928), empty when the start did not know it.
+  string repository = 5;
 }
 
 // GithubTimingReport is the DNS lookup and TLS connect time to GitHub, measured
@@ -1664,6 +1668,9 @@ message HealthReport {
   // OPS104: the CPU and memory of each pool container, read from the engine's
   // counters, with the spin and auto-start state the agent keeps.
   PoolUseHealth pool_use = 13;
+  // CRSP928: how long the Windows VM jobs of this machine took to start, for the machine page. Absent when the agent has no
+  // Windows VM backend (the same report the machine report carries for the Doctor).
+  VmStartReport vm_start = 14;
 }
 
 // PoolUseHealth is what the engine says each pool container uses now (OPS104).

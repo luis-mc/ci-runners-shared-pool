@@ -55,13 +55,19 @@ func TestBackendRunsOneJobAndCleansUp(t *testing.T) {
 	var logs []string
 	b.Log = func(_, _, m string) { mu.Lock(); logs = append(logs, m); mu.Unlock() }
 	var stages []hypervvm.Stage
-	b.Stages = func(_ string, s []hypervvm.Stage) { stages = s }
-	h, err := b.Start(context.Background(), spec("j1"), backend.StartConfig{JITConfig: jit})
+	var stageRepo string
+	b.Stages = func(_, repo string, s []hypervvm.Stage) { stages, stageRepo = s, repo }
+	sp := spec("j1")
+	sp.Pool.RepoID = "luis-mc/padevia"
+	h, err := b.Start(context.Background(), sp, backend.StartConfig{JITConfig: jit})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if h.Ref != "hyperv:crsp-job-j1" || len(stages) != len(hypervvm.StageOrder) {
 		t.Fatalf("%+v %v", h, stages)
+	}
+	if stageRepo != "luis-mc/padevia" {
+		t.Fatalf("the start names the repository of the job: %q", stageRepo)
 	}
 	if len(d.VMs()) != 1 {
 		t.Fatalf("VMs %v", d.VMs())
