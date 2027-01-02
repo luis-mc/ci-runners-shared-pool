@@ -3,7 +3,7 @@
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**3**</sub> | <sub>**1**</sub> | <sub>**9**</sub> | <sub>**13**</sub> | <sub>**45**</sub> |
+| <sub>**3**</sub> | <sub>**1**</sub> | <sub>**9**</sub> | <sub>**14**</sub> | <sub>**45**</sub> |
 
 ![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS144` comics-organizer: secret scan step times out after 2 min on Windows
 
@@ -31,7 +31,7 @@
 
 </details>
 
-## To do (13)
+## To do (14)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -51,6 +51,7 @@
 | <sub>`OPS135`</sub> | <sub>Windows job VMs: fresh Hyper-V VM per job, per-repo cache disk</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS151`</sub> | <sub>NUC drops offline often; its 3 disks fill in a day</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS152`</sub> | <sub>NUC host: find why it resets (power, heat, firmware)</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`OPS153`</sub> | <sub>Docker volumes: confirm what fills the disk and clear</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
 
@@ -153,7 +154,7 @@
 
 </details>
 
-## All tasks by feature (1719)
+## All tasks by feature (1720)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -162,7 +163,7 @@
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>12</sub> | <sub>7</sub> | <sub>887</sub> | <sub>966</sub> | <sub>98%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
-| <sub>operations</sub> | <sub>5</sub> | <sub>1</sub> | <sub>137</sub> | <sub>152</sub> | <sub>96%</sub> |
+| <sub>operations</sub> | <sub>6</sub> | <sub>1</sub> | <sub>137</sub> | <sub>153</sub> | <sub>95%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
