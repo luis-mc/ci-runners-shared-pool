@@ -28,3 +28,5 @@ Trial merge conflicts: `container/container.go` (two new struct fields, keep bot
 
 ## Seen on plain main
 `TestSessionRefusesUnknownRevokedAndMismatchedKeys` failed once (`auth_test.go:46: revoked key: <nil>`) in a gate of `origin/main` plus this report; it passed 20 times alone. A removed machine opened a session once: worth a look as a race.
+
+The push hook requires rebuilt generated docs for a docs/work file, so this notes branch also carries `docs/index.html`, `docs/llms.txt`, `docs/features/index.md` and `docs/architecture/decisions.md`. Do not merge them.
