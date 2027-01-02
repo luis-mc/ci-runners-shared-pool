@@ -6,6 +6,7 @@
 - This is an exception to "never send posts in the owner's name" for pull requests only.
 - Issues, comments, reviews, emails and messages stay drafts written as files.
 - In this repository the orchestrator merges a pull request once every CI run on its head is green (owner decision, 2026-11-14). Never auto-merge; a red pull request waits for the owner.
+- The orchestrator also tags the release on the full merge sha, without asking, once the merge is done (owner decision, 2027-01-02: "merge and tag all on green"). Green means every CI run on the head; a red pull request waits for the owner. If the auto-mode classifier denies a merge or tag, do not work around it: stop and say what is left.
 
 ## Context-efficiency behavior
 
