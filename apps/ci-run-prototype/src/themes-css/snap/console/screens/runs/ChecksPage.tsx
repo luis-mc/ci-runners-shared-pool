@@ -41,6 +41,7 @@ import {
   sortChecks,
   statusLine,
   waitingCount,
+  countOf,
   type CommitCheck,
   type CommitChecks,
 } from './checksWords';
@@ -142,6 +143,7 @@ function ChecksBody({ d, reload }: { d: CommitChecks; reload: () => void }) {
   const problem = problemLine(rows);
   const failedTo = firstFailedLink(rows);
   const missing = d.missing_permissions ?? [];
+  const cancelled = countOf(rows, 'cancelled') > 0;
   const failed = rows.some((c) => c.state === 'failed');
   return (
     <Stack>
@@ -155,13 +157,23 @@ function ChecksBody({ d, reload }: { d: CommitChecks; reload: () => void }) {
       {rows.length > 0 ? (
         <Text>
           <Status
-            kind={failed ? 'failed' : waitingCount(rows) ? 'waiting' : 'ok'}
+            kind={
+              failed
+                ? 'failed'
+                : waitingCount(rows)
+                  ? 'waiting'
+                  : cancelled
+                    ? 'off'
+                    : 'ok'
+            }
             word={
               failed
                 ? 'not ready to merge'
                 : waitingCount(rows)
                   ? 'not finished'
-                  : 'ready to merge'
+                  : cancelled
+                    ? 'cancelled'
+                    : 'ready to merge'
             }
           />{' '}
           {resultLine(rows)}

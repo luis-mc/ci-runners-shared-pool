@@ -131,6 +131,7 @@ const WAIT_REASON: Record<string, Schemas['WaitReason']> = {
   over_memory: 'over_memory',
   machine_drained: 'machine_drained',
   no_runner_with_labels: 'no_runner_with_labels',
+  schedule_stuck: 'schedule_stuck',
 };
 
 export const runUrl = (repo: string, id: number) =>

@@ -11019,3 +11019,4 @@ Words of the pane *Start time* on the Overview of a machine that starts Windows 
 | Job GitHub has not offered to a free slot | Not offered to a runner; See the runners |
 | Next step of a run going with a failed job | Open the failed step |
 | Checks headline while a check is not done | not finished |
+| Checks headline when a check was cancelled | cancelled |
