@@ -82,6 +82,21 @@ describe('machine page words (LOOK177)', () => {
     expect(rows[1]?.days).toBe(4);
   });
 
+  it('names every role of a volume that is reported once (CRSP945)', () => {
+    const rows = mergeDrives([
+      {
+        role: 'system',
+        other_roles: ['data_dir', 'docker'],
+        path: '/',
+        total_bytes: 100,
+        free_bytes: 30,
+        free_pct: 30,
+      },
+    ]);
+    expect(rows.map((r) => r.name)).toEqual(['/ - system, crsp data, Docker']);
+    expect(rows[0]?.hasDocker).toBe(true);
+  });
+
   it('groups identical runners and summarizes them', () => {
     const rs = [
       runner({ id: 'a', state: 'idle' }),

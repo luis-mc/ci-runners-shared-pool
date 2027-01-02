@@ -64,7 +64,9 @@ describe('Docker disk section', () => {
       section.getByRole<HTMLInputElement>('radio', { name: /Automatic/ }).checked,
     ).toBe(true);
     expect(screen.queryByText(/Quiet hours/)).toBeNull();
-    expect(screen.getByText(/at most once a day/)).toBeTruthy();
+    // CRSP975: a Windows compact restarts WSL, so the page says crsp does not start it and has no idle field.
+    expect(screen.getByText(/does not start this by itself on Windows/)).toBeTruthy();
+    expect(screen.queryByText(/idle for/)).toBeNull();
   });
 
   it('saves the mode at once, sends only the mode, and says Saved with Undo', async () => {
@@ -83,7 +85,7 @@ describe('Docker disk section', () => {
   });
 
   it('saves the threshold and the idle minutes when each is set, one field per change', async () => {
-    const api = detail();
+    const api = detail({ ...windows(), os: 'linux' });
     renderApp(api, SETTINGS);
     await screen.findByRole('heading', { name: 'build-1' });
     // A number is set on the keypad: the field opens it, Done closes it, the change is saved shortly after.
@@ -101,6 +103,15 @@ describe('Docker disk section', () => {
     await key(/Wait until the machine has been idle for/, ['4', '5']);
     await waitFor(() => expect(api.count('PATCH', '/api/v1/machines/m1')).toBe(2), SLOW);
     expect(lastPatch(api)).toEqual({ docker_compact_idle_minutes: 45 });
+  });
+
+  it('says it waits for Compact now on Windows, and asks for the threshold', async () => {
+    renderApp(detail(windows({}, { reason: 'needs_approval' })), SETTINGS);
+    await screen.findByRole('heading', { name: 'build-1' });
+    expect(screen.getByText('Waiting for you: press Compact now')).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: /Ask me when this much can be reclaimed/ }),
+    ).toBeTruthy();
   });
 
   it('says when the agent cannot make the disk smaller; Turn off saves the mode at once', async () => {

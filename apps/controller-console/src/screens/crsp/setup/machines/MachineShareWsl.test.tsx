@@ -1,5 +1,5 @@
-// LOOK476 (owner D769): crsp writes `.wslconfig` and restarts WSL when no Linux job runs; the machine page says what it did under
-// the share slider. Shown only when the machine reports `policy.wsl_cap` (never on Mac or a machine without WSL).
+// LOOK476, CRSP975: the machine page says the WSL cap under the share slider. The agent only reads it now; the pending,
+// restarting and failed lines are what an older agent, which still wrote `.wslconfig`, reports. Shown only when the machine reports `policy.wsl_cap` (never on Mac or a machine without WSL).
 import { cleanup, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { machine, renderApp, signedIn } from '../../../../testing/mock';
@@ -33,7 +33,7 @@ const cap = (over: Partial<Cap>): Cap => ({
   ...over,
 });
 
-describe('Machine page WSL memory cap line (D769)', () => {
+describe('Machine page WSL memory cap line (CRSP975)', () => {
   it('says when WSL restarts, for one running Linux job', async () => {
     page(cap({ state: 'pending_idle', running_linux_jobs: 1 }));
     expect(

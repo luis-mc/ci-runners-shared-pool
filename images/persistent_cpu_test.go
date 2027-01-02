@@ -192,7 +192,10 @@ func TestListDropsARestartNoteAfterADay(t *testing.T) {
 	if got := s.list(); got != "r1|0|\n" {
 		t.Fatalf("a note older than a day is not listed: %q", got)
 	}
+	s.reap()
 	s.tick()
+	// the runner the tick started has written its marker: nothing writes during the clean-up
+	until(5*time.Second, func() bool { return exists(s.file("r1/started")) })
 	if exists(note) {
 		t.Error("the supervisor drops a note older than a day")
 	}

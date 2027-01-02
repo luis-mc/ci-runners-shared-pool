@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/agent"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/agentlink"
@@ -106,6 +107,7 @@ var (
 	_ doctor.EngineSource       = reportSources{}
 	_ doctor.ContainerDNSSource = reportSources{}
 	_ doctor.RunnerLimitSource  = reportSources{}
+	_ doctor.PoolHealthSource   = reportSources{}
 	_ doctor.GitHubTimingSource = reportSources{}
 	_ doctor.GitRunnerSource    = reportSources{}
 	_ doctor.VMStartSource      = reportSources{}
@@ -189,6 +191,25 @@ func (r reportSources) ContainerDNS(ctx context.Context) ([]doctor.ContainerDNSS
 			st.Pools = append(st.Pools, doctor.ContainerDNSPool{Pool: p.GetPool(), Persistent: p.GetPersistent(), Failing: p.GetFailing(), Servers: p.GetServers()})
 		}
 		out = append(out, st)
+	}
+	return out, nil
+}
+
+// PoolHealth lists what each online machine reported of its pool supervisor and kernel log (CRSP965).
+func (r reportSources) PoolHealth(ctx context.Context) ([]doctor.PoolHealthState, error) {
+	ms, reps, err := r.reported(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var out []doctor.PoolHealthState
+	for _, m := range ms {
+		rep := reps[m.ID]
+		s := rep.GetPoolSupervisor()
+		if s == nil {
+			continue
+		}
+		out = append(out, doctor.PoolHealthState{Machine: m, BeatAge: time.Duration(s.GetBeatAgeSeconds()) * time.Second,
+			LogRead: rep.GetKernelLog() != nil, Lockups: rep.GetKernelLog().GetSoftLockups()})
 	}
 	return out, nil
 }
