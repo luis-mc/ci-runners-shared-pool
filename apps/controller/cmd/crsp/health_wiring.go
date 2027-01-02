@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/audit"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor"
@@ -25,6 +26,14 @@ func newHealthService(db *store.Store, svc *machines.Service, version string) *m
 			}
 			return log.Record(ctx, audit.Actor{Login: name, Source: audit.SourceAgent}, "machine.pool.autostart",
 				audit.Target{Type: "machine", ID: id}, autoStartDetails(e))
+		},
+		Restarted: func(ctx context.Context, id string, bootAt time.Time) error {
+			name := id
+			if v, err := svc.Get(ctx, id); err == nil && v.Machine.Name != "" {
+				name = v.Machine.Name
+			}
+			return log.Record(ctx, audit.Actor{Login: name, Source: audit.SourceAgent}, "machine.restart",
+				audit.Target{Type: "machine", ID: id}, map[string]any{"summary": name + ": the machine restarted, up since " + bootAt.UTC().Format("2006-01-02 15:04") + " UTC"})
 		},
 		Jobs: func(ctx context.Context, id string) (int, bool) {
 			v, err := svc.Get(ctx, id)
