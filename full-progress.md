@@ -1,13 +1,49 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 12:52 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**CI Runners Shared Pool** · last update 02 Jan 2027, 13:22 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
-| Needs you | Built | To do | Live in 24 h |
-|:-:|:-:|:-:|:-:|
-| <sub>**5**</sub> | <sub>**5**</sub> | <sub>**19**</sub> | <sub>**52**</sub> |
+| Needs you | Running | Built | To do | Live in 24 h |
+|:-:|:-:|:-:|:-:|:-:|
+| <sub>**4**</sub> | <sub>**1**</sub> | <sub>**5**</sub> | <sub>**20**</sub> | <sub>**52**</sub> |
 
-![Needs you](https://img.shields.io/badge/5%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS144` comics-organizer: secret scan step times out after 2 min on Windows; `OPS152` NUC host: find why it resets (power, heat, firmware); `OPS153` Docker volumes: confirm what fills the disk and clear
+![Needs you](https://img.shields.io/badge/4%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS144` comics-organizer: secret scan step times out after 2 min on Windows; `OPS152` NUC host: find why it resets (power, heat, firmware); `OPS153` Docker volumes: confirm what fills the disk and clear
 
-## Needs you (5)
+## Releases in flight (1)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'doneTaskBkgColor': '#DCEFE4', 'doneTaskBorderColor': '#17784A', 'activeTaskBkgColor': '#FBEBC8', 'activeTaskBorderColor': '#B26A00', 'taskBkgColor': '#DDE6FA', 'taskBorderColor': '#2D46C8', 'taskTextColor': '#141A23', 'taskTextDarkColor': '#141A23', 'taskTextOutsideColor': '#141A23', 'taskTextLightColor': '#141A23', 'todayLineColor': '#C0352B', 'gridColor': '#D5DAE1', 'sectionBkgColor': '#3D63DD', 'altSectionBkgColor': '#9A6BE8', 'sectionBkgColor2': '#3D63DD', 'fontSize': '12px'}, 'gantt': {'barHeight': 18, 'fontSize': 12, 'sectionFontSize': 12}}}%%
+gantt
+  dateFormat YYYY-MM-DDTHH:mm
+  axisFormat %H:%M
+  section RELEASE-204
+  R204 join :r204p0, 2027-01-02T16:00, 2027-01-02T16:15
+  R204 ci :r204p1, 2027-01-02T16:15, 2027-01-02T16:45
+  R204 merge :r204p2, 2027-01-02T16:45, 2027-01-02T16:55
+  R204 Live :milestone, r204m, 2027-01-02T16:55, 0m
+```
+
+### RELEASE-204 — Release: plugin config update (delivery 1.105.0, docs 2.52.0, setup 1.29.3)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>**02 Jan ~16:55**</sub> | <sub>own run (not opened yet)</sub> | <sub>after design launch; CI about 30 min</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Join</sub> | <sub>16:00</sub> | <sub>16:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>16:15</sub> | <sub>16:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>16:45</sub> | <sub>16:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+
+</details>
+
+</details>
+
+## Needs you (4)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -15,10 +51,20 @@
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`CRSP889`</sub> | <sub>Windows VMs: hand spike (boot, clone, guest socket, LAN block)</sub> | <sub>01 Jan ~12:00</sub> | <sub>your answers on the spike plan</sub> |
-| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>31 Dec ~09:00</sub> | <sub>owner picks fix for two runner gaps</sub> |
-| <sub>`OPS144`</sub> | <sub>comics-organizer: secret scan step times out after 2 min on Windows</sub> | <sub>01 Jan ~21:30</sub> | <sub>comics PR 2026 is a draft; you merge it (2025 is the older copy)</sub> |
+| <sub>`OPS144`</sub> | <sub>comics-organizer: secret scan step times out after 2 min on Windows</sub> | <sub>03 Jan ~12:00</sub> | <sub>Owner merges comics PR 2026 and closes 2025</sub> |
 | <sub>`OPS152`</sub> | <sub>NUC host: find why it resets (power, heat, firmware)</sub> | <sub>03 Jan ~12:00</sub> | <sub>Owner checks the NUC host logs, power and heat; crsp cannot read them</sub> |
 | <sub>`OPS153`</sub> | <sub>Docker volumes: confirm what fills the disk and clear</sub> | <sub>03 Jan ~12:00</sub> | <sub>Owner runs docker system df -v on the NUC and decides what to clear</sub> |
+
+</details>
+
+## Running outside a release (1)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Task | Work | Expected | Waiting on |
+|:--|:--|:--|:--|
+| <sub>`CRSP950`</sub> | <sub>Design: disk and memory budget per machine, cache service for pool jobs</sub> | <sub>02 Jan ~15:30</sub> | <sub>cloud Opus agent, about 2 h after 13:13 start</sub> |
 
 </details>
 
@@ -153,16 +199,16 @@
 
 </details>
 
-## All tasks by feature (1729)
+## All tasks by feature (1731)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>18</sub> | <sub>4</sub> | <sub>893</sub> | <sub>975</sub> | <sub>97%</sub> |
+| <sub>project</sub> | <sub>20</sub> | <sub>4</sub> | <sub>893</sub> | <sub>977</sub> | <sub>97%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
-| <sub>operations</sub> | <sub>6</sub> | <sub>0</sub> | <sub>138</sub> | <sub>153</sub> | <sub>96%</sub> |
+| <sub>operations</sub> | <sub>5</sub> | <sub>0</sub> | <sub>138</sub> | <sub>153</sub> | <sub>96%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
