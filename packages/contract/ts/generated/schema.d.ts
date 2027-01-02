@@ -1247,6 +1247,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/aws/cache": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The S3 cache of the AWS machines
+         * @description CRSP929. The switch, the bucket, its size by part. 404 when AWS is not connected.
+         */
+        get: operations["getAwsCache"];
+        /**
+         * Turn the S3 cache on or off, or change its limits
+         * @description CRSP929. Turning on makes the bucket, tags it and sets its lifecycle. Turning off deletes the bucket and its files. 409 when the AWS role may not use S3, a bucket of that name is not crsp's, or a change runs now.
+         */
+        put: operations["setAwsCache"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/aws/cache/empty": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Empty the S3 cache
+         * @description CRSP929. Deletes every file of the bucket; the bucket stays. 409 when the cache is off or a change runs now.
+         */
+        post: operations["emptyAwsCache"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/aws/machines": {
         parameters: {
             query?: never;
@@ -9040,6 +9084,41 @@ export interface components {
             /** @description Which store holds the keys on this computer, in words (aws-overflow R5.22). */
             store?: string;
         };
+        /** @description The S3 cache of the AWS machines (CRSP929). The bucket name holds the account id. */
+        AwsCache: {
+            enabled: boolean;
+            /** @description `off`, `making`, `ready`, `emptying` or `removing`. */
+            state: string;
+            /** @description crsp-cache-<account>-<region> */
+            bucket: string;
+            region: string;
+            cap_gb: number;
+            expire_days: number;
+            /** Format: int64 */
+            size_bytes: number;
+            parts: components["schemas"]["AwsCachePart"][];
+            /**
+             * Format: date-time
+             * @description When a machine last copied changes back. Absent until one did.
+             */
+            last_push_at?: string;
+            /**
+             * Format: date-time
+             * @description When a machine last copied from the bucket as it started.
+             */
+            last_pull_at?: string;
+        };
+        AwsCachePart: {
+            /** @description `git`, `deps` or `build`: the top folder of the bucket. */
+            id: string;
+            /** Format: int64 */
+            bytes: number;
+        };
+        AwsCacheRequest: {
+            enabled: boolean;
+            cap_gb: number;
+            expire_days: number;
+        };
         AwsConnectRequest: {
             /** @description The AWS region to connect, for example `eu-west-1`. */
             region: string;
@@ -15973,6 +16052,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AwsConnection"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getAwsCache: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The cache. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AwsCache"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    setAwsCache: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AwsCacheRequest"];
+            };
+        };
+        responses: {
+            /** @description The cache. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AwsCache"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    emptyAwsCache: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The cache. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AwsCache"];
                 };
             };
             default: components["responses"]["Error"];

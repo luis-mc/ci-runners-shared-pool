@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"log/slog"
+	"slices"
 	"strings"
 	"time"
 
@@ -22,7 +23,7 @@ func newAwsService(ctx context.Context, sec secrets.Store, version string, pool 
 	cloud := &aws.HTTPCloud{}
 	return &aws.Service{
 		Store: st, Version: version, Pool: awsPool{pool}, Join: awsJoin(pool),
-		Deps: aws.Deps{Creds: &aws.CachedSource{Inner: &aws.RolesAnywhere{Store: st}}, STS: cloud, EC2: cloud},
+		Deps: aws.Deps{Creds: &aws.CachedSource{Inner: &aws.RolesAnywhere{Store: st}}, STS: cloud, EC2: cloud, S3: cloud},
 	}, nil
 }
 
@@ -96,12 +97,35 @@ func runAwsTick(ctx context.Context, svc *aws.Service, logger *slog.Logger) {
 		case <-ctx.Done():
 			return
 		case <-t.C:
+			if n, err := svc.TrimCache(ctx); err != nil {
+				logger.Warn("S3 cache size check failed", "err", err)
+			} else if n > 0 {
+				logger.Info("S3 cache trimmed to its size limit", "files", n)
+			}
 			if ended, err := svc.Tick(ctx); err != nil {
 				logger.Warn("AWS machine check failed", "err", err)
 			} else if len(ended) > 0 {
 				logger.Info("AWS instances ended", "count", len(ended))
 			}
 		}
+	}
+}
+
+// cloudMachine says whether a pool machine is one of the AWS machines, by its name. With no AWS service none is.
+func cloudMachine(svc *aws.Service, m *machines.Service) func(ctx context.Context, machineID string) bool {
+	if svc == nil {
+		return nil
+	}
+	return func(ctx context.Context, machineID string) bool {
+		ms, _, err := svc.Machines(ctx)
+		if err != nil || len(ms) == 0 {
+			return false
+		}
+		v, err := m.Get(ctx, machineID)
+		if err != nil {
+			return false
+		}
+		return slices.ContainsFunc(ms, func(c aws.CloudMachine) bool { return strings.EqualFold(c.Name, v.Machine.Name) })
 	}
 }
 

@@ -334,6 +334,8 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 		SharedToolsRoot: os.Getenv("CRSP_SHARED_TOOLS_ROOT"), NoSharedTools: os.Getenv("CRSP_NO_SHARED_TOOLS") != "",
 		// The package proxy key and token of the runner's repository (caches R5.76).
 		PackageProxy: hubGrant(d.Hub),
+		// AWS machines use nothing of the owner's machines (CRSP929).
+		CloudMachine: cloudMachine(d.Aws, d.Machines),
 		// The image layers of the repository's pool come from its image profile (registry R5.77, D197).
 		PoolSettings: profilePoolSettings(&profiles.Resolver{Store: d.DB.Profiles()}, repoStore),
 		// A public repository gets no new runner while the setting is off (github-integration R5.55).

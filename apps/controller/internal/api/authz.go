@@ -92,6 +92,7 @@ var otherAreaAuth = map[string]string{
 
 	// AWS machine series contract (CRSP880): the backend tasks keep these rules.
 	"getAwsConnection": authUser, "connectAws": authAdmin, "disconnectAws": authAdmin, "listCloudMachines": authUser, "launchCloudMachine": authAdmin, "startCloudMachine": authAdmin, "terminateCloudMachine": authAdmin,
+	"getAwsCache": authUser, "setAwsCache": authOwner, "emptyAwsCache": authOwner,
 
 	// Part 4 port contract (CRSP602): the stubs' roles; the backend tasks keep them.
 	"startDoctorFix": authAdmin, "getDoctorFix": authUser, "removeDoctorLeftovers": authAdmin, "pauseRunner": authAdmin, "resumeRunner": authAdmin, "drainRunner": authAdmin,

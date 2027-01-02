@@ -11,7 +11,7 @@ import (
 )
 
 // signV4 signs a request with AWS Signature Version 4 (the published algorithm) using the session credentials. The body
-// is the full payload. Only the headers host, content-type, x-amz-date and x-amz-security-token are signed.
+// is the full payload. The headers host, content-type, x-amz-date and x-amz-security-token are signed, and for S3 the body hashes.
 func signV4(r *http.Request, body []byte, cr Credentials, region, service string, now time.Time) {
 	amzDate := now.UTC().Format("20060102T150405Z")
 	day := amzDate[:8]
@@ -26,6 +26,12 @@ func signV4(r *http.Request, body []byte, cr Credentials, region, service string
 	}
 	if cr.SessionToken != "" {
 		hdr["x-amz-security-token"] = cr.SessionToken
+	}
+	// S3 asks for these to be signed too; only its requests carry them.
+	for _, k := range []string{"x-amz-content-sha256", "content-md5"} {
+		if v := r.Header.Get(k); v != "" {
+			hdr[k] = v
+		}
 	}
 	names := make([]string, 0, len(hdr))
 	for k := range hdr {

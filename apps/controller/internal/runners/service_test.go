@@ -668,4 +668,12 @@ func TestAddPassesThePackageProxyGrant(t *testing.T) {
 	if r2.ag.added[0].PackageProxy.On() {
 		t.Error("no hook, no grant")
 	}
+	// CRSP929: an AWS machine uses nothing of the owner's machines, so its runner gets no grant.
+	r3 := newRig(machine("linux", "x64", true))
+	r3.svc.PackageProxy = r.svc.PackageProxy
+	r3.svc.CloudMachine = func(context.Context, string) bool { return true }
+	r3.add(t)
+	if r3.ag.added[0].PackageProxy.On() {
+		t.Error("an AWS machine got the package proxy")
+	}
 }

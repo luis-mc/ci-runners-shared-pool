@@ -22,6 +22,9 @@ type AwsService interface {
 	Disconnect(ctx context.Context) (aws.Connection, error)
 	Stack(ctx context.Context) (aws.StackFile, error)
 	StoreName() string
+	Cache(ctx context.Context) (aws.CacheView, error)
+	SetCache(ctx context.Context, enabled bool, capGB, expireDays int) (aws.CacheView, error)
+	EmptyCache(ctx context.Context) (aws.CacheView, error)
 	Machines(ctx context.Context) ([]aws.CloudMachine, float64, error)
 	LaunchMachine(ctx context.Context, req aws.LaunchRequest) (aws.CloudMachine, error)
 	StartMachine(ctx context.Context, id string) (aws.CloudMachine, error)
@@ -78,6 +81,16 @@ func awsErr(s *server, err error) (int, gen.ErrorEnvelope) {
 		return http.StatusNotFound, errBody(CodeNotFound, "AWS is not connected.")
 	case errors.Is(err, aws.ErrBadConnectionString):
 		return http.StatusBadRequest, errBody(CodeBadRequest, "That is not the connection string of this controller's stack. Copy ConnectionString from the stack's Outputs.")
+	case errors.Is(err, aws.ErrCacheDenied):
+		return http.StatusConflict, errBody(CodeConflict, "The AWS role may not use S3. Disconnect AWS, delete the stack in AWS, then connect AWS again with the new file.")
+	case errors.Is(err, aws.ErrBucketNotOur):
+		return http.StatusConflict, errBody(CodeConflict, "A bucket with the cache's name exists and crsp did not make it. crsp leaves it alone.")
+	case errors.Is(err, aws.ErrCacheBusy):
+		return http.StatusConflict, errBody(CodeConflict, "The S3 cache is changing now. Wait until it is done.")
+	case errors.Is(err, aws.ErrCacheOff):
+		return http.StatusConflict, errBody(CodeConflict, "The S3 cache is off.")
+	case errors.Is(err, aws.ErrCacheLimits):
+		return http.StatusBadRequest, errBody(CodeBadRequest, err.Error())
 	case errors.Is(err, aws.ErrNoSuchMachine):
 		return http.StatusNotFound, errBody(CodeNotFound, "There is no such AWS machine.")
 	case errors.Is(err, aws.ErrRunningAlready):
