@@ -5,7 +5,7 @@ import { runner, signedIn, viewer } from './fixtures';
 
 const base = () => signedIn().on('GET', '/api/v1/runners/r1', runner());
 
-test('runner page: the tabs hold the actions, the facts once, Dependencies, no live data', async ({
+test('runner page: the tabs hold the actions, Dependencies and Setup, no live data', async ({
   page,
 }) => {
   await base().install(page);
@@ -33,7 +33,9 @@ test('runner page: the tabs hold the actions, the facts once, Dependencies, no l
 });
 
 // CRSP935: the address of the old About tab opens the merged screen.
-test('runner page: ?tab=about opens the Overview with the Setup facts', async ({ page }) => {
+test('runner page: ?tab=about opens the Overview with the Setup facts', async ({
+  page,
+}) => {
   await base().install(page);
   await page.goto('/pool/runners/r1?tab=about');
   await expect(page.getByRole('tab', { name: 'Overview', exact: true })).toHaveAttribute(
