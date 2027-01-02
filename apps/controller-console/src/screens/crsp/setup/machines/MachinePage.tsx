@@ -51,6 +51,7 @@ import { MachineFound } from './MachineFound';
 import { MachineIssues, useMachineIssues } from './MachineIssues';
 import { MachineMenu } from './MachineMenu';
 import { MachineShare } from './MachineShare';
+import { VmStartPane } from './VmStartPane';
 import { MachineWork } from './MachineWork';
 import { MACHINE_TABS_WORDS as W } from './machineTabWords';
 
@@ -194,6 +195,8 @@ function MachineTabs({ p }: { p: MachineParts }) {
           </Pane>
           <MachineInUsePane model={model} />
           <MachineJobsPane model={model} />
+          {/* CRSP928 (D293): the start time of Windows VM jobs is on the machine page only. */}
+          {h?.vm_start ? <VmStartPane report={h.vm_start} /> : null}
         </Stack>
       ) : null}
       {/* Settings holds every control that changes something. */}

@@ -10925,3 +10925,23 @@ Words of the Doctor row `machine.engine` and of the Dependencies and machine lin
 | Doctor row, Why | Container runners cannot start here until WSL answers. crsp waits and restarts nothing by itself. |
 | Doctor row, Fix it (by hand, admin, no button) | Restart the WSL service: open PowerShell as administrator, run the line below, then run the check again. Code: Restart-Service WSLService |
 | Doctor row, steps by hand (Windows) | 1. Open PowerShell as administrator. 2. Run the line below. It restarts the WSL service. Do not use wsl --shutdown: it hangs while WSL is stuck. 3. Check it worked with wsl --status in the same PowerShell. |
+
+## Start time on the machine page, CRSP928
+
+Words of the pane *Start time* on the Overview of a machine that starts Windows virtual-machine jobs (runners R5.161, owner decisions D292 to D296). It is built of shared parts (Pane, FactGrid, MeterList with LevelBar, Table, Message, Status); it has no button, because the cause is the image, the disk or the machine. The part names are the Doctor's (`machine.vm.start`). `{n}` is a count, `{part}` a part name in lower case.
+
+| Where | Words |
+|---|---|
+| Pane title | Start time |
+| Lead | Each Windows job starts its own virtual machine. This is where that wait goes. |
+| Facts | Usual start; Aim; Longest part; Read from |
+| Usual start value | {time}, within the aim / {time}, over the aim |
+| Read from value | the last {n} starts on this machine (the last 1 start on this machine) |
+| Parts, in start order | Making the job disk; Creating the VM; Closing the network; Booting Windows; Waiting for the runner service in the VM |
+| Bars title | Where the start time goes |
+| Note, fewer than 10 starts | Only {n} starts so far. The usual time firms up from 10 starts. (Only 1 start so far.) |
+| Note, over the aim | Windows jobs start slower than the aim. The longest part is {part}. The cause is the image, the disk or this machine, so there is nothing to press here. |
+| No start yet | No Windows job has started a virtual machine on this machine yet. The times show here after the first one. |
+| Table title | Latest starts |
+| Table columns | Started; Job; Repository; Disk; Create; Network; Boot; Runner; Total |
+| Runner kind of a Hyper-V runner | Ephemeral VM |
