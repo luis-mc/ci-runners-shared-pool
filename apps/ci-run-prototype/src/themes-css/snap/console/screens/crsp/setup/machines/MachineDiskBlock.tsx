@@ -64,8 +64,7 @@ export function diskHold(d: DiskUse | undefined): string | undefined {
 interface Row {
   id: string;
   name: string;
-  used: string;
-  limit: string;
+  holds: string;
 }
 
 export function MachineDiskBlock({
@@ -83,6 +82,15 @@ export function MachineDiskBlock({
     (v) => v.free !== undefined && v.total !== undefined,
   );
   const hold = diskHold(d);
+  // A disk that is low says the same free figure in the line and in the message.
+  const shownDrives =
+    d?.state === 'low'
+      ? drives.map((v) => ({
+          ...v,
+          free: d.free ?? 0,
+          freePct: ((d.free ?? 0) / (v.total ?? 1)) * 100,
+        }))
+      : drives;
   const clear = async (repository: string) => {
     setBusy(repository);
     await new Promise((r) => setTimeout(r, 1200));
@@ -99,39 +107,42 @@ export function MachineDiskBlock({
         ...(d.groups ?? []).map((x) => ({
           id: x.id,
           name: W.group[x.id] ?? x.id,
-          used: size(x.used),
-          limit: x.limit === undefined ? W.noLimit : size(x.limit),
+          holds:
+            x.limit === undefined
+              ? W.usedNoLimit(size(x.used))
+              : W.usedOf(size(x.used), size(x.limit)),
         })),
         {
           id: 'total',
           name: W.total,
-          used: size(d.total?.used),
-          limit: size(d.total?.limit),
+          holds: W.usedOf(size(d.total?.used), size(d.total?.limit)),
         },
-        { id: 'other', name: W.other, used: size(d.other), limit: W.noLimit },
-        {
-          id: 'free',
-          name: W.free,
-          used: size(d.free),
-          limit: W.keep(size(d.keep_free)),
-        },
+        { id: 'other', name: W.other, holds: size(d.other) },
       ];
   const cols: Column<Row>[] = [
     { id: 'name', header: W.colGroup, cell: (r) => r.name, line: 1 },
-    { id: 'used', header: W.colUsed, cell: (r) => r.used, line: 1, end: true },
-    { id: 'limit', header: W.colLimit, cell: (r) => r.limit, line: 2 },
+    { id: 'used', header: W.colUsed, cell: (r) => r.holds, line: 2, end: true },
   ];
   type Part = NonNullable<DiskUse['split']>[number];
   const partCols: Column<Part>[] = [
     { id: 'part', header: W.colPart, cell: (r) => W.part[r.id] ?? r.id, line: 1 },
-    { id: 'ours', header: W.colOurs, cell: (r) => size(r.ours), line: 1 },
-    { id: 'other', header: W.colOther, cell: (r) => size(r.other), line: 1, end: true },
+    {
+      id: 'used',
+      header: W.colUsed,
+      cell: (r) => W.parts(size(r.ours), size(r.other)),
+      line: 2,
+      end: true,
+    },
   ];
   type Repo = NonNullable<DiskUse['repositories']>[number];
   const repoCols: Column<Repo>[] = [
     { id: 'repo', header: W.colRepo, cell: (r) => r.name, line: 1 },
-    { id: 'work', header: W.colWork, cell: (r) => size(r.work), line: 2 },
-    { id: 'cache', header: W.colCache, cell: (r) => size(r.cache), line: 2 },
+    {
+      id: 'holds',
+      header: W.colUsed,
+      cell: (r) => W.repoHolds(size(r.work), size(r.cache)),
+      line: 2,
+    },
     {
       id: 'clear',
       header: '',
@@ -158,7 +169,7 @@ export function MachineDiskBlock({
         ) : (
           <FactGrid
             dense
-            items={drives.map((v) => ({
+            items={shownDrives.map((v) => ({
               name: v.name,
               value: M.diskFree(
                 size(v.free),
@@ -202,6 +213,7 @@ export function MachineDiskBlock({
               />
             </Pane>
             <Text tone="muted">
+              {W.keep(size(d.keep_free))}{' '}
               {W.readAt(d.read_at ? formatDateTime(d.read_at) : '')} {M.diskAuto}
             </Text>
           </>

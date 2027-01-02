@@ -3950,9 +3950,9 @@ Owner yes 02 Jan 2027. Prototype only. One source: `words944.ts` beside the mach
 
 | Where | Words |
 |---|---|
-| Disk pane | "Disk used by crsp". Columns Group, Used, Limit. Groups "Work areas", "Caches", "Images and build cache", "Docker jobs", "Containers", "All of crsp", "Not made by crsp", "Free". "no limit", "{size} kept free". |
-| Docker split | "Docker split". Columns Part, crsp, Not crsp. Parts "Images", "Build cache", "Containers", "Volumes". |
-| By repository | "By repository", "{n} repositories". Columns Repository, Work area, Cache. Button "Clear cache" (busy "Clearing"). |
+| Disk pane | "Disk used by crsp". Columns Group, Used ("{used} of {limit}", "{used}, no limit"). Groups "Work areas", "Caches", "Images and build cache", "Docker jobs", "Containers", "All of crsp", "Not made by crsp". "crsp keeps {size} free." Free space is the drive line above. |
+| Docker split | "Docker split". Columns Part, Used ("crsp {size}, not crsp {size}"). Parts "Images", "Build cache", "Containers", "Volumes". |
+| By repository | "By repository", "{n} repositories". Columns Repository, Used ("work area {size}, cache {size}"). Button "Clear cache" (busy "Clearing"). |
 | Under it | "Docker sizes read {time}. They are read when no job runs." |
 | New jobs wait (needs you, Overview and pane) | "New jobs wait: the disk has {free} free; a job needs 10 GB." / "New jobs of {repo} wait: its work area holds {size}; the limit is 10 GB. It is emptied when its running jobs end." / "New jobs wait: crsp could not read the free disk three times in a row." Link "See the disk". |
 | Facts | Virtual machine: "Yes, {host}", "No. Linux jobs run in WSL 2", "No". Last boot: {date and time}. |

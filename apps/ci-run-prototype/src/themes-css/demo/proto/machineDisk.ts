@@ -55,7 +55,7 @@ const SIZES: Record<string, Sizes> = {
     volumesOther: 13.8,
     jobs: 4.2,
     free: 412,
-    keep: 100,
+    keep: 50,
     limits: { work: 80, cache: 20, images: 50, jobs: 40, total: 190 },
   },
   linuxsrv: {
