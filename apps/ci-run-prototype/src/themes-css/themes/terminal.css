@@ -1,0 +1,113 @@
+/* Terminal (main's `current`): the frame this section shares is Terminal's own, so main's current.css is the layout.
+   LOOK258 topbar: a console window's title bar (three lamps on a raised strip) above a block-pixel CRSP in the
+   scheme's primary with a blinking block cursor; the controls read as shell tokens ([v1.4.0] @user >Commands); a
+   box-drawing double rule closes the bar. */
+:root[data-layout='current'] {
+  --tc-logo: var(--tc-logo-blocks);
+  --tc-logo-ratio: var(--tc-logo-blocks-ratio);
+  --tc-logo-h: 2.25rem;
+}
+:root[data-layout='current'] .ds-header {
+  padding-block: calc(1.375rem + var(--ds-space-3)) var(--ds-space-3);
+  background:
+    radial-gradient(
+        circle at 1rem 0.6875rem,
+        var(--ds-color-problem) 0 0.3rem,
+        transparent 0.34rem
+      )
+      no-repeat,
+    radial-gradient(
+        circle at 1.875rem 0.6875rem,
+        var(--ds-color-warm) 0 0.3rem,
+        transparent 0.34rem
+      )
+      no-repeat,
+    radial-gradient(
+        circle at 2.75rem 0.6875rem,
+        var(--ds-color-done) 0 0.3rem,
+        transparent 0.34rem
+      )
+      no-repeat,
+    linear-gradient(var(--ds-color-divider), var(--ds-color-divider)) 0 1.375rem / 100%
+      1px no-repeat,
+    linear-gradient(
+        color-mix(in srgb, var(--ds-color-text) 8%, var(--ds-color-surface)) 0 0
+      )
+      top / 100% 1.375rem no-repeat,
+    var(--ds-color-page);
+  border-block-end: 4px double var(--ds-color-border);
+}
+:root[data-layout='current'] .ds-header .ds-header__frame::before {
+  margin-inline-end: 0;
+}
+/* the cursor after the mark */
+:root[data-layout='current'] .ds-header .ds-header__frame::after {
+  content: '';
+  order: -1;
+  flex: none;
+  inline-size: calc(var(--tc-logo-h) * 0.32);
+  block-size: var(--tc-logo-h);
+  margin-inline-end: var(--ds-space-2);
+  background: var(--ds-color-primary);
+  opacity: 0.85;
+  animation: tc-blink 1.1s steps(1) infinite;
+}
+:root[data-layout='current']
+  .ds-header
+  :is(
+    :is(.ds-header__login > .ds-link, .ds-header__live-chip),
+    .ds-usermenu > .ds-button,
+    .ds-header__commands
+  ) {
+  font-family: var(--ds-font-mono);
+  border-radius: 0;
+}
+:root[data-layout='current']
+  .ds-header
+  :is(.ds-header__login > .ds-link, .ds-header__live-chip) {
+  padding-inline: var(--ds-space-1);
+  color: var(--ds-color-accent);
+}
+:root[data-layout='current']
+  .ds-header
+  :is(.ds-header__login > .ds-link, .ds-header__live-chip)::before {
+  content: '[';
+  color: var(--ds-color-text-muted);
+}
+:root[data-layout='current']
+  .ds-header
+  :is(.ds-header__login > .ds-link, .ds-header__live-chip)::after {
+  content: ']';
+  color: var(--ds-color-text-muted);
+}
+:root[data-layout='current'] .ds-header .ds-usermenu > .ds-button::before {
+  content: '@';
+  color: var(--ds-color-primary);
+}
+:root[data-layout='current'] .ds-header .ds-header__commands::before {
+  content: '>';
+  color: var(--ds-color-primary);
+  font-weight: var(--ds-weight-bold);
+}
+:root[data-layout='current'] .ds-header .ds-header__role {
+  font-family: var(--ds-font-mono);
+  color: var(--ds-color-text-muted);
+}
+@media (max-width: 599px) {
+  :root[data-layout='current'] {
+    --tc-logo-h: 1.3rem;
+  }
+  :root[data-layout='current'] .ds-header .ds-header__frame::after {
+    margin-inline: -0.25rem 0;
+  }
+  :root[data-layout='current']
+    .ds-header
+    :is(.ds-header__login > .ds-link, .ds-header__live-chip) {
+    padding-inline: 0;
+  }
+  :root[data-layout='current']
+    .ds-header
+    :is(.ds-usermenu > .ds-button, .ds-header__commands) {
+    padding-inline: var(--ds-space-1);
+  }
+}

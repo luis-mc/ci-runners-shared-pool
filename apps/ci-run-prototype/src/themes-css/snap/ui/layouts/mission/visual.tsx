@@ -1,0 +1,78 @@
+// LOOK120: Mission Control's visual: the telemetry wall: the counts as segmented numerals (the layout's own `Seg`) in
+// shared panes, then the jobs over time as the shared `Timeline` in the lanes form Mission asks for (one block of thin
+// slot lines per machine, the whole window fits the width). A bar opens its Job screen.
+import { useNavigate } from 'react-router-dom';
+import { Pane } from '../../components/Pane';
+import { Timeline } from '../../components/Timeline';
+import {
+  type TimelineBarData,
+  type TimelineRowData,
+} from '../../components/Timeline.types';
+import { Seg } from './parts';
+import type { VisualProps } from '../visuals';
+
+export function Visual({ pool, jobPath, machinePath }: VisualProps) {
+  const navigate = useNavigate();
+  const m = pool.machines[0];
+  const running = pool.jobs.filter((j) => j.state === 'running').length;
+  const waiting = pool.jobs.filter((j) => j.state === 'waiting').length;
+  const failed = pool.jobs.filter((j) => j.state === 'failed').length;
+  const rows: TimelineRowData[] = [
+    ...(m?.slots ?? [])
+      .filter((s) => pool.jobs.some((j) => j.slot === s.n))
+      .map((s) => ({ key: `${m?.id}:${s.n}`, label: `slot ${s.n}`, group: m?.name })),
+    { key: `${m?.id}:waiting`, label: 'waiting', group: m?.name },
+  ];
+  const bars: TimelineBarData[] = pool.jobs.map((j) => ({
+    id: String(j.id),
+    rowKey: j.slot === undefined ? `${m?.id}:waiting` : `${m?.id}:${j.slot}`,
+    state:
+      j.state === 'waiting'
+        ? 'waiting_room'
+        : j.state === 'running'
+          ? 'running'
+          : j.state === 'passed'
+            ? 'done'
+            : 'failed',
+    label: j.name,
+    sublabel: `#${j.runNumber}`,
+    startMs: j.startedAt ?? j.queuedAt,
+    endMs: j.endedAt,
+    waitFromMs: j.queuedAt,
+    detail: `${j.name} in ${j.repo} #${j.runNumber}: ${j.line}`,
+    onOpen: () => void navigate(jobPath(j.id)),
+  }));
+  return (
+    <>
+      <div className="p-meters">
+        <Pane title="Running" to={m ? machinePath(m.id) : undefined}>
+          <Seg value={String(running).padStart(2, '0')} size="l" />
+        </Pane>
+        <Pane title="Waiting">
+          <Seg value={String(waiting).padStart(2, '0')} size="l" />
+        </Pane>
+        <Pane title="Failed, 15 min">
+          <Seg value={String(failed).padStart(2, '0')} size="l" />
+        </Pane>
+        <Pane
+          title={`Slots busy, ${m?.name ?? ''}`}
+          to={m ? machinePath(m.id) : undefined}
+        >
+          <Seg value={`${m?.used ?? 0}/${m?.slots.length ?? 0}`} size="l" />
+        </Pane>
+      </div>
+      <Pane title="Jobs over time">
+        <Timeline
+          label="Jobs of the pool"
+          rows={rows}
+          bars={bars}
+          nowMs={pool.nowMs}
+          fromMs={pool.nowMs - 8 * 60_000}
+          toMs={pool.nowMs + 4 * 60_000}
+          moreBefore={false}
+          emptyText="No job runs or waits."
+        />
+      </Pane>
+    </>
+  );
+}

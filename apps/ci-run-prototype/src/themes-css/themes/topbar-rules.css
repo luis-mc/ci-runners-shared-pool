@@ -1,0 +1,195 @@
+/* LOOK258: the topbar rules every layout keeps (owner, 09 Dec), over the ONE shared header DOM.
+   A. The product is named by the CRSP mark alone: the frame's ::before draws the layout's wordmark (a mask from
+      topbar-logos.css, painted in the scheme's tokens). The spelled-out name stays in the DOM for screen readers and
+      is hidden visually.
+   B. Version link, user (with role) and Commands sit left, in one row after the mark, version first; the user and
+      Commands are the same height and centred on the row. The header's status (when it has any) goes to the right.
+   C. The mark and the controls are a readable size.
+   D. One row at 360, 393 and 1300 px; nothing overflows; keyboard focus is drawn.
+   The row and the mark (the selectors scoped with :not(:where(...))) are LOOK258's flex row; Bulletin, Pixel and
+   Radar keep LOOK257's grid box (topbar.css), which takes A-D in its own rules. Every layout gets the hidden name,
+   the control heights and the focus ring from here.
+   A layout changes only how these are drawn (its own themes/<layout>.css): --tc-logo, --tc-logo-ratio, --tc-logo-h,
+   --tc-logo-paint, --tc-ctl-h, plus its own backgrounds, borders and pseudo-elements. */
+:root[data-layout] {
+  --tc-logo: var(--tc-logo-blocks);
+  --tc-logo-ratio: var(--tc-logo-blocks-ratio);
+  --tc-logo-h: 2rem;
+  --tc-logo-paint: var(--ds-color-primary);
+  --tc-ctl-h: 2.25rem;
+}
+:root[data-layout] .ds-header {
+  overflow-x: clip;
+  overflow-clip-margin: 4px;
+}
+:root[data-layout]:not(
+    :where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+  )
+  .ds-header
+  .ds-header__frame {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: var(--ds-space-2) var(--ds-space-3);
+  min-inline-size: 0;
+}
+:root[data-layout]:not(
+    :where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+  )
+  .ds-header
+  .ds-header__group,
+:root[data-layout]:not(
+    :where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+  )
+  .ds-header
+  .ds-header__login {
+  display: contents;
+}
+/* A: the mark */
+:root[data-layout]:not(
+    :where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+  )
+  .ds-header
+  .ds-header__frame::before {
+  content: '';
+  order: -2;
+  flex: none;
+  display: block;
+  block-size: var(--tc-logo-h);
+  aspect-ratio: var(--tc-logo-ratio);
+  background: var(--tc-logo-paint);
+  -webkit-mask: var(--tc-logo) center / contain no-repeat;
+  mask: var(--tc-logo) center / contain no-repeat;
+  margin-inline-end: var(--ds-space-2);
+}
+/* A: the spelled-out name, for screen readers only */
+:root[data-layout] .ds-header .ds-header__product {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+/* B: the row, version first */
+:root[data-layout]:not(
+    :where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+  )
+  .ds-header
+  .ds-header__login
+  > .ds-link {
+  order: 1;
+}
+:root[data-layout]:not(
+    :where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+  )
+  .ds-header
+  .ds-usermenu {
+  order: 2;
+}
+:root[data-layout]:not(
+    :where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+  )
+  .ds-header
+  .ds-header__role {
+  order: 3;
+  margin-inline-start: calc(-1 * var(--ds-space-2));
+}
+:root[data-layout]:not(
+    :where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+  )
+  .ds-header
+  .ds-header__commands {
+  order: 4;
+}
+:root[data-layout]:not(
+    :where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+  )
+  .ds-header
+  .ds-header__state {
+  order: 5;
+  margin-inline-start: auto;
+}
+:root[data-layout]:not(
+    :where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+  )
+  .ds-header
+  .ds-header__state:not(:has(> :not(:empty))) {
+  display: none;
+}
+:root[data-layout] .ds-header :is(.ds-header__login > .ds-link, .ds-header__live-chip),
+:root[data-layout] .ds-header .ds-usermenu > .ds-button,
+:root[data-layout] .ds-header .ds-header__commands {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-1);
+  box-sizing: border-box;
+  min-block-size: var(--tc-ctl-h);
+  block-size: var(--tc-ctl-h);
+  margin: 0;
+  white-space: nowrap;
+}
+:root[data-layout] .ds-header .ds-usermenu {
+  display: inline-flex;
+  align-items: center;
+}
+:root[data-layout] .ds-header .ds-header__role {
+  display: inline-flex;
+  align-items: center;
+}
+/* D: focus is always drawn */
+:root[data-layout] .ds-header :is(a, button):focus-visible {
+  outline: 2px solid var(--ds-color-focus);
+  outline-offset: 2px;
+}
+/* D: a phone keeps the one row: a smaller mark and gaps, the role read out only (it is beside the user's name). */
+@media (max-width: 599px) {
+  :root[data-layout] {
+    --tc-logo-h: 1.5rem;
+    --tc-ctl-h: 2.25rem;
+  }
+  :root[data-layout]:not(
+      :where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+    )
+    .ds-header
+    .ds-header__frame {
+    gap: var(--ds-space-2);
+  }
+  :root[data-layout]:not(
+      :where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+    )
+    .ds-header
+    .ds-header__frame::before {
+    margin-inline-end: 0;
+  }
+  :root[data-layout] .ds-header .ds-header__role {
+    position: absolute !important;
+    inline-size: 1px !important;
+    block-size: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: hidden !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap;
+  }
+  :root[data-layout]:not(
+      :where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+    )
+    .ds-header
+    .ds-header__state {
+    flex-basis: 100%;
+    margin-inline-start: 0;
+  }
+  :root[data-layout]:not(
+      :where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+    )
+    .ds-header
+    :is(.ds-usermenu > .ds-button, .ds-header__commands) {
+    padding-inline: var(--ds-space-2);
+  }
+}

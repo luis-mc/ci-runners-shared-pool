@@ -1,0 +1,62 @@
+/* RES22: the Research area (research.tsx) and its Review bar, moved here from the old prototype's proto.css (LOOK272). Existing tokens only. */
+.rs-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-1) var(--ds-space-3);
+  border-bottom: var(--ds-border-thin) solid var(--ds-color-border);
+}
+.rs-switch__name {
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+}
+.rs-shell {
+  padding: var(--ds-space-3);
+}
+.rs-shell__head {
+  margin-bottom: var(--ds-space-2);
+}
+.rs-shell__title {
+  margin: 0;
+  font-weight: var(--ds-weight-semibold);
+}
+.rs-shell__lead {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+}
+.rs-shell__body {
+  margin-top: var(--ds-space-3);
+}
+.rs-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ds-space-3);
+  align-items: start;
+}
+.rs-shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--ds-space-3);
+}
+.rs-shot {
+  margin: 0;
+  padding: var(--ds-space-2);
+  border: var(--ds-border-thin) solid var(--ds-color-border);
+}
+.rs-shot img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.rs-shot figcaption {
+  margin-top: var(--ds-space-1);
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+}
+@media (max-width: 720px) {
+  .rs-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
