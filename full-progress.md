@@ -1,11 +1,47 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 18:26 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**CI Runners Shared Pool** · last update 02 Jan 2027, 18:27 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**3**</sub> | <sub>**18**</sub> | <sub>**10**</sub> | <sub>**1**</sub> | <sub>**20**</sub> | <sub>**55**</sub> |
+| <sub>**3**</sub> | <sub>**19**</sub> | <sub>**10**</sub> | <sub>**1**</sub> | <sub>**20**</sub> | <sub>**55**</sub> |
 
 ![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS152` NUC host: find why it resets (power, heat, firmware); `OPS153` Docker volumes: confirm what fills the disk and clear
+
+## Releases in flight (1)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'doneTaskBkgColor': '#DCEFE4', 'doneTaskBorderColor': '#17784A', 'activeTaskBkgColor': '#FBEBC8', 'activeTaskBorderColor': '#B26A00', 'taskBkgColor': '#DDE6FA', 'taskBorderColor': '#2D46C8', 'taskTextColor': '#141A23', 'taskTextDarkColor': '#141A23', 'taskTextOutsideColor': '#141A23', 'taskTextLightColor': '#141A23', 'todayLineColor': '#C0352B', 'gridColor': '#D5DAE1', 'sectionBkgColor': '#3D63DD', 'altSectionBkgColor': '#9A6BE8', 'sectionBkgColor2': '#3D63DD', 'fontSize': '12px'}, 'gantt': {'barHeight': 18, 'fontSize': 12, 'sectionFontSize': 12}}}%%
+gantt
+  dateFormat YYYY-MM-DDTHH:mm
+  axisFormat %H:%M
+  section RELEASE-206
+  R206 join :r206p0, 2027-01-02T18:30, 2027-01-02T19:00
+  R206 ci :r206p1, 2027-01-02T19:00, 2027-01-02T19:25
+  R206 merge :r206p2, 2027-01-02T19:25, 2027-01-02T19:35
+  R206 Live :milestone, r206m, 2027-01-02T19:35, 0m
+```
+
+### RELEASE-206 — registry activity, builds push, restart audit, volumes and images
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~19:35**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Join</sub> | <sub>18:30</sub> | <sub>19:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>19:00</sub> | <sub>19:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>19:25</sub> | <sub>19:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+
+</details>
+
+</details>
 
 ## Needs you (3)
 
@@ -211,14 +247,14 @@
 
 </details>
 
-## All tasks by feature (1774)
+## All tasks by feature (1775)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>39</sub> | <sub>9</sub> | <sub>907</sub> | <sub>1020</sub> | <sub>95%</sub> |
+| <sub>project</sub> | <sub>40</sub> | <sub>9</sub> | <sub>907</sub> | <sub>1021</sub> | <sub>95%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
 | <sub>operations</sub> | <sub>3</sub> | <sub>0</sub> | <sub>139</sub> | <sub>153</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
