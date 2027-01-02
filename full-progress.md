@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 10:05 UTC · generated from `docs/project/registry.json` by luismc-docs 2.51.0
+**CI Runners Shared Pool** · last update 02 Jan 2027, 10:08 UTC · generated from `docs/project/registry.json` by luismc-docs 2.51.0
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -46,7 +46,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>**02 Jan ~05:50**</sub> | <sub>own run (not opened yet)</sub> | <sub>2 local agents ~2.5 h, join 30 min, CI 40 min</sub> |
 
-**RELEASE-200 CI as of 10:05 UTC** · CI 7 workflows: 7 passed
+**RELEASE-200 CI as of 10:08 UTC** · CI 7 workflows: 7 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -81,7 +81,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>**02 Jan ~07:05**</sub> | <sub>own run (not opened yet)</sub> | <sub>agent ~1.5 h, then waits for R200 CI, CI 40 min</sub> |
 
-**RELEASE-201 CI as of 10:05 UTC** · CI 4 workflows: 4 passed
+**RELEASE-201 CI as of 10:08 UTC** · CI 4 workflows: 4 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -99,7 +99,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`CRSP923`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Plugin config update 1.102.0 / 2.50.3 (own release)</sub> | <sub>02 Jan</sub> | <sub>CI 3 workflows: 3 passed · CI stale: as of 09:14 UTC, 52 min old</sub> |
+| <sub>`CRSP923`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Plugin config update 1.102.0 / 2.50.3 (own release)</sub> | <sub>02 Jan</sub> | <sub>CI 3 workflows: 3 passed · CI stale: as of 09:14 UTC, 55 min old</sub> |
 
 </details>
 
@@ -112,11 +112,11 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>**02 Jan ~08:20**</sub> | <sub>own run (not opened yet)</sub> | <sub>after RELEASE-201 merge ~07:05, join+CI ~75 min</sub> |
 
-**RELEASE-202 CI as of 10:05 UTC** · CI 4 workflows: 1 running, 3 passed
+**RELEASE-202 CI as of 10:08 UTC** · CI 4 workflows: 1 running, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>09:54 UTC</sub> | <sub>elapsed 10m 30s</sub> | <sub>[CI run 53281145054 · pull request on CRSP933-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53281145054 "CI run 53281145054 · pull request on CRSP933-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>09:54 UTC</sub> | <sub>elapsed 13m 30s</sub> | <sub>[CI run 53281145054 · pull request on CRSP933-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53281145054 "CI run 53281145054 · pull request on CRSP933-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>09:54 UTC</sub> | <sub>in 40s</sub> | <sub>[dev-standards run 53281144839 · pull request on CRSP933-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53281144839 "dev-standards run 53281144839 · pull request on CRSP933-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>09:54 UTC</sub> | <sub>in 1m 47s</sub> | <sub>[Package run 53281144841 · pull request on CRSP933-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53281144841 "Package run 53281144841 · pull request on CRSP933-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>09:54 UTC</sub> | <sub>in 1m 07s</sub> | <sub>[website run 53281144863 · pull request on CRSP933-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53281144863 "website run 53281144863 · pull request on CRSP933-integration")</sub> |
