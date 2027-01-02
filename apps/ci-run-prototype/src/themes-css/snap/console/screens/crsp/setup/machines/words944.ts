@@ -51,7 +51,7 @@ export const VM_WORDS = {
   lastBoot: 'Last boot',
 };
 export const WSL_WORDS = {
-  title: 'WSL memory',
+  title: 'WSL memory cap',
   none: (gb: number) => `WSL may use ${gb} GB. No change is proposed.`,
   hidden: (gb: number, until: string) =>
     `WSL may use ${gb} GB. The proposal is hidden until ${until}.`,
@@ -81,8 +81,8 @@ export const WSL_WORDS = {
   expired: (at: string) =>
     `The approval ended ${at} before the machine was idle. Nothing was changed.`,
   sliderNote:
-    'A new memory share only proposes a WSL limit. You approve it under WSL memory.',
-  see: 'See WSL memory',
+    'A new memory share only proposes a WSL limit. You approve it under WSL memory cap.',
+  see: 'See WSL memory cap',
   steps: [
     'Back up .wslconfig',
     'Write the new limit',

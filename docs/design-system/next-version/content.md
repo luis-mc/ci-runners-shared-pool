@@ -3943,3 +3943,39 @@ Owner decisions 02 Jan 2027: the Windows ISOs belong on the Images page, and the
 | State notes | "{done} of {total} downloaded", "{done} of {total} copied to the controller", "Takes 45 to 90 minutes. You can leave this page.", "Download a new one; jobs move to it after it passes a test.", "Jobs on this image may stop partway.", "Could not download. {why}" |
 | Row buttons | "Make default" (the default row reads "Used by jobs"), "Download", "Download a new evaluation", "Rebuild with a new evaluation", "Try again", "Stop download", "Stop import", "Stop build" (busy "Stopping"). |
 | Add | "Add a base", choice "Where the ISO comes from": "Download evaluation" ("crsp downloads the evaluation from Microsoft, about 5.6 GB. It works for 180 days and needs no key."; disabled "You already have the evaluation.") or "Use my ISO" (file field "Your ISO file", button "Choose ISO file", "Short hash"; "For a licensed copy. crsp imports the file: it copies it to the controller's disk, 5 to 9 GB."). Buttons "Download evaluation" (busy "Downloading"), "Use this ISO" (busy "Importing", disabled "Choose an .iso file first."), "Cancel". No licence key field. |
+
+## Machine disk and WSL memory cap words, CRSP944
+
+Owner yes 02 Jan 2027. Prototype only. One source: `words944.ts` beside the machine page.
+
+| Where | Words |
+|---|---|
+| Disk pane | "Disk used by crsp". Columns Group, Used, Limit. Groups "Work areas", "Caches", "Images and build cache", "Docker jobs", "Containers", "All of crsp", "Not made by crsp", "Free". "no limit", "{size} kept free". |
+| Docker split | "Docker split". Columns Part, crsp, Not crsp. Parts "Images", "Build cache", "Containers", "Volumes". |
+| By repository | "By repository", "{n} repositories". Columns Repository, Work area, Cache. Button "Clear cache" (busy "Clearing"). |
+| Under it | "Docker sizes read {time}. They are read when no job runs." |
+| New jobs wait (needs you, Overview and pane) | "New jobs wait: the disk has {free} free; a job needs 10 GB." / "New jobs of {repo} wait: its work area holds {size}; the limit is 10 GB. It is emptied when its running jobs end." / "New jobs wait: crsp could not read the free disk three times in a row." Link "See the disk". |
+| Facts | Virtual machine: "Yes, {host}", "No. Linux jobs run in WSL 2", "No". Last boot: {date and time}. |
+| WSL memory cap, no proposal | "WSL may use {n} GB. No change is proposed." After Not now: "WSL may use {n} GB. The proposal is hidden until {time}." Button "Propose again". |
+| Proposal waiting | "WSL may use {now} GB. In the last 7 days it needed {need} GB, and Windows needs {windows} GB. Change the limit to {next} GB?" "WSL and Docker restart once, when no job runs." "These containers are not crsp's and stop too: {names}." "The same approval sets autoMemoryReclaim to gradual." Buttons "Approve" (busy "Approving"), "Not now". |
+| Approved, waiting | "Approved: {next} GB. Waiting until no job runs ({n} running now). The approval ends {time}." Button "Withdraw the approval". "Approved by {name} {time}." |
+| Applying | "Restarting WSL to set the limit to {next} GB. This machine takes no new jobs until it is back." Steps "Back up .wslconfig", "Write the new limit", "Restart WSL and Docker", "Read the limit back". |
+| Done | "WSL may now use {now} GB (was {before} GB), read back after the restart." "autoMemoryReclaim is gradual (was {before})." "Applied {time}." |
+| Failed and restored | "The limit was not changed. {why} The old .wslconfig was put back. WSL keeps {now} GB; it reads the file at its next restart." |
+| Job arrived | "Stopped: a job arrived before WSL restarted. Nothing was changed. crsp tries again when no job runs, until {time}." |
+| Approval expired | "The approval ended {time} before the machine was idle. Nothing was changed." |
+| Settings, under the memory slider | "A new memory share only proposes a WSL limit. You approve it under WSL memory cap." Link "See WSL memory cap". Replaces the "WSL memory cap set to {n} GB; WSL restarts…" line of LOOK413. |
+
+## Database for jobs words, CRSP964
+
+Prototype only. One source: `jobDatabaseWords.ts`.
+
+| Where | Words |
+|---|---|
+| Pane | "Database for jobs" |
+| Detected (pool off) and offered (pool on) | "needed", "These jobs need Postgres", "Seen in {file}, job {job}: {line}" (pool off adds "One press gives each job its own Postgres."). Buttons "Give jobs a database", "Not needed" (busy "Saving"). |
+| On | "on", "Each job gets its own Postgres 16", "DATABASE_URL, PGHOST, PGPORT, PGUSER, PGPASSWORD and PGDATABASE are in the job. No step is needed. The database goes when the job ends." (pool off: "From the first job, … are in the job. No step is needed.") Button "Turn off". |
+| Detection wrong | "off", "You said these jobs need no database", "crsp had seen {where}". Button "Give jobs a database". |
+| No database needed | "not needed", "No job asks for a database". Button "Give jobs a database". |
+| Doctor | "{repo}: its tests need a database" (warning, button "Give jobs a database", "crsp will give each job of this repository its own Postgres"), "{repo}: database for its jobs" (pass: on or off). |
+| Repository Settings, Policy fact | "A database for each job: crsp finds the need in the workflow. You turn it on once, on Overview." |
