@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 15:44 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**CI Runners Shared Pool** · last update 02 Jan 2027, 15:45 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**4**</sub> | <sub>**32**</sub> | <sub>**3**</sub> | <sub>**1**</sub> | <sub>**13**</sub> | <sub>**45**</sub> |
+| <sub>**4**</sub> | <sub>**30**</sub> | <sub>**5**</sub> | <sub>**1**</sub> | <sub>**13**</sub> | <sub>**45**</sub> |
 
 ![Needs you](https://img.shields.io/badge/4%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS144` comics-organizer: secret scan step times out after 2 min on Windows; `OPS152` NUC host: find why it resets (power, heat, firmware); `OPS153` Docker volumes: confirm what fills the disk and clear
 
@@ -74,9 +74,7 @@ gantt
 | <sub>`CRSP945`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Disk warning: one per filesystem, longer sample span</sub> | <sub>02 Jan ~16:30</sub> | <sub>CI 2 workflows: 2 passed</sub> |
 | <sub>`CRSP946`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Prune old release images on machines</sub> | <sub>02 Jan ~18:30</sub> | <sub>—</sub> |
 | <sub>`CRSP947`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Registry spec and empty Images page: say builds are not pushed yet</sub> | <sub>02 Jan ~18:30</sub> | <sub>—</sub> |
-| <sub>`CRSP954`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Checks page: durations show 1000x too long (seconds read as ms)</sub> | <sub>02 Jan ~16:30</sub> | <sub>CI 4 workflows: 4 passed</sub> |
-| <sub>`CRSP955`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Checks page: Needed to merge shows unknown, list every failed check</sub> | <sub>02 Jan ~16:30</sub> | <sub>—</sub> |
-| <sub>`CRSP965`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Pool supervisor hangs on one stuck command; bound every tick command</sub> | <sub>02 Jan ~16:30</sub> | <sub>CI 6 workflows: 1 running, 5 passed</sub> |
+| <sub>`CRSP965`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Pool supervisor hangs on one stuck command; bound every tick command</sub> | <sub>02 Jan ~16:30</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`CRSP966`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Disk: empty the pool home after the last job, HOME per job</sub> | <sub>02 Jan ~16:30</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`CRSP967`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Disk: measure the home, home_full reason, 5 GB stop line</sub> | <sub>02 Jan ~16:30</sub> | <sub>—</sub> |
 | <sub>`CRSP968`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Disk: read the right disk on Windows and Linux, disk_unknown</sub> | <sub>02 Jan ~16:30</sub> | <sub>—</sub> |
@@ -91,6 +89,8 @@ gantt
 | <sub>`CRSP977`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Pools: remove an idle pool after 30 min, count all tmpfs, default limit</sub> | <sub>02 Jan ~18:30</sub> | <sub>—</sub> |
 | <sub>`CRSP978`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Memory: warn at 80 percent host memory, hold new jobs at 90 percent</sub> | <sub>02 Jan ~18:30</sub> | <sub>—</sub> |
 | <sub>`CRSP979`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Controller label on pool containers and volumes, machine lock</sub> | <sub>02 Jan ~18:30</sub> | <sub>—</sub> |
+| <sub>`CRSP954`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Checks page: durations show 1000x too long (seconds read as ms)</sub> | <sub>02 Jan</sub> | <sub>CI 4 workflows: 4 passed</sub> |
+| <sub>`CRSP955`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Checks page: Needed to merge shows unknown, list every failed check</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 
 </details>
 
@@ -273,7 +273,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>46</sub> | <sub>2</sub> | <sub>897</sub> | <sub>1009</sub> | <sub>95%</sub> |
+| <sub>project</sub> | <sub>44</sub> | <sub>4</sub> | <sub>897</sub> | <sub>1009</sub> | <sub>95%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
 | <sub>operations</sub> | <sub>4</sub> | <sub>0</sub> | <sub>139</sub> | <sub>153</sub> | <sub>97%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
