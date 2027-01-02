@@ -43,7 +43,7 @@ func vmStartReport(r *startstats.Recorder) *agentv1.VmStartReport {
 		rep.Stages = append(rep.Stages, &agentv1.VmStartStage{Name: m.Name, Ms: m.Median.Milliseconds()})
 	}
 	for _, st := range r.Latest(recentStarts) {
-		one := &agentv1.VmStartOne{RunnerId: st.Job, TotalMs: st.Total().Milliseconds()}
+		one := &agentv1.VmStartOne{RunnerId: st.Job, TotalMs: st.Total().Milliseconds(), AtUnixMs: st.At.UnixMilli(), Repository: st.Repo}
 		for _, g := range st.Stages {
 			one.Stages = append(one.Stages, &agentv1.VmStartStage{Name: g.Name, Ms: g.Took.Milliseconds()})
 		}

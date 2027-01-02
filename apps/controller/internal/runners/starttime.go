@@ -11,7 +11,7 @@ import (
 const (
 	ContainerStartBudget = 15 * time.Second
 	MicroVMStartBudget   = 5 * time.Second // M6, not built
-	StartSamples         = 20
+	StartSamples         = 10
 )
 
 // StartMedian is the median of the start times; zero for none.
