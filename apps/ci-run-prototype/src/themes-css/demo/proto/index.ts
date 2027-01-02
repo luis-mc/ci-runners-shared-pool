@@ -22,6 +22,7 @@ import { installRunnerPlans } from './runnerPlans';
 import { installRunnerOps } from './runnerOps';
 import { installRegistrations } from './registrations';
 import { installMachinePrefs } from './machinePrefs';
+import { repositoryActivity } from './repos';
 
 export { ProtoClockBridge } from './bridge';
 
@@ -47,6 +48,8 @@ export function installProtoApi(mock: Mock): void {
   installProfiles(mock);
   // LOOK388: last, so `/api/v1/jobs/stats` is not read as the job "stats" of `/api/v1/jobs/:id` (the last handler added wins).
   installAnalytics(mock);
+  // Same rule: `/api/v1/repositories/activity` is not the repository "activity" of `/api/v1/repositories/:id`.
+  mock.on('GET', '/api/v1/repositories/activity', () => repositoryActivity(protoClock.t));
   // LOOK416: after every module read the full fleet, a fresh install (First run) empties it.
   applyFirstRunFleet();
   mock.protoMode = false;

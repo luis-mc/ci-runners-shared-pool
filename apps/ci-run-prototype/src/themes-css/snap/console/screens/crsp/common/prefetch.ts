@@ -37,7 +37,7 @@ export function useHoverPrefetch(): void {
           );
         return;
       }
-      const checks = /^\/commits\/([0-9a-f]+)\/checks$/.exec(url.pathname);
+      const checks = /^\/runs\/checks\/([0-9a-f]+)$/.exec(url.pathname);
       if (checks) {
         const sha = checks[1] as string;
         const repository = url.searchParams.get('repository') ?? undefined;
