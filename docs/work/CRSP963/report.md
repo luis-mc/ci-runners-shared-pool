@@ -17,7 +17,7 @@ The 24 h streak is longer than asked: **15-28 Dec** (14 runs), and also 8, 9, 12
 - `runs-on: ${{ fromJSON(vars.RUNNER_JOB_PRUNE || vars.CRSP_PRUNE || vars.RUNNER_LINUX || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON || '"ubuntu-latest"') }}`
 - `concurrency: group artifact-prune, cancel-in-progress: false`; `timeout-minutes: 10`.
 
-Every job from 2 Dec asked for `self-hosted, linux, crsp-home` or `pool-main` (1 Dec only), mostly with `x64`. So a variable was set and `ubuntu-latest` was never the fallback. Which variable won is unknown. `x64` is absent on some days (20, 22, 26, 27 Dec among the dates checked), so the value was not constant; cause not found.
+Every scheduled job since 1 Dec asked for `self-hosted, linux, crsp-home` or `pool-main` (1 Dec only), mostly with `x64`. So a variable was set and `ubuntu-latest` was never the fallback. Which variable won is unknown. `x64` is absent on some days (20, 22, 26, 27 Dec among the dates checked), so the value was not constant; cause not found.
 
 ## Evidence
 
@@ -85,7 +85,7 @@ Code task to approve (not started):
 
 1. In `runsOnWords`: a finished job with no runner name and no origin reads **"No runner took it"**, never "not known yet", GitHub or crsp. Keep "not known yet" for queued jobs. Check the words against the design system `content` first.
 2. Keep why it ended from the check-run annotation: "GitHub stopped it after 24 h with no runner" or "Cancelled by {login}".
-3. Warn (Doctor or notification) when a job that asks for crsp labels stays queued with no runner for more than 1 h. These 14 days passed with each run dying silently.
+3. Warn (Doctor or notification) when a job that asks for crsp labels stays queued with no runner for more than 1 h. These 14 days passed with no run getting a runner.
 4. Update ci-run-insights R5.39 and section 4.6 with the no-runner state.
 
 ## Not verified
