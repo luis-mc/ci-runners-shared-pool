@@ -13135,6 +13135,7 @@ export interface components {
             thermal?: components["schemas"]["HealthThermal"];
             load?: components["schemas"]["HealthLoad"];
             pool_use?: components["schemas"]["HealthPoolUse"];
+            vm_start?: components["schemas"]["HealthVmStart"];
         };
         HealthBoot: {
             unknown_reason?: string;
@@ -13294,6 +13295,45 @@ export interface components {
             max_temp_celsius?: number;
             throttled?: boolean;
             throttle_detail?: string;
+        };
+        /** @description CRSP928 (runners R5.161, CRSP901). How long the Windows VM jobs of this machine took to start: the median of the total and of each of the five stages over the latest starts (at most 50), and the latest 10 starts one by one. It is present only on a machine whose agent has the Windows VM backend. `known` is false until the first start; the median is shown to a person only from 10 starts (runners R6.5). */
+        HealthVmStart: {
+            known: boolean;
+            /** @description How many starts the medians read. */
+            count: number;
+            /** Format: int64 */
+            median_ms: number;
+            /**
+             * Format: int64
+             * @description The aim for the median total (90 s).
+             */
+            target_ms: number;
+            /** @description The stage with the largest median: disk, create, fence, boot or guest. Empty with no starts. */
+            slowest?: string;
+            /** @description The median of each stage, in start order. */
+            stages: components["schemas"]["HealthVmStartStage"][];
+            /** @description The latest starts, newest first. */
+            recent: components["schemas"]["HealthVmStartOne"][];
+        };
+        HealthVmStartStage: {
+            /** @enum {string} */
+            name: "disk" | "create" | "fence" | "boot" | "guest";
+            /** Format: int64 */
+            ms: number;
+        };
+        HealthVmStartOne: {
+            /** @description The runner the VM was made for. */
+            job: string;
+            /** @description The repository the job was for; absent when the start did not know it. */
+            repository?: string;
+            /**
+             * Format: date-time
+             * @description When the start was made; absent when unknown.
+             */
+            at?: string;
+            /** Format: int64 */
+            total_ms: number;
+            stages: components["schemas"]["HealthVmStartStage"][];
         };
         /** @description OPS104 (machines R5.72). What the container engine says each pool container of this machine uses now, read from its counters (never from the container logs), with the spin and auto-start state. unknown_reason says why the figures are missing; a missing figure is never 0. */
         HealthPoolUse: {

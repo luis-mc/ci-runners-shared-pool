@@ -110,5 +110,8 @@ func (l *link) healthLoop(ctx context.Context) {
 
 func (l *link) reportHealth(ctx context.Context) {
 	rep := l.cfg.Health.Collect(ctx)
+	if l.cfg.VMStarts != nil {
+		rep.VmStart = l.cfg.VMStarts()
+	}
 	_ = l.send(&agentv1.SessionRequest{Message: &agentv1.SessionRequest_HealthReport{HealthReport: rep}})
 }
