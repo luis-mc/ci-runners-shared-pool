@@ -85,7 +85,7 @@ func TestSweepSkipsAHeldLane(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		defer f.Close()
+		defer func() { _ = f.Close() }()
 		if err := f.Truncate(runnercache.LaneCapBytes + 1); err != nil { // sparse
 			t.Fatal(err)
 		}
