@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 01:59 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
+**CI Runners Shared Pool** · last update 02 Jan 2027, 02:00 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -24,13 +24,13 @@ gantt
   R199 merge :r199p3, 2027-01-02T03:40, 2027-01-02T03:50
   R199 Live :milestone, r199m, 2027-01-02T03:50, 0m
   section RELEASE-200
-  R200 agents :r200p0, 2027-01-02T02:00, 2027-01-02T04:30
+  R200 agents :active, r200p0, 2027-01-02T02:00, 2027-01-02T04:30
   R200 join :r200p1, 2027-01-02T04:30, 2027-01-02T05:00
   R200 ci :r200p2, 2027-01-02T05:00, 2027-01-02T05:40
   R200 merge :r200p3, 2027-01-02T05:40, 2027-01-02T05:50
   R200 Live :milestone, r200m, 2027-01-02T05:50, 0m
   section RELEASE-201
-  R201 agents :r201p0, 2027-01-02T02:00, 2027-01-02T03:30
+  R201 agents :active, r201p0, 2027-01-02T02:00, 2027-01-02T03:30
   R201 join :r201p1, 2027-01-02T06:00, 2027-01-02T06:15
   R201 ci :r201p2, 2027-01-02T06:15, 2027-01-02T06:55
   R201 merge :r201p3, 2027-01-02T06:55, 2027-01-02T07:05
@@ -70,7 +70,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>02:00</sub> | <sub>04:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>02:00</sub> | <sub>04:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>04:30</sub> | <sub>05:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>05:00</sub> | <sub>05:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>05:40</sub> | <sub>05:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
@@ -93,7 +93,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>02:00</sub> | <sub>03:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>02:00</sub> | <sub>03:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>06:00</sub> | <sub>06:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>06:15</sub> | <sub>06:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>06:55</sub> | <sub>07:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
