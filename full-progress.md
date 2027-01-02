@@ -3,11 +3,11 @@
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**3**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**12**</sub> | <sub>**45**</sub> |
+| <sub>**3**</sub> | <sub>**5**</sub> | <sub>**3**</sub> | <sub>**11**</sub> | <sub>**45**</sub> |
 
 ![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS144` comics-organizer: secret scan step times out after 2 min on Windows
 
-## Releases in flight (2)
+## Releases in flight (3)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -29,6 +29,12 @@ gantt
   R200 ci :r200p2, 2027-01-02T05:00, 2027-01-02T05:40
   R200 merge :r200p3, 2027-01-02T05:40, 2027-01-02T05:50
   R200 Live :milestone, r200m, 2027-01-02T05:50, 0m
+  section RELEASE-201
+  R201 agents :r201p0, 2027-01-02T02:00, 2027-01-02T03:30
+  R201 join :r201p1, 2027-01-02T06:00, 2027-01-02T06:15
+  R201 ci :r201p2, 2027-01-02T06:15, 2027-01-02T06:55
+  R201 merge :r201p3, 2027-01-02T06:55, 2027-01-02T07:05
+  R201 Live :milestone, r201m, 2027-01-02T07:05, 0m
 ```
 
 ### RELEASE-199 — Windows runner job-object fix (OPS149)
@@ -69,6 +75,28 @@ gantt
 | <sub>Ci</sub> | <sub>05:00</sub> | <sub>05:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>05:40</sub> | <sub>05:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`CRSP928`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port VM start stages (machine page, CRSP921 prototype)</sub> | <sub>02 Jan ~04:00</sub> | <sub>—</sub> |
+
+</details>
+
+### RELEASE-201 — plugin config update 1.102.0 / 2.50.3 (CRSP923)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~07:05**</sub> | <sub>own run (not opened yet)</sub> | <sub>agent ~1.5 h, then waits for R200 CI, CI 40 min</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Agents</sub> | <sub>02:00</sub> | <sub>03:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>06:00</sub> | <sub>06:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>06:15</sub> | <sub>06:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>06:55</sub> | <sub>07:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+
 </details>
 
 </details>
@@ -86,7 +114,7 @@ gantt
 
 </details>
 
-## To do (12)
+## To do (11)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -102,7 +130,6 @@ gantt
 | <sub>`CRSP904`</sub> | <sub>Windows VMs: roll-out (Help, guide, site, defaults)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP916`</sub> | <sub>Main goes red on docs freshness after each release</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP923`</sub> | <sub>Plugin config update 1.102.0 / 2.50.3 (own release)</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`CRSP928`</sub> | <sub>Port VM start stages (machine page, CRSP921 prototype)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP929`</sub> | <sub>Port S3 cache switch in AWS setup (CRSP906 prototype)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS135`</sub> | <sub>Windows job VMs: fresh Hyper-V VM per job, per-repo cache disk</sub> | <sub>—</sub> | <sub>—</sub> |
 
@@ -194,14 +221,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1707)
+## All tasks by feature (1708)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>14</sub> | <sub>2</sub> | <sub>881</sub> | <sub>957</sub> | <sub>98%</sub> |
+| <sub>project</sub> | <sub>15</sub> | <sub>2</sub> | <sub>881</sub> | <sub>958</sub> | <sub>98%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
 | <sub>operations</sub> | <sub>4</sub> | <sub>0</sub> | <sub>136</sub> | <sub>149</sub> | <sub>97%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
