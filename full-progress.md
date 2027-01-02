@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 09:10 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
+**CI Runners Shared Pool** · last update 02 Jan 2027, 09:13 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
 
 | Needs you | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|
@@ -46,7 +46,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>**02 Jan ~05:50**</sub> | <sub>own run (not opened yet)</sub> | <sub>2 local agents ~2.5 h, join 30 min, CI 40 min</sub> |
 
-**RELEASE-200 CI as of 09:10 UTC** · CI 7 workflows: 7 passed
+**RELEASE-200 CI as of 09:13 UTC** · CI 7 workflows: 7 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -81,12 +81,13 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>**02 Jan ~07:05**</sub> | <sub>own run (not opened yet)</sub> | <sub>agent ~1.5 h, then waits for R200 CI, CI 40 min</sub> |
 
-**RELEASE-201 CI as of 09:10 UTC** · CI 3 workflows: 3 passed
+**RELEASE-201 CI as of 09:13 UTC** · CI 4 workflows: 4 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
 | <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>08:54 UTC</sub> | <sub>in 14m 35s</sub> | <sub>[CI run 53274947218 · pull request on CRSP932-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53274947218 "CI run 53274947218 · pull request on CRSP932-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>08:54 UTC</sub> | <sub>in 53s</sub> | <sub>[dev-standards run 53274947163 · pull request on CRSP932-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53274947163 "dev-standards run 53274947163 · pull request on CRSP932-integration")</sub> |
+| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>09:10 UTC</sub> | <sub>in 17s</sub> | <sub>[Train cleanup run 53276622156 · pull request on CRSP932-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53276622156 "Train cleanup run 53276622156 · pull request on CRSP932-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>08:54 UTC</sub> | <sub>in 1m 18s</sub> | <sub>[website run 53274947200 · pull request on CRSP932-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53274947200 "website run 53274947200 · pull request on CRSP932-integration")</sub> |
 
 | Phase | Start | End | State |
@@ -124,7 +125,7 @@ gantt
 | <sub>`CRSP935`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Runner page: merge Overview and About into one screen; size wording</sub> | <sub>02 Jan ~04:30</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`CRSP936`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Repositories: TURN OFF and opt-out for every repo using the pool</sub> | <sub>02 Jan ~04:30</sub> | <sub>—</sub> |
 | <sub>`CRSP937`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Components: Git update on Debian shows the real error</sub> | <sub>02 Jan ~04:30</sub> | <sub>—</sub> |
-| <sub>`OPS150`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>A runner for a cancelled job must not hold a slot or show in use</sub> | <sub>02 Jan ~04:30</sub> | <sub>CI 4 workflows: 1 running, 3 passed</sub> |
+| <sub>`OPS150`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>A runner for a cancelled job must not hold a slot or show in use</sub> | <sub>02 Jan ~04:30</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 
 </details>
 
