@@ -44,6 +44,12 @@ type RunnerGit interface {
 	Run(ctx context.Context, who RunnerAccount, args ...string) (string, error)
 }
 
+// JobGitRunner is a RunnerGit that can also start git inside the jobs of the runner service process, as the git
+// of a job is (OPS149). Only Windows has it; with no such runner the nesting probe does not run.
+type JobGitRunner interface {
+	RunInJob(ctx context.Context, who RunnerAccount, args ...string) (string, error)
+}
+
 // gitRunnerCache keeps the last probe.
 type gitRunnerCache struct {
 	mu         sync.Mutex
