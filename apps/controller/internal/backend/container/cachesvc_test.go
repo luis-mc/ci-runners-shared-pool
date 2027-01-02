@@ -11,6 +11,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend/sys"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/lancache"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runnercache"
 )
 
 // cacheFake is the engine as the cache service sees it: it keeps the grant
@@ -203,4 +204,16 @@ func TestCacheServiceRunArgsAndPoolNetwork(t *testing.T) {
 	if CacheNetwork(PoolName("Acme", "app")) == CacheNetwork(PoolName("Acme", "web")) {
 		t.Fatal("two pools share a network")
 	}
+}
+
+func TestLaneCapsShareEightGiB(t *testing.T) {
+	d := runnercache.LaneFor(t.TempDir(), "42", 1)
+	var total int64
+	for _, c := range laneCaps(d) {
+		total += c.Bytes
+	}
+	if total != 8<<30 {
+		t.Fatalf("a lane may keep %d bytes", total)
+	}
+	cacheBackend(&cacheFake{}).capLane(d) // missing folders are an empty cache
 }

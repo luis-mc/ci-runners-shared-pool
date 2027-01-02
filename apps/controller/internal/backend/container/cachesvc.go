@@ -12,6 +12,7 @@ import (
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/lancache"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runnercache"
 )
 
 // The cache service of a machine (CRSP971): one crsp-cache container, one
@@ -32,6 +33,27 @@ const (
 	cacheLabel    = "crsp.cache.version"
 	jobTokenLife  = 24 * time.Hour
 )
+
+// laneCaps share the 8 GiB a lane may keep (CRSP971). The Wine prefix and the
+// browsers are whole installs and are left alone.
+func laneCaps(d runnercache.LaneDirs) []runnercache.Cap {
+	return []runnercache.Cap{
+		{Name: "tool folder", Dir: d.Tools, Bytes: 2 << 30},
+		{Name: "tool cache", Dir: d.ToolCache, Bytes: 2 << 30},
+		{Name: "Rust build cache", Dir: d.Rust, Bytes: 4 << 30},
+	}
+}
+
+// capLane brings a lane under its cap, oldest first. It runs when the lane is
+// taken for a new pool container, so no container holds it. A folder that
+// cannot be swept does not stop the start.
+func (b *Backend) capLane(d runnercache.LaneDirs) {
+	for _, c := range laneCaps(d) {
+		if _, err := runnercache.Enforce(runnercache.OSFS{}, c.Dir, c.Bytes, false); err != nil {
+			b.log("start", "the "+c.Name+" of a lane was not swept: "+b.redact(err.Error()))
+		}
+	}
+}
 
 // CacheNetwork is the network of one pool and the cache service.
 func CacheNetwork(pool string) string { return "crsp-cache-" + pool }

@@ -291,7 +291,27 @@ func (j *JobService) commit(w http.ResponseWriter, name string, r io.Reader) {
 	w.WriteHeader(http.StatusCreated)
 }
 
+// SweepStages removes half uploads older than age: blocks of a large upload
+// that never got its block list, and temporary files left by a stop.
+func SweepStages(dir string, age time.Duration, now time.Time) {
+	for _, pattern := range []string{filepath.Join(dir, stagePrefix+"*"), filepath.Join(dir, "store", "blobs", "tmp-*")} {
+		matches, err := filepath.Glob(pattern)
+		if err != nil {
+			continue
+		}
+		for _, m := range matches {
+			if i, err := os.Stat(m); err == nil && now.Sub(i.ModTime()) > age {
+				_ = os.RemoveAll(m)
+			}
+		}
+	}
+}
+
 func storeFail(w http.ResponseWriter, err error) {
+	if errors.Is(err, ErrDiskLow) {
+		http.Error(w, err.Error(), http.StatusInsufficientStorage)
+		return
+	}
 	if errors.Is(err, ErrTooLarge) {
 		http.Error(w, err.Error(), http.StatusRequestEntityTooLarge)
 		return

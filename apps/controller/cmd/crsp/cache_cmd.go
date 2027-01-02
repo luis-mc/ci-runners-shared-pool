@@ -79,6 +79,8 @@ func serveCache(ctx context.Context, dir, listen string, capBytes int64) error {
 	if err != nil {
 		return err
 	}
+	s.Store.UsePolicy(lancache.DiskRule{Floor: lancache.DefaultDiskFloor, Free: func() (int64, error) { return cacheDiskFree(dir) }})
+	go maintainCache(ctx, s, dir, 30*time.Second)
 	srv := &http.Server{Addr: listen, Handler: s.Handler(), ReadHeaderTimeout: 30 * time.Second}
 	go func() {
 		<-ctx.Done()
@@ -90,4 +92,21 @@ func serveCache(ctx context.Context, dir, listen string, capBytes int64) error {
 		return err
 	}
 	return nil
+}
+
+// maintainCache writes the index, applies the eviction rules and clears half
+// uploads until ctx ends.
+func maintainCache(ctx context.Context, s *lancache.JobService, dir string, every time.Duration) {
+	t := time.NewTicker(every)
+	defer t.Stop()
+	for {
+		lancache.SweepStages(dir, time.Hour, time.Now())
+		_ = s.Store.Maintain() // a failed write is tried again at the next tick
+		select {
+		case <-ctx.Done():
+			_ = s.Store.Maintain()
+			return
+		case <-t.C:
+		}
+	}
 }
