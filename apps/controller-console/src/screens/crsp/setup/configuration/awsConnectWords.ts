@@ -46,7 +46,10 @@ export const AWS_CONNECT_WORDS = {
     `One role, one trust anchor, one profile, one network with no inbound access and one budget of ${usd} USD a month.`,
     `The role can start machines in ${region} of the sizes ${sizes}, only with the tag crsp-controller.`,
     'It can end only machines with that tag, and read machine and network facts in that region.',
-    'It cannot read your data, change IAM, or touch any other machine.',
+    'It can make, read, write and delete one bucket, crsp-cache-{account}-' +
+      region +
+      ', for the S3 cache.',
+    'It cannot read your other data, change IAM, or touch any other machine.',
   ],
   make: 'Make the key and the AWS file',
   makeReason: 'Opens no page and changes nothing in AWS.',
@@ -96,6 +99,8 @@ export const AWS_CONNECT_WORDS = {
     'The key on this computer is deleted.',
     'The stack stays in AWS until you delete it.',
   ] as readonly string[],
+  disconnectCache:
+    'The S3 cache bucket stays in your AWS account and you keep paying for it. Turn the cache off first to delete it.',
   disconnected:
     'AWS is disconnected. Delete the stack in AWS when you no longer need it.',
   expiring: 'The last check is more than a day old. Check again.',

@@ -174,7 +174,7 @@ func TestTrimCacheDeletesTheOldestOverTheSizeLimit(t *testing.T) {
 		t.Fatal(err)
 	}
 	day := func(n int) time.Time { return time.Date(2027, 1, n, 0, 0, 0, 0, time.UTC) }
-	const half = 1 << 29
+	const half = 500_000_000
 	f.Buckets[bucketName].Objects = []aws.S3Object{{Key: "new", Size: half, Modified: day(3)}, {Key: "old", Size: half, Modified: day(1)}, {Key: "mid", Size: half, Modified: day(2)}}
 	n, err := s.TrimCache(context.Background())
 	if err != nil || n != 1 {
@@ -223,14 +223,14 @@ func TestS3RequestsAreSigned(t *testing.T) {
 		switch {
 		case r.URL.Query().Has("tagging") && r.Method == http.MethodGet:
 			w.WriteHeader(http.StatusNotFound)
-			fmt.Fprint(w, `<Error><Code>NoSuchTagSet</Code></Error>`)
+			_, _ = fmt.Fprint(w, `<Error><Code>NoSuchTagSet</Code></Error>`)
 		case r.URL.Query().Has("list-type"):
-			fmt.Fprint(w, `<ListBucketResult><Contents><Key>git/a b</Key><Size>7</Size><LastModified>2027-01-01T00:00:00Z</LastModified></Contents><NextContinuationToken>t +1</NextContinuationToken></ListBucketResult>`)
+			_, _ = fmt.Fprint(w, `<ListBucketResult><Contents><Key>git/a b</Key><Size>7</Size><LastModified>2027-01-01T00:00:00Z</LastModified></Contents><NextContinuationToken>t +1</NextContinuationToken></ListBucketResult>`)
 		case r.URL.Query().Has("delete"):
-			fmt.Fprint(w, `<DeleteResult></DeleteResult>`)
+			_, _ = fmt.Fprint(w, `<DeleteResult></DeleteResult>`)
 		case r.Method == http.MethodDelete:
 			w.WriteHeader(http.StatusForbidden)
-			fmt.Fprint(w, `<Error><Code>AccessDenied</Code><Message>no</Message></Error>`)
+			_, _ = fmt.Fprint(w, `<Error><Code>AccessDenied</Code><Message>no</Message></Error>`)
 		}
 	}))
 	defer srv.Close()

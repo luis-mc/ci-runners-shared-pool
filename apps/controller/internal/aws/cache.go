@@ -383,7 +383,7 @@ func (s *Service) TrimCache(ctx context.Context) (int, error) {
 	for _, o := range objs {
 		total += o.Size
 	}
-	capBytes := int64(set.CapGB) << 30
+	capBytes := int64(set.CapGB) * 1_000_000_000 // decimal, as the page shows sizes
 	if total <= capBytes {
 		return 0, nil
 	}

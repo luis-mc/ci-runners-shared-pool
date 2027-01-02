@@ -11026,5 +11026,5 @@ The pane *Cache in S3* of Setup > Pool configuration > AWS. It shows only while 
 | Save failed | Could not save. {why} |
 | Role may not use S3 | The AWS role may not use S3. Disconnect AWS, delete the stack in AWS, then connect AWS again with the new file. |
 | Name taken | A bucket named {bucket} exists and crsp did not make it. crsp leaves it alone. |
-| Connect, Review | It can make, read, write and delete one bucket, crsp-cache-{account}-{region}, for the S3 cache. |
+| Connect, Review | It can make, read, write and delete one bucket, crsp-cache-{account}-{region}, for the S3 cache. / It cannot read your other data, change IAM, or touch any other machine. |
 | Disconnect question, while the cache is on | The S3 cache bucket stays in your AWS account and you keep paying for it. Turn the cache off first to delete it. |
