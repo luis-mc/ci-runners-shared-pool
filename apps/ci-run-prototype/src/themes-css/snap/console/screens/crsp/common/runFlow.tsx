@@ -1,5 +1,6 @@
 // LOOK276 (D510): the flow of a run on the console: the jobs of a `RunView` as the shared `RunFlow` (columns by
 // `needs`, matrix groups folded). A job that opens goes to its page. The page passes data only.
+import { RUN_WORDS } from './runPageWords';
 import { runsOnText } from './runsOn';
 import { useNavigate } from 'react-router-dom';
 import { RunFlow, RunJobsList, STATUS_GLYPH, type RunFlowNode } from '@snap/ui';
@@ -40,11 +41,12 @@ function nodesOf(
       word: s.word,
       tag: runsOnText(j.def.runsOn) || undefined,
       // The time of a job that ran; the state word of one that did not (not started, skipped), never an empty row.
-      sub:
-        j.state === 'running' ||
-        j.state === 'passed' ||
-        j.state === 'failed' ||
-        j.state === 'timed out'
+      sub: j.def.carriedFrom
+        ? RUN_WORDS.carried(j.def.carriedFrom)
+        : j.state === 'running' ||
+            j.state === 'passed' ||
+            j.state === 'failed' ||
+            j.state === 'timed out'
           ? dur(j.elapsed)
           : s.word,
       group: (bases.get(b) ?? 0) >= 3 ? b : undefined,

@@ -2,6 +2,7 @@
 // screen (UX-35): it never flips back to loading and never moves focus.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError, errorText } from './api';
+import { keep, peek } from './cache';
 import { usePageBusy } from './pageReady';
 
 export type Loaded<T> =
@@ -64,9 +65,23 @@ export function useLoad<T>(
   load: (signal: AbortSignal) => Promise<T>,
   deps: readonly unknown[],
   refreshOn: readonly unknown[] = [],
-  options: { gapMs?: number } = {},
+  options: {
+    gapMs?: number;
+    /** CRSP960: keeps the answer under this key; a later visit starts from it instead of loading. */
+    cache?: string | undefined;
+    /** What to show first when nothing is kept yet (another list already read it). */
+    seed?: (() => T | undefined) | undefined;
+  } = {},
 ): { result: Loaded<T>; reload: () => void } {
-  const [result, setResult] = useState<Loaded<T>>({ state: 'loading' });
+  const start = (): Loaded<T> => {
+    const kept = peek<T>(options.cache);
+    if (kept) return { state: 'ready', ...kept };
+    const seeded = options.seed?.();
+    return seeded === undefined
+      ? { state: 'loading' }
+      : { state: 'ready', data: seeded, loadedAt: Date.now() };
+  };
+  const [result, setResult] = useState<Loaded<T>>(start);
   const [tick, setTick] = useState(0);
   usePageBusy(result.state === 'loading'); // OPS131: the page is not ready until its first load has ended
   const last = useRef<{ data: T; loadedAt: number } | undefined>(undefined);
@@ -98,8 +113,13 @@ export function useLoad<T>(
     if (inFlight.current) dirty.current = true;
     else schedule();
   }, [...refreshOn]);
+  const optionsRef = useRef(options);
+  optionsRef.current = options;
   useEffect(() => {
     let live = true;
+    const key = optionsRef.current.cache;
+    const kept = peek<T>(key);
+    if (kept) setResult({ state: 'ready', ...kept });
     const abort = new AbortController();
     inFlight.current = true;
     dirty.current = false;
@@ -139,6 +159,7 @@ export function useLoad<T>(
         clearTimeout(deadline);
         if (!live || timedOut) return;
         last.current = { data, loadedAt: Date.now() };
+        keep(key, data);
         setResult({ state: 'ready', ...last.current });
         done();
       })

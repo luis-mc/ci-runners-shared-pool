@@ -83,6 +83,12 @@ export const RUN_WORDS = {
   debugShell: 'Debug shell',
   by: (who: string) => `by ${who}`,
   carried: (a: number) => `Carried from attempt ${a}`,
+  attemptNumber: (a: number) => `attempt ${a}`,
+  rerunBy: (a: number, who: string) => `attempt ${a}, re-run by ${who}`,
+  skippedCount: (n: number) => `${n} skipped`,
+  carriedCount: (n: number) => `${n} carried`,
+  whyItWaits: 'Why it waits',
+  openFailed: 'Open the failed step',
   started: 'Started',
   allChecksOf: (sha: string) => `all checks of ${sha}`,
 } as const;

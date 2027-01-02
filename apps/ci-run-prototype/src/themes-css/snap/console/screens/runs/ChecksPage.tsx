@@ -20,10 +20,12 @@ import {
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ApiError, unwrap, useClient } from '../../api/api';
 import { useLoad } from '../../api/hooks';
+import { checksKey } from '../../api/cache';
 import { Load } from '../common';
 import { GrantGuide } from '../GrantGuide';
 import { RunsOnChips } from '../crsp/common/runsOn';
 import { RUNS_ON_WORDS } from '../crsp/common/words';
+import { repoShort } from '../crsp/common/format';
 import { useNoCrumbs } from '../crsp/common/listParts';
 import {
   CHECKS_PERMISSIONS,
@@ -38,6 +40,7 @@ import {
   shortSha,
   sortChecks,
   statusLine,
+  waitingCount,
   type CommitCheck,
   type CommitChecks,
 } from './checksWords';
@@ -103,6 +106,8 @@ export function ChecksPage() {
         }),
       ),
     [sha, repository],
+    [],
+    { cache: checksKey(sha, repository) },
   );
   const refused =
     result.state === 'failed' &&
@@ -140,13 +145,24 @@ function ChecksBody({ d, reload }: { d: CommitChecks; reload: () => void }) {
   const failed = rows.some((c) => c.state === 'failed');
   return (
     <Stack>
-      <PageHeader title={d.message ?? `Commit ${shortSha(d.sha)}`} lead={leadLine(d)} />
+      <PageHeader
+        title={[d.message ?? `Commit ${shortSha(d.sha)}`, repoShort(d.repository)].join(
+          ' · ',
+        )}
+        lead={leadLine(d)}
+      />
       {missing.length > 0 ? <GrantGuide permissions={missing} onReady={reload} /> : null}
       {rows.length > 0 ? (
         <Text>
           <Status
-            kind={failed ? 'failed' : 'ok'}
-            word={failed ? 'not ready to merge' : 'ready to merge'}
+            kind={failed ? 'failed' : waitingCount(rows) ? 'waiting' : 'ok'}
+            word={
+              failed
+                ? 'not ready to merge'
+                : waitingCount(rows)
+                  ? 'not finished'
+                  : 'ready to merge'
+            }
           />{' '}
           {resultLine(rows)}
         </Text>

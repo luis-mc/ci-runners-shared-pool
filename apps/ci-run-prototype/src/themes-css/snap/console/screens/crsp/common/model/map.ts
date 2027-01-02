@@ -182,7 +182,15 @@ export function runViewOfItem(r: RunItem, now: number): RunView {
     r.jobs.map((j) => j.id),
   );
   const def: RunDef = { ...def0, jobs: r.jobs.map((j) => j.id) };
-  const jobs = r.jobs.map((j) => jobViewOf(j, def, now));
+  const read = r.jobs.map((j) => jobViewOf(j, def, now));
+  const base = (j: JobView) => j.def.name.replace(/\s*\(.*\)$/, '');
+  const first = new Map<string, number>();
+  read.forEach((j, i) => {
+    if (!first.has(base(j))) first.set(base(j), i);
+  });
+  const jobs = [...read].sort(
+    (a, b) => (first.get(base(a)) ?? 0) - (first.get(base(b)) ?? 0),
+  );
   return runViewOf(def, jobs, r, now);
 }
 

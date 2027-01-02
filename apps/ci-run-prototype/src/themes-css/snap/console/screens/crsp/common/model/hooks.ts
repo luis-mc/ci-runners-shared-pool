@@ -3,6 +3,7 @@
 // (`useRunList`, `useJobList`, `useRun`, `useJobDetail`) so live events, refresh dedupe, deadlines and CSRF stay as they
 // are. Every hook returns a `Loaded<T>`: a page wraps it once (`Loading`, `Failed`, `Empty`) and its JSX stays as the
 // prototype's. `now` is seconds since 1970 from the shared clock.
+import { runKey, seeJobs } from '../../../../api/cache';
 import { useNow } from '@snap/ui';
 import { useMemo } from 'react';
 import { unwrap, useClient, type Schemas } from '../../../../api/api';
@@ -232,6 +233,7 @@ export function useRunView(runId: number | undefined, attempt?: number): Loaded<
           ),
     [runId, attempt],
     [v, tick],
+    { cache: runId === undefined ? undefined : runKey(runId, attempt) },
   );
   return useMemo(
     () => mapLoaded(loaded.result, (r: Schemas['RunItem']) => runViewOfItem(r, now)),
@@ -287,6 +289,7 @@ export function useRunsWithJobs(runs: readonly RunView[]): Loaded<RunView[]> {
         ).then((p) => p.items);
       const lists = await Promise.all([page('queued'), page('running'), page('done')]);
       const byRun = new Map<number, Schemas['Job'][]>();
+      seeJobs(lists.flat());
       for (const j of lists.flat()) {
         const own = byRun.get(j.run_id) ?? [];
         if (!own.some((o) => o.id === j.id)) own.push(j);

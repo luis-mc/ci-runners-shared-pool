@@ -10,7 +10,11 @@ import type { JobView, StepView } from './model/types';
 import { RUN_WORDS } from './runPageWords';
 
 /** The text of an error line without GitHub's mark. */
-const plain = (t: string): string => t.replace(/^##\[[a-z]+\]/, '').trim();
+const plain = (t: string): string =>
+  t
+    .replace(/^\d{4}-\d\d-\d\dT[\d:.]+Z\s+/, '')
+    .replace(/^##\[[a-z]+\]/, '')
+    .trim();
 
 /** The first error line of a step, or its last line; undefined while loading or when the log is not there. */
 export function useErrorLine(
@@ -29,9 +33,12 @@ export function useErrorLine(
           }),
         );
         const lines = log.lines;
-        const bad = lines.find(
-          (l) => l.kind === 'error' || l.text.startsWith('##[error]'),
+        // The first error that says something: not the runner's closing "exit code" line.
+        const errors = lines.filter(
+          (l) => l.kind === 'error' || l.text.includes('##[error]'),
         );
+        const bad =
+          errors.find((l) => !/completed with exit code/.test(l.text)) ?? errors[0];
         const text = bad?.text ?? lines[lines.length - 1]?.text ?? '';
         return plain(text);
       } catch {
@@ -85,20 +92,22 @@ export function FailureNote({
   const err = useErrorLine(job.def.id, step.n);
   return (
     <Message tone="problem" onDismiss={onDismiss}>
-      {self ? (
-        RUN_WORDS.thisJob
-      ) : (
-        <JobLink job={{ id: job.def.id, runId: job.def.runId, name: job.def.name }} />
-      )}{' '}
-      {job.state === 'timed out' ? RUN_WORDS.timedOut : RUN_WORDS.failed}{' '}
-      {RUN_WORDS.failedAt(step.n, step.name)}
+      <span>
+        {self ? (
+          RUN_WORDS.thisJob
+        ) : (
+          <JobLink job={{ id: job.def.id, runId: job.def.runId, name: job.def.name }} />
+        )}{' '}
+        {job.state === 'timed out' ? RUN_WORDS.timedOut : RUN_WORDS.failed}{' '}
+        {RUN_WORDS.failedAt(step.n, step.name)}
+        {job.def.failHint ? ` ${job.def.failHint}` : ''}
+      </span>
       {err ? (
         <>
-          {' '}
+          <br />
           <Code>{err}</Code>
         </>
       ) : null}
-      {job.def.failHint ? ` ${job.def.failHint}` : ''}
     </Message>
   );
 }

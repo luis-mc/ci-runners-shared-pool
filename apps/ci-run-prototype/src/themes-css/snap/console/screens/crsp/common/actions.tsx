@@ -69,17 +69,20 @@ export interface RunActionsProps {
   onChanged?: (() => void) | undefined;
   /** What was last said, for the page's status line. */
   onSaid?: ((said: string) => void) | undefined;
+  /** CRSP959: the page's next step, the one primary button of the row. */
+  next?: ReactNode;
   /** Parts the page adds to the row (its own links). */
   extra?: ReactNode;
 }
 
 /** The buttons of a run, as a fragment: for a row or a toolbar. The pages use `RunActionBar`. */
 export function RunActions(props: RunActionsProps) {
-  const { run, job, extra } = props;
+  const { run, job, extra, next } = props;
   const parts = useRunActionParts(props);
   const href = job ? (job.def.htmlUrl ?? run.def.htmlUrl) : run.def.htmlUrl;
   return (
     <>
+      {next}
       {parts.cancel ? (
         <Button {...parts.cancel.props}>{parts.cancel.label}</Button>
       ) : null}

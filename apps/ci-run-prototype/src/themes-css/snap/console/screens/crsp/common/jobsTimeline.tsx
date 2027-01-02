@@ -17,6 +17,7 @@ import { stepItems } from './jobTimeline';
 import { stepsData, useLazyJobLog } from './jobLog';
 import { runPath } from './paths';
 import { runsOnText } from './runsOn';
+import { RUN_WORDS } from './runPageWords';
 import { useJobView } from './model/hooks';
 import type { JobItem, JobView, RunView } from './model/types';
 import { jobStatus } from './states';
@@ -202,7 +203,9 @@ export function RunJobsTimeline({
       tag: runsOnText(j.def.runsOn) || undefined,
       status: st.kind,
       statusWord: st.word,
-      meta: whereOfView(j) || st.word,
+      meta: j.def.carriedFrom
+        ? RUN_WORDS.carried(j.def.carriedFrom)
+        : whereOfView(j) || st.word,
       aside: queued ? `${WORDS.timelineStarted} ${clock(j.def.startAt || start)}` : '',
       value: waiting ? `waits ${dur(j.waited)}` : queued ? dur(j.elapsed) : st.word,
       bar: queued
@@ -225,7 +228,7 @@ export function RunJobsTimeline({
       oneLine
       from={from}
       now={open ? t : undefined}
-      tick={(x) => (x <= from ? '0 s' : `+${dur(x - from)}`)}
+      tick={(x) => clock(x)}
       emptyText={WORDS.noJobYet}
       legend={WORDS.lineLegend}
     />

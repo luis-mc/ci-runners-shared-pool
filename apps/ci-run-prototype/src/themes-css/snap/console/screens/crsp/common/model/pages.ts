@@ -3,6 +3,7 @@
 // (`RunView`, `JobView`) built from that one record, so the page makes one request per thing and both always agree.
 // Times are seconds since 1970 from the shared clock; the seams of data the controller does not report yet are filled in
 // here (`seams.ts`) and stay `undefined` until CRSP728 joins.
+import { runKey } from '../../../../api/cache';
 import { useMemo } from 'react';
 import type { Schemas } from '../../../../api/api';
 import type { Loaded } from '../../../../api/hooks';
@@ -57,6 +58,7 @@ function useRunRecord(
           ),
     [runId, attempt],
     [v, tick],
+    { cache: runId === undefined ? undefined : runKey(runId, attempt) },
   ).result;
 }
 

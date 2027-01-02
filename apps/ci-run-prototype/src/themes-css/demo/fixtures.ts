@@ -394,6 +394,8 @@ export class Mock {
       s.dispatchEvent(new MessageEvent(ev.type, { data, lastEventId: ev.id }));
   }
 
+  private lag = 0;
+
   /** LOOK240: answers every /api/v1 call of this page from the handlers (fetch), and the event stream with one snapshot. */
   install(): void {
     const real = window.fetch.bind(window);
@@ -403,6 +405,10 @@ export class Mock {
       if (!url.pathname.startsWith('/api/v1/')) return real(input, init);
       const text =
         req.method === 'GET' || req.method === 'HEAD' ? '' : await req.clone().text();
+      // CRSP960, review only: `?lag=800` answers late, to see what a page shows while it reads.
+      const lag = Number(new URLSearchParams(window.location.search).get('lag')) || 0;
+      if (lag) this.lag = lag;
+      if (this.lag) await new Promise((done) => setTimeout(done, this.lag));
       const r = await this.answer({
         method: req.method,
         path: url.pathname,

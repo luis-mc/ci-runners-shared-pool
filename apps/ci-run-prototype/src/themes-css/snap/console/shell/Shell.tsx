@@ -1,5 +1,6 @@
 // The shell of every signed-in screen (web-console 4.0, R5.3): header, top menu, banner slot, activity strip,
 // command palette, shortcut list and the session-ended dialog.
+import { useHoverPrefetch } from '../screens/crsp/common/prefetch';
 import { useNarrow } from './useNarrow';
 import {
   ActivityStrip,
@@ -388,6 +389,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
   // The doctor runs by itself when runners that were ready are not (CRSP665); the header no longer says it.
   useAutoDoctor(usePoolReady());
   // The console opens on `/`, which is CRSP: its item is the open one there (and links to `/`).
+  useHoverPrefetch();
   const atRoot = useLocation().pathname === '/';
   const areas = useMemo(
     () =>

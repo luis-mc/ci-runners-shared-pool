@@ -4,6 +4,7 @@ import type { paths } from '@snap/contract';
 import { useEffect, useMemo, useState } from 'react';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useLoad, type Loaded } from '../../api/hooks';
+import { jobKey, runFromLists, runKey, seeJobs, seeRuns } from '../../api/cache';
 import { useLiveSelect, useVersion } from '../../live/LiveProvider';
 import { allRepositories } from '../repositories/plans';
 
@@ -49,9 +50,13 @@ export function useJobList(
     (signal) =>
       off
         ? new Promise<Schemas['JobPage']>(() => undefined)
-        : unwrap(client.GET('/api/v1/jobs', { params: { query }, signal })),
+        : unwrap(client.GET('/api/v1/jobs', { params: { query }, signal })).then((p) => {
+            seeJobs(p.items);
+            return p;
+          }),
     [JSON.stringify(query), off],
     [v, poll ? tick : 0],
+    { cache: off ? undefined : `jobs:${JSON.stringify(query)}` },
   );
 }
 
@@ -68,9 +73,13 @@ export function useRunList(
     (signal) =>
       off
         ? new Promise<Schemas['RunPage']>(() => undefined)
-        : unwrap(client.GET('/api/v1/runs', { params: { query }, signal })),
+        : unwrap(client.GET('/api/v1/runs', { params: { query }, signal })).then((p) => {
+            seeRuns(p.items);
+            return p;
+          }),
     [JSON.stringify(query), off],
     [v, poll ? tick : 0],
+    { cache: off ? undefined : `runs:${JSON.stringify(query)}` },
   );
 }
 
@@ -93,6 +102,10 @@ export function useRun(
       ),
     [runId, attempt],
     [v, poll ? tick : 0],
+    {
+      cache: runKey(runId, attempt),
+      seed: () => (attempt ? undefined : runFromLists(runId)),
+    },
   );
 }
 
@@ -106,6 +119,7 @@ export function useJobDetail(jobId: number): Hook<Schemas['JobDetail']> {
       unwrap(client.GET('/api/v1/jobs/{jobId}', { params: { path: { jobId } }, signal })),
     [jobId],
     [v, tick],
+    { cache: jobKey(jobId) },
   );
 }
 

@@ -54,7 +54,7 @@ export function runsOnDef(
   return {
     id: 'on',
     label: W.runsOn,
-    kind: 'chips',
+    kind: 'select',
     value: runsOnFilterOf(value),
     options: [
       { value: 'mine', label: W.mine, count: n('mine') },

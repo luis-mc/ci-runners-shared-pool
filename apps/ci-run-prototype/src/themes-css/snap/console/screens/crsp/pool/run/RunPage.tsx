@@ -8,6 +8,7 @@ import {
   ActionSlot,
   Button,
   Cluster,
+  LinkButton,
   Message,
   Page,
   PageHeader,
@@ -25,12 +26,14 @@ import { Load } from '../../../common';
 import { RunActions } from '../../common/actions';
 import { RunLead } from '../../common/crumbs';
 import { useNoCrumbs } from '../../common/listParts';
+import { JobLink } from '../../common/links';
 import { FailureNote, useDismissedFailure } from '../../common/failure';
 import { dur } from '../../common/format';
 import { RunJobsTimeline } from '../../common/jobsTimeline';
+import { liveAt } from '../../common/titleLine';
 import { useNowSeconds } from '../../common/model/hooks';
 import { useRunPage, type RunPageData } from '../../common/model/pages';
-import type { RunDef } from '../../common/model/types';
+import type { RunView } from '../../common/model/types';
 import { RunFlowView, RunJobsView } from '../../common/runFlow';
 import { RUN_WORDS } from '../../common/runPageWords';
 import { ownedByCrsp } from '../../common/runsOn';
@@ -71,10 +74,20 @@ export function RunScreen({ runId, jobId }: { runId: number; jobId?: number }) {
   );
 }
 
-/** What the lead does not say: the attempt. */
-function attemptWords(d: RunDef): string {
-  if (d.attempts <= 1) return '';
-  return RUN_WORDS.attemptOf(d.attempt, d.attempts, d.actor || 'someone');
+/** What the lead does not say: the attempt, and the jobs that did not run in it. */
+function attemptWords(run: RunView): string {
+  const d = run.def;
+  const skipped = run.jobs.filter((j) => j.state === 'skipped').length;
+  const carried = run.jobs.filter((j) => j.def.carriedFrom).length;
+  return [
+    d.attempt > 1
+      ? RUN_WORDS.rerunBy(d.attempt, d.actor || 'someone')
+      : RUN_WORDS.attemptNumber(d.attempt),
+    skipped ? RUN_WORDS.skippedCount(skipped) : '',
+    carried ? RUN_WORDS.carriedCount(carried) : '',
+  ]
+    .filter(Boolean)
+    .join(' \u00b7 ');
 }
 
 function RunBody({
@@ -131,10 +144,18 @@ function RunBody({
     <Stack>
       <PageHeader
         title={runLabel(def)}
+        live={liveAt(now)}
         action={
           <Cluster end fixed>
             <RunActions
               run={run}
+              next={
+                fail && run.state === 'failing' ? (
+                  <LinkButton kind="primary" to={runPath(def.id, fail.def.id)}>
+                    {RUN_WORDS.openFailed}
+                  </LinkButton>
+                ) : undefined
+              }
               canChange={session.can('admin')}
               whyNot={session.whyNot('admin')}
               onChanged={onChanged}
@@ -164,7 +185,7 @@ function RunBody({
               started: formatDateTime(data.raw.started_at ?? data.raw.created_at),
               checksTo: checksPath(data.raw.head_sha, data.raw.repository),
             })}
-        extra={[`${st.word} \u00b7 ${dur(run.elapsed)}`, attemptWords(def)]
+        extra={[`${st.word} \u00b7 ${dur(run.elapsed)}`, attemptWords(run)]
           .filter(Boolean)
           .join(' \u00b7 ')}
       />
@@ -186,6 +207,22 @@ function RunBody({
           <>
             {fail?.failedStep && !failGone ? (
               <FailureNote job={fail} step={fail.failedStep} onDismiss={dismissFail} />
+            ) : null}
+            {/* CRSP958: why a job waits, said on the run itself. */}
+            {run.jobs.some((j) => j.state === 'waiting') ? (
+              <Message tone="needs-you" dismissible={false}>
+                {RUN_WORDS.whyItWaits}
+                {run.jobs
+                  .filter((j) => j.state === 'waiting' && j.waitText)
+                  .map((j) => (
+                    <span key={j.def.id}>
+                      <br />
+                      <JobLink
+                        job={{ id: j.def.id, runId: def.id, name: j.def.name }}
+                      />: {j.waitText}
+                    </span>
+                  ))}
+              </Message>
             ) : null}
             {run.state === 'cancelled' && def.note ? (
               <Message tone="note">{def.note}</Message>
