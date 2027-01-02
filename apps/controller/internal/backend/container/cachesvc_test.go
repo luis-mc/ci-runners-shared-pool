@@ -232,3 +232,21 @@ func TestRedirectCacheOnlyForAPatchedRunner(t *testing.T) {
 		t.Fatalf("an unknown runner was redirected: %v", env)
 	}
 }
+
+// The runner patch is on the job's own runner copy: it comes after the copy is
+// made, and its address is what the runner starts with.
+func TestStartPatchesTheRunnerCopyBeforeItStarts(t *testing.T) {
+	r := newRig(t, func(c *Config) { c.CacheService = true })
+	sp := r.spec("job-1", "demo", r.image())
+	sp.Pool.RepoID = "42"
+	if _, err := r.b.Start(context.Background(), sp, backend.StartConfig{JITConfig: jitSecret}); err != nil {
+		t.Fatal(err)
+	}
+	at := func(part string) int {
+		return slices.IndexFunc(r.f.calls, func(c string) bool { return strings.Contains(c, part) })
+	}
+	copied, patched, started := at(`cp -a "$2/." "$1/"`), at("patch-runner"), at("ACTIONS_RESULTS_URL=http://crsp-cache:8475/")
+	if copied < 0 || patched <= copied || started <= patched {
+		t.Fatalf("copy %d, patch %d, start %d %v\n%s", copied, patched, started, r.logs, r.f.text())
+	}
+}

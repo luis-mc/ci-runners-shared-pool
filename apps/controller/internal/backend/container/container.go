@@ -364,15 +364,11 @@ func (b *Backend) Start(ctx context.Context, r backend.RunnerSpec, cfg backend.S
 	if plan.WinePrefix != "" {
 		b.ensureWine(ctx, pool, plan)
 	}
+	var cacheEnv map[string]string
 	if key, ok := lancache.RepoKey(owner + "/" + repo); ok {
-		if env := b.grantCache(ctx, pool, key, r, cacheKey); env != nil {
-			maps.Copy(plan.RunnerEnv, env)
-			maps.Copy(plan.RunnerEnv, b.redirectCache(ctx, pool, r.Name))
-		}
+		cacheEnv = b.grantCache(ctx, pool, key, r, cacheKey)
+		maps.Copy(plan.RunnerEnv, cacheEnv)
 	}
-	startArgs := []string{"exec", "-i", "-w", jobDir(r.Name)}
-	startArgs = append(startArgs, envArgs(plan.RunnerEnv)...)
-	startArgs = append(startArgs, pool, "sh", "-c", runnerScript)
 	steps := []struct {
 		step string
 		args []string
@@ -417,6 +413,13 @@ func (b *Backend) Start(ctx context.Context, r backend.RunnerSpec, cfg backend.S
 			return h, fail(err)
 		}
 	}
+	// The patch is on the job's own runner copy, so it comes after "prepare".
+	if cacheEnv != nil {
+		maps.Copy(plan.RunnerEnv, b.redirectCache(ctx, pool, r.Name))
+	}
+	startArgs := []string{"exec", "-i", "-w", jobDir(r.Name)}
+	startArgs = append(startArgs, envArgs(plan.RunnerEnv)...)
+	startArgs = append(startArgs, pool, "sh", "-c", runnerScript)
 	if err := b.startRunner(ctx, startArgs, cfg.JITConfig+"\n"); err != nil {
 		return h, fail(err)
 	}
