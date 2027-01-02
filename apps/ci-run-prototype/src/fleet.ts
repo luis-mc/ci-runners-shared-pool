@@ -406,10 +406,22 @@ export const GITHUB_HOSTED = 'github';
 /** Where a job ran: the pool machine's name, or `GitHub-hosted`. */
 export const machineLabel = (id: string): string => machineById(id)?.name ?? id;
 
+/** CRSP957: where a job on a machine rented from AWS ran. Like the GitHub one, never in MACHINES. */
+export const AWS_MACHINE_DEF: MachineDef = {
+  ...GITHUB_HOSTED_MACHINE,
+  id: 'aws',
+  name: 'AWS',
+  osLabel: 'Ubuntu 24.04 LTS',
+  host: 'Machine rented from AWS for one job',
+  hardware: 'AWS, 4 vCPU, 16 GB',
+  backendText: 'AWS',
+  labels: ['linux', 'x64'],
+};
+
 export function machineById(id: string): MachineDef | undefined {
   return (
     MACHINES.find((m) => m.id === id) ??
-    (id === 'github' ? GITHUB_HOSTED_MACHINE : undefined)
+    (id === 'github' ? GITHUB_HOSTED_MACHINE : id === 'aws' ? AWS_MACHINE_DEF : undefined)
   );
 }
 
