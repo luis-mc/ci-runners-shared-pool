@@ -74,6 +74,13 @@ func healthToAPI(v machinehealth.View) gen.MachineHealth {
 	}
 	for _, d := range v.Disks {
 		hv := gen.HealthVolume{Role: gen.HealthVolumeRole(d.Role), Path: d.Path, UnknownReason: reason(d.UnknownReason), DaysNote: reason(d.DaysNote)}
+		if len(d.OtherRoles) > 0 {
+			others := make([]gen.HealthVolumeOtherRoles, len(d.OtherRoles))
+			for i, o := range d.OtherRoles {
+				others[i] = gen.HealthVolumeOtherRoles(o)
+			}
+			hv.OtherRoles = &others
+		}
 		if d.Known {
 			hv.TotalBytes, hv.FreeBytes, hv.FreePct = hptr(d.Total), hptr(d.Free), hptr(float32(d.FreePct))
 			if d.DaysUntilFull != nil {

@@ -45,6 +45,24 @@ func TestPoolMemoryFinding(t *testing.T) {
 	if got["fits"].Severity != doctor.OK {
 		t.Fatalf("fits: %+v", got["fits"])
 	}
+	// CRSP975: a cap above the room is changed by hand until the console can do it.
+	for _, name := range []string{"cap-over", "both-over"} {
+		if fix := got[name].Fix.Text; !strings.Contains(fix, "by hand") || !strings.Contains(fix, "memory=22GB") || !strings.Contains(fix, "console cannot do this yet") {
+			t.Fatalf("%s fix: %q", name, fix)
+		}
+	}
+}
+
+// CRSP975: the controller's pool verdict does not hide a WSL cap above the room.
+func TestPoolMemoryCapWarnsBesideTheVerdict(t *testing.T) {
+	m := healthyMachine()
+	m.PoolMemory = doctor.PoolMemory{TotalBytes: 32 * gib, PoolGiB: 24, WSLCapBytes: 27 * gib, HostP95Bytes: 20 * gib, HostReady: true,
+		Verdict: &doctor.PoolVerdict{Known: true, OK: true, RoomGiB: 25}}
+	fs := run(t, doctor.Env{Fleet: &fleet{machines: []doctor.Machine{m}}}, "machine.pool.memory")
+	if len(fs) != 1 || fs[0].Severity != doctor.Warn || !strings.Contains(fs[0].Detail, "cap in .wslconfig is 27.0 GiB") ||
+		strings.Contains(fs[0].Detail, "the pool is") || !strings.Contains(fs[0].Fix.Text, "by hand") {
+		t.Fatalf("%+v", fs)
+	}
 }
 
 func TestPoolMemoryOfflineMachineIsSkipped(t *testing.T) {

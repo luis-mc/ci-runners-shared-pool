@@ -75,6 +75,10 @@ func (s *server) GetCommitChecks(ctx context.Context, req gen.GetCommitChecksReq
 			id := it.JobID
 			ci.JobId = &id
 		}
+		if it.FailedStep != "" {
+			st := it.FailedStep
+			ci.FailedStep = &st
+		}
 		if it.Note != "" {
 			n := it.Note
 			ci.Note = &n
