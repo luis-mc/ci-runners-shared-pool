@@ -25,3 +25,6 @@ Branch `CRSP970-pool-lanes-idle-label`, draft PR #1204. Base `origin/main` dfd39
 
 ## Join with CRSP966-home-disk
 Trial merge conflicts: `container/container.go` (two new struct fields, keep both), `next-version/CHANGES.md`, `content.md`, `runners/spec.md` (keep both). Rebuild the docs index after.
+
+## Seen on plain main
+`TestSessionRefusesUnknownRevokedAndMismatchedKeys` failed once (`auth_test.go:46: revoked key: <nil>`) in a gate of `origin/main` plus this report; it passed 20 times alone. A removed machine opened a session once: worth a look as a race.
