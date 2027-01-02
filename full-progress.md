@@ -1,13 +1,13 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 18:54 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**CI Runners Shared Pool** · last update 02 Jan 2027, 18:55 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**3**</sub> | <sub>**14**</sub> | <sub>**15**</sub> | <sub>**1**</sub> | <sub>**22**</sub> | <sub>**55**</sub> |
+| <sub>**3**</sub> | <sub>**13**</sub> | <sub>**16**</sub> | <sub>**1**</sub> | <sub>**22**</sub> | <sub>**55**</sub> |
 
 ![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS152` NUC host: find why it resets (power, heat, firmware); `OPS153` Docker volumes: confirm what fills the disk and clear
 
-## Releases in flight (2)
+## Releases in flight (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -17,51 +17,12 @@
 gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
-  section RELEASE-206
-  R206 join :active, r206p0, 2027-01-02T18:30, 2027-01-02T19:00
-  R206 ci :r206p1, 2027-01-02T19:00, 2027-01-02T19:25
-  R206 merge :r206p2, 2027-01-02T19:25, 2027-01-02T19:35
-  R206 Live :milestone, r206m, 2027-01-02T19:35, 0m
   section RELEASE-207
   R207 join :r207p0, 2027-01-02T19:40, 2027-01-02T20:10
   R207 ci :r207p1, 2027-01-02T20:10, 2027-01-02T20:35
   R207 merge :r207p2, 2027-01-02T20:35, 2027-01-02T20:45
   R207 Live :milestone, r207m, 2027-01-02T20:45, 0m
 ```
-
-### RELEASE-206 — registry activity, builds push, restart audit, volumes and images
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~19:35**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
-
-**RELEASE-206 CI as of 18:54 UTC** · CI 7 workflows: 7 passed
-
-| CI workflow | State | Started | Time | Run |
-|:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>18:38 UTC</sub> | <sub>in 14m 30s</sub> | <sub>[CI run 53340517957 · pull request on CRSP995-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53340517957 "CI run 53340517957 · pull request on CRSP995-integration")</sub> |
-| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>18:38 UTC</sub> | <sub>in 47s</sub> | <sub>[dev-standards run 53340517841 · pull request on CRSP995-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53340517841 "dev-standards run 53340517841 · pull request on CRSP995-integration")</sub> |
-| <sub>Installer packages</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>18:38 UTC</sub> | <sub>in 4m 12s</sub> | <sub>[Installer packages run 53340517869 · pull request on CRSP995-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53340517869 "Installer packages run 53340517869 · pull request on CRSP995-integration")</sub> |
-| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>18:38 UTC</sub> | <sub>in 1m 38s</sub> | <sub>[Package run 53340517784 · pull request on CRSP995-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53340517784 "Package run 53340517784 · pull request on CRSP995-integration")</sub> |
-| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>18:53 UTC</sub> | <sub>in 21s</sub> | <sub>[Train cleanup run 53342403088 · pull request on CRSP995-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53342403088 "Train cleanup run 53342403088 · pull request on CRSP995-integration")</sub> |
-| <sub>Tray smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>18:38 UTC</sub> | <sub>in 3m 45s</sub> | <sub>[Tray smoke run 53340517805 · pull request on CRSP995-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53340517805 "Tray smoke run 53340517805 · pull request on CRSP995-integration")</sub> |
-| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>18:38 UTC</sub> | <sub>in 1m 13s</sub> | <sub>[website run 53340517856 · pull request on CRSP995-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53340517856 "website run 53340517856 · pull request on CRSP995-integration")</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Join</sub> | <sub>18:30</sub> | <sub>19:00</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>19:00</sub> | <sub>19:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>19:25</sub> | <sub>19:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`CRSP942`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Registry: wire the image push from builds</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-| <sub>`CRSP943`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Activity: say the machine restarted, ignore small memory change</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-
-</details>
 
 ### RELEASE-207 — disk home, cache service
 
@@ -168,7 +129,7 @@ gantt
 
 </details>
 
-## Built, not released (8)
+## Built, not released (11)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -178,10 +139,13 @@ gantt
 | <sub>`CRSP861`</sub> | <sub>Jobs with services: containers fail in the pool (no docker)</sub> | <sub>30 Dec</sub> | <sub>—</sub> |
 | <sub>`CRSP922`</sub> | <sub>Linux job containers killed at git checkout (exit 137)</sub> | <sub>01 Jan ~23:00</sub> | <sub>—</sub> |
 | <sub>`CRSP929`</sub> | <sub>Port S3 cache switch in AWS setup (CRSP906 prototype)</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
+| <sub>`CRSP942`</sub> | <sub>Registry: wire the image push from builds</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
+| <sub>`CRSP943`</sub> | <sub>Activity: say the machine restarted, ignore small memory change</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 | <sub>`CRSP946`</sub> | <sub>Prune old release images on machines</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 | <sub>`CRSP947`</sub> | <sub>Registry spec and empty Images page: say builds are not pushed yet</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 | <sub>`CRSP969`</sub> | <sub>Health: size per Docker volume in the machine report</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 | <sub>`CRSP973`</sub> | <sub>Images: remove old base and daemon images, cap the build cache</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
+| <sub>`CRSP995`</sub> | <sub>RELEASE-206: registry activity, builds push, restart audit, volumes and images</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 | <sub>`LOOK464`</sub> | <sub>Console port 2: prototype LOOK446-LOOK461</sub> | <sub>18 Dec</sub> | <sub>—</sub> |
 
 </details>
@@ -295,7 +259,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>37</sub> | <sub>14</sub> | <sub>907</sub> | <sub>1023</sub> | <sub>95%</sub> |
+| <sub>project</sub> | <sub>36</sub> | <sub>15</sub> | <sub>907</sub> | <sub>1023</sub> | <sub>95%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
 | <sub>operations</sub> | <sub>3</sub> | <sub>0</sub> | <sub>139</sub> | <sub>153</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
