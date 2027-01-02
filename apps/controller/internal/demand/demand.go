@@ -232,7 +232,30 @@ type startedRunner struct {
 	runAttempt int
 	// vm is true for a Windows VM runner (a longer start-up allowance).
 	vm bool
+	// repository and installation say where to read the job again (OPS150).
+	repository   string
+	installation int64
+	// checkedAt is when the job of a runner nobody used was last read from GitHub (OPS150).
+	checkedAt time.Time
+	// orphanAt is when the job this runner was made for ended (cancelled, or
+	// no longer queued) before the runner took it. The runner is removed at once
+	// and stops counting against the slots after orphanGrace (OPS150).
+	orphanAt time.Time
 }
+
+// orphanGrace is how long a runner whose job ended may still count against the
+// slots of its machine while it is being removed (OPS150).
+const orphanGrace = 20 * time.Second
+
+// reconcileAfter and reconcileEvery bound how soon and how often the loop reads
+// the job of a runner nobody used from GitHub, so a job that was cancelled or
+// left the queue without an event frees its runner within about a minute (OPS150).
+const (
+	reconcileAfter = 30 * time.Second
+	reconcileEvery = 30 * time.Second
+	// orphanRetry is the wait before the removal of an orphan runner that failed is tried again.
+	orphanRetry = 15 * time.Second
+)
 
 func (l *Loop) init() {
 	if l.seen == nil {
@@ -351,10 +374,20 @@ func (l *Loop) Observe(ctx context.Context, j github.Job) {
 			}
 		}
 	}
+	var orphans []startedRunner
 	if j.Status == "completed" {
-		delete(l.started, j.ID)
+		// The job ended. A runner made for it that nobody used is still registered
+		// and holds a slot: keep it as an orphan and remove it now (OPS150).
+		if st, ok := l.started[j.ID]; ok && !st.took && st.id != "" {
+			st.orphanAt = l.Now()
+			l.started[j.ID] = st
+			orphans = append(orphans, st)
+		} else {
+			delete(l.started, j.ID)
+		}
 	}
 	l.mu.Unlock()
+	l.releaseOrphans(ctx, orphans)
 	if j.Status == "completed" {
 		// The job ended: the failed rows of its tries go (OPS89).
 		if err := l.Runners.ClearFailedStarts(ctx, fmt.Sprintf("%s%d-", RunnerPrefix, j.ID)); err != nil {
@@ -379,16 +412,24 @@ func (l *Loop) Observe(ctx context.Context, j github.Job) {
 // that fails is tried again later, each time after a longer wait, and the
 // runner does not hold a slot meanwhile (see slotsFree).
 func (l *Loop) SweepIdle(ctx context.Context) {
+	l.reconcileJobs(ctx)
 	l.mu.Lock()
 	l.init()
 	now := l.Now()
-	var idle []startedRunner
+	var idle, orphans []startedRunner
 	for _, st := range l.started {
+		if !st.orphanAt.IsZero() {
+			if !now.Before(st.retryAt) {
+				orphans = append(orphans, st)
+			}
+			continue
+		}
 		if !st.took && !st.at.IsZero() && now.Sub(st.at) >= l.IdleAfter && !now.Before(st.retryAt) {
 			idle = append(idle, st)
 		}
 	}
 	l.mu.Unlock()
+	l.releaseOrphans(ctx, orphans)
 	for _, st := range idle {
 		err := l.Runners.RemoveIdleRunner(ctx, st.id, Actor)
 		l.mu.Lock()
@@ -413,6 +454,133 @@ func (l *Loop) SweepIdle(ctx context.Context) {
 		}
 		l.mu.Unlock()
 	}
+}
+
+// reconcileJobs reads, from GitHub, the job of each runner nobody has used for
+// reconcileAfter, at most once in reconcileEvery for each. A job that is
+// completed (cancelled, or done without this runner) makes its runner an orphan,
+// removed at once, so a cancelled run does not keep a slot (OPS150). Without
+// ReadJob nothing is read: the events decide.
+func (l *Loop) reconcileJobs(ctx context.Context) {
+	if l.ReadJob == nil {
+		return
+	}
+	l.mu.Lock()
+	l.init()
+	now := l.Now()
+	type check struct {
+		jobID int64
+		st    startedRunner
+	}
+	var due []check
+	for id, st := range l.started {
+		if st.took || !st.orphanAt.IsZero() || st.id == "" || st.repository == "" || st.at.IsZero() {
+			continue
+		}
+		if now.Sub(st.at) < reconcileAfter || now.Sub(st.checkedAt) < reconcileEvery {
+			continue
+		}
+		st.checkedAt = now
+		l.started[id] = st
+		due = append(due, check{id, st})
+	}
+	l.mu.Unlock()
+	var orphans []startedRunner
+	for _, c := range due {
+		owner, name, ok := strings.Cut(c.st.repository, "/")
+		if !ok {
+			continue
+		}
+		cur, err := l.ReadJob(ctx, c.st.installation, owner, name, c.jobID)
+		if err != nil {
+			l.Logger.Warn("re-read the job of a runner nobody used", "job", c.jobID, "repository", c.st.repository, "err", err)
+			continue
+		}
+		if cur.Status != "completed" {
+			continue
+		}
+		l.mu.Lock()
+		if st, ok := l.started[c.jobID]; ok && !st.took && st.orphanAt.IsZero() && st.name == c.st.name {
+			st.orphanAt = l.Now()
+			l.started[c.jobID] = st
+			orphans = append(orphans, st)
+			l.Logger.Info("the job of a waiting runner ended; removing the runner", "job", c.jobID, "runner", st.name, "conclusion", cur.Conclusion)
+		}
+		l.mu.Unlock()
+	}
+	l.releaseOrphans(ctx, orphans)
+}
+
+// releaseOrphans removes the runners whose job ended before they took it. A
+// runner that turns out to be busy took another job: it is left to that job. A
+// removal that fails is tried again after orphanRetry.
+func (l *Loop) releaseOrphans(ctx context.Context, orphans []startedRunner) {
+	for _, st := range orphans {
+		err := l.Runners.RemoveIdleRunner(ctx, st.id, Actor)
+		l.mu.Lock()
+		now := l.Now()
+		for id, s := range l.started {
+			if s.name != st.name {
+				continue
+			}
+			switch {
+			case errors.Is(err, runners.ErrRunnerBusy):
+				s.took, s.orphanAt = true, time.Time{}
+				l.started[id] = s
+			case err != nil && !errors.Is(err, runners.ErrNotFound):
+				s.retryAt = now.Add(orphanRetry)
+				l.started[id] = s
+			default:
+				delete(l.started, id)
+			}
+		}
+		l.mu.Unlock()
+		switch {
+		case errors.Is(err, runners.ErrRunnerBusy):
+		case err != nil && !errors.Is(err, runners.ErrNotFound):
+			l.Logger.Warn("remove the runner of an ended job", "runner", st.name, "err", err)
+		default:
+			l.Logger.Info("runner of an ended job removed", "runner", st.name)
+		}
+	}
+}
+
+// holders says in one line what holds the slots of a machine: how many runners
+// run a job, how many wait for GitHub with a job still queued, how many wait
+// with a job that ended, and how many crsp did not make. The text has no clock,
+// so it does not change each minute (it is written to Activity when it does).
+func (l *Loop) holders(machineID string, used, limit int) string {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	var running, waiting, ended int
+	for _, st := range l.started {
+		if st.machine != machineID {
+			continue
+		}
+		switch {
+		case !st.orphanAt.IsZero():
+			ended++
+		case st.took:
+			running++
+		default:
+			waiting++
+		}
+	}
+	other := used - running - waiting - ended
+	var parts []string
+	add := func(n int, what string) {
+		if n > 0 {
+			parts = append(parts, strconv.Itoa(n)+" "+what)
+		}
+	}
+	add(running, "running a job")
+	add(waiting, "waiting for GitHub with no job yet")
+	add(ended, "waiting for GitHub for a job that ended, being removed")
+	add(other, "not made by the demand loop")
+	if len(parts) == 0 {
+		return ""
+	}
+	return fmt.Sprintf(" (%d of %d slots: %s)", used, limit, strings.Join(parts, ", "))
 }
 
 // SweepRecords removes the records of finished, failed and not-registered
@@ -541,6 +709,13 @@ func (l *Loop) slotsFree(used map[string]int, now time.Time) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	for _, st := range l.started {
+		if !st.orphanAt.IsZero() && st.machine != "" {
+			// The job of this runner ended: after a short grace it holds no slot (OPS150).
+			if now.Sub(st.orphanAt) >= orphanGrace && used[st.machine] > 0 {
+				used[st.machine]--
+			}
+			continue
+		}
 		if st.took || st.at.IsZero() || st.machine == "" {
 			continue
 		}
@@ -745,7 +920,7 @@ func (l *Loop) try(ctx context.Context, j github.Job, w *waiting, hosts []Host, 
 			continue
 		}
 		if h.Slots < 1 || used[h.MachineID] >= limit[h.MachineID] {
-			reason(3, "every ephemeral runner of the machine is in use")
+			reason(3, "every ephemeral runner of the machine is in use"+l.holders(h.MachineID, used[h.MachineID], limit[h.MachineID]))
 			continue
 		}
 		if !l.stillQueued(ctx, j, repo) {
@@ -782,7 +957,7 @@ func (l *Loop) try(ctx context.Context, j github.Job, w *waiting, hosts []Host, 
 		used[h.MachineID]++
 		l.mu.Lock()
 		delete(l.pending, j.ID)
-		l.started[j.ID] = startedRunner{id: rec.ID, name: name, at: l.Now(), machine: h.MachineID, os: "linux", runAttempt: j.RunAttempt}
+		l.started[j.ID] = startedRunner{id: rec.ID, name: name, at: l.Now(), machine: h.MachineID, os: "linux", runAttempt: j.RunAttempt, repository: j.Repository, installation: repo.InstallationID}
 		l.mu.Unlock()
 		l.Logger.Info("runner started for a queued job", "job", j.ID, "repository", j.Repository, "machine", h.MachineID, "runner", name)
 		return
