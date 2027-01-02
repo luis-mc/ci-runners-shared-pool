@@ -175,7 +175,7 @@ func (s *Service) HandleLoad(ctx context.Context, machineID string, r *agentv1.L
 		WSLVMBytes: r.GetWslVmBytes(), ContainersBytes: r.GetContainersBytes(),
 		HostUseP95Bytes: r.GetHostUseP95Bytes(), HostUseReady: r.GetHostUseReady(),
 		HostUseSpan: time.Duration(r.GetHostUseSpanSeconds()) * time.Second,
-		MemoryWarn: r.GetMemoryWarn(), MemoryHold: r.GetMemoryHold(), CrspBytes: r.GetCrspBytes(),
+		MemoryWarn:  r.GetMemoryWarn(), MemoryHold: r.GetMemoryHold(), CrspBytes: r.GetCrspBytes(),
 		SampledAt: time.UnixMilli(r.GetSampledAtUnixMs()).UTC(),
 	}
 	if r.GetSampledAtUnixMs() == 0 {
