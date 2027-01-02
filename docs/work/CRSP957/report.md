@@ -1,6 +1,7 @@
 # CRSP957-CRSP960 prototype: run and job pages
 
-Branch `CRSP957-prototype` (from main dfd39542). Notes branch `CRSP957-work-notes`. No PR, no CI run.
+Branch `CRSP957-prototype` (from main dfd39542). Notes branch `CRSP957-work-notes`. No PR, no CI run. Prototype head 5af04278; the local branch gate passed on it.
+The tasks are committed one by one, but reached GitHub in one push: each push waits for a passing gate.
 Run it: `pnpm --filter ci-run-prototype dev`, http://127.0.0.1:5290. One layout: the current default.
 
 ## Read first
@@ -19,7 +20,7 @@ Run it: `pnpm --filter ci-run-prototype dev`, http://127.0.0.1:5290. One layout:
 ## Demo runs (one world)
 | Run | State |
 |---|---|
-| 957001 | AWS and Linux server, running |
+| 957001 | AWS and Linux server, running (AWS counts as crsp's own: Cancel run and Debug shell stay) |
 | 957002 | queued: no runner online has the labels |
 | 957003 | schedule stuck; job not started, planned target |
 | 957004 | cancelled before start |
