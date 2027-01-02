@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 19:31 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**CI Runners Shared Pool** · last update 02 Jan 2027, 19:31 UTC · generated from `docs/project/registry.json` by luismc-docs 2.53.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -272,12 +272,12 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>37</sub> | <sub>15</sub> | <sub>907</sub> | <sub>1024</sub> | <sub>94%</sub> |
-| <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
-| <sub>operations</sub> | <sub>3</sub> | <sub>0</sub> | <sub>139</sub> | <sub>153</sub> | <sub>98%</sub> |
-| <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
-| <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
-| <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
-| <sub>tray</sub> | <sub>0</sub> | <sub>0</sub> | <sub>12</sub> | <sub>12</sub> | <sub>100%</sub> |
+| <sub>[look](https://github.com/luis-mc/ci-runners-shared-pool/blob/main/docs/project/feature-console-look.html)</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
+| <sub>[operations](https://github.com/luis-mc/ci-runners-shared-pool/blob/main/docs/project/feature-install-update-and-operations.html)</sub> | <sub>3</sub> | <sub>0</sub> | <sub>139</sub> | <sub>153</sub> | <sub>98%</sub> |
+| <sub>[handover](https://github.com/luis-mc/ci-runners-shared-pool/blob/main/docs/project/feature-runner-pool-handover.html)</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
+| <sub>[research](https://github.com/luis-mc/ci-runners-shared-pool/blob/main/docs/project/feature-crsp-features-research.html)</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
+| <sub>[ci-run-insights](https://github.com/luis-mc/ci-runners-shared-pool/blob/main/docs/project/feature-ci-run-insights.html)</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
+| <sub>[tray](https://github.com/luis-mc/ci-runners-shared-pool/blob/main/docs/project/feature-tray.html)</sub> | <sub>0</sub> | <sub>0</sub> | <sub>12</sub> | <sub>12</sub> | <sub>100%</sub> |
 
 </details>
 
