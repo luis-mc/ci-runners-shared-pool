@@ -1,13 +1,13 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 02:13 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
+**CI Runners Shared Pool** · last update 02 Jan 2027, 02:17 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**3**</sub> | <sub>**7**</sub> | <sub>**3**</sub> | <sub>**9**</sub> | <sub>**45**</sub> |
+| <sub>**3**</sub> | <sub>**7**</sub> | <sub>**3**</sub> | <sub>**10**</sub> | <sub>**45**</sub> |
 
 ![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS144` comics-organizer: secret scan step times out after 2 min on Windows
 
-## Releases in flight (3)
+## Releases in flight (4)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -35,6 +35,12 @@ gantt
   R201 ci :r201p2, 2027-01-02T06:15, 2027-01-02T06:55
   R201 merge :r201p3, 2027-01-02T06:55, 2027-01-02T07:05
   R201 Live :milestone, r201m, 2027-01-02T07:05, 0m
+  section RELEASE-202
+  R202 agents :r202p0, 2027-01-02T02:30, 2027-01-02T05:00
+  R202 join :r202p1, 2027-01-02T07:05, 2027-01-02T07:30
+  R202 ci :r202p2, 2027-01-02T07:30, 2027-01-02T08:10
+  R202 merge :r202p3, 2027-01-02T08:10, 2027-01-02T08:20
+  R202 Live :milestone, r202m, 2027-01-02T08:20, 0m
 ```
 
 ### RELEASE-199 — Windows runner job-object fix (OPS149)
@@ -101,6 +107,24 @@ gantt
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`CRSP923`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Plugin config update 1.102.0 / 2.50.3 (own release)</sub> | <sub>02 Jan ~03:30</sub> | <sub>—</sub> |
+
+</details>
+
+### RELEASE-202 — fast pool pages, runner page, stale runners, Git, repo opt-out
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>**02 Jan ~08:20**</sub> | <sub>own run (not opened yet)</sub> | <sub>after RELEASE-201 merge ~07:05, join+CI ~75 min</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Agents</sub> | <sub>02:30</sub> | <sub>05:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>07:05</sub> | <sub>07:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>07:30</sub> | <sub>08:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>08:10</sub> | <sub>08:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 </details>
 
@@ -224,14 +248,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1708)
+## All tasks by feature (1709)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>15</sub> | <sub>2</sub> | <sub>881</sub> | <sub>958</sub> | <sub>98%</sub> |
+| <sub>project</sub> | <sub>16</sub> | <sub>2</sub> | <sub>881</sub> | <sub>959</sub> | <sub>98%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
 | <sub>operations</sub> | <sub>4</sub> | <sub>0</sub> | <sub>136</sub> | <sub>149</sub> | <sub>97%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
