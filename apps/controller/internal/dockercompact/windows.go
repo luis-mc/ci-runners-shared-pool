@@ -125,6 +125,10 @@ func (c *run) restoreKVM(ctx context.Context) error {
 	return errors.New("/dev/kvm is not back after the restart; microVM jobs will fail until it is (load kvm_intel or kvm_amd in the Docker VM)")
 }
 
+// DiskFiles lists the disk files Docker Desktop uses on this machine; the free disk rule of the
+// container backend reads their drives (CRSP968). It changes nothing.
+func DiskFiles(ctx context.Context, h Host) []string { return (&run{h: h}).findDisks(ctx) }
+
 // findDisks lists the disk files Docker Desktop uses, with no duplicates, from
 // its settings, the WSL registry and the default folders.
 func (c *run) findDisks(ctx context.Context) []string {
