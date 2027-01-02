@@ -112,13 +112,14 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>**02 Jan ~08:20**</sub> | <sub>own run (not opened yet)</sub> | <sub>after RELEASE-201 merge ~07:05, join+CI ~75 min</sub> |
 
-**RELEASE-202 CI as of 10:28 UTC** · CI 4 workflows: 4 passed
+**RELEASE-202 CI as of 10:28 UTC** · CI 5 workflows: 1 running, 4 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
 | <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>09:54 UTC</sub> | <sub>in 30m 59s</sub> | <sub>[CI run 53281145054 · pull request on CRSP933-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53281145054 "CI run 53281145054 · pull request on CRSP933-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>09:54 UTC</sub> | <sub>in 40s</sub> | <sub>[dev-standards run 53281144839 · pull request on CRSP933-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53281144839 "dev-standards run 53281144839 · pull request on CRSP933-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>09:54 UTC</sub> | <sub>in 1m 47s</sub> | <sub>[Package run 53281144841 · pull request on CRSP933-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53281144841 "Package run 53281144841 · pull request on CRSP933-integration")</sub> |
+| <sub>Train cleanup</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>10:28 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[Train cleanup run 53284704632 · pull request on CRSP933-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53284704632 "Train cleanup run 53284704632 · pull request on CRSP933-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>09:54 UTC</sub> | <sub>in 1m 07s</sub> | <sub>[website run 53281144863 · pull request on CRSP933-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53281144863 "website run 53281144863 · pull request on CRSP933-integration")</sub> |
 
 | Phase | Start | End | State |
