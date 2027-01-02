@@ -105,6 +105,11 @@ func (g *Gate) acceptanceLocked(ps power.State, now time.Time) Acceptance {
 		a.Reason = machines.PauseReasonDiskLow
 	default:
 		rep, ok := g.sampler.Latest()
+		// CRSP978, D331: host memory at 90 % holds new jobs, whatever the budget says.
+		if rep.MemoryHold {
+			a.Reason = machines.PauseReasonMemoryLow
+			break
+		}
 		if good, _ := load.Decide(rep, ok, g.settings.BudgetMemoryPct, g.settings.BudgetCPUPct); !good {
 			a.Reason = machines.PauseReasonBudget
 		} else {

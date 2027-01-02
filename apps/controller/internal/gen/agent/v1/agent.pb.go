@@ -2763,8 +2763,14 @@ type LoadReport struct {
 	HostUseP95Bytes    int64 `protobuf:"varint,13,opt,name=host_use_p95_bytes,json=hostUseP95Bytes,proto3" json:"host_use_p95_bytes,omitempty"`
 	HostUseReady       bool  `protobuf:"varint,14,opt,name=host_use_ready,json=hostUseReady,proto3" json:"host_use_ready,omitempty"`
 	HostUseSpanSeconds int64 `protobuf:"varint,15,opt,name=host_use_span_seconds,json=hostUseSpanSeconds,proto3" json:"host_use_span_seconds,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// Host memory pressure (CRSP978): at 80 % for 5 minutes, and at 90 % for a
+	// minute, when the machine holds new jobs until it is under 85 % for 2.
+	MemoryWarn bool `protobuf:"varint,16,opt,name=memory_warn,json=memoryWarn,proto3" json:"memory_warn,omitempty"`
+	MemoryHold bool `protobuf:"varint,17,opt,name=memory_hold,json=memoryHold,proto3" json:"memory_hold,omitempty"`
+	// What crsp's own processes and containers hold outside WSL.
+	CrspBytes     int64 `protobuf:"varint,18,opt,name=crsp_bytes,json=crspBytes,proto3" json:"crsp_bytes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *LoadReport) Reset() {
@@ -2898,6 +2904,27 @@ func (x *LoadReport) GetHostUseReady() bool {
 func (x *LoadReport) GetHostUseSpanSeconds() int64 {
 	if x != nil {
 		return x.HostUseSpanSeconds
+	}
+	return 0
+}
+
+func (x *LoadReport) GetMemoryWarn() bool {
+	if x != nil {
+		return x.MemoryWarn
+	}
+	return false
+}
+
+func (x *LoadReport) GetMemoryHold() bool {
+	if x != nil {
+		return x.MemoryHold
+	}
+	return false
+}
+
+func (x *LoadReport) GetCrspBytes() int64 {
+	if x != nil {
+		return x.CrspBytes
 	}
 	return 0
 }
@@ -13547,7 +13574,7 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"\vdocker_jobs\x18\a \x01(\bR\n" +
 	"dockerJobs\x12,\n" +
 	"\x12docker_jobs_reason\x18\b \x01(\tR\x10dockerJobsReason\x12*\n" +
-	"\x11docker_jobs_cause\x18\t \x01(\tR\x0fdockerJobsCause\"\xc5\x04\n" +
+	"\x11docker_jobs_cause\x18\t \x01(\tR\x0fdockerJobsCause\"\xa6\x05\n" +
 	"\n" +
 	"LoadReport\x12+\n" +
 	"\x12sampled_at_unix_ms\x18\x01 \x01(\x03R\x0fsampledAtUnixMs\x12\x1d\n" +
@@ -13568,7 +13595,13 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"\x0ecgroup_limited\x18\f \x01(\bR\rcgroupLimited\x12+\n" +
 	"\x12host_use_p95_bytes\x18\r \x01(\x03R\x0fhostUseP95Bytes\x12$\n" +
 	"\x0ehost_use_ready\x18\x0e \x01(\bR\fhostUseReady\x121\n" +
-	"\x15host_use_span_seconds\x18\x0f \x01(\x03R\x12hostUseSpanSeconds\"@\n" +
+	"\x15host_use_span_seconds\x18\x0f \x01(\x03R\x12hostUseSpanSeconds\x12\x1f\n" +
+	"\vmemory_warn\x18\x10 \x01(\bR\n" +
+	"memoryWarn\x12\x1f\n" +
+	"\vmemory_hold\x18\x11 \x01(\bR\n" +
+	"memoryHold\x12\x1d\n" +
+	"\n" +
+	"crsp_bytes\x18\x12 \x01(\x03R\tcrspBytes\"@\n" +
 	"\fRunnerStates\x120\n" +
 	"\arunners\x18\x01 \x03(\v2\x16.agent.v1.RunnerStatusR\arunners\"\x94\x03\n" +
 	"\fRunnerStatus\x12\x1b\n" +

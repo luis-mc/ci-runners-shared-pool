@@ -215,6 +215,8 @@ const (
 	// image (container image or VM base disk) on the machine (runners R5.74).
 	PauseReasonBaseImage   = "base_image_missing"
 	PauseReasonDiskLow     = "disk_low"
+	// PauseReasonMemoryLow: the host's memory is at 90 % (CRSP978, D331).
+	PauseReasonMemoryLow = "memory_low"
 	PauseOneHour           = "one_hour"
 	PauseUntilResumedValue = "until_resumed"
 	PauseNone              = "none"
@@ -342,6 +344,10 @@ type Load struct {
 	HostUseP95Bytes int64
 	HostUseReady    bool
 	HostUseSpan     time.Duration
+	// MemoryWarn and MemoryHold are the agent's host memory pressure
+	// (CRSP978); CrspBytes what crsp holds outside WSL.
+	MemoryWarn, MemoryHold bool
+	CrspBytes              int64
 	SampledAt       time.Time
 	// ReceivedAt is controller time, used for the stale mark (R6.7).
 	ReceivedAt time.Time

@@ -470,6 +470,7 @@ func loadToProto(r load.Report, slots int) *agentv1.LoadReport {
 		UnknownReason: r.UnknownReason, WslVmBytes: r.WSLVMBytes, ContainersBytes: r.ContainersBytes,
 		SlotsUsed: int32(slots), CgroupLimited: r.CgroupLimited, //nolint:gosec // small
 		HostUseP95Bytes: r.HostUseP95Bytes, HostUseReady: r.HostUseReady, HostUseSpanSeconds: int64(r.HostUseSpan.Seconds()),
+		MemoryWarn: r.MemoryWarn, MemoryHold: r.MemoryHold, CrspBytes: r.CrspBytes,
 	}
 }
 

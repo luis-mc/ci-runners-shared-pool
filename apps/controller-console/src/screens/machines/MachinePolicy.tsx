@@ -45,6 +45,11 @@ const TAKING: Record<
     kind: 'off',
     note: 'Its disk is almost full. It takes no new job until there is room.',
   },
+  memory_low: {
+    word: 'Memory low',
+    kind: 'off',
+    note: 'Its memory is almost full. It takes no new job until there is room. The jobs that run finish.',
+  },
 };
 
 export interface TakingState {

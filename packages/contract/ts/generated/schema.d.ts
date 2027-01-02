@@ -9178,15 +9178,15 @@ export interface components {
          * @description Why a machine takes no new job (machines R5.62). Other features read these exact names.
          * @enum {string}
          */
-        PauseReason: "paused" | "on_battery" | "budget" | "base_image_missing";
+        PauseReason: "paused" | "on_battery" | "budget" | "base_image_missing" | "memory_low";
         /** @description The one computed answer to "does this machine take new jobs" (machines R5.62, OPS29). The console state, the Now line, its note and the Stop or Resume button all read it. The controller decides from its own online flag, drain state, mode, tray pause and battery switch first, and from the agent's report only for what the agent alone knows. */
         MachineTaking: {
             taking_jobs: boolean;
             /**
-             * @description Why not, absent while taking. offline; stopped (Stop new jobs from the console); mode_paused (mode Paused); tray_paused (a pause from the tray); on_battery (Automatic with the battery pause on); busy (load over the budget); base_image_missing; disk_low.
+             * @description Why not, absent while taking. offline; stopped (Stop new jobs from the console); mode_paused (mode Paused); tray_paused (a pause from the tray); on_battery (Automatic with the battery pause on); busy (load over the budget); base_image_missing; disk_low; memory_low (host memory at 90 percent).
              * @enum {string}
              */
-            reason?: "offline" | "stopped" | "mode_paused" | "tray_paused" | "on_battery" | "busy" | "base_image_missing" | "disk_low";
+            reason?: "offline" | "stopped" | "mode_paused" | "tray_paused" | "on_battery" | "busy" | "base_image_missing" | "disk_low" | "memory_low";
         };
         /**
          * @description What the agent did with the CPU cap. not_supported is macOS (machines R5.64). applying is the wait until the agent reports the result for the chosen percent.
@@ -13111,7 +13111,7 @@ export interface components {
             ended_at?: string;
             /** @description True when no heartbeat arrived; false when the machine was online but took no job. */
             offline: boolean;
-            /** @description Offline: heartbeat_lost, clock_skew or controller_stopped. Online: stopped, mode_paused, tray_paused, on_battery, busy, base_image_missing or disk_low (machines R5.62). */
+            /** @description Offline: heartbeat_lost, clock_skew or controller_stopped. Online: stopped, mode_paused, tray_paused, on_battery, busy, base_image_missing, disk_low or memory_low (machines R5.62). */
             reason: string;
         };
         /** @description A field that is absent is unknown; the `unknown_reason` next to it says why. Timestamps are UTC. */

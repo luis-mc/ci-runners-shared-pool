@@ -11001,3 +11001,18 @@ Words of the pane *Start time* on the Overview of a machine that starts Windows 
 | Table title | Latest starts |
 | Table columns | Started; Job; Repository; Disk; Create; Network; Boot; Runner; Total |
 | Runner kind of a Hyper-V runner | Ephemeral VM |
+
+## Memory low words, CRSP978
+
+The machine takes no new job at 90 percent of host memory (machines R5.62a); the Doctor row `machine.memory.high` warns from 80 percent.
+
+| Where | Words |
+|---|---|
+| State word | Memory low |
+| State note | Its memory is almost full. It takes no new job until there is room. The jobs that run finish. |
+| Uptime reason | The memory was almost full |
+| Doctor check name | Memory of the machine is not full |
+| Doctor row, title at 80 percent | The memory of {machine} is almost full |
+| Doctor row, title when jobs are held | {machine} takes no new jobs: its memory is full |
+| Doctor row, Saw | Memory {n}% used of {total} GB: WSL {a} GB, crsp {b} GB, everything else {c} GB. |
+| Doctor row, what to do | Close programs on the PC that you do not need, or wait for the running jobs to finish. |

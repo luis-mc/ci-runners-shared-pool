@@ -346,6 +346,7 @@ var checkNames = map[string]string{
 	"machine.load.budget":      "Load within budget",
 	"machine.load.fresh":       "Load figures are fresh",
 	"machine.load.measured":    "Load can be measured",
+	"machine.memory.high":      "Memory of the machine is not full",
 	"machine.online":           "Machine is online",
 	"machine.pool.memory":      "Memory for the pool",
 	"machine.reset":            "Machine reset is clean",

@@ -14,6 +14,7 @@ const (
 	NotTakingBusy       = "busy"        // the load is over the budget
 	NotTakingBaseImage  = "base_image_missing"
 	NotTakingDiskLow    = "disk_low"
+	NotTakingMemoryLow  = "memory_low" // host memory at 90 % (D331)
 )
 
 // Availability is whether a machine takes new jobs and, when it does not, why.
@@ -47,7 +48,7 @@ func ComputeAvailability(online bool, state string, set Settings, p Policy, now 
 		switch p.PauseReason {
 		case PauseReasonBudget:
 			return no(NotTakingBusy)
-		case PauseReasonBaseImage, PauseReasonDiskLow:
+		case PauseReasonBaseImage, PauseReasonDiskLow, PauseReasonMemoryLow:
 			return no(p.PauseReason)
 		}
 	}

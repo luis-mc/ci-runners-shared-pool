@@ -44,6 +44,10 @@ type Report struct {
 	HostUseP95Bytes int64
 	HostUseReady    bool
 	HostUseSpan     time.Duration
+	// MemoryWarn and MemoryHold are the host memory pressure (CRSP978), and
+	// CrspBytes what crsp's own processes and containers hold outside WSL.
+	MemoryWarn, MemoryHold bool
+	CrspBytes              int64
 }
 
 type raw struct {
@@ -76,6 +80,7 @@ type Sampler struct {
 	wslUse     HostUse
 	wslOOM     int64
 	wslOOMSeen bool
+	pressure   pressureTracker
 
 	refreshing sync.Mutex // one Refresh at a time
 	docker     dockerGuard
@@ -148,6 +153,14 @@ func (s *Sampler) Sample() Report {
 		s.ring = s.ring[len(s.ring)-Window:]
 	}
 	rep := s.decide(now, cg)
+	// The newest reading, not the median: the clocks of the levels do the filtering.
+	pct, known := r.memPct, r.memKnown
+	if cg.memKnown && (!known || cg.memPct > pct) {
+		pct, known = cg.memPct, true
+	}
+	pr := s.pressure.observe(now, pct, known)
+	rep.MemoryWarn, rep.MemoryHold = pr.Warn, pr.Hold
+	rep.CrspBytes = s.extras.ownBytes + s.extras.poolContainers
 	s.latest, s.haveOne = rep, true
 	return rep
 }

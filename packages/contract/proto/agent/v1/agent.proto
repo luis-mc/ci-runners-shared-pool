@@ -327,6 +327,12 @@ message LoadReport {
   int64 host_use_p95_bytes = 13;
   bool host_use_ready = 14;
   int64 host_use_span_seconds = 15;
+  // Host memory pressure (CRSP978): at 80 % for 5 minutes, and at 90 % for a
+  // minute, when the machine holds new jobs until it is under 85 % for 2.
+  bool memory_warn = 16;
+  bool memory_hold = 17;
+  // What crsp's own processes and containers hold outside WSL.
+  int64 crsp_bytes = 18;
 }
 
 // ---------------------------------------------------------------- runners

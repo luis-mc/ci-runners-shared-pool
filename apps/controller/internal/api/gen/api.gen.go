@@ -3662,6 +3662,7 @@ const (
 	MachineTakingReasonBaseImageMissing MachineTakingReason = "base_image_missing"
 	MachineTakingReasonBusy             MachineTakingReason = "busy"
 	MachineTakingReasonDiskLow          MachineTakingReason = "disk_low"
+	MachineTakingReasonMemoryLow        MachineTakingReason = "memory_low"
 	MachineTakingReasonModePaused       MachineTakingReason = "mode_paused"
 	MachineTakingReasonOffline          MachineTakingReason = "offline"
 	MachineTakingReasonOnBattery        MachineTakingReason = "on_battery"
@@ -3677,6 +3678,8 @@ func (e MachineTakingReason) Valid() bool {
 	case MachineTakingReasonBusy:
 		return true
 	case MachineTakingReasonDiskLow:
+		return true
+	case MachineTakingReasonMemoryLow:
 		return true
 	case MachineTakingReasonModePaused:
 		return true
@@ -4036,6 +4039,7 @@ func (e OverflowUsageKind) Valid() bool {
 const (
 	PauseReasonBaseImageMissing PauseReason = "base_image_missing"
 	PauseReasonBudget           PauseReason = "budget"
+	PauseReasonMemoryLow        PauseReason = "memory_low"
 	PauseReasonOnBattery        PauseReason = "on_battery"
 	PauseReasonPaused           PauseReason = "paused"
 )
@@ -4046,6 +4050,8 @@ func (e PauseReason) Valid() bool {
 	case PauseReasonBaseImageMissing:
 		return true
 	case PauseReasonBudget:
+		return true
+	case PauseReasonMemoryLow:
 		return true
 	case PauseReasonOnBattery:
 		return true
@@ -13294,12 +13300,12 @@ type MachineState string
 
 // MachineTaking The one computed answer to "does this machine take new jobs" (machines R5.62, OPS29). The console state, the Now line, its note and the Stop or Resume button all read it. The controller decides from its own online flag, drain state, mode, tray pause and battery switch first, and from the agent's report only for what the agent alone knows.
 type MachineTaking struct {
-	// Reason Why not, absent while taking. offline; stopped (Stop new jobs from the console); mode_paused (mode Paused); tray_paused (a pause from the tray); on_battery (Automatic with the battery pause on); busy (load over the budget); base_image_missing; disk_low.
+	// Reason Why not, absent while taking. offline; stopped (Stop new jobs from the console); mode_paused (mode Paused); tray_paused (a pause from the tray); on_battery (Automatic with the battery pause on); busy (load over the budget); base_image_missing; disk_low; memory_low (host memory at 90 percent).
 	Reason     *MachineTakingReason `json:"reason,omitempty"`
 	TakingJobs bool                 `json:"taking_jobs"`
 }
 
-// MachineTakingReason Why not, absent while taking. offline; stopped (Stop new jobs from the console); mode_paused (mode Paused); tray_paused (a pause from the tray); on_battery (Automatic with the battery pause on); busy (load over the budget); base_image_missing; disk_low.
+// MachineTakingReason Why not, absent while taking. offline; stopped (Stop new jobs from the console); mode_paused (mode Paused); tray_paused (a pause from the tray); on_battery (Automatic with the battery pause on); busy (load over the budget); base_image_missing; disk_low; memory_low (host memory at 90 percent).
 type MachineTakingReason string
 
 // MachineUptime The uptime of a machine from its heartbeat history (machines R5.83 to R5.86). Timestamps are UTC.
@@ -17612,7 +17618,7 @@ type UptimePeriod struct {
 	// Offline True when no heartbeat arrived; false when the machine was online but took no job.
 	Offline bool `json:"offline"`
 
-	// Reason Offline: heartbeat_lost, clock_skew or controller_stopped. Online: stopped, mode_paused, tray_paused, on_battery, busy, base_image_missing or disk_low (machines R5.62).
+	// Reason Offline: heartbeat_lost, clock_skew or controller_stopped. Online: stopped, mode_paused, tray_paused, on_battery, busy, base_image_missing, disk_low or memory_low (machines R5.62).
 	Reason    string    `json:"reason"`
 	StartedAt time.Time `json:"started_at"`
 }
