@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 14:32 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**CI Runners Shared Pool** · last update 02 Jan 2027, 14:33 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**4**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**36**</sub> | <sub>**43**</sub> |
+| <sub>**4**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**44**</sub> | <sub>**43**</sub> |
 
 ![Needs you](https://img.shields.io/badge/4%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS144` comics-organizer: secret scan step times out after 2 min on Windows; `OPS152` NUC host: find why it resets (power, heat, firmware); `OPS153` Docker volumes: confirm what fills the disk and clear
 
@@ -72,7 +72,7 @@ gantt
 
 </details>
 
-## To do (34)
+## To do (42)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -112,6 +112,14 @@ gantt
 | <sub>`CRSP966`</sub> | <sub>Disk: empty the pool home after the last job, HOME per job</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP967`</sub> | <sub>Disk: measure the home, home_full reason, 5 GB stop line</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP968`</sub> | <sub>Disk: read the right disk on Windows and Linux, disk_unknown</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`CRSP969`</sub> | <sub>Health: size per Docker volume in the machine report</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`CRSP970`</sub> | <sub>Cache lanes: cap at 8 GiB and clear after an untrusted job</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`CRSP971`</sub> | <sub>Cache service: crsp-cache container, job token, partitions, 12 GiB cap</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`CRSP972`</sub> | <sub>Cache service: actions/cache on the local service, earlier (owner)</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`CRSP973`</sub> | <sub>Images: remove old base and daemon images, cap the build cache</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`CRSP974`</sub> | <sub>WSL: 7-day peak and the new memory cap formula</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`CRSP975`</sub> | <sub>WSL: stop writing .wslconfig by itself (12a, now)</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`CRSP976`</sub> | <sub>WSL: ask in the console before changing .wslconfig (12b)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS135`</sub> | <sub>Windows job VMs: fresh Hyper-V VM per job, per-repo cache disk</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
@@ -219,14 +227,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1748)
+## All tasks by feature (1756)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>37</sub> | <sub>2</sub> | <sub>895</sub> | <sub>994</sub> | <sub>96%</sub> |
+| <sub>project</sub> | <sub>45</sub> | <sub>2</sub> | <sub>895</sub> | <sub>1002</sub> | <sub>95%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
 | <sub>operations</sub> | <sub>4</sub> | <sub>0</sub> | <sub>139</sub> | <sub>153</sub> | <sub>97%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
