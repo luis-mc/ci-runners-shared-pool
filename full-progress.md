@@ -1,11 +1,11 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 09:14 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
+**CI Runners Shared Pool** · last update 02 Jan 2027, 09:31 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
 
-| Needs you | Built | To do | Live in 24 h |
-|:-:|:-:|:-:|:-:|
-| <sub>**12**</sub> | <sub>**5**</sub> | <sub>**11**</sub> | <sub>**47**</sub> |
+| Needs you | Running | Built | To do | Live in 24 h |
+|:-:|:-:|:-:|:-:|:-:|
+| <sub>**11**</sub> | <sub>**1**</sub> | <sub>**5**</sub> | <sub>**11**</sub> | <sub>**44**</sub> |
 
-![Needs you](https://img.shields.io/badge/12%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `CRSP929` Port S3 cache switch in AWS setup (CRSP906 prototype); `CRSP931` RELEASE-200: VM start stages + S3 cache switch ports (CRSP928, CRSP929); `CRSP932` RELEASE-201: plugin config update 1.102.0 / 2.50.3 (CRSP923); `CRSP934` Pool Repositories and Timeline load slowly (2027-01-02); `CRSP935` Runner page: merge Overview and About into one screen; size wording; `CRSP936` Repositories: TURN OFF and opt-out for every repo using the pool; `CRSP937` Components: Git update on Debian shows the real error; `CRSP938` Images page: Windows base row (ISO source, hash, expiry) prototype; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS144` comics-organizer: secret scan step times out after 2 min on Windows; `OPS150` A runner for a cancelled job must not hold a slot or show in use
+![Needs you](https://img.shields.io/badge/11%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `CRSP929` Port S3 cache switch in AWS setup (CRSP906 prototype); `CRSP931` RELEASE-200: VM start stages + S3 cache switch ports (CRSP928, CRSP929); `CRSP932` RELEASE-201: plugin config update 1.102.0 / 2.50.3 (CRSP923); `CRSP934` Pool Repositories and Timeline load slowly (2027-01-02); `CRSP935` Runner page: merge Overview and About into one screen; size wording; `CRSP936` Repositories: TURN OFF and opt-out for every repo using the pool; `CRSP937` Components: Git update on Debian shows the real error; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS144` comics-organizer: secret scan step times out after 2 min on Windows; `OPS150` A runner for a cancelled job must not hold a slot or show in use
 
 ## Releases in flight (3)
 
@@ -46,7 +46,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>**02 Jan ~05:50**</sub> | <sub>own run (not opened yet)</sub> | <sub>2 local agents ~2.5 h, join 30 min, CI 40 min</sub> |
 
-**RELEASE-200 CI as of 09:14 UTC** · CI 7 workflows: 7 passed
+**RELEASE-200 CI as of 09:31 UTC** · CI 7 workflows: 7 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -81,7 +81,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>**02 Jan ~07:05**</sub> | <sub>own run (not opened yet)</sub> | <sub>agent ~1.5 h, then waits for R200 CI, CI 40 min</sub> |
 
-**RELEASE-201 CI as of 09:14 UTC** · CI 4 workflows: 4 passed
+**RELEASE-201 CI as of 09:31 UTC** · CI 4 workflows: 4 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -99,7 +99,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`CRSP923`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Plugin config update 1.102.0 / 2.50.3 (own release)</sub> | <sub>02 Jan</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`CRSP923`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Plugin config update 1.102.0 / 2.50.3 (own release)</sub> | <sub>02 Jan</sub> | <sub>CI 3 workflows: 3 passed · CI stale: as of 09:14 UTC, 18 min old</sub> |
 
 </details>
 
@@ -131,7 +131,7 @@ gantt
 
 </details>
 
-## Needs you (4)
+## Needs you (3)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -139,9 +139,19 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`CRSP889`</sub> | <sub>Windows VMs: hand spike (boot, clone, guest socket, LAN block)</sub> | <sub>01 Jan ~12:00</sub> | <sub>your answers on the spike plan</sub> |
-| <sub>`CRSP938`</sub> | <sub>Images page: Windows base row (ISO source, hash, expiry) prototype</sub> | <sub>02 Jan ~12:00</sub> | <sub>local prototype agent, ~2 h</sub> |
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>31 Dec ~09:00</sub> | <sub>owner picks fix for two runner gaps</sub> |
 | <sub>`OPS144`</sub> | <sub>comics-organizer: secret scan step times out after 2 min on Windows</sub> | <sub>01 Jan ~21:30</sub> | <sub>comics PR 2026 is a draft; you merge it (2025 is the older copy)</sub> |
+
+</details>
+
+## Running outside a release (1)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Task | Work | Expected | Waiting on |
+|:--|:--|:--|:--|
+| <sub>`CRSP938`</sub> | <sub>Images page: Windows base row (ISO source, hash, expiry) prototype</sub> | <sub>02 Jan ~11:30</sub> | <sub>local agent, update prototype, ~1 h</sub> |
 
 </details>
 
