@@ -42,6 +42,8 @@ type DoctorDeps struct {
 	Engines doctor.EngineSource
 	// ContainerDNS is what agents reported of their pool containers' resolver (CRSP719); nil makes machine.container.dns skip.
 	ContainerDNS doctor.ContainerDNSSource
+	// PoolHealth is what agents reported of their pool supervisor and kernel log (CRSP965); nil makes both checks skip.
+	PoolHealth doctor.PoolHealthSource
 	// RunnerLimits and GitHubTiming are what agents reported of their runner services' jobs and their time to GitHub (CRSP832); nil makes the checks skip.
 	RunnerLimits doctor.RunnerLimitSource
 	GitHubTiming doctor.GitHubTimingSource
@@ -78,7 +80,7 @@ func NewDoctor(d DoctorDeps) (*doctor.Engine, *doctor.Service) {
 	eng := &doctor.Engine{
 		Registry: reg, Store: d.Store, Events: d.Events, Logger: d.Logger,
 		Env: func(ctx context.Context) (doctor.Env, error) {
-			env := doctor.Env{Fleet: d.Fleet, PoolName: poolOf(d), KVM: d.KVM, Engines: d.Engines, ContainerDNS: d.ContainerDNS, RunnerLimits: d.RunnerLimits, GitHubTiming: d.GitHubTiming, GitRunner: d.GitRunner, MirrorRepos: d.MirrorRepos, Demand: d.Demand, Ephemeral: d.Ephemeral, Timers: d.Timers, ListenerGate: d.ListenerGate, RunnerPin: d.RunnerPin, AgentPackages: d.AgentPackages, VMStarts: d.VMStarts}
+			env := doctor.Env{Fleet: d.Fleet, PoolName: poolOf(d), KVM: d.KVM, Engines: d.Engines, ContainerDNS: d.ContainerDNS, PoolHealth: d.PoolHealth, RunnerLimits: d.RunnerLimits, GitHubTiming: d.GitHubTiming, GitRunner: d.GitRunner, MirrorRepos: d.MirrorRepos, Demand: d.Demand, Ephemeral: d.Ephemeral, Timers: d.Timers, ListenerGate: d.ListenerGate, RunnerPin: d.RunnerPin, AgentPackages: d.AgentPackages, VMStarts: d.VMStarts}
 			if d.GitHub != nil {
 				g, err := d.GitHub(ctx)
 				if err != nil {
