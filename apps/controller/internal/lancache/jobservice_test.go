@@ -2,6 +2,7 @@ package lancache
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -48,7 +49,7 @@ func jobFixture(t *testing.T, grants ...PoolGrant) (*JobService, *httptest.Serve
 
 func call(t *testing.T, method, u, from, ctype string, body []byte) (int, []byte) {
 	t.Helper()
-	req, err := http.NewRequest(method, u, bytes.NewReader(body))
+	req, err := http.NewRequestWithContext(context.Background(), method, u, bytes.NewReader(body))
 	if err != nil {
 		t.Fatal(err)
 	}
