@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 14:43 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**CI Runners Shared Pool** · last update 02 Jan 2027, 14:44 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**4**</sub> | <sub>**9**</sub> | <sub>**3**</sub> | <sub>**37**</sub> | <sub>**44**</sub> |
+| <sub>**4**</sub> | <sub>**10**</sub> | <sub>**3**</sub> | <sub>**36**</sub> | <sub>**44**</sub> |
 
 ![Needs you](https://img.shields.io/badge/4%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS144` comics-organizer: secret scan step times out after 2 min on Windows; `OPS152` NUC host: find why it resets (power, heat, firmware); `OPS153` Docker volumes: confirm what fills the disk and clear
 
@@ -96,18 +96,19 @@ gantt
 
 </details>
 
-## Running outside a release (1)
+## Running outside a release (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
+| <sub>`CRSP929`</sub> | <sub>Port S3 cache switch in AWS setup (CRSP906 prototype)</sub> | <sub>02 Jan ~16:55</sub> | <sub>cloud agent starts 14:52, ~2 h</sub> |
 | <sub>`CRSP963`</sub> | <sub>Investigate moobable artifact-prune runs cancelled 23-29 Dec with no runner</sub> | <sub>02 Jan ~15:30</sub> | <sub>cloud agent, about 1 h</sub> |
 
 </details>
 
-## To do (34)
+## To do (33)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -122,7 +123,6 @@ gantt
 | <sub>`CRSP902`</sub> | <sub>Windows VMs: measure 20 cold, waiting and checkpoint starts</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP904`</sub> | <sub>Windows VMs: roll-out (Help, guide, site, defaults)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP916`</sub> | <sub>Main goes red on docs freshness after each release</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`CRSP929`</sub> | <sub>Port S3 cache switch in AWS setup (CRSP906 prototype)</sub> | <sub>02 Jan ~15:00</sub> | <sub>cloud agent after notes branch push, ~2 h</sub> |
 | <sub>`CRSP942`</sub> | <sub>Registry: wire the image push from builds</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP943`</sub> | <sub>Activity: say the machine restarted, ignore small memory change</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP944`</sub> | <sub>Machine page: Docker split, VM fact, last boot</sub> | <sub>—</sub> | <sub>—</sub> |
