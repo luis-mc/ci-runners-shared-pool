@@ -661,6 +661,11 @@ export const COMPONENT_WORDS = {
   updateWaiting: (name: string) =>
     `${name} waits for a job to end. Press Update again when it has.`,
   updateNoReason: 'The machine gave no reason.',
+  /** CRSP937: Git that comes from the machine's distribution is as new as its package manager offers. */
+  gitFromDistribution: (version: string) =>
+    `Git comes from this machine's distribution: ${version} is the newest it offers.`,
+  updateGitDone: (version: string) =>
+    version ? `Git is now ${version}.` : 'Git was updated.',
   /** CRSP839 (D826): every row has its own button; it acts on that component only. */
   colAction: 'Action',
   setUp: 'Set up',

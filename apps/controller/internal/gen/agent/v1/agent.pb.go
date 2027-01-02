@@ -11385,9 +11385,15 @@ type VersionHealth struct {
 	DockerKind    string `protobuf:"bytes,4,opt,name=docker_kind,json=dockerKind,proto3" json:"docker_kind,omitempty"`
 	WslVersion    string `protobuf:"bytes,5,opt,name=wsl_version,json=wslVersion,proto3" json:"wsl_version,omitempty"`
 	// CRSP848: the installed Git version (`git --version`, numbers only); empty when Git is not found.
-	GitVersion    string `protobuf:"bytes,6,opt,name=git_version,json=gitVersion,proto3" json:"git_version,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	GitVersion string `protobuf:"bytes,6,opt,name=git_version,json=gitVersion,proto3" json:"git_version,omitempty"`
+	// CRSP937: the newest Git version the machine's package manager can install (`apt-cache policy git`, numbers only);
+	// empty when it could not be read. Only set when git_from_distribution is true.
+	GitCandidate string `protobuf:"bytes,7,opt,name=git_candidate,json=gitCandidate,proto3" json:"git_candidate,omitempty"`
+	// CRSP937: true when Git on this machine comes from the distribution's package manager (Debian, Ubuntu, Fedora), so the
+	// distribution's version, not upstream's, is the newest it can get.
+	GitFromDistribution bool `protobuf:"varint,8,opt,name=git_from_distribution,json=gitFromDistribution,proto3" json:"git_from_distribution,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *VersionHealth) Reset() {
@@ -11460,6 +11466,20 @@ func (x *VersionHealth) GetGitVersion() string {
 		return x.GitVersion
 	}
 	return ""
+}
+
+func (x *VersionHealth) GetGitCandidate() string {
+	if x != nil {
+		return x.GitCandidate
+	}
+	return ""
+}
+
+func (x *VersionHealth) GetGitFromDistribution() bool {
+	if x != nil {
+		return x.GitFromDistribution
+	}
+	return false
 }
 
 // UpdateHealth is the restart and OS update state (slow, read at most hourly).
@@ -14400,7 +14420,7 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"\tdns_error\x18\f \x01(\tR\bdnsError\x12\x1d\n" +
 	"\n" +
 	"skew_known\x18\r \x01(\bR\tskewKnown\x12,\n" +
-	"\x12clock_skew_seconds\x18\x0e \x01(\x01R\x10clockSkewSeconds\"\xec\x01\n" +
+	"\x12clock_skew_seconds\x18\x0e \x01(\x01R\x10clockSkewSeconds\"\xc5\x02\n" +
 	"\rVersionHealth\x12#\n" +
 	"\ragent_version\x18\x01 \x01(\tR\fagentVersion\x12,\n" +
 	"\x12runner_app_version\x18\x02 \x01(\tR\x10runnerAppVersion\x12%\n" +
@@ -14410,7 +14430,9 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"\vwsl_version\x18\x05 \x01(\tR\n" +
 	"wslVersion\x12\x1f\n" +
 	"\vgit_version\x18\x06 \x01(\tR\n" +
-	"gitVersion\"\x93\x04\n" +
+	"gitVersion\x12#\n" +
+	"\rgit_candidate\x18\a \x01(\tR\fgitCandidate\x122\n" +
+	"\x15git_from_distribution\x18\b \x01(\bR\x13gitFromDistribution\"\x93\x04\n" +
 	"\fUpdateHealth\x12\x14\n" +
 	"\x05known\x18\x01 \x01(\bR\x05known\x12%\n" +
 	"\x0eunknown_reason\x18\x02 \x01(\tR\runknownReason\x12'\n" +

@@ -2777,6 +2777,31 @@ paths:
                 $ref: '#/components/schemas/UpdateRunnerAppResult'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/machines/{machineId}/git/update:
+    post:
+      operationId: updateMachineGit
+      x-cli: none
+      x-cli-reason: 'The console starts it from the Components tab.'
+      tags: [machines]
+      summary: Update Git on a machine with its package manager
+      description: >-
+        CRSP937 (machines R5.11). Asks the agent to update Git with the machine's package manager
+        (apt, dnf, winget). The machine must be drained, like any host command. A failure answers
+        200 with `ok` false and the real reason, and writes one Activity event
+        (`machine.component_update_failed`); only an unknown machine answers 404.
+      x-auth: admin
+      x-rate-limit: 10/minute/user
+      parameters:
+        - $ref: '#/components/parameters/MachineId'
+      responses:
+        '200':
+          description: The result, done or failed with its reason.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateGitResult'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/machines/{machineId}/redetect:
     post:
       operationId: redetectMachine
@@ -21166,6 +21191,22 @@ components:
           }
         latest_version: { type: string, nullable: true }
         update_available: { type: boolean }
+        from_distribution:
+          type: boolean
+          description: >-
+            CRSP937. True for Git on a machine whose package manager owns it (Debian, Ubuntu, Fedora).
+            `latest_version` is then the newest version that package manager offers, and
+            `update_available` is decided from it, not from upstream.
+    UpdateGitResult:
+      type: object
+      description: >-
+        CRSP937. What an update of Git did. `ok` false carries the real `reason` the machine or the
+        controller gave; the same text is in the machine's Activity.
+      required: [ok]
+      properties:
+        ok: { type: boolean }
+        version: { type: string, description: 'The Git version after the update.' }
+        reason: { type: string }
     HealthUpdates:
       type: object
       properties:

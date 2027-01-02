@@ -324,6 +324,8 @@ var templates = map[string]string{
 	"machine.facts.change":                       "{note}",
 	"machine.heartbeat.skew":                     "A machine's clock is off[: {note}]",
 	"machine.host_command":                       "{who} ran a command on a machine[: {note}]",
+	"machine.component_update_failed":            "An update of a program on a machine failed[: {note}]",
+	"machine.component_updated":                  "{who} updated a program on a machine[: {note}]",
 	"machine.import":                             "crsp imported machines[: {note}]",
 	"machine.join":                               "A machine joined the pool[: {note}]",
 	"machine.key.revoke":                         "{who} revoked a machine's key",

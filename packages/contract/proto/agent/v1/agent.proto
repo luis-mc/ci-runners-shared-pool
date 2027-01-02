@@ -1784,6 +1784,12 @@ message VersionHealth {
   string wsl_version = 5;
   // CRSP848: the installed Git version (`git --version`, numbers only); empty when Git is not found.
   string git_version = 6;
+  // CRSP937: the newest Git version the machine's package manager can install (`apt-cache policy git`, numbers only);
+  // empty when it could not be read. Only set when git_from_distribution is true.
+  string git_candidate = 7;
+  // CRSP937: true when Git on this machine comes from the distribution's package manager (Debian, Ubuntu, Fedora), so the
+  // distribution's version, not upstream's, is the newest it can get.
+  bool git_from_distribution = 8;
 }
 
 // UpdateHealth is the restart and OS update state (slow, read at most hourly).

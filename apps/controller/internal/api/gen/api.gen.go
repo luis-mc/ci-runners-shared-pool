@@ -9684,6 +9684,9 @@ type CommitView struct {
 
 // ComponentVersion CRSP848. One updatable program of a machine: what is installed, the newest version crsp knows and whether the installed one is older. `latest_version` is null when crsp knows no newest version; then `update_available` is false.
 type ComponentVersion struct {
+	// FromDistribution CRSP937. True for Git on a machine whose package manager owns it (Debian, Ubuntu, Fedora). `latest_version` is then the newest version that package manager offers, and `update_available` is decided from it, not from upstream.
+	FromDistribution *bool `json:"from_distribution,omitempty"`
+
 	// InstalledVersion The oldest one on the machine; absent when none was found.
 	InstalledVersion *string              `json:"installed_version,omitempty"`
 	LatestVersion    *string              `json:"latest_version,omitempty"`
@@ -17368,6 +17371,15 @@ type UpdateFleetMachine struct {
 	Version   string `json:"version"`
 }
 
+// UpdateGitResult CRSP937. What an update of Git did. `ok` false carries the real `reason` the machine or the controller gave; the same text is in the machine's Activity.
+type UpdateGitResult struct {
+	Ok     bool    `json:"ok"`
+	Reason *string `json:"reason,omitempty"`
+
+	// Version The Git version after the update.
+	Version *string `json:"version,omitempty"`
+}
+
 // UpdateHistoryRow defines model for UpdateHistoryRow.
 type UpdateHistoryRow struct {
 	Action  UpdateHistoryRowAction `json:"action"`
@@ -19571,6 +19583,9 @@ type ServerInterface interface {
 	// ExtendMachineDrain Wait longer for a draining machine
 	// (POST /api/v1/machines/{machineId}/drain/extend)
 	ExtendMachineDrain(w http.ResponseWriter, r *http.Request, machineId MachineId)
+	// UpdateMachineGit Update Git on a machine with its package manager
+	// (POST /api/v1/machines/{machineId}/git/update)
+	UpdateMachineGit(w http.ResponseWriter, r *http.Request, machineId MachineId)
 	// GetMachineHealth The health of one machine
 	// (GET /api/v1/machines/{machineId}/health)
 	GetMachineHealth(w http.ResponseWriter, r *http.Request, machineId MachineId)
@@ -25464,6 +25479,32 @@ func (siw *ServerInterfaceWrapper) ExtendMachineDrain(w http.ResponseWriter, r *
 	handler.ServeHTTP(w, r)
 }
 
+// UpdateMachineGit operation middleware
+func (siw *ServerInterfaceWrapper) UpdateMachineGit(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "machineId" -------------
+	var machineId MachineId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "machineId", r.PathValue("machineId"), &machineId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "machineId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UpdateMachineGit(w, r, machineId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetMachineHealth operation middleware
 func (siw *ServerInterfaceWrapper) GetMachineHealth(w http.ResponseWriter, r *http.Request) {
 
@@ -31032,6 +31073,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/machines/{machineId}/pool-size-check", wrapper.CheckMachinePoolSize)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/machines/{machineId}/runner-fit", wrapper.GetMachineRunnerFit)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/machines/{machineId}/runner-app/update", wrapper.UpdateMachineRunnerApp)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/machines/{machineId}/git/update", wrapper.UpdateMachineGit)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/machines/{machineId}/redetect", wrapper.RedetectMachine)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/machines/{machineId}/recovery", wrapper.RecoverMachine)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/machines/{machineId}/load", wrapper.GetMachineLoad)
@@ -37952,6 +37994,45 @@ type ExtendMachineDraindefaultJSONResponse struct {
 }
 
 func (response ExtendMachineDraindefaultJSONResponse) VisitExtendMachineDrainResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateMachineGitRequestObject struct {
+	MachineId MachineId `json:"machineId"`
+}
+
+type UpdateMachineGitResponseObject interface {
+	VisitUpdateMachineGitResponse(w http.ResponseWriter) error
+}
+
+type UpdateMachineGit200JSONResponse UpdateGitResult
+
+func (response UpdateMachineGit200JSONResponse) VisitUpdateMachineGitResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateMachineGitdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response UpdateMachineGitdefaultJSONResponse) VisitUpdateMachineGitResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -46674,6 +46755,9 @@ type StrictServerInterface interface {
 	// ExtendMachineDrain Wait longer for a draining machine
 	// (POST /api/v1/machines/{machineId}/drain/extend)
 	ExtendMachineDrain(ctx context.Context, request ExtendMachineDrainRequestObject) (ExtendMachineDrainResponseObject, error)
+	// UpdateMachineGit Update Git on a machine with its package manager
+	// (POST /api/v1/machines/{machineId}/git/update)
+	UpdateMachineGit(ctx context.Context, request UpdateMachineGitRequestObject) (UpdateMachineGitResponseObject, error)
 	// GetMachineHealth The health of one machine
 	// (GET /api/v1/machines/{machineId}/health)
 	GetMachineHealth(ctx context.Context, request GetMachineHealthRequestObject) (GetMachineHealthResponseObject, error)
@@ -51706,6 +51790,32 @@ func (sh *strictHandler) ExtendMachineDrain(w http.ResponseWriter, r *http.Reque
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ExtendMachineDrainResponseObject); ok {
 		if err := validResponse.VisitExtendMachineDrainResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UpdateMachineGit operation middleware
+func (sh *strictHandler) UpdateMachineGit(w http.ResponseWriter, r *http.Request, machineId MachineId) {
+	var request UpdateMachineGitRequestObject
+
+	request.MachineId = machineId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.UpdateMachineGit(ctx, request.(UpdateMachineGitRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateMachineGit")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UpdateMachineGitResponseObject); ok {
+		if err := validResponse.VisitUpdateMachineGitResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

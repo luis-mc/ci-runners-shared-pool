@@ -187,13 +187,16 @@ func healthToAPI(v machinehealth.View) gen.MachineHealth {
 // offered (CRSP848). A program the agent did not find is left out; an unknown newest version is null and offers no update.
 func componentVersions(vs *agentv1.VersionHealth, v machinehealth.View) *[]gen.ComponentVersion {
 	out := []gen.ComponentVersion{}
-	add := func(name gen.ComponentVersionName, installed, latest string, update bool) {
+	add := func(name gen.ComponentVersionName, installed, latest string, update bool) *gen.ComponentVersion {
 		if installed == "" {
-			return
+			return nil
 		}
 		out = append(out, gen.ComponentVersion{Name: name, InstalledVersion: hptr(installed), LatestVersion: reason(latest), UpdateAvailable: update})
+		return &out[len(out)-1]
 	}
-	add(gen.Git, vs.GetGitVersion(), v.LatestGit, v.GitUpdateAvailable)
+	if c := add(gen.Git, vs.GetGitVersion(), v.LatestGit, v.GitUpdateAvailable); c != nil && v.GitFromDistribution {
+		c.FromDistribution = hptr(true) // CRSP937: the newest is what the package manager offers
+	}
 	add(gen.RunnerApp, vs.GetRunnerAppVersion(), v.LatestRunner, v.RunnerUpdateAvailable)
 	return &out
 }
