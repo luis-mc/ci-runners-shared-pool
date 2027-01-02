@@ -10186,7 +10186,7 @@ type DockerCompactStatus struct {
 	// LastResult Sizes of the last compact, or why it failed.
 	LastResult *string `json:"last_result,omitempty"`
 
-	// Reason Why the last look did not compact, or `run`. One of off, offline, not_active, no_report, no_admin, below_threshold, busy, not_idle_long_enough, done_today, already_running, change_open.
+	// Reason Why the last look did not compact, or `run`. One of off, offline, not_active, no_report, no_admin, below_threshold, busy, not_idle_long_enough, done_today, already_running, change_open, needs_approval (a Windows compact restarts WSL, so a person starts it).
 	Reason           *string `json:"reason,omitempty"`
 	ReclaimableBytes *int64  `json:"reclaimable_bytes,omitempty"`
 	Running          bool    `json:"running"`
@@ -13333,10 +13333,10 @@ type MachineWslCap struct {
 	// AppliedProcessors The processor cap `.wslconfig` holds now. Absent when the file sets none.
 	AppliedProcessors *int `json:"applied_processors,omitempty"`
 
-	// DesiredMemoryGib The memory cap the share of the PC asks for, in GiB. 0 when the agent has none to ask yet.
+	// DesiredMemoryGib The memory cap in GiB; the same as the applied one. An older agent sends what the share of the PC asks for.
 	DesiredMemoryGib int `json:"desired_memory_gib"`
 
-	// DesiredProcessors The processor cap the share of the PC asks for. 0 when none.
+	// DesiredProcessors The processor cap; the same as the applied one, 0 when the file sets none.
 	DesiredProcessors int `json:"desired_processors"`
 
 	// Detail Why the state is failed, in words fit to show.
@@ -13348,7 +13348,7 @@ type MachineWslCap struct {
 	// RunningLinuxJobs Linux jobs that run now, which a pending restart waits for.
 	RunningLinuxJobs int `json:"running_linux_jobs"`
 
-	// State What the agent did with the WSL cap in `.wslconfig` (machines R5.105, owner D769). applied is written and WSL runs with it. pending_idle is written or waiting, and WSL restarts when no job runs and nobody uses WSL. restarting is the `wsl --shutdown` now. failed has a reason in `detail`.
+	// State The WSL cap in `.wslconfig` (machines R5.105). applied is what the file holds; the agent only reads it. pending_idle, restarting and failed come from an older agent that wrote the file itself.
 	State WslCapState `json:"state"`
 }
 
@@ -17845,7 +17845,7 @@ type WorkflowFailures struct {
 	Items      []WorkflowFailure `json:"items"`
 }
 
-// WslCapState What the agent did with the WSL cap in `.wslconfig` (machines R5.105, owner D769). applied is written and WSL runs with it. pending_idle is written or waiting, and WSL restarts when no job runs and nobody uses WSL. restarting is the `wsl --shutdown` now. failed has a reason in `detail`.
+// WslCapState The WSL cap in `.wslconfig` (machines R5.105). applied is what the file holds; the agent only reads it. pending_idle, restarting and failed come from an older agent that wrote the file itself.
 type WslCapState string
 
 // BackupId defines model for BackupId.

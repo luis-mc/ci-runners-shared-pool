@@ -127,7 +127,7 @@ type Config struct {
 	// CPUCap sets the CPU cap on the runner processes (machines R5.64); nil uses
 	// the OS applier.
 	CPUCap cpucap.Applier
-	// WSLCapOS is the OS access of the WSL cap (machines R5.99, D769); nil is
+	// WSLCapOS is the OS access of the WSL cap (machines R5.105); nil is
 	// the real host. Tests give a fake, so no test reaches a real .wslconfig or wsl.exe.
 	WSLCapOS WSLCapOS
 

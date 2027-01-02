@@ -182,7 +182,7 @@ func (l *link) acceptingReport(ctx context.Context) *agentv1.AcceptingReport {
 		Accepting: acc.Accepting, PauseReason: acc.Reason, OnBattery: acc.Power.OnBattery, BatteryKnown: acc.Power.Known,
 		CpuCapPct: int32(applied), CpuCapState: res.State, CpuCapDetail: res.Detail, //nolint:gosec // 25 to 100
 	}
-	r.WslCap = l.syncWSLCap(set)
+	r.WslCap = l.readWSLCap()
 	if !acc.PauseUntil.IsZero() {
 		r.PauseUntilUnixMs = acc.PauseUntil.UnixMilli()
 	}

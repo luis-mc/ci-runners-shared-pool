@@ -16,7 +16,7 @@ export function compactItems(reclaimable: number | undefined): string[] {
       ? 'Docker disk: the size that can be reclaimed is not known yet'
       : `Can be reclaimed: ${formatSize(reclaimable)}`,
     'New jobs wait in the queue; no job is stopped',
-    'Docker restarts, and the machine takes jobs again when it is done',
+    'WSL and Docker restart, so every container and WSL session on this PC stops; the machine takes jobs again when it is done',
   ];
 }
 

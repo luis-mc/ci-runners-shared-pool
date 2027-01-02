@@ -55,6 +55,8 @@ export function compactWhy(reason: string | undefined): string {
       return 'Waiting: jobs run or wait here';
     case 'not_idle_long_enough':
       return 'Waiting: not idle long enough';
+    case 'needs_approval':
+      return 'Waiting for you: press Compact now';
     case 'done_today':
       return 'Done today';
     case 'already_running':
@@ -97,6 +99,8 @@ export function MachineDockerDiskSection({
   const s = m.settings;
   const st = m.docker_compact_status;
   const mode = fields.mode;
+  // CRSP975: a Windows compact restarts WSL, so crsp never starts it by itself there.
+  const windows = m.os === 'windows';
   // A machine with no Docker Desktop disk file and no choice made has nothing to show.
   if (!st?.disk_present && (s.docker_compact ?? 'auto') === 'auto' && mode === 'auto')
     return null;
@@ -147,13 +151,21 @@ export function MachineDockerDiskSection({
         ) : null}
         <ChoiceField
           label="Make Docker's disk smaller"
-          help={MODE_HELP[mode]}
+          help={
+            windows && mode === 'on'
+              ? 'Waits for you when the number below is reached.'
+              : MODE_HELP[mode]
+          }
           value={mode}
           choices={MODES.map((c) => ({ ...c, ...locked }))}
           onChange={(v) => fields.onMode(v as Schemas['DockerCompactMode'])}
         />
         <NumberField
-          label="Start when this much can be reclaimed"
+          label={
+            windows
+              ? 'Ask me when this much can be reclaimed'
+              : 'Start when this much can be reclaimed'
+          }
           value={fields.threshold}
           unit=" GiB"
           min={1}
@@ -161,20 +173,22 @@ export function MachineDockerDiskSection({
           changed={fields.threshold !== (s.docker_compact_threshold_gib ?? 30)}
           onChange={fields.onThreshold}
         />
-        <NumberField
-          label="Wait until the machine has been idle for"
-          help="No job runs or waits for its runners."
-          value={fields.idle}
-          unit=" min"
-          min={1}
-          max={1440}
-          changed={fields.idle !== (s.docker_compact_idle_minutes ?? 30)}
-          onChange={fields.onIdle}
-        />
+        {windows ? null : (
+          <NumberField
+            label="Wait until the machine has been idle for"
+            help="No job runs or waits for its runners."
+            value={fields.idle}
+            unit=" min"
+            min={1}
+            max={1440}
+            changed={fields.idle !== (s.docker_compact_idle_minutes ?? 30)}
+            onChange={fields.onIdle}
+          />
+        )}
         <Text>
-          It starts at any hour, once the machine has been idle for that long and that
-          much can be reclaimed, and at most once a day. New jobs wait in the queue while
-          the disk is made smaller. No job is stopped.
+          {windows
+            ? 'crsp does not start this by itself on Windows, because it restarts WSL. When this much can be reclaimed, it waits for you to press Compact now. New jobs wait in the queue while the disk is made smaller. No job is stopped.'
+            : 'It starts at any hour, once the machine has been idle for that long and that much can be reclaimed, and at most once a day. New jobs wait in the queue while the disk is made smaller. No job is stopped.'}
         </Text>
         <CompactNow m={m} onStarted={onChanged} />
         {st?.enabled && st.disk_present && !st.can_compact ? (
