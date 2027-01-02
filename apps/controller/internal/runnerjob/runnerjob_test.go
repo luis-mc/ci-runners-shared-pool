@@ -161,6 +161,30 @@ func TestForeignJobThatCannotBeReadStaysStuck(t *testing.T) {
 	}
 }
 
+// OPS149: a foreign job that allows no breakaway locks git out of its own job: the service is stuck.
+func TestForeignJobWithoutBreakawayIsStuck(t *testing.T) {
+	f := &fakeSys{pid: 7, anyJob: true, limit: Limit{Known: true, Locked: true}}
+	var lines []string
+	r := (&Keeper{Sys: f, Log: func(m string) { lines = append(lines, m) }}).Pass([]Service{{Name: "svc", Running: true}})
+	if !r[0].Stuck || r[0].PID != 7 || len(lines) != 1 || !strings.Contains(lines[0], "no breakaway") {
+		t.Fatalf("%+v %v", r, lines)
+	}
+}
+
+// OPS149: a foreign job that allows breakaway and limits nothing is still not stuck (CRSP868).
+func TestForeignJobWithBreakawayAndNoLimitIsNotStuck(t *testing.T) {
+	f := &fakeSys{pid: 7, anyJob: true, limit: Limit{Known: true}}
+	if r := (&Keeper{Sys: f}).Pass([]Service{{Name: "svc", Running: true}}); r[0].Stuck {
+		t.Fatalf("%+v", r)
+	}
+}
+
+func TestHarmful(t *testing.T) {
+	if (Limit{}).Harmful() || !(Limit{Locked: true}).Harmful() || !(Limit{CPUPct: 50}).Harmful() || (Limit{Locked: false, CPUPct: 100}).Harmful() {
+		t.Fatal("harmful")
+	}
+}
+
 func TestLimited(t *testing.T) {
 	cases := []struct {
 		l    Limit

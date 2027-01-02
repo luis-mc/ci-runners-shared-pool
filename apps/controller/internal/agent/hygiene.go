@@ -114,6 +114,7 @@ func (l *link) reportCleanFor(ctx context.Context, cleaned string) {
 	for _, s := range st {
 		s.CleanedNow = cleaned != "" && s.RunnerName == cleaned
 	}
+	st = l.applyHolds(st)
 	if len(st) == 0 {
 		return
 	}

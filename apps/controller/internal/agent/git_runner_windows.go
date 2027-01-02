@@ -25,7 +25,18 @@ type OSRunnerGit struct{}
 var _ RunnerGit = OSRunnerGit{}
 
 // Run implements RunnerGit.
-func (OSRunnerGit) Run(ctx context.Context, who RunnerAccount, args ...string) (string, error) {
+func (g OSRunnerGit) Run(ctx context.Context, who RunnerAccount, args ...string) (string, error) {
+	return g.run(ctx, who, false, args)
+}
+
+// RunInJob implements JobGitRunner: git starts as a child of the runner service process, so it stands in
+// the jobs of that process the way the git of a job does (OPS149). Run does not: the agent starts that
+// git, and it stands in no job of the runner.
+func (g OSRunnerGit) RunInJob(ctx context.Context, who RunnerAccount, args ...string) (string, error) {
+	return g.run(ctx, who, true, args)
+}
+
+func (OSRunnerGit) run(ctx context.Context, who RunnerAccount, inJob bool, args []string) (string, error) {
 	pid, err := (&runnerjob.OSSys{}).ServicePID(who.Service)
 	if err != nil {
 		return "", err
@@ -33,7 +44,11 @@ func (OSRunnerGit) Run(ctx context.Context, who RunnerAccount, args ...string) (
 	if pid == 0 {
 		return "", fmt.Errorf("the runner service %s is not running", who.Service)
 	}
-	h, err := windows.OpenProcess(windows.PROCESS_QUERY_LIMITED_INFORMATION, false, pid)
+	access := uint32(windows.PROCESS_QUERY_LIMITED_INFORMATION)
+	if inJob {
+		access |= windows.PROCESS_CREATE_PROCESS | windows.PROCESS_DUP_HANDLE
+	}
+	h, err := windows.OpenProcess(access, false, pid)
 	if err != nil {
 		return "", fmt.Errorf("open the runner service process: %w", err)
 	}
@@ -55,6 +70,9 @@ func (OSRunnerGit) Run(ctx context.Context, who RunnerAccount, args ...string) (
 	cmd := exec.CommandContext(ctx, "git", args...) //nolint:gosec // fixed program; every argument is fixed by the agent
 	cmd.Env = append(env, "GIT_TERMINAL_PROMPT=0")
 	cmd.SysProcAttr = &syscall.SysProcAttr{Token: syscall.Token(prim), HideWindow: true}
+	if inJob {
+		cmd.SysProcAttr.ParentProcess = syscall.Handle(h) // the child takes the jobs of this process
+	}
 	cmd.WaitDelay = 2 * time.Second
 	var out, errb bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &errb

@@ -811,6 +811,7 @@ The state word of a runner on the Runners screen (web-console R5.23, runners R5.
 | offline | GitHub lists the runner offline. Reason: "GitHub reports it offline". |
 | unknown | GitHub could not be read. Reason: "GitHub could not be read, so the state is not known". |
 | failed | The runner did not start. The reason line is the reason of the failure. |
+| Git cannot start jobs on this runner: it runs inside a locked Windows job. Restart the runner. | The reason line of a Windows runner that takes no new job because git, started in the jobs of its service, fails to start a job of its own (Windows error 50). It is shown as the reason of *Not clean*, and ends when the service runs again and git starts (runners R5.91, doctor R5.74; OPS149). |
 | offline, with "Waiting for GitHub to release the old session, until {time}" | After a hard restart GitHub still holds the runner's old session for a few minutes. A wait, never a failure (runners R5.95). The reason line ends with the time the wait is over. |
 | offline, with "GitHub still holds the old session of this runner after the wait window; look for a second listener or another machine that uses this runner name" | The wait is over and GitHub still refuses the session (runners R5.95). |
 | Remove | The action on the row of a failed runner (busy word: Removing). Asks first in the question card, which names the runner (UX-9, UX-62). |
