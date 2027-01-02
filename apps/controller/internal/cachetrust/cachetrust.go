@@ -76,3 +76,20 @@ func Parse(s string) Trust {
 	}
 	return Unknown
 }
+
+// OwnCode says whether a job runs code of the repository's own branches, so it
+// may save to the cache service of its machine (CRSP971, owner decision of 02
+// Jan 2027: own branches save, forks never). This is wider than Of, which the
+// Windows VM cache disk keeps. A missing fact is false, and so are the events
+// whose code or input can come from a fork although the run is the
+// repository's own.
+func OwnCode(f Facts) bool {
+	if f.Partial || f.FromFork {
+		return false
+	}
+	switch strings.ToLower(strings.TrimSpace(f.Event)) {
+	case "", "pull_request_target", "workflow_run", "issue_comment":
+		return false
+	}
+	return true
+}

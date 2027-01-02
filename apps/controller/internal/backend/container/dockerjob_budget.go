@@ -18,13 +18,11 @@ import (
 // live crsp container: when the pair does not fit, it first lowers and then removes idle pool
 // containers (a rebuild is cheap), and only then makes the job wait. A pool container that blocks the
 // pair for 5 minutes takes no new runner until the pair has started. Disk is checked at the start (10 GB
-// free) and by the pool watch (below 5 GB the pair is removed).
+// free); below 5 GB free GuardDisk stops one job.
 
 const (
-	// PairStartFloorMB is the free disk below which no pair starts; PairWatchFloorMB the free disk
-	// below which the watch removes a pair that runs.
+	// PairStartFloorMB is the free disk below which no pair starts.
 	PairStartFloorMB int64 = 10 * 1024
-	PairWatchFloorMB int64 = 5 * 1024
 	// PairIdleGrace is how long a pair may have no Runner.Listener before the watch removes it.
 	PairIdleGrace = 5 * time.Minute
 	// PairDrainAfter is how long a pair waits for memory before the pool container that blocks it stops
@@ -274,7 +272,7 @@ func (b *Backend) hasListener(ctx context.Context, jobName string) (bool, error)
 }
 
 // WatchPairs is the pair part of a watch pass: it removes a pair that is half made, stopped (after a
-// Docker, WSL or machine restart), without a runner for PairIdleGrace, or on a disk under the floor.
+// Docker, WSL or machine restart), or without a runner for PairIdleGrace. A full disk is GuardDisk's.
 // A pair whose start has not ended is left alone. It returns the keys it removed, with the reasons.
 func (b *Backend) WatchPairs(ctx context.Context) (removed map[string]string, err error) {
 	now := b.now()
@@ -282,10 +280,6 @@ func (b *Backend) WatchPairs(ctx context.Context) (removed map[string]string, er
 	pairs, err := b.listPairs(ctx)
 	if err != nil {
 		return nil, err
-	}
-	lowDisk := false
-	if free, ok := b.diskFreeMB(ctx); ok && free < PairWatchFloorMB {
-		lowDisk = true
 	}
 	removed = map[string]string{}
 	p := &b.pairs
@@ -307,8 +301,6 @@ func (b *Backend) WatchPairs(ctx context.Context) (removed map[string]string, er
 			why = "the pair was half made"
 		case !x.jobRunning:
 			why = "the pair was stopped, for example by a restart of Docker, WSL or the machine"
-		case lowDisk:
-			why = "the disk is below " + fmt.Sprint(PairWatchFloorMB/1024) + " GB free"
 		default:
 			has, lerr := b.hasListener(ctx, DockerJobName(k))
 			p.mu.Lock()

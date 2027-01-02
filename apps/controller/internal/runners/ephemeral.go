@@ -210,3 +210,18 @@ func (s *Service) RemoveRepositoryRunners(ctx context.Context, repoID int64, act
 	}
 	return names, errors.Join(errs...)
 }
+
+// ConfirmCacheTrust tells the machine of a job runner whose code the job it
+// took runs, for the cache service's right to save (CRSP971). An agent that
+// has no cache service is not told.
+func (s *Service) ConfirmCacheTrust(ctx context.Context, runnerID string, own bool) error {
+	r, err := s.Store.GetRunner(ctx, runnerID)
+	if err != nil {
+		return err
+	}
+	c, ok := s.Agent.(CacheConfirmer)
+	if !ok || r.Kind != "ephemeral" {
+		return nil
+	}
+	return c.ConfirmCacheTrust(ctx, r.MachineID, r.Name, own)
+}

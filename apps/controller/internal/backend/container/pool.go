@@ -117,6 +117,9 @@ type PoolSpec struct {
 	// CrspHostPath, when set, is the agent's own linux binary, mounted
 	// read-only (runners R5.48).
 	CrspHostPath string
+	// CacheNet puts the pool on its own network with the cache service only
+	// (CRSP971), and off the engine's shared default network.
+	CacheNet bool
 	// UID is the persistent uid/gid of this pool (runners R5.72); 0 means JobUID.
 	UID int
 	// KVMGroup is the group that owns /dev/kvm on the host; with KVM it is
@@ -189,6 +192,9 @@ func RunArgs(p PoolSpec) ([]string, error) {
 		"--label", LabelConfig + "=" + PoolConfigHash(p),
 	}
 	a = append(a, IsolationArgs(p.Isolation)...)
+	if p.CacheNet && p.Pair == nil {
+		a = append(a, "--network", CacheNetwork(name))
+	}
 	a = append(a, DNSArgs(p.DNS)...)
 	if p.Pair != nil {
 		a = append(a, "--restart", "no")
@@ -252,6 +258,9 @@ func PoolConfigHash(p PoolSpec) string {
 		"lane="+strconv.FormatBool(lane),
 		"toolcache="+strconv.FormatBool(p.ToolCacheHost != ""))
 	parts = append(parts, envArgs(p.Env)...)
+	if p.CacheNet {
+		parts = append(parts, "cachenet")
+	}
 	sum := sha256.Sum256([]byte(strings.Join(parts, "\x00")))
 	return hex.EncodeToString(sum[:])[:12]
 }

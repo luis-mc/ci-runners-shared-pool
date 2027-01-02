@@ -362,6 +362,7 @@ func (b *Backend) takeLane(ctx context.Context, pool, repoID string) (runnercach
 	if err != nil {
 		return runnercache.LaneDirs{}, fmt.Errorf("cache lane: %w", err)
 	}
+	b.capLane(l.LaneDirs)
 	// The lock stays for the life of the container; a restart of the agent
 	// finds the same holder and takes it over.
 	return l.LaneDirs, nil
