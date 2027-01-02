@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 18:39 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**CI Runners Shared Pool** · last update 02 Jan 2027, 18:40 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -33,15 +33,15 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~19:35**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
 
-**RELEASE-206 CI as of 18:39 UTC** · CI 6 workflows: 3 running, 1 queued, 2 passed
+**RELEASE-206 CI as of 18:40 UTC** · CI 6 workflows: 2 running, 1 queued, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
 | <sub>CI</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>18:38 UTC</sub> | <sub>—</sub> | <sub>[CI run 53340517957 · pull request on CRSP995-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53340517957 "CI run 53340517957 · pull request on CRSP995-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>18:38 UTC</sub> | <sub>in 47s</sub> | <sub>[dev-standards run 53340517841 · pull request on CRSP995-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53340517841 "dev-standards run 53340517841 · pull request on CRSP995-integration")</sub> |
-| <sub>Installer packages</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>18:38 UTC</sub> | <sub>elapsed 51s</sub> | <sub>[Installer packages run 53340517869 · pull request on CRSP995-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53340517869 "Installer packages run 53340517869 · pull request on CRSP995-integration")</sub> |
-| <sub>Package</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>18:38 UTC</sub> | <sub>elapsed 51s</sub> | <sub>[Package run 53340517784 · pull request on CRSP995-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53340517784 "Package run 53340517784 · pull request on CRSP995-integration")</sub> |
-| <sub>Tray smoke</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>18:38 UTC</sub> | <sub>elapsed 51s</sub> | <sub>[Tray smoke run 53340517805 · pull request on CRSP995-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53340517805 "Tray smoke run 53340517805 · pull request on CRSP995-integration")</sub> |
+| <sub>Installer packages</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>18:38 UTC</sub> | <sub>elapsed 1m 51s</sub> | <sub>[Installer packages run 53340517869 · pull request on CRSP995-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53340517869 "Installer packages run 53340517869 · pull request on CRSP995-integration")</sub> |
+| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>18:38 UTC</sub> | <sub>in 1m 38s</sub> | <sub>[Package run 53340517784 · pull request on CRSP995-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53340517784 "Package run 53340517784 · pull request on CRSP995-integration")</sub> |
+| <sub>Tray smoke</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>18:38 UTC</sub> | <sub>elapsed 1m 51s</sub> | <sub>[Tray smoke run 53340517805 · pull request on CRSP995-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53340517805 "Tray smoke run 53340517805 · pull request on CRSP995-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>18:38 UTC</sub> | <sub>in 1m 13s</sub> | <sub>[website run 53340517856 · pull request on CRSP995-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53340517856 "website run 53340517856 · pull request on CRSP995-integration")</sub> |
 
 | Phase | Start | End | State |
