@@ -18,9 +18,9 @@ func TestSummaryMedians(t *testing.T) {
 		t.Fatalf("empty %+v", s)
 	}
 	sec := time.Second
-	r.Record("a", st(2*sec, 3*sec, 1*sec, 40*sec, 20*sec))  // 66
-	r.Record("b", st(2*sec, 3*sec, 1*sec, 60*sec, 30*sec))  // 96
-	r.Record("c", st(4*sec, 5*sec, 1*sec, 100*sec, 50*sec)) // 160
+	r.Record("a", "", st(2*sec, 3*sec, 1*sec, 40*sec, 20*sec))  // 66
+	r.Record("b", "", st(2*sec, 3*sec, 1*sec, 60*sec, 30*sec))  // 96
+	r.Record("c", "", st(4*sec, 5*sec, 1*sec, 100*sec, 50*sec)) // 160
 	s := r.Summary()
 	if s.Count != 3 || s.Median != 96*sec || !s.OverTarget || s.Slowest != "boot" {
 		t.Fatalf("summary %+v", s)
@@ -32,7 +32,7 @@ func TestSummaryMedians(t *testing.T) {
 		t.Fatalf("last %+v", s.Last)
 	}
 	// An even count takes the middle pair.
-	r.Record("d", st(2*sec, 3*sec, 1*sec, 20*sec, 10*sec)) // 36
+	r.Record("d", "", st(2*sec, 3*sec, 1*sec, 20*sec, 10*sec)) // 36
 	if s := r.Summary(); s.Median != (66*sec+96*sec)/2 {
 		t.Fatalf("even median %v", s.Median)
 	}
@@ -42,13 +42,13 @@ func TestSummaryMedians(t *testing.T) {
 func TestWindowAndTarget(t *testing.T) {
 	var r Recorder
 	for i := 0; i < Window+10; i++ {
-		r.Record("j", st(time.Second, time.Second, time.Second, 30*time.Second, 10*time.Second))
+		r.Record("j", "", st(time.Second, time.Second, time.Second, 30*time.Second, 10*time.Second))
 	}
 	s := r.Summary()
 	if s.Count != Window || s.OverTarget || s.Median != 43*time.Second {
 		t.Fatalf("summary %+v", s)
 	}
-	r.Record("", nil) // no stages, nothing kept
+	r.Record("", "", nil) // no stages, nothing kept
 	if r.Summary().Count != Window {
 		t.Fatal("empty start was kept")
 	}

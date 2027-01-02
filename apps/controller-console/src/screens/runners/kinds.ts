@@ -13,6 +13,13 @@ export const KIND_NAMES: Record<Kind, string> = {
   ephemeral: 'Ephemeral',
 };
 
+/** CRSP928 (D296): a Windows VM runner is a fresh virtual machine for every job, so its kind reads "Ephemeral VM". */
+export function kindWord(r: { kind: Kind; backend: string }): string {
+  return r.backend === 'hyperv' && r.kind === 'ephemeral'
+    ? 'Ephemeral VM'
+    : KIND_NAMES[r.kind];
+}
+
 /** The Type a runner page shows says the same isolation word as the list (CRSP786): "Persistent, container". */
 export function typeText(r: { kind: Kind; isolation: string }): string {
   return r.isolation === r.kind
