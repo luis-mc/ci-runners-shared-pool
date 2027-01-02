@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 14:34 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**CI Runners Shared Pool** · last update 02 Jan 2027, 14:35 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**4**</sub> | <sub>**6**</sub> | <sub>**3**</sub> | <sub>**40**</sub> | <sub>**44**</sub> |
+| <sub>**4**</sub> | <sub>**9**</sub> | <sub>**3**</sub> | <sub>**37**</sub> | <sub>**44**</sub> |
 
 ![Needs you](https://img.shields.io/badge/4%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS144` comics-organizer: secret scan step times out after 2 min on Windows; `OPS152` NUC host: find why it resets (power, heat, firmware); `OPS153` Docker volumes: confirm what fills the disk and clear
 
@@ -71,6 +71,8 @@ gantt
 |:--|:--|:--|:--|:--|
 | <sub>`CRSP945`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Disk warning: one per filesystem, longer sample span</sub> | <sub>02 Jan ~16:30</sub> | <sub>—</sub> |
 | <sub>`CRSP954`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Checks page: durations show 1000x too long (seconds read as ms)</sub> | <sub>02 Jan ~16:30</sub> | <sub>—</sub> |
+| <sub>`CRSP955`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Checks page: Needed to merge shows unknown, list every failed check</sub> | <sub>02 Jan ~16:30</sub> | <sub>—</sub> |
+| <sub>`CRSP965`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Pool supervisor hangs on one stuck command; bound every tick command</sub> | <sub>02 Jan ~16:30</sub> | <sub>—</sub> |
 | <sub>`CRSP966`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Disk: empty the pool home after the last job, HOME per job</sub> | <sub>02 Jan ~16:30</sub> | <sub>—</sub> |
 | <sub>`CRSP967`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Disk: measure the home, home_full reason, 5 GB stop line</sub> | <sub>02 Jan ~16:30</sub> | <sub>—</sub> |
 | <sub>`CRSP968`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Disk: read the right disk on Windows and Linux, disk_unknown</sub> | <sub>02 Jan ~16:30</sub> | <sub>—</sub> |
@@ -94,7 +96,18 @@ gantt
 
 </details>
 
-## To do (37)
+## Running outside a release (1)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Task | Work | Expected | Waiting on |
+|:--|:--|:--|:--|
+| <sub>`CRSP963`</sub> | <sub>Investigate moobable artifact-prune runs cancelled 23-29 Dec with no runner</sub> | <sub>02 Jan ~15:30</sub> | <sub>cloud agent, about 1 h</sub> |
+
+</details>
+
+## To do (34)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -115,7 +128,6 @@ gantt
 | <sub>`CRSP944`</sub> | <sub>Machine page: Docker split, VM fact, last boot</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP946`</sub> | <sub>Prune old release images on machines</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP947`</sub> | <sub>Registry spec and empty Images page: say builds are not pushed yet</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`CRSP955`</sub> | <sub>Checks page: Needed to merge shows unknown, list every failed check</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP956`</sub> | <sub>Checks page: permission banner below the result, one line (UX prototype first)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP957`</sub> | <sub>Runs on identity: GitHub-hosted runs not shown as crsp (UX prototype first)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP958`</sub> | <sub>Run and job detail: author, attempt, re-run, failure excerpt, queue reason</sub> | <sub>—</sub> | <sub>—</sub> |
@@ -123,9 +135,7 @@ gantt
 | <sub>`CRSP960`</sub> | <sub>Speed: run, job and checks pages load under 1 s (cache and prefetch)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP961`</sub> | <sub>Checks: as a tab on the Run page, latest run per workflow, PR headline</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP962`</sub> | <sub>GitHub App permissions: ask once, fill What happened from the jobs API</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`CRSP963`</sub> | <sub>Investigate moobable artifact-prune runs cancelled 23-29 Dec with no runner</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP964`</sub> | <sub>New project needing a database in CI works with no setup (UX prototype first)</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`CRSP965`</sub> | <sub>Pool supervisor hangs on one stuck command; bound every tick command</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP969`</sub> | <sub>Health: size per Docker volume in the machine report</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP970`</sub> | <sub>Cache lanes: cap at 8 GiB and clear after an untrusted job</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP971`</sub> | <sub>Cache service: crsp-cache container, job token, partitions, 12 GiB cap</sub> | <sub>—</sub> | <sub>—</sub> |
