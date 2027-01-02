@@ -228,6 +228,8 @@ The owner chose option 1 of the CRSP342 study on 27 Nov 2026: the controller pro
 
 **R5.226** (CRSP971, Built: `apps/controller/internal/lancache/serviceenv.go`) — **Packages.** The job's environment points npm, pip and Cargo at the service. pip keeps the public index as a second list. apt is not pointed at it.
 
+**R5.230** (CRSP971, Built: `apps/controller/internal/lancache/tool.go`) — **Pinned tool downloads.** `CRSP_TOOL_URL` in the job's environment takes `?url=<https address>&sha256=<hex>`. The service downloads the file once, keeps it only when its SHA-256 matches, and answers later requests of the same repository from its store. It needs the job token, and connects to public addresses only, so it is no way into another pool or the machine. The `crsp tool` command (R5.23) is not built; a workflow calls the address itself.
+
 **R5.227** (CRSP971) — **The service down does not fail a job.** A pool start that cannot reach the service logs one line and starts the runner without it, on GitHub's cache. A service that dies in the middle of a job makes cache steps warn; an npm install or an artifact step of that job can fail.
 
 **R5.228** (CRSP972, Built: `apps/controller/internal/runners/cacheredirect.go`, `pins.json` `cache_redirect`) — **`actions/cache` on the local service.** At a pool runner start the job's own runner copy is patched so the results address the pool sets stays, and `ACTIONS_RESULTS_URL` points at `crsp-cache`. The patch applies only to a `Runner.Worker.dll` whose SHA-256 is listed (Linux x64 and arm64 of the pinned runner). Any other runner is left alone and uses GitHub's cache. Artifact and other results calls go on to GitHub unchanged (R5.6). No DNS name or certificate is changed.
@@ -613,7 +615,7 @@ Built in milestone 2 (CRSP53): R5.43 and R5.44 as library code and mounts; CRSP6
 
 - **Package proxy, the rest** (CRSP272 follow-ups): the pool image making `/etc/apt` writable for the runner user, Cargo for jobs whose own `CARGO_HOME` the tool store makes per job (the hook writes the runner's `CARGO_HOME` only), per-kind sizes of the package proxy on its card; container runners (the CA file must be mounted into the pool container); org-wide runners (no single repository to scope by); the doctor line per cache that turned itself off; `crsp caches settings`; the registry mirror's folder inside the one budget; hit and served numbers kept across a controller restart (they are in memory today).
 - **Hub, row V** (CRSP272 follow-ups, unchanged): the receiver's LAN listener and protobuf bodies; the refresh timer and push webhook; the scheduler reading warmth; the git rewrite at runner start (R5.12).
-- **Machine cache service, the rest** (CRSP971): the SHA-pinned tool download endpoint; Docker-job pairs and persistent runners; apt; the console numbers of the service.
+- **Machine cache service, the rest** (CRSP971): the `crsp tool fetch` command over the pinned downloads (R5.23); Docker-job pairs and persistent runners; apt; the console numbers of the service.
 - **Cache sharing between pools**: not planned. The seam is the pool column in `cache_entries`.
 - **Remote cache machines outside the local network**: waits for cloud machines (decision 0004).
 

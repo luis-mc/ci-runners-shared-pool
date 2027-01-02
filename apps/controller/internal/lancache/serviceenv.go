@@ -20,5 +20,6 @@ func ServiceEnv(base, repoKey, token string) map[string]string {
 		"PIP_TRUSTED_HOST": u.Hostname(),
 		EnvCargoProtocol:   "sparse",
 		EnvCargoIndex:      root + "crates/" + tail + "/",
+		EnvToolURL:         base + ToolPrefix + tail,
 	}
 }

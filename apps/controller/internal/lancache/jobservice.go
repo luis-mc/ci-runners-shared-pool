@@ -45,7 +45,10 @@ type JobService struct {
 	// Upstream takes the calls that are not cache calls; empty means
 	// addresses.ActionsResultsURL.
 	Upstream string
-	Now      func() time.Time
+	// Tools fetches tool downloads; nil means the client that reaches public
+	// https addresses only.
+	Tools *http.Client
+	Now   func() time.Time
 }
 
 func (j *JobService) now() time.Time {
@@ -92,6 +95,10 @@ func (j *JobService) Handler() http.Handler {
 		}
 		if pkg != nil && strings.HasPrefix(r.URL.Path, ProxyPrefix) {
 			pkg.ServeHTTP(w, r)
+			return
+		}
+		if strings.HasPrefix(r.URL.Path, ToolPrefix) {
+			j.tool(w, r)
 			return
 		}
 		g, ok := GrantFor(j.Dir, remoteIP(r))
