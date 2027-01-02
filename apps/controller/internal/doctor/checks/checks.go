@@ -33,6 +33,8 @@ func Register(reg *doctor.Registry) {
 		doctor.NewCheck("machine.memory.high", doctor.GroupMachine, M1, false, machineMemoryHigh),
 		doctor.NewCheck("machine.engine", doctor.GroupMachine, M1, false, machineEngine),
 		doctor.NewCheck("machine.container.dns", doctor.GroupMachine, M1, false, machineContainerDNS),
+		doctor.NewCheck("machine.pool.supervisor", doctor.GroupMachine, M1, false, machinePoolSupervisor),
+		doctor.NewCheck("machine.kernel.lockup", doctor.GroupMachine, M1, false, machineKernelLockup),
 		doctor.NewCheck("machine.runner.oldlimit", doctor.GroupMachine, M1, false, machineRunnerOldLimit),
 		doctor.NewCheck("machine.github.timing", doctor.GroupMachine, M1, false, machineGitHubTiming),
 		doctor.NewCheck("machine.git.timing", doctor.GroupMachine, M1, false, machineGitTiming),

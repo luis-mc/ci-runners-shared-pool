@@ -6794,7 +6794,7 @@ export interface components {
             /** @description Where it ran, for example the machine name or "GitHub". */
             where?: string;
             seconds?: number;
-            /** @description Branch protection needs it to merge. False when crsp cannot read the rules. */
+            /** @description Branch protection or a ruleset needs it to merge. When `required_known` is false, false means unknown. */
             required: boolean;
             /** @description Not a GitHub Actions job (another service). */
             external: boolean;
@@ -6803,6 +6803,8 @@ export interface components {
             /** Format: int64 */
             job_id?: number;
             note?: string;
+            /** @description The first step that failed, when crsp has the job's steps. */
+            failed_step?: string;
         };
         /** @description Port P7. The checks of one commit and what stops a merge. */
         CommitChecks: {
@@ -6817,7 +6819,7 @@ export interface components {
                 url?: string;
             };
             mergeable?: boolean;
-            /** @description False when the App lacks `administration: read`; no check is marked required then. */
+            /** @description False when a rule could not be read (no `administration: read`, no pull request, a required workflow). */
             required_known: boolean;
             items: components["schemas"]["CommitCheck"][];
             /** @description Optional App permissions that would show more. */
@@ -13226,13 +13228,15 @@ export interface components {
             /** @enum {string} */
             role: "system" | "data_dir" | "docker" | "runner_work";
             path: string;
+            /** @description Further roles on the same filesystem; each filesystem is listed once. */
+            other_roles?: ("system" | "data_dir" | "docker" | "runner_work")[];
             unknown_reason?: string;
             /** Format: int64 */
             total_bytes?: number;
             /** Format: int64 */
             free_bytes?: number;
             free_pct?: number;
-            /** @description From the trend of the last 24 hours; absent when free space is not falling or there are too few samples. */
+            /** @description From the trend of the last day; absent when free space is not falling or the samples cover less than 24 hours. */
             days_until_full?: number;
             /** @description Why days_until_full is absent. */
             days_note?: string;

@@ -106,6 +106,7 @@ func (l *link) reportMachine(ctx context.Context, commandID string) {
 	rep.PeerActions = true
 	rep.ContainerDnsFix = l.containerDNSRunner() != nil
 	rep.ContainerDns = l.containerDNSReport(ctx)
+	l.supervisorReport(ctx, rep)
 	for id := range l.cfg.PeerRestart {
 		rep.PeerRestartTargets = append(rep.PeerRestartTargets, id)
 	}

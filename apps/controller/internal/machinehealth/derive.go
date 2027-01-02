@@ -9,7 +9,7 @@ import (
 )
 
 // MinTrendSpan is how long the samples of a volume must cover before a days-until-full figure is given.
-const MinTrendSpan = 30 * time.Minute
+const MinTrendSpan = 24 * time.Hour
 
 // Trend is the days-until-full of one volume.
 type Trend struct {
@@ -27,7 +27,7 @@ func DaysUntilFull(samples []store.DiskSample) Trend {
 	}
 	first, last := samples[0].At, samples[len(samples)-1].At
 	if last.Sub(first) < MinTrendSpan {
-		return Trend{Note: "needs 30 minutes of samples"}
+		return Trend{Note: "needs 24 hours of samples"}
 	}
 	n := float64(len(samples))
 	var sx, sy, sxx, sxy float64

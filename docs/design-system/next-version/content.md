@@ -3731,7 +3731,8 @@ The words the shared parts of the port write themselves; every other word of the
 | Seeds; Plant; Slot; Job; State; Now | The pane and column words of the Planters visual. |
 | Checks of {sha}; Every check of this commit, failed ones first; Needed to merge; What happened; Runs on; Name | The commit checks page: breadcrumb, table caption and column heads (LOOK166). |
 | not ready to merge, ready to merge; {n} failed, {n} waiting, {n} skipped, {n} passed of {n} checks. | The result line under the commit title. |
-| {check}: {note}. {n} checks were skipped because of it.; Open the failed step; Open the pull request; Back to Now | The problem message and the action bar of the commit checks page. |
+| {n} checks failed: {check} (step {step}); {check} ({note}). {n} checks were skipped.; 1 check failed: …; 1 check was skipped.; Open the failed step; Open the pull request; Back to Now | The problem message and the action bar of the commit checks page (CRSP955). |
+| waiting; Yes, No, unknown | The Time cell of a queued check (CRSP954); the Needed to merge cell, *unknown* when the rules were not all read (CRSP955). |
 
 ## Run action words (LOOK169)
 
@@ -9132,7 +9133,8 @@ The words the shared parts of the port write themselves; every other word of the
 | Seeds; Plant; Slot; Job; State; Now | The pane and column words of the Planters visual. |
 | Checks of {sha}; Every check of this commit, failed ones first; Needed to merge; What happened; Runs on; Name | The commit checks page: breadcrumb, table caption and column heads (LOOK166). |
 | not ready to merge, ready to merge; {n} failed, {n} waiting, {n} skipped, {n} passed of {n} checks. | The result line under the commit title. |
-| {check}: {note}. {n} checks were skipped because of it.; Open the failed step; Open the pull request; Back to Now | The problem message and the action bar of the commit checks page. |
+| {n} checks failed: {check} (step {step}); {check} ({note}). {n} checks were skipped.; 1 check failed: …; 1 check was skipped.; Open the failed step; Open the pull request; Back to Now | The problem message and the action bar of the commit checks page (CRSP955). |
+| waiting; Yes, No, unknown | The Time cell of a queued check (CRSP954); the Needed to merge cell, *unknown* when the rules were not all read (CRSP955). |
 
 ## Run action words (LOOK169)
 
@@ -11027,6 +11029,39 @@ The machine takes no new job at 90 percent of host memory (machines R5.62a); the
 | Doctor row, Saw | Memory {n}% used of {total} GB: WSL {a} GB, crsp {b} GB, everything else {c} GB. |
 | Doctor row, what to do | Close programs on the PC that you do not need, or wait for the running jobs to finish. |
 
+## Disk warning words
+
+The words of the disk finding in the Doctor (machines R5.75, R5.158). One filesystem gives one finding, whatever crsp keeps on it.
+
+| Word | Where and meaning |
+|---|---|
+| system, crsp data, Docker, runner work | The names of what a filesystem holds, in the finding and in the machine page's disk row. |
+| The {role} disk of {machine} is filling up | Title when the filesystem holds one thing. |
+| The disk of {machine} for {roles} and {role} is filling up | Title when it holds several. |
+| needs 24 hours of samples | Why there is no days-until-full figure yet. |
+| Remove unused Docker images (all images take {size}) and the Docker build cache ({size}). Docker volumes ({size}) are not removed by that: list them with `docker system df -v` and remove only those you no longer need. | Fix text when Docker keeps its data on the filesystem. Without a reading the sizes are left out. |
+| Remove old job folders in the runner work folder on {path}. | Fix text for a filesystem with runner work and no Docker. |
+| Remove files you no longer need on {path}, such as old downloads and logs. | Fix text otherwise. |
+| Or add disk. Jobs stop when it is full. | The end of each fix text. |
+## Pool supervisor and kernel log, CRSP965
+
+Two Doctor rows (`machine.pool.supervisor`, `machine.kernel.lockup`). No button: both need a moment when no job runs, which the user picks. `{machine}` is a machine name, `{n}` a count.
+
+| Where | Words |
+|---|---|
+| Check names | Pool supervisor is working; No kernel lockups |
+| Supervisor, fine | The pool supervisor on {machine} is working |
+| Supervisor, title | The pool supervisor on {machine} has stopped working |
+| Supervisor, Saw | Its last round was {n} minutes ago. It does one every few seconds. |
+| Supervisor, Why | Runners that end are not started again, and new or removed runners are not seen. |
+| Supervisor, Fix it (Windows) | Restart the pool when no job runs: docker restart crsp-persistent-pool. If the kernel log shows soft lockups, update WSL with wsl --update when no job runs. |
+| Supervisor, Fix it (Linux) | Restart the pool when no job runs: docker restart crsp-persistent-pool. |
+| Lockup, fine | No kernel lockups on {machine} |
+| Lockup, title | The kernel of {machine} locked up under a crsp process |
+| Lockup, Saw | The last line of the kernel log about it, as it is. |
+| Lockup, Why | A process caught in it never returns, so a runner or its job can stand still. |
+| Lockup, Fix it (Windows) | Update WSL with wsl --update when no job runs, then restart the pool. |
+| Lockup, Fix it (Linux) | Update the kernel of this machine when no job runs, then restart it. |
 ## WSL cap and Docker disk without automatic restarts (CRSP975)
 
 crsp writes `.wslconfig` and restarts WSL only with the owner's approval. Until the console can take it, the owner changes the WSL limit by hand.

@@ -30,6 +30,8 @@ type checksGH struct {
 	runsErr     error
 	statusErr   error
 	requiredErr error
+	noBase      bool
+	rulesBranch string
 }
 
 func (c *checksGH) ListCheckRuns(context.Context, int64, string, string, string) ([]github.CommitCheckRun, error) {
@@ -38,11 +40,16 @@ func (c *checksGH) ListCheckRuns(context.Context, int64, string, string, string)
 func (c *checksGH) ListCommitStatuses(context.Context, int64, string, string, string) ([]github.CommitStatus, error) {
 	return c.statuses, c.statusErr
 }
-func (c *checksGH) RequiredChecks(context.Context, int64, string, string, string) ([]string, error) {
+func (c *checksGH) RequiredChecks(_ context.Context, _ int64, _, _, branch string) ([]string, error) {
+	c.rulesBranch = branch
 	return c.required, c.requiredErr
 }
 func (c *checksGH) CommitPullRequest(context.Context, int64, string, string, string) (github.CommitPR, error) {
-	return github.CommitPR{Message: "Fix the retry loop", Number: 12, Title: "Retry loop", URL: "https://example.test/pr/12"}, nil
+	base := "release"
+	if c.noBase {
+		base = ""
+	}
+	return github.CommitPR{Base: base, Message: "Fix the retry loop", Number: 12, Title: "Retry loop", URL: "https://example.test/pr/12"}, nil
 }
 
 func commitSvc(gh Runs) *Service {
@@ -80,6 +87,9 @@ func TestChecksMergesActionsExternalAndRequired(t *testing.T) {
 	}
 	if len(out.Items) != 4 || out.Items[0].Name != "test (node 24)" || out.Items[0].State != CheckFailed {
 		t.Fatalf("failed first: %+v", out.Items)
+	}
+	if gh.rulesBranch != "release" {
+		t.Fatalf("rules are those of the pull request's base branch, read %q", gh.rulesBranch)
 	}
 	f := out.Items[0]
 	if !f.Required || f.External || f.JobID != 7 || f.RunID != 500 || f.Where != "build-02" || f.Seconds != 72 || f.Note != "2 tests failed" {
@@ -124,5 +134,43 @@ func TestChecksUnknownCommitAndRepository(t *testing.T) {
 	}
 	if _, err := svc.Checks(context.Background(), "abc1234", "other/repo"); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("%v", err)
+	}
+}
+
+// CRSP954: the time is end minus start in seconds; a job cancelled while it waited has none.
+func TestChecksDuration(t *testing.T) {
+	start := time.Date(2027, 1, 2, 9, 41, 7, 0, time.UTC)
+	end := start.Add(17*time.Minute + 22*time.Second)
+	byID := map[int64]jobsdata.Job{
+		1: {ID: 1, Name: "e2e", RunnerName: "crsp-1", Result: jobsdata.Success, StartedAt: start, CompletedAt: end},
+		2: {ID: 2, Name: "e2e", Result: jobsdata.Cancelled, StartedAt: start, CompletedAt: start.Add(24 * time.Hour)},
+	}
+	run := func(id int64, conclusion string, to time.Time) Check {
+		return fromCheckRun(github.CommitCheckRun{ID: id, Name: "e2e", Status: "completed", Conclusion: conclusion, App: githubActionsSlug,
+			StartedAt: start, CompletedAt: to}, nil, byID)
+	}
+	if got := run(1, "success", end).Seconds; got != 1042 {
+		t.Fatalf("seconds = %d, want 1042", got)
+	}
+	if got := run(2, "cancelled", start.Add(24*time.Hour)).Seconds; got != 0 {
+		t.Fatalf("never started: seconds = %d, want 0", got)
+	}
+	if got := fromJob(byID[2]).Seconds; got != 0 {
+		t.Fatalf("never started, stored job: seconds = %d, want 0", got)
+	}
+}
+
+// CRSP955: a check is "not required" only when every rule was read.
+func TestChecksRequiredUnknown(t *testing.T) {
+	failed := []github.CommitCheckRun{{ID: 7, Name: "test (node 24)", Status: "completed", Conclusion: "failure", App: githubActionsSlug}}
+	for name, gh := range map[string]*checksGH{
+		"no pull request":   {runs: failed, noBase: true},
+		"protection denied": {runs: failed, requiredErr: github.ErrForbidden},
+		"required workflow": {runs: failed, requiredErr: github.ErrRulesIncomplete},
+	} {
+		out, err := commitSvc(gh).Checks(context.Background(), "abc1234", "")
+		if err != nil || out.RequiredKnown {
+			t.Fatalf("%s: known=%v err=%v", name, out.RequiredKnown, err)
+		}
 	}
 }

@@ -1950,6 +1950,30 @@ func (e HealthVmStartStageName) Valid() bool {
 	}
 }
 
+// Defines values for HealthVolumeOtherRoles.
+const (
+	HealthVolumeOtherRolesDataDir    HealthVolumeOtherRoles = "data_dir"
+	HealthVolumeOtherRolesDocker     HealthVolumeOtherRoles = "docker"
+	HealthVolumeOtherRolesRunnerWork HealthVolumeOtherRoles = "runner_work"
+	HealthVolumeOtherRolesSystem     HealthVolumeOtherRoles = "system"
+)
+
+// Valid indicates whether the value is a known member of the HealthVolumeOtherRoles enum.
+func (e HealthVolumeOtherRoles) Valid() bool {
+	switch e {
+	case HealthVolumeOtherRolesDataDir:
+		return true
+	case HealthVolumeOtherRolesDocker:
+		return true
+	case HealthVolumeOtherRolesRunnerWork:
+		return true
+	case HealthVolumeOtherRolesSystem:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for HealthVolumeRole.
 const (
 	HealthVolumeRoleDataDir    HealthVolumeRole = "data_dir"
@@ -9605,12 +9629,15 @@ type CliTokenList struct {
 // CommitCheck Port P7. One check of a commit, from GitHub's check runs and commit statuses.
 type CommitCheck struct {
 	// External Not a GitHub Actions job (another service).
-	External bool    `json:"external"`
-	JobId    *int64  `json:"job_id,omitempty"`
-	Name     string  `json:"name"`
-	Note     *string `json:"note,omitempty"`
+	External bool `json:"external"`
 
-	// Required Branch protection needs it to merge. False when crsp cannot read the rules.
+	// FailedStep The first step that failed, when crsp has the job's steps.
+	FailedStep *string `json:"failed_step,omitempty"`
+	JobId      *int64  `json:"job_id,omitempty"`
+	Name       string  `json:"name"`
+	Note       *string `json:"note,omitempty"`
+
+	// Required Branch protection or a ruleset needs it to merge. When `required_known` is false, false means unknown.
 	Required bool             `json:"required"`
 	RunId    *int64           `json:"run_id,omitempty"`
 	Seconds  *int             `json:"seconds,omitempty"`
@@ -9641,7 +9668,7 @@ type CommitChecks struct {
 	} `json:"pull_request,omitempty"`
 	Repository string `json:"repository"`
 
-	// RequiredKnown False when the App lacks `administration: read`; no check is marked required then.
+	// RequiredKnown False when a rule could not be read (no `administration: read`, no pull request, a required workflow).
 	RequiredKnown bool   `json:"required_known"`
 	Sha           string `json:"sha"`
 }
@@ -11027,15 +11054,21 @@ type HealthVolume struct {
 	// DaysNote Why days_until_full is absent.
 	DaysNote *string `json:"days_note,omitempty"`
 
-	// DaysUntilFull From the trend of the last 24 hours; absent when free space is not falling or there are too few samples.
-	DaysUntilFull *float32         `json:"days_until_full,omitempty"`
-	FreeBytes     *int64           `json:"free_bytes,omitempty"`
-	FreePct       *float32         `json:"free_pct,omitempty"`
-	Path          string           `json:"path"`
-	Role          HealthVolumeRole `json:"role"`
-	TotalBytes    *int64           `json:"total_bytes,omitempty"`
-	UnknownReason *string          `json:"unknown_reason,omitempty"`
+	// DaysUntilFull From the trend of the last day; absent when free space is not falling or the samples cover less than 24 hours.
+	DaysUntilFull *float32 `json:"days_until_full,omitempty"`
+	FreeBytes     *int64   `json:"free_bytes,omitempty"`
+	FreePct       *float32 `json:"free_pct,omitempty"`
+
+	// OtherRoles Further roles on the same filesystem; each filesystem is listed once.
+	OtherRoles    *[]HealthVolumeOtherRoles `json:"other_roles,omitempty"`
+	Path          string                    `json:"path"`
+	Role          HealthVolumeRole          `json:"role"`
+	TotalBytes    *int64                    `json:"total_bytes,omitempty"`
+	UnknownReason *string                   `json:"unknown_reason,omitempty"`
 }
+
+// HealthVolumeOtherRoles defines model for HealthVolume.OtherRoles.
+type HealthVolumeOtherRoles string
 
 // HealthVolumeRole defines model for HealthVolume.Role.
 type HealthVolumeRole string

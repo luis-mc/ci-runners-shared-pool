@@ -478,6 +478,8 @@ func loadToProto(r load.Report, slots int) *agentv1.LoadReport {
 type link struct {
 	// dns is the last probe of the pool containers' resolver (CRSP719).
 	dns dnsCache
+	// beat is the last read of the pool supervisor's beat (CRSP965).
+	beat beatState
 	// jobs keeps the runner services in their own Windows jobs and remembers which stand in an
 	// old limit; ghTiming is the last DNS and TLS timing to GitHub (CRSP832).
 	jobs     runnerJobs
@@ -680,6 +682,7 @@ func runSession(ctx context.Context, cfg Config, key, id, pin string) error {
 	l.spawn(func() { l.healthLoop(ctx) })
 	l.spawn(func() { l.cacheLoop(ctx) })
 	l.spawn(func() { l.machineReportLoop(ctx) })
+	l.spawn(func() { l.supervisorLoop(ctx) })
 	l.spawn(func() { l.budgetLoop(ctx) })
 	l.spawn(func() { l.policyLoop(ctx) })
 

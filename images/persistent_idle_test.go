@@ -92,11 +92,11 @@ func cpuTicks(t *testing.T, pid int) int {
 
 func TestSupervisorLoopBlocksBetweenTicks(t *testing.T) {
 	t.Parallel()
-	// static: the main loop waits on a sleep, never polls
+	// static: the main loop waits on nap (a builtin read with a limit, CRSP965), never polls
 	src := string(mustRead(t, "pool-supervisor.sh"))
 	loop := src[strings.LastIndex(src, "while :; do"):]
-	if !strings.Contains(loop, `sleep "$TICK" &`) || !strings.Contains(loop, "wait $!") {
-		t.Fatalf("the supervisor loop must block on a sleep between ticks:\n%s", loop)
+	if !strings.Contains(loop, `nap "$TICK"`) || !strings.Contains(src, `read -r -t "$1"`) {
+		t.Fatalf("the supervisor loop must block on nap between ticks:\n%s", loop)
 	}
 	// run: an idle supervisor with no runner uses almost no CPU over a few ticks
 	s := newSup(t)
