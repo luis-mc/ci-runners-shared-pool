@@ -1801,6 +1801,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/machines/{machineId}/git/update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update Git on a machine with its package manager
+         * @description CRSP937 (machines R5.11). Asks the agent to update Git with the machine's package manager (apt, dnf, winget). The machine must be drained, like any host command. A failure answers 200 with `ok` false and the real reason, and writes one Activity event (`machine.component_update_failed`); only an unknown machine answers 404.
+         */
+        post: operations["updateMachineGit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/machines/{machineId}/redetect": {
         parameters: {
             query?: never;
@@ -13222,6 +13242,15 @@ export interface components {
             installed_version?: string;
             latest_version?: string | null;
             update_available: boolean;
+            /** @description CRSP937. True for Git on a machine whose package manager owns it (Debian, Ubuntu, Fedora). `latest_version` is then the newest version that package manager offers, and `update_available` is decided from it, not from upstream. */
+            from_distribution?: boolean;
+        };
+        /** @description CRSP937. What an update of Git did. `ok` false carries the real `reason` the machine or the controller gave; the same text is in the machine's Activity. */
+        UpdateGitResult: {
+            ok: boolean;
+            /** @description The Git version after the update. */
+            version?: string;
+            reason?: string;
         };
         HealthUpdates: {
             unknown_reason?: string;
@@ -16718,6 +16747,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UpdateRunnerAppResult"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    updateMachineGit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machineId: components["parameters"]["MachineId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The result, done or failed with its reason. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateGitResult"];
                 };
             };
             default: components["responses"]["Error"];

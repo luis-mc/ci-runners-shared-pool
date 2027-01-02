@@ -185,8 +185,11 @@ type View struct {
 	RunnerOutOfDate                 bool
 	ControllerVersion, LatestRunner string
 	// CRSP848: the newest Git crsp knows, and whether the installed Git (and the runner app) can be updated.
-	LatestGit             string
-	GitUpdateAvailable    bool
+	LatestGit          string
+	GitUpdateAvailable bool
+	// CRSP937: Git on this machine comes from the distribution's package manager. LatestGit is then the newest version that
+	// package manager offers, not upstream's, and GitUpdateAvailable is decided from it.
+	GitFromDistribution   bool
 	RunnerUpdateAvailable bool
 
 	// RestartMayHappenNow: a restart is pending and the OS may do it now.
@@ -266,7 +269,13 @@ func (s *Service) build(ctx context.Context, row store.MachineHealthRow) (View, 
 		v.RunnerOutOfDate = OutOfDate(vers.GetRunnerAppVersion(), v.LatestRunner)
 		v.RunnerUpdateAvailable = UpdateAvailable(vers.GetRunnerAppVersion(), v.LatestRunner)
 	}
-	if s.LatestGit != nil {
+	if vers.GetGitFromDistribution() {
+		// CRSP937: the package manager decides what can be installed; what upstream released is no offer here. A candidate
+		// that could not be read offers nothing.
+		v.GitFromDistribution = true
+		v.LatestGit = vers.GetGitCandidate()
+		v.GitUpdateAvailable = UpdateAvailable(vers.GetGitVersion(), v.LatestGit)
+	} else if s.LatestGit != nil {
 		v.LatestGit = s.LatestGit()
 		v.GitUpdateAvailable = UpdateAvailable(vers.GetGitVersion(), v.LatestGit)
 	}

@@ -2,7 +2,9 @@ package machines
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"strings"
 	"time"
 )
 
@@ -75,4 +77,53 @@ func (s *Service) RunHostCommand(ctx context.Context, actor, id string, argv []s
 		return HostOutcome{}, fmt.Errorf("%w: %v", ErrConflict, err)
 	}
 	return out, err
+}
+
+// GitUpdateCommand is the name the controller sends as the first argument of the host command that updates Git with the
+// machine's package manager (CRSP937). The agent picks the program; no command line travels from the controller.
+const GitUpdateCommand = "update-git"
+
+// GitUpdateTimeout bounds one Git update.
+const GitUpdateTimeout = 15 * time.Minute
+
+// GitUpdateResult is what an update of Git did: the version after it, or the plain reason it failed.
+type GitUpdateResult struct {
+	OK      bool
+	Version string
+	Reason  string
+}
+
+// UpdateGit updates Git on a drained machine through the agent (CRSP937). A failure of any kind comes back as a result
+// with its real reason and one Activity event (machine.component_update_failed), never as a silent error; only a machine
+// that does not exist is an error.
+func (s *Service) UpdateGit(ctx context.Context, actor, id string) (GitUpdateResult, error) {
+	out, err := s.RunHostCommand(ctx, actor, id, []string{GitUpdateCommand}, GitUpdateTimeout)
+	var reason string
+	switch {
+	case errors.Is(err, ErrNotFound) || errors.Is(err, context.Canceled):
+		return GitUpdateResult{}, err
+	case err != nil:
+		reason = plainReason(err)
+	case !out.OK:
+		reason = strings.TrimSpace(out.Message)
+		if reason == "" {
+			reason = "the agent said the update failed and gave no reason"
+		}
+	}
+	if reason != "" {
+		_ = s.o.Repo.Audit(ctx, actor, "machine.component_update_failed", id, "Git: "+reason)
+		return GitUpdateResult{Reason: reason}, nil
+	}
+	v := strings.TrimSpace(out.Output)
+	_ = s.o.Repo.Audit(ctx, actor, "machine.component_updated", id, "Git "+v)
+	return GitUpdateResult{OK: true, Version: v}, nil
+}
+
+// plainReason drops the sentinel prefix of a wrapped error ("conflict: drain the machine first" says the part after it).
+func plainReason(err error) string {
+	msg := err.Error()
+	for _, e := range []error{ErrConflict, ErrInvalid, ErrNotSupported} {
+		msg = strings.TrimPrefix(msg, e.Error()+": ")
+	}
+	return msg
 }

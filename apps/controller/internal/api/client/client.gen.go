@@ -9657,6 +9657,9 @@ type CommitView struct {
 
 // ComponentVersion CRSP848. One updatable program of a machine: what is installed, the newest version crsp knows and whether the installed one is older. `latest_version` is null when crsp knows no newest version; then `update_available` is false.
 type ComponentVersion struct {
+	// FromDistribution CRSP937. True for Git on a machine whose package manager owns it (Debian, Ubuntu, Fedora). `latest_version` is then the newest version that package manager offers, and `update_available` is decided from it, not from upstream.
+	FromDistribution *bool `json:"from_distribution,omitempty"`
+
 	// InstalledVersion The oldest one on the machine; absent when none was found.
 	InstalledVersion *string              `json:"installed_version,omitempty"`
 	LatestVersion    *string              `json:"latest_version,omitempty"`
@@ -17295,6 +17298,15 @@ type UpdateFleetMachine struct {
 	Version   string `json:"version"`
 }
 
+// UpdateGitResult CRSP937. What an update of Git did. `ok` false carries the real `reason` the machine or the controller gave; the same text is in the machine's Activity.
+type UpdateGitResult struct {
+	Ok     bool    `json:"ok"`
+	Reason *string `json:"reason,omitempty"`
+
+	// Version The Git version after the update.
+	Version *string `json:"version,omitempty"`
+}
+
 // UpdateHistoryRow defines model for UpdateHistoryRow.
 type UpdateHistoryRow struct {
 	Action  UpdateHistoryRowAction `json:"action"`
@@ -20602,6 +20614,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/v1/machines/{machineId}/drain/extend (the `ExtendMachineDrain` operationId).
 	ExtendMachineDrain(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateMachineGit Update Git on a machine with its package manager
+	//
+	// CRSP937 (machines R5.11). Asks the agent to update Git with the machine's package manager (apt, dnf, winget). The machine must be drained, like any host command. A failure answers 200 with `ok` false and the real reason, and writes one Activity event (`machine.component_update_failed`); only an unknown machine answers 404.
+	//
+	// Corresponds with POST /api/v1/machines/{machineId}/git/update (the `UpdateMachineGit` operationId).
+	UpdateMachineGit(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetMachineHealth The health of one machine
 	//
@@ -26224,6 +26243,23 @@ func (c *Client) DrainMachine(ctx context.Context, machineId MachineId, body Dra
 // Corresponds with POST /api/v1/machines/{machineId}/drain/extend (the `ExtendMachineDrain` operationId).
 func (c *Client) ExtendMachineDrain(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewExtendMachineDrainRequest(c.Server, machineId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateMachineGit Update Git on a machine with its package manager
+//
+// CRSP937 (machines R5.11). Asks the agent to update Git with the machine's package manager (apt, dnf, winget). The machine must be drained, like any host command. A failure answers 200 with `ok` false and the real reason, and writes one Activity event (`machine.component_update_failed`); only an unknown machine answers 404.
+//
+// Corresponds with POST /api/v1/machines/{machineId}/git/update (the `UpdateMachineGit` operationId).
+func (c *Client) UpdateMachineGit(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateMachineGitRequest(c.Server, machineId)
 	if err != nil {
 		return nil, err
 	}
@@ -38869,6 +38905,40 @@ func NewExtendMachineDrainRequest(server string, machineId MachineId) (*http.Req
 	return req, nil
 }
 
+// NewUpdateMachineGitRequest constructs an http.Request for the UpdateMachineGit method
+func NewUpdateMachineGitRequest(server string, machineId MachineId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "machineId", machineId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/v1/machines/" + pathParam0 + "/git/update"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetMachineHealthRequest constructs an http.Request for the GetMachineHealth method
 func NewGetMachineHealthRequest(server string, machineId MachineId) (*http.Request, error) {
 	var err error
@@ -49303,6 +49373,15 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /api/v1/machines/{machineId}/drain/extend (the `ExtendMachineDrain` operationId).
 	ExtendMachineDrainWithResponse(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*ExtendMachineDrainResponse, error)
 
+	// UpdateMachineGitWithResponse Update Git on a machine with its package manager
+	//
+	// CRSP937 (machines R5.11). Asks the agent to update Git with the machine's package manager (apt, dnf, winget). The machine must be drained, like any host command. A failure answers 200 with `ok` false and the real reason, and writes one Activity event (`machine.component_update_failed`); only an unknown machine answers 404.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/machines/{machineId}/git/update (the `UpdateMachineGit` operationId).
+	UpdateMachineGitWithResponse(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*UpdateMachineGitResponse, error)
+
 	// GetMachineHealthWithResponse The health of one machine
 	//
 	// machines R5.72 to R5.77. What the agent last reported, with the days until each disk is full, what is out of date and whether a pending restart may hit running jobs. A value an OS cannot give is left out and its `unknown_reason` says why; it is never 0. `reported` is false until the first report arrives.
@@ -59478,6 +59557,54 @@ func (r ExtendMachineDrainResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r ExtendMachineDrainResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateMachineGitResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *UpdateGitResult
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateMachineGitResponse) GetJSON200() *UpdateGitResult {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r UpdateMachineGitResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateMachineGitResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateMachineGitResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateMachineGitResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateMachineGitResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -72400,6 +72527,21 @@ func (c *ClientWithResponses) ExtendMachineDrainWithResponse(ctx context.Context
 	return ParseExtendMachineDrainResponse(rsp)
 }
 
+// UpdateMachineGitWithResponse Update Git on a machine with its package manager
+//
+// CRSP937 (machines R5.11). Asks the agent to update Git with the machine's package manager (apt, dnf, winget). The machine must be drained, like any host command. A failure answers 200 with `ok` false and the real reason, and writes one Activity event (`machine.component_update_failed`); only an unknown machine answers 404.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/machines/{machineId}/git/update (the `UpdateMachineGit` operationId).
+func (c *ClientWithResponses) UpdateMachineGitWithResponse(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*UpdateMachineGitResponse, error) {
+	rsp, err := c.UpdateMachineGit(ctx, machineId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateMachineGitResponse(rsp)
+}
+
 // GetMachineHealthWithResponse The health of one machine
 //
 // machines R5.72 to R5.77. What the agent last reported, with the days until each disk is full, what is out of date and whether a pending restart may hit running jobs. A value an OS cannot give is left out and its `unknown_reason` says why; it is never 0. `reported` is false until the first report arrives.
@@ -81860,6 +82002,39 @@ func ParseExtendMachineDrainResponse(rsp *http.Response) (*ExtendMachineDrainRes
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest MachineActionResult
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateMachineGitResponse parses an HTTP response from a UpdateMachineGitWithResponse call
+func ParseUpdateMachineGitResponse(rsp *http.Response) (*UpdateMachineGitResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateMachineGitResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest UpdateGitResult
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

@@ -276,3 +276,36 @@ func TestViewOffersGitAndRunnerUpdates(t *testing.T) {
 		t.Fatalf("an update without a known newest version: %+v", v)
 	}
 }
+
+// CRSP937: Git from the distribution's package manager is compared with what that package manager offers, never with upstream.
+func TestViewGitFromDistributionUsesThePackageManagerCandidate(t *testing.T) {
+	ctx := context.Background()
+	s, _, _ := newSvc(t)
+	s.LatestGit = func() string { return "2.52.0" }
+	ingest := func(vs *agentv1.VersionHealth) View {
+		t.Helper()
+		_ = s.Ingest(ctx, "m1", &agentv1.HealthReport{Versions: vs})
+		v, _ := s.View(ctx, "m1")
+		return v
+	}
+	// Debian 13: installed 2.47.3, the newest apt offers is 2.47.3, upstream 2.52.0 is no offer.
+	v := ingest(&agentv1.VersionHealth{GitVersion: "2.47.3", GitCandidate: "2.47.3", GitFromDistribution: true})
+	if v.GitUpdateAvailable || !v.GitFromDistribution || v.LatestGit != "2.47.3" {
+		t.Fatalf("nothing newer to install: %+v", v)
+	}
+	// The package manager does offer a newer one: the update is offered.
+	v = ingest(&agentv1.VersionHealth{GitVersion: "2.47.3", GitCandidate: "2.47.4", GitFromDistribution: true})
+	if !v.GitUpdateAvailable || v.LatestGit != "2.47.4" {
+		t.Fatalf("a newer candidate: %+v", v)
+	}
+	// The candidate could not be read: nothing is offered, and upstream is not used instead.
+	v = ingest(&agentv1.VersionHealth{GitVersion: "2.47.3", GitFromDistribution: true})
+	if v.GitUpdateAvailable || v.LatestGit != "" {
+		t.Fatalf("unknown candidate: %+v", v)
+	}
+	// Windows and macOS (not from a distribution) keep the upstream check.
+	v = ingest(&agentv1.VersionHealth{GitVersion: "2.47.3"})
+	if !v.GitUpdateAvailable || v.GitFromDistribution || v.LatestGit != "2.52.0" {
+		t.Fatalf("upstream check: %+v", v)
+	}
+}

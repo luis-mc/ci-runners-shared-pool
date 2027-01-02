@@ -27,6 +27,8 @@ type Config struct {
 	Docker func() (kind, version string)
 	// Git is the installed Git version (numbers only), "" when none is found; nil is none (CRSP848).
 	Git func() string
+	// GitOffer is the newest Git the package manager can install and whether Git comes from it (CRSP937); nil is neither.
+	GitOffer func() (candidate string, fromDistribution bool)
 	// StateFile keeps the boot state; empty turns restart tracking off.
 	StateFile string
 	Beats     *Beats
@@ -273,6 +275,9 @@ func (m *Monitor) versions() *agentv1.VersionHealth {
 	}
 	if m.cfg.Git != nil {
 		v.GitVersion = m.cfg.Git()
+	}
+	if m.cfg.GitOffer != nil {
+		v.GitCandidate, v.GitFromDistribution = m.cfg.GitOffer()
 	}
 	return v
 }
