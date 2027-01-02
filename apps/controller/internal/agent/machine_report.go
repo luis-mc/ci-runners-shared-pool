@@ -33,7 +33,7 @@ type ImageSource func(ctx context.Context) (images []runners.Image, ok bool, err
 
 // BuildMachineReport reads the KVM state, the container engine and the images.
 // It reads only: it never loads a module or starts an engine, and it leaves
-// `.wslconfig` to the WSL cap (wslcap.go, D769) (machines R5.53, runners R5.47). facts carries what `.wslconfig` sets.
+// `.wslconfig` alone (wslcap.go) (machines R5.53, runners R5.47). facts carries what `.wslconfig` sets.
 func BuildMachineReport(ctx context.Context, sys Sys, facts *agentv1.Facts, imgs ImageSource, now time.Time) *agentv1.MachineReport {
 	return buildMachineReport(ctx, sys, facts, imgs, nil, now)
 }

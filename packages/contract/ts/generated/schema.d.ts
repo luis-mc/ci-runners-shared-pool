@@ -9146,7 +9146,7 @@ export interface components {
         DockerCompactStatus: {
             /** @description The policy is on for this machine. */
             enabled: boolean;
-            /** @description Why the last look did not compact, or `run`. One of off, offline, not_active, no_report, no_admin, below_threshold, busy, not_idle_long_enough, done_today, already_running, change_open. */
+            /** @description Why the last look did not compact, or `run`. One of off, offline, not_active, no_report, no_admin, below_threshold, busy, not_idle_long_enough, done_today, already_running, change_open, needs_approval (a Windows compact restarts WSL, so a person starts it). */
             reason?: string;
             running: boolean;
             /** @description The agent found a Docker Desktop disk file. */
@@ -9196,16 +9196,16 @@ export interface components {
          */
         CpuCapState: "applied" | "not_supported" | "failed" | "applying";
         /**
-         * @description What the agent did with the WSL cap in `.wslconfig` (machines R5.105, owner D769). applied is written and WSL runs with it. pending_idle is written or waiting, and WSL restarts when no job runs and nobody uses WSL. restarting is the `wsl --shutdown` now. failed has a reason in `detail`.
+         * @description The WSL cap in `.wslconfig` (machines R5.105). applied is what the file holds; the agent only reads it. pending_idle, restarting and failed come from an older agent that wrote the file itself.
          * @enum {string}
          */
         WslCapState: "applied" | "pending_idle" | "restarting" | "failed";
         /** @description The WSL memory and processor cap of a Windows machine whose Linux jobs run in WSL 2. Present only for such a machine (machines R5.105). */
         MachineWslCap: {
             state: components["schemas"]["WslCapState"];
-            /** @description The memory cap the share of the PC asks for, in GiB. 0 when the agent has none to ask yet. */
+            /** @description The memory cap in GiB; the same as the applied one. An older agent sends what the share of the PC asks for. */
             desired_memory_gib: number;
-            /** @description The processor cap the share of the PC asks for. 0 when none. */
+            /** @description The processor cap; the same as the applied one, 0 when the file sets none. */
             desired_processors: number;
             /** @description The memory cap `.wslconfig` holds now, in GiB. Absent when the file sets none. */
             applied_memory_gib?: number;

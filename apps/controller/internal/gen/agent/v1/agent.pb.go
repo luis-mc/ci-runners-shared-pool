@@ -9285,7 +9285,7 @@ type AcceptingReport struct {
 	// The floor is off because config.toml or the flag says so; the console shows
 	// the field read-only and the agent ignores a console value.
 	DiskFloorOff bool `protobuf:"varint,10,opt,name=disk_floor_off,json=diskFloorOff,proto3" json:"disk_floor_off,omitempty"`
-	// The WSL memory and processor cap of this PC (machines R5.105, owner D769);
+	// The WSL memory and processor cap of this PC (machines R5.105);
 	// absent unless the agent runs on Windows with Linux containers in WSL 2.
 	WslCap        *WslCapReport `protobuf:"bytes,11,opt,name=wsl_cap,json=wslCap,proto3" json:"wsl_cap,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -9399,9 +9399,9 @@ func (x *AcceptingReport) GetWslCap() *WslCapReport {
 	return nil
 }
 
-// WslCapReport is what the agent did with `.wslconfig` for the share of the PC
-// (machines R5.105). The agent writes only the keys it owns and restarts WSL
-// only when no job runs and no interactive WSL session is open.
+// WslCapReport is the WSL cap `.wslconfig` holds (machines R5.105). The agent
+// only reads it: writing it and restarting WSL need the owner's approval. The
+// other states and fields are from an older agent that did both by itself.
 type WslCapReport struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The cap the share asks for: memory in GiB and processors; 0 means not asked.
