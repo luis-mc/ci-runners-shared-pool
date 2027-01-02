@@ -146,7 +146,7 @@ export function MachineDiskBlock({
     {
       id: 'clear',
       header: '',
-      line: 2,
+      line: 3,
       cell: (r) => (
         <Button
           kind="default"
