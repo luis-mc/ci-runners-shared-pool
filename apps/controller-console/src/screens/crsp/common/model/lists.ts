@@ -2,16 +2,9 @@
 // results per repository), the one filter-to-list mapping and the choices of the filter boxes. The run, job and page
 // hooks are WP0's; this file never reads the controller's lists a second way.
 //
-// Repository activity: v1 aggregates the loaded pages (live runs, live jobs, one page of finished runs). When CRSP728's
-// repository activity API lands, `useRepoActivity()` (seams.ts) returns it and the rows come from it; a screen needs no change.
+// Repository activity (CRSP934): the rows come from the controller's repository activity API (`useRepoActivity`, seams.ts).
 import { useMemo } from 'react';
-import {
-  bothLoaded,
-  mapLoaded,
-  useFinishedRuns,
-  useLiveJobs,
-  useLiveRuns,
-} from './hooks';
+import { mapLoaded, useFinishedRuns } from './hooks';
 import { useRepoActivity } from './seams';
 import { unwrap, useClient, type Schemas } from '../../../../api/api';
 import { useLoad, type Loaded } from '../../../../api/hooks';
@@ -19,7 +12,7 @@ import { useMachines } from '../../../../api/machines';
 import { useResolvedFilter, type JobsQuery } from '../../../jobs/api';
 import { allRepositories } from '../../../repositories/plans';
 import { repoShort, runnerShort } from '../format';
-import type { JobItem, ListFilter, RunState, RunView } from './types';
+import type { ListFilter, RunState, RunView } from './types';
 import type { RepoActivity } from './seams';
 import type { RepoState } from '../states';
 
@@ -50,49 +43,20 @@ const stateOf = (active: number, queued: number, running: number): RepoState =>
 const SORT = (a: RepoRow, b: RepoRow): number =>
   b.active - a.active || b.queued - a.queued || a.name.localeCompare(b.name);
 
-/** Rows from the loaded lists: every repository the console knows, plus any repository a loaded run names. */
-export function repoRowsFromLists(
-  repos: readonly string[],
-  live: readonly RunView[],
-  liveJobs: readonly JobItem[],
-  finished: readonly RunView[],
-): RepoRow[] {
-  const names = new Set<string>(repos);
-  for (const r of [...live, ...finished]) names.add(r.def.repo);
-  return [...names]
-    .map((repo): RepoRow => {
-      const active = live.filter((r) => r.def.repo === repo).length;
-      const jobs = liveJobs.filter((j) => j.run.repo === repo);
-      const queued = jobs.filter((j) => j.state === 'waiting').length;
-      const running = jobs.filter((j) => j.state === 'running').length;
-      const last = finished.filter((r) => r.def.repo === repo).slice(0, LAST);
-      return {
-        repo,
-        name: repoShort(repo),
-        active,
-        queued,
-        running,
-        last: last.map((r) => r.state),
-        avgSecs: last.length
-          ? last.reduce((n, r) => n + r.elapsed, 0) / last.length
-          : undefined,
-        lastEndedAt: last[0]?.endedAt,
-        state: stateOf(active, queued, running),
-      };
-    })
-    .sort(SORT);
-}
-
-/** Rows from the controller's repository activity (CRSP728), when it is there. */
+/** Rows from the controller's repository activity (CRSP728): its counts and last results, plus the average run and the
+ * end of the newest run read from the finished runs when they are there, plus the repositories the console knows that have
+ * no run (idle). */
 export function repoRowsFromActivity(
   repos: readonly string[],
   activity: readonly RepoActivity[],
+  finished: readonly RunView[] = [],
 ): RepoRow[] {
   const by = new Map(activity.map((a) => [a.repo, a]));
   return [...new Set([...repos, ...activity.map((a) => a.repo)])]
     .map((repo): RepoRow => {
       const a = by.get(repo);
-      const active = a ? a.running + a.waiting : 0;
+      const active = a ? a.runsActive + a.runsWaiting : 0;
+      const ended = finished.filter((r) => r.def.repo === repo).slice(0, LAST);
       return {
         repo,
         name: repoShort(repo),
@@ -106,8 +70,10 @@ export function repoRowsFromActivity(
               ? s
               : 'cancelled',
         ),
-        avgSecs: undefined,
-        lastEndedAt: undefined,
+        avgSecs: ended.length
+          ? ended.reduce((n, r) => n + r.elapsed, 0) / ended.length
+          : undefined,
+        lastEndedAt: ended[0]?.endedAt,
         state: stateOf(active, a?.waiting ?? 0, a?.running ?? 0),
       };
     })
@@ -196,28 +162,25 @@ export function useWhereChoices(): {
 }
 
 /**
- * The rows of both Repositories screens, from one read: the controller's repository activity when it has it (CRSP728),
- * else the live runs and jobs and one page of finished runs.
+ * The rows of the Repositories screen (CRSP934). They wait for one read only, the controller's repository activity (a few
+ * small reads of its tables); the repositories the console knows (the GitHub listing) and the finished runs join the rows
+ * when they arrive and never hold the page back or fail it.
  */
 export function useRepoRows(): Loaded<RepoRow[]> {
   const names = useRepoNames();
-  const live = useLiveRuns();
-  const jobs = useLiveJobs();
   const finished = useFinishedRuns({}, 100);
   const activity = useRepoActivity();
-  const lists = bothLoaded(
-    bothLoaded(live, jobs, (r, j) => ({ r, j })),
-    finished,
-    (a, f) => ({ ...a, f }),
+  return useMemo(
+    () =>
+      mapLoaded(activity, (a) =>
+        repoRowsFromActivity(
+          names.state === 'ready' ? names.data : [],
+          a,
+          finished.state === 'ready' ? finished.data.rows : [],
+        ),
+      ),
+    [names, finished, activity],
   );
-  return useMemo(() => {
-    const withNames = bothLoaded(names, lists, (n, l) => ({ n, l }));
-    return mapLoaded(withNames, ({ n, l }) =>
-      activity
-        ? repoRowsFromActivity(n, activity)
-        : repoRowsFromLists(n, l.r.rows, l.j.rows, l.f.rows),
-    );
-  }, [names, lists, activity]);
 }
 
 /** The query of the finished jobs a filter matches, for the CSV export (it reads every page of it). */

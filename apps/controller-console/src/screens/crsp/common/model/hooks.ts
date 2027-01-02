@@ -262,29 +262,53 @@ export function useJobView(jobId: number): {
 }
 
 /**
- * The runs of a list with their jobs, for a timeline (a list row carries counts, not jobs). One request per run, at
- * most `MAX_TIMELINE_RUNS` runs (the picker's default is 6); a run beyond the cap stays without jobs.
+ * The runs of a list with their jobs, for a timeline (a list row carries counts, not jobs). CRSP934: three list reads
+ * whatever the number of runs (the jobs that wait, run and ended last, each one page), never one read per run. A run
+ * whose jobs are not all in those pages (it has more jobs than the summary found, an old run that still runs) is read
+ * by its own id, so a timeline is complete; that read is the exception, at most `MAX_TIMELINE_RUNS` runs.
  */
 export const MAX_TIMELINE_RUNS = 12;
+
 export function useRunsWithJobs(runs: readonly RunView[]): Loaded<RunView[]> {
   const client = useClient();
   const v = useVersion('jobs');
   const tick = useTick();
   const now = useNowSeconds();
-  const ids = runs.slice(0, MAX_TIMELINE_RUNS).map((r) => r.def.id);
-  const key = ids.join(',');
+  const wanted = runs.slice(0, MAX_TIMELINE_RUNS);
+  const key = wanted.map((r) => `${r.def.id}:${r.jobTotal ?? ''}`).join(',');
   const loaded = useLoad(
-    (signal) =>
-      Promise.all(
-        ids.map((run_id) =>
+    async (signal) => {
+      const page = (state: 'queued' | 'running' | 'done') =>
+        unwrap(
+          client.GET('/api/v1/jobs', {
+            params: { query: { state, limit: LIVE_LIMIT } },
+            signal,
+          }),
+        ).then((p) => p.items);
+      const lists = await Promise.all([page('queued'), page('running'), page('done')]);
+      const byRun = new Map<number, Schemas['Job'][]>();
+      for (const j of lists.flat()) {
+        const own = byRun.get(j.run_id) ?? [];
+        if (!own.some((o) => o.id === j.id)) own.push(j);
+        byRun.set(j.run_id, own);
+      }
+      // A run the three pages do not fully show is read by its own id.
+      const missing = wanted.filter(
+        (r) => (byRun.get(r.def.id)?.length ?? 0) < (r.jobTotal ?? 0),
+      );
+      const rest = await Promise.all(
+        missing.map((r) =>
           unwrap(
             client.GET('/api/v1/jobs', {
-              params: { query: { run_id, limit: LIVE_LIMIT } },
+              params: { query: { run_id: r.def.id, limit: LIVE_LIMIT } },
               signal,
             }),
-          ).then((p) => [run_id, p.items] as const),
+          ).then((p) => [r.def.id, p.items] as const),
         ),
-      ),
+      );
+      for (const [id, items] of rest) byRun.set(id, items);
+      return wanted.map((r) => [r.def.id, byRun.get(r.def.id) ?? []] as const);
+    },
     [key],
     [v, tick],
   );
