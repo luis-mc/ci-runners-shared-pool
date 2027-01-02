@@ -136,6 +136,8 @@ type poolWatch struct {
 	usedAt  time.Time
 	failed  string // why the engine could not be read, "" when it could
 	adopted bool   // the first pass has adopted the pairs that live
+	// idleSince is since when each pool container has run no job (CRSP977).
+	idleSince map[string]time.Time
 }
 
 type startTries struct {
@@ -215,6 +217,9 @@ func (b *Backend) WatchPools(ctx context.Context) error {
 		if IsDockerJobContainer(r.name) {
 			continue // a pair is not a pool: it is never started again, and WatchPairs looks after it
 		}
+		if b.removeAfterIdle(ctx, r.name, now) {
+			continue
+		}
 		seen[r.name] = true
 		u := PoolUse{Name: r.name, Running: r.state == "running"}
 		if u.Running {
@@ -244,6 +249,11 @@ func (b *Backend) WatchPools(ctx context.Context) error {
 		use = append(use, u)
 	}
 	w.mu.Lock()
+	for n := range w.idleSince {
+		if !seen[n] {
+			delete(w.idleSince, n)
+		}
+	}
 	for n := range w.spin {
 		if !seen[n] {
 			delete(w.spin, n)

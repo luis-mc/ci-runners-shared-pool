@@ -110,7 +110,6 @@ func (b *Backend) removeIdlePool(ctx context.Context, name string) bool {
 	}
 	b.unpin(name)
 	b.removeHome(ctx, name)
-	b.log("start", "the idle pool container "+name+" was removed to make room for a Docker job; it is made again at the next job")
 	return true
 }
 
@@ -141,6 +140,7 @@ func (b *Backend) admitPair(ctx context.Context, key string, share, part Limits,
 		sort.Strings(pools)
 		for i, p := range pools {
 			if b.removeIdlePool(ctx, p) {
+				b.logMadeRoom(p)
 				pools = append(pools[:i], pools[i+1:]...)
 				removed = true
 				break

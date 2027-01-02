@@ -29,37 +29,51 @@ func SplitShare(share Limits, n int) Limits {
 	return out
 }
 
-var tmpfsSizeRe = regexp.MustCompile(`size=(\d+)([kmg]?)`)
+var (
+	tmpfsSizeRe = regexp.MustCompile(`size=(\d+)([kmg]?)`)
+	shmSizeRe   = regexp.MustCompile(`^(\d+)([kmg]?)$`)
+)
 
-// capTmpfsSizes lowers the `size=` of the `--tmpfs` mounts in args so that
-// their sum does not pass the memory limit of the container. A tmpfs is backed
-// by RAM, so sizes that add up to more than the limit let a job fill the
-// memory before the files system says no (CRSP845). With no memory limit, or a
-// sum inside it, args stay as they are. Only the sizes change, never the other
-// mount options.
+// capTmpfsSizes lowers the `size=` of the `--tmpfs` mounts and the `--shm-size`
+// in args so that together they take at most half of the memory limit of the
+// container. A tmpfs and /dev/shm are backed by RAM, so sizes near the limit
+// let a job fill the memory before the file system says no (CRSP845, CRSP977).
+// With no memory limit, or a sum inside that half, args stay as they are. Only
+// the sizes change, never the other mount options.
 func capTmpfsSizes(args []string, memoryMB int) []string {
 	if memoryMB <= 0 {
 		return args
 	}
 	var sum int
 	sizes := map[int]int{} // index of the value -> size in MB
+	shm := -1
 	for i := 0; i+1 < len(args); i++ {
-		if args[i] != "--tmpfs" {
-			continue
-		}
-		if m := tmpfsSizeRe.FindStringSubmatch(args[i+1]); m != nil {
-			mb := tmpfsMB(m[1], m[2])
-			sizes[i+1] = mb
-			sum += mb
+		switch args[i] {
+		case "--tmpfs":
+			if m := tmpfsSizeRe.FindStringSubmatch(args[i+1]); m != nil {
+				sizes[i+1] = tmpfsMB(m[1], m[2])
+				sum += sizes[i+1]
+			}
+		case "--shm-size":
+			if m := shmSizeRe.FindStringSubmatch(args[i+1]); m != nil {
+				shm = i + 1
+				sizes[shm] = tmpfsMB(m[1], m[2])
+				sum += sizes[shm]
+			}
 		}
 	}
-	if sum <= memoryMB {
+	half := memoryMB / 2
+	if sum <= half {
 		return args
 	}
 	out := append([]string(nil), args...)
 	for i, mb := range sizes {
-		scaled := max(1, mb*memoryMB/sum) // rounds down: the sum stays inside the limit
-		out[i] = tmpfsSizeRe.ReplaceAllString(out[i], "size="+strconv.Itoa(scaled)+"m")
+		scaled := strconv.Itoa(max(1, mb*half/sum)) + "m" // rounds down: the sum stays inside
+		if i == shm {
+			out[i] = scaled
+		} else {
+			out[i] = tmpfsSizeRe.ReplaceAllString(out[i], "size="+scaled)
+		}
 	}
 	return out
 }

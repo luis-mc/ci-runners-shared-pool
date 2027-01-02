@@ -316,6 +316,7 @@ func (b *Backend) Start(ctx context.Context, r backend.RunnerSpec, cfg backend.S
 
 	b.mu.Lock()
 	defer b.mu.Unlock()
+	b.jobSeen(pool)
 	if b.draining[pool] {
 		return h, ErrDraining
 	}
@@ -692,6 +693,7 @@ func (b *Backend) CleanUp(ctx context.Context, h backend.Handle) error {
 		}
 		return err
 	}
+	b.jobSeen(pool) // the idle time counts from the end of a job
 	b.releaseIfGone(ctx, pool)
 	svcErr := b.stopServices(ctx, pool, name)
 	if err := b.removeDB(ctx, pool, h); err != nil {

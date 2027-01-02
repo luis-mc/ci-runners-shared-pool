@@ -400,6 +400,7 @@ func (b *Backend) startDockerJob(ctx context.Context, r backend.RunnerSpec, cfg 
 		pools, _ := b.repoPoolNames(ctx)
 		for _, p := range pools {
 			if b.removeIdlePool(ctx, p) {
+				b.logMadeRoom(p)
 				if cpuset, err = b.pinHolder(jobName, part.CPUs); !errors.Is(err, ErrCPUBudget) {
 					break
 				}
