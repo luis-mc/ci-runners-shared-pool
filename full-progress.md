@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 10:49 UTC · generated from `docs/project/registry.json` by luismc-docs 2.51.0
+**CI Runners Shared Pool** · last update 02 Jan 2027, 10:50 UTC · generated from `docs/project/registry.json` by luismc-docs 2.51.0
 
-| Needs you | Running | Built | To do | Live in 24 h |
-|:-:|:-:|:-:|:-:|:-:|
-| <sub>**5**</sub> | <sub>**1**</sub> | <sub>**9**</sub> | <sub>**19**</sub> | <sub>**45**</sub> |
+| Needs you | Built | To do | Live in 24 h |
+|:-:|:-:|:-:|:-:|
+| <sub>**5**</sub> | <sub>**9**</sub> | <sub>**19**</sub> | <sub>**46**</sub> |
 
 ![Needs you](https://img.shields.io/badge/5%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS144` comics-organizer: secret scan step times out after 2 min on Windows; `OPS152` NUC host: find why it resets (power, heat, firmware); `OPS153` Docker volumes: confirm what fills the disk and clear
 
@@ -19,17 +19,6 @@
 | <sub>`OPS144`</sub> | <sub>comics-organizer: secret scan step times out after 2 min on Windows</sub> | <sub>01 Jan ~21:30</sub> | <sub>comics PR 2026 is a draft; you merge it (2025 is the older copy)</sub> |
 | <sub>`OPS152`</sub> | <sub>NUC host: find why it resets (power, heat, firmware)</sub> | <sub>03 Jan ~12:00</sub> | <sub>Owner checks the NUC host logs, power and heat; crsp cannot read them</sub> |
 | <sub>`OPS153`</sub> | <sub>Docker volumes: confirm what fills the disk and clear</sub> | <sub>03 Jan ~12:00</sub> | <sub>Owner runs docker system df -v on the NUC and decides what to clear</sub> |
-
-</details>
-
-## Running outside a release (1)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Task | Work | Expected | Waiting on |
-|:--|:--|:--|:--|
-| <sub>`CRSP940`</sub> | <sub>CLAUDE.md rules: merge+tag on green, cloud-first agents</sub> | <sub>02 Jan ~11:30</sub> | <sub>PR CI ~30 min</sub> |
 
 </details>
 
@@ -81,13 +70,14 @@
 
 </details>
 
-## Shipped in the last 48 hours (70)
+## Shipped in the last 48 hours (71)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`CRSP940`</sub> | <sub>CLAUDE.md rules: merge+tag on green, cloud-first agents</sub> | <sub>—</sub> | <sub>02 Jan 10:50</sub> |
 | <sub>`CRSP931`</sub> | <sub>RELEASE-200: VM start stages + S3 cache switch ports (CRSP928, CRSP929)</sub> | <sub>RELEASE-200</sub> | <sub>02 Jan 10:35</sub> |
 | <sub>`CRSP932`</sub> | <sub>RELEASE-201: plugin config update 1.102.0 / 2.50.3 (CRSP923)</sub> | <sub>RELEASE-201</sub> | <sub>02 Jan 10:35</sub> |
 | <sub>`CRSP923`</sub> | <sub>Plugin config update 1.102.0 / 2.50.3 (own release)</sub> | <sub>CRSP932</sub> | <sub>02 Jan 10:34</sub> |
@@ -168,7 +158,7 @@
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>19</sub> | <sub>7</sub> | <sub>887</sub> | <sub>973</sub> | <sub>97%</sub> |
+| <sub>project</sub> | <sub>18</sub> | <sub>7</sub> | <sub>888</sub> | <sub>973</sub> | <sub>97%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
 | <sub>operations</sub> | <sub>6</sub> | <sub>1</sub> | <sub>137</sub> | <sub>153</sub> | <sub>95%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
