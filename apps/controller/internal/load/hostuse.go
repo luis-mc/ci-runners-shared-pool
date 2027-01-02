@@ -34,6 +34,11 @@ type HostUseStats struct {
 	Ready bool
 	// P95Bytes is the p95 of the host's own use; 0 unless Ready.
 	P95Bytes int64
+	// PeakBytes is the largest sample in the window; 0 unless Ready. The WSL
+	// tracker sizes the cap on it (CRSP974): a job that runs short is killed.
+	PeakBytes int64
+	// Killed is true when a sample of the window saw a kill for memory.
+	Killed bool
 	// Span is how long the samples cover, at most HostUseWindow.
 	Span time.Duration
 	// Samples is how many points the window holds.
@@ -43,6 +48,8 @@ type HostUseStats struct {
 type usePoint struct {
 	At    time.Time `json:"at"`
 	Bytes int64     `json:"bytes"`
+	// Killed marks a step in which the kernel killed a process for memory.
+	Killed bool `json:"killed,omitempty"`
 }
 
 // HostUse keeps the host-use samples. Add takes the time as an argument, so a
@@ -81,6 +88,15 @@ func (h *HostUse) trim(now time.Time) {
 	}
 }
 
+// MarkKilled records a kill for memory on the newest sample; with no sample yet there is nothing to mark.
+func (h *HostUse) MarkKilled() {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if n := len(h.pts); n > 0 {
+		h.pts[n-1].Killed = true
+	}
+}
+
 // Stats is the rolling p95 over the window at now.
 func (h *HostUse) Stats(now time.Time) HostUseStats {
 	h.mu.Lock()
@@ -96,6 +112,9 @@ func (h *HostUse) Stats(now time.Time) HostUseStats {
 	if st.Span > HostUseWindow {
 		st.Span = HostUseWindow
 	}
+	for _, p := range h.pts {
+		st.Killed = st.Killed || p.Killed
+	}
 	if st.Span < HostUseMinSpan {
 		return st
 	}
@@ -109,7 +128,7 @@ func (h *HostUse) Stats(now time.Time) HostUseStats {
 	if rank < 0 {
 		rank = 0
 	}
-	st.Ready, st.P95Bytes = true, int64(vals[rank])
+	st.Ready, st.P95Bytes, st.PeakBytes = true, int64(vals[rank]), int64(vals[len(vals)-1])
 	return st
 }
 

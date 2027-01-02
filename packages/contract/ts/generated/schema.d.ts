@@ -1741,6 +1741,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/machines/{machineId}/wsl-cap/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve one proposed change of the WSL cap
+         * @description machines R5.105, CRSP976. The agent writes `.wslconfig` and restarts WSL once, when the machine is idle, within 24 hours. The change is audited as `machine.wsl_cap.approve` with the actor. A proposal that changed since answers 409.
+         */
+        post: operations["approveMachineWslCap"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machines/{machineId}/wsl-cap/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decline a proposed change of the WSL cap
+         * @description machines R5.105, CRSP976. "Not now": the proposal stays quiet for 7 days or until it moves by 2 GiB, and an approval is withdrawn. The change is audited as `machine.wsl_cap.dismiss` with the actor. A proposal that changed since answers 409.
+         */
+        post: operations["dismissMachineWslCap"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/machines/{machineId}/pool-size-check": {
         parameters: {
             query?: never;
@@ -9180,15 +9220,15 @@ export interface components {
          * @description Why a machine takes no new job (machines R5.62). Other features read these exact names.
          * @enum {string}
          */
-        PauseReason: "paused" | "on_battery" | "budget" | "base_image_missing";
+        PauseReason: "paused" | "on_battery" | "budget" | "base_image_missing" | "memory_low";
         /** @description The one computed answer to "does this machine take new jobs" (machines R5.62, OPS29). The console state, the Now line, its note and the Stop or Resume button all read it. The controller decides from its own online flag, drain state, mode, tray pause and battery switch first, and from the agent's report only for what the agent alone knows. */
         MachineTaking: {
             taking_jobs: boolean;
             /**
-             * @description Why not, absent while taking. offline; stopped (Stop new jobs from the console); mode_paused (mode Paused); tray_paused (a pause from the tray); on_battery (Automatic with the battery pause on); busy (load over the budget); base_image_missing; disk_low.
+             * @description Why not, absent while taking. offline; stopped (Stop new jobs from the console); mode_paused (mode Paused); tray_paused (a pause from the tray); on_battery (Automatic with the battery pause on); busy (load over the budget); base_image_missing; disk_low; memory_low (host memory at 90 percent).
              * @enum {string}
              */
-            reason?: "offline" | "stopped" | "mode_paused" | "tray_paused" | "on_battery" | "busy" | "base_image_missing" | "disk_low";
+            reason?: "offline" | "stopped" | "mode_paused" | "tray_paused" | "on_battery" | "busy" | "base_image_missing" | "disk_low" | "memory_low";
         };
         /**
          * @description What the agent did with the CPU cap. not_supported is macOS (machines R5.64). applying is the wait until the agent reports the result for the chosen percent.
@@ -9196,10 +9236,10 @@ export interface components {
          */
         CpuCapState: "applied" | "not_supported" | "failed" | "applying";
         /**
-         * @description The WSL cap in `.wslconfig` (machines R5.105). applied is what the file holds; the agent only reads it. pending_idle, restarting and failed come from an older agent that wrote the file itself.
+         * @description The WSL cap in `.wslconfig` (machines R5.105). applied is what the file holds, nothing proposed. measuring has under 24 hours of samples, no_room finds no size that fits. proposed waits for the owner, dismissed got "Not now", approved_waiting waits for an idle machine, restarting restarts WSL, failed put the old file back. pending_idle comes from an older agent.
          * @enum {string}
          */
-        WslCapState: "applied" | "pending_idle" | "restarting" | "failed";
+        WslCapState: "applied" | "pending_idle" | "restarting" | "failed" | "measuring" | "proposed" | "approved_waiting" | "no_room" | "dismissed";
         /** @description The WSL memory and processor cap of a Windows machine whose Linux jobs run in WSL 2. Present only for such a machine (machines R5.105). */
         MachineWslCap: {
             state: components["schemas"]["WslCapState"];
@@ -9217,6 +9257,42 @@ export interface components {
             running_linux_jobs: number;
             /** @description WSL was restarted for the last change because no Linux job was running. */
             restarted_idle: boolean;
+            proposal?: components["schemas"]["MachineWslProposal"];
+        };
+        /** @description One change of the WSL cap that needs the owner's approval (machines R5.105). */
+        MachineWslProposal: {
+            /** @description Names these values; an approval carries it back. */
+            id: string;
+            memory_gib: number;
+            processors: number;
+            current_memory_gib: number;
+            current_processors: number;
+            /** @description The autoMemoryReclaim to write; empty keeps the current one. */
+            reclaim: string;
+            /** @description The autoMemoryReclaim the file sets; empty when it sets none. */
+            current_reclaim: string;
+            /** @description Running containers that are not CRSP's; the restart of WSL stops them. */
+            containers: string[];
+            /**
+             * Format: double
+             * @description The 7-day peak memory of the WSL machine.
+             */
+            peak_gib: number;
+            /**
+             * Format: double
+             * @description The memory Windows itself used (95th percentile of 7 days).
+             */
+            host_p95_gib: number;
+            /** @description A job was cut short or the peak sat at the cap, so the real need is higher. */
+            censored: boolean;
+        };
+        /**
+         * @example {
+         *       "proposal_id": "9f2c1a7b3d4e5f60"
+         *     }
+         */
+        WslCapDecision: {
+            proposal_id: string;
         };
         /** @description What the agent last reported about the power source, the CPU cap and the WSL cap (machines R5.62 to R5.64, R5.105). */
         MachinePolicy: {
@@ -13113,7 +13189,7 @@ export interface components {
             ended_at?: string;
             /** @description True when no heartbeat arrived; false when the machine was online but took no job. */
             offline: boolean;
-            /** @description Offline: heartbeat_lost, clock_skew or controller_stopped. Online: stopped, mode_paused, tray_paused, on_battery, busy, base_image_missing or disk_low (machines R5.62). */
+            /** @description Offline: heartbeat_lost, clock_skew or controller_stopped. Online: stopped, mode_paused, tray_paused, on_battery, busy, base_image_missing, disk_low or memory_low (machines R5.62). */
             reason: string;
         };
         /** @description A field that is absent is unknown; the `unknown_reason` next to it says why. Timestamps are UTC. */
@@ -16737,6 +16813,60 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MachineChange"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    approveMachineWslCap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machineId: components["parameters"]["MachineId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WslCapDecision"];
+            };
+        };
+        responses: {
+            /** @description Recorded. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Machine"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    dismissMachineWslCap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machineId: components["parameters"]["MachineId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WslCapDecision"];
+            };
+        };
+        responses: {
+            /** @description Recorded. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Machine"];
                 };
             };
             default: components["responses"]["Error"];

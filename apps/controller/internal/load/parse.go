@@ -199,3 +199,40 @@ func num(x float64) string {
 	}
 	return strconv.FormatFloat(x, 'f', 1, 64)
 }
+
+// GuestMemory is what the WSL 2 VM (one kernel for every distribution) says of its memory.
+type GuestMemory struct {
+	// TotalBytes is MemTotal, UsedBytes is MemTotal less MemAvailable.
+	TotalBytes, UsedBytes int64
+	// OOMKills is the kernel's count of processes killed for memory since the VM started.
+	OOMKills int64
+}
+
+// ParseGuestMemory reads the text of /proc/meminfo followed by /proc/vmstat.
+func ParseGuestMemory(txt string) (GuestMemory, bool) {
+	var g GuestMemory
+	avail := int64(-1)
+	for _, ln := range strings.Split(strings.ReplaceAll(txt, "\x00", ""), "\n") {
+		f := strings.Fields(ln)
+		if len(f) < 2 {
+			continue
+		}
+		n, err := strconv.ParseInt(f[1], 10, 64)
+		if err != nil || n < 0 {
+			continue
+		}
+		switch f[0] {
+		case "MemTotal:":
+			g.TotalBytes = n << 10
+		case "MemAvailable:":
+			avail = n << 10
+		case "oom_kill":
+			g.OOMKills = n
+		}
+	}
+	if g.TotalBytes <= 0 || avail < 0 || avail > g.TotalBytes {
+		return GuestMemory{}, false
+	}
+	g.UsedBytes = g.TotalBytes - avail
+	return g, true
+}

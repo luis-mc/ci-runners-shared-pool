@@ -3710,6 +3710,7 @@ const (
 	MachineTakingReasonBaseImageMissing MachineTakingReason = "base_image_missing"
 	MachineTakingReasonBusy             MachineTakingReason = "busy"
 	MachineTakingReasonDiskLow          MachineTakingReason = "disk_low"
+	MachineTakingReasonMemoryLow        MachineTakingReason = "memory_low"
 	MachineTakingReasonModePaused       MachineTakingReason = "mode_paused"
 	MachineTakingReasonOffline          MachineTakingReason = "offline"
 	MachineTakingReasonOnBattery        MachineTakingReason = "on_battery"
@@ -3725,6 +3726,8 @@ func (e MachineTakingReason) Valid() bool {
 	case MachineTakingReasonBusy:
 		return true
 	case MachineTakingReasonDiskLow:
+		return true
+	case MachineTakingReasonMemoryLow:
 		return true
 	case MachineTakingReasonModePaused:
 		return true
@@ -4084,6 +4087,7 @@ func (e OverflowUsageKind) Valid() bool {
 const (
 	PauseReasonBaseImageMissing PauseReason = "base_image_missing"
 	PauseReasonBudget           PauseReason = "budget"
+	PauseReasonMemoryLow        PauseReason = "memory_low"
 	PauseReasonOnBattery        PauseReason = "on_battery"
 	PauseReasonPaused           PauseReason = "paused"
 )
@@ -4094,6 +4098,8 @@ func (e PauseReason) Valid() bool {
 	case PauseReasonBaseImageMissing:
 		return true
 	case PauseReasonBudget:
+		return true
+	case PauseReasonMemoryLow:
 		return true
 	case PauseReasonOnBattery:
 		return true
@@ -6281,22 +6287,22 @@ func (e RunnerFitHeldSize) Valid() bool {
 
 // Defines values for RunnerFitReasonCode.
 const (
-	BudgetUnknown RunnerFitReasonCode = "budget_unknown"
-	JobHistory    RunnerFitReasonCode = "job_history"
-	NoJobHistory  RunnerFitReasonCode = "no_job_history"
-	NoRoom        RunnerFitReasonCode = "no_room"
+	RunnerFitReasonCodeBudgetUnknown RunnerFitReasonCode = "budget_unknown"
+	RunnerFitReasonCodeJobHistory    RunnerFitReasonCode = "job_history"
+	RunnerFitReasonCodeNoJobHistory  RunnerFitReasonCode = "no_job_history"
+	RunnerFitReasonCodeNoRoom        RunnerFitReasonCode = "no_room"
 )
 
 // Valid indicates whether the value is a known member of the RunnerFitReasonCode enum.
 func (e RunnerFitReasonCode) Valid() bool {
 	switch e {
-	case BudgetUnknown:
+	case RunnerFitReasonCodeBudgetUnknown:
 		return true
-	case JobHistory:
+	case RunnerFitReasonCodeJobHistory:
 		return true
-	case NoJobHistory:
+	case RunnerFitReasonCodeNoJobHistory:
 		return true
-	case NoRoom:
+	case RunnerFitReasonCodeNoRoom:
 		return true
 	default:
 		return false
@@ -8003,10 +8009,15 @@ func (e WorkflowCheckStatus) Valid() bool {
 
 // Defines values for WslCapState.
 const (
-	WslCapStateApplied     WslCapState = "applied"
-	WslCapStateFailed      WslCapState = "failed"
-	WslCapStatePendingIdle WslCapState = "pending_idle"
-	WslCapStateRestarting  WslCapState = "restarting"
+	WslCapStateApplied         WslCapState = "applied"
+	WslCapStateApprovedWaiting WslCapState = "approved_waiting"
+	WslCapStateDismissed       WslCapState = "dismissed"
+	WslCapStateFailed          WslCapState = "failed"
+	WslCapStateMeasuring       WslCapState = "measuring"
+	WslCapStateNoRoom          WslCapState = "no_room"
+	WslCapStatePendingIdle     WslCapState = "pending_idle"
+	WslCapStateProposed        WslCapState = "proposed"
+	WslCapStateRestarting      WslCapState = "restarting"
 )
 
 // Valid indicates whether the value is a known member of the WslCapState enum.
@@ -8014,9 +8025,19 @@ func (e WslCapState) Valid() bool {
 	switch e {
 	case WslCapStateApplied:
 		return true
+	case WslCapStateApprovedWaiting:
+		return true
+	case WslCapStateDismissed:
+		return true
 	case WslCapStateFailed:
 		return true
+	case WslCapStateMeasuring:
+		return true
+	case WslCapStateNoRoom:
+		return true
 	case WslCapStatePendingIdle:
+		return true
+	case WslCapStateProposed:
 		return true
 	case WslCapStateRestarting:
 		return true
@@ -13379,12 +13400,12 @@ type MachineState string
 
 // MachineTaking The one computed answer to "does this machine take new jobs" (machines R5.62, OPS29). The console state, the Now line, its note and the Stop or Resume button all read it. The controller decides from its own online flag, drain state, mode, tray pause and battery switch first, and from the agent's report only for what the agent alone knows.
 type MachineTaking struct {
-	// Reason Why not, absent while taking. offline; stopped (Stop new jobs from the console); mode_paused (mode Paused); tray_paused (a pause from the tray); on_battery (Automatic with the battery pause on); busy (load over the budget); base_image_missing; disk_low.
+	// Reason Why not, absent while taking. offline; stopped (Stop new jobs from the console); mode_paused (mode Paused); tray_paused (a pause from the tray); on_battery (Automatic with the battery pause on); busy (load over the budget); base_image_missing; disk_low; memory_low (host memory at 90 percent).
 	Reason     *MachineTakingReason `json:"reason,omitempty"`
 	TakingJobs bool                 `json:"taking_jobs"`
 }
 
-// MachineTakingReason Why not, absent while taking. offline; stopped (Stop new jobs from the console); mode_paused (mode Paused); tray_paused (a pause from the tray); on_battery (Automatic with the battery pause on); busy (load over the budget); base_image_missing; disk_low.
+// MachineTakingReason Why not, absent while taking. offline; stopped (Stop new jobs from the console); mode_paused (mode Paused); tray_paused (a pause from the tray); on_battery (Automatic with the battery pause on); busy (load over the budget); base_image_missing; disk_low; memory_low (host memory at 90 percent).
 type MachineTakingReason string
 
 // MachineUptime The uptime of a machine from its heartbeat history (machines R5.83 to R5.86). Timestamps are UTC.
@@ -13421,14 +13442,45 @@ type MachineWslCap struct {
 	// Detail Why the state is failed, in words fit to show.
 	Detail *string `json:"detail,omitempty"`
 
+	// Proposal One change of the WSL cap that needs the owner's approval (machines R5.105).
+	Proposal *MachineWslProposal `json:"proposal,omitempty"`
+
 	// RestartedIdle WSL was restarted for the last change because no Linux job was running.
 	RestartedIdle bool `json:"restarted_idle"`
 
 	// RunningLinuxJobs Linux jobs that run now, which a pending restart waits for.
 	RunningLinuxJobs int `json:"running_linux_jobs"`
 
-	// State The WSL cap in `.wslconfig` (machines R5.105). applied is what the file holds; the agent only reads it. pending_idle, restarting and failed come from an older agent that wrote the file itself.
+	// State The WSL cap in `.wslconfig` (machines R5.105). applied is what the file holds, nothing proposed. measuring has under 24 hours of samples, no_room finds no size that fits. proposed waits for the owner, dismissed got "Not now", approved_waiting waits for an idle machine, restarting restarts WSL, failed put the old file back. pending_idle comes from an older agent.
 	State WslCapState `json:"state"`
+}
+
+// MachineWslProposal One change of the WSL cap that needs the owner's approval (machines R5.105).
+type MachineWslProposal struct {
+	// Censored A job was cut short or the peak sat at the cap, so the real need is higher.
+	Censored bool `json:"censored"`
+
+	// Containers Running containers that are not CRSP's; the restart of WSL stops them.
+	Containers        []string `json:"containers"`
+	CurrentMemoryGib  int      `json:"current_memory_gib"`
+	CurrentProcessors int      `json:"current_processors"`
+
+	// CurrentReclaim The autoMemoryReclaim the file sets; empty when it sets none.
+	CurrentReclaim string `json:"current_reclaim"`
+
+	// HostP95Gib The memory Windows itself used (95th percentile of 7 days).
+	HostP95Gib float64 `json:"host_p95_gib"`
+
+	// Id Names these values; an approval carries it back.
+	Id        string `json:"id"`
+	MemoryGib int    `json:"memory_gib"`
+
+	// PeakGib The 7-day peak memory of the WSL machine.
+	PeakGib    float64 `json:"peak_gib"`
+	Processors int     `json:"processors"`
+
+	// Reclaim The autoMemoryReclaim to write; empty keeps the current one.
+	Reclaim string `json:"reclaim"`
 }
 
 // MetricsSettings defines model for MetricsSettings.
@@ -17697,7 +17749,7 @@ type UptimePeriod struct {
 	// Offline True when no heartbeat arrived; false when the machine was online but took no job.
 	Offline bool `json:"offline"`
 
-	// Reason Offline: heartbeat_lost, clock_skew or controller_stopped. Online: stopped, mode_paused, tray_paused, on_battery, busy, base_image_missing or disk_low (machines R5.62).
+	// Reason Offline: heartbeat_lost, clock_skew or controller_stopped. Online: stopped, mode_paused, tray_paused, on_battery, busy, base_image_missing, disk_low or memory_low (machines R5.62).
 	Reason    string    `json:"reason"`
 	StartedAt time.Time `json:"started_at"`
 }
@@ -17924,7 +17976,12 @@ type WorkflowFailures struct {
 	Items      []WorkflowFailure `json:"items"`
 }
 
-// WslCapState The WSL cap in `.wslconfig` (machines R5.105). applied is what the file holds; the agent only reads it. pending_idle, restarting and failed come from an older agent that wrote the file itself.
+// WslCapDecision Example: {"proposal_id":"9f2c1a7b3d4e5f60"}
+type WslCapDecision struct {
+	ProposalId string `json:"proposal_id"`
+}
+
+// WslCapState The WSL cap in `.wslconfig` (machines R5.105). applied is what the file holds, nothing proposed. measuring has under 24 hours of samples, no_room finds no size that fits. proposed waits for the owner, dismissed got "Not now", approved_waiting waits for an idle machine, restarting restarts WSL, failed put the old file back. pending_idle comes from an older agent.
 type WslCapState string
 
 // BackupId defines model for BackupId.
@@ -19005,6 +19062,12 @@ type MakeMachineRunnerProposalJSONRequestBody = RunnerProposalMake
 
 // FreeStaleSlotsJSONRequestBody defines body for FreeStaleSlots for application/json ContentType.
 type FreeStaleSlotsJSONRequestBody = FreeSlotsRequest
+
+// ApproveMachineWslCapJSONRequestBody defines body for ApproveMachineWslCap for application/json ContentType.
+type ApproveMachineWslCapJSONRequestBody = WslCapDecision
+
+// DismissMachineWslCapJSONRequestBody defines body for DismissMachineWslCap for application/json ContentType.
+type DismissMachineWslCapJSONRequestBody = WslCapDecision
 
 // UpdatePreferencesJSONRequestBody defines body for UpdatePreferences for application/json ContentType.
 type UpdatePreferencesJSONRequestBody = PreferencesUpdate
@@ -20988,6 +21051,42 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /api/v1/machines/{machineId}/uptime (the `GetMachineUptime` operationId).
 	GetMachineUptime(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ApproveMachineWslCapWithBody Approve one proposed change of the WSL cap
+	//
+	// machines R5.105, CRSP976. The agent writes `.wslconfig` and restarts WSL once, when the machine is idle, within 24 hours. The change is audited as `machine.wsl_cap.approve` with the actor. A proposal that changed since answers 409.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/machines/{machineId}/wsl-cap/approve (the `ApproveMachineWslCap` operationId).
+	ApproveMachineWslCapWithBody(ctx context.Context, machineId MachineId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ApproveMachineWslCap Approve one proposed change of the WSL cap
+	//
+	// machines R5.105, CRSP976. The agent writes `.wslconfig` and restarts WSL once, when the machine is idle, within 24 hours. The change is audited as `machine.wsl_cap.approve` with the actor. A proposal that changed since answers 409.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/machines/{machineId}/wsl-cap/approve (the `ApproveMachineWslCap` operationId).
+	ApproveMachineWslCap(ctx context.Context, machineId MachineId, body ApproveMachineWslCapJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DismissMachineWslCapWithBody Decline a proposed change of the WSL cap
+	//
+	// machines R5.105, CRSP976. "Not now": the proposal stays quiet for 7 days or until it moves by 2 GiB, and an approval is withdrawn. The change is audited as `machine.wsl_cap.dismiss` with the actor. A proposal that changed since answers 409.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/machines/{machineId}/wsl-cap/dismiss (the `DismissMachineWslCap` operationId).
+	DismissMachineWslCapWithBody(ctx context.Context, machineId MachineId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DismissMachineWslCap Decline a proposed change of the WSL cap
+	//
+	// machines R5.105, CRSP976. "Not now": the proposal stays quiet for 7 days or until it moves by 2 GiB, and an approval is withdrawn. The change is audited as `machine.wsl_cap.dismiss` with the actor. A proposal that changed since answers 409.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/machines/{machineId}/wsl-cap/dismiss (the `DismissMachineWslCap` operationId).
+	DismissMachineWslCap(ctx context.Context, machineId MachineId, body DismissMachineWslCapJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetSession The signed-in user, role and CSRF token
 	//
@@ -26897,6 +26996,82 @@ func (c *Client) TerminateCloudMachine(ctx context.Context, machineId MachineId,
 // Corresponds with GET /api/v1/machines/{machineId}/uptime (the `GetMachineUptime` operationId).
 func (c *Client) GetMachineUptime(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetMachineUptimeRequest(c.Server, machineId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ApproveMachineWslCapWithBody Approve one proposed change of the WSL cap
+//
+// machines R5.105, CRSP976. The agent writes `.wslconfig` and restarts WSL once, when the machine is idle, within 24 hours. The change is audited as `machine.wsl_cap.approve` with the actor. A proposal that changed since answers 409.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/machines/{machineId}/wsl-cap/approve (the `ApproveMachineWslCap` operationId).
+func (c *Client) ApproveMachineWslCapWithBody(ctx context.Context, machineId MachineId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewApproveMachineWslCapRequestWithBody(c.Server, machineId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ApproveMachineWslCap Approve one proposed change of the WSL cap
+//
+// machines R5.105, CRSP976. The agent writes `.wslconfig` and restarts WSL once, when the machine is idle, within 24 hours. The change is audited as `machine.wsl_cap.approve` with the actor. A proposal that changed since answers 409.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/machines/{machineId}/wsl-cap/approve (the `ApproveMachineWslCap` operationId).
+func (c *Client) ApproveMachineWslCap(ctx context.Context, machineId MachineId, body ApproveMachineWslCapJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewApproveMachineWslCapRequest(c.Server, machineId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DismissMachineWslCapWithBody Decline a proposed change of the WSL cap
+//
+// machines R5.105, CRSP976. "Not now": the proposal stays quiet for 7 days or until it moves by 2 GiB, and an approval is withdrawn. The change is audited as `machine.wsl_cap.dismiss` with the actor. A proposal that changed since answers 409.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/machines/{machineId}/wsl-cap/dismiss (the `DismissMachineWslCap` operationId).
+func (c *Client) DismissMachineWslCapWithBody(ctx context.Context, machineId MachineId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDismissMachineWslCapRequestWithBody(c.Server, machineId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DismissMachineWslCap Decline a proposed change of the WSL cap
+//
+// machines R5.105, CRSP976. "Not now": the proposal stays quiet for 7 days or until it moves by 2 GiB, and an approval is withdrawn. The change is audited as `machine.wsl_cap.dismiss` with the actor. A proposal that changed since answers 409.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/machines/{machineId}/wsl-cap/dismiss (the `DismissMachineWslCap` operationId).
+func (c *Client) DismissMachineWslCap(ctx context.Context, machineId MachineId, body DismissMachineWslCapJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDismissMachineWslCapRequest(c.Server, machineId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -40081,6 +40256,100 @@ func NewGetMachineUptimeRequest(server string, machineId MachineId) (*http.Reque
 	return req, nil
 }
 
+// NewApproveMachineWslCapRequest calls the generic ApproveMachineWslCap builder with application/json body
+func NewApproveMachineWslCapRequest(server string, machineId MachineId, body ApproveMachineWslCapJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewApproveMachineWslCapRequestWithBody(server, machineId, "application/json", bodyReader)
+}
+
+// NewApproveMachineWslCapRequestWithBody constructs an http.Request for the ApproveMachineWslCap method, with any body, and a specified content type
+func NewApproveMachineWslCapRequestWithBody(server string, machineId MachineId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "machineId", machineId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/v1/machines/" + pathParam0 + "/wsl-cap/approve"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDismissMachineWslCapRequest calls the generic DismissMachineWslCap builder with application/json body
+func NewDismissMachineWslCapRequest(server string, machineId MachineId, body DismissMachineWslCapJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewDismissMachineWslCapRequestWithBody(server, machineId, "application/json", bodyReader)
+}
+
+// NewDismissMachineWslCapRequestWithBody constructs an http.Request for the DismissMachineWslCap method, with any body, and a specified content type
+func NewDismissMachineWslCapRequestWithBody(server string, machineId MachineId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "machineId", machineId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/v1/machines/" + pathParam0 + "/wsl-cap/dismiss"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewGetSessionRequest constructs an http.Request for the GetSession method
 func NewGetSessionRequest(server string) (*http.Request, error) {
 	var err error
@@ -49782,6 +50051,42 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /api/v1/machines/{machineId}/uptime (the `GetMachineUptime` operationId).
 	GetMachineUptimeWithResponse(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*GetMachineUptimeResponse, error)
+
+	// ApproveMachineWslCapWithBodyWithResponse Approve one proposed change of the WSL cap
+	//
+	// machines R5.105, CRSP976. The agent writes `.wslconfig` and restarts WSL once, when the machine is idle, within 24 hours. The change is audited as `machine.wsl_cap.approve` with the actor. A proposal that changed since answers 409.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/machines/{machineId}/wsl-cap/approve (the `ApproveMachineWslCap` operationId).
+	ApproveMachineWslCapWithBodyWithResponse(ctx context.Context, machineId MachineId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ApproveMachineWslCapResponse, error)
+
+	// ApproveMachineWslCapWithResponse Approve one proposed change of the WSL cap
+	//
+	// machines R5.105, CRSP976. The agent writes `.wslconfig` and restarts WSL once, when the machine is idle, within 24 hours. The change is audited as `machine.wsl_cap.approve` with the actor. A proposal that changed since answers 409.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/machines/{machineId}/wsl-cap/approve (the `ApproveMachineWslCap` operationId).
+	ApproveMachineWslCapWithResponse(ctx context.Context, machineId MachineId, body ApproveMachineWslCapJSONRequestBody, reqEditors ...RequestEditorFn) (*ApproveMachineWslCapResponse, error)
+
+	// DismissMachineWslCapWithBodyWithResponse Decline a proposed change of the WSL cap
+	//
+	// machines R5.105, CRSP976. "Not now": the proposal stays quiet for 7 days or until it moves by 2 GiB, and an approval is withdrawn. The change is audited as `machine.wsl_cap.dismiss` with the actor. A proposal that changed since answers 409.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/machines/{machineId}/wsl-cap/dismiss (the `DismissMachineWslCap` operationId).
+	DismissMachineWslCapWithBodyWithResponse(ctx context.Context, machineId MachineId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DismissMachineWslCapResponse, error)
+
+	// DismissMachineWslCapWithResponse Decline a proposed change of the WSL cap
+	//
+	// machines R5.105, CRSP976. "Not now": the proposal stays quiet for 7 days or until it moves by 2 GiB, and an approval is withdrawn. The change is audited as `machine.wsl_cap.dismiss` with the actor. A proposal that changed since answers 409.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/machines/{machineId}/wsl-cap/dismiss (the `DismissMachineWslCap` operationId).
+	DismissMachineWslCapWithResponse(ctx context.Context, machineId MachineId, body DismissMachineWslCapJSONRequestBody, reqEditors ...RequestEditorFn) (*DismissMachineWslCapResponse, error)
 
 	// GetSessionWithResponse The signed-in user, role and CSRF token
 	//
@@ -60805,6 +61110,102 @@ func (r GetMachineUptimeResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetMachineUptimeResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ApproveMachineWslCapResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *Machine
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ApproveMachineWslCapResponse) GetJSON200() *Machine {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ApproveMachineWslCapResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ApproveMachineWslCapResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ApproveMachineWslCapResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ApproveMachineWslCapResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ApproveMachineWslCapResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DismissMachineWslCapResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *Machine
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DismissMachineWslCapResponse) GetJSON200() *Machine {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r DismissMachineWslCapResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r DismissMachineWslCapResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DismissMachineWslCapResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DismissMachineWslCapResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DismissMachineWslCapResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -73105,6 +73506,66 @@ func (c *ClientWithResponses) GetMachineUptimeWithResponse(ctx context.Context, 
 	return ParseGetMachineUptimeResponse(rsp)
 }
 
+// ApproveMachineWslCapWithBodyWithResponse Approve one proposed change of the WSL cap
+//
+// machines R5.105, CRSP976. The agent writes `.wslconfig` and restarts WSL once, when the machine is idle, within 24 hours. The change is audited as `machine.wsl_cap.approve` with the actor. A proposal that changed since answers 409.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/machines/{machineId}/wsl-cap/approve (the `ApproveMachineWslCap` operationId).
+func (c *ClientWithResponses) ApproveMachineWslCapWithBodyWithResponse(ctx context.Context, machineId MachineId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ApproveMachineWslCapResponse, error) {
+	rsp, err := c.ApproveMachineWslCapWithBody(ctx, machineId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseApproveMachineWslCapResponse(rsp)
+}
+
+// ApproveMachineWslCapWithResponse Approve one proposed change of the WSL cap
+//
+// machines R5.105, CRSP976. The agent writes `.wslconfig` and restarts WSL once, when the machine is idle, within 24 hours. The change is audited as `machine.wsl_cap.approve` with the actor. A proposal that changed since answers 409.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/machines/{machineId}/wsl-cap/approve (the `ApproveMachineWslCap` operationId).
+func (c *ClientWithResponses) ApproveMachineWslCapWithResponse(ctx context.Context, machineId MachineId, body ApproveMachineWslCapJSONRequestBody, reqEditors ...RequestEditorFn) (*ApproveMachineWslCapResponse, error) {
+	rsp, err := c.ApproveMachineWslCap(ctx, machineId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseApproveMachineWslCapResponse(rsp)
+}
+
+// DismissMachineWslCapWithBodyWithResponse Decline a proposed change of the WSL cap
+//
+// machines R5.105, CRSP976. "Not now": the proposal stays quiet for 7 days or until it moves by 2 GiB, and an approval is withdrawn. The change is audited as `machine.wsl_cap.dismiss` with the actor. A proposal that changed since answers 409.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/machines/{machineId}/wsl-cap/dismiss (the `DismissMachineWslCap` operationId).
+func (c *ClientWithResponses) DismissMachineWslCapWithBodyWithResponse(ctx context.Context, machineId MachineId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DismissMachineWslCapResponse, error) {
+	rsp, err := c.DismissMachineWslCapWithBody(ctx, machineId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDismissMachineWslCapResponse(rsp)
+}
+
+// DismissMachineWslCapWithResponse Decline a proposed change of the WSL cap
+//
+// machines R5.105, CRSP976. "Not now": the proposal stays quiet for 7 days or until it moves by 2 GiB, and an approval is withdrawn. The change is audited as `machine.wsl_cap.dismiss` with the actor. A proposal that changed since answers 409.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/machines/{machineId}/wsl-cap/dismiss (the `DismissMachineWslCap` operationId).
+func (c *ClientWithResponses) DismissMachineWslCapWithResponse(ctx context.Context, machineId MachineId, body DismissMachineWslCapJSONRequestBody, reqEditors ...RequestEditorFn) (*DismissMachineWslCapResponse, error) {
+	rsp, err := c.DismissMachineWslCap(ctx, machineId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDismissMachineWslCapResponse(rsp)
+}
+
 // GetSessionWithResponse The signed-in user, role and CSRF token
 //
 // web-console 4.1, github-integration R5.9 and R5.12.
@@ -82911,6 +83372,72 @@ func ParseGetMachineUptimeResponse(rsp *http.Response) (*GetMachineUptimeRespons
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest MachineUptime
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseApproveMachineWslCapResponse parses an HTTP response from a ApproveMachineWslCapWithResponse call
+func ParseApproveMachineWslCapResponse(rsp *http.Response) (*ApproveMachineWslCapResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ApproveMachineWslCapResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Machine
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDismissMachineWslCapResponse parses an HTTP response from a DismissMachineWslCapWithResponse call
+func ParseDismissMachineWslCapResponse(rsp *http.Response) (*DismissMachineWslCapResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DismissMachineWslCapResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Machine
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

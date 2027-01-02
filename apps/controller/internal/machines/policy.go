@@ -46,6 +46,13 @@ const (
 	WSLCapPendingIdle = "pending_idle"
 	WSLCapRestarting  = "restarting"
 	WSLCapFailed      = "failed"
+	// The states of the consent (CRSP976). The agent sends all but dismissed,
+	// which the controller sets after "Not now".
+	WSLCapMeasuring       = "measuring"
+	WSLCapProposed        = "proposed"
+	WSLCapApprovedWaiting = "approved_waiting"
+	WSLCapNoRoom          = "no_room"
+	WSLCapDismissed       = "dismissed"
 )
 
 // WSLCap is what the agent did with `.wslconfig` for the share of the PC.
@@ -56,6 +63,8 @@ type WSLCap struct {
 	AppliedMemoryGiB, AppliedProcessors int
 	RunningLinuxJobs                    int
 	RestartedIdle                       bool
+	// Proposal is the change that waits for the owner; nil when there is none.
+	Proposal *WSLProposal
 }
 
 func wslCapFromReport(r *agentv1.WslCapReport) *WSLCap {
@@ -67,6 +76,7 @@ func wslCapFromReport(r *agentv1.WslCapReport) *WSLCap {
 		DesiredMemoryGiB: int(r.GetDesiredMemoryGib()), DesiredProcessors: int(r.GetDesiredProcessors()),
 		AppliedMemoryGiB: int(r.GetAppliedMemoryGib()), AppliedProcessors: int(r.GetAppliedProcessors()),
 		RunningLinuxJobs: int(r.GetRunningLinuxJobs()), RestartedIdle: r.GetRestartedIdle(),
+		Proposal: wslProposalFromReport(r.GetProposal()),
 	}
 }
 
@@ -213,5 +223,7 @@ func wslCapEqual(a, b *WSLCap) bool {
 	if a == nil || b == nil {
 		return a == b
 	}
-	return *a == *b
+	x, y := *a, *b
+	x.Proposal, y.Proposal = nil, nil
+	return x == y && wslProposalEqual(a.Proposal, b.Proposal)
 }

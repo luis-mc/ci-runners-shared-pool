@@ -105,6 +105,11 @@ func (g *Gate) acceptanceLocked(ps power.State, now time.Time) Acceptance {
 		a.Reason = machines.PauseReasonDiskLow
 	default:
 		rep, ok := g.sampler.Latest()
+		// CRSP978, D331: host memory at 90 % holds new jobs, whatever the budget says.
+		if rep.MemoryHold {
+			a.Reason = machines.PauseReasonMemoryLow
+			break
+		}
 		if good, _ := load.Decide(rep, ok, g.settings.BudgetMemoryPct, g.settings.BudgetCPUPct); !good {
 			a.Reason = machines.PauseReasonBudget
 		} else {
@@ -177,7 +182,7 @@ func (l *link) acceptingReport(ctx context.Context) *agentv1.AcceptingReport {
 		Accepting: acc.Accepting, PauseReason: acc.Reason, OnBattery: acc.Power.OnBattery, BatteryKnown: acc.Power.Known,
 		CpuCapPct: int32(applied), CpuCapState: res.State, CpuCapDetail: res.Detail, //nolint:gosec // 25 to 100
 	}
-	r.WslCap = l.readWSLCap()
+	r.WslCap = l.wslCapReport()
 	if !acc.PauseUntil.IsZero() {
 		r.PauseUntilUnixMs = acc.PauseUntil.UnixMilli()
 	}
@@ -233,5 +238,6 @@ func sameWSLCap(a, b *agentv1.WslCapReport) bool {
 	return a.GetDesiredMemoryGib() == b.GetDesiredMemoryGib() && a.GetDesiredProcessors() == b.GetDesiredProcessors() &&
 		a.GetAppliedMemoryGib() == b.GetAppliedMemoryGib() && a.GetAppliedProcessors() == b.GetAppliedProcessors() &&
 		a.GetState() == b.GetState() && a.GetDetail() == b.GetDetail() &&
-		a.GetRunningLinuxJobs() == b.GetRunningLinuxJobs() && a.GetRestartedIdle() == b.GetRestartedIdle()
+		a.GetRunningLinuxJobs() == b.GetRunningLinuxJobs() && a.GetRestartedIdle() == b.GetRestartedIdle() &&
+		a.GetProposal().GetProposalId() == b.GetProposal().GetProposalId()
 }

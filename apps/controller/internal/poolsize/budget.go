@@ -246,3 +246,87 @@ func Check(in Inputs, r Request) Result {
 	res.OK = true
 	return res
 }
+
+// The WSL memory cap (CRSP974, CRSP950 design section 3): from what WSL really
+// needed in the last 7 days and from what Windows needs, not from a fixed share.
+const (
+	// WSLCapMarginMinGiB and WSLCapMarginShare are what is kept free beside
+	// Windows' own use: the larger of the two.
+	WSLCapMarginMinGiB = 2.0
+	WSLCapMarginShare  = 0.10
+	// WSLCapHeadroom is put on top of the 7-day peak.
+	WSLCapHeadroom = 1.25
+	// WSLCapSystemGiB is for the system and the cache service beside the largest job.
+	WSLCapSystemGiB = 1.5
+	// WSLCapCensoredShare: a peak at or above this share of the cap hides the real need.
+	WSLCapCensoredShare = 0.85
+	// WSLCapMinGiB is the smallest cap proposed.
+	WSLCapMinGiB = MinGiB
+)
+
+// Why there is a cap or none.
+const (
+	WSLCapOK        = "ok"
+	WSLCapMeasuring = "measuring"
+	WSLCapNoRoom    = "no_room"
+)
+
+// WSLCapInput are the figures of the formula; memory is in bytes.
+type WSLCapInput struct {
+	TotalBytes int64
+	// HostP95Bytes is Windows' own use, PeakBytes the 7-day peak inside WSL.
+	HostP95Bytes, PeakBytes int64
+	// Ready is true when both trackers cover 24 hours.
+	Ready bool
+	// LargestJobBytes is the largest job admitted on the machine.
+	LargestJobBytes int64
+	// CurrentBytes is the cap WSL runs with; 0 when unknown.
+	CurrentBytes int64
+	// Killed is true when a process was killed for memory in the window.
+	Killed bool
+	// SharePct is the owner's memory share slider.
+	SharePct int
+}
+
+// WSLCapAdvice is the cap and the numbers behind it.
+type WSLCapAdvice struct {
+	State string
+	// CapGiB is set when State is WSLCapOK.
+	CapGiB                              int
+	RoomGiB, NeedGiB, ShareGiB, PeakGiB float64
+	HostP95GiB                          float64
+	// Censored is true when the current cap hid the real need.
+	Censored bool
+}
+
+// AdviseWSLCap works out the cap: the smallest of room (RAM less Windows and the
+// margin), need (1.25 x the peak, at least the largest job plus 1.5) and the
+// share, rounded down to whole GiB and never below 4. A room under 4 proposes
+// nothing.
+func AdviseWSLCap(in WSLCapInput) WSLCapAdvice {
+	if !in.Ready || in.TotalBytes <= 0 {
+		return WSLCapAdvice{State: WSLCapMeasuring}
+	}
+	total := gib(in.TotalBytes)
+	pct := in.SharePct
+	if pct <= 0 {
+		pct = DefaultMemPc
+	}
+	a := WSLCapAdvice{
+		State: WSLCapOK, PeakGiB: gib(in.PeakBytes), HostP95GiB: gib(in.HostP95Bytes),
+		ShareGiB: total * float64(pct) / 100,
+	}
+	a.RoomGiB = total - a.HostP95GiB - math.Max(WSLCapMarginMinGiB, total*WSLCapMarginShare)
+	a.NeedGiB = math.Max(WSLCapHeadroom*a.PeakGiB, gib(in.LargestJobBytes)+WSLCapSystemGiB)
+	cur := gib(in.CurrentBytes)
+	if cur > 0 && (in.Killed || a.PeakGiB >= WSLCapCensoredShare*cur) {
+		a.Censored, a.NeedGiB = true, math.Max(a.NeedGiB, WSLCapHeadroom*cur)
+	}
+	if a.RoomGiB < WSLCapMinGiB {
+		a.State = WSLCapNoRoom
+		return a
+	}
+	a.CapGiB = int(math.Floor(math.Min(a.RoomGiB, math.Min(a.NeedGiB, a.ShareGiB)) + 1e-9))
+	a.CapGiB = max(a.CapGiB, WSLCapMinGiB)
+	return a
+}

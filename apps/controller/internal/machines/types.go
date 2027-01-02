@@ -196,6 +196,10 @@ type Settings struct {
 	// once on the machine (LOOK475, D718, D721). A system left out has no saved
 	// limit; the jobs model then works the default out from the share.
 	JobLimits map[string]int `json:",omitempty"`
+	// WSLApproval and WSLDismissed are the owner's answer to a proposed WSL cap
+	// (R5.105, CRSP976).
+	WSLApproval  *WSLApproval  `json:",omitempty"`
+	WSLDismissed *WSLDismissal `json:",omitempty"`
 }
 
 // Machine modes (R5.61).
@@ -213,8 +217,10 @@ const (
 	PauseReasonBudget    = "budget"
 	// PauseReasonBaseImage: a backend the machine may use has no runner base
 	// image (container image or VM base disk) on the machine (runners R5.74).
-	PauseReasonBaseImage   = "base_image_missing"
-	PauseReasonDiskLow     = "disk_low"
+	PauseReasonBaseImage = "base_image_missing"
+	PauseReasonDiskLow   = "disk_low"
+	// PauseReasonMemoryLow: the host's memory is at 90 % (CRSP978, D331).
+	PauseReasonMemoryLow   = "memory_low"
 	PauseOneHour           = "one_hour"
 	PauseUntilResumedValue = "until_resumed"
 	PauseNone              = "none"
@@ -342,7 +348,11 @@ type Load struct {
 	HostUseP95Bytes int64
 	HostUseReady    bool
 	HostUseSpan     time.Duration
-	SampledAt       time.Time
+	// MemoryWarn and MemoryHold are the agent's host memory pressure
+	// (CRSP978); CrspBytes what crsp holds outside WSL.
+	MemoryWarn, MemoryHold bool
+	CrspBytes              int64
+	SampledAt              time.Time
 	// ReceivedAt is controller time, used for the stale mark (R6.7).
 	ReceivedAt time.Time
 }
