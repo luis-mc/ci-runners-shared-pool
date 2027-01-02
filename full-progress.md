@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 13:34 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**CI Runners Shared Pool** · last update 02 Jan 2027, 13:39 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**4**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**24**</sub> | <sub>**55**</sub> |
+| <sub>**4**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**28**</sub> | <sub>**55**</sub> |
 
 ![Needs you](https://img.shields.io/badge/4%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS144` comics-organizer: secret scan step times out after 2 min on Windows; `OPS152` NUC host: find why it resets (power, heat, firmware); `OPS153` Docker volumes: confirm what fills the disk and clear
 
@@ -72,7 +72,7 @@ gantt
 
 </details>
 
-## To do (22)
+## To do (26)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -100,6 +100,10 @@ gantt
 | <sub>`CRSP954`</sub> | <sub>Checks page: durations show 1000x too long (seconds read as ms)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP955`</sub> | <sub>Checks page: Needed to merge shows unknown, list every failed check</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP956`</sub> | <sub>Checks page: permission banner below the result, one line (UX prototype first)</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`CRSP957`</sub> | <sub>Runs on identity: GitHub-hosted runs not shown as crsp (UX prototype first)</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`CRSP958`</sub> | <sub>Run and job detail: author, attempt, re-run, failure excerpt, queue reason</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`CRSP959`</sub> | <sub>Consistency: titles, counts, button hierarchy, clocks across run pages</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`CRSP960`</sub> | <sub>Speed: run, job and checks pages load under 1 s (cache and prefetch)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS135`</sub> | <sub>Windows job VMs: fresh Hyper-V VM per job, per-repo cache disk</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
@@ -207,14 +211,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1736)
+## All tasks by feature (1740)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>25</sub> | <sub>2</sub> | <sub>895</sub> | <sub>982</sub> | <sub>97%</sub> |
+| <sub>project</sub> | <sub>29</sub> | <sub>2</sub> | <sub>895</sub> | <sub>986</sub> | <sub>96%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
 | <sub>operations</sub> | <sub>4</sub> | <sub>0</sub> | <sub>139</sub> | <sub>153</sub> | <sub>97%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
