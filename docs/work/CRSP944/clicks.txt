@@ -1,0 +1,129 @@
+## 1300 px
+m-overview-wsl-proposed-1300: start / > /pool/machines/gameroompc
+wsl-none-1300: start / > /pool/machines/gameroompc > WSL limit=none
+wsl-approved_waiting-1300: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting
+wsl-applying-1300: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying
+wsl-done-1300: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done
+wsl-failed-1300: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed
+wsl-job_arrived-1300: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived
+wsl-expired-1300: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired
+wsl-dismissed-1300: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed
+wsl-proposed-1300: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed
+wsl-click-approved-1300: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve
+wsl-click-done-1300: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve
+m-about-1300: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve > WSL limit=proposed > tab About
+disk-ok-1300: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve > WSL limit=proposed > tab About
+disk-repos-1300: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve > WSL limit=proposed > tab About > By repository
+disk-repos-cleared-1300: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve > WSL limit=proposed > tab About > By repository > Clear cache
+disk-low-1300: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve > WSL limit=proposed > tab About > By repository > Clear cache > Disk=low
+disk-home_full-1300: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve > WSL limit=proposed > tab About > By repository > Clear cache > Disk=low > Disk=home_full
+disk-unknown-1300: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve > WSL limit=proposed > tab About > By repository > Clear cache > Disk=low > Disk=home_full > Disk=unknown
+m-overview-disk-held-1300: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve > WSL limit=proposed > tab About > By repository > Clear cache > Disk=low > Disk=home_full > Disk=unknown > tab Overview
+m-settings-1300: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve > WSL limit=proposed > tab About > By repository > Clear cache > Disk=low > Disk=home_full > Disk=unknown > tab Overview > Disk=ok > tab Settings
+m-settings-slider-moved-1300: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve > WSL limit=proposed > tab About > By repository > Clear cache > Disk=low > Disk=home_full > Disk=unknown > tab Overview > Disk=ok > tab Settings > memory slider -10
+wsl-from-slider-1300: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve > WSL limit=proposed > tab About > By repository > Clear cache > Disk=low > Disk=home_full > Disk=unknown > tab Overview > Disk=ok > tab Settings > memory slider -10 > tab Overview
+m-linux-about-1300: start / > /pool/machines/linuxsrv > tab About
+db-detected-page-1300: start / > /pool > /pool/repositories/luis-mc/build-server
+db-detected-1300: start / > /pool > /pool/repositories/luis-mc/build-server
+db-offered-page-1300: start / > /pool > /pool/repositories/luis-mc/comics-organizer
+db-offered-1300: start / > /pool > /pool/repositories/luis-mc/comics-organizer
+db-on-page-1300: start / > /pool > /pool/repositories/luis-mc/moobable
+db-on-1300: start / > /pool > /pool/repositories/luis-mc/moobable
+db-wrong-page-1300: start / > /pool > /pool/repositories/luis-mc/padevia
+db-wrong-1300: start / > /pool > /pool/repositories/luis-mc/padevia
+db-none-page-1300: start / > /pool > /pool/repositories/luis-mc/web-vercel
+db-none-1300: start / > /pool > /pool/repositories/luis-mc/web-vercel
+db-review-detected-1300: start / > /pool > Turn on build-server
+db-review-on-1300: start / > /pool > Turn on build-server > Give jobs a database
+doctor-db-offered-1300: start / > /doctor
+doctor-db-fixed-1300: start / > /doctor > Doctor: Give jobs a database
+doctor-db-pass-1300: start / > /doctor > Doctor: Give jobs a database > tab ^OK
+db-click-on-1300: start / > /pool > /pool/repositories/luis-mc/comics-organizer > Give jobs a database
+db-settings-fact-1300: start / > /pool > /pool/repositories/luis-mc/comics-organizer > Give jobs a database > tab Settings
+
+## 393 px
+m-overview-wsl-proposed-393: start / > /pool/machines/gameroompc
+wsl-none-393: start / > /pool/machines/gameroompc > WSL limit=none
+wsl-approved_waiting-393: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting
+wsl-applying-393: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying
+wsl-done-393: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done
+wsl-failed-393: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed
+wsl-job_arrived-393: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived
+wsl-expired-393: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired
+wsl-dismissed-393: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed
+wsl-proposed-393: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed
+wsl-click-approved-393: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve
+wsl-click-done-393: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve
+m-about-393: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve > WSL limit=proposed > tab About
+disk-ok-393: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve > WSL limit=proposed > tab About
+disk-repos-393: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve > WSL limit=proposed > tab About > By repository
+disk-repos-cleared-393: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve > WSL limit=proposed > tab About > By repository > Clear cache
+disk-low-393: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve > WSL limit=proposed > tab About > By repository > Clear cache > Disk=low
+disk-home_full-393: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve > WSL limit=proposed > tab About > By repository > Clear cache > Disk=low > Disk=home_full
+disk-unknown-393: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve > WSL limit=proposed > tab About > By repository > Clear cache > Disk=low > Disk=home_full > Disk=unknown
+m-overview-disk-held-393: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve > WSL limit=proposed > tab About > By repository > Clear cache > Disk=low > Disk=home_full > Disk=unknown > tab Overview
+m-settings-393: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve > WSL limit=proposed > tab About > By repository > Clear cache > Disk=low > Disk=home_full > Disk=unknown > tab Overview > Disk=ok > tab Settings
+m-settings-slider-moved-393: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve > WSL limit=proposed > tab About > By repository > Clear cache > Disk=low > Disk=home_full > Disk=unknown > tab Overview > Disk=ok > tab Settings > memory slider -10
+wsl-from-slider-393: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve > WSL limit=proposed > tab About > By repository > Clear cache > Disk=low > Disk=home_full > Disk=unknown > tab Overview > Disk=ok > tab Settings > memory slider -10 > tab Overview
+m-linux-about-393: start / > /pool/machines/linuxsrv > tab About
+db-detected-page-393: start / > Menu > /pool > /pool/repositories/luis-mc/build-server
+db-detected-393: start / > Menu > /pool > /pool/repositories/luis-mc/build-server
+db-offered-page-393: start / > Menu > /pool > /pool/repositories/luis-mc/comics-organizer
+db-offered-393: start / > Menu > /pool > /pool/repositories/luis-mc/comics-organizer
+db-on-page-393: start / > Menu > /pool > /pool/repositories/luis-mc/moobable
+db-on-393: start / > Menu > /pool > /pool/repositories/luis-mc/moobable
+db-wrong-page-393: start / > Menu > /pool > /pool/repositories/luis-mc/padevia
+db-wrong-393: start / > Menu > /pool > /pool/repositories/luis-mc/padevia
+db-none-page-393: start / > Menu > /pool > /pool/repositories/luis-mc/web-vercel
+db-none-393: start / > Menu > /pool > /pool/repositories/luis-mc/web-vercel
+db-review-detected-393: start / > Menu > /pool > Turn on build-server
+db-review-on-393: start / > Menu > /pool > Turn on build-server > Give jobs a database
+doctor-db-offered-393: start / > /doctor
+doctor-db-fixed-393: start / > /doctor > Doctor: Give jobs a database
+doctor-db-pass-393: start / > /doctor > Doctor: Give jobs a database > tab ^OK
+db-click-on-393: start / > Menu > /pool > /pool/repositories/luis-mc/comics-organizer > Give jobs a database
+db-settings-fact-393: start / > Menu > /pool > /pool/repositories/luis-mc/comics-organizer > Give jobs a database > tab Settings
+
+## 360 px
+m-overview-wsl-proposed-360: start / > /pool/machines/gameroompc
+wsl-none-360: start / > /pool/machines/gameroompc > WSL limit=none
+wsl-approved_waiting-360: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting
+wsl-applying-360: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying
+wsl-done-360: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done
+wsl-failed-360: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed
+wsl-job_arrived-360: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived
+wsl-expired-360: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired
+wsl-dismissed-360: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed
+wsl-proposed-360: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed
+wsl-click-approved-360: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve
+wsl-click-done-360: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve
+m-about-360: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve > WSL limit=proposed > tab About
+disk-ok-360: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve > WSL limit=proposed > tab About
+disk-repos-360: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve > WSL limit=proposed > tab About > By repository
+disk-repos-cleared-360: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve > WSL limit=proposed > tab About > By repository > Clear cache
+disk-low-360: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve > WSL limit=proposed > tab About > By repository > Clear cache > Disk=low
+disk-home_full-360: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve > WSL limit=proposed > tab About > By repository > Clear cache > Disk=low > Disk=home_full
+disk-unknown-360: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve > WSL limit=proposed > tab About > By repository > Clear cache > Disk=low > Disk=home_full > Disk=unknown
+m-overview-disk-held-360: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve > WSL limit=proposed > tab About > By repository > Clear cache > Disk=low > Disk=home_full > Disk=unknown > tab Overview
+m-settings-360: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve > WSL limit=proposed > tab About > By repository > Clear cache > Disk=low > Disk=home_full > Disk=unknown > tab Overview > Disk=ok > tab Settings
+m-settings-slider-moved-360: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve > WSL limit=proposed > tab About > By repository > Clear cache > Disk=low > Disk=home_full > Disk=unknown > tab Overview > Disk=ok > tab Settings > memory slider -10
+wsl-from-slider-360: start / > /pool/machines/gameroompc > WSL limit=none > WSL limit=approved_waiting > WSL limit=applying > WSL limit=done > WSL limit=failed > WSL limit=job_arrived > WSL limit=expired > WSL limit=dismissed > WSL limit=proposed > button Approve > WSL limit=proposed > tab About > By repository > Clear cache > Disk=low > Disk=home_full > Disk=unknown > tab Overview > Disk=ok > tab Settings > memory slider -10 > tab Overview
+m-linux-about-360: start / > /pool/machines/linuxsrv > tab About
+db-detected-page-360: start / > Menu > /pool > /pool/repositories/luis-mc/build-server
+db-detected-360: start / > Menu > /pool > /pool/repositories/luis-mc/build-server
+db-offered-page-360: start / > Menu > /pool > /pool/repositories/luis-mc/comics-organizer
+db-offered-360: start / > Menu > /pool > /pool/repositories/luis-mc/comics-organizer
+db-on-page-360: start / > Menu > /pool > /pool/repositories/luis-mc/moobable
+db-on-360: start / > Menu > /pool > /pool/repositories/luis-mc/moobable
+db-wrong-page-360: start / > Menu > /pool > /pool/repositories/luis-mc/padevia
+db-wrong-360: start / > Menu > /pool > /pool/repositories/luis-mc/padevia
+db-none-page-360: start / > Menu > /pool > /pool/repositories/luis-mc/web-vercel
+db-none-360: start / > Menu > /pool > /pool/repositories/luis-mc/web-vercel
+db-review-detected-360: start / > Menu > /pool > Turn on build-server
+db-review-on-360: start / > Menu > /pool > Turn on build-server > Give jobs a database
+doctor-db-offered-360: start / > /doctor
+doctor-db-fixed-360: start / > /doctor > Doctor: Give jobs a database
+doctor-db-pass-360: start / > /doctor > Doctor: Give jobs a database > tab ^OK
+db-click-on-360: start / > Menu > /pool > /pool/repositories/luis-mc/comics-organizer > Give jobs a database
+db-settings-fact-360: start / > Menu > /pool > /pool/repositories/luis-mc/comics-organizer > Give jobs a database > tab Settings
+
