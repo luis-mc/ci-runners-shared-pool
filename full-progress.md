@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 17:20 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**CI Runners Shared Pool** · last update 02 Jan 2027, 17:21 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**3**</sub> | <sub>**20**</sub> | <sub>**15**</sub> | <sub>**1**</sub> | <sub>**12**</sub> | <sub>**45**</sub> |
+| <sub>**3**</sub> | <sub>**20**</sub> | <sub>**15**</sub> | <sub>**1**</sub> | <sub>**13**</sub> | <sub>**45**</sub> |
 
 ![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS152` NUC host: find why it resets (power, heat, firmware); `OPS153` Docker volumes: confirm what fills the disk and clear
 
@@ -34,16 +34,16 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>**02 Jan ~17:25**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud agents ~2 h, then join and CI</sub> |
 
-**RELEASE-205 CI as of 17:20 UTC** · CI 6 workflows: 2 failed, 4 passed
+**RELEASE-205 CI as of 17:21 UTC** · CI 6 workflows: 6 queued
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>16:55 UTC</sub> | <sub>in 20m 17s</sub> | <sub>[CI run 53328080270 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53328080270 "CI run 53328080270 · pull request on CRSP982-integration")</sub> |
-| <sub>dev-standards</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>16:55 UTC</sub> | <sub>in 21s</sub> | <sub>[dev-standards run 53328080034 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53328080034 "dev-standards run 53328080034 · pull request on CRSP982-integration")</sub> |
-| <sub>Installer packages</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>16:55 UTC</sub> | <sub>in 5m 12s</sub> | <sub>[Installer packages run 53328080255 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53328080255 "Installer packages run 53328080255 · pull request on CRSP982-integration")</sub> |
-| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>16:55 UTC</sub> | <sub>in 2m 12s</sub> | <sub>[Package run 53328080088 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53328080088 "Package run 53328080088 · pull request on CRSP982-integration")</sub> |
-| <sub>Tray smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>16:55 UTC</sub> | <sub>in 3m 19s</sub> | <sub>[Tray smoke run 53328080003 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53328080003 "Tray smoke run 53328080003 · pull request on CRSP982-integration")</sub> |
-| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>16:55 UTC</sub> | <sub>in 1m 15s</sub> | <sub>[website run 53328080296 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53328080296 "website run 53328080296 · pull request on CRSP982-integration")</sub> |
+| <sub>CI</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>17:21 UTC</sub> | <sub>—</sub> | <sub>[CI run 53331200515 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53331200515 "CI run 53331200515 · pull request on CRSP982-integration")</sub> |
+| <sub>dev-standards</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>17:21 UTC</sub> | <sub>—</sub> | <sub>[dev-standards run 53331200415 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53331200415 "dev-standards run 53331200415 · pull request on CRSP982-integration")</sub> |
+| <sub>Installer packages</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>17:21 UTC</sub> | <sub>—</sub> | <sub>[Installer packages run 53331200427 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53331200427 "Installer packages run 53331200427 · pull request on CRSP982-integration")</sub> |
+| <sub>Package</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>17:21 UTC</sub> | <sub>—</sub> | <sub>[Package run 53331200401 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53331200401 "Package run 53331200401 · pull request on CRSP982-integration")</sub> |
+| <sub>Tray smoke</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>17:21 UTC</sub> | <sub>—</sub> | <sub>[Tray smoke run 53331200399 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53331200399 "Tray smoke run 53331200399 · pull request on CRSP982-integration")</sub> |
+| <sub>website</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>17:21 UTC</sub> | <sub>—</sub> | <sub>[website run 53331200406 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53331200406 "website run 53331200406 · pull request on CRSP982-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
@@ -125,7 +125,7 @@ gantt
 
 </details>
 
-## To do (10)
+## To do (11)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -141,6 +141,7 @@ gantt
 | <sub>`CRSP904`</sub> | <sub>Windows VMs: roll-out (Help, guide, site, defaults)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP980`</sub> | <sub>Measure disk and memory on both machines before and after</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP983`</sub> | <sub>Docker disk compact must not run wsl --shutdown by itself</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`CRSP984`</sub> | <sub>Supervisor test flaky: busy check can lose to the script rewrite</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS135`</sub> | <sub>Windows job VMs: fresh Hyper-V VM per job, per-repo cache disk</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
@@ -251,14 +252,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1763)
+## All tasks by feature (1764)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>33</sub> | <sub>14</sub> | <sub>897</sub> | <sub>1009</sub> | <sub>95%</sub> |
+| <sub>project</sub> | <sub>34</sub> | <sub>14</sub> | <sub>897</sub> | <sub>1010</sub> | <sub>95%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
 | <sub>operations</sub> | <sub>3</sub> | <sub>0</sub> | <sub>139</sub> | <sub>153</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
