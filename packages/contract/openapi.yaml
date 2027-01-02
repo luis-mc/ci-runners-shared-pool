@@ -21390,6 +21390,41 @@ components:
         volumes_bytes: { type: integer, format: int64 }
         containers_bytes: { type: integer, format: int64 }
         read_at: { type: string, format: date-time }
+        volumes:
+          type: array
+          description: The size of each Docker volume, largest first, read at most every 30 minutes and only when no job runs.
+          items: { $ref: '#/components/schemas/HealthDockerVolume' }
+        volumes_unknown_reason: { type: string }
+        volumes_read_at: { type: string, format: date-time }
+        volumes_omitted:
+          {
+            type: integer,
+            format: int32,
+            description: Smaller volumes left out of the list.,
+          }
+    HealthDockerVolume:
+      type: object
+      required: [name, kind, in_use, made_by_crsp]
+      properties:
+        name: { type: string }
+        kind: { type: string, enum: [home, docker_job, database, other] }
+        pool:
+          {
+            type: string,
+            description: The crsp pool the volume belongs to; absent when crsp cannot say.,
+          }
+        bytes:
+          {
+            type: integer,
+            format: int64,
+            description: Absent when the engine gave no size.,
+          }
+        in_use: { type: boolean, description: A container uses the volume. }
+        made_by_crsp:
+          {
+            type: boolean,
+            description: False for a volume crsp did not make; crsp never removes it.,
+          }
     HealthThermal:
       type: object
       properties:

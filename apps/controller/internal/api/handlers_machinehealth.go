@@ -166,6 +166,7 @@ func healthToAPI(v machinehealth.View) gen.MachineHealth {
 			hd.ImagesBytes, hd.BuildCacheBytes, hd.VolumesBytes, hd.ContainersBytes, hd.ReadAt = hptr(d.GetImagesBytes()), hptr(d.GetBuildCacheBytes()),
 				hptr(d.GetVolumesBytes()), hptr(d.GetContainersBytes()), msTime(d.GetReadUnixMs())
 		}
+		dockerVolumes(d, &hd)
 		out.DockerUse = &hd
 	}
 	if t := r.GetThermal(); t != nil {
@@ -405,3 +406,23 @@ func (s *server) PutHealthThresholds(ctx context.Context, r gen.PutHealthThresho
 }
 
 var _ HealthService = (*machinehealth.Service)(nil)
+
+// dockerVolumes maps the size of each volume (CRSP969). It has its own time and reason: it is read less often.
+func dockerVolumes(d *agentv1.DockerUseHealth, hd *gen.HealthDockerUse) {
+	hd.VolumesUnknownReason = reason(d.GetVolumesUnknownReason())
+	if d.GetVolumesReadUnixMs() == 0 {
+		return
+	}
+	list := make([]gen.HealthDockerVolume, 0, len(d.GetVolumes()))
+	for _, v := range d.GetVolumes() {
+		g := gen.HealthDockerVolume{Name: v.GetName(), Kind: gen.HealthDockerVolumeKind(v.GetKind()), Pool: reason(v.GetPool()), InUse: v.GetInUse(), MadeByCrsp: v.GetMadeByCrsp()}
+		if v.GetSizeKnown() {
+			g.Bytes = hptr(v.GetBytes())
+		}
+		list = append(list, g)
+	}
+	hd.Volumes, hd.VolumesReadAt = &list, msTime(d.GetVolumesReadUnixMs())
+	if n := d.GetVolumesOmitted(); n > 0 {
+		hd.VolumesOmitted = hptr(n)
+	}
+}

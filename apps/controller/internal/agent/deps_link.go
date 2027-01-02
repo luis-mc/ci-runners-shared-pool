@@ -78,6 +78,7 @@ func (l *link) depsRunner(runnerOS, runnerKind string) *install.Runner {
 		FromController: l.fromController,
 		Prepare:        l.preparePool(runnerOS, runnerKind),
 		Redact:         l.cfg.redactor().Redact,
+		ExpectRestart:  l.cfg.expectRestart,
 	})
 }
 

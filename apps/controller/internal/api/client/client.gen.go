@@ -1887,6 +1887,30 @@ func (e HealthStatus) Valid() bool {
 	}
 }
 
+// Defines values for HealthDockerVolumeKind.
+const (
+	HealthDockerVolumeKindDatabase  HealthDockerVolumeKind = "database"
+	HealthDockerVolumeKindDockerJob HealthDockerVolumeKind = "docker_job"
+	HealthDockerVolumeKindHome      HealthDockerVolumeKind = "home"
+	HealthDockerVolumeKindOther     HealthDockerVolumeKind = "other"
+)
+
+// Valid indicates whether the value is a known member of the HealthDockerVolumeKind enum.
+func (e HealthDockerVolumeKind) Valid() bool {
+	switch e {
+	case HealthDockerVolumeKindDatabase:
+		return true
+	case HealthDockerVolumeKindDockerJob:
+		return true
+	case HealthDockerVolumeKindHome:
+		return true
+	case HealthDockerVolumeKindOther:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for HealthOomScopeScope.
 const (
 	HealthOomScopeScopeJob  HealthOomScopeScope = "job"
@@ -10852,8 +10876,36 @@ type HealthDockerUse struct {
 	ImagesBytes     *int64     `json:"images_bytes,omitempty"`
 	ReadAt          *time.Time `json:"read_at,omitempty"`
 	UnknownReason   *string    `json:"unknown_reason,omitempty"`
-	VolumesBytes    *int64     `json:"volumes_bytes,omitempty"`
+
+	// Volumes The size of each Docker volume, largest first, read at most every 30 minutes and only when no job runs.
+	Volumes      *[]HealthDockerVolume `json:"volumes,omitempty"`
+	VolumesBytes *int64                `json:"volumes_bytes,omitempty"`
+
+	// VolumesOmitted Smaller volumes left out of the list.
+	VolumesOmitted       *int32     `json:"volumes_omitted,omitempty"`
+	VolumesReadAt        *time.Time `json:"volumes_read_at,omitempty"`
+	VolumesUnknownReason *string    `json:"volumes_unknown_reason,omitempty"`
 }
+
+// HealthDockerVolume defines model for HealthDockerVolume.
+type HealthDockerVolume struct {
+	// Bytes Absent when the engine gave no size.
+	Bytes *int64 `json:"bytes,omitempty"`
+
+	// InUse A container uses the volume.
+	InUse bool                   `json:"in_use"`
+	Kind  HealthDockerVolumeKind `json:"kind"`
+
+	// MadeByCrsp False for a volume crsp did not make; crsp never removes it.
+	MadeByCrsp bool   `json:"made_by_crsp"`
+	Name       string `json:"name"`
+
+	// Pool The crsp pool the volume belongs to; absent when crsp cannot say.
+	Pool *string `json:"pool,omitempty"`
+}
+
+// HealthDockerVolumeKind defines model for HealthDockerVolume.Kind.
+type HealthDockerVolumeKind string
 
 // HealthGithub defines model for HealthGithub.
 type HealthGithub struct {

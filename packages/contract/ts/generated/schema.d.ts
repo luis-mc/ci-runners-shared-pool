@@ -13372,6 +13372,32 @@ export interface components {
             containers_bytes?: number;
             /** Format: date-time */
             read_at?: string;
+            /** @description The size of each Docker volume, largest first, read at most every 30 minutes and only when no job runs. */
+            volumes?: components["schemas"]["HealthDockerVolume"][];
+            volumes_unknown_reason?: string;
+            /** Format: date-time */
+            volumes_read_at?: string;
+            /**
+             * Format: int32
+             * @description Smaller volumes left out of the list.
+             */
+            volumes_omitted?: number;
+        };
+        HealthDockerVolume: {
+            name: string;
+            /** @enum {string} */
+            kind: "home" | "docker_job" | "database" | "other";
+            /** @description The crsp pool the volume belongs to; absent when crsp cannot say. */
+            pool?: string;
+            /**
+             * Format: int64
+             * @description Absent when the engine gave no size.
+             */
+            bytes?: number;
+            /** @description A container uses the volume. */
+            in_use: boolean;
+            /** @description False for a volume crsp did not make; crsp never removes it. */
+            made_by_crsp: boolean;
         };
         HealthThermal: {
             unknown_reason?: string;

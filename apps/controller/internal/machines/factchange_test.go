@@ -16,6 +16,8 @@ func TestFactChanges(t *testing.T) {
 	moved.DiskFreeBytes, moved.DetectedAt = 190<<30, moved.DetectedAt.Add(1)
 	hw := base
 	hw.Cores = 8
+	memSmall, memBig := base, base
+	memSmall.MemoryBytes, memBig.MemoryBytes = base.MemoryBytes-(64<<20), 16<<30
 	upd := base
 	upd.AgentVersion = "1.1.0"
 	cases := []struct {
@@ -29,7 +31,9 @@ func TestFactChanges(t *testing.T) {
 		{"docker stopped", base, base, docker(true, "27"), docker(false, "27"), []string{"Docker stopped"}, "GameRoomPC: Docker stopped"},
 		{"docker back", base, base, docker(false, "27"), docker(true, "27"), []string{"Docker is running again"}, "GameRoomPC: Docker is running again"},
 		{"docker version", base, base, docker(true, "27"), docker(true, "28"), []string{"Docker updated to 28"}, ""},
-		{"hardware", base, hw, docker(true, "27"), docker(true, "27"), []string{"hardware changed"}, ""},
+		{"hardware", base, hw, docker(true, "27"), docker(true, "27"), []string{"hardware changed (processor cores)"}, ""},
+		{"small memory change", base, memSmall, docker(true, "27"), docker(true, "27"), nil, ""},
+		{"memory", base, memBig, docker(true, "27"), docker(true, "27"), []string{"hardware changed (memory)"}, "GameRoomPC: hardware changed (memory)"},
 		{"agent version", base, upd, docker(true, "27"), docker(true, "27"), []string{"agent updated to 1.1.0"}, ""},
 	}
 	for _, c := range cases {
