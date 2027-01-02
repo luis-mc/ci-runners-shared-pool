@@ -11001,3 +11001,20 @@ Words of the pane *Start time* on the Overview of a machine that starts Windows 
 | Table title | Latest starts |
 | Table columns | Started; Job; Repository; Disk; Create; Network; Boot; Runner; Total |
 | Runner kind of a Hyper-V runner | Ephemeral VM |
+
+## Runs on and run page words, CRSP957-CRSP960 (prototype)
+
+| Where | Words |
+|---|---|
+| Runs-on label (filter, column, line under the title) | Runs on |
+| Runs-on filter answers | My machines; GitHub-hosted; AWS; All |
+| Runs-on chip | the machine's name; GitHub-hosted; AWS |
+| Chip of a job with no runner yet | Not started, planned: {target} |
+| Cancel of a run crsp does not own | Cancel on GitHub |
+| Line under the title | attempt {n}; attempt {n}, re-run by {actor}; {n} skipped; {n} carried |
+| Job that a re-run did not run | Carried from attempt {n} |
+| Waiting run | Why it waits |
+| No runner online | No runner online has the labels {labels}. Add the label to a runner or change runs-on. |
+| Schedule stuck | Schedule stuck: queued {time} while {machine} has a free slot. GitHub has not offered the job to a runner. |
+| Next step of a run going with a failed job | Open the failed step |
+| Checks headline while a check is not done | not finished |
