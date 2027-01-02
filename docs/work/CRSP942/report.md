@@ -1,6 +1,6 @@
 # CRSP947, CRSP942, CRSP943 report (2 Jan 2027)
 
-READY. Branch `CRSP947-registry-activity` at `92a360a5`, draft PR #1205. Base `origin/main` `dfd39542`.
+READY. Branch `CRSP947-registry-activity` at `26283d1b`, draft PR #1205. Base `origin/main` `dfd39542`.
 
 ## Done
 - CRSP947: registry spec line fixed; empty Images and Scans lists say when an image appears (new words in `next-version`).
@@ -8,7 +8,7 @@ READY. Branch `CRSP947-registry-activity` at `92a360a5`, draft PR #1205. Base `o
 - CRSP943: `machine.restart` audit row with boot time, 1 % memory tolerance, named hardware fields, expected-restart mark before reboot.
 
 ## Checks
-- Branch gate on `92a360a5`: PASS (go test 6249 passed, 0 failed, 10 skipped; e2e `runners-images-doctor.spec.ts`).
+- Branch gate on `26283d1b`: PASS (go test 6249 passed, 0 failed, 10 skipped; e2e `runners-images-doctor.spec.ts`).
 - `docs_check.py`: 0 errors, 0 warnings (date check T2 skipped, shallow clone).
 - No tests deleted.
 - No CI workflow run exists for the head (draft PR).
