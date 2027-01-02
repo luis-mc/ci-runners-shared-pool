@@ -55,7 +55,9 @@ type pinsFile struct {
 		Version string `json:"version"`
 		SHA256  string `json:"sha256"`
 	} `json:"runner"`
-	Images map[string]string `json:"images"`
+	// CacheRedirect is read by PatchRunner (cacheredirect.go).
+	CacheRedirect map[string][]string `json:"cache_redirect"`
+	Images        map[string]string   `json:"images"`
 }
 
 // loadPins reads and checks a pins file. A runner hash that is not a real

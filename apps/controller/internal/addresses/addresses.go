@@ -69,6 +69,10 @@ const (
 	// never follows CRSP_GITHUB_URL.
 	ActionsOIDCIssuer = "https://token.actions.githubusercontent.com"
 
+	// ActionsResultsURL is where GitHub serves artifacts and its own cache; the
+	// machine's cache service passes every call it does not answer on to it.
+	ActionsResultsURL = "https://results-receiver.actions.githubusercontent.com"
+
 	// ReleaseSignerSANPrefix is the start of the certificate identity (a regular
 	// expression) of the release workflow that signs crsp releases. Releases are
 	// built on github.com, so it never follows CRSP_GITHUB_URL.

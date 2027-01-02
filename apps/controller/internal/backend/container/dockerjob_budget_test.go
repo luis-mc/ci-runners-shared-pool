@@ -168,7 +168,8 @@ func TestSmallShareGivesNoPair(t *testing.T) {
 	}
 }
 
-// Disk: no start under 10 GB free; the watch removes a running pair under 5 GB free.
+// Disk: no start under 10 GB free; under 5 GB free the pair whose job is stopped is removed, and the
+// watch alone removes no pair for the disk (CRSP967).
 func TestDiskRulesOfAPair(t *testing.T) {
 	free := int64(9 * 1024)
 	r, _ := budgetRig(t, &free)
@@ -180,10 +181,14 @@ func TestDiskRulesOfAPair(t *testing.T) {
 	if err := startPair(r, "crsp-job-10-1"); err != nil {
 		t.Fatal(err)
 	}
+	r.f.workers = 1
 	free = 4 * 1024
-	removed, err := r.b.WatchPairs(context.Background())
-	if err != nil || len(removed) != 1 || !strings.Contains(removed["crsp-job-10-1"], "disk") {
+	if removed, err := r.b.WatchPairs(context.Background()); err != nil || len(removed) != 0 {
 		t.Fatalf("removed = %v, %v", removed, err)
+	}
+	r.b.GuardDisk(context.Background())
+	if len(r.f.stops) != 1 || !strings.Contains(r.f.stops[0], "was almost full") {
+		t.Fatalf("stops = %v", r.f.stops)
 	}
 	if len(r.f.containers) != 0 || len(r.f.liveVolumes) != 0 {
 		t.Errorf("left behind: %v %v", r.f.containers, r.f.liveVolumes)

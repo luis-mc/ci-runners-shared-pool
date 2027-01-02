@@ -126,6 +126,9 @@ func PrivateRemote(remoteAddr string) bool {
 type Proxy struct {
 	Store  *Store
 	Secret []byte
+	// Authorize, when set, replaces the check of the token against Secret: the
+	// cache service of a machine gives each job its own token (CRSP971).
+	Authorize func(r *http.Request, repoKey, token string) bool
 	// On says whether the package_proxy setting is on (R5.77). nil means on.
 	On func() bool
 	// AfterPut runs after each stored package, to run the budget pass.
@@ -230,7 +233,7 @@ func (p *Proxy) Handler() http.Handler {
 			return
 		}
 		kind, repo, token := parts[0], parts[1], parts[2]
-		if !ValidRepoKey(repo) || !hmac.Equal([]byte(token), []byte(Token(p.Secret, repo))) {
+		if !ValidRepoKey(repo) || !p.authorized(r, repo, token) {
 			http.Error(w, "this address is not the package proxy of a repository", http.StatusUnauthorized)
 			return
 		}
@@ -250,6 +253,13 @@ func (p *Proxy) Handler() http.Handler {
 			p.pypi(w, r, repo, base, sub)
 		}
 	})
+}
+
+func (p *Proxy) authorized(r *http.Request, repo, token string) bool {
+	if p.Authorize != nil {
+		return p.Authorize(r, repo, token)
+	}
+	return hmac.Equal([]byte(token), []byte(Token(p.Secret, repo)))
 }
 
 func scheme(r *http.Request) string {

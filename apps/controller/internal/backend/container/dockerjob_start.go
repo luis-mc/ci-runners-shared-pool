@@ -461,7 +461,7 @@ func (b *Backend) startDockerJob(ctx context.Context, r backend.RunnerSpec, cfg 
 	if err := b.waitDaemon(ctx, jobName, daemonName); err != nil {
 		return fail(err)
 	}
-	if err := b.step(ctx, "prepare", []string{"exec", jobName, "sh", "-c", `mkdir -p "$1" && cp -a "$2/." "$1/"`, "sh", jobDir(r.Name), RunnerDir}, ""); err != nil {
+	if err := b.step(ctx, "prepare", []string{"exec", jobName, "sh", "-c", `mkdir -p "$1/home" && cp -a "$2/." "$1/"`, "sh", jobDir(r.Name), RunnerDir}, ""); err != nil {
 		return fail(err)
 	}
 	if wantsServices(r) {
@@ -469,6 +469,11 @@ func (b *Backend) startDockerJob(ctx context.Context, r backend.RunnerSpec, cfg 
 			return fail(err)
 		}
 	}
+	if plan.RunnerEnv == nil {
+		plan.RunnerEnv = map[string]string{}
+	}
+	plan.RunnerEnv["HOME"] = jobHome(r.Name)
+	b.home.begin(h.Ref, b.now())
 	startArgs := []string{"exec", "-i", "-w", jobDir(r.Name)}
 	startArgs = append(startArgs, envArgs(plan.RunnerEnv)...)
 	startArgs = append(startArgs, jobName, "sh", "-c", runnerScript)

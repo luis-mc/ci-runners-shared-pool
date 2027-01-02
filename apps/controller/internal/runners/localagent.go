@@ -341,3 +341,14 @@ func (l *LocalAgent) PersistentFolders(ctx context.Context, _ string) ([]string,
 	}
 	return f.PersistentFolders(ctx)
 }
+
+// ConfirmCacheTrust implements CacheConfirmer on the controller's own machine.
+func (l *LocalAgent) ConfirmCacheTrust(ctx context.Context, _, runnerName string, own bool) error {
+	b, ok := l.Registry.Get(backend.Docker)
+	if c, can := b.(interface {
+		ConfirmCacheTrust(context.Context, string, bool)
+	}); ok && can {
+		c.ConfirmCacheTrust(ctx, runnerName, own)
+	}
+	return nil
+}
