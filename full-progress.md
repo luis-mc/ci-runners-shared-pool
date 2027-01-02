@@ -3,11 +3,11 @@
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**4**</sub> | <sub>**27**</sub> | <sub>**8**</sub> | <sub>**1**</sub> | <sub>**13**</sub> | <sub>**45**</sub> |
+| <sub>**3**</sub> | <sub>**27**</sub> | <sub>**8**</sub> | <sub>**1**</sub> | <sub>**12**</sub> | <sub>**45**</sub> |
 
-![Needs you](https://img.shields.io/badge/4%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS144` comics-organizer: secret scan step times out after 2 min on Windows; `OPS152` NUC host: find why it resets (power, heat, firmware); `OPS153` Docker volumes: confirm what fills the disk and clear
+![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS152` NUC host: find why it resets (power, heat, firmware); `OPS153` Docker volumes: confirm what fills the disk and clear
 
-## Releases in flight (2)
+## Releases in flight (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -17,11 +17,6 @@
 gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
-  section RELEASE-204
-  R204 join :done, r204p0, 2027-01-02T16:00, 2027-01-02T16:15
-  R204 ci :done, r204p1, 2027-01-02T16:15, 2027-01-02T16:45
-  R204 merge :done, r204p2, 2027-01-02T16:45, 2027-01-02T16:55
-  R204 Live :milestone, r204m, 2027-01-02T16:55, 0m
   section RELEASE-205
   R205 agents :done, r205p0, 2027-01-02T14:30, 2027-01-02T16:30
   R205 join :done, r205p1, 2027-01-02T16:30, 2027-01-02T16:45
@@ -29,23 +24,6 @@ gantt
   R205 merge :r205p3, 2027-01-02T17:15, 2027-01-02T17:25
   R205 Live :milestone, r205m, 2027-01-02T17:25, 0m
 ```
-
-### RELEASE-204 — Release: plugin config update (delivery 1.105.0, docs 2.52.0, setup 1.29.3)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>**02 Jan ~16:55**</sub> | <sub>own run (not opened yet)</sub> | <sub>after design launch; CI about 30 min</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Join</sub> | <sub>16:00</sub> | <sub>16:15</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>16:15</sub> | <sub>16:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>16:45</sub> | <sub>16:55</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-
-</details>
 
 ### RELEASE-205 — Release: disk and memory first wave, checks page fixes
 
@@ -56,13 +34,13 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>**02 Jan ~17:25**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud agents ~2 h, then join and CI</sub> |
 
-**RELEASE-205 CI as of 17:00 UTC** · CI 6 workflows: 1 failed, 2 running, 3 passed
+**RELEASE-205 CI as of 17:01 UTC** · CI 6 workflows: 1 failed, 1 running, 4 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>16:55 UTC</sub> | <sub>elapsed 4m 03s</sub> | <sub>[CI run 53328080270 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53328080270 "CI run 53328080270 · pull request on CRSP982-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>16:55 UTC</sub> | <sub>elapsed 5m 03s</sub> | <sub>[CI run 53328080270 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53328080270 "CI run 53328080270 · pull request on CRSP982-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>16:55 UTC</sub> | <sub>in 21s</sub> | <sub>[dev-standards run 53328080034 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53328080034 "dev-standards run 53328080034 · pull request on CRSP982-integration")</sub> |
-| <sub>Installer packages</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>16:55 UTC</sub> | <sub>elapsed 4m 03s</sub> | <sub>[Installer packages run 53328080255 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53328080255 "Installer packages run 53328080255 · pull request on CRSP982-integration")</sub> |
+| <sub>Installer packages</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>16:55 UTC</sub> | <sub>in 5m 12s</sub> | <sub>[Installer packages run 53328080255 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53328080255 "Installer packages run 53328080255 · pull request on CRSP982-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>16:55 UTC</sub> | <sub>in 2m 12s</sub> | <sub>[Package run 53328080088 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53328080088 "Package run 53328080088 · pull request on CRSP982-integration")</sub> |
 | <sub>Tray smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>16:55 UTC</sub> | <sub>in 3m 19s</sub> | <sub>[Tray smoke run 53328080003 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53328080003 "Tray smoke run 53328080003 · pull request on CRSP982-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>16:55 UTC</sub> | <sub>in 1m 15s</sub> | <sub>[website run 53328080296 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53328080296 "website run 53328080296 · pull request on CRSP982-integration")</sub> |
@@ -80,8 +58,8 @@ gantt
 | <sub>`CRSP943`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Activity: say the machine restarted, ignore small memory change</sub> | <sub>02 Jan ~18:30</sub> | <sub>—</sub> |
 | <sub>`CRSP946`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Prune old release images on machines</sub> | <sub>02 Jan ~18:30</sub> | <sub>—</sub> |
 | <sub>`CRSP947`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Registry spec and empty Images page: say builds are not pushed yet</sub> | <sub>02 Jan ~18:30</sub> | <sub>CI 6 workflows: 6 passed</sub> |
-| <sub>`CRSP966`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Disk: empty the pool home after the last job, HOME per job</sub> | <sub>02 Jan ~16:30</sub> | <sub>CI 4 workflows: 4 passed</sub> |
-| <sub>`CRSP967`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Disk: measure the home, home_full reason, 5 GB stop line</sub> | <sub>02 Jan ~16:30</sub> | <sub>—</sub> |
+| <sub>`CRSP966`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Disk: empty the pool home after the last job, HOME per job</sub> | <sub>02 Jan ~18:00</sub> | <sub>CI 4 workflows: 4 passed</sub> |
+| <sub>`CRSP967`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Disk: measure the home, home_full reason, 5 GB stop line</sub> | <sub>02 Jan ~18:00</sub> | <sub>—</sub> |
 | <sub>`CRSP968`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Disk: read the right disk on Windows and Linux, disk_unknown</sub> | <sub>02 Jan ~16:30</sub> | <sub>—</sub> |
 | <sub>`CRSP969`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Health: size per Docker volume in the machine report</sub> | <sub>02 Jan ~18:30</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`CRSP970`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Cache lanes: cap at 8 GiB and clear after an untrusted job</sub> | <sub>02 Jan ~18:30</sub> | <sub>CI 4 workflows: 4 passed</sub> |
@@ -104,7 +82,7 @@ gantt
 
 </details>
 
-## Needs you (4)
+## Needs you (3)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -112,7 +90,6 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`CRSP889`</sub> | <sub>Windows VMs: hand spike (boot, clone, guest socket, LAN block)</sub> | <sub>01 Jan ~12:00</sub> | <sub>your answers on the spike plan</sub> |
-| <sub>`OPS144`</sub> | <sub>comics-organizer: secret scan step times out after 2 min on Windows</sub> | <sub>03 Jan ~12:00</sub> | <sub>Owner merges comics PR 2026 and closes 2025</sub> |
 | <sub>`OPS152`</sub> | <sub>NUC host: find why it resets (power, heat, firmware)</sub> | <sub>03 Jan ~12:00</sub> | <sub>Owner checks the NUC host logs, power and heat; crsp cannot read them</sub> |
 | <sub>`OPS153`</sub> | <sub>Docker volumes: confirm what fills the disk and clear</sub> | <sub>03 Jan ~12:00</sub> | <sub>Owner runs docker system df -v on the NUC and decides what to clear</sub> |
 
@@ -281,9 +258,9 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>41</sub> | <sub>7</sub> | <sub>897</sub> | <sub>1009</sub> | <sub>95%</sub> |
+| <sub>project</sub> | <sub>40</sub> | <sub>7</sub> | <sub>897</sub> | <sub>1009</sub> | <sub>95%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
-| <sub>operations</sub> | <sub>4</sub> | <sub>0</sub> | <sub>139</sub> | <sub>153</sub> | <sub>97%</sub> |
+| <sub>operations</sub> | <sub>3</sub> | <sub>0</sub> | <sub>139</sub> | <sub>153</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
