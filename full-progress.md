@@ -72,12 +72,12 @@ gantt
 | <sub>`CRSP945`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Disk warning: one per filesystem, longer sample span</sub> | <sub>02 Jan</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`CRSP946`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Prune old release images on machines</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 | <sub>`CRSP947`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Registry spec and empty Images page: say builds are not pushed yet</sub> | <sub>02 Jan</sub> | <sub>CI 6 workflows: 6 passed</sub> |
-| <sub>`CRSP954`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Checks page: durations show 1000x too long (seconds read as ms)</sub> | <sub>02 Jan</sub> | <sub>CI 4 workflows: 4 passed · CI stale: as of 17:20 UTC, 41 min old</sub> |
+| <sub>`CRSP954`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Checks page: durations show 1000x too long (seconds read as ms)</sub> | <sub>02 Jan</sub> | <sub>CI 4 workflows: 4 passed · CI stale: as of 17:20 UTC, 42 min old</sub> |
 | <sub>`CRSP955`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Checks page: Needed to merge shows unknown, list every failed check</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 | <sub>`CRSP965`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Pool supervisor hangs on one stuck command; bound every tick command</sub> | <sub>02 Jan</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`CRSP969`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Health: size per Docker volume in the machine report</sub> | <sub>02 Jan</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`CRSP973`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Images: remove old base and daemon images, cap the build cache</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-| <sub>`CRSP975`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>WSL: stop writing .wslconfig by itself (12a, now)</sub> | <sub>02 Jan</sub> | <sub>CI 4 workflows: 4 passed · CI stale: as of 17:44 UTC, 17 min old</sub> |
+| <sub>`CRSP975`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>WSL: stop writing .wslconfig by itself (12a, now)</sub> | <sub>02 Jan</sub> | <sub>CI 4 workflows: 4 passed · CI stale: as of 17:44 UTC, 18 min old</sub> |
 
 </details>
 
