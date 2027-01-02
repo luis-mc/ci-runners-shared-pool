@@ -14,7 +14,8 @@ describe('Start time pane', () => {
     render(<VmStartPane report={vmStart()} />);
     const pane = screen.getByRole('region', { name: /^Start time/ });
     expect(within(pane).getByText('Usual start')).toBeTruthy();
-    expect(within(pane).getByText(/1 min 12 s, within the aim/)).toBeTruthy();
+    expect(within(pane).getByText('1 min 12 s')).toBeTruthy();
+    expect(within(pane).getByText('Within the aim')).toBeTruthy();
     expect(within(pane).getByText('Booting Windows, 38 s')).toBeTruthy();
     expect(within(pane).getByText('the last 50 starts on this machine')).toBeTruthy();
     for (const stage of [
@@ -41,7 +42,7 @@ describe('Start time pane', () => {
         })}
       />,
     );
-    expect(screen.getByText(/1 min 55 s, over the aim/)).toBeTruthy();
+    expect(screen.getByText('Over the aim')).toBeTruthy();
     expect(screen.getByText(/The longest part is making the job disk\./)).toBeTruthy();
   });
 

@@ -47,7 +47,7 @@ export function VmStartPane({ report }: { report: VmStart }) {
       id: 'repository',
       header: W.repository,
       cell: (s) => s.repository ?? '',
-      secondary: true,
+      line: 2,
       kind: 'grow',
     },
     ...STAGES.map((name) => ({
@@ -80,12 +80,10 @@ export function VmStartPane({ report }: { report: VmStart }) {
               {
                 name: W.usual,
                 value: (
-                  <Status
-                    kind={over ? 'waiting' : 'ok'}
-                    word={`${secs(report.median_ms)}${over ? W.overAim : W.withinAim}`}
-                  />
+                  <Status kind={over ? 'waiting' : 'ok'} word={secs(report.median_ms)} />
                 ),
               },
+              { name: W.againstAim, value: over ? W.overAim : W.withinAim },
               { name: W.aim, value: secs(report.target_ms) },
               ...(longest
                 ? [

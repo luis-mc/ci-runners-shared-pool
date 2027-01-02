@@ -10934,8 +10934,9 @@ Words of the pane *Start time* on the Overview of a machine that starts Windows 
 |---|---|
 | Pane title | Start time |
 | Lead | Each Windows job starts its own virtual machine. This is where that wait goes. |
-| Facts | Usual start; Aim; Longest part; Read from |
-| Usual start value | {time}, within the aim / {time}, over the aim |
+| Facts | Usual start; Aim; Against the aim; Longest part; Read from |
+| Usual start value | {time} |
+| Against the aim value | Within the aim / Over the aim |
 | Read from value | the last {n} starts on this machine (the last 1 start on this machine) |
 | Parts, in start order | Making the job disk; Creating the VM; Closing the network; Booting Windows; Waiting for the runner service in the VM |
 | Bars title | Where the start time goes |

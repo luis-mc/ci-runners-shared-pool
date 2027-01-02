@@ -18,8 +18,9 @@ export const VM_START_WORDS = {
   longest: 'Longest part',
   basedOn: 'Read from',
   starts: (n: number) => `the last ${n} ${n === 1 ? 'start' : 'starts'} on this machine`,
-  withinAim: ', within the aim',
-  overAim: ', over the aim',
+  againstAim: 'Against the aim',
+  withinAim: 'Within the aim',
+  overAim: 'Over the aim',
   /** The usual time is a median; it is read from this many starts at least (runners R6.5). */
   fewBelow: 10,
   few: (n: number) =>

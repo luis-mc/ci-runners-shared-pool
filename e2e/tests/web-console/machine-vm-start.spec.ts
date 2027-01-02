@@ -45,7 +45,7 @@ for (const width of [360, 393, 1300]) {
       await page.goto('/pool/machines/m1');
       const pane = page.getByRole('region', { name: /^Start time/ });
       await expect(pane).toBeVisible();
-      await expect(pane.getByText('1 min 12 s, within the aim')).toBeVisible();
+      await expect(pane.getByText('Within the aim')).toBeVisible();
       await expect(
         pane.getByText('Waiting for the runner service in the VM'),
       ).toBeVisible();
