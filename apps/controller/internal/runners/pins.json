@@ -7,6 +7,12 @@
     {"os": "macos", "arch": "x64", "version": "2.338.2", "sha256": "109fff505a34014a7e8d1acb850c33d404811102f572b8fb9788e2fff013cc49"},
     {"os": "macos", "arch": "arm64", "version": "2.338.2", "sha256": "25a065af409ffa317ab4d5a3b614dd15fc9c40f2172bc1b35a1b1258e919a388"}
   ],
+  "cache_redirect": {
+    "2.338.2": [
+      "fdd27a1daadf9a4d1b8f92856583d50166c03e40c7afd670b8c2e32df5215a3f",
+      "98dfbf564515ab65263168bc98dc80d1c86f512beb6266cc8e749b7500f87c1e"
+    ]
+  },
   "images": {
     "linux-base-from": "ubuntu:24.04@sha256:2198e4c65076e9cb0b3d695219df667c0e3b0072da64ca3c2648aca17dcecaf5",
     "dockerd-from": "docker:29.10.2-dind-rootless@sha256:e56c5ebc87cf108b571f65b11955793eeeda593c7ef40565e368a222c28f9ad9"

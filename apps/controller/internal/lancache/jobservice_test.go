@@ -161,3 +161,37 @@ func TestJobTokenForPackages(t *testing.T) {
 		}
 	}
 }
+
+// Artifacts use the same address as the cache: every other call goes on to
+// GitHub as it came, with the job's own credential.
+func TestJobServicePassesOtherCallsOn(t *testing.T) {
+	var path, auth string
+	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		path, auth = r.URL.Path, r.Header.Get("Authorization")
+		_, _ = io.WriteString(w, `{"ok":true}`)
+	}))
+	t.Cleanup(up.Close)
+	j, _ := jobFixture(t, writer)
+	j.Upstream = up.URL
+	srv := httptest.NewServer(j.Handler())
+	t.Cleanup(srv.Close)
+	// The test calls from loopback, so it needs a grant there.
+	b, _ := json.Marshal(PoolGrant{Pool: "l", IP: "127.0.0.1", RepoID: "1"})
+	if err := os.WriteFile(filepath.Join(j.Dir, GrantDir, "l.json"), b, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	req, err := http.NewRequestWithContext(context.Background(), http.MethodPost,
+		srv.URL+"/twirp/github.actions.results.api.v1.ArtifactService/CreateArtifact", strings.NewReader("{}"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Header.Set("Authorization", "Bearer from-the-job")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = resp.Body.Close()
+	if resp.StatusCode != http.StatusOK || !strings.HasSuffix(path, "ArtifactService/CreateArtifact") || auth != "Bearer from-the-job" {
+		t.Fatalf("status %d, path %q, auth %q", resp.StatusCode, path, auth)
+	}
+}

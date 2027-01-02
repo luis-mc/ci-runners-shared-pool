@@ -25,6 +25,7 @@ type cacheFake struct {
 	ranJob  bool
 	down    bool // every call on the cache container fails
 	missing bool // the cache container does not exist yet
+	noPatch bool // the runner patch refuses
 }
 
 func (f *cacheFake) Detect(context.Context) (Status, error) { return Status{}, nil }
@@ -47,6 +48,8 @@ func (f *cacheFake) handle(cmd sys.Command) (sys.Result, error) {
 	switch {
 	case f.down && strings.Contains(line, CacheContainer):
 		return sys.Result{}, errors.New("the engine said no")
+	case f.noPatch && strings.Contains(line, "patch-runner"):
+		return sys.Result{ExitCode: 1, Stderr: "no patch"}, nil
 	case strings.HasPrefix(line, "inspect --format {{.State.Running}}"):
 		if f.missing {
 			return sys.Result{ExitCode: 1, Stderr: "no such object"}, nil
@@ -216,4 +219,16 @@ func TestLaneCapsShareEightGiB(t *testing.T) {
 		t.Fatalf("a lane may keep %d bytes", total)
 	}
 	cacheBackend(&cacheFake{}).capLane(d) // missing folders are an empty cache
+}
+
+func TestRedirectCacheOnlyForAPatchedRunner(t *testing.T) {
+	f := &cacheFake{}
+	env := cacheBackend(f).redirectCache(context.Background(), "p", "one")
+	if env["ACTIONS_RESULTS_URL"] != "http://crsp-cache:8475/" {
+		t.Fatalf("env = %v", env)
+	}
+	f.noPatch = true
+	if env := cacheBackend(f).redirectCache(context.Background(), "p", "one"); env != nil {
+		t.Fatalf("an unknown runner was redirected: %v", env)
+	}
 }

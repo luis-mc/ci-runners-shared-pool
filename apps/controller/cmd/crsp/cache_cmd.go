@@ -13,6 +13,7 @@ import (
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend/container"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/lancache"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
 )
 
 // defaultCacheGiB is the cap of the cache service; the lanes have their own.
@@ -33,8 +34,19 @@ func newCacheService(dir string, capBytes int64) (*lancache.JobService, error) {
 	return s, nil
 }
 
-// runCacheCmd is `crsp cache serve` and `crsp cache ping`.
+// runCacheCmd is `crsp cache serve`, `ping` and `patch-runner`.
 func runCacheCmd(ctx context.Context, args []string, stderr io.Writer) int {
+	if args[0] == "patch-runner" {
+		if len(args) != 2 {
+			_, _ = fmt.Fprintln(stderr, "usage: crsp cache patch-runner <runner folder>")
+			return 2
+		}
+		if err := runners.PatchRunner(args[1]); err != nil {
+			_, _ = fmt.Fprintln(stderr, "crsp cache:", err)
+			return 1
+		}
+		return 0
+	}
 	fs := flag.NewFlagSet("cache "+args[0], flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	data := fs.String("data", "/data", "the data folder")

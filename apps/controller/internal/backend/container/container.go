@@ -365,7 +365,10 @@ func (b *Backend) Start(ctx context.Context, r backend.RunnerSpec, cfg backend.S
 		b.ensureWine(ctx, pool, plan)
 	}
 	if key, ok := lancache.RepoKey(owner + "/" + repo); ok {
-		maps.Copy(plan.RunnerEnv, b.grantCache(ctx, pool, key, r, cacheKey))
+		if env := b.grantCache(ctx, pool, key, r, cacheKey); env != nil {
+			maps.Copy(plan.RunnerEnv, env)
+			maps.Copy(plan.RunnerEnv, b.redirectCache(ctx, pool, r.Name))
+		}
 	}
 	startArgs := []string{"exec", "-i", "-w", jobDir(r.Name)}
 	startArgs = append(startArgs, envArgs(plan.RunnerEnv)...)

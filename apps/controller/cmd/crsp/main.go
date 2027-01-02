@@ -86,8 +86,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 		}
 		return 0
 	}
-	if len(args) > 1 && args[0] == "cache" && (args[1] == "serve" || args[1] == "ping") {
-		// Hidden: the cache service of a machine and its health check, run inside the crsp-cache container (CRSP971).
+	if len(args) > 1 && args[0] == "cache" && (args[1] == "serve" || args[1] == "ping" || args[1] == "patch-runner") {
+		// Hidden: the cache service of a machine and its health check, run inside the crsp-cache container (CRSP971),
+		// and the runner patch of actions/cache, run in a pool container (CRSP972).
 		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 		defer stop()
 		return runCacheCmd(ctx, args[1:], stderr)

@@ -277,6 +277,24 @@ func (b *Backend) tryGrant(ctx context.Context, pool, repoKey string, r backend.
 	return lancache.ServiceEnv(fmt.Sprintf("http://%s:%d", CacheContainer, CachePort), repoKey, token), nil
 }
 
+// redirectCache patches the runner copy of one job so actions/cache and
+// artifacts go through the cache service, and returns the address the job
+// uses for them. A runner the patch is not for is left alone and uses
+// GitHub's cache.
+func (b *Backend) redirectCache(ctx context.Context, pool, name string) map[string]string {
+	res, err := b.run(ctx, "exec", pool, "sh", "-c", `exec "${CRSP_BIN:-`+cacheBin+`}" cache patch-runner "$1"`, "sh", jobDir(name))
+	if err != nil || res.ExitCode != 0 {
+		msg := strings.TrimSpace(res.Stderr)
+		if err != nil {
+			msg = err.Error()
+		}
+		b.log("start", "runner "+name+" uses GitHub's cache: "+b.redact(msg))
+		return nil
+	}
+	base := fmt.Sprintf("http://%s:%d/", CacheContainer, CachePort)
+	return map[string]string{"ACTIONS_RESULTS_URL": base}
+}
+
 // otherJobs says whether the pool holds a job folder that is not this runner's.
 func (b *Backend) otherJobs(ctx context.Context, pool, name string) (bool, error) {
 	res, err := b.run(ctx, "exec", pool, "ls", "-1", JobsDir)
