@@ -1,6 +1,6 @@
 # CRSP971 + CRSP972 report
 
-Status: done. Branch CRSP971-cache-service at 51b8b01c (main with RELEASE-205 merged in), draft PR #1207, branch gate PASS.
+Status: done. Branch CRSP971-cache-service at e221dce2 (main with RELEASE-205 and RELEASE-206 merged in), draft PR #1207, branch gate PASS.
 
 ## Findings
 - Decisions D325-D330 named by the brief are not in decisions.json (main ends at D163). Work follows the brief and design.md (CRSP950-work-notes).
@@ -30,3 +30,4 @@ Status: done. Branch CRSP971-cache-service at 51b8b01c (main with RELEASE-205 me
 ## After opening
 - main moved (RELEASE-205): merged, proto code and docs index regenerated, requirement IDs renumbered.
 - images TestSupervisorTickEndsWhenProcReadsHang failed once in the gate (TempDir cleanup, directory not empty); 20/20 alone and the gate rerun passed. Not touched by this PR; worth a fix of its own.
+- main moved again (RELEASE-206): merged. The images temp folder cleanup race hit the gate three times; root cause: the background listener writes into the state folder during removal. Fixed in reap() (images/persistent_spin_test.go).
