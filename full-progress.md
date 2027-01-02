@@ -1,13 +1,13 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 10:35 UTC · generated from `docs/project/registry.json` by luismc-docs 2.51.0
+**CI Runners Shared Pool** · last update 02 Jan 2027, 10:36 UTC · generated from `docs/project/registry.json` by luismc-docs 2.51.0
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**6**</sub> | <sub>**1**</sub> | <sub>**7**</sub> | <sub>**11**</sub> | <sub>**45**</sub> |
+| <sub>**3**</sub> | <sub>**1**</sub> | <sub>**9**</sub> | <sub>**12**</sub> | <sub>**45**</sub> |
 
-![Needs you](https://img.shields.io/badge/6%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `CRSP929` Port S3 cache switch in AWS setup (CRSP906 prototype); `CRSP937` Components: Git update on Debian shows the real error; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS144` comics-organizer: secret scan step times out after 2 min on Windows; `OPS150` A runner for a cancelled job must not hold a slot or show in use
+![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS144` comics-organizer: secret scan step times out after 2 min on Windows
 
-## Needs you (6)
+## Needs you (3)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -15,11 +15,8 @@
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`CRSP889`</sub> | <sub>Windows VMs: hand spike (boot, clone, guest socket, LAN block)</sub> | <sub>01 Jan ~12:00</sub> | <sub>your answers on the spike plan</sub> |
-| <sub>`CRSP929`</sub> | <sub>Port S3 cache switch in AWS setup (CRSP906 prototype)</sub> | <sub>02 Jan ~04:30</sub> | <sub>local agent ~2 h from 02:30</sub> |
-| <sub>`CRSP937`</sub> | <sub>Components: Git update on Debian shows the real error</sub> | <sub>02 Jan ~04:30</sub> | <sub>cloud agent ~2 h</sub> |
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>31 Dec ~09:00</sub> | <sub>owner picks fix for two runner gaps</sub> |
 | <sub>`OPS144`</sub> | <sub>comics-organizer: secret scan step times out after 2 min on Windows</sub> | <sub>01 Jan ~21:30</sub> | <sub>comics PR 2026 is a draft; you merge it (2025 is the older copy)</sub> |
-| <sub>`OPS150`</sub> | <sub>A runner for a cancelled job must not hold a slot or show in use</sub> | <sub>02 Jan ~04:30</sub> | <sub>cloud agent ~2 h</sub> |
 
 </details>
 
@@ -34,7 +31,7 @@
 
 </details>
 
-## To do (11)
+## To do (12)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -49,13 +46,14 @@
 | <sub>`CRSP902`</sub> | <sub>Windows VMs: measure 20 cold, waiting and checkpoint starts</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP904`</sub> | <sub>Windows VMs: roll-out (Help, guide, site, defaults)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP916`</sub> | <sub>Main goes red on docs freshness after each release</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`CRSP929`</sub> | <sub>Port S3 cache switch in AWS setup (CRSP906 prototype)</sub> | <sub>02 Jan ~15:00</sub> | <sub>cloud agent after notes branch push, ~2 h</sub> |
 | <sub>`CRSP939`</sub> | <sub>Fix flaky update test: TempDir cleanup not empty</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS135`</sub> | <sub>Windows job VMs: fresh Hyper-V VM per job, per-repo cache disk</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS151`</sub> | <sub>NUC drops offline often; its 3 disks fill in a day</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
 
-## Built, not released (7)
+## Built, not released (9)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -68,7 +66,9 @@
 | <sub>`CRSP934`</sub> | <sub>Pool Repositories and Timeline load slowly (2027-01-02)</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 | <sub>`CRSP935`</sub> | <sub>Runner page: merge Overview and About into one screen; size wording</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 | <sub>`CRSP936`</sub> | <sub>Repositories: TURN OFF and opt-out for every repo using the pool</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
+| <sub>`CRSP937`</sub> | <sub>Components: Git update on Debian shows the real error</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 | <sub>`LOOK464`</sub> | <sub>Console port 2: prototype LOOK446-LOOK461</sub> | <sub>18 Dec</sub> | <sub>—</sub> |
+| <sub>`OPS150`</sub> | <sub>A runner for a cancelled job must not hold a slot or show in use</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 
 </details>
 
@@ -159,9 +159,9 @@
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>13</sub> | <sub>6</sub> | <sub>887</sub> | <sub>966</sub> | <sub>98%</sub> |
+| <sub>project</sub> | <sub>12</sub> | <sub>7</sub> | <sub>887</sub> | <sub>966</sub> | <sub>98%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
-| <sub>operations</sub> | <sub>5</sub> | <sub>0</sub> | <sub>137</sub> | <sub>151</sub> | <sub>96%</sub> |
+| <sub>operations</sub> | <sub>4</sub> | <sub>1</sub> | <sub>137</sub> | <sub>151</sub> | <sub>96%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
