@@ -26,3 +26,6 @@ READY (draft PR 1200, head 1a3a08c0: main with RELEASE-205 merged in, requiremen
 - `agent/gate.go`, `machines/taking.go`, `runnercache/disk_windows.go` unchanged: the new reasons are per-job waits of the container backend; the machine's `accepting` answer is unchanged.
 - No channel carries a per-job stop reason to the console.
 - A killed process stays as a zombie under `sleep infinity` (PID 1) until the container goes; the real tests count live processes only.
+
+## After RELEASE-206
+Head 8f0f0c46 (main merged again). The first gate run failed in `images/` (supervisor script tests `TestSupervisorWritesItsBeatEveryTick`, `TestSupervisorLoadsItsNewCopyOnlyWhileNoRunnerHasAJob`, no diff from this PR there); 3 runs of the package alone passed, and the gate rerun passed. These two look sensitive to load.
