@@ -119,8 +119,8 @@ func TestIsJobNestingError(t *testing.T) {
 	for err, want := range map[error]bool{
 		errNoNest: true,
 		errors.New("fatal: AssignProcessToJobObject: (5) Access is denied"): false,
-		errors.New("exit status 1"): false,
-		nil:                         false,
+		errors.New("exit status 1"):                                         false,
+		nil:                                                                 false,
 	} {
 		if got := isJobNestingError(err); got != want {
 			t.Errorf("%v: %v want %v", err, got, want)
