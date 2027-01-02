@@ -131,6 +131,33 @@ describe('Setup machine page tabs', () => {
     expect(await screen.findByText('Runners: 1 rule, 1 running now')).toBeTruthy();
   });
 
+  // CRSP935: the column is Job limit with the size's name; the numbers are said once, above the table, as a share of the budget.
+  it('says the job limit once on the Runners tab, not a size for each runner', async () => {
+    const m = machine({ facts: spec });
+    const api = signedIn()
+      .on('GET', '/api/v1/machines/:id', m)
+      .on('GET', '/api/v1/machines', { items: [m] })
+      .on('GET', '/api/v1/runners', {
+        items: [
+          runner({ id: 'r1', machine_id: 'm1', size_class: 'medium' }),
+          runner({ id: 'r2', machine_id: 'm1', size_class: 'medium' }),
+        ],
+      })
+      .on('GET', '/api/v1/audit', { items: [] })
+      .on('GET', '/api/v1/doctor/findings', { items: [] });
+    renderApp(api, '/pool/machines/m1?tab=runners');
+    const table = await screen.findByRole('table', { name: 'Runners on build-1' });
+    expect(within(table).getByRole('columnheader', { name: 'Job limit' })).toBeTruthy();
+    expect(within(table).queryByRole('columnheader', { name: 'Largest job' })).toBeNull();
+    expect(within(table).getAllByText('Medium')).toHaveLength(2);
+    expect(within(table).queryByText(/up to/)).toBeNull();
+    expect(
+      screen.getAllByText(
+        "One job can use up to 4 CPUs, 8 GB of the machine's shared CI budget. Nothing is reserved for a runner.",
+      ),
+    ).toHaveLength(1);
+  });
+
   it('selects the tab named by ?tab=', async () => {
     renderApp(base(), '/pool/machines/m1?tab=about');
     expect(await screen.findByText('Found on this machine')).toBeTruthy();

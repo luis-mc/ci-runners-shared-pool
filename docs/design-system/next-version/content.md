@@ -4156,6 +4156,7 @@ Setup > Repositories, the Add and Remove repository wizards, the repository page
 | `removeFacts` | Its jobs go back to GitHub-hosted runners. The pool keeps its other repositories. |
 | `removeGuide` | Nothing changes until you press Remove. |
 | `removeDone` | is off the pool. |
+| `turnOnAgain` | Turn it on again |
 | `removeNotOn` | This repository is not on the pool. |
 | `stoppedNote` | Stopped. What finished stays; Continue picks up where it stopped. |
 | `failedNote` | Nothing else was changed. Try again runs the work again. |
@@ -5233,7 +5234,8 @@ Owner D819 (17 Dec), #415, #416. Setup > Pool gets the tab *Job sizes* at `/pool
 | Repository page, Overview | The setup steps are on the Overview under the sentence of the state. A done step is one line with no "Show" fold. The one next step is the one button of the page: "Turn on the pool" is not repeated in the step list. |
 | Runner page, tabs | Overview; Settings; About; Issues. Issues is last and its label has the count ("Issues 0" with none). An ephemeral runner has no Settings tab. The row of tabs is named "Runner sections". |
 | Runner page, Issues | Pane "Runner issues". Empty: "This runner has no issue." |
-| Runner page, facts | "System", "Runs as" (Persistent or Ephemeral), "Largest job", "State". The lead under the name: "{system}, persistent." or "{system}, ephemeral." |
+| Runner page, facts (CRSP935) | One grid on Overview: "State", "Largest job", "Labels (runs-on)", "Isolation", "Backend", "Machine", "Registered", "Runner version", "GitHub runner ID". No "System" row: the labels say it. "Runs as" only for "Ephemeral VM". No About tab. |
+| Machine Runners tab, job limit (CRSP935) | Column "Job limit" with "Small", "Medium" or "Large" ("not set" when none). The line above the table: "One job can use up to {n} CPUs, {n} GB of the machine's shared CI budget. Nothing is reserved for a runner." With several sizes: "One job can use up to 2 CPUs, 4 GB (Small), 4 CPUs, 8 GB (Medium) of the machine's shared CI budget. Nothing is reserved for a runner." |
 
 ## Machine page, one share and no Save (LOOK413, ported by LOOK430)
 
@@ -9550,6 +9552,7 @@ Setup > Repositories, the Add and Remove repository wizards, the repository page
 | `removeFacts` | Its jobs go back to GitHub-hosted runners. The pool keeps its other repositories. |
 | `removeGuide` | Nothing changes until you press Remove. |
 | `removeDone` | is off the pool. |
+| `turnOnAgain` | Turn it on again |
 | `removeNotOn` | This repository is not on the pool. |
 | `stoppedNote` | Stopped. What finished stays; Continue picks up where it stopped. |
 | `failedNote` | Nothing else was changed. Try again runs the work again. |
@@ -10648,7 +10651,7 @@ Owner D819 (17 Dec), #415, #416. Setup > Pool gets the tab *Job sizes* at `/pool
 | Repository page, Overview | The setup steps are on the Overview under the sentence of the state. A done step is one line with no "Show" fold. The one next step is the one button of the page: "Turn on the pool" is not repeated in the step list. |
 | Runner page, tabs | Overview; Settings; About; Issues. Issues is last and its label has the count ("Issues 0" with none). An ephemeral runner has no Settings tab. The row of tabs is named "Runner sections". |
 | Runner page, Issues | Pane "Runner issues". Empty: "This runner has no issue." |
-| Runner page, facts | "System", "Runs as" (Persistent or Ephemeral), "Largest job", "State". The lead under the name: "{system}, persistent." or "{system}, ephemeral." |
+| Runner page, facts (CRSP935) | One grid on Overview: "State", "Largest job", "Labels (runs-on)", "Isolation", "Backend", "Machine", "Registered", "Runner version", "GitHub runner ID". No "System" row: the labels say it. "Runs as" only for "Ephemeral VM". No About tab. |
 
 ## Machine page, one share and no Save (LOOK413, ported by LOOK430)
 

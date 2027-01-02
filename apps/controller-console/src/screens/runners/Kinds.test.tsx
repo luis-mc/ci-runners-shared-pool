@@ -75,7 +75,7 @@ describe('Runner page (runners R5.89, R5.90)', () => {
       .on('PATCH', '/api/v1/runners/r1/settings', runner())
       .on('POST', '/api/v1/runners/r1/clear-cache', runner());
 
-  it('says the kind and the setting in the facts of the runner page, and links the list to it', async () => {
+  it('says the labels and the setting on the runner page, and links the list to it', async () => {
     const api = page({ keep_dependencies: false }).on('GET', '/api/v1/runners', {
       items: [
         runner({ keep_dependencies: false }),
@@ -90,8 +90,9 @@ describe('Runner page (runners R5.89, R5.90)', () => {
       '/pool/runners/r2',
     );
     fireEvent.click(within(table).getByRole('link', { name: 'crsp-linux-1' }));
-    // LOOK456 (D816): the kind is a fact of the Overview; the setting is on the Settings tab.
-    expect(await screen.findByText('Persistent')).toBeTruthy();
+    // LOOK456 (D816), CRSP935: the Overview has the facts once (System and Runs as are in the labels); the setting is on the Settings tab.
+    expect(await screen.findByText('Labels (runs-on)')).toBeTruthy();
+    expect(screen.queryByText('Runs as')).toBeNull();
     fireEvent.click(screen.getByRole('tab', { name: 'Settings' }));
     expect(
       await screen.findByRole('checkbox', { name: /Keep downloaded dependencies/ }),

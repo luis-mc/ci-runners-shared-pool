@@ -80,6 +80,10 @@ describe('Turn off repository: Review, Remove, Done', () => {
     const log = await screen.findByText('Turn the pool off');
     expect(log).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Back to repositories' })).toBeTruthy();
+    // CRSP936: the way back is one button that opens the Turn on wizard for this repository.
+    expect(
+      screen.getByRole('button', { name: 'Turn it on again' }).getAttribute('href'),
+    ).toMatch(/^\/pool\/repositories\/change\?to=on&repo=\d+$/);
   });
 
   it('failed: the failed step carries the error and Try again runs the work again', async () => {
