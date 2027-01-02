@@ -143,7 +143,7 @@ func TestWSLConsentAppliesOnceAndReadsBack(t *testing.T) {
 	c := newConsent(t)
 	c.approve(c.proposed())
 	c.exe.dockerUp = false
-	if r := c.step(); r.State != machines.WSLCapRestarting {
+	if r := c.step(); r.State != machines.WSLCapRestarting || r.DesiredMemoryGib != 15 {
 		t.Fatalf("state = %s %s", r.State, r.Detail)
 	}
 	want := "# mine\n[wsl2]\nmemory=15GB\nswap=0\nprocessors=9\n\n[experimental]\nautoMemoryReclaim=gradual\n"

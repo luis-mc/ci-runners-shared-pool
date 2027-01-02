@@ -96,8 +96,7 @@ func (k *WSLKeeper) Step(set machines.Settings, base *agentv1.WslCapReport, engi
 	if k.st.Restart != nil {
 		k.readBack()
 		if r := k.st.Restart; r != nil {
-			return &agentv1.WslCapReport{State: machines.WSLCapRestarting,
-				DesiredMemoryGib: int32(r.MemoryGiB), DesiredProcessors: int32(r.Processors)} //nolint:gosec // small
+			return restartingReport(r)
 		}
 	}
 	if !engine {
@@ -115,7 +114,7 @@ func (k *WSLKeeper) Step(set machines.Settings, base *agentv1.WslCapReport, engi
 		if a := set.WSLApproval; k.approves(a, p) {
 			var ran bool
 			if ran, detail = k.apply(a, p, text, exists); ran {
-				state = machines.WSLCapRestarting
+				return restartingReport(k.st.Restart)
 			} else if k.st.Failed == "" {
 				state = machines.WSLCapApprovedWaiting
 			}
@@ -134,7 +133,7 @@ func (k *WSLKeeper) Step(set machines.Settings, base *agentv1.WslCapReport, engi
 		AppliedMemoryGib: int32(mem), AppliedProcessors: int32(procs), //nolint:gosec // small
 		RunningLinuxJobs: int32(k.OS.RunningLinuxJobs()), //nolint:gosec // small
 	}
-	if p := k.st.Proposal; p != nil && state != machines.WSLCapRestarting {
+	if p := k.st.Proposal; p != nil {
 		_, others, _ := k.containers()
 		r.Proposal = &agentv1.WslCapProposal{
 			ProposalId: p.ID, MemoryGib: int32(p.MemoryGiB), Processors: int32(p.Processors), //nolint:gosec // small
@@ -144,6 +143,12 @@ func (k *WSLKeeper) Step(set machines.Settings, base *agentv1.WslCapReport, engi
 		}
 	}
 	return r
+}
+
+// restartingReport names the values WSL is restarting for.
+func restartingReport(r *wslRestart) *agentv1.WslCapReport {
+	return &agentv1.WslCapReport{State: machines.WSLCapRestarting,
+		DesiredMemoryGib: int32(r.MemoryGiB), DesiredProcessors: int32(r.Processors)} //nolint:gosec // small
 }
 
 func (k *WSLKeeper) approves(a *machines.WSLApproval, p *wslProposal) bool {
