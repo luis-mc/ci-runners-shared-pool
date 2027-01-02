@@ -8,7 +8,7 @@
 
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
-| [Caches](caches/spec.md) | controller, agent, web-console, cli | caching, scheduling, security, operations, ui | building | 0.1.0 | 2027-01-01 |
+| [Caches](caches/spec.md) | controller, agent, web-console, cli | caching, scheduling, security, operations, ui | building | 0.1.0 | 2027-01-02 |
 | [CI run insights](ci-run-insights/spec.md) | controller, agent, web-console | observability, scheduling, machines, runners, github, ui | proposed | 0.1.0 | 2027-01-02 |
 | [Command line (CLI)](cli/spec.md) | cli, controller, agent, tray | operations, security, github, machines, runners, install | building | 0.1.0 | 2027-01-02 |
 | [Debug access to a running job](debug-access/spec.md) | controller, agent, web-console, cli | runners, isolation, security, observability, ui | building | 0.1.0 | 2026-12-07 |
@@ -26,7 +26,7 @@
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
 | [AWS EC2 overflow runners](aws-overflow/spec.md) | controller, web-console, cli | runners, github, security, scheduling, ui, install | proposed | 0.1.0 | 2027-01-01 |
-| [Caches](caches/spec.md) | controller, agent, web-console, cli | caching, scheduling, security, operations, ui | building | 0.1.0 | 2027-01-01 |
+| [Caches](caches/spec.md) | controller, agent, web-console, cli | caching, scheduling, security, operations, ui | building | 0.1.0 | 2027-01-02 |
 | [Command line (CLI)](cli/spec.md) | cli, controller, agent, tray | operations, security, github, machines, runners, install | building | 0.1.0 | 2027-01-02 |
 | [Debug access to a running job](debug-access/spec.md) | controller, agent, web-console, cli | runners, isolation, security, observability, ui | building | 0.1.0 | 2026-12-07 |
 | [Dependency setup](dependency-setup/spec.md) | controller, agent, web-console, cli | machines, runners, isolation, install, operations, ui | building | 0.0.0 | 2027-01-02 |
@@ -45,7 +45,7 @@
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
 | [AWS EC2 overflow runners](aws-overflow/spec.md) | controller, web-console, cli | runners, github, security, scheduling, ui, install | proposed | 0.1.0 | 2027-01-01 |
-| [Caches](caches/spec.md) | controller, agent, web-console, cli | caching, scheduling, security, operations, ui | building | 0.1.0 | 2027-01-01 |
+| [Caches](caches/spec.md) | controller, agent, web-console, cli | caching, scheduling, security, operations, ui | building | 0.1.0 | 2027-01-02 |
 | [CI run insights](ci-run-insights/spec.md) | controller, agent, web-console | observability, scheduling, machines, runners, github, ui | proposed | 0.1.0 | 2027-01-02 |
 | [Command line (CLI)](cli/spec.md) | cli, controller, agent, tray | operations, security, github, machines, runners, install | building | 0.1.0 | 2027-01-02 |
 | [Debug access to a running job](debug-access/spec.md) | controller, agent, web-console, cli | runners, isolation, security, observability, ui | building | 0.1.0 | 2026-12-07 |
@@ -75,7 +75,7 @@
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
 | [AWS EC2 overflow runners](aws-overflow/spec.md) | controller, web-console, cli | runners, github, security, scheduling, ui, install | proposed | 0.1.0 | 2027-01-01 |
-| [Caches](caches/spec.md) | controller, agent, web-console, cli | caching, scheduling, security, operations, ui | building | 0.1.0 | 2027-01-01 |
+| [Caches](caches/spec.md) | controller, agent, web-console, cli | caching, scheduling, security, operations, ui | building | 0.1.0 | 2027-01-02 |
 | [CI run insights](ci-run-insights/spec.md) | controller, agent, web-console | observability, scheduling, machines, runners, github, ui | proposed | 0.1.0 | 2027-01-02 |
 | [Debug access to a running job](debug-access/spec.md) | controller, agent, web-console, cli | runners, isolation, security, observability, ui | building | 0.1.0 | 2026-12-07 |
 | [Dependency setup](dependency-setup/spec.md) | controller, agent, web-console, cli | machines, runners, isolation, install, operations, ui | building | 0.0.0 | 2027-01-02 |
@@ -102,7 +102,7 @@
 
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
-| [Caches](caches/spec.md) | controller, agent, web-console, cli | caching, scheduling, security, operations, ui | building | 0.1.0 | 2027-01-01 |
+| [Caches](caches/spec.md) | controller, agent, web-console, cli | caching, scheduling, security, operations, ui | building | 0.1.0 | 2027-01-02 |
 | [Image registry](registry/spec.md) | controller, agent, web-console | caching, machines, runners, security, operations, ui | building | 0.1.0 | 2027-01-02 |
 
 ### github
@@ -167,7 +167,7 @@
 
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
-| [Caches](caches/spec.md) | controller, agent, web-console, cli | caching, scheduling, security, operations, ui | building | 0.1.0 | 2027-01-01 |
+| [Caches](caches/spec.md) | controller, agent, web-console, cli | caching, scheduling, security, operations, ui | building | 0.1.0 | 2027-01-02 |
 | [Command line (CLI)](cli/spec.md) | cli, controller, agent, tray | operations, security, github, machines, runners, install | building | 0.1.0 | 2027-01-02 |
 | [Dependency setup](dependency-setup/spec.md) | controller, agent, web-console, cli | machines, runners, isolation, install, operations, ui | building | 0.0.0 | 2027-01-02 |
 | [Doctor](doctor/spec.md) | controller, agent, web-console, cli | observability, operations, machines, runners, github | building | 0.1.0 | 2027-01-02 |
@@ -201,7 +201,7 @@
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
 | [AWS EC2 overflow runners](aws-overflow/spec.md) | controller, web-console, cli | runners, github, security, scheduling, ui, install | proposed | 0.1.0 | 2027-01-01 |
-| [Caches](caches/spec.md) | controller, agent, web-console, cli | caching, scheduling, security, operations, ui | building | 0.1.0 | 2027-01-01 |
+| [Caches](caches/spec.md) | controller, agent, web-console, cli | caching, scheduling, security, operations, ui | building | 0.1.0 | 2027-01-02 |
 | [CI run insights](ci-run-insights/spec.md) | controller, agent, web-console | observability, scheduling, machines, runners, github, ui | proposed | 0.1.0 | 2027-01-02 |
 | [Machines](machines/spec.md) | controller, agent, web-console, cli | machines, security, install, scheduling, operations | building | 0.1.0 | 2027-01-02 |
 | [Observability](observability/spec.md) | controller, agent, web-console, cli | observability, scheduling, machines, runners, security, operations, ui | building | 0.1.0 | 2027-01-02 |
@@ -212,7 +212,7 @@
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
 | [AWS EC2 overflow runners](aws-overflow/spec.md) | controller, web-console, cli | runners, github, security, scheduling, ui, install | proposed | 0.1.0 | 2027-01-01 |
-| [Caches](caches/spec.md) | controller, agent, web-console, cli | caching, scheduling, security, operations, ui | building | 0.1.0 | 2027-01-01 |
+| [Caches](caches/spec.md) | controller, agent, web-console, cli | caching, scheduling, security, operations, ui | building | 0.1.0 | 2027-01-02 |
 | [Command line (CLI)](cli/spec.md) | cli, controller, agent, tray | operations, security, github, machines, runners, install | building | 0.1.0 | 2027-01-02 |
 | [Debug access to a running job](debug-access/spec.md) | controller, agent, web-console, cli | runners, isolation, security, observability, ui | building | 0.1.0 | 2026-12-07 |
 | [GitHub integration](github-integration/spec.md) | controller, web-console, cli | github, security, runners, install | building | 0.1.0 | 2027-01-02 |
@@ -230,7 +230,7 @@
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
 | [AWS EC2 overflow runners](aws-overflow/spec.md) | controller, web-console, cli | runners, github, security, scheduling, ui, install | proposed | 0.1.0 | 2027-01-01 |
-| [Caches](caches/spec.md) | controller, agent, web-console, cli | caching, scheduling, security, operations, ui | building | 0.1.0 | 2027-01-01 |
+| [Caches](caches/spec.md) | controller, agent, web-console, cli | caching, scheduling, security, operations, ui | building | 0.1.0 | 2027-01-02 |
 | [CI run insights](ci-run-insights/spec.md) | controller, agent, web-console | observability, scheduling, machines, runners, github, ui | proposed | 0.1.0 | 2027-01-02 |
 | [Debug access to a running job](debug-access/spec.md) | controller, agent, web-console, cli | runners, isolation, security, observability, ui | building | 0.1.0 | 2026-12-07 |
 | [Dependency setup](dependency-setup/spec.md) | controller, agent, web-console, cli | machines, runners, isolation, install, operations, ui | building | 0.0.0 | 2027-01-02 |
@@ -255,7 +255,7 @@
 
 | Feature | Apps | Topics | Status | Version | Last verified |
 |---|---|---|---|---|---|
-| [Caches](caches/spec.md) | controller, agent, web-console, cli | caching, scheduling, security, operations, ui | building | 0.1.0 | 2027-01-01 |
+| [Caches](caches/spec.md) | controller, agent, web-console, cli | caching, scheduling, security, operations, ui | building | 0.1.0 | 2027-01-02 |
 | [Command line (CLI)](cli/spec.md) | cli, controller, agent, tray | operations, security, github, machines, runners, install | building | 0.1.0 | 2027-01-02 |
 | [Debug access to a running job](debug-access/spec.md) | controller, agent, web-console, cli | runners, isolation, security, observability, ui | building | 0.1.0 | 2026-12-07 |
 | [Dependency setup](dependency-setup/spec.md) | controller, agent, web-console, cli | machines, runners, isolation, install, operations, ui | building | 0.0.0 | 2027-01-02 |
