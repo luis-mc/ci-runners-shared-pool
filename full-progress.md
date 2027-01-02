@@ -1,11 +1,11 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 04:49 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
+**CI Runners Shared Pool** · last update 02 Jan 2027, 06:04 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**10**</sub> | <sub>**2**</sub> | <sub>**4**</sub> | <sub>**10**</sub> | <sub>**47**</sub> |
+| <sub>**11**</sub> | <sub>**1**</sub> | <sub>**4**</sub> | <sub>**10**</sub> | <sub>**47**</sub> |
 
-![Needs you](https://img.shields.io/badge/10%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `CRSP923` Plugin config update 1.102.0 / 2.50.3 (own release); `CRSP929` Port S3 cache switch in AWS setup (CRSP906 prototype); `CRSP934` Pool Repositories and Timeline load slowly (2027-01-02); `CRSP935` Runner page: merge Overview and About into one screen; size wording; `CRSP936` Repositories: TURN OFF and opt-out for every repo using the pool; `CRSP937` Components: Git update on Debian shows the real error; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS144` comics-organizer: secret scan step times out after 2 min on Windows; `OPS150` A runner for a cancelled job must not hold a slot or show in use
+![Needs you](https://img.shields.io/badge/11%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `CRSP923` Plugin config update 1.102.0 / 2.50.3 (own release); `CRSP929` Port S3 cache switch in AWS setup (CRSP906 prototype); `CRSP931` RELEASE-200: VM start stages + S3 cache switch ports (CRSP928, CRSP929); `CRSP934` Pool Repositories and Timeline load slowly (2027-01-02); `CRSP935` Runner page: merge Overview and About into one screen; size wording; `CRSP936` Repositories: TURN OFF and opt-out for every repo using the pool; `CRSP937` Components: Git update on Debian shows the real error; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS144` comics-organizer: secret scan step times out after 2 min on Windows; `OPS150` A runner for a cancelled job must not hold a slot or show in use
 
 ## Releases in flight (3)
 
@@ -19,18 +19,18 @@ gantt
   axisFormat %H:%M
   section RELEASE-200
   R200 agents :done, r200p0, 2027-01-02T02:00, 2027-01-02T04:30
-  R200 join :active, r200p1, 2027-01-02T04:30, 2027-01-02T05:00
-  R200 ci :r200p2, 2027-01-02T05:00, 2027-01-02T05:40
-  R200 merge :r200p3, 2027-01-02T05:40, 2027-01-02T05:50
+  R200 join :done, r200p1, 2027-01-02T04:30, 2027-01-02T05:00
+  R200 ci :done, r200p2, 2027-01-02T05:00, 2027-01-02T05:40
+  R200 merge :done, r200p3, 2027-01-02T05:40, 2027-01-02T05:50
   R200 Live :milestone, r200m, 2027-01-02T05:50, 0m
   section RELEASE-201
   R201 agents :done, r201p0, 2027-01-02T02:00, 2027-01-02T03:30
-  R201 join :r201p1, 2027-01-02T06:00, 2027-01-02T06:15
+  R201 join :active, r201p1, 2027-01-02T06:00, 2027-01-02T06:15
   R201 ci :r201p2, 2027-01-02T06:15, 2027-01-02T06:55
   R201 merge :r201p3, 2027-01-02T06:55, 2027-01-02T07:05
   R201 Live :milestone, r201m, 2027-01-02T07:05, 0m
   section RELEASE-202
-  R202 agents :active, r202p0, 2027-01-02T02:30, 2027-01-02T05:00
+  R202 agents :done, r202p0, 2027-01-02T02:30, 2027-01-02T05:00
   R202 join :r202p1, 2027-01-02T07:05, 2027-01-02T07:30
   R202 ci :r202p2, 2027-01-02T07:30, 2027-01-02T08:10
   R202 merge :r202p3, 2027-01-02T08:10, 2027-01-02T08:20
@@ -44,14 +44,25 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~05:50**</sub> | <sub>own run (not opened yet)</sub> | <sub>2 local agents ~2.5 h, join 30 min, CI 40 min</sub> |
+| <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>**02 Jan ~05:50**</sub> | <sub>own run (not opened yet)</sub> | <sub>2 local agents ~2.5 h, join 30 min, CI 40 min</sub> |
+
+**RELEASE-200 CI as of 06:04 UTC** · CI 6 workflows: 6 passed
+
+| CI workflow | State | Started | Time | Run |
+|:--|:--|:-:|--:|:-:|
+| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>04:55 UTC</sub> | <sub>in 16m 47s</sub> | <sub>[CI run 53250923702 · pull request on CRSP931-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53250923702 "CI run 53250923702 · pull request on CRSP931-integration")</sub> |
+| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>04:55 UTC</sub> | <sub>in 44s</sub> | <sub>[dev-standards run 53250923661 · pull request on CRSP931-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53250923661 "dev-standards run 53250923661 · pull request on CRSP931-integration")</sub> |
+| <sub>Installer packages</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>04:55 UTC</sub> | <sub>in 4m 38s</sub> | <sub>[Installer packages run 53250923720 · pull request on CRSP931-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53250923720 "Installer packages run 53250923720 · pull request on CRSP931-integration")</sub> |
+| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>04:55 UTC</sub> | <sub>in 1m 48s</sub> | <sub>[Package run 53250923803 · pull request on CRSP931-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53250923803 "Package run 53250923803 · pull request on CRSP931-integration")</sub> |
+| <sub>Tray smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>04:55 UTC</sub> | <sub>in 3m 41s</sub> | <sub>[Tray smoke run 53250923660 · pull request on CRSP931-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53250923660 "Tray smoke run 53250923660 · pull request on CRSP931-integration")</sub> |
+| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>04:55 UTC</sub> | <sub>in 1m 09s</sub> | <sub>[website run 53250923655 · pull request on CRSP931-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53250923655 "website run 53250923655 · pull request on CRSP931-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Agents</sub> | <sub>02:00</sub> | <sub>04:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>04:30</sub> | <sub>05:00</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>05:00</sub> | <sub>05:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>05:40</sub> | <sub>05:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>04:30</sub> | <sub>05:00</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>05:00</sub> | <sub>05:40</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>05:40</sub> | <sub>05:50</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -72,7 +83,7 @@ gantt
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Agents</sub> | <sub>02:00</sub> | <sub>03:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>06:00</sub> | <sub>06:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>06:00</sub> | <sub>06:15</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>06:15</sub> | <sub>06:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>06:55</sub> | <sub>07:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
@@ -93,7 +104,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>02:30</sub> | <sub>05:00</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>02:30</sub> | <sub>05:00</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>07:05</sub> | <sub>07:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>07:30</sub> | <sub>08:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>08:10</sub> | <sub>08:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
