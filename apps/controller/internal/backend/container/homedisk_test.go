@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"io/fs"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -280,7 +281,7 @@ func TestSmallestDiskFree(t *testing.T) {
 	if _, err := read(context.Background()); err == nil {
 		t.Fatal("one disk that cannot be read was ignored")
 	}
-	if got := diskPaths([]string{"/a", ""}, []string{"/b/docker_data.vhdx"}); !slices.Equal(got, []string{"/a", "/b"}) {
+	if got := diskPaths([]string{"/a", ""}, []string{"/b/docker_data.vhdx"}); !slices.Equal(got, []string{"/a", filepath.Dir("/b/docker_data.vhdx")}) {
 		t.Fatalf("%v", got)
 	}
 }

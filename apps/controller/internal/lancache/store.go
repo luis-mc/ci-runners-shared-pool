@@ -128,7 +128,9 @@ func (s *Store) PutChecked(name, want string, r io.Reader, extra hash.Hash, extr
 	if err != nil {
 		return Entry{}, fmt.Errorf("make temp file: %w", err)
 	}
-	defer func() { _ = os.Remove(tmp.Name()) }()
+	// Close first: an open file cannot be removed on Windows, and the early
+	// returns below leave it open. A second Close after the copy is harmless.
+	defer func() { _ = tmp.Close(); _ = os.Remove(tmp.Name()) }()
 	h := sha256.New()
 	w := io.MultiWriter(tmp, h)
 	if extra != nil {
