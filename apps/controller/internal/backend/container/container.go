@@ -20,6 +20,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/config"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsvc"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/registry/builds"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runnercache"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/secrets"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/sizelabel"
@@ -207,6 +208,8 @@ type Backend struct {
 	forceRebuild map[string]bool
 	// watch is what the pool watch remembers between passes (OPS104).
 	watch poolWatch
+	// lanesSwept is when the watch last trimmed the free cache lanes.
+	lanesSwept time.Time
 }
 
 type failedBuild struct {
@@ -344,6 +347,9 @@ func (b *Backend) Start(ctx context.Context, r backend.RunnerSpec, cfg backend.S
 		return h, err
 	}
 	if err := b.ensurePool(ctx, plan.Pool); err != nil {
+		return h, err
+	}
+	if err := b.guardLane(ctx, pool, plan.Pool.LaneRepoID, r.CacheTrust); err != nil {
 		return h, err
 	}
 	if db != nil {
@@ -567,6 +573,10 @@ func (b *Backend) ensurePool(ctx context.Context, p PoolSpec) error {
 	}
 	p.UID = uid
 	if p.LaneRepoID != "" {
+		// No container holds the lane yet: the one time it can be trimmed before use.
+		if b.cfg.CacheRoot != "" && len(b.liveDockerJobs(ctx)) == 0 {
+			b.trimLane(runnercache.LaneFor(b.cfg.CacheRoot, p.LaneRepoID, 1))
+		}
 		lane, err := b.takeLane(ctx, name, p.LaneRepoID)
 		if err != nil {
 			return err

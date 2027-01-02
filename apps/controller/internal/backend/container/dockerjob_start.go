@@ -368,6 +368,9 @@ func (b *Backend) startDockerJob(ctx context.Context, r backend.RunnerSpec, cfg 
 	p.Pair = &PairSpec{Key: key}
 	var mounts []string
 	if p.LaneRepoID != "" {
+		if err := b.guardLane(ctx, pool, p.LaneRepoID, r.CacheTrust); err != nil {
+			return h, err
+		}
 		lane, err := b.takeLane(ctx, pool, p.LaneRepoID)
 		if err != nil {
 			return h, err

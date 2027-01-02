@@ -268,6 +268,7 @@ func (b *Backend) WatchPools(ctx context.Context) error {
 			b.log("watch", "a Docker pair keeps running but its CPUs were not adopted: "+bad)
 		}
 	}
+	b.sweepLanes(ctx)
 	if _, err := b.WatchPairs(ctx); err != nil {
 		b.log("watch", "the Docker pairs could not be read: "+err.Error())
 	}
