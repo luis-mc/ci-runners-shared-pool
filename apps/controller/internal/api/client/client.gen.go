@@ -1923,6 +1923,33 @@ func (e HealthPoolAutoStartOutcome) Valid() bool {
 	}
 }
 
+// Defines values for HealthVmStartStageName.
+const (
+	HealthVmStartStageNameBoot   HealthVmStartStageName = "boot"
+	HealthVmStartStageNameCreate HealthVmStartStageName = "create"
+	HealthVmStartStageNameDisk   HealthVmStartStageName = "disk"
+	HealthVmStartStageNameFence  HealthVmStartStageName = "fence"
+	HealthVmStartStageNameGuest  HealthVmStartStageName = "guest"
+)
+
+// Valid indicates whether the value is a known member of the HealthVmStartStageName enum.
+func (e HealthVmStartStageName) Valid() bool {
+	switch e {
+	case HealthVmStartStageNameBoot:
+		return true
+	case HealthVmStartStageNameCreate:
+		return true
+	case HealthVmStartStageNameDisk:
+		return true
+	case HealthVmStartStageNameFence:
+		return true
+	case HealthVmStartStageNameGuest:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for HealthVolumeRole.
 const (
 	HealthVolumeRoleDataDir    HealthVolumeRole = "data_dir"
@@ -10928,6 +10955,49 @@ type HealthVersions struct {
 	Wsl             *string `json:"wsl,omitempty"`
 }
 
+// HealthVmStart CRSP928 (runners R5.161, CRSP901). How long the Windows VM jobs of this machine took to start: the median of the total and of each of the five stages over the latest starts (at most 50), and the latest 10 starts one by one. It is present only on a machine whose agent has the Windows VM backend. `known` is false until the first start; the median is shown to a person only from 10 starts (runners R6.5).
+type HealthVmStart struct {
+	// Count How many starts the medians read.
+	Count    int   `json:"count"`
+	Known    bool  `json:"known"`
+	MedianMs int64 `json:"median_ms"`
+
+	// Recent The latest starts, newest first.
+	Recent []HealthVmStartOne `json:"recent"`
+
+	// Slowest The stage with the largest median: disk, create, fence, boot or guest. Empty with no starts.
+	Slowest *string `json:"slowest,omitempty"`
+
+	// Stages The median of each stage, in start order.
+	Stages []HealthVmStartStage `json:"stages"`
+
+	// TargetMs The aim for the median total (90 s).
+	TargetMs int64 `json:"target_ms"`
+}
+
+// HealthVmStartOne defines model for HealthVmStartOne.
+type HealthVmStartOne struct {
+	// At When the start was made; absent when unknown.
+	At *time.Time `json:"at,omitempty"`
+
+	// Job The runner the VM was made for.
+	Job string `json:"job"`
+
+	// Repository The repository the job was for; absent when the start did not know it.
+	Repository *string              `json:"repository,omitempty"`
+	Stages     []HealthVmStartStage `json:"stages"`
+	TotalMs    int64                `json:"total_ms"`
+}
+
+// HealthVmStartStage defines model for HealthVmStartStage.
+type HealthVmStartStage struct {
+	Ms   int64                  `json:"ms"`
+	Name HealthVmStartStageName `json:"name"`
+}
+
+// HealthVmStartStageName defines model for HealthVmStartStage.Name.
+type HealthVmStartStageName string
+
 // HealthVolume defines model for HealthVolume.
 type HealthVolume struct {
 	// DaysNote Why days_until_full is absent.
@@ -12813,7 +12883,10 @@ type MachineHealth struct {
 	Thermal  *HealthThermal  `json:"thermal,omitempty"`
 	Updates  *HealthUpdates  `json:"updates,omitempty"`
 	Versions *HealthVersions `json:"versions,omitempty"`
-	Volumes  []HealthVolume  `json:"volumes"`
+
+	// VmStart CRSP928 (runners R5.161, CRSP901). How long the Windows VM jobs of this machine took to start: the median of the total and of each of the five stages over the latest starts (at most 50), and the latest 10 starts one by one. It is present only on a machine whose agent has the Windows VM backend. `known` is false until the first start; the median is shown to a person only from 10 starts (runners R6.5).
+	VmStart *HealthVmStart `json:"vm_start,omitempty"`
+	Volumes []HealthVolume `json:"volumes"`
 }
 
 // MachineJobStats defines model for MachineJobStats.

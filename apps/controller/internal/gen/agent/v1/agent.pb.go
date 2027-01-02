@@ -7436,10 +7436,14 @@ func (x *VmStartStage) GetMs() int64 {
 
 // VmStartOne is the timed start of one runner.
 type VmStartOne struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	RunnerId      string                 `protobuf:"bytes,1,opt,name=runner_id,json=runnerId,proto3" json:"runner_id,omitempty"`
-	TotalMs       int64                  `protobuf:"varint,2,opt,name=total_ms,json=totalMs,proto3" json:"total_ms,omitempty"`
-	Stages        []*VmStartStage        `protobuf:"bytes,3,rep,name=stages,proto3" json:"stages,omitempty"`
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	RunnerId string                 `protobuf:"bytes,1,opt,name=runner_id,json=runnerId,proto3" json:"runner_id,omitempty"`
+	TotalMs  int64                  `protobuf:"varint,2,opt,name=total_ms,json=totalMs,proto3" json:"total_ms,omitempty"`
+	Stages   []*VmStartStage        `protobuf:"bytes,3,rep,name=stages,proto3" json:"stages,omitempty"`
+	// When the start was made (CRSP928), in milliseconds since 1970; 0 when unknown.
+	AtUnixMs int64 `protobuf:"varint,4,opt,name=at_unix_ms,json=atUnixMs,proto3" json:"at_unix_ms,omitempty"`
+	// The repository the job was for (CRSP928), empty when the start did not know it.
+	Repository    string `protobuf:"bytes,5,opt,name=repository,proto3" json:"repository,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -7493,6 +7497,20 @@ func (x *VmStartOne) GetStages() []*VmStartStage {
 		return x.Stages
 	}
 	return nil
+}
+
+func (x *VmStartOne) GetAtUnixMs() int64 {
+	if x != nil {
+		return x.AtUnixMs
+	}
+	return 0
+}
+
+func (x *VmStartOne) GetRepository() string {
+	if x != nil {
+		return x.Repository
+	}
+	return ""
 }
 
 // GithubTimingReport is the DNS lookup and TLS connect time to GitHub, measured
@@ -10417,7 +10435,10 @@ type HealthReport struct {
 	LoadAverage     *LoadAverageHealth     `protobuf:"bytes,12,opt,name=load_average,json=loadAverage,proto3" json:"load_average,omitempty"`
 	// OPS104: the CPU and memory of each pool container, read from the engine's
 	// counters, with the spin and auto-start state the agent keeps.
-	PoolUse       *PoolUseHealth `protobuf:"bytes,13,opt,name=pool_use,json=poolUse,proto3" json:"pool_use,omitempty"`
+	PoolUse *PoolUseHealth `protobuf:"bytes,13,opt,name=pool_use,json=poolUse,proto3" json:"pool_use,omitempty"`
+	// CRSP928: how long the Windows VM jobs of this machine took to start, for the machine page. Absent when the agent has no
+	// Windows VM backend (the same report the machine report carries for the Doctor).
+	VmStart       *VmStartReport `protobuf:"bytes,14,opt,name=vm_start,json=vmStart,proto3" json:"vm_start,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -10539,6 +10560,13 @@ func (x *HealthReport) GetLoadAverage() *LoadAverageHealth {
 func (x *HealthReport) GetPoolUse() *PoolUseHealth {
 	if x != nil {
 		return x.PoolUse
+	}
+	return nil
+}
+
+func (x *HealthReport) GetVmStart() *VmStartReport {
+	if x != nil {
+		return x.VmStart
 	}
 	return nil
 }
@@ -13950,12 +13978,17 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"\x06recent\x18\a \x03(\v2\x14.agent.v1.VmStartOneR\x06recent\"2\n" +
 	"\fVmStartStage\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x0e\n" +
-	"\x02ms\x18\x02 \x01(\x03R\x02ms\"t\n" +
+	"\x02ms\x18\x02 \x01(\x03R\x02ms\"\xb2\x01\n" +
 	"\n" +
 	"VmStartOne\x12\x1b\n" +
 	"\trunner_id\x18\x01 \x01(\tR\brunnerId\x12\x19\n" +
 	"\btotal_ms\x18\x02 \x01(\x03R\atotalMs\x12.\n" +
-	"\x06stages\x18\x03 \x03(\v2\x16.agent.v1.VmStartStageR\x06stages\"n\n" +
+	"\x06stages\x18\x03 \x03(\v2\x16.agent.v1.VmStartStageR\x06stages\x12\x1c\n" +
+	"\n" +
+	"at_unix_ms\x18\x04 \x01(\x03R\batUnixMs\x12\x1e\n" +
+	"\n" +
+	"repository\x18\x05 \x01(\tR\n" +
+	"repository\"n\n" +
 	"\x12GithubTimingReport\x12\x14\n" +
 	"\x05known\x18\x01 \x01(\bR\x05known\x12\x15\n" +
 	"\x06dns_ms\x18\x02 \x01(\x03R\x05dnsMs\x12\x15\n" +
@@ -14267,7 +14300,7 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"\n" +
 	"cpu_millis\x18\x02 \x01(\x03R\tcpuMillis\x12!\n" +
 	"\fmemory_bytes\x18\x03 \x01(\x03R\vmemoryBytes\x12\x14\n" +
-	"\x05known\x18\x04 \x01(\bR\x05known\"\x9f\x05\n" +
+	"\x05known\x18\x04 \x01(\bR\x05known\"\xd3\x05\n" +
 	"\fHealthReport\x12+\n" +
 	"\x12sampled_at_unix_ms\x18\x01 \x01(\x03R\x0fsampledAtUnixMs\x12(\n" +
 	"\x04boot\x18\x02 \x01(\v2\x14.agent.v1.BootHealthR\x04boot\x120\n" +
@@ -14283,7 +14316,8 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	" \x01(\v2\x19.agent.v1.DockerUseHealthR\tdockerUse\x121\n" +
 	"\athermal\x18\v \x01(\v2\x17.agent.v1.ThermalHealthR\athermal\x12>\n" +
 	"\fload_average\x18\f \x01(\v2\x1b.agent.v1.LoadAverageHealthR\vloadAverage\x122\n" +
-	"\bpool_use\x18\r \x01(\v2\x17.agent.v1.PoolUseHealthR\apoolUse\"\xe4\x01\n" +
+	"\bpool_use\x18\r \x01(\v2\x17.agent.v1.PoolUseHealthR\apoolUse\x122\n" +
+	"\bvm_start\x18\x0e \x01(\v2\x17.agent.v1.VmStartReportR\avmStart\"\xe4\x01\n" +
 	"\rPoolUseHealth\x12\x14\n" +
 	"\x05known\x18\x01 \x01(\bR\x05known\x12%\n" +
 	"\x0eunknown_reason\x18\x02 \x01(\tR\runknownReason\x12 \n" +
@@ -14896,24 +14930,25 @@ var file_agent_v1_agent_proto_depIdxs = []int32{
 	123, // 151: agent.v1.HealthReport.thermal:type_name -> agent.v1.ThermalHealth
 	124, // 152: agent.v1.HealthReport.load_average:type_name -> agent.v1.LoadAverageHealth
 	110, // 153: agent.v1.HealthReport.pool_use:type_name -> agent.v1.PoolUseHealth
-	111, // 154: agent.v1.PoolUseHealth.containers:type_name -> agent.v1.PoolContainerUse
-	112, // 155: agent.v1.PoolUseHealth.auto_starts:type_name -> agent.v1.PoolAutoStart
-	117, // 156: agent.v1.OomHealth.scopes:type_name -> agent.v1.OomScope
-	126, // 157: agent.v1.DepsReport.items:type_name -> agent.v1.DepsItem
-	129, // 158: agent.v1.DepsInstall.added:type_name -> agent.v1.DepsAdded
-	129, // 159: agent.v1.DepsUndo.added:type_name -> agent.v1.DepsAdded
-	129, // 160: agent.v1.DepsEvent.added:type_name -> agent.v1.DepsAdded
-	4,   // 161: agent.v1.CleanDisk.targets:type_name -> agent.v1.CleanTarget
-	45,  // 162: agent.v1.GateDecision.Go.slots:type_name -> agent.v1.SlotGrant
-	11,  // 163: agent.v1.AgentService.Join:input_type -> agent.v1.JoinRequest
-	13,  // 164: agent.v1.AgentService.Session:input_type -> agent.v1.SessionRequest
-	12,  // 165: agent.v1.AgentService.Join:output_type -> agent.v1.JoinResponse
-	14,  // 166: agent.v1.AgentService.Session:output_type -> agent.v1.SessionResponse
-	165, // [165:167] is the sub-list for method output_type
-	163, // [163:165] is the sub-list for method input_type
-	163, // [163:163] is the sub-list for extension type_name
-	163, // [163:163] is the sub-list for extension extendee
-	0,   // [0:163] is the sub-list for field type_name
+	74,  // 154: agent.v1.HealthReport.vm_start:type_name -> agent.v1.VmStartReport
+	111, // 155: agent.v1.PoolUseHealth.containers:type_name -> agent.v1.PoolContainerUse
+	112, // 156: agent.v1.PoolUseHealth.auto_starts:type_name -> agent.v1.PoolAutoStart
+	117, // 157: agent.v1.OomHealth.scopes:type_name -> agent.v1.OomScope
+	126, // 158: agent.v1.DepsReport.items:type_name -> agent.v1.DepsItem
+	129, // 159: agent.v1.DepsInstall.added:type_name -> agent.v1.DepsAdded
+	129, // 160: agent.v1.DepsUndo.added:type_name -> agent.v1.DepsAdded
+	129, // 161: agent.v1.DepsEvent.added:type_name -> agent.v1.DepsAdded
+	4,   // 162: agent.v1.CleanDisk.targets:type_name -> agent.v1.CleanTarget
+	45,  // 163: agent.v1.GateDecision.Go.slots:type_name -> agent.v1.SlotGrant
+	11,  // 164: agent.v1.AgentService.Join:input_type -> agent.v1.JoinRequest
+	13,  // 165: agent.v1.AgentService.Session:input_type -> agent.v1.SessionRequest
+	12,  // 166: agent.v1.AgentService.Join:output_type -> agent.v1.JoinResponse
+	14,  // 167: agent.v1.AgentService.Session:output_type -> agent.v1.SessionResponse
+	166, // [166:168] is the sub-list for method output_type
+	164, // [164:166] is the sub-list for method input_type
+	164, // [164:164] is the sub-list for extension type_name
+	164, // [164:164] is the sub-list for extension extendee
+	0,   // [0:164] is the sub-list for field type_name
 }
 
 func init() { file_agent_v1_agent_proto_init() }

@@ -19,7 +19,9 @@ const Window = 50
 
 // Start is one timed start.
 type Start struct {
-	Job    string
+	Job string
+	// Repo is the repository the job was for, "" when the start did not know it.
+	Repo   string
 	At     time.Time
 	Stages []hypervvm.Stage
 }
@@ -42,7 +44,7 @@ type Recorder struct {
 }
 
 // Record keeps the stage times of one start; it is the Backend.Stages callback.
-func (r *Recorder) Record(job string, stages []hypervvm.Stage) {
+func (r *Recorder) Record(job, repo string, stages []hypervvm.Stage) {
 	if len(stages) == 0 {
 		return
 	}
@@ -53,7 +55,7 @@ func (r *Recorder) Record(job string, stages []hypervvm.Stage) {
 	cp := append([]hypervvm.Stage(nil), stages...)
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	r.starts = append(r.starts, Start{Job: job, At: now(), Stages: cp})
+	r.starts = append(r.starts, Start{Job: job, Repo: repo, At: now(), Stages: cp})
 	if len(r.starts) > Window {
 		r.starts = r.starts[len(r.starts)-Window:]
 	}

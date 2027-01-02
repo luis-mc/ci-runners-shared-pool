@@ -228,3 +228,28 @@ func TestMachineHealthRouteSaysWhyPoolUseIsMissing(t *testing.T) {
 		t.Fatalf("a missing reading is a reason, never an empty list that reads as no load: %v", pu)
 	}
 }
+
+// CRSP928: the health answer carries the start times of Windows VM jobs; it has none on a machine without the VM backend.
+func TestHealthVmStartToAPI(t *testing.T) {
+	if vmStartToAPI(nil) != nil {
+		t.Fatal("no VM backend, no vm_start")
+	}
+	got := vmStartToAPI(&agentv1.VmStartReport{
+		Known: true, Count: 12, MedianMs: 72000, TargetMs: 90000, Slowest: "boot",
+		Stages: []*agentv1.VmStartStage{{Name: "disk", Ms: 6000}, {Name: "boot", Ms: 38000}},
+		Recent: []*agentv1.VmStartOne{
+			{RunnerId: "vm-9", TotalMs: 72000, AtUnixMs: 1_700_000_000_000, Repository: "luis-mc/padevia", Stages: []*agentv1.VmStartStage{{Name: "disk", Ms: 6000}}},
+			{RunnerId: "vm-8", TotalMs: 60000},
+		},
+	})
+	if got == nil || !got.Known || got.Count != 12 || got.MedianMs != 72000 || got.Slowest == nil || *got.Slowest != "boot" || len(got.Stages) != 2 {
+		t.Fatalf("summary: %+v", got)
+	}
+	first, second := got.Recent[0], got.Recent[1]
+	if first.Job != "vm-9" || first.Repository == nil || *first.Repository != "luis-mc/padevia" || first.At == nil || first.At.UnixMilli() != 1_700_000_000_000 {
+		t.Fatalf("first start: %+v", first)
+	}
+	if second.Repository != nil || second.At != nil || second.Stages == nil {
+		t.Fatalf("a start with no time or repository leaves them out: %+v", second)
+	}
+}
