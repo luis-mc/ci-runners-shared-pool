@@ -327,8 +327,12 @@ func TestUnixPrunesOnly(t *testing.T) {
 	if !h.has("docker builder prune --force") || !h.has("docker image prune --force") || !rep.DockerRunning {
 		t.Fatalf("calls %v rep %+v", h.calls, rep)
 	}
+	if !h.has("docker builder prune --force --all --max-used-space 5GB") || h.has("docker builder prune --force --all --keep-storage") {
+		t.Fatalf("the build cache is not capped: %v", h.calls)
+	}
 	for _, c := range h.calls {
-		if strings.Contains(c, "prune") && (strings.Contains(c, "--all") || strings.Contains(c, " -a")) {
+		// Only the build cache goes beyond the unused, and only down to its cap (CRSP973).
+		if strings.Contains(c, "prune") && !strings.Contains(c, "--max-used-space") && (strings.Contains(c, "--all") || strings.Contains(c, " -a")) {
 			t.Fatalf("prune removes more than unused: %s", c)
 		}
 	}

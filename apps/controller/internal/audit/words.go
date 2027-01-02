@@ -322,6 +322,7 @@ var templates = map[string]string{
 	"machine.drained":                            "A machine finished draining",
 	"network_scan.set":                           "{who} turned scanning the local network {note}",
 	"machine.facts.change":                       "{note}",
+	"machine.restart":                            "{note}",
 	"machine.heartbeat.skew":                     "A machine's clock is off[: {note}]",
 	"machine.host_command":                       "{who} ran a command on a machine[: {note}]",
 	"machine.component_update_failed":            "An update of a program on a machine failed[: {note}]",

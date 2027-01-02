@@ -31,6 +31,13 @@ func MarkExpectedRestart(env Env, stateFile string) error {
 	return writeBootState(env, stateFile, st)
 }
 
+// ClearExpectedRestart takes the mark back when the restart did not start.
+func ClearExpectedRestart(env Env, stateFile string) error {
+	st := readBootState(env, stateFile)
+	st.ExpectedMs = 0
+	return writeBootState(env, stateFile, st)
+}
+
 func readBootState(env Env, file string) bootState {
 	var st bootState
 	if txt, err := env.ReadFile(file); err == nil {

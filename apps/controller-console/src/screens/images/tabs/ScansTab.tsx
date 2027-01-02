@@ -79,7 +79,7 @@ export function ScansTab() {
               ]}
             />
             {list.items.length === 0 ? (
-              <Empty title="No images yet. The first machine that builds a job image pushes it here." />
+              <Empty title="No images yet. A machine pushes an image here when it builds a new one." />
             ) : (
               <Table
                 caption="Scans"

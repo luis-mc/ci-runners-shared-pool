@@ -8,6 +8,10 @@ import (
 	"strings"
 )
 
+// buildCacheCap is the most the build cache keeps (CRSP973), as in the
+// container backend.
+const buildCacheCap = "5GB"
+
 // prune is the Linux and macOS step: remove build cache and dangling images
 // that nothing uses. It never removes a volume, a running container's data or
 // an image a container uses, and has no disk-file step (caches R5.51 to R5.54).
@@ -27,6 +31,9 @@ func (c *run) prune(ctx context.Context) error {
 			failure = errors.Join(failure, fmt.Errorf("docker %s %s: %w", args[0], args[1], err))
 		}
 	}
+	if err := c.capBuildCache(ctx); err != nil {
+		failure = errors.Join(failure, fmt.Errorf("docker builder prune (cap): %w", err))
+	}
 	if used, ok := c.dockerUsed(context.WithoutCancel(ctx)); ok {
 		c.r.UsedAfter = used
 		c.say("Docker uses %s", FormatBytes(used))
@@ -35,6 +42,17 @@ func (c *run) prune(ctx context.Context) error {
 		c.r.DockerRunning = true
 	}
 	return failure
+}
+
+// capBuildCache removes the least recently used build cache over the cap.
+// Engines older than buildx's --max-used-space take --keep-storage.
+func (c *run) capBuildCache(ctx context.Context) error {
+	c.step("builder cap")
+	_, err := c.exec(ctx, pruneTimeout, "docker", "builder", "prune", "--force", "--all", "--max-used-space", buildCacheCap)
+	if err != nil {
+		_, err = c.exec(ctx, pruneTimeout, "docker", "builder", "prune", "--force", "--all", "--keep-storage", buildCacheCap)
+	}
+	return err
 }
 
 // dockerUsed adds the Size column of `docker system df`.
