@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 13:28 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**CI Runners Shared Pool** · last update 02 Jan 2027, 13:30 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**4**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**21**</sub> | <sub>**55**</sub> |
+| <sub>**4**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**24**</sub> | <sub>**55**</sub> |
 
 ![Needs you](https://img.shields.io/badge/4%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS144` comics-organizer: secret scan step times out after 2 min on Windows; `OPS152` NUC host: find why it resets (power, heat, firmware); `OPS153` Docker volumes: confirm what fills the disk and clear
 
@@ -72,7 +72,7 @@ gantt
 
 </details>
 
-## To do (19)
+## To do (22)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -97,6 +97,9 @@ gantt
 | <sub>`CRSP947`</sub> | <sub>Registry spec and empty Images page: say builds are not pushed yet</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP949`</sub> | <sub>WSL memory: cap below PC needs, give cache back, warn early</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP952`</sub> | <sub>GitHub App grant words: ask for Read, not Read and write</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`CRSP954`</sub> | <sub>Checks page: durations show 1000x too long (seconds read as ms)</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`CRSP955`</sub> | <sub>Checks page: Needed to merge shows unknown, list every failed check</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`CRSP956`</sub> | <sub>Checks page: permission banner below the result, one line (UX prototype first)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS135`</sub> | <sub>Windows job VMs: fresh Hyper-V VM per job, per-repo cache disk</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
@@ -204,14 +207,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1733)
+## All tasks by feature (1736)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>22</sub> | <sub>2</sub> | <sub>895</sub> | <sub>979</sub> | <sub>97%</sub> |
+| <sub>project</sub> | <sub>25</sub> | <sub>2</sub> | <sub>895</sub> | <sub>982</sub> | <sub>97%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
 | <sub>operations</sub> | <sub>4</sub> | <sub>0</sub> | <sub>139</sub> | <sub>153</sub> | <sub>97%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
