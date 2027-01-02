@@ -64,6 +64,45 @@ describe('Setup repositories list', () => {
     expect(await screen.findByText('Review')).toBeTruthy();
   });
 
+  // CRSP936: every repository that is on has a quiet Turn off, whatever its state; Needs you adds Fix before it.
+  it('gives a repository that needs you both Fix and Turn off, and a fine one Turn off alone', async () => {
+    const api = signedIn().on('GET', '/api/v1/github/repositories', {
+      items: [
+        ...items,
+        repository({
+          id: 3,
+          full_name: 'octo/sick',
+          name: 'sick',
+          pool_on: true,
+          problem: {
+            code: 'repair_pool' as never,
+            text: 'The workflow names big-box in runs-on.',
+            actions: [],
+          } as never,
+        }),
+      ],
+      stale: { stale: false },
+    });
+    renderApp(api, '/pool/repositories');
+    const table = await screen.findByRole('table', { name: 'Repositories' });
+    const row = (name: string) =>
+      within(table)
+        .getAllByRole('row')
+        .find((r) => within(r).queryByRole('link', { name })) as HTMLElement;
+    const sick = row('sick');
+    expect(within(sick).getByText('Needs you')).toBeTruthy();
+    expect(within(sick).getByRole('button', { name: 'Fix' })).toBeTruthy();
+    const off = within(sick).getByRole<HTMLButtonElement>('button', {
+      name: /^Turn off/,
+    });
+    expect(off.disabled).toBe(false);
+    expect(off.getAttribute('data-kind')).toBe('default');
+    expect(within(row('live')).queryByRole('button', { name: 'Fix' })).toBeNull();
+    expect(within(row('live')).getByRole('button', { name: /^Turn off/ })).toBeTruthy();
+    fireEvent.click(off);
+    expect(await screen.findByText('Review')).toBeTruthy();
+  });
+
   it('opens the Turn off wizard from a row on the pool', async () => {
     renderApp(withList(), '/pool/repositories');
     const table = await screen.findByRole('table', { name: 'Repositories' });

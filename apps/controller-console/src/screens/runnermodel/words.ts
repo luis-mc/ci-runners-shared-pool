@@ -33,6 +33,25 @@ export const SIZE_WORD: Record<SizeName, string> = {
 export const LARGEST_JOB = 'Largest job';
 export const LARGEST_JOB_HELP =
   "The most one job on this runner may use. It reserves nothing: every job shares the machine's one CI budget.";
+/**
+ * CRSP935: the machine's Runners tab says what the size is. The column is Job limit (the size's name); the line above the table
+ * says once what each size lets one job take from the machine's shared CI budget. It reserves nothing per runner.
+ */
+export const JOB_LIMIT = 'Job limit';
+export const SIZE_NAME: Record<SizeName, string> = {
+  small: 'Small',
+  medium: 'Medium',
+  large: 'Large',
+};
+export const jobLimitLine = (sizes: readonly SizeName[]): string => {
+  const one = (size: SizeName) =>
+    `${plural(SIZE_NEED[size].cpus, 'CPU')}, ${SIZE_NEED[size].gb} GB`;
+  const order = (['small', 'medium', 'large'] as const).filter((x) => sizes.includes(x));
+  const share = "of the machine's shared CI budget. Nothing is reserved for a runner.";
+  return order.length === 1
+    ? `One job can use up to ${one(order[0]!)} ${share}`
+    : `One job can use up to ${order.map((x) => `${one(x)} (${SIZE_NAME[x]})`).join(', ')} ${share}`;
+};
 /** The cap as a short phrase: "up to 4 CPUs, 8 GB". */
 export const upTo = (size: SizeName): string => {
   const n = SIZE_NEEDS[size];

@@ -18,6 +18,7 @@ export const SETUP_WORDS = {
     'Its jobs go back to GitHub-hosted runners. The pool keeps its other repositories. You can turn it on again.',
   removeGuide: 'Nothing changes until you press Turn off.',
   removeDone: 'is off the pool.',
+  turnOnAgain: 'Turn it on again',
   removeNotOn: 'This repository is not on the pool.',
   stoppedNote: 'Stopped. What finished stays; Continue picks up where it stopped.',
   failedNote: 'Nothing else was changed. Try again runs the work again.',

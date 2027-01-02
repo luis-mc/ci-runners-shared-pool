@@ -1,6 +1,6 @@
 // CRSP735 WP-C2, LOOK335, LOOK455, LOOK456 (D694, D816): the runner page is tabs, Issues last and no Activity: Overview (facts,
-// actions), Settings (Dependencies with the keep setting saved by the page's Save bar, persistent runners only), About (Setup),
-// and no live data (LOOK327, D599).
+// actions, and the Setup facts once: CRSP935), Settings (Dependencies with the keep setting saved by the page's Save bar, persistent
+// runners only), and no live data (LOOK327, D599).
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { renderApp, runner, signedIn } from '../../../../testing/mock';
@@ -13,7 +13,7 @@ const withRunner = (over = {}) =>
     .on('GET', '/api/v1/jobs', { items: [], total: 0 });
 
 describe('Runner page', () => {
-  it('has the tabs Overview, Settings, About and Issues last, Setup on About and Dependencies on Settings, no Now pane and no last jobs', async () => {
+  it('has the tabs Overview, Settings and Issues last, every fact once on Overview and Dependencies on Settings, no Now pane and no last jobs', async () => {
     renderApp(withRunner(), '/pool/runners/r1');
     expect(
       await screen.findByRole('heading', { level: 1, name: 'crsp-linux-1' }),
@@ -23,13 +23,20 @@ describe('Runner page', () => {
       within(list)
         .getAllByRole('tab')
         .map((t) => t.textContent),
-    ).toEqual(['Overview', 'Settings', 'About', 'Issues 0']);
+    ).toEqual(['Overview', 'Settings', 'Issues 0']);
     for (const tab of ['Activity', 'Health', 'Events'])
       expect(screen.queryByRole('tab', { name: tab })).toBeNull();
-    fireEvent.click(screen.getByRole('tab', { name: 'About' }));
-    const setup = await screen.findByRole('region', { name: /^Setup/ });
-    expect(within(setup).getByText('Labels (runs-on)')).toBeTruthy();
-    expect(within(setup).getByText('Backend')).toBeTruthy();
+    // CRSP935: no About tab; the Setup facts are on Overview, and System and Runs as are not rows (the lead and the labels say them).
+    expect(screen.queryByRole('tab', { name: 'About' })).toBeNull();
+    const names = Array.from(document.querySelectorAll('dl.ds-fact-grid dt')).map(
+      (d) => d.textContent,
+    );
+    expect(names).toEqual(
+      expect.arrayContaining(['State', 'Labels (runs-on)', 'Backend']),
+    );
+    for (const gone of ['System', 'Runs as']) expect(names).not.toContain(gone);
+    expect(new Set(names).size).toBe(names.length);
+    expect(await screen.findByRole('region', { name: /^Runner actions/ })).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: 'Settings' }));
     expect(await screen.findByRole('region', { name: /^Dependencies/ })).toBeTruthy();
     // D818: Settings never fold.
@@ -38,6 +45,16 @@ describe('Runner page', () => {
     expect(screen.queryByRole('region', { name: /^Last 10 jobs/ })).toBeNull();
     expect(screen.queryByText('Current job')).toBeNull();
     expect(screen.queryByRole('table', { name: 'Checks for this runner' })).toBeNull();
+  });
+
+  // CRSP935: the address of the old About tab lands on the merged screen.
+  it('opens the merged screen for ?tab=about', async () => {
+    renderApp(withRunner(), '/pool/runners/r1?tab=about');
+    expect(await screen.findByText('Labels (runs-on)')).toBeTruthy();
+    expect(
+      screen.getByRole('tab', { name: 'Overview' }).getAttribute('aria-selected'),
+    ).toBe('true');
+    expect(screen.getByRole('region', { name: /^Runner actions/ })).toBeTruthy();
   });
 
   it('keeps the setting as a draft: Save says nothing until it changed, then saves once', async () => {
@@ -159,7 +176,7 @@ describe('Runner page', () => {
       within(list)
         .getAllByRole('tab')
         .map((t) => t.textContent),
-    ).toEqual(['Overview', 'About', 'Issues 0']);
+    ).toEqual(['Overview', 'Issues 0']);
     expect(screen.queryByText('Keep downloaded dependencies')).toBeNull();
   });
 
