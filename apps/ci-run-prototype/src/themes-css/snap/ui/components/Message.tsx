@@ -59,7 +59,7 @@ export function Message({
   dismissible?: boolean | undefined;
   /** Names the note in storage. Default: the note's text, so a new text is a new note. */
   id?: string | undefined;
-  /** Any tone: a text button Hide (named "Hide this problem") that calls this. The page decides what is remembered and where (LOOK311). */
+  /** Any tone: a text button Hide (named "Hide this problem") that calls this. The page decides what is remembered and where (LOOK311, LOOK349). */
   onDismiss?: (() => void) | undefined;
 }) {
   const text = textOf(children);

@@ -11,6 +11,7 @@ import {
   type SettingGroup,
 } from '../settings/settingTabs';
 import { JOBS_HISTORY, JOBS_TIMELINE, MACHINES_PATH } from '../crsp/common/paths';
+import { AWS_PATH, WHERE_PATH } from '../crsp/setup/configuration/configPaths';
 import {
   ADD_MACHINE,
   GITHUB_PATH,
@@ -172,7 +173,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
       ]),
       h('cost', 'What it costs'),
       p(
-        'A job on your hardware costs $0 a minute. Only the places you turn on in Where jobs run, such as GitHub-hosted runners, take a job for money, and each has a monthly limit.',
+        'A job on your hardware costs $0 a minute. Only Cloud overflow, if you turn it on, sends a job to GitHub-hosted runners that cost money.',
       ),
       go({ to: OVERVIEW_PATH, label: 'Open the CRSP page' }),
     ],
@@ -233,7 +234,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
         'Merge the pull request on GitHub, then press I merged it.',
       ]),
       p(
-        'The next push runs on your machines. You see the job on Timeline, with Runs or Jobs, within a second.',
+        'The next push runs on your machines. You see the job on the Runs and Jobs pages within a second.',
       ),
       go({ to: repoAddPath(), label: 'Open Add a repository' }),
       h('runs-on', 'The runs-on line'),
@@ -245,7 +246,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
         <>
           For a Mac use <code>runs-on: [self-hosted, macos, arm64]</code>. For a larger
           runner add a size label, see{' '}
-          {to('runner-kinds', 'Runner kinds and sizes', 'sizes')}.
+          {to('runner-kinds', 'How jobs run, and sizes', 'sizes')}.
         </>,
       ),
       h('public', 'Public repositories'),
@@ -291,17 +292,14 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
       h('menu', 'Where things are'),
       list([
         <>{b('CRSP')}: this page.</>,
+        <>{b('Pool')}: Repositories, Runs, Jobs. Each has a Live and a History switch.</>,
         <>
-          {b('Pool')}: Repositories, Timeline, Board, Radar, Pool map and History.
-          Timeline, Board and History each switch between Runs and Jobs.
+          {b('Setup')}: Repositories, Pool configuration, Machines, Runners, Shared
+          services.
         </>,
         <>
-          {b('Setup')}: Pool (with its shared services), Repositories, Machines, Runners.
-        </>,
-        <>
-          {b('Doctor')}: what to fix (To fix tab) and every check (Checks tab).{' '}
-          {b('Analytics')}: trends and savings. {b('Settings')}: the limits and your
-          choices.
+          {b('Doctor')}: checks and fixes. {b('Analytics')}: trends and savings.{' '}
+          {b('Settings')}: the limits and your choices.
         </>,
       ]),
       go({ to: OVERVIEW_PATH, label: 'Open the CRSP page' }),
@@ -326,7 +324,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
         <>{b('Slot')}: room for one job on a machine.</>,
         <>
           {b('Runner')}: the program that takes one job at a time. crsp makes them, see{' '}
-          {to('runner-kinds', 'Runner kinds and sizes')}.
+          {to('runner-kinds', 'How jobs run, and sizes')}.
         </>,
       ]),
       h('label', 'The pool label'),
@@ -340,7 +338,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
       go(
         { to: MACHINES_PATH, label: 'Machines' },
         { to: REPOSITORIES_PATH, label: 'Repositories' },
-        { to: POOL_PATH, label: 'Setup > Pool' },
+        { to: POOL_PATH, label: 'Pool configuration' },
       ),
     ],
   },
@@ -384,7 +382,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
         'A fresh container does one job and is gone. Nothing from the job stays. Every Linux job runs this way.',
       ),
       p(
-        'A persistent runner stays and takes job after job; crsp cleans it between jobs and starts it clean again after 100 jobs or 7 days. Windows and macOS jobs run on persistent runners. A public repository never uses one.',
+        'A persistent runner stays and takes job after job; crsp cleans it between jobs and, by default, starts it clean again after 100 jobs or 7 days. Windows and macOS jobs run on persistent runners. A public repository never uses one.',
       ),
       go({ to: RUNNERS_PATH, label: 'Open Runners' }),
     ],
@@ -411,20 +409,33 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
           off.
         </>,
       ]),
-      go({ to: '/pool/configuration/where', label: 'Open Where jobs run' }),
+      p(
+        'Today this way keeps your choice only: you connect AWS and turn the place on in Where jobs run, but crsp does not start a machine for a waiting job yet.',
+      ),
+      go({ to: WHERE_PATH, label: 'Open Where jobs run' }),
       h('cloud-machine', 'Persistent AWS machine: always on'),
       p(
-        'crsp starts an instance that joins the pool like any machine and stays until you stop it.',
+        'crsp starts an instance that joins the pool like any machine. It stays until you terminate it, or until it has had no job for the idle hours you chose.',
       ),
       list([
-        <>{b('Cost')}: by the hour, all the time it exists, with or without jobs.</>,
-        <>{b('Caches')}: they stay warm between jobs, so builds start faster.</>,
+        <>
+          {b('Cost')}: by the hour, all the time the instance exists, with or without
+          jobs. crsp ends every AWS machine when the month reaches the limit you set.
+        </>,
+        <>
+          {b('Caches')}: they stay warm between jobs while the instance exists. Nothing on
+          its disk is kept after it ends.
+        </>,
         <>
           {b('Best for')}: steady work that needs a bigger or different machine than
           yours.
         </>,
       ]),
+      p(
+        'First connect AWS on the AWS tab. Then Add a machine, and pick the AWS machine row: choose Linux x64 or Arm64 and a size, and crsp starts it. Each AWS machine has its own page with Terminate, and Start a new machine once it has ended. There is no Stop.',
+      ),
       go({ to: ADD_MACHINE, label: 'Add a machine' }),
+      go({ to: AWS_PATH, label: 'Open the AWS tab' }),
       p(
         'An AWS account connected for a persistent AWS machine also opens the AWS tab in Pool configuration, even while AWS is off in Where jobs run.',
       ),
@@ -496,9 +507,9 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
     blocks: [
       h('budgets', 'CPU and memory'),
       p(
-        'Jobs may use part of each machine, counted in CPUs and GB, for example 10 of 16 CPUs and 24 of 32 GB. A new machine starts on the amount crsp measures for it. At the limit crsp gives the machine no new job until one ends.',
+        'Jobs may use a share of each machine: 85% of the memory and 60% of the CPU by default. At the limit crsp gives the machine no new job until one ends.',
       ),
-      p('Each machine has its own limit. There is no limit for the whole pool.'),
+      p('A machine can have its own values. They win over the pool values.'),
       h('disk', 'Keep free on disk'),
       p(
         'crsp cleans caches when less than this much is free. Below 5 GB it gives the machine no new jobs.',
@@ -514,7 +525,11 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
       p(
         'A job that runs longer than the timeout (360 minutes by default) is stopped, so a stuck job cannot hold a slot for ever.',
       ),
-      go({ to: '/pool/configuration', label: 'Job timeout' }),
+      go(
+        { to: '/pool/machines/defaults', label: 'Memory budget' },
+        { to: '/pool/machines/defaults', label: 'CPU budget' },
+        { to: '/pool/configuration', label: 'Job timeout' },
+      ),
     ],
   },
 
@@ -541,8 +556,8 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
       h('history', 'History'),
       p(
         <>
-          Timeline and Board show what waits or runs, and History shows what finished.
-          Each switches between Runs and Jobs. How long it is kept is the{' '}
+          Runs, Jobs and Repositories each have a Live and a History switch. Live shows
+          what waits or runs. History shows what finished. How long it is kept is the{' '}
           {page('/settings/history', 'Keep job history')} setting.
         </>,
       ),
@@ -622,7 +637,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
     section: 'guides',
     title: "Change a machine's limits",
     intro: 'Give CI less (or more) of one computer.',
-    keywords: 'cpu memory budget slots disk free machine recommendation',
+    keywords: 'cpu memory budget slots disk free machine pool default percent',
     blocks: [
       steps("Change a machine's limits", [
         'Open Setup > Machines and the machine.',
@@ -630,11 +645,15 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
         'Press Save. Jobs over the new limit wait.',
       ]),
       p(
-        'A new machine starts on the amount crsp measures for it. The limit is set for each machine on its own page.',
+        <>
+          The pool values are the default for every machine:{' '}
+          {page('/pool/machines/defaults', 'Memory budget')} and{' '}
+          {page('/pool/machines/defaults', 'CPU budget')}. A machine value wins over them.
+        </>,
       ),
       h('values', 'What you can set'),
       list([
-        'CI budget: the CPUs and GB of the machine that jobs may use.',
+        'Memory budget and CPU budget: the share jobs may use.',
         'Keep free on disk: crsp cleans caches below it.',
         'Slots: how many jobs run at once.',
         'Time to finish when draining.',
@@ -652,7 +671,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
     keywords: 'log error failed job step flaky runner failure output',
     blocks: [
       steps('Read the log', [
-        'Open Pool > Timeline, switch to Jobs and press the failed job. Or open its run.',
+        'Open Pool > Jobs and press the failed job. Or open its run.',
         'The failed step is marked. Press it to open its log.',
         'Read the last lines first. The note says whether it was the code, a flaky test or the runner.',
       ]),
@@ -745,7 +764,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
         'Check that the power supply and the network cable are plugged in.',
         'From your computer, connect and restart the agent with the first command below.',
         'Wait up to 30 seconds. If it still shows offline, read the agent log with the second command.',
-        'Press I did this, check again in Doctor.',
+        'Press Try again in Doctor.',
       ]),
       code('Restart the agent', "ssh pi@rpi5.local 'sudo systemctl restart crsp-agent'"),
       code(
@@ -936,8 +955,8 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
       h('why', 'Why it matters'),
       p(
         <>
-          Jobs may then use more than the CI budget, and your own work gets less. See{' '}
-          {to('limits', 'Limits', 'budgets')}.
+          Jobs may then use more than the CPU budget (60% by default), and your own work
+          gets less. See {to('limits', 'Limits', 'budgets')}.
         </>,
       ),
       p('If it fails again, the machine page shows the reason in its log.'),
@@ -1121,19 +1140,18 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
         <>{b('Machine')}: a computer in the pool. It has slots.</>,
         <>{b('Slot')}: room for one job on a machine.</>,
         <>{b('Runner')}: the program that takes one job at a time.</>,
-        <>{b('Limit')}: the CPUs and GB of a machine that jobs may use.</>,
+        <>{b('Limit')}: the share of memory and CPU jobs may use.</>,
         <>{b('Drain')}: let a machine finish its jobs and take no new ones.</>,
       ]),
       h('menu', 'The menu'),
       list([
         <>{b('CRSP')}: the first page, what the pool does now.</>,
         <>
-          {b('Pool')}: Repositories, Timeline, Board, Radar, Pool map and History;
-          Timeline, Board and History switch between Runs and Jobs.
+          {b('Pool')}: Repositories, Runs and Jobs, each with a Live and a History switch.
         </>,
         <>
-          {b('Setup')}: Pool (with its shared services), Repositories, Machines and
-          Runners.
+          {b('Setup')}: Repositories, Pool configuration, Machines, Runners and Shared
+          services.
         </>,
         <>{b('Doctor')}: the checks and their fixes.</>,
         <>{b('Analytics')}: trends, savings and failures over time.</>,

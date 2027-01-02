@@ -5,21 +5,18 @@ import {
   ActivityStrip,
   BannerSlot,
   Dialog,
+  Frame,
   Header,
   Message,
   ArrowNavigation,
   SearchList,
-  KeyHints,
-  LinkButton,
   ShortcutTable,
   TextLink,
   TopMenu,
-  TopLiveMark,
-  TopMenuButton,
+  PhoneMenu,
   UserMenu,
   useLayout,
   useMenuPlacement,
-  formatTime,
   type ActivityJob,
   type FramePlace,
   type FrameTrailStep,
@@ -31,6 +28,8 @@ import { unwrap, useClient, type Schemas } from '../api/api';
 import { setupSteps } from '../api/setupSteps';
 import { signInUrl, useSession } from '../auth/session';
 import { useMachines, useRefreshTick } from '../api/machines';
+import { machineJoinsOf } from '../api/machineJoins';
+import { FirstRunGuide } from './FirstRunGuide';
 import { useUpdate } from './UpdateBannerHost';
 import { useNewBuild } from './useNewBuild';
 import { useLiveSelect, useLiveState, useVersion } from '../live/LiveProvider';
@@ -38,10 +37,7 @@ import { attentionOf } from './attention';
 import { wipingLabel } from '../screens/images/labels';
 import { allRepositories } from '../screens/repositories/plans';
 import { AppGoneBanner } from '../screens/pool/poolShared';
-import { useMachineJoins } from '../screens/machines/joinTracker';
-import { FirstRunGuide } from './FirstRunGuide';
 import { areasWithPages } from './areaPages';
-import { useResetPoolFilters } from '../screens/crsp/common/poolFilters';
 import { analyticsArea } from './areas/analytics';
 import { doctorArea } from './areas/doctor';
 import { helpArea } from './areas/help';
@@ -62,7 +58,7 @@ import { RunnerProblemBanner, runnerProblems } from './RunnerProblems';
 import { usePoolReady } from './PoolReady';
 import { BUILD_VERSION } from './buildVersion';
 import { useAutoDoctor } from './AutoDoctor';
-import { KEY_HINTS, SHORTCUTS, handleKey, isMac } from './shortcuts';
+import { SHORTCUTS, handleKey, isMac } from './shortcuts';
 
 /**
  * The first first-run step that is still to do, 1 to 3 (LOOK446, D812): Connect GitHub, Add machines, Turn on a repository.
@@ -87,34 +83,36 @@ export function withFirstRepository(
 }
 
 /**
- * The areas: a row on a wide screen; on a phone one Menu button that opens the list (UX-15, UX-16). A layout that
- * stands the menu in a rail (CRSP509, `useMenuPlacement`) gets the rail menu at every width: it has its own Menu
- * button on a phone. A layout that numbers its menu (Bulletin, CRSP511) passes `numberKeys`.
+ * The areas: a row on a wide screen; on a phone the shared phone menu, a tab bar at the window foot with More (CRSP772,
+ * prototype LOOK224, D367): the open area's pages are a row of tabs at the top of the page, and the More sheet keeps
+ * Commands and the app version. A layout that stands the menu in a rail (CRSP509, `useMenuPlacement`) gets the rail
+ * menu at every width. A layout that numbers its menu (Bulletin, CRSP511) passes `numberKeys`.
  */
 function AreaMenu({
   areas,
   numberKeys = false,
+  onCommands,
+  version,
 }: {
   areas: readonly NavItem[];
   numberKeys?: boolean;
+  onCommands: () => void;
+  version: string | undefined;
 }) {
   const narrow = useNarrow();
   const placement = useMenuPlacement();
-  const { pathname } = useLocation();
-  const [open, setOpen] = useState(false);
-  useEffect(() => setOpen(false), [pathname]);
   if (!narrow || placement === 'rail')
     return <TopMenu items={areas} numberKeys={numberKeys} />;
-  const here = areaOf(pathname, areas);
   return (
-    <>
-      <TopMenuButton
-        open={open}
-        here={here?.label ?? 'Areas'}
-        onToggle={() => setOpen((o) => !o)}
-      />
-      {open ? <TopMenu items={areas} numberKeys={numberKeys} /> : null}
-    </>
+    <PhoneMenu
+      items={areas}
+      onCommands={onCommands}
+      // UX-68: a tab row never scrolls sideways; the area's pages wrap onto more rows.
+      pagesScroll={false}
+      footer={
+        version ? <TextLink to="/settings/updates">{`v${version}`}</TextLink> : null
+      }
+    />
   );
 }
 
@@ -152,7 +150,6 @@ const GROUP_PATHS = new Set(['/runs/checks', '/analytics/finding']);
 /** What a name or id under a page is called, as the page says it ("Run 100"); only an id in numbers takes it. */
 const ID_WORDS: Record<string, string> = {
   '/runs': 'Run ',
-  '/jobs': 'Job ',
   '/runs/checks': 'Checks of ',
 };
 /** Pages whose last address part is a verb, not a name: `/pool/machines/:id/restart` and its kin (by the page's own title). */
@@ -162,6 +159,36 @@ const PAGE_WORDS: Record<string, string> = {
   '/pool/configuration/registry/:id/replace': 'Replace an image',
   '/analytics/finding/:id/change': 'Review the change',
 };
+
+/** The in-page tabs of an area's pages (Live/History, Issues, Defaults, Sizes, Updates, Audit log): a tab is no deeper page. */
+const TAB_PATHS = new Set([
+  '/pool/configuration/sizes',
+  '/pool/configuration/github',
+  '/pool/configuration/images',
+  '/pool/configuration/aws',
+  '/pool/machines/defaults',
+  '/pool/machines/issues',
+  '/pool/runners/issues',
+  '/settings',
+  '/settings/updates',
+  '/settings/audit',
+]);
+
+/**
+ * LOOK238: a top page of an area (the area's own address, a tab of its menu, or a tab inside one of its pages) carries no
+ * trail, as the approved prototype: the title says where you are. A trail shows only on a page below a top page. Help
+ * topics (`/help/<topic>`) are the sections of Help, so they are top pages too.
+ */
+function isTopPage(pathname: string, area: NavItem): boolean {
+  const at = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+  return (
+    at === '/' ||
+    at === area.to ||
+    (area.pages ?? []).some((p) => p.to === at) ||
+    TAB_PATHS.has(at) ||
+    /^\/help\/[^/]+$/.test(at)
+  );
+}
 
 /**
  * Where a page is (`FramePlace`): its area, its page in the area, then each further part of the address, the last one the
@@ -173,19 +200,15 @@ export function placeOf(
   nameOf: (segment: string, parent: string) => string | undefined = () => undefined,
 ): FramePlace {
   const area = areaOf(pathname);
-  if (!area) return { trail: [], path: pathname };
+  if (!area || isTopPage(pathname, area)) return { trail: [], path: pathname };
   const page = pageHere(pathname, area);
   const trail: FrameTrailStep[] = [{ label: area.label, to: area.to }];
   let at = area.to;
   if (page) {
     trail.push({ label: page.label, to: page.to });
-    // A page reached by an `also` address (a run under Timeline) counts its address words from that address.
+    // A page that also answers another address (Timeline answers /runs/...) owns the steps below that address.
     at =
-      pathname === page.to || pathname.startsWith(`${page.to}/`)
-        ? page.to
-        : ((area.pages ?? [])
-            .flatMap((q) => q.also ?? [])
-            .find((a) => pathname === a || pathname.startsWith(`${a}/`)) ?? page.to);
+      page.also?.find((a) => pathname === a || pathname.startsWith(`${a}/`)) ?? page.to;
   }
   const rest = (pathname === '/' ? '' : pathname)
     .slice(at.length)
@@ -359,47 +382,11 @@ function Palette({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** When the data on screen is from: the last event of the live stream. Only this part draws again when one arrives. */
-function DataAsOf() {
-  const at = useLiveSelect((s) => s.lastEventAt);
-  if (at === undefined) return null;
-  return (
-    <>
-      Data as of <b>{formatTime(at)}</b>
-    </>
-  );
-}
-
-/** D508 (10 Dec): the top bar's one live mark, the same on every page: 'live' and the time of the last live event, or
- * 'paused' while the stream is down. Only this part draws again when an event arrives. */
-function TopLive() {
-  const at = useLiveSelect((s) => s.lastEventAt);
-  const status = useLiveSelect((s) => s.status);
-  if (at === undefined) return null;
-  const time = formatTime(at);
-  const paused = status === 'paused';
-  return (
-    <TopLiveMark
-      live={{
-        at: time,
-        word: paused ? 'paused' : 'live',
-        text: paused
-          ? `Paused. The stream is down; the data is from ${time}. crsp keeps trying.`
-          : `Live. Last change ${time}, from the runner (GitHub confirms in a few seconds).`,
-      }}
-    />
-  );
-}
-
 export function AppShell({ children }: { children?: ReactNode }) {
-  // The window comes from the chosen layout (CRSP467); Terminal until another is chosen.
-  const { Frame, numberKeys } = useLayout();
-  // LOOK416 (F17): a phone has no keys, so the key-hint bar is not drawn below 601 px (a touch screen already hides it by its media query).
-  const phone = useNarrow();
+  // The window is the one frame of every layout (D442, LOOK261); the layout only chooses the CSS and the numbered menu.
+  const { numberKeys } = useLayout();
   // The doctor runs by itself when runners that were ready are not (CRSP665); the header no longer says it.
   useAutoDoctor(usePoolReady());
-  // LOOK316: the Pool filters are kept while the person is in Pool; any other page clears them.
-  useResetPoolFilters();
   // The console opens on `/`, which is CRSP: its item is the open one there (and links to `/`).
   const atRoot = useLocation().pathname === '/';
   const areas = useMemo(
@@ -430,6 +417,11 @@ export function AppShell({ children }: { children?: ReactNode }) {
     parent.split('/').pop() === 'machines' && machineList.result.state !== 'loading'
       ? machineList.result.data?.items.find((m) => m.id === segment)?.name
       : undefined;
+  const open = setup ? firstOpenStep(setup) : undefined;
+  // Turn on opens as soon as one machine is Ready (D807).
+  const oneReady =
+    machineList.result.state === 'ready' &&
+    machineJoinsOf(machineList.result.data).some((m) => m.state === 'ready');
   // The first-run steps change when a machine joins or a repository's pool turns on.
   const machinesVersion = useVersion('machines');
   const repositoriesVersion = useVersion('repositories');
@@ -437,7 +429,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
   const refresh = useRefreshTick();
   // Now says in one line while a repository runs on GitHub-hosted runners (github-integration R5.44, Q-X3).
   const [hosted, setHosted] = useState(0);
-  const onNow = ['/', '/overview'].includes(location.pathname);
+  const onNow = location.pathname === '/';
   useEffect(() => {
     if (!onNow) return;
     let on = true;
@@ -455,10 +447,6 @@ export function AppShell({ children }: { children?: ReactNode }) {
       clearInterval(t);
     };
   }, [client, onNow]);
-  const open = setup ? firstOpenStep(setup) : undefined;
-  // Turn on opens as soon as one machine is Ready (D807).
-  const joins = useMachineJoins(client, open === 3);
-  const oneReady = joins?.some((m) => m.state === 'ready') ?? false;
   useEffect(() => {
     let on = true;
     unwrap(client.GET('/api/v1/setup'))
@@ -577,8 +565,6 @@ export function AppShell({ children }: { children?: ReactNode }) {
           header={
             <Header
               product="CI Runners Shared Pool"
-              live={<TopLive />}
-              role={user.role}
               paletteHint={isMac() ? 'Cmd+K' : 'Ctrl+K'}
               onPalette={() => setPalette(true)}
               menu={
@@ -619,13 +605,20 @@ export function AppShell({ children }: { children?: ReactNode }) {
               }
             />
           }
-          menu={<AreaMenu areas={areas} numberKeys={numberKeys === true} />}
+          menu={
+            <AreaMenu
+              areas={areas}
+              numberKeys={numberKeys === true}
+              onCommands={() => setPalette(true)}
+              version={version}
+            />
+          }
           banner={<BannerSlot>{banners.length ? banners : undefined}</BannerSlot>}
           attention={attentionOf(machineItems, queued ?? [])}
           strip={<ActivityStrip jobs={jobs} />}
-          hints={phone ? undefined : <KeyHints items={KEY_HINTS} />}
+          // CRSP772 (D424): no footer, as the prototype: no key strip and no "Data as of" line under the page. The
+          // header is one row: the version, the person's menu and Commands (the role is in the person's menu).
           areas={areas}
-          asOf={<DataAsOf />}
           // CRSP759: no command line under the menu, as in the review build (LOOK222, D363); Ctrl+K opens Commands.
           place={
             crumbs

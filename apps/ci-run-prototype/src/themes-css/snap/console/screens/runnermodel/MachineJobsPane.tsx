@@ -1,100 +1,60 @@
-// LOOK368 (D87, D88, D89, D92, D95), LOOK394 (D718, D721): the machine page's "Jobs on this machine" pane. One plain line per system
-// it runs (Linux: a fresh container each time; Windows and macOS: a persistent runner, cleaned between jobs), the one CI budget in plain
-// numbers with its basis, one live use bar coloured by what runs now (Windows or macOS jobs, Linux jobs, free), one line per system
-// with its limit at once, and the jobs that wait for room. Nothing is reserved. Shared parts only (StatusRow, FactGrid, StateStrip).
-import {
-  FactGrid,
-  Pane,
-  Stack,
-  Status,
-  StatusRow,
-  StateStrip,
-  StatusRows,
-  Text,
-  TextLink,
-} from '@snap/ui';
-import { useClient } from '../../api/api';
-import { useLoad } from '../../api/hooks';
+// LOOK475 (D87, D88, D89, D91, D718, D721, D768; ported from the prototype's MachineJobsPane): the machine Overview's two panes that
+// the jobs model feeds. "In use now": the CI budget in use as one bar coloured by what runs now (Windows or macOS jobs, Linux jobs,
+// free), the jobs that wait for room, and the one note that nothing is reserved. "Jobs": one plain line per system the machine runs
+// (Linux: a fresh container each time; Windows and macOS: a persistent runner, cleaned between jobs) with its limit at once.
+// Shared parts only (Pane, Stack, Text, FactGrid, StateStrip, StatusRows). The page reads the model once and passes it down.
+import { FactGrid, Pane, StateStrip, Stack, StatusRow, StatusRows, Text } from '@snap/ui';
+import { unwrap, useClient, type Schemas } from '../../api/api';
+import { useLoad, type Loaded } from '../../api/hooks';
 import { Load } from '../common';
-import { modelGet, type MachineJobsModel } from './api';
-import { machineTabPath } from '../crsp/common/paths';
-import { HOW_LINE, HOW_LINE_NO_DOCKER, MODEL_WORDS } from './words';
+import {
+  HOW_LINE,
+  HOW_LINE_NO_DOCKER,
+  MODEL_WORDS,
+  type SizeName,
+  type System,
+} from './words';
 
-export const jobsModelPath = (machineId: string) =>
-  `/api/v1/machines/${encodeURIComponent(machineId)}/jobs-model`;
+export type MachineJobsModel = Schemas['MachineJobsModel'];
 
-/**
- * Whether the machine keeps runners: only then does its page list runners (D89). LOOK372: a system with no persistent runner
- * yet has its Add runners on its own line above, so an empty runners pane is not drawn.
- */
-export const keepsRunners = (m: MachineJobsModel): boolean =>
-  m.systems.some((s) => s.how === 'kept' && (s.kept?.count ?? 0) > 0);
+/** The model of one machine, read again when the page reloads it (after a save that moves it, the share). */
+export interface JobsModelState {
+  result: Loaded<MachineJobsModel>;
+  reload: () => void;
+}
 
-/** `rev` changes when the page saved something that moves the model (the share), so the panes read it again (LOOK413). */
-export function useJobsModel(machineId: string, rev = 0) {
+export function useJobsModel(
+  machineId: string,
+  /** Values whose change means the model moved too (the jobs that run now): the model is read again. */
+  refreshOn: readonly unknown[] = [],
+): JobsModelState {
   const client = useClient();
   return useLoad(
-    (signal) => modelGet<MachineJobsModel>(client, jobsModelPath(machineId), signal),
-    [machineId, rev],
+    () =>
+      unwrap(
+        client.GET('/api/v1/machines/{machineId}/jobs-model', {
+          params: { path: { machineId } },
+        }),
+      ),
+    [machineId],
+    refreshOn,
   );
 }
 
-/** The lines of what the machine runs, as status rows (also drawn by Add a machine at Done). */
-export function SystemRows({ m }: { m: MachineJobsModel }) {
-  return (
-    <StatusRows label={MODEL_WORDS.runsTitle}>
-      {m.systems.map((s) => {
-        const none = s.how === 'kept' && (s.kept?.count ?? 0) === 0;
-        return (
-          <StatusRow
-            key={s.os}
-            kind={none ? 'off' : 'ok'}
-            word={MODEL_WORDS.howWord[none ? 'none' : s.how]}
-            title={s.no_docker ? HOW_LINE_NO_DOCKER : HOW_LINE[s.os]}
-            detail={
-              s.how === 'container'
-                ? undefined
-                : none
-                  ? MODEL_WORDS.noKeptYet(s.os)
-                  : `${MODEL_WORDS.keptCount(s.kept?.count ?? 0, s.kept?.size ?? 'medium')}. ${MODEL_WORDS.recycleLine(m.recycle.jobs, m.recycle.days)}`
-            }
-          />
-        );
-      })}
-    </StatusRows>
-  );
-}
+const WHAT = 'how this machine runs jobs';
 
-/** The budget facts: "Jobs may use N of M CPUs and G of T GB", its basis and recommendation. */
-export function budgetFacts(m: MachineJobsModel) {
-  const b = m.budget;
-  return [
-    {
-      name: MODEL_WORDS.budgetName,
-      value: (
-        <Stack>
-          <Text>
-            {MODEL_WORDS.budget(b.cpus, b.total_cpus, b.memory_gb, b.total_memory_gb)}
-          </Text>
-          <Text tone="muted">
-            {b.basis === 'measured' && b.recommended
-              ? MODEL_WORDS.budgetMeasured(b.recommended.cpus, b.recommended.memory_gb)
-              : MODEL_WORDS.budgetMeasuring(b.hours_left ?? 24)}
-          </Text>
-        </Stack>
-      ),
-    },
-    {
-      name: MODEL_WORDS.basisName,
-      value: (
-        <Status
-          kind={b.basis === 'measured' ? 'ok' : 'running'}
-          word={MODEL_WORDS.basis[b.basis]}
-        />
-      ),
-    },
-  ];
-}
+/** The container sizes of the contract include a size the console never shows (D647: no XL): it reads as Large. */
+const sizeOf = (s: string): SizeName => (s === 'small' || s === 'medium' ? s : 'large');
+
+/** The systems a machine has a limit for, Windows or macOS before Linux (the order of the bar). */
+export const limitSystemsOf = (m: MachineJobsModel): System[] =>
+  m.systems
+    .map((s) => s.os)
+    .filter((os, i, all) => all.indexOf(os) === i)
+    .sort((a, b) => Number(a === 'linux') - Number(b === 'linux'));
+
+/** The saved or default limit of one system, 0 when the machine has none for it. */
+export const limitOf = (m: MachineJobsModel, os: System): number => m.limits[os] ?? 0;
 
 /** Whether Linux jobs run in WSL 2 on this machine (a Windows host), for the line "Linux jobs (WSL 2)". */
 const inWsl = (m: MachineJobsModel) =>
@@ -107,7 +67,7 @@ export function BudgetUse({ m }: { m: MachineJobsModel }) {
   const parts = [
     ...kept.map((os) => ({
       key: os,
-      // not `running`: that kind is drawn underlined in some themes and read as a link (LOOK395)
+      // not `running`: that kind is drawn underlined in some themes and read as a link
       kind: 'ok' as const,
       word: MODEL_WORDS.useWord(os),
       count: m.now[os]?.cpus ?? 0,
@@ -144,53 +104,62 @@ export function BudgetUse({ m }: { m: MachineJobsModel }) {
   );
 }
 
-/** The systems a machine has a limit for, Windows or macOS before Linux (the order of the bar). */
-export const limitSystemsOf = (m: MachineJobsModel) =>
-  m.systems
-    .map((s) => s.os)
-    .filter((os, i, all) => all.indexOf(os) === i)
-    .sort((a, b) => Number(a === 'linux') - Number(b === 'linux'));
-
-/** D721: one line per system with its limit at once, and the jobs that do not fit now. */
-export function limitFacts(m: MachineJobsModel) {
-  const wsl = inWsl(m);
-  const lines = limitSystemsOf(m).map((os) => ({
-    name: MODEL_WORDS.atOnceName(os, wsl),
-    value: MODEL_WORDS.atOnce(m.limits[os] ?? 0),
-  }));
-  return [
-    ...lines,
-    {
-      name: MODEL_WORDS.waitingName,
-      value:
-        m.waiting.length === 0
-          ? MODEL_WORDS.waitingNone
-          : m.waiting
-              .map((w) => MODEL_WORDS.waitingLine(w.jobs, w.os, w.cpus))
-              .join('; '),
-    },
-  ];
+/** The jobs that do not fit now, as one fact (`Waiting`), or the line that none waits. */
+export function waitingFact(m: MachineJobsModel) {
+  return {
+    name: MODEL_WORDS.waitingName,
+    value:
+      m.waiting.length === 0
+        ? MODEL_WORDS.waitingNone
+        : m.waiting.map((w) => MODEL_WORDS.waitingLine(w.jobs, w.os, w.cpus)).join('; '),
+  };
 }
 
-/** LOOK395 (D723): the Budget tab's top: the live use of the CI budget, the jobs that wait, and the one note that nothing is reserved. */
-export function BudgetNowPane({
-  machineId,
-  rev = 0,
-}: {
-  machineId: string;
-  rev?: number;
-}) {
-  const { result, reload } = useJobsModel(machineId, rev);
+/** D721: the line of one system's limit: "Linux jobs: up to 4 at once". */
+export function atOnceFacts(m: MachineJobsModel) {
+  const wsl = inWsl(m);
+  return limitSystemsOf(m).map((os) => ({
+    name: MODEL_WORDS.atOnceName(os, wsl),
+    value: MODEL_WORDS.atOnce(limitOf(m, os)),
+  }));
+}
+
+/** The lines of what the machine runs, as status rows. */
+export function SystemRows({ m }: { m: MachineJobsModel }) {
+  return (
+    <StatusRows label={MODEL_WORDS.runsTitle}>
+      {m.systems.map((s) => {
+        const count = s.kept?.count ?? 0;
+        const none = s.how === 'kept' && count === 0;
+        return (
+          <StatusRow
+            key={s.os}
+            kind={none ? 'off' : 'ok'}
+            word={MODEL_WORDS.howWord[none ? 'none' : s.how]}
+            title={s.no_docker ? HOW_LINE_NO_DOCKER : HOW_LINE[s.os]}
+            detail={
+              s.how === 'container'
+                ? undefined
+                : none
+                  ? MODEL_WORDS.noKeptYet(s.os)
+                  : `${MODEL_WORDS.keptCount(count, sizeOf(s.kept?.size ?? 'medium'))}. ${MODEL_WORDS.recycleLine(m.recycle.jobs, m.recycle.days)}`
+            }
+          />
+        );
+      })}
+    </StatusRows>
+  );
+}
+
+/** The Overview's "In use now" pane: the live use of the CI budget, the jobs that wait, and the note that nothing is reserved. */
+export function MachineInUsePane({ model }: { model: JobsModelState }) {
   return (
     <Pane title={MODEL_WORDS.useTabTitle}>
-      <Load result={result} what="how this machine runs jobs" reload={reload}>
+      <Load result={model.result} what={WHAT} reload={model.reload}>
         {(m) => (
           <Stack>
             <BudgetUse m={m} />
-            <FactGrid
-              items={limitFacts(m).filter((f) => f.name === MODEL_WORDS.waitingName)}
-              dense
-            />
+            <FactGrid items={[waitingFact(m)]} dense />
             <Text tone="muted">{MODEL_WORDS.oneBudget(limitSystemsOf(m))}</Text>
           </Stack>
         )}
@@ -199,56 +168,18 @@ export function BudgetNowPane({
   );
 }
 
-/** LOOK395: the Overview's "Jobs" cluster, one plain line per system it runs (kept or fresh). */
-export function MachineJobsPane({
-  machineId,
-  rev = 0,
-}: {
-  machineId: string;
-  rev?: number;
-}) {
-  const { result, reload } = useJobsModel(machineId, rev);
+/** The Overview's "Jobs" pane: one plain line per system the machine runs, with its limit at once. */
+export function MachineJobsPane({ model }: { model: JobsModelState }) {
   return (
     <Pane title={MODEL_WORDS.jobsTitle}>
-      <Load result={result} what="how this machine runs jobs" reload={reload}>
-        {(m) => <SystemRows m={m} />}
+      <Load result={model.result} what={WHAT} reload={model.reload}>
+        {(m) => (
+          <Stack>
+            <SystemRows m={m} />
+            <FactGrid items={atOnceFacts(m)} dense />
+          </Stack>
+        )}
       </Load>
-    </Pane>
-  );
-}
-
-export interface NowLines {
-  state: string;
-  runners: string;
-}
-
-/**
- * LOOK395 (D723, D725), LOOK413 (D771): the Overview's "Now" cluster: the state, and the runners as a link to the Runners tab. The use of
- * the CI budget is the "In use now" pane; the disk is its own row. The page passes the words of the runner line.
- */
-export function MachineNowPane({
-  machineId,
-  lines,
-}: {
-  machineId: string;
-  lines: NowLines;
-}) {
-  return (
-    <Pane title={MODEL_WORDS.nowTitle}>
-      <FactGrid
-        dense
-        items={[
-          { name: MODEL_WORDS.nowStatus, value: lines.state },
-          {
-            name: MODEL_WORDS.nowRunners,
-            value: (
-              <TextLink to={machineTabPath(machineId, 'runners')}>
-                {lines.runners}
-              </TextLink>
-            ),
-          },
-        ]}
-      />
     </Pane>
   );
 }

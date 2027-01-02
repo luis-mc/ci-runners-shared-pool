@@ -38,6 +38,11 @@ export const FIX_WORDS: Partial<Record<string, FixWords>> = {
     does: 'make the pool containers again with working DNS',
     asksFirst: false,
   },
+  restart_runner_services: {
+    busyLabel: 'Starting',
+    does: "start crsp's runners again, no other program",
+    asksFirst: false,
+  },
   clean_disk: {
     busyLabel: 'Cleaning up',
     does: 'remove unused images and the build cache, never volumes',
@@ -46,18 +51,6 @@ export const FIX_WORDS: Partial<Record<string, FixWords>> = {
   send_test_webhook: {
     busyLabel: 'Sending',
     does: 'ask GitHub for a test delivery',
-    asksFirst: false,
-  },
-  // LOOK410 (D751): a repository moved to the pool by hand gets what its setup left out (the same steps the Add repository
-  // wizard runs: the variables, the runs-on lines), and an agent two versions behind is updated.
-  finish_repository_setup: {
-    busyLabel: 'Finishing setup',
-    does: 'write the missing repository variables and the runs-on lines',
-    asksFirst: false,
-  },
-  update_agent: {
-    busyLabel: 'Updating',
-    does: 'update the agent to the current version',
     asksFirst: false,
   },
 };
@@ -82,10 +75,16 @@ export interface FixState {
   phase: FixPhase;
   /** `DoctorFix.message`, or the reason the call failed. */
   message: string;
+  /** The title of the finding it fixed: a fix that is done leaves the table, its result stays (LOOK237). */
+  title?: string | undefined;
 }
 
 /** How long a running fix waits before it is asked again. */
 export const FIX_POLL_MS = 1000;
+
+/** CRSP829: how long one fix may run before the row says so (the server limits its own calls to less; this is the page's own limit). */
+export const FIX_LIMIT_MS = 90_000;
+export const fixLimitWords = (): string => `Did not finish in ${FIX_LIMIT_MS / 1000} s`;
 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
@@ -100,6 +99,8 @@ export interface FixAllState {
 }
 
 const IDLE_ALL: FixAllState = { running: false, done: 0, total: 0, finished: false };
+
+class FixLimit extends Error {}
 
 export function useFixes(onSettled: () => void) {
   const client = useClient();
@@ -130,25 +131,49 @@ export function useFixes(onSettled: () => void) {
       const id = findingId(f);
       const action = fixAction(f);
       if (!action) return { phase: 'failed', message: 'crsp has no fix for this.' };
-      set(id, { phase: 'running', message: '' });
+      set(id, { phase: 'running', message: '', title: f.title });
       let out: FixState;
+      const began = Date.now();
+      // The limit also covers a request the server never answers.
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const limit = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new FixLimit()), FIX_LIMIT_MS);
+      });
+      limit.catch(() => undefined);
       try {
-        let fix = await unwrap(
-          client.POST('/api/v1/doctor/fixes', {
-            body: { finding_id: id, action_id: action, confirm },
-          }),
-        );
+        let fix = await Promise.race([
+          unwrap(
+            client.POST('/api/v1/doctor/fixes', {
+              body: { finding_id: id, action_id: action, confirm },
+            }),
+          ),
+          limit,
+        ]);
         while (fix.state === 'queued' || fix.state === 'running') {
+          if (Date.now() - began >= FIX_LIMIT_MS) throw new FixLimit();
           await wait(FIX_POLL_MS);
           if (!alive.current) return { phase: 'running', message: '' };
           const fixId = fix.id;
-          fix = await unwrap(
-            client.GET('/api/v1/doctor/fixes/{fixId}', { params: { path: { fixId } } }),
-          );
+          fix = await Promise.race([
+            unwrap(
+              client.GET('/api/v1/doctor/fixes/{fixId}', { params: { path: { fixId } } }),
+            ),
+            limit,
+          ]);
         }
-        out = { phase: fix.state === 'done' ? 'done' : 'failed', message: fix.message };
+        out = {
+          phase: fix.state === 'done' ? 'done' : 'failed',
+          message: fix.message,
+          title: f.title,
+        };
       } catch (e) {
-        out = { phase: 'failed', message: errorText(e) };
+        out = {
+          phase: 'failed',
+          message: e instanceof FixLimit ? fixLimitWords() : errorText(e),
+          title: f.title,
+        };
+      } finally {
+        clearTimeout(timer);
       }
       set(id, out);
       onSettled();
@@ -157,17 +182,18 @@ export function useFixes(onSettled: () => void) {
     [client, set, onSettled],
   );
 
-  /** Fix all N (Q-D11): in sequence, skips the ones that ask first, stops on the first failure and says which. */
+  /** Fix all N (Q-D11): in sequence, skips the ones that ask first, stops on the first failure and says which.
+   * `confirmed` (a row of a group that the person said yes to) runs the ones that ask first too (LOOK237). */
   const startAll = useCallback(
-    async (list: readonly Finding[]) => {
+    async (list: readonly Finding[], confirmed = false) => {
       if (busy.current) return;
-      const todo = list.filter((f) => canFix(f) && !asksFirst(f));
+      const todo = list.filter((f) => canFix(f) && (confirmed || !asksFirst(f)));
       busy.current = true;
       setAll({ running: true, done: 0, total: todo.length, finished: false });
       let done = 0;
       let stoppedAt: FixAllState['stoppedAt'];
       for (const f of todo) {
-        const r = await start(f, false);
+        const r = await start(f, confirmed);
         if (!alive.current) break;
         if (r.phase === 'failed') {
           stoppedAt = { title: f.title, message: r.message };

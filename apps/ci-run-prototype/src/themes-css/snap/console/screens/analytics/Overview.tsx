@@ -21,12 +21,7 @@ import {
 } from '@snap/ui';
 import type { Schemas } from '../../api/api';
 import { Load } from '../common';
-import {
-  JOBS_HISTORY,
-  MACHINES_PATH,
-  POOL_TIMELINE,
-  listPath,
-} from '../crsp/common/paths';
+import { JOBS_HISTORY, MACHINES_PATH, POOL_TIMELINE } from '../crsp/common/paths';
 import { useFindings } from '../insights/api';
 import { ranked, type Finding } from '../insights/words';
 import { repoPath } from '../jobs/words';
@@ -101,13 +96,7 @@ export function causeItems(c: Causes): BarItem[] {
     to: string,
   ): BarItem => ({ key, label, value, text: plural(value, 'job', 'jobs'), linkName, to });
   return [
-    row(
-      'code',
-      'The code',
-      c.code,
-      'Failed by code',
-      listPath(JOBS_HISTORY, { result: 'failed' }),
-    ),
+    row('code', 'The code', c.code, 'Failed by code', `${JOBS_HISTORY}?result=failed`),
     row('flaky', 'A flaky test', c.flaky, 'Flaky', FAILURES_PATH),
     row('runner', 'The runner or machine', c.runner, 'Failed by the runner', '/doctor'),
     row(
@@ -115,7 +104,7 @@ export function causeItems(c: Causes): BarItem[] {
       'Cancelled by a newer push',
       c.cancelled,
       'Cancelled',
-      listPath(JOBS_HISTORY, { result: 'cancelled' }),
+      `${JOBS_HISTORY}?result=cancelled`,
     ),
   ];
 }
@@ -202,7 +191,7 @@ function Tiles({ days, minutes }: { days: RangeDays; minutes: number | undefined
         label={W.passRate}
         {...(rate === undefined ? {} : { value: String(rate), unit: '%' })}
         tone={rate === undefined || rate >= 90 ? 'ok' : 'warn'}
-        to={listPath(JOBS_HISTORY, { result: 'failed' })}
+        to={`${JOBS_HISTORY}?result=failed`}
       />
       <StatTile
         label={W.poolBusy}

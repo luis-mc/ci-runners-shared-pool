@@ -1,4 +1,4 @@
-// LOOK366 (owner): Setup > Repositories > Issues tab, like Machines and Runners. The Doctor's problems about the
+// LOOK367 (prototype LOOK366): Setup > Repositories > Issues tab, like Machines and Runners. The Doctor's problems about the
 // repositories, drawn by the one `ElementProblems` part (the same fixes as on Doctor) under the "Repository issues" pane.
 // `useRepositoryIssueCount` gives the number the tab label carries.
 import { unwrap, useClient } from '../../../../api/api';

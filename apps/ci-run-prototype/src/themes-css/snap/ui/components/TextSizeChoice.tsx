@@ -1,7 +1,7 @@
 // Component 105 (Text size choice, CRSP470, LOOK360): the seven sizes, 70 to 130 percent, as one compact segmented row
-// (the shared Segmented part, each label at normal size), and the small sample line under it. The page passes the
-// words and the value.
-import { useState } from 'react';
+// (the shared Segmented part, each label at normal size), and the small sample line under it. Arrow keys, Home and End
+// move focus along the row; Enter, Space or a click chooses. The page passes the words and the value.
+import { useRef, useState, type KeyboardEvent } from 'react';
 import { TEXT_SIZE_STEPS } from '../themes';
 import { Segmented } from './Controls';
 
@@ -16,10 +16,28 @@ export interface TextSizeChoiceProps {
 }
 
 export function TextSizeChoice({ value, onChange, label, sample }: TextSizeChoiceProps) {
+  const box = useRef<HTMLDivElement>(null);
   const [changed, setChanged] = useState(false);
   const chosen = (TEXT_SIZE_STEPS as readonly number[]).includes(value) ? value : 100;
+  // Arrows move focus only; the choice is made by Enter, Space or a click (the keys the old radio row had).
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const buttons = Array.from(
+      box.current?.querySelectorAll<HTMLButtonElement>('button') ?? [],
+    );
+    const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    if (at < 0) return;
+    const last = buttons.length - 1;
+    let to: number;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') to = Math.max(0, at - 1);
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') to = Math.min(last, at + 1);
+    else if (e.key === 'Home') to = 0;
+    else if (e.key === 'End') to = last;
+    else return;
+    e.preventDefault();
+    buttons[to]?.focus();
+  };
   return (
-    <div className="ds-textsize">
+    <div className="ds-textsize" ref={box} onKeyDown={onKey}>
       <Segmented<string>
         label={label}
         allLabel={null}

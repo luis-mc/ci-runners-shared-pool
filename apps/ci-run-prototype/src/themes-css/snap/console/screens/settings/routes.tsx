@@ -1,9 +1,9 @@
 // The routes of Settings, the update review and import pages, and the config-file page (web-console R5, LOOK129). The
 // shell's route table (`App.tsx`) places them as `{settingsRoutes}`; `e2e/tests/web-console/routes.ts` reads this file.
 import { Navigate, Route } from 'react-router-dom';
-import { WHERE_PATH } from '../crsp/common/paths';
-import { PoolServiceFrame } from '../crsp/setup/configuration/PoolServiceFrame';
 import { onDemand } from '../lazy';
+import { PoolServiceFrame } from '../crsp/setup/configuration/PoolServiceFrame';
+import { AWS_PATH, WHERE_PATH } from '../crsp/setup/configuration/configPaths';
 
 // Settings loads on demand as one chunk (web-console R6.14); its flows outside /settings name the same chunk.
 const loadSettings = () => import('./SettingsScreens');
@@ -27,18 +27,9 @@ const SettingsListPage = onDemand(() => loadSettings().then((m) => m.SettingsLis
 const SettingPage = onDemand(() => loadSettings().then((m) => m.SettingPage), {
   heading: 'Settings',
 });
-// LOOK407 (D735, D743): Where jobs run is one tab of Pool configuration, and GitHub-hosted runners and AWS have a tab each; the
-// old Cloud connectors and Settings addresses answer with Where jobs run.
-const WherePage = onDemand(
-  () => import('../crsp/setup/configuration/WherePage').then((m) => m.WherePage),
-  { loading: 'Loading' },
-);
-const HostedPage = onDemand(
-  () => import('../crsp/setup/configuration/HostedPage').then((m) => m.HostedPage),
-  { loading: 'Loading' },
-);
-const AwsPage = onDemand(
-  () => import('../setup/AwsOverflow').then((m) => m.AwsOverflowSection),
+// LOOK190 (Q-S2), LOOK473, LOOK-compare112: the AWS tab of Setup > Pool is the AWS page of the prototype; the old Settings address answers with it.
+export const AwsTabPage = onDemand(
+  () => import('../crsp/setup/configuration/AwsPage').then((m) => m.AwsPage),
   { loading: 'Loading' },
 );
 const AuditPage = onDemand(() => loadSettings().then((m) => m.AuditPage), {
@@ -55,11 +46,7 @@ export const settingsRoutes = (
     />
     <Route path="settings" element={<SettingsListPage />} />
     <Route path="settings/audit" element={<AuditPage />} />
-    <Route path="settings/cloud" element={<Navigate to={WHERE_PATH} replace />} />
-    <Route
-      path="pool/configuration/cloud"
-      element={<Navigate to={WHERE_PATH} replace />}
-    />
+    <Route path="settings/cloud" element={<Navigate to={AWS_PATH} replace />} />
     {/* CRSP767: the pool values left Settings; their old addresses open the page that has them now. */}
     {['memory', 'cpu'].map((k) => (
       <Route
@@ -75,27 +62,16 @@ export const settingsRoutes = (
         element={<Navigate to="/pool/configuration" replace />}
       />
     ))}
+    {/* LOOK473 (LOOK407): the old Cloud connectors address opens Where jobs run, as in the prototype; the form is the AWS tab. */}
     <Route
-      path="pool/configuration/where"
-      element={
-        <PoolServiceFrame>
-          <WherePage />
-        </PoolServiceFrame>
-      }
+      path="pool/configuration/cloud"
+      element={<Navigate to={WHERE_PATH} replace />}
     />
     <Route
-      path="pool/configuration/hosted"
+      path={AWS_PATH.slice(1)}
       element={
         <PoolServiceFrame>
-          <HostedPage />
-        </PoolServiceFrame>
-      }
-    />
-    <Route
-      path="pool/configuration/aws"
-      element={
-        <PoolServiceFrame>
-          <AwsPage />
+          <AwsTabPage />
         </PoolServiceFrame>
       }
     />

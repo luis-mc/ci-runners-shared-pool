@@ -108,7 +108,7 @@ export const needsPath = (fullName: string) => `/pool/repositories/${fullName}#n
 
 /**
  * LOOK393 (owner D715): the address a missing-runner link opens. Runners are made on a machine's Runners tab, so a need that names
- * the machine the controller picked opens that tab with the Add form open and filled (count, size, labels from the link). A need
+ * the machine the controller picked opens that tab, where crsp's suggestion makes the runners (LOOK-RUNNERS: no Add form). A need
  * with no machine opens the old address, which finds a machine of that system, or offers Add a machine for it.
  */
 export function addRunnerPath(a: NonNullable<RepositoryNeed['add_runner']>): string {
@@ -116,7 +116,6 @@ export function addRunnerPath(a: NonNullable<RepositoryNeed['add_runner']>): str
   const size = (a as { size?: string }).size;
   if (a.machine_id) {
     q.set('tab', 'runners');
-    q.set('add', '1');
   } else q.set('os', a.os);
   q.set('count', String(Math.max(1, a.count)));
   if (size) q.set('size', size);

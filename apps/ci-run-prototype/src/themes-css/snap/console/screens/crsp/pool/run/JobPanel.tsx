@@ -1,5 +1,5 @@
-// LOOK295 (D525): the picked job of the run frame, which is also what the old job page showed (`/jobs/<id>` now opens the
-// run with `?job=`). The job's failure line, its facts, its steps on one clock (a step row picks
+// LOOK295 (D525): the picked job of the run frame, which is also what the old job page showed (a job's address is now the
+// run's address with the job after it). The job's failure line, its facts, its steps on one clock (a step row picks
 // the step: `?step=`, the log below opens and shows it) and the one log (LOOK294). It has no More fold (LOOK307).
 // The page passes the job's id; every part is shared.
 import { Pane, Stack, Tabs } from '@snap/ui';
@@ -13,7 +13,6 @@ import { useJobPage, type JobPageData } from '../../common/model/pages';
 import { JobInfo } from './JobInfo';
 import { WaitingNote } from './JobBanners';
 import { RUN_WORDS } from '../../common/runPageWords';
-import { WORDS } from '../../common/words';
 
 /** `?line=3:12` opens the log at line 12 of step 3 (the run page's link to the first error). */
 function lineFocus(raw: string | null): LogFocus | undefined {
@@ -24,7 +23,7 @@ function lineFocus(raw: string | null): LogFocus | undefined {
 export function JobPanel({ jobId, debug = false }: { jobId: number; debug?: boolean }) {
   const { result, reload } = useJobPage(jobId);
   return (
-    <Load result={result} what="the job" reload={reload} heading={WORDS.job}>
+    <Load result={result} what="the job" reload={reload}>
       {(d) => <JobPanelBody key={d.view.def.id} data={d} debug={debug} />}
     </Load>
   );
@@ -37,7 +36,7 @@ function JobPanelBody({ data, debug }: { data: JobPageData; debug: boolean }) {
   const tab = params.get('tab') === 'info' ? 'info' : 'steps';
   const [failGone, dismissFail] = useDismissedFailure(`job:${def.id}`);
   const pickedStep = Number(params.get('step')) || undefined;
-  const [stepFocus, setStepFocus] = useState<LogFocus | undefined>(
+  const [stepFocus] = useState<LogFocus | undefined>(
     () =>
       lineFocus(params.get('line')) ??
       (pickedStep ? { step: pickedStep, no: 0, token: 1 } : undefined),

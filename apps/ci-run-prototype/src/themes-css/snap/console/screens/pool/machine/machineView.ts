@@ -169,6 +169,7 @@ export function leadOf(
   time: (iso: string) => string,
   expected?: string,
 ): string {
+  const running = m.running_jobs?.length ?? 0;
   if (!m.online) {
     const since = m.state_since ? ` since ${time(m.state_since)}` : '';
     const why = (m.state_reason ?? '').trim().replace(/[.]+$/, '');
@@ -177,7 +178,7 @@ export function leadOf(
   }
   if (m.state === 'draining') {
     const why = (m.state_reason ?? '').trim().replace(/[.]+$/, '');
-    return `${host}. Draining${why ? ` (${why})` : ''}: takes no new job.`;
+    return `${host}. Draining${why ? ` (${why})` : ''}: finishes its ${running} ${running === 1 ? 'job' : 'jobs'}, takes no new one.`;
   }
   if (m.state === 'drained' || m.state === 'removing') {
     return `${host}. Stopped: takes no new job.`;
@@ -199,8 +200,8 @@ export function switchLine(
 }
 
 const KIND_WORDS: Record<Runner['kind'], string> = {
-  persistent: 'persistent runner',
-  ephemeral: 'ephemeral container',
+  persistent: 'persistent',
+  ephemeral: 'one-job',
 };
 
 export interface RunnerLine {
@@ -210,8 +211,8 @@ export interface RunnerLine {
 }
 
 const STATE_WORDS: Partial<Record<Runner['state'], string>> = {
-  idle: 'online',
-  busy: 'online',
+  idle: 'idle',
+  busy: 'busy',
   paused: 'paused',
   draining: 'draining',
   updating: 'updating',
@@ -236,8 +237,9 @@ const BAD_RUNNER: readonly Runner['state'][] = [
 export function runnerLines(runners: readonly Runner[]): RunnerLine[] {
   const lines = new Map<string, RunnerLine>();
   for (const r of runners) {
+    const doing = r.current_job ? `: ${r.current_job.job_name}` : '';
     const note = r.reason ?? r.failed_reason ?? r.unclean_reason;
-    const text = `${[...new Set([r.backend, KIND_WORDS[r.kind], r.size_class].filter(Boolean))].join(', ')}, ${STATE_WORDS[r.state] ?? r.state}${note ? `. ${note}` : ''}`;
+    const text = `${[...new Set([r.backend, KIND_WORDS[r.kind], r.size_class].filter(Boolean))].join(', ')}, ${STATE_WORDS[r.state] ?? r.state}${doing}${note ? `. ${note}` : ''}`;
     const prev = lines.get(text);
     if (prev) prev.count += 1;
     else lines.set(text, { key: text, count: 1, text });
@@ -387,6 +389,33 @@ export function usedRows(
 ): Schemas['TimelineRow'][] {
   const used = new Set(bars.map((b) => b.row_id));
   return rows.filter((r) => used.has(r.key));
+}
+
+const slotOf = (rows: readonly Schemas['TimelineRow'][], b: Bar): string => {
+  const r = rows.find((x) => x.key === b.row_id);
+  return r ? ` (slot ${r.slot})` : '';
+};
+
+/** "Running now: build (slot 1), test (slot 2)" and "Next: lint, about 14:30 (slot 1); ...". */
+export function nowAndNext(
+  rows: readonly Schemas['TimelineRow'][],
+  bars: readonly Bar[],
+  nowMs: number,
+  time: (ms: number) => string,
+  limit = 3,
+): { running: string; next: string } {
+  const running = bars
+    .filter((b) => b.state === 'running')
+    .map((b) => `${b.label}${slotOf(rows, b)}`);
+  const next = bars
+    .filter((b) => b.state === 'forecast' && Date.parse(b.start) >= nowMs)
+    .sort((a, b) => Date.parse(a.start) - Date.parse(b.start))
+    .slice(0, limit)
+    .map((b) => `${b.label}, about ${time(Date.parse(b.start))}${slotOf(rows, b)}`);
+  return {
+    running: running.length ? running.join('; ') : 'nothing',
+    next: next.length ? next.join('; ') : 'nothing planned',
+  };
 }
 
 /** A fact the API did not report is `*`. */

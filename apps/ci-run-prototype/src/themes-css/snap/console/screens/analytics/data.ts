@@ -41,11 +41,17 @@ export function useMachineList() {
   return useLoad(() => unwrap(client.GET('/api/v1/machines')), [client], [v]);
 }
 
-export function useJobStats(days: RangeDays) {
+/** `bucket: 'hour'` (24 h only, CRSP761) asks for 24 hourly points; left out, a point is a day. */
+export function useJobStats(days: RangeDays, bucket?: 'hour') {
   const client = useClient();
   return useLoad(
-    () => unwrap(client.GET('/api/v1/jobs/stats', { params: { query: { days } } })),
-    [client, days],
+    () =>
+      unwrap(
+        client.GET('/api/v1/jobs/stats', {
+          params: { query: { days, ...(bucket === undefined ? {} : { bucket }) } },
+        }),
+      ),
+    [client, days, bucket],
   );
 }
 

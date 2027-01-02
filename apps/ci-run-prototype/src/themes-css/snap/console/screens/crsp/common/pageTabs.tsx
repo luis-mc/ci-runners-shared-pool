@@ -7,17 +7,15 @@ import { useLocation, useNavigate } from 'react-router-dom';
 export interface PageTab {
   id: string;
   label: string;
-  /** The tab's own address. A tab may differ only by `?tab=` (LOOK408: Repositories, Private and Public); other filters stay with the tab. */
+  /** The tab's own address. A tab may differ only by `?tab=` (LOOK473, from LOOK408: Repositories, Private and Public); other filters stay with the tab. */
   to: string;
   tone?: 'problem' | undefined;
-  /** LOOK407 (D743): the reason the tab is off now; the tab is shown disabled with it. */
-  disabled?: string | undefined;
   /** LOOK447: the word of a place that is Off (`Off`); the tab is struck through and says it. The tab still opens. */
   off?: string | undefined;
 }
 
-/** The label of every Issues tab (Repositories, Machines, Runners): the word, and its count only when there is one (owner 14 Dec, LOOK375: no "Issues 0"). */
-export const issuesLabel = (n: number): string => (n > 0 ? `Issues ${n}` : 'Issues');
+/** The label of an Issues tab: the word and its count. */
+export const issuesLabel = (n: number): string => `Issues ${n}`;
 
 /** The tab the address names; the first tab when none matches. */
 export function usePageTab(tabs: readonly PageTab[]): string {
@@ -40,13 +38,7 @@ export function PageTabs({ label, tabs }: { label: string; tabs: readonly PageTa
   return (
     <Tabs
       label={label}
-      tabs={tabs.map(({ id, label: l, tone, disabled, off }) => ({
-        id,
-        label: l,
-        tone,
-        disabled,
-        off,
-      }))}
+      tabs={tabs.map(({ id, label: l, tone, off }) => ({ id, label: l, tone, off }))}
       current={current}
       onChange={(id) => {
         const to = tabs.find((t) => t.id === id)?.to;

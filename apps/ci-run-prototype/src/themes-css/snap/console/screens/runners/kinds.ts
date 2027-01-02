@@ -8,16 +8,29 @@ type OS = Schemas['OS'];
 type Machine = Schemas['Machine'];
 export type Kind = Schemas['RunnerKind'];
 
-/** LOOK372 (D651): the runner model's words: a persistent runner (cleaned between jobs) or an ephemeral container per job. */
 export const KIND_NAMES: Record<Kind, string> = {
-  persistent: 'Persistent runner',
-  ephemeral: 'Ephemeral container',
+  persistent: 'Persistent',
+  ephemeral: 'Ephemeral',
 };
 
+/** CRSP928 (D296): a Windows VM runner is a fresh virtual machine for every job, so its kind reads "Ephemeral VM". */
+export function kindWord(r: { kind: Kind; backend: string }): string {
+  return r.backend === 'hyperv' && r.kind === 'ephemeral'
+    ? 'Ephemeral VM'
+    : KIND_NAMES[r.kind];
+}
+
+/** The Type a runner page shows says the same isolation word as the list (CRSP786): "Persistent, container". */
+export function typeText(r: { kind: Kind; isolation: string }): string {
+  return r.isolation === r.kind
+    ? KIND_NAMES[r.kind]
+    : `${KIND_NAMES[r.kind]}, ${r.isolation}`;
+}
+
 export const KIND_HELP: Record<Kind, string> = {
-  persistent:
-    'Stays on the machine and is cleaned between jobs. Windows and macOS jobs run on persistent runners.',
-  ephemeral: 'A fresh container for every job, then gone. Linux jobs run this way.',
+  persistent: 'Keeps its tools and caches between jobs. Starts jobs faster.',
+  ephemeral:
+    'A fresh container for every job. Nothing carries over. Recommended for public repositories.',
 };
 
 export const OS_WORD: Record<OS, string> = {

@@ -1,7 +1,6 @@
 /* Colours of gates-default: the data of themeData.ts, in its own file because only token files may hold a raw colour (design-system-follow guard). gates.test.tsx fails when they drift. */
 /* theme:start */
-:root[data-theme-id='gates-default'],
-.ds-theme-swatch[data-theme-id='gates-default'] {
+:root.layout-gates[data-theme-id='gates-default'] {
   --ds-color-page: #0a0f14;
   --ds-color-surface: #111920;
   --ds-color-selection: #1c2935;
@@ -45,7 +44,7 @@
   --ds-color-on-problem-tint: #ff7b72;
 }
 @media (prefers-color-scheme: light) {
-  :root:not([data-theme='dark'])[data-theme-id='gates-default'] {
+  :root.layout-gates:not([data-theme='dark'])[data-theme-id='gates-default'] {
     --ds-color-page: #eef2f5;
     --ds-color-surface: #ffffff;
     --ds-color-selection: #d9e3ec;
@@ -89,8 +88,7 @@
     --ds-color-on-problem-tint: #b3261e;
   }
 }
-:root[data-theme='light'][data-theme-id='gates-default'],
-.ds-theme-swatch[data-theme='light'][data-theme-id='gates-default'] {
+:root.layout-gates[data-theme='light'][data-theme-id='gates-default'] {
   --ds-color-page: #eef2f5;
   --ds-color-surface: #ffffff;
   --ds-color-selection: #d9e3ec;
@@ -133,8 +131,7 @@
   --ds-color-problem-tint: #f5dfdc;
   --ds-color-on-problem-tint: #b3261e;
 }
-:root[data-theme='dark'][data-theme-id='gates-default'],
-.ds-theme-swatch[data-theme='dark'][data-theme-id='gates-default'] {
+:root.layout-gates[data-theme='dark'][data-theme-id='gates-default'] {
   --ds-color-page: #0a0f14;
   --ds-color-surface: #111920;
   --ds-color-selection: #1c2935;

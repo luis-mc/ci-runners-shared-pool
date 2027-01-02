@@ -2,7 +2,7 @@
 // before Jobs. Each is a title line with its counts and the live mark (as Runs and Jobs), the filters (repository, machine,
 // runner; no State: a picture draws the whole pool), and the picture in the one ViewFrame with Full screen. The picture is
 // the same `VisualBody` the Runs views used. The page passes data only.
-import { Button, FilterBar, Page, PageHeader, ViewFrame, useNow } from '@snap/ui';
+import { FilterBar, Page, PageHeader, ViewFrame, useNow } from '@snap/ui';
 import { useState } from 'react';
 import { Load } from '../../../common';
 import {
@@ -80,12 +80,6 @@ function PoolPicture({ id, reload }: { id: PoolPictureId; reload: () => void }) 
                 />
               }
             >
-              {id === 'radar' && mo.stillOff ? (
-                <p className="ds-field__help" data-motion-off>
-                  {WORDS.motionIsOff} ·{' '}
-                  <Button onPress={mo.turnOn}>{WORDS.motionTurnOn}</Button>
-                </p>
-              ) : null}
               {picture ? (
                 <VisualBody
                   visual={picture.visual}

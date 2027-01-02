@@ -6,6 +6,7 @@ import { Stack } from '@snap/ui';
 import type { ReactNode } from 'react';
 import { unwrap, useClient, type Schemas } from '../../../api/api';
 import { useLoad } from '../../../api/hooks';
+import { useVersion } from '../../../live/LiveProvider';
 import { useMachineHealth } from '../../pool/MachineStats';
 import { DisksPane } from '../../pool/machine/DisksPane';
 import { MachineFacts, MachineFactsShort } from '../../pool/machine/MachineFacts';
@@ -27,7 +28,9 @@ export function MachinePanes({
 }) {
   const client = useClient();
   const health = useMachineHealth(m.id);
-  const runners = useLoad(() => unwrap(client.GET('/api/v1/runners')), [client]);
+  // CRSP828 (c): the runners are read again when the controller says they changed, never kept from an older read.
+  const rv = useVersion('runners');
+  const runners = useLoad(() => unwrap(client.GET('/api/v1/runners')), [client, rv]);
   const own =
     runners.result.state === 'ready'
       ? runners.result.data.items.filter((r) => r.machine_id === m.id)
@@ -55,30 +58,29 @@ export function MachinePanes({
 export function useMachineOwn(m: Schemas['Machine']) {
   const client = useClient();
   const health = useMachineHealth(m.id);
-  const runners = useLoad(() => unwrap(client.GET('/api/v1/runners')), [client]);
+  // CRSP828 (c): the runners are read again when the controller says they changed, never kept from an older read.
+  const rv = useVersion('runners');
+  const runners = useLoad(() => unwrap(client.GET('/api/v1/runners')), [client, rv]);
   const own =
     runners.result.state === 'ready'
       ? runners.result.data.items.filter((r) => r.machine_id === m.id)
       : [];
   const h = health.result.state === 'ready' ? health.result.data : undefined;
-  return { own, h };
+  return { own, h, reload: runners.reload, reloadHealth: health.reload };
 }
 
 /** The top of the page: head, notices, problems and what needs a look. */
 export function MachineTop({
   m,
   notices,
-  head = true,
 }: {
   m: Schemas['Machine'];
   notices?: ReactNode;
-  /** LOOK385: the machine page draws the head itself, above its tabs. */
-  head?: boolean;
 }) {
   const { own, h } = useMachineOwn(m);
   return (
     <Stack gap="section">
-      {head ? <MachineHead m={m} /> : null}
+      <MachineHead m={m} />
       {notices}
       <ElementProblems
         match={onMachine(

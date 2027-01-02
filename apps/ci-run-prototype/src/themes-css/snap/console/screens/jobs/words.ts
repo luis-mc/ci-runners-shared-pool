@@ -125,7 +125,7 @@ export function jobStatus(j: {
     case 'skipped':
       return { kind: 'off', word: 'skipped' };
     default:
-      return { kind: 'info', word: 'done' };
+      return { kind: 'info', word: 'result not known yet' }; // CRSP804: a done job GitHub has not given a result
   }
 }
 
@@ -321,6 +321,13 @@ export function secondsOrNone(n: number | undefined): string {
   return n === undefined ? 'not yet' : formatDuration(n);
 }
 
+/** Seconds a job waited: the time since it queued while it waits, the recorded wait once it has started. */
+export function waitedSeconds(j: Job, now: number): number | undefined {
+  if (j.state === 'queued')
+    return j.queued_at ? Math.max(0, (now - Date.parse(j.queued_at)) / 1000) : undefined;
+  return j.github_wait_seconds;
+}
+
 /** Seconds a job ran: so far while it runs, the recorded time once it is done. */
 export function ranSeconds(j: Job, now: number): number | undefined {
   if (j.state === 'running' && j.started_at)
@@ -328,10 +335,9 @@ export function ranSeconds(j: Job, now: number): number | undefined {
   return j.run_seconds;
 }
 
-/** LOOK372 (D651): the runner model's words. */
 export const RUNNER_KIND_WORDS = {
-  persistent: 'persistent runner, cleaned between jobs',
-  ephemeral: 'ephemeral, a container for every job',
+  persistent: 'persistent, state kept between jobs',
+  ephemeral: 'ephemeral, fresh for every job',
 } as const;
 
 /** "owner/name" to the address of the repository page. */

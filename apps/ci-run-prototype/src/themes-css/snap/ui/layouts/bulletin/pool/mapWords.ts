@@ -3,12 +3,6 @@
 import type { GateKey } from './mapModel';
 
 export const MAP_WORDS = {
-  title: 'The pool as a map',
-  gatesLabel: 'Gates: jobs stopped at each',
-  demand: 'Demand tree: what asks for work',
-  gatesTitle: 'Gates: where a job waits',
-  supply: 'Supply tree: what you own',
-  details: 'Details',
   /** LOOK276 (D512): the fold under the step tabs and the words of a row that opens in place. */
   howTitle: 'How a job finds a runner',
   openJob: 'Open job page',
@@ -20,12 +14,15 @@ export const MAP_WORDS = {
   waiting: 'waiting',
   runningFor: 'running',
   ranFor: 'ran',
+  title: 'The pool as a map',
+  gatesLabel: 'Gates: jobs stopped at each',
+  demand: 'Demand tree: what asks for work',
+  gatesTitle: 'Gates: where a job waits',
+  supply: 'Supply tree: what you own',
+  details: 'Details',
   slot: 'slot',
   free: 'free',
-  kind: { persistent: 'Persistent runner', ephemeral: 'Ephemeral container' } as Record<
-    string,
-    string
-  >,
+  kind: { persistent: 'Persistent', ephemeral: 'Ephemeral' } as Record<string, string>,
   offline: 'offline',
   machines: (n: number) => (n === 1 ? '1 machine' : `${n} machines`),
   os: { linux: 'Linux', windows: 'Windows', macos: 'macOS' } as Record<string, string>,
@@ -35,7 +32,7 @@ export const MAP_WORDS = {
       name: 'Machine',
       passes: 'the machine is online, taking jobs and of the job’s system',
     },
-    room: { name: 'Room', passes: 'the job fits the pool size, within the CI budget' },
+    room: { name: 'Room', passes: 'the job fits the pool size, under the load budget' },
     reservation: { name: 'Reservation', passes: 'no bigger job holds the room' },
     queue_order: {
       name: 'Queue order',

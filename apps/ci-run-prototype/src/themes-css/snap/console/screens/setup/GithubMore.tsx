@@ -110,7 +110,13 @@ function RepositoriesTab({
       </Pane>
       <ActionBar
         label="GitHub App"
-        primary={<InstallAppButton label="Install the App on more" onReturn={onReturn} />}
+        primary={
+          <InstallAppButton
+            kind="primary"
+            label="Install the App on more"
+            onReturn={onReturn}
+          />
+        }
       />
     </>
   );
@@ -238,12 +244,22 @@ function PeopleTab() {
 }
 
 function AppPane({ items }: { items: readonly Repository[] }) {
+  const client = useClient();
+  const health = useLoad(() => unwrap(client.GET('/api/v1/github/app-health')), []);
   const owners = [...new Set(items.map((r) => r.owner))].sort();
   return (
-    <Pane title="The App">
+    <Pane title="GitHub App">
       <Facts
         items={[
-          { name: 'App', value: <Status kind="ok" word="installed" /> },
+          {
+            name: 'App',
+            value:
+              health.result.state === 'ready' && health.result.data.gone ? (
+                <Status kind="failed" word="gone" />
+              ) : (
+                <Status kind="ok" word="installed" />
+              ),
+          },
           { name: 'Owners', value: owners.join(', ') || 'none yet' },
         ]}
       />

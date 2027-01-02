@@ -21,6 +21,7 @@ export const WHERE_WORDS = {
   colRuns: 'Runs',
   colMoney: 'Money this month',
   colMove: 'Move',
+  orderLabel: 'Order of the places after your machines',
   machines: 'Your machines',
   machinesRuns: (n: number, slots: number) => `${n} machines, ${slots} job slots`,
   machinesMoney: '$0, always',
@@ -34,6 +35,8 @@ export const WHERE_WORDS = {
   saveFirst: 'Save to set up',
   moveUp: (name: string) => `Move ${name} up`,
   moveDown: (name: string) => `Move ${name} down`,
+  awsLead:
+    'Runners crsp keeps on AWS, which carry one label in the workflow. The label is needed while AWS is on.',
   otherTitle: 'Other runners by label',
   otherLead:
     'Runners you run yourself, in any provider, that carry one label in the workflow.',
@@ -57,6 +60,14 @@ export const WHERE_WORDS = {
   labelProblem:
     'The label of Other runners must be one label of up to 100 characters, without spaces, commas or quotes.',
   labelNeeded: 'Other runners by label need a label while they are on.',
+  /** LOOK497: Save did not save; the page says so and goes to the field. */
+  notSaved: 'Nothing was saved. Fix the field marked below.',
+  /** LOOK497: a place is on, but a system no machine offers still fails, so it never reaches that place. */
+  missingFailsNote:
+    'Jobs for a system no machine offers still fail, so turning a place on changes nothing for them.',
+  missingFailsButton: 'Send them to the places at once',
+  /** LOOK497: why the On switch of AWS cannot be pressed (the same sentence as the Add a machine row). */
+  awsUnavailable: 'This controller cannot start AWS machines.',
 } as const;
 
 export const HOSTED_WORDS = {
@@ -68,7 +79,7 @@ export const HOSTED_WORDS = {
   labelsLead:
     'The label a job takes on GitHub-hosted runners. Leave it empty for the default.',
   labelFor: (os: string) => `Label for ${os}`,
-  labelDefault: (os: string) => `${os}-latest`,
+  labelDefault: (os: string) => (os === 'linux' ? 'ubuntu-latest' : `${os}-latest`),
   moneyTitle: 'Money this month',
   limitDefault: 'None set',
   limitNeeded:
@@ -78,4 +89,44 @@ export const HOSTED_WORDS = {
   used: (minutes: number) => `${minutes} minutes used this month, for information.`,
   saved: 'GitHub-hosted runners saved.',
   barLabel: 'GitHub-hosted runners',
+} as const;
+
+/** LOOK-compare112 (prototype AWS tab): the words of the AWS tab. Listed in design system `next-version/content.md`, section "AWS tab words". */
+export const AWS_WORDS = {
+  lead: 'When a job leaves your machines and AWS is the next place, crsp starts one AWS machine for that job. The machine takes the job, then it is ended: nothing is kept and nothing runs while there is no job. You pay AWS for the minutes it ran.',
+  awsTitle: 'AWS',
+  status: 'Status',
+  on: 'on',
+  off: 'off',
+  label: 'Label',
+  noLabel: 'none yet',
+  spent: 'Spent this month',
+  limitsTitle: 'Limits',
+  labelHelp:
+    'The label the AWS machines carry in the workflow. One label, without spaces, commas or quotes. It is needed while AWS is on.',
+  price: 'Price per minute (USD)',
+  priceHelp:
+    'What a minute of an AWS machine costs you. Without a price the money limit cannot be counted.',
+  limit: 'Most money a month',
+  limitHelp:
+    'In dollars. 0 means no limit. At the limit crsp starts no new machine and tries the next place, then waits. It warns at 75 and 90 percent.',
+  runs: 'Runs',
+  repoMinutes: 'Minutes for one repository a month',
+  repoMinutesHelp:
+    '0 means no limit. When a repository has used them, the next place is tried.',
+  totalMinutes: 'Minutes for all repositories a month',
+  totalMinutesHelp:
+    '0 means no limit. Counted over all repositories together. When they are used, the next place is tried.',
+  nowTitle: 'AWS machines now',
+  nowEmpty: 'No job runs on AWS now.',
+  colRepo: 'Repository',
+  colState: 'Jobs go to',
+  colWhy: 'Why',
+  labelProblem:
+    'The label must be one label of up to 100 characters, without spaces, commas or quotes.',
+  labelNeeded: 'AWS needs a label while it is on.',
+  /** LOOK497: why the On switch of AWS cannot be pressed (the same sentence as the Add a machine row). */
+  unavailable: 'This controller cannot start AWS machines.',
+  saved: 'AWS saved.',
+  barLabel: 'AWS settings',
 } as const;

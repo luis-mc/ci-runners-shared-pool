@@ -18,6 +18,9 @@ const REMOVE_LINES = [
   'Running jobs finish first. A running job is never cut.',
   'Its runners, images, caches, settings and key go.',
 ];
+// D681: the PC the controller runs on can leave the pool; the controller service keeps running.
+const CONTROLLER_STAYS =
+  'The controller keeps running on this PC. Add this PC puts it back in the pool.';
 
 export function MachineMenu({ m }: { m: Machine }) {
   const client = useClient();
@@ -41,7 +44,7 @@ export function MachineMenu({ m }: { m: Machine }) {
       await remove(false);
     } catch (e) {
       if (e instanceof ApiError && e.code === 'needs_confirmation') {
-        removeQ.ask(REMOVE_LINES);
+        removeQ.ask(m.is_controller ? [...REMOVE_LINES, CONTROLLER_STAYS] : REMOVE_LINES);
         setAsking(true);
         return;
       }

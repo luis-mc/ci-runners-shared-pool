@@ -3,7 +3,7 @@
 // list at the side (Summary above them; matrix jobs folded), and the picked thing beside it. With Summary picked (the
 // address `/runs/<id>`): the run's facts and the Timeline | Flow tabs. With a job picked (`?job=`): that job's facts, its
 // steps on one clock and "Steps and log" (`JobPanel`). A job pressed in the list, in the Timeline or in the Flow sets the
-// same `?job=`; nothing navigates away. The page passes data only: every part is from `@snap/ui` or `crsp/common`.
+// same `?job=`; nothing navigates away. The page passes data only: every part is from `@crsp/ui` or `crsp/common`.
 import {
   ActionSlot,
   Button,
@@ -18,44 +18,34 @@ import {
   formatDateTime,
 } from '@snap/ui';
 import { useState } from 'react';
-import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useSession } from '../../../../auth/session';
+import { NotFound } from '../../../Later';
 import { Load } from '../../../common';
 import { RunActions } from '../../common/actions';
-import { RunLead, jobCrumbs, runCrumbs, usePageCrumbs } from '../../common/crumbs';
+import { RunLead } from '../../common/crumbs';
+import { useNoCrumbs } from '../../common/listParts';
 import { FailureNote, useDismissedFailure } from '../../common/failure';
 import { dur } from '../../common/format';
 import { RunJobsTimeline } from '../../common/jobsTimeline';
 import { useNowSeconds } from '../../common/model/hooks';
 import { useRunPage, type RunPageData } from '../../common/model/pages';
-import type { RunDef, RunView } from '../../common/model/types';
+import type { RunDef } from '../../common/model/types';
 import { RunFlowView, RunJobsView } from '../../common/runFlow';
 import { RUN_WORDS } from '../../common/runPageWords';
 import { checksPath, runPath } from '../../common/paths';
 import { runStatus } from '../../common/states';
 import { GITHUB_HOSTED } from '../../common/model/types';
 import { WORDS, runLabel } from '../../common/words';
-import type { Fact } from '../../common/facts';
 import { JobPanel } from './JobPanel';
 import { RunInfo } from './RunInfo';
 
-/** The run screen: `/runs/<run>`, and `/runs/<run>/jobs/<job>` with that job picked (LOOK300, D530: a job's one address; Runs lit). */
+/** The run screen: `/runs/<run>`, and `/runs/<run>/jobs/<job>` with that job picked (LOOK300, D530: a job's one address). */
 export function RunPage() {
   const { runId = '', jobId } = useParams();
-  const [params] = useSearchParams();
-  // An old address `/runs/<run>?job=<id>` is the path `/runs/<run>/jobs/<id>` (keeping `step`, `line`, `view`).
-  const old = params.get('job');
-  if (jobId === undefined && old && /^\d+$/.test(old)) {
-    const keep = new URLSearchParams(params);
-    keep.delete('job');
-    const q = keep.toString();
-    return (
-      <Navigate
-        to={`${runPath(Number(runId), Number(old))}${q ? `?${q}` : ''}`}
-        replace
-      />
-    );
-  }
+  // A run and a job are numbers: a word after `/runs/` is not a page (LOOK350, D551).
+  if (!/^\d+$/.test(runId) || (jobId !== undefined && !/^\d+$/.test(jobId)))
+    return <NotFound />;
   return <RunScreen runId={Number(runId)} {...(jobId ? { jobId: Number(jobId) } : {})} />;
 }
 
@@ -107,7 +97,8 @@ function RunBody({
   const [debugOpen, setDebugOpen] = useState(false);
   // The picked job (`/runs/<run>/jobs/<job>`); a job that is not in this run is Summary.
   const job = run.jobs.find((j) => j.def.id === jobId);
-  usePageCrumbs(!job ? runCrumbs(run) : jobCrumbs(job, run));
+  // LOOK310 (D544): no page of the console draws a breadcrumb.
+  useNoCrumbs();
   const tab =
     params.get('tab') === 'info'
       ? 'info'

@@ -221,7 +221,7 @@
      phone) shows the native 1260 and pans. */
   inline-size: 100%;
   overflow-x: auto;
-  padding-block-start: 3.25rem;
+  padding-block-start: calc(var(--ds-space-7) + var(--ds-space-1));
   margin-inline: auto;
   position: relative;
   background-color: var(--rdr-scope);
@@ -470,6 +470,11 @@
 }
 :root .rdr-repo rect {
   stroke: var(--ds-color-border);
+}
+/* LOOK350 (UX-16): the unpainted hit area of a node */
+:root .rdr-n rect.rdr-hit {
+  fill: transparent;
+  stroke: none;
 }
 :root .rdr-svg .rdr-glyph {
   fill: var(--t);

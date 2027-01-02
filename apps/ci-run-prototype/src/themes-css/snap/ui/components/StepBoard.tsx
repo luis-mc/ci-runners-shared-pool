@@ -30,11 +30,12 @@ export interface StepBoardWords {
   empty: string;
   /** `+3 more`: the rest of a crowded cell, a button on a rich board. */
   more: (n: number) => string;
-  moreName: (n: number, step: string, group: string) => string;
-  fewer: string;
-  fewerName: (step: string, group: string) => string;
+  /** The rich board's words; a page that draws the plain board may leave them out (the defaults are used). */
+  moreName?: (n: number, step: string, group: string) => string;
+  fewer?: string;
+  fewerName?: (step: string, group: string) => string;
   /** A lane header (a repository) folds and opens its columns. */
-  laneName: (group: string, open: boolean) => string;
+  laneName?: (group: string, open: boolean) => string;
   columns: { job: string; step: string; update: string };
   pane: DetailPaneWords;
 }
@@ -176,7 +177,7 @@ function RichCard({
 
 export function StepBoard({
   jobs,
-  words = STEP_BOARD_WORDS,
+  words: wordsIn = STEP_BOARD_WORDS,
   liveWords,
   headingLevel = 2,
   bare = false,
@@ -197,6 +198,7 @@ export function StepBoard({
   const [ownSel, setOwnSel] = useState<string | null>(null);
   const selId = selectedProp === undefined ? ownSel : selectedProp;
   const live = useLiveOptional();
+  const words = { ...STEP_BOARD_WORDS, ...wordsIn } as Required<StepBoardWords>;
   const [wide, setWide] = useState<ReadonlySet<string>>(new Set());
   const [shut, setShut] = useState<ReadonlySet<string>>(new Set());
   const flip = (set: ReadonlySet<string>, k: string): Set<string> => {

@@ -22,8 +22,6 @@ export { ClockProvider, useNow } from './components/Clock';
 export * from './components/layout';
 export * from './components/Button';
 export * from './components/Status';
-export * from './components/RunFlow';
-export * from './components/RunJobsList';
 export * from './components/StateStrip';
 export * from './components/Message';
 export * from './components/Card';
@@ -38,6 +36,14 @@ export * from './components/LiveText';
 export * from './components/Progress';
 export * from './components/State';
 export * from './components/Table';
+export { JoinTable } from './components/JoinTable';
+export type {
+  JoinTableAction,
+  JoinTableLabels,
+  JoinTableProps,
+  JoinTableRow,
+  JoinTableState,
+} from './components/JoinTable.types';
 export * from './components/TableSort';
 export * from './components/TimeAxis';
 export * from './components/Export';
@@ -61,6 +67,8 @@ export * from './components/DocsLayout';
 export * from './components/Shell';
 export * from './components/ActionBar';
 export * from './components/EditBar';
+export * from './components/Slider';
+export * from './components/SavedUndo';
 export * from './components/ThemePreview';
 export * from './components/Navigation';
 export * from './components/RowKeys';
@@ -68,7 +76,6 @@ export * from './components/SearchList';
 export * from './themes';
 export * from './layouts';
 export * from './components/Rows';
-export * from './components/RowMenu';
 export * from './components/ShortText';
 export * from './components/RowAction';
 export * from './components/Waterfall';
@@ -91,6 +98,7 @@ export * from './components/Marketing';
 
 /* CRSP471: Live mark (99), Step board (97), Pool tree (98), Detail pane (104). */
 export * from './components/Live';
+/* LOOK415 (D793): the Motion setting. */
 export {
   MOTION_CHOICES,
   DEFAULT_MOTION,
@@ -117,6 +125,7 @@ export * from './components/LookSettings';
 /* LOOK211: the shared parts promoted from the review prototype (row timeline, job log, filter bar, fold, setting row, meters). */
 export * from './components/ExpandAll';
 export * from './components/SettingRow';
+export * from './components/RowMenu';
 export * from './components/PercentMeter';
 export * from './components/TrendBars';
 export * from './components/RowList';
@@ -125,7 +134,6 @@ export * from './components/InlineConfirm';
 export * from './components/ProblemRow';
 export * from './components/FoldedChecks';
 export * from './components/PaneColumns';
-export * from './components/InfoPanel';
 export * from './components/Freshness';
 export * from './components/Jobs';
 export * from './components/HeaderParts';
@@ -136,19 +144,47 @@ export * from './components/ManualSteps';
 export * from './components/TrendRow';
 export * from './components/QuestionPanes';
 export * from './components/StatusRow';
+export * from './components/RowMenu';
 export * from './components/MeterRow';
 export * from './components/FilterBar';
 export * from './components/RowTimeline';
-export * from './components/StateSwatch';
-export * from './components/StateBoard';
-export * from './components/ViewFrame';
-export * from './components/SideFrame';
 export * from './components/JobLog';
-export * from './components/LogSample';
 export * from './components/RowDetail';
 export * from './components/MoreSection';
 export * from './components/DocsLayout';
 export * from './components/CardLines';
-export * from './components/Slider';
-export * from './components/SavedUndo';
+
+// BEGIN LOOK341 exports (A1 layout and frame); only LOOK341 writes between these markers
+export * from './components/ViewFrame';
+export * from './components/SideFrame';
+export * from './components/InfoPanel';
+// END LOOK341
+
+// BEGIN LOOK342 exports (A2 pictures); only LOOK342 writes between these markers
+export * from './components/RunFlow';
+export * from './components/RunJobsList';
+export * from './components/PoolTree';
+export * from './components/StateSwatch';
+export * from './components/StateBoard';
+// END LOOK342
+
+// BEGIN LOOK343 exports (A3 timelines and logs); only LOOK343 writes between these markers
+// END LOOK343
+
+// BEGIN LOOK344 exports (A4 tokens and themes); only LOOK344 writes between these markers
+// END LOOK344
+
+// BEGIN LOOK347 exports (B1 pool runs and jobs pages); only LOOK347 writes between these markers
+export * from './components/RowTimelineNote';
+// END LOOK347
+
+// BEGIN LOOK348 exports (B2 pool pictures and repositories); only LOOK348 writes between these markers
+// END LOOK348
+
+// BEGIN LOOK349 exports (B3 run and job page); only LOOK349 writes between these markers
+// END LOOK349
+
+// BEGIN LOOK351 exports (B5 layouts, themes and leftover part CSS); only LOOK351 writes between these markers
+// END LOOK351
+
 export * from './components/Stale';

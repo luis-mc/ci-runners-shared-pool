@@ -9,7 +9,6 @@ import {
   ErrorSummary,
   Facts,
   FieldGrid,
-  LinkButton,
   Message,
   MoreSection,
   NumberField,
@@ -17,14 +16,12 @@ import {
   Stack,
   Status,
   Steps,
-  Table,
   Text,
   TextAreaField,
   TextField,
 } from '@snap/ui';
 import type { JoinLink, MachineSetup, OsName } from './addApi';
 import { JOIN_WORDS as W } from './joinWords';
-import type { JoinNeed, JoinState } from './joinTracker';
 
 export type JoinMethod = 'ssh' | 'link' | 'copy' | 'download';
 
@@ -245,11 +242,9 @@ export function OpenBody(p: OpenProps) {
 export function LinkWait({
   link,
   progressRows,
-  previewTo,
 }: {
   link: JoinLink | undefined;
   progressRows: React.ReactNode;
-  previewTo: string | undefined;
 }) {
   if (!link) return <Text>{W.makingLink}</Text>;
   return (
@@ -258,13 +253,7 @@ export function LinkWait({
       <Pane title={W.linkPane}>
         <Stack>
           <CodeBlock label={W.linkLabel} text={link.url} />
-          {previewTo ? (
-            <LinkButton to={previewTo}>Preview the page on that computer</LinkButton>
-          ) : null}
         </Stack>
-      </Pane>
-      <Pane title={W.qrPane}>
-        <Text>{W.qrNote}</Text>
       </Pane>
       <Facts
         items={[
@@ -279,59 +268,6 @@ export function LinkWait({
   );
 }
 
-/** One row of the machines table of Add machines (LOOK423, R3-1): the machine, its state, what is happening, and its own next action. */
-export interface JoinTableRow {
-  id: string;
-  name: string;
-  state: JoinState;
-  detail: string;
-  need?: JoinNeed;
-  onAct?: (() => void) | undefined;
-}
-
-const NEED_LABEL: Record<JoinNeed, string> = {
-  check_again: W.checkAgain,
-  restart_now: W.restartNow,
-  try_again: W.tryAgain,
-  copy_link: W.copyLink,
-};
-
-/** The machines of the pool with their state while they join in the background (R3-1). Every row that needs the person has its button. */
-export function JoinTable({ rows }: { rows: JoinTableRow[] }) {
-  return (
-    <Table
-      caption={W.tableCaption}
-      columns={[
-        { id: 'name', header: W.colName, cell: (r: JoinTableRow) => r.name },
-        {
-          id: 'state',
-          header: W.colState,
-          cell: (r: JoinTableRow) =>
-            r.state === 'ready' ? (
-              <Status kind="ok" word={W.stateReady} />
-            ) : r.state === 'needs_you' ? (
-              <Status kind="waiting" word={W.stateNeedsYou} />
-            ) : (
-              <Status kind="running" word={W.stateJoining} />
-            ),
-        },
-        { id: 'now', header: W.colNow, cell: (r: JoinTableRow) => r.detail, wrap: true },
-      ]}
-      rows={rows}
-      rowKey={(r: JoinTableRow) => r.id}
-      rowLabel={(r: JoinTableRow) => r.name}
-      fold="lines"
-      action={{
-        label: W.rowAction,
-        name: (r: JoinTableRow) => r.name,
-        wide: true,
-        press: (r: JoinTableRow) =>
-          r.need && r.onAct ? { label: NEED_LABEL[r.need], onPress: r.onAct } : null,
-      }}
-    />
-  );
-}
-
 const ITEM_STATUS: Record<
   MachineSetup['items'][number]['state'],
   { kind: 'ok' | 'running' | 'off' | 'waiting' | 'failed'; word: string }
@@ -339,7 +275,7 @@ const ITEM_STATUS: Record<
   ready: { kind: 'ok', word: W.state.ready },
   missing: { kind: 'off', word: W.state.missing },
   installing: { kind: 'running', word: W.state.installing },
-  restart: { kind: 'waiting', word: W.state.restart },
+  needs_restart: { kind: 'waiting', word: W.state.needs_restart },
   failed: { kind: 'failed', word: W.state.failed },
 };
 

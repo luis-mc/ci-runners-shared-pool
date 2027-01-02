@@ -1,6 +1,6 @@
 // Sign-in and first run: the setup page (web-console 4.1, R5.14..R5.19). Without a setup link it says how to
-// get one. With one it shows the three first-run wizards in order; a later one is greyed until the one before
-// it is done (UX-5).
+// get one. With one it shows the First run checklist (LOOK446, D812): three lines, Connect GitHub done here, the other two open the
+// pages the app has; a later line is locked until the one before it is done (UX-5).
 import {
   ActionBar,
   Button,
@@ -264,13 +264,10 @@ export function ConnectGithubWizard({
         '',
         `${window.location.pathname}?${next.toString()}`,
       );
-      // A same-origin post_url is the review prototype's own page standing for GitHub's: follow it, there is nothing to post.
-      if (form.post_url.startsWith('/')) window.location.assign(form.post_url);
-      else
-        postForm(form.post_url, {
-          manifest: JSON.stringify(form.manifest),
-          state: form.state,
-        });
+      postForm(form.post_url, {
+        manifest: JSON.stringify(form.manifest),
+        state: form.state,
+      });
     } catch (e) {
       setProblem(e instanceof Error ? e.message : 'Could not start.');
       setStep(4);
@@ -644,7 +641,7 @@ function SetupPage() {
 }
 
 /**
- * LOOK446 (owner #414; D812, D813, D814): /setup is a checklist of three lines, not a wizard. Connect GitHub is the one step done on this
+ * LOOK446 (owner feedback 414; D812, D813, D814): /setup is a checklist of three lines, not a wizard. Connect GitHub is the one step done on this
  * page; the others open the pages the app has: Add machines opens Pool > Machines with Add a machine, Turn on a repository opens Turn on.
  * Only the current line has a button, and it is the page's one primary; a later line is locked and says what it waits for. This PC is not a
  * step: it is the Ready row of the Machines list. The guide bar (FirstRunGuide, in the shell) goes with the person to the real pages.
@@ -690,14 +687,41 @@ function Checklist({
     s.first_repository === 'done',
   ];
   const current = done.findIndex((d) => !d);
-  const signIn = (
-    <Button
-      kind="primary"
-      onPress={() => window.location.assign(signInUrl('/setup?wizard=1'))}
-    >
-      {FR.signIn}
-    </Button>
-  );
+  // The current line's one button is the primary of the page's action bar (UX-71, UX-4); Connect GitHub has its wizard's own bar.
+  const bar =
+    current < 1 ? null : !signedIn ? (
+      <ActionBar
+        primary={
+          <Button
+            kind="primary"
+            onPress={() => window.location.assign(signInUrl('/setup?wizard=1'))}
+          >
+            {FR.signIn}
+          </Button>
+        }
+      />
+    ) : current === 1 ? (
+      <ActionBar
+        primary={
+          <Button kind="primary" onPress={() => void navigate(MACHINE_ADD_PATH)}>
+            {FR.addMachine}
+          </Button>
+        }
+        secondary={
+          <Button onPress={() => void only.run()} busy={only.busy} busyLabel={FR.saving}>
+            {FR.onlyThisPc}
+          </Button>
+        }
+      />
+    ) : current === 2 ? (
+      <ActionBar
+        primary={
+          <Button kind="primary" onPress={() => void navigate(REPOSITORY_TURN_ON_PATH)}>
+            {FR.turnOn}
+          </Button>
+        }
+      />
+    ) : null;
   return (
     <Stack>
       {state.local_setup && !state.has_app ? <RestoreFromBackup /> : null}
@@ -726,24 +750,9 @@ function Checklist({
         ) : current !== 1 ? (
           <Text tone="muted">{FR.waitsFor(FR.lineConnect)}</Text>
         ) : !signedIn ? (
-          <Stack>
-            <Text>{FR.signInLead}</Text>
-            {signIn}
-          </Stack>
+          <Text>{FR.signInLead}</Text>
         ) : (
-          <Stack>
-            <Text>{FR.machinesLead}</Text>
-            <Button kind="primary" onPress={() => void navigate(MACHINE_ADD_PATH)}>
-              {FR.addMachine}
-            </Button>
-            <Button
-              onPress={() => void only.run()}
-              busy={only.busy}
-              busyLabel={FR.saving}
-            >
-              {FR.onlyThisPc}
-            </Button>
-          </Stack>
+          <Text>{FR.machinesLead}</Text>
         )}
       </Section>
       <Section title={FR.lineRepo}>
@@ -752,19 +761,12 @@ function Checklist({
         ) : current !== 2 ? (
           <Text tone="muted">{FR.waitsFor(FR.lineMachines)}</Text>
         ) : !signedIn ? (
-          <Stack>
-            <Text>{FR.signInLead}</Text>
-            {signIn}
-          </Stack>
+          <Text>{FR.signInLead}</Text>
         ) : (
-          <Stack>
-            <Text>{FR.repoLead}</Text>
-            <Button kind="primary" onPress={() => void navigate(REPOSITORY_TURN_ON_PATH)}>
-              {FR.turnOn}
-            </Button>
-          </Stack>
+          <Text>{FR.repoLead}</Text>
         )}
       </Section>
+      {bar}
     </Stack>
   );
 }

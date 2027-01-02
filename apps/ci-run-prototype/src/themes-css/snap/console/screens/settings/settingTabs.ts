@@ -1,5 +1,6 @@
-// LOOK400 (owner D729): Settings home as five tabs, each holding its related groups as stacked frames. This file has no
-// component, so Help can name the tabs without pulling the settings forms into its chunk. Words: content.md "Settings home tabs".
+// LOOK401 (owner D727, D729; prototype LOOK400): Settings home as five tabs, each holding its related groups as stacked
+// frames. This file has no component, so Help can name the tabs without pulling the settings forms into its chunk.
+// Words: content.md "Settings home tabs".
 export type SettingGroup =
   | 'You'
   | 'People and access'

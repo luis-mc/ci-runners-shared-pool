@@ -17,12 +17,13 @@ import {
   TextLink,
   formatSize,
 } from '@snap/ui';
-import { useEffect, useState, type ReactNode } from 'react';
-import { useParams } from 'react-router-dom';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad, useQuestion } from '../../api/hooks';
 import { useSession } from '../../auth/session';
 import { useVersion } from '../../live/LiveProvider';
+import { RUNNERS_PATH } from '../crsp/common/paths';
 import { Ask, Load } from '../common';
 import {
   GATE_OBSERVE_NOTE,
@@ -31,11 +32,10 @@ import {
   gateRowOf,
   listenerText,
 } from './gateWords';
-import { KIND_NAMES, stateWord } from './kinds';
 import { REMOVE_WORDS as RW } from '../crsp/setup/runners/words';
-import { removalOf } from './Runners';
+import { stateWord, typeText } from './kinds';
 import { RunnerActions } from './MachineRunners';
-import { RunnerJobs } from './RunnerJobs';
+import { WAITING_WORDS, GRACE_MS, waitingMs } from './waiting';
 
 type Runner = Schemas['Runner'];
 
@@ -53,10 +53,30 @@ export function uncleanText(reason: string): string {
   return `Not clean: ${t}. It takes no new job until it is clean.`;
 }
 
+/** The end of a Clean up now (CRSP786): clean, or still not clean with what holds the folder, or no answer in time. */
+export function cleanOutcomeText(
+  uncleanReason: string | undefined,
+  timedOut: boolean,
+): { tone: 'done' | 'problem'; text: string } {
+  if (timedOut) {
+    return {
+      tone: 'problem',
+      text: 'Clean up did not finish in 4 minutes. A job may still run, or the machine did not answer. The runner stays not clean.',
+    };
+  }
+  const t = uncleanReason?.trim().replace(/[.!?]$/, '');
+  if (t) return { tone: 'problem', text: `Could not clean up. ${t}.` };
+  return { tone: 'done', text: 'Cleaned up. The runner takes jobs again.' };
+}
+
+/** How long Clean up now may stay pending before the page says it did not finish: a little over the three minutes the controller gives it (CRSP798). */
+export const CLEAN_WAIT_MS = 240_000;
+
 export const TEMP_LINE = 'Temporary files of each job are always removed.';
 
 /** What the new page (crsp/setup/runners/RunnerPage) gets to place: the runner, the notes that need the person, the
- * "Keep downloaded dependencies" setting as one control, and the console's own sections for the More section. */
+ * "Keep downloaded dependencies" setting as one control with its draft and explicit save (LOOK335), the cache part with
+ * Clear now, the actions and the listener gate. */
 export interface RunnerParts {
   r: Runner;
   reload: () => void;
@@ -74,9 +94,11 @@ export interface RunnerParts {
   saveDraft: () => void;
   saving: boolean;
   saveError: string | undefined;
-  /** The measured cache size (only when measured) and Clear now, with its one confirmation. */
+  /** The measured cache size (only when measured) and Clear now, with its one confirmation (persistent runner only). */
   cache: ReactNode;
+  /** The Runner actions section (Pause or Resume, Drain, Remove). */
   actions: ReactNode;
+  /** The listener gate section; null when the gate does not hold this runner. */
   gate: ReactNode;
 }
 
@@ -137,6 +159,7 @@ function RunnerBody({
   const session = useSession();
   const admin = session.can('admin');
   const why = session.whyNot('admin');
+  const navigate = useNavigate();
   const persistent = r.kind === 'persistent';
   const saved = r.keep_dependencies !== false;
   const [keeps, setKeeps] = useState(saved);
@@ -194,14 +217,51 @@ function RunnerBody({
     );
     onChanged();
   });
+  // A Clean up now always ends with a message (CRSP786): when the agent has reported, the reason it left is the
+  // result; when it does not report in time, the page says so.
+  const [cleanAsked, setCleanAsked] = useState(false);
+  const [cleanDone, setCleanDone] = useState<
+    ReturnType<typeof cleanOutcomeText> | undefined
+  >(undefined);
   const cleanNow = useCommand(async () => {
-    await unwrap(
-      client.POST('/api/v1/runners/{runnerId}/cleanup', {
-        params: { path: { runnerId: r.id } },
-      }),
-    );
+    setCleanDone(undefined);
+    setCleanAsked(true);
+    try {
+      await unwrap(
+        client.POST('/api/v1/runners/{runnerId}/cleanup', {
+          params: { path: { runnerId: r.id } },
+        }),
+      );
+    } catch (e) {
+      setCleanAsked(false);
+      throw e;
+    }
     onChanged();
   });
+  const sawPending = useRef(false);
+  useEffect(() => {
+    if (!cleanAsked) {
+      sawPending.current = false;
+      return;
+    }
+    if (r.cleanup_pending) {
+      sawPending.current = true;
+      return;
+    }
+    if (sawPending.current) {
+      setCleanDone(cleanOutcomeText(r.unclean_reason, false));
+      setCleanAsked(false);
+    }
+  }, [cleanAsked, r.cleanup_pending, r.unclean_reason]);
+  useEffect(() => {
+    if (!cleanAsked) return;
+    const t = setTimeout(() => {
+      setCleanDone(cleanOutcomeText(r.unclean_reason, true));
+      setCleanAsked(false);
+    }, CLEAN_WAIT_MS);
+    return () => clearTimeout(t);
+    // The timer runs once per ask; a changed reason does not restart it.
+  }, [cleanAsked]);
   // The result of a Clean up now is the reason above; read the runner again until it is in (CRSP717).
   useEffect(() => {
     if (!r.cleanup_pending) return;
@@ -216,6 +276,7 @@ function RunnerBody({
     );
     onChanged();
   });
+
   // LOOK335: the setting is a draft saved by the page's one Save; Clear now asks once and says what it removes.
   const saveDraft = useCommand(async () => {
     await unwrap(
@@ -236,23 +297,50 @@ function RunnerBody({
     onChanged,
   );
 
-  // LOOK363: while a removal is on its way the page says so in one line and points to the wizard. No banner that asks
-  // for a press, no Start: the removal owns the runner until it is done, stopped or failed.
-  const removal = removalOf(r);
+  // CRSP809: while a removal is on its way the page says so in one line and points to the wizard. No banner that asks
+  // for a press, no Start: the removal owns the runner until it is done, stopped or failed (runners R5.218).
+  const removal = r.removal && r.removal.state !== 'done' ? r.removal : undefined;
+  // LOOK498: a runner that GitHub has not seen yet is waiting; Remove is offered as the fix only after the grace.
+  const waiting = waitingMs(r);
   const problems = removal ? (
-    <Message tone={removal.status === 'failed' ? 'problem' : 'note'} dismissible={false}>
-      {removal.status === 'failed'
-        ? RW.statusFailed(removal.step, removal.total)
-        : removal.status === 'stopped'
-          ? RW.statusStopped(removal.step, removal.total)
-          : RW.statusRunning(removal.step, removal.total)}
+    <Message tone={removal.state === 'failed' ? 'problem' : 'note'} dismissible={false}>
+      {removal.state === 'failed'
+        ? RW.statusFailed(removal.current, removal.total)
+        : removal.state === 'stopped'
+          ? RW.statusStopped(removal.current, removal.total)
+          : RW.statusRunning(removal.current, removal.total)}
       {' · '}
-      <TextLink to={`/pool/runners/${encodeURIComponent(r.id)}/remove`}>
+      <TextLink to={`${RUNNERS_PATH}/${encodeURIComponent(r.id)}/remove`}>
         {RW.open}
       </TextLink>
     </Message>
   ) : (
     <>
+      {waiting !== undefined ? (
+        <Message
+          tone={waiting >= GRACE_MS ? 'needs-you' : 'note'}
+          dismissible={false}
+          {...(waiting >= GRACE_MS
+            ? {
+                action: (
+                  <Button
+                    onPress={() =>
+                      void navigate(`${RUNNERS_PATH}/${encodeURIComponent(r.id)}/remove`)
+                    }
+                    disabled={!admin}
+                    reason={why}
+                  >
+                    Remove
+                  </Button>
+                ),
+              }
+            : {})}
+        >
+          {waiting >= GRACE_MS
+            ? WAITING_WORDS.late(r.name, waiting)
+            : WAITING_WORDS.line(r.name, waiting)}
+        </Message>
+      ) : null}
       {r.unclean_reason ? (
         <Message
           tone="problem"
@@ -271,6 +359,7 @@ function RunnerBody({
           {uncleanText(r.unclean_reason)}
         </Message>
       ) : null}
+      {cleanDone ? <Message tone={cleanDone.tone}>{cleanDone.text}</Message> : null}
       {cleanNow.error ? (
         <Message tone="problem">{`Could not clean up. ${cleanNow.error}`}</Message>
       ) : null}
@@ -317,20 +406,6 @@ function RunnerBody({
         <Message tone="problem">{`Could not start. ${start.error}`}</Message>
       ) : null}
     </>
-  );
-  const keepControl = (
-    <Stack>
-      <CheckRow
-        label="Keep downloaded dependencies"
-        checked={keeps}
-        onChange={(next) => void save.run(next)}
-        {...(!admin ? { disabledReason: why } : {})}
-      />
-      {justSaved && !save.busy && !save.error ? (
-        <Message tone="done">Saved</Message>
-      ) : null}
-      {save.error ? <Message tone="problem">Could not save. {save.error}</Message> : null}
-    </Stack>
   );
   if (compose) {
     const gateSection =
@@ -430,12 +505,11 @@ function RunnerBody({
   return (
     <Stack>
       <PageHeader title={r.name} />
-      <RunnerJobs runner={r.name} />
       {problems}
       <Section title="Runner">
         <FactGrid
           items={[
-            { name: 'Runs as', value: KIND_NAMES[r.kind] },
+            { name: 'Type', value: typeText(r) },
             { name: 'State', value: stateWord(r.state) },
             {
               name: 'Machine',
@@ -522,6 +596,9 @@ function RunnerBody({
                 </Button>
               }
             />
+            {r.state === 'busy' ? (
+              <Text tone="muted">A job is running. Clearing waits for it to finish.</Text>
+            ) : null}
             {clear.error ? (
               <Message tone="problem">Could not clear. {clear.error}</Message>
             ) : null}

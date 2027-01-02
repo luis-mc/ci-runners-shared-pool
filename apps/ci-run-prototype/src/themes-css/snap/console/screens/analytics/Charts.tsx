@@ -32,6 +32,14 @@ export const dayLabel = (day: string): string =>
     timeZone: 'UTC',
   });
 
+/** An hour as the prototype's axis says it: "13:00" (the API's hour starts are UTC). */
+export const hourLabel = (start: string): string =>
+  new Date(start).toLocaleTimeString('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'UTC',
+  });
+
 /** The share of days with a forecast whose job count was within 20% of it, in percent (the aim is 80%). */
 export function forecastHit(days: readonly Day[]): number | undefined {
   const rated = days.filter((d) => d.jobs_forecast !== undefined && d.jobs > 0);
@@ -42,10 +50,19 @@ export function forecastHit(days: readonly Day[]): number | undefined {
   return Math.round((inside / rated.length) * 100);
 }
 
-const dayPoints = (days: readonly Day[], y: (d: Day) => number | undefined): Point[] =>
+/** An older controller leaves `bucket` out of the answer, which means day. */
+export const isHourly = (s: Stats): boolean => s.bucket === 'hour';
+
+const dayPoints = (
+  days: readonly Day[],
+  y: (d: Day) => number | undefined,
+  hourly = false,
+): Point[] =>
   days.flatMap((d) => {
     const v = y(d);
-    return v === undefined ? [] : [{ x: dayLabel(d.day), y: v }];
+    return v === undefined
+      ? []
+      : [{ x: hourly ? hourLabel(d.day) : dayLabel(d.day), y: v }];
   });
 
 export function chartsOf(s: Stats): {
@@ -54,39 +71,45 @@ export function chartsOf(s: Stats): {
   series: Series[];
 }[] {
   const next = s.forecast_next ?? [];
+  const hourly = isHourly(s);
+  const per = hourly ? 'hour' : 'day';
   return [
     {
-      title: 'Jobs per day',
+      title: `Jobs per ${per}`,
       unit: 'count',
       series: [
         {
           id: 'actual',
           label: 'Jobs',
           kind: 'column',
-          points: dayPoints(s.days, (d) => d.jobs),
+          points: dayPoints(s.days, (d) => d.jobs, hourly),
         },
         {
           id: 'forecast',
           label: 'Forecast',
-          points: dayPoints(s.days, (d) => d.jobs_forecast),
+          points: dayPoints(s.days, (d) => d.jobs_forecast, hourly),
         },
       ],
     },
     {
-      title: 'Wait per day, slow end',
+      title: `Wait per ${per}, slow end`,
       unit: 'seconds',
       series: [
-        { id: 'wait', label: W.slowEnd, points: dayPoints(s.days, (d) => d.wait_p90) },
+        {
+          id: 'wait',
+          label: W.slowEnd,
+          points: dayPoints(s.days, (d) => d.wait_p90, hourly),
+        },
       ],
     },
     {
-      title: 'Run time per day',
+      title: `Run time per ${per}`,
       unit: 'seconds',
       series: [
         {
           id: 'run',
           label: 'Median run time',
-          points: dayPoints(s.days, (d) => d.run_p50),
+          points: dayPoints(s.days, (d) => d.run_p50, hourly),
         },
       ],
     },
@@ -94,8 +117,12 @@ export function chartsOf(s: Stats): {
       title: 'CPU and memory, pool average',
       unit: 'percent',
       series: [
-        { id: 'cpu', label: 'CPU', points: dayPoints(s.days, (d) => d.cpu_pct) },
-        { id: 'mem', label: 'Memory', points: dayPoints(s.days, (d) => d.mem_pct) },
+        { id: 'cpu', label: 'CPU', points: dayPoints(s.days, (d) => d.cpu_pct, hourly) },
+        {
+          id: 'mem',
+          label: 'Memory',
+          points: dayPoints(s.days, (d) => d.mem_pct, hourly),
+        },
       ],
     },
     {
@@ -126,7 +153,8 @@ export function hourRows(s: Stats): { label: string; values: number[] }[] {
       values: Array.from(
         { length: 24 },
         (_, hour) =>
-          s.hours.find((h) => h.weekday === weekday && h.hour === hour)?.count ?? 0,
+          (s.hours ?? []).find((h) => h.weekday === weekday && h.hour === hour)?.count ??
+          0,
       ),
     };
   });
@@ -135,7 +163,7 @@ export function hourRows(s: Stats): { label: string; values: number[] }[] {
 export function Charts() {
   const { days } = useAnalyticsRange();
   const client = useClient();
-  const { result, reload } = useJobStats(days);
+  const { result, reload } = useJobStats(days, days === 1 ? 'hour' : undefined);
   const exportSummaries = async () => {
     const to = new Date();
     const from = new Date(to.getTime() - days * 86_400_000);
@@ -160,7 +188,7 @@ export function Charts() {
     <Page>
       <PageHeader
         title={W.charts}
-        lead={`Per day, ${rangeWords(days)}.${hit === undefined ? '' : ` Forecast hit ${hit}% (aim 80%).`}`}
+        lead={`Per ${result.state === 'ready' && isHourly(result.data) ? 'hour' : 'day'}, ${rangeWords(days)}.${hit === undefined ? '' : ` Forecast hit ${hit}% (aim 80%).`}`}
       />
       <AnalyticsFilters
         label={W.charts}

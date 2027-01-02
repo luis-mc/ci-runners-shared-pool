@@ -70,14 +70,7 @@ const checkColumns: Column<Check>[] = [
   },
 ];
 
-export function CiChecksPane({
-  repositoryId,
-  onlyFailing,
-}: {
-  repositoryId: number;
-  /** LOOK397: the Setup steps tab shows the checks only when one fails, under the step they block, with this title. */
-  onlyFailing?: { title: string; lead: string } | undefined;
-}) {
+export function CiChecksPane({ repositoryId }: { repositoryId: number }) {
   const { result, reload } = useWorkflowChecks(repositoryId);
   return (
     <Load
@@ -90,46 +83,30 @@ export function CiChecksPane({
         </Pane>
       }
     >
-      {(all) => {
-        const l = onlyFailing
-          ? { ...all, items: all.items.filter((c) => c.status === 'fail') }
-          : all;
-        if (onlyFailing && l.items.length === 0) return null;
-        return (
-          <Pane title={onlyFailing?.title ?? 'CI checks'} count={l.items.length}>
-            {onlyFailing ? <Text>{onlyFailing.lead}</Text> : null}
-            {l.items.length === 0 ? (
-              <Empty title="No workflow file was checked yet." />
-            ) : (
-              <Stack>
-                <Table
-                  caption="Workflow file checks"
-                  columns={checkColumns}
-                  rows={l.items}
-                  rowKey={(c) => `${c.workflow}-${c.check_id}-${c.job ?? ''}`}
-                />
-                {l.checked_at ? (
-                  <Text tone="muted">{`Checked ${formatShortDateTime(l.checked_at)}.`}</Text>
-                ) : null}
-              </Stack>
-            )}
-          </Pane>
-        );
-      }}
+      {(l) => (
+        <Pane title="CI checks" count={l.items.length}>
+          {l.items.length === 0 ? (
+            <Empty title="No workflow file was checked yet." />
+          ) : (
+            <Stack>
+              <Table
+                caption="Workflow file checks"
+                columns={checkColumns}
+                rows={l.items}
+                rowKey={(c) => `${c.workflow}-${c.check_id}-${c.job ?? ''}`}
+              />
+              {l.checked_at ? (
+                <Text tone="muted">{`Checked ${formatShortDateTime(l.checked_at)}.`}</Text>
+              ) : null}
+            </Stack>
+          )}
+        </Pane>
+      )}
     </Load>
   );
 }
 
-export function GuardrailsPane({
-  fullName,
-  hideEmpty = false,
-  title = 'Guardrails',
-}: {
-  fullName: string;
-  /** LOOK397: nothing is drawn when the project reports no guardrail. */
-  hideEmpty?: boolean | undefined;
-  title?: string | undefined;
-}) {
+export function GuardrailsPane({ fullName }: { fullName: string }) {
   const { result, reload } = useGuardrails();
   return (
     <Load
@@ -144,9 +121,8 @@ export function GuardrailsPane({
     >
       {(l) => {
         const row = l.items.find((r) => r.repository === fullName);
-        if (hideEmpty && !row) return null;
         return (
-          <Pane title={title}>
+          <Pane title="Guardrails">
             {row ? (
               <Table
                 caption="Guardrails of this project"

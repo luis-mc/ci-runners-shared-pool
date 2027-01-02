@@ -1,13 +1,12 @@
 // CRSP732 (WP-A), CRSP770: the parts the six list screens share (prototype `reporting11.tsx` small bits): the Live/History tabs,
 // the filters of Runs and Jobs in the address, and the one wrapper that draws a list's loading, failed and empty states.
 // Everything is a shared part from `@crsp/ui`; the pages pass data and words.
-import { Message, type FilterDef } from '@snap/ui';
+import { Message, useQueryFilters, type FilterDef } from '@snap/ui';
 import { Fragment, useState, type ReactNode } from 'react';
 import { usePageCrumbs, type Crumb } from '../../../shell/pageCrumbs';
 import { repoShort } from './format';
 import { useWhereChoices, type Choice } from './model/lists';
 import { PageTabs, type PageTab } from './pageTabs';
-import { usePoolFilters } from './poolFilters';
 import { TAB_WORDS, WORDS } from './words';
 
 export type { FilterDef };
@@ -37,15 +36,27 @@ export function HistorySwitch({
   );
 }
 
-/** CRSP770: the top pages of Pool (Repositories, Runs, Jobs) carry no breadcrumb, as the prototype: the title says
+/** CRSP770: the top pages of Pool (Repositories, Timeline, Board, History) carry no breadcrumb, as the prototype: the title says
  * where you are. The frame's trail is emptied while the page is open. */
 export function useNoCrumbs(): void {
   usePageCrumbs(NO_CRUMBS);
 }
+
 const NO_CRUMBS: readonly Crumb[] = [];
 
-/** The filters of every Pool view (LOOK316): one shared state, carried in the address of each view. */
-export const useListFilters = usePoolFilters;
+/** The filters of Runs and Jobs in the address; choosing another machine drops a runner that is not on it. */
+export function useListFilters(): [
+  Record<string, string>,
+  (id: string, v: string) => void,
+] {
+  return useQueryFilters(
+    ['repo', 'machine', 'runner', 'result', 'state', 'q'],
+    (n, id, v) => {
+      const runner = n.get('runner');
+      if (id === 'machine' && v && runner && !n.get('machine')) n.delete('runner');
+    },
+  );
+}
 
 export const repoDef = (repo: string, repos: readonly string[]): FilterDef => ({
   id: 'repo',
@@ -54,62 +65,6 @@ export const repoDef = (repo: string, repos: readonly string[]): FilterDef => ({
   allLabel: 'Every repository',
   options: repos.map((r) => ({ value: r, label: repoShort(r) })),
 });
-
-/** LOOK281 (D521): the ONE State filter of Runs and Jobs, as buttons with counts. A live list passes the counts of
- * Running, Waiting and Failed, a finished list the counts of each result (`history`). `all` is the count with no
- * state chosen. Pages never build their own State buttons. */
-export function stateDef(
-  value: string,
-  all: number,
-  counts: readonly { value: string; label: string; count: number }[],
-): FilterDef {
-  return {
-    id: 'state',
-    label: WORDS.stateLabel,
-    kind: 'chips',
-    value,
-    allLabel: `${WORDS.stateAll} ${all}`,
-    options: counts.map((c) => ({ value: c.value, label: c.label, count: c.count })),
-  };
-}
-
-export const liveStateDef = (
-  value: string,
-  n: { all: number; running: number; waiting: number; failed: number },
-): FilterDef =>
-  stateDef(value, n.all, [
-    { value: 'running', label: WORDS.stateRunning, count: n.running },
-    { value: 'waiting', label: WORDS.stateWaiting, count: n.waiting },
-    { value: 'failed', label: WORDS.stateFailed, count: n.failed },
-  ]);
-
-/** LOOK314 (D549): a Board has no State chips: one Failed toggle with the count of the red cards (a run or job still going with
- * a failed job, in Running, and one that ended failed, in Done). On shows only the red cards. */
-export const boardStateDef = (value: string, red: number): FilterDef => ({
-  id: 'state',
-  label: WORDS.stateLabel,
-  kind: 'toggle',
-  // Any other `?state=` on a Board is ignored: everything shows.
-  value: value === 'failed' ? 'failed' : '',
-  options: [{ value: 'failed', label: WORDS.stateFailed, count: red }],
-});
-
-/** The finished lists: the same buttons, by how each one ended. Jobs add Timed out. */
-export function doneStateDef(
-  value: string,
-  rows: readonly { state: string }[],
-  jobs: boolean,
-): FilterDef {
-  const n = (s: string) => rows.filter((r) => r.state === s).length;
-  return stateDef(value, rows.length, [
-    { value: 'passed', label: WORDS.statePassed, count: n('passed') },
-    { value: 'failed', label: WORDS.stateFailed, count: n('failed') },
-    ...(jobs
-      ? [{ value: 'timed out', label: WORDS.stateTimedOut, count: n('timed out') }]
-      : []),
-    { value: 'cancelled', label: WORDS.stateCancelled, count: n('cancelled') },
-  ]);
-}
 
 export const resultDef = (result: string, jobs: boolean): FilterDef => ({
   id: 'result',
@@ -165,9 +120,65 @@ export function Reloadable({
   return <Fragment key={n}>{children(() => setN((x) => x + 1))}</Fragment>;
 }
 
+/** LOOK281 (D521): the ONE State filter of Runs and Jobs, as buttons with counts. A live list passes the counts of
+ * Running, Waiting and Failed, a finished list the counts of each result (`history`). `all` is the count with no
+ * state chosen. Pages never build their own State buttons. */
+export function stateDef(
+  value: string,
+  all: number,
+  counts: readonly { value: string; label: string; count: number }[],
+): FilterDef {
+  return {
+    id: 'state',
+    label: WORDS.stateLabel,
+    kind: 'chips',
+    value,
+    allLabel: `${WORDS.stateAll} ${all}`,
+    options: counts.map((c) => ({ value: c.value, label: c.label, count: c.count })),
+  };
+}
+
+export const liveStateDef = (
+  value: string,
+  n: { all: number; running: number; waiting: number; failed: number },
+): FilterDef =>
+  stateDef(value, n.all, [
+    { value: 'running', label: WORDS.stateRunning, count: n.running },
+    { value: 'waiting', label: WORDS.stateWaiting, count: n.waiting },
+    { value: 'failed', label: WORDS.stateFailed, count: n.failed },
+  ]);
+
+/** The finished lists: the same buttons, by how each one ended. Jobs add Timed out. */
+export function doneStateDef(
+  value: string,
+  rows: readonly { state: string }[],
+  jobs: boolean,
+): FilterDef {
+  const n = (s: string) => rows.filter((r) => r.state === s).length;
+  return stateDef(value, rows.length, [
+    { value: 'passed', label: WORDS.statePassed, count: n('passed') },
+    { value: 'failed', label: WORDS.stateFailed, count: n('failed') },
+    ...(jobs
+      ? [{ value: 'timed out', label: WORDS.stateTimedOut, count: n('timed out') }]
+      : []),
+    { value: 'cancelled', label: WORDS.stateCancelled, count: n('cancelled') },
+  ]);
+}
+
 /** The words of the Full screen button of every live view (LOOK283). */
 export const FRAME_WORDS = {
   enter: WORDS.fullScreen,
   exit: WORDS.exitFullScreen,
   filters: WORDS.fullScreenFilters,
 };
+
+/** LOOK314 (D549): a Board has no State chips: one Failed toggle with the count of the red cards (a run or job still going with
+ * a failed job, in Running, and one that ended failed, in Done). On shows only the red cards. */
+export const boardStateDef = (value: string, red: number): FilterDef => ({
+  id: 'state',
+  label: WORDS.stateLabel,
+  kind: 'toggle',
+  // Any other `?state=` on a Board is ignored: everything shows.
+  value: value === 'failed' ? 'failed' : '',
+  options: [{ value: 'failed', label: WORDS.stateFailed, count: red }],
+});

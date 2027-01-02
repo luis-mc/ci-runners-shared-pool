@@ -1,17 +1,17 @@
 // LOOK390 (D697 to D709): the words of the Sign in, Open on that computer, Review, Get ready and Check steps of Add a machine
 // and of the page the join link opens (content.md, Add a machine join words).
+import type { JoinTableLabels } from '@snap/ui';
 import type { OsName } from './addApi';
 
 export const JOIN_WORDS = {
   // Steps
   stepSignIn: 'Sign in',
-  stepOpen: 'Open on that computer',
+  stepOpen: 'Open it there',
   stepReady: 'Get ready',
-  stepCheck: 'Check',
+  stepCheck: 'Verify',
   guideSignIn: 'Sign in once so crsp can install its agent. Nothing is installed yet.',
   guideOpen:
     'This machine has no remote sign-in. You open a short link on it. Nothing is installed yet.',
-  guideReview: 'Check what crsp will do on the machine, then go on.',
   guideLink:
     'crsp waits for the link to be opened on the machine and for its agent to join.',
   guideReady:
@@ -72,13 +72,8 @@ export const JOIN_WORDS = {
   // Review
   reviewMachine: 'Machine',
   reviewSystem: 'System',
-  reviewInstaller: 'Installer',
-  installerValue: (system: string, arch: string, version: string) =>
-    `crsp agent ${version} for ${system} ${arch}`,
   reviewHow: 'How it joins',
-  reviewRunners: 'Runner types',
   reviewActions: 'What crsp does with admin rights',
-  reviewController: 'Controller fingerprint',
   // LOOK423 (R3-8): no "as <user>" while the user is not typed yet.
   howSsh: (user: string, host: string) =>
     user.trim() ? `Over SSH as ${user.trim()} on ${host}` : `Over SSH on ${host}`,
@@ -90,10 +85,10 @@ export const JOIN_WORDS = {
   reviewRuns: 'Runs',
   runsOf: (os: OsName): string =>
     os === 'windows'
-      ? 'Windows jobs; Linux jobs in containers (WSL 2)'
+      ? 'Windows jobs; Linux jobs in fresh containers (WSL 2)'
       : os === 'macos'
         ? 'macOS jobs in Tart VMs, 2 at a time'
-        : 'Linux jobs in containers',
+        : 'Linux jobs in fresh containers',
   start: {
     ssh: 'Connect and install',
     link: 'Make the link',
@@ -104,11 +99,8 @@ export const JOIN_WORDS = {
   // Open: waiting (D698, D708)
   linkPane: 'Link to open on the machine',
   linkLabel: 'Link',
-  qrPane: 'QR code',
-  qrNote:
-    'A QR code of this link shows here in the product, to scan with a phone. The prototype has no QR code encoder, so this box stands in for it.',
   linkSteps: (name: string) => [
-    `On ${name}, open the link in a browser. You can copy it, or scan the QR code with a phone and send it on.`,
+    `On ${name}, open the link in a browser. You can copy it and send it on.`,
     'The page offers the installer for that machine. Download it and run it.',
     'Approve the administrator prompt once.',
     'Wait. This page turns green by itself when the machine has joined.',
@@ -118,31 +110,28 @@ export const JOIN_WORDS = {
   // LOOK423 (R3-1): how long the link or code lasts is said once, as a fact; no countdown that reads as a wait.
   lasts: '15 minutes, once',
   codeLasts: 'Works once, for 15 minutes',
+  // CRSP827: the controller address in the command, and the same command in three short steps.
+  addressLabel: 'Controller address',
+  addressHelp:
+    "The address this PC has on the machine's network. The machine must reach it. Choosing another makes a new join code.",
+  stepsTitle: 'Paste it in three short steps instead',
+  stepsLead:
+    'Paste these one at a time. The first downloads the install script, the second checks its sha256, the third installs.',
+  stepLabels: ['Step 1: download', 'Step 2: check the sha256', 'Step 3: install'],
+  pmLabel: 'If the machine has no curl or wget',
+  pmHelp:
+    'The command then says which line installs curl. Choosing another makes a new join code.',
+  pmChoices: [
+    { value: 'apt', label: 'Debian or Ubuntu' },
+    { value: 'dnf', label: 'Fedora or Red Hat' },
+    { value: 'zypper', label: 'openSUSE' },
+    { value: 'apk', label: 'Alpine' },
+  ] as const,
   fingerprint: 'Controller fingerprint',
   fingerprintHelp:
     'The installer checks this fingerprint. The same short form shows on the page you open on the machine, so you can compare them.',
   makingLink: 'Making the link.',
-  fingerprintShort: (f: string) => f,
-
   // The page the link opens
-  pageTitle: (name: string, controller: string) =>
-    `Add ${name} to the ${controller} pool`,
-  pageLead: 'This page needs no sign-in. It gives you the installer for this computer.',
-  pageDetected: (system: string) => `This computer looks like ${system}.`,
-  pageDownload: (file: string) => `Download ${file}`,
-  pageDownloaded: (file: string) =>
-    `${file} is saved. Run it and approve the administrator prompt once. The controller page moves on by itself.`,
-  pageOther: 'Another system',
-  pageOtherHelp: 'If the page read this computer wrongly, pick the right installer.',
-  pageCert:
-    'Your browser may warn that this address has no trusted certificate. That is expected here: it is the controller on your own network. Go on once.',
-  pageCheck: (fp: string) =>
-    `The installer checks the controller's fingerprint ${fp}. It is the same one the wizard shows.`,
-  pageExpired:
-    'This link has expired. Make a new one in Add a machine on the controller.',
-  pageGone: 'This link is not known to the controller.',
-  pageWhat: 'What the installer does',
-
   // Done (LOOK391): what is set up by Get ready, and the one next step per system.
   doneSetBy: 'Set up by crsp',
   doneInstalled: (what: string) => what,
@@ -160,9 +149,6 @@ export const JOIN_WORDS = {
   // LOOK423 (R3-7): the same words and numbers as the CI budget column of Setup > Machines (one source: budgetText).
   doneShareValue: (budget: string) => `${budget}. An estimate until 24 hours of use`,
   doneShareHelp: 'You change the share on the machine page.',
-  doneLinuxFresh: (name: string) =>
-    `Linux jobs can run on ${name} now: each starts in a fresh container. There is nothing else to set up.`,
-  doneLinuxKept: (name: string) => `1 Linux runner is ready on ${name}.`,
   openMachine: 'Open the machine',
   addAnother: 'Add another machine',
 
@@ -175,7 +161,6 @@ export const JOIN_WORDS = {
   stateJoining: 'Joining',
   stateNeedsYou: 'Needs you',
   stateReady: 'Ready',
-  rowThisPc: 'In the pool',
   rowReady: (name: string) => `${name} is in the pool and passed its check.`,
   rowJoining: (name: string) => `${name} is joining the pool.`,
   // LOOK425 (R4-1): while a link waits, the row says to open it now: the VM's own setup is the long part and goes on by itself.
@@ -183,10 +168,6 @@ export const JOIN_WORDS = {
     `Open ${url} on ${name} now. Its setup takes about 5 minutes and goes on by itself. You can add the others and turn on repositories meanwhile.`,
   copyLink: 'Copy link',
   rowSetupFailed: 'The setup stopped.',
-  rowLinkExpired: (name: string) =>
-    `The link ran out before ${name} joined. Add it again.`,
-  rowCodeExpired: (name: string) =>
-    `The join code ran out before ${name} joined. Add it again.`,
   tableLead:
     'Machines go on joining while you add the next one. A machine that needs you has its button in its row.',
   rowAction: 'Next step',
@@ -196,13 +177,12 @@ export const JOIN_WORDS = {
     `${name} needs a little setup before its runners can work.`,
   readyNone: (name: string) =>
     `Nothing to set up on ${name}. Everything its runners need is there.`,
-  readyTable: 'What the runners need',
   need: 'Needs',
   state: {
     ready: 'Ready',
     missing: 'Missing',
     installing: 'Installing',
-    restart: 'Needs a restart',
+    needs_restart: 'Needs a restart',
     failed: 'Failed',
   },
   // LOOK391: what each item installs, its steps with the time they took, the output, and a failure that names its step.
@@ -216,21 +196,15 @@ export const JOIN_WORDS = {
   timeLine: (elapsed: number) => `${elapsed} s so far.`,
   itemFailed: (step: string, reason: string) => `Stopped at "${step}". ${reason}`,
   tryAgain: 'Try again',
-  tryAgainBusy: 'Trying again',
   showOutput: 'Show the output',
   outputLabel: 'The last lines of the install output',
   readyNothing: (name: string) =>
     `Nothing needs installing on ${name}. Everything its jobs need is there.`,
   // LOOK391 (D711): the container question is asked on Review, before anything is installed.
-  dockerToo: 'Install Docker too, for jobs that use containers',
-  dockerTooHelp:
-    'Docker is optional when Linux jobs keep a runner on the machine. It stays off unless a job asks for it.',
   actionDocker: (os: OsName) =>
     os === 'windows'
       ? 'Install WSL 2 and Docker Engine in it, if they are not there. Get ready does this after the join.'
       : 'Install Docker Engine from download.docker.com, if it is not there. Get ready does this after the join.',
-  runnersKept: 'A Linux runner on the machine',
-  runnersNone: 'Windows jobs only',
   install: 'Install for me',
   installBusy: 'Installing…',
   notNow: 'Not now',
@@ -254,9 +228,6 @@ export const JOIN_WORDS = {
   checkLead:
     'crsp ran a short self-test on the machine. Then GitHub runs one real job on it.',
   checkRunning: (name: string) => `Checking ${name}`,
-  checkAgent: 'The agent is connected',
-  checkRunner: 'A runner is registered with GitHub',
-  checkTiny: 'A tiny job ran on the machine',
   checkReal: 'A real GitHub job ran on the machine',
   checkJobLink: 'Open the job',
   checkJobWhy: (repo: string) =>
@@ -265,17 +236,8 @@ export const JOIN_WORDS = {
   checkAgain: 'Check again',
   // LOOK423 (R3-9): names for controls that had none.
   otherWaysName: 'Other ways to join',
-  portName: 'SSH port',
   // LOOK417 (D801): the one Proxmox setting a guest needs, and the check that finds it missing.
-  proxContainerItem: 'Docker can run in this container',
-  proxContainerFix:
-    'Turn on Nesting and keyctl for this container in Proxmox (Options > Features), then press Check again.',
-  proxVmItem: 'Windows can run virtual machines here',
-  proxVmFix:
-    "Set the VM's processor type to host in Proxmox (Hardware > Processors), restart the VM, then press Check again.",
   checkAgainBusy: 'Checking',
-  checkPassed: 'The self-test and the GitHub job both passed.',
-
   // Done
   doneChecked: (name: string) => `${name} joined the pool and passed its check.`,
 } as const;
@@ -284,4 +246,22 @@ export const OS_NAMES: Record<OsName, string> = {
   linux: 'Linux',
   macos: 'macOS',
   windows: 'Windows',
+};
+
+/** The words of the shared JoinTable, "Machines in the pool" (D807). */
+export const JOIN_TABLE_LABELS: JoinTableLabels = {
+  caption: JOIN_WORDS.tableCaption,
+  colName: JOIN_WORDS.colName,
+  colState: JOIN_WORDS.colState,
+  colNow: JOIN_WORDS.colNow,
+  rowAction: JOIN_WORDS.rowAction,
+  stateJoining: JOIN_WORDS.stateJoining,
+  stateNeedsYou: JOIN_WORDS.stateNeedsYou,
+  stateReady: JOIN_WORDS.stateReady,
+  actions: {
+    check_again: JOIN_WORDS.checkAgain,
+    restart_now: JOIN_WORDS.restartNow,
+    try_again: JOIN_WORDS.tryAgain,
+    copy_link: JOIN_WORDS.copyLink,
+  },
 };

@@ -1,54 +1,14 @@
-// LOOK368: the controller answers the runner model needs (RES23 D87 to D96). None of these paths is in the contract
-// types yet, so the calls go through an untyped view of the client (as LOOK365 did); remove the cast once the contract
-// has them. The fake controller is `demo/proto/runnerModel.ts`.
+// The controller answers the runner model needs (RES23 D87 to D96). The Review of Turn on (`PoolReview`) and the machine's jobs
+// model (`MachineJobsModel`, LOOK475) are typed by the contract; the few calls that are not go through an untyped view of the client.
 import type { ApiClient } from '@snap/contract';
-import { unwrap } from '../../api/api';
+import { unwrap, type Schemas } from '../../api/api';
 import type { ModelWait, SizeName, System } from './words';
 
-/** GET /api/v1/machines/{id}/jobs-model: how this machine runs each system's jobs and what its CI budget holds. */
-export interface MachineJobsModel {
-  machine_id: string;
-  systems: {
-    os: System;
-    /** container: a fresh container per job (D87); kept: a persistent runner, cleaned between jobs. */
-    how: 'container' | 'kept';
-    /** Linux on a machine without Docker keeps its runner on the machine. */
-    no_docker?: boolean;
-    /** Persistent runners of this system on the machine, and their Largest job (D720). */
-    kept?: { count: number; size: SizeName };
-  }[];
-  budget: {
-    cpus: number;
-    memory_gb: number;
-    /** D646: the machine's own CPUs and GB, so the budget reads "10 of 16 CPUs and 24 of 32 GB". */
-    total_cpus: number;
-    total_memory_gb: number;
-    basis: 'measured' | 'measuring';
-    recommended?: { cpus: number; memory_gb: number };
-    hours_left?: number;
-  };
-  /** D718, D721: jobs of each system that may run at once. Nothing is reserved by a limit, a runner or a system. */
-  limits: Partial<Record<System, number>>;
-  /** What the jobs running now use of the one budget, by system. */
-  now: Partial<Record<System, { jobs: number; cpus: number; gb: number }>>;
-  /** Jobs that do not fit now and wait for room. */
-  waiting: { os: System; jobs: number; cpus: number; gb: number }[];
-  /** The limits added up. */
-  slots: number;
-  capacity: {
-    cpus: { used: number; free: number };
-    memory_gb: { used: number; free: number };
-  };
-  /** D91: Docker answers on the machine, and whether Linux jobs run in containers there. */
-  docker: boolean;
-  linux_containers: boolean;
-  recycle: { jobs: number; days: number };
-  /**
-   * LOOK388 (D683): a Windows machine whose Linux containers run in WSL2 has a WSL memory cap in `.wslconfig`. `cap_gb` is
-   * missing when the file sets none; `spare_gb` is what the PC can spare for WSL after what it uses (`pc_uses_gb`).
-   */
-  wsl?: { cap_gb?: number; spare_gb: number; pc_uses_gb: number };
-}
+/**
+ * GET /api/v1/machines/{id}/jobs-model (LOOK475): how this machine runs each system's jobs, what its CI budget holds, what runs now
+ * and what waits. The contract types it; the page reads it for the Overview panes and for the share slider's jobs line.
+ */
+export type MachineJobsModel = Schemas['MachineJobsModel'];
 
 /** LOOK461 (D821): one line of the runners crsp suggests for a machine. GET /api/v1/machines/{id}/runner-proposal. */
 export interface ProposalLine {
@@ -59,11 +19,30 @@ export interface ProposalLine {
   available: boolean;
   why: string;
   fix?: { label: string; to: string };
+  /** CRSP831: why an "On" per-job line makes no runner for a queued job now; absent when nothing waits. */
+  waiting?: string;
   max: number;
   up_to: boolean;
-  /** A per-job line (ephemeral) has count 1 (On) or 0 (Off) and no size of its own: `cap` is "Never bigger than" ('' = no limit). */
-  suggested: { count: number; size: SizeName; cap: SizeName | '' };
-  made: { count: number; size: SizeName; cap: SizeName | '' };
+  /**
+   * LOOK511: only the Linux container line. How many typical Linux jobs the share holds at once, worked out by the controller (the console
+   * never works it out); 0 means the share is too small and the line cannot be turned On.
+   */
+  at_once?: number;
+  suggested: ProposalCount;
+  made: ProposalCount;
+}
+
+/**
+ * The count of a line. A per-job line has no size of its own: `cap` is "Never bigger than" ('' = no limit), and `count` is how many may run
+ * at once (0 is Off). LOOK511: the Linux container line also has `enabled` (the switch) and `max_at_once` (the limit chosen in Advanced; null
+ * is Automatic).
+ */
+export interface ProposalCount {
+  count: number;
+  size: SizeName;
+  cap: SizeName | '';
+  enabled?: boolean;
+  max_at_once?: number | null;
 }
 
 export interface RunnerProposalData {
@@ -83,68 +62,11 @@ export interface RunnerProposalData {
   difference?: { text: string[]; ids: string[] };
 }
 
-/** One line of the Review of Turn on (D90, D96). */
-export type ReviewItem =
-  | {
-      id: string;
-      kind: 'linux';
-      jobs: number;
-      sizes: { size: SizeName; jobs: number }[];
-      machine?: { id: string; name: string };
-      up_to: number;
-      /** LOOK424 (D807): the machine is still joining: these jobs start when it is Ready. Absent: it is Ready. */
-      ready?: boolean;
-      /** LOOK426 (D808): while `machine` is joining, these jobs run on this Ready machine that can take them; they move when it is Ready. */
-      interim?: { id: string; name: string };
-      /** LOOK424 (R3-6): the jobs that ask for KVM (the Android emulator): placed only on a machine that has it. */
-      kvm?: boolean;
-    }
-  | {
-      /** LOOK422 (D781): the machine the plan picked for the system's jobs; `new` when crsp sets its runner up at Turn on. */
-      id: string;
-      kind: 'kept_ready';
-      jobs: number;
-      os: System;
-      machine: string;
-      machine_id?: string;
-      new?: boolean;
-      /** LOOK424 (D807): the machine is still joining: its runner is made when it is Ready. Absent: it is Ready. */
-      ready?: boolean;
-    }
-  | {
-      /** LOOK424 (R3-6): jobs that need KVM and no machine of the pool has it; `machine` is the one to turn it on for. */
-      id: string;
-      kind: 'needs_kvm';
-      jobs: number;
-      machine?: string;
-    }
-  | { id: string; kind: 'no_machine' | 'public_kept'; jobs: number; os: System }
-  | {
-      /** D649: jobs of a size no machine's CI budget holds. */
-      id: string;
-      kind: 'too_large';
-      jobs: number;
-      os: System;
-      size: SizeName;
-      largest?: { machine: string; cpus: number; gb: number };
-    }
-  | { id: string; kind: 'hosted_label'; jobs: number; label: string }
-  | { id: string; kind: 'cant_tell'; jobs: number; what: string };
+/** One line of the Review of Turn on (D90, D96, D807, D808): the contract's `PoolReviewItem`; each kind sets the fields it names. */
+export type ReviewItem = Schemas['PoolReviewItem'];
 
-export interface PoolReview {
-  repository_id: number;
-  full_name: string;
-  visibility: 'public' | 'private';
-  items: ReviewItem[];
-  /** Nothing is left to answer under D781 (crsp sets up and sizes the runners): empty. The answers kept so far: a tick per item id, and the machine of each persistent runner to add. */
-  choices: { ticked: Record<string, boolean>; machine: Record<string, string> };
-  /** LOOK418 (D779): the pull request Turn on opens: how many runs-on lines it changes. Absent when no line changes. */
-  pull_request?: { lines: number };
-  /** LOOK418 (D799): the GitHub secrets the workflows read. They stay in GitHub. Absent when it reads none. */
-  secrets?: string[];
-  /** LOOK418 (F14, F15): plain facts the repository's jobs need (Xcode, Android SDK, KVM, signing). */
-  facts?: string[];
-}
+/** The Review of one repository (contract `PoolReview`): items, the pull request, the secrets that stay in GitHub, needs and the spare line. */
+export type PoolReview = Schemas['PoolReview'];
 
 export interface KeptRunnerSettings {
   recycle_jobs: number;

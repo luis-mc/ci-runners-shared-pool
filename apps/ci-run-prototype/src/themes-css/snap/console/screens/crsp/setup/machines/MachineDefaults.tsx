@@ -1,15 +1,13 @@
 // CRSP767 (prototype `pool11.DefaultSettings`, D306): Setup > Machines > Default settings. One row per setting every
 // machine has a default for: the default (a select that saves at once), how many machines already have it, and Apply to
 // all machines, which asks first when some machines differ. A machine keeps its own value until the default is applied.
-// The defaults are the pool's (`settings/pool`: Keep free on disk); applying one is a change of each machine
-// (`PATCH machines/{id}`). LOOK372 (D646): no CPU or memory budget row: a budget is CPUs and GB of one machine, set on
-// its own page, so a share for every machine is not offered. "Clean the workspace" is demo data kept in the browser.
+// The defaults are the pool's (`settings/pool`: CPU budget, Memory budget, Keep free on disk); applying one is a change of
+// each machine (`PATCH machines/{id}`). "Clean the workspace" has no setting in the controller yet: the row says so.
 import {
   CheckRow,
   Dialog,
   Message,
   Pane,
-  RowPressAction,
   SelectField,
   Table,
   type Column,
@@ -19,6 +17,7 @@ import { unwrap, useClient, type Schemas } from '../../../../api/api';
 import { useCommand, useLoad } from '../../../../api/hooks';
 import { useSession } from '../../../../auth/session';
 import { Load } from '../../../common';
+import { WORDS } from '../../common/words';
 
 type Machine = Schemas['Machine'];
 type Pool = Schemas['PoolSettings'];
@@ -29,7 +28,7 @@ interface Choice {
 }
 
 interface DefaultDef {
-  key: 'free' | 'clean';
+  key: 'cpu' | 'mem' | 'free' | 'clean';
   name: string;
   help: string;
   choices: readonly Choice[];
@@ -41,19 +40,37 @@ interface DefaultDef {
   poolBody: (p: Pool, v: string) => Pool;
   /** The change that writes the value into one machine. */
   machineBody: (v: string) => Schemas['MachineSettingsUpdate'];
-  /** The prototype keeps this setting in the browser (demo data): no call to the controller. */
-  local?: boolean;
+  /** The setting does not exist in the controller yet. */
+  notBuilt?: boolean;
 }
 
-/** Demo data for "Clean the workspace": the pool default and what each machine has. */
-const cleanStore = { def: 'every', own: new Map<string, string>() };
-
+const pct = (n: number): Choice => ({ value: String(n), label: `${n}%` });
 const gb = (n: number): Choice => ({
   value: String(n),
   label: n === 0 ? 'Not set' : `${n} GB`,
 });
 
 export const DEFAULT_DEFS: readonly DefaultDef[] = [
+  {
+    key: 'cpu',
+    name: 'CPU budget',
+    help: 'The share of the CPU the jobs may use before crsp stops giving the machine new jobs.',
+    choices: [50, 60, 70, 80].map(pct),
+    defaultOf: (p) => String(p.budget_cpu_pct),
+    ownOf: (m) => String(m.settings.budget_cpu_pct),
+    poolBody: (p, v) => ({ ...p, budget_cpu_pct: Number(v) }),
+    machineBody: (v) => ({ budget_cpu_pct: Number(v) }),
+  },
+  {
+    key: 'mem',
+    name: 'Memory budget',
+    help: 'The share of the memory the jobs may use before crsp stops giving the machine new jobs.',
+    choices: [75, 85, 90].map(pct),
+    defaultOf: (p) => String(p.budget_memory_pct),
+    ownOf: (m) => String(m.settings.budget_memory_pct),
+    poolBody: (p, v) => ({ ...p, budget_memory_pct: Number(v) }),
+    machineBody: (v) => ({ budget_memory_pct: Number(v) }),
+  },
   {
     key: 'free',
     name: 'Keep free on disk',
@@ -72,24 +89,26 @@ export const DEFAULT_DEFS: readonly DefaultDef[] = [
       { value: 'every', label: 'After every job' },
       { value: 'idle', label: 'When the runner is idle' },
     ],
-    defaultOf: () => cleanStore.def,
-    ownOf: (m) => cleanStore.own.get(m.id) ?? 'every',
+    defaultOf: () => 'every',
+    ownOf: () => 'every',
     poolBody: (p) => p,
     machineBody: () => ({}),
-    local: true,
+    notBuilt: true,
   },
 ];
 
 /** The choices of a row, with the value in force when it is not one of the usual ones. */
 function choicesWith(d: DefaultDef, values: readonly string[]): Choice[] {
   const out = [...d.choices];
-  for (const v of values) if (!out.some((c) => c.value === v)) out.push(gb(Number(v)));
+  for (const v of values)
+    if (!out.some((c) => c.value === v))
+      out.push(d.key === 'free' ? gb(Number(v)) : pct(Number(v)));
   return out.sort((a, b) => Number(a.value) - Number(b.value) || 0);
 }
 
 const labelOf = (d: DefaultDef, v: string): string =>
   d.choices.find((c) => c.value === v)?.label ??
-  (d.key === 'free' ? gb(Number(v)).label : v);
+  (d.key === 'free' ? gb(Number(v)).label : `${v}%`);
 
 /** A machine takes no "not set" floor: applying a default that is not set has nothing to write. */
 const nothingToApply = (d: DefaultDef, pool: Pool): boolean =>
@@ -111,34 +130,23 @@ export function MachineDefaults({
     [],
   );
   const [said, setSaid] = useState('');
-  const [, setTick] = useState(0);
   const [ask, setAsk] = useState<DefaultDef | undefined>(undefined);
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
 
   const save = useCommand(async (pool: Pool, d: DefaultDef, v: string) => {
     setSaid('');
-    if (d.local) {
-      cleanStore.def = v;
-      setTick((n) => n + 1);
-      return;
-    }
     await unwrap(client.PUT('/api/v1/settings/pool', { body: d.poolBody(pool, v) }));
     reload();
   });
   const apply = useCommand(
     async (d: DefaultDef, value: string, ids: readonly string[]) => {
-      for (const id of ids) {
-        if (d.local) {
-          cleanStore.own.set(id, value);
-          continue;
-        }
+      for (const id of ids)
         await unwrap(
           client.PATCH('/api/v1/machines/{machineId}', {
             params: { path: { machineId: id } },
             body: d.machineBody(value),
           }),
         );
-      }
       setSaid(
         `${d.name} is now ${labelOf(d, value)} on ${ids.length} ${ids.length === 1 ? 'machine' : 'machines'}.`,
       );
@@ -151,7 +159,7 @@ export function MachineDefaults({
       <Load result={result} what="the default settings" reload={reload}>
         {(pool) => {
           const differing = (d: DefaultDef) =>
-            machines.filter((m) => d.ownOf(m) !== d.defaultOf(pool));
+            d.notBuilt ? [] : machines.filter((m) => d.ownOf(m) !== d.defaultOf(pool));
           const press = (d: DefaultDef) => {
             const diff = differing(d);
             if (diff.length === 0) {
@@ -171,11 +179,11 @@ export function MachineDefaults({
               header: 'Default for every machine',
               grow: 2,
               cell: (d) =>
-                !admin ? (
+                d.notBuilt || !admin ? (
                   // A value that cannot be changed is a select with only its own value: the row keeps the same box and height.
                   <SelectField
                     label={d.name}
-                    help={d.help}
+                    help={d.notBuilt ? `${d.help} ${WORDS.notBuilt}.` : d.help}
                     value={d.defaultOf(pool)}
                     choices={[
                       { value: d.defaultOf(pool), label: labelOf(d, d.defaultOf(pool)) },
@@ -199,25 +207,10 @@ export function MachineDefaults({
               id: 'same',
               header: 'Machines with this value',
               cell: (d) =>
-                `${machines.length - differing(d).length} of ${machines.length}`,
-              sort: (d) => machines.length - differing(d).length,
-            },
-            {
-              id: 'apply',
-              header: 'Apply',
-              cell: (d) => (
-                <RowPressAction
-                  label="Apply to all machines"
-                  name={d.name}
-                  press={{
-                    onPress: () => press(d),
-                    busy: apply.busy,
-                    busyLabel: 'Applying',
-                    disabled: !admin || machines.length === 0 || nothingToApply(d, pool),
-                    reason: nothingToApply(d, pool) ? 'Choose a default first.' : why,
-                  }}
-                />
-              ),
+                d.notBuilt
+                  ? WORDS.notBuilt
+                  : `${machines.length - differing(d).length} of ${machines.length}`,
+              sort: (d) => (d.notBuilt ? -1 : machines.length - differing(d).length),
             },
           ];
           const diff = ask ? differing(ask) : [];
@@ -240,6 +233,26 @@ export function MachineDefaults({
                 rows={DEFAULT_DEFS}
                 rowKey={(d) => d.key}
                 rowLabel={(d) => d.name}
+                action={{
+                  label: 'Apply to all machines',
+                  name: (d) => d.name,
+                  wide: true,
+                  press: (d) => ({
+                    onPress: () => press(d),
+                    busy: apply.busy,
+                    busyLabel: 'Applying',
+                    disabled:
+                      !admin ||
+                      d.notBuilt === true ||
+                      machines.length === 0 ||
+                      nothingToApply(d, pool),
+                    reason: d.notBuilt
+                      ? WORDS.notBuilt
+                      : nothingToApply(d, pool)
+                        ? 'Choose a default first.'
+                        : why,
+                  }),
+                }}
               />
               {ask ? (
                 <Dialog

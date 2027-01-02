@@ -27,10 +27,61 @@
   color: var(--ds-color-text);
 }
 
-/* the frame: steel header, the rail on the surface colour with a quiet line against the page */
+/* the frame: the header is the departures board's header strip (CRSP792): an amber rule on top, the split-flap CRSP
+   logo, then the version, the account and Commands in one row, all on the left; the rail on the surface colour with a
+   quiet line against the page */
 .layout-gates .ds-header {
   background: var(--ds-color-surface);
+  border-block-start: calc(var(--ds-border-medium) * 2) solid var(--ds-color-warm);
   border-block-end-color: var(--ds-color-divider);
+}
+.layout-gates .ds-header__frame {
+  gap: var(--ds-space-3) var(--ds-space-6);
+}
+.layout-gates .ds-header__state {
+  color: var(--ds-color-text-muted);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-size-1);
+}
+.layout-gates .gates-flaps {
+  display: inline-flex;
+  gap: calc(var(--ds-space-1) * 0.75);
+  padding: calc(var(--ds-space-1) * 0.75);
+  background: var(--ds-color-divider);
+  border-radius: var(--ds-radius-2);
+}
+.layout-gates .gates-flap {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: 1.7rem;
+  block-size: 2.4rem;
+  background: linear-gradient(
+    to bottom,
+    var(--ds-color-page) 0 50%,
+    color-mix(in srgb, var(--ds-color-page) 82%, var(--ds-color-text)) 50% 100%
+  );
+  border-radius: 3px;
+  color: var(--ds-color-warm);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-size-6);
+  font-weight: var(--ds-weight-bold);
+  line-height: 1;
+}
+.layout-gates .gates-flap::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(50% - 1px);
+  block-size: 2px;
+  background: var(--ds-color-divider);
+}
+@media (min-width: 600px) {
+  .layout-gates .ds-header__controls {
+    padding-inline-start: var(--ds-space-5);
+    border-inline-start: var(--ds-border-thin) dashed var(--ds-color-border);
+  }
 }
 .layout-gates .ds-topmenu--rail {
   background: var(--ds-color-surface);
@@ -318,6 +369,19 @@
   }
 }
 
+/* the filter chips are one joined row, the prototype's segmented group */
+.layout-gates .ds-list-toolbar .ds-chips__row {
+  flex-wrap: nowrap;
+  gap: 0;
+}
+.layout-gates .ds-list-toolbar .ds-chips__row .ds-chip {
+  border-radius: 0;
+  padding-inline: var(--ds-space-3);
+}
+.layout-gates .ds-list-toolbar .ds-chips__row .ds-chip + .ds-chip {
+  margin-inline-start: calc(var(--ds-border-thin) * -1);
+}
+
 /* ---- the arrangement (CRSP576, the approved prototype): the rail and the content column. Under 1100 px the rail is a
    band across the top, the content column under it; from 1100 px the rail stands at the left, the full window height. */
 .layout-gates .gates-shell {
@@ -345,22 +409,6 @@
   padding: var(--ds-space-2) 0;
   background: var(--ds-color-surface);
   border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
-}
-.layout-gates .gates-brand {
-  margin: 0;
-  padding: 0 var(--ds-space-3);
-  font-weight: var(--ds-weight-bold);
-}
-.layout-gates .gates-brand span {
-  color: var(--ds-color-primary);
-}
-.layout-gates .gates-rail__status {
-  margin: 0;
-  padding: var(--ds-space-1) var(--ds-space-3);
-  border-block: var(--ds-border-thin) solid var(--ds-color-divider);
-  color: var(--ds-color-text-muted);
-  font-family: var(--ds-font-mono);
-  font-size: var(--ds-size-1);
 }
 .layout-gates .gates-rail .ds-topmenu--rail {
   inline-size: auto;
@@ -398,44 +446,7 @@
 .layout-gates .gates-rail .ds-topmenu__toggle {
   display: none;
 }
-.layout-gates .gates-rail__foot {
-  display: grid;
-  gap: var(--ds-space-2);
-  margin-block-start: auto;
-  padding: var(--ds-space-3);
-  border-block-start: var(--ds-border-thin) solid var(--ds-color-divider);
-}
-.layout-gates .gates-rail__user {
-  margin: 0;
-  color: var(--ds-color-text-muted);
-  font-size: var(--ds-size-2);
-}
-.layout-gates .gates-rail__cmd {
-  justify-content: space-between;
-}
-.layout-gates .gates-bar {
-  padding-block: var(--ds-space-2);
-  background: var(--ds-color-page);
-  border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
-}
-.layout-gates .gates-bar__state {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--ds-space-4);
-  margin: 0;
-  color: var(--ds-color-text-muted);
-  font-size: var(--ds-size-2);
-}
-.layout-gates .gates-bar__live span:first-child {
-  color: var(--ds-color-done);
-}
 @media (max-width: 1099px) {
-  .layout-gates .gates-rail__status {
-    display: none;
-  }
-  .layout-gates .gates-bar {
-    display: none;
-  }
   .layout-gates .gates-rail .ds-topmenu__rail {
     flex-direction: row;
     flex-wrap: wrap;
@@ -455,11 +466,6 @@
     flex-wrap: wrap;
     flex-basis: 100%;
   }
-  .layout-gates .gates-rail__foot {
-    grid-auto-flow: column;
-    align-items: center;
-    border-block-start: 0;
-  }
 }
 /* a phone: the product and one Menu button in a thin band; the areas open under it */
 @media (max-width: 719px) {
@@ -478,8 +484,7 @@
     padding: 0;
     inline-size: auto;
   }
-  .layout-gates .gates-rail .ds-topmenu--rail:not([data-open]) .ds-topmenu__rail,
-  .layout-gates .gates-rail:not(:has([data-open])) .gates-rail__foot {
+  .layout-gates .gates-rail .ds-topmenu--rail:not([data-open]) .ds-topmenu__rail {
     display: none;
   }
   .layout-gates .gates-rail .ds-topmenu__rail,
@@ -557,22 +562,6 @@
   background: var(--ds-color-surface);
   border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
 }
-.layout-gates .gates-brand {
-  margin: 0;
-  padding: 0 var(--ds-space-3);
-  font-weight: var(--ds-weight-bold);
-}
-.layout-gates .gates-brand span {
-  color: var(--ds-color-primary);
-}
-.layout-gates .gates-rail__state {
-  margin: 0;
-  padding: var(--ds-space-1) var(--ds-space-3);
-  border-block: var(--ds-border-thin) solid var(--ds-color-divider);
-  color: var(--ds-color-text-muted);
-  font-family: var(--ds-font-mono);
-  font-size: var(--ds-size-1);
-}
 .layout-gates .gates-rail .ds-topmenu--rail {
   padding: 0;
   background: transparent;
@@ -609,42 +598,8 @@
 .layout-gates .gates-rail [data-current] {
   display: block;
 }
-.layout-gates .gates-rail__foot {
-  display: grid;
-  gap: var(--ds-space-2);
-  margin-block-start: auto;
-  padding: var(--ds-space-3) var(--ds-space-3) 0;
-  border-block-start: var(--ds-border-thin) solid var(--ds-color-divider);
-}
-.layout-gates .gates-rail__foot .ds-header__commands {
-  justify-content: space-between;
-  inline-size: 100%;
-}
-.layout-gates .gates-rail__user {
-  color: var(--ds-color-text-muted);
-  overflow-wrap: anywhere;
-}
 /* the bar: the pool's status and the live mark, at the right of the page title row */
-.layout-gates .gates-bar {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-end: 0;
-  z-index: 1;
-  display: flex;
-  gap: var(--ds-space-4);
-  margin: 0;
-  padding: var(--ds-space-3) var(--ds-space-4);
-  font-family: var(--ds-font-mono);
-  font-size: var(--ds-size-1);
-  color: var(--ds-color-text-muted);
-}
-.layout-gates .gates-bar__pool {
-  display: none;
-}
 @media (min-width: 1100px) {
-  .layout-gates .gates-bar__pool {
-    display: inline;
-  }
   .layout-gates .gates-shell {
     grid-template-columns: var(--gates-rail) minmax(0, 1fr);
   }
@@ -911,33 +866,33 @@
 /* ---- LOOK98: the page title sits in the top bar (prototype): the breadcrumb is the title, the status stands at its
    right; the page's own H1 stays for screen readers where the breadcrumb already names the page */
 @media (min-width: 1100px) {
-  .layout-gates .gates-bar {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline: 0;
-    z-index: 1;
-    border-block-end: 0;
-    background: transparent;
-    pointer-events: none;
-  }
-  .layout-gates .gates-bar .ds-header__frame {
-    inline-size: 100%;
-    max-inline-size: none;
-  }
-  .layout-gates .gates-bar__state {
-    inline-size: 100%;
-    align-items: center;
-    min-block-size: calc(var(--ds-space-1) * 13);
-    padding-block: 0;
-  }
   .layout-gates .gates-col > .ds-main {
     padding-block-start: 0;
   }
-}
-
-/* LOOK318 (owner 11 Dec): the area's tab row stands one token space under the dashed stripe, never glued to it. */
-.layout-gates .gates-col .ds-tabs[aria-label$=' sections'] {
-  margin-block-start: var(--ds-space-3);
+  .layout-gates .ds-main .ds-page > .ds-breadcrumbs {
+    display: flex;
+    align-items: center;
+    min-block-size: calc(var(--ds-space-1) * 13);
+    margin-inline: calc(var(--ds-page-gutter) * -1);
+    padding-inline: var(--ds-page-gutter);
+    border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
+    font-size: var(--ds-size-4);
+    font-weight: 600;
+  }
+  .layout-gates .ds-breadcrumbs__list li + li::before {
+    content: '›' / '';
+    margin-inline: var(--ds-space-2);
+  }
+  .layout-gates .ds-breadcrumbs ol li:last-child [aria-current] {
+    color: var(--ds-color-text);
+  }
+  .layout-gates .ds-main .ds-page > .ds-breadcrumbs + .ds-page-header {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 
 /* a page title with its lead stands in the top bar as one line (the prototype), where the header has no button */
@@ -962,5 +917,200 @@
   .layout-gates .ds-main .ds-page-header:not(:has(.ds-page-header__action)) h1 {
     font-size: var(--ds-size-4);
     margin: 0;
+  }
+}
+
+/* LOOK318 (owner 11 Dec): the area's tab row stands one token space under the dashed stripe, never glued to it. */
+.layout-gates .gates-col .ds-tabs[aria-label$=' sections'] {
+  margin-block-start: var(--ds-space-3);
+}
+
+/* CRSP792: under 1100 px the rail is a band; the header (the board strip) still stands first, above it. */
+@media (max-width: 1099px) {
+  .layout-gates .gates-shell {
+    align-content: start;
+  }
+  .layout-gates .gates-col {
+    display: contents;
+  }
+  .layout-gates .gates-col > .ds-header {
+    order: -1;
+  }
+}
+@media (max-width: 719px) {
+  /* the rail band no longer holds the product: it keeps the room of the Menu button */
+  .layout-gates .gates-rail {
+    min-block-size: calc(var(--ds-target-min) + var(--ds-space-3));
+    box-sizing: border-box;
+  }
+}
+
+/* CRSP792 (owner rule B), D466: the person and Commands are one height on one line at every width, whatever the board's
+   denser button size elsewhere does; the hit area stays 44 px (UX-16). */
+:root[data-layout='gates']
+  .ds-header
+  :is(.ds-usermenu > .ds-button, .ds-header__commands) {
+  min-block-size: var(--tc-ctl-h);
+  block-size: var(--tc-ctl-h);
+}
+
+/* Gate Board over the shared frame: a control-room board. Main's gates.css (steel surfaces, square corners, mono data,
+   plain focus ring) already applies under `layout-gates`; the rail is `rail.css`. Added here: the thin steel bar of
+   the header with the board mark before the product, the rail's signal-blue current entry, numbered gates in the
+   menu as boxed codes, and the board's table head. */
+:root[data-layout='gates'] {
+  --tc-track-02: 0.02em;
+  --tc-track-06: 0.06em;
+  --tc-track-08: 0.08em;
+}
+:root[data-layout='gates'] .ds-header {
+  padding-block: var(--ds-space-2);
+}
+:root[data-layout='gates'] .ds-header__product {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+}
+:root[data-layout='gates'] .ds-header__product::before {
+  content: '';
+  inline-size: 1em;
+  block-size: 1em;
+  background:
+    linear-gradient(var(--ds-color-surface) 0 0) center / 30% 100% no-repeat,
+    linear-gradient(var(--ds-color-surface) 0 0) center / 100% 30% no-repeat,
+    var(--ds-color-primary);
+  border-radius: var(--ds-radius-1);
+}
+:root[data-layout='gates'] .ds-header__state {
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-size-1);
+  color: var(--ds-color-text-muted);
+}
+:root[data-layout='gates'] .ds-topmenu__link {
+  font-size: var(--ds-size-2);
+}
+:root[data-layout='gates'] .ds-topmenu__num {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 1.6em;
+  padding-inline: var(--ds-space-1);
+  border: var(--ds-border-thin) solid var(--ds-color-border);
+  border-radius: var(--ds-radius-1);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-size-1);
+  color: var(--ds-color-text-muted);
+}
+:root[data-layout='gates'] .ds-topmenu__link[aria-current='page'] .ds-topmenu__num {
+  border-color: var(--ds-color-primary);
+  color: var(--ds-color-primary);
+}
+:root[data-layout='gates'] .ds-table th {
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-size-1);
+  letter-spacing: var(--tc-track-06);
+  text-transform: uppercase;
+  color: var(--ds-color-text-muted);
+}
+:root[data-layout='gates'] .ds-frame-crumb {
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-size-1);
+}
+:root[data-layout='gates'] .ds-tabs {
+  border-block-end-color: var(--ds-color-divider);
+}
+
+/* LOOK258 topbar: a departure board. CRSP as four split-flap tiles in the signal colour (letters cut out, the flap's
+   split across the middle, the lower flap a shade darker); the controls are flaps too, mono and upper case, each with
+   its split line; the brushed-steel bar ends in a barrier stripe, the gate the runs flow through. */
+:root[data-layout='gates'] {
+  --tc-logo: var(--tc-logo-flaps);
+  --tc-logo-ratio: var(--tc-logo-flaps-ratio);
+  --tc-logo-h: 2.5rem;
+  --tc-logo-paint: linear-gradient(
+    var(--ds-color-primary) 0 50%,
+    color-mix(in srgb, var(--ds-color-primary) 72%, var(--ds-color-page)) 50%
+  );
+}
+:root[data-layout='gates'] .ds-header {
+  padding-block: var(--ds-space-3);
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 3px,
+      color-mix(in srgb, var(--ds-color-text) 4%, transparent) 3px 4px
+    ),
+    linear-gradient(
+      color-mix(in srgb, var(--ds-color-text) 6%, var(--ds-color-surface)),
+      var(--ds-color-surface)
+    );
+  border-block-end: 8px solid transparent;
+  border-image: repeating-linear-gradient(
+      -45deg,
+      var(--ds-color-warm) 0 10px,
+      var(--ds-color-page) 10px 20px
+    )
+    1;
+}
+:root[data-layout='gates'] .ds-header .ds-header__frame::after {
+  content: '';
+  order: -1;
+  flex: none;
+  inline-size: 1.75rem;
+  block-size: 1rem;
+  background: var(--ds-color-primary);
+  clip-path: path('M0 0H7L14 8L7 16H0L7 8ZM13 0H20L27 8L20 16H13L20 8Z');
+  opacity: 0.8;
+}
+:root[data-layout='gates']
+  .ds-header
+  :is(
+    :is(.ds-header__login > .ds-link, .ds-header__live-chip),
+    .ds-usermenu > .ds-button,
+    .ds-header__commands
+  ) {
+  padding-inline: var(--ds-space-3);
+  border: 1px solid color-mix(in srgb, var(--ds-color-text) 25%, var(--ds-color-page));
+  border-radius: var(--ds-radius-1);
+  background:
+    linear-gradient(color-mix(in srgb, var(--ds-color-page) 80%, transparent) 0 0)
+      center / 100% 2px no-repeat,
+    linear-gradient(
+      var(--ds-color-page),
+      color-mix(in srgb, var(--ds-color-text) 10%, var(--ds-color-page))
+    );
+  color: var(--ds-color-text);
+  font-family: var(--ds-font-mono);
+  letter-spacing: var(--tc-track-08);
+  text-transform: uppercase;
+  text-decoration: none;
+}
+:root[data-layout='gates']
+  .ds-header
+  :is(.ds-header__login > .ds-link, .ds-header__live-chip) {
+  color: var(--ds-color-warm);
+}
+:root[data-layout='gates'] .ds-header .ds-header__role {
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-size-1);
+  letter-spacing: var(--tc-track-08);
+  text-transform: uppercase;
+  color: var(--ds-color-text-muted);
+}
+@media (max-width: 599px) {
+  :root[data-layout='gates'] {
+    --tc-logo-h: 1.75rem;
+  }
+  :root[data-layout='gates'] .ds-header .ds-header__frame::after {
+    display: none;
+  }
+  :root[data-layout='gates']
+    .ds-header
+    :is(
+      :is(.ds-header__login > .ds-link, .ds-header__live-chip),
+      .ds-usermenu > .ds-button,
+      .ds-header__commands
+    ) {
+    padding-inline: var(--ds-space-2);
+    letter-spacing: var(--tc-track-02);
   }
 }

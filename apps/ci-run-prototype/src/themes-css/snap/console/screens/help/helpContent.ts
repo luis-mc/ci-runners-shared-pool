@@ -8,10 +8,9 @@ export const TERMS = {
       'Room for one job at a time on a machine. Pool size makes slots: you set memory and CPUs on Pool size, and crsp turns that into slots, the number of jobs that run at once.',
   },
   budget: {
-    term: 'CI budget',
+    term: 'Load budget',
     to: '/help/limits#budgets',
-    answer:
-      'The CPUs and GB of a machine that jobs may use, for example 10 of 16 CPUs and 24 of 32 GB. At the limit, new jobs wait.',
+    answer: 'The most memory and CPU a machine may use for jobs. Over it, new jobs wait.',
   },
   queue: {
     term: 'Queue',
@@ -20,10 +19,10 @@ export const TERMS = {
       'Jobs wait in a queue, one for each machine, until a slot is free. The job first in the order takes it (Help, How crsp picks a machine, Order).',
   },
   runnerType: {
-    term: 'How jobs run',
+    term: 'Runner type',
     to: '/help/runner-kinds#types',
     answer:
-      'Linux jobs run in a fresh container each time. Windows and macOS jobs run on a persistent runner, cleaned between jobs. There is no type to pick.',
+      'Persistent keeps its tools and caches. Ephemeral is fresh for every job. Linux or Windows is the system, not the type.',
   },
   elsewhere: {
     term: 'Run elsewhere',

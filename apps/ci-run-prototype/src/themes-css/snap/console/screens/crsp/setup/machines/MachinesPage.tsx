@@ -1,11 +1,10 @@
 // CRSP767 (prototype `pool11.MachinesScreen`): Setup > Machines. One title line (`Machines  5 machines · 0 need a look`),
 // three tabs each at its own address (List, Default settings, Issues N) and no stat cards. The List tab is the
-// filter row (System chips, Memory, count) and one table of every machine, problems first: Status, Machine, System,
-// Version, Last seen, the jobs it runs and its CI budget (LOOK336, LOOK339: no Disk used). LOOK372 (D646, D651): no
-// runner Type filter (Linux jobs run in fresh containers, which are no runners); each system says how its jobs run, with
-// the count of its persistent runners, and the CI budget is CPUs and GB of the machine. LOOK331: the filters sit in the Pool views' frame (ViewFrame). LOOK327 (owner): no live line, no Slots busy,
+// filter row (System chips, Size, Type, count) and one table of every machine, problems first: Status, Machine, System,
+// Version, Last seen and its runners (LOOK336, LOOK339: no Disk used). LOOK331: the filters sit in the Pool views' frame (ViewFrame). LOOK327 (owner): no live line, no Slots busy,
 // CPU or Memory column, no busy or idle word; Setup is the pool's management, the Pool section shows what runs. The bottom bar holds
-// Agent installers and Add a machine. Pause, Resume and Remove are on the machine's own page (the row ticks are gone).
+// Add a machine, and Add this PC to the pool when the controller's own PC is out of the pool (D681); the agent installers
+// show only as a notice when one is missing (D682). Pause, Resume and Remove are on the machine's own page (the row ticks are gone).
 import {
   ActionBar,
   Button,
@@ -16,6 +15,7 @@ import {
   ViewFrame,
   type FilterDef,
   Table,
+  Stack,
   Text,
   Tag,
   TextLink,
@@ -49,17 +49,16 @@ import {
 import { FRAME_WORDS } from '../../common/listParts';
 import { PageTabs, issuesLabel, usePageTab, type PageTab } from '../../common/pageTabs';
 import { WORDS } from '../../common/words';
+import { AgentInstallersNotice } from '../../../settings/installerStatus';
 import { MachineDefaults } from './MachineDefaults';
+import { useMachineRules } from './MachineComponents';
 import { MachineIssues, machineIssues } from './MachineIssues';
 
 type Machine = Schemas['Machine'];
 
-/** Where the agent installers are (Settings keeps the page). */
-const INSTALLERS_PATH = '/settings/agent-installers';
-
 const GIB = 2 ** 30;
 type Size = 'small' | 'medium' | 'large';
-/** The memory classes of a machine, as the Memory filter (D661: it measures the machine's memory, under 16 GB to 64 GB and more). */
+/** The memory classes of a machine, as the Memory filter (D661: under 16 GB to 64 GB and more). */
 export const SIZE_WORD: Record<Size, string> = {
   small: 'Under 16 GB',
   medium: '16 to 63 GB',
@@ -89,24 +88,26 @@ function JobsLines({ row }: { row: MachineRow }) {
         ? ['linux', m.os]
         : [m.os];
   return (
-    <span>
-      {systems.map((os, i) => {
-        const kept = row.runners.filter((r) => r.os === os);
-        const fresh = os === 'linux' && docker;
-        return (
-          <span key={os}>
-            {i > 0 ? '; ' : ''}
-            {fresh
-              ? MODEL_WORDS.listFresh(os)
-              : kept.length === 0
-                ? MODEL_WORDS.listNoKept(os)
-                : kept.every((r) => r.backend === 'tart')
-                  ? MODEL_WORDS.listFreshVms(os, kept.length)
-                  : MODEL_WORDS.listKept(os, kept.length)}
-          </span>
-        );
-      })}
-    </span>
+    <Stack gap="tight">
+      <Text>
+        {systems.map((os, i) => {
+          const kept = row.runners.filter((r) => r.os === os);
+          const fresh = os === 'linux' && docker;
+          return (
+            <span key={os}>
+              {i > 0 ? '; ' : ''}
+              {fresh
+                ? MODEL_WORDS.listFresh(os)
+                : kept.length === 0
+                  ? MODEL_WORDS.listNoKept(os)
+                  : kept.every((r) => r.backend === 'tart')
+                    ? MODEL_WORDS.listFreshVms(os, kept.length)
+                    : MODEL_WORDS.listKept(os, kept.length)}
+            </span>
+          );
+        })}
+      </Text>
+    </Stack>
   );
 }
 
@@ -127,10 +128,23 @@ export function MachinesPage() {
   const os = fv.os ?? '';
   const size = fv.memory ?? '';
   const navigate = useNavigate();
+  // D681: when the controller's own PC left the pool, the bar offers it back (an older controller has no answer: no button).
+  const thisPcLoad = useLoad(
+    () => unwrap(client.GET('/api/v1/this-pc')).catch(() => undefined),
+    [client, v],
+  );
+  const thisPc = thisPcLoad.result.state === 'ready' ? thisPcLoad.result.data : undefined;
   const items = result.state === 'ready' ? result.data.items : [];
+  // CRSP839 (D827): the same rules the machine page reads, so the list and the page count the same components.
+  const rules = useMachineRules(
+    items,
+    runners.result.state === 'ready' ? runners.result.data.items : [],
+  );
   const issues = machineIssues(
     findings.result.state === 'ready' ? findings.result.data.items : undefined,
     items,
+    runners.result.state === 'ready' ? runners.result.data.items : [],
+    rules,
   );
   const tabs: PageTab[] = [
     { id: 'list', label: 'List', to: MACHINES_PATH },
@@ -261,6 +275,7 @@ export function MachinesPage() {
           ];
           return (
             <>
+              <AgentInstallersNotice />
               <ViewFrame
                 fullScreen={false}
                 title="All machines"
@@ -307,9 +322,15 @@ export function MachinesPage() {
                   </Button>
                 }
                 secondary={
-                  <Button onPress={() => void navigate(INSTALLERS_PATH)}>
-                    Agent installers
-                  </Button>
+                  thisPc && !thisPc.in_pool && thisPc.can_add ? (
+                    <Button
+                      disabled={!session.can('admin')}
+                      reason={session.whyNot('admin')}
+                      onPress={() => void navigate(MACHINE_ADD_PATH)}
+                    >
+                      Add this PC to the pool
+                    </Button>
+                  ) : undefined
                 }
               />
             </>

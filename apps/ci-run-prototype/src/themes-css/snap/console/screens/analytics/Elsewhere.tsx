@@ -17,7 +17,7 @@ import {
 } from '@snap/ui';
 import type { Schemas } from '../../api/api';
 import { Load } from '../common';
-import { WHERE_PATH } from '../crsp/common/paths';
+import { WHERE_PATH } from '../crsp/setup/configuration/configPaths';
 import { repoPath } from '../jobs/words';
 import { money } from '../savings/words';
 import { ANALYTICS_WORDS as W, plural } from './analyticsWords';
@@ -98,7 +98,7 @@ const columns: Column<Item>[] = [
   { id: 'act', header: W.action, cell: (x) => <ElsewhereAction x={x} />, line: 2 },
 ];
 
-const printOf = (x: Item, i: number): string => `${x.repository}/${x.job_name}/${i}`;
+const keyOf = (x: Item, i: number): string => `${x.repository}/${x.job_name}/${i}`;
 
 export function Elsewhere() {
   const { days } = useAnalyticsRange();
@@ -106,7 +106,7 @@ export function Elsewhere() {
   const [fv, setFv] = useQueryFilters(['why']);
   const why = (fv.why ?? '') as Why | '';
   const all = r.result.state === 'ready' ? r.result.data.items : [];
-  const keyed = all.map((x, i) => ({ x, key: printOf(x, i) }));
+  const keyed = all.map((x, i) => ({ x, key: keyOf(x, i) }));
   const rows = keyed.filter(({ x }) => !why || x.why === why);
   const cost = r.result.state === 'ready' ? r.result.data.total_cost_usd : 0;
   const keys = new Map(keyed.map(({ x, key }) => [x, key]));

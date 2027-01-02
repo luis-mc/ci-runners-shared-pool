@@ -28,11 +28,8 @@ export function ratesUsed(t: {
 }
 
 export const SAVINGS_WORDS = {
-  tileMinutes: 'Minutes saved today',
-  tileMoney: 'Money saved today',
   tileSaved: 'Saved',
   tileRun: 'Minutes run on your machines',
-  estimate: 'estimate',
   minutesUnit: 'min',
   byRepository: 'By repository',
   byRepositoryCaption: 'Savings by repository',

@@ -544,14 +544,13 @@ function setupNow(r: SetupRec): MachineSetup {
       phase: 'installing',
       items,
       elapsed_s: Math.round(aged / 1000),
-      left_min: Math.max(1, Math.ceil((total - aged) / 2500)),
       output: lines.slice(-12),
       ...(bytes ? { bytes } : {}),
     };
   }
   const withText = items.map((i) => ({
     ...i,
-    state: win ? ('restart' as const) : i.state,
+    state: win ? ('needs_restart' as const) : i.state,
   }));
   if (!win) return { ...base, phase: 'ready', items, output: lines.slice(-12) };
   if (r.restartAt !== undefined) {
@@ -774,7 +773,12 @@ export function installJoin(mock: Mock): void {
         // LOOK391: the machine that joins is the one the scan found, with its own name, system and size.
         const f = foundAt(b.host ?? '');
         if (f) noteMachine(f.name, f.os, 'ssh');
-        return newJoin(15, f ? addMachineDemo(f.name, f.os, f.arch) : undefined);
+        return newJoin(
+          15,
+          f
+            ? addMachineDemo(f.name, f.os, f.arch === 'arm64' ? 'arm64' : 'amd64')
+            : undefined,
+        );
       },
     )
     .on('POST', '/api/v1/join-links', (c: { body?: { name?: string; os?: OsName } }) => {

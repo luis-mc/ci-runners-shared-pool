@@ -23,10 +23,9 @@ import { useLoad } from '../../../api/hooks';
 import { GrantGuide } from '../../GrantGuide';
 import { Load } from '../../common';
 import { dur } from './format';
-import { jobPath } from './links';
 import { JobStepsTimeline, jobLogTimeline } from './jobTimeline';
 import { useNowSeconds } from './model/hooks';
-import type { JobState, JobView, StepState } from './model/types';
+import type { JobView, StepState } from './model/types';
 import { noLogWord } from './words';
 
 export type LogFocus = JobLogFocus;
@@ -45,16 +44,6 @@ const STEP_KIND: Record<StepState, StatusKind> = {
   skipped: 'off',
   cancelled: 'off',
 };
-const JOB_KIND: Record<JobState, StatusKind> = {
-  waiting: 'waiting',
-  running: 'running',
-  passed: 'ok',
-  failed: 'failed',
-  'timed out': 'failed',
-  skipped: 'off',
-  cancelled: 'off',
-  upcoming: 'off',
-};
 const STEP_OF_API: Record<Schemas['JobLogStep']['state'], StepState> = {
   queued: 'pending',
   running: 'running',
@@ -68,6 +57,7 @@ const STEP_OF_API: Record<Schemas['JobLogStep']['state'], StepState> = {
 export function jobWord(job: JobView): string {
   if (job.state === 'waiting') return `waiting ${dur(job.waited)}`;
   if (job.state === 'upcoming') return 'not queued yet';
+  if (job.state === 'unknown') return 'result not known yet';
   if (job.state === 'skipped') return 'skipped';
   if (job.state === 'cancelled')
     return job.elapsed ? `cancelled after ${dur(job.elapsed)}` : 'cancelled';

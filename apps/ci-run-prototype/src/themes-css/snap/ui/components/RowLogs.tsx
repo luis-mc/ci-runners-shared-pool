@@ -34,6 +34,11 @@ export interface RowLogsConfig {
   /** A search of two characters or more starts: the page reads the rows it has not read yet. */
   onSearch?: ((unread: readonly number[]) => void) | undefined;
   loadingText?: string | undefined;
+  /** `own` (the default): the tools carry a search box for these rows. `none`: the page searches elsewhere and `highlight` marks its text. */
+  search?: 'own' | 'none' | undefined;
+  highlight?: string | undefined;
+  /** The hits of the own search when the page finds them its own way (LOOK349: a caller of the JobLog part kept this); else the lines read so far. */
+  searchHits?: ((query: string) => readonly JobLogHit[]) | undefined;
 }
 
 /** The hits of a search in the lines read so far. */
@@ -72,6 +77,9 @@ export function useRowLogs(
     onOpen,
     onSearch,
     loadingText = 'Loading the lines of this step.',
+    search = 'own',
+    highlight = '',
+    searchHits,
   } = cfg ?? {};
   const failed = steps.find((s) => s.kind === 'failed');
   const running = steps.find((s) => s.kind === 'running');
@@ -90,7 +98,15 @@ export function useRowLogs(
       ? { step: failed.n, no: failed.errorNo, token: 0 }
       : undefined,
   );
-  const hits = useMemo(() => findLogHits(steps, own), [own, steps]);
+  const hits = useMemo(
+    () =>
+      search === 'none'
+        ? []
+        : searchHits
+          ? [...searchHits(own)]
+          : findLogHits(steps, own),
+    [own, steps, search, searchHits],
+  );
   const seen = useRef<number | undefined>(failed?.n);
   const asked = useRef<Set<number>>(new Set());
   const lastLine: RefObject<HTMLDivElement | null> = useRef<HTMLDivElement>(null);
@@ -141,7 +157,7 @@ export function useRowLogs(
   // A new search reads what is not read, opens every row and group that holds a match and goes to the first one.
   useEffect(() => {
     setCur(0);
-    if (own.trim().length >= 2) {
+    if (search === 'own' && own.trim().length >= 2) {
       const unread = steps.filter((s) => s.loaded === false).map((s) => s.n);
       if (unread.length > 0) onSearch?.(unread);
     }
@@ -267,14 +283,16 @@ export function useRowLogs(
   const tools: ReactNode =
     steps.length === 0 ? null : (
       <div className="ds-job-log__tools">
-        <SearchBar
-          value={own}
-          onChange={setOwn}
-          onEnter={() => go(1)}
-          label="Search logs"
-          placeholder="Search this job's logs"
-        />
-        {own.trim().length >= 2 ? (
+        {search === 'own' ? (
+          <SearchBar
+            value={own}
+            onChange={setOwn}
+            onEnter={() => go(1)}
+            label="Search logs"
+            placeholder="Search this job's logs"
+          />
+        ) : null}
+        {search === 'own' && own.trim().length >= 2 ? (
           <span className="ds-job-log__count" role="status">
             {hits.length ? `${cur + 1} of ${hits.length}` : 'no match'}
           </span>
@@ -301,7 +319,7 @@ export function useRowLogs(
           groups={groups}
           onGroup={flipGroup}
           stamps={stamps}
-          query={own}
+          query={search === 'none' ? highlight : own}
           current={currentHit?.step === n ? currentHit.no : undefined}
           endRef={st.kind === 'running' ? lastLine : undefined}
           loadingText={loadingText}

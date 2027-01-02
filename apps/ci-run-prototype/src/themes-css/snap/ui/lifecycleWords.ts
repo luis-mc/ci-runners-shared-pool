@@ -39,6 +39,9 @@ export const LIFECYCLE_WORDS = {
   not_looked: 'Not looked for yet.',
   required: 'This update is required. It installs even when you choose Ask first.',
   'state.idle': 'Up to date',
+  'state.check_failed': 'Could not look',
+  check_failed:
+    'Could not look for updates: GitHub did not answer. Version {version} is installed; crsp tries again soon.',
   'state.checking': 'Looking for updates',
   'state.available': 'Update ready',
   'state.waiting_for_jobs': 'Waiting',
@@ -90,6 +93,8 @@ export const LIFECYCLE_WORDS = {
   'updates.next_check': 'Next check',
   'updates.last_check.manual': 'Last checked {time}, by {who} (manual).',
   'updates.last_check.automatic': 'Last checked {time} (automatic).',
+  'updates.last_check.failed':
+    'Could not look for updates at {time}. crsp tries again soon.',
   'updates.audit_link': 'See all in the Audit log',
   'updates.locked_by': 'Set by {who}. You cannot change it here.',
   'history.title': 'Update history',

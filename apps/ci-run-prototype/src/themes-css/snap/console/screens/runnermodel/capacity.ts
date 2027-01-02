@@ -14,6 +14,9 @@ export interface DraftLine {
   count: number;
   size: SizeName;
   cap: SizeName | '';
+  /** LOOK511: the Linux container line only: the switch, and the limit (null: Automatic). They go to the controller as they are. */
+  enabled?: boolean;
+  max_at_once?: number | null;
 }
 export type Draft = Record<string, DraftLine>;
 
@@ -61,6 +64,24 @@ export function countLimit(line: LineIn, b: Budget): number {
     Math.floor(b.memory_gb / HOLD.small.gb),
   );
   return Math.max(1, Math.min(line.max, fit));
+}
+
+/** LOOK498: the most runners of the chosen size the share holds, also for the typical job of the system when jobs were learned. */
+export function runnersThatFit(
+  line: LineIn,
+  size: SizeName,
+  b: Budget,
+  typical?: { cpus: number; gb: number },
+): number {
+  const h = HOLD[size];
+  let n = Math.min(Math.floor(b.cpus / h.cpus), Math.floor(b.memory_gb / h.gb));
+  if (typical && typical.cpus > 0 && typical.gb > 0)
+    n = Math.min(
+      n,
+      Math.floor(b.cpus / typical.cpus),
+      Math.floor(b.memory_gb / typical.gb),
+    );
+  return Math.max(0, Math.min(line.max, n));
 }
 
 const onLines = (lines: readonly LineIn[], d: Draft) =>
@@ -190,6 +211,8 @@ export function simulate(
   limit = 6,
 ): SimRow[] {
   const on = onLines(lines, d);
+  // Nothing is on: no combination to show (the table and the "At most ... at once" line would be empty words).
+  if (on.length === 0) return [];
   const linux = on.find((l) => l.id === 'linux-container' && learned.classes.length > 0);
   // A Linux job has the size crsp learned for it (the typical one), no bigger than "Never bigger than"; the largest learned job is a row of its own.
   const lt = learned.typical.linux ?? { cpus: 2, gb: 4 };

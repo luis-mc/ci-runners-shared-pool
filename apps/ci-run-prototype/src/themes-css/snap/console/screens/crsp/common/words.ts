@@ -31,9 +31,6 @@ export const WORDS = {
   motionProgress: 'Progress rings',
   motionSweep: 'Sweep',
   motionPulse: 'Pulse',
-  // LOOK415 (D793): the line that says the Radar is still because the Motion setting (or the system) is off.
-  motionIsOff: 'Motion is off (Settings > You)',
-  motionTurnOn: 'Turn on',
   // LOOK314 (D548): the Board's State buttons are its columns (Waiting, Running, Done) and Failed.
   stateDone: 'Done',
   statePassed: 'Passed',
@@ -44,6 +41,7 @@ export const WORDS = {
   notStarted: 'not started',
   notQueued: 'not queued yet',
   skipped: 'skipped',
+  resultUnknown: 'result not known yet',
   // Fact and column names.
   queueWait: 'Queue wait',
   queueWaitAll: 'Queue wait in all',
@@ -66,6 +64,14 @@ export const WORDS = {
   machine: 'Machine',
   runner: 'Runner',
   status: 'Status',
+  cpuNow: 'CPU now',
+  cpuAvg: 'CPU on average',
+  memPeak: 'Memory at its peak',
+  disk: 'Disk written',
+  // What a job used (per job only: a run spreads over machines).
+  usageTitle: 'What this job used',
+  usageLead: 'Measured on the runner while the job ran. Not the whole machine.',
+  usageEmpty: 'Shown once the job starts on a runner.',
   // Timelines.
   stepLegend: 'Press a step to open its log.',
   jobLegend: 'Press a job to open its log below.',
@@ -97,6 +103,7 @@ export const WORDS = {
   moreLead: 'Everything else crsp keeps for this page.',
   // Pool configuration: only "Only my machines" works (CRSP724).
   notBuilt: 'Not built yet',
+
   // LOOK268 / LOOK271 (owner D507): the one tab row of Runs and the run header of a timeline.
   runsViewTimeline: 'Timeline',
   runsViewRadar: 'Radar',
@@ -142,6 +149,7 @@ export const runWord = (run: Pick<RunDef, 'number' | 'title'>): string =>
 export function jobTimeWord(j: JobView): string {
   if (j.state === 'upcoming') return WORDS.notQueued;
   if (j.state === 'skipped') return WORDS.skipped;
+  if (j.state === 'unknown') return WORDS.resultUnknown;
   if (j.state === 'waiting') return `waits ${dur(j.waited)}`;
   if (j.state === 'cancelled' && !j.elapsed) return 'cancelled in the queue';
   return dur(j.elapsed);
@@ -207,6 +215,18 @@ export const TAB_WORDS = {
   failedHour: 'Failed in the last hour',
   failedHourEmpty: 'No job failed or timed out in the last hour.',
   allFailed: 'Every failed job',
+  // LOOK260 (D458): the picture views of Runs and Jobs, after List and Timeline, in the fixed order of the row.
+  steps: 'Steps',
+  board: 'Board',
+  radar: 'Radar',
+  tree: 'Tree',
+  table: 'Table',
+  map: 'Pool map',
+  gates: 'Gates',
+  telemetry: 'Telemetry',
+  yard: 'Yard',
+  session: 'Session',
+  worksheet: 'Worksheet',
 } as const;
 
 /** The live mark's sentence of a list page (its tooltip and accessible name). */

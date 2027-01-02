@@ -139,7 +139,7 @@ export function PixelOverview({
             'Running',
             v.counts.running,
             W.tiles.running,
-            '/pool/jobs?state=running',
+            '/pool/timeline?show=jobs',
           ],
           [
             'starting',
@@ -147,16 +147,23 @@ export function PixelOverview({
             'Starting',
             v.counts.starting,
             W.tiles.starting,
-            '/pool/jobs?state=running',
+            '/pool/timeline?show=jobs',
           ],
-          ['queued', 'warn', 'Queued', v.counts.queued, W.tiles.queued, '/pool/queue'],
+          [
+            'queued',
+            'warn',
+            'Queued',
+            v.counts.queued,
+            W.tiles.queued,
+            '/pool/board?show=jobs',
+          ],
           [
             'no-runner',
             'problem',
             'No runner fits',
             v.counts.noRunner,
             W.tiles.noRunner,
-            '/pool/queue',
+            '/pool/board?show=jobs',
           ],
         ].map(([id, tone, label, n, link, to]) => (
           <ScoreTile
@@ -272,7 +279,9 @@ export function PixelOverview({
               </ol>
             )}
             <p>
-              <TextLink to="/pool/queue">{W.planLink(data.queuedCount)}</TextLink>
+              <TextLink to="/pool/board?show=jobs">
+                {W.planLink(data.queuedCount)}
+              </TextLink>
             </p>
           </Panel>
           {v.bestNext ? (

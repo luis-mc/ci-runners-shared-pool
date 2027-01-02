@@ -22,32 +22,26 @@ export const SCAN_WORDS = {
     'Windows may block the scan. In Windows Security, allow crsp through the firewall and turn on network discovery, then press Rescan.',
   empty:
     'No machine on your network can run crsp yet. Check that the machine is on and on this network, then press Rescan.',
-  inPool: 'Already in the pool',
   manual: 'Not listed? Open a link on that computer',
   manualHelp:
     'You name the machine and pick its system. Then you open a short link on it.',
   thisPc: 'This PC',
-  thisPcHelp: 'The PC the controller runs on joins by itself.',
-  // LOOK417 (F5): This PC and the AWS machine are rows of the list, not a second question.
+  // LOOK417 (F5): This PC is a row of the list, not a second question.
   thisPcAddress: 'This computer',
-  thisPcJoin: 'Joins by itself, no sign-in needed',
   addThisPc: 'Add this PC',
+  // LOOK-addmachine-order (compare 112): the AWS machine is a row of the list. This controller cannot start one yet: the row is
+  // there, its button is off and says why.
   cloudName: 'AWS machine',
   cloudAddress: 'Your AWS account',
+  cloudSystem: 'Linux',
   cloudJoin: 'crsp starts an EC2 instance for you',
-  cloudSystem: 'Linux or Windows',
+  cloudUnavailable: 'This controller cannot start AWS machines.',
+  cloudNotConnected: 'Connect AWS first, in Setup.',
   // LOOK417 (D801, F7): what the scan says about a Proxmox host or guest, and a Mac with Remote Login off.
-  proxmoxHost: 'Proxmox host: crsp runs in its containers or VMs, not on the host',
-  proxmoxHostPick: 'Not on the host',
   proxmoxContainer: 'Proxmox container. SSH is open',
-  proxmoxVm: 'Proxmox VM. No remote sign-in: open a link on that computer',
   // LOOK423 (R3-3): the one Proxmox setting each guest needs, named before Pick so it is set in one visit to Proxmox.
-  proxmoxContainerSetting: 'In Proxmox: Options > Features, Nesting and keyctl.',
-  proxmoxVmSetting: 'In Proxmox: Hardware > Processors, type host, then restart the VM.',
   proxmoxFirst:
     'Set these in Proxmox first, in one visit. Each guest below says its setting.',
-  macRemoteLogin:
-    'Turn on Remote Login in System Settings > General > Sharing. Then press Rescan, or open a link on it',
   lookFirst: 'Look at the address first, then pick the machine it finds.',
   pickFirst: 'Pick a machine from the list, or one of the other choices.',
   failed: 'Could not scan the network.',
@@ -62,7 +56,7 @@ export const SCAN_WORDS = {
         ? 'Windows remote access is open (crsp does not use it)'
         : j === 'this-pc'
           ? 'Joins by itself, no sign-in needed'
-          : j === 'cloud'
+          : j === 'cloud_machine'
             ? 'crsp starts an EC2 instance for you'
             : 'No remote sign-in: open a link on that computer',
   /** The "How it can join" text of one found machine (Proxmox and a Mac with Remote Login off say more). */
@@ -71,33 +65,21 @@ export const SCAN_WORDS = {
     os: 'linux' | 'macos' | 'windows';
     proxmox?: 'host' | 'container' | 'vm';
   }): string =>
-    f.proxmox === 'host'
-      ? 'Proxmox host: crsp runs in its containers or VMs, not on the host'
-      : f.proxmox === 'container'
-        ? 'Proxmox container. SSH is open. In Proxmox: Options > Features, Nesting and keyctl.'
-        : f.proxmox === 'vm'
-          ? 'Proxmox VM. No remote sign-in: open a link on that computer. In Proxmox: Hardware > Processors, type host, then restart the VM.'
-          : f.join === 'none' && f.os === 'macos'
-            ? 'Turn on Remote Login in System Settings > General > Sharing. Then press Rescan, or open a link on it'
-            : f.join === 'ssh'
-              ? 'SSH is open'
-              : f.join === 'windows-remote'
-                ? 'Windows remote access is open (crsp does not use it)'
-                : f.join === 'this-pc'
-                  ? 'Joins by itself, no sign-in needed'
-                  : f.join === 'cloud'
-                    ? 'crsp starts an EC2 instance for you'
-                    : 'No remote sign-in: open a link on that computer',
-  settingName: 'Scan the local network',
-  settingWhy:
-    'Lets the controller look for computers on your network when you add a machine.',
-  settingEffect:
-    'Add a machine lists the compatible machines it finds. Nothing is installed by a scan.',
-  settingCheck: 'Scan the local network for machines to add',
-  settingCheckHelp:
-    'The controller sends a short question to each address on your network and lists the computers crsp can run on. Off until you allow it.',
-  settingOn: 'On',
-  settingOff: 'Off, not allowed yet',
+    f.proxmox === 'container'
+      ? 'Proxmox container. SSH is open. In Proxmox: Options > Features, Nesting and keyctl.'
+      : f.proxmox === 'vm'
+        ? 'Proxmox VM. No remote sign-in: open a link on that computer. In Proxmox: Hardware > Processors, type host, then restart the VM.'
+        : f.join === 'none' && f.os === 'macos'
+          ? 'Turn on Remote Login in System Settings > General > Sharing. Then press Rescan, or open a link on it'
+          : f.join === 'ssh'
+            ? 'SSH is open'
+            : f.join === 'windows-remote'
+              ? 'Windows remote access is open (crsp does not use it)'
+              : f.join === 'this-pc'
+                ? 'Joins by itself, no sign-in needed'
+                : f.join === 'cloud_machine'
+                  ? 'crsp starts an EC2 instance for you'
+                  : 'No remote sign-in: open a link on that computer',
   // LOOK390 (D701, D702, D703, D709)
   sourceController: 'Scanned by the controller',
   sourceMachine: (name: string, network: string) => `Scanned by ${name} on ${network}`,
@@ -105,7 +87,6 @@ export const SCAN_WORDS = {
     `No pool machine is on ${network} yet, and the controller cannot see it. Type an address, or open a link on that computer.`,
   rangeFold: 'Scan another range',
   rangeLabel: 'Range to scan',
-  rangeFieldName: 'Range to scan',
   otherWaysName: 'Other ways to add a machine',
   rangeHelp:
     'A private range such as 192.168.2.0/24. Private means 10.0.0.0/8, 172.16.0.0/12 or 192.168.0.0/16. At most 1,024 addresses.',
@@ -125,8 +106,18 @@ export const SCAN_WORDS = {
   ignoredSetting: 'Ignored machines',
   ignoredNone: 'No machine is ignored. Add a machine lists every machine it finds.',
   ignoredHelp: 'Add a machine does not list these. Remove one to see it again.',
-  remove: 'Remove',
-  // LOOK507 (owner 27 Dec): two tabs on Find. A reason is about how the machine is deployed, never about the service on it.
+  settingName: 'Scan the local network',
+  settingWhy:
+    'Lets the controller look for computers on your network when you add a machine.',
+  settingEffect:
+    'Add a machine lists the compatible machines it finds. Nothing is installed by a scan.',
+  settingCheck: 'Scan the local network for machines to add',
+  settingCheckHelp:
+    'The controller sends a short question to each address on your network and lists the computers crsp can run on. Off until you allow it.',
+  settingOn: 'On',
+  settingOff: 'Off, not allowed yet',
+  // CRSP825 (LOOK507, owner 27 Dec): two tabs on Find. A reason is about how the machine is deployed, never about the service
+  // on it: Plex, Home Assistant, DNS and media are never a reason.
   tabsLabel: 'Machines found',
   tabJoin: 'Can join',
   tabInvalid: 'Found but not valid',
@@ -135,46 +126,59 @@ export const SCAN_WORDS = {
   joinEmpty: 'Nothing you can use yet. See Found but not valid.',
   notValidCaption: 'Machines found that crsp cannot use',
   notValidEmpty: 'Nothing was ruled out.',
+  whyHeader: 'Why not',
   otherWay: 'Another way',
   whyProxmox: 'This is a Proxmox host. crsp runs in a VM on it, not on the host.',
-  seenProxmox: 'web page on port 8006',
+  whyRouter: 'This is a router or access point. It is not a computer for CI jobs.',
   whyContainer: 'This is a container, not a machine. crsp needs a full machine or VM.',
-  seenContainer: 'machine type: lxc, read after you signed in',
   whyInPool: 'This machine is already in your pool.',
-  seenInPool: 'same name and system as a machine in Machines',
+  /** What crsp saw, by signal code (the contract's FoundRuling signals). */
+  seen: (signal: string): string =>
+    signal === 'port_8006'
+      ? 'web page on port 8006'
+      : signal === 'gateway'
+        ? 'the address is the network gateway'
+        : signal === 'upnp_router'
+          ? 'it answers as an internet gateway device (UPnP)'
+          : signal === 'upnp_ap'
+            ? 'it answers as a Wi-Fi access point (UPnP)'
+            : signal === 'router_page'
+              ? 'a router web page'
+              : signal === 'network_vendor'
+                ? 'a network-equipment maker on its network card'
+                : signal === 'same_machine'
+                  ? 'same name and system as a machine in Machines'
+                  : signal,
+  /** What crsp saw of a container: its machine type, read after sign-in. */
+  seenContainer: 'machine type: lxc, read after you signed in',
   containerStopped: (address: string) =>
     `${address} is a container, not a machine. crsp needs a full machine or VM. Nothing was installed. Go back to Find: it is now on Found but not valid.`,
-  /** The reason a found machine is not valid, with what crsp saw; none when it can join. A container is known only after sign-in. */
+  /**
+   * The reason a found machine is not valid, with what crsp saw; none when it can join. The scan says it (`ruled_out`); a
+   * container is known only after sign-in (`container`). An older controller sends no `ruled_out`, so a Proxmox host and a
+   * machine of the pool are read from their other fields.
+   */
   ruling: (
     f: {
-      machine_id?: string;
-      proxmox?: 'host' | 'container' | 'vm';
-      device?: 'router' | 'ap';
+      machine_id?: string | undefined;
+      proxmox?: 'host' | 'container' | 'vm' | undefined;
+      ruled_out?: { class: string; signals: readonly string[] } | undefined;
     },
     container: boolean,
-  ): { why: string; seen: string } | undefined =>
-    f.device
-      ? {
-          why: 'This is a router or access point. It is not a computer for CI jobs.',
-          seen:
-            f.device === 'router'
-              ? 'answers as the network gateway; router web page on port 80'
-              : 'answers as a Wi-Fi access point; vendor web page',
-        }
-      : f.proxmox === 'host'
-        ? {
-            why: 'This is a Proxmox host. crsp runs in a VM on it, not on the host.',
-            seen: 'web page on port 8006',
-          }
-        : container
-          ? {
-              why: 'This is a container, not a machine. crsp needs a full machine or VM.',
-              seen: 'machine type: lxc, read after you signed in',
-            }
-          : f.machine_id
-            ? {
-                why: 'This machine is already in your pool.',
-                seen: 'same name and system as a machine in Machines',
-              }
-            : undefined,
+  ): { why: string; seen: string } | undefined => {
+    const r = f.ruled_out;
+    if (r?.class === 'router_or_ap')
+      return {
+        why: SCAN_WORDS.whyRouter,
+        seen: r.signals.map((s) => SCAN_WORDS.seen(s)).join('; '),
+      };
+    if (r?.class === 'proxmox_host' || (!r && f.proxmox === 'host'))
+      return { why: SCAN_WORDS.whyProxmox, seen: SCAN_WORDS.seen('port_8006') };
+    if (container || r?.class === 'container')
+      return { why: SCAN_WORDS.whyContainer, seen: SCAN_WORDS.seenContainer };
+    if (r?.class === 'in_pool' || (!r && f.machine_id))
+      return { why: SCAN_WORDS.whyInPool, seen: SCAN_WORDS.seen('same_machine') };
+    return undefined;
+  },
+  remove: 'Remove',
 } as const;

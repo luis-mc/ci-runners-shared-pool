@@ -1,23 +1,22 @@
 // The rows of Settings (LOOK130; owner decisions of 04 Dec 2026, D194): one definition for each setting, in the order
 // of the list. A row has its group, its name, why it matters, what Save does, the form that changes it and how the
 // list shows its value. Every word is in content.md "Settings rows words". There is no Update channel row.
-import { useSyncExternalStore, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
-import { WHERE_PATH } from '../crsp/common/paths';
-import { PLACE_NAME, placeOf, placesGet } from '../crsp/setup/configuration/placesApi';
-import { getTheme, subscribeTheme } from '../../../../themeRoot';
 import { unwrap, useClient } from '../../api/api';
 import { useLifecycle } from '../../api/lifecycle';
+import { installerLine } from './installerStatus';
 import { useLoad } from '../../api/hooks';
 import { useLook } from '../../shell/lookPreferences';
 import {
   Cluster,
   LAYOUT_WORDS,
   LinkButton,
+  SCHEME_CHOICES,
   Section,
   Stack,
   Text,
-  schemeName,
+  resolveSchemeId,
 } from '@snap/ui';
 import { NIGHT_FROM, NIGHT_UNTIL, lw } from '@snap/ui/lifecycle';
 import {
@@ -34,16 +33,15 @@ import { InsightsUpdateSettings } from './InsightsUpdate';
 import { SavingsRatesSettings } from '../savings/SavingsRates';
 import { MetricsSettings } from './MetricsSettings';
 import { NetworkSettings } from './ListenAddress';
-import { ScanNetworkSettings } from './ScanNetwork';
-import { scanSettingGet } from '../machines/scanApi';
-import { SCAN_WORDS } from '../machines/scanWords';
 import { NotificationsSettings } from './Notifications';
 import { RetentionSetting, updateChoiceOf } from './SettingFields';
 import { SignInLengthSettings } from './SignInLength';
 import { TrayLinksSettings } from './TrayLinks';
 import { WebhooksSettings } from './Webhooks';
 import { later } from '../lazy';
-import type { SettingGroup } from './settingTabs';
+import { ScanNetworkSettings } from './ScanNetwork';
+import { SCAN_WORDS } from '../machines/scanWords';
+import { scanSettingGet } from '../machines/scanApi';
 
 const UpdatesSettings = later(
   () => import('./UpdatesLifecycle').then((m) => m.UpdatesSettings),
@@ -65,6 +63,9 @@ function AgentInstallersBody() {
     </Section>
   );
 }
+
+import type { SettingGroup } from './settingTabs';
+import { AWS_PATH } from '../crsp/setup/configuration/configPaths';
 
 export { GROUPS, type SettingGroup } from './settingTabs';
 /** The rows of each group, in the order the list shows them. */
@@ -98,10 +99,12 @@ export interface SettingRow {
   fallback: string;
   /** The form of the page; `reload` re-reads the list values after a save. */
   form: (reload: () => void) => ReactNode;
-  /** Where the row opens when it is not `/settings/<key>`: Where jobs run lives in its own tab of Pool configuration. */
+  /** Where the row opens when it is not `/settings/<key>`: Cloud overflow lives in the AWS tab of Pool. */
   to?: string;
   /** Every choice saves at once (Look): the page shows no Save bar and no Change it frame (CRSP658). */
   savesAtOnce?: boolean;
+  /** The form draws its own panes (Updates): the page adds no Change it frame around them (CRSP772, D426). */
+  ownPanes?: boolean;
 }
 
 export const SETTING_ROWS: readonly SettingRow[] = [
@@ -138,6 +141,7 @@ export const SETTING_ROWS: readonly SettingRow[] = [
     aside: 'Change',
     fallback: 'Open to see',
     form: () => <UpdatesSettings />,
+    ownPanes: true,
   },
   {
     key: 'notices',
@@ -227,7 +231,7 @@ export const SETTING_ROWS: readonly SettingRow[] = [
     why: 'The installers a new machine downloads from this controller.',
     effect: 'New machines get the installers you chose.',
     aside: 'Open',
-    fallback: 'Open to see',
+    fallback: 'Not read yet',
     form: () => <AgentInstallersBody />,
   },
   {
@@ -245,15 +249,14 @@ export const SETTING_ROWS: readonly SettingRow[] = [
     key: 'cloud',
     anchor: 'overflow',
     group: 'Jobs',
-    name: 'Where jobs run',
-    why: 'Your machines first, for $0. When they cannot take a job, the next place in the list that is on and has money left: GitHub-hosted runners, AWS, other runners.',
-    effect:
-      'Which places may take a job, in what order, and how much money each may spend a month.',
+    name: 'Cloud overflow',
+    why: 'When a job waits very long, crsp can let GitHub-hosted runners take it (this costs money per minute). Off keeps every job on your machines.',
+    effect: 'Jobs that wait longer than this go to GitHub-hosted runners.',
     aside: 'Open',
     fallback: 'Off, never',
-    to: WHERE_PATH,
-    // LOOK399 (D728), LOOK407: the setting lives only in Setup, Pool configuration, Where jobs run; this page just goes there.
-    form: () => <Navigate to={WHERE_PATH} replace />,
+    to: AWS_PATH,
+    // LOOK401 (D728), LOOK473: the setting lives only in Setup, Pool, AWS; this page just goes there.
+    form: () => <Navigate to={AWS_PATH} replace />,
   },
   {
     key: 'scan-network',
@@ -283,7 +286,7 @@ export const SETTING_ROWS: readonly SettingRow[] = [
     anchor: 'budgets',
     group: 'Jobs',
     name: 'Defaults for new machines',
-    why: "Used when a machine is added: how many jobs run at once and the longest a job waits for a slot. Each machine's Overview can change it.",
+    why: "Used when a machine is added: how many jobs run at once and the longest a job waits for a slot. Each machine's Overview overrides it.",
     effect:
       'Applies to machines added after you save; a machine keeps its own on its Overview.',
     aside: 'Change',
@@ -361,8 +364,11 @@ const days = (n: number | undefined, fallback: string) =>
   n === undefined ? fallback : `${n} days`;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** The Look row and the page's Now say the same words: the layout's name and the mode (CRSP658). */
-export const lookLine = (slug: string, scheme: string, mode: string) =>
-  `${LAYOUT_WORDS[slug]?.name ?? cap(slug)} \u00B7 ${schemeName(scheme)} \u00B7 ${mode}`;
+export const lookLine = (slug: string, themeId: string, mode: string) => {
+  const scheme = resolveSchemeId(themeId);
+  const schemeName = SCHEME_CHOICES.find((t) => t.id === scheme)?.name ?? scheme;
+  return `${LAYOUT_WORDS[slug]?.name ?? cap(slug)} \u00B7 ${schemeName} \u00B7 ${mode}`;
+};
 
 /** The agent port is fixed in the installer (the Network ports row says so). */
 const AGENT_PORT = 8444;
@@ -395,7 +401,6 @@ export function useSettingValues(): { values: Values; reload: () => void } {
   const client = useClient();
   const lifecycle = useLifecycle();
   const look = useLook();
-  const theme = useSyncExternalStore(subscribeTheme, getTheme);
   const { result, reload } = useLoad(async () => {
     const [
       pool,
@@ -413,8 +418,8 @@ export function useSettingValues(): { values: Values; reload: () => void } {
       listen,
       webhook,
       setup,
-      scanSetting,
-      places,
+      installers,
+      scan,
     ] = await Promise.allSettled([
       unwrap(client.GET('/api/v1/settings/pool')),
       unwrap(client.GET('/api/v1/settings/queue')),
@@ -433,8 +438,8 @@ export function useSettingValues(): { values: Values; reload: () => void } {
       unwrap(client.GET('/api/v1/settings/listen-address')),
       unwrap(client.GET('/api/v1/app/webhook')),
       unwrap(client.GET('/api/v1/setup')),
+      unwrap(client.GET('/api/v1/agent-installers')),
       scanSettingGet(client),
-      placesGet(client),
     ]);
     const v: Values = {};
     const ok = <T,>(r: PromiseSettledResult<T>) =>
@@ -493,16 +498,11 @@ export function useSettingValues(): { values: Values; reload: () => void } {
     const ch = ok(channels);
     if (ch)
       v['notices'] = noticesLine(ch.items.filter((c) => c.enabled).map((c) => c.kind));
-    const pl = ok(places);
-    if (pl) {
-      const on = pl.order
-        .map((id) => placeOf(pl, id))
-        .filter((x) => x.enabled)
-        .map((x) => PLACE_NAME[x.id]);
-      v['cloud'] = on.length
-        ? `Your machines, then ${on.join(', ')}`
-        : 'Your machines only';
-    }
+    if (s && s.overflow_after_minutes !== undefined)
+      v['cloud'] =
+        s.overflow_after_minutes > 0
+          ? `After ${s.overflow_after_minutes} minutes of waiting`
+          : 'Off, never';
     const l = ok(listen);
     if (l) {
       v['port'] = `Console ${portOf(l.running)}, agents ${AGENT_PORT}`;
@@ -515,14 +515,16 @@ export function useSettingValues(): { values: Values; reload: () => void } {
         w.state === 'off'
           ? 'Off, crsp asks GitHub every 15 seconds'
           : `${w.state === 'failing' ? 'Failing' : 'On'}${w.address ? `, ${w.address}` : ''}`;
-    const sc = ok(scanSetting);
+    const ai = ok(installers);
+    if (ai) v['agent-installers'] = installerLine(ai.installers);
+    const sc = ok(scan);
     if (sc) v['scan-network'] = sc.enabled ? SCAN_WORDS.settingOn : SCAN_WORDS.settingOff;
     const app = ok(setup)?.app;
     if (app) v['app-key'] = `App ${app.slug}, key in use`;
     return v;
   }, []);
   const values: Values = {
-    look: lookLine(theme.layout, theme.scheme, look.mode),
+    look: lookLine(look.layout.slug, look.themeId, look.mode),
     ...(result.state === 'ready' ? result.data : {}),
   };
   return { values, reload };

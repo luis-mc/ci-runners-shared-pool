@@ -17,7 +17,9 @@ export type JobState =
   /** GitHub's `timed_out` conclusion: the job ran out its `timeout-minutes`. */
   | 'timed out'
   | 'skipped'
-  | 'cancelled';
+  | 'cancelled'
+  /** A done job whose result GitHub has not said yet (CRSP804): never shown as failed. */
+  | 'unknown';
 export type RunState =
   'upcoming' | 'waiting' | 'running' | 'failing' | 'passed' | 'failed' | 'cancelled';
 export type StepState =
@@ -114,8 +116,12 @@ export interface JobView {
   /** How the newest change reached crsp: the runner at once, then GitHub a few seconds later. */
   seen: 'runner' | 'github';
   endedAt?: number | undefined;
+  /** SEAM (CRSP728): what the runner measured at the start. Left out until the API reports it. */
+  loadAtStart?: { memory: number; cpu: number } | undefined;
   /** SEAM (CRSP728): "clean" or what the runner still held when it took the job. */
   runnerPrepared?: string | undefined;
+  /** SEAM (CRSP728): megabytes the job wrote to disk. */
+  diskWrittenMb?: number | undefined;
 }
 
 export interface RunView {

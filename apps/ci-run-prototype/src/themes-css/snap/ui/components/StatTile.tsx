@@ -74,16 +74,14 @@ export function StatTile({
   const zero = !loading && !none && /^0([.,]0+)?$/.test(value);
   const body = (
     <>
-      <span className="ds-stat__label">
-        {withGlyph && tone ? (
-          <>
-            <span className="ds-stat__glyph" aria-hidden="true">
-              {STAT_TONE_GLYPH[tone]}
-            </span>{' '}
-          </>
-        ) : null}
-        {label}
-      </span>{' '}
+      {withGlyph && tone ? (
+        <>
+          <span className="ds-stat__glyph" aria-hidden="true">
+            {STAT_TONE_GLYPH[tone]}
+          </span>{' '}
+        </>
+      ) : null}
+      <span className="ds-stat__label">{label}</span>{' '}
       <span className="ds-stat__value">
         {loading ? 'Loading' : none ? '–' : value}
         {!loading && !none && unit ? (

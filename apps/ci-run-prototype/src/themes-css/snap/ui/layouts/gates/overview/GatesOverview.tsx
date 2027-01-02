@@ -239,7 +239,7 @@ export function countersOf(
             tone: 'ok',
             label: 'Running',
             value: String(v.counts.running),
-            to: '/pool/jobs?state=running',
+            to: '/pool/timeline?show=jobs',
             title: W.tiles.running,
           },
           {
@@ -247,7 +247,7 @@ export function countersOf(
             tone: 'info',
             label: 'Starting',
             value: String(v.counts.starting),
-            to: '/pool/jobs?state=running',
+            to: '/pool/timeline?show=jobs',
             title: W.tiles.starting,
           },
           {
@@ -255,7 +255,7 @@ export function countersOf(
             tone: 'warn',
             label: 'Queued',
             value: String(v.counts.queued),
-            to: '/pool/queue',
+            to: '/pool/board?show=jobs',
             title: W.tiles.queued,
           },
           {
@@ -263,7 +263,7 @@ export function countersOf(
             tone: 'problem',
             label: 'No runner fits',
             value: String(v.counts.noRunner),
-            to: '/pool/queue',
+            to: '/pool/board?show=jobs',
             title: W.tiles.noRunner,
           },
         ]
@@ -369,7 +369,7 @@ export function GatesOverview({
               </ul>
             )}
             <p>
-              <Link to="/pool/queue">{W.planLink(data.queuedCount)}</Link>
+              <Link to="/pool/board?show=jobs">{W.planLink(data.queuedCount)}</Link>
             </p>
           </Panel>
           <Panel id="gb-labels" title={W.routingTitle} count={labels.length}>

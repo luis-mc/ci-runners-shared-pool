@@ -13,6 +13,7 @@ import {
   type Ref,
 } from 'react';
 import { Segmented } from '../Controls';
+import { DetailPane, DETAIL_PANE_WORDS, type DetailPaneWords } from '../DetailPane';
 import { LiveMark, useLiveOptional, useReducedMotion, type LiveWords } from '../Live';
 import {
   NODE_TONE_GLYPH,
@@ -51,6 +52,8 @@ export interface PoolTreeWords {
   views: Record<PoolView, string>;
   /** The table view: the columns job, gate, machine, slot. */
   columns: { job: string; gate: string; machine: string; slot: string };
+  /** The side pane of a picked node (kept for callers that give no `info`). */
+  pane: DetailPaneWords;
 }
 
 export type PoolView = 'map' | 'tree' | 'table';
@@ -76,6 +79,7 @@ export const POOL_TREE_WORDS: PoolTreeWords = {
   view: 'View',
   views: { map: 'Map', tree: 'Tree', table: 'Table' },
   columns: { job: 'Job', gate: 'Gate', machine: 'Machine', slot: 'Slot' },
+  pane: DETAIL_PANE_WORDS,
 };
 
 export interface PoolTreeHandle {
@@ -112,6 +116,10 @@ export interface PoolTreeProps {
   id?: string;
   /** LOOK276 (D512): what the selected row shows in place, under itself (no side box): its facts and its link. */
   info?: (node: PoolNode) => ReactNode;
+  /** The one action of the selected node, for the side pane (shown only when `info` is not given). */
+  action?: (node: PoolNode) => ReactNode;
+  /** Facts of the selected node for the side pane (shown only when `info` is not given). */
+  facts?: (node: PoolNode) => readonly (readonly [string, string])[];
 }
 
 function Outline({
@@ -250,6 +258,8 @@ export function PoolTree({
   bare = false,
   id = 'pooltree',
   info,
+  action,
+  facts,
 }: PoolTreeProps) {
   const live = useLiveOptional();
   const reduced = useReducedMotion();
@@ -295,6 +305,7 @@ export function PoolTree({
   const wires = wireLinks
     .map((l) => ({ l, a: rowIndex(workRows, l.from), b: rowIndex(poolRows, l.to) }))
     .filter((w) => w.a >= 0 && w.b >= 0);
+  const chosen = info ? null : (nodes.find((n) => n.id === selected) ?? null);
   const toggle = (nid: string, o: boolean) =>
     setState((s) => ({ ...s, open: { ...s.open, [nid]: o } }));
   const byId = new Map(nodes.map((n) => [n.id, n] as const));
@@ -450,6 +461,16 @@ export function PoolTree({
                 ))
               )}
             </div>
+          ) : null}
+          {chosen ? (
+            <DetailPane
+              title={chosen.label}
+              tone={chosen.tone}
+              facts={facts?.(chosen) ?? (chosen.note ? [[chosen.kind, chosen.note]] : [])}
+              action={action?.(chosen)}
+              onClose={() => select(null)}
+              words={words.pane}
+            />
           ) : null}
         </div>
       )}

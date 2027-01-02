@@ -1,6 +1,7 @@
-// Settings as the approved prototype has it (LOOK130; settings6.tsx): one list of values in the groups Pool, You and
-// System side by side (CRSP658), then a plain Advanced group, all as row lists. A row opens one setting alone: its field, why it matters,
-// what Save does, Save and Cancel (UX-114). Shared parts only; the words are content.md "Settings rows words".
+// Settings as the approved prototype has it (LOOK130; LOOK399, LOOK400; owner D727, D729): five tabs, each with its
+// topic groups as frames stacked in one column, every group a row list. The tab is in the address (`?tab=`). A row opens
+// one setting alone: its field, why it matters, what Save does, Save and Cancel (UX-114). Shared parts only; the words
+// are content.md "Settings rows words" and "Settings home tabs".
 import {
   FactGrid,
   Message,
@@ -90,7 +91,6 @@ export function SettingsListPage() {
         label={T.label}
         tabs={SETTING_TABS.map((t) => ({ id: t, label: `${T[t]} ${count(t)}` }))}
         current={tab}
-        scroll
         onChange={(next) =>
           setQuery(
             (q) => {
@@ -135,6 +135,7 @@ export function SettingPage() {
     if (moved) return <Navigate to={`/settings/${moved}`} replace />;
     return (
       <Page>
+        <PageHeader title="Settings" />
         <Message tone="note">This setting is not in the list.</Message>
       </Page>
     );
@@ -151,6 +152,10 @@ export function SettingPage() {
       />
       {row.savesAtOnce ? (
         <div id={row.anchor}>{row.form(reload)}</div>
+      ) : row.ownPanes ? (
+        <SettingHost nowLine={now} onSaved={reload}>
+          <div id={row.anchor}>{row.form(reload)}</div>
+        </SettingHost>
       ) : (
         <Pane title="Change it">
           <SettingHost nowLine={now} onSaved={reload}>

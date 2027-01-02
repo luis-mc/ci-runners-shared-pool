@@ -60,7 +60,7 @@
   [data-screen='overview']
   .ds-pane__body
   .ds-text
-  > .ds-link[href='/pool/queue'] {
+  > .ds-link[href='/pool/board?show=jobs'] {
   margin-block: calc(-1 * var(--ds-space-1) / 2);
 }
 
@@ -86,6 +86,10 @@
 
 /* The run: the Pool tabs and the board stand where the prototype puts them, so the breadcrumb of the console's own
  * run page (kept in the fold's head and the Pool tabs, Jobs marked) is not drawn above them. DELIBERATE, LOOK94. */
+.layout-terminal main:has(.cur-run) > .ds-breadcrumbs,
+.layout-terminal main:has(.cur-run) .ds-page > .ds-breadcrumbs {
+  display: none;
+}
 .layout-terminal .cur-run {
   display: flex;
   flex-direction: column;
@@ -188,8 +192,7 @@
 
 /* Facts as the prototype draws them: the name at the left, the value at the right, one fact to a row. */
 .layout-terminal .current-page .ds-fact-grid {
-  flex-direction: column;
-  flex-wrap: nowrap;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--ds-space-2);
 }
 .layout-terminal .current-page .ds-fact-grid__item {
@@ -207,6 +210,12 @@
 }
 
 /* A thing's own page: the trail sits under the title, where the prototype draws the area's tabs. */
+.layout-terminal .ds-page:has(.current-page--machine) > .ds-breadcrumbs {
+  order: 1;
+}
+.layout-terminal .ds-page:has(.current-page--machine) > .ds-breadcrumbs {
+  border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
+}
 .layout-terminal .ds-page:has(.current-page--machine) > .current-page {
   order: 2;
 }
@@ -214,6 +223,9 @@
 .layout-terminal .current-page--machine,
 .layout-terminal .current-page--runner {
   padding-block-start: 0;
+}
+.layout-terminal .current-page--add-machine .ds-breadcrumbs {
+  border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
 }
 
 /* Suggestions: rows as tight as the prototype's at desk width with a fine pointer; the 44px hit area stays where
@@ -255,4 +267,36 @@
 .layout-terminal .current-page--machines .ds-segmeter__text {
   white-space: normal;
   min-inline-size: 0;
+}
+
+/* CRSP792: the Terminal's logo is a shell prompt: accent glyph, big bold mono name, a blinking block cursor. */
+.layout-terminal .term-logo {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--ds-space-2);
+  font-family: var(--ds-font-mono);
+  font-size: 1.75rem;
+  line-height: 1.1;
+  font-weight: var(--ds-weight-bold);
+  letter-spacing: 0.04em;
+  padding-block-end: calc(var(--ds-space-1) * 0.5);
+  border-block-end: var(--ds-border-medium) solid var(--ds-color-primary);
+}
+.layout-terminal .term-logo__prompt {
+  color: var(--ds-color-primary);
+}
+.layout-terminal .term-logo__name {
+  color: var(--ds-color-text);
+}
+.layout-terminal .term-logo__cursor {
+  color: var(--ds-color-primary);
+  animation: term-blink 1.1s steps(1) infinite;
+}
+@keyframes term-blink {
+  50% {
+    opacity: 0;
+  }
+}
+:root[data-motion='off'] .layout-terminal .term-logo__cursor {
+  animation: none;
 }

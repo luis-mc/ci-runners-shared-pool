@@ -4,7 +4,7 @@
 // (`?tab=`). The old Image registry screen is folded in: its addresses open the matching tab (routes.tsx). The page
 // passes data; the shared parts draw it.
 import { ActionBar, Button, Message } from '@snap/ui';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useLoad } from '../../api/hooks';
 import { useSession } from '../../auth/session';
@@ -12,12 +12,32 @@ import { useVersion } from '../../live/LiveProvider';
 import { registryNext } from '../registry/words';
 import { imageTitle } from './labels';
 import { useRebuilds } from './rebuild';
+import { IMAGE_TABS, type ImageTab } from './imagesWords';
+import { BuildsTab } from './tabs/BuildsTab';
+import { CachesTab } from './tabs/CachesTab';
 import { ImagesTab } from './tabs/ImagesTab';
+import { MirrorTab } from './tabs/MirrorTab';
+import { ProfilesTab } from './tabs/ProfilesTab';
+import { RetentionTab } from './tabs/RetentionTab';
+import { ScansTab } from './tabs/ScansTab';
+import { SettingsTab } from './tabs/SettingsTab';
 
 type Image = Schemas['Image'];
 
+/** LOOK428 (D784): no tab row. A link that still names a tab (`?tab=mirror`, from Doctor or an old bookmark) opens that body
+ * alone, so no feature loses its only way in until the owner says they go; the page itself is the one table. */
+function useAddressedTab(): ImageTab {
+  const [q] = useSearchParams();
+  const asked = q.get('tab');
+  return IMAGE_TABS.find((x) => x === asked) ?? 'images';
+}
+
+/** The tabs whose own form has the screen's one action bar (UX-71): the next step is a message button there. */
+const OWN_BAR: ReadonlySet<ImageTab> = new Set(['profiles', 'mirror', 'retention']);
+
 export function ImagesPage() {
   const client = useClient();
+  const tab = useAddressedTab();
   const imagesV = useVersion('images');
   const machinesV = useVersion('machines');
   const registryV = useVersion('registry');
@@ -58,8 +78,17 @@ export function ImagesPage() {
       {failed.length > 0 ? (
         <FailedImages images={failed} nameOf={nameOf} onChanged={reload} />
       ) : null}
-      {next ? <NextStep next={next} bar /> : null}
-      <ImagesTab />
+      {next ? <NextStep next={next} bar={!OWN_BAR.has(tab)} /> : null}
+      {tab === 'images' ? <ImagesTab /> : null}
+      {tab === 'builds' ? (
+        <BuildsTab images={images} nameOf={nameOf} onChanged={reload} />
+      ) : null}
+      {tab === 'profiles' ? <ProfilesTab /> : null}
+      {tab === 'caches' ? <CachesTab nameOf={nameOf} /> : null}
+      {tab === 'mirror' ? <MirrorTab /> : null}
+      {tab === 'retention' ? <RetentionTab /> : null}
+      {tab === 'scans' ? <ScansTab /> : null}
+      {tab === 'settings' ? <SettingsTab /> : null}
     </>
   );
 }

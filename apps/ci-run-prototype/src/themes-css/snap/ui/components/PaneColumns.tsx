@@ -11,7 +11,7 @@ export function PaneColumns({
   children: ReactNode;
   /** The most columns on a wide screen. */
   columns?: 2 | 3 | undefined;
-  /** `start`: panes of different heights keep their own height (no empty space under the short ones). */
+  /** `start`: panes of different heights keep their own height (no empty space under the short ones; LOOK311). */
   align?: 'start' | undefined;
 }) {
   return (

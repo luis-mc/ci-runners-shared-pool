@@ -10,6 +10,7 @@
 import {
   Button,
   Cluster,
+  Disclosure,
   ExternalButton,
   LinkButton,
   Message,
@@ -24,16 +25,33 @@ import {
   type StatusKind,
 } from '@snap/ui';
 import { useEffect, useRef, useState } from 'react';
-import { unwrap, useClient } from '../../api/api';
-import { useCommand, useLoad } from '../../api/hooks';
+import { unwrap, useClient, type Schemas } from '../../api/api';
+import { useSwitchPrMerge } from '../../api/switchPrMerge';
+import { useTestJob, type TestJob } from '../../api/testJob';
+import { useLoad } from '../../api/hooks';
 import { Load } from '../common';
 import { runPath } from '../crsp/common/paths';
 import { allRepositories, type Repository } from '../repositories/plans';
-import { useRepoIssues } from '../crsp/setup/repositories/repoIssues';
-import { modelGet, modelPost, type PoolReview } from './api';
-import { MODEL_WORDS as W, SIZE_SHORT, SYSTEM_WORD, type System } from './words';
+import { useVersion } from '../../live/LiveProvider';
+import { onRepository } from '../doctor/ElementProblems';
+import { problemsOf, type Problem } from '../doctor/problems';
+import { type PoolReview } from './api';
+import { MODEL_WORDS as W, SYSTEM_WORD, type SizeName, type System } from './words';
 
-const reviewPath = (id: number) => `/api/v1/repositories/${id}/pool-review`;
+/**
+ * The issues of a repository, read from the Doctor's findings (F9): the sentence of Done counts them, so it never says "all well" beside an
+ * open issue. The same list the repository page draws; kept here until the repository page's own hook (port T3) is joined.
+ */
+function useRepoIssues(): { issuesOf: (fullName: string) => Problem[] } {
+  const client = useClient();
+  const dv = useVersion('doctor');
+  const { result } = useLoad(
+    () => unwrap(client.GET('/api/v1/doctor/findings', { params: { query: {} } })),
+    [client, dv],
+  );
+  const items = result.state === 'ready' ? result.data.items : [];
+  return { issuesOf: (fullName) => problemsOf(items.filter(onRepository(fullName))) };
+}
 
 const short = (full: string) => full.split('/').pop() ?? full;
 
@@ -84,7 +102,9 @@ function linesOf(
         repoId: r.repository_id,
         jobs: it.jobs,
       };
-      const os: System = it.kind === 'linux' || it.kind === 'needs_kvm' ? 'linux' : it.os;
+      const os: System =
+        it.kind === 'linux' || it.kind === 'needs_kvm' ? 'linux' : (it.os ?? 'linux');
+      const ready = it.ready !== false;
       const stays = { kind: 'info' as const, word: W.state.stays, onPool: false };
       let l: Omit<Line, 'key' | 'repo' | 'repoId' | 'jobs' | 'system'>;
       switch (it.kind) {
@@ -92,20 +112,20 @@ function linesOf(
           l = it.machine
             ? {
                 where: it.kvm
-                  ? W.whereLinuxKvm(it.machine.name, it.ready !== false, it.interim?.name)
+                  ? W.whereLinuxKvm(it.machine.name, ready, it.interim_machine?.name)
                   : W.whereLinux(
                       it.machine.name,
                       '',
-                      it.up_to,
-                      it.ready !== false,
-                      it.interim?.name,
+                      it.up_to ?? 0,
+                      ready,
+                      it.interim_machine?.name,
                     ),
                 kind: 'ok',
                 word: W.state.ready,
                 onPool: true,
-                machine: it.interim?.name ?? it.machine.name,
-                joining: it.ready === false && !it.interim,
-                plannedMachine: it.interim ? it.machine.name : undefined,
+                machine: it.interim_machine?.name ?? it.machine.name,
+                joining: !ready && !it.interim_machine,
+                plannedMachine: it.interim_machine ? it.machine.name : undefined,
               }
             : {
                 where: W.whereLinuxNone,
@@ -114,20 +134,20 @@ function linesOf(
               };
           break;
         case 'needs_kvm':
-          l = { where: W.whereNeedsKvm(it.machine), ...stays };
+          l = { where: W.whereNeedsKvm(it.machine?.name), ...stays };
           break;
-        case 'kept_ready':
+        case 'kept_ready': {
+          const machine = it.machine?.name ?? '';
           l = {
-            where: it.new
-              ? W.whereKeptNew(it.machine, it.ready !== false)
-              : W.whereKept(it.machine, it.ready !== false),
+            where: it.new ? W.whereKeptNew(machine, ready) : W.whereKept(machine, ready),
             kind: 'ok',
             word: W.state.ready,
             onPool: true,
-            machine: it.machine,
-            joining: it.ready === false,
+            machine,
+            joining: !ready,
           };
           break;
+        }
         case 'no_machine':
           l = {
             where: W.whereNoMachine(os),
@@ -137,7 +157,7 @@ function linesOf(
           break;
         case 'too_large':
           l = {
-            where: W.whereTooBig(it.size, os),
+            where: W.whereTooBig((it.size ?? 'medium') as SizeName, os),
             ...stays,
             link: { to: `/pool/machines/add?os=${os}`, label: W.addBigger },
           };
@@ -278,7 +298,7 @@ function NotTaken({ reviews }: { reviews: readonly PoolReview[] }) {
               key={`${r.repository_id}:${it.id}`}
               kind="info"
               word={W.state.stays}
-              title={W.notTakenHosted(short(r.full_name), it.jobs, it.label)}
+              title={W.notTakenHosted(short(r.full_name), it.jobs, it.label ?? '')}
               actions={
                 <LinkButton to={`/pool/repositories/${r.full_name}#runs-on-pr`}>
                   {W.openSwitch}
@@ -292,7 +312,7 @@ function NotTaken({ reviews }: { reviews: readonly PoolReview[] }) {
                 key={`${r.repository_id}:${it.id}`}
                 kind="off"
                 word={W.status.cantTell}
-                title={W.notTakenCantTell(short(r.full_name), it.jobs, it.what)}
+                title={W.notTakenCantTell(short(r.full_name), it.jobs, it.what ?? '')}
                 actions={<LinkButton to="/doctor">{W.openDoctor}</LinkButton>}
               />,
             ]
@@ -307,14 +327,8 @@ function NotTaken({ reviews }: { reviews: readonly PoolReview[] }) {
   );
 }
 
-/** One state of the pull request of Turn on, read from the controller (D779). */
-interface SwitchPr {
-  state: 'none' | 'open' | 'merged';
-  number?: number;
-  url?: string;
-  /** D805: crsp tried to merge it and the repository's branch protection asks for a review. */
-  needs_review?: boolean;
-}
+/** One state of the pull request of Turn on, read from the controller (D779); needs_review is D805. */
+type SwitchPr = Schemas['SwitchPr'];
 
 /**
  * LOOK418, LOOK422 (N5, N8; D779, D798, D799): what else Turn on does, lean: what the jobs need (one row per repository), the pull
@@ -324,7 +338,7 @@ interface SwitchPr {
 function ReviewNotes({ reviews }: { reviews: readonly PoolReview[] }) {
   const prs = reviews.filter((r) => r.pull_request);
   const publics = reviews.filter((r) => r.visibility === 'public');
-  const withSecrets = reviews.filter((r) => (r.secrets?.length ?? 0) > 0);
+  const withSecrets = reviews.filter((r) => (r.kept_in_github?.length ?? 0) > 0);
   const facts = reviews.filter((r) => (r.facts?.length ?? 0) > 0);
   const prCols: Column<PoolReview>[] = [
     { id: 'repo', header: W.colRepository, cell: (r) => short(r.full_name), line: 1 },
@@ -352,26 +366,35 @@ function ReviewNotes({ reviews }: { reviews: readonly PoolReview[] }) {
     <>
       {facts.length > 0 ? (
         <Pane title={W.needsTitle}>
-          <Table
-            caption={W.needsCaption}
-            columns={needCols}
-            rows={facts}
-            rowKey={(r) => String(r.repository_id)}
-            fold="lines"
-          />
+          <Disclosure summary={W.needsFold(facts.length)}>
+            <Table
+              caption={W.needsCaption}
+              columns={needCols}
+              rows={facts}
+              rowKey={(r) => String(r.repository_id)}
+              fold="lines"
+            />
+          </Disclosure>
         </Pane>
       ) : null}
       {prs.length > 0 ? (
         <Pane title={W.prTitle}>
           <Stack>
             <Text tone="muted">{W.prLead}</Text>
-            <Table
-              caption={W.prCaption}
-              columns={prCols}
-              rows={prs}
-              rowKey={(r) => String(r.repository_id)}
-              fold="lines"
-            />
+            <Disclosure
+              summary={W.prFold(
+                prs.length,
+                prs.reduce((n, r) => n + (r.pull_request?.lines ?? 0), 0),
+              )}
+            >
+              <Table
+                caption={W.prCaption}
+                columns={prCols}
+                rows={prs}
+                rowKey={(r) => String(r.repository_id)}
+                fold="lines"
+              />
+            </Disclosure>
           </Stack>
         </Pane>
       ) : null}
@@ -386,7 +409,7 @@ function ReviewNotes({ reviews }: { reviews: readonly PoolReview[] }) {
             {W.secretsAll(
               withSecrets.map((r) => ({
                 repo: short(r.full_name),
-                names: r.secrets ?? [],
+                names: r.kept_in_github ?? [],
               })),
             )}
           </Text>
@@ -400,7 +423,17 @@ const loadAll = (
   client: ReturnType<typeof useClient>,
   ids: readonly number[],
   signal: AbortSignal,
-) => Promise.all(ids.map((id) => modelGet<PoolReview>(client, reviewPath(id), signal)));
+) =>
+  Promise.all(
+    ids.map((id) =>
+      unwrap(
+        client.GET('/api/v1/repositories/{repositoryId}/pool-review', {
+          params: { path: { repositoryId: id } },
+          signal,
+        }),
+      ),
+    ),
+  );
 
 export function PoolOnReview({
   ids,
@@ -437,15 +470,6 @@ export function PoolOnReview({
   );
 }
 
-interface TestJob {
-  repository_id: number;
-  job_id: number;
-  name: string;
-  state: 'queued' | 'running' | 'passed';
-  machine: string;
-  seconds: number;
-}
-
 /** The pull request of each repository, read again every 5 s while one is open (the demo plays the webhook). */
 function usePrs(ids: readonly number[]) {
   const client = useClient();
@@ -457,10 +481,11 @@ function usePrs(ids: readonly number[]) {
           async (id) =>
             [
               id,
-              await modelGet<SwitchPr>(
-                client,
-                `/api/v1/repositories/${id}/switch-pr`,
-                signal,
+              await unwrap(
+                client.GET('/api/v1/repositories/{repositoryId}/switch-pr', {
+                  params: { path: { repositoryId: id } },
+                  signal,
+                }),
               ),
             ] as const,
         ),
@@ -479,60 +504,43 @@ function usePrs(ids: readonly number[]) {
   return { prs, refresh: () => setTick((n) => n + 1) };
 }
 
-/** LOOK418 (F8, D800): the test jobs of the repositories, started by one press, read every second until they have all passed. */
-function useTestJobs(ids: readonly number[]) {
-  const client = useClient();
-  const [jobs, setJobs] = useState<readonly TestJob[]>([]);
-  const start = useCommand(async () => {
-    const r = await modelPost<{ items: TestJob[] }>(client, '/api/v1/test-jobs', {
-      repository_ids: ids,
-    });
-    setJobs(r.items);
-  });
-  const active = jobs.some((j) => j.state !== 'passed');
-  useEffect(() => {
-    if (jobs.length === 0 || !active) return;
-    const t = setInterval(() => {
-      void modelGet<{ items: TestJob[] }>(
-        client,
-        `/api/v1/test-jobs?repository_ids=${ids.join(',')}`,
-      ).then((r) => setJobs(r.items));
-    }, 1000);
-    return () => clearInterval(t);
-  }, [jobs.length, active]);
-  return { jobs, start };
-}
-
 /** LOOK418 (F8, D800): "Run a test job now": one small job per repository, shown live: queued, running on a machine, passed. */
 function FirstJob({
-  reviews,
   jobs,
   start,
   prsOpen,
+  barHasIt,
 }: {
-  reviews: readonly PoolReview[];
   jobs: readonly TestJob[];
   start: { busy: boolean; error: string | undefined; run: () => Promise<unknown> };
   prsOpen: number;
+  /** The wizard's sticky bar presses "Run a test job now" itself: the pane does not show the button a second time. */
+  barHasIt: boolean;
 }) {
-  const name = (id: number) =>
-    short(reviews.find((r) => r.repository_id === id)?.full_name ?? '');
   const cols: Column<TestJob>[] = [
-    { id: 'repo', header: W.colRepository, cell: (j) => name(j.repository_id), line: 1 },
+    { id: 'repo', header: W.colRepository, cell: (j) => short(j.repo), line: 1 },
     {
       id: 'state',
       header: W.colState,
       cell: (j) => (
         <Status
           kind={
-            j.state === 'passed' ? 'ok' : j.state === 'running' ? 'running' : 'waiting'
+            j.state === 'passed'
+              ? 'ok'
+              : j.state === 'failed'
+                ? 'failed'
+                : j.state === 'running'
+                  ? 'running'
+                  : 'waiting'
           }
           word={
             j.state === 'passed'
               ? W.jobPassed
-              : j.state === 'running'
-                ? W.jobRunning
-                : W.jobQueued
+              : j.state === 'failed'
+                ? W.jobFailed
+                : j.state === 'running'
+                  ? W.jobRunning
+                  : W.jobQueued
           }
         />
       ),
@@ -549,7 +557,15 @@ function FirstJob({
       id: 'open',
       header: '',
       cell: (j) => (
-        <LinkButton to={runPath(j.job_id, j.job_id)}>{W.openInPool}</LinkButton>
+        <LinkButton
+          to={
+            j.run_id === undefined
+              ? `/repositories?q=${encodeURIComponent(short(j.repo))}`
+              : runPath(j.run_id, j.id)
+          }
+        >
+          {W.openInPool}
+        </LinkButton>
       ),
       line: 2,
     },
@@ -559,19 +575,21 @@ function FirstJob({
       <Stack>
         <Text tone="muted">{W.firstJobLead(prsOpen)}</Text>
         {jobs.length === 0 ? (
-          <Button
-            onPress={() => void start.run()}
-            busy={start.busy}
-            busyLabel={W.runningTestJob}
-          >
-            {W.runTestJob}
-          </Button>
+          barHasIt ? null : (
+            <Button
+              onPress={() => void start.run()}
+              busy={start.busy}
+              busyLabel={W.runningTestJob}
+            >
+              {W.runTestJob}
+            </Button>
+          )
         ) : (
           <Table
             caption={W.firstJobCaption}
             columns={cols}
             rows={jobs}
-            rowKey={(j) => String(j.job_id)}
+            rowKey={(j) => String(j.id)}
             fold="lines"
           />
         )}
@@ -635,49 +653,63 @@ export function PoolOnDone({
     const t = setInterval(() => setAgain((n) => n + 1), 3000);
     return () => clearInterval(t);
   }, [waitingForMachine]);
-  const merge = useCommand(async (repositoryIds: readonly number[]) => {
-    await modelPost(client, '/api/v1/switch-prs/merge', {
-      repository_ids: repositoryIds,
-    });
-    refresh();
-  });
-  const { jobs, start } = useTestJobs(ids);
+  const merge = useSwitchPrMerge();
+  // What the press answered (needs a review, merged) wins over the last read of the webhook state.
+  const prOf = (id: number): SwitchPr | undefined => {
+    const read = prs.get(id);
+    const answered = merge.result?.find((x) => x.repository_id === id);
+    return answered ? { ...read, ...answered } : read;
+  };
+  const testJob = useTestJob(ids);
+  const jobs = testJob.result.state === 'ready' ? testJob.result.data : [];
   const data = result.state === 'ready' ? result.data : undefined;
   const open = data
     ? data.reviews.filter(
-        (r) => r.pull_request && prs.get(r.repository_id)?.state === 'open',
+        (r) => r.pull_request && prOf(r.repository_id)?.state === 'open',
       )
     : [];
-  const mergeable = open.filter((r) => !prs.get(r.repository_id)?.needs_review);
-  // The sticky bar presses the next action not done yet.
-  const mergeNow = () => {
-    if (!merge.busy) void merge.run(mergeable.map((r) => r.repository_id));
+  const mergeable = open.filter((r) => !prOf(r.repository_id)?.needs_review);
+  const mergeIds = mergeable.map((r) => r.repository_id);
+  const mergeThem = async () => {
+    await merge.merge(mergeIds);
+    refresh();
   };
-  const startNow = () => {
-    if (!start.busy) void start.run();
-  };
-  const press = useRef({ mergeNow, startNow });
-  press.current = { mergeNow, startNow };
-  const nextLabel = !data
+  // The sticky bar presses the next action not done yet: Merge them for me, then Run a test job now, then (nothing) Open the overview.
+  // The pane of that action does not draw the button again (one button for one action, CORE-1); while it runs the bar says so.
+  const next: 'merge' | 'test' | undefined = !data
     ? undefined
     : mergeable.length > 0
-      ? W.mergeThem
+      ? 'merge'
       : jobs.length === 0
-        ? W.runTestJob
+        ? 'test'
         : undefined;
+  const busy = next === 'merge' ? merge.busy : next === 'test' ? testJob.busy : false;
+  const press = useRef({ mergeThem, start: testJob.start, busy });
+  press.current = { mergeThem, start: testJob.start, busy };
+  const label =
+    next === undefined
+      ? undefined
+      : next === 'merge'
+        ? busy
+          ? W.mergingThem
+          : W.mergeThem
+        : busy
+          ? W.runningTestJob
+          : W.runTestJob;
   useEffect(() => {
     onNext?.(
-      nextLabel === undefined
+      label === undefined || next === undefined
         ? undefined
         : {
-            label: nextLabel,
-            onPress: () =>
-              nextLabel === W.mergeThem
-                ? press.current.mergeNow()
-                : press.current.startNow(),
+            label,
+            onPress: () => {
+              if (press.current.busy) return;
+              if (next === 'merge') void press.current.mergeThem();
+              else void press.current.start();
+            },
           },
     );
-  }, [nextLabel]);
+  }, [label, next]);
   return (
     <Load result={result} what="where the jobs run" reload={reload}>
       {({ reviews, repos, runners, machines }) => {
@@ -737,9 +769,15 @@ export function PoolOnDone({
         const notSaved = reviews.filter((r) => !saved.has(r.repository_id));
         // The machines that are online and have no job now: the spare ones.
         const used = new Set(lines.map((l) => l.machine).filter(Boolean));
-        const spare = machines
-          .filter((m) => m.state === 'active' && !used.has(m.name))
-          .map((m) => m.name);
+        // The controller names them (and says what they do now) on the Review; without that, the pool's machines with no job are read here.
+        const told = reviews.find((r) => r.spare)?.spare;
+        const spare = told
+          ? told.machines.map((m) => m.name)
+          : machines
+              .filter((m) => m.state === 'active' && !used.has(m.name))
+              .map((m) => m.name);
+        const spareSentence =
+          spare.length === 0 ? undefined : (told?.text ?? W.doneSpare(spare));
         // One sentence from the sources of the repository pages: the issues of Doctor count, the pull request state counts.
         const issues = reviews.flatMap((r) =>
           issuesOf(r.full_name).map((p) => ({ repo: short(r.full_name), p })),
@@ -755,7 +793,7 @@ export function PoolOnDone({
             id: 'pr',
             header: W.colPullRequest,
             cell: (r) => {
-              const p = prs.get(r.repository_id);
+              const p = prOf(r.repository_id);
               return p && p.state !== 'none'
                 ? `#${p.number}: ${W.prLine(r.pull_request!.lines)}`
                 : W.prLine(r.pull_request!.lines);
@@ -768,7 +806,7 @@ export function PoolOnDone({
             id: 'state',
             header: W.colState,
             cell: (r) => {
-              const p = prs.get(r.repository_id);
+              const p = prOf(r.repository_id);
               return p?.state === 'merged' ? (
                 <Status kind="ok" word={W.prMerged} />
               ) : p?.needs_review ? (
@@ -783,9 +821,9 @@ export function PoolOnDone({
             id: 'open',
             header: '',
             cell: (r) => {
-              const p = prs.get(r.repository_id);
-              return p?.state === 'open' && p.url ? (
-                <ExternalButton href={p.url}>{W.openOnGitHub}</ExternalButton>
+              const p = prOf(r.repository_id);
+              return p?.state === 'open' && p.html_url ? (
+                <ExternalButton href={p.html_url}>{W.openOnGitHub}</ExternalButton>
               ) : null;
             },
             line: 2,
@@ -821,7 +859,7 @@ export function PoolOnDone({
                 ),
                 ...(stay > 0 ? [W.doneStay(stay)] : []),
                 ...notSaved.map((r) => W.doneNotSaved(short(r.full_name))),
-                ...(spare.length > 0 ? [W.doneSpare(spare)] : []),
+                ...(spareSentence ? [spareSentence] : []),
                 ...(issues.length > 0
                   ? [
                       `${W.doneSentenceIssues(issues.length)} ${issues.map((x) => `${x.repo}: ${x.p.what}.`).join(' ')}`,
@@ -835,12 +873,10 @@ export function PoolOnDone({
                   {open.length > 0 ? (
                     <>
                       <Text tone="muted">{W.mergeLead}</Text>
-                      {mergeable.length > 0 ? (
+                      {mergeable.length > 0 && !(onNext && next === 'merge') ? (
                         <Cluster>
                           <Button
-                            onPress={() =>
-                              void merge.run(mergeable.map((r) => r.repository_id))
-                            }
+                            onPress={() => void mergeThem()}
                             busy={merge.busy}
                             busyLabel={W.mergingThem}
                           >
@@ -861,7 +897,12 @@ export function PoolOnDone({
                 </Stack>
               </Pane>
             ) : null}
-            <FirstJob reviews={reviews} jobs={jobs} start={start} prsOpen={open.length} />
+            <FirstJob
+              jobs={jobs}
+              start={{ busy: testJob.busy, error: testJob.error, run: testJob.start }}
+              prsOpen={open.length}
+              barHasIt={Boolean(onNext) && next === 'test'}
+            />
             <Pane title={W.whereTitle}>
               <JobsTable lines={lines} />
             </Pane>

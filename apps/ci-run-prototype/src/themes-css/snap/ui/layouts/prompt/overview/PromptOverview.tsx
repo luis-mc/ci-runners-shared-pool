@@ -278,28 +278,28 @@ export function PromptOverview({
           tone: 'ok',
           label: 'Running',
           value: String(v.counts.running),
-          link: { label: W.tiles.running, to: '/pool/jobs?state=running' },
+          link: { label: W.tiles.running, to: '/pool/timeline?show=jobs' },
         },
         {
           id: 'starting',
           tone: 'info',
           label: 'Starting',
           value: String(v.counts.starting),
-          link: { label: W.tiles.starting, to: '/pool/jobs?state=running' },
+          link: { label: W.tiles.starting, to: '/pool/timeline?show=jobs' },
         },
         {
           id: 'queued',
           tone: 'warn',
           label: 'Queued',
           value: String(v.counts.queued),
-          link: { label: W.tiles.queued, to: '/pool/queue' },
+          link: { label: W.tiles.queued, to: '/pool/board?show=jobs' },
         },
         {
           id: 'no-runner',
           tone: 'problem',
           label: 'No runner fits',
           value: String(v.counts.noRunner),
-          link: { label: W.tiles.noRunner, to: '/pool/queue' },
+          link: { label: W.tiles.noRunner, to: '/pool/board?show=jobs' },
         },
       ]
     : [];
@@ -410,7 +410,7 @@ export function PromptOverview({
                   ))}
                 </ul>
               )}
-              <Lnk to="/pool/queue" arrow={false} dim>
+              <Lnk to="/pool/board?show=jobs" arrow={false} dim>
                 {W.planLink(data.queuedCount)}
               </Lnk>
             </Out>

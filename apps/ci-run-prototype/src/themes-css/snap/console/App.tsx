@@ -4,13 +4,14 @@ import {
   Button,
   ClockProvider,
   LayoutProvider,
+  applyLayoutRoot,
   Failed,
   Loading,
   Page,
   PageHeader,
 } from '@snap/ui';
 import type { ApiClient } from '@snap/contract';
-import { Suspense, type ReactNode } from 'react';
+import { Suspense, useEffect, type ReactNode } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { ApiProvider } from './api/api';
 import { SignInPage, NoAccess } from './auth/SignIn';
@@ -28,7 +29,7 @@ import { queueRoute } from './screens/analytics/queueRoute';
 import { settingsRoutes } from './screens/settings/routes';
 import { NotFound } from './screens/Later';
 import { ThemeApplier } from './shell/ThemeApplier';
-import { SHARED_LAYOUT } from '../../sharedLayout';
+import { useLook } from './shell/lookPreferences';
 
 // Settings loads on demand as one chunk (web-console R6.14); its flows outside /settings name the same chunk.
 const loadSettings = () => import('./screens/settings/SettingsScreens');
@@ -39,11 +40,6 @@ const loadWizards = () => import('./screens/wizards/WizardScreens');
 const NoticesScreen = later(
   () => import('./screens/notices/Notices').then((m) => m.NoticesScreen),
   { heading: 'Notices' },
-);
-// LOOK390 (D698): the page a join link opens on the machine to be added; no sign-in, so it sits outside the Gate.
-const JoinLinkPage = later(
-  () => import('./screens/machines/JoinLinkPage').then((m) => m.JoinLinkPage),
-  { heading: 'Add a machine' },
 );
 const TrayLinkPage = later(() => import('./auth/TrayLink').then((m) => m.TrayLinkPage), {
   heading: 'Link this tray',
@@ -172,8 +168,9 @@ function CompactGate() {
  * `bulletin` (CRSP558).
  */
 function LayoutRoot({ children }: { children: ReactNode }) {
-  // LOOK240 (D442): one layout for the React tree whatever the Theme; the Theme is root attributes only (`themeRoot.ts`).
-  return <LayoutProvider layout={SHARED_LAYOUT}>{children}</LayoutProvider>;
+  const { layout } = useLook();
+  useEffect(() => applyLayoutRoot(layout), [layout]);
+  return <LayoutProvider layout={layout}>{children}</LayoutProvider>;
 }
 
 export function App({
@@ -192,7 +189,6 @@ export function App({
             <ArrowNavigation>
               <Routes>
                 <Route path="/sign-in" element={<SignInPage />} />
-                <Route path="/add/:code" element={<JoinLinkPage />} />
                 <Route
                   path="/setup"
                   element={

@@ -22,6 +22,7 @@ import { ApiError, unwrap, useClient } from '../../api/api';
 import { useLoad } from '../../api/hooks';
 import { Load } from '../common';
 import { GrantGuide } from '../GrantGuide';
+import { useNoCrumbs } from '../crsp/common/listParts';
 import {
   CHECKS_PERMISSIONS,
   CHECK_RANK,
@@ -79,6 +80,8 @@ const columns: Column<CommitCheck>[] = [
 ];
 
 export function ChecksPage() {
+  // LOOK358 (D544, LOOK310): no page of the console draws a breadcrumb, as the prototype's checks page.
+  useNoCrumbs();
   const { sha = '' } = useParams();
   const [params] = useSearchParams();
   const repository = params.get('repository') ?? undefined;

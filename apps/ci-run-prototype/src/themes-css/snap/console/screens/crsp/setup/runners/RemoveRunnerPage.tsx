@@ -1,10 +1,10 @@
-// LOOK363 (owner D626): Remove a runner as a wizard. Confirm lists what goes; Removing walks the fixed plan (n steps from
-// the start, each with its own state, Stop after the current step); Done says the runner is removed, and says it again
-// after a reload. The controller keeps the plan (GET /api/v1/runners/{id}/removal), so the page only reads it and
-// presses Remove, Stop, Resume. The shared wizard owns the steps, the locks, Stop and the busy state.
+// CRSP809 (owner D626, prototype LOOK363): Remove a runner as a wizard. Confirm lists what goes (the items the controller
+// names when it asks for a yes); Removing walks the controller's fixed plan (n steps from the start, each with its own
+// state, Stop after the current step); Done says the runner is removed, and says it again after a reload because the
+// controller keeps the plan after the runner is gone (runners R5.218). The page reads and presses; the step, lock, Stop
+// and busy state come from the shared `Wizard`.
 import {
   BulletList,
-  Facts,
   Message,
   Page,
   PageHeader,
@@ -16,47 +16,25 @@ import {
   type WizardProgressRow,
 } from '@snap/ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
+import {
+  ApiError,
+  errorText,
+  unwrap,
+  useClient,
+  type Schemas,
+} from '../../../../api/api';
 import { useSession } from '../../../../auth/session';
+import { usePageCrumbs } from '../../../../shell/pageCrumbs';
 import { TIMING } from '../../../../timing';
-import { usePageCrumbs } from '../../common/crumbs';
 import { RUNNERS_PATH } from '../../common/paths';
 import { REMOVE_WORDS as W } from './words';
 
-export interface RemovalStepData {
-  name: string;
-  state: 'waiting' | 'running' | 'done' | 'failed' | 'skipped';
-  detail?: string;
-}
-export interface RemovalPlan {
-  name: string;
-  machine_name: string;
-  status: 'confirm' | 'running' | 'stopped' | 'failed' | 'done';
-  stopping?: boolean;
-  registrations: { repository: string; service: string }[];
-  files: { path: string };
-  cache_bytes: number;
-  steps: RemovalStepData[];
-  total: number;
-  step: number;
-  reason?: string;
-}
+type Plan = Schemas['RemovalPlan'];
+type Step = Schemas['RemovalStep'];
+type Runner = Schemas['Runner'];
 
-const base = (id: string) => `/api/v1/runners/${encodeURIComponent(id)}/removal`;
-
-/** The removal plan of a runner, or undefined when the controller knows no such runner. */
-export async function readRemoval(id: string): Promise<RemovalPlan | undefined> {
-  const r = await fetch(base(id));
-  if (r.status === 404) return undefined;
-  if (!r.ok) throw new Error(`The controller answered ${r.status}.`);
-  return (await r.json()) as RemovalPlan;
-}
-async function press(id: string, what: '' | '/stop' | '/resume'): Promise<void> {
-  const r = await fetch(base(id) + what, { method: 'POST' });
-  if (!r.ok) throw new Error(`The controller answered ${r.status}.`);
-}
-
-const ROW: Record<RemovalStepData['state'], WizardProgressRow['status']> = {
+const ROW: Record<Step['state'], WizardProgressRow['status']> = {
   waiting: 'later',
   running: 'active',
   done: 'done',
@@ -64,68 +42,177 @@ const ROW: Record<RemovalStepData['state'], WizardProgressRow['status']> = {
   skipped: 'skipped',
 };
 
+/** The words of one step of the plan: what it does to which registration or runner. */
+export function stepName(s: Pick<Step, 'kind' | 'target'>): string {
+  return W[s.kind](s.target);
+}
+
+/** The phase of the shared wizard for a plan that is not confirmed yet (`undefined`) or on its way. */
+export function phaseOfRemoval(plan: Plan | undefined, ranHere: boolean): WizardPhase {
+  if (!plan) return 'ready-to-review';
+  switch (plan.state) {
+    case 'running':
+    case 'stopping':
+      return 'running';
+    case 'stopped':
+      return 'paused';
+    case 'failed':
+      return 'failed';
+    default:
+      return ranHere ? 'done' : 'done-after-reload';
+  }
+}
+
+type Read =
+  | { state: 'loading' }
+  | { state: 'lost' }
+  | { state: 'gone' }
+  | {
+      state: 'ready';
+      plan: Plan | undefined;
+      runner: Runner | undefined;
+      items: string[];
+    };
+
 export function RemoveRunnerPage() {
   const { id = '' } = useParams();
-  const [params] = useSearchParams();
+  const client = useClient();
   const navigate = useNavigate();
   const session = useSession();
   const admin = session.can('admin');
   const why = session.whyNot('admin');
-  const [plan, setPlan] = useState<RemovalPlan | undefined>(undefined);
-  const [state, setState] = useState<'loading' | 'ready' | 'gone' | 'lost'>('loading');
+  const [read, setRead] = useState<Read>({ state: 'loading' });
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | undefined>(undefined);
   // Done on this page (the person watched it) or found done when the page opened (after a reload).
-  const ranHere = useRef(params.get('removal') === 'done');
+  const ranHere = useRef(false);
   const mounted = useRef(true);
+  const itemsRef = useRef<string[]>([]);
 
-  const read = useCallback(async () => {
+  const plan = read.state === 'ready' ? read.plan : undefined;
+  const readPlan = useCallback(async (): Promise<Plan | undefined> => {
     try {
-      const p = await readRemoval(id);
-      if (!mounted.current) return;
-      setPlan(p);
-      setState(p ? 'ready' : 'gone');
-    } catch {
-      if (mounted.current) setState((s) => (s === 'loading' ? 'lost' : s));
+      return await unwrap(
+        client.GET('/api/v1/runners/{runnerId}/removal', {
+          params: { path: { runnerId: id } },
+        }),
+      );
+    } catch (e) {
+      if (e instanceof ApiError && e.code === 'not_found') return undefined;
+      throw e;
     }
-  }, [id]);
+  }, [client, id]);
+
+  // First read: the plan when there is one; otherwise the runner and what its removal takes away.
+  const load = useCallback(async () => {
+    try {
+      const p = await readPlan();
+      if (!mounted.current) return;
+      if (p) {
+        setRead({ state: 'ready', plan: p, runner: undefined, items: itemsRef.current });
+        return;
+      }
+      let runner: Runner;
+      try {
+        runner = await unwrap(
+          client.GET('/api/v1/runners/{runnerId}', {
+            params: { path: { runnerId: id } },
+          }),
+        );
+      } catch (e) {
+        if (e instanceof ApiError && e.code === 'not_found') {
+          if (mounted.current) setRead({ state: 'gone' });
+          return;
+        }
+        throw e;
+      }
+      // Without `confirm` the controller changes nothing and names what goes (409 needs_confirmation).
+      let items: string[] = [];
+      try {
+        await unwrap(
+          client.DELETE('/api/v1/runners/{runnerId}', {
+            params: { path: { runnerId: id }, query: { confirm: false } },
+          }),
+        );
+      } catch (e) {
+        if (e instanceof ApiError && e.code === 'needs_confirmation')
+          items = e.details.map((d) => d.text ?? '').filter(Boolean);
+        else throw e;
+      }
+      itemsRef.current = items;
+      if (mounted.current) setRead({ state: 'ready', plan: undefined, runner, items });
+    } catch {
+      if (mounted.current)
+        setRead((r) => (r.state === 'loading' ? { state: 'lost' } : r));
+    }
+  }, [client, id, readPlan]);
   useEffect(() => {
     mounted.current = true;
-    void read();
+    void load();
     return () => {
       mounted.current = false;
     };
-  }, [read]);
-  const live = plan?.status === 'running';
+  }, [load]);
+
+  // Live: while the plan runs, read it again every poll interval; a failed read keeps what is on screen.
+  const live = plan?.state === 'running' || plan?.state === 'stopping';
   useEffect(() => {
     if (!live) return;
-    const t = setInterval(() => void read(), TIMING.planPollMs);
+    const t = setInterval(() => {
+      void readPlan().then(
+        (p) => {
+          if (mounted.current && p)
+            setRead((r) => (r.state === 'ready' ? { ...r, plan: p } : r));
+        },
+        () => undefined,
+      );
+    }, TIMING.planPollMs);
     return () => clearInterval(t);
-  }, [live, read]);
+  }, [live, readPlan]);
 
   usePageCrumbs([
     { label: 'Pool', to: '/repositories' },
     { label: 'Runners', to: RUNNERS_PATH },
-    { label: plan?.name ?? id },
+    {
+      label:
+        plan?.runner_name ??
+        (read.state === 'ready' ? read.runner?.name : undefined) ??
+        id,
+    },
   ]);
 
-  const act = async (what: '' | '/stop' | '/resume') => {
+  const act = async (what: 'start' | 'stop') => {
     setBusy(true);
     setProblem(undefined);
     try {
-      if (what === '') ranHere.current = true;
-      await press(id, what);
-      await read();
+      if (what === 'start') {
+        ranHere.current = true;
+        // Start and retry are one call: DELETE with a yes starts the plan or goes on from the failed step.
+        await unwrap(
+          client.DELETE('/api/v1/runners/{runnerId}', {
+            params: { path: { runnerId: id }, query: { confirm: true } },
+          }),
+        );
+      } else {
+        await unwrap(
+          client.POST('/api/v1/runners/{runnerId}/removal/stop', {
+            params: { path: { runnerId: id } },
+          }),
+        );
+      }
+      const p = await readPlan();
+      if (mounted.current && p)
+        setRead((r) => (r.state === 'ready' ? { ...r, plan: p } : r));
     } catch (e) {
-      setProblem(e instanceof Error ? e.message : 'The controller did not answer.');
+      if (mounted.current) setProblem(errorText(e));
     } finally {
-      setBusy(false);
+      if (mounted.current) setBusy(false);
     }
   };
   const toRunners = () => void navigate(RUNNERS_PATH);
   const toRunner = () => void navigate(`${RUNNERS_PATH}/${encodeURIComponent(id)}`);
 
-  if (state === 'gone')
+  if (read.state === 'gone')
     return (
       <Page>
         <PageHeader title={W.title} />
@@ -135,45 +222,29 @@ export function RemoveRunnerPage() {
       </Page>
     );
 
-  let phase: WizardPhase = 'loading';
-  if (plan) {
-    phase =
-      plan.status === 'confirm'
-        ? 'ready-to-review'
-        : plan.status === 'running'
-          ? 'running'
-          : plan.status === 'stopped'
-            ? 'paused'
-            : plan.status === 'failed'
-              ? 'failed'
-              : ranHere.current
-                ? 'done'
-                : 'done-after-reload';
-  }
-  const name = plan?.name ?? id;
+  const phase: WizardPhase =
+    read.state === 'ready' ? phaseOfRemoval(plan, ranHere.current) : 'loading';
+  const name =
+    plan?.runner_name ?? (read.state === 'ready' ? read.runner?.name : undefined) ?? id;
   const steps = plan?.steps ?? [];
   const n = plan?.total ?? steps.length;
-  const k = plan?.step ?? 0;
+  const k = plan?.current ?? 0;
   const failedIndex = steps.findIndex((s) => s.state === 'failed');
-  const currentStep = steps[Math.max(0, k - 1)];
+  const at = steps[Math.max(0, k - 1)];
   const rows: WizardProgressRow[] = steps.map((s) => ({
-    name: s.name,
+    name: stepName(s),
     status: ROW[s.state],
-    ...(s.detail ? { detail: s.detail } : {}),
+    ...(s.reason ? { detail: s.reason } : {}),
   }));
 
   let body = null;
-  if (plan && phase === 'ready-to-review') {
+  if (read.state === 'ready' && phase === 'ready-to-review') {
+    const cache = read.runner?.dependency_cache_bytes;
     body = (
       <Stack>
-        <Text>{W.intro(plan.name, plan.machine_name)}</Text>
+        <Text>{W.intro(name, read.runner?.machine_name ?? '')}</Text>
         <BulletList
-          items={[
-            ...plan.registrations.map((r) => W.registration(r.repository)),
-            ...plan.registrations.map((r) => W.service(r.service)),
-            W.files(plan.files.path, formatSize(plan.cache_bytes)),
-            W.record,
-          ]}
+          items={[...read.items, ...(cache ? [W.cache(formatSize(cache))] : [])]}
         />
         <Text>{W.kept}</Text>
       </Stack>
@@ -181,7 +252,7 @@ export function RemoveRunnerPage() {
   } else if (plan && phase === 'paused') {
     body = (
       <Message tone="note" dismissible={false}>
-        {W.stoppedNote(k, n, plan.name)}
+        {W.stoppedNote(k || steps.findIndex((s) => s.state === 'waiting') + 1, n, name)}
       </Message>
     );
   } else if (plan && phase === 'failed') {
@@ -190,8 +261,8 @@ export function RemoveRunnerPage() {
         {W.failedNote(
           failedIndex + 1,
           n,
-          steps[failedIndex]?.name ?? '',
-          plan.reason ?? 'The controller gave no reason.',
+          failedIndex >= 0 && steps[failedIndex] ? stepName(steps[failedIndex]) : '',
+          plan.reason ?? steps[failedIndex]?.reason ?? W.noReason,
         )}
       </Message>
     );
@@ -199,21 +270,15 @@ export function RemoveRunnerPage() {
     body = (
       <Stack>
         <Message tone="done" dismissible={false}>
-          {W.done(plan.name)}
+          {W.done(name)}
         </Message>
         <Text>{W.doneNote}</Text>
-        <Facts
-          items={[
-            { name: 'GitHub registrations', value: String(plan.registrations.length) },
-            { name: 'Steps', value: `${n} of ${n} done` },
-          ]}
-        />
       </Stack>
     );
-  } else if (state === 'lost') {
+  } else if (read.state === 'lost') {
     body = (
       <Message tone="problem" dismissible={false}>
-        The console did not answer. Close this and open the runner again.
+        {W.lost}
       </Message>
     );
   }
@@ -235,18 +300,19 @@ export function RemoveRunnerPage() {
         progress={
           phase === 'running'
             ? {
-                text: plan?.stopping
-                  ? W.stopping
-                  : W.stepOf(k, n, currentStep?.name ?? ''),
+                text:
+                  plan?.state === 'stopping'
+                    ? W.stopping
+                    : W.stepOf(k, n, at ? stepName(at) : ''),
                 value: Math.max(0, k - 1),
                 max: n,
               }
             : undefined
         }
         progressList={confirm ? undefined : rows}
-        canStop={phase === 'running'}
-        stopping={plan?.stopping === true}
-        onStop={() => void act('/stop')}
+        canStop={phase === 'running' && plan?.can_stop === true}
+        stopping={plan?.state === 'stopping'}
+        onStop={() => void act('stop')}
         failedAt={1}
         review={confirm}
         backLabel={confirm ? W.cancel : W.close}
@@ -257,12 +323,12 @@ export function RemoveRunnerPage() {
           label: W.remove,
           busyLabel: W.removing,
           kind: 'danger',
-          onPress: () => void act(''),
-          disabled: !admin || busy,
+          onPress: () => void act('start'),
+          disabled: !admin || busy || read.state !== 'ready',
           reason: admin ? undefined : why,
         }}
-        endPrimary={{ label: W.resume, onPress: () => void act('/resume') }}
-        onTryAgain={() => void act('/resume')}
+        endPrimary={{ label: W.resume, onPress: () => void act('start') }}
+        onTryAgain={() => void act('start')}
         donePrimary={{ label: W.toRunners, onPress: toRunners }}
       >
         {body}

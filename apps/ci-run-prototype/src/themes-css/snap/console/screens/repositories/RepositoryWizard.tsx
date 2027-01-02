@@ -48,7 +48,6 @@ import {
 } from './planSummary';
 import {
   PUBLIC_SETTING_PATH,
-  PUBLIC_WORDS,
   mayTry,
   publicWhileOff,
   usePublicRepositories,
@@ -116,12 +115,10 @@ export function RepositoryWizard({
   pick: boolean;
   /** The wizard sits in the first run: Done tells the page, which reads itself again. */
   onDone?: (() => void) | undefined;
-  /** LOOK420 (N2): in the first run the Done step stays on the page; its one button ends the first run. */
+  /** The wizard sits in the first run: the Done step stays on the page; its one button ends the first run. */
   onLeave?: (() => void) | undefined;
 }) {
   const client = useClient();
-  // LOOK424 (R3-10): the next action of Done not done yet (Merge them for me, Run a test job now); the sticky bar's main button presses it.
-  const [doneNext, setDoneNext] = useState<DoneNext | undefined>(undefined);
   const navigate = useNavigate();
   const live = useLiveState();
   const [params, setParams] = useSearchParams();
@@ -131,10 +128,14 @@ export function RepositoryWizard({
   const verb = WIZARD_VERB[dir];
   const guide = WIZARD_GUIDE[dir];
 
+  // The next action of Done not done yet (Merge them for me, Run a test job now); the sticky bar's main button presses it.
+  const [doneNext, setDoneNext] = useState<DoneNext | undefined>(undefined);
   const [phase, setPhase] = useState<WizardPhase>('loading');
   const [step, setStep] = useState(PICK);
   const [repos, setRepos] = useState<Repository[]>([]);
   const reposRef = useRef<Repository[]>([]);
+  // The persistent runners each repository's Review adds, for the one Apply's label.
+  const [adds, setAdds] = useState<Record<number, number>>({});
   const [picked, setPicked] = useState<Set<number>>(new Set(preselected));
   const [plan, setPlan] = useState<Plan | undefined>(undefined);
   /** When this page received the plan, by its own clock: the 10-minute rule never compares two clocks. */
@@ -147,8 +148,6 @@ export function RepositoryWizard({
   const [stopError, setStopError] = useState<string | undefined>(undefined);
   const [reports, setReports] = useState<Record<number, NeedsReport>>({});
   const [waiting, setWaiting] = useState<Waiting | undefined>(undefined);
-  // LOOK368 (D90): the persistent runners each repository's Review adds, for the one Apply's label.
-  const [adds, setAdds] = useState<Record<number, number>>({});
 
   // The live run (UX-88): the command log shows each step in plain words and its result, closed at first.
   const seen = useRef(new Map<string, string>());
@@ -450,11 +449,11 @@ export function RepositoryWizard({
     setRefreshed(false);
     setProblem(undefined);
     setReports({});
-    setAdds({});
     setStep(PICK);
     setPhase('first-run');
   };
   const startAgain = () => {
+    setAdds({});
     setPicked(new Set());
     toPick();
   };
@@ -577,7 +576,7 @@ export function RepositoryWizard({
                 {blocked.length > 0
                   ? `No repository is free for you to turn on. ${blocked.length === 1 ? 'One needs' : `${blocked.length} need`} admin rights in GitHub: ask an owner to give you admin rights, then open this page again. Or install the App on a repository you own.`
                   : onlyPublicLeft
-                    ? 'No repository is free: the ones left are public, and public repositories are off. Change that in Pool configuration, then open this page again.'
+                    ? 'No repository is free: the ones left are public, and public repositories are off. Turn them on in Settings, then open this page again.'
                     : 'No repository is waiting. Install the App on a repository to turn the pool on for it, or open Repositories to see the ones that already use it.'}
               </Message>
             ) : (
@@ -618,14 +617,11 @@ export function RepositoryWizard({
         {publicOff.length > 0 && eligible.length > 0 ? (
           <Message
             tone="note"
-            action={
-              <LinkButton to={PUBLIC_SETTING_PATH}>{PUBLIC_WORDS.change}</LinkButton>
-            }
+            action={<LinkButton to={PUBLIC_SETTING_PATH}>Open the setting</LinkButton>}
           >
             {publicOff.length} public{' '}
             {publicOff.length === 1 ? 'repository is' : 'repositories are'} not listed:
-            public repositories are off. Change that in Pool configuration to use the pool
-            there.
+            public repositories are off. Turn them on in Settings to use the pool there.
           </Message>
         ) : null}
         {blocked.length > 0 && eligible.length > 0 ? (
@@ -658,9 +654,7 @@ export function RepositoryWizard({
       </Stack>
     );
   } else if (step === CHECK && dir === 'on') {
-    // LOOK370 (owner): one Review for all the repositories: where the jobs run (one table by system), the answers
-    // that need the person (each on the recommended one) and what the pool does not take. No box per repository,
-    // no repeat of the repository list or of the step guide.
+    // One Review for all the repositories: where the jobs run (one table by system) and what else Turn on does.
     body = (
       <Stack>
         {staleMessage}
@@ -720,7 +714,7 @@ export function RepositoryWizard({
         {stopError ? (
           <Message tone="problem">{`Could not stop. ${stopError}`}</Message>
         ) : null}
-        {/* LOOK370: before the first live event the wizard's own progress line says it; never twice. */}
+        {/* Before the first live event the wizard's own progress line says it; never twice. */}
         {line && phase === 'running' && log.events.length > 0 ? (
           <Text>{line}</Text>
         ) : null}
@@ -772,7 +766,7 @@ export function RepositoryWizard({
     };
     body =
       isDone && dir === 'on' && doneRepos.length > 0 && failedRepos.length === 0 ? (
-        // LOOK370 (owner): one true status per repository and system, read again after Apply; no second list.
+        // One true status per repository and system, read again after Apply; no second list.
         <PoolOnDone ids={doneRepos.map((x) => x.r.id)} onNext={setDoneNext} />
       ) : (
         <Stack>
@@ -871,7 +865,7 @@ export function RepositoryWizard({
       firstStep={0}
       phase={phase}
       reading="Reading the repositories"
-      // LOOK424 (R3-8): Done of Turn on says what happened in its own words; the command log is for the step that runs.
+      // Done of Turn on says what happened in its own words; the command log is for the step that runs.
       live={
         dir === 'on' && (phase === 'done' || phase === 'done-after-reload')
           ? []
@@ -902,8 +896,10 @@ export function RepositoryWizard({
             }
           : undefined
       }
-      // LOOK370: Done says each repository's outcome in its own body; the progress rows would repeat it.
-      progressList={step === APPLY && plan ? rows : undefined}
+      // Done says each repository's outcome in its own body; the progress rows would repeat it.
+      progressList={
+        (step === APPLY || (step === DONE && dir !== 'on')) && plan ? rows : undefined
+      }
       canStop={phase === 'running' && Boolean(plan)}
       stopping={stopping}
       onStop={() => void stop()}
@@ -953,7 +949,7 @@ export function RepositoryWizard({
                       : 'Back to the repositories',
                     onPress: leave,
                   };
-              // LOOK424 (R3-10): the next action not done yet is the main button; the way out stays beside it.
+              // The next action not done yet is the main button; the way out stays beside it.
               return doneNext
                 ? { donePrimary: doneNext, doneSecondary: end }
                 : { donePrimary: end };

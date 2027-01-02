@@ -1,7 +1,7 @@
 // LOOK413 (owner D768): what crsp works out from the share of a PC for CI. The person sets one share; the CPUs, the GB and the jobs at
 // once of each system follow from it and from the size of the jobs crsp measured. Pure functions, so the page can show the
 // numbers while the handle moves and the controller (the demo's fake one) can use the same rule.
-import type { System } from './words';
+export type System = 'linux' | 'windows' | 'macos';
 
 /** What one job of this machine uses, from its past runs (the measured typical job). */
 export const MEASURED_JOB = { cpus: 2, gb: 4 } as const;

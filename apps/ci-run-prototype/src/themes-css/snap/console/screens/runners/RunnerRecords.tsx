@@ -1,7 +1,7 @@
-// LOOK509: the one list of every runner record. A record is a pool slot (a runner crsp made and runs on a machine) or a GitHub
-// registration (the entry GitHub lists for a runner on a repository or the whole organisation). Both kinds sit in one table, each
-// tied to its machine and repo; a registration says which slot it belongs to, or "Not made by crsp"; a registration whose slot is
-// gone says why and has the one button that fixes it. Shared Table, Status, Tag and links only.
+// LOOK509 (CRSP837): the one list of every runner record. A record is a pool slot (a runner crsp made and runs on a machine) or a
+// GitHub registration (the entry GitHub lists for a runner on a repository or the whole organisation). Both kinds sit in one table,
+// each tied to its machine and repo; a registration says which slot it belongs to, or "Not made by crsp"; a registration whose slot
+// is gone says why and has the one button that fixes it. Shared Table, Status, Tag and links only.
 import {
   Status,
   Table,
@@ -17,6 +17,7 @@ import type { RegState, Registration } from '../../api/registrations';
 import { MachineLink, RepoLink, runnerPath } from '../crsp/common/links';
 import { RUNNER_WORDS as W } from '../crsp/setup/runners/words';
 import { OS_WORD } from './kinds';
+import { runnerStatus } from './Runners';
 
 type Runner = Schemas['Runner'];
 
@@ -34,8 +35,9 @@ export const recsOf = (
 
 export const WHOLE_ORG = 'org';
 
-/** The state of a pool slot in the four words of the list. */
-export function slotState(r: Runner): RegState {
+/** The state of a pool slot in the four words of the list; a slot on its way in or out is in none (Every state shows it). */
+export function slotState(r: Runner): RegState | undefined {
+  if (r.unclean_reason) return undefined;
   switch (r.state) {
     case 'idle':
       return 'online';
@@ -44,12 +46,18 @@ export function slotState(r: Runner): RegState {
       return 'busy';
     case 'paused':
       return 'paused';
-    default:
+    case 'offline':
+    case 'failed':
+    case 'not_registered':
+    case 'stopped':
+    case 'unknown':
       return 'offline';
+    default:
+      return undefined;
   }
 }
 
-export const stateOf = (r: Rec): RegState =>
+export const stateOf = (r: Rec): RegState | undefined =>
   r.kind === 'slot' ? slotState(r.runner) : r.reg.state;
 export const machineIdOf = (r: Rec): string =>
   r.kind === 'slot' ? r.runner.machine_id : r.reg.machine_id;
@@ -60,19 +68,31 @@ export const nameOf = (r: Rec): string =>
 export const labelsOf = (r: Rec): string[] =>
   r.kind === 'slot' ? r.runner.labels : r.reg.labels;
 
-const STATE_WORD: Record<RegState, string> = {
+export const STATE_WORDS: Record<RegState, string> = {
   online: W.stateOnline,
   busy: W.stateBusy,
   offline: W.stateOffline,
   paused: W.statePaused,
 };
-export const STATE_WORDS = STATE_WORD;
 const STATE_KIND: Record<RegState, StatusKind> = {
   online: 'ok',
   busy: 'ok',
   offline: 'failed',
   paused: 'off',
 };
+
+function statusOf(r: Rec): { kind: StatusKind; word: string } {
+  if (r.kind === 'reg')
+    return {
+      kind: STATE_KIND[r.reg.state],
+      word: STATE_WORDS[r.reg.state].toLowerCase(),
+    };
+  const s = slotState(r.runner);
+  // A slot that is online, busy or paused says so; one on its way (creating, removing, not clean) keeps the word of its work.
+  return s && s !== 'offline'
+    ? { kind: STATE_KIND[s], word: STATE_WORDS[s].toLowerCase() }
+    : runnerStatus(r.runner);
+}
 
 function whyOf(r: Rec): string | undefined {
   if (r.kind === 'reg') {
@@ -86,7 +106,7 @@ function whyOf(r: Rec): string | undefined {
 
 const lastJobOf = (r: Rec): string =>
   r.kind === 'reg'
-    ? r.reg.last_job
+    ? r.reg.last_job || '-'
     : r.runner.current_job
       ? `${r.runner.current_job.repository} ${r.runner.current_job.job_name}, running now`
       : W.noJob;
@@ -95,10 +115,11 @@ const COLUMNS: Column<Rec>[] = [
   {
     id: 'state',
     header: W.stateHeader,
-    cell: (r) => (
-      <Status kind={STATE_KIND[stateOf(r)]} word={STATE_WORD[stateOf(r)].toLowerCase()} />
-    ),
-    sort: (r) => stateOf(r),
+    cell: (r) => {
+      const st = statusOf(r);
+      return <Status kind={st.kind} word={st.word} />;
+    },
+    sort: (r) => statusOf(r).word,
     line: 1,
   },
   {
@@ -118,7 +139,7 @@ const COLUMNS: Column<Rec>[] = [
                 <TextLink to={runnerPath(r.reg.slot_id)}>{r.reg.slot_id}</TextLink>
               </>
             ) : r.reg.made_by_crsp ? (
-              'Its pool slot is gone'
+              W.slotGone
             ) : (
               W.notMadeByCrsp
             )}
@@ -147,8 +168,10 @@ const COLUMNS: Column<Rec>[] = [
           name={r.runner.machine_name}
           tab="runners"
         />
-      ) : (
+      ) : r.reg.machine_id ? (
         <MachineLink id={r.reg.machine_id} name={r.reg.machine_name} tab="runners" />
+      ) : (
+        '-'
       ),
     sort: (r) => (r.kind === 'slot' ? r.runner.machine_name : r.reg.machine_name),
     line: 2,

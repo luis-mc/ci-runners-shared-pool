@@ -3,7 +3,6 @@
 // active row, Enter opens it (UX-57): the shell sets `data-list-row` and the handler reads it.
 import {
   Fragment,
-  useEffect,
   useId,
   useMemo,
   useState,
@@ -189,10 +188,6 @@ export interface RowPress {
   disabled?: boolean | undefined;
   /** Why it is disabled, shown next to the button. */
   reason?: string | undefined;
-  /** LOOK391: plain words in place of the button, for a row the action does not apply to (Already in the pool). */
-  text?: string | undefined;
-  /** LOOK391: a second button right after the first in the same cell (Ignore after Pick). */
-  then?: (RowPress & { label: string }) | undefined;
 }
 
 export interface LongText {
@@ -263,7 +258,6 @@ export function Table<T>({
   onPick,
   sortStart,
   sortWords,
-  openKeys,
 }: {
   caption: string;
   /** Draws the table inside a pane with this title and the row count; leave out when the page already has one. */
@@ -329,16 +323,9 @@ export function Table<T>({
   sortStart?: SortState | undefined;
   /** The words of the sort; the shared defaults are content.md's (LOOK223). */
   sortWords?: TableSortWords | undefined;
-  /** LOOK410: keys of rows to open (a detail row): a link to one row opens it. Rows the person closed stay closed until the keys change. */
-  openKeys?: readonly string[] | undefined;
 }) {
   const base = useId();
-  const [open, setOpen] = useState<ReadonlySet<string>>(new Set(openKeys));
-  const asked = (openKeys ?? []).join('\u0000');
-  useEffect(() => {
-    if (!asked) return;
-    setOpen((o) => new Set([...o, ...asked.split('\u0000')]));
-  }, [asked]);
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const plan = foldPlan(columns);
   const toggleOpen = (key: string) =>
     setOpen((o) => {
@@ -430,9 +417,9 @@ export function Table<T>({
                   <Fragment key={key}>
                     <tr
                       data-list-row
-                      data-press={onPress ? true : undefined}
                       data-found={found?.has(key) || undefined}
                       data-inactive={inactive?.(row) || undefined}
+                      data-press={onPress ? true : undefined}
                       aria-current={current === key ? 'true' : undefined}
                       tabIndex={0}
                       aria-level={detail?.rowOpen ? 1 : undefined}
@@ -600,7 +587,6 @@ export function Table<T>({
                         <td
                           className="ds-table__action"
                           data-wide={action.wide || undefined}
-                          data-multi={action.press?.(row)?.then ? true : undefined}
                         >
                           {(() => {
                             const to = action.to?.(row);

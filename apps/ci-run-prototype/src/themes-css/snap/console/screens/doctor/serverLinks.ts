@@ -1,8 +1,9 @@
 // The controller names a console address in each Doctor fix (Fix.link) and in each notice. Since CRSP731 it sends the
 // address of the screen today (apps/controller/internal/consolepath), so most links pass through as they are. A finding
 // saved before that release, or a notice already sent, may still name an address from before the CRSP port (RELEASE-129).
-// The console has no redirects (owner decision D320), so this one table turns such an address into the address of its
-// screen today. An address it does not know is used as it is. This file is the only source file that may name an old
+// This one table turns such an address into the address of its screen today. A bookmark or a saved link opens the same
+// table: `screens/crsp/common/OldAddress.tsx` redirects every old address to the page that replaced it (CRSP773, owner
+// decision D432). An address it does not know is used as it is. This file is the only source file that may name an old
 // address (the guard in oldPaths.test.ts allows it).
 const BEFORE = '(?:\\/setup(?:\\/pool)?|\\/pool)?';
 const OLD_TO_NEW: readonly (readonly [RegExp, string])[] = [
@@ -13,22 +14,20 @@ const OLD_TO_NEW: readonly (readonly [RegExp, string])[] = [
   [new RegExp(`^${BEFORE}\\/runners\\/`), '/pool/runners/'],
   [new RegExp(`^${BEFORE}\\/runners(?=[?#]|$)`), '/pool/runners'],
   [/^\/setup\/shared(?=[/?#]|$)[^?#]*/, '/pool/configuration'],
-  [
-    /^\/(?:setup\/images|setup\/caches|images|caches)(?=[/?#]|$)[^?#]*/,
-    '/pool/configuration/images',
-  ],
+  [/^\/setup\/(?:images|caches)(?=[/?#]|$)[^?#]*/, '/pool/configuration/images'],
+  [/^\/(?:setup\/images|images|caches)(?=[/?#]|$)[^?#]*/, '/pool/configuration/images'],
   [/^\/(?:setup|pool)\/sizes?(?=[/?#]|$)/, '/pool/configuration/sizes'],
   [/^\/setup\/pool\/sizes(?=[/?#]|$)/, '/pool/configuration/sizes'],
   // A repository by its number (Doctor before CRSP731) has no page by number: the list.
   [/^\/repositories\/\d+(?=[?#]|$)/, '/pool/repositories'],
   [/^\/setup\/(?:repos|repositories)(?=[/?#]|$)/, '/pool/repositories'],
-  // The reporting pages moved out of Pool > Now and History.
+  // The reporting pages moved out of Pool > Now (a run keeps its address; the old job and history pages are gone, LOOK350).
   [/^\/pool\/now\/runs\//, '/runs/'],
-  [/^\/pool\/now\/jobs\//, '/jobs/'],
-  [/^\/jobs\/run\//, '/runs/'],
-  [/^\/pool\/history(?=[?#]|$)/, '/pool/history'],
-  [/^\/pool\/jobs(?=[/?#]|$)/, '/pool/timeline?show=jobs'],
-  [/^\/pool\/now(?=[?#]|$)/, '/overview'],
+  [/^\/pool\/now(?=[/?#]|$)[^?#]*/, '/'],
+  // The old Insights tab of Pool, the old Shared Pool page and the old Images tab.
+  [/^\/pool\/insights(?=[/?#]|$)[^?#]*/, '/analytics/insights'],
+  [/^\/shared-pool(?=[/?#]|$)[^?#]*/, '/'],
+  [/^\/pool\/images(?=[/?#]|$)[^?#]*/, '/pool/configuration/images'],
 ];
 
 /** The address of a screen for a link the controller sent. */

@@ -5,11 +5,7 @@
 import type { JobLogStepData, StatusKind, WizardPhase } from '@snap/ui';
 import type { Schemas } from '../../../../api/api';
 import type { Repository } from '../../../repositories/plans';
-import {
-  PUBLIC_WORDS,
-  mayTry,
-  publicWhileOff,
-} from '../../../repositories/publicRepositories';
+import { mayTry, publicWhileOff } from '../../../repositories/publicRepositories';
 
 type Plan = Schemas['Plan'];
 type PlanStep = Plan['steps'][number];
@@ -257,7 +253,8 @@ export function whyNotAdd(
   if (r.pool_on) return 'Already on the pool.';
   if (r.archived) return 'Archived on GitHub: it cannot run jobs.';
   if (!mayTry(r)) return 'You need admin rights on this repository in GitHub.';
-  if (publicWhileOff(r, publicEnabled)) return PUBLIC_WORDS.reason;
+  if (publicWhileOff(r, publicEnabled))
+    return 'Public repositories are off. Turn them on in Settings first.';
   return undefined;
 }
 

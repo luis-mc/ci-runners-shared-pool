@@ -215,15 +215,31 @@ export function installAnalytics(mock: Mock): void {
         days,
         total_failed: f.total,
         causes: [
-          { cause: 'code', jobs: f.code, share: share(f.code) },
-          { cause: 'flaky', jobs: f.flaky, share: share(f.flaky) },
+          {
+            cause: 'code',
+            jobs: f.code,
+            share: share(f.code),
+            reruns: { failed_rerun: 0, rerun_passed: 0 },
+          },
+          {
+            cause: 'flaky',
+            jobs: f.flaky,
+            share: share(f.flaky),
+            reruns: { failed_rerun: 0, rerun_passed: 0 },
+          },
           {
             cause: 'runner',
+            reruns: { failed_rerun: 0, rerun_passed: 0 },
             jobs: f.runner,
             share: share(f.runner),
             detail: [{ reason: 'runner_lost', jobs: Math.ceil(f.runner / 2) }],
           },
-          { cause: 'cancelled', jobs: f.cancel, share: share(f.cancel) },
+          {
+            cause: 'cancelled',
+            jobs: f.cancel,
+            share: share(f.cancel),
+            reruns: { failed_rerun: 0, rerun_passed: 0 },
+          },
         ],
         by_repository: REPOS.slice(0, 5).map((r, i) => ({
           repository: r,

@@ -4,16 +4,23 @@
 //
 // CRSP728 (branch CRSP728-insight-apis, pull request 889) is READY and joins after this marker. Its names, to wire in the seam bodies
 // after the join: SEAM 1 `GET /api/v1/repositories/activity` (getRepositoryActivity, schema RepositoryActivityList); SEAM 2
-// `GET /api/v1/runs` with `q`, `workflow` and `actor`; SEAM 6 `GET /api/v1/jobs/{jobId}/usage-facts`
+// `GET /api/v1/runs` with `q`, `workflow` and `actor`; SEAMS 4, 5 and 6 `GET /api/v1/jobs/{jobId}/usage-facts`
 // (getJobUsageFacts, schema JobUsageFacts; an absent fact hides its row). Types come from packages/contract/ts/generated/schema.d.ts.
-import { unwrap, useClient } from '../../../../api/api';
-import { useLoad } from '../../../../api/hooks';
+import { useMemo } from 'react';
+import { unwrap, useClient, type Schemas } from '../../../../api/api';
+import { useLoad, type Loaded } from '../../../../api/hooks';
+import { useVersion } from '../../../../live/LiveProvider';
 import { consoleAddress } from '../../../doctor/serverLinks';
+import { mapLoaded } from './hooks';
 import type { JobState } from './types';
 
-/** SEAM 1: what a repository did in the window: the counts of the Repositories lists and the overview. */
+/** What a repository did in the window: the counts of the Repositories lists and the overview (CRSP934 wires it to
+ * `GET /api/v1/repositories/activity`, one read of the controller's tables). */
 export interface RepoActivity {
   repo: string;
+  /** Runs with a job that runs now, and runs that only wait. */
+  runsActive: number;
+  runsWaiting: number;
   running: number;
   waiting: number;
   finished: number;
@@ -21,7 +28,44 @@ export interface RepoActivity {
   /** The last results, newest first, at most 10 (the dots of the Repositories history). */
   last: readonly JobState[];
 }
-export const useRepoActivity = (): readonly RepoActivity[] | undefined => undefined;
+
+const lastState = (r: Schemas['JobResult']): JobState =>
+  r === 'success'
+    ? 'passed'
+    : r === 'failure' || r === 'lost'
+      ? 'failed'
+      : r === 'timed_out'
+        ? 'timed out'
+        : r === 'skipped'
+          ? 'skipped'
+          : 'cancelled';
+
+/** The repository activity, refetched when a job event arrives. The list keeps its last answer while it asks again. */
+export function useRepoActivity(): Loaded<readonly RepoActivity[]> {
+  const client = useClient();
+  const v = useVersion('jobs');
+  const { result } = useLoad(
+    (signal) => unwrap(client.GET('/api/v1/repositories/activity', { signal })),
+    [],
+    [v],
+  );
+  return useMemo(
+    () =>
+      mapLoaded(result, (p): readonly RepoActivity[] =>
+        p.items.map((a) => ({
+          repo: a.repository,
+          runsActive: a.runs_active,
+          runsWaiting: a.runs_waiting,
+          running: a.jobs_running,
+          waiting: a.jobs_waiting,
+          finished: a.jobs_finished,
+          passed: Math.max(0, a.jobs_finished - a.jobs_failed),
+          last: a.last_runs.map((r) => lastState(r.result)),
+        })),
+      ),
+    [result],
+  );
+}
 
 /** SEAM 2: the filters the Runs history page offers beyond repository, branch and result. `undefined` = hide the filter. */
 export interface RunTextFilters {
@@ -42,6 +86,14 @@ export const useRunLogSearch = (
   _runId: number,
   _query: string,
 ): readonly RunLogHit[] | undefined => undefined;
+
+/** SEAM 4: disk written by a job, in megabytes (the job page's usage card). */
+export const diskWrittenOf = (_jobId: number): number | undefined => undefined;
+
+/** SEAM 5: the load of the machine when the job started (memory and CPU percent). */
+export const loadAtStartOf = (
+  _jobId: number,
+): { memory: number; cpu: number } | undefined => undefined;
 
 /** SEAM 6: when the runner was prepared for the job: "clean" or what it still held. */
 export const runnerPreparedOf = (_jobId: number): string | undefined => undefined;

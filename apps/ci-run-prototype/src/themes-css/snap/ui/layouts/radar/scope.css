@@ -1,0 +1,6 @@
+/* CRSP792: the radar topbar's sweep turn. Its own file: the frame sheet holds only rules under `.layout-radar`. */
+@keyframes radar-sweep {
+  100% {
+    transform: rotate(360deg);
+  }
+}

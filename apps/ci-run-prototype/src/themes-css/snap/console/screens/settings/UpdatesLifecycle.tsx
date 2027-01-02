@@ -134,6 +134,7 @@ export function UpdatesSettings() {
                     time: fmtTime(s.last_check.at),
                     by: s.last_check.by,
                     kind: s.last_check.kind,
+                    failed: s.last_check.result === 'failed',
                   }
                 : undefined
             }

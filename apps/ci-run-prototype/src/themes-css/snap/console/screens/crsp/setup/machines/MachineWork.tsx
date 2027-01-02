@@ -1,10 +1,11 @@
-// LOOK413 (owner D771): ONE pause control in place of Mode (Automatic, Always, Paused), Pause on battery and Pause for an hour:
-// Take jobs, Pause until..., Pause on battery. It saves at once with "Saved · Undo" (D770). Pause until... asks how long: in 1 hour, or until
-// the person resumes it. The words are in content.md.
+// LOOK430 (owner D771): ONE pause control in place of Mode, Pause on battery and Pause for an hour: Take jobs, Pause until...,
+// Pause on battery. It saves at once with "Saved · Undo" (D770). Pause until... asks how long: in 1 hour, or until the person
+// resumes it.
 import { ChoiceField, Pane, SelectField, Stack, Text, formatTime } from '@snap/ui';
 import type { Schemas } from '../../../../api/api';
 import { useSession } from '../../../../auth/session';
 import { MACHINE_ONE_WORDS as W } from '../../../runnermodel/words';
+import { MACHINE_TABS_WORDS as T } from './machineTabWords';
 import { useMachineSave, type MachineChange } from './useMachineSave';
 
 type Machine = Schemas['Machine'];
@@ -87,7 +88,7 @@ export function MachineWork({ m, onChanged }: { m: Machine; onChanged: () => voi
               onChange={(v) => change('pause', v as Until)}
             />
             {now.untilAt ? (
-              <Text tone="muted">{`Paused until ${formatTime(now.untilAt)}.`}</Text>
+              <Text tone="muted">{T.pausedUntil(formatTime(now.untilAt))}</Text>
             ) : null}
           </Stack>
         ) : null}

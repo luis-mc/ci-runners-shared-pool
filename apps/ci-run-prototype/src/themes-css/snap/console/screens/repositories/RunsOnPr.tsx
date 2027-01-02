@@ -12,7 +12,7 @@ import {
   Stack,
   Text,
 } from '@snap/ui';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad } from '../../api/hooks';
 import { useSession } from '../../auth/session';
@@ -71,11 +71,7 @@ export function RunsOnPrPane({
   id,
   needed = false,
   parts,
-  onChanged,
-  bare = false,
 }: {
-  /** LOOK397: drawn inside a step of the repository page, which has its own frame and title. */
-  bare?: boolean | undefined;
   repositoryId?: number;
   /** The pane's id; on a repository's page it is runs-on-pr. */
   id?: string | undefined;
@@ -83,8 +79,6 @@ export function RunsOnPrPane({
   needed?: boolean | undefined;
   /** What the next pull request does, and what the user fixes in crsp instead (CRSP709). */
   parts?: { pullRequest: readonly string[]; inCrsp: readonly string[] } | undefined;
-  /** The pull request was opened: the page reads its state again (LOOK397). */
-  onChanged?: (() => void) | undefined;
 }) {
   const client = useClient();
   const session = useSession();
@@ -129,7 +123,6 @@ export function RunsOnPrPane({
       );
       setPreviews(undefined);
       setResults(r.items);
-      onChanged?.();
     } catch (e) {
       if (e instanceof ApiError && e.code === 'needs_permission') {
         setRefused(true);
@@ -197,173 +190,167 @@ export function RunsOnPrPane({
   if (probe === 'none' && results === undefined)
     return <Text>All jobs run on crsp.</Text>;
 
-  const frame = (body: ReactNode) =>
-    bare ? (
-      <>{body}</>
-    ) : (
-      <Pane title="Switch to crsp runners" {...(all ? {} : { id: id ?? 'runs-on-pr' })}>
-        {body}
-      </Pane>
-    );
-  return frame(
-    <Stack>
-      {needed ? (
-        <Message tone="needs-you">
-          The workflows of this repository name runner labels in runs-on, so the pool
-          cannot send their jobs to your runners. Switch to crsp runners to change those
-          lines.
-        </Message>
-      ) : null}
-      {needed && parts && parts.pullRequest.length > 0 ? (
-        <Stack>
-          <Text>The next pull request changes:</Text>
-          <CappedList items={[...parts.pullRequest]} />
-        </Stack>
-      ) : null}
-      {needed && parts && parts.inCrsp.length > 0 ? (
-        <Stack>
-          <Text>
-            The pull request does not fix these. You fix them in crsp, not in the
-            repository:
-          </Text>
-          <CappedList items={[...parts.inCrsp]} />
-        </Stack>
-      ) : null}
-      {bare ? null : (
+  return (
+    <Pane title="Switch to crsp runners" {...(all ? {} : { id: id ?? 'runs-on-pr' })}>
+      <Stack>
+        {needed ? (
+          <Message tone="needs-you">
+            The workflows of this repository name runner labels in runs-on, so the pool
+            cannot send their jobs to your runners. Switch to crsp runners to change those
+            lines.
+          </Message>
+        ) : null}
+        {needed && parts && parts.pullRequest.length > 0 ? (
+          <Stack>
+            <Text>The next pull request changes:</Text>
+            <CappedList items={[...parts.pullRequest]} />
+          </Stack>
+        ) : null}
+        {needed && parts && parts.inCrsp.length > 0 ? (
+          <Stack>
+            <Text>
+              The pull request does not fix these. You fix them in crsp, not in the
+              repository:
+            </Text>
+            <CappedList items={[...parts.inCrsp]} />
+          </Stack>
+        ) : null}
         <Text>
           {all
             ? 'crsp opens one pull request on each repository with the pool on. It changes each routed runs-on line to its own runner label. You review and merge it; crsp never merges.'
             : 'crsp opens one pull request on this repository. It changes each routed runs-on line to its own runner label. You review and merge it; crsp never merges.'}
         </Text>
-      )}
-      {previews === undefined && results === undefined ? (
-        <Button
-          onPress={() => void preview.run()}
-          busy={preview.busy}
-          busyLabel="Reading the workflows"
-          disabled={why !== undefined}
-          reason={why}
-        >
-          {action}
-        </Button>
-      ) : null}
-      {preview.error ? (
-        <Message tone="problem">Could not read the change. {preview.error}</Message>
-      ) : null}
-      {previews !== undefined ? (
-        <Stack>
-          {previews.length === 0 ? (
-            <Message tone="note">No repository has the pool on.</Message>
-          ) : null}
-          {previews.map((p) => (
-            <Stack key={p.repository_id}>
-              <Text>{previewLine(p)}</Text>
-              {p.state === 'change' ? (
-                <ChoiceChips
-                  label={`How the change reaches ${p.full_name}`}
-                  value={modeOf(p)}
-                  choices={MODE_CHOICES}
-                  onChange={(v) => void choose.run([p.repository_id], v as Mode)}
-                />
-              ) : null}
-              {p.state === 'change' && p.files.length > 0 ? (
-                p.files.map((f) => (
-                  <CodeBlock
-                    key={f.path}
-                    text={f.diff}
-                    label={`${modeOf(p) === 'copy' ? 'Change to copy' : 'Change'} in ${p.full_name}: ${f.path}`}
+        {previews === undefined && results === undefined ? (
+          <Button
+            onPress={() => void preview.run()}
+            busy={preview.busy}
+            busyLabel="Reading the workflows"
+            disabled={why !== undefined}
+            reason={why}
+          >
+            {action}
+          </Button>
+        ) : null}
+        {preview.error ? (
+          <Message tone="problem">Could not read the change. {preview.error}</Message>
+        ) : null}
+        {previews !== undefined ? (
+          <Stack>
+            {previews.length === 0 ? (
+              <Message tone="note">No repository has the pool on.</Message>
+            ) : null}
+            {previews.map((p) => (
+              <Stack key={p.repository_id}>
+                <Text>{previewLine(p)}</Text>
+                {p.state === 'change' ? (
+                  <ChoiceChips
+                    label={`How the change reaches ${p.full_name}`}
+                    value={modeOf(p)}
+                    choices={MODE_CHOICES}
+                    onChange={(v) => void choose.run([p.repository_id], v as Mode)}
                   />
-                ))
-              ) : p.state === 'change' ? (
-                <CodeBlock text={p.diff} label={`Change in ${p.full_name}`} />
-              ) : null}
-              {p.skipped.length > 0 ? (
-                <Message tone="note">
-                  Not changed (runs-on is not on one line): {p.skipped.join(', ')}
+                ) : null}
+                {p.state === 'change' && p.files.length > 0 ? (
+                  p.files.map((f) => (
+                    <CodeBlock
+                      key={f.path}
+                      text={f.diff}
+                      label={`${modeOf(p) === 'copy' ? 'Change to copy' : 'Change'} in ${p.full_name}: ${f.path}`}
+                    />
+                  ))
+                ) : p.state === 'change' ? (
+                  <CodeBlock text={p.diff} label={`Change in ${p.full_name}`} />
+                ) : null}
+                {p.skipped.length > 0 ? (
+                  <Message tone="note">
+                    Not changed (runs-on is not on one line): {p.skipped.join(', ')}
+                  </Message>
+                ) : null}
+              </Stack>
+            ))}
+            {copying.length > 0 ? (
+              <Stack>
+                <Message tone="needs-you">
+                  {all
+                    ? `${copying.length} of ${changing.length} ${changing.length === 1 ? 'repository shows' : 'repositories show'} the change to copy, so Switch all opens no pull request ${copying.length === 1 ? 'there' : 'on them'}: ${copying.map((p) => p.full_name).join(', ')}.`
+                    : COPY_MODE_WORDS}
                 </Message>
-              ) : null}
-            </Stack>
-          ))}
-          {copying.length > 0 ? (
-            <Stack>
-              <Message tone="needs-you">
-                {all
-                  ? `${copying.length} of ${changing.length} ${changing.length === 1 ? 'repository shows' : 'repositories show'} the change to copy, so Switch all opens no pull request ${copying.length === 1 ? 'there' : 'on them'}: ${copying.map((p) => p.full_name).join(', ')}.`
-                  : COPY_MODE_WORDS}
-              </Message>
+                <Button
+                  onPress={() =>
+                    void choose.run(
+                      copying.map((p) => p.repository_id),
+                      'pr',
+                    )
+                  }
+                  busy={choose.busy}
+                  busyLabel="Saving"
+                  disabled={busy || why !== undefined}
+                  reason={why}
+                >
+                  {copying.length === 1
+                    ? 'Choose the pull request'
+                    : `Choose the pull request for ${copying.length} repositories`}
+                </Button>
+              </Stack>
+            ) : null}
+            {choose.error ? (
+              <Message tone="problem">Could not save the choice. {choose.error}</Message>
+            ) : null}
+            {openable.length > 0 ? (
               <Button
-                onPress={() =>
-                  void choose.run(
-                    copying.map((p) => p.repository_id),
-                    'pr',
-                  )
-                }
-                busy={choose.busy}
-                busyLabel="Saving"
-                disabled={busy || why !== undefined}
-                reason={why}
+                onPress={() => void open.run()}
+                busy={open.busy}
+                busyLabel="Opening"
+                disabled={busy || lacking}
+                {...(lacking
+                  ? { reason: 'crsp needs permission to change workflow files' }
+                  : {})}
               >
-                {copying.length === 1
-                  ? 'Choose the pull request'
-                  : `Choose the pull request for ${copying.length} repositories`}
+                {openable.length === 1
+                  ? 'Open the pull request'
+                  : 'Open the pull requests'}
               </Button>
-            </Stack>
-          ) : null}
-          {choose.error ? (
-            <Message tone="problem">Could not save the choice. {choose.error}</Message>
-          ) : null}
-          {openable.length > 0 ? (
-            <Button
-              onPress={() => void open.run()}
-              busy={open.busy}
-              busyLabel="Opening"
-              disabled={busy || lacking}
-              {...(lacking
-                ? { reason: 'crsp needs permission to change workflow files' }
-                : {})}
-            >
-              {openable.length === 1 ? 'Open the pull request' : 'Open the pull requests'}
-            </Button>
-          ) : null}
-          {openable.length > 0 && lacking ? (
-            <Stack>
-              <Message tone="needs-you">{NEEDS_WORDS}</Message>
-              <GrantGuide
-                permissions={NEEDS}
-                repositoryId={repositoryId}
-                onReady={() => {
-                  setRefused(false);
-                  grant.reload();
-                }}
-              />
-            </Stack>
-          ) : null}
-        </Stack>
-      ) : null}
-      {open.error && !refused ? (
-        <Message tone="problem">Could not open the pull request. {open.error}</Message>
-      ) : null}
-      {results !== undefined
-        ? results.map((r) => (
-            <Message
-              key={r.repository_id}
-              tone={
-                r.state === 'error'
-                  ? 'problem'
-                  : r.state === 'needs_mode' || r.state === 'not_owned'
-                    ? 'needs-you'
-                    : 'done'
-              }
-              action={
-                r.url ? (
-                  <ExternalButton href={r.url}>Open on GitHub</ExternalButton>
-                ) : undefined
-              }
-            >
-              {resultLine(r)}
-            </Message>
-          ))
-        : null}
-    </Stack>,
+            ) : null}
+            {openable.length > 0 && lacking ? (
+              <Stack>
+                <Message tone="needs-you">{NEEDS_WORDS}</Message>
+                <GrantGuide
+                  permissions={NEEDS}
+                  repositoryId={repositoryId}
+                  onReady={() => {
+                    setRefused(false);
+                    grant.reload();
+                  }}
+                />
+              </Stack>
+            ) : null}
+          </Stack>
+        ) : null}
+        {open.error && !refused ? (
+          <Message tone="problem">Could not open the pull request. {open.error}</Message>
+        ) : null}
+        {results !== undefined
+          ? results.map((r) => (
+              <Message
+                key={r.repository_id}
+                tone={
+                  r.state === 'error'
+                    ? 'problem'
+                    : r.state === 'needs_mode' || r.state === 'not_owned'
+                      ? 'needs-you'
+                      : 'done'
+                }
+                action={
+                  r.url ? (
+                    <ExternalButton href={r.url}>Open on GitHub</ExternalButton>
+                  ) : undefined
+                }
+              >
+                {resultLine(r)}
+              </Message>
+            ))
+          : null}
+      </Stack>
+    </Pane>
   );
 }

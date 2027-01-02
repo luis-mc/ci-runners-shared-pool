@@ -1,8 +1,8 @@
 // LOOK177: the head of the machine page: crumbs, title, one lead by state and the line that switches to another
 // machine (prototype `MachineScreen`). Q-M1: the crumbs read Machines > name.
+import type { ReactNode } from 'react';
 import { machinePath } from '../../crsp/common/paths';
 import { PageHeader, Strong, Text, TextLink, formatTime } from '@snap/ui';
-import type { ReactNode } from 'react';
 import type { Schemas } from '../../../api/api';
 import { useMachines } from '../../../api/machines';
 import { OS_NAME } from '../machineHealth';
@@ -16,8 +16,8 @@ function plannedBack(m: Machine): string | undefined {
   return !m.online && c?.deadline_at ? formatTime(c.deadline_at) : undefined;
 }
 
-/** LOOK387 (owner, 15 Dec): the Setup machine page shows no switch line (`switcher={false}`). */
-/** LOOK413 (D771): `action` is the page menu at the end of the title row (the machine's actions). */
+/** `action` is the page's menu at the end of the title row (LOOK430: Restart the agent, Remove from the pool). LOOK387 (owner, 15 Dec):
+ * the Setup machine page shows no switch line (`switcher={false}`). */
 export function MachineHead({
   m,
   switcher = true,

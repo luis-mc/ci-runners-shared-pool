@@ -2,7 +2,6 @@
 // and the selection. The policy says the kind and whether the owner chose it; a public repository defaults to
 // Ephemeral only, a private one to Any runner.
 import type { Schemas } from '../../api/api';
-import { MODEL_WORDS } from '../runnermodel/words';
 
 type Policy = Schemas['RepositoryPolicy'];
 export type KindSelection = 'default' | 'ephemeral_only' | 'any_runner';
@@ -16,15 +15,12 @@ export const NO_CAPACITY = 'No ephemeral runner capacity: jobs would wait.';
 export const ANY_RUNNER_WARNING =
   'Jobs from a public repository can then run on a persistent runner, which keeps files between jobs. Anyone who can open a pull request may reach it.';
 
-/** LOOK373 (D651): where a pool repository's jobs run, in the runner model's words: an ephemeral container, or a persistent runner too. A public repository never uses a persistent runner. */
-export function runnerKindText(r: {
-  visibility: string;
-  policy: Pick<Policy, 'runner_kinds'>;
-}): string {
-  const fresh = r.policy.runner_kinds
-    ? r.policy.runner_kinds === 'ephemeral_only'
-    : r.visibility === 'public';
-  return fresh ? MODEL_WORDS.runsOnFresh : MODEL_WORDS.runsOnKeptOrFresh;
+/** The kind as the list and the facts say it; "(default)" while the owner has not chosen. */
+export function runnerKindText(
+  p: Pick<Policy, 'runner_kinds' | 'runner_kinds_set'>,
+): string {
+  const kind = KIND_WORDS[p.runner_kinds ?? 'any_runner'];
+  return p.runner_kinds_set ? kind : `${kind} (default)`;
 }
 
 /** What the choice shows: the owner's pick, or "default" while the visibility's default stands. */

@@ -6,10 +6,11 @@
 import { DateTime, Status, Table, type Column } from '@snap/ui';
 import { useNavigate } from 'react-router-dom';
 import { dur, repoShort } from './format';
-import { JobLink, MachineLink, RunLink, jobPath, runPath } from './links';
+import { JobLink, MachineLink, RunLink } from './links';
+import { runPath } from './paths';
 import type { JobItem, RunView } from './model/types';
 import { jobStatus, runStatus } from './states';
-import { WORDS, refOf, runLabel } from './words';
+import { WORDS, refOf, runLabel, workflowRun } from './words';
 
 /** Which time a list shows: a live list the running time, a history list the time it took. */
 export type TimeKind = 'live' | 'history';
@@ -19,9 +20,10 @@ const timeHeader = (time: TimeKind) =>
 // A run without its own title carries the workflow's name; say it once.
 const runName = (r: RunView) =>
   r.def.title && r.def.title !== r.def.workflow
-    ? `${r.def.title} · ${r.def.workflow} #${r.def.number}`
-    : `${r.def.workflow} #${r.def.number}`;
-const runShort = (j: JobItem) => `${j.run.workflow} #${j.run.number}`;
+    ? `${r.def.title} · ${workflowRun(r.def)}`
+    : workflowRun(r.def);
+// CRSP934: the run number is said only when the controller knows it (never "#undefined").
+const runShort = (j: JobItem) => workflowRun(j.run);
 const jobTime = (j: JobItem): string =>
   j.state === 'waiting' ? WORDS.notStarted : dur(j.ran);
 /** The second a job started (the second it was queued while it waits). */
@@ -141,7 +143,7 @@ export function JobsByRun({
       id: 'job',
       header: WORDS.job,
       grow: 2,
-      cell: (j) => <JobLink job={{ id: j.id, name: j.job.name }} />,
+      cell: (j) => <JobLink job={{ id: j.id, runId: j.run.id, name: j.job.name }} />,
       sort: (j) => j.job.name,
       title: (j) => j.job.name,
       line: 1,
@@ -221,7 +223,7 @@ export function JobsByRun({
       rows={jobs}
       rowKey={(j) => String(j.id)}
       rowLabel={(j) => `${j.job.name}, ${jobStatus(j.state).word}, ${jobTime(j)}`}
-      onOpen={(j) => void navigate(jobPath(j.id))}
+      onOpen={(j) => void navigate(runPath(j.run.id, j.id))}
       fold="lines"
       sortStart={NEWEST}
     />

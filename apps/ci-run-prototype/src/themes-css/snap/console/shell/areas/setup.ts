@@ -13,11 +13,10 @@ export { POOL_PATH, REPOSITORIES_PATH };
 
 export const setupArea: NavItem = {
   to: SETUP_ROOT,
-  // LOOK290: /pool/radar and /pool/map are Pool pages, so the Setup area is its own address /pool alone; each Setup page is marked by its own address.
-  end: true,
   label: 'Setup',
+  icon: 'setup',
   pages: [
-    // Owner 14 Dec (LOOK374): the pool's own settings come first, named Pool; then the repositories that use it.
+    // Owner 14 Dec (LOOK374, LOOK473): the pool's own settings come first, named Pool; then the repositories that use it.
     { to: POOL_PATH, label: 'Pool' },
     { to: REPOSITORIES_PATH, label: 'Repositories' },
     { to: MACHINES_PATH, label: 'Machines' },

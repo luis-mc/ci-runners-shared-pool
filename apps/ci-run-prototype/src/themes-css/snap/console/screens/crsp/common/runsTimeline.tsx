@@ -4,9 +4,17 @@
 // own axis ("+4 min"), several runs (Runs > Timeline, Jobs > Timeline, a repository's runs) on one clock axis with a
 // header row per run. A job line either picks the job (`onPick`, the run page's log) or opens its facts under it
 // (`jobFacts(job, 'line')`), never both. `RunPicker` is the shared `ChipsMulti` row of Runs > Timeline (the choice in `?runs=`).
-import { ChipsMulti, RowTimeline, Status, type TLGroup, type TLItem } from '@snap/ui';
+import {
+  ChipsMulti,
+  FactGrid,
+  RowTimeline,
+  Status,
+  type TLGroup,
+  type TLItem,
+} from '@snap/ui';
 import { useSearchParams } from 'react-router-dom';
 import { clock, dur, repoShort } from './format';
+import { jobFacts } from './facts';
 import { runPath } from './paths';
 import type { JobView, RunView } from './model/types';
 import { jobStatus, runStatus } from './states';
@@ -120,6 +128,7 @@ export function jobLine(
   edge: number,
   onPick?: (id: number) => void,
   picked?: number,
+  navigate = true,
 ): TLItem {
   const timed = onClock(j);
   const we = waitEnd(j, t);
@@ -144,11 +153,15 @@ export function jobLine(
     ...place,
     value: jobTimeWord(j),
     words: `${j.def.name}: ${st.word}${timed ? `, queued ${clock(j.def.queuedAt)}, waited ${dur(we - j.def.queuedAt)}${q ? '' : `, ran ${dur(j.elapsed)}`}` : notYet ? `, ${WORDS.notQueued}` : ''}.`,
+    // LOOK347: a header timeline (the Pool pages) opens the job on its run page; the run page's own timeline (LOOK348 moves it)
+    // still shows the job's facts under the line and links to the job page.
     to: runPath(j.def.runId, j.def.id),
     toLabel: 'Open the job and its log',
     ...(onPick
       ? { onPress: () => onPick(j.def.id), selected: picked === j.def.id }
-      : { nav: true }),
+      : navigate
+        ? { nav: true }
+        : { detail: () => <FactGrid dense items={jobFacts(j, 'line')} /> }),
   };
 }
 
@@ -208,7 +221,7 @@ export function RunsTimeline({
         groups={[
           {
             id: String(one.def.id),
-            items: jobs.map((j) => jobLine(j, t, from, edge, onPick, picked)),
+            items: jobs.map((j) => jobLine(j, t, from, edge, onPick, picked, false)),
           },
         ]}
         from={from}
@@ -228,7 +241,9 @@ export function RunsTimeline({
           ? run.jobs.filter(keep)
           : run.jobs
         : run.jobs.filter((j) => onClock(j) && (!keep || keep(j)));
-      const items = jobs.map((j) => jobLine(j, t, run.startAt, edge, onPick, picked));
+      const items = jobs.map((j) =>
+        jobLine(j, t, run.startAt, edge, onPick, picked, Boolean(header)),
+      );
       const st = runStatus(run.state);
       if (!header)
         return {

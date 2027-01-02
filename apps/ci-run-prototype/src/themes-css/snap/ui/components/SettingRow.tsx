@@ -4,12 +4,6 @@
 import type { ReactNode } from 'react';
 import { Button } from './Button';
 
-/** LOOK402 words (docs/design-system/next-version/content.md, "Setting defaults, LOOK402"). */
-export const SETTING_ROW_WORDS = {
-  factory: (value: string) => `crsp's default is ${value} \u00b7`,
-  reset: 'Reset',
-} as const;
-
 export function SettingRows({ children }: { children: ReactNode }) {
   return <div className="ds-setting-rows">{children}</div>;
 }
@@ -22,7 +16,6 @@ export function SettingRow({
   onUseDefault,
   scope = 'Pool default',
   locked,
-  follows = false,
   toggle = false,
 }: {
   /** The shared field (label, help and the control). */
@@ -36,33 +29,13 @@ export function SettingRow({
   scope?: string;
   /** LOOK215: why the person cannot change it (a viewer): "Use the default" is disabled and says so (UX-38). */
   locked?: string | undefined;
-  /** LOOK402 (D731): true only where the setting really follows a parent (a repository follows the pool, a runner
-      follows the pool). Then the row shows "{scope}: {default}" and "Use the default". Everywhere else the row is the
-      plain field, and a value that differs from crsp's own factory value gets one quiet line with Reset (D730). */
-  follows?: boolean;
-  /** A switch: it is its own way back, so the plain form never adds a reset line. */
+  /** LOOK445: a switch is its own way back, so its row is the plain field: no pool default and no "Use the default" button. */
   toggle?: boolean;
 }) {
-  if (!follows) {
+  if (toggle) {
     return (
       <div className="ds-setting-row" data-plain>
         <div className="ds-setting-row__main">{control}</div>
-        {same || toggle ? null : (
-          <div className="ds-setting-row__reset">
-            <span className="ds-setting-row__default">
-              {SETTING_ROW_WORDS.factory(defaultText)}
-            </span>
-            <Button
-              title={`Reset ${name} to crsp's default`}
-              disabled={Boolean(locked)}
-              reason={locked}
-              reasonQuiet
-              onPress={onUseDefault}
-            >
-              {SETTING_ROW_WORDS.reset}
-            </Button>
-          </div>
-        )}
       </div>
     );
   }

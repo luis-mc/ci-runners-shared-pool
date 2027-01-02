@@ -4,6 +4,7 @@ import { problemPath } from '../../doctor/problems';
 import type { Schemas } from '../../../api/api';
 import type { StatusKind } from '@snap/ui';
 import type { JobItem, RunView } from '../common/model/types';
+import { RUNNING_STATE } from '../../runnermodel/runnerCounts';
 
 type Finding = Schemas['DoctorFinding'];
 type Runner = Schemas['Runner'];
@@ -104,9 +105,12 @@ export const RUNNER_BUCKET: Record<RunnerBucket, { kind: StatusKind; word: strin
   failed: { kind: 'failed', word: 'failed' },
 };
 
-export function runnerBucket(r: Pick<Runner, 'state'>): RunnerBucket {
+export function runnerBucket(r: Pick<Runner, 'state' | 'removal'>): RunnerBucket {
+  // CRSP911: a runner with a removal running is removing, not busy, whatever its listener says.
+  if (r.removal && r.removal.state !== 'done' && r.state !== 'failed') return 'draining';
   switch (r.state) {
-    case 'busy':
+    // LOOK508: "busy" is the one definition of "running now" the machine page uses (runnermodel/runnerCounts.ts).
+    case RUNNING_STATE:
       return 'busy';
     case 'idle':
       return 'idle';

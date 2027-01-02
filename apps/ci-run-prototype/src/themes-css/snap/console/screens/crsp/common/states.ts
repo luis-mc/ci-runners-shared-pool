@@ -22,6 +22,7 @@ const JOB: Record<JobState, StatusOf> = {
   'timed out': { kind: 'failed', word: 'timed out' },
   skipped: { kind: 'off', word: 'skipped' },
   cancelled: { kind: 'off', word: 'cancelled' },
+  unknown: { kind: 'info', word: 'result not known yet' },
 };
 
 const RUN: Record<RunState, StatusOf> = {
@@ -73,8 +74,11 @@ export function jobStateFromApi(j: Job): JobState {
       return 'cancelled';
     case 'timed_out':
       return 'timed out';
+    case undefined:
+      // A done job with no result: GitHub has not said how it ended (CRSP804). Never read as failed.
+      return 'unknown';
     default:
-      // failure, lost, and a done job with no result (GitHub has not said yet) are read as failed.
+      // failure and lost are read as failed.
       return 'failed';
   }
 }

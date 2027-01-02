@@ -3,8 +3,8 @@
 // This module is the one place the root attributes are written; the switcher, the address (?layout=&scheme=) and the
 // console's own Settings > Appearance all go through `setTheme`.
 import {
-  ALL_SCHEME_CHOICES,
-  MACHINE_SCHEMES,
+  SCHEME_CHOICES,
+  MACHINE_SCHEME_CHOICES as MACHINE_SCHEMES,
   TERMINAL_CHOICE_PREFIX,
 } from './snap/ui/themes';
 
@@ -26,7 +26,7 @@ export type ThemeLayoutId = (typeof THEME_LAYOUTS)[number]['id'];
 export { MACHINE_SCHEMES };
 
 /** Every colour scheme the console offers: its twelve themes, the three 80s machines, then each layout's own palette. */
-export const THEME_SCHEMES: readonly { id: string; name: string }[] = ALL_SCHEME_CHOICES;
+export const THEME_SCHEMES: readonly { id: string; name: string }[] = SCHEME_CHOICES;
 
 /** The scheme a layout used to paint in by default: the Theme the switcher opens with for that layout. */
 export const DEFAULT_SCHEME: Readonly<Record<ThemeLayoutId, string>> = {
@@ -82,12 +82,12 @@ export function themeName(t: Theme): string {
   return `${l} · ${s} · CRT ${CRT_NAMES[t.crt]}`;
 }
 
-/** The theme of the address, else Radar in its own palette (the console's default layout, D326). */
+/** The theme of the address, else the console's default layout, Terminal (D461), in its own scheme. */
 export function themeOfSearch(search: string): Theme {
   const p = new URLSearchParams(search);
   const layout = isLayoutId(p.get('layout'))
     ? (p.get('layout') as ThemeLayoutId)
-    : 'radar';
+    : 'current';
   const scheme = isSchemeId(p.get('scheme'))
     ? (p.get('scheme') as string)
     : DEFAULT_SCHEME[layout];

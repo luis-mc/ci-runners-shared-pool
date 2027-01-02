@@ -1,7 +1,6 @@
 /* Colours of neon-default: the data of themeData.ts, in its own file because only token files may hold a raw colour (design-system-follow guard). neon.test.tsx fails when they drift. */
 /* theme:start */
-:root[data-theme-id='neon-default'],
-.ds-theme-swatch[data-theme-id='neon-default'] {
+:root.layout-neon[data-theme-id='neon-default'] {
   --ds-color-page: #0c0818;
   --ds-color-surface: #181031;
   --ds-color-selection: #2a1d52;
@@ -45,7 +44,7 @@
   --ds-color-on-problem-tint: #ff7a8a;
 }
 @media (prefers-color-scheme: light) {
-  :root:not([data-theme='dark'])[data-theme-id='neon-default'] {
+  :root.layout-neon:not([data-theme='dark'])[data-theme-id='neon-default'] {
     --ds-color-page: #f7f3ff;
     --ds-color-surface: #ffffff;
     --ds-color-selection: #e9e0ff;
@@ -89,8 +88,7 @@
     --ds-color-on-problem-tint: #b3102c;
   }
 }
-:root[data-theme='light'][data-theme-id='neon-default'],
-.ds-theme-swatch[data-theme='light'][data-theme-id='neon-default'] {
+:root.layout-neon[data-theme='light'][data-theme-id='neon-default'] {
   --ds-color-page: #f7f3ff;
   --ds-color-surface: #ffffff;
   --ds-color-selection: #e9e0ff;
@@ -133,8 +131,7 @@
   --ds-color-problem-tint: #fae1e6;
   --ds-color-on-problem-tint: #b3102c;
 }
-:root[data-theme='dark'][data-theme-id='neon-default'],
-.ds-theme-swatch[data-theme='dark'][data-theme-id='neon-default'] {
+:root.layout-neon[data-theme='dark'][data-theme-id='neon-default'] {
   --ds-color-page: #0c0818;
   --ds-color-surface: #181031;
   --ds-color-selection: #2a1d52;

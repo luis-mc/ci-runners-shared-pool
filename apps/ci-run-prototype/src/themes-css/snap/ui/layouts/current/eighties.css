@@ -1,0 +1,106 @@
+/* LOOK278 (D516 to D519): the Terminal layout as a real 80s terminal. Shape only (the three machine colours are
+   `layouts/current/eighties.tokens.css`): a bitmap terminal face for all text (VT323, SIL Open Font License 1.1,
+   Peter Hull; fonts/VT323.ttf, licence fonts/OFL.txt), type snapped to a character grid, upper-case headings, tabs and column heads, box-drawing
+   frames (single line, double line on a section), reverse video for the chosen tab, row and button, a block cursor
+   after the page title. The CRT layer is `crt.css`. Layout positions and the gap tokens are not touched. */
+@font-face {
+  font-family: 'Terminal VT323';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/VT323.ttf') format('truetype');
+}
+:root[data-layout='current'] {
+  --ds-font-body:
+    'Terminal VT323', 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --ds-font-mono: var(--ds-font-body);
+  --ds-radius-round: 0;
+  /* the bitmap face is small for its size: the type scale lifts it to the size of the old face, the cell is one line */
+  --ds-type-scale: 1.1;
+  /* UX-69 A3 exception (D656): this layout marks the open top-menu item in reverse video; the e2e guard reads this flag */
+  --ds-menu-reverse: 1;
+  --e-cell: 1ch;
+  --e-line: 1.15;
+  font-variant-ligatures: none;
+  font-smooth: never;
+  -webkit-font-smoothing: none;
+}
+:root[data-layout='current'] body {
+  line-height: var(--e-line);
+  letter-spacing: 0;
+}
+/* upper case: the words that name a place or a column */
+:root[data-layout='current']
+  :is(
+    .ds-h1,
+    .ds-h2,
+    .ds-pane__title,
+    .ds-tab,
+    .ds-topmenu__link,
+    .ds-table th,
+    .ds-field > label,
+    .ds-button,
+    .ds-chip
+  ) {
+  text-transform: uppercase;
+  letter-spacing: 0;
+}
+/* the block cursor after the page title (still in Subtle, blinking in Full) */
+:root[data-layout='current'] .ds-h1::after {
+  content: '\2588' / '';
+  display: inline-block;
+  margin-inline-start: 0.35ch;
+  color: var(--ds-color-primary);
+  font-weight: 400;
+}
+/* box-drawing frames: a pane is a single line, a section that holds panes a double line */
+:root[data-layout='current'] .ds-pane {
+  border-radius: 0;
+}
+:root[data-layout='current'] .ds-pane:has(> h2.ds-pane__title) {
+  border-style: double;
+  border-width: 3px;
+}
+:root[data-layout='current'] .ds-pane__title::before {
+  content: '\2524 ' / '';
+}
+:root[data-layout='current'] .ds-pane__title::after {
+  content: ' \251C' / '';
+}
+:root[data-layout='current'] :is(.ds-button, .ds-chip, input, select, textarea) {
+  border-radius: 0;
+}
+/* reverse video: the chosen tab, the open menu place, the primary button, the hovered button */
+:root[data-layout='current'] .ds-tab[aria-selected='true'],
+:root[data-layout='current'] .ds-topmenu__link[aria-current='page'] {
+  color: var(--ds-color-on-primary);
+  background: var(--ds-color-primary);
+}
+:root[data-layout='current'] .ds-tab[aria-selected='true'] *,
+:root[data-layout='current'] .ds-topmenu__link[aria-current='page'] * {
+  color: inherit;
+}
+/* the menu's underline goes; a tab's ::after is its 44 px hit area (UX-16, D430), which the chosen tab keeps (LOOK359c, D657) */
+:root[data-layout='current'] .ds-topmenu__link[aria-current='page']::after {
+  display: none;
+}
+:root[data-layout='current'] .ds-button:not(:disabled):hover,
+:root[data-layout='current'] .ds-chip[aria-pressed='true'] {
+  color: var(--ds-color-on-primary);
+  background: var(--ds-color-primary);
+  border-color: var(--ds-color-primary);
+  outline: none;
+}
+:root[data-layout='current'] .ds-chip[aria-pressed='true'] .ds-chip__meta {
+  color: inherit;
+}
+:root[data-layout='current'] :is(tr, [role='row'], [role='option'])[aria-selected='true'],
+:root[data-layout='current'] :is(tr, [role='row'])[aria-current='true'] {
+  color: var(--ds-color-on-primary);
+  background: var(--ds-color-primary);
+}
+:root[data-layout='current']
+  :is(tr, [role='row'], [role='option'])[aria-selected='true']
+  :is(*, a) {
+  color: inherit;
+}

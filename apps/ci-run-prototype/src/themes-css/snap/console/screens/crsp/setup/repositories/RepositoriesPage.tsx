@@ -1,12 +1,18 @@
 // CRSP734 (prototype `elements9.RepositoriesScreen`): Setup > Repositories. One table of the repositories the crsp App
-// sees: its state, where its jobs run, Fix or Turn on, and Remove
-// (which opens the short Remove wizard). LOOK366: two tabs, List and Issues N, each at its own address (like Machines). LOOK327 (owner): no Jobs today column; Setup is the pool's management, not what runs.
+// sees: its state, where its jobs run, and one button for each state: Fix, Turn on or a quiet Turn off (which opens the
+// short Turn off wizard). LOOK327 (owner): no Jobs today column; Setup is the pool's management, not what runs.
+// LOOK328: the quiet GitHub access link under the list. LOOK331: the search, the filter and the list share the frame
+// of the Pool views. LOOK357 (D608, D612, D665): no More section and no Add a repository button, exactly the prototype; a repository is
+// added only through the GitHub App (the empty list says so, and the quiet link under the list opens GitHub). The notice
+// after an install ("GitHub saved the App installation...") is at the top of this page. LOOK367 (prototype LOOK366), LOOK473 (LOOK408): three tabs, Private N, Public N and Issues N, each at
+// its own address (like Machines); the "Repository issues" box is the Issues tab.
 import {
   ActionBar,
   Button,
   Empty,
   FilterBar,
   LinkButton,
+  Message,
   Page,
   PageHeader,
   Pane,
@@ -14,15 +20,15 @@ import {
   Status,
   Table,
   Text,
-  ViewFrame,
-  type FilterDef,
   TextLink,
+  ViewFrame,
   useQueryFilters,
   type Column,
+  type FilterDef,
   type StatusKind,
 } from '@snap/ui';
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { TIMING } from '../../../../timing';
 import { unwrap, useClient } from '../../../../api/api';
 import { useLoad } from '../../../../api/hooks';
@@ -40,7 +46,7 @@ import {
 } from '../../../repositories/publicRepositories';
 import { runnerKindText } from '../../../repositories/runnerKinds';
 import { repoShort } from '../../common/format';
-import { PageTabs, issuesLabel, usePageTab, type PageTab } from '../../common/pageTabs';
+import { PageTabs, usePageTab, type PageTab } from '../../common/pageTabs';
 import {
   REPOSITORIES_ISSUES_PATH,
   REPOSITORIES_PATH,
@@ -63,15 +69,15 @@ interface Row {
   filter: Exclude<Filter, ''>;
   runsOn: string;
   needsYou: boolean;
-  /** LOOK408 (D747): a public repository the pool does not serve because Public repositories is Off. It cannot be turned on. */
+  /** LOOK473 (LOOK408, D747): a public repository the pool does not serve because Public repositories is Off. It cannot be turned on. */
   publicOff: boolean;
 }
 
 /** One row of the table: the state in words, and whether the repository needs the person. */
 export function rowOf(r: Repository, publicEnabled?: boolean): Row {
   const needsYou = r.pool_on && (r.problem !== undefined || needNotMet(r));
-  const filter = needsYou ? 'needs' : r.pool_on ? 'using' : 'off';
   const publicOff = !r.pool_on && publicWhileOff(r, publicEnabled);
+  const filter = needsYou ? 'needs' : r.pool_on ? 'using' : 'off';
   return {
     repo: r,
     name: repoShort(r.full_name),
@@ -86,7 +92,7 @@ export function rowOf(r: Repository, publicEnabled?: boolean): Row {
         : publicOff
           ? W.statePublicOff
           : W.stateOff,
-    runsOn: r.pool_on ? runnerKindText(r) : 'GitHub-hosted',
+    runsOn: r.pool_on ? runnerKindText(r.policy) : 'GitHub-hosted',
   };
 }
 
@@ -148,17 +154,28 @@ export function RepositoriesPage() {
     const t = setTimeout(reload, TIMING.repoSyncPollMs);
     return () => clearTimeout(t);
   }, [syncing, data0, reload]);
-  const { enabled: publicEnabled } = usePublicRepositories();
   const [fv, setFv] = useQueryFilters(['q', 'state']);
   const q = (fv.q ?? '').trim().toLowerCase();
   const f = (fv.state ?? '') as Filter;
   const admin = session.can('admin');
+  // D665: GitHub's return from the App's install page carries setup_action (install, update or request): told once at
+  // the top of the page, the address is cleaned and the list is read again.
+  const [params, setParams] = useSearchParams();
+  const [returned] = useState(() => params.get('setup_action') ?? undefined);
+  useEffect(() => {
+    if (!params.has('setup_action') && !params.has('installation_id')) return;
+    const next = new URLSearchParams(params);
+    next.delete('setup_action');
+    next.delete('installation_id');
+    setParams(next, { replace: true });
+    reload();
+    // Read once on arrival.
+  }, []);
+  const { enabled: publicEnabled } = usePublicRepositories();
   const issueCount = useRepositoryIssueCount();
-  // LOOK370 (owner): several repositories at once. A row that does not use the pool has a tick; the bar's one Turn on
-  // opens the Turn on the pool wizard at Review with every ticked repository (?repo= once for each).
+  // LOOK370 (compare 112): several repositories at once. A row that does not use the pool has a tick; the bar's one Turn on
+  // opens the Turn on wizard at Review with every ticked repository (?repo= once for each).
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
-  const turnOnPath = (ids: readonly number[]) =>
-    `${REPOSITORY_CHANGE_PATH}?to=on&${ids.map((id) => `repo=${id}`).join('&')}`;
   const all = result.state === 'ready' ? result.data.items : undefined;
   const nPublic = all?.filter((r) => r.visibility === 'public').length;
   const nPrivate = all && nPublic !== undefined ? all.length - nPublic : undefined;
@@ -173,7 +190,7 @@ export function RepositoriesPage() {
     },
     {
       id: 'issues',
-      label: issuesLabel(issueCount),
+      label: issueCount > 0 ? `Issues ${issueCount}` : 'Issues',
       to: REPOSITORIES_ISSUES_PATH,
       tone: issueCount > 0 ? 'problem' : undefined,
     },
@@ -181,25 +198,28 @@ export function RepositoriesPage() {
   const tab = usePageTab(tabs);
   return (
     <Page>
+      {returned ? (
+        <Message tone={returned === 'request' ? 'needs-you' : 'done'}>
+          {returned === 'request' ? W.installRequested : W.installSaved}
+        </Message>
+      ) : null}
       {result.state === 'ready' ? null : <PageHeader title={W.listTitle} />}
       <Load result={result} what="repositories" reload={reload}>
         {(data) => {
           const everyRow = sortRows(data.items.map((r) => rowOf(r, publicEnabled)));
-          // LOOK408 (owner 16 Dec): Private and Public are two tabs; each has its own list, filters and selection.
+          // LOOK473 (LOOK408, owner 16 Dec): Private and Public are two tabs; each has its own list and filters.
           const rows = everyRow.filter(
             (r) => (r.repo.visibility === 'public') === (tab === 'public'),
           );
+          const tickable = (r: Row) => !r.repo.pool_on && !r.publicOff;
+          const canTick = rows.some(tickable);
+          const ticked = rows.filter((r) => tickable(r) && picked.has(r.repo.full_name));
           const publicOffTab = tab === 'public' && publicEnabled === false;
           const need = everyRow.filter((r) => r.needsYou).length;
           const using = everyRow.filter((r) => r.repo.pool_on).length;
           const shown = rows.filter(
             (r) => (!f || r.filter === f) && r.name.toLowerCase().includes(q),
           );
-          // Only ticks on a row that can still be turned on count; a row that went on since is left out.
-          const ticked = rows.filter(
-            (r) => !r.repo.pool_on && !r.publicOff && picked.has(r.repo.full_name),
-          );
-          const canTick = rows.some((r) => !r.repo.pool_on && !r.publicOff);
           const filterDefs: FilterDef[] = [
             {
               id: 'state',
@@ -235,13 +255,11 @@ export function RepositoriesPage() {
             {
               id: 'action',
               header: 'Action',
-              // LOOK328: one button for each state. Needs you: Fix. Not using the pool: Turn on. Using the pool: Turn off
-              // (quiet, never the danger fill: the pool can turn it on again). The rest is on the repository page.
+              // LOOK328: one button for each state. Not using the pool: Turn on. On the pool: Turn off (quiet, never the danger fill:
+              // the pool can turn it on again), and Fix first when it needs you (CRSP936). The rest is on the repository page.
               cell: (r) =>
-                r.needsYou ? (
-                  <LinkButton to={needsPath(r.repo.full_name)}>{W.fix}</LinkButton>
-                ) : r.publicOff ? (
-                  // LOOK408 (D747): not offered while Public repositories is Off: the shared disabled-with-reason button; the reason is
+                r.publicOff ? (
+                  // LOOK473 (LOOK408, D747): not offered while Public repositories is Off: the shared disabled-with-reason button; the reason is
                   // read out, not drawn, so the row stays one line. The one visible line and the link sit above the Public list.
                   <Button
                     disabled
@@ -258,17 +276,23 @@ export function RepositoriesPage() {
                     {W.turnOn}
                   </LinkButton>
                 ) : (
-                  <RowPressAction
-                    label={W.turnOff}
-                    name={r.name}
-                    press={{
-                      onPress: () =>
-                        void navigate(`${repositoryPath(r.repo.full_name)}/remove`),
-                      kind: 'default',
-                      disabled: !admin || whyNotRemove(r.repo) !== undefined,
-                      reason: session.whyNot('admin') ?? whyNotRemove(r.repo),
-                    }}
-                  />
+                  // CRSP936: every repository that is on has a quiet Turn off, whatever its state. Needs you adds Fix before it.
+                  <>
+                    {r.needsYou ? (
+                      <LinkButton to={needsPath(r.repo.full_name)}>{W.fix}</LinkButton>
+                    ) : null}
+                    <RowPressAction
+                      label={W.turnOff}
+                      name={r.name}
+                      press={{
+                        onPress: () =>
+                          void navigate(`${repositoryPath(r.repo.full_name)}/remove`),
+                        kind: 'default',
+                        disabled: !admin || whyNotRemove(r.repo) !== undefined,
+                        reason: session.whyNot('admin') ?? whyNotRemove(r.repo),
+                      }}
+                    />
+                  </>
                 ),
             },
           ];
@@ -308,7 +332,6 @@ export function RepositoriesPage() {
                       />
                     </Pane>
                   ) : (
-                    // LOOK331: the search, the filter and the list share the frame of the Pool views.
                     <ViewFrame
                       fullScreen={false}
                       title={W.listTitle}
@@ -326,6 +349,35 @@ export function RepositoriesPage() {
                           filters={filterDefs}
                           onChange={(_id, x) => setFv('state', x)}
                           fold={false}
+                          // UX-12: where rows can be ticked, Select all N and Clear sit in the toolbar.
+                          extra={
+                            canTick ? (
+                              <>
+                                <Button
+                                  onPress={() =>
+                                    setPicked(
+                                      new Set(
+                                        shown
+                                          .filter(tickable)
+                                          .map((r) => r.repo.full_name),
+                                      ),
+                                    )
+                                  }
+                                  disabled={!shown.some(tickable)}
+                                  title="Nothing here can be ticked."
+                                >
+                                  {W.selectAll(shown.filter(tickable).length)}
+                                </Button>
+                                <Button
+                                  onPress={() => setPicked(new Set())}
+                                  disabled={ticked.length === 0}
+                                  title="Nothing is ticked."
+                                >
+                                  {W.clearTicks}
+                                </Button>
+                              </>
+                            ) : undefined
+                          }
                           count={`${shown.length} ${shown.length === 1 ? 'repository' : 'repositories'}`}
                         />
                       }
@@ -341,11 +393,10 @@ export function RepositoriesPage() {
                               onToggle: (k: string) =>
                                 setPicked((p) => {
                                   const n = new Set(p);
-                                  if (n.has(k)) n.delete(k);
-                                  else n.add(k);
+                                  if (!n.delete(k)) n.add(k);
                                   return n;
                                 }),
-                              pickable: (r: Row) => !r.repo.pool_on && !r.publicOff,
+                              pickable: tickable,
                               toggleLabel: (r: Row) => W.tickTo(r.name),
                             }
                           : {})}
@@ -363,7 +414,9 @@ export function RepositoriesPage() {
                           disabled={!admin || ticked.length === 0}
                           reason={session.whyNot('admin') ?? W.turnOnReason}
                           onPress={() =>
-                            void navigate(turnOnPath(ticked.map((r) => r.repo.id)))
+                            void navigate(
+                              `${REPOSITORY_CHANGE_PATH}?to=on&${ticked.map((r) => `repo=${r.repo.id}`).join('&')}`,
+                            )
                           }
                         >
                           {W.turnOnN(ticked.length)}

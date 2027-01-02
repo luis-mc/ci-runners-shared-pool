@@ -1,7 +1,6 @@
 // Settings (web-console 4.9, R5.27, R5.28): Users and roles, Look, Retention, Backups. Settings hold
 // configuration only (UX-52). Each sub-page is a form that ends with Cancel and Save (UX-24), or a switch or
 // one-choice list saved at once (UX-22).
-import { useLocation, useSearchParams } from 'react-router-dom';
 import {
   Button,
   ChoiceField,
@@ -21,23 +20,21 @@ import {
   Stack,
   Status,
   Table,
-  LAYOUT_WORDS,
   LAYOUTS,
   LOOK_TABS,
   LookSettings,
   type LookTab,
   type LookChange,
+  setMotion,
+  useMotionChoice,
   TextField,
   TimePicker,
   formatDateTime,
   formatSize,
-  schemeName,
-  setMotion,
-  useMotionChoice,
   type Column,
 } from '@snap/ui';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { getTheme, setCrt, subscribeTheme } from '../../../../themeRoot';
+import { useState } from 'react';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad, useQuestion } from '../../api/hooks';
 import { useSession } from '../../auth/session';
@@ -284,11 +281,9 @@ export function UsersSettings() {
 export function LookPageSettings() {
   const client = useClient();
   const look = useLook();
-  const theme = useSyncExternalStore(subscribeTheme, getTheme);
-  const motion = useMotionChoice();
   const [status, setStatus] = useState<string | undefined>();
-  // LOOK396: the three tabs each have their own address (`?tab=scheme`, `?tab=display`; Layout when missing). An old link to the
-  // sections (`#theme`, `#display`) opens the matching tab.
+  // LOOK396: the three tabs each have their own address (`?tab=scheme`, `?tab=display`; Layout when missing). An old link to
+  // the sections (`#theme`, `#display`) opens the matching tab.
   const [query, setQuery] = useSearchParams();
   const { hash } = useLocation();
   const asked = LOOK_TABS.find((t) => t === query.get('tab'));
@@ -311,46 +306,32 @@ export function LookPageSettings() {
       { replace: true },
     );
   };
-  // LOOK398: each choice saves at once and says so briefly, naming what changed ("Colour scheme: Tokyo Night saved");
-  // the line goes after a few seconds or when the tab changes.
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  const say = (text: string, keep: boolean) => {
-    clearTimeout(timer.current);
-    setStatus(text);
-    if (keep) timer.current = setTimeout(() => setStatus(undefined), 4000);
-  };
   const change = (patch: LookChange) => {
-    const [what, word] = patch.layout
-      ? ['Layout', LAYOUT_WORDS[patch.layout]?.name ?? patch.layout]
+    const what = patch.layout
+      ? 'the layout'
       : patch.theme
-        ? ['Colour scheme', schemeName(patch.theme)]
+        ? 'the theme'
         : patch.graphs
-          ? ['Graphs', patch.graphs === 'dots' ? 'Dots' : 'Blocks']
-          : patch.textSize !== undefined
-            ? ['Text size', `${patch.textSize}%`]
-            : ['Mode', patch.mode ?? ''];
-    say(`${what}: ${word} saving`, false);
-    // What is on screen is the truth (the review app's own drop-downs change it too), so every save carries it.
-    const full: LookChange = {
-      layout: theme.layout,
-      theme: theme.scheme,
-      ...patch,
-    };
-    void saveLook(client, full).then((ok) =>
-      say(
-        ok ? `${what}: ${word} saved` : `Could not save ${what.toLowerCase()}: ${word}`,
-        true,
-      ),
+          ? 'the graphs'
+          : patch.crt
+            ? 'the CRT'
+            : patch.textSize !== undefined
+              ? 'the text size'
+              : 'the mode';
+    setStatus(`Saving ${what}.`);
+    // One status line after every change (CRSP658): it says what was saved, or that the save failed.
+    void saveLook(client, patch).then((ok) =>
+      setStatus(ok ? `Saved ${what}.` : `Could not save ${what}.`),
     );
   };
+  const motion = useMotionChoice();
   const value = {
-    // The page root is what is on screen (the review app's drop-downs change it too), so the choices show it.
-    layout: theme.layout,
-    theme: theme.scheme,
+    layout: look.layout.slug,
+    theme: look.themeId,
     mode: look.mode,
     textSize: look.textSize,
     graphs: look.graphs,
+    crt: look.crt,
   };
   return (
     <LookSettings
@@ -364,7 +345,6 @@ export function LookPageSettings() {
       }))}
       onChange={change}
       status={status}
-      crt={{ value: theme.crt, onChange: setCrt }}
       motion={{ value: motion, onChange: setMotion }}
     />
   );

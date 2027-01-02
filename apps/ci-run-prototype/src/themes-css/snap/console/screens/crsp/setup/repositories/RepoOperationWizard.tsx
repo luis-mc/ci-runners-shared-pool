@@ -9,6 +9,7 @@ import {
   ChoiceField,
   ExternalButton,
   JobLog,
+  LinkButton,
   Message,
   Text,
   Wizard,
@@ -28,7 +29,12 @@ import { useSession } from '../../../../auth/session';
 import { TIMING } from '../../../../timing';
 import { needsYes, type Plan, type Repository } from '../../../repositories/plans';
 import { repoShort } from '../../common/format';
-import { REPOSITORIES_PATH, repositoryPath } from '../../common/links';
+import {
+  REPOSITORIES_PATH,
+  REPOSITORY_CHANGE_PATH,
+  repositoryPath,
+  withQuery,
+} from '../../common/links';
 import {
   OP_STEPS,
   PHASE_KIND,
@@ -398,7 +404,7 @@ export function RepoOperationWizard(p: RepoOperationWizardProps) {
       onBack={() => (first ? void navigate(REPOSITORIES_PATH) : toFirst())}
       primary={{
         label: w ? W.addStart : W.removeStart,
-        busyLabel: w ? 'Adding' : 'Turning off',
+        busyLabel: w ? 'Adding' : 'Removing',
         onPress: () => void run(),
         disabled: startWhy !== undefined || !repo,
         reason: startWhy ?? (repo ? undefined : 'Pick a repository first.'),
@@ -452,6 +458,13 @@ export function RepoOperationWizard(p: RepoOperationWizardProps) {
               action={
                 url ? (
                   <ExternalButton href={url}>Review it on GitHub</ExternalButton>
+                ) : !w && repo ? (
+                  // CRSP936: the way back after a Turn off is one button, the same Turn on wizard the list opens.
+                  <LinkButton
+                    to={withQuery(REPOSITORY_CHANGE_PATH, { to: 'on', repo: repo.id })}
+                  >
+                    {W.turnOnAgain}
+                  </LinkButton>
                 ) : undefined
               }
             >
@@ -469,6 +482,7 @@ export function RepoOperationWizard(p: RepoOperationWizardProps) {
             sub={PHASE_WORD[phase]}
             steps={log}
             emptyText={W.logEmpty}
+            search="none"
           />
         </>
       )}

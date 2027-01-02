@@ -590,8 +590,8 @@
 /* Terminal */
 .layout-terminal[data-theme-id='terminal-green'],
 .layout-terminal [data-theme-id='terminal-green'],
-.layout-terminal[data-layout],
-.layout-terminal [data-layout] {
+.layout-terminal[data-theme-name='terminal'],
+.layout-terminal [data-theme-name='terminal'] {
   --ds-glow-focus: 0 0 0 1px #4fd18b;
   --ds-scanline-focus: none;
   --ds-shadow-2: none;
@@ -603,8 +603,8 @@
 @media (prefers-color-scheme: light) {
   :root.layout-terminal:not([data-theme='dark']) [data-theme-id='terminal-green'],
   :root.layout-terminal:not([data-theme='dark'])[data-theme-id='terminal-green'],
-  :root.layout-terminal:not([data-theme='dark']) [data-layout],
-  :root.layout-terminal:not([data-theme='dark'])[data-layout] {
+  :root.layout-terminal:not([data-theme='dark']) [data-theme-name='terminal'],
+  :root.layout-terminal:not([data-theme='dark'])[data-theme-name='terminal'] {
     --ds-glow-focus: 0 0 0 1px #1b6a3d;
     --ds-scanline-focus: none;
     --ds-shadow-2: none;
@@ -618,10 +618,10 @@
 .layout-terminal [data-theme='light'] [data-theme-id='terminal-green'],
 .layout-terminal[data-theme='light'][data-theme-id='terminal-green'],
 .layout-terminal [data-theme='light'][data-theme-id='terminal-green'],
-.layout-terminal[data-theme='light'] [data-layout],
-.layout-terminal [data-theme='light'] [data-layout],
-.layout-terminal[data-theme='light'][data-layout],
-.layout-terminal [data-theme='light'][data-layout] {
+.layout-terminal[data-theme='light'] [data-theme-name='terminal'],
+.layout-terminal [data-theme='light'] [data-theme-name='terminal'],
+.layout-terminal[data-theme='light'][data-theme-name='terminal'],
+.layout-terminal [data-theme='light'][data-theme-name='terminal'] {
   --ds-glow-focus: 0 0 0 1px #1b6a3d;
   --ds-scanline-focus: none;
   --ds-shadow-2: none;
@@ -634,10 +634,10 @@
 .layout-terminal [data-theme='dark'] [data-theme-id='terminal-green'],
 .layout-terminal[data-theme='dark'][data-theme-id='terminal-green'],
 .layout-terminal [data-theme='dark'][data-theme-id='terminal-green'],
-.layout-terminal[data-theme='dark'] [data-layout],
-.layout-terminal [data-theme='dark'] [data-layout],
-.layout-terminal[data-theme='dark'][data-layout],
-.layout-terminal [data-theme='dark'][data-layout] {
+.layout-terminal[data-theme='dark'] [data-theme-name='terminal'],
+.layout-terminal [data-theme='dark'] [data-theme-name='terminal'],
+.layout-terminal[data-theme='dark'][data-theme-name='terminal'],
+.layout-terminal [data-theme='dark'][data-theme-name='terminal'] {
   --ds-glow-focus: 0 0 0 1px #4fd18b;
   --ds-scanline-focus: none;
   --ds-shadow-2: none;
@@ -647,7 +647,7 @@
   --ds-radius-3: 0;
 }
 :root.layout-terminal [data-theme='light'][data-theme-id='terminal-green'],
-:root.layout-terminal [data-theme='light'][data-layout] {
+:root.layout-terminal [data-theme='light'][data-theme-name='terminal'] {
   --ds-glow-focus: 0 0 0 1px #1b6a3d;
   --ds-scanline-focus: none;
   --ds-shadow-2: none;
@@ -657,7 +657,7 @@
   --ds-radius-3: 0;
 }
 :root.layout-terminal [data-theme='dark'][data-theme-id='terminal-green'],
-:root.layout-terminal [data-theme='dark'][data-layout] {
+:root.layout-terminal [data-theme='dark'][data-theme-name='terminal'] {
   --ds-glow-focus: 0 0 0 1px #4fd18b;
   --ds-scanline-focus: none;
   --ds-shadow-2: none;
@@ -670,9 +670,15 @@
 :root.layout-terminal[data-theme-id='terminal-amber'],
 .layout-terminal.ds-theme-preview[data-theme-id='terminal-amber'][data-theme='dark'],
 .layout-terminal .ds-theme-preview[data-theme-id='terminal-amber'][data-theme='dark'],
-:root.layout-terminal[data-layout][data-pal='amber'],
-.layout-terminal.ds-theme-preview[data-layout][data-pal='amber'][data-theme='dark'],
-.layout-terminal .ds-theme-preview[data-layout][data-pal='amber'][data-theme='dark'] {
+.layout-terminal.ds-theme-swatch[data-theme-id='terminal-amber'][data-theme='dark'],
+.layout-terminal .ds-theme-swatch[data-theme-id='terminal-amber'][data-theme='dark'],
+:root.layout-terminal[data-theme-name='terminal'][data-pal='amber'],
+.layout-terminal.ds-theme-preview[data-theme-name='terminal'][data-pal='amber'][data-theme='dark'],
+.layout-terminal
+  .ds-theme-preview[data-theme-name='terminal'][data-pal='amber'][data-theme='dark'],
+.layout-terminal.ds-theme-swatch[data-theme-name='terminal'][data-pal='amber'][data-theme='dark'],
+.layout-terminal
+  .ds-theme-swatch[data-theme-name='terminal'][data-pal='amber'][data-theme='dark'] {
   --ds-glow-focus: 0 0 0 1px #e8b44a;
   --ds-scanline-focus: none;
   --ds-shadow-2: none;
@@ -683,7 +689,9 @@
 }
 @media (prefers-color-scheme: light) {
   :root.layout-terminal[data-theme-id='terminal-amber']:not([data-theme='dark']),
-  :root.layout-terminal[data-layout][data-pal='amber']:not([data-theme='dark']) {
+  :root.layout-terminal[data-theme-name='terminal'][data-pal='amber']:not(
+      [data-theme='dark']
+    ) {
     --ds-glow-focus: 0 0 0 1px #865400;
     --ds-scanline-focus: none;
     --ds-shadow-2: none;
@@ -696,9 +704,15 @@
 :root.layout-terminal[data-theme-id='terminal-amber'][data-theme='light'],
 .layout-terminal.ds-theme-preview[data-theme-id='terminal-amber'][data-theme='light'],
 .layout-terminal .ds-theme-preview[data-theme-id='terminal-amber'][data-theme='light'],
-:root.layout-terminal[data-layout][data-pal='amber'][data-theme='light'],
-.layout-terminal.ds-theme-preview[data-layout][data-pal='amber'][data-theme='light'],
-.layout-terminal .ds-theme-preview[data-layout][data-pal='amber'][data-theme='light'] {
+.layout-terminal.ds-theme-swatch[data-theme-id='terminal-amber'][data-theme='light'],
+.layout-terminal .ds-theme-swatch[data-theme-id='terminal-amber'][data-theme='light'],
+:root.layout-terminal[data-theme-name='terminal'][data-pal='amber'][data-theme='light'],
+.layout-terminal.ds-theme-preview[data-theme-name='terminal'][data-pal='amber'][data-theme='light'],
+.layout-terminal
+  .ds-theme-preview[data-theme-name='terminal'][data-pal='amber'][data-theme='light'],
+.layout-terminal.ds-theme-swatch[data-theme-name='terminal'][data-pal='amber'][data-theme='light'],
+.layout-terminal
+  .ds-theme-swatch[data-theme-name='terminal'][data-pal='amber'][data-theme='light'] {
   --ds-glow-focus: 0 0 0 1px #865400;
   --ds-scanline-focus: none;
   --ds-shadow-2: none;
@@ -708,7 +722,7 @@
   --ds-radius-3: 0;
 }
 :root.layout-terminal[data-theme-id='terminal-amber'][data-theme='dark'],
-:root.layout-terminal[data-layout][data-pal='amber'][data-theme='dark'] {
+:root.layout-terminal[data-theme-name='terminal'][data-pal='amber'][data-theme='dark'] {
   --ds-glow-focus: 0 0 0 1px #e8b44a;
   --ds-scanline-focus: none;
   --ds-shadow-2: none;
@@ -721,9 +735,15 @@
 :root.layout-terminal[data-theme-id='terminal-ice'],
 .layout-terminal.ds-theme-preview[data-theme-id='terminal-ice'][data-theme='dark'],
 .layout-terminal .ds-theme-preview[data-theme-id='terminal-ice'][data-theme='dark'],
-:root.layout-terminal[data-layout][data-pal='ice'],
-.layout-terminal.ds-theme-preview[data-layout][data-pal='ice'][data-theme='dark'],
-.layout-terminal .ds-theme-preview[data-layout][data-pal='ice'][data-theme='dark'] {
+.layout-terminal.ds-theme-swatch[data-theme-id='terminal-ice'][data-theme='dark'],
+.layout-terminal .ds-theme-swatch[data-theme-id='terminal-ice'][data-theme='dark'],
+:root.layout-terminal[data-theme-name='terminal'][data-pal='ice'],
+.layout-terminal.ds-theme-preview[data-theme-name='terminal'][data-pal='ice'][data-theme='dark'],
+.layout-terminal
+  .ds-theme-preview[data-theme-name='terminal'][data-pal='ice'][data-theme='dark'],
+.layout-terminal.ds-theme-swatch[data-theme-name='terminal'][data-pal='ice'][data-theme='dark'],
+.layout-terminal
+  .ds-theme-swatch[data-theme-name='terminal'][data-pal='ice'][data-theme='dark'] {
   --ds-glow-focus: 0 0 0 1px #5fd0c4;
   --ds-scanline-focus: none;
   --ds-shadow-2: none;
@@ -734,7 +754,9 @@
 }
 @media (prefers-color-scheme: light) {
   :root.layout-terminal[data-theme-id='terminal-ice']:not([data-theme='dark']),
-  :root.layout-terminal[data-layout][data-pal='ice']:not([data-theme='dark']) {
+  :root.layout-terminal[data-theme-name='terminal'][data-pal='ice']:not(
+      [data-theme='dark']
+    ) {
     --ds-glow-focus: 0 0 0 1px #08666f;
     --ds-scanline-focus: none;
     --ds-shadow-2: none;
@@ -747,9 +769,15 @@
 :root.layout-terminal[data-theme-id='terminal-ice'][data-theme='light'],
 .layout-terminal.ds-theme-preview[data-theme-id='terminal-ice'][data-theme='light'],
 .layout-terminal .ds-theme-preview[data-theme-id='terminal-ice'][data-theme='light'],
-:root.layout-terminal[data-layout][data-pal='ice'][data-theme='light'],
-.layout-terminal.ds-theme-preview[data-layout][data-pal='ice'][data-theme='light'],
-.layout-terminal .ds-theme-preview[data-layout][data-pal='ice'][data-theme='light'] {
+.layout-terminal.ds-theme-swatch[data-theme-id='terminal-ice'][data-theme='light'],
+.layout-terminal .ds-theme-swatch[data-theme-id='terminal-ice'][data-theme='light'],
+:root.layout-terminal[data-theme-name='terminal'][data-pal='ice'][data-theme='light'],
+.layout-terminal.ds-theme-preview[data-theme-name='terminal'][data-pal='ice'][data-theme='light'],
+.layout-terminal
+  .ds-theme-preview[data-theme-name='terminal'][data-pal='ice'][data-theme='light'],
+.layout-terminal.ds-theme-swatch[data-theme-name='terminal'][data-pal='ice'][data-theme='light'],
+.layout-terminal
+  .ds-theme-swatch[data-theme-name='terminal'][data-pal='ice'][data-theme='light'] {
   --ds-glow-focus: 0 0 0 1px #08666f;
   --ds-scanline-focus: none;
   --ds-shadow-2: none;
@@ -759,7 +787,7 @@
   --ds-radius-3: 0;
 }
 :root.layout-terminal[data-theme-id='terminal-ice'][data-theme='dark'],
-:root.layout-terminal[data-layout][data-pal='ice'][data-theme='dark'] {
+:root.layout-terminal[data-theme-name='terminal'][data-pal='ice'][data-theme='dark'] {
   --ds-glow-focus: 0 0 0 1px #5fd0c4;
   --ds-scanline-focus: none;
   --ds-shadow-2: none;
@@ -772,9 +800,15 @@
 :root.layout-terminal[data-theme-id='terminal-btop'],
 .layout-terminal.ds-theme-preview[data-theme-id='terminal-btop'][data-theme='dark'],
 .layout-terminal .ds-theme-preview[data-theme-id='terminal-btop'][data-theme='dark'],
-:root.layout-terminal[data-layout][data-pal='btop'],
-.layout-terminal.ds-theme-preview[data-layout][data-pal='btop'][data-theme='dark'],
-.layout-terminal .ds-theme-preview[data-layout][data-pal='btop'][data-theme='dark'] {
+.layout-terminal.ds-theme-swatch[data-theme-id='terminal-btop'][data-theme='dark'],
+.layout-terminal .ds-theme-swatch[data-theme-id='terminal-btop'][data-theme='dark'],
+:root.layout-terminal[data-theme-name='terminal'][data-pal='btop'],
+.layout-terminal.ds-theme-preview[data-theme-name='terminal'][data-pal='btop'][data-theme='dark'],
+.layout-terminal
+  .ds-theme-preview[data-theme-name='terminal'][data-pal='btop'][data-theme='dark'],
+.layout-terminal.ds-theme-swatch[data-theme-name='terminal'][data-pal='btop'][data-theme='dark'],
+.layout-terminal
+  .ds-theme-swatch[data-theme-name='terminal'][data-pal='btop'][data-theme='dark'] {
   --ds-glow-focus: 0 0 0 1px #77ca9b;
   --ds-scanline-focus: none;
   --ds-shadow-2: none;
@@ -797,7 +831,9 @@
 }
 @media (prefers-color-scheme: light) {
   :root.layout-terminal[data-theme-id='terminal-btop']:not([data-theme='dark']),
-  :root.layout-terminal[data-layout][data-pal='btop']:not([data-theme='dark']) {
+  :root.layout-terminal[data-theme-name='terminal'][data-pal='btop']:not(
+      [data-theme='dark']
+    ) {
     --ds-glow-focus: 0 0 0 1px #1d6b44;
     --ds-scanline-focus: none;
     --ds-shadow-2: none;
@@ -822,9 +858,15 @@
 :root.layout-terminal[data-theme-id='terminal-btop'][data-theme='light'],
 .layout-terminal.ds-theme-preview[data-theme-id='terminal-btop'][data-theme='light'],
 .layout-terminal .ds-theme-preview[data-theme-id='terminal-btop'][data-theme='light'],
-:root.layout-terminal[data-layout][data-pal='btop'][data-theme='light'],
-.layout-terminal.ds-theme-preview[data-layout][data-pal='btop'][data-theme='light'],
-.layout-terminal .ds-theme-preview[data-layout][data-pal='btop'][data-theme='light'] {
+.layout-terminal.ds-theme-swatch[data-theme-id='terminal-btop'][data-theme='light'],
+.layout-terminal .ds-theme-swatch[data-theme-id='terminal-btop'][data-theme='light'],
+:root.layout-terminal[data-theme-name='terminal'][data-pal='btop'][data-theme='light'],
+.layout-terminal.ds-theme-preview[data-theme-name='terminal'][data-pal='btop'][data-theme='light'],
+.layout-terminal
+  .ds-theme-preview[data-theme-name='terminal'][data-pal='btop'][data-theme='light'],
+.layout-terminal.ds-theme-swatch[data-theme-name='terminal'][data-pal='btop'][data-theme='light'],
+.layout-terminal
+  .ds-theme-swatch[data-theme-name='terminal'][data-pal='btop'][data-theme='light'] {
   --ds-glow-focus: 0 0 0 1px #1d6b44;
   --ds-scanline-focus: none;
   --ds-shadow-2: none;
@@ -846,7 +888,7 @@
   --ds-radius-3: 0;
 }
 :root.layout-terminal[data-theme-id='terminal-btop'][data-theme='dark'],
-:root.layout-terminal[data-layout][data-pal='btop'][data-theme='dark'] {
+:root.layout-terminal[data-theme-name='terminal'][data-pal='btop'][data-theme='dark'] {
   --ds-glow-focus: 0 0 0 1px #77ca9b;
   --ds-scanline-focus: none;
   --ds-shadow-2: none;
@@ -871,9 +913,15 @@
 :root.layout-terminal[data-theme-id='terminal-dracula'],
 .layout-terminal.ds-theme-preview[data-theme-id='terminal-dracula'][data-theme='dark'],
 .layout-terminal .ds-theme-preview[data-theme-id='terminal-dracula'][data-theme='dark'],
-:root.layout-terminal[data-layout][data-pal='dracula'],
-.layout-terminal.ds-theme-preview[data-layout][data-pal='dracula'][data-theme='dark'],
-.layout-terminal .ds-theme-preview[data-layout][data-pal='dracula'][data-theme='dark'] {
+.layout-terminal.ds-theme-swatch[data-theme-id='terminal-dracula'][data-theme='dark'],
+.layout-terminal .ds-theme-swatch[data-theme-id='terminal-dracula'][data-theme='dark'],
+:root.layout-terminal[data-theme-name='terminal'][data-pal='dracula'],
+.layout-terminal.ds-theme-preview[data-theme-name='terminal'][data-pal='dracula'][data-theme='dark'],
+.layout-terminal
+  .ds-theme-preview[data-theme-name='terminal'][data-pal='dracula'][data-theme='dark'],
+.layout-terminal.ds-theme-swatch[data-theme-name='terminal'][data-pal='dracula'][data-theme='dark'],
+.layout-terminal
+  .ds-theme-swatch[data-theme-name='terminal'][data-pal='dracula'][data-theme='dark'] {
   --ds-glow-focus: 0 0 0 1px #50fa7b;
   --ds-scanline-focus: none;
   --ds-shadow-2: none;
@@ -896,7 +944,9 @@
 }
 @media (prefers-color-scheme: light) {
   :root.layout-terminal[data-theme-id='terminal-dracula']:not([data-theme='dark']),
-  :root.layout-terminal[data-layout][data-pal='dracula']:not([data-theme='dark']) {
+  :root.layout-terminal[data-theme-name='terminal'][data-pal='dracula']:not(
+      [data-theme='dark']
+    ) {
     --ds-glow-focus: 0 0 0 1px #17702f;
     --ds-scanline-focus: none;
     --ds-shadow-2: none;
@@ -921,9 +971,15 @@
 :root.layout-terminal[data-theme-id='terminal-dracula'][data-theme='light'],
 .layout-terminal.ds-theme-preview[data-theme-id='terminal-dracula'][data-theme='light'],
 .layout-terminal .ds-theme-preview[data-theme-id='terminal-dracula'][data-theme='light'],
-:root.layout-terminal[data-layout][data-pal='dracula'][data-theme='light'],
-.layout-terminal.ds-theme-preview[data-layout][data-pal='dracula'][data-theme='light'],
-.layout-terminal .ds-theme-preview[data-layout][data-pal='dracula'][data-theme='light'] {
+.layout-terminal.ds-theme-swatch[data-theme-id='terminal-dracula'][data-theme='light'],
+.layout-terminal .ds-theme-swatch[data-theme-id='terminal-dracula'][data-theme='light'],
+:root.layout-terminal[data-theme-name='terminal'][data-pal='dracula'][data-theme='light'],
+.layout-terminal.ds-theme-preview[data-theme-name='terminal'][data-pal='dracula'][data-theme='light'],
+.layout-terminal
+  .ds-theme-preview[data-theme-name='terminal'][data-pal='dracula'][data-theme='light'],
+.layout-terminal.ds-theme-swatch[data-theme-name='terminal'][data-pal='dracula'][data-theme='light'],
+.layout-terminal
+  .ds-theme-swatch[data-theme-name='terminal'][data-pal='dracula'][data-theme='light'] {
   --ds-glow-focus: 0 0 0 1px #17702f;
   --ds-scanline-focus: none;
   --ds-shadow-2: none;
@@ -945,7 +1001,7 @@
   --ds-radius-3: 0;
 }
 :root.layout-terminal[data-theme-id='terminal-dracula'][data-theme='dark'],
-:root.layout-terminal[data-layout][data-pal='dracula'][data-theme='dark'] {
+:root.layout-terminal[data-theme-name='terminal'][data-pal='dracula'][data-theme='dark'] {
   --ds-glow-focus: 0 0 0 1px #50fa7b;
   --ds-scanline-focus: none;
   --ds-shadow-2: none;
@@ -970,9 +1026,15 @@
 :root.layout-terminal[data-theme-id='terminal-mocha'],
 .layout-terminal.ds-theme-preview[data-theme-id='terminal-mocha'][data-theme='dark'],
 .layout-terminal .ds-theme-preview[data-theme-id='terminal-mocha'][data-theme='dark'],
-:root.layout-terminal[data-layout][data-pal='mocha'],
-.layout-terminal.ds-theme-preview[data-layout][data-pal='mocha'][data-theme='dark'],
-.layout-terminal .ds-theme-preview[data-layout][data-pal='mocha'][data-theme='dark'] {
+.layout-terminal.ds-theme-swatch[data-theme-id='terminal-mocha'][data-theme='dark'],
+.layout-terminal .ds-theme-swatch[data-theme-id='terminal-mocha'][data-theme='dark'],
+:root.layout-terminal[data-theme-name='terminal'][data-pal='mocha'],
+.layout-terminal.ds-theme-preview[data-theme-name='terminal'][data-pal='mocha'][data-theme='dark'],
+.layout-terminal
+  .ds-theme-preview[data-theme-name='terminal'][data-pal='mocha'][data-theme='dark'],
+.layout-terminal.ds-theme-swatch[data-theme-name='terminal'][data-pal='mocha'][data-theme='dark'],
+.layout-terminal
+  .ds-theme-swatch[data-theme-name='terminal'][data-pal='mocha'][data-theme='dark'] {
   --ds-glow-focus: 0 0 0 1px #a6e3a1;
   --ds-scanline-focus: none;
   --ds-shadow-2: none;
@@ -995,7 +1057,9 @@
 }
 @media (prefers-color-scheme: light) {
   :root.layout-terminal[data-theme-id='terminal-mocha']:not([data-theme='dark']),
-  :root.layout-terminal[data-layout][data-pal='mocha']:not([data-theme='dark']) {
+  :root.layout-terminal[data-theme-name='terminal'][data-pal='mocha']:not(
+      [data-theme='dark']
+    ) {
     --ds-glow-focus: 0 0 0 1px #276b1a;
     --ds-scanline-focus: none;
     --ds-shadow-2: none;
@@ -1020,9 +1084,15 @@
 :root.layout-terminal[data-theme-id='terminal-mocha'][data-theme='light'],
 .layout-terminal.ds-theme-preview[data-theme-id='terminal-mocha'][data-theme='light'],
 .layout-terminal .ds-theme-preview[data-theme-id='terminal-mocha'][data-theme='light'],
-:root.layout-terminal[data-layout][data-pal='mocha'][data-theme='light'],
-.layout-terminal.ds-theme-preview[data-layout][data-pal='mocha'][data-theme='light'],
-.layout-terminal .ds-theme-preview[data-layout][data-pal='mocha'][data-theme='light'] {
+.layout-terminal.ds-theme-swatch[data-theme-id='terminal-mocha'][data-theme='light'],
+.layout-terminal .ds-theme-swatch[data-theme-id='terminal-mocha'][data-theme='light'],
+:root.layout-terminal[data-theme-name='terminal'][data-pal='mocha'][data-theme='light'],
+.layout-terminal.ds-theme-preview[data-theme-name='terminal'][data-pal='mocha'][data-theme='light'],
+.layout-terminal
+  .ds-theme-preview[data-theme-name='terminal'][data-pal='mocha'][data-theme='light'],
+.layout-terminal.ds-theme-swatch[data-theme-name='terminal'][data-pal='mocha'][data-theme='light'],
+.layout-terminal
+  .ds-theme-swatch[data-theme-name='terminal'][data-pal='mocha'][data-theme='light'] {
   --ds-glow-focus: 0 0 0 1px #276b1a;
   --ds-scanline-focus: none;
   --ds-shadow-2: none;
@@ -1044,7 +1114,7 @@
   --ds-radius-3: 0;
 }
 :root.layout-terminal[data-theme-id='terminal-mocha'][data-theme='dark'],
-:root.layout-terminal[data-layout][data-pal='mocha'][data-theme='dark'] {
+:root.layout-terminal[data-theme-name='terminal'][data-pal='mocha'][data-theme='dark'] {
   --ds-glow-focus: 0 0 0 1px #a6e3a1;
   --ds-scanline-focus: none;
   --ds-shadow-2: none;
@@ -1072,63 +1142,114 @@
   --ds-scanline-focus: none;
 }
 
-/* LOOK396: the picker picture of the 80s Terminal: the layout's own scheme (Micro C64, tokens from eighties.tokens.css), a box frame
-   with a reverse-video row and a prompt line, and the CRT scan lines. A picture, not a control. */
-.ds-terminal-preview {
-  position: relative;
-  display: grid;
-  gap: var(--ds-space-2);
-  padding: var(--ds-space-3);
-  inline-size: 100%;
-  aspect-ratio: 3 / 2;
-  align-content: center;
-  box-sizing: border-box;
-  color: var(--ds-color-text);
-  background: var(--ds-color-page);
-  border: var(--ds-border-thin) solid var(--ds-color-divider);
-  font-family: var(--ds-font-mono);
-  font-size: var(--ds-size-1);
-  pointer-events: none;
-  overflow: hidden;
+/* LOOK262 (D442): the look over the one shared frame, from the LOOK258 prototype (themes/terminal.css). */
+/* Terminal (main's `current`): the frame this section shares is Terminal's own, so main's current.css is the layout.
+   LOOK258 topbar: a console window's title bar (three lamps on a raised strip) above a block-pixel CRSP in the
+   scheme's primary with a blinking block cursor; the controls read as shell tokens ([v1.4.0] @user >Commands); a
+   box-drawing double rule closes the bar. */
+:root.layout-terminal {
+  --tc-logo: var(--tc-logo-blocks);
+  --tc-logo-ratio: var(--tc-logo-blocks-ratio);
+  --tc-logo-h: 2.25rem;
 }
-.ds-terminal-preview::after {
+:root.layout-terminal .ds-header {
+  padding-block: calc(var(--ds-space-1) * 5.5 + var(--ds-space-3)) var(--ds-space-3);
+  background:
+    radial-gradient(
+        circle at 1rem 0.6875rem,
+        var(--ds-color-problem) 0 0.3rem,
+        transparent 0.34rem
+      )
+      no-repeat,
+    radial-gradient(
+        circle at 1.875rem 0.6875rem,
+        var(--ds-color-warm) 0 0.3rem,
+        transparent 0.34rem
+      )
+      no-repeat,
+    radial-gradient(
+        circle at 2.75rem 0.6875rem,
+        var(--ds-color-done) 0 0.3rem,
+        transparent 0.34rem
+      )
+      no-repeat,
+    linear-gradient(var(--ds-color-divider), var(--ds-color-divider)) 0 1.375rem / 100%
+      1px no-repeat,
+    linear-gradient(
+        color-mix(in srgb, var(--ds-color-text) 8%, var(--ds-color-surface)) 0 0
+      )
+      top / 100% 1.375rem no-repeat,
+    var(--ds-color-page);
+  border-block-end: 4px double var(--ds-color-border);
+}
+:root.layout-terminal .ds-header .ds-header__frame::before {
+  margin-inline-end: 0;
+}
+/* the cursor after the mark */
+:root.layout-terminal .ds-header .ds-header__frame::after {
   content: '';
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(
-    to bottom,
-    transparent 0 2px,
-    rgb(0 0 0 / 0.18) 2px 3px
-  );
-}
-.ds-terminal-preview__frame {
-  display: grid;
-  padding-block: var(--ds-space-2) var(--ds-space-1);
-  border: 2px double var(--ds-color-border);
-  background: var(--ds-color-surface);
-}
-.ds-terminal-preview__title {
-  padding-inline: var(--ds-space-2);
-  color: var(--ds-color-on-primary);
+  order: -1;
+  flex: none;
+  inline-size: calc(var(--tc-logo-h) * 0.32);
+  block-size: var(--tc-logo-h);
+  margin-inline-end: var(--ds-space-2);
   background: var(--ds-color-primary);
+  opacity: 0.85;
+  animation: tc-blink 1.1s steps(1) infinite;
 }
-.ds-terminal-preview__row {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--ds-space-2);
-  padding-inline: var(--ds-space-2);
+:root.layout-terminal
+  .ds-header
+  :root.layout-terminal
+  .ds-header
+  .ds-header__login
+  > .ds-link,
+:root.layout-terminal .ds-header .ds-header__live-chip,
+:root.layout-terminal .ds-header .ds-usermenu > .ds-button,
+:root.layout-terminal .ds-header .ds-header__commands {
+  font-family: var(--ds-font-mono);
+  border-radius: 0;
 }
-.ds-terminal-preview__row[data-selected] {
-  color: var(--ds-color-on-primary);
-  background: var(--ds-color-text);
-}
-.ds-terminal-preview__prompt {
+:root.layout-terminal .ds-header .ds-header__login > .ds-link,
+:root.layout-terminal .ds-header .ds-header__live-chip {
+  padding-inline: var(--ds-space-1);
   color: var(--ds-color-accent);
 }
-.ds-terminal-preview__caret {
-  display: inline-block;
-  inline-size: 0.6em;
-  block-size: 1em;
-  vertical-align: text-bottom;
-  background: var(--ds-color-text);
+:root.layout-terminal .ds-header .ds-header__login > .ds-link::before,
+:root.layout-terminal .ds-header .ds-header__live-chip::before {
+  content: '[';
+  color: var(--ds-color-text-muted);
+}
+:root.layout-terminal .ds-header .ds-header__login > .ds-link::after,
+:root.layout-terminal .ds-header .ds-header__live-chip::after {
+  content: ']';
+  color: var(--ds-color-text-muted);
+}
+:root.layout-terminal .ds-header .ds-usermenu > .ds-button::before {
+  content: '@';
+  color: var(--ds-color-primary);
+}
+:root.layout-terminal .ds-header .ds-header__commands::before {
+  content: '>';
+  color: var(--ds-color-primary);
+  font-weight: var(--ds-weight-bold);
+}
+:root.layout-terminal .ds-header .ds-header__role {
+  font-family: var(--ds-font-mono);
+  color: var(--ds-color-text-muted);
+}
+@media (max-width: 599px) {
+  :root.layout-terminal {
+    --tc-logo-h: 1.3rem;
+  }
+  :root.layout-terminal .ds-header .ds-header__frame::after {
+    margin-inline: calc(var(--ds-space-1) * -1) 0;
+  }
+  :root.layout-terminal .ds-header .ds-header__login > .ds-link,
+  :root.layout-terminal .ds-header .ds-header__live-chip {
+    padding-inline: 0;
+  }
+  :root.layout-terminal .ds-header .ds-usermenu > .ds-button,
+  :root.layout-terminal .ds-header .ds-header__commands {
+    padding-inline: var(--ds-space-1);
+  }
 }

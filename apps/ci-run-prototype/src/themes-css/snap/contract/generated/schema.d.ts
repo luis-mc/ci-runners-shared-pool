@@ -970,26 +970,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/repositories/{repositoryId}/image-layers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * What the pool image of a repository holds (LOOK411, D765)
-         * @description One row per layer: what it adds and why, with its source. `history` holds the quiet lines of heals (D766).
-         */
-        get: operations["getRepositoryImageLayers"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/repositories/{repositoryId}/image-profile": {
         parameters: {
             query?: never;
@@ -1233,6 +1213,98 @@ export interface paths {
         get: operations["listMachines"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/aws/connection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Whether AWS is connected
+         * @description aws-overflow R5.30 and decision 0010 (CRSP880). The state of the one AWS connection the per-job overflow and the cloud machine share. Never carries a credential, a key or an account id. 501 until the backend task builds it.
+         */
+        get: operations["getAwsConnection"];
+        put?: never;
+        /**
+         * Connect AWS
+         * @description aws-overflow R5.10 to R5.14 and decision 0010 Q-A (CRSP880). Starts or completes the one AWS connection (IAM Roles Anywhere, no stored AWS secret). Without `connection_string` it starts the connection; with it the pasted value from the stack's Outputs completes it. 409 when AWS is connected already. 501 until the backend task builds it.
+         */
+        post: operations["connectAws"];
+        /**
+         * Disconnect AWS
+         * @description aws-overflow R5.70 (CRSP880). Forgets the connection and its keys on this controller. 404 when AWS is not connected. 501 until the backend task builds it.
+         */
+        delete: operations["disconnectAws"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/aws/machines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the AWS machines
+         * @description decision 0010 (CRSP883). The AWS machines of this controller, the newest first, with what they cost this month at the estimated hourly prices. Empty while AWS is not connected.
+         */
+        get: operations["listCloudMachines"];
+        put?: never;
+        /**
+         * Add an AWS machine
+         * @description decision 0010 (CRSP883). Makes a new machine of kind `cloud` and starts its instance; it joins the pool by the join file in its user data. 409 when AWS is not connected, the most machines at once is reached, or one more hour would pass the monthly limit. 400 when the size is not one the owner allowed in the wizard or does not fit the system.
+         */
+        post: operations["launchCloudMachine"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machines/{machineId}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a cloud machine
+         * @description decision 0010 (CRSP880). Starts a new instance for a machine of kind `cloud` that is not running, so it joins the pool. The id is the id of an AWS machine (GET /api/v1/aws/machines). 404 for an unknown id. 409 when the machine is running already, AWS is not connected, the most machines at once is reached, or one more hour would pass the monthly limit.
+         */
+        post: operations["startCloudMachine"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machines/{machineId}/terminate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Terminate a cloud machine
+         * @description decision 0010 Q-B (CRSP880). Ends the instance of a machine of kind `cloud`; an instance is never kept stopped, so this is the only way to end one by hand and there is no stop route. Nothing on its root disk is kept. 404 for an unknown id. 409 when the instance has ended already or a job is running on the machine.
+         */
+        post: operations["terminateCloudMachine"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1689,6 +1761,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/machines/{machineId}/runner-fit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * How many runners of a size still fit on a machine
+         * @description runners R5.218 (CRSP812). For one machine, system, kind and size: what one runner of the size needs, the runners of every size already on the machine and what they reserve, how many more of the size fit in the machine's budget now (`fits_more`), the recommended count with its reason, and the basis the budget rests on. An ephemeral answer is for "most at once": each running ephemeral container reserves one size. When `fits_more` is 0 the answer says which budget is short (`short`) and what frees room (`frees`). While the machine's budget is not known (`known` false) nothing is checked and `fits_more` is left out. Nothing changes.
+         */
+        get: operations["getMachineRunnerFit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machines/{machineId}/runner-app/update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update the runner app of the persistent runners of a machine
+         * @description CRSP848 (runners R5.38). Updates each persistent runner of the machine that runs an older runner app than the one crsp pins: it waits for the job to end, replaces the files, keeps the registration and starts the runner again. Each runner has its own result (`updated`, `current`, `waiting for the job to end` or `failed` with the reason); a partial failure answers 200. Ephemeral runners take the new version from their next job.
+         */
+        post: operations["updateMachineRunnerApp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machines/{machineId}/git/update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update Git on a machine with its package manager
+         * @description CRSP937 (machines R5.11). Asks the agent to update Git with the machine's package manager (apt, dnf, winget). The machine must be drained, like any host command. A failure answers 200 with `ok` false and the real reason, and writes one Activity event (`machine.component_update_failed`); only an unknown machine answers 404.
+         */
+        post: operations["updateMachineGit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/machines/{machineId}/redetect": {
         parameters: {
             query?: never;
@@ -2068,7 +2200,7 @@ export interface paths {
         put?: never;
         /**
          * Join a Linux, macOS or Windows machine over SSH
-         * @description machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity` is used for this one join and is never stored or logged; there is no password option. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
+         * @description machines R5.3a (RES3, owner decision D59; Windows with OpenSSH server, CRSP123, D70: the SSH user must be an administrator). The optional path beside copy-and-wait. The key file in `identity`, or the `password` typed once (CRSP823, which changes D59), is used for this one join and is never stored or logged; the password also goes to `sudo -S` on Linux and macOS. Without `host_fingerprint` nothing runs: the answer is 409 `needs_confirmation` whose detail is the host key fingerprint to confirm; send the call again with it. The answer is the join code record (never its value); poll it like a copied command.
          */
         post: operations["joinMachineOverSsh"];
         delete?: never;
@@ -2315,6 +2447,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/runner-registrations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The GitHub registrations of the runners, beside the pool slots
+         * @description CRSP837 (LOOK509). The runners GitHub lists for the connected repositories and organisations, each joined to the pool slot that owns it. A registration whose slot record is gone is offline and offers `remove_registration`; one made by hand on GitHub is not made by crsp and offers nothing. The state comes from the facts of the last refresh (runners CRSP389); the list never waits for GitHub.
+         */
+        get: operations["listRunnerRegistrations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runner-registrations/{registrationId}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Remove one GitHub registration whose pool slot is gone
+         * @description CRSP837. Without `confirm=true` it answers 409 needs_confirmation naming what goes. With it the controller reads GitHub again and deletes the registration (the same checks as the offline-registration delete and the Doctor's stray removal: offline, not busy, the one crsp made). A registration GitHub no longer lists answers 404 not_found, which the console treats as done.
+         */
+        post: operations["removeRunnerRegistration"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/runner-plans": {
         parameters: {
             query?: never;
@@ -2388,6 +2560,46 @@ export interface paths {
          * @description runners R5.4. Without `confirm=true` it answers 409 needs_confirmation naming what goes and the job it waits for.
          */
         delete: operations["deleteRunner"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runners/{runnerId}/removal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The removal plan of a runner
+         * @description runners R5.4, CRSP810. The fixed list of steps of a removal, each with its state and reason, and step k of n with n fixed at start. It stays readable for ten minutes after the runner record is gone (then `record_gone` is true and the state is done). 404 when no removal is known. To retry a failed or stopped removal, call DELETE on the runner again with `confirm=true`: it resumes this plan.
+         */
+        get: operations["getRunnerRemoval"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runners/{runnerId}/removal/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stop a removal after the current step
+         * @description runners R5.4, CRSP810. Nothing done is undone. The plan ends as stopped after the step it is on; DELETE with `confirm=true` resumes it.
+         */
+        post: operations["stopRunnerRemoval"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -3692,7 +3904,7 @@ export interface paths {
         };
         /**
          * Chart data of the last days
-         * @description OPS34 D2. Jobs, wait and run time per day, jobs per weekday and hour (UTC), and the forecasts next to the actual times. Takes the filters of listJobs.
+         * @description OPS34 D2. Jobs, wait and run time per day, jobs per weekday and hour (UTC), and the forecasts next to the actual times. Takes the filters of listJobs. CRSP761: with bucket=hour (days=1 only) the days array holds the last 24 hours, one point per hour, and the day-only extras are left out.
          */
         get: operations["getJobStats"];
         put?: never;
@@ -3951,6 +4163,26 @@ export interface paths {
         get: operations["getDoctorRun"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/doctor/runs/{runId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stop a doctor run that is going
+         * @description LOOK492. The checks that finished keep their new result; the others keep the result of the last run. The run ends with the state cancelled.
+         */
+        post: operations["cancelDoctorRun"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5621,6 +5853,630 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/network-scan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Whether crsp may scan the local network for computers
+         * @description LOOK438 (port T6; D701 to D704, D802). The scan permission, asked once and kept. firewall_blocked is true when the last scan was blocked by the controller's firewall.
+         */
+        get: operations["getNetworkScanSetting"];
+        /**
+         * Allow or forbid the network scan
+         * @description LOOK438 (port T6; D802). The first run's second consent sets it too.
+         */
+        put: operations["putNetworkScanSetting"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/network-scan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a scan of the local network
+         * @description LOOK438 (port T6; D701 to D704, D801). Scans the controller's network, or a typed private range of at most 1,024 addresses (422 bad_range with the words otherwise). When the controller cannot see the network a pool machine on it runs the scan (source). 403 when scanning is not allowed; 409 firewall when the firewall blocked it. rescan looks again at machines found before (a Mac whose Remote Login was turned on).
+         */
+        post: operations["startNetworkScan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/network-scan/probe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Look at one private address
+         * @description LOOK438 (port T6). 422 bad_address for an address that is not a private IPv4 address; 404 no_answer when nothing answers there.
+         */
+        post: operations["probeNetworkAddress"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/network-scan/ignored": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The found machines the person chose to ignore
+         * @description LOOK438 (port T6; D709). Ignored machines are left out of every later scan.
+         */
+        get: operations["listIgnoredFoundMachines"];
+        put?: never;
+        /**
+         * Ignore a found machine
+         * @description LOOK438 (port T6; D709).
+         */
+        post: operations["ignoreFoundMachine"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/network-scan/ignored/{foundId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Stop ignoring a found machine
+         * @description LOOK438 (port T6; D709).
+         */
+        delete: operations["unignoreFoundMachine"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/network-scan/{scanId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One network scan, grown so far
+         * @description LOOK438 (port T6). The page reads it about once a second while state is scanning.
+         */
+        get: operations["getNetworkScan"];
+        put?: never;
+        post?: never;
+        /**
+         * Stop a network scan
+         * @description LOOK438 (port T6). The scan keeps what it found and reads state stopped.
+         */
+        delete: operations["stopNetworkScan"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/join-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What a join installs and does on a machine
+         * @description LOOK438 (port T5; D780). The installer, what crsp does with admin rights (one line each), the runner types and the controller the agent will trust.
+         */
+        get: operations["getJoinPlan"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/join-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make a short link that joins a machine with no sign-in
+         * @description LOOK438 (port T5; D708, D807). A short code on the console's HTTPS address. The join goes on in the background after it is opened: the machine shows join_state on the machines API with no page open.
+         */
+        post: operations["createJoinLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/join-links/{joinLinkId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One join link and how far its machine is
+         * @description LOOK438 (port T5).
+         */
+        get: operations["getJoinLink"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/join-pages/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What the no-sign-in join page shows
+         * @description LOOK438 (port T5; D708). Public: the person opens the link on the machine to add, with no crsp session. It names the machine and the controller (with its fingerprint) and lists the installers. 404 for an unknown code; expired is true past the link's time.
+         */
+        get: operations["getJoinPage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machine-setups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Get ready for a joined machine
+         * @description LOOK438 (port T5; D706, D769, D801). Installs what the machine needs (Docker; on Windows WSL 2 and Docker) and checks the Proxmox setting a guest needs. A failed Proxmox item has failure.setting true: the button says Check again.
+         */
+        post: operations["createMachineSetup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machine-setups/{setupId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One Get ready, with its items and output
+         * @description LOOK438 (port T5).
+         */
+        get: operations["getMachineSetup"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machine-setups/{setupId}/{setupAction}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Install, restart, later, skip or retry a Get ready
+         * @description LOOK438 (port T5; D706). restart_now is the Restart now of the machines table: it restarts the machine (D706) and Get ready goes on by itself after it. retry is Check again or Try again.
+         */
+        post: operations["actOnMachineSetup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machine-checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start the check of a joined machine
+         * @description LOOK438 (port T5; D707). A self-test, then one real GitHub job on the machine. When it passes the machine's join_state is ready.
+         */
+        post: operations["createMachineCheck"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machine-checks/{checkId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One machine check
+         * @description LOOK438 (port T5).
+         */
+        get: operations["getMachineCheck"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machine-checks/{checkId}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run a failed check again
+         * @description LOOK438 (port T5). The Check again of the machines table.
+         */
+        post: operations["retryMachineCheck"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setup/consents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The two first-run consents
+         * @description LOOK438 (port T5; D802). Use this PC and Look for other computers, both on by default; this_pc_joined says the controller's own PC is in the pool.
+         */
+        get: operations["getSetupConsents"];
+        /**
+         * Change a first-run consent
+         * @description LOOK438 (port T5; D802). use_this_pc true joins this PC once GitHub is connected; scan_network sets the network scan permission.
+         */
+        put: operations["putSetupConsents"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setup/machines-done": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Close the first run's Add machines step
+         * @description LOOK438 (port T5; D804, D807). The person has added every computer. Turn on does not wait for it (D807): it opens once one machine is ready.
+         */
+        post: operations["finishSetupMachines"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/test-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The test jobs and their state now
+         * @description LOOK438 (port T8; D800). Read again until every job has passed or failed.
+         */
+        get: operations["listTestJobs"];
+        put?: never;
+        /**
+         * Run one small test job per repository
+         * @description LOOK438 (port T8; D800). workflow_dispatch of crsp's own test workflow on the machine the plan picked, or the first ready machine. Each job is stored as a run (run_id), so the overview counts it.
+         */
+        post: operations["startTestJobs"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/switch-prs/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Merge the pull requests Turn on opened
+         * @description LOOK438 (port T8; D779, D805). crsp merges each open pull request it opened (PUT /repos/{owner}/{repo}/pulls/{n}/merge). One whose branch protection asks for a review stays open with needs_review true and its html_url: the person merges it on GitHub.
+         */
+        post: operations["mergeSwitchPrs"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/repositories/{repositoryId}/switch-pr": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The state of the pull request Turn on opened
+         * @description LOOK438 (port T8; D779). none, open or merged (from the pull_request webhook).
+         */
+        get: operations["getRepositorySwitchPr"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/repositories/{repositoryId}/pool-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The Review lines of Turn on for one repository
+         * @description LOOK438 (port T7; D90, D781, D807, D808). Where each group of the repository's jobs runs. Placement comes from the live machines and their capacity; a line whose machine is not ready yet has ready false and, under D808, interim_machine: the ready machine that runs the jobs until then. KVM jobs go only to a KVM machine, else one needs_kvm line. spare names the ready machines with no job.
+         */
+        get: operations["getRepositoryPoolReview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/repositories/{repositoryId}/pool-review/choices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Keep the Review's ticks and picked machines
+         * @description LOOK438 (port T7; D90). Merged into the choices kept so far.
+         */
+        put: operations["putRepositoryPoolReviewChoices"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/kept-runners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * When persistent runners are recycled
+         * @description LOOK438 (port T7; D95, D782).
+         */
+        get: operations["getKeptRunnerSettings"];
+        /**
+         * Change when persistent runners are recycled
+         * @description LOOK438 (port T7; D95). Fields left out keep their value.
+         */
+        put: operations["putKeptRunnerSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machines/{machineId}/jobs-model": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * How a machine runs jobs now, and what its CI budget holds
+         * @description LOOK475 (D87, D91, D646, D718, D721, D768). Read only. The systems the machine runs jobs for, its CI budget with the measured basis, the jobs that may run at once per system, what the running jobs use of the one budget by system, the jobs that wait for room, and the figures the share slider's jobs line shows. 404 when the machine is unknown or removed.
+         */
+        get: operations["getMachineJobsModel"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machines/{machineId}/linux-containers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Whether Linux jobs run in fresh containers on this machine
+         * @description LOOK438 (port T7; D87, D91).
+         */
+        put: operations["setMachineLinuxContainers"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machines/{machineId}/desktop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Whether a person also works at this PC
+         * @description LOOK443 (D781). A desktop PC keeps to its CI budget and is picked after a machine that only runs CI, the same rule as This PC.
+         */
+        put: operations["setMachineDesktop"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machines/{machineId}/runner-proposal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The runners crsp suggests for this machine
+         * @description LOOK468 (D821, D822). crsp suggests, per machine, the runners it could make; nothing is made before the person approves.
+         */
+        get: operations["getMachineRunnerProposal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machines/{machineId}/runner-proposal/make": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make the runners the person approved
+         * @description LOOK468 (D821, D822). Adds the runners the counts ask for and remembers the share they were approved at. A count below what is made removes the difference (the newest first). LOOK508 - every line is a count of runners; a per-job line's count is how many may run at once, clamped from 0 (Off) to the line's limit; a persistent count outside 0 to the limit is refused with 400.
+         */
+        post: operations["makeMachineRunnerProposal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machines/{machineId}/runner-proposal/keep": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Keep the machine as it is for the share it has now
+         * @description LOOK468 (D821). Remembers the share the person answered at, so the difference is not shown again until the share moves.
+         */
+        post: operations["keepMachineRunnerProposal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -6096,6 +6952,20 @@ export interface components {
             cause: "code" | "flaky" | "runner" | "cancelled";
             jobs: number;
             share: number;
+            /** @description CRSP761. What happened when the failed jobs of this cause were run again (a later attempt of the same run and job). Read from the job attempts created in the range and the day after it. */
+            reruns: {
+                /** @description Failed jobs of the cause that have a later attempt. */
+                failed_rerun: number;
+                /** @description Of those */
+                rerun_passed: number;
+                /** @description The result of the newest re-run of the cause. Absent when none was run. */
+                last_result?: string;
+                /**
+                 * Format: date-time
+                 * @description When the newest re-run finished. Absent when none was run.
+                 */
+                last_at?: string;
+            };
             detail?: {
                 /** @enum {string} */
                 reason: "runner_lost" | "machine_offline" | "setup_step";
@@ -6981,7 +7851,8 @@ export interface components {
          *       "theme": "default",
          *       "mode": "dark",
          *       "textSize": 100,
-         *       "graphs": "blocks"
+         *       "graphs": "blocks",
+         *       "crt": "full"
          *     }
          */
         Preferences: {
@@ -6994,6 +7865,11 @@ export interface components {
             textSize: number;
             /** @description Graph style, blocks or dots. */
             graphs: string;
+            /**
+             * @description The CRT layer (LOOK359), the third axis of a look. Left out when none was saved: a look saved before it, or a layout just picked, reads as its layout's default (Full for Terminal and Phosphor, Off for every other layout).
+             * @enum {string}
+             */
+            crt?: "off" | "subtle" | "full";
         };
         /**
          * @description The fields to change; a field left out keeps its value. An older client may send the mode as `theme` with one of system, dark or light and no `mode`; it is read as the mode.
@@ -7007,6 +7883,8 @@ export interface components {
             mode?: components["schemas"]["Theme"];
             textSize?: number;
             graphs?: string;
+            /** @enum {string} */
+            crt?: "off" | "subtle" | "full";
         };
         /**
          * @example {
@@ -7569,19 +8447,6 @@ export interface components {
         ImageProfileList: {
             items: components["schemas"]["ImageProfile"][];
         };
-        RepositoryImageLayers: {
-            repository: string;
-            layers: {
-                name: string;
-                adds: string;
-                why: string;
-                source: "pool" | "detected" | "healed";
-            }[];
-            history: {
-                at: string;
-                text: string;
-            }[];
-        };
         RepositoryImageProfile: {
             /** @description The profile id the owner picked; empty when none is picked. */
             chosen: string;
@@ -8068,6 +8933,13 @@ export interface components {
          *     }
          */
         Machine: {
+            kind?: components["schemas"]["MachineKind"];
+            /** @description LOOK438 (D807). Where the machine's join is, for the first run's machines table and Turn on. It replaces the prototype's GET /api/v1/machine-joins. Named join_state because state is the machine's lifecycle (MachineState). A machine that joined before this field existed reads ready. */
+            join_state?: components["schemas"]["MachineJoinState"];
+            /** @description LOOK438 (D807). What a needs_you machine waits for, each with its button. Empty otherwise. */
+            needs?: components["schemas"]["MachineNeed"][];
+            /** @description LOOK438 (port T6, R3-6). The machine has KVM (/dev/kvm), so it takes jobs that need it (the Android emulator). */
+            kvm?: boolean;
             /** @description Port P8. The version of the agent on the machine. */
             agent_version?: string;
             /** @description Port P8. Percent used of the fullest drive crsp watches on the machine. */
@@ -8098,6 +8970,8 @@ export interface components {
             policy?: components["schemas"]["MachinePolicy"];
             /** @description The controller's own machine (machines R5.1); it has no special path. */
             is_controller: boolean;
+            /** @description The owner marked this PC as one a person also works at (LOOK443). The controller's own PC always counts as one; this flag is for another PC. */
+            desktop?: boolean;
             /** @description The operating system the machine's container engine runs containers for (machines R5.18, runners R5.47), when the engine answers. A Windows machine with Docker Desktop on WSL2 says `linux`. Absent when the engine does not answer or the agent has not reported. */
             container_os?: components["schemas"]["OS"];
             facts?: components["schemas"]["MachineFacts"];
@@ -8127,6 +9001,53 @@ export interface components {
             reason: string;
             /** @description True when the account holds the right to log on as a service now, so the reason is something else. */
             logon_right?: boolean;
+        };
+        /**
+         * @description decision 0010 (CRSP880). `self_hosted` is a machine of the owner that joined with the agent; `cloud` is an AWS instance crsp starts and ends. A machine with no kind is `self_hosted`.
+         * @enum {string}
+         */
+        MachineKind: "self_hosted" | "cloud";
+        /**
+         * @description aws-overflow section 4.1. `connecting` waits for the stack's connection string.
+         * @enum {string}
+         */
+        AwsConnectionState: "not_connected" | "connecting" | "connected" | "expiring" | "failed";
+        /**
+         * @description The one AWS connection (CRSP880). Carries no credential, key or account id.
+         * @example {
+         *       "state": "connected",
+         *       "region": "eu-west-1",
+         *       "checked_at": "2027-01-01T10:00:00Z"
+         *     }
+         */
+        AwsConnection: {
+            state: components["schemas"]["AwsConnectionState"];
+            /** @description The AWS region of the connection, for example `eu-west-1`. Absent while `not_connected`. */
+            region?: string;
+            /**
+             * Format: date-time
+             * @description When the last check of the connection ran.
+             */
+            checked_at?: string;
+            /** @description Why the state is `failed`, in plain words. */
+            reason?: string;
+            limits?: components["schemas"]["AwsLimits"];
+            /** @description The 7 checks of Test connection (aws-overflow R5.30), in order, as of the last run. */
+            checks?: components["schemas"]["AwsCheck"][];
+            stack?: components["schemas"]["AwsStackFile"];
+            /** @description The last 4 characters of the account, never the whole account (UX-18). */
+            account_last4?: string;
+            /** @description Which store holds the keys on this computer, in words (aws-overflow R5.22). */
+            store?: string;
+        };
+        AwsConnectRequest: {
+            /** @description The AWS region to connect, for example `eu-west-1`. */
+            region: string;
+            /** @description The one value copied from the stack's Outputs. Absent on the first call; with it the connection completes. */
+            connection_string?: string;
+            limits?: components["schemas"]["AwsLimits"];
+            /** @description With no `connection_string`, true runs the 7 checks again on a connected or failed connection (Check again, Test again). */
+            recheck?: boolean;
         };
         MachineList: {
             items: components["schemas"]["Machine"][];
@@ -8172,6 +9093,7 @@ export interface components {
             budget_memory_pct: number;
             budget_cpu_pct: number;
             job_slots: number;
+            job_limits?: components["schemas"]["JobLimits"];
             light_slots: number;
             heavy_slots: number;
             light_jobs?: string[];
@@ -8271,7 +9193,30 @@ export interface components {
          * @enum {string}
          */
         CpuCapState: "applied" | "not_supported" | "failed" | "applying";
-        /** @description What the agent last reported about the power source and the CPU cap (machines R5.62 to R5.64). */
+        /**
+         * @description What the agent did with the WSL cap in `.wslconfig` (machines R5.105, owner D769). applied is written and WSL runs with it. pending_idle is written or waiting, and WSL restarts when no job runs and nobody uses WSL. restarting is the `wsl --shutdown` now. failed has a reason in `detail`.
+         * @enum {string}
+         */
+        WslCapState: "applied" | "pending_idle" | "restarting" | "failed";
+        /** @description The WSL memory and processor cap of a Windows machine whose Linux jobs run in WSL 2. Present only for such a machine (machines R5.105). */
+        MachineWslCap: {
+            state: components["schemas"]["WslCapState"];
+            /** @description The memory cap the share of the PC asks for, in GiB. 0 when the agent has none to ask yet. */
+            desired_memory_gib: number;
+            /** @description The processor cap the share of the PC asks for. 0 when none. */
+            desired_processors: number;
+            /** @description The memory cap `.wslconfig` holds now, in GiB. Absent when the file sets none. */
+            applied_memory_gib?: number;
+            /** @description The processor cap `.wslconfig` holds now. Absent when the file sets none. */
+            applied_processors?: number;
+            /** @description Why the state is failed, in words fit to show. */
+            detail?: string;
+            /** @description Linux jobs that run now, which a pending restart waits for. */
+            running_linux_jobs: number;
+            /** @description WSL was restarted for the last change because no Linux job was running. */
+            restarted_idle: boolean;
+        };
+        /** @description What the agent last reported about the power source, the CPU cap and the WSL cap (machines R5.62 to R5.64, R5.105). */
         MachinePolicy: {
             on_battery: boolean;
             /** @description False when no battery reading was possible; the machine then counts as on mains. */
@@ -8279,6 +9224,7 @@ export interface components {
             cpu_cap_state?: components["schemas"]["CpuCapState"];
             /** @description Why the cap is not applied, in words fit to show. */
             cpu_cap_detail?: string;
+            wsl_cap?: components["schemas"]["MachineWslCap"];
             /** @description The free-disk floor in force on the agent, in GiB (runners R5.83). 0 while it is off or the agent has not reported it. */
             disk_floor_gib?: number;
             /** @description The floor is off because config.toml or the agent flag says so. The console shows it read-only; a console value is refused. */
@@ -8404,6 +9350,7 @@ export interface components {
             budget_memory_pct?: number;
             budget_cpu_pct?: number;
             job_slots?: number;
+            job_limits?: components["schemas"]["JobLimits"];
             light_slots?: number;
             heavy_slots?: number;
             light_jobs?: string[];
@@ -8594,6 +9541,8 @@ export interface components {
             /** @description The controller has an address to download it from. */
             can_fetch: boolean;
             sha256?: string;
+            /** @description The AWS CloudFormation page where the owner uploads the file, in the connection's region. The controller builds it; the console holds no AWS address. */
+            open_url?: string;
             /** Format: int64 */
             stored_bytes?: number;
             /** Format: date-time */
@@ -8687,6 +9636,15 @@ export interface components {
         CreateJoinCodeRequest: {
             /** @description Default 15, ceiling 1440 (machines R5.4). */
             ttl_minutes?: number;
+            /** @description The address of the machine to join. The commands then carry the controller's address on the same subnet (CRSP827). */
+            target_address?: string;
+            /** @description The controller address the owner chose for the commands; it wins over target_address. A host name or an IP address. */
+            controller_address?: string;
+            /**
+             * @description Which install line the command names when the machine has neither curl nor wget.
+             * @enum {string}
+             */
+            package_manager?: "apt" | "dnf" | "zypper" | "apk";
         };
         CreateJoinFileRequest: {
             /** @enum {string} */
@@ -8694,6 +9652,7 @@ export interface components {
             /** @description Default 15, ceiling 1440 (machines R5.4). */
             ttl_minutes?: number;
         };
+        /** @description Give a password or an SSH key file (identity). A password is typed once; crsp signs in with it and feeds it to sudo. */
         SshJoinRequest: {
             /** @enum {string} */
             os: "linux" | "macos" | "windows";
@@ -8702,7 +9661,11 @@ export interface components {
             port?: number;
             user: string;
             /** @description The content of the SSH key file, used once for this join and never stored. */
-            identity: string;
+            identity?: string;
+            /** @description The password of the user, typed once, held in memory for this join, never stored or logged. Used for sign-in (password and keyboard-interactive) and for sudo on Linux and macOS. */
+            password?: string;
+            /** @description Only when the sudo password differs from the sign-in password. Used once, never stored. */
+            sudo_password?: string;
             /** @description The host key fingerprint the owner confirmed (SHA256:...). */
             host_fingerprint?: string;
         };
@@ -8731,13 +9694,20 @@ export interface components {
         InstallCommands: {
             /** @example pool.lan */
             controller_address: string;
+            /** @description The addresses of the controller the owner can choose for the commands (CRSP827). */
+            addresses?: string[];
             /** @example 8461 */
             agent_port: number;
             /** @description The controller certificate fingerprint the agent pins. */
             cert_sha256: string;
             items: {
                 os: components["schemas"]["OS"];
-                command: string;
+                /** @description The command to paste. Absent when no safe command can be made; then reason says why. Never a bare crsp command. */
+                command?: string;
+                /** @description The same install in three short commands to paste one at a time: download, check the sha256, install (Linux and macOS, CRSP827). */
+                steps?: string[];
+                /** @description Plain words, why there is no command for this system. */
+                reason?: string;
             }[];
         };
         /**
@@ -8759,6 +9729,47 @@ export interface components {
             /** @description The default of Keep free on disk, in GiB (the free disk a machine keeps before it starts a job). A machine keeps its own value until the default is applied to it with a PATCH of the machine's disk_floor_gib. 0 means no default is set. A PUT without it keeps the stored value (machines R5.22, CRSP767). */
             disk_floor_gib?: number;
             layers_from_job_needs?: components["schemas"]["LayerNeedsMode"];
+        };
+        RemovalStep: {
+            id: string;
+            /**
+             * @description wait for the job, unregister on GitHub, stop the service, delete the service and files, delete the record.
+             * @enum {string}
+             */
+            kind: "wait" | "unregister" | "stop" | "files" | "record";
+            /** @description The registration or runner the step works on. */
+            target: string;
+            /** @enum {string} */
+            state: "waiting" | "running" | "done" | "failed" | "skipped";
+            /** @description Why a step failed or was skipped, or a note on a done one. */
+            reason?: string;
+            /** Format: date-time */
+            started_at?: string;
+            /** Format: date-time */
+            finished_at?: string;
+        };
+        /** @description The removal of one runner (CRSP810, D626): a fixed plan decided at start. `total` never shrinks while it runs. A failed removal keeps what was done; `can_retry` says Retry is offered. */
+        RemovalPlan: {
+            runner_id: string;
+            runner_name: string;
+            /** @enum {string} */
+            state: "running" | "stopping" | "stopped" | "failed" | "done";
+            /** @description The step and why, for a failed or stopped removal. */
+            reason?: string;
+            steps: components["schemas"]["RemovalStep"][];
+            /** @description The 1-based number of the running or failed step; 0 when none. */
+            current: number;
+            total: number;
+            can_stop: boolean;
+            can_retry: boolean;
+            record_gone: boolean;
+            attempt: number;
+            /** Format: date-time */
+            started_at?: string;
+            /** Format: date-time */
+            updated_at?: string;
+            /** Format: date-time */
+            finished_at?: string;
         };
         /**
          * @example {
@@ -8799,8 +9810,9 @@ export interface components {
             cleanup_pending?: boolean;
             /** @description True when the Runners page offers Register again: GitHub deleted the registration and it was not made again, or GitHub does not list the runner (runners R5.153). */
             can_reregister?: boolean;
-            /** @description True when the Runners page offers Start: the service of a persistent runner is stopped (runners R5.157). */
+            /** @description True when the Runners page offers Start: the service of a persistent runner is stopped (runners R5.157). Never true while the runner is being removed. */
             can_start?: boolean;
+            removal?: components["schemas"]["RemovalPlan"];
             os: components["schemas"]["OS"];
             arch: components["schemas"]["Arch"];
             kind: components["schemas"]["RunnerKind"];
@@ -8830,6 +9842,10 @@ export interface components {
             unclean_reason?: string;
             /** @description Whole plain reason the runner is in the failed state, with what the clean-up left behind. Only present when state is failed. */
             failed_reason?: string;
+            /** @description The last 40 lines of the runner's own log (secrets redacted), kept when a start failed or the runner process ended before it connected to GitHub, so the reason it never started is not lost with the deleted job folder (runners R5.27, CRSP844). Absent when there is none. */
+            last_log?: string;
+            /** @description The exit code of the runner process (./run.sh) when it ended before it connected to GitHub. Absent when it did not run or did not end (CRSP844). */
+            last_exit_code?: number;
             /** Format: int64 */
             github_runner_id?: number;
             current_job?: components["schemas"]["Job"];
@@ -8851,11 +9867,142 @@ export interface components {
             organization?: string;
             runner_group?: string;
         };
+        /** @enum {string} */
+        RunnerRegistrationState: "online" | "busy" | "offline" | "paused";
+        RunnerRegistration: {
+            id: string;
+            /** @description The runner name GitHub lists. */
+            name: string;
+            /** @description Full name of the repository; absent for a whole-organisation registration. */
+            repository?: string;
+            /** @description Empty when no machine is known for it. */
+            machine_id: string;
+            machine_name: string;
+            os: components["schemas"]["OS"];
+            state: components["schemas"]["RunnerRegistrationState"];
+            labels: string[];
+            /** @description The last job it ran, one line; empty when none is known. */
+            last_job: string;
+            /** @description The id of the pool slot this registration belongs to, when crsp made it and the slot still exists. */
+            slot_id?: string;
+            /** @description True when crsp made the registration (its slot may be gone). */
+            made_by_crsp: boolean;
+            /** @description One line, why the state is not online. */
+            why?: string;
+            /**
+             * @description The one button that fixes it.
+             * @enum {string}
+             */
+            fix?: "remove_registration";
+        };
+        RunnerRegistrationList: {
+            items: components["schemas"]["RunnerRegistration"][];
+        };
+        RunnerRegistrationRemoved: {
+            id: string;
+        };
         RunnerList: {
             items: components["schemas"]["Runner"][];
         };
         RunnerSettingsUpdate: {
             keep_dependencies?: boolean;
+        };
+        /**
+         * @description CRSP812. How many runners of one size fit on a machine. `recommended` is the smaller of `fits_more` and the most jobs for the system that waited or ran at the same time over the last 7 days on the pool, at least 1 when `fits_more` is 1 or more; with no job history it is the smaller of `fits_more` and 2.
+         * @example {
+         *       "known": true,
+         *       "size": "medium",
+         *       "os": "linux",
+         *       "kind": "persistent",
+         *       "basis": "measured",
+         *       "need": {
+         *         "cpus": 4,
+         *         "memory_gib": 8
+         *       },
+         *       "held": [
+         *         {
+         *           "size": "medium",
+         *           "count": 1,
+         *           "cpus": 4,
+         *           "memory_gib": 8
+         *         }
+         *       ],
+         *       "reserved_cpus": 4,
+         *       "reserved_memory_gib": 8,
+         *       "capacity_cpus": 12,
+         *       "capacity_memory_gib": 24,
+         *       "fits_more": 2,
+         *       "recommended": 2,
+         *       "reason": "no job history yet",
+         *       "reason_code": "no_job_history"
+         *     }
+         */
+        RunnerFit: {
+            /** @description False while the machine's budget is not known; `fits_more` and the capacity are then left out and nothing is refused. */
+            known: boolean;
+            /** @enum {string} */
+            size: "small" | "medium" | "large" | "xl";
+            os: components["schemas"]["OS"];
+            kind: components["schemas"]["RunnerKind"];
+            /**
+             * @description What the budget rests on; `measuring` until 24 hours of the PC's own use are measured (machines R5.71).
+             * @enum {string}
+             */
+            basis: "measured" | "measuring" | "unknown";
+            /** @description What one runner of the size reserves. */
+            need: {
+                cpus: number;
+                memory_gib: number;
+                /** @description Left out when no disk is declared for the size. */
+                disk_gib?: number;
+            };
+            /** @description The runners on the machine, by size, smallest first. Hidden registrations and failed runners reserve nothing and are not counted. */
+            held: {
+                /** @enum {string} */
+                size: "small" | "medium" | "large" | "xl";
+                count: number;
+                cpus: number;
+                memory_gib: number;
+            }[];
+            reserved_cpus: number;
+            reserved_memory_gib: number;
+            /** @description The CPUs the machine gives runners now. */
+            capacity_cpus?: number;
+            /** @description The memory the machine gives runners now. */
+            capacity_memory_gib?: number;
+            /** @description How many more runners of this size fit in the budget now. */
+            fits_more?: number;
+            recommended?: number;
+            /** @description The recommendation's reason in plain words. */
+            reason: string;
+            /** @enum {string} */
+            reason_code: "no_job_history" | "job_history" | "no_room" | "budget_unknown";
+            /** @description The most jobs for the system that waited or ran at once over the last 7 days. Left out when there is no history. */
+            peak_jobs?: number;
+            /**
+             * @description Set when `fits_more` is 0 - which budget is short. `docker` is the memory of the Docker VM a Windows host shares among its Linux runners.
+             * @enum {string}
+             */
+            short?: "memory" | "cpu" | "both" | "docker";
+            /** @description Set when `fits_more` is 0 - what frees room. */
+            frees?: {
+                /** @enum {string} */
+                kind: "smaller_size" | "remove_runner" | "larger_budget";
+                /**
+                 * @description The smaller size, for `smaller_size`.
+                 * @enum {string}
+                 */
+                size?: "small" | "medium" | "large" | "xl";
+                text: string;
+            }[];
+            /** @description Set when the runners already reserve more than the budget holds, as a budget that shrank would leave them. It only reports; no runner is removed. */
+            over_budget?: {
+                /** @description CPUs above the budget */
+                cpus: number;
+                /** @description GiB above the budget */
+                memory_gib: number;
+                text: string;
+            };
         };
         /**
          * @example {
@@ -8875,6 +10022,11 @@ export interface components {
             kind: components["schemas"]["RunnerKind"];
             machine_id: string;
             count: number;
+            /**
+             * @description The size class of the runners. Leave it out for the default class (medium). The request is refused with 409 `runners_do_not_fit`, and nothing is added, when `count` is above what still fits the machine (`getMachineRunnerFit`, CRSP812).
+             * @enum {string}
+             */
+            size?: "small" | "medium" | "large" | "xl";
             labels?: string[];
             /** @description Persistent runners only: keep downloaded dependencies (tool cache, package manager caches, browsers, image layers) between jobs. Default true. Temporary files of each job are always removed (runners R5.90, R5.91). Ignored for an ephemeral runner. */
             keep_dependencies?: boolean;
@@ -9477,6 +10629,11 @@ export interface components {
             note?: string;
         };
         JobStats: {
+            /**
+             * @description CRSP761. What one point of days is. For hour, day holds the UTC hour start, such as 2026-12-08T13:00:00Z. Absent from an older controller, which means day.
+             * @enum {string}
+             */
+            bucket?: "day" | "hour";
             /** @description Port P9. The pool-wide forecast of jobs for the next 7 days, with a low and a high. */
             forecast_next?: components["schemas"]["DemandForecastDay"][];
             days: components["schemas"]["DayStat"][];
@@ -9775,8 +10932,15 @@ export interface components {
             /** @enum {string} */
             trigger: "web" | "cli" | "schedule" | "system";
             /** @enum {string} */
-            state: "running" | "done" | "failed";
+            state: "running" | "done" | "failed" | "cancelled";
             scope?: components["schemas"]["DoctorScope"];
+            /** @description LOOK492. How many of the run's checks have ended. */
+            progress?: {
+                done: number;
+                total: number;
+            };
+            /** @description LOOK492. The plan, one entry a check of the run with its own state. A check that has run for a while carries `running_ms`. */
+            checks?: components["schemas"]["DoctorPlanCheck"][];
             /** Format: date-time */
             started_at: string;
             /** Format: date-time */
@@ -9786,6 +10950,19 @@ export interface components {
                 [key: string]: number;
             };
             findings: components["schemas"]["DoctorFinding"][];
+        };
+        /** @description LOOK492. One check of a doctor run and where it is. */
+        DoctorPlanCheck: {
+            /** @example runner.registered */
+            check: string;
+            /** @description What the check checks, in words. */
+            name: string;
+            /** @description The group of the check (machine, runner, github, repo, workflow, controller). */
+            area: string;
+            /** @enum {string} */
+            state: "pending" | "running" | "done";
+            /** @description How long the check has been running; set while it is running. */
+            running_ms?: number;
         };
         /** @enum {string} */
         RunnerLeftoverKind: "service" | "folder" | "account" | "download";
@@ -9823,8 +11000,11 @@ export interface components {
             name: string;
         };
         OverflowTarget: {
-            /** @enum {string} */
-            kind: "github_hosted" | "aws_ec2";
+            /**
+             * @description labeled (LOOK445) is Other runners by label, any provider, that carry the one label of this target.
+             * @enum {string}
+             */
+            kind: "github_hosted" | "aws_ec2" | "labeled";
             enabled: boolean;
             /** @description The runner label jobs run on at this target. Empty is allowed for github_hosted only (the ubuntu-latest, windows-latest and macos-latest defaults); aws_ec2 needs one while it is on. */
             label?: string;
@@ -9844,10 +11024,25 @@ export interface components {
             price_usd_per_minute?: number;
             /** @description The systems this target serves; empty or absent means all. */
             systems?: ("linux" | "windows" | "macos")[];
+            system_labels?: components["schemas"]["SystemLabels"];
+        };
+        /** @description LOOK445. The runner label a job takes at a target, one per system. Empty means the default of that system (ubuntu-latest, windows-latest, macos-latest at GitHub-hosted). */
+        SystemLabels: {
+            linux?: string;
+            windows?: string;
+            macos?: string;
+        };
+        OverflowGoing: {
+            /** @description The repository, or All repositories when the rule is the pool's. */
+            repo: string;
+            /** @enum {string} */
+            kind: "sent" | "fail";
+            goes_to: string;
+            why: string;
         };
         OverflowUsage: {
             /** @enum {string} */
-            kind: "github_hosted" | "aws_ec2";
+            kind: "github_hosted" | "aws_ec2" | "labeled";
             /** @description Minutes this target took this month (UTC) across all repositories, best effort. */
             used_minutes: number;
             /**
@@ -9873,6 +11068,13 @@ export interface components {
                 error?: string;
                 steps: string[];
             }[];
+        };
+        /** @description One repository or runner a doctor finding blocks. */
+        DoctorFindingAffect: {
+            /** @enum {string} */
+            kind: "repository" | "runner";
+            id: string;
+            name: string;
         };
         /**
          * @example {
@@ -9904,42 +11106,54 @@ export interface components {
             };
             severity: components["schemas"]["Severity"];
             title: string;
+            /** @description LOOK492. What the check checks, in words (the Checks tab). `title` is its result. */
+            check_name?: string;
             detail?: string;
+            /** @description The plain fact crsp measured, with its value and time, for example "disk 94% full, 6 GB free". Set by every check that is not ok and measured something; never invented. */
+            saw?: string;
+            /** @description The repositories and runners this finding blocks, from the pool's routing (which repository's jobs can land on the machine or runner). A repository's problem list includes the findings that name it here, so the console can show "Caused by ...". Set on machine and runner findings that are not ok. */
+            affects?: components["schemas"]["DoctorFindingAffect"][];
             fix: {
                 text: string;
                 /** @description The crsp command that does the fix, when there is one. */
                 command?: string;
                 link?: string;
+                /** @description LOOK492. The words of the one button that opens `link`, when the page is a place of its own ("Open GameRoomPC runners"). Without it the console names the button after the object. */
+                button?: string;
                 /** @description What the fix does, one sentence. */
                 what?: string;
                 /** @description The object the fix changes, for example a machine, a runner or a repository name. */
                 target?: string;
                 /** @description True when the fix needs administrator rights on the machine. */
                 admin?: boolean;
-                /** @description LOOK410 (D751): the word of the row's button when the fix is to open `link` (a screen where the person chooses). */
-                button?: string;
             };
             needs_admin: boolean;
-            /** @description LOOK410 (D753): what the check looks at, in words ("macOS jobs have a machine"). */
-            check_name?: string;
-            /** @description LOOK410 (D753): this check's own short result ("2 jobs failed", "missing", "answers in 63 ms"). */
-            result?: string;
-            /** @description LOOK410 (D750): the issue this check feeds, named by its cause; every check of one `finding_id` carries the same text. */
-            issue_title?: string;
             /** @description The id POST /api/v1/doctor/fixes takes (`check` and `subject.id` joined by `:`). */
             finding_id?: string;
             /** @description The things the finding lists, for example the runner leftovers of a machine (doctor R5.48). */
             items?: components["schemas"]["RunnerLeftover"][];
-            /** @description The one button the finding offers. `resume_machine`, `restart_agent`, `reconnect_via_peer` (another machine or the tray sends wake or restart), `start_engine`, `fix_container_dns`, `clean_disk` (fixed allowlist, latest check only) and `rerun_job` run through POST /api/v1/doctor/fixes. `remove_runner_leftovers` removes `items` through POST /api/v1/machines/{machineId}/runner-leftovers/remove (the subject is the machine). `remove_github_runner` and `remove_runner_record` send `args` through POST /api/v1/doctor/registration-fixes. */
+            /** @description The one button the finding offers. `resume_machine`, `restart_agent`, `reconnect_via_peer` (another machine or the tray sends wake or restart), `start_engine`, `fix_container_dns`, `restart_runner_services`, `clean_disk` (fixed allowlist, latest check only) and `rerun_job` run through POST /api/v1/doctor/fixes. `remove_runner_leftovers` removes `items` through POST /api/v1/machines/{machineId}/runner-leftovers/remove (the subject is the machine). `remove_github_runner` and `remove_runner_record` send `args` through POST /api/v1/doctor/registration-fixes. `open_url` runs nothing, the console opens `url` in a new tab (the GitHub page where the owner allows the App `permissions`) and then offers Check again. */
             action?: {
                 /** @enum {string} */
-                id: "remove_runner_leftovers" | "remove_github_runner" | "remove_runner_record" | "resume_machine" | "restart_agent" | "reconnect_via_peer" | "start_engine" | "fix_container_dns" | "clean_disk" | "rerun_job" | "send_test_webhook" | "finish_repository_setup" | "update_agent";
+                id: "remove_runner_leftovers" | "remove_github_runner" | "remove_runner_record" | "resume_machine" | "restart_agent" | "reconnect_via_peer" | "start_engine" | "fix_container_dns" | "restart_runner_services" | "clean_disk" | "rerun_job" | "send_test_webhook" | "open_url";
                 label: string;
                 args?: components["schemas"]["RegistrationActionArgs"];
+                /** @description For `open_url`, the page to open in a new tab (the installation page on GitHub). */
+                url?: string;
+                /** @description For `open_url` about the App, the permissions the page grants (name as GitHub names it, level read or write). */
+                permissions?: {
+                    name: string;
+                    level: string;
+                }[];
             };
             /** @description The steps to do by hand, one entry per operating system. Shown under "I'll do it myself"; first only when crsp cannot fix the finding. */
             manual?: components["schemas"]["DoctorManualSteps"][];
             capacity_hint?: components["schemas"]["DoctorCapacityHint"];
+            /** @description The machine a runner finding belongs to, so the console can say "3 runners on GameRoomPC are offline" in one row. */
+            machine?: {
+                id: string;
+                name: string;
+            };
             milestone: number;
             /** Format: date-time */
             checked_at: string;
@@ -9966,7 +11180,7 @@ export interface components {
         DoctorFixRequest: {
             finding_id: string;
             /** @enum {string} */
-            action_id: "resume_machine" | "restart_agent" | "reconnect_via_peer" | "start_engine" | "fix_container_dns" | "clean_disk" | "rerun_job" | "send_test_webhook" | "finish_repository_setup" | "update_agent";
+            action_id: "resume_machine" | "restart_agent" | "reconnect_via_peer" | "start_engine" | "fix_container_dns" | "restart_runner_services" | "clean_disk" | "rerun_job" | "send_test_webhook";
             /** @default false */
             confirm: boolean;
         };
@@ -10120,6 +11334,13 @@ export interface components {
             overflow_targets?: components["schemas"]["OverflowTarget"][];
             /** @description github-integration R5.115. Read only. The minutes each enabled overflow target took this month across all repositories. */
             readonly overflow_usage?: components["schemas"]["OverflowUsage"][];
+            /**
+             * @description LOOK445. What a job does when no machine in the pool offers its system, for example macOS. fail (the default) fails it at once with a plain reason; send hands it to the places at once. A place that does not run that system is skipped.
+             * @enum {string}
+             */
+            overflow_missing_system?: "fail" | "send";
+            /** @description LOOK445. Read only. Where jobs go now, by the rules saved above (not by live waits). */
+            readonly overflow_going?: components["schemas"]["OverflowGoing"][];
             /** @description operations R5.15. On by default. When on, a newer stable release installs by itself after a drain. When off, the console Review step asks first. */
             auto_update?: boolean;
         };
@@ -10176,6 +11397,11 @@ export interface components {
                 by: string;
                 /** @enum {string} */
                 kind: "manual" | "automatic";
+                /**
+                 * @description failed when GitHub did not answer, so "up to date" is not known; crsp tries again soon.
+                 * @enum {string}
+                 */
+                result: "ok" | "failed";
             } | null;
             progress?: components["schemas"]["UpdateProgress"];
             /** @description state refused only (CRSP421): why nothing was installed. busy, no_update, locked, drain_refused and no_drain mean the update did not start (no rollback, no failure counted); anything else is a download or signature check that did not pass. */
@@ -11908,6 +13134,8 @@ export interface components {
             docker_use?: components["schemas"]["HealthDockerUse"];
             thermal?: components["schemas"]["HealthThermal"];
             load?: components["schemas"]["HealthLoad"];
+            pool_use?: components["schemas"]["HealthPoolUse"];
+            vm_start?: components["schemas"]["HealthVmStart"];
         };
         HealthBoot: {
             unknown_reason?: string;
@@ -11994,6 +13222,36 @@ export interface components {
             docker_kind?: string;
             docker?: string;
             wsl?: string;
+            /** @description CRSP848. The programs crsp keeps on the machine that can be updated: Git and the runner app. A program the agent did not find is left out. */
+            components?: components["schemas"]["ComponentVersion"][];
+        };
+        UpdateRunnerAppResult: {
+            results: {
+                /** @description The runner name. */
+                runner: string;
+                status: string;
+                from?: string;
+                to?: string;
+                reason?: string;
+            }[];
+        };
+        /** @description CRSP848. One updatable program of a machine: what is installed, the newest version crsp knows and whether the installed one is older. `latest_version` is null when crsp knows no newest version; then `update_available` is false. */
+        ComponentVersion: {
+            /** @enum {string} */
+            name: "git" | "runner_app";
+            /** @description The oldest one on the machine; absent when none was found. */
+            installed_version?: string;
+            latest_version?: string | null;
+            update_available: boolean;
+            /** @description CRSP937. True for Git on a machine whose package manager owns it (Debian, Ubuntu, Fedora). `latest_version` is then the newest version that package manager offers, and `update_available` is decided from it, not from upstream. */
+            from_distribution?: boolean;
+        };
+        /** @description CRSP937. What an update of Git did. `ok` false carries the real `reason` the machine or the controller gave; the same text is in the machine's Activity. */
+        UpdateGitResult: {
+            ok: boolean;
+            /** @description The Git version after the update. */
+            version?: string;
+            reason?: string;
         };
         HealthUpdates: {
             unknown_reason?: string;
@@ -12037,6 +13295,86 @@ export interface components {
             max_temp_celsius?: number;
             throttled?: boolean;
             throttle_detail?: string;
+        };
+        /** @description CRSP928 (runners R5.161, CRSP901). How long the Windows VM jobs of this machine took to start: the median of the total and of each of the five stages over the latest starts (at most 50), and the latest 10 starts one by one. It is present only on a machine whose agent has the Windows VM backend. `known` is false until the first start; the median is shown to a person only from 10 starts (runners R6.5). */
+        HealthVmStart: {
+            known: boolean;
+            /** @description How many starts the medians read. */
+            count: number;
+            /** Format: int64 */
+            median_ms: number;
+            /**
+             * Format: int64
+             * @description The aim for the median total (90 s).
+             */
+            target_ms: number;
+            /** @description The stage with the largest median: disk, create, fence, boot or guest. Empty with no starts. */
+            slowest?: string;
+            /** @description The median of each stage, in start order. */
+            stages: components["schemas"]["HealthVmStartStage"][];
+            /** @description The latest starts, newest first. */
+            recent: components["schemas"]["HealthVmStartOne"][];
+        };
+        HealthVmStartStage: {
+            /** @enum {string} */
+            name: "disk" | "create" | "fence" | "boot" | "guest";
+            /** Format: int64 */
+            ms: number;
+        };
+        HealthVmStartOne: {
+            /** @description The runner the VM was made for. */
+            job: string;
+            /** @description The repository the job was for; absent when the start did not know it. */
+            repository?: string;
+            /**
+             * Format: date-time
+             * @description When the start was made; absent when unknown.
+             */
+            at?: string;
+            /** Format: int64 */
+            total_ms: number;
+            stages: components["schemas"]["HealthVmStartStage"][];
+        };
+        /** @description OPS104 (machines R5.72). What the container engine says each pool container of this machine uses now, read from its counters (never from the container logs), with the spin and auto-start state. unknown_reason says why the figures are missing; a missing figure is never 0. */
+        HealthPoolUse: {
+            unknown_reason?: string;
+            /** Format: date-time */
+            read_at?: string;
+            containers?: components["schemas"]["HealthPoolContainer"][];
+            /** @description The tries of the last 24 hours to start a pool container that exited without crsp asking for it, oldest first. */
+            auto_starts?: components["schemas"]["HealthPoolAutoStart"][];
+        };
+        HealthPoolContainer: {
+            name: string;
+            running: boolean;
+            /** @description Percent of one CPU core; 200 is two cores. Absent while the container is stopped. */
+            cpu_pct?: number;
+            /** @description Cores its cap allows; absent for no cap. */
+            cpu_limit?: number;
+            /** Format: int64 */
+            memory_bytes?: number;
+            /** Format: int64 */
+            memory_limit_bytes?: number;
+            job_running?: boolean;
+            /**
+             * Format: int64
+             * @description Seconds it has held high CPU with no job; 0 when it does not.
+             */
+            spin_seconds?: number;
+            /** @description True when spin_seconds passed the spin limit (Doctor: machine.pool.spin). */
+            spinning?: boolean;
+            /** @description True when the container is stopped and crsp stopped trying to start it (Doctor: machine.pool.autostart). */
+            gave_up?: boolean;
+        };
+        HealthPoolAutoStart: {
+            container: string;
+            /** Format: date-time */
+            at: string;
+            attempt: number;
+            /** @enum {string} */
+            outcome: "started" | "failed";
+            exit_code?: number;
+            error?: string;
         };
         HealthLoad: {
             load_unknown_reason?: string;
@@ -12142,6 +13480,683 @@ export interface components {
             runner_id: string;
             stats: components["schemas"]["JobStatsSet"];
         };
+        /**
+         * @description LOOK438 (D807). Where a machine's join is: joining (the agent joins, Get ready installs or the check runs; nothing is asked of the person), needs_you (something waits for the person, see needs) or ready (the check passed: the machine runs jobs and Turn on may make its runners). It moves on with no page open.
+         * @enum {string}
+         */
+        MachineJoinState: "joining" | "needs_you" | "ready";
+        /**
+         * @description LOOK438 (D807, D801). What a needs_you machine waits for: check_again (a check failed), proxmox_setting (a Proxmox guest setting, named in text), restart_now (Get ready needs a restart), try_again (a setup step failed), open_link (the join link is made and waits to be opened on the machine).
+         * @enum {string}
+         */
+        MachineNeedKind: "check_again" | "proxmox_setting" | "restart_now" | "try_again" | "open_link";
+        /**
+         * @description LOOK438. The row's Next step button. check_again posts machine-checks/{check_id}/retry, or machine-setups/{setup_id}/retry for a Proxmox setting; restart_now posts machine-setups/{setup_id}/restart_now; try_again posts machine-setups/{setup_id}/retry; copy_link copies the join link's url.
+         * @enum {string}
+         */
+        MachineNeedAction: "check_again" | "restart_now" | "try_again" | "copy_link";
+        /** @description LOOK438 (D807). One thing a machine waits for, with the button that does it. */
+        MachineNeed: {
+            kind: components["schemas"]["MachineNeedKind"];
+            /** @description What is happening, in plain words, for the What is happening column. */
+            text: string;
+            action: components["schemas"]["MachineNeedAction"];
+            /** @description The Get ready the action works on, when it is one. */
+            setup_id?: string;
+            /** @description The check the action works on, when it is one. */
+            check_id?: string;
+            /** @description The join link of a copy_link action. */
+            join_link_id?: string;
+        };
+        NetworkScanSetting: {
+            enabled: boolean;
+            /** @description The controller's firewall blocked the last scan. */
+            firewall_blocked?: boolean;
+        };
+        NetworkScanSettingUpdate: {
+            enabled: boolean;
+        };
+        NetworkScanStart: {
+            /** @description A private range such as 192.168.2.0/24, at most 1,024 addresses. Absent scans the controller's own network. */
+            range?: string;
+            /** @description Look again at the machines found before (a Mac whose Remote Login was turned on). */
+            rescan?: boolean;
+        };
+        NetworkProbe: {
+            /** @description One private IPv4 address. */
+            address: string;
+        };
+        /**
+         * @description How crsp can reach a found machine to join it. cloud_machine is the AWS row (the prototype's cloud; renamed so no generated Go name of another enum changes).
+         * @enum {string}
+         */
+        FoundJoin: "ssh" | "windows-remote" | "none" | "this-pc" | "cloud_machine";
+        /**
+         * @description D801. A Proxmox host (port 8006), container or VM (MAC prefix BC:24:11 or systemd-detect-virt).
+         * @enum {string}
+         */
+        ProxmoxKind: "host" | "container" | "vm";
+        FoundMachine: {
+            id: string;
+            name: string;
+            address: string;
+            os: components["schemas"]["OS"];
+            arch: components["schemas"]["Arch"];
+            join: components["schemas"]["FoundJoin"];
+            /** @description Set when the found machine is a machine of the pool already. */
+            machine_id?: string;
+            /** @description The SSH host key fingerprint the scan saw; the join compares it (D697). */
+            ssh_print?: string;
+            proxmox?: components["schemas"]["ProxmoxKind"];
+            /** @description D801, D810. The one Proxmox setting this guest needs, in words (Nesting and keyctl; processor type host). Absent when it needs none or it is no guest. */
+            proxmox_setting?: string;
+            /** @description A Mac's Remote Login (SSH, port 22) is on. */
+            remote_login?: boolean;
+            ruled_out?: components["schemas"]["FoundRuling"];
+        };
+        /** @description CRSP825. Why crsp cannot use a found machine; absent when it can join. The reason is about how the machine is deployed, never about the service on it. A container (machine type read after sign-in) is ruled out by the join, not by the scan. */
+        FoundRuling: {
+            /** @enum {string} */
+            class: "proxmox_host" | "router_or_ap" | "in_pool" | "container";
+            /** @description What crsp saw, as codes the console puts in words. */
+            signals: ("port_8006" | "gateway" | "upnp_router" | "upnp_ap" | "router_page" | "network_vendor" | "same_machine" | "machine_type")[];
+        };
+        FoundMachineList: {
+            items: components["schemas"]["FoundMachine"][];
+        };
+        /** @description D703. Who scans. machine names the pool machine that scans for a controller that cannot see the network; none when no one can. */
+        NetworkScanSource: {
+            /** @enum {string} */
+            kind: "controller" | "machine" | "none";
+            name?: string;
+        };
+        NetworkScan: {
+            id: string;
+            /** @enum {string} */
+            state: "scanning" | "done" | "stopped";
+            /** @description The range scanned, such as 192.168.1.0/24. */
+            network: string;
+            scanned: number;
+            total: number;
+            found: components["schemas"]["FoundMachine"][];
+            /** @description D704. Printers, phones and TVs, counted and folded. */
+            skipped: number;
+            source: components["schemas"]["NetworkScanSource"];
+        };
+        JoinPlan: {
+            installer: {
+                system: string;
+                arch: string;
+                version: string;
+                file: string;
+            };
+            /** @description What crsp does on the machine with admin rights, one line each. */
+            actions: string[];
+            runner_types: string[];
+            controller: components["schemas"]["JoinController"];
+        };
+        JoinController: {
+            name: string;
+            address: string;
+            fingerprint: string;
+        };
+        JoinLinkCreate: {
+            name: string;
+            os: components["schemas"]["OS"];
+        };
+        JoinLink: {
+            id: string;
+            /** @description The short code in the link, for example 7KQ-2MD. */
+            code: string;
+            url: string;
+            name: string;
+            os: components["schemas"]["OS"];
+            /** Format: date-time */
+            expires_at: string;
+            fingerprint: string;
+            /** @enum {string} */
+            state: "waiting" | "opened" | "installing" | "joined";
+            /**
+             * @description How far the join got, as JoinCode.progress.
+             * @enum {string}
+             */
+            progress: "waiting" | "connected" | "ready" | "runners_ready";
+            /** @description The machine, once joined. */
+            machine_id?: string;
+        };
+        JoinPage: {
+            name: string;
+            controller: string;
+            fingerprint: string;
+            expired: boolean;
+            installers: components["schemas"]["JoinPageInstaller"][];
+        };
+        JoinPageInstaller: {
+            os: components["schemas"]["OS"];
+            arch: components["schemas"]["Arch"];
+            system: string;
+            file: string;
+            size: string;
+        };
+        MachineSetupCreate: {
+            name: string;
+            os: components["schemas"]["OS"];
+            machine_id?: string;
+            containers?: boolean;
+            install_docker?: boolean;
+            /** @enum {string} */
+            proxmox?: "container" | "vm";
+        };
+        /**
+         * @description restart_now is the prototype's restart (R4.6); retry is Check again or Try again.
+         * @enum {string}
+         */
+        MachineSetupAction: "install" | "restart_now" | "later" | "skip" | "retry";
+        /** @enum {string} */
+        SetupStepState: "done" | "running" | "waiting" | "failed";
+        MachineSetupStep: {
+            name: string;
+            state: components["schemas"]["SetupStepState"];
+            seconds?: number;
+            detail?: string;
+        };
+        MachineSetupItem: {
+            id: string;
+            name: string;
+            /**
+             * @description needs_restart is the prototype's restart (the item waits for a restart).
+             * @enum {string}
+             */
+            state: "ready" | "missing" | "installing" | "needs_restart" | "failed";
+            /** @description What is installed and from where. */
+            from?: string;
+            version?: string;
+            steps?: components["schemas"]["MachineSetupStep"][];
+            failure?: components["schemas"]["MachineSetupFailure"];
+        };
+        MachineSetupFailure: {
+            step: string;
+            reason: string;
+            /** @description A setting to change outside crsp (Proxmox, D801); the button says Check again. */
+            setting?: boolean;
+        };
+        MachineSetup: {
+            id: string;
+            machine_id?: string;
+            machine_name: string;
+            /** @enum {string} */
+            phase: "asking" | "installing" | "needs_restart" | "restarting" | "ready" | "later" | "skipped" | "failed";
+            items: components["schemas"]["MachineSetupItem"][];
+            elapsed_s?: number;
+            /** @description The last lines of the install output, oldest first. */
+            output?: string[];
+            bytes?: {
+                /** Format: int64 */
+                done: number;
+                /** Format: int64 */
+                total: number;
+            };
+            /** @description Someone signed in on the machine; a restart would close their work. */
+            signed_in?: string;
+        };
+        MachineCheckCreate: {
+            name: string;
+            os: components["schemas"]["OS"];
+            machine_id?: string;
+        };
+        MachineCheckRow: {
+            name: string;
+            /** @enum {string} */
+            status: "done" | "active" | "later" | "failed";
+            detail?: string;
+        };
+        MachineCheck: {
+            id: string;
+            machine_id?: string;
+            /** @enum {string} */
+            state: "running" | "passed" | "failed";
+            rows: components["schemas"]["MachineCheckRow"][];
+            job: {
+                repo: string;
+                workflow: string;
+                to: string;
+            };
+            problem?: string;
+        };
+        SetupConsents: {
+            use_this_pc: boolean;
+            scan_network: boolean;
+            this_pc_joined: boolean;
+        };
+        SetupConsentsUpdate: {
+            use_this_pc?: boolean;
+            scan_network?: boolean;
+        };
+        RepositoryIdsRequest: {
+            repository_ids: number[];
+        };
+        /** @enum {string} */
+        TestJobState: "queued" | "running" | "passed" | "failed";
+        /** @description LOOK438 (D800). One test job of Run a test job now. It is stored as a run. */
+        TestJob: {
+            /**
+             * Format: int64
+             * @description The job id.
+             */
+            id: number;
+            /** Format: int64 */
+            repository_id: number;
+            /** @description owner/name. */
+            repo: string;
+            name?: string;
+            state: components["schemas"]["TestJobState"];
+            /** @description The machine's name. */
+            machine: string;
+            machine_id?: string;
+            /**
+             * Format: int64
+             * @description The run the job is stored as, once GitHub has made it.
+             */
+            run_id?: number;
+            seconds?: number;
+        };
+        TestJobList: {
+            items: components["schemas"]["TestJob"][];
+        };
+        /** @enum {string} */
+        SwitchPrState: "none" | "open" | "merged";
+        /** @description LOOK438 (D779, D805). The pull request Turn on opened for one repository. */
+        SwitchPr: {
+            /** Format: int64 */
+            repository_id: number;
+            state: components["schemas"]["SwitchPrState"];
+            number?: number;
+            html_url?: string;
+            /** @description D805. crsp tried to merge it and branch protection asks for a review first. */
+            needs_review?: boolean;
+        };
+        SwitchPrMerge: {
+            repository_ids: number[];
+        };
+        /** @description LOOK438 (D805). One pull request after Merge them for me. */
+        SwitchPrMergeResult: {
+            /** Format: int64 */
+            repository_id: number;
+            state: components["schemas"]["SwitchPrState"];
+            number?: number;
+            html_url?: string;
+            /** @description Branch protection asks for a review; the person merges it on GitHub (html_url). */
+            needs_review?: boolean;
+        };
+        SwitchPrMergeResultList: {
+            items: components["schemas"]["SwitchPrMergeResult"][];
+        };
+        MachineRef: {
+            id: string;
+            name: string;
+        };
+        /**
+         * @description linux (fresh containers), kept_ready (a persistent runner crsp sets up, D781), needs_kvm (no machine has KVM), no_machine, public_kept, too_large (no budget holds the size), hosted_label (a GitHub-hosted label), cant_tell.
+         * @enum {string}
+         */
+        PoolReviewItemKind: "linux" | "kept_ready" | "needs_kvm" | "no_machine" | "public_kept" | "too_large" | "hosted_label" | "cant_tell";
+        /** @description LOOK438. One line of the Review of Turn on; the fields each kind sets are named. */
+        PoolReviewItem: {
+            id: string;
+            kind: components["schemas"]["PoolReviewItemKind"];
+            jobs: number;
+            os?: components["schemas"]["OS"];
+            /** @description linux. The jobs by size. */
+            sizes?: {
+                size: string;
+                jobs: number;
+            }[];
+            machine?: components["schemas"]["MachineRef"];
+            /** @description linux. Jobs at once. */
+            up_to?: number;
+            /** @description kept_ready. crsp sets the runner up at Turn on. */
+            new?: boolean;
+            /** @description D807. False when the line's machine is not ready yet: its jobs start (or its runner is made) when it is. Absent or true: ready. */
+            ready?: boolean;
+            interim_machine?: components["schemas"]["MachineRef"];
+            /** @description The jobs ask for KVM (the Android emulator); placed only on a machine that has it. */
+            kvm?: boolean;
+            /** @description needs_kvm. No machine of the pool has KVM; machine names the one to turn it on for. */
+            needs_kvm?: boolean;
+            /** @description too_large. The size no budget holds. */
+            size?: string;
+            /** @description too_large. The largest budget in the pool. */
+            largest?: {
+                machine: string;
+                cpus: number;
+                gb: number;
+            };
+            /** @description hosted_label. */
+            label?: string;
+            /** @description cant_tell. */
+            what?: string;
+        };
+        PoolReviewChoices: {
+            ticked?: {
+                [key: string]: boolean;
+            };
+            machine?: {
+                [key: string]: string;
+            };
+            hosted?: {
+                [key: string]: boolean;
+            };
+        };
+        /** @description LOOK438 (R3-8, D808). The spare line of Done. The ready machines with no job now, and what they do. */
+        PoolReviewSpare: {
+            machines: components["schemas"]["MachineRef"][];
+            text?: string;
+        };
+        PoolReview: {
+            /** Format: int64 */
+            repository_id: number;
+            full_name: string;
+            /** @description public, private or internal, as Repository.visibility. A plain string so the generated Go names of RepositoryVisibility stay. */
+            visibility: string;
+            items: components["schemas"]["PoolReviewItem"][];
+            choices: components["schemas"]["PoolReviewChoices"];
+            /** @description D779. The pull request Turn on opens. Absent when no runs-on line changes. */
+            pull_request?: {
+                lines: number;
+            };
+            /** @description D799. The names of the GitHub secrets the workflows read; they stay in GitHub and no value ever reaches crsp. The prototype's secrets, renamed so no response field is named like a secret. */
+            kept_in_github?: string[];
+            /** @description Plain facts the jobs need (Xcode, Android SDK, KVM, signing from secrets). */
+            facts?: string[];
+            spare?: components["schemas"]["PoolReviewSpare"];
+        };
+        KeptRunnerSettings: {
+            recycle_jobs: number;
+            recycle_days: number;
+        };
+        KeptRunnerSettingsUpdate: {
+            recycle_jobs?: number;
+            recycle_days?: number;
+        };
+        DesktopUpdate: {
+            on: boolean;
+        };
+        MachineDesktop: {
+            machine_id: string;
+            on: boolean;
+        };
+        LinuxContainersUpdate: {
+            on: boolean;
+        };
+        /** @enum {string} */
+        JobSystem: "linux" | "windows" | "macos";
+        /** @description Jobs at once per system (LOOK475, D718, D721). A system left out has no saved limit. Nothing is reserved by a limit. */
+        JobLimits: {
+            linux?: number;
+            windows?: number;
+            macos?: number;
+        };
+        JobsModelSystem: {
+            os: components["schemas"]["JobSystem"];
+            /**
+             * @description container is a fresh container per job (D87). kept is a persistent runner, cleaned between jobs.
+             * @enum {string}
+             */
+            how: "container" | "kept";
+            /** @description Linux on a machine without Docker keeps its runner on the machine. */
+            no_docker?: boolean;
+            kept?: {
+                count: number;
+                /** @enum {string} */
+                size: "small" | "medium" | "large" | "xl";
+            };
+        };
+        JobsModelUse: {
+            jobs: number;
+            cpus: number;
+            gb: number;
+        };
+        JobsModelWaiting: {
+            os: components["schemas"]["JobSystem"];
+            jobs: number;
+            /** @description CPUs one of these jobs needs. */
+            cpus: number;
+            /** @description GB one of these jobs needs. */
+            gb: number;
+        };
+        JobsModelUsed: {
+            used: number;
+            free: number;
+        };
+        /** @description LOOK475. How a machine runs jobs now and what its CI budget holds. */
+        MachineJobsModel: {
+            machine_id: string;
+            systems: components["schemas"]["JobsModelSystem"][];
+            budget: {
+                cpus: number;
+                memory_gb: number;
+                total_cpus: number;
+                total_memory_gb: number;
+                /** @enum {string} */
+                basis: "measured" | "measuring";
+                recommended?: {
+                    cpus: number;
+                    memory_gb: number;
+                };
+                hours_left?: number;
+            };
+            limits: components["schemas"]["JobLimits"];
+            /** @description What the jobs running now use of the one budget, by system. A system with no running job is left out. */
+            now: {
+                linux?: components["schemas"]["JobsModelUse"];
+                windows?: components["schemas"]["JobsModelUse"];
+                macos?: components["schemas"]["JobsModelUse"];
+            };
+            /** @description Jobs that do not fit now and wait for room, one entry per system. */
+            waiting: components["schemas"]["JobsModelWaiting"][];
+            /** @description The limits added up. */
+            slots: number;
+            capacity: {
+                cpus: components["schemas"]["JobsModelUsed"];
+                memory_gb: components["schemas"]["JobsModelUsed"];
+            };
+            /** @description Docker answers on the machine. */
+            docker: boolean;
+            /** @description Linux jobs run in containers on the machine (D91). */
+            linux_containers: boolean;
+            recycle: {
+                jobs: number;
+                days: number;
+            };
+            /** @description A Windows machine whose Linux containers run in WSL 2. cap_gb is left out when .wslconfig sets no memory cap; spare_gb is what the PC can spare for WSL after what it uses (pc_uses_gb). */
+            wsl?: {
+                cap_gb?: number;
+                spare_gb: number;
+                pc_uses_gb: number;
+            };
+        };
+        MachineLinuxContainers: {
+            machine_id: string;
+            on: boolean;
+        };
+        /**
+         * @description LOOK468. One job's size - small 2 CPUs and 4 GB, medium 4 and 8, large 8 and 16.
+         * @enum {string}
+         */
+        RunnerProposalSize: "small" | "medium" | "large";
+        RunnerProposalCount: {
+            /** @description LOOK508. Runners wanted or made; on a per-job line, how many may run at once (0 is Off). */
+            count: number;
+            size: components["schemas"]["RunnerProposalSize"];
+            /**
+             * @description LOOK470 (D823). Only a per-job line (a container, a VM) has it: "Never bigger than", empty for no limit. LOOK508: the count of a per-job line is how many may run at once (0 is Off); each job gets the size it needed before. Omitted: no limit.
+             * @enum {string}
+             */
+            cap?: "" | "small" | "medium" | "large";
+            /** @description LOOK511. Only the Linux container line has it: the line's On or Off switch ("Containers"). On a request it wins over `count`; absent, `count` above 0 means On. On a reply, the same as `count` above 0. */
+            enabled?: boolean;
+            /** @description LOOK511. Only the Linux container line has it: the most jobs at once the person chose ("Most jobs at once" in Advanced); null or absent is Automatic (as many as the share holds, the line's `at_once`). Only read while the line is On. A request that turns the line On while its `at_once` is 0 is refused with the reason. */
+            max_at_once?: number | null;
+        };
+        /** @description LOOK470 (D823). One class of jobs crsp learned, with the CPUs and GB a job of it needs. */
+        RunnerProposalLearnedClass: {
+            /** @enum {string} */
+            id: "light" | "normal" | "heavy";
+            cpus: number;
+            gb: number;
+        };
+        RunnerProposalLearnedJob: {
+            cpus: number;
+            gb: number;
+        };
+        /** @description LOOK470 (D823). What crsp learned about the jobs (Job sizes): the classes of Linux jobs and the typical job of each system. A system without a learned size is left out: crsp never guesses it. */
+        RunnerProposalLearned: {
+            classes: components["schemas"]["RunnerProposalLearnedClass"][];
+            typical: {
+                linux?: components["schemas"]["RunnerProposalLearnedJob"];
+                windows?: components["schemas"]["RunnerProposalLearnedJob"];
+                macos?: components["schemas"]["RunnerProposalLearnedJob"];
+            };
+        };
+        RunnerProposalFix: {
+            label: string;
+            /** @description An address of the console. */
+            to: string;
+        };
+        /** @description LOOK468 (D821). One line of the proposal. The id is `<system>-<how>`. */
+        RunnerProposalLine: {
+            /** @enum {string} */
+            id: "linux-container" | "linux-host" | "windows-host" | "windows-vm" | "macos-tart" | "macos-host";
+            system: components["schemas"]["OS"];
+            /** @enum {string} */
+            kind: "persistent" | "ephemeral";
+            /** @description How the runner runs - on the machine, a container per job, a VM per job. */
+            how: string;
+            /** @description False - the machine cannot run it; why is then the reason. */
+            available: boolean;
+            why: string;
+            fix?: components["schemas"]["RunnerProposalFix"];
+            /** @description CRSP831. Only a per-job line that is on has it, and only while crsp cannot make a runner for a queued job on this machine; the exact reason. Omitted when nothing waits. */
+            waiting?: string;
+            max: number;
+            /** @description The count is how many may run at once, not how many exist. */
+            up_to: boolean;
+            /** @description LOOK511. Only the Linux container line has it: how many typical Linux jobs the machine's share holds at once, the least of the line's `max`, the share's CPUs over the typical job's CPUs and the share's GB over its GB. The console shows it and never works it out. 0 means the share is too small and the line cannot be turned On. */
+            at_once?: number;
+            suggested: components["schemas"]["RunnerProposalCount"];
+            made: components["schemas"]["RunnerProposalCount"];
+        };
+        /** @description The share moved since the person approved and crsp now suggests another count. Asked again, never changed by itself. */
+        RunnerProposalDifference: {
+            text: string[];
+            ids: string[];
+        };
+        /** @description LOOK468 (D821, D822). The runners crsp suggests for one machine, and what is made now. */
+        RunnerProposal: {
+            machine_id: string;
+            machine_name: string;
+            /** @enum {string} */
+            state: "pending" | "approved";
+            /** @description The share of the machine's CPUs, in percent. */
+            share_pct: number;
+            budget: {
+                cpus: number;
+                memory_gb: number;
+            };
+            lines: components["schemas"]["RunnerProposalLine"][];
+            learned?: components["schemas"]["RunnerProposalLearned"];
+            difference?: components["schemas"]["RunnerProposalDifference"];
+        };
+        RunnerProposalMake: {
+            /** @description The count and size wanted, by line id. */
+            lines: {
+                [key: string]: components["schemas"]["RunnerProposalCount"];
+            };
+        };
+        /** @description The owner's limits of the AWS connection (aws-overflow 4.2, step 1). */
+        AwsLimits: {
+            /** @description Most instances at once. Default 2. */
+            max_runners?: number;
+            /** @description Longest job in minutes. Default 60. */
+            max_minutes?: number;
+            /**
+             * Format: double
+             * @description Monthly limit in USD; crsp stops starting instances at this amount. Default 20.
+             */
+            monthly_usd?: number;
+            /** @description A cloud machine with no job for this many hours is terminated (decision 0010 Q-C). Default 8. */
+            idle_hours?: number;
+            instance_types?: string[];
+        };
+        AwsCheck: {
+            id: string;
+            label: string;
+            /** @enum {string} */
+            state: "ok" | "failed" | "skipped";
+            /** @description The AWS answer in plain words when the check failed. */
+            detail?: string;
+        };
+        /** @description decision 0010 (CRSP883). One AWS machine of the owner. The record stays after its instance ends, so the page keeps the history and the cost. Holds no credential, key or account id. */
+        AwsCloudMachine: {
+            id: string;
+            name: string;
+            kind: components["schemas"]["MachineKind"];
+            region: string;
+            /** @description The instance type, for example `c7a.xlarge`. */
+            type: string;
+            /** @enum {string} */
+            arch: "x64" | "arm64";
+            /** @enum {string} */
+            system: "linux-x64" | "linux-arm64";
+            /** @description The AWS instance id while an instance exists; empty after it ended. */
+            instance?: string;
+            /** @enum {string} */
+            state: "starting" | "running" | "terminating" | "ended";
+            /**
+             * Format: double
+             * @description The estimated on-demand price per hour, Linux, in USD.
+             */
+            hourly_usd: number;
+            /** Format: date-time */
+            launched_at?: string;
+            /** Format: date-time */
+            ended_at?: string;
+            /**
+             * @description Why the instance ended; owner, idle, limit, lost, sweep or disconnect.
+             * @enum {string}
+             */
+            ended_by?: "owner" | "idle" | "limit" | "lost" | "sweep" | "disconnect";
+        };
+        AwsCloudMachines: {
+            items: components["schemas"]["AwsCloudMachine"][];
+            /**
+             * Format: double
+             * @description What the machines cost this month, per second at the estimated hourly prices.
+             */
+            spent_usd: number;
+            /**
+             * Format: double
+             * @description The monthly limit the owner set. Zero while AWS is not connected.
+             */
+            monthly_usd: number;
+        };
+        AwsLaunchRequest: {
+            /** @description The machine's name. Empty gives a name made from the id. */
+            name?: string;
+            /** @description An instance type the owner allowed in the wizard. */
+            type: string;
+            /** @enum {string} */
+            system: "linux-x64" | "linux-arm64";
+        };
+        /** @description The filled CloudFormation file the owner uploads in AWS (aws-overflow R5.14). Holds no secret. */
+        AwsStackFile: {
+            /** @description crsp-aws-<controller-id>.yaml */
+            name: string;
+            body: string;
+            sha256: string;
+            /** @description The AWS CloudFormation page where the owner uploads the file, in the connection region. The controller builds it; the console holds no AWS address. */
+            open_url?: string;
+        };
     };
     responses: {
         /** @description Any error, in the error envelope. */
@@ -12177,6 +14192,12 @@ export interface components {
         };
     };
     parameters: {
+        /** @description The id of a found machine. */
+        FoundId: string;
+        ScanId: string;
+        JoinLinkId: string;
+        SetupId: string;
+        CheckId: string;
         /** @description The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400. */
         Days: 1 | 7 | 14 | 30 | 90;
         OAuthCode: string;
@@ -13499,30 +15520,6 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
-    getRepositoryImageLayers: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The numeric GitHub repository id. */
-                repositoryId: components["parameters"]["RepositoryId"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The layers of the image and the history of heals. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RepositoryImageLayers"];
-                };
-            };
-            default: components["responses"]["Error"];
-        };
-    };
     getRepositoryImageProfile: {
         parameters: {
             query?: never;
@@ -13909,6 +15906,165 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MachineList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getAwsConnection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The connection. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AwsConnection"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    connectAws: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AwsConnectRequest"];
+            };
+        };
+        responses: {
+            /** @description The connection, in the state it reached. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AwsConnection"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    disconnectAws: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Disconnected; the connection is back to `not_connected`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AwsConnection"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    listCloudMachines: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The machines and the month's cost. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AwsCloudMachines"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    launchCloudMachine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AwsLaunchRequest"];
+            };
+        };
+        responses: {
+            /** @description Starting. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AwsCloudMachine"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    startCloudMachine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machineId: components["parameters"]["MachineId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Starting. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AwsCloudMachine"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    terminateCloudMachine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machineId: components["parameters"]["MachineId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Terminating. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AwsCloudMachine"];
                 };
             };
             default: components["responses"]["Error"];
@@ -14583,6 +16739,82 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    getMachineRunnerFit: {
+        parameters: {
+            query?: {
+                /** @description The system of the runners. Leave it out for the machine's own system. */
+                os?: components["schemas"]["OS"];
+                /** @description Leave it out for persistent. */
+                kind?: components["schemas"]["RunnerKind"];
+                /** @description The size class. Leave it out for the default class (medium). */
+                size?: "small" | "medium" | "large" | "xl";
+            };
+            header?: never;
+            path: {
+                machineId: components["parameters"]["MachineId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The answer. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunnerFit"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    updateMachineRunnerApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machineId: components["parameters"]["MachineId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One result per runner that was not already current. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateRunnerAppResult"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    updateMachineGit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machineId: components["parameters"]["MachineId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The result, done or failed with its reason. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateGitResult"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     redetectMachine: {
         parameters: {
             query?: never;
@@ -15142,7 +17374,12 @@ export interface operations {
     };
     getInstallCommand: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The address of the machine to join; the answer carries the controller address on its subnet. */
+                target_address?: string;
+                /** @description The controller address to carry in the commands. */
+                controller_address?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -15484,6 +17721,53 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    listRunnerRegistrations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The registrations. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunnerRegistrationList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    removeRunnerRegistration: {
+        parameters: {
+            query?: {
+                /** @description The yes to a question card that named what goes (UX-62). */
+                confirm?: components["parameters"]["Confirm"];
+            };
+            header?: never;
+            path: {
+                registrationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunnerRegistrationRemoved"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     planRunners: {
         parameters: {
             query?: never;
@@ -15603,6 +17887,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Runner"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getRunnerRemoval: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runnerId: components["parameters"]["RunnerId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The removal plan. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemovalPlan"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    stopRunnerRemoval: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runnerId: components["parameters"]["RunnerId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Stopping after the current step. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemovalPlan"];
                 };
             };
             default: components["responses"]["Error"];
@@ -17474,6 +19804,8 @@ export interface operations {
             query?: {
                 /** @description The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400. */
                 days?: components["parameters"]["Days"];
+                /** @description The size of one point of the days array: day (default) or hour. hour is allowed only when days is 1 and answers 24 points, the current hour last. */
+                bucket?: "day" | "hour";
                 state?: "queued" | "running" | "done";
                 repository_id?: number;
                 machine_id?: string;
@@ -17836,6 +20168,29 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description The run. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoctorRun"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    cancelDoctorRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runId: components["parameters"]["RunId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The run after the stop was asked for. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -19998,6 +22353,866 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnalyticsFailureCauses"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getNetworkScanSetting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The setting. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NetworkScanSetting"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    putNetworkScanSetting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NetworkScanSettingUpdate"];
+            };
+        };
+        responses: {
+            /** @description The setting now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NetworkScanSetting"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    startNetworkScan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NetworkScanStart"];
+            };
+        };
+        responses: {
+            /** @description The scan has started; read it again until state is done. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NetworkScan"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    probeNetworkAddress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NetworkProbe"];
+            };
+        };
+        responses: {
+            /** @description The machine at that address. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoundMachine"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    listIgnoredFoundMachines: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The ignored machines. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoundMachineList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    ignoreFoundMachine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FoundMachine"];
+            };
+        };
+        responses: {
+            /** @description The ignored machines now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoundMachineList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    unignoreFoundMachine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id of a found machine. */
+                foundId: components["parameters"]["FoundId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The ignored machines now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoundMachineList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getNetworkScan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scanId: components["parameters"]["ScanId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The scan. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NetworkScan"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    stopNetworkScan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scanId: components["parameters"]["ScanId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Stopped. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getJoinPlan: {
+        parameters: {
+            query?: {
+                /** @description The machine's system; absent reads linux. Optional so a missing value never answers before the role check. */
+                os?: components["schemas"]["OS"];
+                arch?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The plan. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoinPlan"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    createJoinLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JoinLinkCreate"];
+            };
+        };
+        responses: {
+            /** @description The link. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoinLink"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getJoinLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                joinLinkId: components["parameters"]["JoinLinkId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The link. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoinLink"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getJoinPage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoinPage"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    createMachineSetup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MachineSetupCreate"];
+            };
+        };
+        responses: {
+            /** @description The setup. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineSetup"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getMachineSetup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                setupId: components["parameters"]["SetupId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The setup. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineSetup"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    actOnMachineSetup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                setupId: components["parameters"]["SetupId"];
+                setupAction: components["schemas"]["MachineSetupAction"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The setup now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineSetup"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    createMachineCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MachineCheckCreate"];
+            };
+        };
+        responses: {
+            /** @description The check. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineCheck"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getMachineCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                checkId: components["parameters"]["CheckId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The check. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineCheck"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    retryMachineCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                checkId: components["parameters"]["CheckId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The check now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineCheck"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getSetupConsents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The consents. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetupConsents"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    putSetupConsents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetupConsentsUpdate"];
+            };
+        };
+        responses: {
+            /** @description The consents now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetupConsents"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    finishSetupMachines: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    listTestJobs: {
+        parameters: {
+            query?: {
+                /** @description Only the test jobs of these repositories. Absent lists them all. */
+                repository_ids?: number[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The test jobs. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestJobList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    startTestJobs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RepositoryIdsRequest"];
+            };
+        };
+        responses: {
+            /** @description The test jobs, queued. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestJobList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    mergeSwitchPrs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SwitchPrMerge"];
+            };
+        };
+        responses: {
+            /** @description The state of each pull request after the press. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SwitchPrMergeResultList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getRepositorySwitchPr: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric GitHub repository id. */
+                repositoryId: components["parameters"]["RepositoryId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The pull request. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SwitchPr"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getRepositoryPoolReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric GitHub repository id. */
+                repositoryId: components["parameters"]["RepositoryId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The Review. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PoolReview"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    putRepositoryPoolReviewChoices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric GitHub repository id. */
+                repositoryId: components["parameters"]["RepositoryId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PoolReviewChoices"];
+            };
+        };
+        responses: {
+            /** @description The Review now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PoolReview"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getKeptRunnerSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The setting. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KeptRunnerSettings"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    putKeptRunnerSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KeptRunnerSettingsUpdate"];
+            };
+        };
+        responses: {
+            /** @description The setting now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KeptRunnerSettings"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getMachineJobsModel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machineId: components["parameters"]["MachineId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The model now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineJobsModel"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    setMachineLinuxContainers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machineId: components["parameters"]["MachineId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinuxContainersUpdate"];
+            };
+        };
+        responses: {
+            /** @description The switch now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineLinuxContainers"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    setMachineDesktop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machineId: components["parameters"]["MachineId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DesktopUpdate"];
+            };
+        };
+        responses: {
+            /** @description The mark now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineDesktop"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getMachineRunnerProposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machineId: components["parameters"]["MachineId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The proposal now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunnerProposal"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    makeMachineRunnerProposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machineId: components["parameters"]["MachineId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RunnerProposalMake"];
+            };
+        };
+        responses: {
+            /** @description The proposal now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunnerProposal"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    keepMachineRunnerProposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machineId: components["parameters"]["MachineId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The proposal now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunnerProposal"];
                 };
             };
             default: components["responses"]["Error"];

@@ -390,7 +390,7 @@ function seededFindings(): Finding[] {
       title: `${mb.name} runs agent v0.1.26, two versions behind`,
       detail: 'It still works. Update it from Settings > Updates when no job runs on it.',
       link: page(mb.id),
-      action: { id: 'update_agent', label: 'Update agent' },
+      action: { id: 'restart_agent', label: 'Update agent' },
       checkName: `${mb.name}: agent version`,
       result: 'v0.1.26, two behind',
     }),
@@ -413,7 +413,7 @@ function seededFindings(): Finding[] {
         link: `/pool/repositories/${repo}`,
         findingId: `repo-${short}`,
         issueTitle: `${short}: setup is incomplete (CRSP_RUNS_ON_WINDOWS missing)`,
-        action: { id: 'finish_repository_setup', label: 'Finish setup' },
+        action: { id: 'open_url', label: 'Finish setup' },
         checkName:
           k === 'labels'
             ? 'Every runs-on line has a runner'
@@ -653,7 +653,6 @@ function apiFindings(): Finding[] {
       title: c.name,
       // LOOK410 (D753): the check's own name and result; the cause stays on the issue (`detail`).
       check_name: c.name,
-      result: linked ? 'no answer on the last 2 deliveries' : c.fact,
       detail: c.ok ? c.fact : (c.detail ?? c.fact),
       fix: {
         text: c.ok ? c.fact : (c.detail ?? c.fact),
@@ -696,7 +695,6 @@ function apiFindings(): Finding[] {
             s.check === 'pool-missing-system'
               ? 'The pool sends them to the places in Where jobs run.'
               : 'Fixed just now.',
-          result: passedResult(s.check),
           action: undefined,
         })
       : s;

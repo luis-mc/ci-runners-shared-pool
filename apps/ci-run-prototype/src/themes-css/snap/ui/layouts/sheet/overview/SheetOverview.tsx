@@ -184,14 +184,7 @@ function timelineRows(t: OverviewTimeline, n: number, asTable: boolean): R[] {
       right: i >= 3,
       cell: (r) => <>{r[keys[i]!]}</>,
     }));
-    return tableRows({
-      n,
-      cols,
-      rows,
-      printOf: (r) => r.id,
-      prefix: 'tl',
-      limits: [5, 3],
-    });
+    return tableRows({ n, cols, rows, keyOf: (r) => r.id, prefix: 'tl', limits: [5, 3] });
   }
   const label = 2;
   const out: R[] = [
@@ -368,7 +361,7 @@ export function SheetOverview({
             tone: 'ok',
             label: 'Running',
             value: String(v.counts.running),
-            to: '/pool/jobs?state=running',
+            to: '/pool/timeline?show=jobs',
             link: W.tiles.running,
           },
           {
@@ -376,7 +369,7 @@ export function SheetOverview({
             tone: 'info',
             label: 'Starting',
             value: String(v.counts.starting),
-            to: '/pool/jobs?state=running',
+            to: '/pool/timeline?show=jobs',
             link: W.tiles.starting,
           },
           {
@@ -384,7 +377,7 @@ export function SheetOverview({
             tone: 'warn',
             label: 'Queued',
             value: String(v.counts.queued),
-            to: '/pool/queue',
+            to: '/pool/board?show=jobs',
             link: W.tiles.queued,
           },
           {
@@ -392,7 +385,7 @@ export function SheetOverview({
             tone: 'problem',
             label: 'No runner fits',
             value: String(v.counts.noRunner),
-            to: '/pool/queue',
+            to: '/pool/board?show=jobs',
             link: W.tiles.noRunner,
           },
         ]
@@ -583,7 +576,7 @@ export function SheetOverview({
         n,
         cols,
         rows: cards,
-        printOf: (c) => c.id,
+        keyOf: (c) => c.id,
         prefix: 'mt',
         limits: [5, 3],
         rowClass: (c) => (byId.get(c.id)?.online === false ? 'sh-off' : undefined),
@@ -610,7 +603,7 @@ export function SheetOverview({
           {W.nextTitle.toUpperCase()} {data.queuedCount}
         </span>
         <span className="sh-band__r">
-          <LinkText to="/pool/queue">
+          <LinkText to="/pool/board?show=jobs">
             {W.planLink(data.queuedCount).replace(/ \(\d+\)$/, '')} ({data.queuedCount})
           </LinkText>
         </span>

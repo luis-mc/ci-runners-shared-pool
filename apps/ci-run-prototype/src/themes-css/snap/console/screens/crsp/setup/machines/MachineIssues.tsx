@@ -1,88 +1,158 @@
-// CRSP767 (prototype `pool11.MachinesScreen`, Issues tab): the machine and runner problems the Doctor reports for the
-// pool's machines, each with its fix. The rows are the Doctor's own (`FindingRow`: Fix it, the question before a fix that
-// removes something, the "I'll do it myself" fold, Check again), so a fix here is the Doctor's fix. A machine the
-// controller says needs a look that the Doctor has no finding for yet keeps its one line with the link to the machine
-// (this is where the old "Machine and runner setup issues" pane of the list went).
+// CRSP767, CRSP763 (prototype `pool11.MachinesScreen`, Issues tab; D410): the machine and runner problems the Doctor
+// reports for the pool's machines, drawn by the ONE problem table of the Doctor (`ProblemTable`: the object as a link,
+// the short what, the fix on the row, why and what crsp saw in the row's expand), so a fix here is the Doctor's fix. A
+// machine the controller says needs a look that the Doctor has no finding for yet keeps its one line with the link to
+// the machine (this is where the old "Machine and runner setup issues" pane of the list went).
 import { ActionBar, Button, Message, Pane, ProblemRow } from '@snap/ui';
-import { useCallback, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { pathOf } from '../../../doctor/rowAction';
 import { unwrap, useClient, type Schemas } from '../../../../api/api';
 import { useCommand, useLoad } from '../../../../api/hooks';
 import { useVersion } from '../../../../live/LiveProvider';
 import { useSession } from '../../../../auth/session';
-import { isProblem } from '../../../doctor/areas';
-import { FindingRow, resultText } from '../../../doctor/FixIt';
-import { useFixes, type Finding } from '../../../doctor/fixClient';
-import { checkScope } from '../../../doctor/ManualFold';
-import { leadFindings } from '../../../doctor/problems';
+import { isSetupIssue } from '../../../doctor/areas';
+import { ProblemLeftovers, useProblemActions } from '../../../doctor/ElementProblems';
+import type { Finding } from '../../../doctor/fixClient';
+import { ProblemTable } from '../../../doctor/ProblemTable';
 import { machineProblem } from '../../../pool/machineProblems';
-import { machineStatus } from '../../../pool/poolShared';
-import { machinePath } from '../../common/links';
-import { machineTabPath } from '../../common/paths';
 import { COMPONENT_WORDS } from '../../../runnermodel/words';
+import { machinePath, runnerPath } from '../../common/links';
+import { machineTabPath } from '../../common/paths';
+import { machineStatus } from '../../../pool/poolShared';
+import { hasIssue, issueWord } from '../../../runners/Runners';
+import { settledFindings } from '../../../runners/waiting';
+import {
+  componentsOf,
+  wantedOf,
+  type ComponentRules,
+  type ComponentState,
+} from './MachineComponents';
 
 type Machine = Schemas['Machine'];
-type LeftoverResult = Schemas['RemoveRunnerLeftoversResult']['results'][number];
+type Runner = Schemas['Runner'];
 
 /** The Doctor's problems about a machine or a runner. */
-export const isSetupIssue = (f: Finding): boolean =>
-  isProblem(f) && (f.check.startsWith('machine.') || f.check.startsWith('runner.'));
+export { isSetupIssue };
 
 export interface MachineIssueSet {
   findings: Finding[];
   /** Machines the controller flags that no finding names. */
   flagged: { m: Machine; reason: string }[];
+  /** LOOK498: runners the controller flags that no finding names (a failed, stopped or offline runner, one that is not clean). */
+  flaggedRunners: { r: Runner; reason: string }[];
+  /** LOOK496 (D825): the components a machine lacks; each is an issue, so the Machines list, the machine page and the tab agree. */
+  missing: {
+    machineId: string;
+    id: string;
+    name: string;
+    why: string;
+    state: ComponentState;
+  }[];
   count: number;
-  /** LOOK388: the machines that need a look (the Machines header counts these), whatever names them. */
-  machineIds: string[];
 }
 
-/** What the Issues tab lists and counts: the Doctor's findings first, then the machines only the controller flags. */
+/** The components the `machine.engine` finding speaks for. */
+const ENGINE_COMPONENTS = new Set(['docker', 'podman', 'wsl2']);
+
+const named = (f: Finding, r: Pick<Runner, 'id' | 'name'>): boolean =>
+  f.subject.kind === 'runner' && (f.subject.id === r.id || f.subject.name === r.name);
+
+/**
+ * What the Issues tab lists and counts, ONE rule for the Machines list, a machine's own tab and the Runners page (LOOK498): the Doctor's
+ * findings about a machine or a runner (a runner still waiting for GitHub is not one yet), then the machines and runners only the
+ * controller flags, then the components a machine lacks. A page counts the part that is about its own machines or runners.
+ */
 export function machineIssues(
   findings: readonly Finding[] | undefined,
   machines: readonly Machine[],
+  runners: readonly Runner[] = [],
+  /** CRSP839 (D827): what the runner rules of each machine need; a machine without an entry falls back to the controller's allowed list. */
+  rules: ReadonlyMap<string, ComponentRules> = new Map(),
 ): MachineIssueSet {
-  // LOOK410 (D750): the checks of one issue are one row and one count (the one grouping rule).
-  const list = leadFindings((findings ?? []).filter(isSetupIssue));
-  const named = new Set(list.map((f) => f.subject.id));
+  const here = new Set(machines.map((m) => m.id));
+  // CRSP828 (e): the same narrowing the machine page makes: a finding counts where its machine, or the machine of its runner, is among
+  // `machines`; one fault (a check on a subject) is listed once.
+  const onHere = (f: Finding): boolean =>
+    f.subject.kind === 'machine'
+      ? here.has(f.subject.id)
+      : runners.some((r) => here.has(r.machine_id) && named(f, r));
+  const seenFault = new Set<string>();
+  const list = settledFindings((findings ?? []).filter(isSetupIssue), runners)
+    .filter(onHere)
+    .filter((f) => {
+      const key = `${f.check}|${f.subject.kind}|${f.subject.id}`;
+      if (seenFault.has(key)) return false;
+      seenFault.add(key);
+      return true;
+    });
+  const ids = new Set(list.map((f) => f.subject.id));
   const flagged = machines
-    .filter((m) => !named.has(m.id))
+    .filter((m) => !ids.has(m.id))
     .flatMap((m) => {
       const p = machineProblem(m);
       return p ? [{ m, reason: p.reason }] : [];
     });
-  const ids = new Set([
-    ...list.filter((f) => f.subject.kind === 'machine').map((f) => f.subject.id),
-    ...machines.filter((m) => machineProblem(m) !== undefined).map((m) => m.id),
-  ]);
+  const flaggedRunners = runners
+    .filter(
+      (r) => here.has(r.machine_id) && hasIssue(r) && !list.some((f) => named(f, r)),
+    )
+    .map((r) => ({ r, reason: r.reason ?? issueWord(r).word }));
+  // CRSP828 (d): a component the engine finding already names (check `machine.engine`) is the same fault: listed once, as the finding.
+  const engineOf = new Set(
+    list.filter((f) => f.check === 'machine.engine').map((f) => f.subject.id),
+  );
+  const missing = machines.flatMap((m) =>
+    wantedOf(componentsOf(m, rules.get(m.id)))
+      .filter((c) => !(engineOf.has(m.id) && ENGINE_COMPONENTS.has(c.id)))
+      .map((c) => ({
+        machineId: m.id,
+        id: c.id,
+        name: c.name,
+        why: c.why ?? '',
+        state: c.state,
+      })),
+  );
   return {
     findings: list,
     flagged,
-    count: list.length + flagged.length,
-    machineIds: [...ids],
+    flaggedRunners,
+    missing,
+    count: list.length + flagged.length + flaggedRunners.length + missing.length,
   };
 }
 
 /**
- * LOOK388 (owner D688): the issues of ONE machine, the same set as the Machines page's Issues tab narrowed to it: the findings
- * about the machine or its runners, and the controller's own flag when no finding names it.
+ * LOOK430 (D694): the issues of ONE machine, the same set as the Machines page's Issues tab narrowed to it: the findings about the
+ * machine or its runners (matched by the id or the name of the runner), and the controller's own flags.
  */
 export function issuesOfMachine(
   all: MachineIssueSet,
   m: Machine,
-  runnerNames: readonly string[],
+  runners: readonly Runner[],
 ): MachineIssueSet {
   const findings = all.findings.filter(
     (f) =>
       (f.subject.kind === 'machine' && f.subject.id === m.id) ||
-      (f.subject.kind === 'runner' && runnerNames.includes(f.subject.name)),
+      runners.some((r) => named(f, r)),
   );
   const flagged = all.flagged.filter((x) => x.m.id === m.id);
-  const count = findings.length + flagged.length;
-  return { findings, flagged, count, machineIds: count > 0 ? [m.id] : [] };
+  const flaggedRunners = all.flaggedRunners.filter((x) => x.r.machine_id === m.id);
+  const missing = all.missing.filter((x) => x.machineId === m.id);
+  return {
+    findings,
+    flagged,
+    flaggedRunners,
+    missing,
+    count: findings.length + flagged.length + flaggedRunners.length + missing.length,
+  };
 }
 
-/** The issues of one machine, read the way the Machines page reads them (the Doctor's findings and the machine's own flag). */
-export function useMachineIssues(m: Machine, runnerNames: readonly string[]) {
+/** The issues of one machine, read the way the Machines page reads them. */
+export function useMachineIssues(
+  m: Machine,
+  runners: readonly Runner[],
+  rules?: ComponentRules,
+) {
   const client = useClient();
   const dv = useVersion('doctor');
   const findings = useLoad(
@@ -93,24 +163,25 @@ export function useMachineIssues(m: Machine, runnerNames: readonly string[]) {
     machineIssues(
       findings.result.state === 'ready' ? findings.result.data.items : undefined,
       [m],
+      runners,
+      rules ? new Map([[m.id, rules]]) : undefined,
     ),
     m,
-    runnerNames,
+    runners,
   );
   return { issues, reload: findings.reload };
 }
+
+/** The Issues tab's title and empty line (prototype `pool11.tsx`). */
+export const ISSUES_TITLE = 'Machine and runner setup issues';
+const ISSUES_EMPTY = 'No machine or runner has a setup issue.';
 
 export function MachineIssues({
   issues,
   admin,
   reload,
-  emptyText = 'No machine or runner has a setup issue.',
-  missing = [],
-  machineId,
+  emptyText = ISSUES_EMPTY,
 }: {
-  /** LOOK463 (D825): the components the machine lacks; each is a row that opens the Components tab. */
-  missing?: { id: string; name: string; why: string }[];
-  machineId?: string;
   issues: MachineIssueSet;
   admin: boolean;
   reload: () => void;
@@ -118,99 +189,153 @@ export function MachineIssues({
   emptyText?: string;
 }) {
   const client = useClient();
+  const { pathname } = useLocation();
   const why = useSession().whyNot('admin');
-  const fixes = useFixes(reload);
-  const [removals, setRemovals] = useState<
-    Record<string, { name: string; results: LeftoverResult[] }>
-  >({});
+  const act = useProblemActions(issues.findings, reload);
   const check = useCommand(async (scope: Schemas['DoctorScope']) => {
     await unwrap(client.POST('/api/v1/doctor/runs', { body: { scope } }));
     reload();
   });
-  const onCheck = useCallback((f: Finding) => check.run(checkScope(f)), [check]);
-  const onRemoved = useCallback(
-    (c: string, machineId?: string) =>
-      void check.run(
-        machineId
-          ? { machines: [machineId], checks: ['machine.runner_leftovers'] }
-          : { checks: [c] },
-      ),
-    [check],
-  );
-  const onResults = useCallback(
-    (m: string, name: string, results: LeftoverResult[]) =>
-      setRemovals((prev) => ({ ...prev, [m]: { name, results } })),
-    [],
-  );
-  // UX-4: the tab offers actions on its rows, so its one primary is Run checks again, as on the Doctor page.
-  const checks = [...new Set(issues.findings.map((f) => f.check))];
+  // CRSP828 (b): Run checks again looks at the machine again first (the same re-probe the Doctor's fix link makes), then runs the
+  // checks scoped to the machines shown, so a missing component or a flagged machine is checked too, and reads everything again.
+  const again = useCommand(async () => {
+    const machines = [
+      ...new Set([
+        ...issues.missing.map((c) => c.machineId),
+        ...issues.flagged.map((x) => x.m.id),
+        ...issues.flaggedRunners.map((x) => x.r.machine_id),
+        ...issues.findings
+          .filter((f) => f.subject.kind === 'machine')
+          .map((f) => f.subject.id),
+      ]),
+    ];
+    try {
+      await Promise.all(
+        machines.map((machineId) =>
+          unwrap(
+            client.POST('/api/v1/machines/{machineId}/redetect', {
+              params: { path: { machineId } },
+            }),
+          ),
+        ),
+      );
+      const checks = [...new Set(issues.findings.map((f) => f.check))];
+      await unwrap(
+        client.POST('/api/v1/doctor/runs', {
+          body: { scope: machines.length > 0 ? { machines } : { checks } },
+        }),
+      );
+    } finally {
+      reload();
+    }
+  });
   return (
     <>
-      <Pane title="Machine and runner setup issues" count={issues.count + missing.length}>
-        {issues.count + missing.length === 0 ? (
-          <Message tone="done">{emptyText}</Message>
-        ) : (
+      <Pane
+        title={ISSUES_TITLE}
+        count={issues.count}
+        tone={issues.count > 0 ? 'problem' : undefined}
+      >
+        {issues.count === 0 ? <Message tone="note">{emptyText}</Message> : null}
+        {issues.missing.length > 0 ? (
           <ul className="ds-plain-list">
-            {missing.map((c) => (
+            {issues.missing.map((c) => (
               <ProblemRow
-                key={`component:${c.id}`}
+                key={`component:${c.machineId}:${c.id}`}
                 kind="failed"
-                word="missing"
-                title={COMPONENT_WORDS.issueTitle(c.name)}
+                word={
+                  c.state === 'silent'
+                    ? 'does not answer'
+                    : c.state === 'stopped'
+                      ? 'stopped'
+                      : 'missing'
+                }
+                title={
+                  c.state === 'silent'
+                    ? COMPONENT_WORDS.silentTitle(c.name)
+                    : c.state === 'stopped'
+                      ? COMPONENT_WORDS.stoppedTitle(c.name)
+                      : COMPONENT_WORDS.issueTitle(c.name)
+                }
                 detail={c.why}
                 link={{
-                  to: machineTabPath(machineId ?? '', 'components'),
+                  to: machineTabPath(c.machineId, 'components'),
                   label: COMPONENT_WORDS.openComponents,
                 }}
               />
             ))}
-            {issues.findings.map((f) => (
-              <FindingRow
-                key={`${f.check}:${f.subject.id}`}
-                f={f}
-                fix={fixes.states[f.finding_id ?? `${f.check}:${f.subject.id}`]}
-                locked={fixes.busy || !admin}
-                removals={removals[f.subject.id]?.results ?? []}
-                onFix={fixes.start}
-                onCheck={onCheck}
-                onResults={onResults}
-                onRemoved={onRemoved}
-              />
-            ))}
-            {issues.flagged.map(({ m, reason }) => (
+          </ul>
+        ) : null}
+        {issues.findings.length > 0 ? (
+          <ProblemTable findings={issues.findings} caption={ISSUES_TITLE} act={act} />
+        ) : null}
+        {issues.flaggedRunners.length > 0 ? (
+          <ul className="ds-plain-list">
+            {issues.flaggedRunners.map(({ r, reason }) => (
               <ProblemRow
-                key={m.id}
-                kind={machineStatus(m).kind === 'ok' ? 'failed' : machineStatus(m).kind}
-                word={
-                  machineStatus(m).kind === 'ok' ? 'needs a look' : machineStatus(m).word
-                }
-                title={m.name}
+                key={`runner:${r.id}`}
+                kind={issueWord(r).kind === 'ok' ? 'failed' : issueWord(r).kind}
+                word={issueWord(r).word}
+                title={r.name}
                 detail={reason}
-                link={{ to: machinePath(m.id), label: `Open ${m.name}` }}
+                link={{ to: runnerPath(r.id), label: `Open ${r.name}` }}
               />
             ))}
           </ul>
-        )}
-        {Object.entries(removals).map(([m, { name, results }]) => (
-          <Message key={m} tone="done">
-            {`Runner leftovers on ${name}: ${results.map(resultText).join(', ')}.`}
-          </Message>
-        ))}
+        ) : null}
+        {issues.flagged.length > 0 ? (
+          <ul className="ds-plain-list">
+            {issues.flagged.map(({ m, reason }) => {
+              // LOOK483 (UX-126): the row opens the machine's own page; on that page it checks again instead of pointing at itself.
+              const here = pathOf(machinePath(m.id)) === pathOf(pathname);
+              return (
+                <ProblemRow
+                  key={m.id}
+                  kind={machineStatus(m).kind === 'ok' ? 'failed' : machineStatus(m).kind}
+                  word={
+                    machineStatus(m).kind === 'ok'
+                      ? 'needs a look'
+                      : machineStatus(m).word
+                  }
+                  title={m.name}
+                  detail={reason}
+                  {...(here
+                    ? {
+                        action: {
+                          label: 'Try again',
+                          disabled: !admin || check.busy,
+                          onPress: () =>
+                            void check.run({
+                              machines: [m.id],
+                              checks: ['machine.online'],
+                            }),
+                        },
+                      }
+                    : { link: { to: machinePath(m.id), label: `Open ${m.name}` } })}
+                />
+              );
+            })}
+          </ul>
+        ) : null}
         {check.error ? (
           <Message tone="problem">{`Could not check again. ${check.error}`}</Message>
         ) : null}
+        {again.error ? (
+          <Message tone="problem">{`Could not check again. ${again.error}`}</Message>
+        ) : null}
       </Pane>
-      {issues.findings.length > 0 ? (
+      <ProblemLeftovers act={act} findings={issues.findings} />
+      {issues.count > 0 ? (
         <ActionBar
           label="Issues"
           primary={
             <Button
               kind="primary"
-              busy={check.busy}
+              busy={check.busy || again.busy}
               busyLabel="Checking"
-              disabled={!admin || fixes.busy}
+              disabled={!admin || act.fixes.busy}
               reason={admin ? undefined : why}
-              onPress={() => void check.run({ checks })}
+              onPress={() => void again.run()}
             >
               Run checks again
             </Button>

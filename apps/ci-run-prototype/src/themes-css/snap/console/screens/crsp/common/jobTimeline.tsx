@@ -2,10 +2,19 @@
 // job's wait for a runner, then one line per step, on the shared RowTimeline from the one model's JobView (the same
 // steps the log is built from), on the job page and under a Jobs list row. The runs timeline adapter is `runsTimeline.tsx`. Times are
 // seconds since 1970; a step the controller dated (`startedAt`, `endedAt`) sits where GitHub put it, an undated step
-// follows the one before it.
-import { RowTimeline, type TLItem } from '@snap/ui';
-import { clock, dur } from './format';
-import type { JobView } from './model/types';
+// follows the one before it. `JobUsage` is what the job's own runner used (resource use is per job; a run has none of its own).
+import {
+  CardGrid,
+  FactGrid,
+  PercentMeter,
+  RowTimeline,
+  Spark,
+  type TLItem,
+} from '@snap/ui';
+import type { Schemas } from '../../../api/api';
+import { clock, dur, runnerShort } from './format';
+import { RanOn } from './links';
+import { GITHUB_HOSTED, type JobView } from './model/types';
 import { onClock, waitEnd } from './runsTimeline';
 import { stepStatus } from './states';
 import { WORDS } from './words';
@@ -131,5 +140,138 @@ export function JobStepsTimeline({
       emptyText={WORDS.noStepYet}
       legend={timed ? legend : [WORDS.noStepYet, legend].filter(Boolean).join(' ')}
     />
+  );
+}
+
+/** What the job's own runner measured, as the card shows it. Percent is of the size the job asked for (its label). */
+export interface JobUsageData {
+  /** `%` when the job's size is known (cpus and GB from its label), else `cores` and `GB`. */
+  unit: '%' | 'cores';
+  cpuAvg: number;
+  cpuPeak: number;
+  memPeak: number;
+  cpuSeries: readonly number[];
+  memSeries: readonly number[];
+}
+
+/** The measured samples of the job's resources endpoint as the card's numbers. `size` is the job's size from `sizeOf(labels)`. */
+export function usageOf(
+  r: Pick<Schemas['JobResources'], 'samples'>,
+  size: { cpus: number; gb: number } | undefined,
+): JobUsageData | undefined {
+  const GB = 1_000_000_000;
+  const known = r.samples.filter((s) => s.known !== false);
+  if (known.length === 0) return undefined;
+  const cpu = known.map((s) => s.cpu_cores);
+  const mem = known.map((s) => s.memory_bytes / GB);
+  const pct = (v: number, of: number) => Math.round((v / of) * 100);
+  const cpuS = size
+    ? cpu.map((v) => pct(v, size.cpus))
+    : cpu.map((v) => Math.round(v * 10) / 10);
+  const memS = size
+    ? mem.map((v) => pct(v, size.gb))
+    : mem.map((v) => Math.round(v * 10) / 10);
+  return {
+    unit: size ? '%' : 'cores',
+    cpuAvg: Math.round((cpuS.reduce((a, b) => a + b, 0) / cpuS.length) * 10) / 10,
+    cpuPeak: Math.max(...cpuS),
+    memPeak: Math.max(...memS),
+    cpuSeries: cpuS,
+    memSeries: memS,
+  };
+}
+
+/** The title of the usage card: what and where, "What this job used on Mac mini (tart-2)". */
+export function usageTitle(job: JobView): string {
+  const d = job.def;
+  return `${WORDS.usageTitle} on ${d.machine === GITHUB_HOSTED ? 'GitHub-hosted' : d.machineName}${d.runner ? ` (${runnerShort(d.runner, d.machineName)})` : ''}`;
+}
+
+const isFailed = (s: JobView['state']) => s === 'failed' || s === 'timed out';
+
+/** What the job's own runner used while the job ran: CPU, memory, and the two curves over the job's time. */
+export function JobUsage({
+  job,
+  t,
+  usage,
+}: {
+  job: JobView;
+  t: number;
+  usage: JobUsageData | undefined;
+}) {
+  const d = job.def;
+  const ran =
+    d.runner !== '' &&
+    (job.state === 'running' ||
+      job.state === 'passed' ||
+      isFailed(job.state) ||
+      (job.state === 'cancelled' && job.elapsed > 0));
+  const where = (
+    <RanOn
+      machine={d.machine}
+      machineName={d.machineName}
+      runnerId={d.runnerId}
+      runner={d.runner}
+    />
+  );
+  if (!ran || !usage)
+    return (
+      <p>
+        On {d.runner ? where : d.machineName}.{' '}
+        {ran ? 'Nothing was measured for this job.' : WORDS.usageEmpty}
+      </p>
+    );
+  const live = job.state === 'running';
+  const span = `${clock(d.startAt)} to ${live ? `now (${clock(t)})` : clock(d.startAt + job.elapsed)}`;
+  const cell = (v: number, label: string) =>
+    usage.unit === '%' ? (
+      <PercentMeter label={label} value={v} />
+    ) : (
+      `${v} ${label === 'Memory' ? 'GB' : 'cores'}`
+    );
+  const last = usage.cpuSeries[usage.cpuSeries.length - 1] ?? usage.cpuAvg;
+  const unit = usage.unit === '%' ? '%' : '';
+  return (
+    <CardGrid columns={1}>
+      <p>
+        On {where}. {WORDS.usageLead}
+      </p>
+      <FactGrid
+        dense
+        items={[
+          {
+            name: live ? WORDS.cpuNow : WORDS.cpuAvg,
+            value: cell(live ? last : usage.cpuAvg, 'CPU'),
+          },
+          { name: WORDS.memPeak, value: cell(usage.memPeak, 'Memory') },
+          // SEAM (CRSP728): Disk written is left out until the controller measures it (`JobView.diskWrittenMb`).
+          ...(job.diskWrittenMb !== undefined
+            ? [{ name: WORDS.disk, value: `${job.diskWrittenMb} MB` }]
+            : []),
+          {
+            name: `CPU, ${span}`,
+            value: (
+              <Spark
+                label={`CPU of ${d.name}, ${span}`}
+                values={[...usage.cpuSeries]}
+                unit={unit}
+                live={live}
+              />
+            ),
+          },
+          {
+            name: `Memory, ${span}`,
+            value: (
+              <Spark
+                label={`Memory of ${d.name}, ${span}`}
+                values={[...usage.memSeries]}
+                unit={unit}
+                live={live}
+              />
+            ),
+          },
+        ]}
+      />
+    </CardGrid>
   );
 }

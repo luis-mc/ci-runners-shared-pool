@@ -85,6 +85,10 @@ export interface WizardPrimary {
 }
 
 export interface WizardProps {
+  /** No Back button: a step that cannot be gone back to (Joining and Done of Add a machine, LOOK369). */
+  noBack?: boolean | undefined;
+  /** A second action on Done, beside Back, when the primary goes on to another job (LOOK369). */
+  doneSecondary?: { label: string; onPress: () => void } | undefined;
   /** The wizard's name, used for landmarks. */
   name: string;
   /** Step names. A wizard that changes something ends with Review, the work, Done (UX-30). */
@@ -110,8 +114,6 @@ export interface WizardProps {
   stopping?: boolean | undefined;
   onStop?: (() => void) | undefined;
   onBack?: (() => void) | undefined;
-  /** No Back button: a step that cannot be gone back to (Joining and Done of Add a machine, LOOK369). */
-  noBack?: boolean | undefined;
   /** The words of the left button when it is not Back: "Not now" on a Review that only asks (TRAY4). */
   backLabel?: string | undefined;
   /** A wizard whose work goes on without its window: Hide closes the window while it runs and stops nothing (TRAY4). */
@@ -121,8 +123,6 @@ export interface WizardProps {
   primary: WizardPrimary;
   /** The next action on Done, when it is not Start again ("Sign in with GitHub"). */
   donePrimary?: { label: string; onPress: () => void };
-  /** A second action on Done, beside Back, when the primary goes on to another job (LOOK369). */
-  doneSecondary?: { label: string; onPress: () => void };
   onStartAgain?: (() => void) | undefined;
   /** The primary of a paused or stopped wizard when it is not Start again ("Restart this PC now", "Continue"). */
   endPrimary?: { label: string; onPress: () => void } | undefined;
@@ -205,6 +205,7 @@ export function Wizard(p: WizardProps) {
   const last = p.steps.length - 1;
   const locked = p.phase === 'running' || p.phase === 'loading';
   const atEnd = END.includes(p.phase);
+  // The live log sits before the step content while the job runs and after it at the end, so the result comes first (LOOK369).
   const livePart =
     hasLive && (p.phase === 'running' || p.phase === 'paused' || atEnd) ? (
       <LivePart
@@ -398,7 +399,6 @@ export function Wizard(p: WizardProps) {
               {p.picture}
             </div>
           ) : null}
-          {/* D654 (LOOK370): once the job has ended the result comes first and its command log sits under it. */}
           {atEnd ? livePart : null}
           {p.review && !atEnd && p.phase !== 'running' && p.phase !== 'loading' ? (
             <p className="ds-text">Nothing has changed yet.</p>

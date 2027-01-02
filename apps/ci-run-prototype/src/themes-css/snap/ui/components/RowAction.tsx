@@ -3,7 +3,6 @@
 // the row, so the visible word is short and the reader hears it with the name.
 import { Link } from 'react-router-dom';
 import { Button } from './Button';
-import { Text } from './layout';
 
 export function RowAction({
   to,
@@ -34,8 +33,6 @@ export function RowAction({
  * The row action that acts on the row and opens no page (Remove). Same place and same one-line word as `RowAction`;
  * a reader hears the word and the name (`Remove: runner-1`).
  */
-type RowPressSpec = Parameters<typeof RowPressAction>[0]['press'];
-
 export function RowPressAction({
   press,
   label,
@@ -49,16 +46,13 @@ export function RowPressAction({
     kind?: 'default' | 'danger' | undefined;
     disabled?: boolean | undefined;
     reason?: string | undefined;
-    text?: string | undefined;
-    then?: (RowPressSpec & { label: string }) | undefined;
   };
   /** The visible word, from content.md. */
   label: string;
   /** What it acts on, read after the word by a screen reader. */
   name: string;
 }) {
-  if (press.text !== undefined) return <Text>{press.text}</Text>;
-  const first = (
+  return (
     <Button
       kind={press.kind ?? 'default'}
       onPress={press.onPress}
@@ -70,11 +64,5 @@ export function RowPressAction({
     >
       {press.label ?? label}
     </Button>
-  );
-  if (!press.then) return first;
-  return (
-    <>
-      {first} <RowPressAction press={press.then} label={press.then.label} name={name} />
-    </>
   );
 }

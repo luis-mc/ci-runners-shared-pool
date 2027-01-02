@@ -1,7 +1,6 @@
 // The way into "Get this machine ready" from the machine's own page (CRSP711, DEP13). When a backend the machine's
 // runners need, or any backend that runs Linux, is missing, not running or not usable, a Needs you note says what
 // and its button opens the wizard; Continue leads back here. Nothing is shown when all is usable.
-import { BACKEND_WORDS as MODEL_BACKEND_WORDS } from '../runnermodel/words';
 import { useClient, unwrap, type Schemas } from '../../api/api';
 import { useLoad } from '../../api/hooks';
 import { ReadyDoor } from '../dependencies/ReadyDoor';
@@ -12,6 +11,17 @@ type Runner = Pick<Schemas['Runner'], 'backend' | 'os' | 'kind'>;
 
 /** The backends that run Linux jobs in a container or a distro. */
 const LINUX_BACKENDS: readonly string[] = ['docker', 'podman', 'nerdctl', 'wsl2'];
+
+const BACKEND_WORDS: Record<string, string> = {
+  docker: 'Docker',
+  podman: 'Podman',
+  nerdctl: 'nerdctl',
+  wsl2: 'WSL2',
+  hyperv: 'Hyper-V',
+  kvm: 'KVM',
+  tart: 'Tart',
+  firecracker: 'Firecracker',
+};
 
 export interface ReadyNeed {
   words: string;
@@ -31,13 +41,13 @@ export function readyNeed(
   const needed = runners.filter((r) => r.backend !== 'persistent' && !usable(r.backend));
   const names = new Set(needed.map((r) => r.backend));
   // No backend that runs Linux answers: name each one the machine reports, else say no engine answers.
-  const noLinux = !LINUX_BACKENDS.some(usable);
+  // LOOK498: a machine whose runners are all Windows or macOS (on the machine itself) needs no engine; Windows runners run on the machine itself and need none.
+  const noLinux =
+    (runners.length === 0 || runners.some((r) => r.os === 'linux')) &&
+    !LINUX_BACKENDS.some(usable);
   if (noLinux)
     for (const b of m.backends) if (LINUX_BACKENDS.includes(b.name)) names.add(b.name);
   if (names.size === 0 && !noLinux) return undefined;
-  // LOOK368 (D88, D89): a Windows or macOS machine without Docker runs its own system's jobs on persistent runners; it is
-  // ready. Only a Linux machine, or a runner that needs an engine, asks for one.
-  if (names.size === 0 && 'os' in m && m.os !== 'linux') return undefined;
   const first = needed[0];
   const os: RunnerOS = first ? first.os : 'linux';
   const kind: RunnerKind = first ? first.kind : 'ephemeral';
@@ -56,7 +66,7 @@ export function readyNeed(
   const parts = [...names]
     .sort((a, b) => order(a) - order(b))
     .map((n) => {
-      const word = MODEL_BACKEND_WORDS.word[n] ?? n;
+      const word = BACKEND_WORDS[n] ?? n;
       return state(n)?.present === true ? `${word} is not running` : `${word} is missing`;
     });
   return {

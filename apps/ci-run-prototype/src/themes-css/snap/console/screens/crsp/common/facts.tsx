@@ -1,7 +1,8 @@
 // CRSP724 WP0 (prototype LOOK212 `facts.tsx`): one fact list per entity and context. `runFacts(run, 'page' | 'row')` and
 // `jobFacts(job, 'page' | 'row' | 'line')` give `{ name, value }` items for the shared FactGrid; names come from
 // words.ts. The row variant leaves out what the row's columns already show. A run has no CPU or memory of its own (its
-// jobs run on different machines); it says per machine how many jobs ran there and on which runners. A fact whose data the controller does not report yet (the seams
+// jobs run on different machines); it says per machine how many jobs ran there and on which runners. What a job used
+// stays on the job page (`jobTimeline.tsx` `JobUsage`). A fact whose data the controller does not report yet (the seams
 // in `model/seams.ts`) is left out, not drawn as "not yet".
 import { Button, Status, TextLink } from '@snap/ui';
 import { useState, type ReactNode } from 'react';
@@ -103,42 +104,13 @@ export function runFacts(run: RunView, ctx: 'page' | 'row'): Fact[] {
             name: 'Earlier attempt',
             value: (
               <TextLink to={runPath(d.id, undefined, d.previousAttempt)}>
-                attempt {d.previousAttempt} of #{d.number}
+                attempt {d.previousAttempt}
+                {d.number ? ` of #${d.number}` : ''}
               </TextLink>
             ),
           },
         ]
       : []),
-  ];
-}
-
-/** LOOK297: the facts of the one job line above the Steps frame: the result with its time, where it ran (or what it
- * needs) and its labels. The run, the queue wait and the step it failed at are left out: the title, the "Waiting for a
- * runner" row and the Steps frame say them. */
-export function jobLineFacts(job: JobView): Fact[] {
-  const all = jobFacts(job, 'page');
-  const result = all[0] as Fact;
-  const where = all.find((f) => f.name === WORDS.ranOn || f.name === WORDS.needs);
-  const labels = all.find((f) => f.name === 'Runner labels');
-  const st = jobStatus(job.state);
-  const done =
-    job.state === 'passed' || job.state === 'failed' || job.state === 'timed out';
-  const ran = ranOnRunner(job);
-  return [
-    done
-      ? {
-          name: WORDS.result,
-          value: (
-            <>
-              <Status kind={st.kind} word={st.word} /> in {dur(job.elapsed)}
-            </>
-          ),
-        }
-      : result,
-    // A waiting job's labels are in the Waiting banner (LOOK307), said once.
-    ...(where && job.state !== 'waiting' ? [where] : []),
-    // A job that has not run shows its labels in "Needs"; one that ran shows them on their own.
-    ...(ran && labels ? [labels] : []),
   ];
 }
 
@@ -167,12 +139,12 @@ export function jobFacts(job: JobView, ctx: 'page' | 'row' | 'line'): Fact[] {
     value: (
       <>
         <Status kind={st.kind} word={st.word} />{' '}
-        {job.state === 'running' || isDone(job)
-          ? open
-            ? dur(job.elapsed)
-            : `took ${dur(job.elapsed)}`
-          : job.state === 'waiting'
-            ? null
+        {job.state === 'unknown'
+          ? null
+          : job.state === 'running' || isDone(job)
+            ? open
+              ? dur(job.elapsed)
+              : `took ${dur(job.elapsed)}`
             : jobTimeWord(job)}
       </>
     ),
@@ -250,6 +222,7 @@ export function jobFacts(job: JobView, ctx: 'page' | 'row' | 'line'): Fact[] {
         ? [{ name: WORDS.finished, value: clock(job.endedAt) }]
         : []),
     ];
+  const load = job.loadAtStart;
   return [
     result,
     { name: WORDS.run, value: <RunLink run={job.run} job={d.id} /> },
@@ -257,9 +230,47 @@ export function jobFacts(job: JobView, ctx: 'page' | 'row' | 'line'): Fact[] {
     where,
     ...queue,
     ...step,
-    // SEAM (CRSP728): left out until the controller reports it.
+    // SEAMS (CRSP728): left out until the controller reports them.
+    ...(ran && load
+      ? [
+          {
+            name: 'Machine load at start',
+            value: `memory ${load.memory}%; CPU ${load.cpu}%`,
+          },
+        ]
+      : []),
     ...(ran && job.runnerPrepared
       ? [{ name: 'Runner prepared', value: job.runnerPrepared }]
       : []),
+  ];
+}
+
+/** LOOK297: the facts of the one job line above the Steps frame: the result with its time, where it ran (or what it
+ * needs) and its labels. The run, the queue wait and the step it failed at are left out: the title, the "Waiting for a
+ * runner" row and the Steps frame say them. */
+export function jobLineFacts(job: JobView): Fact[] {
+  const all = jobFacts(job, 'page');
+  const result = all[0] as Fact;
+  const where = all.find((f) => f.name === WORDS.ranOn || f.name === WORDS.needs);
+  const labels = all.find((f) => f.name === 'Runner labels');
+  const st = jobStatus(job.state);
+  const done =
+    job.state === 'passed' || job.state === 'failed' || job.state === 'timed out';
+  const ran = ranOnRunner(job);
+  return [
+    done
+      ? {
+          name: WORDS.result,
+          value: (
+            <>
+              <Status kind={st.kind} word={st.word} /> in {dur(job.elapsed)}
+            </>
+          ),
+        }
+      : result,
+    // A waiting job's labels are in the Waiting banner (LOOK307), said once.
+    ...(where && job.state !== 'waiting' ? [where] : []),
+    // A job that has not run shows its labels in "Needs"; one that ran shows them on their own.
+    ...(ran && labels ? [labels] : []),
   ];
 }

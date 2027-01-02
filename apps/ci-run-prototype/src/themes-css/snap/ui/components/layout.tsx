@@ -1,7 +1,7 @@
 // Layout primitives. Apps pass data and children; they never write a class or a style (UX-2, R6.8).
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Pane } from './Pane';
-import { CommandLine } from './FrameExtras';
+import { CommandLine, useHeaderLive } from './FrameExtras';
 import { LIVE_WORDS } from './Live';
 import { usePopoverDismiss } from './Popover';
 import { SummaryItems, type SummaryItem } from './SummaryLine';
@@ -141,20 +141,22 @@ export interface PageLive {
   word?: string | undefined;
 }
 
-/** D508 (10 Dec): the top bar owns the live mark. The shell draws this one mark in the top bar's live slot on every page
- * (the time of the last live event, or paused); a page no longer draws its own (`PageHeader`'s `live` is not drawn). */
-export function TopLiveMark({ live }: { live: PageLive }) {
+function LiveDot({ live, chip }: { live: PageLive; chip: boolean }) {
   const [open, setOpen] = useState(false);
   const { buttonRef, panelRef } = usePopoverDismiss<HTMLButtonElement, HTMLSpanElement>(
     open,
     () => setOpen(false),
   );
-  const mark = (
+  return (
     <span className="ds-page-header__live">
       <button
         ref={buttonRef}
         type="button"
-        className="ds-page-header__live-mark ds-header__live-chip"
+        className={
+          chip
+            ? 'ds-page-header__live-mark ds-header__live-chip'
+            : 'ds-page-header__live-mark'
+        }
         aria-label={`${live.word ?? LIVE_WORDS.live} ${live.at}. ${live.text}`}
         aria-expanded={open}
         title={live.text}
@@ -175,7 +177,28 @@ export function TopLiveMark({ live }: { live: PageLive }) {
       ) : null}
     </span>
   );
-  return mark;
+}
+
+/** D508 (10 Dec): the top bar owns the live mark. The shell draws this one mark in the top bar's live slot on every page
+ * (the time of the last live event, or paused). `PageHeader`'s own `live` keeps working beside it until the shell moves. */
+export function TopLiveMark({ live }: { live: PageLive }) {
+  return <LiveDot live={live} chip />;
+}
+
+/**
+ * LOOK258 (owner, 09 Dec 19:15): inside the frame the live mark sits in the top bar, before the version, drawn like it.
+ * The page publishes it through the `HeaderLive` context (no portal, no `document.querySelector`); without a frame
+ * around the page (a test, a small window) the mark stays on the title line.
+ */
+function PageLiveMark({ live }: { live: PageLive }) {
+  const { hosted, setLive } = useHeaderLive();
+  const { at, text, word } = live;
+  useEffect(() => {
+    if (!hosted) return undefined;
+    setLive(<LiveDot live={{ at, text, ...(word ? { word } : {}) }} chip />);
+    return () => setLive(null);
+  }, [hosted, setLive, at, text, word]);
+  return hosted ? null : <LiveDot live={live} chip={false} />;
 }
 
 /** LOOK222: the one control row of a page top: its segmented choices, then its filter part, then the result count at the
@@ -197,19 +220,27 @@ export function PageControls({
   );
 }
 
-/** Component 1: the headline, an optional line, and the page's one primary action. The action sits at the end of the title row, right-aligned; its optional `hint` is one muted line right-aligned under it and never widens the slot, so a page that swaps the action for another (Stop new jobs, Resume) keeps its header height (LOOK32, UX-3). With `facts` the title line also carries the page's counts (LOOK222, CRSP745). */
+/** Component 1: the headline, an optional line, and the page's one primary action. The action sits at the end of the title row, right-aligned; its optional `hint` is one muted line right-aligned under it and never widens the slot, so a page that swaps the action for another (Stop new jobs, Resume) keeps its header height (LOOK32, UX-3). With `facts` or `live` the title line also carries the page's counts and the live mark (LOOK222, CRSP745). */
 export function PageHeader({
   title,
+  subtitle,
   lead,
   action,
   hint,
   cli,
   facts,
+  live,
   controls,
   count,
+  article = false,
 }: {
   title: string;
+  /** D755: one muted line under the title on every page and layout (the owner under a repository's name). Not a description: a short name. */
+  subtitle?: string | undefined;
+  /** The line under the title: drawn only on a Help article (`article`, D468); every other page shows its title alone. */
   lead?: string | undefined;
+  /** D468: a Help article keeps its lead (and a `cli` line, where the frame shows one) under the title. */
+  article?: boolean | undefined;
   /** The page's `crsp` command, shown as a prompt line where the frame shows command lines (`FrameExtras`). */
   cli?: string | undefined;
   action?: ReactNode | undefined;
@@ -217,7 +248,7 @@ export function PageHeader({
   /** LOOK222 (D363): the page's counts on the title line, muted ` · ` between them; a tone only on a count that means
    * a state (waiting, failed). Replaces a summary sentence. */
   facts?: readonly SummaryItem[] | undefined;
-  /** Not drawn since D508: the top bar owns the live mark (`TopLiveMark`, drawn by the shell). Kept so pages compile. */
+  /** LOOK222 (D364): the live dot with the time of the last change, at the end of the title line. */
   live?: PageLive | undefined;
   /** LOOK222: the one control row under the title: the page's segmented choices and its filter part, in that order.
    * It wraps on a phone; a segmented choice in it is the compact size. */
@@ -225,7 +256,7 @@ export function PageHeader({
   /** The result count at the end of the control row ("11 runs"), when the filter part does not show it. */
   count?: string | undefined;
 }) {
-  const line = facts && facts.length > 0;
+  const line = (facts && facts.length > 0) || live;
   return (
     <header className="ds-page-header" data-compact={controls || line ? '' : undefined}>
       <div className="ds-page-header__text">
@@ -237,12 +268,14 @@ export function PageHeader({
                 <SummaryItems items={facts} />
               </p>
             ) : null}
+            {live ? <PageLiveMark live={live} /> : null}
           </div>
         ) : (
           <h1 className="ds-h1">{title}</h1>
         )}
-        {lead ? <p className="ds-page-header__lead">{lead}</p> : null}
-        <CommandLine cli={cli} />
+        {subtitle ? <p className="ds-page-header__sub">{subtitle}</p> : null}
+        {article && lead ? <p className="ds-page-header__lead">{lead}</p> : null}
+        {article ? <CommandLine cli={cli} /> : null}
       </div>
       {action ? (
         <div className="ds-page-header__action">

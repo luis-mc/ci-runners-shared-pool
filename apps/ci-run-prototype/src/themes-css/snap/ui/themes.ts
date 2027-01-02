@@ -203,48 +203,93 @@ export function applyThemeChoice(id: string): void {
   } else applyThemeName(id);
 }
 
-/** LOOK278 (D516): the 80s machine schemes of the Terminal layout, colour only, dark only. */
-export const MACHINE_SCHEMES: readonly ThemeInfo[] = [
+/**
+ * LOOK260 (D442, D459, D461): the colour scheme of a Theme (Theme = Layout + Colour scheme, both only CSS). A scheme is
+ * free of its layout: the layout never changes it. The wire field stays `theme` (no contract rename). 22 ids: `default`,
+ * the 12 `THEME_CHOICES`, and one `<slug>-default` palette per layout but Terminal (its palette is Terminal Dracula,
+ * already in the list). The server keeps the same ids (`auth.ThemeIDs`).
+ */
+export const SCHEME_DEFAULT = 'default';
+/** What the word `default` paints: Terminal Dracula (D461 "default colours"; D469 replaces D326). */
+export const DEFAULT_SCHEME_ID = TERMINAL_CHOICE_PREFIX + 'dracula';
+
+/** The layouts whose own palette is offered as a scheme: slug, and the name the palette is called by (words: content "Look picker words"). */
+const LAYOUT_PALETTE_NAMES: readonly (readonly [string, string])[] = [
+  ['radar', 'Radar'],
+  ['bulletin', 'Bulletin'],
+  ['phosphor', 'Phosphor CRT'],
+  ['neon', 'Neon'],
+  ['gates', 'Gate Board'],
+  ['prompt', 'Prompt'],
+  ['mission', 'Mission Control'],
+  ['pixel', 'Pixel'],
+  ['sheet', 'Worksheet'],
+];
+
+/** LOOK359 (D516): the three 80s machine schemes, colour only, dark only (`layouts/current/eighties.tokens.css`). Terminal opens in Micro (C64). */
+export const MACHINE_SCHEME_CHOICES: readonly ThemeInfo[] = [
   { id: 'vt100-green', name: 'VT100 green' },
   { id: 'ibm-amber', name: 'IBM amber' },
   { id: 'micro-c64', name: 'Micro (C64)' },
 ];
-
-/** The layouts that carry their own scheme `<slug>-default` (every layout but Terminal, whose own scheme is Micro (C64)). */
-export const LAYOUT_SCHEMES: readonly { slug: string; name: string }[] = [
-  { slug: 'radar', name: 'Radar' },
-  { slug: 'bulletin', name: 'Bulletin' },
-  { slug: 'phosphor', name: 'Phosphor CRT' },
-  { slug: 'neon', name: 'Neon' },
-  { slug: 'gates', name: 'Gate Board' },
-  { slug: 'prompt', name: 'Prompt' },
-  { slug: 'mission', name: 'Mission Control' },
-  { slug: 'pixel', name: 'Pixel' },
-  { slug: 'sheet', name: 'Worksheet' },
-];
-
-/** The colour schemes that are not in `THEME_CHOICES`: the layout schemes and the 80s machines (LOOK398). */
-export const EXTRA_SCHEME_CHOICES: readonly ThemeInfo[] = [
-  ...MACHINE_SCHEMES,
-  ...LAYOUT_SCHEMES.map((l) => ({ id: `${l.slug}-default`, name: `${l.name} palette` })),
-];
-
-/** Every colour scheme the console offers, the order of the review app's drop-down. */
-export const ALL_SCHEME_CHOICES: readonly ThemeInfo[] = [
-  ...THEME_CHOICES,
-  ...EXTRA_SCHEME_CHOICES,
-];
-
-export function isSchemeChoice(id: unknown): boolean {
-  return ALL_SCHEME_CHOICES.some((t) => t.id === id);
+/** The scheme Terminal paints when none is picked: Micro (C64) (LOOK359, owner 14 Dec; was Terminal Dracula, D469). */
+export const TERMINAL_OWN_SCHEME_ID = 'micro-c64';
+/** True for the id of an 80s machine scheme. */
+export function isMachineScheme(id: unknown): boolean {
+  return MACHINE_SCHEME_CHOICES.some((m) => m.id === id);
 }
 
-/** The scheme a layout paints in on its own: Terminal's Micro (C64), else `<slug>-default`. */
-export function layoutSchemeOf(slug: string): string {
-  return slug === 'current' ? 'micro-c64' : `${slug}-default`;
+/**
+ * The 24 schemes of the one Colour scheme list (LOOK287, LOOK359): the six colour themes, the six Terminal palettes by their
+ * own name (Green to Mocha, no "Terminal" before it), the three 80s machines, then each layout's own palette
+ * (`<slug>-default`). The word `default` is stored and read but not offered.
+ */
+export const SCHEME_CHOICES: readonly ThemeInfo[] = [
+  ...THEMES,
+  ...TERMINAL_PALETTE_CHOICES.map((p) => ({
+    id: TERMINAL_CHOICE_PREFIX + p.id,
+    name: p.name,
+  })),
+  ...MACHINE_SCHEME_CHOICES,
+  ...LAYOUT_PALETTE_NAMES.map(([slug, name]) => ({
+    id: `${slug}-default`,
+    name: `${name} palette`,
+  })),
+];
+
+export type SchemeId = typeof SCHEME_DEFAULT | (string & {});
+
+/** True for `default` and every id of `SCHEME_CHOICES`. */
+export function isSchemeId(value: unknown): value is SchemeId {
+  return value === SCHEME_DEFAULT || SCHEME_CHOICES.some((s) => s.id === value);
 }
 
-/** The name of a scheme id, or the id. */
-export function schemeName(id: string): string {
-  return ALL_SCHEME_CHOICES.find((t) => t.id === id)?.name ?? id;
+/**
+ * The scheme id that paints for a saved value: `default`, `current-default` (Terminal's own palette), a missing or an
+ * unknown value paint Terminal Dracula; any scheme id paints itself. Never depends on the layout.
+ */
+export function resolveSchemeId(value: unknown): string {
+  return typeof value === 'string' && SCHEME_CHOICES.some((s) => s.id === value)
+    ? value
+    : DEFAULT_SCHEME_ID;
+}
+
+/**
+ * LOOK359 (LOOK280, LOOK284): the CRT layer is the third axis of a Theme (Layout + Colour scheme + CRT), written as
+ * `data-crt` on the page root and saved with the look. Off draws nothing. A look saved without it reads as its layout's default.
+ */
+export const CRT_STRENGTHS = ['off', 'subtle', 'full'] as const;
+export type CrtStrength = (typeof CRT_STRENGTHS)[number];
+export const CRT_DEFAULT: CrtStrength = 'off';
+/** The CRT a layout opens with (by layout slug): Terminal and Phosphor Full, every other layout Off. */
+export const CRT_BY_LAYOUT: Readonly<Record<string, CrtStrength>> = {
+  current: 'full',
+  phosphor: 'full',
+};
+export function isCrtStrength(value: unknown): value is CrtStrength {
+  return CRT_STRENGTHS.some((c) => c === value);
+}
+/** The CRT a layout opens with. */
+export function defaultCrtOf(layoutSlug: string): CrtStrength {
+  return CRT_BY_LAYOUT[layoutSlug] ?? CRT_DEFAULT;
 }

@@ -43,6 +43,7 @@ export function AnalyticsFilters({
       }}
       count={count}
       extra={extra}
+      openKey="analytics"
     />
   );
 }

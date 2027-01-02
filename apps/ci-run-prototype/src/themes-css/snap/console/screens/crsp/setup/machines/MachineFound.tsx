@@ -1,6 +1,5 @@
-// LOOK413 (owner D771): what crsp found on the machine, read only. The old "How jobs run" check boxes looked editable but were facts:
-// the version of WSL 2 and Docker, how Windows jobs run on this machine, and the state of Hyper-V. Hyper-V off says crsp turns it on by
-// itself when Windows VM jobs start (one restart; operations D276). Shared parts only.
+// LOOK430 (owner D771, LOOK454): what crsp found on the machine, read only: the version of WSL 2 and Docker, how jobs run on this
+// machine, and the state of Hyper-V. How Windows or macOS jobs run is said once, by the Overview, so the list leaves it out.
 import { FactGrid, Pane } from '@snap/ui';
 import type { Schemas } from '../../../../api/api';
 import { MACHINE_ONE_WORDS as W } from '../../../runnermodel/words';
@@ -17,13 +16,7 @@ const NAME: Record<string, string> = {
   hyperv: W.foundHyperV,
 };
 
-function valueOf(m: Machine, b: Backend): string {
-  if (b.name === 'persistent')
-    return m.os === 'windows'
-      ? W.windowsOnMachine
-      : m.os === 'macos'
-        ? W.macOnMachine
-        : W.linuxOnMachine;
+function valueOf(b: Backend): string {
   if (b.name === 'hyperv' && !b.usable) return W.hypervOff;
   if (b.name === 'hyperv')
     return b.allowed ? W.hypervOn(b.version) : W.installedUnused(b.version);
@@ -33,20 +26,9 @@ function valueOf(m: Machine, b: Backend): string {
 }
 
 export function MachineFound({ m }: { m: Machine }) {
-  // LOOK454: how Windows or macOS jobs run on the machine is said once, by the Jobs lines of the Overview.
   const items = m.backends
     .filter((b) => b.name !== 'persistent')
-    .map((b) => ({
-      name:
-        b.name === 'persistent'
-          ? m.os === 'windows'
-            ? W.foundWindows
-            : m.os === 'macos'
-              ? W.foundMac
-              : W.foundLinux
-          : (NAME[b.name] ?? b.name),
-      value: valueOf(m, b),
-    }));
+    .map((b) => ({ name: NAME[b.name] ?? b.name, value: valueOf(b) }));
   if (items.length === 0) return null;
   return (
     <Pane title={W.foundTitle} id="found">

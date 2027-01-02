@@ -8,8 +8,8 @@ import { LiveProvider } from '../../../components/Live';
 import {
   POOL_TREE_WORDS,
   PoolTree,
-  type PoolTreeWords,
   type PoolNode,
+  type PoolTreeWords,
   type PoolView,
 } from '../../../components/PoolTree';
 import type { OverviewScreenData, ScreenJob } from '../../registry';
@@ -22,6 +22,19 @@ const TREE_WORDS: PoolTreeWords = {
   work: W.demand,
   pool: W.supply,
 };
+
+/** LOOK276 (D512): the words of the fold under the gates and of a row that opens in place (mapWords.ts is another task's file; the orchestrator moves them there). */
+const X = {
+  howTitle: 'How a job finds a runner',
+  openJob: 'Open job page',
+  openMachine: 'Open machine page',
+  run: 'Run',
+  state: 'State',
+  where: 'Runner',
+  time: 'Time',
+  waiting: 'waiting',
+  runningFor: 'running',
+} as const;
 
 const secs = (n: number): string =>
   n < 60
@@ -69,33 +82,35 @@ export function BulletinPoolMap({
     </li>
   );
   const jobInfo = (j: ScreenJob): ReactNode => {
-    const at = (t?: string) =>
-      t ? Math.max(0, Math.round((data.asOf - Date.parse(t)) / 1000)) : 0;
+    const at = (t?: string) => {
+      const s = t ? Math.round((data.asOf - Date.parse(t)) / 1000) : 0;
+      return Number.isFinite(s) ? Math.max(0, s) : 0;
+    };
     const running = j.state === 'running';
     return (
       <>
         <ul className="bulletin-map__facts">
-          {fact(W.run, [j.run_title, j.repository].filter(Boolean).join(' · '))}
+          {fact(X.run, j.repository)}
           {fact(
-            W.state,
+            X.state,
             running
               ? (W.reasons[j.started_at ? 'running' : 'starting'] ?? '')
               : (W.reasons[j.wait_reason ?? 'unknown'] ?? j.wait_text ?? ''),
           )}
           {j.runner_name || j.machine_id
             ? fact(
-                W.where,
+                X.where,
                 [j.runner_name, machineName(j.machine_id)].filter(Boolean).join(' on '),
               )
             : null}
           {fact(
-            W.time,
+            X.time,
             running
-              ? `${W.runningFor} ${secs(at(j.started_at))}`
-              : `${W.waiting} ${secs(at(j.queued_at))}`,
+              ? `${X.runningFor} ${secs(at(j.started_at))}`
+              : `${X.waiting} ${secs(at(j.queued_at))}`,
           )}
         </ul>
-        {jobPath ? <LinkButton to={jobPath(j.id)}>{W.openJob}</LinkButton> : null}
+        {jobPath ? <LinkButton to={jobPath(j.id)}>{X.openJob}</LinkButton> : null}
       </>
     );
   };
@@ -104,7 +119,7 @@ export function BulletinPoolMap({
     const j = jid === undefined ? undefined : jobs.get(jid);
     if (j) return jobInfo(j);
     if (n.kind === 'machine' && machinePath)
-      return <LinkButton to={machinePath(n.id.slice(2))}>{W.openMachine}</LinkButton>;
+      return <LinkButton to={machinePath(n.id.slice(2))}>{X.openMachine}</LinkButton>;
     return null;
   };
   return (
@@ -126,7 +141,7 @@ export function BulletinPoolMap({
         ))}
       </ol>
       <details className="bulletin-map__how">
-        <summary>{W.howTitle}</summary>
+        <summary>{X.howTitle}</summary>
         <ol className="bulletin-map__legend" aria-label={W.details}>
           {map.gates.map((g) => (
             <li key={g.key}>
@@ -146,7 +161,7 @@ export function BulletinPoolMap({
             wires="all"
             gates={gates}
             view={fixedMap ? 'map' : view}
-            info={info}
+            {...(jobPath || machinePath ? { info } : {})}
             bare={fixedMap}
             {...(fixedMap ? {} : { onViewChange: setView })}
           />

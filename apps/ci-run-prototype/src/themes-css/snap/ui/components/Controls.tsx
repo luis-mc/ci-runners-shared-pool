@@ -28,10 +28,10 @@ export function SearchBar({
 }: {
   value: string;
   onChange: (value: string) => void;
-  /** Enter in the box (the keyboard only: the next match of a log search). */
-  onEnter?: (() => void) | undefined;
   label?: string | undefined;
   placeholder?: string | undefined;
+  /** Enter in the box (the keyboard only: the next match of a log search). */
+  onEnter?: (() => void) | undefined;
   /** Focus starts in the box (a list page whose first act is to search). */
   autoFocus?: boolean | undefined;
 }) {
@@ -210,9 +210,9 @@ export function Chip({
   meta,
   clip = false,
   removes = false,
+  toggle = false,
   name,
   tip,
-  toggle = false,
 }: {
   pressed?: boolean | undefined;
   onPress: () => void;
@@ -226,22 +226,22 @@ export function Chip({
   meta?: ReactNode;
   clip?: boolean | undefined;
   removes?: boolean | undefined;
+  /** An on/off switch rather than one answer of a few: the chip draws a mark (check when on, empty circle when off). */
+  toggle?: boolean | undefined;
   /** The accessible name when it differs from the words (the whole title of a clipped chip). */
   name?: string | undefined;
   /** The tooltip: the whole text of a clipped chip. */
   tip?: string | undefined;
-  /** An on/off switch rather than one answer of a few: the chip draws a mark (check when on, empty circle when off). */
-  toggle?: boolean | undefined;
 }) {
   return (
     <button
       type="button"
       className="ds-chip"
-      data-toggle={toggle || undefined}
       aria-pressed={pressed}
       aria-label={name}
       title={tip}
       data-clip={clip || undefined}
+      data-toggle={toggle || undefined}
       onClick={onPress}
     >
       {mark}
@@ -463,8 +463,6 @@ export function Tabs({
     id: string;
     label: string;
     tone?: 'problem' | undefined;
-    /** LOOK407 (D743): a tab that is not available now. The reason shows on hover and is read by a screen reader; the tab cannot be opened. */
-    disabled?: string | undefined;
     /** LOOK447 (owner 21 Dec): a tab of a place that is Off. The label is struck through and the word given here (`Off`)
      * stands after it, so the state is a word, not a line alone (UX-58). The tab can still be opened. */
     off?: string | undefined;
@@ -520,15 +518,10 @@ export function Tabs({
           type="button"
           className="ds-tab"
           data-tone={t.tone}
-          data-disabled={t.disabled ? '' : undefined}
           data-off={t.off ? '' : undefined}
-          aria-disabled={t.disabled ? true : undefined}
-          title={t.disabled}
           aria-selected={current === t.id}
           tabIndex={current === t.id ? 0 : -1}
-          onClick={() => {
-            if (!t.disabled) onChange(t.id);
-          }}
+          onClick={() => onChange(t.id)}
         >
           {t.tone === 'problem' ? (
             <span className="ds-tab__sign" aria-hidden="true">
@@ -537,9 +530,6 @@ export function Tabs({
           ) : null}
           {t.off ? <span className="ds-tab__label">{t.label}</span> : t.label}
           {t.off ? <span className="ds-tab__off">{` ${t.off}`}</span> : null}
-          {t.disabled ? (
-            <span className="ds-visually-hidden">{` (${t.disabled})`}</span>
-          ) : null}
         </button>
       ))}
     </div>
@@ -656,7 +646,7 @@ export function NumberField({
   error?: string | undefined;
   /** The value differs from what is saved: the field is marked "Changed" (LOOK21). */
   changed?: boolean | undefined;
-  /** The count cannot change (LOOK365: no room for another runner); the box says so by being disabled. */
+  /** The value cannot change (CRSP813: no room for another runner); the box is disabled and the page says why. */
   disabled?: boolean | undefined;
   /** The `id` of the field's own box, for a deep link (`#gate-max-wait`); the field stays a child of its grid. */
   anchorId?: string | undefined;

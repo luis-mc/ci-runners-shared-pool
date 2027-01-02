@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { machineStatus } from './poolShared';
 import { mergeLabels } from './poolWords';
-import { RUNNERS_PATH, jobPath, runnerPath } from '../crsp/common/paths';
+import { RUNNERS_PATH, runPath, runnerPath } from '../crsp/common/paths';
 
 type Machine = Schemas['Machine'];
 type Job = Schemas['Job'];
@@ -59,7 +59,7 @@ export function TimerAlert({ running }: { running: readonly Job[] }) {
           key={t.job_id}
           tone="problem"
           action={
-            <TextLink to={jobPath(t.job_id)}>
+            <TextLink to={runPath(t.run_id ?? 0, t.job_id)}>
               {`Open ${running.find((j) => j.id === t.job_id)?.job_name ?? 'the job'}`}
             </TextLink>
           }

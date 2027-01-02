@@ -55,6 +55,10 @@ export const normaliseQueue = (queue: Queue): Queue => ({
   order: normaliseOrder(queue.order, KEY_ORDER) as Queue['order'],
 });
 
+/** What a new machine's CI budget is until its own page sets it (LOOK372, D646). */
+const NEW_MACHINE_BUDGET =
+  "A new machine's CI budget is set on its own page, in CPUs and GB. Until crsp has measured the machine's own use for 24 hours, new jobs keep to 2 CPUs and 4 GB.";
+
 /** The mistakes of a form, each in one sentence, before anything is sent. */
 export function budgetProblems(pool: Pool, queue: Queue): string[] {
   const out: string[] = [];
@@ -152,7 +156,7 @@ function BudgetsForm({
               own, so no runner restarts and no running job is waited for.
             </Text>
             {/* LOOK372 (D646): no share of a machine here: each machine's CI budget is set in CPUs and GB on its page. */}
-            <Text tone="muted">{BUDGET_WORDS.newMachine}</Text>
+            <Text tone="muted">{NEW_MACHINE_BUDGET}</Text>
             <FieldGrid>
               <NumberField
                 label={BUDGET_WORDS.slots.label}

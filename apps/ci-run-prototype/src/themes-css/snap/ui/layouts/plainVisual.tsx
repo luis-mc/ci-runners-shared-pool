@@ -41,25 +41,29 @@ export function PlainVisual({ pool, jobPath, machinePath, view }: VisualProps) {
     tone: TONE[j.state],
     update: j.line,
     tag: `#${j.runNumber}`,
-    // LOOK276 (D512): the board's lane is the repository; the card names its run, where it runs and for how long.
-    group: j.repo,
-    lines: (
-      [
-        `${j.runTitle ? shortTitle(j.runTitle) : `Run #${j.runNumber}`} · ${j.repo.replace(/^[^/]+\//, '')}`,
-        j.slot
-          ? `Slot ${j.slot} on ${machineName(j.machineId)}`
-          : j.state === 'waiting'
-            ? 'Not on a slot yet'
-            : j.machineId
-              ? `On ${machineName(j.machineId)}`
-              : '',
-        j.state === 'waiting'
-          ? `Waiting ${secs(Math.max(0, Math.round((pool.nowMs - j.queuedAt) / 1000)))}`
-          : j.state === 'running'
-            ? `Running ${secs(Math.max(0, Math.round((pool.nowMs - (j.startedAt ?? j.queuedAt)) / 1000)))}`
-            : `Ran ${secs(Math.max(0, Math.round(((j.endedAt ?? pool.nowMs) - (j.startedAt ?? j.queuedAt)) / 1000)))}`,
-      ] as string[]
-    ).filter(Boolean),
+    // LOOK276 (D512): the Runs Board's lane is the repository; the card names its run, where it runs and for how long.
+    ...(view === 'board'
+      ? {
+          group: j.repo,
+          lines: (
+            [
+              `${j.runTitle ? shortTitle(j.runTitle) : `Run #${j.runNumber}`} · ${j.repo.replace(/^[^/]+\//, '')}`,
+              j.slot
+                ? `Slot ${j.slot} on ${machineName(j.machineId)}`
+                : j.state === 'waiting'
+                  ? 'Not on a slot yet'
+                  : j.machineId
+                    ? `On ${machineName(j.machineId)}`
+                    : '',
+              j.state === 'waiting'
+                ? `Waiting ${secs(Math.max(0, Math.round((pool.nowMs - j.queuedAt) / 1000)))}`
+                : j.state === 'running'
+                  ? `Running ${secs(Math.max(0, Math.round((pool.nowMs - (j.startedAt ?? j.queuedAt)) / 1000)))}`
+                  : `Ran ${secs(Math.max(0, Math.round(((j.endedAt ?? pool.nowMs) - (j.startedAt ?? j.queuedAt)) / 1000)))}`,
+            ] as string[]
+          ).filter(Boolean),
+        }
+      : {}),
     facts: [
       ['Run', `${j.repo} #${j.runNumber}`],
       [
@@ -70,7 +74,7 @@ export function PlainVisual({ pool, jobPath, machinePath, view }: VisualProps) {
   }));
   return (
     <>
-      {/* Runs > Steps (the page picked the Board) shows the step board only, not the machines. */}
+      {/* Runs > Board (the page picked the Board) shows the step board only, not the machines. */}
       {view === 'board'
         ? null
         : pool.machines.map((m) => (
@@ -81,12 +85,12 @@ export function PlainVisual({ pool, jobPath, machinePath, view }: VisualProps) {
       <StepBoard
         jobs={jobs}
         id="p-steps"
+        selected={sel}
+        onSelect={setSel}
         // The Runs Board: lanes by repository, rich cards, no title, no switch, no detail box (D512).
         {...(view === 'board'
           ? { view: 'board' as const, noSwitch: true, bare: true, rich: true }
           : {})}
-        selected={sel}
-        onSelect={setSel}
         action={(j) =>
           view === 'board' ? (
             <TextLink to={jobPath(Number(j.id))}>Open job page</TextLink>

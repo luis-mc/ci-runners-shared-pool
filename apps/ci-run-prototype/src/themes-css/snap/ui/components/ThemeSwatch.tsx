@@ -3,12 +3,12 @@
 // the text `Aa`) and the word of the side under it. The tokens of the theme scope it, so it never needs the theme
 // applied to the page. It is a picture with one name, not a control.
 import {
-  ALL_SCHEME_CHOICES,
+  isMachineScheme,
   isTerminalChoice,
-  isSchemeChoice,
   isThemeId,
   TERMINAL_THEME_ID,
   terminalChoicePalette,
+  SCHEME_CHOICES,
 } from '../themes';
 
 const CHIPS = ['surface', 'primary', 'done', 'needs-you', 'problem'] as const;
@@ -19,7 +19,7 @@ export function ThemeSwatch({
   label,
   name,
 }: {
-  /** A theme id from `THEME_CHOICES`. */
+  /** A scheme id from `SCHEME_CHOICES`. */
   theme: string;
   side: 'dark' | 'light';
   /** The word under the swatch (content words: Dark, Light). */
@@ -27,7 +27,7 @@ export function ThemeSwatch({
   /** What a screen reader says; defaults to "<theme name>, <label>". */
   name?: string | undefined;
 }) {
-  const info = ALL_SCHEME_CHOICES.find((t) => t.id === theme);
+  const info = SCHEME_CHOICES.find((t) => t.id === theme);
   const terminal = isTerminalChoice(theme);
   const palette = terminalChoicePalette(theme);
   return (
@@ -35,9 +35,15 @@ export function ThemeSwatch({
       className="ds-theme-swatch"
       role="img"
       aria-label={name ?? `${info?.name ?? theme}, ${label}`}
-      data-theme-id={terminal || isSchemeChoice(theme) ? theme : undefined}
+      data-theme-id={
+        terminal || isThemeId(theme) || isMachineScheme(theme) ? theme : undefined
+      }
       data-theme-name={
-        terminal ? TERMINAL_THEME_ID : isThemeId(theme) ? theme : undefined
+        terminal || isMachineScheme(theme)
+          ? TERMINAL_THEME_ID
+          : isThemeId(theme)
+            ? theme
+            : undefined
       }
       data-pal={terminal && palette !== 'green' ? palette : undefined}
       data-theme={side}

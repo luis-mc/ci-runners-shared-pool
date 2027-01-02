@@ -26,7 +26,7 @@ export function useMachineSave(m: Machine, onChanged: () => void): MachineSaver 
     unwrap(
       client.PATCH('/api/v1/machines/{machineId}', {
         params: { path: { machineId: m.id } },
-        body: body as Schemas['MachineSettingsUpdate'],
+        body: body,
       }),
     );
   const saveCmd = useCommand(

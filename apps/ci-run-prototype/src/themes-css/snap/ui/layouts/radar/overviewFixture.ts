@@ -24,6 +24,7 @@ const job = (
   over: Partial<ScreenJob> & Pick<ScreenJob, 'repository' | 'job_name'>,
 ): ScreenJob => ({
   id: next++,
+  run_id: 500 + next,
   labels: ['pool-main'],
   state: 'queued',
   ...over,

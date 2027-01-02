@@ -1,38 +1,18 @@
-// LOOK509: the GitHub runner registrations beside the pool slots. The contract of the real controller does not list them yet, so the
-// console reaches `/api/v1/runner-registrations` through an untyped view of the client (like the size change of a runner).
-import { ApiError, unwrap, useClient } from './api';
+// LOOK509 (CRSP837): the GitHub registrations beside the pool slots. One list for the Runners screen; the one
+// fix a registration offers is Remove registration, for a registration whose pool slot is gone.
+import type { ApiClient } from '@snap/contract';
+import { ApiError, unwrap, useClient, type Schemas } from './api';
 import { useLoad, type Loaded } from './hooks';
 import { useVersion } from '../live/LiveProvider';
 
-export type RegState = 'online' | 'busy' | 'offline' | 'paused';
-
-export interface Registration {
-  id: string;
-  name: string;
-  repository?: string;
-  machine_id: string;
-  machine_name: string;
-  os: 'windows' | 'macos' | 'linux';
-  state: RegState;
-  labels: string[];
-  last_job: string;
-  slot_id?: string;
-  made_by_crsp: boolean;
-  why?: string;
-  fix?: 'remove_registration';
-}
-
-type Answer<T> = { data?: T; error?: unknown; response: Response };
-interface Loose {
-  GET(path: string, init?: unknown): Promise<Answer<{ items: Registration[] }>>;
-  POST(path: string, init?: unknown): Promise<Answer<unknown>>;
-}
+export type Registration = Schemas['RunnerRegistration'];
+export type RegState = Schemas['RunnerRegistrationState'];
 
 export function useRegistrations(): {
-  result: Loaded<{ items: Registration[] }>;
+  result: Loaded<Schemas['RunnerRegistrationList']>;
   reload: () => void;
 } {
-  const client = useClient() as unknown as Loose;
+  const client = useClient();
   const v = useVersion('runners');
   return useLoad(
     (signal) => unwrap(client.GET('/api/v1/runner-registrations', { signal })),
@@ -41,17 +21,16 @@ export function useRegistrations(): {
   );
 }
 
-/** Remove one registration on GitHub. A registration that is already gone is what was asked for. */
-export async function removeRegistration(client: unknown, id: string): Promise<void> {
-  const c = client as Loose;
+/**
+ * Remove one registration on GitHub (after the person said yes). A registration that is already gone is what
+ * was asked for, so `not_found` is done.
+ */
+export async function removeRegistration(client: ApiClient, id: string): Promise<void> {
   try {
     await unwrap(
-      c.POST(
-        '/api/v1/runner-registrations/{id}/remove'.replace(
-          '{id}',
-          encodeURIComponent(id),
-        ),
-      ),
+      client.POST('/api/v1/runner-registrations/{registrationId}/remove', {
+        params: { path: { registrationId: id }, query: { confirm: true } },
+      }),
     );
   } catch (e) {
     if (e instanceof ApiError && e.code === 'not_found') return;

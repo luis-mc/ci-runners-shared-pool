@@ -12,30 +12,24 @@ import {
   Status,
   Table,
   Tag,
+  Text,
+  TextLink,
   ViewFrame,
   type FilterDef,
-  TextLink,
   type SummaryItem,
   type Column,
   type StatusKind,
   ActionBar,
-  type RowPress,
-  type RowActionSpec,
   LinkButton,
-  Text,
+  type RowPress,
 } from '@snap/ui';
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
+  JOB_LIMIT,
   KEPT_WORDS as K,
-  LARGEST_JOB,
-  SIZE_WORD,
-  upTo,
+  SIZE_NAME,
   type SizeName,
 } from '../runnermodel/words';
-
-const isSize = (v: unknown): v is SizeName =>
-  v === 'small' || v === 'medium' || v === 'large';
 import { useRunnerBulk } from './RunnerBulk';
 import {
   removeRegistration,
@@ -54,6 +48,7 @@ import {
   stateOf,
   type Rec,
 } from './RunnerRecords';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad, useQuestion } from '../../api/hooks';
 import { useSession } from '../../auth/session';
@@ -64,16 +59,30 @@ import { OS_WORD, engineCause, oneStop } from './kinds';
 import { useMachines } from '../../api/machines';
 import { MachineLink, runnerPath } from '../crsp/common/links';
 import { MACHINES_PATH, RUNNERS_ISSUES_PATH, RUNNERS_PATH } from '../crsp/common/paths';
-import { FRAME_WORDS } from '../crsp/common/listParts';
+import { WAITING_WORDS, pastGrace, settledFindings, waitingMs } from './waiting';
 import { PageTabs, issuesLabel, usePageTab, type PageTab } from '../crsp/common/pageTabs';
-import { RUNNER_WORDS as W } from '../crsp/setup/runners/words';
+import { FRAME_WORDS } from '../crsp/common/listParts';
+import { REMOVE_WORDS as RW, RUNNER_WORDS as W } from '../crsp/setup/runners/words';
 import { uncleanText } from './RunnerPage';
+import { isSetupIssue } from '../doctor/areas';
+import { ProblemLeftovers, useProblemActions } from '../doctor/ElementProblems';
+import type { Finding } from '../doctor/fixClient';
+import { ProblemTable } from '../doctor/ProblemTable';
 
 type Runner = Schemas['Runner'];
 
-/** LOOK71: the type tag is the isolation word alone; the long UX-61 text is the hover text. */
-export function typeTag(r: Pick<Runner, 'isolation'>): string {
-  return r.isolation;
+/** LOOK393 (D717): a kept Linux runner placed by crsp for repositories that keep caches. */
+export function forKeepCaches(r: Pick<Runner, 'os' | 'isolation'>): boolean {
+  return r.os === 'linux' && r.isolation === 'persistent';
+}
+
+/** LOOK410 (D754, D757): a runner that keeps its state is Persistent, "(keeps caches)" only on Keep caches Linux; the others are Fresh. */
+export function kindText(r: Pick<Runner, 'os' | 'isolation' | 'keeps_state'>): string {
+  return forKeepCaches(r)
+    ? W.kindPersistent
+    : r.keeps_state || r.isolation === 'persistent'
+      ? W.kindPersistentPlain
+      : W.kindFresh;
 }
 
 /** UX-61: every runner names its isolation; a persistent runner also says its state is kept between jobs. */
@@ -83,21 +92,15 @@ export function isolationText(r: Pick<Runner, 'isolation' | 'keeps_state'>): str
     : r.isolation;
 }
 
-/** LOOK363: the summary of a removal on its way, which the controller puts on the runner (CRSP810). */
-export function removalOf(
-  r: Runner,
-): { status: 'running' | 'stopped' | 'failed'; step: number; total: number } | undefined {
-  return (r as { removal?: ReturnType<typeof removalOf> }).removal;
-}
-
 export function runnerStatus(r: Runner): { kind: StatusKind; word: string } {
-  const removal = removalOf(r);
+  // CRSP809: a removal on its way owns the runner: the word follows the plan (runners R5.218).
+  const removal = r.removal && r.removal.state !== 'done' ? r.removal : undefined;
   if (removal)
-    return removal.status === 'running'
-      ? { kind: 'waiting', word: `removing ${removal.step}/${removal.total}` }
-      : removal.status === 'stopped'
-        ? { kind: 'off', word: 'removal stopped' }
-        : { kind: 'failed', word: 'removal failed' };
+    return removal.state === 'stopped'
+      ? { kind: 'off', word: RW.listStopped }
+      : removal.state === 'failed'
+        ? { kind: 'failed', word: RW.listFailed }
+        : { kind: 'waiting', word: RW.listRunning(removal.current, removal.total) };
   // A runner whose clean-up failed takes no new job, whatever else it is (runners R5.90).
   if (r.unclean_reason) return { kind: 'waiting', word: 'not clean' };
   switch (r.state) {
@@ -109,8 +112,15 @@ export function runnerStatus(r: Runner): { kind: StatusKind; word: string } {
       return { kind: 'failed', word: 'failed' };
     case 'offline':
       return { kind: 'failed', word: 'offline' };
-    case 'not_registered':
-      return { kind: 'failed', word: 'not registered' };
+    case 'not_registered': {
+      // LOOK498: a runner just made is waiting for GitHub to see it, not broken.
+      const w = waitingMs(r);
+      return w !== undefined
+        ? { kind: 'waiting', word: WAITING_WORDS.status(w) }
+        : { kind: 'failed', word: 'not registered' };
+    }
+    case 'creating':
+      return { kind: 'waiting', word: WAITING_WORDS.status(waitingMs(r) ?? 0) };
     case 'stopped':
       return { kind: 'failed', word: 'stopped' };
     case 'unknown':
@@ -126,16 +136,6 @@ export function runnerStatus(r: Runner): { kind: StatusKind; word: string } {
     default:
       return { kind: 'waiting', word: r.state };
   }
-}
-
-/** LOOK393 (D716): the size a runner is being changed to, which the controller puts on the runner while it drains. */
-export function resizeOf(r: Runner): string | undefined {
-  return (r as { resize?: { to: string } }).resize?.to;
-}
-
-/** LOOK393 (D717): a kept Linux runner placed by crsp for repositories that keep caches: read only, no Add or Remove. */
-export function forKeepCaches(r: Pick<Runner, 'os' | 'isolation'>): boolean {
-  return r.os === 'linux' && r.isolation === 'persistent';
 }
 
 /** D32: the runners of each machine together, machines in name order. */
@@ -216,7 +216,8 @@ export function hasIssue(r: Runner): boolean {
   return (
     r.state === 'failed' ||
     r.state === 'offline' ||
-    r.state === 'not_registered' ||
+    (r.state === 'not_registered' && waitingMs(r) === undefined) ||
+    pastGrace(r) ||
     r.state === 'stopped'
   );
 }
@@ -248,9 +249,39 @@ const tabsOf = (issues: number): PageTab[] => [
   },
 ];
 
-// CRSP767 (prototype `runnerColumns`): the list is Status, Runner, Machine, System, Largest job (LOOK394, D720: a per-job cap that reserves nothing). LOOK372 (D651): no Type
-// column: every runner listed is a persistent runner (Linux jobs in fresh containers are no runners).
-// LOOK326, LOOK327 (owner): no Running, Jobs today, CPU or Memory column and no busy or idle; Setup is about managing the pool, not what runs. No press sits on a list row; the fixes sit on the rows of the Issues tab, the rest on the runner page.
+/** CRSP763 (D410, prototype `pool11.RunnersScreen` Issues tab): the Doctor's problems about a runner, drawn by the
+ * Doctor's one problem table, so a fix here is the Doctor's fix. */
+const isRunnerFinding = (f: Finding): boolean =>
+  isSetupIssue(f) && f.subject.kind === 'runner';
+
+function RunnerFindings({
+  findings,
+  reload,
+}: {
+  findings: readonly Finding[];
+  reload: () => void;
+}) {
+  const act = useProblemActions(findings, reload);
+  if (findings.length === 0) return null;
+  return (
+    <>
+      <ProblemTable findings={findings} caption={W.issuesTitle} act={act} />
+      <ProblemLeftovers act={act} findings={findings} />
+    </>
+  );
+}
+
+const isSize = (v: unknown): v is SizeName =>
+  v === 'small' || v === 'medium' || v === 'large';
+
+/** LOOK393 (D716): the size a runner is being changed to, which the controller puts on the runner while it drains. */
+export function resizeOf(r: Runner): string | undefined {
+  return (r as { resize?: { to: string } }).resize?.to;
+}
+
+// CRSP767 (prototype `runnerColumns`): the list is Status, Runner, Machine, Kind, System, Largest job (LOOK394, D720: a per-job
+// cap that reserves nothing). LOOK326, LOOK327 (owner): no Running, Jobs today, CPU or Memory column and no busy or idle; Setup is
+// about managing the pool, not what runs. No press sits on a list row; the fixes sit on the rows of the Issues tab.
 const RUNNER_LIST_COLUMNS: Column<Runner>[] = [
   {
     id: 'state',
@@ -272,11 +303,7 @@ const RUNNER_LIST_COLUMNS: Column<Runner>[] = [
     id: 'name',
     header: 'Runner',
     grow: 2,
-    cell: (r) => (
-      <>
-        <TextLink to={runnerPath(r.id)}>{r.name}</TextLink>
-      </>
-    ),
+    cell: (r) => <TextLink to={runnerPath(r.id)}>{r.name}</TextLink>,
     // A long name is cut in the phone row; the hover text reads it whole (UX-72).
     title: (r) => r.name,
     sort: (r) => r.name,
@@ -292,17 +319,15 @@ const RUNNER_LIST_COLUMNS: Column<Runner>[] = [
     line: 2,
   },
   {
-    // LOOK410 (D754): what the runner is, in its own column: a runner that keeps its state between jobs (the Linux ones crsp
-    // placed for Keep caches, D717, and the Windows host runners) is persistent (D757); the others are made fresh for each job.
-    id: 'kind',
-    header: K.kindHeader,
-    cell: (r) =>
-      forKeepCaches(r)
-        ? K.kindPersistent
-        : r.keeps_state
-          ? K.kindPersistentPlain
-          : K.kindFresh,
-    sort: (r) => (r.keeps_state ? 1 : 0),
+    id: 'iso',
+    header: W.kindHeader,
+    // LOOK410 (D754): the column says what the runner is, Fresh or Persistent; the isolation word (UX-61) is the hover text.
+    cell: (r) => (
+      <span title={isolationText(r)}>
+        <Tag>{kindText(r)}</Tag>
+      </span>
+    ),
+    sort: (r) => kindText(r),
     line: 2,
   },
   {
@@ -314,8 +339,8 @@ const RUNNER_LIST_COLUMNS: Column<Runner>[] = [
   },
   {
     id: 'size',
-    header: LARGEST_JOB,
-    cell: (r) => (isSize(r.size_class) ? upTo(r.size_class) : 'not set'),
+    header: JOB_LIMIT,
+    cell: (r) => (isSize(r.size_class) ? SIZE_NAME[r.size_class] : 'not set'),
     sort: (r) => r.size_class ?? '',
     secondary: true,
   },
@@ -329,15 +354,12 @@ export function RunnerListTable({
   rows,
   caption = 'Every runner of the pool',
   selection,
-  action,
   hideMachine = false,
 }: {
   rows: readonly Runner[];
   caption?: string;
   /** LOOK393 (D714): ticks on the rows; the fleet list pauses and resumes the ticked ones. */
   selection?: { picked: ReadonlySet<string>; toggle: (id: string) => void } | undefined;
-  /** LOOK393 (D716): the row action (the machine's Runners tab: Change size, then Remove). */
-  action?: RowActionSpec<Runner> | undefined;
   /** The machine's own tab: every row is on this machine, so the Machine column is left out. */
   hideMachine?: boolean;
 }) {
@@ -360,13 +382,21 @@ export function RunnerListTable({
             toggleLabel: (r: Runner) => `Tick ${r.name}`,
           }
         : {})}
-      {...(action ? { action } : {})}
     />
   );
 }
 
 export function RunnersList() {
   const client = useClient();
+  const dv = useVersion('doctor');
+  const doctor = useLoad(
+    () => unwrap(client.GET('/api/v1/doctor/findings', { params: { query: {} } })),
+    [client, dv],
+  );
+  const allRunnerFindings =
+    doctor.result.state === 'ready'
+      ? doctor.result.data.items.filter(isRunnerFinding)
+      : [];
   const navigate = useNavigate();
   const session = useSession();
   const v = useVersion('runners');
@@ -375,6 +405,11 @@ export function RunnersList() {
     (signal) => unwrap(client.GET('/api/v1/runners', { signal })),
     [],
     [v],
+  );
+  // LOOK498: a runner still waiting for GitHub is not a Doctor problem yet.
+  const runnerFindings = settledFindings(
+    allRunnerFindings,
+    result.state === 'ready' ? result.data.items : [],
   );
   // A runner on its way out (draining, removing) is read again every few seconds, so the row goes
   // without a reload even when the live stream is quiet (OPS19).
@@ -394,7 +429,7 @@ export function RunnersList() {
     const t = setInterval(reload, LEAVING_POLL_MS);
     return () => clearInterval(t);
   }, [cleaningNow, reload]);
-  // LOOK509: the GitHub registrations beside the pool slots, read again with the runners.
+  // LOOK509 (CRSP837): the GitHub registrations beside the pool slots, read again with the runners.
   const regs = useRegistrations();
   const machines = useMachines().result;
   const machineList = machines.state === 'ready' ? machines.data.items : [];
@@ -444,11 +479,19 @@ export function RunnersList() {
     regs.reload();
   });
 
-  // LOOK509: Remove registration, the one fix of a registration whose pool slot is gone.
+  // LOOK509: Remove registration, the one fix of a registration whose pool slot is gone. Nothing goes before the person says yes.
   const [removingReg, setRemovingReg] = useState<Registration | undefined>(undefined);
   const delReg = useQuestion(
     async () => {
-      if (removingReg) await removeRegistration(client, removingReg.id);
+      if (!removingReg) return;
+      try {
+        await removeRegistration(client, removingReg.id);
+      } catch (e) {
+        throw new Error(
+          `${W.removeFailed} ${e instanceof Error ? e.message : ''}`.trim(),
+          { cause: e },
+        );
+      }
     },
     () => {
       setRemovingReg(undefined);
@@ -515,6 +558,12 @@ export function RunnersList() {
 
   // runners R5.141: Register again, for a runner whose registration the other side deleted.
   const [againId, setAgainId] = useState<string | undefined>(undefined);
+  // LOOK483: the Issues tab's one primary runs the runner checks again (it never sends the person to Doctor).
+  const checkAgain = useCommand(async () => {
+    const checks = [...new Set(runnerFindings.map((f) => f.check))];
+    await unwrap(client.POST('/api/v1/doctor/runs', { body: { scope: { checks } } }));
+    doctor.reload();
+  });
   const again = useCommand(async (id: string) => {
     setAgainId(id);
     try {
@@ -673,7 +722,8 @@ export function RunnersList() {
         disabled: !admin,
         reason: why,
       };
-    return null;
+    // LOOK483 (UX-126): a row always has its one button; nothing to do from the row opens the runner's own page.
+    return { label: `Open ${r.name}`, onPress: () => void navigate(runnerPath(r.id)) };
   };
 
   return (
@@ -685,13 +735,18 @@ export function RunnersList() {
             (r) => r.state !== 'idle' && r.state !== 'busy',
           ).length;
           const issues = data.items.filter(hasIssue);
-          const tabs = tabsOf(issues.length);
+          // A runner the Doctor names is one issue, not two: its controller row is left out of the second table.
+          const own = issues.filter(
+            (r) =>
+              !runnerFindings.some(
+                (f) => f.subject.id === r.id || f.subject.name === r.name,
+              ),
+          );
+          const tabs = tabsOf(own.length + runnerFindings.length);
           // LOOK509: one list of every record: the pool slots (the runners) and the GitHub registrations.
           const registrations =
             regs.result.state === 'ready' ? regs.result.data.items : [];
           const records = recsOf(data.items, registrations);
-          const slotCount = data.items.length;
-          const regCount = registrations.length;
           const repoNames = [
             ...new Set(
               registrations.flatMap((g) => (g.repository ? [g.repository] : [])),
@@ -736,6 +791,13 @@ export function RunnersList() {
               })),
             },
           ];
+          // LOOK498: this page has no Add button; the way to make a runner is the machine's Runners tab. The line sits
+          // inside the first pane so the pane, not a bare line, is the block one page gap under the tab row (UX-69).
+          const madeOnMachine = (
+            <Text>
+              {W.madeOnMachine} <TextLink to={MACHINES_PATH}>{W.openMachines}</TextLink>
+            </Text>
+          );
           const needle = q.trim().toLowerCase();
           const shown = records.filter(
             (r) =>
@@ -755,7 +817,7 @@ export function RunnersList() {
               <PageHeader
                 title={W.listTitle}
                 facts={[
-                  fact(slotCount + regCount, 'runner', 'runners'),
+                  fact(data.items.length + registrations.length, 'runner', 'runners'),
                   ...(notTaking > 0
                     ? [fact(notTaking, 'not taking jobs', undefined, 'warning')]
                     : []),
@@ -775,16 +837,18 @@ export function RunnersList() {
               {tab === 'issues' ? (
                 <Pane
                   title={W.issuesTitle}
-                  count={issues.length}
-                  tone={issues.length > 0 ? 'problem' : undefined}
+                  count={own.length + runnerFindings.length}
+                  tone={own.length + runnerFindings.length > 0 ? 'problem' : undefined}
                 >
-                  {issues.length === 0 ? (
+                  {madeOnMachine}
+                  <RunnerFindings findings={runnerFindings} reload={doctor.reload} />
+                  {own.length + runnerFindings.length === 0 ? (
                     <Message tone="note">{W.issuesEmpty}</Message>
-                  ) : (
+                  ) : own.length === 0 ? null : (
                     <Table
                       caption={W.issuesTitle}
                       columns={issueColumns}
-                      rows={issues}
+                      rows={own}
                       rowKey={(r) => r.id}
                       expandLabel="Full error"
                       rowLabel={(r) => `${r.name} on ${r.machine_name}`}
@@ -851,6 +915,7 @@ export function RunnersList() {
                     }
                   >
                     <>
+                      {madeOnMachine}
                       <Text tone="muted">
                         {W.counts(
                           shown.length,
@@ -934,13 +999,20 @@ export function RunnersList() {
         }}
         onConfirm={() => void cleanup.confirm()}
       />
-      {/* LOOK393 (D713): the list is read only: Pause and Resume of the ticked rows; runners are made on the machine page. */}
+      {/* UX-4: The Issues tab has its fixes on the rows, and Run checks again is its one primary (LOOK483: never Open Doctor on a page that lists the same rows). */}
       {tab === 'issues' && result.state === 'ready' ? (
         <ActionBar
           label="Issues"
           primary={
-            <Button kind="primary" onPress={() => void navigate('/doctor')}>
-              Open Doctor
+            <Button
+              kind="primary"
+              busy={checkAgain.busy}
+              busyLabel="Checking"
+              disabled={!admin || checkAgain.busy}
+              reason={admin ? undefined : why}
+              onPress={() => void checkAgain.run()}
+            >
+              Run checks again
             </Button>
           }
         />

@@ -155,7 +155,7 @@ export interface Choice {
   /** A theme id: the row shows a live ThemePreview of that theme in dark and in light; a Terminal choice has no light sample (UX-60, component 42). */
   preview?: string | undefined;
   /** A theme id: the row shows a dark and a light ThemeSwatch of that theme under the name (component 42, 95). */
-  swatches?: { theme: string; dark: string; light: string | undefined } | undefined;
+  swatches?: { theme: string; dark: string; light: string } | undefined;
   /** Why the choice cannot be taken (UX-38). */
   disabledReason?: string | undefined;
   /** Line 2, in the normal colour: the value of the option, such as an address (LOOK14). */
@@ -305,13 +305,11 @@ export function ChoiceField(
                       side="dark"
                       label={c.swatches.dark}
                     />
-                    {c.swatches.light ? (
-                      <ThemeSwatch
-                        theme={c.swatches.theme}
-                        side="light"
-                        label={c.swatches.light}
-                      />
-                    ) : null}
+                    <ThemeSwatch
+                      theme={c.swatches.theme}
+                      side="light"
+                      label={c.swatches.light}
+                    />
                   </span>
                 ) : null}
                 {c.disabledReason ? (
@@ -343,6 +341,8 @@ export function SelectField(
     onChange: (value: string) => void;
     /** The bare box of a filter bar (LOOK211): no field frame, the name is the box's label; the page draws the visible name. */
     compact?: boolean | undefined;
+    /** The choice cannot change now (a removal goes, LOOK510); the page says why where the action is. */
+    disabled?: boolean | undefined;
   },
 ) {
   const id = useId();
@@ -353,6 +353,7 @@ export function SelectField(
         className="ds-input ds-filter__box"
         aria-label={props.label}
         title={props.choices.find((c) => c.value === props.value)?.label ?? props.label}
+        disabled={props.disabled}
         value={props.value}
         onChange={(e) => props.onChange(e.target.value)}
       >
@@ -369,6 +370,7 @@ export function SelectField(
       <select
         id={id}
         className="ds-input"
+        disabled={props.disabled}
         value={props.value}
         onChange={(e) => props.onChange(e.target.value)}
       >

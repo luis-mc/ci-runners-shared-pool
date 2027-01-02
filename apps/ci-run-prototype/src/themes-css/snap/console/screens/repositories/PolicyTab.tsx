@@ -15,44 +15,22 @@ import {
   StatusRows,
   TextLink,
 } from '@snap/ui';
-import { REPO_WORDS as W } from '../crsp/setup/repositories/repoWords';
-import { MACHINES_PATH, WHERE_PATH } from '../crsp/common/paths';
-import { RUNNER_WORDS } from '../crsp/setup/runners/words';
+import { REPO_WORDS as W, WHERE_PATH } from '../crsp/setup/repositories/repoWords';
+import { MACHINES_PATH } from '../crsp/common/paths';
 import { NO_CAPACITY } from './runnerKinds';
 import type { Repository } from './plans';
 
 /** What a repository starts with: the values of the policy a new repository gets. */
-export const POLICY_DEFAULTS = {
-  labels: 'self-hosted',
-  groups: '',
-  max: 6,
-  priority: 10,
-  forks: false,
-  jobDb: false,
-  caches: false,
-} as const;
+export const POLICY_DEFAULTS = { max: 6, priority: 10 } as const;
 
-/** The policy form as the page body holds it. */
+/** The two policy values the page body holds (D776 to D781: labels, groups, forks, database and caches are not fields). */
 export interface PolicyForm {
-  labels: string;
-  setLabels: (v: string) => void;
-  groups: string;
-  setGroups: (v: string) => void;
   max: number;
   setMax: (v: number) => void;
   priority: number;
   setPriority: (v: number) => void;
-  forks: boolean;
-  setForks: (v: boolean) => void;
-  jobDb: boolean;
-  setJobDb: (v: boolean) => void;
-  caches: boolean;
-  setCaches: (v: boolean) => void;
   /** Which fields differ from what is saved. */
-  diff: Record<
-    'labels' | 'groups' | 'max' | 'priority' | 'forks' | 'jobDb' | 'caches',
-    boolean
-  >;
+  diff: Record<'max' | 'priority', boolean>;
   /** Why a viewer cannot change anything (UX-38). */
   locked: string | undefined;
 }
@@ -109,7 +87,6 @@ export function PolicyTab({ r, f }: { r: Repository; f: PolicyForm }) {
             <SettingRows>
               {showMax ? (
                 <SettingRow
-                  follows
                   name="Maximum parallel jobs"
                   scope={W.defaultScope}
                   defaultText={String(D.max)}
@@ -134,7 +111,6 @@ export function PolicyTab({ r, f }: { r: Repository; f: PolicyForm }) {
               ) : null}
               {showPriority ? (
                 <SettingRow
-                  follows
                   name="Priority"
                   scope={W.defaultScope}
                   defaultText={String(D.priority)}
@@ -163,9 +139,7 @@ export function PolicyTab({ r, f }: { r: Repository; f: PolicyForm }) {
         {r.pool_on && r.ephemeral_capacity === false ? (
           <Message
             tone="needs-you"
-            action={
-              <LinkButton to={MACHINES_PATH}>{RUNNER_WORDS.openMachines}</LinkButton>
-            }
+            action={<LinkButton to={MACHINES_PATH}>{W.openMachines}</LinkButton>}
           >
             {NO_CAPACITY}
           </Message>

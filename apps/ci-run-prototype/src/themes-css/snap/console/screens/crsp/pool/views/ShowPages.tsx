@@ -2,27 +2,27 @@
 // showed, or with `?show=jobs` what the Jobs tab's view showed. The pages below only pick the view; each keeps its own
 // content, filters and parts.
 import { useShow } from '../../common/showSwitch';
-import { JobsHistoryPage } from '../jobs/JobsHistoryPage';
-import { JobsLivePage } from '../jobs/JobsLivePage';
-import { RunsHistoryPage } from '../runs/RunsHistoryPage';
-import { RunsLivePage } from '../runs/RunsLivePage';
+import { JobsHistoryView } from './JobsHistory';
+import { JobsLiveView } from './JobsLive';
+import { RunsHistoryView } from './RunsHistory';
+import { RunsLiveView } from './RunsLive';
 
 export function TimelinePage() {
   return useShow() === 'jobs' ? (
-    <JobsLivePage view="timeline" />
+    <JobsLiveView view="timeline" />
   ) : (
-    <RunsLivePage view="timeline" />
+    <RunsLiveView view="timeline" />
   );
 }
 
 export function BoardPage() {
   return useShow() === 'jobs' ? (
-    <JobsLivePage view="board" />
+    <JobsLiveView view="board" />
   ) : (
-    <RunsLivePage view="board" />
+    <RunsLiveView view="board" />
   );
 }
 
 export function HistoryPage() {
-  return useShow() === 'jobs' ? <JobsHistoryPage /> : <RunsHistoryPage />;
+  return useShow() === 'jobs' ? <JobsHistoryView /> : <RunsHistoryView />;
 }

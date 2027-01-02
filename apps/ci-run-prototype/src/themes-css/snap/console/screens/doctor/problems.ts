@@ -4,7 +4,9 @@
 import type { StatusKind } from '@snap/ui';
 import { isProblem, severityStatus } from './areas';
 import { FIX_WORDS, findingId, type Finding } from './fixClient';
+import { exactTarget, type RowActionTarget } from './rowAction';
 import { openTarget } from './serverLinks';
+import { repositoryPath } from '../crsp/common/paths';
 import { DOCTOR_WORDS as W } from './doctorWords';
 
 export interface Problem {
@@ -18,10 +20,14 @@ export interface Problem {
   to?: string | undefined;
   /** The short what after the object's name. */
   what: string;
+  /** LOOK483 (UX-126): the exact page the row opens when crsp cannot fix it from the row; never a list page. */
+  open?: RowActionTarget | undefined;
   /** The Help guide of this kind of problem. */
   topic?: string | undefined;
-  /** LOOK410 (D750): every failed or warning check that feeds this one issue (the lead one first); one when it has a cause of its own. */
-  checks: Finding[];
+  /** CRSP763 (CRSP760 `saw`): the plain fact crsp measured, for the row's expand. */
+  saw?: string | undefined;
+  /** CRSP763 (CRSP760 `affects`): the repositories this problem blocks, each a link to its page. */
+  blocks: { name: string; to: string }[];
   /** LOOK493: the same problem on several objects (the same check, level and words) is ONE row; each object is a member here. */
   members?: Problem[] | undefined;
 }
@@ -44,6 +50,7 @@ export function problemWord(f: Finding): { kind: StatusKind; word: string } {
       return { kind: s.kind, word: 'late' };
     case 'start_engine':
     case 'fix_container_dns':
+    case 'restart_runner_services':
     case 'clean_disk':
     case 'restart_agent':
       return { kind: s.kind, word: 'problem' };
@@ -110,6 +117,7 @@ export function topicOf(f: Finding): string | undefined {
   if (f.check === 'machine.disk') return 'fix-disk';
   if (f.check === 'runner.logon' || f.check === 'runner.service') return 'fix-service';
   if (f.check === 'github.webhook') return 'fix-webhook';
+  if (f.check === 'runner.labels.expected') return 'fix-runner';
   if (f.check.startsWith('github.app')) return 'fix-permission';
   if (f.capacity_hint) return 'fix-mac-queue';
   if (f.check.startsWith('runner.')) return 'fix-runner';
@@ -125,6 +133,8 @@ export function doesSentence(f: Finding): string | undefined {
       return W.removeRecordDoes;
     case 'remove_runner_leftovers':
       return W.leftoversDoes;
+    case 'open_url':
+      return W.allowDoes;
     default:
       break;
   }
@@ -133,10 +143,7 @@ export function doesSentence(f: Finding): string | undefined {
   return does ? `${does.charAt(0).toUpperCase()}${does.slice(1)}.` : undefined;
 }
 
-/** LOOK410 (D750): the words of an issue are its cause's, not the symptom of one check (`issue_title`, else the check's title). */
-export const issueTitle = (f: Finding): string => f.issue_title ?? f.title;
-
-export function toProblem(f: Finding, checks: Finding[] = [f]): Problem {
+export function toProblem(f: Finding): Problem {
   const w = problemWord(f);
   const target = openTarget(f);
   return {
@@ -146,76 +153,98 @@ export function toProblem(f: Finding, checks: Finding[] = [f]): Problem {
     word: w.word,
     obj: f.subject.name,
     to: target === '/doctor' ? undefined : target,
-    what: shortWhat(issueTitle(f), f.subject.name),
+    what: shortWhat(f.title, f.subject.name),
+    open: exactTarget(f),
     topic: topicOf(f),
-    checks,
+    saw: f.saw || undefined,
+    blocks: (f.affects ?? [])
+      .filter((a) => a.kind === 'repository')
+      .map((a) => ({ name: a.name, to: repositoryPath(a.name) })),
   };
 }
 
-/**
- * LOOK410 (D750), the ONE grouping rule of every issues list (Doctor To fix, Setup > Repositories, Machines, Runners, an
- * element page): the failed and warning checks that share the server's `finding_id` are one issue. The lead is the check
- * named like the issue when there is one, else the first; the worst level of the group is the issue's level.
- */
-export function issueGroups(
-  items: readonly Finding[],
-): { lead: Finding; checks: Finding[] }[] {
-  const by = new Map<string, Finding[]>();
-  for (const f of items.filter(isProblem)) {
-    const id = findingId(f);
-    by.set(id, [...(by.get(id) ?? []), f]);
-  }
-  return [...by.entries()].map(([id, checks]) => {
-    const lead =
-      checks.find((g) => g.check === id && g.severity === 'fail') ??
-      checks.find((g) => g.severity === 'fail') ??
-      checks.find((g) => g.check === id) ??
-      checks[0]!;
-    return { lead, checks: [lead, ...checks.filter((g) => g !== lead)] };
-  });
-}
+/** CRSP763: the finding blocks this repository (CRSP760 `affects`) without being about it: a machine or runner problem
+ * that a repository's page shows with "Caused by". */
+export const blocksRepository = (f: Finding, fullName: string): boolean =>
+  !(f.subject.kind === 'repository' && f.subject.name === fullName) &&
+  (f.affects ?? []).some(
+    (a) => a.kind === 'repository' && (a.name === fullName || a.id === fullName),
+  );
 
-/** The lead check of each issue: what a list counts and draws when it has no table of its own. */
-export const leadFindings = (items: readonly Finding[]): Finding[] =>
-  issueGroups(items).map((g) => g.lead);
+/** The offline runners of one machine: a runner GitHub lists as offline, with the machine it runs on (LOOK237 group). */
+export const isOfflineRunner = (f: Finding): boolean =>
+  f.check === 'runner.registered' &&
+  f.machine !== undefined &&
+  !f.action &&
+  /is offline on GitHub$/i.test(f.title);
+
+/** The leftovers of an older install (LOOK237 group): one row of many machines, with its own Remove. */
+export const isLeftovers = (f: Finding): boolean =>
+  f.action?.id === 'remove_runner_leftovers';
+
+/** Findings the row can say once for many objects: not a registration (it names one thing) and not the two LOOK237 groups. */
+const mergeable = (f: Finding): boolean =>
+  !f.action?.args && !isLeftovers(f) && !isOfflineRunner(f);
+
+const plural = (n: number, kind: string): string => {
+  const noun =
+    kind === 'repository' || kind === 'variable'
+      ? 'repositories'
+      : kind === 'machine'
+        ? 'machines'
+        : kind === 'runner'
+          ? 'runners'
+          : 'items';
+  return `${n} ${noun}`;
+};
 
 /**
- * The problems of a list of findings, one per issue, worst first, the order of the doctor kept within a level.
- * LOOK493: the same problem on several objects ("no online runner carries the labels of X" on five repositories) is one row,
- * so a recheck never adds rows; its `members` are the objects. `level` keeps only the failed or only the warning ones.
+ * The problems of a list of findings, worst first, the order of the doctor kept within a level.
+ * LOOK493: the same problem on several objects ("no online runner carries the labels of X" on five repositories) is ONE row,
+ * so a recheck never adds rows. The key is the check, the level, the words and the fix; the titles may differ only in the
+ * object's name. The merged row's `members` are the objects. `level` keeps only the failed or only the warning ones.
  */
 export function problemsOf(
   items: readonly Finding[],
   level?: 'fail' | 'warn',
 ): Problem[] {
-  const all = issueGroups(items)
-    .map((g) => toProblem(g.lead, g.checks))
-    .filter(
-      (p) =>
-        !level || (level === 'fail' ? p.f.severity === 'fail' : p.f.severity !== 'fail'),
-    );
+  // A failed repair says the same thing again for the same object: one row (CRSP786).
+  const seen = new Set<string>();
+  const all = items
+    .filter(isProblem)
+    .filter((f) => !level || f.severity === level)
+    .map(toProblem)
+    .filter((p) => {
+      const key = [p.kind, p.obj, p.what, p.saw ?? ''].join('\u0000');
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  const keyOf = (p: Problem): string =>
+    [p.f.check, p.f.severity, p.what, p.f.action?.id ?? ''].join('|');
   const by = new Map<string, Problem[]>();
   for (const p of all) {
-    const k = `${p.f.check}|${p.f.severity}|${p.what}`;
-    by.set(k, [...(by.get(k) ?? []), p]);
+    if (!mergeable(p.f)) continue;
+    by.set(keyOf(p), [...(by.get(keyOf(p)) ?? []), p]);
   }
   const merged: Problem[] = [];
-  const seen = new Set<string>();
+  const done = new Set<string>();
   for (const p of all) {
-    const k = `${p.f.check}|${p.f.severity}|${p.what}`;
-    const group = by.get(k) ?? [p];
+    const group = mergeable(p.f) ? (by.get(keyOf(p)) ?? [p]) : [p];
     if (group.length < 2 || new Set(group.map((g) => g.obj)).size < 2) {
       merged.push(p);
       continue;
     }
-    if (seen.has(k)) continue;
-    seen.add(k);
+    const k = keyOf(p);
+    if (done.has(k)) continue;
+    done.add(k);
     const lead = group[0]!;
     merged.push({
       ...lead,
       id: `${lead.f.check}:all-${lead.what.replace(/\W+/g, '-').slice(0, 40)}`,
-      obj: `${group.length} ${lead.f.subject.kind === 'repository' ? 'repositories' : `${lead.f.subject.kind}s`}:`,
+      obj: `${plural(group.length, lead.f.subject.kind)}:`,
       to: undefined,
+      blocks: [],
       members: group,
     });
   }

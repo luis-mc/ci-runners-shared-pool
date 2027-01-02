@@ -1,5 +1,5 @@
 // LOOK393 (owner D714): the fleet list's one bulk part. Ticked runners offer Pause and Resume only. Remove is not here: it lives on
-// the machine's Runners tab row, where the runner's machine is known. Same shape as the machine list's bulk part.
+// the machine's Runners tab row, where the runner's machine is known.
 import { ActionBar, Button, Message, selectedStatus } from '@snap/ui';
 import { useState, type ReactNode } from 'react';
 import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';

@@ -1,9 +1,11 @@
 // Doctor (CRSP745, port of the prototype's LOOK214 Doctor; owner 07 Dec: "lack of focus on fixing stuff"): built around
-// fixing. LOOK406 (owner 16 Dec): two tabs, To fix (the issues: `ProblemTable`, one row an issue with its Fix button; Fix
-// all in the action bar) and Checks (every check that ran, one table with its status; a failed check names the issue it
-// feeds). The tab is in the address (`?tab=checks`; none is To fix). Run checks again stays on both tabs. No More section,
-// no suggestions link. The busy state of a fix and of a run is the server's, not a timer (UX-13, UX-19). Fixing is for
-// admins; a viewer sees why.
+// fixing. LOOK406/LOOK493 (owner 16 and 21 Dec): five tabs, To fix (the issues: `ProblemTable`, one row a problem with its
+// Fix button; Fix all in the action bar) and four lists of checks: Checks (every check that ran with its last status and the
+// time it ran), Failed, Warnings and OK. The tab is in the address (`?tab=checks|failed|warnings|ok`; none is To fix). Every
+// header count is the count of its tab. LOOK492: while a run goes the page shows what it is doing (the count, a bar, each
+// check's own state, what a slow check waits on), keeps the last result dimmed until the new one arrives, and can be
+// stopped. The busy state of a fix and of a run is the server's, not a timer (UX-13, UX-19). Fixing is for admins; a
+// viewer sees why.
 import {
   ActionBar,
   Button,
@@ -29,16 +31,19 @@ import { useSession } from '../../auth/session';
 import { useVersion } from '../../live/LiveProvider';
 import { isStale } from '../../shell/AutoDoctor';
 import { Load } from '../common';
+import { GetReadyWizard } from '../dependencies/GetReady';
 import { areaOf, areaOrder, isProblem, severityStatus } from './areas';
 import { DOCTOR_WORDS as W } from './doctorWords';
-import { asksFirst, canFix, useFixes, type Finding } from './fixClient';
+import { asksFirst, canFix, findingId, useFixes, type Finding } from './fixClient';
 import { LeftoverPane, useLeftovers } from './Leftovers';
 import { checkScope } from './ManualFold';
+import { groupProblems } from './problemGroups';
 import { ProblemTable, type ProblemActions } from './ProblemTable';
 import { doctorProblemPath, problemsOf } from './problems';
 import { openTarget } from './serverLinks';
 
 type Run = Schemas['DoctorRun'];
+type PlanItem = Schemas['DoctorPlanCheck'];
 
 export { areaOf, severityStatus, openTarget };
 
@@ -49,32 +54,11 @@ export const LIVE_POLL_MS = 700;
 /** A check that has run this long is slow: the page names it as what the run waits for. */
 export const SLOW_MS = 5000;
 
-/**
- * The run as the checking state needs it (LOOK-doctor-checking): how many checks are done, and the plan, one entry a check
- * with its own state. The findings of the finished checks arrive in `findings` as they end. `cancelled` is a run the person
- * stopped. The server's DoctorRun has to carry these (port list in the report).
- */
-interface PlanItem {
-  check: string;
-  subject_id: string;
-  name: string;
-  area: string;
-  item: string;
-  state: 'pending' | 'running' | 'done';
-  running_ms?: number;
-}
-type LiveRun = Omit<Run, 'state'> & {
-  state: Run['state'] | 'cancelled';
-  progress?: { done: number; total: number };
-  checks?: PlanItem[];
-};
-
 /** One row of the checking table: the check with its own state and the result it shows now (new, or the old one dimmed). */
 interface LiveRow {
   key: string;
   area: string;
   what: string;
-  item: string;
   state: PlanItem['state'];
   /** The new result when the check is done, else the one of the last run. */
   f?: Finding | undefined;
@@ -87,57 +71,57 @@ const clockOf = (iso: string | undefined): string =>
   iso ? formatTime(Date.parse(iso)) : '';
 
 const RANK: Record<string, number> = { fail: 0, warn: 1, info: 2, skip: 3, ok: 4 };
-const keyOf = (f: Finding): string => f.finding_id ?? `${f.check}:${f.subject.id}`;
+const planKey = (f: Finding): string => `${f.check}:${f.subject.id}`;
 
-/** One check as a row of the Checks table. */
+/** What a check says now: the fact it measured when it is not ok, else its own sentence. */
+const resultOf = (f: Finding): string =>
+  f.severity === 'ok' ? f.title : (f.saw ?? f.detail ?? f.title);
+
+/** One check as a row of a Checks table. */
 interface CheckRow {
   f: Finding;
   area: string;
   what: string;
   item: string;
-  /** The id of the issue this check feeds, when it failed. */
+  /** The id of the issue row this check feeds, when it failed or warned. */
   issue?: string | undefined;
 }
 
 const checkRow = (f: Finding): CheckRow => {
-  const area = areaOf(f);
+  const area = areaOf(f.check);
   const name = f.fix.target ?? f.subject.name;
   const item = name === area || name === f.subject.kind ? '-' : name;
   // LOOK410 (D753): the check's own name, never its result or the issue's cause.
   const title = f.check_name ?? f.title;
   const what =
     item !== '-' && title.startsWith(`${item}: `) ? title.slice(item.length + 2) : title;
-  return { f, area, what, item, issue: isProblem(f) ? keyOf(f) : undefined };
+  return { f, area, what, item, issue: isProblem(f) ? findingId(f) : undefined };
+};
+
+const statusOf = (f: Finding) => {
+  const s = severityStatus(f.severity);
+  const word =
+    f.severity === 'ok'
+      ? W.pass
+      : f.severity === 'warn'
+        ? W.warn
+        : f.severity === 'fail'
+          ? W.fail
+          : s.word;
+  return <Status kind={s.kind} word={word} />;
 };
 
 const checkColumns: Column<CheckRow>[] = [
   {
     id: 'state',
     header: W.colStatus,
-    cell: (r) => {
-      const s = severityStatus(r.f.severity);
-      const word =
-        r.f.severity === 'ok'
-          ? W.pass
-          : r.f.severity === 'warn'
-            ? W.warn
-            : r.f.severity === 'fail'
-              ? W.fail
-              : s.word;
-      return <Status kind={s.kind} word={word} />;
-    },
+    cell: (r) => statusOf(r.f),
     sort: (r) => RANK[r.f.severity] ?? 9,
   },
   { id: 'area', header: W.colArea, cell: (r) => r.area, sort: (r) => r.area },
   { id: 'what', header: W.check, grow: 3, cell: (r) => r.what, sort: (r) => r.what },
   { id: 'item', header: W.colItem, grow: 2, cell: (r) => r.item, sort: (r) => r.item },
-  {
-    id: 'fact',
-    header: W.fact,
-    grow: 3,
-    cell: (r) => r.f.result ?? r.f.detail ?? r.f.subject.name,
-    line: 2,
-  },
+  { id: 'fact', header: W.fact, grow: 3, cell: (r) => resultOf(r.f), line: 2 },
   {
     id: 'when',
     header: W.colChecked,
@@ -159,34 +143,17 @@ const liveColumns: Column<LiveRow>[] = [
     cell: (r) => {
       if (r.state === 'running') return <Status kind="running" word={W.stateRunning} />;
       if (r.state === 'pending') return <Status kind="waiting" word={W.stateWaiting} />;
-      const f = r.f;
-      if (!f) return <Status kind="off" word={W.noResultYet} />;
-      const s = severityStatus(f.severity);
-      return (
-        <Status
-          kind={s.kind}
-          word={
-            f.severity === 'ok'
-              ? W.pass
-              : f.severity === 'warn'
-                ? W.warn
-                : f.severity === 'fail'
-                  ? W.fail
-                  : s.word
-          }
-        />
-      );
+      return r.f ? statusOf(r.f) : <Status kind="off" word={W.noResultYet} />;
     },
   },
   { id: 'area', header: W.colArea, cell: (r) => r.area },
   { id: 'what', header: W.check, grow: 3, cell: (r) => r.what },
-  { id: 'item', header: W.colItem, grow: 2, cell: (r) => r.item },
   {
     id: 'fact',
     header: W.fact,
     grow: 3,
     cell: (r) => {
-      const text = r.f ? (r.f.result ?? r.f.detail ?? r.f.subject.name) : '';
+      const text = r.f ? resultOf(r.f) : '';
       if (r.state === 'done') return text;
       return text ? (
         <Text tone="muted">{`${text} (${W.stateOld})`}</Text>
@@ -209,14 +176,14 @@ export function DoctorScreen() {
     () => unwrap(client.GET('/api/v1/doctor/findings', { params: { query: {} } })),
     [v],
   );
-  const [run, setRun] = useState<LiveRun | undefined>(undefined);
+  const [run, setRun] = useState<Run | undefined>(undefined);
   const [stopping, setStopping] = useState(false);
   const start = useCommand(async (scope?: Schemas['DoctorScope']) => {
     setStopping(false);
     const r = await unwrap(
       client.POST('/api/v1/doctor/runs', { body: scope ? { scope } : {} }),
     );
-    setRun(r as LiveRun);
+    setRun(r);
     return r;
   });
   const fixes = useFixes(reload);
@@ -231,13 +198,19 @@ export function DoctorScreen() {
       ? tabParam
       : 'issues';
   const running = run?.state === 'running';
+  const runId = run?.id;
   const stop = useCallback(() => {
-    if (!run) return;
+    if (!runId) return;
     setStopping(true);
-    void fetch(`/api/v1/doctor/runs/${run.id}/cancel`, { method: 'POST' }).catch(() =>
-      setStopping(false),
-    );
-  }, [run]);
+    void unwrap(
+      client.POST('/api/v1/doctor/runs/{runId}/cancel', { params: { path: { runId } } }),
+    )
+      .then((r) => {
+        setRun(r);
+        setStopping(false);
+      })
+      .catch(() => setStopping(false));
+  }, [client, runId]);
   const data = result.state === 'ready' ? result.data : undefined;
   const items = data?.items ?? [];
 
@@ -251,27 +224,27 @@ export function DoctorScreen() {
     if (isStale(lastRunAt, Date.now())) void start.run();
   }, [loadedOnce, admin, running, lastRunAt]);
 
-  // The run's own state is read from the server: on every live doctor event, and on a slow poll as a fallback.
-  const runId = run?.id;
+  // The run's own state is read from the server: on every live doctor event, and on a poll (faster while it reports progress).
+  const live = run?.progress !== undefined;
   useEffect(() => {
     if (!runId || !running) return;
-    let live = true;
+    let alive = true;
     const ask = () =>
       unwrap(client.GET('/api/v1/doctor/runs/{runId}', { params: { path: { runId } } }))
         .then((r) => {
-          if (!live) return;
-          setRun(r as LiveRun);
+          if (!alive) return;
+          setRun(r);
           if (r.state !== 'running') reload();
         })
         .catch(() => undefined);
     void ask();
-    const timer = setInterval(() => void ask(), run?.progress ? LIVE_POLL_MS : POLL_MS);
+    const timer = setInterval(() => void ask(), live ? LIVE_POLL_MS : POLL_MS);
     return () => {
-      live = false;
+      alive = false;
       clearInterval(timer);
     };
     // `v` makes a live doctor event ask again at once.
-  }, [runId, running, v, client]);
+  }, [runId, running, live, v, client]);
 
   const checkAgain = useCallback((f: Finding) => start.run(checkScope(f)), [start]);
   const leftoversChecked = useCallback(
@@ -279,15 +252,37 @@ export function DoctorScreen() {
     [start],
   );
   const lo = useLeftovers(items, leftoversChecked);
+  // CRSP763 (D410, prototype LOOK214 `ReadyWizard`): "Get this machine ready" opens inside Doctor. The machine and the
+  // wizard's job live in the address (`?ready=<machine>&job=<id>`), so a reload shows where the job is or how it ended.
+  const readyId = query.get('ready') ?? undefined;
+  const setReady = useCallback(
+    (machineId: string | undefined, job?: string) =>
+      setQuery(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          if (machineId) next.set('ready', machineId);
+          else next.delete('ready');
+          if (machineId && job) next.set('job', job);
+          else next.delete('job');
+          return next;
+        },
+        { replace: true },
+      ),
+    [setQuery],
+  );
   const act: ProblemActions = {
     fixes,
     check: checkAgain,
     leftovers: lo,
     changed: reload,
+    ready: (machineId) => setReady(machineId),
   };
+  const readyName = items.find(
+    (f) => f.subject.kind === 'machine' && f.subject.id === readyId,
+  )?.subject.name;
 
   const checking = running || start.busy;
-  // The checking state (LOOK-doctor-checking): the count, the plan with each check's own state, and what a slow check waits on.
+  // The checking state (LOOK492): the count, the plan with each check's own state, and what a slow check waits on.
   const plan = checking ? (run?.checks ?? []) : [];
   const total = run?.progress?.total ?? 0;
   const doneCount = run?.progress?.done ?? 0;
@@ -302,10 +297,11 @@ export function DoctorScreen() {
       : W.slowMany(slowFirst.name, secs(slowFirst.running_ms ?? 0), slowNow.length - 1)
     : '';
   const noRun = data !== undefined && !data.last_run_at && items.length === 0;
-  // LOOK410 (D750): one issue can come from several failed checks; `problemsOf` is the one grouping rule of every issues list.
+  // LOOK493: one problem on many objects is one row; the rows of the To fix tab are the one count of the page.
   const problems = problemsOf(items);
+  const issueRows = groupProblems(problems);
   const safe = problems
-    .map((p) => p.f)
+    .flatMap((p) => (p.members ?? [p]).map((m) => m.f))
     .filter(
       (f) =>
         canFix(f) && !asksFirst(f) && fixes.states[findingKey(f)]?.phase !== 'running',
@@ -314,32 +310,38 @@ export function DoctorScreen() {
     (s) => s.phase === 'running',
   ).length;
   const at = clockOf(data?.last_run_at);
-  const planKey = (f: Finding) => `${f.check}:${f.subject.id}`;
-  const oldBy = new Map(items.map((f) => [planKey(f), f]));
-  const newBy = new Map((run?.findings ?? []).map((f) => [planKey(f), f]));
+  // The last result of each check, by the worst finding it has: what a check row shows until its new result arrives.
+  const worstOf = (list: readonly Finding[]) => {
+    const by = new Map<string, Finding>();
+    for (const f of list) {
+      const cur = by.get(f.check);
+      if (!cur || (RANK[f.severity] ?? 9) < (RANK[cur.severity] ?? 9)) by.set(f.check, f);
+    }
+    return by;
+  };
+  const oldBy = worstOf(items);
+  const newBy = worstOf(run?.findings ?? []);
   const liveRows: LiveRow[] = plan
-    .map((p) => {
-      const key = `${p.check}:${p.subject_id}`;
-      const f = p.state === 'done' ? (newBy.get(key) ?? oldBy.get(key)) : oldBy.get(key);
-      return {
-        key,
-        area: p.area,
-        what: p.name,
-        item: p.item === p.area || p.item === p.name ? '-' : p.item,
-        state: p.state,
-        f,
-        slow: p.state === 'running' && (p.running_ms ?? 0) >= SLOW_MS,
-      };
-    })
+    .map((p) => ({
+      key: p.check,
+      area: areaOf(p.check),
+      what: p.name,
+      state: p.state,
+      f:
+        p.state === 'done'
+          ? (newBy.get(p.check) ?? oldBy.get(p.check))
+          : oldBy.get(p.check),
+      slow: p.state === 'running' && (p.running_ms ?? 0) >= SLOW_MS,
+    }))
     .sort((x, y) => Number(y.slow) - Number(x.slow));
   const showLive = checking && liveRows.length > 0 && (noRun || tab === 'checks');
   const justDone = !checking && run?.state === 'done' && run.progress;
   const justStopped = !checking && run?.state === 'cancelled' && run.progress;
   // LOOK493: a check links to the ROW of its issue, which is the shared row when many objects have the same problem.
   const issueRow = new Map<string, string>();
-  for (const p of problems)
-    for (const m of p.members ?? [p])
-      for (const c of m.checks) issueRow.set(keyOf(c), p.id);
+  for (const g of issueRows)
+    for (const m of g.members)
+      for (const c of [m.f]) issueRow.set(findingId(c), g.head.id);
   const rows = items
     .map(checkRow)
     .map((r) => (r.issue ? { ...r, issue: issueRow.get(r.issue) ?? r.issue } : r))
@@ -349,11 +351,12 @@ export function DoctorScreen() {
         areaOrder(x.area, y.area) ||
         x.what.localeCompare(y.what),
     );
-  // LOOK493: every header count is the count of its tab: To fix counts issues (one row a problem), the other tabs count checks.
-  const toFix = problems.length;
+  // LOOK493: every header count is the count of its tab: To fix counts the rows of its table, the other tabs count checks.
+  const toFix = issueRows.length;
   const failing = items.filter((f) => f.severity === 'fail').length;
   const checkWarnings = items.filter((f) => f.severity === 'warn').length;
   const passing = items.filter((f) => f.severity === 'ok').length;
+  const other = items.length - failing - checkWarnings - passing;
   const tabRows = (t: Tab): CheckRow[] =>
     t === 'failed'
       ? rows.filter((r) => r.f.severity === 'fail')
@@ -362,8 +365,26 @@ export function DoctorScreen() {
         : t === 'ok'
           ? rows.filter((r) => r.f.severity === 'ok')
           : rows;
+  const tabNote =
+    tab === 'failed'
+      ? W.failedTabNote
+      : tab === 'warnings'
+        ? W.warningsTabNote
+        : tab === 'ok'
+          ? W.okTabNote
+          : W.checksTabNote;
+  const tabNone =
+    tab === 'failed' ? W.noneFailed : tab === 'warnings' ? W.noneWarning : W.noneOk;
+  const tabCaption =
+    tab === 'failed'
+      ? W.tabFailed(failing)
+      : tab === 'warnings'
+        ? W.tabWarnings(checkWarnings)
+        : tab === 'ok'
+          ? W.tabOk(passing)
+          : W.checksCaption;
 
-  // Fix all is the action bar's primary while two or more safe fixes wait or fixes run.
+  // Fix all is the action bar's primary on the To fix tab while two or more safe fixes wait or fixes run.
   const fixBar =
     tab === 'issues' && (safe.length >= 2 || busyFixes > 0 || fixes.all.running);
 
@@ -410,12 +431,16 @@ export function DoctorScreen() {
                 { count: failing, word: W.failedCount },
                 { count: checkWarnings, word: 'warning', plural: W.warningCount },
                 { count: passing, word: W.passCount },
+                ...(other > 0 ? [{ count: other, word: W.otherCount }] : []),
               ]
             : undefined
         }
         live={
           data && !noRun && at
-            ? { at, text: `${W.status(toFix, failing, checkWarnings, passing)} · ${at}` }
+            ? {
+                at,
+                text: `${W.status(toFix, failing, checkWarnings, passing, other)} · ${at}`,
+              }
             : undefined
         }
       />
@@ -440,7 +465,7 @@ export function DoctorScreen() {
             {justDone && run?.progress ? (
               <Text tone="muted">
                 {W.finished(
-                  run.progress.total,
+                  items.length,
                   clockOf(run.finished_at),
                   Math.max(
                     1,
@@ -473,7 +498,7 @@ export function DoctorScreen() {
                   {
                     id: 'issues',
                     label: W.tabToFix(toFix),
-                    tone: problems.length > 0 ? 'problem' : undefined,
+                    tone: toFix > 0 ? 'problem' : undefined,
                   },
                   { id: 'checks', label: W.tabChecks(items.length) },
                   {
@@ -506,63 +531,64 @@ export function DoctorScreen() {
               />
             ) : null}
             {noRun || tab !== 'issues' ? null : (
-              <Stale on={checking}>
-                {problems.length === 0 ? (
-                  <Text tone="muted">{W.nothingToFix}</Text>
-                ) : (
-                  <ProblemTable findings={items} caption={W.toFix} act={act} />
-                )}
-                {lo.phase !== 'idle' ? (
-                  <LeftoverPane
-                    lo={lo}
-                    findings={items}
-                    admin={admin}
-                    viewerReason={W.viewer}
-                  />
-                ) : null}
-              </Stale>
+              <Pane title={W.toFix} count={toFix} tone="problem">
+                <Stale on={checking}>
+                  {toFix === 0 ? (
+                    <Text tone="muted">{W.nothingToFix}</Text>
+                  ) : (
+                    <ProblemTable findings={items} caption={W.toFix} act={act} />
+                  )}
+                  {lo.phase !== 'idle' &&
+                  !(lo.phase === 'gone' && lo.error === undefined) ? (
+                    <LeftoverPane
+                      lo={lo}
+                      findings={items}
+                      admin={admin}
+                      viewerReason={W.viewer}
+                    />
+                  ) : null}
+                </Stale>
+              </Pane>
             )}
+            {readyId ? (
+              <GetReadyWizard
+                key={readyId}
+                embedded
+                machineId={readyId}
+                machineName={readyName}
+                runnerOs="linux"
+                runnerKind="ephemeral"
+                jobId={query.get('job') ?? undefined}
+                doneLabel={W.readyDone}
+                onDone={() => {
+                  setReady(undefined);
+                  void start.run();
+                }}
+                onLeave={() => setReady(undefined)}
+                onJob={(job) => setReady(readyId, job)}
+              />
+            ) : null}
             {noRun || tab === 'issues' || showLive ? null : (
-              <Stale on={checking}>
-                <Text tone="muted">
-                  {tab === 'failed'
-                    ? W.failedTabNote
-                    : tab === 'warnings'
-                      ? W.warningsTabNote
-                      : tab === 'ok'
-                        ? W.okTabNote
-                        : W.checksTabNote}
-                </Text>
-                <Text>
-                  {W.checksCounts(failing, checkWarnings, passing)} · {W.lastRun(at)}
-                </Text>
-                {tabRows(tab).length === 0 ? (
-                  <Text tone="muted">
-                    {tab === 'failed'
-                      ? W.noneFailed
-                      : tab === 'warnings'
-                        ? W.noneWarning
-                        : W.noneOk}
+              <Pane title={tabCaption}>
+                <Stale on={checking}>
+                  <Text tone="muted">{tabNote}</Text>
+                  <Text>
+                    {W.checksCounts(failing, checkWarnings, passing)} · {W.lastRun(at)}
                   </Text>
-                ) : (
-                  <Table<CheckRow>
-                    caption={
-                      tab === 'failed'
-                        ? W.tabFailed(failing)
-                        : tab === 'warnings'
-                          ? W.tabWarnings(checkWarnings)
-                          : tab === 'ok'
-                            ? W.tabOk(passing)
-                            : W.checksCaption
-                    }
-                    columns={checkColumns}
-                    rows={tabRows(tab)}
-                    rowKey={(r) => `${r.f.check}:${r.f.subject.id}`}
-                    compact
-                    oneLine
-                  />
-                )}
-              </Stale>
+                  {tabRows(tab).length === 0 ? (
+                    <Text tone="muted">{tabNone}</Text>
+                  ) : (
+                    <Table<CheckRow>
+                      caption={tabCaption}
+                      columns={checkColumns}
+                      rows={tabRows(tab)}
+                      rowKey={(r) => planKey(r.f)}
+                      compact
+                      oneLine
+                    />
+                  )}
+                </Stale>
+              </Pane>
             )}
           </>
         )}
@@ -590,7 +616,7 @@ export function DoctorScreen() {
           }
         />
       ) : // No Fix all: Run checks (no run yet, or the findings could not load) or Run checks again is the screen's one
-      // primary, in the action bar (UX-4, UX-71); the Passing pane carries Run checks again only beside a Fix all bar.
+      // primary, in the action bar (UX-4, UX-71).
       noRun || result.state === 'failed' || data !== undefined ? (
         <ActionBar
           label={W.title}

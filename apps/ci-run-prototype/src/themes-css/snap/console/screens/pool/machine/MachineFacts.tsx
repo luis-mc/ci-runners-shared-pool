@@ -1,14 +1,11 @@
 // LOOK177: "Machine facts", folded: one grid of everything the machine reports. A fact it does not report shows `*`,
 // and one footnote says why (Windows does not report some of them). Q-M2: one row, Uptime (7 days), links to Setup,
 // where the history is.
-import { BUDGET_WORDS, budgetText, budgetTotals } from '../../budgetWords';
 import { machinePath } from '../../crsp/common/paths';
 import {
   FACT_UNKNOWN,
   FactGrid,
   Pane,
-  Stack,
-  Text,
   TextLink,
   formatDateTime,
   formatNumber,
@@ -21,13 +18,14 @@ import { unwrap, useClient, type Schemas } from '../../../api/api';
 import { useLoad } from '../../../api/hooks';
 import { OS_NAME, dockerBytes, skewWords, uptimeWords } from '../machineHealth';
 import { or } from './machineView';
-import { MODEL_WORDS } from '../../runnermodel/words';
 
 type Machine = Schemas['Machine'];
 type Health = Schemas['MachineHealth'];
 
 const yesNo = (v: boolean | undefined): string | undefined =>
   v === undefined ? undefined : v ? 'yes' : 'no';
+const num = (x: number | undefined): string | undefined =>
+  x === undefined ? undefined : formatNumber(x, 1);
 
 export function factsOf(
   m: Machine,
@@ -40,6 +38,7 @@ export function factsOf(
   const c = h?.connectivity;
   const v = h?.versions;
   const t = h?.thermal;
+  const l = h?.load;
   const sw = h?.swap;
   const oom = h?.oom;
   const d = h?.docker_use;
@@ -69,8 +68,8 @@ export function factsOf(
       ),
     },
     {
-      name: BUDGET_WORDS.name,
-      value: budgetText(m),
+      name: 'Budget the pool may use',
+      value: `${m.settings.budget_memory_pct}% memory, ${m.settings.budget_cpu_pct}% CPU`,
     },
     {
       name: 'Uptime',
@@ -247,6 +246,13 @@ export function factsOf(
             : 'no',
       ),
     },
+    { name: 'Load, 1 min', value: or(num(l?.load1)) },
+    { name: 'Load, 5 min', value: or(num(l?.load5)) },
+    { name: 'Load, 15 min', value: or(num(l?.load15)) },
+    {
+      name: 'CPU taken by the host',
+      value: or(l?.steal_pct === undefined ? undefined : formatPercent(l.steal_pct)),
+    },
   ];
 }
 
@@ -298,32 +304,23 @@ export function MachineFacts({ m, health }: { m: Machine; health: Health | undef
   );
 }
 
-/**
- * The names of the short list of the Setup machine page (LOOK334): what the machine is, not what it does now. LOOK372:
- * no "Runners live as" (the Jobs on this machine pane says how each system runs), and CPUs and Memory in the same units
- * as the CI budget (D646). LOOK413 (D771): no Docker or WSL line either: the Found on this machine pane says them, read only.
- */
+/** The names of the short list of the Setup machine page (LOOK334): what the machine is, not what it does now. */
 const SHORT_FACTS = [
   'Status',
   'System',
   'Hardware',
-  'CPUs',
   'Memory',
+  'Runners live as',
   'Agent',
   'Controller',
   'Runner app',
+  'Docker',
+  'WSL',
   'Power',
   'Sleep',
 ] as const;
 
 /** The short facts: only what is known (no `*`, no footnote), in a pane that never folds. */
-/** LOOK395: the short facts in three groups (Hardware, Software, Power); `Status` is the Now cluster's. */
-const FACT_GROUPS = [
-  { title: MODEL_WORDS.factsHardware, names: ['System', 'Hardware', 'CPUs', 'Memory'] },
-  { title: MODEL_WORDS.factsSoftware, names: ['Agent', 'Controller', 'Runner app'] },
-  { title: MODEL_WORDS.factsPower, names: ['Power', 'Sleep'] },
-] as const;
-
 export function MachineFactsShort({
   m,
   health,
@@ -334,54 +331,16 @@ export function MachineFactsShort({
   const items = factsOf(m, health, null)
     .filter((f) => (SHORT_FACTS as readonly string[]).includes(f.name))
     .filter((f) => f.value !== FACT_UNKNOWN);
-  const total = budgetTotals(m);
-  if (total.gb > 0) {
+  const bytes = m.facts?.memory_bytes;
+  if (bytes) {
     const at = items.findIndex((f) => f.name === 'Hardware');
-    items.splice(at < 0 ? 2 : at + 1, 0, { name: 'Memory', value: `${total.gb} GB` });
+    items.splice(at < 0 ? 2 : at + 1, 0, { name: 'Memory', value: formatSize(bytes) });
   }
-  if (total.cpus > 0) items.push({ name: 'CPUs', value: String(total.cpus) });
   const order = SHORT_FACTS as readonly string[];
   items.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
   return (
-    <Pane title={MODEL_WORDS.factsMachineTitle}>
-      <Stack>
-        {FACT_GROUPS.map((g) => {
-          // LOOK454: the group title says Hardware and Power, so the row says what it is; the cores are the CPUs row.
-          const own = items
-            .filter((f) => (g.names as readonly string[]).includes(f.name))
-            .map((f) =>
-              f.name === 'Hardware'
-                ? {
-                    ...f,
-                    name: 'Processor',
-                    value:
-                      typeof f.value === 'string'
-                        ? f.value.replace(/,\s*\d+\s+cores?$/, '')
-                        : f.value,
-                  }
-                : f.name === 'Power'
-                  ? { ...f, name: 'Source' }
-                  : f,
-            );
-          return own.length === 0 ? null : (
-            <Stack key={g.title} gap="tight">
-              <Text>
-                <b>{g.title}</b>
-              </Text>
-              <FactGrid items={own} dense />
-            </Stack>
-          );
-        })}
-      </Stack>
+    <Pane title="Machine facts">
+      <FactGrid items={items} />
     </Pane>
   );
-}
-
-/** LOOK395: the machine's state as one fact, for the Now cluster. */
-export function machineStateOf(m: Machine): string {
-  return m.online
-    ? m.state === 'active'
-      ? 'online'
-      : m.state
-    : `offline${m.state_reason ? `: ${m.state_reason}` : ''}`;
 }

@@ -6,6 +6,7 @@ import {
   Loading,
   Message,
   RowTimeline,
+  RowTimelineNote,
   TimelineRows,
   type TLGroup,
   type TLItem,
@@ -14,7 +15,7 @@ import { useMemo, useState } from 'react';
 import { clock, dur, repoShort } from './format';
 import { stepItems } from './jobTimeline';
 import { stepsData, useLazyJobLog } from './jobLog';
-import { jobPath } from './links';
+import { runPath } from './paths';
 import { useJobView } from './model/hooks';
 import type { JobItem, JobView, RunView } from './model/types';
 import { jobStatus } from './states';
@@ -47,13 +48,13 @@ function StepRows({ id, t, pct }: { id: number; t: number; pct: (x: number) => s
   const { job } = useJobView(id);
   if (job.state === 'ready') return <StepRowsLogs view={job.data} t={t} pct={pct} />;
   return (
-    <li className="ds-row-timeline__open">
+    <RowTimelineNote>
       {job.state === 'failed' ? (
         <Message tone="problem">The steps of this job could not be read.</Message>
       ) : (
         <Loading what="Loading the steps" />
       )}
-    </li>
+    </RowTimelineNote>
   );
 }
 
@@ -141,7 +142,7 @@ export function JobsTimeline({
         end: j.state === 'running' || waiting ? t : (j.view.endedAt ?? t),
         live: j.state === 'running' || waiting,
       },
-      to: jobPath(j.id),
+      to: runPath(j.run.id, j.id),
       body: ({ pct }) => <StepRows id={j.id} t={t} pct={pct} />,
     };
   });

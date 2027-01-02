@@ -26,7 +26,6 @@ import {
   RIM_R,
   RUN_IN,
   RUN_OUT,
-  RUN_R,
   VIEW_ORBIT,
   WAIT_LABEL_R,
   arcLabelAt,
@@ -187,13 +186,13 @@ function OrbitMapView({
         );
     };
     tell();
-    const watch = new ResizeObserver(tell);
-    watch.observe(el);
+    const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(tell);
+    watch?.observe(el);
     const st = el.closest('.rdr-stage');
-    if (st) watch.observe(st);
+    if (st) watch?.observe(st);
     window.addEventListener('resize', tell);
     return () => {
-      watch.disconnect();
+      watch?.disconnect();
       window.removeEventListener('resize', tell);
     };
   }, []);
@@ -232,7 +231,7 @@ function OrbitMapView({
   const any = active !== null;
   const dim = (id: string) => (any && !route.ids.has(id) ? 'true' : undefined);
 
-  // Keyboard: one tab stop; arrows walk the nodes in identity order.
+  // Keyboard: one tab stop; Left and Right walk the nodes in identity order.
   const order = useMemo(
     () => [
       ...layout.repos.map((r) => r.repo.id),
@@ -247,9 +246,10 @@ function OrbitMapView({
     const cur = (document.activeElement as HTMLElement | null)?.dataset['nid'];
     const at = cur ? order.indexOf(cur) : -1;
     let next = -1;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown')
-      next = Math.min(order.length - 1, at + 1);
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = Math.max(0, at - 1);
+    // Left and Right walk the nodes (a roving group, UX-57); Up and Down are the page's own: they go on to the control
+    // before or after the map in reading order, as on every page (UX-17), so the nodes never trap them.
+    if (e.key === 'ArrowRight') next = Math.min(order.length - 1, at + 1);
+    else if (e.key === 'ArrowLeft') next = Math.max(0, at - 1);
     else if (e.key === 'Home') next = 0;
     else if (e.key === 'End') next = order.length - 1;
     else if (e.key === 'Escape') onSelect(null);
@@ -271,7 +271,16 @@ function OrbitMapView({
     const d = describeNode(model, id);
     return d ? `${d.kindWord} ${d.name}: ${d.state}${d.why ? `, ${d.why}` : ''}` : id;
   };
-  const nodeProps = (id: string) => ({
+  // LOOK350 (UX-16): below ADAPT_FROM the drawing is a thumbnail (one unit is far less than a pixel), so its nodes are not
+  // pressed there: a press is not 44 px. "Open full size" (and the step list under the drawing) is where a node is chosen.
+  // An unmeasured frame (width 0: before the first measure, and in a test without layout) counts as wide: the nodes
+  // are pressable until the frame says otherwise, which a browser does at once.
+  const pressable = adaptive || frameW === 0;
+  const nodeProps = (id: string) =>
+    !pressable
+      ? ({ 'data-nid': id, 'aria-hidden': true, 'data-dim': dim(id) } as const)
+      : pressProps(id);
+  const pressProps = (id: string) => ({
     'data-nid': id,
     role: 'button' as const,
     tabIndex: id === stop ? 0 : -1,
@@ -584,6 +593,16 @@ function OrbitMapView({
             {...nodeProps(r.repo.id)}
           >
             <rect x={r.at.x - 19} y={r.at.y - 19} width="38" height="38" />
+            {/* LOOK350 (UX-16): an unpainted 44 px box is the node's hit area (the tile is 38 px) */}
+            {adaptive ? (
+              <rect
+                className="rdr-hit"
+                x={r.at.x - 22}
+                y={r.at.y - 22}
+                width="44"
+                height="44"
+              />
+            ) : null}
             <text x={r.at.x} y={r.at.y + 7} textAnchor="middle" className="rdr-glyph">
               {d?.glyph}
             </text>
@@ -641,6 +660,12 @@ function OrbitMapView({
               data-tone={d?.tone}
               data-over={mc.over ? 'true' : undefined}
               {...nodeProps(mc.id)}
+              {...(pressable && d
+                ? {
+                    // The name holds the words the node draws, in the order it draws them (axe: label in name).
+                    'aria-label': `${d.kindWord} ${mc.name} ${loadLabel(mc, smallScale(met))}: ${d.state}${d.why ? `, ${d.why}` : ''}`,
+                  }
+                : {})}
               data-dim={undefined}
             >
               <rect x={p.box.x} y={p.box.y} width={p.box.s} height={p.box.s} />
@@ -651,7 +676,7 @@ function OrbitMapView({
                 className="rdr-glyph rdr-glyph--big"
               >
                 {d?.glyph}
-              </text>
+              </text>{' '}
               <text
                 x={m.at.x}
                 y={p.nameY[0]}
@@ -664,7 +689,7 @@ function OrbitMapView({
                     {l}
                   </tspan>
                 ))}
-              </text>
+              </text>{' '}
               <g
                 className="rdr-load"
                 data-over={mc.over ? 'true' : undefined}

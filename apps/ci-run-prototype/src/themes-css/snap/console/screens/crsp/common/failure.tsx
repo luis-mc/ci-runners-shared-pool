@@ -88,7 +88,7 @@ export function FailureNote({
       {self ? (
         RUN_WORDS.thisJob
       ) : (
-        <JobLink job={{ id: job.def.id, name: job.def.name }} />
+        <JobLink job={{ id: job.def.id, runId: job.def.runId, name: job.def.name }} />
       )}{' '}
       {job.state === 'timed out' ? RUN_WORDS.timedOut : RUN_WORDS.failed}{' '}
       {RUN_WORDS.failedAt(step.n, step.name)}

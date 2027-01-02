@@ -6,15 +6,12 @@ import { Link } from 'react-router-dom';
 import { LinkButton } from '../../components/Button';
 import { Segmented } from '../../components/Controls';
 import { formatDuration } from '../../components/format';
-import {
-  STEP_BOARD_WORDS,
-  StepBoard,
-  type StepBoardWords,
-} from '../../components/StepBoard';
+import { StepBoard, type StepBoardWords } from '../../components/StepBoard';
 import type { StepJob, StepView } from '../../components/StepBoard.model';
 import {
   STEP_IDS,
   indexOrbit,
+  jobAddress,
   openTarget,
   reasonShort,
   type OrbitJob,
@@ -90,10 +87,6 @@ const BOARD_WORDS: StepBoardWords = {
   steps: STEP_NAMES,
   empty: WORDS.board.empty,
   more: WORDS.board.more,
-  moreName: STEP_BOARD_WORDS.moreName,
-  fewer: STEP_BOARD_WORDS.fewer,
-  fewerName: STEP_BOARD_WORDS.fewerName,
-  laneName: STEP_BOARD_WORDS.laneName,
   columns: WORDS.board.columns,
   pane: { close: WORDS.pane.close },
 };
@@ -218,7 +211,7 @@ export function Board({ model, cards }: { model: OrbitModel; cards?: boolean }) 
                                   key={j.id}
                                   className="ds-stepboard__card"
                                   data-tone={j.tone}
-                                  to={`/pool/jobs/${j.jobId}`}
+                                  to={jobAddress(j)}
                                   title={updateOf(model, j)}
                                 >
                                   <span className="ds-stepboard__l1">
@@ -239,7 +232,7 @@ export function Board({ model, cards }: { model: OrbitModel; cards?: boolean }) 
                                   key={j.id}
                                   className="rdr-chip"
                                   data-tone={j.tone}
-                                  to={`/pool/jobs/${j.jobId}`}
+                                  to={jobAddress(j)}
                                   title={`${j.name}: ${updateOf(model, j)}`}
                                 >
                                   <span aria-hidden="true">{TONE_GLYPH[j.tone]}</span>{' '}

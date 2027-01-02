@@ -1,20 +1,19 @@
-// LOOK397 (owner D726): the repository page as one tab per topic, the rule the machine page follows (D725). The head stays
-// above the tabs on every tab. The tab is in the address (`?tab=`, Overview when it is missing; the old anchors #needs and
-// #runs-on-pr open Setup steps, #hosted-fallback opens Policy). The form state lives in the page body, so a tab switch loses
-// nothing.
-//   LOOK456 (D816): Overview, Jobs, Settings, About, Activity, Issues, the order of every resource page.
-//   Overview:    one plain sentence of the state, the one next step as a button, and the setup steps: turn on the pool, check what the
-//                jobs need, switch the workflows (a done step is one line, LOOK411, D758).
-//   Settings:    Policy and Image (LOOK456). About: the facts. Activity: its runs.
-//   Jobs:        what the jobs need (the needs table) and the job sizes, read only.
-//   Image:       what the image holds, one row per layer, read only (D765).     Policy: every setting with its default.
-//   Issues:      LOOK455 (D694, owner 17 Dec): the last tab, as on every resource page; its label has the count (`issuesLabel`).
+// LOOK397 (owner D726), LOOK456 to LOOK459 (D694, D816, D817, D818): the repository page as one tab per topic, the rule the machine page
+// follows (D725). The head stays above the tabs on every tab. The tab is in the address (`?tab=`, Overview when it is missing; the
+// old tab names steps, image and policy and the anchors #needs, #runs-on-pr and #hosted-fallback open the tab that took them over).
+// The form state lives in the page body, so a tab switch loses nothing.
+//   Overview:  one plain sentence of the state, the one next step as a button, and the setup steps: turn on the pool, check what the
+//              jobs need, switch the workflows (a done step is one line, LOOK411, D758).
+//   Jobs:      what the jobs need (the needs table) and the job sizes, read only.
+//   Settings:  Policy and Image, never folded (D818). About: the facts. No Activity tab (D817): the runs of a repository are in Pool.
+//   Issues:    the last tab (D694); its label has the count (`issuesLabel`).
 import {
   Cluster,
   ExternalButton,
   FactGrid,
   LinkButton,
   Message,
+  PageHeader,
   Pane,
   Stack,
   Status,
@@ -29,16 +28,19 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import { unwrap, useClient } from '../../../../api/api';
 import { useLoad } from '../../../../api/hooks';
 import { ElementProblems, onRepository } from '../../../doctor/ElementProblems';
-import { modelGet } from '../../../runnermodel/api';
-import { CiChecksPane } from '../../../insights/RepositoryPanes';
-import { ImageTab, useImageLayerCount } from '../../../repositories/ImageTab';
+import { ImageTab } from '../../../repositories/ImageTab';
 import { JobSizesPane } from '../../../repositories/JobSizes';
 import { NeedsPane, switchParts } from '../../../repositories/check';
-import { PolicyTab, changedFromDefault } from '../../../repositories/PolicyTab';
-import type { RepositoryParts } from '../../../repositories/Repositories';
+import { PolicyTab } from '../../../repositories/PolicyTab';
+import {
+  poolOffWhy,
+  type RepositoryParts as ConsoleParts,
+} from '../../../repositories/Repositories';
 import { RunsOnPrPane } from '../../../repositories/RunsOnPr';
 import { issuesLabel } from '../../common/pageTabs';
 import { useRepoIssues } from './repoIssues';
+import { repoFacts } from './repoFacts';
+import { useRepositoryNeeds } from './repoNeeds';
 import {
   REPO_TABS,
   REPO_TAB_WORDS as T,
@@ -58,6 +60,40 @@ import {
   type SwitchPrInfo,
 } from './repoSteps';
 
+/** What the tabs draw: the repository, its needs and the pieces the console's page body holds (the form state stays there). */
+type RepositoryParts = ReturnType<typeof partsOf>;
+
+function partsOf(c: ConsoleParts, needs: ReturnType<typeof useRepositoryNeeds>) {
+  const { r, heads, parts } = c;
+  return {
+    r,
+    needs,
+    reload: heads.reload,
+    turnOn: heads.turnOn,
+    form: heads.policyForm,
+    facts: repoFacts(r, needs),
+    polling: parts.notice,
+    dialogs: parts.dialogs,
+    policyBar: parts.bar,
+    policyFrame: parts.form,
+    header: (
+      <>
+        <PageHeader
+          title={r.name}
+          subtitle={r.full_name.split('/')[0] ?? ''}
+          lead={`${r.visibility} repository`}
+          action={heads.poolButton}
+        />
+        {heads.problem}
+        {r.pool_on || !poolOffWhy(r) ? null : (
+          <Message tone="note">{poolOffWhy(r)}</Message>
+        )}
+      </>
+    ),
+  };
+}
+
+/** LOOK456 (D816): the old tab names land on the tab that took them over. */
 const LEGACY_TAB: Record<string, RepoTab> = {
   steps: 'overview',
   image: 'settings',
@@ -71,7 +107,6 @@ function useRepoTab(): RepoTab {
   const { hash } = useLocation();
   const asked = REPO_TABS.find((t) => t === query.get('tab'));
   if (asked) return asked;
-  // LOOK456 (D816): the old tab names land on the tab that took them over.
   const old = LEGACY_TAB[query.get('tab') ?? ''];
   if (old) return old;
   if (hash.startsWith('#problem-')) return 'issues';
@@ -82,7 +117,7 @@ function useRepoTab(): RepoTab {
 }
 
 /** What the page reads besides the repository and its needs: whether a workflow line still needs the switch. */
-function useRepoRead(p: RepositoryParts): { read: RepoRead; refresh: () => void } {
+function useRepoRead(p: RepositoryParts): { read: RepoRead } {
   const client = useClient();
   const [tick, setTick] = useState(0);
   const { r } = p;
@@ -110,14 +145,19 @@ function useRepoRead(p: RepositoryParts): { read: RepoRead; refresh: () => void 
   const prRead = useLoad(
     async (): Promise<SwitchPrInfo | undefined> => {
       if (!r.pool_on) return undefined;
-      const x = await modelGet<{
-        state: 'none' | 'open' | 'merged';
-        number?: number;
-        url?: string;
-      }>(client, `/api/v1/repositories/${r.id}/switch-pr`);
-      return x.state === 'none'
-        ? undefined
-        : { state: x.state, number: x.number ?? 0, url: x.url ?? '' };
+      try {
+        const x = await unwrap(
+          client.GET('/api/v1/repositories/{repositoryId}/switch-pr', {
+            params: { path: { repositoryId: r.id } },
+          }),
+        );
+        return x.state === 'open' || x.state === 'merged'
+          ? { state: x.state, number: x.number ?? 0, url: x.html_url ?? '' }
+          : undefined;
+      } catch {
+        // Not read yet (or not built): the page shows the offer as before.
+        return undefined;
+      }
     },
     [r.id, r.pool_on],
     [tick, r],
@@ -131,7 +171,6 @@ function useRepoRead(p: RepositoryParts): { read: RepoRead; refresh: () => void 
   const { issuesOf } = useRepoIssues();
   return {
     read: { r, needs: p.needs, switchOffer, issues: issuesOf(r.full_name), pr },
-    refresh: () => setTick((t) => t + 1),
   };
 }
 
@@ -144,10 +183,11 @@ const TONE: Record<StatusKind, 'done' | 'note' | 'needs-you' | 'problem'> = {
   info: 'note',
 };
 
-export function RepositoryTabs({ p }: { p: RepositoryParts }) {
+export function RepositoryTabs({ c }: { c: ConsoleParts }) {
+  const p = partsOf(c, useRepositoryNeeds(c.r.id));
   const tab = useRepoTab();
   const [, setQuery] = useSearchParams();
-  const { read, refresh } = useRepoRead(p);
+  const { read } = useRepoRead(p);
   return (
     <>
       {p.header}
@@ -175,11 +215,11 @@ export function RepositoryTabs({ p }: { p: RepositoryParts }) {
           )
         }
       />
-      {tab === 'overview' ? <Overview p={p} read={read} refresh={refresh} /> : null}
+      {tab === 'overview' ? <Overview p={p} read={read} /> : null}
       {tab === 'jobs' ? <JobsTab p={p} /> : null}
       {tab === 'settings' ? (
         <Stack>
-          <PolicyTab r={p.r} f={p.form} />
+          {p.policyFrame(<PolicyTab r={p.r} f={p.form} />)}
           <ImageTab repositoryId={p.r.id} />
           {p.policyBar}
         </Stack>
@@ -193,8 +233,8 @@ export function RepositoryTabs({ p }: { p: RepositoryParts }) {
         <ElementProblems
           match={onRepository(p.r.full_name)}
           repo={p.r.full_name}
-          title="Repository issues"
-          emptyText="This repository has no issue."
+          title={W.issuesTitle}
+          emptyText={W.issuesEmpty}
         />
       ) : null}
       {p.dialogs}
@@ -202,15 +242,7 @@ export function RepositoryTabs({ p }: { p: RepositoryParts }) {
   );
 }
 
-function Overview({
-  p,
-  read,
-  refresh,
-}: {
-  p: RepositoryParts;
-  read: RepoRead;
-  refresh: () => void;
-}) {
+function Overview({ p, read }: { p: RepositoryParts; read: RepoRead }) {
   const { r } = p;
   const o = overviewOf(read);
   const next = o.next;
@@ -219,7 +251,7 @@ function Overview({
       <LinkButton to={repoTabPath(r.full_name, 'issues')}>{W.issueFix}</LinkButton>
     ) : next ? (
       next.id === 'pool' ? (
-        p.turnOn(nextLabel(next))
+        p.turnOn(nextLabel(next), 'primary')
       ) : (
         <LinkButton to="#steps">{nextLabel(next, read.pr)}</LinkButton>
       )
@@ -244,7 +276,7 @@ function Overview({
         </Stack>
       </Pane>
       <div id="steps">
-        <SetupSteps p={p} read={read} refresh={refresh} />
+        <SetupSteps p={p} read={read} />
       </div>
     </Stack>
   );
@@ -260,15 +292,7 @@ function StepTip({ s }: { s: Step }) {
   );
 }
 
-function SetupSteps({
-  p,
-  read,
-  refresh,
-}: {
-  p: RepositoryParts;
-  read: RepoRead;
-  refresh: () => void;
-}) {
+function SetupSteps({ p, read }: { p: RepositoryParts; read: RepoRead }) {
   const { r } = p;
   const steps = stepsOf(read);
   const needs = p.needs;
@@ -302,7 +326,8 @@ function SetupSteps({
   const body = (s: Step): ReactNode => {
     switch (s.id) {
       case 'pool':
-        return p.turnOn(W.poolTitle);
+        // UX-4, LOOK454: the Now line above has the one Turn on button; the step says no second one.
+        return null;
       case 'scan':
         return r.pool_on ? (
           <NeedsPane
@@ -333,15 +358,6 @@ function SetupSteps({
               repositoryId={r.id}
               needed={asksSwitch}
               parts={switchParts(needs?.items ?? [])}
-              onChanged={() => {
-                refresh();
-                p.reload();
-              }}
-              bare
-            />
-            <CiChecksPane
-              repositoryId={r.id}
-              onlyFailing={{ title: W.switchChecks, lead: W.switchChecksLead }}
             />
           </Stack>
         );
@@ -356,8 +372,8 @@ function SetupSteps({
         const st = STEP_STATUS[s.state];
         if (s.state === 'done')
           return (
-            // LOOK452 (#421, #422): a done step is one line. The Show fold repeated the line in other words; the ? keeps the help,
-            // and only a merged pull request adds a fact of its own.
+            // LOOK452: a done step is one line. The Show fold repeated the line in other words; the ? keeps the
+            // help, and only a merged pull request adds a fact of its own.
             <Cluster key={s.id}>
               <Status kind={st.kind} word={doneLine(s)} />
               <StepTip s={s} />
@@ -376,7 +392,11 @@ function SetupSteps({
             </Cluster>
           );
         return (
-          <Pane key={s.id} title={`${i + 1}. ${s.title}`} id={anchor[s.id]}>
+          <Pane
+            key={s.id}
+            title={`${i + 1}. ${s.title}`}
+            id={s.id === 'switch' ? undefined : anchor[s.id]}
+          >
             <Stack>
               <Cluster>
                 <Status kind={st.kind} word={st.word} />

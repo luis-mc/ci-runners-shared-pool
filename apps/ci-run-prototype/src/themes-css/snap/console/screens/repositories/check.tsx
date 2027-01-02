@@ -40,6 +40,7 @@ import {
   type RepositoryNeeds,
 } from './needs';
 import { LAYER_WORDS, LayerStep, layerBusy } from './layerStep';
+import { WHERE_PATH } from '../crsp/setup/repositories/repoWords';
 import { RunsOnPrPane } from './RunsOnPr';
 import { StuckRunsOffer } from './stuckRuns';
 
@@ -244,15 +245,18 @@ export function NextAction({
     case 'change_workflow':
       return (
         <Button
-          onPress={() =>
-            document.getElementById(switchId)?.scrollIntoView?.({ block: 'start' })
-          }
+          onPress={() => {
+            // On the Jobs tab the Switch pane is a step of Setup steps (LOOK429, D758): go there.
+            const pane = document.getElementById(switchId);
+            if (pane) pane.scrollIntoView?.({ block: 'start' });
+            else void navigate(`/pool/repositories/${r.fullName}?tab=steps#${switchId}`);
+          }}
         >
           {word}
         </Button>
       );
     case 'hosted_fallback':
-      return <LinkButton to="/pool/configuration/where">{word}</LinkButton>;
+      return <LinkButton to={WHERE_PATH}>{word}</LinkButton>;
     case 'none':
       return (
         <Button

@@ -38,8 +38,8 @@ import {
   MACHINES_PATH,
   REPOSITORIES_LIVE,
   RUNNERS_PATH,
+  POOL_HISTORY,
   POOL_TIMELINE,
-  RUNS_HISTORY,
   JobLink,
   RunLink,
   listPath,
@@ -70,8 +70,6 @@ import {
   warningsOf,
   type RunnerBucket,
 } from './overviewData';
-
-export const OVERVIEW_PATH = '/overview';
 
 const DAY = 24 * 3600;
 const HOUR = 3600;
@@ -262,7 +260,7 @@ function RunsCard() {
         <OpenLinks
           links={[
             { to: POOL_TIMELINE, text: 'Open Runs' },
-            { to: listPath(RUNS_HISTORY, { result: 'failed' }), text: 'Failed runs' },
+            { to: listPath(POOL_HISTORY, { result: 'failed' }), text: 'Failed runs' },
           ]}
         />
       }
@@ -381,7 +379,13 @@ function JobsCard() {
                   {
                     name: 'Longest wait now',
                     value: longest ? (
-                      <JobLink job={{ id: longest.id, name: longest.job.name }}>
+                      <JobLink
+                        job={{
+                          id: longest.id,
+                          runId: longest.run.id,
+                          name: longest.job.name,
+                        }}
+                      >
                         {dur(longest.waited)}, {longest.job.name}
                       </JobLink>
                     ) : (

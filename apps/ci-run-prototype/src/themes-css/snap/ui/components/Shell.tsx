@@ -13,7 +13,7 @@ import { useMenuPlacement } from '../layouts/menuPlacement';
 import { Button } from './Button';
 import { Tabs } from './Controls';
 import { Icon, type IconName } from './Icon';
-import { useFrameExtras } from './FrameExtras';
+import { useHeaderLive } from './FrameExtras';
 import { useKeyHints } from './KeyHints';
 import { isTextEntry } from './Navigation';
 import { formatDateTime } from './format';
@@ -36,7 +36,7 @@ export interface NavItem {
         to: string;
         label: string;
         end?: boolean | undefined;
-        /** Other addresses that belong to this page (a run page is under Timeline). */
+        /** Other addresses that belong to this page (a run or job page is under Timeline; LOOK350). */
         also?: readonly string[] | undefined;
       }[]
     | undefined;
@@ -71,7 +71,7 @@ function isHere(pathname: string, to: string, end?: boolean): boolean {
   return pathname === to || pathname.startsWith(to.endsWith('/') ? to : `${to}/`);
 }
 
-/** A page is current at its own address or at one of its `also` addresses. */
+/** A page is open at its own address or at one of its `also` addresses. */
 function pageIsHere(
   pathname: string,
   p: { to: string; end?: boolean | undefined; also?: readonly string[] | undefined },
@@ -89,10 +89,14 @@ function areaHere(pathname: string, i: NavItem): boolean {
 /** The area's link. An area with pages is marked by `aria-current` here, because the address of the link alone does not say it. */
 function AreaLink({
   item,
+  all,
   children,
   ...rest
 }: {
   item: NavItem;
+  /** The areas of the menu: one area is current, the first whose pages the address is in (LOOK352: /pool/board is Pool,
+   * not Setup, although Setup's own address /pool starts it). */
+  all: readonly NavItem[];
   children: ReactNode;
   'aria-keyshortcuts'?: string;
 }) {
@@ -113,7 +117,9 @@ function AreaLink({
     <Link
       to={item.to}
       className="ds-topmenu__link"
-      {...(areaHere(pathname, item) ? { 'aria-current': 'page' as const } : {})}
+      {...(all.find((a) => areaHere(pathname, a)) === item
+        ? { 'aria-current': 'page' as const }
+        : {})}
       {...rest}
     >
       {children}
@@ -170,6 +176,7 @@ function FlatMenu({
           <li key={i.to}>
             <AreaLink
               item={i}
+              all={items}
               {...(numberKeys && at < 9 ? { 'aria-keyshortcuts': String(at + 1) } : {})}
             >
               {i.glyph ? (
@@ -270,6 +277,7 @@ function RailMenu({
             <li key={i.to} data-current={current || undefined}>
               <AreaLink
                 item={i}
+                all={items}
                 {...(numberKeys && at < 9 ? { 'aria-keyshortcuts': String(at + 1) } : {})}
               >
                 {numberKeys && at < 9 ? (
@@ -379,6 +387,7 @@ export function PhoneMenu({
   onCommands,
   footer,
   slots = PHONE_TAB_SLOTS,
+  pagesScroll = true,
 }: {
   items: readonly NavItem[];
   label?: string;
@@ -389,6 +398,8 @@ export function PhoneMenu({
   footer?: ReactNode;
   /** How many areas get a slot of their own before More. With no Commands, no footer and one area more at most, there is no More. */
   slots?: number | undefined;
+  /** True (LOOK219): the page row stays one line and scrolls sideways. False: it wraps onto more rows, as UX-68 says of every tab row. */
+  pagesScroll?: boolean | undefined;
 }) {
   const w = { ...DEFAULT_PHONE_MENU_WORDS, ...words };
   const { pathname } = useLocation();
@@ -411,7 +422,7 @@ export function PhoneMenu({
         <div className="ds-band" data-frame-band>
           <Tabs
             label={w.pages.replace('{area}', here.label)}
-            scroll
+            scroll={pagesScroll}
             tabs={here.pages.map((p) => ({ id: p.to, label: p.label }))}
             current={pageHere(pathname, here)}
             onChange={(to) => void navigate(to)}
@@ -468,7 +479,9 @@ export function PhoneMenu({
                   className="ds-phonemenu__area"
                   data-current={i === here || undefined}
                 >
-                  <AreaLink item={i}>{i.label}</AreaLink>
+                  <AreaLink item={i} all={items}>
+                    {i.label}
+                  </AreaLink>
                 </li>
               ))}
             </ul>
@@ -519,6 +532,44 @@ export function TopMenuButton({
   );
 }
 
+/** Component 2 (amended by 112, UX-112): where you are. A sub-page also shows one Back link to its parent, the last
+ * step of the trail that has an address; `back` is its sentence, `{name}` the parent's name (`Back to {name}`). */
+export function Breadcrumbs({
+  trail,
+  back,
+}: {
+  trail: readonly { to?: string; label: string }[];
+  back?: string | undefined;
+}) {
+  const parent = [...trail.slice(0, -1)].reverse().find((t) => t.to);
+  return (
+    <nav className="ds-breadcrumbs" aria-label="You are here">
+      <ol className="ds-breadcrumbs__list">
+        {trail.map((t, i) => (
+          <li key={`${t.label}-${i}`}>
+            {t.to && i < trail.length - 1 ? (
+              <Link to={t.to} className="ds-link">
+                {t.label}
+              </Link>
+            ) : (
+              <span aria-current={i === trail.length - 1 ? 'page' : undefined}>
+                {t.label}
+              </span>
+            )}
+          </li>
+        ))}
+        {back && parent?.to ? (
+          <li className="ds-breadcrumbs__back" data-back>
+            <Link to={parent.to} className="ds-link">
+              {back.replace('{name}', parent.label)}
+            </Link>
+          </li>
+        ) : null}
+      </ol>
+    </nav>
+  );
+}
+
 export interface GitHubSignInState {
   state: 'active' | 'ended';
   /** When an active sign-in ends (an ISO time), if known. */
@@ -556,17 +607,7 @@ export function UserMenu({
         aria-controls="ds-usermenu-panel"
         onClick={() => setOpen((o) => !o)}
       >
-        <svg
-          className="ds-usermenu__icon"
-          viewBox="0 0 16 16"
-          width="16"
-          height="16"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <circle cx="8" cy="5" r="3" fill="currentColor" />
-          <path d="M2 15c0-3.3 2.7-6 6-6s6 2.7 6 6z" fill="currentColor" />
-        </svg>
+        <Icon name="person" />
         {login}
         {githubSignIn ? (
           <span
@@ -617,10 +658,12 @@ export function UserMenu({
   );
 }
 
+/** The product's short name: the only product name the topbar shows (CRSP792, owner rule A). */
+export const PRODUCT_SHORT = 'CRSP';
+
 export function Header({
   product,
   status,
-  live,
   needs,
   paletteHint,
   onPalette,
@@ -629,28 +672,30 @@ export function Header({
 }: {
   product: string;
   status?: ReactNode | undefined;
-  live?: ReactNode | undefined;
   /** The Needs-you count (component 100, `count`), after the live mark. */
   needs?: ReactNode | undefined;
   paletteHint: string;
   onPalette: () => void;
   menu?: ReactNode | undefined;
-  /** When the data on screen is from ("Data as of 2026-11-29 14:32"); shown where the frame asks (`FrameExtras`). */
+  /** When the data on screen is from ("Data as of 2026-11-29 14:32"). */
   asOf?: ReactNode | undefined;
-  /** The signed-in user's role, beside the login; shown where the frame asks (`FrameExtras`). */
-  role?: string | undefined;
 }) {
-  const { headerFacts } = useFrameExtras();
+  const { live } = useHeaderLive();
+  // D442, D466 (LOOK258): the one top bar of every layout. The product is the CRSP mark the layout's CSS draws
+  // (`topbar-logos.css`); its long name is the accessible name, never visible text. Left: the version, then the page's
+  // live mark (`HeaderLive`). Right, in one box: Commands, then the account last. No role text.
   return (
     <header className="ds-header">
       <div className="ds-header__frame ds-band" data-frame-band>
         <div className="ds-header__group" data-layout-group>
-          <span className="ds-header__product">{product}</span>
+          <span className="ds-header__product" role="img" aria-label={product}>
+            <span className="ds-header__wordmark">{PRODUCT_SHORT}</span>
+          </span>
           <span className="ds-header__state">
             <span className="ds-header__status">{status}</span>
             <span className="ds-header__live">{live}</span>
             {needs ? <span className="ds-header__needs">{needs}</span> : null}
-            {headerFacts && asOf ? <span className="ds-header__asof">{asOf}</span> : null}
+            {asOf ? <span className="ds-header__asof">{asOf}</span> : null}
           </span>
         </div>
         <div className="ds-header__group" data-layout-group>

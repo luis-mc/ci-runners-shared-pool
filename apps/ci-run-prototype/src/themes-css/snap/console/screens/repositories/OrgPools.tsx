@@ -97,7 +97,7 @@ export function OrgPools({ version }: { version: unknown }) {
           },
           {
             id: 'switch',
-            header: 'Use organization runners',
+            header: 'Org runners',
             cell: (o) => <OrgSwitch o={o} onChanged={reload} />,
           },
         ];

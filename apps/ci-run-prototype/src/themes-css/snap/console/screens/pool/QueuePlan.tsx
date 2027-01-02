@@ -33,7 +33,7 @@ import {
   waitedWords,
   type Reason,
 } from './queueWords';
-import { jobPath } from '../crsp/common/paths';
+import { runPath } from '../crsp/common/paths';
 
 type Filter = '' | Reason;
 
@@ -202,7 +202,9 @@ function QueueDetail({ j, readAt }: { j: Job; readAt: number }) {
         {placeWords(j) === 'none yet' ? 'No machine yet.' : `Plan: ${placeWords(j)}.`}
       </Text>
       <Text mono>{j.labels.join(', ')}</Text>
-      <TextLink to={jobPath(j.id)}>{`Open ${j.job_name} in Pool > Jobs`}</TextLink>
+      <TextLink
+        to={runPath(j.run_id, j.id)}
+      >{`Open ${j.job_name} in Pool > Jobs`}</TextLink>
       {j.html_url ? (
         <ExternalButton href={j.html_url}>Open on GitHub</ExternalButton>
       ) : null}
@@ -234,7 +236,7 @@ function ReservationPane({ queue, readAt }: { queue: readonly Job[]; readAt: num
           {waitWords(held)}. {startsAbout(held.queue_eta, readAt)}.
         </Text>
         <TextLink
-          to={jobPath(held.id)}
+          to={runPath(held.run_id, held.id)}
         >{`Open ${held.job_name} in Pool > Jobs`}</TextLink>
         <ReservationCharts />
       </Stack>

@@ -6,9 +6,9 @@ import { unwrap, useClient } from '../../api/api';
 import { useLoad } from '../../api/hooks';
 import { useVersion } from '../../live/LiveProvider';
 import { useFixes, type Finding } from './fixClient';
+import { blocksRepository, problemsOf } from './problems';
 import { useLeftovers, LeftoverPane } from './Leftovers';
 import { checkScope } from './ManualFold';
-import { problemsOf } from './problems';
 import { ProblemsPane, type ProblemActions } from './ProblemTable';
 import { useSession } from '../../auth/session';
 import { DOCTOR_WORDS as W } from './doctorWords';
@@ -30,16 +30,57 @@ export const onRunner =
 export const onRepository =
   (fullName: string): FindingMatch =>
   (f) =>
-    f.subject.kind === 'repository' &&
-    // LOOK418: a finding names its repository by full name (id) or by short name; the page of owner/name matches both.
-    (f.subject.name === fullName ||
-      f.subject.id === fullName ||
-      fullName.endsWith(`/${f.subject.name}`));
+    (f.subject.kind === 'repository' &&
+      // LOOK418: a finding names its repository by full name (id) or by short name; the page of owner/name matches both.
+      (f.subject.name === fullName ||
+        f.subject.id === fullName ||
+        fullName.endsWith(`/${f.subject.name}`))) ||
+    // CRSP763: a machine or runner problem that blocks this repository's jobs (CRSP760 `affects`).
+    blocksRepository(f, fullName);
 
 export const ofKinds =
   (...kinds: string[]): FindingMatch =>
   (f) =>
     kinds.includes(f.subject.kind);
+
+/** CRSP763: the actions the one problem table acts through, for a page that already has the findings (the Issues tabs
+ * of Machines and Runners): the fix engine, the scoped check, the leftovers removal and a reload. */
+export function useProblemActions(
+  findings: readonly Finding[],
+  reload: () => void,
+): ProblemActions {
+  const client = useClient();
+  const fixes = useFixes(reload);
+  // The run reports back through the live doctor event, which reads the findings again.
+  const check = useCallback(
+    (f: Finding) =>
+      unwrap(client.POST('/api/v1/doctor/runs', { body: { scope: checkScope(f) } })),
+    [client],
+  );
+  const lo = useLeftovers(findings, reload);
+  return { fixes, check, leftovers: lo, changed: reload };
+}
+
+/** The leftovers pane of a page that draws the one problem table, while a removal is asked for or runs. */
+export function ProblemLeftovers({
+  act,
+  findings,
+}: {
+  act: ProblemActions;
+  findings: readonly Finding[];
+}) {
+  const session = useSession();
+  const lo = act.leftovers;
+  if (!lo || lo.phase === 'idle') return null;
+  return (
+    <LeftoverPane
+      lo={lo}
+      findings={findings}
+      admin={session.can('admin')}
+      viewerReason={W.viewer}
+    />
+  );
+}
 
 /** LOOK455: how many problems the Doctor reports for an element, the number its Issues tab label carries (0 while they load). */
 export function useProblemCount(match: FindingMatch): number {
@@ -67,22 +108,13 @@ export function ElementProblems({
 }) {
   const client = useClient();
   const v = useVersion('doctor');
-  const session = useSession();
   const { result, reload } = useLoad(
     () => unwrap(client.GET('/api/v1/doctor/findings', { params: { query: {} } })),
     [v],
   );
-  const fixes = useFixes(reload);
-  // The run reports back through the live doctor event, which reads the findings again.
-  const check = useCallback(
-    (f: Finding) =>
-      unwrap(client.POST('/api/v1/doctor/runs', { body: { scope: checkScope(f) } })),
-    [client],
-  );
   const all = result.state === 'ready' ? result.data.items : [];
   const findings = all.filter(match);
-  const lo = useLeftovers(findings, reload);
-  const act: ProblemActions = { fixes, check, leftovers: lo, changed: reload };
+  const act = useProblemActions(findings, reload);
   if (result.state !== 'ready') return null;
   return (
     <>
@@ -93,14 +125,7 @@ export function ElementProblems({
         title={title}
         emptyText={emptyText}
       />
-      {lo.phase !== 'idle' ? (
-        <LeftoverPane
-          lo={lo}
-          findings={findings}
-          admin={session.can('admin')}
-          viewerReason={W.viewer}
-        />
-      ) : null}
+      <ProblemLeftovers act={act} findings={findings} />
     </>
   );
 }

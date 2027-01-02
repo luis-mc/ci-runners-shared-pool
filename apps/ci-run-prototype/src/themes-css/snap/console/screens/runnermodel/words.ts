@@ -33,6 +33,25 @@ export const SIZE_WORD: Record<SizeName, string> = {
 export const LARGEST_JOB = 'Largest job';
 export const LARGEST_JOB_HELP =
   "The most one job on this runner may use. It reserves nothing: every job shares the machine's one CI budget.";
+/**
+ * CRSP935: the machine's Runners tab says what the size is. The column is Job limit (the size's name); the line above the table
+ * says once what each size lets one job take from the machine's shared CI budget. It reserves nothing per runner.
+ */
+export const JOB_LIMIT = 'Job limit';
+export const SIZE_NAME: Record<SizeName, string> = {
+  small: 'Small',
+  medium: 'Medium',
+  large: 'Large',
+};
+export const jobLimitLine = (sizes: readonly SizeName[]): string => {
+  const one = (size: SizeName) =>
+    `${plural(SIZE_NEED[size].cpus, 'CPU')}, ${SIZE_NEED[size].gb} GB`;
+  const order = (['small', 'medium', 'large'] as const).filter((x) => sizes.includes(x));
+  const share = "of the machine's shared CI budget. Nothing is reserved for a runner.";
+  return order.length === 1
+    ? `One job can use up to ${one(order[0]!)} ${share}`
+    : `One job can use up to ${order.map((x) => `${one(x)} (${SIZE_NAME[x]})`).join(', ')} ${share}`;
+};
 /** The cap as a short phrase: "up to 4 CPUs, 8 GB". */
 export const upTo = (size: SizeName): string => {
   const n = SIZE_NEEDS[size];
@@ -101,8 +120,6 @@ export const MODEL_WORDS = {
   nowDiskLine: (free: string, days: string | undefined) =>
     `${free} free${days ? `, full in about ${days} days` : ''}`,
   nowDiskUnknown: 'not reported',
-  nowRunnersLine: (persistent: number, busy: number) =>
-    `${persistent} persistent, ${busy} busy`,
   nowRunnersNone: 'none',
   factsHardware: 'Hardware',
   factsSoftware: 'Software',
@@ -328,6 +345,11 @@ export const MODEL_WORDS = {
     'Each changes only the runs-on lines to crsp labels. The jobs above run on the pool once the pull requests are merged.',
   prLine: (lines: number) =>
     `Changes ${lines} runs-on ${lines === 1 ? 'line' : 'lines'} to crsp's labels`,
+  // The Review folds its detail (under 3 screens at 393 px): one line each, the table opens from it.
+  prFold: (n: number, lines: number) =>
+    `${n === 1 ? '1 pull request' : `${n} pull requests`} change ${lines} runs-on ${lines === 1 ? 'line' : 'lines'}: see each`,
+  needsFold: (n: number) =>
+    `${n === 1 ? '1 repository has' : `${n} repositories have`} needs: see each`,
   prOpened: 'Open',
   prMerged: 'Merged',
   prNeedsReview: 'Needs a review on GitHub',
@@ -367,6 +389,7 @@ export const MODEL_WORDS = {
   jobQueued: 'Queued',
   jobRunning: 'Running',
   jobPassed: 'Passed',
+  jobFailed: 'Failed',
   jobOnMachine: (m: string) => `On ${m}`,
   jobWaitMachine: 'Waiting for a machine',
   openInPool: 'Open in Pool',
@@ -486,7 +509,7 @@ export const BACKEND_WORDS = {
       case 'wsl2':
         return 'WSL 2: where Docker runs on this PC';
       case 'hyperv':
-        return 'Hyper-V: a Windows VM, one ready';
+        return 'Hyper-V: found, no Windows VM jobs yet';
       case 'tart':
         return 'Tart: a macOS VM, one ready';
       default:
@@ -507,63 +530,6 @@ export const BACKEND_WORDS = {
  * LOOK385 (owner D680): the words of the machine page tabs. They go in content.md, "Machine page tab words".
  * Overview shows, Runners lists the persistent runners, Settings and Disks hold the fields (each saves its own), Events is the log.
  */
-/** LOOK463 (owner D825): the Components tab of a machine. */
-export const COMPONENT_WORDS = {
-  title: 'Components',
-  caption: (machine: string) => `Components of ${machine}`,
-  colName: 'Component',
-  colState: 'State',
-  colVersion: 'Version',
-  colNeeds: 'Needed by',
-  state: { installed: 'Installed', missing: 'Missing', update: 'Needs update' },
-  wsl2: 'WSL 2',
-  docker: 'Docker engine',
-  hyperv: 'Hyper-V',
-  tart: 'Tart',
-  kvm: 'KVM',
-  git: 'Git',
-  runnerApp: 'GitHub runner app',
-  agent: 'crsp agent',
-  needsLinux: (what: string) => `Linux containers need ${what}.`,
-  needsWindowsVm: 'Windows virtual machines need it.',
-  needsMacVm: 'macOS virtual machines need it.',
-  needsAll: 'Every runner needs it.',
-  gitOld: 'A newer Git is needed for fresh checkouts.',
-  missingWhy: 'It is not installed.',
-  noVersion: 'not installed',
-  setUp: "Set up what's missing",
-  nothingMissing: 'Everything this machine needs is installed.',
-  allReady: (machine: string) => `${machine} has everything it needs.`,
-  someMissing: (machine: string, n: number) =>
-    `${machine} is missing ${n} ${n === 1 ? 'component' : 'components'}. crsp can set them up for you.`,
-  issueTitle: (name: string) => `${name} is missing`,
-  openComponents: 'Open Components',
-  seeComponents: 'See Components',
-};
-
-export const MACHINE_TAB_WORDS = {
-  label: 'Machine sections',
-  overview: 'Overview',
-  runners: 'Runners',
-  components: 'Components',
-  settings: 'Settings',
-  about: 'About',
-  activity: 'Activity',
-  /** LOOK455 (D694): Issues is the last tab of the machine page; its label is `issuesLabel` and the line of the Overview is gone. */
-  issues: 'Issues',
-  issuesEmpty: (name: string) => `${name} has no setup issue.`,
-  eventsTitle: 'Events on this machine',
-  eventsEmpty:
-    'Nothing has been recorded for this machine yet. It is new: its first events show here.',
-  eventsWhen: 'When',
-  eventsWhat: 'What',
-  eventsLasted: 'Lasted',
-  eventsWhy: 'Why / Who',
-  eventsNote:
-    'The newest 50 times of the last 30 days, and what was done on this machine:',
-  uptimeSeeAll: 'See every time it took no jobs',
-  eventsCaption: (name: string) => `Events on ${name}`,
-} as const;
 
 /**
  * LOOK413 (owner D768 to D771): the words of the simplified machine page: one slider for the share of the PC, one pause control,
@@ -588,28 +554,17 @@ export const MACHINE_ONE_WORDS = {
   savedCpus: (n: number, total: number) => `CPUs for jobs: ${n} of ${total}`,
   savedMemory: (n: number, total: number) => `Memory for jobs: ${n} of ${total} GB`,
   seeRunsAtOnce: 'See what runs at once',
+  shareUnknown:
+    'This machine has not told crsp its CPUs and memory yet. The sliders show when it does.',
   shareHelp:
     'crsp works out the CPUs, the memory and the jobs at once from this share and the sizes of your jobs.',
-  shareValue: (n: number) => `${n}%`,
-  jobsPhrase: (parts: readonly { n: number; os: string }[]) => {
-    const list = parts.filter((p) => p.n > 0).map((p) => `${p.n} ${p.os}`);
-    const last = parts.filter((p) => p.n > 0).pop()?.n ?? 0;
-    return `${list.join(' and ')} ${last === 1 ? 'job' : 'jobs'}`;
-  },
-  shareLine: (
-    jobs: string,
-    cpus: number,
-    totalCpus: number,
-    gb: number,
-    totalGb: number,
-  ) => `About ${jobs} at once · ${cpus} of ${totalCpus} CPUs · ${gb} of ${totalGb} GB`,
-  shareByHand: 'The CPUs or the memory were set by hand under Advanced.',
-  wslLine: (cap: number, running: number) =>
-    running > 0
-      ? `WSL memory cap set to ${cap} GB; WSL restarts when the ${running} running Linux ${running === 1 ? 'job ends' : 'jobs end'}`
-      : `WSL memory cap set to ${cap} GB; WSL restarted, no Linux job was running`,
-  savedShare: (n: number) => `Share of this PC: ${n}%`,
-  // When it takes jobs (D771)
+  wslPending: (cap: number, running: number) =>
+    `WSL memory cap set to ${cap} GB; WSL restarts when the ${running} running Linux ${running === 1 ? 'job ends' : 'jobs end'}`,
+  wslRestarted: (cap: number) =>
+    `WSL memory cap set to ${cap} GB; WSL restarted, no Linux job was running`,
+  wslApplied: (cap: number) => `WSL memory cap is ${cap} GB`,
+  wslRestarting: (cap: number) => `Restarting WSL to set the memory cap to ${cap} GB.`,
+  wslFailed: (why?: string) => `The WSL memory cap was not set. ${why ?? ''}`.trim(),
   workTitle: 'When it takes jobs',
   workLabel: 'Mode',
   take: 'Take jobs',
@@ -648,9 +603,9 @@ export const MACHINE_ONE_WORDS = {
   notInstalled: 'Not installed',
   installedUnused: (v: string | undefined) =>
     `${v ? `Version ${v}, ` : ''}installed, not used`,
-  hypervOff: 'Hyper-V off · crsp turns it on when Windows VM jobs start (one restart)',
+  hypervOff: 'Hyper-V off · crsp cannot run Windows VM jobs yet',
   hypervOn: (v: string | undefined) =>
-    `${v ? `Version ${v}, ` : ''}on · crsp uses it when Windows VM jobs start`,
+    `${v ? `Version ${v}, ` : ''}on · crsp cannot run Windows VM jobs yet`,
   windowsOnMachine: 'Run on persistent runners on this machine, cleaned between jobs',
   macOnMachine: 'Run on persistent runners on this machine, cleaned between jobs',
   linuxOnMachine:
@@ -664,24 +619,88 @@ export const MACHINE_ONE_WORDS = {
   advColChange: 'Change',
   advChange: 'Change',
   automatic: 'Automatic',
-  advCpus: 'CPUs for jobs',
-  advMemory: 'Memory for jobs',
   advDrain: 'Time to finish running jobs',
   advHook: 'Wait for the job-started hook',
   advCap: 'CPU cap while someone uses the PC',
   advFloor: 'Free disk to keep',
   advCapNone: 'Not supported on macOS yet',
   advFloorOff: 'Off in config.toml on this machine',
-  advCpusNow: (n: number, total: number, hand: boolean) =>
-    `${n} of ${total}${hand ? ' (by hand)' : ''}`,
-  advMemoryNow: (n: number, total: number, hand: boolean) =>
-    `${n} of ${total} GB${hand ? ' (by hand)' : ''}`,
   min: (n: number) => `${n} min`,
   pct: (n: number) => `${n}%`,
   gb: (n: number) => `${n} GB`,
-  followShare: 'Automatic (follow the share)',
   savedAdv: (what: string, now: string) => `${what}: ${now}`,
   undoneAdv: 'Put back',
+} as const;
+
+/** LOOK463 (owner D825): the Components tab of a machine. Words in content.md, "Components tab, LOOK463". */
+export const COMPONENT_WORDS = {
+  title: 'Components',
+  caption: (machine: string) => `Components of ${machine}`,
+  colName: 'Component',
+  colState: 'State',
+  colVersion: 'Version',
+  colNeeds: 'Needed by',
+  state: {
+    installed: 'Installed',
+    running: 'Running',
+    stopped: 'Stopped',
+    missing: 'Missing',
+    silent: 'Does not answer',
+    notneeded: 'Not needed',
+    /** CRSP848: the Git row and the runner app row say whether a newer version exists. */
+    current: 'Up to date',
+    outdated: 'Update available',
+  },
+  /** CRSP848: Git and the runner app (the GitHub Actions runner program crsp downloads) can be updated; the row button is Update. */
+  git: 'Git',
+  runnerApp: 'Runner app',
+  update: 'Update',
+  updateBusy: 'Updating',
+  newerWhy: (latest: string) => `Version ${latest} is out.`,
+  updateFailed: (name: string, reason: string) => `${name} was not updated. ${reason}`,
+  updateWaiting: (name: string) =>
+    `${name} waits for a job to end. Press Update again when it has.`,
+  updateNoReason: 'The machine gave no reason.',
+  /** CRSP937: Git that comes from the machine's distribution is as new as its package manager offers. */
+  gitFromDistribution: (version: string) =>
+    `Git comes from this machine's distribution: ${version} is the newest it offers.`,
+  updateGitDone: (version: string) =>
+    version ? `Git is now ${version}.` : 'Git was updated.',
+  /** CRSP839 (D826): every row has its own button; it acts on that component only. */
+  colAction: 'Action',
+  setUp: 'Set up',
+  setUpBusy: 'Setting up',
+  startDocker: 'Start Docker',
+  startDockerBusy: 'Starting Docker',
+  startDockerFailed: 'Docker did not start.',
+  /** Why Docker's Set up waits on a Windows machine. */
+  dockerNeedsWsl: 'Docker needs WSL 2 first. Set up WSL 2.',
+  stoppedWhy: 'It is installed but not running.',
+  notNeededWhy: (name: string) =>
+    `Nothing on this machine uses ${name}. It becomes a problem only when a runner or a setting needs it.`,
+  stoppedTitle: (name: string) => `${name} is stopped`,
+  wsl2: 'WSL 2',
+  docker: 'Docker engine',
+  podman: 'Podman',
+  hyperv: 'Hyper-V',
+  tart: 'Tart',
+  kvm: 'KVM',
+  agent: 'crsp agent',
+  needsLinux: (what: string) => `Linux containers need ${what}.`,
+  needsWindowsVm: 'Windows virtual machines need it.',
+  needsMacVm: 'macOS virtual machines need it.',
+  needsAll: 'Every runner needs it.',
+  missingWhy: 'It is not installed.',
+  silentWhy: 'It is installed but does not answer.',
+  versionNotReported: 'not reported',
+  silentTitle: (name: string) => `${name} does not answer`,
+  allReady: (machine: string) =>
+    `${machine} has everything its runners and settings need.`,
+  someMissing: (machine: string, n: number) =>
+    `${machine} needs ${n} ${n === 1 ? 'component' : 'components'} that ${n === 1 ? 'is' : 'are'} not ready. Each row has its own button.`,
+  issueTitle: (name: string) => `${name} is missing`,
+  openComponents: 'Open Components',
+  seeComponents: 'See Components',
 } as const;
 
 /**
@@ -705,12 +724,11 @@ export const KEPT_WORDS = {
   noRunnersYet: 'No runner is made on this machine yet.',
   resizing: (size: string) =>
     `Draining, then recycled with largest job ${size}; a running job finishes first`,
-  // Links that still point at the old Add runners address (D715)
-  noMachineFor: (system: string) =>
-    `No machine runs ${system} jobs yet. Add one, and its runners come with it.`,
-  addMachineFor: (system: string) => `Add a machine for ${system} jobs`,
-  placingTitle: 'Finding the machine',
 } as const;
+
+/** LOOK508: the two runner numbers in one phrase, for the Runners tab heading and the machine's Overview tab. */
+const rulesLine = (rules: number, running: number) =>
+  `${rules} ${rules === 1 ? 'rule' : 'rules'}, ${running} running now`;
 
 /**
  * LOOK461 (owner D821, D822): crsp SUGGESTS the runners of a machine and the person looks, changes and approves; nothing is made before
@@ -718,26 +736,31 @@ export const KEPT_WORDS = {
  */
 export const PROPOSAL_WORDS = {
   title: 'Runners crsp suggests',
+  /** LOOK498: once runners are made the pane is no longer a suggestion: one heading that fits the lead under it. */
+  titleMade: 'Change the runners',
   /** LOOK508: the heading of the machine's Runners tab counts both: the rules (a system that has runners set) and the runners running a job now. */
-  heading: (rules: number, running: number) =>
-    `Runners: ${rules} ${rules === 1 ? 'rule' : 'rules'}, ${running} running now`,
+  rulesLine,
+  heading: (rules: number, running: number) => `Runners: ${rulesLine(rules, running)}`,
   stepName: 'Runners',
-  caption: (machine: string) => `Runners crsp suggests for ${machine}`,
-  leadPending: (machine: string) =>
-    `crsp looked at ${machine} and suggests these runners. Nothing is made until you press the button.`,
-  leadMade:
-    'Change a count or a size, then press the button. Nothing changes before that.',
   /** LOOK508: the line that says what a Linux machine does: no runner to keep, one fresh container for each job. */
   linuxHow: 'Linux jobs run in a fresh container each time',
-  containersLine: (n: number) => `Jobs start containers as needed, up to ${n} at once.`,
   isSuggestion: "This is crsp's suggestion.",
-  /** LOOK508: the button is named by its result. */
-  createN: (n: number, system: string) =>
-    `Create ${n} ${system} ${n === 1 ? 'runner' : 'runners'}`,
-  addN: (n: number, system: string) =>
-    `Add ${n} ${system} ${n === 1 ? 'runner' : 'runners'}`,
-  removeN: (n: number, system: string) =>
-    `Remove ${n} ${system} ${n === 1 ? 'runner' : 'runners'}`,
+  /** LOOK512: the one primary button of the Runners pane is always "Apply changes"; the status line under it says what it will do. */
+  apply: 'Apply changes',
+  applying: 'Applying',
+  applied: (n: number) => `Applied. ${n} runner ${n === 1 ? 'rule' : 'rules'} saved.`,
+  /** LOOK512: the lead of the pane names the button that is in the pane's bottom row. */
+  leadPane:
+    'Change a count or a size, then press Apply changes below. Nothing changes before that.',
+  leadPanePending: (machine: string) =>
+    `crsp looked at ${machine} and suggests these runners. Nothing is made until you press Apply changes below.`,
+  /** LOOK512: banners of the Runners tab. */
+  offlineWhy: 'The machine is offline.',
+  offlineWaiting: (machine: string) =>
+    `Waiting for ${machine} to come back; nothing to change here.`,
+  offlineApply: (machine: string) => `Apply changes waits for ${machine} to come back.`,
+  jobNoRunner: (repo: string, n: number, system: string) =>
+    `${n === 1 ? 'A queued job' : `${n} queued jobs`} in ${repo} ${n === 1 ? 'gets' : 'get'} no runner: this machine makes no ${system} runner. Set a number below, then press Apply changes.`,
   perJobRule: (what: string, n: number) =>
     `${what} \u00b7 a fresh container or VM for each job \u00b7 up to ${n} at once`,
   madeTitle: 'Made on this machine',
@@ -751,11 +774,21 @@ export const PROPOSAL_WORDS = {
   reviewLinux:
     'Linux jobs run in a fresh container each time. crsp works out how many run at once.',
   reviewLater: "Change this later on the machine's Runners tab.",
-  doneRunners: 'Runners',
   doneFit: (asked: number, got: number, system: string) =>
     `${asked} asked, ${got} fit: this machine has room for ${got} ${system} ${got === 1 ? 'runner' : 'runners'}.`,
-  leadStep:
-    'crsp suggests these runners for the machine, from what it found. Change what you want, then make them. Nothing is made before you press the button.',
+  caption: (machine: string) => `Runners crsp suggests for ${machine}`,
+  /** LOOK498: the lead names the button that is really there ("Add 2 runners"), never one that is not. */
+  leadPending: (machine: string, button: string) =>
+    `crsp looked at ${machine} and suggests these runners. Nothing is made until you press ${button}.`,
+  leadMade: (button: string) =>
+    `These are the runners made on this machine. Press ${button} to make your changes. Nothing changes before that.`,
+  countOver: (fits: number, size: string) =>
+    fits === 0
+      ? `no ${size} runner fits your share`
+      : `your share holds ${fits} ${size} ${fits === 1 ? 'runner' : 'runners'}`,
+  /** The reason of the button while a runner is not online: the numbers are the made ones, but the runners are not settled. */
+  notSettled: (n: number) =>
+    `${n} ${n === 1 ? 'runner is' : 'runners are'} not online yet. Nothing else has changed.`,
   colSystem: 'System',
   colKind: 'Kind',
   colHow: 'How it runs',
@@ -768,19 +801,19 @@ export const PROPOSAL_WORDS = {
   notOffered: 'Not offered',
   countLabel: (system: string, how: string) => `How many, ${system}, ${how}`,
   sizeLabel: (system: string, how: string) => `Size per job, ${system}, ${how}`,
-  sizeOption: (name: string, cpus: number, gb: number) => `${name} ${cpus} CPU`,
+  sizeOption: (name: string, cpus: number) => `${name} ${cpus} CPU`,
   /** LOOK463 (D823): a size the share cannot hold says why in its own label, for example "Large: needs 8 CPUs; your share is 5". */
   sizeNeedsCpus: (name: string, need: number, share: number) =>
     `${name}: needs ${need} CPUs; your share is ${share}`,
   sizeNeedsGb: (name: string, need: number, share: number) =>
     `${name}: needs ${need} GB; your share is ${share}`,
-  on: 'On',
   capLabel: (system: string, how: string) => `Never bigger than, ${system}, ${how}`,
   capNone: 'Automatic',
   capOption: (name: string, cpus: number) => `At most ${name} ${cpus} CPU`,
   autoSize: (cpus: number, gb: number) =>
     `Each job gets the size it needed before, as many at once as fit in your share (${cpus} CPUs, ${gb} GB).`,
   jobSizesLink: 'Job sizes',
+  makesNoRunner: (why: string) => `crsp makes no runner for this line now. ${why}`,
   notOfferedLine: (system: string, why: string) => `${system} is not offered: ${why}`,
   verdictOkWord: 'OK',
   verdictOverWord: 'Warning',
@@ -828,32 +861,21 @@ export const PROPOSAL_WORDS = {
   } as Record<string, string>,
   colRunner: 'Runner',
   turnedOff: 'The runners on this machine were turned off.',
-  capacityName: (what: string) => `${what} \u00b7 per job \u00b7 as many as fit`,
   capacityCaption: (machine: string) => `Runners on ${machine}`,
-  make: 'Make these runners',
   makeBusy: (i: number, n: number) => `Adding runner ${i} of ${n}`,
   makeChanges: 'Making the changes',
   back: "Use crsp's suggestion",
-  makeAdd: (n: number) => `Add ${n} ${n === 1 ? 'runner' : 'runners'}`,
-  makeRemove: (n: number) => `Remove ${n} ${n === 1 ? 'runner' : 'runners'}`,
-  makeBoth: (a: number, r: number) => `Add ${a}, remove ${r}`,
-  makeOn: (what: string) => `Turn on ${what}`,
-  makeOff: (what: string) => `Turn off ${what}`,
-  makeApply: 'Apply changes',
-  makeMany: (n: number) => `Make ${n} changes`,
-  createTotal: (n: number) => `Create ${n} runners`,
-  removeTotal: (n: number) => `Remove ${n} runners`,
   makeNone: 'No changes',
+  willOn: (what: string) => `turn on ${what}`,
+  willOff: (what: string) => `turn off ${what}`,
+  willLimit: (what: string) => `change the most jobs at once of ${what}`,
   willAdd: (n: number, system: string) =>
     `add ${n} ${system} ${n === 1 ? 'runner' : 'runners'}`,
   willRemove: (n: number, system: string) =>
     `remove ${n} ${system} ${n === 1 ? 'runner' : 'runners'}`,
-  willOn: (what: string) => `turn on ${what}`,
-  willOff: (what: string) => `turn off ${what}`,
   willChange: (system: string) => `change the size of ${system} runners`,
   willLine: (list: string) => `Will ${list}.`,
   removeBusy: (i: number, n: number) => `Removing runner ${i} of ${n}`,
-  backSame: 'The numbers are the suggestion already.',
   nothingChanged: 'Nothing has changed since the runners were made.',
   chooseOne: 'Choose at least one runner.',
   differenceTitle: 'crsp suggests a change',
@@ -863,10 +885,106 @@ export const PROPOSAL_WORDS = {
   keepBusy: 'Keeping',
   madeLine: (n: number, machine: string) =>
     `${n} ${n === 1 ? 'runner' : 'runners'} made on ${machine}.`,
-  stepGuide:
-    'Look at the runners crsp suggests for this machine, change what you want, then make them. Nothing is made before that.',
-  stepWait: (machine: string) => `${machine} waits for you to make its runners.`,
   doneMade: 'Runners made',
   doneNone: "No runner was made. Make them later on the machine's Runners tab.",
   loadFailed: 'the suggested runners',
+} as const;
+
+/**
+ * LOOK511 (owner 29 Dec): a Linux container line has no "How many". It is one fresh container for each job, so the number is only a limit
+ * on containers at once, and the controller works it out from the machine's share and the job sizes (`at_once`). The line is On or Off; a
+ * read-only line says what it works out; the optional limit sits in the fold "Advanced". They go in content.md, "Linux containers on or off
+ * words, LOOK511".
+ */
+export const LINUX_WORDS = {
+  /** The name of the switch (pressing it works it) and the title of its column. */
+  switchLabel: 'Containers',
+  /** Why the switch cannot be pressed, in a few words (the whole reason is the line under the table). */
+  tooSmallShort: 'The share is too small',
+  missingShort: 'Not set up',
+  upTo: (jobs: number, cpus: number, gb: number, jobCpus: number, jobGb: number) =>
+    `Up to ${jobs === 1 ? '1 job' : `${jobs} jobs`} at once (${cpus} ${cpus === 1 ? 'CPU' : 'CPUs'}, ${gb} GB share; a typical Linux job needs ${jobCpus} CPUs and ${jobGb} GB)`,
+  /** The typical job the share is measured against. */
+  typical: (jobCpus: number, jobGb: number) =>
+    `A typical Linux job needs ${jobCpus} CPUs and ${jobGb} GB.`,
+  /** The same with a lowered limit: what the limit says first, then what would fit. */
+  upToLowered: (jobs: number, fit: number, cpus: number, gb: number) =>
+    `Up to ${jobs === 1 ? '1 job' : `${jobs} jobs`} at once, lowered by you (${cpus} ${cpus === 1 ? 'CPU' : 'CPUs'}, ${gb} GB share would fit ${fit})`,
+  onMeans:
+    'On: crsp makes a fresh container for each queued job as it comes, up to what fits in the share.',
+  offMeans: 'Off: Linux jobs do not run in containers on this machine.',
+  /** The share holds no typical job. */
+  tooSmall: (cpus: number, gb: number, jobCpus: number, jobGb: number) =>
+    `Cannot be turned on: this machine's share (${cpus} ${cpus === 1 ? 'CPU' : 'CPUs'}, ${gb} GB) is smaller than one typical Linux job (${jobCpus} CPUs and ${jobGb} GB). Raise the share, or lower the job size in Job sizes.`,
+  tooSmallFix: 'Raise the share in Settings',
+  /** Docker (or WSL 2) is missing: the switch is disabled with the reason, and Set up goes to Components. */
+  missingReason: (why: string) => `Cannot be turned on: ${why}`,
+  setUp: 'Set up',
+  advanced: 'Advanced',
+  capLabel: 'Most jobs at once',
+  capAuto: 'Automatic',
+  capOption: (n: number) => (n === 1 ? '1 job' : `${n} jobs`),
+  capHelp:
+    'Lower this only to leave room on the machine. Automatic follows the share and the job sizes.',
+  sizeCell: 'Each job gets the size it needed before',
+} as const;
+
+/**
+ * LOOK510 (owner 29 Dec; ported by CRSP920): removing runners is one change with one progress. The headline names the runner and its step,
+ * one bar counts the steps of the whole change, a table shows the steps of the runner that goes now, the pane is locked until it ends, and
+ * a failed or stopped removal stays on screen until Close. The step names come from the controller's own plan (`REMOVE_WORDS` of the
+ * runner page). They go in content.md, "Removing runners words, LOOK510".
+ */
+export const REMOVAL_WORDS = {
+  caption: (runner: string) => `Steps to remove ${runner}`,
+  colStep: 'Step',
+  colState: 'State',
+  headline: (
+    n: number,
+    runner: string,
+    k: number,
+    step: number,
+    total: number,
+    what: string,
+  ) =>
+    `Removing ${n} ${n === 1 ? 'runner' : 'runners'}: ${runner}${n > 1 ? ` (${k} of ${n})` : ''}, step ${step} of ${total}: ${what}`,
+  stoppingHeadline: (
+    n: number,
+    runner: string,
+    k: number,
+    step: number,
+    total: number,
+    what: string,
+  ) =>
+    `Stopping after this step: ${runner}${n > 1 ? ` (${k} of ${n})` : ''}, step ${step} of ${total}: ${what}`,
+  progressLabel: (done: number, all: number) => `${done} of ${all} steps done`,
+  removingN: (n: number) => `Removing ${n} ${n === 1 ? 'runner' : 'runners'}`,
+  lockedWhy: (n: number) =>
+    `Removing ${n} ${n === 1 ? 'runner' : 'runners'}: the runners cannot be changed until it ends. Press Stop to end it.`,
+  lockedNote: 'The runners cannot be changed while they are being removed.',
+  stop: 'Stop',
+  stopBusy: 'Stopping',
+  stopping:
+    'The step that runs now finishes first; the runners not started stay untouched.',
+  stepState: {
+    waiting: 'waiting',
+    running: 'now',
+    done: 'done',
+    failed: 'failed',
+    skipped: 'skipped',
+  },
+  stoppedTitle: (done: number, n: number) =>
+    `Stopped. ${done} of ${n} ${n === 1 ? 'runner' : 'runners'} removed.`,
+  stoppedRest: (removed: string, left: string) =>
+    `Removed: ${removed || 'none'}. Left untouched: ${left || 'none'}.`,
+  failedTitle: (runner: string, what: string) =>
+    `${runner} was not removed: ${what} failed.`,
+  noReason: 'The controller gave no reason.',
+  failedRetry: (names: string) =>
+    `Press Try again to continue with ${names}. The steps already done are not repeated.`,
+  tryAgain: 'Try again',
+  doneTitle: (n: number, names: string) =>
+    `${n} ${n === 1 ? 'runner' : 'runners'} removed: ${names}.`,
+  close: 'Close',
+  lost: 'The console could not read the removal. Close this and open Runners again.',
 } as const;

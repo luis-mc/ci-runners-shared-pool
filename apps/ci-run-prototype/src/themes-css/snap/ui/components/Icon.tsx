@@ -29,6 +29,13 @@ const PATHS = {
       <circle cx="19" cy="12" r="1.6" fill="currentColor" />
     </>
   ),
+  /** The signed-in person (the account button of the top bar). */
+  person: (
+    <>
+      <circle cx="12" cy="8" r="3.5" />
+      <path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7" />
+    </>
+  ),
   /** An item with no icon of its own. */
   dot: <circle cx="12" cy="12" r="3.5" />,
 } satisfies Record<string, ReactNode>;

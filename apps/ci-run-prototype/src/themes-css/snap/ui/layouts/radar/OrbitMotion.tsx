@@ -6,9 +6,8 @@
 // fading tracks), Progress rings on busy runners, and a Sweep that lights each blip as it passes and flashes, once, a job that
 // moved to a new ring since the last pass.
 // One animation-frame loop moves everything, from the page's clock (`Date.now()` is the demo clock here, so `?pause=1` holds
-// the picture still). When motion is reduced (the Motion setting, or the system under Follow system) only still states are drawn: no travel, no sweep, no flash, no
+// the picture still). With motion reduced (LOOK415, D793: the Motion setting) only still states are drawn: no travel, no sweep, no flash, no
 // fading; a track is one still line, a done mark is steady, the progress ring keeps its value (once a second).
-import { useReducedMotion } from '../../motion';
 import {
   memo,
   useEffect,
@@ -60,6 +59,7 @@ import {
   type Move,
 } from './motionFacts';
 import { WORDS } from './overviewWords';
+import { useReducedMotion } from '../../motion';
 
 /** LOOK320: a finished job's mark by its result, so the result reads without colour: a filled square passed, a cross failed
  * (or timed out), an open square was cancelled or skipped. */
@@ -172,7 +172,6 @@ function OrbitMotionView({
       ringOf.current.set(t.job.id, t.job.gate);
     }
     // frozenAt is read, not watched: a change is stamped when the page first sees it
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [layout.tokens]);
   useEffect(() => {
     for (const t of layout.tokens) {

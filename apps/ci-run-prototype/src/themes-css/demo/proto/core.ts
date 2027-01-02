@@ -41,7 +41,9 @@ const stale = { stale: false } as const;
 /** LOOK363: a runner whose removal is on its way is 'removing' and carries the summary the list and its page show. */
 const withRemoval = (r: Schemas['Runner']): Schemas['Runner'] => {
   const removal = removalSummary(r.id);
-  return removal ? ({ ...r, state: 'removing', removal } as Schemas['Runner']) : r;
+  return removal
+    ? ({ ...r, state: 'removing', removal } as unknown as Schemas['Runner'])
+    : r;
 };
 
 /** A page of an array by the `cursor` (an offset) and `limit` of the query. */

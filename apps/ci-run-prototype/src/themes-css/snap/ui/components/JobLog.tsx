@@ -2,7 +2,13 @@
 // wizard's operation log) is the shared RowTimeline in its flat form: one row per step, each opening to its numbered
 // lines, with the timeline's own log tools. This file keeps the data types and the line part (`LogLines.tsx`) under their
 // old names and the small wrapper (icon, name, result) around the flat timeline; it has no step list of its own.
-import { JobLogIcon, type JobLogFocus, type JobLogStepData } from './LogLines';
+import { Link } from 'react-router-dom';
+import {
+  JobLogIcon,
+  type JobLogFocus,
+  type JobLogHit,
+  type JobLogStepData,
+} from './LogLines';
 import { RowTimeline, type TLItem } from './RowTimeline';
 import type { StatusKind } from './Status';
 
@@ -19,6 +25,12 @@ export interface JobLogProps {
   /** Shown instead of the steps when no step has a line yet. */
   emptyText: string;
   focus?: JobLogFocus | undefined;
+  /** `own` (the default): the timeline's tools carry a search box for this log (hits from `searchHits`, else the lines read so far). `none`: the page searches and `highlight` marks its text. */
+  search?: 'own' | 'none' | undefined;
+  searchHits?: ((query: string) => readonly JobLogHit[]) | undefined;
+  highlight?: string | undefined;
+  /** The job's own page, linked once in the header (the run page shows one job's log at a time). */
+  pageLink?: string | undefined;
   onPickStep?: ((n: number) => void) | undefined;
   onOpenStep?: ((n: number) => void) | undefined;
   loadingText?: string | undefined;
@@ -33,6 +45,10 @@ export function JobLog({
   steps,
   emptyText,
   focus,
+  search = 'own',
+  searchHits,
+  highlight = '',
+  pageLink,
   onPickStep,
   onOpenStep,
   loadingText,
@@ -62,6 +78,11 @@ export function JobLog({
         <JobLogIcon kind={kind} word={stateWord} />
         <h3 className="ds-job-log__title">{name}</h3>
         <span className="ds-job-log__sub">{sub}</span>
+        {pageLink ? (
+          <Link className="ds-link ds-job-log__page" to={pageLink}>
+            Open job page →
+          </Link>
+        ) : null}
       </header>
       {hasLines ? (
         <RowTimeline
@@ -72,7 +93,16 @@ export function JobLog({
           to={1}
           tick={() => ''}
           emptyText={emptyText}
-          logs={{ id: jobId, focus, onPick: onPickStep, onOpen: onOpenStep, loadingText }}
+          logs={{
+            id: jobId,
+            focus,
+            onPick: onPickStep,
+            onOpen: onOpenStep,
+            loadingText,
+            search,
+            highlight,
+            searchHits,
+          }}
         />
       ) : (
         <p className="ds-job-log__empty">{emptyText}</p>

@@ -1,22 +1,41 @@
-// CRSP735, LOOK334 (owner D560-D563): Setup > Machines > one machine, no More section and no folded pane.
-// LOOK413 (owner D768 to D771) simplifies it: three tabs, Overview, Runners and Events, and nothing to Save.
-//   Overview: the state and the runners line, how much of the CI budget is in use now, ONE slider for the share of this PC (the CPUs, the
-//             memory and the jobs at once follow from it), ONE pause control, the jobs it runs, the disks as one row each, what crsp found on
-//             the machine (read only), the short facts, the uptime, and Advanced (the few settings crsp works out itself, with a row menu).
-//   Runners:  the persistent runners with Add runners, or why there are none.
-//   LOOK456 (D816): Overview, Runners, Settings, About, Activity, Issues, the order of every resource page.
-//   Overview: Now, In use now, the Jobs lines. Settings: the share, When it takes jobs, Advanced. About: found on the machine, facts, disk.
+// LOOK430 (owner D768 to D771, D816, D694): Setup > Machines > one machine, with the tabs of every resource page, in this order:
+// Overview, Runners, Components, Settings, About, Activity, Issues (the last one carries its count; a missing component counts too).
+//   Overview: what needs a look, the notices, the Now lines, then In use now and Jobs (the jobs model, LOOK475).
+//   Runners:  the machine's runners with Add runners, or why there are none.
+//   Components: LOOK463 (D825), CRSP839 (D826, D827) what the machine needs installed; each row has its own button (Set up, Start Docker).
+//   Settings: Share of this PC for CI (two sliders: CPUs and memory, D824), When it takes jobs (ONE control), Advanced (its rows open).
+//   About:    what crsp found on the machine (read only), the short facts, the disks.
 //   Activity: the uptime and the events (every change made on this page and what crsp did by itself).
-//   Issues:   LOOK455 (D694, owner 17 Dec): the last tab, as on every resource page; its label has the count (`issuesLabel`).
-// The machine's actions (Restart the agent, Remove from the pool) are one menu on the title row. Every change saves at once and says
-// "Saved · Undo" (D770). The tab is in the address (`?tab=`, Overview when it is missing); the old tab names (budget, settings, disks,
-// actions, issues) land on the place that took over (`OLD_MACHINE_TABS`).
-import { Tabs } from '@snap/ui';
-import { useState, type ReactNode } from 'react';
+//   Issues:   the Doctor's problems about this machine and its runners.
+// The machine's actions (Restart the agent, Remove from the pool) are one menu on the title row. Every change saves at once and
+// says "Saved · Undo" (D770); there is no Save bar. The tab is in the address (`?tab=`, Overview when it is missing); the old tab
+// names land on the place that took over (`OLD_MACHINE_TABS`). The page passes data only: the tabs are the shared `Tabs`.
+import { FactGrid, Pane, Stack, Tabs, Text, TextLink } from '@snap/ui';
+import type { ReactNode } from 'react';
 import { Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
+import { useSession } from '../../../../auth/session';
 import { MachineDetail, type MachineParts } from '../../../machines/Machines';
-import { usePageCrumbs } from '../../common/crumbs';
+import { takingState } from '../../../machines/MachinePolicy';
+import { MachineHead } from '../../../pool/machine/MachineHead';
+import { useClient } from '../../../../api/api';
+import { useLoad } from '../../../../api/hooks';
+import { modelGet, type RunnerProposalData } from '../../../runnermodel/api';
+import { proposalPath } from '../../../runnermodel/RunnerProposal';
+import { rulesOf, runningNow } from '../../../runnermodel/runnerCounts';
+import { MODEL_WORDS, PROPOSAL_WORDS } from '../../../runnermodel/words';
+import {
+  MachineInUsePane,
+  MachineJobsPane,
+  useJobsModel,
+} from '../../../runnermodel/MachineJobsPane';
+import { NeedsALook } from '../../../pool/machine/NeedsALook';
 import { MACHINES_PATH, REPOSITORIES_PATH } from '../../common/links';
+import {
+  MachineDisks,
+  MachineShortFacts,
+  useMachineOwn,
+} from '../../common/machinePanes';
+import { issuesLabel } from '../../common/pageTabs';
 import {
   MACHINE_TABS,
   OLD_MACHINE_TABS,
@@ -24,27 +43,17 @@ import {
   machineTabPath,
   type MachineTab,
 } from '../../common/paths';
-import { MachineHead } from '../../../pool/machine/MachineHead';
-import {
-  BudgetNowPane,
-  MachineJobsPane,
-  MachineNowPane,
-  useJobsModel,
-} from '../../../runnermodel/MachineJobsPane';
-import { machineStateOf } from '../../../pool/machine/MachineFacts';
-import { MODEL_WORDS, MACHINE_TAB_WORDS as W } from '../../../runnermodel/words';
-import { MachineShortFacts, useMachineOwn } from '../../common/machinePanes';
-import { issuesLabel } from '../../common/pageTabs';
-import { useSession } from '../../../../auth/session';
-import { MachineIssues, useMachineIssues } from './MachineIssues';
-import { MachineEvents } from './MachineEvents';
-import { MachineShare } from './MachineShare';
-import { MachineWork } from './MachineWork';
-import { MachineDiskRow } from './MachineDiskRow';
-import { MachineFound } from './MachineFound';
+import { usePageCrumbs } from '../../../../shell/pageCrumbs';
 import { MachineAdvanced } from './MachineAdvanced';
-import { MachineComponents, componentsOf, wantedOf } from './MachineComponents';
+import { MachineComponents, rulesOf as componentRulesOf } from './MachineComponents';
+import { MachineEvents } from './MachineEvents';
+import { MachineFound } from './MachineFound';
+import { MachineIssues, useMachineIssues } from './MachineIssues';
 import { MachineMenu } from './MachineMenu';
+import { MachineShare } from './MachineShare';
+import { VmStartPane } from './VmStartPane';
+import { MachineWork } from './MachineWork';
+import { MACHINE_TABS_WORDS as W } from './machineTabWords';
 
 const TAB_LABEL: Record<MachineTab, string> = {
   overview: W.overview,
@@ -56,6 +65,15 @@ const TAB_LABEL: Record<MachineTab, string> = {
   issues: W.issues,
 };
 
+/** The state of a machine as one fact for the Now pane: online, the other state, or offline with its reason. */
+export function machineStateOf(m: MachineParts['m']): string {
+  return m.online
+    ? m.state === 'active'
+      ? 'online'
+      : m.state
+    : `offline${m.state_reason ? `: ${m.state_reason}` : ''}`;
+}
+
 export function MachinePage() {
   const { id = '' } = useParams();
   const [query] = useSearchParams();
@@ -66,7 +84,7 @@ export function MachinePage() {
   if (old)
     return (
       <Navigate
-        to={old.spot ? machineSpotPath(id, old.spot) : `${MACHINES_PATH}/${id}`}
+        to={old.spot ? machineSpotPath(id, old.spot) : machineTabPath(id, 'overview')}
         replace
       />
     );
@@ -74,58 +92,47 @@ export function MachinePage() {
     <MachineDetail
       compose={(p) => (
         <MachineTrail name={p.m.name}>
-          <MachineTabs id={id} p={p} />
+          <MachineTabs p={p} />
         </MachineTrail>
       )}
     />
   );
 }
 
-function MachineTabs({ id, p }: { id: string; p: MachineParts }) {
+function MachineTabs({ p }: { p: MachineParts }) {
   const [query, setQuery] = useSearchParams();
   // A Doctor link to a problem of this machine (`#problem-...`) opens the Issues tab.
   const { hash } = useLocation();
   const tab: MachineTab =
     MACHINE_TABS.find((t) => t === query.get('tab')) ??
-    (hash.startsWith('#problem-') ? 'issues' : 'overview');
-  // The jobs model is read again after a save that moves it (the share), so every pane that shows it follows.
-  const [rev, setRev] = useState(0);
-  const model = useJobsModel(id, rev);
-  const modelNow = model.result.state === 'ready' ? model.result.data : undefined;
+    (hash.startsWith('#problem-')
+      ? 'issues'
+      : hash === '#gate-max-wait' // the Doctor's link to the hook wait, now a row of Advanced
+        ? 'settings'
+        : 'overview');
+  // The jobs model is read again after a save that moves it (the share), so every pane and the slider's jobs line follow it.
+  const model = useJobsModel(p.m.id, [p.m.slots_used]);
   const changed = () => {
-    setRev((n) => n + 1);
+    model.reload();
     p.reload();
   };
-  const { own, h } = useMachineOwn(p.m);
-  const keptRunners = own.filter((r) => r.isolation === 'persistent' || r.keeps_state);
-  const nowLines = {
-    state: machineStateOf(p.m),
-    runners:
-      keptRunners.length > 0
-        ? MODEL_WORDS.nowRunnersLine(
-            keptRunners.length,
-            // A job running on a Windows or macOS machine is a busy runner: the count follows the jobs that run now.
-            Math.min(
-              keptRunners.length,
-              Math.max(
-                keptRunners.filter((r) => r.state === 'busy').length,
-                (['windows', 'macos'] as const).reduce(
-                  (n, os) => n + (modelNow?.now[os]?.jobs ?? 0),
-                  0,
-                ),
-              ),
-            ),
-          )
-        : MODEL_WORDS.nowRunnersNone,
-  };
-  const found = useMachineIssues(
-    p.m,
-    own.map((r) => r.name),
+  const { own, h, reload: reloadRunners, reloadHealth } = useMachineOwn(p.m);
+  // CRSP839 (D827): what a component is needed for comes from the machine's runner rules (the jobs model and its runners).
+  const rules = componentRulesOf(
+    model.result.state === 'ready' ? model.result.data : undefined,
+    own,
   );
+  const found = useMachineIssues(p.m, own, rules);
   const issues = found.issues;
-  const missing = wantedOf(componentsOf(p.m));
   const admin = useSession().can('admin');
+  const taking = takingState(p.m);
   const whyNot = useSession().whyNot('admin');
+  // LOOK508: the Runners fact says what the Runners tab heading says: the rules and the runners running now, one definition (runnerCounts.ts).
+  const client = useClient();
+  const proposal = useLoad(
+    (signal) => modelGet<RunnerProposalData>(client, proposalPath(p.m.id), signal),
+    [p.m.id, p.m.slots_used],
+  ).result;
   return (
     <>
       <MachineHead m={p.m} switcher={false} action={<MachineMenu m={p.m} />} />
@@ -135,11 +142,10 @@ function MachineTabs({ id, p }: { id: string; p: MachineParts }) {
           t === 'issues'
             ? {
                 id: t,
-                label: issuesLabel(issues.count + missing.length),
-                tone:
-                  issues.count + missing.length > 0 ? ('problem' as const) : undefined,
+                label: issuesLabel(issues.count),
+                tone: issues.count > 0 ? ('problem' as const) : undefined,
               }
-            : { id: t, label: TAB_LABEL[t] },
+            : { id: t, label: TAB_LABEL[t], tone: undefined },
         )}
         current={tab}
         onChange={(next) =>
@@ -155,51 +161,91 @@ function MachineTabs({ id, p }: { id: string; p: MachineParts }) {
         }
       />
       {tab === 'overview' ? (
-        <>
+        <Stack gap="section">
           {p.notices}
           {p.recovery}
-          <MachineNowPane machineId={id} lines={nowLines} />
-          <BudgetNowPane machineId={id} rev={rev} />
-          <MachineJobsPane machineId={id} rev={rev} />
-        </>
+          <NeedsALook m={p.m} health={h} />
+          <Pane title={W.nowTitle}>
+            <Stack>
+              <FactGrid
+                dense
+                items={[
+                  { name: MODEL_WORDS.nowStatus, value: machineStateOf(p.m) },
+                  {
+                    name: MODEL_WORDS.nowRunners,
+                    value: (
+                      <TextLink to={machineTabPath(p.m.id, 'runners')}>
+                        {proposal.state === 'ready' && rulesOf(proposal.data) > 0
+                          ? PROPOSAL_WORDS.rulesLine(
+                              rulesOf(proposal.data),
+                              runningNow(own),
+                            )
+                          : MODEL_WORDS.nowRunnersNone}
+                      </TextLink>
+                    ),
+                  },
+                ]}
+              />
+              {taking.taking ? null : (
+                <Text>
+                  {taking.note ? `${taking.word}. ${taking.note}` : taking.word}
+                </Text>
+              )}
+            </Stack>
+          </Pane>
+          <MachineInUsePane model={model} />
+          <MachineJobsPane model={model} />
+          {/* CRSP928 (D293): the start time of Windows VM jobs is on the machine page only. */}
+          {h?.vm_start ? <VmStartPane report={h.vm_start} /> : null}
+        </Stack>
       ) : null}
-      {/* LOOK456 (D816): Settings holds every control that changes something. */}
+      {/* Settings holds every control that changes something. */}
       {tab === 'settings' ? (
-        <>
-          <MachineShare m={p.m} model={modelNow} onChanged={changed} />
-          <MachineWork m={p.m} onChanged={changed} />
+        <Stack gap="section">
+          <MachineShare m={p.m} model={model} onChanged={changed} />
+          <MachineWork m={p.m} onChanged={p.reload} />
           <MachineAdvanced m={p.m} onChanged={changed} />
-        </>
+        </Stack>
       ) : null}
       {/* About: the facts that rarely change. */}
       {tab === 'about' ? (
-        <>
+        <Stack gap="section">
           <MachineFound m={p.m} />
           <MachineShortFacts m={p.m} />
-          <MachineDiskRow health={h} os={p.m.os} />
-        </>
+          <MachineDisks m={p.m} />
+        </Stack>
       ) : null}
       {/* Activity: what happened, the uptime first and the events after it. */}
       {tab === 'activity' ? (
-        <>
+        <Stack gap="section">
           {p.uptime}
           <MachineEvents machineId={p.m.id} name={p.m.name} />
-        </>
+        </Stack>
       ) : null}
-      {/* LOOK393 (D712): runners are made here: the list, Change size and Remove on a row, the Add form; Linux: a line, no form. */}
       {tab === 'runners' ? p.runners : null}
       {/* LOOK463 (D825): what the machine needs installed, and the way to have crsp set up what is missing. */}
       {tab === 'components' ? (
-        <MachineComponents m={p.m} admin={admin} why={whyNot} />
+        <MachineComponents
+          m={p.m}
+          admin={admin}
+          why={whyNot}
+          rules={rules}
+          findings={issues.findings}
+          versions={h?.versions?.components}
+          reload={() => {
+            found.reload();
+            reloadHealth();
+            p.reload();
+          }}
+        />
       ) : null}
       {tab === 'issues' ? (
         <MachineIssues
           issues={issues}
-          missing={missing.map((c) => ({ id: c.id, name: c.name, why: c.why ?? '' }))}
-          machineId={p.m.id}
           admin={admin}
           reload={() => {
             found.reload();
+            reloadRunners();
             p.reload();
           }}
           emptyText={W.issuesEmpty(p.m.name)}

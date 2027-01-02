@@ -5,7 +5,7 @@
 import { BulletList, Facts, Pane, SelectField, Stack, Text } from '@snap/ui';
 import type { JoinPlan, OsName } from './addApi';
 import { JOIN_WORDS as W, OS_NAMES } from './joinWords';
-import { SIZES, HOLD } from '../runnermodel/capacity';
+import { HOLD, SIZES } from '../runnermodel/capacity';
 import { PROPOSAL_WORDS as PW, type SizeName } from '../runnermodel/words';
 
 /** What the person answers at Review: how many kept runners a Windows or macOS machine gets, and their size. */
@@ -13,6 +13,7 @@ export interface KeptAnswer {
   count: number;
   size: SizeName;
 }
+
 /** crsp's estimate before the machine has been measured (the real fit is checked when it has joined). */
 export const keptEstimate = (os: OsName): KeptAnswer =>
   os === 'windows' ? { count: 2, size: 'medium' } : { count: 1, size: 'medium' };
@@ -42,7 +43,10 @@ export function JoinReview({
     <Stack>
       <Facts
         items={[
-          { name: W.reviewMachine, value: address ? `${name}, ${address}` : name },
+          {
+            name: W.reviewMachine,
+            value: address && address !== name ? `${name}, ${address}` : name,
+          },
           {
             name: W.reviewSystem,
             value: `${OS_NAMES[os]} ${arch === 'arm64' ? 'arm64' : 'x64'}`,
@@ -73,7 +77,7 @@ export function JoinReview({
                   value={kept.size}
                   choices={SIZES.map((z) => ({
                     value: z,
-                    label: `${HOLD[z].name} ${HOLD[z].cpus} CPU`,
+                    label: PW.sizeOption(HOLD[z].name, HOLD[z].cpus),
                   }))}
                   onChange={(v) => onKept({ ...kept, size: v as SizeName })}
                 />
