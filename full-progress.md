@@ -34,7 +34,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>**02 Jan ~17:25**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud agents ~2 h, then join and CI</sub> |
 
-**RELEASE-205 CI as of 17:45 UTC** · CI 7 workflows: 7 passed
+**RELEASE-205 CI as of 17:46 UTC** · CI 7 workflows: 7 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -59,7 +59,7 @@ gantt
 | <sub>`CRSP967`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Disk: measure the home, home_full reason, 5 GB stop line</sub> | <sub>02 Jan ~18:00</sub> | <sub>—</sub> |
 | <sub>`CRSP968`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Disk: read the right disk on Windows and Linux, disk_unknown</sub> | <sub>02 Jan ~18:00</sub> | <sub>—</sub> |
 | <sub>`CRSP970`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Cache lanes: cap at 8 GiB and clear after an untrusted job</sub> | <sub>02 Jan ~19:00</sub> | <sub>CI 4 workflows: 4 passed</sub> |
-| <sub>`CRSP971`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Cache service: crsp-cache container, job token, partitions, 12 GiB cap</sub> | <sub>02 Jan ~19:00</sub> | <sub>CI 6 workflows: 1 running, 5 passed</sub> |
+| <sub>`CRSP971`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Cache service: crsp-cache container, job token, partitions, 12 GiB cap</sub> | <sub>02 Jan ~19:00</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`CRSP972`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Cache service: actions/cache on the local service, earlier (owner)</sub> | <sub>02 Jan ~19:00</sub> | <sub>—</sub> |
 | <sub>`CRSP974`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>WSL: 7-day peak and the new memory cap formula</sub> | <sub>02 Jan ~19:00</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`CRSP976`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>WSL: ask in the console before changing .wslconfig (12b)</sub> | <sub>02 Jan ~19:00</sub> | <sub>—</sub> |
