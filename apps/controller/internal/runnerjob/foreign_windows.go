@@ -147,9 +147,9 @@ func (*OSSys) ForeignLimit(pid uint32) (Limit, error) {
 	return lim, nil
 }
 
-// mergeLimit keeps the lower CPU limit and any time limit.
+// mergeLimit keeps the lower CPU limit, any time limit and any lock on breakaway.
 func mergeLimit(a, b Limit) Limit {
-	out := Limit{Time: a.Time || b.Time, CPUPct: a.CPUPct}
+	out := Limit{Time: a.Time || b.Time, Locked: a.Locked || b.Locked, CPUPct: a.CPUPct}
 	if b.CPUPct > 0 && (out.CPUPct == 0 || b.CPUPct < out.CPUPct) {
 		out.CPUPct = b.CPUPct
 	}
@@ -168,6 +168,7 @@ func readJobLimit(h windows.Handle) (Limit, error) {
 		basic.LimitFlags&windows.JOB_OBJECT_LIMIT_JOB_TIME != 0 && basic.PerJobUserTimeLimit > 0 {
 		l.Time = true
 	}
+	l.Locked = basic.LimitFlags&(windows.JOB_OBJECT_LIMIT_BREAKAWAY_OK|windows.JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK) == 0
 	var rate cpuRateControl
 	if err := windows.QueryInformationJobObject(h, windows.JobObjectCpuRateControlInformation,
 		uintptr(unsafe.Pointer(&rate)), uint32(unsafe.Sizeof(rate)), nil); err != nil { //nolint:gosec // fixed size

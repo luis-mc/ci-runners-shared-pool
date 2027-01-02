@@ -8,6 +8,8 @@ import (
 	"unsafe"
 
 	"golang.org/x/sys/windows"
+
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runnerjob"
 )
 
 // basicAccounting is JOBOBJECT_BASIC_ACCOUNTING_INFORMATION; with ioInfo it is the BasicAndIo class.
@@ -40,6 +42,11 @@ func (q *OSJobQuerier) Attach(name string, pid int) error {
 	h, err := windows.CreateJobObject(nil, n)
 	if err != nil {
 		return fmt.Errorf("create job object: %w", err)
+	}
+	// A job that only counts must let a child start its own job (OPS149). Not silent: the children stay counted.
+	if err := runnerjob.AllowBreakaway(h, false); err != nil {
+		_ = windows.CloseHandle(h)
+		return err
 	}
 	p, err := windows.OpenProcess(windows.PROCESS_SET_QUOTA|windows.PROCESS_TERMINATE, false, uint32(pid)) //nolint:gosec // a pid is small
 	if err != nil {
