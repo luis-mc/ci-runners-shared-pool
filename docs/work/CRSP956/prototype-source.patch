@@ -1,0 +1,4931 @@
+diff --git a/apps/ci-run-prototype/src/ia11.ts b/apps/ci-run-prototype/src/ia11.ts
+index f971cc54..7f900380 100644
+--- a/apps/ci-run-prototype/src/ia11.ts
++++ b/apps/ci-run-prototype/src/ia11.ts
+@@ -33,11 +33,11 @@ export function kindOf(m: MachineDef): MachineKind {
+   const kinds = new Set(m.runners.map((r) => r.backend));
+   if (kinds.size > 1) return 'mix';
+   const k = [...kinds][0];
+-  return k === 'container' ? 'docker' : k === 'tart-vm' ? 'tart' : (k ?? 'host');
++  return k === 'container' ? 'docker' : k === 'tart-vm' ? 'tart' : ((k ?? 'host') as MachineKind);
+ }
+ 
+ export const backendKind = (r: RunnerDef): Exclude<MachineKind, 'mix'> =>
+-  r.backend === 'container' ? 'docker' : r.backend === 'tart-vm' ? 'tart' : r.backend;
++  r.backend === 'container' ? 'docker' : r.backend === 'tart-vm' ? 'tart' : (r.backend as Exclude<MachineKind, 'mix'>);
+ 
+ export type MachineSize = 'small' | 'medium' | 'large';
+ export const SIZE_WORD: Record<MachineSize, string> = {
+diff --git a/apps/ci-run-prototype/src/themes-css/ThemesPage.tsx b/apps/ci-run-prototype/src/themes-css/ThemesPage.tsx
+index 72576edf..845042f9 100644
+--- a/apps/ci-run-prototype/src/themes-css/ThemesPage.tsx
++++ b/apps/ci-run-prototype/src/themes-css/ThemesPage.tsx
+@@ -5,6 +5,7 @@
+ import { useSyncExternalStore, type ReactNode } from 'react';
+ import { Button, SelectField, Tabs } from '@snap/ui';
+ import { PRESETS, useSim } from '../sim';
++import { ACCESS, access, setDemo, who } from './demo/proto/access';
+ import { firstRunOn, firstRunWorld, leaveFirstRun, restartFirstRun } from './demo/proto/world';
+ import {
+   DEFAULT_SCHEME,
+@@ -22,6 +23,7 @@ import {
+ 
+ /** The settings of the Review app that ride on every address as query params, beside the console's own (LOOK298). */
+ const REVIEW_KEYS = ['layout', 'scheme', 'crt', 'preset', 'problem', 't', 'pause'] as const;
++// CRSP956: `access` and `who` are kept in sessionStorage by demo/proto/access.ts, so they do not ride on addresses.
+ 
+ /**
+  * LOOK298: the address is the console's own path (`/runs/8000003/jobs/9000041`), the Review settings are extra query
+@@ -150,6 +152,16 @@ export function ThemesPage({ children }: { children: ReactNode }) {
+           }}
+         />
+         <SimBar />
++        <SelectField label="GitHub access" value={access()} choices={[...ACCESS]} onChange={(v) => setDemo('access', v)} />
++        <SelectField
++          label="Signed in as"
++          value={who()}
++          choices={[
++            { value: 'owner', label: 'Owner' },
++            { value: 'viewer', label: 'Viewer' },
++          ]}
++          onChange={(v) => setDemo('who', v)}
++        />
+       </div>
+       <div className="tc-switch" data-tc-switch>
+         <SelectField
+diff --git a/apps/ci-run-prototype/src/themes-css/app.tsx b/apps/ci-run-prototype/src/themes-css/app.tsx
+index 0d050608..b71547f2 100644
+--- a/apps/ci-run-prototype/src/themes-css/app.tsx
++++ b/apps/ci-run-prototype/src/themes-css/app.tsx
+@@ -5,6 +5,7 @@ import { StrictMode } from 'react';
+ import { createRoot } from 'react-dom/client';
+ import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+ import { installDemoApi } from './demo/api';
++import { watchGithubLinks } from './demo/proto/access';
+ import { SimProvider } from '../sim';
+ import { ProtoClockBridge } from './demo/proto';
+ import { applyThemeRoot, getTheme } from './themeRoot';
+@@ -18,6 +19,7 @@ import './themes/index.css';
+ 
+ installRealPaths();
+ installDemoApi();
++watchGithubLinks();
+ applyThemeRoot(getTheme());
+ 
+ const router = createBrowserRouter([
+diff --git a/apps/ci-run-prototype/src/themes-css/demo/proto/access.ts b/apps/ci-run-prototype/src/themes-css/demo/proto/access.ts
+new file mode 100644
+index 00000000..ee60d2f6
+--- /dev/null
++++ b/apps/ci-run-prototype/src/themes-css/demo/proto/access.ts
+@@ -0,0 +1,69 @@
++// CRSP956/962: the demo GitHub access of this tab. The Review bar picks it; `?access=` opens a state directly.
++export type Access = 'none' | 'partly' | 'granted' | 'checking' | 'failed';
++export const ACCESS: readonly { value: Access; label: string }[] = [
++  { value: 'none', label: 'No permission' },
++  { value: 'partly', label: 'Partly granted' },
++  { value: 'granted', label: 'Granted' },
++  { value: 'checking', label: 'Recheck running' },
++  { value: 'failed', label: 'Recheck failed' },
++];
++export type Who = 'owner' | 'viewer';
++
++const pick = <T extends string>(param: string, all: readonly T[], or: T): T => {
++  const q = new URLSearchParams(window.location.search).get(param) as T | null;
++  if (q && all.includes(q)) {
++    window.sessionStorage.setItem(`proto.${param}`, q);
++    return q;
++  }
++  const s = window.sessionStorage.getItem(`proto.${param}`) as T | null;
++  return s && all.includes(s) ? s : or;
++};
++export const access = (): Access => pick('access', ACCESS.map((a) => a.value), 'none');
++export const who = (): Who => pick<Who>('who', ['owner', 'viewer'], 'owner');
++export const setDemo = (param: 'access' | 'who', value: string): void => {
++  window.sessionStorage.setItem(`proto.${param}`, value);
++  window.sessionStorage.removeItem('proto.asked');
++  const u = new URL(window.location.href);
++  u.searchParams.delete(param);
++  u.searchParams.delete('grant');
++  window.location.assign(u);
++};
++
++const MISSING_NONE = ['checks', 'statuses', 'contents', 'pull_requests', 'workflows'];
++export const missingNow = (): string[] =>
++  access() === 'granted' ? [] : access() === 'partly' ? MISSING_NONE.slice(1) : MISSING_NONE;
++
++const APP = 'https://github.com/settings/apps/crsp-home/permissions';
++const INSTALLATION = 'https://github.com/settings/installations/4455667';
++
++/** The demo plays GitHub: the App page opened, then the installation page opened, grant it a few seconds later. */
++export function watchGithubLinks(): void {
++  document.addEventListener('click', (e) => {
++    const href = (e.target as Element).closest?.('a')?.getAttribute('href');
++    if (href === APP) window.setTimeout(() => window.sessionStorage.setItem('proto.asked', '1'), 4000);
++    if (href === INSTALLATION)
++      window.setTimeout(() => window.sessionStorage.setItem('proto.access', 'granted'), 4000);
++  });
++}
++
++export async function grantAnswer() {
++  if (access() === 'checking' && window.sessionStorage.getItem('proto.read') === '1')
++    await new Promise((r) => setTimeout(r, 600_000));
++  if (access() === 'failed' && window.sessionStorage.getItem('proto.read') === '1')
++    return { status: 502, error: { code: 'github_unreachable', message: 'GitHub did not answer.' } };
++  window.sessionStorage.setItem('proto.read', '1');
++  const missing = missingNow();
++  const ready = missing.length === 0;
++  const asked = window.sessionStorage.getItem('proto.asked') === '1';
++  return {
++    ready,
++    ...(ready ? {} : { next: asked ? ('accept' as const) : ('ask' as const) }),
++    missing,
++    installation_id: 4455667,
++    steps: [
++      { id: 'install' as const, done: true, permissions: [] },
++      { id: 'ask' as const, done: ready || asked, permissions: ready || asked ? [] : missing, url: APP },
++      { id: 'accept' as const, done: ready, permissions: missing, url: INSTALLATION },
++    ],
++  };
++}
+diff --git a/apps/ci-run-prototype/src/themes-css/demo/proto/core.ts b/apps/ci-run-prototype/src/themes-css/demo/proto/core.ts
+index 9f04d5d8..972fb82d 100644
+--- a/apps/ci-run-prototype/src/themes-css/demo/proto/core.ts
++++ b/apps/ci-run-prototype/src/themes-css/demo/proto/core.ts
+@@ -1,542 +1,569 @@
+-// LOOK270 (WP1): runs, jobs, machines, runners, overview, timeline, logs and repositories answered from the prototype's
+-// records at the sim second. Handlers added here override the e2e fixtures (see `Mock.protoMode`).
+-import { MACHINES, REPOS } from '../../../data';
+-import { buildJobLog } from '../../../joblog12data';
+-import { machineStateAt } from '../../../data';
+-import type { Mock } from '../fixtures';
+-import { protoClock, isoOf } from './clock';
+-import {
+-  allRunners,
+-  apiJob,
+-  apiJobDetail,
+-  apiMachine,
+-  apiOverview,
+-  apiRunItem,
+-  apiRunSummary,
+-  apiRunner,
+-  exact,
+-  jobAt,
+-  jobRec,
+-  jobsNow,
+-  machineOf,
+-  repoId,
+-  repoOfId,
+-  runAt,
+-  runRec,
+-  runnerApiName,
+-  runnerByApiId,
+-  runsNow,
+-  type Schemas,
+-} from './build';
+-import { isRemoved, removalSummary } from './removal';
+-import { EXTRA_REPOS } from './build';
+-import { PERSONA_FULL } from './personaRepos';
+-import { apiRepository, repositoryActivity, testRunSummaries } from './repos';
+-import { firstRunWorld, runnerInWorld } from './world';
+-
+-type Q = URLSearchParams;
+-const T = () => protoClock.t;
+-const stale = { stale: false } as const;
+-
+-/** LOOK363: a runner whose removal is on its way is 'removing' and carries the summary the list and its page show. */
+-const withRemoval = (r: Schemas['Runner']): Schemas['Runner'] => {
+-  const removal = removalSummary(r.id);
+-  return removal ? ({ ...r, state: 'removing', removal } as Schemas['Runner']) : r;
+-};
+-
+-/** A page of an array by the `cursor` (an offset) and `limit` of the query. */
+-function pageOf<X>(
+-  items: X[],
+-  q: Q,
+-  max = 100,
+-): { items: X[]; next_cursor?: string; total: number } {
+-  const from = Number(q.get('cursor') ?? 0) || 0;
+-  const limit = Math.min(Number(q.get('limit') ?? max) || max, max);
+-  const slice = items.slice(from, from + limit);
+-  return {
+-    items: slice,
+-    ...(from + limit < items.length ? { next_cursor: String(from + limit) } : {}),
+-    total: items.length,
+-  };
+-}
+-
+-const inWindow = (q: Q, at: string | undefined): boolean => {
+-  if (!at) return true;
+-  const from = q.get('from');
+-  const to = q.get('to');
+-  return (!from || at >= from) && (!to || at <= to);
+-};
+-
+-function jobFilter(q: Q) {
+-  const repo = q.get('repository_id')
+-    ? repoOfId(Number(q.get('repository_id')))
+-    : undefined;
+-  const text = (q.get('q') ?? '').toLowerCase();
+-  const runner = q.get('runner');
+-  return (j: Schemas['Job']): boolean =>
+-    (!q.get('state') || j.state === q.get('state')) &&
+-    (!repo || j.repository === repo) &&
+-    (!q.get('machine_id') || j.machine_id === q.get('machine_id')) &&
+-    (!q.get('backend') || j.backend === q.get('backend')) &&
+-    (!q.get('result') || j.result === q.get('result')) &&
+-    (!runner ||
+-      j.runner_id === runner ||
+-      j.runner_name === runner ||
+-      j.runner?.name === runner) &&
+-    (!q.get('runner_kind') || j.runner_origin === q.get('runner_kind')) &&
+-    (!q.get('job_ident') || j.job_ident === q.get('job_ident')) &&
+-    (!q.get('branch') || j.branch === q.get('branch')) &&
+-    (!q.get('run_id') || j.run_id === Number(q.get('run_id'))) &&
+-    (!q.get('label') || j.labels.includes(q.get('label') ?? '')) &&
+-    (!text ||
+-      `${j.job_name} ${j.repository} ${j.run_title ?? ''} ${j.branch ?? ''}`
+-        .toLowerCase()
+-        .includes(text)) &&
+-    inWindow(q, j.completed_at ?? j.created_at);
+-}
+-
+-function listJobs(q: Q): Schemas['Job'][] {
+-  const all = jobsNow(T()).map(apiJob).filter(jobFilter(q));
+-  const at = (j: Schemas['Job']) =>
+-    j.completed_at ?? j.started_at ?? j.queued_at ?? j.created_at ?? '';
+-  const queued = all
+-    .filter((j) => j.state === 'queued')
+-    .sort((a, b) => at(a).localeCompare(at(b)));
+-  const running = all
+-    .filter((j) => j.state === 'running')
+-    .sort((a, b) => at(b).localeCompare(at(a)));
+-  const done = all
+-    .filter((j) => j.state === 'done')
+-    .sort((a, b) => at(b).localeCompare(at(a)));
+-  return [...queued, ...running, ...done];
+-}
+-
+-function listRuns(q: Q): Schemas['RunSummary'][] {
+-  const repo = q.get('repository_id')
+-    ? repoOfId(Number(q.get('repository_id')))
+-    : undefined;
+-  const text = (q.get('q') ?? '').toLowerCase();
+-  // LOOK424 (R3-5): the runs of the first job (test jobs, runs of merged pull requests) count as runs, in the First run world too.
+-  const rows = [...(firstRunWorld() ? [] : runsNow(T()).map(apiRunSummary)), ...testRunSummaries()]
+-    .filter(
+-      (r) =>
+-        (!q.get('state') || r.state === q.get('state')) &&
+-        (!q.get('result') || r.result === q.get('result')) &&
+-        (!repo || r.repository === repo) &&
+-        (!q.get('branch') || r.branch === q.get('branch')) &&
+-        (!q.get('workflow') ||
+-          r.workflow_name === q.get('workflow') ||
+-          r.workflow === q.get('workflow')) &&
+-        (!q.get('actor') || r.actor === q.get('actor')) &&
+-        (!text ||
+-          `${r.title ?? ''} ${r.repository} ${r.branch}`.toLowerCase().includes(text)) &&
+-        inWindow(q, r.completed_at ?? r.created_at),
+-    );
+-  const at = (r: Schemas['RunSummary']) => r.completed_at ?? r.created_at;
+-  return rows.sort((a, b) => at(b).localeCompare(at(a)));
+-}
+-
+-function timeline(q: Q): Schemas['Timeline'] {
+-  const t = T();
+-  const hours = Number(q.get('hours') ?? 6) || 6;
+-  const only = q.get('machine_id');
+-  const machines = MACHINES.filter((m) => !only || m.id === only);
+-  const rows: Schemas['TimelineRow'][] = machines.flatMap((m) => [
+-    ...Array.from({ length: m.slots }, (_, i) => ({
+-      key: `${m.id}:${i + 1}`,
+-      machine_id: m.id,
+-      machine_name: m.name,
+-      slot: i + 1,
+-      label: `${m.name} slot ${i + 1}`,
+-    })),
+-    {
+-      key: `${m.id}:waiting`,
+-      machine_id: m.id,
+-      machine_name: m.name,
+-      label: `${m.name} waiting`,
+-    },
+-  ]);
+-  const bars: Schemas['TimelineBar'][] = [];
+-  for (const v of jobsNow(t)) {
+-    const d = v.def;
+-    if (!machines.some((m) => m.id === d.machine)) continue;
+-    if (v.state === 'skipped') continue;
+-    if (v.state === 'waiting') {
+-      bars.push(
+-        exact<Schemas['TimelineBar']>({
+-          id: `b${d.id}`,
+-          job_id: d.id,
+-          row_id: `${d.machine}:waiting`,
+-          state:
+-            d.waitReason === 'no_runner_with_labels'
+-              ? 'no_runner_fits'
+-              : 'waiting_runner',
+-          label: d.name,
+-          repository: v.run.repo,
+-          start: isoOf(d.queuedAt),
+-          wait_from: isoOf(d.queuedAt),
+-          detail: v.waitText,
+-        }),
+-      );
+-      continue;
+-    }
+-    if (v.state === 'upcoming') continue;
+-    const ended = v.endedAt !== undefined;
+-    bars.push(
+-      exact<Schemas['TimelineBar']>({
+-        id: `b${d.id}`,
+-        job_id: d.id,
+-        row_id: `${d.machine}:${Math.min(d.slot || 1, machineOf(d.machine)?.slots ?? 1)}`,
+-        state:
+-          v.state === 'running'
+-            ? 'running'
+-            : v.state === 'failed' || v.state === 'timed out'
+-              ? 'failed'
+-              : 'done',
+-        label: d.name,
+-        repository: v.run.repo,
+-        start: isoOf(d.startAt),
+-        end: ended ? isoOf(v.endedAt ?? d.startAt) : undefined,
+-        detail: v.state,
+-      }),
+-    );
+-  }
+-  const from = isoOf(t - hours * 3600);
+-  return {
+-    now: isoOf(t),
+-    from,
+-    to: isoOf(t + 5400),
+-    rows,
+-    bars: bars.filter((b) => (b.end ?? b.start) >= from),
+-    more_before: true,
+-  };
+-}
+-
+-function jobLog(id: number, q: Q): Schemas['JobLog'] {
+-  const def = jobRec(id);
+-  if (!def) return { available: false, reason: 'not_found', steps: [], lines: [] };
+-  const v = jobAt(def, T());
+-  if (v.state === 'skipped' || v.state === 'upcoming' || v.state === 'waiting')
+-    return { available: false, reason: 'not_found', steps: [], lines: [] };
+-  const log = buildJobLog(v);
+-  const steps = log.steps.map((s) =>
+-    exact<Schemas['JobLogStep']>({
+-      number: s.n,
+-      name: s.name,
+-      state: s.state === 'pending' ? 'queued' : s.state,
+-      lines: s.lineCount,
+-      seconds: s.secs,
+-    }),
+-  );
+-  const want =
+-    Number(q.get('step') ?? 0) ||
+-    (
+-      log.steps.find((s) => s.state === 'failed') ??
+-      log.steps.find((s) => s.state === 'running') ??
+-      log.steps[0]
+-    )?.n;
+-  const step = log.steps.find((s) => s.n === want);
+-  const lines: Schemas['JobLogLine'][] = [];
+-  for (const it of step?.items ?? []) {
+-    const all = it.type === 'line' ? [it.line] : [it.group.head, ...it.group.lines];
+-    for (const l of all)
+-      lines.push({
+-        n: l.no,
+-        text: l.text,
+-        kind: l.kind === 'notice' ? 'plain' : l.kind,
+-        at: l.ts,
+-      });
+-  }
+-  const from = Number(q.get('from') ?? 0) || 0;
+-  return {
+-    available: true,
+-    steps,
+-    ...(step ? { step: step.n } : {}),
+-    lines: lines.filter((l) => l.n > from),
+-  };
+-}
+-
+-/** LOOK369: the join codes the Add a machine wizard makes here. Codes and fingerprints are built at run time. */
+-const joinCodes = new Map<string, Schemas['JoinCode']>();
+-const madeAt = new Map<string, number>();
+-let latestJoin = '';
+-let thisPcAddedAt = 0;
+-const hex = (n: number): string =>
+-  Array.from({ length: n }, () => Math.floor(Math.random() * 16).toString(16)).join('');
+-
+-function installCommands(code: string): Schemas['InstallCommands'] {
+-  // Owner 14 Dec (CRSP818): a new machine has no crsp yet, so each pasted command
+-  // first downloads the agent installer from the controller, checks its SHA-256,
+-  // installs crsp when it is missing, then joins. Same shape as the controller's
+-  // own wrap (machines manualInstall).
+-  const base = 'pool.lan:8461';
+-  const pin = '0'.repeat(64);
+-  const sha = 'a3f1'.repeat(16);
+-  const join = `agent install --controller ${base} --fingerprint ${pin} --join-code ${code}`;
+-  const unix = (asset: string, check: string) =>
+-    [
+-      'command -v crsp >/dev/null || {',
+-      `  curl -fsSL -o /tmp/crsp-agent.tar.gz 'https://${base}/downloads/${asset}' &&`,
+-      `  echo '${sha}  /tmp/crsp-agent.tar.gz' | ${check} -c - &&`,
+-      '  tar xzf /tmp/crsp-agent.tar.gz -C /tmp && sudo sh /tmp/crsp-agent/install.sh',
+-      '} &&',
+-      `sudo crsp ${join}`,
+-    ].join('\n');
+-  const windows = [
+-    "$crsp = Join-Path $env:ProgramFiles 'crsp\\crsp.exe'",
+-    'if (-not (Test-Path $crsp)) {',
+-    "  $zip = Join-Path $env:TEMP 'crsp-agent.zip'",
+-    `  Invoke-WebRequest -UseBasicParsing -Uri 'https://${base}/downloads/CrspAgent-win-x64.zip' -OutFile $zip`,
+-    `  if ((Get-FileHash -Algorithm SHA256 $zip).Hash.ToLower() -ne '${sha}') { throw 'the download does not match its SHA-256; nothing was installed' }`,
+-    '  Expand-Archive -Force $zip "$env:TEMP\\crsp-agent-setup"',
+-    '  & "$env:TEMP\\crsp-agent-setup\\crsp-agent\\install.ps1"',
+-    '}',
+-    `& $crsp ${join}`,
+-  ].join('\n');
+-  return {
+-    controller_address: 'pool.lan',
+-    agent_port: 8461,
+-    cert_sha256: pin,
+-    items: [
+-      { os: 'linux', command: unix('CrspAgent-linux-x64.tar.gz', 'sha256sum') },
+-      { os: 'macos', command: unix('CrspAgent-macos-arm64.tar.gz', 'shasum -a 256') },
+-      { os: 'windows', command: windows },
+-    ],
+-  };
+-}
+-
+-/** The machine each join code makes (an added machine, LOOK391); a code without one makes the demo's Linux server. */
+-const joinedTo = new Map<string, string>();
+-export function newJoin(ttlMinutes = 15, machineId?: string): Schemas['JoinCode'] {
+-  const t = protoClock.t;
+-  const join: Schemas['JoinCode'] = {
+-    id: `jc-${hex(8)}`,
+-    state: 'waiting',
+-    progress: 'waiting',
+-    created_at: isoOf(t),
+-    expires_at: isoOf(t + ttlMinutes * 60),
+-  };
+-  joinCodes.set(join.id, join);
+-  madeAt.set(join.id, Date.now());
+-  latestJoin = join.id;
+-  if (machineId) joinedTo.set(join.id, machineId);
+-  return join;
+-}
+-
+-/** The join code with this id; an empty id (a file answer carries its id in a header the demo cannot send) is the latest. */
+-export function joinCodeOf(id: string): Schemas['JoinCode'] | undefined {
+-  const join = joinCodes.get(id || latestJoin);
+-  if (!join || join.state !== 'waiting') return join;
+-  // The agent connects, makes its runners and joins a few seconds after the code is made.
+-  const age = Date.now() - (madeAt.get(join.id) ?? 0);
+-  if (age > 8000) return { ...join, state: 'joined', progress: 'ready', machine_id: joinedTo.get(join.id) ?? 'linuxsrv' };
+-  if (age > 6000) return { ...join, progress: 'runners_ready' };
+-  if (age > 3000) return { ...join, progress: 'connected' };
+-  return join;
+-}
+-
+-export function installCore(mock: Mock): void {
+-  const t = T;
+-  mock
+-    .on('GET', '/api/v1/overview', () =>
+-      // LOOK420 (N4): nothing has run in the First run world.
+-      firstRunWorld()
+-        ? { ...apiOverview(t()), queued_count: 0, queued: [], running: [], minutes_saved_today: [] }
+-        : apiOverview(t()),
+-    )
+-    .on('GET', '/api/v1/machines', () => ({
+-      items: MACHINES.map((m) => apiMachine(m, t())),
+-    }))
+-    .on('GET', '/api/v1/machines/:id', (_c: unknown, p: Record<string, string>) => {
+-      const m = machineOf(p.id ?? '');
+-      return m
+-        ? apiMachine(m, t())
+-        : { status: 404, error: { code: 'not_found', message: 'No such machine' } };
+-    })
+-    .on('GET', '/api/v1/runners', (c: { query: Q }) => {
+-      const mid = c.query.get('machine_id');
+-      const st = c.query.get('state');
+-      const shown = new Set(
+-        MACHINES.flatMap((m) =>
+-          m.runners
+-            .filter((r) => runnerInWorld(m.id, r.slot))
+-            .map(runnerApiName),
+-        ),
+-      );
+-      return {
+-        items: allRunners(t())
+-          .filter((r) => shown.has(r.id))
+-          .filter((r) => !isRemoved(r.id))
+-          .map(withRemoval)
+-          .filter((r) => (!mid || r.machine_id === mid) && (!st || r.state === st)),
+-      };
+-    })
+-    .on('GET', '/api/v1/runners/:id', (_c: unknown, p: Record<string, string>) => {
+-      const r = runnerByApiId(decodeURIComponent(p.id ?? ''));
+-      return r && !isRemoved(runnerApiName(r))
+-        ? withRemoval(apiRunner(r, t()))
+-        : { status: 404, error: { code: 'not_found', message: 'No such runner' } };
+-    })
+-    .on('GET', '/api/v1/runs', (c: { query: Q }) => ({
+-      ...pageOf(listRuns(c.query), c.query),
+-      stale,
+-    }))
+-    // LOOK312: the checks of one commit (the 'all checks of <sha>' link): every demo run on that commit, one row per job.
+-    .on('GET', '/api/v1/commits/:sha/checks', (c: { query: Q }, p: Record<string, string>) => {
+-      const sha = (p.sha ?? '').toLowerCase();
+-      const repo = c.query.get('repository');
+-      const runs = runsNow(t())
+-        .map(apiRunItem)
+-        .filter(
+-          (r) =>
+-            (r.head_sha.startsWith(sha) || sha.startsWith(r.head_sha)) &&
+-            (!repo || r.repository === repo),
+-        );
+-      const first = runs[0];
+-      if (!first)
+-        return { status: 404, error: { code: 'not_found', message: 'No such commit' } };
+-      const stateOf = (j: Schemas['Job']): Schemas['CommitCheck']['state'] =>
+-        j.state === 'queued'
+-          ? 'queued'
+-          : j.state === 'running'
+-            ? 'running'
+-            : j.result === 'success'
+-              ? 'passed'
+-              : j.result === 'failure'
+-                ? 'failed'
+-                : j.result === 'skipped'
+-                  ? 'skipped'
+-                  : 'cancelled';
+-      const items = runs.flatMap((r) =>
+-        r.jobs.map((j) => {
+-          const s = j.started_at ? Date.parse(j.started_at) : undefined;
+-          const e = j.completed_at ? Date.parse(j.completed_at) : undefined;
+-          return {
+-            name: `${r.workflow_name} / ${j.job_name}`,
+-            state: stateOf(j),
+-            ...(s !== undefined && e !== undefined ? { seconds: Math.round((e - s) / 1000) } : {}),
+-            required: false,
+-            external: false,
+-            run_id: r.id,
+-            job_id: j.id,
+-          };
+-        }),
+-      );
+-      return {
+-        sha: first.head_sha,
+-        repository: first.repository,
+-        ...(first.title ? { message: first.title } : {}),
+-        branch: first.branch,
+-        ...(first.pull_request
+-          ? { pull_request: { number: first.pull_request, title: first.pull_request_title ?? first.title ?? `#${first.pull_request}` } }
+-          : {}),
+-        required_known: false,
+-        items,
+-      } satisfies Schemas['CommitChecks'];
+-    })
+-    .on('GET', '/api/v1/runs/:id', (c: { query: Q }, p: Record<string, string>) => {
+-      const rec = runRec(Number(p.id));
+-      if (!rec)
+-        return { status: 404, error: { code: 'not_found', message: 'No such run' } };
+-      return apiRunItem(runAt(rec, t()));
+-    })
+-    .on(
+-      'GET',
+-      '/api/v1/runs/:id/annotations',
+-      (_c: unknown, p: Record<string, string>) => {
+-        const rec = runRec(Number(p.id));
+-        const run = rec ? runAt(rec, t()) : undefined;
+-        const items = (run?.jobs ?? []).flatMap((j) =>
+-          j.failedStep
+-            ? [
+-                {
+-                  level: 'error' as const,
+-                  message: `${j.failedStep.name} failed.`,
+-                  title: j.def.name,
+-                  job_id: j.def.id,
+-                  job_name: j.def.name,
+-                },
+-              ]
+-            : [],
+-        );
+-        return { items, available: true } satisfies Schemas['RunAnnotationList'];
+-      },
+-    )
+-    .on('GET', '/api/v1/runs/:id/artifacts', (_c: unknown, p: Record<string, string>) => {
+-      const rec = runRec(Number(p.id));
+-      const items = (rec?.artifacts ?? []).map((a, i) => {
+-        const [n, unit] = a.size.split(' ');
+-        const mult = unit === 'GB' ? 1024 ** 3 : unit === 'MB' ? 1024 ** 2 : 1024;
+-        return {
+-          id: `${rec?.id}-${i}`,
+-          name: a.name,
+-          size_bytes: Math.round(Number(n) * mult),
+-          expired: false,
+-        };
+-      });
+-      return { items, available: true } satisfies Schemas['RunArtifactList'];
+-    })
+-    .on('GET', '/api/v1/jobs', (c: { query: Q }) => ({
+-      ...pageOf(firstRunWorld() ? [] : listJobs(c.query), c.query),
+-      stale,
+-    }))
+-    .on('GET', '/api/v1/jobs/:id', (_c: unknown, p: Record<string, string>) => {
+-      const def = jobRec(Number(p.id));
+-      if (!def)
+-        return { status: 404, error: { code: 'not_found', message: 'No such job' } };
+-      return apiJobDetail(jobAt(def, t()), t());
+-    })
+-    .on('GET', '/api/v1/jobs/:id/log', (c: { query: Q }, p: Record<string, string>) =>
+-      jobLog(Number(p.id), c.query),
+-    )
+-    .on('GET', '/api/v1/timeline', (c: { query: Q }) => timeline(c.query))
+-    .on('GET', '/api/v1/github/repositories', (c: { query: Q }) => {
+-      const pool = c.query.get('pool');
+-      const text = (c.query.get('q') ?? '').toLowerCase();
+-      // LOOK420 (N4, D806): the First run world lists the persona's five repositories and no other.
+-      const all = firstRunWorld() ? [...PERSONA_FULL] : [...REPOS, ...EXTRA_REPOS];
+-      const rows = all.map(apiRepository).filter(
+-        (r) =>
+-          (!pool || (pool === 'on') === r.pool_on) &&
+-          (!text || r.full_name.toLowerCase().includes(text)),
+-      );
+-      return { ...pageOf(rows, c.query, 100), stale };
+-    })
+-    .on('GET', '/api/v1/repositories/activity', () => repositoryActivity(t()))
+-    // LOOK369: Add a machine. Every way makes a join code that waits; Stop withdraws it.
+-    .on('GET', '/api/v1/install-command', () => installCommands('<join code>'))
+-    .on('POST', '/api/v1/join-codes', (c: { body?: { ttl_minutes?: number } }) => {
+-      const code = `DEMO-${hex(10)}`;
+-      return {
+-        code,
+-        join_code: newJoin(c.body?.ttl_minutes),
+-        commands: installCommands(code),
+-      } satisfies Schemas['JoinCodeCreated'];
+-    })
+-    .on('POST', '/api/v1/join-codes/ssh', () => newJoin())
+-    .on('POST', '/api/v1/join-files', (c: { body?: { ttl_minutes?: number } }) => {
+-      newJoin(c.body?.ttl_minutes);
+-      return '#!/bin/sh\n# demo installer\n';
+-    })
+-    .on('DELETE', '/api/v1/join-codes/:id', (_c: unknown, p: Record<string, string>) => {
+-      const join = joinCodeOf(p.id ?? '');
+-      if (join) joinCodes.set(join.id, { ...join, state: 'revoked' });
+-      return undefined;
+-    })
+-    // Add this PC: the built-in agent joins a few seconds after the press.
+-    .on('GET', '/api/v1/this-pc', () => {
+-      const inPool = thisPcAddedAt > 0 && Date.now() - thisPcAddedAt > 5000;
+-      return {
+-        in_pool: inPool,
+-        can_add: !inPool,
+-        adding: thisPcAddedAt > 0 && !inPool,
+-        ...(inPool ? { machine_id: 'linuxsrv' } : {}),
+-      } satisfies Schemas['ThisPc'];
+-    })
+-    .on('POST', '/api/v1/this-pc', () => {
+-      thisPcAddedAt = Date.now();
+-      return { in_pool: false, can_add: false, adding: true } satisfies Schemas['ThisPc'];
+-    });
+-  void machineStateAt;
+-  void repoId;
+-}
++// LOOK270 (WP1): runs, jobs, machines, runners, overview, timeline, logs and repositories answered from the prototype's
++// records at the sim second. Handlers added here override the e2e fixtures (see `Mock.protoMode`).
++import { missingNow } from './access';
++import { MACHINES, REPOS } from '../../../data';
++import { buildJobLog } from '../../../joblog12data';
++import { machineStateAt } from '../../../data';
++import type { Mock } from '../fixtures';
++import { protoClock, isoOf } from './clock';
++import {
++  allRunners,
++  apiJob,
++  apiJobDetail,
++  apiMachine,
++  apiOverview,
++  apiRunItem,
++  apiRunSummary,
++  apiRunner,
++  exact,
++  jobAt,
++  jobRec,
++  jobsNow,
++  machineOf,
++  repoId,
++  repoOfId,
++  runAt,
++  runRec,
++  runnerApiName,
++  runnerByApiId,
++  runsNow,
++  type Schemas,
++} from './build';
++import { isRemoved, removalSummary } from './removal';
++import { EXTRA_REPOS } from './build';
++import { PERSONA_FULL } from './personaRepos';
++import { apiRepository, repositoryActivity, testRunSummaries } from './repos';
++import { firstRunWorld, runnerInWorld } from './world';
++
++type Q = URLSearchParams;
++const T = () => protoClock.t;
++const stale = { stale: false } as const;
++
++/** LOOK363: a runner whose removal is on its way is 'removing' and carries the summary the list and its page show. */
++const withRemoval = (r: Schemas['Runner']): Schemas['Runner'] => {
++  const removal = removalSummary(r.id);
++  return removal ? ({ ...r, state: 'removing', removal } as Schemas['Runner']) : r;
++};
++
++/** A page of an array by the `cursor` (an offset) and `limit` of the query. */
++function pageOf<X>(
++  items: X[],
++  q: Q,
++  max = 100,
++): { items: X[]; next_cursor?: string; total: number } {
++  const from = Number(q.get('cursor') ?? 0) || 0;
++  const limit = Math.min(Number(q.get('limit') ?? max) || max, max);
++  const slice = items.slice(from, from + limit);
++  return {
++    items: slice,
++    ...(from + limit < items.length ? { next_cursor: String(from + limit) } : {}),
++    total: items.length,
++  };
++}
++
++const inWindow = (q: Q, at: string | undefined): boolean => {
++  if (!at) return true;
++  const from = q.get('from');
++  const to = q.get('to');
++  return (!from || at >= from) && (!to || at <= to);
++};
++
++function jobFilter(q: Q) {
++  const repo = q.get('repository_id')
++    ? repoOfId(Number(q.get('repository_id')))
++    : undefined;
++  const text = (q.get('q') ?? '').toLowerCase();
++  const runner = q.get('runner');
++  return (j: Schemas['Job']): boolean =>
++    (!q.get('state') || j.state === q.get('state')) &&
++    (!repo || j.repository === repo) &&
++    (!q.get('machine_id') || j.machine_id === q.get('machine_id')) &&
++    (!q.get('backend') || j.backend === q.get('backend')) &&
++    (!q.get('result') || j.result === q.get('result')) &&
++    (!runner ||
++      j.runner_id === runner ||
++      j.runner_name === runner ||
++      j.runner?.name === runner) &&
++    (!q.get('runner_kind') || j.runner_origin === q.get('runner_kind')) &&
++    (!q.get('job_ident') || j.job_ident === q.get('job_ident')) &&
++    (!q.get('branch') || j.branch === q.get('branch')) &&
++    (!q.get('run_id') || j.run_id === Number(q.get('run_id'))) &&
++    (!q.get('label') || j.labels.includes(q.get('label') ?? '')) &&
++    (!text ||
++      `${j.job_name} ${j.repository} ${j.run_title ?? ''} ${j.branch ?? ''}`
++        .toLowerCase()
++        .includes(text)) &&
++    inWindow(q, j.completed_at ?? j.created_at);
++}
++
++function listJobs(q: Q): Schemas['Job'][] {
++  const all = jobsNow(T()).map(apiJob).filter(jobFilter(q));
++  const at = (j: Schemas['Job']) =>
++    j.completed_at ?? j.started_at ?? j.queued_at ?? j.created_at ?? '';
++  const queued = all
++    .filter((j) => j.state === 'queued')
++    .sort((a, b) => at(a).localeCompare(at(b)));
++  const running = all
++    .filter((j) => j.state === 'running')
++    .sort((a, b) => at(b).localeCompare(at(a)));
++  const done = all
++    .filter((j) => j.state === 'done')
++    .sort((a, b) => at(b).localeCompare(at(a)));
++  return [...queued, ...running, ...done];
++}
++
++function listRuns(q: Q): Schemas['RunSummary'][] {
++  const repo = q.get('repository_id')
++    ? repoOfId(Number(q.get('repository_id')))
++    : undefined;
++  const text = (q.get('q') ?? '').toLowerCase();
++  // LOOK424 (R3-5): the runs of the first job (test jobs, runs of merged pull requests) count as runs, in the First run world too.
++  const rows = [...(firstRunWorld() ? [] : runsNow(T()).map(apiRunSummary)), ...testRunSummaries()]
++    .filter(
++      (r) =>
++        (!q.get('state') || r.state === q.get('state')) &&
++        (!q.get('result') || r.result === q.get('result')) &&
++        (!repo || r.repository === repo) &&
++        (!q.get('branch') || r.branch === q.get('branch')) &&
++        (!q.get('workflow') ||
++          r.workflow_name === q.get('workflow') ||
++          r.workflow === q.get('workflow')) &&
++        (!q.get('actor') || r.actor === q.get('actor')) &&
++        (!text ||
++          `${r.title ?? ''} ${r.repository} ${r.branch}`.toLowerCase().includes(text)) &&
++        inWindow(q, r.completed_at ?? r.created_at),
++    );
++  const at = (r: Schemas['RunSummary']) => r.completed_at ?? r.created_at;
++  return rows.sort((a, b) => at(b).localeCompare(at(a)));
++}
++
++function timeline(q: Q): Schemas['Timeline'] {
++  const t = T();
++  const hours = Number(q.get('hours') ?? 6) || 6;
++  const only = q.get('machine_id');
++  const machines = MACHINES.filter((m) => !only || m.id === only);
++  const rows: Schemas['TimelineRow'][] = machines.flatMap((m) => [
++    ...Array.from({ length: m.slots }, (_, i) => ({
++      key: `${m.id}:${i + 1}`,
++      machine_id: m.id,
++      machine_name: m.name,
++      slot: i + 1,
++      label: `${m.name} slot ${i + 1}`,
++    })),
++    {
++      key: `${m.id}:waiting`,
++      machine_id: m.id,
++      machine_name: m.name,
++      label: `${m.name} waiting`,
++    },
++  ]);
++  const bars: Schemas['TimelineBar'][] = [];
++  for (const v of jobsNow(t)) {
++    const d = v.def;
++    if (!machines.some((m) => m.id === d.machine)) continue;
++    if (v.state === 'skipped') continue;
++    if (v.state === 'waiting') {
++      bars.push(
++        exact<Schemas['TimelineBar']>({
++          id: `b${d.id}`,
++          job_id: d.id,
++          row_id: `${d.machine}:waiting`,
++          state:
++            d.waitReason === 'no_runner_with_labels'
++              ? 'no_runner_fits'
++              : 'waiting_runner',
++          label: d.name,
++          repository: v.run.repo,
++          start: isoOf(d.queuedAt),
++          wait_from: isoOf(d.queuedAt),
++          detail: v.waitText,
++        }),
++      );
++      continue;
++    }
++    if (v.state === 'upcoming') continue;
++    const ended = v.endedAt !== undefined;
++    bars.push(
++      exact<Schemas['TimelineBar']>({
++        id: `b${d.id}`,
++        job_id: d.id,
++        row_id: `${d.machine}:${Math.min(d.slot || 1, machineOf(d.machine)?.slots ?? 1)}`,
++        state:
++          v.state === 'running'
++            ? 'running'
++            : v.state === 'failed' || v.state === 'timed out'
++              ? 'failed'
++              : 'done',
++        label: d.name,
++        repository: v.run.repo,
++        start: isoOf(d.startAt),
++        end: ended ? isoOf(v.endedAt ?? d.startAt) : undefined,
++        detail: v.state,
++      }),
++    );
++  }
++  const from = isoOf(t - hours * 3600);
++  return {
++    now: isoOf(t),
++    from,
++    to: isoOf(t + 5400),
++    rows,
++    bars: bars.filter((b) => (b.end ?? b.start) >= from),
++    more_before: true,
++  };
++}
++
++function jobLog(id: number, q: Q): Schemas['JobLog'] {
++  const def = jobRec(id);
++  if (!def) return { available: false, reason: 'not_found', steps: [], lines: [] };
++  const v = jobAt(def, T());
++  if (v.state === 'skipped' || v.state === 'upcoming' || v.state === 'waiting')
++    return { available: false, reason: 'not_found', steps: [], lines: [] };
++  const log = buildJobLog(v);
++  const steps = log.steps.map((s) =>
++    exact<Schemas['JobLogStep']>({
++      number: s.n,
++      name: s.name,
++      state: s.state === 'pending' ? 'queued' : s.state,
++      lines: s.lineCount,
++      seconds: s.secs,
++    }),
++  );
++  const want =
++    Number(q.get('step') ?? 0) ||
++    (
++      log.steps.find((s) => s.state === 'failed') ??
++      log.steps.find((s) => s.state === 'running') ??
++      log.steps[0]
++    )?.n;
++  const step = log.steps.find((s) => s.n === want);
++  const lines: Schemas['JobLogLine'][] = [];
++  for (const it of step?.items ?? []) {
++    const all = it.type === 'line' ? [it.line] : [it.group.head, ...it.group.lines];
++    for (const l of all)
++      lines.push({
++        n: l.no,
++        text: l.text,
++        kind: l.kind === 'notice' ? 'plain' : l.kind,
++        at: l.ts,
++      });
++  }
++  const from = Number(q.get('from') ?? 0) || 0;
++  return {
++    available: true,
++    steps,
++    ...(step ? { step: step.n } : {}),
++    lines: lines.filter((l) => l.n > from),
++  };
++}
++
++/** LOOK369: the join codes the Add a machine wizard makes here. Codes and fingerprints are built at run time. */
++const joinCodes = new Map<string, Schemas['JoinCode']>();
++const madeAt = new Map<string, number>();
++let latestJoin = '';
++let thisPcAddedAt = 0;
++const hex = (n: number): string =>
++  Array.from({ length: n }, () => Math.floor(Math.random() * 16).toString(16)).join('');
++
++function installCommands(code: string): Schemas['InstallCommands'] {
++  // Owner 14 Dec (CRSP818): a new machine has no crsp yet, so each pasted command
++  // first downloads the agent installer from the controller, checks its SHA-256,
++  // installs crsp when it is missing, then joins. Same shape as the controller's
++  // own wrap (machines manualInstall).
++  const base = 'pool.lan:8461';
++  const pin = '0'.repeat(64);
++  const sha = 'a3f1'.repeat(16);
++  const join = `agent install --controller ${base} --fingerprint ${pin} --join-code ${code}`;
++  const unix = (asset: string, check: string) =>
++    [
++      'command -v crsp >/dev/null || {',
++      `  curl -fsSL -o /tmp/crsp-agent.tar.gz 'https://${base}/downloads/${asset}' &&`,
++      `  echo '${sha}  /tmp/crsp-agent.tar.gz' | ${check} -c - &&`,
++      '  tar xzf /tmp/crsp-agent.tar.gz -C /tmp && sudo sh /tmp/crsp-agent/install.sh',
++      '} &&',
++      `sudo crsp ${join}`,
++    ].join('\n');
++  const windows = [
++    "$crsp = Join-Path $env:ProgramFiles 'crsp\\crsp.exe'",
++    'if (-not (Test-Path $crsp)) {',
++    "  $zip = Join-Path $env:TEMP 'crsp-agent.zip'",
++    `  Invoke-WebRequest -UseBasicParsing -Uri 'https://${base}/downloads/CrspAgent-win-x64.zip' -OutFile $zip`,
++    `  if ((Get-FileHash -Algorithm SHA256 $zip).Hash.ToLower() -ne '${sha}') { throw 'the download does not match its SHA-256; nothing was installed' }`,
++    '  Expand-Archive -Force $zip "$env:TEMP\\crsp-agent-setup"',
++    '  & "$env:TEMP\\crsp-agent-setup\\crsp-agent\\install.ps1"',
++    '}',
++    `& $crsp ${join}`,
++  ].join('\n');
++  return {
++    controller_address: 'pool.lan',
++    agent_port: 8461,
++    cert_sha256: pin,
++    items: [
++      { os: 'linux', command: unix('CrspAgent-linux-x64.tar.gz', 'sha256sum') },
++      { os: 'macos', command: unix('CrspAgent-macos-arm64.tar.gz', 'shasum -a 256') },
++      { os: 'windows', command: windows },
++    ],
++  };
++}
++
++/** The machine each join code makes (an added machine, LOOK391); a code without one makes the demo's Linux server. */
++const joinedTo = new Map<string, string>();
++export function newJoin(ttlMinutes = 15, machineId?: string): Schemas['JoinCode'] {
++  const t = protoClock.t;
++  const join: Schemas['JoinCode'] = {
++    id: `jc-${hex(8)}`,
++    state: 'waiting',
++    progress: 'waiting',
++    created_at: isoOf(t),
++    expires_at: isoOf(t + ttlMinutes * 60),
++  };
++  joinCodes.set(join.id, join);
++  madeAt.set(join.id, Date.now());
++  latestJoin = join.id;
++  if (machineId) joinedTo.set(join.id, machineId);
++  return join;
++}
++
++/** The join code with this id; an empty id (a file answer carries its id in a header the demo cannot send) is the latest. */
++export function joinCodeOf(id: string): Schemas['JoinCode'] | undefined {
++  const join = joinCodes.get(id || latestJoin);
++  if (!join || join.state !== 'waiting') return join;
++  // The agent connects, makes its runners and joins a few seconds after the code is made.
++  const age = Date.now() - (madeAt.get(join.id) ?? 0);
++  if (age > 8000) return { ...join, state: 'joined', progress: 'ready', machine_id: joinedTo.get(join.id) ?? 'linuxsrv' };
++  if (age > 6000) return { ...join, progress: 'runners_ready' };
++  if (age > 3000) return { ...join, progress: 'connected' };
++  return join;
++}
++
++export function installCore(mock: Mock): void {
++  const t = T;
++  mock
++    .on('GET', '/api/v1/overview', () =>
++      // LOOK420 (N4): nothing has run in the First run world.
++      firstRunWorld()
++        ? { ...apiOverview(t()), queued_count: 0, queued: [], running: [], minutes_saved_today: [] }
++        : apiOverview(t()),
++    )
++    .on('GET', '/api/v1/machines', () => ({
++      items: MACHINES.map((m) => apiMachine(m, t())),
++    }))
++    .on('GET', '/api/v1/machines/:id', (_c: unknown, p: Record<string, string>) => {
++      const m = machineOf(p.id ?? '');
++      return m
++        ? apiMachine(m, t())
++        : { status: 404, error: { code: 'not_found', message: 'No such machine' } };
++    })
++    .on('GET', '/api/v1/runners', (c: { query: Q }) => {
++      const mid = c.query.get('machine_id');
++      const st = c.query.get('state');
++      const shown = new Set(
++        MACHINES.flatMap((m) =>
++          m.runners
++            .filter((r) => runnerInWorld(m.id, r.slot))
++            .map(runnerApiName),
++        ),
++      );
++      return {
++        items: allRunners(t())
++          .filter((r) => shown.has(r.id))
++          .filter((r) => !isRemoved(r.id))
++          .map(withRemoval)
++          .filter((r) => (!mid || r.machine_id === mid) && (!st || r.state === st)),
++      };
++    })
++    .on('GET', '/api/v1/runners/:id', (_c: unknown, p: Record<string, string>) => {
++      const r = runnerByApiId(decodeURIComponent(p.id ?? ''));
++      return r && !isRemoved(runnerApiName(r))
++        ? withRemoval(apiRunner(r, t()))
++        : { status: 404, error: { code: 'not_found', message: 'No such runner' } };
++    })
++    .on('GET', '/api/v1/runs', (c: { query: Q }) => ({
++      ...pageOf(listRuns(c.query), c.query),
++      stale,
++    }))
++    // LOOK312: the checks of one commit (the 'all checks of <sha>' link): every demo run on that commit, one row per job.
++    .on('GET', '/api/v1/commits/:sha/checks', (c: { query: Q }, p: Record<string, string>) => {
++      const sha = (p.sha ?? '').toLowerCase();
++      const repo = c.query.get('repository');
++      const runs = runsNow(t())
++        .map(apiRunItem)
++        .filter(
++          (r) =>
++            (r.head_sha.startsWith(sha) || sha.startsWith(r.head_sha)) &&
++            (!repo || r.repository === repo),
++        );
++      // CRSP961: the latest run of each workflow, not every run of the commit.
++      const latest = new Map<string, (typeof runs)[number]>();
++      for (const r of [...runs].sort((x, y) => x.created_at.localeCompare(y.created_at) || x.attempt - y.attempt))
++        latest.set(`${r.repository} ${r.workflow}`, r);
++      const first = [...latest.values()].at(-1);
++      if (!first)
++        return { status: 404, error: { code: 'not_found', message: 'No such commit' } };
++      const stateOf = (j: Schemas['Job']): Schemas['CommitCheck']['state'] =>
++        j.state === 'queued'
++          ? 'queued'
++          : j.state === 'running'
++            ? 'running'
++            : j.result === 'success'
++              ? 'passed'
++              : j.result === 'failure'
++                ? 'failed'
++                : j.result === 'skipped'
++                  ? 'skipped'
++                  : 'cancelled';
++      const missing = missingNow();
++      const checksRead = !missing.includes('checks');
++      const statusesRead = !missing.includes('statuses');
++      // CRSP962: "What happened" comes from the Actions jobs API, which works without Checks access.
++      const noteOf = (j: Schemas['Job'], state: Schemas['CommitCheck']['state']) => {
++        if (state === 'failed' && j.failed_step)
++          return `Failed at step ${j.failed_step.number}, ${j.failed_step.name}${checksRead ? ': the process ended with exit code 1' : ''}`;
++        if (state === 'running') return 'Running now';
++        if (state === 'queued') return 'Waiting for a runner';
++        if (state === 'skipped') return 'Skipped';
++        return undefined;
++      };
++      const items: unknown[] = [...latest.values()].flatMap((r) =>
++        r.jobs.map((j) => {
++          const s = j.started_at ? Date.parse(j.started_at) : undefined;
++          const e = j.completed_at ? Date.parse(j.completed_at) : undefined;
++          const state = stateOf(j);
++          const note = noteOf(j, state);
++          return {
++            name: `${r.workflow_name} / ${j.job_name}`,
++            state,
++            ...(s !== undefined && e !== undefined ? { seconds: Math.round((e - s) / 1000) } : {}),
++            ...(note ? { note } : state === 'cancelled' || state === 'failed' ? { needs_permission: !checksRead } : {}),
++            required: /lint|test|build/i.test(j.job_name),
++            external: false,
++            run_id: r.id,
++            job_id: j.id,
++          };
++        }),
++      );
++      // A commit status from outside Actions: the branch rules name it, reading its result needs Commit statuses.
++      if (first.repository === 'luis-mc/moobable')
++        items.push(
++          statusesRead
++            ? { name: 'vercel/preview', state: 'passed', note: 'Preview is ready', required: true, external: true }
++            : { name: 'vercel/preview', state: 'unknown', needs_permission: true, required: true, external: true },
++        );
++      return {
++        sha: first.head_sha,
++        repository: first.repository,
++        branch: first.branch,
++        ...(first.pull_request
++          ? { pull_request: { number: first.pull_request, title: first.pull_request_title ?? first.title ?? `#${first.pull_request}` } }
++          : {}),
++        required_known: true,
++        missing_permissions: missing,
++        items,
++      };
++    })
++    .on('GET', '/api/v1/runs/:id', (c: { query: Q }, p: Record<string, string>) => {
++      const rec = runRec(Number(p.id));
++      if (!rec)
++        return { status: 404, error: { code: 'not_found', message: 'No such run' } };
++      return apiRunItem(runAt(rec, t()));
++    })
++    .on(
++      'GET',
++      '/api/v1/runs/:id/annotations',
++      (_c: unknown, p: Record<string, string>) => {
++        const rec = runRec(Number(p.id));
++        const run = rec ? runAt(rec, t()) : undefined;
++        const items = (run?.jobs ?? []).flatMap((j) =>
++          j.failedStep
++            ? [
++                {
++                  level: 'error' as const,
++                  message: `${j.failedStep.name} failed.`,
++                  title: j.def.name,
++                  job_id: j.def.id,
++                  job_name: j.def.name,
++                },
++              ]
++            : [],
++        );
++        return { items, available: true } satisfies Schemas['RunAnnotationList'];
++      },
++    )
++    .on('GET', '/api/v1/runs/:id/artifacts', (_c: unknown, p: Record<string, string>) => {
++      const rec = runRec(Number(p.id));
++      const items = (rec?.artifacts ?? []).map((a, i) => {
++        const [n, unit] = a.size.split(' ');
++        const mult = unit === 'GB' ? 1024 ** 3 : unit === 'MB' ? 1024 ** 2 : 1024;
++        return {
++          id: `${rec?.id}-${i}`,
++          name: a.name,
++          size_bytes: Math.round(Number(n) * mult),
++          expired: false,
++        };
++      });
++      return { items, available: true } satisfies Schemas['RunArtifactList'];
++    })
++    .on('GET', '/api/v1/jobs', (c: { query: Q }) => ({
++      ...pageOf(firstRunWorld() ? [] : listJobs(c.query), c.query),
++      stale,
++    }))
++    .on('GET', '/api/v1/jobs/:id', (_c: unknown, p: Record<string, string>) => {
++      const def = jobRec(Number(p.id));
++      if (!def)
++        return { status: 404, error: { code: 'not_found', message: 'No such job' } };
++      return apiJobDetail(jobAt(def, t()), t());
++    })
++    .on('GET', '/api/v1/jobs/:id/log', (c: { query: Q }, p: Record<string, string>) =>
++      jobLog(Number(p.id), c.query),
++    )
++    .on('GET', '/api/v1/timeline', (c: { query: Q }) => timeline(c.query))
++    .on('GET', '/api/v1/github/repositories', (c: { query: Q }) => {
++      const pool = c.query.get('pool');
++      const text = (c.query.get('q') ?? '').toLowerCase();
++      // LOOK420 (N4, D806): the First run world lists the persona's five repositories and no other.
++      const all = firstRunWorld() ? [...PERSONA_FULL] : [...REPOS, ...EXTRA_REPOS];
++      const rows = all.map(apiRepository).filter(
++        (r) =>
++          (!pool || (pool === 'on') === r.pool_on) &&
++          (!text || r.full_name.toLowerCase().includes(text)),
++      );
++      return { ...pageOf(rows, c.query, 100), stale };
++    })
++    .on('GET', '/api/v1/repositories/activity', () => repositoryActivity(t()))
++    // LOOK369: Add a machine. Every way makes a join code that waits; Stop withdraws it.
++    .on('GET', '/api/v1/install-command', () => installCommands('<join code>'))
++    .on('POST', '/api/v1/join-codes', (c: { body?: { ttl_minutes?: number } }) => {
++      const code = `DEMO-${hex(10)}`;
++      return {
++        code,
++        join_code: newJoin(c.body?.ttl_minutes),
++        commands: installCommands(code),
++      } satisfies Schemas['JoinCodeCreated'];
++    })
++    .on('POST', '/api/v1/join-codes/ssh', () => newJoin())
++    .on('POST', '/api/v1/join-files', (c: { body?: { ttl_minutes?: number } }) => {
++      newJoin(c.body?.ttl_minutes);
++      return '#!/bin/sh\n# demo installer\n';
++    })
++    .on('DELETE', '/api/v1/join-codes/:id', (_c: unknown, p: Record<string, string>) => {
++      const join = joinCodeOf(p.id ?? '');
++      if (join) joinCodes.set(join.id, { ...join, state: 'revoked' });
++      return undefined;
++    })
++    // Add this PC: the built-in agent joins a few seconds after the press.
++    .on('GET', '/api/v1/this-pc', () => {
++      const inPool = thisPcAddedAt > 0 && Date.now() - thisPcAddedAt > 5000;
++      return {
++        in_pool: inPool,
++        can_add: !inPool,
++        adding: thisPcAddedAt > 0 && !inPool,
++        ...(inPool ? { machine_id: 'linuxsrv' } : {}),
++      } satisfies Schemas['ThisPc'];
++    })
++    .on('POST', '/api/v1/this-pc', () => {
++      thisPcAddedAt = Date.now();
++      return { in_pool: false, can_add: false, adding: true } satisfies Schemas['ThisPc'];
++    });
++  void machineStateAt;
++  void repoId;
++}
+diff --git a/apps/ci-run-prototype/src/themes-css/demo/proto/services.ts b/apps/ci-run-prototype/src/themes-css/demo/proto/services.ts
+index 9f4370ac..fe619736 100644
+--- a/apps/ci-run-prototype/src/themes-css/demo/proto/services.ts
++++ b/apps/ci-run-prototype/src/themes-css/demo/proto/services.ts
+@@ -1,1012 +1,1014 @@
+-// LOOK270 (WP5): services, registry, images, caches, GitHub App, doctor, settings, audit, users and the session,
+-// answered from the prototype's stores (store.ts, registry217.ts, services217data.ts, checks.ts, images218.ts).
+-// Mutations that have an endpoint call the matching store action, so a click still changes the demo live.
+-import { MACHINES, REPOS } from '../../../data';
+-import { demoOn } from '../../../demo';
+-import { serverChecks, webhookCheck } from '../../../checks';
+-import {
+-  REG_ADDRESS,
+-  FREE_DISK_GB,
+-  cleanUpNow,
+-  setMirror,
+-  usedGb,
+-} from '../../../registry217';
+-import type { RegImage } from '../../../registry217';
+-import { stepNow, type Build } from '../../../services217data';
+-import { SETTING_DEFS, renamePool, saveSetting, type AuditEntry } from '../../../store';
+-import type { Mock } from '../fixtures';
+-import { exact, repoId, type Schemas } from './build';
+-
+-/** The timers' `enforce` switch (crsp default: off, timers only report). */
+-let enforceTimers_ = false;
+-import { isoOf, protoClock } from './clock';
+-import { missingSystemFails } from './places';
+-import { registryState, servicesState, storeState } from './stores';
+-import { saveVar } from './world';
+-
+-const GIB = 1024 ** 3;
+-const t = () => protoClock.t;
+-
+-// --------------------------------------------------------------------------------------------------- session, users
+-
+-const user = (login: string, role: Schemas['Role'], seen: string): Schemas['User'] => ({
+-  id: login === 'luis-mc' ? 1 : login.length,
+-  login,
+-  role,
+-  added_at: isoOf(-86400 * 60),
+-  last_sign_in_at: seen === 'now' ? isoOf(t()) : isoOf(-86400 * 2),
+-});
+-
+-// --------------------------------------------------------------------------------------------------- audit
+-
+-function auditAt(at: string): string {
+-  const m = /^(Today|Yesterday)\s+(\d+):(\d+)(?::(\d+))?$/.exec(at);
+-  if (!m) return isoOf(0);
+-  return protoClock.isoAtClock(
+-    m[1] === 'Today' ? 0 : -1,
+-    Number(m[2]),
+-    Number(m[3]),
+-    Number(m[4] ?? 0),
+-  );
+-}
+-
+-function apiAudit(e: AuditEntry, i: number, n: number): Schemas['AuditEvent'] {
+-  const action = e.code.split(' ')[0] ?? 'event';
+-  const target = /(?:machine|repo|key|image|old)=(\S+)/.exec(e.code)?.[1] ?? '';
+-  return {
+-    id: n - i,
+-    at: auditAt(e.at),
+-    sentence: e.text,
+-    kind: e.kind,
+-    actor: e.who,
+-    source: e.kind === 'person' ? 'web' : 'agent',
+-    action,
+-    target_type: action.split('.')[0] ?? 'pool',
+-    target_id: target,
+-    summary: e.text,
+-    result: 'done',
+-  };
+-}
+-
+-// --------------------------------------------------------------------------------------------------- registry
+-
+-const SCAN: Record<RegImage['scan'], Schemas['RegistryScanState']> = {
+-  done: 'done',
+-  pending: 'queued',
+-  running: 'scanning',
+-  failed: 'failed',
+-};
+-
+-function apiRegImage(i: RegImage): Schemas['RegistryImageSummary'] {
+-  return exact<Schemas['RegistryImageSummary']>({
+-    id: i.id,
+-    kind: i.kind,
+-    name: i.name,
+-    key: i.tag,
+-    profile: i.profile,
+-    arch: i.arch,
+-    state: i.state,
+-    manifest_digest: `sha256:${i.tag}${'0'.repeat(Math.max(0, 64 - i.tag.length))}`,
+-    source_repository: i.repos[0],
+-    branch: i.state === 'variant' ? i.note : undefined,
+-    size_bytes: Math.round(i.gb * GIB),
+-    unique_bytes: Math.round(i.uniqueGb * GIB),
+-    pulls_7_days: i.pulls7,
+-    last_pull_at: i.lastPull === null ? undefined : isoOf(-i.lastPull * 60),
+-    keep_until: undefined,
+-    scan_state: SCAN[i.scan],
+-    pushed_at: isoOf(-86400 * 3),
+-    update_found: i.updateBy ? true : undefined,
+-    unused_days: undefined,
+-  });
+-}
+-
+-const BUILD_STATE: Record<Build['state'], Schemas['ImageBuildState']> = {
+-  done: 'done',
+-  running: 'building',
+-  failed: 'failed',
+-};
+-
+-function apiBuild(b: Build): Schemas['ImageBuild'] {
+-  const now = stepNow(b, t());
+-  return exact<Schemas['ImageBuild']>({
+-    id: b.id,
+-    machine_id:
+-      MACHINES.find((m) => m.name === b.machine || m.id === b.machine)?.id ?? b.machine,
+-    machine_name: b.machine,
+-    profile: b.profile,
+-    arch: b.arch,
+-    key: b.image,
+-    reason: 'layers_changed',
+-    state: BUILD_STATE[b.state],
+-    push_state:
+-      b.state === 'done' ? 'promoted' : b.state === 'failed' ? 'failed' : 'none',
+-    step:
+-      b.state === 'running'
+-        ? now.step
+-        : b.state === 'done'
+-          ? b.of
+-          : Math.max(1, b.of - 1),
+-    steps_total: b.of,
+-    step_name:
+-      b.steps[Math.min(b.steps.length, b.state === 'running' ? now.step : b.of) - 1],
+-    typical_seconds: b.typical,
+-    seconds_left: b.state === 'running' ? Math.max(0, b.typical - now.secs) : undefined,
+-    failure:
+-      b.state === 'failed'
+-        ? {
+-            step: b.steps[b.of - 1] ?? 'build',
+-            class: 'other',
+-            why: b.failure ?? 'The build failed.',
+-          }
+-        : undefined,
+-    log_tail: b.tail.join('\n'),
+-    queued_at: isoOf(-(b.at ?? 600)),
+-    started_at: isoOf(-(b.at ?? 600)),
+-    finished_at: b.state === 'running' ? undefined : isoOf(-(b.at ?? 600) + b.secs),
+-  });
+-}
+-
+-function registryOverview(): Schemas['RegistryOverview'] {
+-  const r = registryState();
+-  const s = r.settings;
+-  const std = r.images.filter((i) => i.kind === 'standard').length;
+-  const cus = r.images.filter((i) => i.kind === 'custom').length;
+-  const usedStd = usedGb(r, 'standard');
+-  const usedCus = usedGb(r, 'custom');
+-  return {
+-    where: { host: REG_ADDRESS, folder: s.folder, read_only: false, running: true },
+-    budgets: [
+-      {
+-        kind: 'standard',
+-        limit_bytes: s.stdBudget * GIB,
+-        used_bytes: Math.round(usedStd * GIB),
+-        shared_bytes: 0,
+-        over: usedStd > s.stdBudget,
+-      },
+-      {
+-        kind: 'custom',
+-        limit_bytes: s.customBudget * GIB,
+-        used_bytes: Math.round(usedCus * GIB),
+-        shared_bytes: 0,
+-        over: usedCus > s.customBudget,
+-      },
+-    ],
+-    last_7_days: {
+-      pulls: r.images.reduce((n, i) => n + i.pulls7, 0),
+-      builds_avoided: 31,
+-      saved_seconds: 5400,
+-      bytes_pulled: 48 * GIB,
+-    },
+-    recommendations: [],
+-    images: { standard: std, custom: cus },
+-    in_flight: {
+-      builds: servicesState().builds.filter((b) => b.state === 'running').length,
+-      pulls: 0,
+-      pushes: 0,
+-    },
+-    last_cleanup: {
+-      id: 1,
+-      trigger: 'weekly',
+-      state: 'done',
+-      freed_bytes: Math.round(3.9 * GIB),
+-      started_at: isoOf(-86400 * 4),
+-      finished_at: isoOf(-86400 * 4 + 120),
+-    },
+-    next_cleanup_at: isoOf(86400 * 3),
+-  };
+-}
+-
+-// --------------------------------------------------------------------------------------------------- caches, images
+-
+-const cacheKind = (name: string): Schemas['CacheKind'] =>
+-  /rust|cargo/i.test(name)
+-    ? 'rust_cache'
+-    : /go|node|npm|pnpm|gradle|nuget|pip/i.test(name)
+-      ? 'dependency_cache'
+-      : 'tool_cache';
+-
+-function apiCaches(): Schemas['Cache'][] {
+-  return servicesState().caches.map((c, i) => ({
+-    id: c.id,
+-    kind: cacheKind(c.name),
+-    // LOOK461: the caches stay on the first five machines of the demo; the later ones are the proposal's mixes.
+-    machine_id: MACHINES[i % Math.min(5, MACHINES.length)]?.id ?? 'linuxsrv',
+-    runner_name: c.name,
+-    size_bytes: Math.round(c.gb * GIB),
+-    cap_bytes: Math.round(servicesState().cacheBudget * GIB),
+-    entry_count: c.entries,
+-    state: 'ready',
+-  }));
+-}
+-
+-function apiImages(): Schemas['Image'][] {
+-  const failed = demoOn('image');
+-  return MACHINES.filter((m) => m.runners.some((r) => r.backend !== 'native')).map((m) =>
+-    exact<Schemas['Image']>({
+-      base_tools: [],
+-      extra_packages: [],
+-      id: `img-${m.id}`,
+-      machine_id: m.id,
+-      os: m.os,
+-      base: m.os === 'macos' ? 'macos15-xcode16' : 'crsp-linux 24.04',
+-      layers: [],
+-      size_bytes: Math.round((m.os === 'macos' ? 38 : 4.2) * GIB),
+-      built_at: isoOf(-86400),
+-      newest: true,
+-      state: failed && m.os === 'macos' ? 'failed' : 'ready',
+-      error:
+-        failed && m.os === 'macos' ? 'The image build failed at step 4 of 6.' : undefined,
+-      can_act: true,
+-      built_images: undefined,
+-      needs_rebuild: undefined,
+-    }),
+-  );
+-}
+-
+-// --------------------------------------------------------------------------------------------------- doctor
+-
+-/** LOOK406: fixes the demo has run (a finding id here passes again) and how many times each was tried. */
+-const resolvedFindings = new Set<string>();
+-const fixTries = new Map<string, number>();
+-const fixJobs = new Map<string, { findingId: string; action: string; at: number; ok: boolean; message: string }>();
+-/**
+- * OPS124: how often the one check `github.app.permissions` was run on its own ("I did this, check again"). The demo plays
+- * GitHub: after the first check the App page still lacks Actions (step 1 open), after the second the App asks for it but
+- * the installation has not accepted it (step 2 open), from the third both are done and the issue is gone.
+- */
+-let appPermChecks = 0;
+-const DEMO_INSTALLATION_ID = 4455667;
+-const DEMO_APP_SLUG = 'crsp-home';
+-// LOOK493: crsp waits and asks by itself, so the demo plays GitHub by the clock: the App page is saved 7 s after the steps first opened,
+-// the installation accepts it 14 s after.
+-let appPermOpenedAt = 0;
+-const appPermAsked = () => appPermChecks >= 2 || (appPermOpenedAt > 0 && Date.now() - appPermOpenedAt >= 7000);
+-const appPermAccepted = () => appPermChecks >= 3 || (appPermOpenedAt > 0 && Date.now() - appPermOpenedAt >= 14000);
+-/** How long a demo fix shows as running. */
+-const FIX_RUN_MS = 3500;
+-
+-type Finding = Schemas['DoctorFinding'];
+-
+-function finding(f: {
+-  check: string;
+-  kind: string;
+-  id: string;
+-  name: string;
+-  severity: Finding['severity'];
+-  title: string;
+-  detail: string;
+-  link?: string;
+-  admin?: boolean;
+-  command?: string;
+-  action?: { id: NonNullable<Finding['action']>['id']; label: string };
+-  findingId?: string;
+-  /** LOOK410: what the check looks at, its own short result, the issue's cause-named title and the button that opens `link` (D750 to D753). */
+-  checkName?: string;
+-  result?: string;
+-  issueTitle?: string;
+-  button?: string;
+-}): Finding {
+-  return exact<Finding>({
+-    check: f.check,
+-    subject: { kind: f.kind, id: f.id, name: f.name },
+-    severity: f.severity,
+-    title: f.title,
+-    detail: f.detail,
+-    fix: {
+-      text: f.detail,
+-      ...(f.command ? { command: f.command } : {}),
+-      ...(f.link ? { link: f.link } : {}),
+-      ...(f.admin !== undefined ? { admin: f.admin } : {}),
+-      ...(f.button ? { button: f.button } : {}),
+-      target: f.name,
+-    },
+-    needs_admin: Boolean(f.admin),
+-    ...(f.checkName ? { check_name: f.checkName } : {}),
+-    ...(f.result ? { result: f.result } : {}),
+-    ...(f.issueTitle ? { issue_title: f.issueTitle } : {}),
+-    finding_id: f.findingId ?? f.check,
+-    items: undefined,
+-    action: f.action,
+-    manual: undefined,
+-    capacity_hint: undefined,
+-    milestone: 1,
+-    checked_at: isoOf(t()),
+-  });
+-}
+-
+-/**
+- * The issues the demo world shows by default (LOOK406, owner 16 Dec: the prototype shows Doctor with real issues so the UX
+- * covers every kind). Each one stays until its fix is run in the demo; `?show=clean` turns them all off.
+- */
+-function seededFindings(): Finding[] {
+-  const ma = MACHINES[0];
+-  const mb = MACHINES.find((m) => m.os === 'macos');
+-  const ml = MACHINES.find((m) => m.os === 'linux');
+-  const repo = REPOS[0];
+-  const ru = ma?.runners[1];
+-  if (!ma || !mb || !ml || !repo || !ru) return [];
+-  const short = repo.replace(/^[^/]+\//, '');
+-  const page = (id: string) => `/pool/machines/${id}`;
+-  return [
+-    // A fail with a one-click fix (machine).
+-    finding({
+-      check: `hb-${ml.id}`,
+-      kind: 'machine',
+-      id: ml.id,
+-      name: ml.name,
+-      severity: 'fail',
+-      title: `${ml.name} is draining and takes no new jobs`,
+-      detail: 'A person paused it 2 h ago and did not resume it. Jobs for its labels wait on other machines.',
+-      link: page(ml.id),
+-      action: { id: 'resume_machine', label: 'Resume' },
+-      checkName: `${ml.name}: takes new jobs`,
+-      result: 'draining, paused 2 h ago',
+-    }),
+-    // A fail whose fix asks first (machine); the first try fails with a reason, the second works.
+-    finding({
+-      check: `disk-${ma.id}`,
+-      kind: 'machine',
+-      id: ma.id,
+-      name: ma.name,
+-      severity: 'fail',
+-      title: `${ma.name} has 4 GB free on D:`,
+-      detail: 'Docker images and the build cache fill the work drive; jobs fail when it is full.',
+-      link: page(ma.id),
+-      admin: true,
+-      action: { id: 'clean_disk', label: 'Clean up' },
+-      checkName: `${ma.name}: free disk on D:`,
+-      result: '4 GB free',
+-    }),
+-    // OPS124: the App has no Actions write yet. Its Fix is the guided two-place fix (App permissions, then the installation).
+-    finding({
+-      check: 'github.app.permissions',
+-      kind: 'installation',
+-      id: String(DEMO_INSTALLATION_ID),
+-      name: 'luis-mc',
+-      severity: 'fail',
+-      title: 'The App needs the new Actions permission on luis-mc',
+-      detail: 'Cancel and re-run need Actions at write level. Missing: actions (needs write, has read).',
+-      link: '/pool/configuration/github',
+-      admin: true,
+-      checkName: 'GitHub App has the Actions permission',
+-      result: 'missing: write (has read)',
+-    }),
+-    // A warning on a machine.
+-    finding({
+-      check: `ver-${mb.id}`,
+-      kind: 'machine',
+-      id: mb.id,
+-      name: mb.name,
+-      severity: 'warn',
+-      title: `${mb.name} runs agent v0.1.26, two versions behind`,
+-      detail: 'It still works. Update it from Settings > Updates when no job runs on it.',
+-      link: page(mb.id),
+-      action: { id: 'update_agent', label: 'Update agent' },
+-      checkName: `${mb.name}: agent version`,
+-      result: 'v0.1.26, two behind',
+-    }),
+-    // One issue from three failed checks (repository): one cause, so one issue named by it (LOOK410, D750).
+-    ...(['labels', 'vars', 'webhook'] as const).map((k) =>
+-      finding({
+-        check: `${k}-${short}`,
+-        kind: 'repository',
+-        id: repo,
+-        name: short,
+-        severity: 'fail',
+-        title:
+-          k === 'labels'
+-            ? `${short}: a runs-on line has no runner`
+-            : k === 'vars'
+-              ? `${short}: repository variable CRSP_RUNS_ON_WINDOWS is missing`
+-              : `${short}: no event seen for 3 h`,
+-        detail:
+-          'The repository was moved to the pool by hand and some of its setup was left out; its jobs may wait without a runner.',
+-        link: `/pool/repositories/${repo}`,
+-        findingId: `repo-${short}`,
+-        issueTitle: `${short}: setup is incomplete (CRSP_RUNS_ON_WINDOWS missing)`,
+-        action: { id: 'finish_repository_setup', label: 'Finish setup' },
+-        checkName:
+-          k === 'labels'
+-            ? 'Every runs-on line has a runner'
+-            : k === 'vars'
+-              ? 'Repository variable CRSP_RUNS_ON_WINDOWS set'
+-              : 'Last event seen',
+-        result: k === 'labels' ? '1 line has no runner' : k === 'vars' ? 'missing' : 'none for 3 h',
+-      }),
+-    ),
+-    // LOOK493: ONE problem on five repositories ("no online runner carries the labels of X") is five findings with their own ids; the Doctor
+-    // draws one row for them. Its one action opens the Runners tab of the machine that can make the runner.
+-    ...REPOS.slice(1, 6).map((full) => {
+-      const rs = full.replace(/^[^/]+\//, '');
+-      return finding({
+-        check: 'repo.runner_labels',
+-        kind: 'repository',
+-        id: full,
+-        name: rs,
+-        severity: 'fail',
+-        title: `${rs}: no online runner carries the labels of CRSP_RUNS_ON_WINDOWS`,
+-        detail:
+-          'The jobs of this repository ask for a Windows runner. No Windows runner is online, so they wait. Make one on GameRoomPC, the machine that can run it.',
+-        link: '/pool/machines/gameroompc?tab=runners&add=1&count=1&labels=windows,x64',
+-        button: 'Open GameRoomPC runners',
+-        findingId: `runlabels-${rs}`,
+-        checkName: `${rs}: a Windows runner is online`,
+-        result: 'no online runner has windows, x64',
+-      });
+-    }),
+-    // LOOK411 (D766): crsp could not heal a failed job by itself: no package was found for the missing command. The button opens the job log.
+-    finding({
+-      check: 'image-heal-padevia',
+-      kind: 'repository',
+-      id: 'luis-mc/padevia',
+-      name: 'padevia',
+-      severity: 'fail',
+-      title: "crsp could not find the package for 'xyz: command not found' in build",
+-      detail:
+-        "The build job of padevia failed with 'xyz: command not found'. crsp found no package that holds it, so it did not rebuild the image or rerun the job. Read the log, then add the tool to the workflow.",
+-      link: '/jobs/1002',
+-      button: 'Open the job log',
+-      checkName: 'A failed job heals by itself',
+-      result: 'no package found for xyz',
+-    }),
+-    // LOOK411 (D763): the job slots advice is a Doctor issue now, not a box on the repository page.
+-    finding({
+-      check: 'slots-padevia',
+-      kind: 'repository',
+-      id: 'luis-mc/padevia',
+-      name: 'padevia',
+-      severity: 'warn',
+-      title: "padevia: its job limit held jobs back while slots were free",
+-      detail: 'About 14 min a week (estimate). Raise the limit of this repository in its Policy.',
+-      link: '/pool/repositories/luis-mc/padevia?tab=policy',
+-      button: 'Review the change',
+-      checkName: 'The job limit holds no jobs back',
+-      result: 'held jobs 14 min a week',
+-    }),
+-    // A runner.
+-    finding({
+-      check: 'listener',
+-      kind: 'runner',
+-      id: ru.name,
+-      name: ru.name,
+-      severity: 'fail',
+-      title: `Runner ${ru.name} does not answer`,
+-      detail: 'Its listener has not answered for 9 min. Restart the agent on its machine.',
+-      link: `/pool/runners/${ru.name}`,
+-      action: { id: 'restart_agent', label: 'Restart agent' },
+-      checkName: 'Runner listener answers',
+-      result: 'no answer for 9 min',
+-    }),
+-    // LOOK407 (D739): the pool does not send macOS jobs elsewhere, so they fail. The fix is the switch in Where jobs run.
+-    finding({
+-      check: 'pool-missing-system',
+-      kind: 'pool',
+-      id: 'pool',
+-      name: 'Pool',
+-      severity: 'fail',
+-      title: '2 macOS jobs failed: no machine offers macOS',
+-      detail:
+-        'No machine in the pool offers macOS, and the pool is set to not send those jobs to other places, so they fail. In Where jobs run, choose "Send them to the places at once", or add a Mac machine.',
+-      link: '/pool/configuration/where',
+-      admin: true,
+-      button: 'Choose where macOS jobs run',
+-      checkName: 'macOS jobs have a machine',
+-      result: '2 jobs failed',
+-    }),
+-    // The pool.
+-    finding({
+-      check: 'pool-queue',
+-      kind: 'pool',
+-      id: 'pool',
+-      name: 'Pool',
+-      severity: 'warn',
+-      title: 'macOS jobs waited 9 min on average today',
+-      detail: 'One Mac runs them. Add a Mac machine, or allow a second VM on the Mac mini.',
+-      link: '/pool/machines/add',
+-      button: 'Add a Mac machine',
+-      checkName: 'macOS jobs start within 5 min',
+-      result: 'waited 9 min on average',
+-    }),
+-  ];
+-}
+-
+-/** LOOK410: each seeded check's own result once its issue is fixed. */
+-const PASSED_RESULT: Record<string, string> = {
+-  'github.app.permissions': 'has Actions: Read and write',
+-  'pool-missing-system': 'none failed',
+-  listener: 'answers',
+-  'pool-queue': 'under 5 min',
+-};
+-const passedResult = (check: string): string =>
+-  PASSED_RESULT[check] ??
+-  (check.startsWith('hb-')
+-    ? 'taking jobs'
+-    : check.startsWith('disk-')
+-      ? '38 GB free'
+-      : check.startsWith('ver-')
+-        ? 'v0.1.28, current'
+-        : check.startsWith('labels-')
+-          ? 'all lines matched'
+-          : check.startsWith('vars-')
+-            ? 'set'
+-            : check.startsWith('webhook-')
+-              ? 'event 2 min ago'
+-              : 'ok');
+-
+-
+-// ----------------------------------------------------------------------------------------- the checking run (LOOK-doctor-checking)
+-/**
+- * The demo plays a full run of about 8 s: every check starts 1/n of 6 s after the one before it and takes 150 ms, except
+- * three slow ones (the server waits on a machine or on GitHub) that end at about 7.7, 7.9 and 8.3 s. The run answers with a
+- * `progress` count, the `checks` plan (each one pending, running or done, with how long a running one has run) and the
+- * `findings` of the checks that are done. `?show=firstrun` starts the demo with no run yet.
+- */
+-const RUN_FAST_MS = 150;
+-const RUN_SPREAD_MS = 6000;
+-const RUN_SLOW_ENDS = [7700, 7900, 8300];
+-interface DemoRun {
+-  id: string;
+-  at: number;
+-  cancelledAt?: number;
+-}
+-const demoRuns = new Map<string, DemoRun>();
+-let lastRunIso: string | undefined;
+-let ranOnce = false;
+-const firstRun = () => demoOn('firstrun') && !ranOnce;
+-const slowIndexes = (n: number) => [0.06, 0.2, 0.43].map((x) => Math.floor(n * x));
+-
+-function planAt(findings: Finding[], ms: number) {
+-  const n = findings.length;
+-  const slow = slowIndexes(n);
+-  return findings.map((f, i) => {
+-    const start = Math.round((i / n) * RUN_SPREAD_MS);
+-    const k = slow.indexOf(i);
+-    const end = k >= 0 ? (RUN_SLOW_ENDS[k] ?? 8000) : start + RUN_FAST_MS;
+-    const state = ms >= end ? ('done' as const) : ms >= start ? ('running' as const) : ('pending' as const);
+-    return {
+-      check: f.check,
+-      subject_id: f.subject.id,
+-      name: f.check_name ?? f.title,
+-      area: f.subject.kind,
+-      item: f.fix?.target ?? f.subject.name,
+-      state,
+-      ...(state === 'running' ? { running_ms: ms - start } : {}),
+-      finding: f,
+-    };
+-  });
+-}
+-
+-function runSnapshot(r: DemoRun) {
+-  const all = apiFindings();
+-  const cancelled = r.cancelledAt !== undefined;
+-  const ms = (r.cancelledAt ?? performance.now()) - r.at;
+-  const plan = planAt(all, ms);
+-  const done = plan.filter((p) => p.state === 'done');
+-  const over = plan.every((p) => p.state === 'done');
+-  if (over && !cancelled) {
+-    ranOnce = true;
+-    lastRunIso = isoOf(t());
+-  }
+-  const counts: Record<string, number> = {};
+-  for (const p of done) counts[p.finding.severity] = (counts[p.finding.severity] ?? 0) + 1;
+-  return {
+-    id: r.id,
+-    trigger: 'web' as const,
+-    state: cancelled ? ('cancelled' as const) : over ? ('done' as const) : ('running' as const),
+-    started_at: isoOf(t() - ms / 1000),
+-    ...(over || cancelled ? { finished_at: isoOf(t()) } : {}),
+-    counts,
+-    progress: { done: done.length, total: plan.length },
+-    checks: plan.map(({ finding: _f, ...p }) => p),
+-    findings: done.map((p) => p.finding),
+-  };
+-}
+-
+-function apiFindings(): Finding[] {
+-  const checks = [
+-    ...serverChecks().filter((c) => c.id !== 'webhook'),
+-    webhookCheck(demoOn('webhook')),
+-  ];
+-  // LOOK406: one issue can come from several failed checks. While the webhook fails, the public-address check fails
+-  // with it, and both carry the issue id `webhook` (the server's `finding_id`), so the To fix tab shows one issue.
+-  const hookDown = demoOn('webhook');
+-  const base = checks.map((c0) => {
+-    const linked = hookDown && c0.id === 'public-addr';
+-    const c = linked
+-      ? {
+-          ...c0,
+-          ok: false,
+-          detail:
+-            'GitHub got no answer from this address on its last 2 deliveries, so crsp cannot rely on the webhook.',
+-        }
+-      : c0;
+-    return exact<Finding>({
+-      check: c.id,
+-      subject: { kind: c.group, id: c.target ?? c.id, name: c.target ?? c.group },
+-      severity: c.ok ? 'ok' : 'fail',
+-      title: c.name,
+-      // LOOK410 (D753): the check's own name and result; the cause stays on the issue (`detail`).
+-      check_name: c.name,
+-      result: linked ? 'no answer on the last 2 deliveries' : c.fact,
+-      detail: c.ok ? c.fact : (c.detail ?? c.fact),
+-      fix: {
+-        text: c.ok ? c.fact : (c.detail ?? c.fact),
+-        ...(c.command ? { command: c.command } : {}),
+-        ...(c.admin !== undefined ? { admin: c.admin } : {}),
+-        ...(c.target ? { target: c.target } : {}),
+-      },
+-      needs_admin: Boolean(c.admin),
+-      finding_id: linked ? 'webhook' : c.id,
+-      items: undefined,
+-      action: undefined,
+-      manual: undefined,
+-      capacity_hint: undefined,
+-      milestone: 1,
+-      checked_at: isoOf(t()),
+-    });
+-  });
+-  if (demoOn('clean')) return base;
+-  // A seeded check replaces the passing one of the same id, or is added when there is none.
+-  const out = [...base];
+-  for (const s of seededFindings()) {
+-    const i = out.findIndex((f) => f.check === s.check && (s.check !== 'repo.runner_labels' || f.subject.id === s.subject.id));
+-    const done =
+-      resolvedFindings.has(s.finding_id ?? s.check) ||
+-      (s.check === 'github.app.permissions' && appPermAccepted()) ||
+-      (s.check === 'pool-missing-system' && !missingSystemFails());
+-    const next: Finding = done
+-      ? exact<Finding>({
+-          ...s,
+-          severity: 'ok',
+-          title: s.check === 'pool-missing-system' ? 'Jobs for a system no machine offers' : s.title,
+-          detail: s.check === 'pool-missing-system' ? 'The pool sends them to the places in Where jobs run.' : 'Fixed just now.',
+-          result: passedResult(s.check),
+-          action: undefined,
+-        })
+-      : s;
+-    if (i >= 0) out[i] = next;
+-    else out.push(next);
+-  }
+-  return out;
+-}
+-
+-// --------------------------------------------------------------------------------------------------- install
+-
+-let queueNow_: { order: string[]; fair_share: boolean; no_runner_wait_minutes: number } = {
+-  order: ['queued_at'],
+-  fair_share: false,
+-  no_runner_wait_minutes: 10,
+-};
+-
+-export function installServices(mock: Mock): void {
+-  mock
+-    .on('GET', '/api/v1/me', () => ({
+-      user: user('luis-mc', demoOn('viewer') ? 'viewer' : 'owner', 'now'),
+-      csrf: 'proto-csrf',
+-      github_signin: { state: 'active', expires_at: isoOf(t() + 8 * 3600) },
+-    }))
+-    .on('GET', '/api/v1/users', () => ({
+-      items: servicesState().people.map((p) =>
+-        user(p.login, p.role, p.seen === 'now' ? 'now' : ''),
+-      ),
+-    }))
+-    .on('GET', '/api/v1/auth/cli/tokens', () => ({
+-      items: servicesState().tokens.map((k, i) => ({
+-        id: k.id,
+-        name: `${k.login} token ${i + 1}`,
+-        user_id: 1,
+-        user_login: k.login,
+-        created_at: isoOf(-86400 * 20),
+-        expires_at: isoOf(86400 * 60),
+-      })),
+-    }))
+-    .on('GET', '/api/v1/audit', (c: { query: URLSearchParams }) => {
+-      const all = storeState().audit;
+-      const kind = c.query.get('kind');
+-      const rows = all
+-        .map((e, i) => apiAudit(e, i, all.length))
+-        .filter((e) => !kind || kind === 'all' || e.kind === kind);
+-      const from = Number(c.query.get('cursor') ?? 0) || 0;
+-      const limit = Number(c.query.get('limit') ?? 100) || 100;
+-      return {
+-        items: rows.slice(from, from + limit),
+-        ...(from + limit < rows.length ? { next_cursor: String(from + limit) } : {}),
+-      };
+-    })
+-    .on('GET', '/api/v1/settings', () => {
+-      const s = storeState().settings;
+-      return exact<Schemas['Settings']>({
+-        retention_job_history_days: Number(s.history ?? 90),
+-        retention_logs_days: Number(s.logs ?? 30),
+-        retention_audit_days: 365,
+-        overflow_after_minutes: 10,
+-        auto_update: true,
+-        backup_time_local: '03:00',
+-        backup_keep_days: 7,
+-        max_event_streams: undefined,
+-        retention_logs_mib_per_machine: undefined,
+-        retention_load_raw_hours: undefined,
+-        fallback_grace_minutes: undefined,
+-        insights_keep_ci_data: undefined,
+-        insights_ci_data_days: undefined,
+-        insights_ci_data_mib_per_repository: undefined,
+-        insights_test_results_days: undefined,
+-        insights_resource_samples_days: undefined,
+-        insights_hold_cap_seconds: undefined,
+-        insights_guardrail_artifact: undefined,
+-        insights_update_period: undefined,
+-        insights_update_every_n_runs: undefined,
+-        overflow_label: undefined,
+-        overflow_targets: [
+-          { kind: 'github_hosted', enabled: s.cloud === 'on', cap_minutes: 600 },
+-        ],
+-        overflow_usage: undefined,
+-      });
+-    })
+-    .on('PUT', '/api/v1/settings', (c: { body?: Record<string, unknown> }) => {
+-      const b = c.body ?? {};
+-      if (typeof b.retention_job_history_days === 'number')
+-        saveSetting('history', String(b.retention_job_history_days));
+-      if (typeof b.retention_logs_days === 'number')
+-        saveSetting('logs', String(b.retention_logs_days));
+-      return { ...b };
+-    })
+-    .on('GET', '/api/v1/settings/sign-in', () => ({
+-      idle_minutes: 60,
+-      max_age_minutes: Number(storeState().settings.signin ?? 12) * 60,
+-      idle_min_minutes: 5,
+-      idle_max_minutes: 480,
+-      max_age_min_minutes: 60,
+-      max_age_max_minutes: 1440,
+-      default_idle_minutes: 60,
+-      default_max_age_minutes: 720,
+-    }))
+-    .on('GET', '/api/v1/settings/pool', () => ({
+-      budget_memory_pct: MACHINES[0]?.memoryBudget ?? 85,
+-      budget_cpu_pct: MACHINES[0]?.cpuBudget ?? 60,
+-      size_slots_from_machine: true,
+-      default_job_slots: 4,
+-      drain_timeout_minutes: 30,
+-    }))
+-    .on('GET', '/api/v1/timer-settings', () => ({
+-      job_minutes: Number(storeState().settings.timeout ?? 360),
+-      run_minutes: 360,
+-      hold_minutes: 30,
+-      timeout_minutes: 360,
+-      queued_minutes: 1440,
+-      startup_minutes: 10,
+-      enforce: enforceTimers_,
+-      grace_seconds: 60,
+-      extend_minutes: 30,
+-    }))
+-    .on('PUT', '/api/v1/timer-settings', (c: { body?: { job_minutes?: number; enforce?: boolean } }) => {
+-      if (typeof c.body?.job_minutes === 'number')
+-        saveSetting('timeout', String(c.body.job_minutes));
+-      if (typeof c.body?.enforce === 'boolean')
+-        enforceTimers_ = c.body.enforce;
+-      return {
+-        job_minutes: Number(storeState().settings.timeout ?? 360),
+-        enforce: enforceTimers_,
+-      };
+-    })
+-    .on('GET', '/api/v1/settings/queue', () => queueNow_)
+-    .on('PUT', '/api/v1/settings/queue', (c: { body?: Record<string, unknown> }) => {
+-      queueNow_ = { ...queueNow_, ...(c.body ?? {}) } as typeof queueNow_;
+-      return queueNow_;
+-    })
+-    .on('GET', '/api/v1/pool/name', () => ({
+-      name: storeState().poolName,
+-      source: 'stored',
+-      env_override: false,
+-    }))
+-    .on('PUT', '/api/v1/pool/name', (c: { body?: { name?: string } }) => {
+-      renamePool(c.body?.name ?? '');
+-      return { name: storeState().poolName, source: 'stored', env_override: false };
+-    })
+-    .on('GET', '/api/v1/github/installations', () => ({
+-      items: [
+-        {
+-          id: DEMO_INSTALLATION_ID,
+-          account_login: 'luis-mc',
+-          account_type: 'User',
+-          suspended: false,
+-          repository_selection: 'selected',
+-          missing_permissions: servicesState()
+-            .perms.filter((p) => !p.granted)
+-            .map((p) => p.name),
+-        },
+-      ],
+-      stale: { stale: false },
+-    }))
+-    .on('GET', '/api/v1/app/webhook', () => ({
+-      state: demoOn('webhook') || servicesState().polling ? 'failing' : 'on',
+-      address: `https://${storeState().settings.address ?? 'crsp.home.lan'}/hooks/github`,
+-      last_delivery_at: isoOf(t() - 12),
+-      last_result: demoOn('webhook') ? 'failed' : 'ok',
+-    }))
+-    .on('GET', '/api/v1/doctor/findings', () => ({
+-      items: firstRun() ? [] : apiFindings(),
+-      ...(firstRun() ? {} : { last_run_at: lastRunIso ?? isoOf(t() - 30) }),
+-    }))
+-    .on('GET', '/api/v1/doctor/runs/:runId', (_c: unknown, p: Record<string, string>) => {
+-      const r = demoRuns.get(p.runId ?? '');
+-      if (!r) throw new Error('Unknown run.');
+-      return runSnapshot(r);
+-    })
+-    .on('POST', '/api/v1/doctor/runs/:runId/cancel', (_c: unknown, p: Record<string, string>) => {
+-      const r = demoRuns.get(p.runId ?? '');
+-      if (!r) throw new Error('Unknown run.');
+-      r.cancelledAt ??= performance.now();
+-      return runSnapshot(r);
+-    })
+-    .on(
+-      'POST',
+-      '/api/v1/doctor/fixes',
+-      (c: { body?: { finding_id?: string; action_id?: string; confirm?: boolean } }) => {
+-        const fid = c.body?.finding_id ?? '';
+-        const action = c.body?.action_id ?? '';
+-        const tries = (fixTries.get(fid) ?? 0) + 1;
+-        fixTries.set(fid, tries);
+-        // The disk clean-up fails on its first try (a build holds the cache) and works on the second.
+-        const ok = !(action === 'clean_disk' && tries === 1);
+-        const id = `fix-${fid}-${tries}`;
+-        fixJobs.set(id, {
+-          findingId: fid,
+-          action,
+-          at: Date.now(),
+-          ok,
+-          message: ok
+-            ? 'Done.'
+-            : 'D: could not be cleaned: a build is using the cache. Try again when the machine is idle.',
+-        });
+-        return {
+-          id,
+-          state: 'running' as const,
+-          progress: { done: 0, total: 1 },
+-          message: '',
+-        };
+-      },
+-    )
+-    .on('GET', '/api/v1/doctor/fixes/:fixId', (_c: unknown, p: Record<string, string>) => {
+-      const j = fixJobs.get(p.fixId ?? '');
+-      if (!j)
+-        return { id: p.fixId ?? '', state: 'failed' as const, progress: { done: 0, total: 1 }, message: 'Unknown fix.' };
+-      const over = Date.now() - j.at >= FIX_RUN_MS;
+-      if (over && j.ok) {
+-        resolvedFindings.add(j.findingId);
+-        // LOOK410 (D751): Finish setup writes the variable the repository was missing, so its page reads it back as set.
+-        const repo = REPOS[0];
+-        if (j.action === 'finish_repository_setup' && repo)
+-          saveVar(repoId(repo), 'CRSP_RUNS_ON_WINDOWS', 'self-hosted');
+-      }
+-      return {
+-        id: p.fixId ?? '',
+-        state: over ? (j.ok ? ('done' as const) : ('failed' as const)) : ('running' as const),
+-        progress: { done: over ? 1 : 0, total: 1 },
+-        message: over ? j.message : '',
+-      };
+-    })
+-    .on('GET', '/api/v1/github/grant', () => {
+-      if (appPermOpenedAt === 0) appPermOpenedAt = Date.now();
+-      const web = 'https://github.com';
+-      const askDone = appPermAsked();
+-      const acceptDone = appPermAccepted();
+-      return {
+-        ready: acceptDone,
+-        ...(acceptDone ? {} : { next: askDone ? ('accept' as const) : ('ask' as const) }),
+-        missing: acceptDone ? [] : ['actions'],
+-        installation_id: DEMO_INSTALLATION_ID,
+-        steps: [
+-          { id: 'install' as const, done: true, permissions: [] },
+-          {
+-            id: 'ask' as const,
+-            done: askDone,
+-            permissions: askDone ? [] : ['actions'],
+-            url: `${web}/settings/apps/${DEMO_APP_SLUG}/permissions`,
+-          },
+-          {
+-            id: 'accept' as const,
+-            done: acceptDone,
+-            permissions: acceptDone ? [] : ['actions'],
+-            url: `${web}/settings/installations/${DEMO_INSTALLATION_ID}`,
+-          },
+-        ],
+-      } satisfies Schemas['GithubGrant'];
+-    })
+-    .on('POST', '/api/v1/doctor/runs', async (c: { body?: { scope?: { checks?: string[] } } }) => {
+-      if (c.body?.scope?.checks?.includes('github.app.permissions')) {
+-        // The demo asks GitHub: a short wait, so the busy state shows.
+-        await new Promise((r) => setTimeout(r, 1200));
+-        appPermChecks += 1;
+-      }
+-      if (!c.body?.scope?.checks) {
+-        const r: DemoRun = { id: `run-${Math.round(performance.now())}`, at: performance.now() };
+-        demoRuns.set(r.id, r);
+-        return runSnapshot(r);
+-      }
+-      const findings = apiFindings();
+-      const counts: Record<string, number> = {};
+-      for (const f of findings) counts[f.severity] = (counts[f.severity] ?? 0) + 1;
+-      return {
+-        id: `run-${Math.round(t())}`,
+-        trigger: 'web' as const,
+-        state: 'done' as const,
+-        started_at: isoOf(t()),
+-        finished_at: isoOf(t()),
+-        worst: findings.some((f) => f.severity === 'fail')
+-          ? ('fail' as const)
+-          : ('ok' as const),
+-        counts,
+-        findings,
+-      } satisfies Schemas['DoctorRun'];
+-    })
+-    .on('GET', '/api/v1/images', () => ({ items: apiImages() }))
+-    .on('GET', '/api/v1/caches', () => ({ items: apiCaches() }))
+-    .on('GET', '/api/v1/caches/hub', () => {
+-      const v = servicesState();
+-      const caches = apiCaches();
+-      const used = caches.reduce((n, c) => n + c.size_bytes, 0);
+-      const hits = v.caches.reduce((n, c) => n + c.hits, 0);
+-      const misses = v.caches.reduce((n, c) => n + c.misses, 0);
+-      return {
+-        settings: {
+-          actions_cache: true,
+-          git_mirror: true,
+-          registry_mirror: registryState().mirrorOn,
+-          package_proxy: true,
+-          budget_gib: v.cacheBudget,
+-        },
+-        budget_bytes: v.cacheBudget * GIB,
+-        used_bytes: used,
+-        cards: (
+-          ['actions_cache', 'git_mirror', 'registry_mirror', 'package_proxy'] as const
+-        ).map((kind, i) => ({
+-          kind,
+-          on: kind !== 'registry_mirror' || registryState().mirrorOn,
+-          size_bytes: Math.round(used / 4),
+-          entry_count: 40 + i * 12,
+-          hits: Math.round(hits / 4),
+-          misses: Math.round(misses / 4),
+-          served_bytes: Math.round(used / 3),
+-          status: 'ok' as const,
+-          wipe_id: caches[i]?.id ?? kind,
+-        })),
+-        hits,
+-        misses,
+-        served_bytes: Math.round(used * 2),
+-        warm_machines: MACHINES.length - 1,
+-        repos: REPOS.slice(0, 6).map((r, i) => ({
+-          repo: r,
+-          hits: 90 - i * 8,
+-          misses: 5 + i,
+-          size_bytes: Math.round((used / 8) * (1 - i / 8)),
+-          warmth: 0.9 - i * 0.07,
+-        })),
+-      } satisfies Schemas['CacheHub'];
+-    })
+-    .on('GET', '/api/v1/registry/overview', () => registryOverview())
+-    .on('GET', '/api/v1/registry/images', () => ({
+-      items: registryState().images.map(apiRegImage),
+-    }))
+-    .on('GET', '/api/v1/registry/builds', () => ({
+-      items: servicesState().builds.map(apiBuild),
+-    }))
+-    .on('POST', '/api/v1/registry/cleanup', () => {
+-      cleanUpNow();
+-      return {
+-        id: 2,
+-        trigger: 'now',
+-        state: 'running',
+-        freed_bytes: 0,
+-        started_at: isoOf(t()),
+-      };
+-    })
+-    .on('PUT', '/api/v1/registry/mirror', (c: { body?: { enabled?: boolean } }) => {
+-      setMirror(Boolean(c.body?.enabled));
+-      return {};
+-    });
+-  void FREE_DISK_GB;
+-  void SETTING_DEFS;
+-  void repoId;
+-}
++// LOOK270 (WP5): services, registry, images, caches, GitHub App, doctor, settings, audit, users and the session,
++// answered from the prototype's stores (store.ts, registry217.ts, services217data.ts, checks.ts, images218.ts).
++// Mutations that have an endpoint call the matching store action, so a click still changes the demo live.
++import { MACHINES, REPOS } from '../../../data';
++import { demoOn } from '../../../demo';
++import { grantAnswer, who } from './access';
++import { serverChecks, webhookCheck } from '../../../checks';
++import {
++  REG_ADDRESS,
++  FREE_DISK_GB,
++  cleanUpNow,
++  setMirror,
++  usedGb,
++} from '../../../registry217';
++import type { RegImage } from '../../../registry217';
++import { stepNow, type Build } from '../../../services217data';
++import { SETTING_DEFS, renamePool, saveSetting, type AuditEntry } from '../../../store';
++import type { Mock } from '../fixtures';
++import { exact, repoId, type Schemas } from './build';
++
++/** The timers' `enforce` switch (crsp default: off, timers only report). */
++let enforceTimers_ = false;
++import { isoOf, protoClock } from './clock';
++import { missingSystemFails } from './places';
++import { registryState, servicesState, storeState } from './stores';
++import { saveVar } from './world';
++
++const GIB = 1024 ** 3;
++const t = () => protoClock.t;
++
++// --------------------------------------------------------------------------------------------------- session, users
++
++const user = (login: string, role: Schemas['Role'], seen: string): Schemas['User'] => ({
++  id: login === 'luis-mc' ? 1 : login.length,
++  login,
++  role,
++  added_at: isoOf(-86400 * 60),
++  last_sign_in_at: seen === 'now' ? isoOf(t()) : isoOf(-86400 * 2),
++});
++
++// --------------------------------------------------------------------------------------------------- audit
++
++function auditAt(at: string): string {
++  const m = /^(Today|Yesterday)\s+(\d+):(\d+)(?::(\d+))?$/.exec(at);
++  if (!m) return isoOf(0);
++  return protoClock.isoAtClock(
++    m[1] === 'Today' ? 0 : -1,
++    Number(m[2]),
++    Number(m[3]),
++    Number(m[4] ?? 0),
++  );
++}
++
++function apiAudit(e: AuditEntry, i: number, n: number): Schemas['AuditEvent'] {
++  const action = e.code.split(' ')[0] ?? 'event';
++  const target = /(?:machine|repo|key|image|old)=(\S+)/.exec(e.code)?.[1] ?? '';
++  return {
++    id: n - i,
++    at: auditAt(e.at),
++    sentence: e.text,
++    kind: e.kind,
++    actor: e.who,
++    source: e.kind === 'person' ? 'web' : 'agent',
++    action,
++    target_type: action.split('.')[0] ?? 'pool',
++    target_id: target,
++    summary: e.text,
++    result: 'done',
++  };
++}
++
++// --------------------------------------------------------------------------------------------------- registry
++
++const SCAN: Record<RegImage['scan'], Schemas['RegistryScanState']> = {
++  done: 'done',
++  pending: 'queued',
++  running: 'scanning',
++  failed: 'failed',
++};
++
++function apiRegImage(i: RegImage): Schemas['RegistryImageSummary'] {
++  return exact<Schemas['RegistryImageSummary']>({
++    id: i.id,
++    kind: i.kind,
++    name: i.name,
++    key: i.tag,
++    profile: i.profile,
++    arch: i.arch,
++    state: i.state,
++    manifest_digest: `sha256:${i.tag}${'0'.repeat(Math.max(0, 64 - i.tag.length))}`,
++    source_repository: i.repos[0],
++    branch: i.state === 'variant' ? i.note : undefined,
++    size_bytes: Math.round(i.gb * GIB),
++    unique_bytes: Math.round(i.uniqueGb * GIB),
++    pulls_7_days: i.pulls7,
++    last_pull_at: i.lastPull === null ? undefined : isoOf(-i.lastPull * 60),
++    keep_until: undefined,
++    scan_state: SCAN[i.scan],
++    pushed_at: isoOf(-86400 * 3),
++    update_found: i.updateBy ? true : undefined,
++    unused_days: undefined,
++  });
++}
++
++const BUILD_STATE: Record<Build['state'], Schemas['ImageBuildState']> = {
++  done: 'done',
++  running: 'building',
++  failed: 'failed',
++};
++
++function apiBuild(b: Build): Schemas['ImageBuild'] {
++  const now = stepNow(b, t());
++  return exact<Schemas['ImageBuild']>({
++    id: b.id,
++    machine_id:
++      MACHINES.find((m) => m.name === b.machine || m.id === b.machine)?.id ?? b.machine,
++    machine_name: b.machine,
++    profile: b.profile,
++    arch: b.arch,
++    key: b.image,
++    reason: 'layers_changed',
++    state: BUILD_STATE[b.state],
++    push_state:
++      b.state === 'done' ? 'promoted' : b.state === 'failed' ? 'failed' : 'none',
++    step:
++      b.state === 'running'
++        ? now.step
++        : b.state === 'done'
++          ? b.of
++          : Math.max(1, b.of - 1),
++    steps_total: b.of,
++    step_name:
++      b.steps[Math.min(b.steps.length, b.state === 'running' ? now.step : b.of) - 1],
++    typical_seconds: b.typical,
++    seconds_left: b.state === 'running' ? Math.max(0, b.typical - now.secs) : undefined,
++    failure:
++      b.state === 'failed'
++        ? {
++            step: b.steps[b.of - 1] ?? 'build',
++            class: 'other',
++            why: b.failure ?? 'The build failed.',
++          }
++        : undefined,
++    log_tail: b.tail.join('\n'),
++    queued_at: isoOf(-(b.at ?? 600)),
++    started_at: isoOf(-(b.at ?? 600)),
++    finished_at: b.state === 'running' ? undefined : isoOf(-(b.at ?? 600) + b.secs),
++  });
++}
++
++function registryOverview(): Schemas['RegistryOverview'] {
++  const r = registryState();
++  const s = r.settings;
++  const std = r.images.filter((i) => i.kind === 'standard').length;
++  const cus = r.images.filter((i) => i.kind === 'custom').length;
++  const usedStd = usedGb(r, 'standard');
++  const usedCus = usedGb(r, 'custom');
++  return {
++    where: { host: REG_ADDRESS, folder: s.folder, read_only: false, running: true },
++    budgets: [
++      {
++        kind: 'standard',
++        limit_bytes: s.stdBudget * GIB,
++        used_bytes: Math.round(usedStd * GIB),
++        shared_bytes: 0,
++        over: usedStd > s.stdBudget,
++      },
++      {
++        kind: 'custom',
++        limit_bytes: s.customBudget * GIB,
++        used_bytes: Math.round(usedCus * GIB),
++        shared_bytes: 0,
++        over: usedCus > s.customBudget,
++      },
++    ],
++    last_7_days: {
++      pulls: r.images.reduce((n, i) => n + i.pulls7, 0),
++      builds_avoided: 31,
++      saved_seconds: 5400,
++      bytes_pulled: 48 * GIB,
++    },
++    recommendations: [],
++    images: { standard: std, custom: cus },
++    in_flight: {
++      builds: servicesState().builds.filter((b) => b.state === 'running').length,
++      pulls: 0,
++      pushes: 0,
++    },
++    last_cleanup: {
++      id: 1,
++      trigger: 'weekly',
++      state: 'done',
++      freed_bytes: Math.round(3.9 * GIB),
++      started_at: isoOf(-86400 * 4),
++      finished_at: isoOf(-86400 * 4 + 120),
++    },
++    next_cleanup_at: isoOf(86400 * 3),
++  };
++}
++
++// --------------------------------------------------------------------------------------------------- caches, images
++
++const cacheKind = (name: string): Schemas['CacheKind'] =>
++  /rust|cargo/i.test(name)
++    ? 'rust_cache'
++    : /go|node|npm|pnpm|gradle|nuget|pip/i.test(name)
++      ? 'dependency_cache'
++      : 'tool_cache';
++
++function apiCaches(): Schemas['Cache'][] {
++  return servicesState().caches.map((c, i) => ({
++    id: c.id,
++    kind: cacheKind(c.name),
++    // LOOK461: the caches stay on the first five machines of the demo; the later ones are the proposal's mixes.
++    machine_id: MACHINES[i % Math.min(5, MACHINES.length)]?.id ?? 'linuxsrv',
++    runner_name: c.name,
++    size_bytes: Math.round(c.gb * GIB),
++    cap_bytes: Math.round(servicesState().cacheBudget * GIB),
++    entry_count: c.entries,
++    state: 'ready',
++  }));
++}
++
++function apiImages(): Schemas['Image'][] {
++  const failed = demoOn('image');
++  return MACHINES.filter((m) => m.runners.some((r) => r.backend !== 'native')).map((m) =>
++    exact<Schemas['Image']>({
++      base_tools: [],
++      extra_packages: [],
++      id: `img-${m.id}`,
++      machine_id: m.id,
++      os: m.os,
++      base: m.os === 'macos' ? 'macos15-xcode16' : 'crsp-linux 24.04',
++      layers: [],
++      size_bytes: Math.round((m.os === 'macos' ? 38 : 4.2) * GIB),
++      built_at: isoOf(-86400),
++      newest: true,
++      state: failed && m.os === 'macos' ? 'failed' : 'ready',
++      error:
++        failed && m.os === 'macos' ? 'The image build failed at step 4 of 6.' : undefined,
++      can_act: true,
++      built_images: undefined,
++      needs_rebuild: undefined,
++    }),
++  );
++}
++
++// --------------------------------------------------------------------------------------------------- doctor
++
++/** LOOK406: fixes the demo has run (a finding id here passes again) and how many times each was tried. */
++const resolvedFindings = new Set<string>();
++const fixTries = new Map<string, number>();
++const fixJobs = new Map<string, { findingId: string; action: string; at: number; ok: boolean; message: string }>();
++/**
++ * OPS124: how often the one check `github.app.permissions` was run on its own ("I did this, check again"). The demo plays
++ * GitHub: after the first check the App page still lacks Actions (step 1 open), after the second the App asks for it but
++ * the installation has not accepted it (step 2 open), from the third both are done and the issue is gone.
++ */
++let appPermChecks = 0;
++const DEMO_INSTALLATION_ID = 4455667;
++const DEMO_APP_SLUG = 'crsp-home';
++// LOOK493: crsp waits and asks by itself, so the demo plays GitHub by the clock: the App page is saved 7 s after the steps first opened,
++// the installation accepts it 14 s after.
++let appPermOpenedAt = 0;
++const appPermAsked = () => appPermChecks >= 2 || (appPermOpenedAt > 0 && Date.now() - appPermOpenedAt >= 7000);
++const appPermAccepted = () => appPermChecks >= 3 || (appPermOpenedAt > 0 && Date.now() - appPermOpenedAt >= 14000);
++/** How long a demo fix shows as running. */
++const FIX_RUN_MS = 3500;
++
++type Finding = Schemas['DoctorFinding'];
++
++function finding(f: {
++  check: string;
++  kind: string;
++  id: string;
++  name: string;
++  severity: Finding['severity'];
++  title: string;
++  detail: string;
++  link?: string;
++  admin?: boolean;
++  command?: string;
++  action?: { id: NonNullable<Finding['action']>['id']; label: string };
++  findingId?: string;
++  /** LOOK410: what the check looks at, its own short result, the issue's cause-named title and the button that opens `link` (D750 to D753). */
++  checkName?: string;
++  result?: string;
++  issueTitle?: string;
++  button?: string;
++}): Finding {
++  return exact<Finding>({
++    check: f.check,
++    subject: { kind: f.kind, id: f.id, name: f.name },
++    severity: f.severity,
++    title: f.title,
++    detail: f.detail,
++    fix: {
++      text: f.detail,
++      ...(f.command ? { command: f.command } : {}),
++      ...(f.link ? { link: f.link } : {}),
++      ...(f.admin !== undefined ? { admin: f.admin } : {}),
++      ...(f.button ? { button: f.button } : {}),
++      target: f.name,
++    },
++    needs_admin: Boolean(f.admin),
++    ...(f.checkName ? { check_name: f.checkName } : {}),
++    ...(f.result ? { result: f.result } : {}),
++    ...(f.issueTitle ? { issue_title: f.issueTitle } : {}),
++    finding_id: f.findingId ?? f.check,
++    items: undefined,
++    action: f.action,
++    manual: undefined,
++    capacity_hint: undefined,
++    milestone: 1,
++    checked_at: isoOf(t()),
++  });
++}
++
++/**
++ * The issues the demo world shows by default (LOOK406, owner 16 Dec: the prototype shows Doctor with real issues so the UX
++ * covers every kind). Each one stays until its fix is run in the demo; `?show=clean` turns them all off.
++ */
++function seededFindings(): Finding[] {
++  const ma = MACHINES[0];
++  const mb = MACHINES.find((m) => m.os === 'macos');
++  const ml = MACHINES.find((m) => m.os === 'linux');
++  const repo = REPOS[0];
++  const ru = ma?.runners[1];
++  if (!ma || !mb || !ml || !repo || !ru) return [];
++  const short = repo.replace(/^[^/]+\//, '');
++  const page = (id: string) => `/pool/machines/${id}`;
++  return [
++    // A fail with a one-click fix (machine).
++    finding({
++      check: `hb-${ml.id}`,
++      kind: 'machine',
++      id: ml.id,
++      name: ml.name,
++      severity: 'fail',
++      title: `${ml.name} is draining and takes no new jobs`,
++      detail: 'A person paused it 2 h ago and did not resume it. Jobs for its labels wait on other machines.',
++      link: page(ml.id),
++      action: { id: 'resume_machine', label: 'Resume' },
++      checkName: `${ml.name}: takes new jobs`,
++      result: 'draining, paused 2 h ago',
++    }),
++    // A fail whose fix asks first (machine); the first try fails with a reason, the second works.
++    finding({
++      check: `disk-${ma.id}`,
++      kind: 'machine',
++      id: ma.id,
++      name: ma.name,
++      severity: 'fail',
++      title: `${ma.name} has 4 GB free on D:`,
++      detail: 'Docker images and the build cache fill the work drive; jobs fail when it is full.',
++      link: page(ma.id),
++      admin: true,
++      action: { id: 'clean_disk', label: 'Clean up' },
++      checkName: `${ma.name}: free disk on D:`,
++      result: '4 GB free',
++    }),
++    // OPS124: the App has no Actions write yet. Its Fix is the guided two-place fix (App permissions, then the installation).
++    finding({
++      check: 'github.app.permissions',
++      kind: 'installation',
++      id: String(DEMO_INSTALLATION_ID),
++      name: 'luis-mc',
++      severity: 'fail',
++      title: 'The App needs the new Actions permission on luis-mc',
++      detail: 'Cancel and re-run need Actions at write level. Missing: actions (needs write, has read).',
++      link: '/pool/configuration/github',
++      admin: true,
++      checkName: 'GitHub App has the Actions permission',
++      result: 'missing: write (has read)',
++    }),
++    // A warning on a machine.
++    finding({
++      check: `ver-${mb.id}`,
++      kind: 'machine',
++      id: mb.id,
++      name: mb.name,
++      severity: 'warn',
++      title: `${mb.name} runs agent v0.1.26, two versions behind`,
++      detail: 'It still works. Update it from Settings > Updates when no job runs on it.',
++      link: page(mb.id),
++      action: { id: 'update_agent', label: 'Update agent' },
++      checkName: `${mb.name}: agent version`,
++      result: 'v0.1.26, two behind',
++    }),
++    // One issue from three failed checks (repository): one cause, so one issue named by it (LOOK410, D750).
++    ...(['labels', 'vars', 'webhook'] as const).map((k) =>
++      finding({
++        check: `${k}-${short}`,
++        kind: 'repository',
++        id: repo,
++        name: short,
++        severity: 'fail',
++        title:
++          k === 'labels'
++            ? `${short}: a runs-on line has no runner`
++            : k === 'vars'
++              ? `${short}: repository variable CRSP_RUNS_ON_WINDOWS is missing`
++              : `${short}: no event seen for 3 h`,
++        detail:
++          'The repository was moved to the pool by hand and some of its setup was left out; its jobs may wait without a runner.',
++        link: `/pool/repositories/${repo}`,
++        findingId: `repo-${short}`,
++        issueTitle: `${short}: setup is incomplete (CRSP_RUNS_ON_WINDOWS missing)`,
++        action: { id: 'finish_repository_setup', label: 'Finish setup' },
++        checkName:
++          k === 'labels'
++            ? 'Every runs-on line has a runner'
++            : k === 'vars'
++              ? 'Repository variable CRSP_RUNS_ON_WINDOWS set'
++              : 'Last event seen',
++        result: k === 'labels' ? '1 line has no runner' : k === 'vars' ? 'missing' : 'none for 3 h',
++      }),
++    ),
++    // LOOK493: ONE problem on five repositories ("no online runner carries the labels of X") is five findings with their own ids; the Doctor
++    // draws one row for them. Its one action opens the Runners tab of the machine that can make the runner.
++    ...REPOS.slice(1, 6).map((full) => {
++      const rs = full.replace(/^[^/]+\//, '');
++      return finding({
++        check: 'repo.runner_labels',
++        kind: 'repository',
++        id: full,
++        name: rs,
++        severity: 'fail',
++        title: `${rs}: no online runner carries the labels of CRSP_RUNS_ON_WINDOWS`,
++        detail:
++          'The jobs of this repository ask for a Windows runner. No Windows runner is online, so they wait. Make one on GameRoomPC, the machine that can run it.',
++        link: '/pool/machines/gameroompc?tab=runners&add=1&count=1&labels=windows,x64',
++        button: 'Open GameRoomPC runners',
++        findingId: `runlabels-${rs}`,
++        checkName: `${rs}: a Windows runner is online`,
++        result: 'no online runner has windows, x64',
++      });
++    }),
++    // LOOK411 (D766): crsp could not heal a failed job by itself: no package was found for the missing command. The button opens the job log.
++    finding({
++      check: 'image-heal-padevia',
++      kind: 'repository',
++      id: 'luis-mc/padevia',
++      name: 'padevia',
++      severity: 'fail',
++      title: "crsp could not find the package for 'xyz: command not found' in build",
++      detail:
++        "The build job of padevia failed with 'xyz: command not found'. crsp found no package that holds it, so it did not rebuild the image or rerun the job. Read the log, then add the tool to the workflow.",
++      link: '/jobs/1002',
++      button: 'Open the job log',
++      checkName: 'A failed job heals by itself',
++      result: 'no package found for xyz',
++    }),
++    // LOOK411 (D763): the job slots advice is a Doctor issue now, not a box on the repository page.
++    finding({
++      check: 'slots-padevia',
++      kind: 'repository',
++      id: 'luis-mc/padevia',
++      name: 'padevia',
++      severity: 'warn',
++      title: "padevia: its job limit held jobs back while slots were free",
++      detail: 'About 14 min a week (estimate). Raise the limit of this repository in its Policy.',
++      link: '/pool/repositories/luis-mc/padevia?tab=policy',
++      button: 'Review the change',
++      checkName: 'The job limit holds no jobs back',
++      result: 'held jobs 14 min a week',
++    }),
++    // A runner.
++    finding({
++      check: 'listener',
++      kind: 'runner',
++      id: ru.name,
++      name: ru.name,
++      severity: 'fail',
++      title: `Runner ${ru.name} does not answer`,
++      detail: 'Its listener has not answered for 9 min. Restart the agent on its machine.',
++      link: `/pool/runners/${ru.name}`,
++      action: { id: 'restart_agent', label: 'Restart agent' },
++      checkName: 'Runner listener answers',
++      result: 'no answer for 9 min',
++    }),
++    // LOOK407 (D739): the pool does not send macOS jobs elsewhere, so they fail. The fix is the switch in Where jobs run.
++    finding({
++      check: 'pool-missing-system',
++      kind: 'pool',
++      id: 'pool',
++      name: 'Pool',
++      severity: 'fail',
++      title: '2 macOS jobs failed: no machine offers macOS',
++      detail:
++        'No machine in the pool offers macOS, and the pool is set to not send those jobs to other places, so they fail. In Where jobs run, choose "Send them to the places at once", or add a Mac machine.',
++      link: '/pool/configuration/where',
++      admin: true,
++      button: 'Choose where macOS jobs run',
++      checkName: 'macOS jobs have a machine',
++      result: '2 jobs failed',
++    }),
++    // The pool.
++    finding({
++      check: 'pool-queue',
++      kind: 'pool',
++      id: 'pool',
++      name: 'Pool',
++      severity: 'warn',
++      title: 'macOS jobs waited 9 min on average today',
++      detail: 'One Mac runs them. Add a Mac machine, or allow a second VM on the Mac mini.',
++      link: '/pool/machines/add',
++      button: 'Add a Mac machine',
++      checkName: 'macOS jobs start within 5 min',
++      result: 'waited 9 min on average',
++    }),
++  ];
++}
++
++/** LOOK410: each seeded check's own result once its issue is fixed. */
++const PASSED_RESULT: Record<string, string> = {
++  'github.app.permissions': 'has Actions: Read and write',
++  'pool-missing-system': 'none failed',
++  listener: 'answers',
++  'pool-queue': 'under 5 min',
++};
++const passedResult = (check: string): string =>
++  PASSED_RESULT[check] ??
++  (check.startsWith('hb-')
++    ? 'taking jobs'
++    : check.startsWith('disk-')
++      ? '38 GB free'
++      : check.startsWith('ver-')
++        ? 'v0.1.28, current'
++        : check.startsWith('labels-')
++          ? 'all lines matched'
++          : check.startsWith('vars-')
++            ? 'set'
++            : check.startsWith('webhook-')
++              ? 'event 2 min ago'
++              : 'ok');
++
++
++// ----------------------------------------------------------------------------------------- the checking run (LOOK-doctor-checking)
++/**
++ * The demo plays a full run of about 8 s: every check starts 1/n of 6 s after the one before it and takes 150 ms, except
++ * three slow ones (the server waits on a machine or on GitHub) that end at about 7.7, 7.9 and 8.3 s. The run answers with a
++ * `progress` count, the `checks` plan (each one pending, running or done, with how long a running one has run) and the
++ * `findings` of the checks that are done. `?show=firstrun` starts the demo with no run yet.
++ */
++const RUN_FAST_MS = 150;
++const RUN_SPREAD_MS = 6000;
++const RUN_SLOW_ENDS = [7700, 7900, 8300];
++interface DemoRun {
++  id: string;
++  at: number;
++  cancelledAt?: number;
++}
++const demoRuns = new Map<string, DemoRun>();
++let lastRunIso: string | undefined;
++let ranOnce = false;
++const firstRun = () => demoOn('firstrun') && !ranOnce;
++const slowIndexes = (n: number) => [0.06, 0.2, 0.43].map((x) => Math.floor(n * x));
++
++function planAt(findings: Finding[], ms: number) {
++  const n = findings.length;
++  const slow = slowIndexes(n);
++  return findings.map((f, i) => {
++    const start = Math.round((i / n) * RUN_SPREAD_MS);
++    const k = slow.indexOf(i);
++    const end = k >= 0 ? (RUN_SLOW_ENDS[k] ?? 8000) : start + RUN_FAST_MS;
++    const state = ms >= end ? ('done' as const) : ms >= start ? ('running' as const) : ('pending' as const);
++    return {
++      check: f.check,
++      subject_id: f.subject.id,
++      name: f.check_name ?? f.title,
++      area: f.subject.kind,
++      item: f.fix?.target ?? f.subject.name,
++      state,
++      ...(state === 'running' ? { running_ms: ms - start } : {}),
++      finding: f,
++    };
++  });
++}
++
++function runSnapshot(r: DemoRun) {
++  const all = apiFindings();
++  const cancelled = r.cancelledAt !== undefined;
++  const ms = (r.cancelledAt ?? performance.now()) - r.at;
++  const plan = planAt(all, ms);
++  const done = plan.filter((p) => p.state === 'done');
++  const over = plan.every((p) => p.state === 'done');
++  if (over && !cancelled) {
++    ranOnce = true;
++    lastRunIso = isoOf(t());
++  }
++  const counts: Record<string, number> = {};
++  for (const p of done) counts[p.finding.severity] = (counts[p.finding.severity] ?? 0) + 1;
++  return {
++    id: r.id,
++    trigger: 'web' as const,
++    state: cancelled ? ('cancelled' as const) : over ? ('done' as const) : ('running' as const),
++    started_at: isoOf(t() - ms / 1000),
++    ...(over || cancelled ? { finished_at: isoOf(t()) } : {}),
++    counts,
++    progress: { done: done.length, total: plan.length },
++    checks: plan.map(({ finding: _f, ...p }) => p),
++    findings: done.map((p) => p.finding),
++  };
++}
++
++function apiFindings(): Finding[] {
++  const checks = [
++    ...serverChecks().filter((c) => c.id !== 'webhook'),
++    webhookCheck(demoOn('webhook')),
++  ];
++  // LOOK406: one issue can come from several failed checks. While the webhook fails, the public-address check fails
++  // with it, and both carry the issue id `webhook` (the server's `finding_id`), so the To fix tab shows one issue.
++  const hookDown = demoOn('webhook');
++  const base = checks.map((c0) => {
++    const linked = hookDown && c0.id === 'public-addr';
++    const c = linked
++      ? {
++          ...c0,
++          ok: false,
++          detail:
++            'GitHub got no answer from this address on its last 2 deliveries, so crsp cannot rely on the webhook.',
++        }
++      : c0;
++    return exact<Finding>({
++      check: c.id,
++      subject: { kind: c.group, id: c.target ?? c.id, name: c.target ?? c.group },
++      severity: c.ok ? 'ok' : 'fail',
++      title: c.name,
++      // LOOK410 (D753): the check's own name and result; the cause stays on the issue (`detail`).
++      check_name: c.name,
++      result: linked ? 'no answer on the last 2 deliveries' : c.fact,
++      detail: c.ok ? c.fact : (c.detail ?? c.fact),
++      fix: {
++        text: c.ok ? c.fact : (c.detail ?? c.fact),
++        ...(c.command ? { command: c.command } : {}),
++        ...(c.admin !== undefined ? { admin: c.admin } : {}),
++        ...(c.target ? { target: c.target } : {}),
++      },
++      needs_admin: Boolean(c.admin),
++      finding_id: linked ? 'webhook' : c.id,
++      items: undefined,
++      action: undefined,
++      manual: undefined,
++      capacity_hint: undefined,
++      milestone: 1,
++      checked_at: isoOf(t()),
++    });
++  });
++  if (demoOn('clean')) return base;
++  // A seeded check replaces the passing one of the same id, or is added when there is none.
++  const out = [...base];
++  for (const s of seededFindings()) {
++    const i = out.findIndex((f) => f.check === s.check && (s.check !== 'repo.runner_labels' || f.subject.id === s.subject.id));
++    const done =
++      resolvedFindings.has(s.finding_id ?? s.check) ||
++      (s.check === 'github.app.permissions' && appPermAccepted()) ||
++      (s.check === 'pool-missing-system' && !missingSystemFails());
++    const next: Finding = done
++      ? exact<Finding>({
++          ...s,
++          severity: 'ok',
++          title: s.check === 'pool-missing-system' ? 'Jobs for a system no machine offers' : s.title,
++          detail: s.check === 'pool-missing-system' ? 'The pool sends them to the places in Where jobs run.' : 'Fixed just now.',
++          result: passedResult(s.check),
++          action: undefined,
++        })
++      : s;
++    if (i >= 0) out[i] = next;
++    else out.push(next);
++  }
++  return out;
++}
++
++// --------------------------------------------------------------------------------------------------- install
++
++let queueNow_: { order: string[]; fair_share: boolean; no_runner_wait_minutes: number } = {
++  order: ['queued_at'],
++  fair_share: false,
++  no_runner_wait_minutes: 10,
++};
++
++export function installServices(mock: Mock): void {
++  mock
++    .on('GET', '/api/v1/me', () => ({
++      user: user('luis-mc', demoOn('viewer') || who() === 'viewer' ? 'viewer' : 'owner', 'now'),
++      csrf: 'proto-csrf',
++      github_signin: { state: 'active', expires_at: isoOf(t() + 8 * 3600) },
++    }))
++    .on('GET', '/api/v1/users', () => ({
++      items: servicesState().people.map((p) =>
++        user(p.login, p.role, p.seen === 'now' ? 'now' : ''),
++      ),
++    }))
++    .on('GET', '/api/v1/auth/cli/tokens', () => ({
++      items: servicesState().tokens.map((k, i) => ({
++        id: k.id,
++        name: `${k.login} token ${i + 1}`,
++        user_id: 1,
++        user_login: k.login,
++        created_at: isoOf(-86400 * 20),
++        expires_at: isoOf(86400 * 60),
++      })),
++    }))
++    .on('GET', '/api/v1/audit', (c: { query: URLSearchParams }) => {
++      const all = storeState().audit;
++      const kind = c.query.get('kind');
++      const rows = all
++        .map((e, i) => apiAudit(e, i, all.length))
++        .filter((e) => !kind || kind === 'all' || e.kind === kind);
++      const from = Number(c.query.get('cursor') ?? 0) || 0;
++      const limit = Number(c.query.get('limit') ?? 100) || 100;
++      return {
++        items: rows.slice(from, from + limit),
++        ...(from + limit < rows.length ? { next_cursor: String(from + limit) } : {}),
++      };
++    })
++    .on('GET', '/api/v1/settings', () => {
++      const s = storeState().settings;
++      return exact<Schemas['Settings']>({
++        retention_job_history_days: Number(s.history ?? 90),
++        retention_logs_days: Number(s.logs ?? 30),
++        retention_audit_days: 365,
++        overflow_after_minutes: 10,
++        auto_update: true,
++        backup_time_local: '03:00',
++        backup_keep_days: 7,
++        max_event_streams: undefined,
++        retention_logs_mib_per_machine: undefined,
++        retention_load_raw_hours: undefined,
++        fallback_grace_minutes: undefined,
++        insights_keep_ci_data: undefined,
++        insights_ci_data_days: undefined,
++        insights_ci_data_mib_per_repository: undefined,
++        insights_test_results_days: undefined,
++        insights_resource_samples_days: undefined,
++        insights_hold_cap_seconds: undefined,
++        insights_guardrail_artifact: undefined,
++        insights_update_period: undefined,
++        insights_update_every_n_runs: undefined,
++        overflow_label: undefined,
++        overflow_targets: [
++          { kind: 'github_hosted', enabled: s.cloud === 'on', cap_minutes: 600 },
++        ],
++        overflow_usage: undefined,
++      });
++    })
++    .on('PUT', '/api/v1/settings', (c: { body?: Record<string, unknown> }) => {
++      const b = c.body ?? {};
++      if (typeof b.retention_job_history_days === 'number')
++        saveSetting('history', String(b.retention_job_history_days));
++      if (typeof b.retention_logs_days === 'number')
++        saveSetting('logs', String(b.retention_logs_days));
++      return { ...b };
++    })
++    .on('GET', '/api/v1/settings/sign-in', () => ({
++      idle_minutes: 60,
++      max_age_minutes: Number(storeState().settings.signin ?? 12) * 60,
++      idle_min_minutes: 5,
++      idle_max_minutes: 480,
++      max_age_min_minutes: 60,
++      max_age_max_minutes: 1440,
++      default_idle_minutes: 60,
++      default_max_age_minutes: 720,
++    }))
++    .on('GET', '/api/v1/settings/pool', () => ({
++      budget_memory_pct: MACHINES[0]?.memoryBudget ?? 85,
++      budget_cpu_pct: MACHINES[0]?.cpuBudget ?? 60,
++      size_slots_from_machine: true,
++      default_job_slots: 4,
++      drain_timeout_minutes: 30,
++    }))
++    .on('GET', '/api/v1/timer-settings', () => ({
++      job_minutes: Number(storeState().settings.timeout ?? 360),
++      run_minutes: 360,
++      hold_minutes: 30,
++      timeout_minutes: 360,
++      queued_minutes: 1440,
++      startup_minutes: 10,
++      enforce: enforceTimers_,
++      grace_seconds: 60,
++      extend_minutes: 30,
++    }))
++    .on('PUT', '/api/v1/timer-settings', (c: { body?: { job_minutes?: number; enforce?: boolean } }) => {
++      if (typeof c.body?.job_minutes === 'number')
++        saveSetting('timeout', String(c.body.job_minutes));
++      if (typeof c.body?.enforce === 'boolean')
++        enforceTimers_ = c.body.enforce;
++      return {
++        job_minutes: Number(storeState().settings.timeout ?? 360),
++        enforce: enforceTimers_,
++      };
++    })
++    .on('GET', '/api/v1/settings/queue', () => queueNow_)
++    .on('PUT', '/api/v1/settings/queue', (c: { body?: Record<string, unknown> }) => {
++      queueNow_ = { ...queueNow_, ...(c.body ?? {}) } as typeof queueNow_;
++      return queueNow_;
++    })
++    .on('GET', '/api/v1/pool/name', () => ({
++      name: storeState().poolName,
++      source: 'stored',
++      env_override: false,
++    }))
++    .on('PUT', '/api/v1/pool/name', (c: { body?: { name?: string } }) => {
++      renamePool(c.body?.name ?? '');
++      return { name: storeState().poolName, source: 'stored', env_override: false };
++    })
++    .on('GET', '/api/v1/github/installations', () => ({
++      items: [
++        {
++          id: DEMO_INSTALLATION_ID,
++          account_login: 'luis-mc',
++          account_type: 'User',
++          suspended: false,
++          repository_selection: 'selected',
++          missing_permissions: servicesState()
++            .perms.filter((p) => !p.granted)
++            .map((p) => p.name),
++        },
++      ],
++      stale: { stale: false },
++    }))
++    .on('GET', '/api/v1/app/webhook', () => ({
++      state: demoOn('webhook') || servicesState().polling ? 'failing' : 'on',
++      address: `https://${storeState().settings.address ?? 'crsp.home.lan'}/hooks/github`,
++      last_delivery_at: isoOf(t() - 12),
++      last_result: demoOn('webhook') ? 'failed' : 'ok',
++    }))
++    .on('GET', '/api/v1/doctor/findings', () => ({
++      items: firstRun() ? [] : apiFindings(),
++      ...(firstRun() ? {} : { last_run_at: lastRunIso ?? isoOf(t() - 30) }),
++    }))
++    .on('GET', '/api/v1/doctor/runs/:runId', (_c: unknown, p: Record<string, string>) => {
++      const r = demoRuns.get(p.runId ?? '');
++      if (!r) throw new Error('Unknown run.');
++      return runSnapshot(r);
++    })
++    .on('POST', '/api/v1/doctor/runs/:runId/cancel', (_c: unknown, p: Record<string, string>) => {
++      const r = demoRuns.get(p.runId ?? '');
++      if (!r) throw new Error('Unknown run.');
++      r.cancelledAt ??= performance.now();
++      return runSnapshot(r);
++    })
++    .on(
++      'POST',
++      '/api/v1/doctor/fixes',
++      (c: { body?: { finding_id?: string; action_id?: string; confirm?: boolean } }) => {
++        const fid = c.body?.finding_id ?? '';
++        const action = c.body?.action_id ?? '';
++        const tries = (fixTries.get(fid) ?? 0) + 1;
++        fixTries.set(fid, tries);
++        // The disk clean-up fails on its first try (a build holds the cache) and works on the second.
++        const ok = !(action === 'clean_disk' && tries === 1);
++        const id = `fix-${fid}-${tries}`;
++        fixJobs.set(id, {
++          findingId: fid,
++          action,
++          at: Date.now(),
++          ok,
++          message: ok
++            ? 'Done.'
++            : 'D: could not be cleaned: a build is using the cache. Try again when the machine is idle.',
++        });
++        return {
++          id,
++          state: 'running' as const,
++          progress: { done: 0, total: 1 },
++          message: '',
++        };
++      },
++    )
++    .on('GET', '/api/v1/doctor/fixes/:fixId', (_c: unknown, p: Record<string, string>) => {
++      const j = fixJobs.get(p.fixId ?? '');
++      if (!j)
++        return { id: p.fixId ?? '', state: 'failed' as const, progress: { done: 0, total: 1 }, message: 'Unknown fix.' };
++      const over = Date.now() - j.at >= FIX_RUN_MS;
++      if (over && j.ok) {
++        resolvedFindings.add(j.findingId);
++        // LOOK410 (D751): Finish setup writes the variable the repository was missing, so its page reads it back as set.
++        const repo = REPOS[0];
++        if (j.action === 'finish_repository_setup' && repo)
++          saveVar(repoId(repo), 'CRSP_RUNS_ON_WINDOWS', 'self-hosted');
++      }
++      return {
++        id: p.fixId ?? '',
++        state: over ? (j.ok ? ('done' as const) : ('failed' as const)) : ('running' as const),
++        progress: { done: over ? 1 : 0, total: 1 },
++        message: over ? j.message : '',
++      };
++    })
++    .on('GET', '/api/v1/github/grant', (c: { query: URLSearchParams }) => {
++      if (c.query.get('permissions') !== 'actions:write') return grantAnswer();
++      if (appPermOpenedAt === 0) appPermOpenedAt = Date.now();
++      const web = 'https://github.com';
++      const askDone = appPermAsked();
++      const acceptDone = appPermAccepted();
++      return {
++        ready: acceptDone,
++        ...(acceptDone ? {} : { next: askDone ? ('accept' as const) : ('ask' as const) }),
++        missing: acceptDone ? [] : ['actions'],
++        installation_id: DEMO_INSTALLATION_ID,
++        steps: [
++          { id: 'install' as const, done: true, permissions: [] },
++          {
++            id: 'ask' as const,
++            done: askDone,
++            permissions: askDone ? [] : ['actions'],
++            url: `${web}/settings/apps/${DEMO_APP_SLUG}/permissions`,
++          },
++          {
++            id: 'accept' as const,
++            done: acceptDone,
++            permissions: acceptDone ? [] : ['actions'],
++            url: `${web}/settings/installations/${DEMO_INSTALLATION_ID}`,
++          },
++        ],
++      } satisfies Schemas['GithubGrant'];
++    })
++    .on('POST', '/api/v1/doctor/runs', async (c: { body?: { scope?: { checks?: string[] } } }) => {
++      if (c.body?.scope?.checks?.includes('github.app.permissions')) {
++        // The demo asks GitHub: a short wait, so the busy state shows.
++        await new Promise((r) => setTimeout(r, 1200));
++        appPermChecks += 1;
++      }
++      if (!c.body?.scope?.checks) {
++        const r: DemoRun = { id: `run-${Math.round(performance.now())}`, at: performance.now() };
++        demoRuns.set(r.id, r);
++        return runSnapshot(r);
++      }
++      const findings = apiFindings();
++      const counts: Record<string, number> = {};
++      for (const f of findings) counts[f.severity] = (counts[f.severity] ?? 0) + 1;
++      return {
++        id: `run-${Math.round(t())}`,
++        trigger: 'web' as const,
++        state: 'done' as const,
++        started_at: isoOf(t()),
++        finished_at: isoOf(t()),
++        worst: findings.some((f) => f.severity === 'fail')
++          ? ('fail' as const)
++          : ('ok' as const),
++        counts,
++        findings,
++      } satisfies Schemas['DoctorRun'];
++    })
++    .on('GET', '/api/v1/images', () => ({ items: apiImages() }))
++    .on('GET', '/api/v1/caches', () => ({ items: apiCaches() }))
++    .on('GET', '/api/v1/caches/hub', () => {
++      const v = servicesState();
++      const caches = apiCaches();
++      const used = caches.reduce((n, c) => n + c.size_bytes, 0);
++      const hits = v.caches.reduce((n, c) => n + c.hits, 0);
++      const misses = v.caches.reduce((n, c) => n + c.misses, 0);
++      return {
++        settings: {
++          actions_cache: true,
++          git_mirror: true,
++          registry_mirror: registryState().mirrorOn,
++          package_proxy: true,
++          budget_gib: v.cacheBudget,
++        },
++        budget_bytes: v.cacheBudget * GIB,
++        used_bytes: used,
++        cards: (
++          ['actions_cache', 'git_mirror', 'registry_mirror', 'package_proxy'] as const
++        ).map((kind, i) => ({
++          kind,
++          on: kind !== 'registry_mirror' || registryState().mirrorOn,
++          size_bytes: Math.round(used / 4),
++          entry_count: 40 + i * 12,
++          hits: Math.round(hits / 4),
++          misses: Math.round(misses / 4),
++          served_bytes: Math.round(used / 3),
++          status: 'ok' as const,
++          wipe_id: caches[i]?.id ?? kind,
++        })),
++        hits,
++        misses,
++        served_bytes: Math.round(used * 2),
++        warm_machines: MACHINES.length - 1,
++        repos: REPOS.slice(0, 6).map((r, i) => ({
++          repo: r,
++          hits: 90 - i * 8,
++          misses: 5 + i,
++          size_bytes: Math.round((used / 8) * (1 - i / 8)),
++          warmth: 0.9 - i * 0.07,
++        })),
++      } satisfies Schemas['CacheHub'];
++    })
++    .on('GET', '/api/v1/registry/overview', () => registryOverview())
++    .on('GET', '/api/v1/registry/images', () => ({
++      items: registryState().images.map(apiRegImage),
++    }))
++    .on('GET', '/api/v1/registry/builds', () => ({
++      items: servicesState().builds.map(apiBuild),
++    }))
++    .on('POST', '/api/v1/registry/cleanup', () => {
++      cleanUpNow();
++      return {
++        id: 2,
++        trigger: 'now',
++        state: 'running',
++        freed_bytes: 0,
++        started_at: isoOf(t()),
++      };
++    })
++    .on('PUT', '/api/v1/registry/mirror', (c: { body?: { enabled?: boolean } }) => {
++      setMirror(Boolean(c.body?.enabled));
++      return {};
++    });
++  void FREE_DISK_GB;
++  void SETTING_DEFS;
++  void repoId;
++}
+diff --git a/apps/ci-run-prototype/src/themes-css/snap/console/screens/GrantGuide.tsx b/apps/ci-run-prototype/src/themes-css/snap/console/screens/GrantGuide.tsx
+index 117ac665..a3a317be 100644
+--- a/apps/ci-run-prototype/src/themes-css/snap/console/screens/GrantGuide.tsx
++++ b/apps/ci-run-prototype/src/themes-css/snap/console/screens/GrantGuide.tsx
+@@ -2,6 +2,7 @@
+ // missing App permission shows this one part. It reads both sides of GitHub through the API, shows one step list,
+ // and tells the page when everything is granted. It passes data only: the steps, the lock and the primary action
+ // come from the shared part of @crsp/ui.
++import { useEffect, useState } from 'react';
+ import { GithubGrant, Stack, type GrantState } from '@snap/ui';
+ import { errorText, unwrap, useClient, type Schemas } from '../api/api';
+ import { useLoad } from '../api/hooks';
+@@ -9,6 +10,19 @@ import { useSession } from '../auth/session';
+ 
+ type Grant = Schemas['GithubGrant'];
+ 
++/** Every permission crsp needs (CRSP962), in the order the guide lists them. */
++export const ALL_PERMISSIONS = [
++  'checks',
++  'statuses',
++  'contents',
++  'pull_requests',
++  'workflows',
++  'actions',
++  'administration',
++  'actions_variables',
++  'metadata',
++] as const;
++
+ export function toState(g: Grant): GrantState {
+   return {
+     ready: g.ready,
+@@ -29,7 +43,9 @@ export function GrantGuide({
+   installationId,
+   initial,
+   onReady,
++  bare,
+ }: {
++  bare?: boolean | undefined;
+   /** GitHub's permission names the task needs. */
+   permissions: readonly string[];
+   repositoryId?: number | undefined;
+@@ -40,7 +56,10 @@ export function GrantGuide({
+   onReady?: (() => void) | undefined;
+ }) {
+   const client = useClient();
+-  const query = permissions.join(',');
++  const session = useSession();
++  // CRSP962: one change asks for everything crsp needs, whichever place sent the person here.
++  const all = [...new Set([...ALL_PERMISSIONS, ...permissions.map((p) => p.split(':')[0] ?? p)])];
++  const query = all.join(',');
+   const { result, reload } = useLoad(
+     () =>
+       unwrap(
+@@ -63,14 +82,27 @@ export function GrantGuide({
+         ? result.data
+         : undefined;
+   const grant = data ?? initial;
++  // A recheck keeps the old answer on screen, so the page says itself that it is asking.
++  const [asking, setAsking] = useState(false);
++  useEffect(() => setAsking(false), [result]);
++  const share = new URL(window.location.pathname, window.location.origin);
++  const tab = new URLSearchParams(window.location.search).get('tab');
++  if (tab) share.searchParams.set('tab', tab);
++  share.searchParams.set('grant', '1');
+   return (
+     <GithubGrant
++      allowed={session.can('admin')}
++      shareUrl={share.toString()}
++      {...(bare ? { bare } : {})}
+       state={grant ? toState(grant) : undefined}
+-      onCheck={reload}
++      onCheck={() => {
++        setAsking(true);
++        reload();
++      }}
+       {...(onReady ? { onReady } : {})}
+-      checking={result.state === 'loading' && grant !== undefined}
++      checking={asking}
+       error={result.state === 'failed' ? errorText(result.error) : undefined}
+-      needed={permissions}
++      needed={all}
+     />
+   );
+ }
+diff --git a/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/common/runPageWords.ts b/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/common/runPageWords.ts
+index 37b41a45..5f54902b 100644
+--- a/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/common/runPageWords.ts
++++ b/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/common/runPageWords.ts
+@@ -1,79 +1,80 @@
+-// CRSP733 WP-B: the words of the run page and the job page that `words.ts` does not have. Each is a row of the table
+-// "Run page and job page words" in docs/design-system/next-version/content.md (the words lint reads that table).
+-
+-export const RUN_WORDS = {
+-  prevJob: '‹ Prev job',
+-  nextJob: 'Next job ›',
+-  otherJobs: 'Other jobs of this run',
+-  timeline: 'Timeline',
+-  jobsViews: 'How the jobs are shown',
+-  stepsAndLog: 'Steps',
+-  summary: 'Run Summary',
+-  jobsOfRun: 'Jobs of this run',
+-  showJobs: 'Jobs',
+-  searchLogs: 'Search all logs',
+-  searchLogsPlaceholder: 'Search the logs of every job in this run',
+-  searchResults: 'Search results',
+-  backToResults: 'Back to results',
+-  noLogLine: (q: string) => `No log line holds "${q}".`,
+-  matches: (n: number) => `${n} ${n === 1 ? 'match' : 'matches'} in this run.`,
+-  cancelAsked:
+-    'Cancel asked. GitHub stops the run; the jobs show cancelled in about a second.',
+-  noRunHere: 'No run with this id.',
+-  noJobHere: 'No job with this id.',
+-  attemptOf: (attempt: number, attempts: number, actor: string) =>
+-    attempt > 1
+-      ? `attempt ${attempt} of ${attempts}, re-run by ${actor}`
+-      : `attempt 1 of ${attempts}, then re-run`,
+-  failedAt: (n: number, name: string) => `at step ${n}, ${name}.`,
+-  timedOut: 'timed out',
+-  failed: 'failed',
+-  thisJob: 'This job',
+-  info: 'Info',
+-  failures: 'Failures',
+-  failedJob: 'Job',
+-  failedStep: 'Failed step',
+-  stepOf: (n: number, all: number, name: string) => all > 0 ? `Step ${n} of ${all}, ${name}` : `Step ${n}, ${name}`,
+-  exitCode: 'Exit code',
+-  annotations: 'Annotations',
+-  annotationCounts: (errors: number, warnings: number) =>
+-    `${errors} ${errors === 1 ? 'error' : 'errors'}, ${warnings} ${warnings === 1 ? 'warning' : 'warnings'}`,
+-  errorLines: 'Error lines',
+-  showAllLines: (n: number) => `Show all ${n} lines`,
+-  outcome: 'Outcome',
+-  timing: 'Timing',
+-  workflow: 'Workflow',
+-  workflowFact: 'Workflow',
+-  trigger: 'Trigger',
+-  whereItRan: 'Where it ran',
+-  wallVsJobTime: 'Wall time',
+-  ofJobTime: 'of job time',
+-  slowestJob: 'Slowest job',
+-  longestWait: 'Longest wait',
+-  jobTime: 'Job time',
+-  slowestStep: 'Slowest step',
+-  neededBy: 'Needed by',
+-  matrix: 'Matrix',
+-  dependencies: 'Dependencies',
+-  where: 'Where it ran',
+-  runnerLabels: 'Runner labels',
+-  ended: 'Ended',
+-  stepsFact: 'Steps',
+-  stepsDone: (done: number, all: number) => `${done} of ${all} done`,
+-  failedAtOf: (n: number, all: number) => `failed at step ${n} of ${all}`,
+-  needsJobs: 'Needs',
+-  attempt: 'Attempt',
+-  noJobsYet: 'none yet',
+-  machine: 'Machine',
+-  jobsColumn: 'Jobs',
+-  runners: 'Runners',
+-  machinesCaption: 'Machines of this run',
+-  jobViews: 'How the job is shown',
+-  waiting: 'Waiting',
+-  notQueued: (needs: readonly string[]) =>
+-    `Not queued yet. It queues when ${needs.join(' and ')} finish.`,
+-  needsLabels: (labels: readonly string[]) => `It needs: ${[...new Set(['self-hosted', ...labels])].join(', ')}.`,
+-  debugShell: 'Debug shell',
+-  started: 'Started',
+-  allChecksOf: (sha: string) => `all checks of ${sha}`,
+-} as const;
++// CRSP733 WP-B: the words of the run page and the job page that `words.ts` does not have. Each is a row of the table
++// "Run page and job page words" in docs/design-system/next-version/content.md (the words lint reads that table).
++
++export const RUN_WORDS = {
++  prevJob: '‹ Prev job',
++  nextJob: 'Next job ›',
++  otherJobs: 'Other jobs of this run',
++  timeline: 'Timeline',
++  jobsViews: 'How the jobs are shown',
++  stepsAndLog: 'Steps',
++  summary: 'Run Summary',
++  jobsOfRun: 'Jobs of this run',
++  showJobs: 'Jobs',
++  searchLogs: 'Search all logs',
++  searchLogsPlaceholder: 'Search the logs of every job in this run',
++  searchResults: 'Search results',
++  backToResults: 'Back to results',
++  noLogLine: (q: string) => `No log line holds "${q}".`,
++  matches: (n: number) => `${n} ${n === 1 ? 'match' : 'matches'} in this run.`,
++  cancelAsked:
++    'Cancel asked. GitHub stops the run; the jobs show cancelled in about a second.',
++  noRunHere: 'No run with this id.',
++  noJobHere: 'No job with this id.',
++  attemptOf: (attempt: number, attempts: number, actor: string) =>
++    attempt > 1
++      ? `attempt ${attempt} of ${attempts}, re-run by ${actor}`
++      : `attempt 1 of ${attempts}, then re-run`,
++  failedAt: (n: number, name: string) => `at step ${n}, ${name}.`,
++  timedOut: 'timed out',
++  failed: 'failed',
++  thisJob: 'This job',
++  checks: 'Checks',
++  info: 'Info',
++  failures: 'Failures',
++  failedJob: 'Job',
++  failedStep: 'Failed step',
++  stepOf: (n: number, all: number, name: string) => all > 0 ? `Step ${n} of ${all}, ${name}` : `Step ${n}, ${name}`,
++  exitCode: 'Exit code',
++  annotations: 'Annotations',
++  annotationCounts: (errors: number, warnings: number) =>
++    `${errors} ${errors === 1 ? 'error' : 'errors'}, ${warnings} ${warnings === 1 ? 'warning' : 'warnings'}`,
++  errorLines: 'Error lines',
++  showAllLines: (n: number) => `Show all ${n} lines`,
++  outcome: 'Outcome',
++  timing: 'Timing',
++  workflow: 'Workflow',
++  workflowFact: 'Workflow',
++  trigger: 'Trigger',
++  whereItRan: 'Where it ran',
++  wallVsJobTime: 'Wall time',
++  ofJobTime: 'of job time',
++  slowestJob: 'Slowest job',
++  longestWait: 'Longest wait',
++  jobTime: 'Job time',
++  slowestStep: 'Slowest step',
++  neededBy: 'Needed by',
++  matrix: 'Matrix',
++  dependencies: 'Dependencies',
++  where: 'Where it ran',
++  runnerLabels: 'Runner labels',
++  ended: 'Ended',
++  stepsFact: 'Steps',
++  stepsDone: (done: number, all: number) => `${done} of ${all} done`,
++  failedAtOf: (n: number, all: number) => `failed at step ${n} of ${all}`,
++  needsJobs: 'Needs',
++  attempt: 'Attempt',
++  noJobsYet: 'none yet',
++  machine: 'Machine',
++  jobsColumn: 'Jobs',
++  runners: 'Runners',
++  machinesCaption: 'Machines of this run',
++  jobViews: 'How the job is shown',
++  waiting: 'Waiting',
++  notQueued: (needs: readonly string[]) =>
++    `Not queued yet. It queues when ${needs.join(' and ')} finish.`,
++  needsLabels: (labels: readonly string[]) => `It needs: ${[...new Set(['self-hosted', ...labels])].join(', ')}.`,
++  debugShell: 'Debug shell',
++  started: 'Started',
++  allChecksOf: (sha: string) => `all checks of ${sha}`,
++} as const;
+diff --git a/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/pool/run/RunPage.tsx b/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/pool/run/RunPage.tsx
+index 84e620f6..2fb5253c 100644
+--- a/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/pool/run/RunPage.tsx
++++ b/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/pool/run/RunPage.tsx
+@@ -1,227 +1,232 @@
+-// CRSP733 WP-B, LOOK292, LOOK295 (D525): the run page, shaped like GitHub's run page, and the job page with it (one screen).
+-// Header: the run's title and number, its state and the run's actions in one row. Under it the frame: the run's jobs as a
+-// list at the side (Summary above them; matrix jobs folded), and the picked thing beside it. With Summary picked (the
+-// address `/runs/<id>`): the run's facts and the Timeline | Flow tabs. With a job picked (`?job=`): that job's facts, its
+-// steps on one clock and "Steps and log" (`JobPanel`). A job pressed in the list, in the Timeline or in the Flow sets the
+-// same `?job=`; nothing navigates away. The page passes data only: every part is from `@snap/ui` or `crsp/common`.
+-import {
+-  ActionSlot,
+-  Button,
+-  Cluster,
+-  Message,
+-  Page,
+-  PageHeader,
+-  Pane,
+-  SideFrame,
+-  Stack,
+-  Tabs,
+-  formatDateTime,
+-} from '@snap/ui';
+-import { useState } from 'react';
+-import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+-import { useSession } from '../../../../auth/session';
+-import { Load } from '../../../common';
+-import { RunActions } from '../../common/actions';
+-import { RunLead, jobCrumbs, runCrumbs, usePageCrumbs } from '../../common/crumbs';
+-import { FailureNote, useDismissedFailure } from '../../common/failure';
+-import { dur } from '../../common/format';
+-import { RunJobsTimeline } from '../../common/jobsTimeline';
+-import { useNowSeconds } from '../../common/model/hooks';
+-import { useRunPage, type RunPageData } from '../../common/model/pages';
+-import type { RunDef, RunView } from '../../common/model/types';
+-import { RunFlowView, RunJobsView } from '../../common/runFlow';
+-import { RUN_WORDS } from '../../common/runPageWords';
+-import { checksPath, runPath } from '../../common/paths';
+-import { runStatus } from '../../common/states';
+-import { GITHUB_HOSTED } from '../../common/model/types';
+-import { WORDS, runLabel } from '../../common/words';
+-import type { Fact } from '../../common/facts';
+-import { JobPanel } from './JobPanel';
+-import { RunInfo } from './RunInfo';
+-
+-/** The run screen: `/runs/<run>`, and `/runs/<run>/jobs/<job>` with that job picked (LOOK300, D530: a job's one address; Runs lit). */
+-export function RunPage() {
+-  const { runId = '', jobId } = useParams();
+-  const [params] = useSearchParams();
+-  // An old address `/runs/<run>?job=<id>` is the path `/runs/<run>/jobs/<id>` (keeping `step`, `line`, `view`).
+-  const old = params.get('job');
+-  if (jobId === undefined && old && /^\d+$/.test(old)) {
+-    const keep = new URLSearchParams(params);
+-    keep.delete('job');
+-    const q = keep.toString();
+-    return <Navigate to={`${runPath(Number(runId), Number(old))}${q ? `?${q}` : ''}`} replace />;
+-  }
+-  return <RunScreen runId={Number(runId)} {...(jobId ? { jobId: Number(jobId) } : {})} />;
+-}
+-
+-export function RunScreen({ runId, jobId }: { runId: number; jobId?: number }) {
+-  const [params, setParams] = useSearchParams();
+-  const attempt = Number(params.get('attempt')) || undefined;
+-  const { result, reload } = useRunPage(runId, attempt);
+-  return (
+-    <Page>
+-      <Load result={result} what="the run" reload={reload} heading={WORDS.run}>
+-        {(d) => (
+-          <RunBody
+-            key={`${d.view.def.id}-${d.view.def.attempt}`}
+-            data={d}
+-            jobId={jobId}
+-            onAttempt={(a) => setParams({ attempt: String(a) })}
+-            onChanged={reload}
+-          />
+-        )}
+-      </Load>
+-    </Page>
+-  );
+-}
+-
+-/** What the lead does not say: the attempt. */
+-function attemptWords(d: RunDef): string {
+-  if (d.attempts <= 1) return '';
+-  return RUN_WORDS.attemptOf(d.attempt, d.attempts, d.actor || 'someone');
+-}
+-
+-function RunBody({
+-  data,
+-  jobId,
+-  onAttempt,
+-  onChanged,
+-}: {
+-  data: RunPageData;
+-  /** Set at `/runs/<run>/jobs/<job>`: the job picked. */
+-  jobId: number | undefined;
+-  onAttempt: (a: number) => void;
+-  onChanged: () => void;
+-}) {
+-  const run = data.view;
+-  const def = run.def;
+-  const session = useSession();
+-  const now = useNowSeconds();
+-  const [params, setParams] = useSearchParams();
+-  const navigate = useNavigate();
+-  const [debugOpen, setDebugOpen] = useState(false);
+-  // The picked job (`/runs/<run>/jobs/<job>`); a job that is not in this run is Summary.
+-  const job = run.jobs.find((j) => j.def.id === jobId);
+-  usePageCrumbs(!job ? runCrumbs(run) : jobCrumbs(job, run));
+-  const tab =
+-    params.get('tab') === 'info'
+-      ? 'info'
+-      : params.get('tab') === 'flow' || params.get('view') === 'flow'
+-        ? 'flow'
+-        : 'timeline';
+-  const [failGone, dismissFail] = useDismissedFailure(`run:${def.id}`);
+-  const select = (id: number | undefined) => {
+-    setDebugOpen(false);
+-    // Another job is `/runs/<run>/jobs/<other>`; Summary is `/runs/<run>`.
+-    const next = new URLSearchParams(params);
+-    next.delete('step');
+-    next.delete('line');
+-    // LOOK311: the chosen tab (`?tab=info` or `?tab=flow`) follows the person from Summary to a job and back.
+-    const q = next.toString();
+-    const to = runPath(def.id, id);
+-    void navigate(`${to}${q && !to.includes('?') ? `?${q}` : ''}`, { replace: true });
+-  };
+-  // LOOK307 (D537): the debug shell of a job that is running on a crsp runner.
+-  const canDebug =
+-    job !== undefined &&
+-    job.state === 'running' &&
+-    job.def.runner !== '' &&
+-    job.def.machine !== GITHUB_HOSTED;
+-  const fail = run.jobs.find((j) => j.state === 'failed' || j.state === 'timed out');
+-  const st = runStatus(run.state);
+-  return (
+-    <Stack>
+-      <PageHeader
+-        title={runLabel(def)}
+-        action={
+-          <Cluster end fixed>
+-            <RunActions
+-              run={run}
+-              canChange={session.can('admin')}
+-              whyNot={session.whyNot('admin')}
+-              onChanged={onChanged}
+-              extra={
+-                job ? (
+-                  <ActionSlot reserve={RUN_WORDS.debugShell}>
+-                    {canDebug ? (
+-                      <Button onPress={() => setDebugOpen(!debugOpen)} expanded={debugOpen}>
+-                        {RUN_WORDS.debugShell}
+-                      </Button>
+-                    ) : null}
+-                  </ActionSlot>
+-                ) : null
+-              }
+-            />
+-          </Cluster>
+-        }
+-      />
+-      <RunLead
+-        run={def}
+-        {...(job
+-          ? {}
+-          : {
+-              started: formatDateTime(data.raw.started_at ?? data.raw.created_at),
+-              checksTo: checksPath(data.raw.head_sha, data.raw.repository),
+-            })}
+-        extra={[`${st.word} \u00b7 ${dur(run.elapsed)}`, attemptWords(def)]
+-          .filter(Boolean)
+-          .join(' \u00b7 ')}
+-      />
+-      <SideFrame
+-        label={RUN_WORDS.jobsOfRun}
+-        toggle={RUN_WORDS.showJobs}
+-        side={
+-          <RunJobsView
+-            run={run}
+-            currentId={job?.def.id}
+-            onPick={select}
+-            summary={{ label: RUN_WORDS.summary, onOpen: () => select(undefined) }}
+-          />
+-        }
+-      >
+-        {job ? (
+-          <JobPanel key={job.def.id} jobId={job.def.id} debug={canDebug && debugOpen} />
+-        ) : (
+-          <>
+-            {fail?.failedStep && !failGone ? (
+-              <FailureNote job={fail} step={fail.failedStep} onDismiss={dismissFail} />
+-            ) : null}
+-            {run.state === 'cancelled' && def.note ? (
+-              <Message tone="note">{def.note}</Message>
+-            ) : null}
+-            {/* LOOK311 (D541): the tabs start right under the Problem banner; the facts are the Info tab. */}
+-            <Stack>
+-              <Tabs
+-                label={RUN_WORDS.jobsViews}
+-                tabs={[
+-                  { id: 'timeline', label: WORDS.runsViewTimeline },
+-                  { id: 'flow', label: WORDS.runsViewFlow },
+-                  { id: 'info', label: RUN_WORDS.info },
+-                ]}
+-                current={tab}
+-                onChange={(id) => {
+-                  const next = new URLSearchParams(params);
+-                  next.delete('view');
+-                  next.delete('tab');
+-                  if (id !== 'timeline') next.set('tab', id);
+-                  setParams(next, { replace: true });
+-                }}
+-              />
+-              {tab === 'info' ? (
+-                <RunInfo data={data} onAttempt={onAttempt} onChanged={onChanged} />
+-              ) : (
+-                <Pane title={tab === 'flow' ? WORDS.runsViewFlow : RUN_WORDS.timeline} plain>
+-                  {tab === 'flow' ? (
+-                    <RunFlowView run={run} onPick={select} currentId={undefined} />
+-                  ) : (
+-                    <RunJobsTimeline run={run} t={now} picked={undefined} onPick={select} />
+-                  )}
+-                </Pane>
+-              )}
+-            </Stack>
+-          </>
+-        )}
+-      </SideFrame>
+-    </Stack>
+-  );
+-}
++// CRSP733 WP-B, LOOK292, LOOK295 (D525): the run page, shaped like GitHub's run page, and the job page with it (one screen).
++// Header: the run's title and number, its state and the run's actions in one row. Under it the frame: the run's jobs as a
++// list at the side (Summary above them; matrix jobs folded), and the picked thing beside it. With Summary picked (the
++// address `/runs/<id>`): the run's facts and the Timeline | Flow tabs. With a job picked (`?job=`): that job's facts, its
++// steps on one clock and "Steps and log" (`JobPanel`). A job pressed in the list, in the Timeline or in the Flow sets the
++// same `?job=`; nothing navigates away. The page passes data only: every part is from `@snap/ui` or `crsp/common`.
++import {
++  ActionSlot,
++  Button,
++  Cluster,
++  Message,
++  Page,
++  PageHeader,
++  Pane,
++  SideFrame,
++  Stack,
++  Tabs,
++  formatDateTime,
++} from '@snap/ui';
++import { useState } from 'react';
++import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
++import { useSession } from '../../../../auth/session';
++import { Load } from '../../../common';
++import { RunActions } from '../../common/actions';
++import { RunLead, jobCrumbs, runCrumbs, usePageCrumbs } from '../../common/crumbs';
++import { FailureNote, useDismissedFailure } from '../../common/failure';
++import { dur } from '../../common/format';
++import { RunJobsTimeline } from '../../common/jobsTimeline';
++import { useNowSeconds } from '../../common/model/hooks';
++import { useRunPage, type RunPageData } from '../../common/model/pages';
++import type { RunDef, RunView } from '../../common/model/types';
++import { RunFlowView, RunJobsView } from '../../common/runFlow';
++import { RUN_WORDS } from '../../common/runPageWords';
++import { runPath } from '../../common/paths';
++import { runStatus } from '../../common/states';
++import { GITHUB_HOSTED } from '../../common/model/types';
++import { WORDS, runLabel } from '../../common/words';
++import type { Fact } from '../../common/facts';
++import { JobPanel } from './JobPanel';
++import { RunInfo } from './RunInfo';
++import { ChecksTab } from '../../../runs/ChecksTab';
++
++/** The run screen: `/runs/<run>`, and `/runs/<run>/jobs/<job>` with that job picked (LOOK300, D530: a job's one address; Runs lit). */
++export function RunPage() {
++  const { runId = '', jobId } = useParams();
++  const [params] = useSearchParams();
++  // An old address `/runs/<run>?job=<id>` is the path `/runs/<run>/jobs/<id>` (keeping `step`, `line`, `view`).
++  const old = params.get('job');
++  if (jobId === undefined && old && /^\d+$/.test(old)) {
++    const keep = new URLSearchParams(params);
++    keep.delete('job');
++    const q = keep.toString();
++    return <Navigate to={`${runPath(Number(runId), Number(old))}${q ? `?${q}` : ''}`} replace />;
++  }
++  return <RunScreen runId={Number(runId)} {...(jobId ? { jobId: Number(jobId) } : {})} />;
++}
++
++export function RunScreen({ runId, jobId }: { runId: number; jobId?: number }) {
++  const [params, setParams] = useSearchParams();
++  const attempt = Number(params.get('attempt')) || undefined;
++  const { result, reload } = useRunPage(runId, attempt);
++  return (
++    <Page>
++      <Load result={result} what="the run" reload={reload} heading={WORDS.run}>
++        {(d) => (
++          <RunBody
++            key={`${d.view.def.id}-${d.view.def.attempt}`}
++            data={d}
++            jobId={jobId}
++            onAttempt={(a) => setParams({ attempt: String(a) })}
++            onChanged={reload}
++          />
++        )}
++      </Load>
++    </Page>
++  );
++}
++
++/** What the lead does not say: the attempt. */
++function attemptWords(d: RunDef): string {
++  if (d.attempts <= 1) return '';
++  return RUN_WORDS.attemptOf(d.attempt, d.attempts, d.actor || 'someone');
++}
++
++function RunBody({
++  data,
++  jobId,
++  onAttempt,
++  onChanged,
++}: {
++  data: RunPageData;
++  /** Set at `/runs/<run>/jobs/<job>`: the job picked. */
++  jobId: number | undefined;
++  onAttempt: (a: number) => void;
++  onChanged: () => void;
++}) {
++  const run = data.view;
++  const def = run.def;
++  const session = useSession();
++  const now = useNowSeconds();
++  const [params, setParams] = useSearchParams();
++  const navigate = useNavigate();
++  const [debugOpen, setDebugOpen] = useState(false);
++  // The picked job (`/runs/<run>/jobs/<job>`); a job that is not in this run is Summary.
++  const job = run.jobs.find((j) => j.def.id === jobId);
++  usePageCrumbs(!job ? runCrumbs(run) : jobCrumbs(job, run));
++  const tab =
++    params.get('tab') === 'info'
++      ? 'info'
++      : params.get('tab') === 'checks'
++      ? 'checks'
++      : params.get('tab') === 'flow' || params.get('view') === 'flow'
++        ? 'flow'
++        : 'timeline';
++  const [failGone, dismissFail] = useDismissedFailure(`run:${def.id}`);
++  const select = (id: number | undefined) => {
++    setDebugOpen(false);
++    // Another job is `/runs/<run>/jobs/<other>`; Summary is `/runs/<run>`.
++    const next = new URLSearchParams(params);
++    next.delete('step');
++    next.delete('line');
++    // LOOK311: the chosen tab (`?tab=info` or `?tab=flow`) follows the person from Summary to a job and back.
++    const q = next.toString();
++    const to = runPath(def.id, id);
++    void navigate(`${to}${q && !to.includes('?') ? `?${q}` : ''}`, { replace: true });
++  };
++  // LOOK307 (D537): the debug shell of a job that is running on a crsp runner.
++  const canDebug =
++    job !== undefined &&
++    job.state === 'running' &&
++    job.def.runner !== '' &&
++    job.def.machine !== GITHUB_HOSTED;
++  const fail = run.jobs.find((j) => j.state === 'failed' || j.state === 'timed out');
++  const st = runStatus(run.state);
++  return (
++    <Stack>
++      <PageHeader
++        title={runLabel(def)}
++        action={
++          <Cluster end fixed>
++            <RunActions
++              run={run}
++              canChange={session.can('admin')}
++              whyNot={session.whyNot('admin')}
++              onChanged={onChanged}
++              extra={
++                job ? (
++                  <ActionSlot reserve={RUN_WORDS.debugShell}>
++                    {canDebug ? (
++                      <Button onPress={() => setDebugOpen(!debugOpen)} expanded={debugOpen}>
++                        {RUN_WORDS.debugShell}
++                      </Button>
++                    ) : null}
++                  </ActionSlot>
++                ) : null
++              }
++            />
++          </Cluster>
++        }
++      />
++      <RunLead
++        run={def}
++        {...(job
++          ? {}
++          : {
++              started: formatDateTime(data.raw.started_at ?? data.raw.created_at),
++            })}
++        extra={[`${st.word} \u00b7 ${dur(run.elapsed)}`, attemptWords(def)]
++          .filter(Boolean)
++          .join(' \u00b7 ')}
++      />
++      <SideFrame
++        label={RUN_WORDS.jobsOfRun}
++        toggle={RUN_WORDS.showJobs}
++        side={
++          <RunJobsView
++            run={run}
++            currentId={job?.def.id}
++            onPick={select}
++            summary={{ label: RUN_WORDS.summary, onOpen: () => select(undefined) }}
++          />
++        }
++      >
++        {job ? (
++          <JobPanel key={job.def.id} jobId={job.def.id} debug={canDebug && debugOpen} />
++        ) : (
++          <>
++            {fail?.failedStep && !failGone ? (
++              <FailureNote job={fail} step={fail.failedStep} onDismiss={dismissFail} />
++            ) : null}
++            {run.state === 'cancelled' && def.note ? (
++              <Message tone="note">{def.note}</Message>
++            ) : null}
++            {/* LOOK311 (D541): the tabs start right under the Problem banner; the facts are the Info tab. */}
++            <Stack>
++              <Tabs
++                label={RUN_WORDS.jobsViews}
++                tabs={[
++                  { id: 'timeline', label: WORDS.runsViewTimeline },
++                  { id: 'flow', label: WORDS.runsViewFlow },
++                  { id: 'info', label: RUN_WORDS.info },
++                  { id: 'checks', label: RUN_WORDS.checks },
++                ]}
++                current={tab}
++                onChange={(id) => {
++                  const next = new URLSearchParams(params);
++                  next.delete('view');
++                  next.delete('tab');
++                  if (id !== 'timeline') next.set('tab', id);
++                  setParams(next, { replace: true });
++                }}
++              />
++              {tab === 'checks' ? (
++                <ChecksTab sha={data.raw.head_sha} repository={data.raw.repository} />
++              ) : tab === 'info' ? (
++                <RunInfo data={data} onAttempt={onAttempt} onChanged={onChanged} />
++              ) : (
++                <Pane title={tab === 'flow' ? WORDS.runsViewFlow : RUN_WORDS.timeline} plain>
++                  {tab === 'flow' ? (
++                    <RunFlowView run={run} onPick={select} currentId={undefined} />
++                  ) : (
++                    <RunJobsTimeline run={run} t={now} picked={undefined} onPick={select} />
++                  )}
++                </Pane>
++              )}
++            </Stack>
++          </>
++        )}
++      </SideFrame>
++    </Stack>
++  );
++}
+diff --git a/apps/ci-run-prototype/src/themes-css/snap/console/screens/machines/AddMachine.tsx b/apps/ci-run-prototype/src/themes-css/snap/console/screens/machines/AddMachine.tsx
+index 3c75600f..a274a4e6 100644
+--- a/apps/ci-run-prototype/src/themes-css/snap/console/screens/machines/AddMachine.tsx
++++ b/apps/ci-run-prototype/src/themes-css/snap/console/screens/machines/AddMachine.tsx
+@@ -1399,7 +1399,7 @@ export function AddMachineWizard({ onDone }: Props) {
+         id: 'join',
+         header: 'How it can join',
+         cell: (f: FoundMachine) => pool.joinOf(f),
+-        wrap: true,
++        wrap: true as const,
+       },
+     ];
+     const sourceLine = !scan
+@@ -1526,7 +1526,7 @@ export function AddMachineWizard({ onDone }: Props) {
+                           const r = ruling(f);
+                           return r ? `${r.why} crsp saw: ${r.seen}.` : '';
+                         },
+-                        wrap: true,
++                        wrap: true as const,
+                       },
+                     ]}
+                     rows={notValidRows}
+diff --git a/apps/ci-run-prototype/src/themes-css/snap/console/screens/runs/ChecksPage.tsx b/apps/ci-run-prototype/src/themes-css/snap/console/screens/runs/ChecksPage.tsx
+index 9c2a0f50..e9df95e7 100644
+--- a/apps/ci-run-prototype/src/themes-css/snap/console/screens/runs/ChecksPage.tsx
++++ b/apps/ci-run-prototype/src/themes-css/snap/console/screens/runs/ChecksPage.tsx
+@@ -1,82 +1,10 @@
+-// The checks of one commit (prototype Checks7Screen, LOOK166; Q-R2). Required checks and failed ones first; each
+-// check names its app, state and time and links to crsp's own run or job. When GitHub lets crsp read none of them
+-// the page shows the grant card (GrantGuide). The page passes data only: every part is from @crsp/ui.
+-import {
+-  ActionBar,
+-  Button,
+-  ExternalButton,
+-  LinkButton,
+-  Message,
+-  Page,
+-  PageHeader,
+-  Stack,
+-  Status,
+-  Table,
+-  Text,
+-  TextLink,
+-  formatDuration,
+-  type Column,
+-} from '@snap/ui';
+-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+-import { ApiError, unwrap, useClient } from '../../api/api';
++// CRSP961: the old address of the checks of a commit (`/runs/checks/:sha`) opens the Checks tab of the latest run of it.
++import { Page } from '@snap/ui';
++import { Navigate, useParams, useSearchParams } from 'react-router-dom';
++import { unwrap, useClient } from '../../api/api';
+ import { useLoad } from '../../api/hooks';
+ import { Load } from '../common';
+-import { GrantGuide } from '../GrantGuide';
+-import {
+-  CHECKS_PERMISSIONS,
+-  CHECK_RANK,
+-  STATE_KIND,
+-  STATE_WORDS,
+-  checkLink,
+-  firstFailedLink,
+-  leadLine,
+-  problemLine,
+-  resultLine,
+-  shortSha,
+-  sortChecks,
+-  statusLine,
+-  type CommitCheck,
+-  type CommitChecks,
+-} from './checksWords';
+-
+-const columns: Column<CommitCheck>[] = [
+-  {
+-    id: 'state',
+-    header: 'Result',
+-    cell: (c) => <Status kind={STATE_KIND[c.state]} word={STATE_WORDS[c.state]} />,
+-    sort: (c) => CHECK_RANK[c.state],
+-  },
+-  {
+-    id: 'name',
+-    header: 'Name',
+-    grow: 2,
+-    cell: (c) => {
+-      const to = checkLink(c);
+-      return to ? <TextLink to={to}>{c.name}</TextLink> : c.name;
+-    },
+-    title: (c) => c.name,
+-  },
+-  {
+-    id: 'note',
+-    header: 'What happened',
+-    grow: 3,
+-    cell: (c) => c.note ?? '',
+-    title: (c) => c.note ?? '',
+-  },
+-  { id: 'where', header: 'Runs on', secondary: true, cell: (c) => c.where ?? '' },
+-  {
+-    id: 'req',
+-    header: 'Needed to merge',
+-    secondary: true,
+-    cell: (c) => (c.required ? 'Yes' : 'No'),
+-  },
+-  {
+-    id: 'secs',
+-    header: 'Time',
+-    secondary: true,
+-    cell: (c) => (c.seconds ? formatDuration(c.seconds * 1000) : ''),
+-  },
+-];
++import type { CommitChecks } from './checksWords';
+ 
+ export function ChecksPage() {
+   const { sha = '' } = useParams();
+@@ -87,99 +15,19 @@ export function ChecksPage() {
+     () =>
+       unwrap(
+         client.GET('/api/v1/commits/{sha}/checks', {
+-          params: {
+-            path: { sha },
+-            ...(repository ? { query: { repository } } : {}),
+-          },
++          params: { path: { sha }, ...(repository ? { query: { repository } } : {}) },
+         }),
+       ),
+     [sha, repository],
+   );
+-  const refused =
+-    result.state === 'failed' &&
+-    result.error instanceof ApiError &&
+-    result.error.code === 'needs_permission';
+   return (
+     <Page>
+-      {refused ? (
+-        <>
+-          <PageHeader title={`Checks of ${shortSha(sha)}`} />
+-          <GrantGuide permissions={CHECKS_PERMISSIONS} onReady={reload} />
+-        </>
+-      ) : result.state === 'loading' || (result.state === 'failed' && !result.data) ? (
+-        <>
+-          <PageHeader title={`Checks of ${shortSha(sha)}`} />
+-          <Load result={result} what="the checks" reload={reload}>
+-            {(d) => <ChecksBody d={d} reload={reload} />}
+-          </Load>
+-        </>
+-      ) : (
+-        <Load result={result} what="the checks" reload={reload}>
+-          {(d) => <ChecksBody d={d} reload={reload} />}
+-        </Load>
+-      )}
++      <Load result={result} what="the checks" reload={reload} heading="Checks">
++        {(d) => {
++          const run = (d as CommitChecks).items.find((c) => c.run_id)?.run_id;
++          return <Navigate to={run ? `/runs/${run}?tab=checks` : '/pool/timeline'} replace />;
++        }}
++      </Load>
+     </Page>
+   );
+ }
+-
+-function ChecksBody({ d, reload }: { d: CommitChecks; reload: () => void }) {
+-  const nav = useNavigate();
+-  const rows = sortChecks(d.items);
+-  const problem = problemLine(rows);
+-  const failedTo = firstFailedLink(rows);
+-  const missing = d.missing_permissions ?? [];
+-  const failed = rows.some((c) => c.state === 'failed');
+-  return (
+-    <Stack>
+-      <PageHeader title={d.message ?? `Commit ${shortSha(d.sha)}`} lead={leadLine(d)} />
+-      {missing.length > 0 ? <GrantGuide permissions={missing} onReady={reload} /> : null}
+-      {rows.length > 0 ? (
+-        <Text>
+-          <Status
+-            kind={failed ? 'failed' : 'ok'}
+-            word={failed ? 'not ready to merge' : 'ready to merge'}
+-          />{' '}
+-          {resultLine(rows)}
+-        </Text>
+-      ) : null}
+-      {problem ? (
+-        <Message
+-          tone="problem"
+-          action={
+-            failedTo ? (
+-              <Button onPress={() => void nav(failedTo)}>Open the failed step</Button>
+-            ) : undefined
+-          }
+-        >
+-          {problem}
+-        </Message>
+-      ) : null}
+-      <Table
+-        title="Checks"
+-        caption="Every check of this commit, failed ones first"
+-        columns={columns}
+-        rows={rows}
+-        rowKey={(c) => `${c.name}:${c.run_id ?? 0}:${c.job_id ?? 0}`}
+-        fold="lines"
+-        oneLine
+-      />
+-      <ActionBar
+-        status={statusLine(rows)}
+-        secondary={
+-          d.pull_request?.url?.startsWith('https://') ? (
+-            <ExternalButton href={d.pull_request.url}>
+-              Open the pull request
+-            </ExternalButton>
+-          ) : undefined
+-        }
+-        primary={
+-          failedTo ? (
+-            <LinkButton kind="primary" to={failedTo}>
+-              Open the failed step
+-            </LinkButton>
+-          ) : undefined
+-        }
+-      />
+-    </Stack>
+-  );
+-}
+diff --git a/apps/ci-run-prototype/src/themes-css/snap/console/screens/runs/ChecksTab.tsx b/apps/ci-run-prototype/src/themes-css/snap/console/screens/runs/ChecksTab.tsx
+new file mode 100644
+index 00000000..aa8343f7
+--- /dev/null
++++ b/apps/ci-run-prototype/src/themes-css/snap/console/screens/runs/ChecksTab.tsx
+@@ -0,0 +1,169 @@
++// CRSP961: the checks are a tab of the Run page, after Info. The latest run of each workflow of the commit. Order: headline
++// and PR title, the CI result, then (only while a permission is missing) one line about it, then the table.
++// The page passes data only: every part is from @crsp/ui.
++import {
++  Dialog,
++  GrantLine,
++  Pane,
++  Stack,
++  Status,
++  Table,
++  Text,
++  TextLink,
++  formatDuration,
++  type Column,
++} from '@snap/ui';
++import { useState } from 'react';
++import { useSearchParams } from 'react-router-dom';
++import { unwrap, useClient } from '../../api/api';
++import { useLoad } from '../../api/hooks';
++import { useSession } from '../../auth/session';
++import { Load } from '../common';
++import { GrantGuide } from '../GrantGuide';
++import {
++  CHECK_RANK,
++  STATE_KIND,
++  STATE_WORDS,
++  checkLink,
++  checksTitle,
++  mergeState,
++  resultLine,
++  sortChecks,
++  type CommitCheck,
++  type CommitChecks,
++} from './checksWords';
++
++const HIDDEN = 'crsp.grantLineHidden:';
++
++const read = (k: string) => {
++  try {
++    return window.localStorage.getItem(k) === '1';
++  } catch {
++    return false;
++  }
++};
++
++export function ChecksTab({ sha, repository }: { sha: string; repository: string }) {
++  const client = useClient();
++  const { result, reload } = useLoad(
++    () =>
++      unwrap(
++        client.GET('/api/v1/commits/{sha}/checks', {
++          params: { path: { sha }, query: { repository } },
++        }),
++      ),
++    [sha, repository],
++  );
++  return (
++    <Load result={result} what="the checks" reload={reload}>
++      {(d) => <ChecksBody d={d as CommitChecks} reload={reload} />}
++    </Load>
++  );
++}
++
++function ChecksBody({ d, reload }: { d: CommitChecks; reload: () => void }) {
++  const session = useSession();
++  const admin = session.can('admin');
++  const [params, setParams] = useSearchParams();
++  const missing = d.missing_permissions ?? [];
++  const key = HIDDEN + [...missing].sort().join(',');
++  const [hiddenKey, setHiddenKey] = useState('');
++  const hidden = admin && (hiddenKey === key || read(key));
++  const open = params.get('grant') === '1';
++  const setGrant = (on: boolean) => {
++    const next = new URLSearchParams(params);
++    if (on) next.set('grant', '1');
++    else next.delete('grant');
++    setParams(next, { replace: true });
++    if (!on) reload();
++  };
++  const grantTo = () => {
++    const next = new URLSearchParams(params);
++    next.set('grant', '1');
++    return `?${next.toString()}`;
++  };
++  const rows = sortChecks(d.items);
++  const columns: Column<CommitCheck>[] = [
++    {
++      id: 'state',
++      header: 'Result',
++      cell: (c) => <Status kind={STATE_KIND[c.state]} word={STATE_WORDS[c.state]} />,
++      sort: (c) => CHECK_RANK[c.state],
++    },
++    {
++      id: 'name',
++      header: 'Name',
++      grow: 2,
++      cell: (c) => {
++        const to = checkLink(c);
++        return to ? <TextLink to={to}>{c.name}</TextLink> : c.name;
++      },
++      title: (c) => c.name,
++    },
++    {
++      id: 'note',
++      header: 'What happened',
++      grow: 3,
++      cell: (c) =>
++        c.needs_permission ? <TextLink to={grantTo()}>needs permission</TextLink> : (c.note ?? ''),
++      title: (c) => (c.needs_permission ? 'needs permission' : (c.note ?? '')),
++    },
++    {
++      id: 'req',
++      header: 'Needed to merge',
++      secondary: true,
++      cell: (c) => (c.required ? 'Yes' : 'No'),
++    },
++    {
++      id: 'secs',
++      header: 'Time',
++      secondary: true,
++      cell: (c) => (c.seconds ? formatDuration(c.seconds) : ''),
++    },
++  ];
++  const state = mergeState(rows);
++  const n = missing.length;
++  const line = `crsp needs ${n} more permission${n === 1 ? '' : 's'} on GitHub.${admin ? '' : ' Ask an admin.'}`;
++  return (
++    <Pane title={checksTitle(d)}>
++      <Stack gap="tight">
++        {d.pull_request?.title ? <Text>{d.pull_request.title}</Text> : null}
++        <Text>
++          <Status kind={state.kind} word={state.word} /> {resultLine(rows)}
++        </Text>
++        {n > 0 && !hidden ? (
++          <GrantLine
++            text={line}
++            action={admin ? 'Grant permission' : 'Get the link'}
++            onOpen={() => setGrant(true)}
++            onHide={
++              admin
++                ? () => {
++                    try {
++                      window.localStorage.setItem(key, '1');
++                    } catch {
++                      /* blocked storage: hidden for this view only */
++                    }
++                    setHiddenKey(key);
++                  }
++                : undefined
++            }
++          />
++        ) : null}
++        <Table
++          caption="The latest run of each workflow of this commit, failed checks first"
++          columns={columns}
++          rows={rows}
++          rowKey={(c) => `${c.name}:${c.run_id ?? 0}:${c.job_id ?? 0}`}
++          fold="lines"
++          oneLine
++        />
++        {open ? (
++          <Dialog title="GitHub access" cancelLabel="Close" onClose={() => setGrant(false)}>
++            <GrantGuide permissions={missing} bare onReady={reload} />
++          </Dialog>
++        ) : null}
++      </Stack>
++    </Pane>
++  );
++}
+diff --git a/apps/ci-run-prototype/src/themes-css/snap/console/screens/runs/checksWords.ts b/apps/ci-run-prototype/src/themes-css/snap/console/screens/runs/checksWords.ts
+index ce0094e3..4c3b9223 100644
+--- a/apps/ci-run-prototype/src/themes-css/snap/console/screens/runs/checksWords.ts
++++ b/apps/ci-run-prototype/src/themes-css/snap/console/screens/runs/checksWords.ts
+@@ -3,18 +3,24 @@
+ import type { StatusKind } from '@snap/ui';
+ import type { Schemas } from '../../api/api';
+ 
+-export type CommitChecks = Schemas['CommitChecks'];
+-export type CommitCheck = Schemas['CommitCheck'];
+-type CheckState = CommitCheck['state'];
++/** `unknown`: a check the branch rules name but crsp may not read yet. */
++type CheckState = Schemas['CommitCheck']['state'] | 'unknown';
++export type CommitCheck = Omit<Schemas['CommitCheck'], 'state'> & {
++  state: CheckState;
++  /** The note is missing only because a permission is missing. */
++  needs_permission?: boolean;
++};
++export type CommitChecks = Omit<Schemas['CommitChecks'], 'items'> & { items: CommitCheck[] };
+ 
+ /** Failed first, then what is still going, then what did not run, then passed (prototype CHECK_RANK). */
+ export const CHECK_RANK: Record<CheckState, number> = {
+   failed: 0,
+-  running: 1,
+-  queued: 2,
+-  cancelled: 3,
+-  skipped: 4,
+-  passed: 5,
++  unknown: 1,
++  running: 2,
++  queued: 3,
++  cancelled: 4,
++  skipped: 5,
++  passed: 6,
+ };
+ 
+ export const STATE_WORDS: Record<CheckState, string> = {
+@@ -24,6 +30,7 @@ export const STATE_WORDS: Record<CheckState, string> = {
+   cancelled: 'cancelled',
+   skipped: 'skipped',
+   passed: 'passed',
++  unknown: 'unknown',
+ };
+ 
+ export const STATE_KIND: Record<CheckState, StatusKind> = {
+@@ -33,11 +40,9 @@ export const STATE_KIND: Record<CheckState, StatusKind> = {
+   cancelled: 'off',
+   skipped: 'off',
+   passed: 'ok',
++  unknown: 'waiting',
+ };
+ 
+-/** The permissions the page asks for when GitHub lets crsp read none of the checks. */
+-export const CHECKS_PERMISSIONS = ['checks', 'statuses'] as const;
+-
+ export const sortChecks = (items: readonly CommitCheck[]): CommitCheck[] =>
+   [...items].sort((a, b) => CHECK_RANK[a.state] - CHECK_RANK[b.state]);
+ 
+@@ -53,28 +58,16 @@ export function resultLine(items: readonly CommitCheck[]): string {
+   return `${countOf(items, 'failed')} failed, ${waitingCount(items)} waiting, ${countOf(items, 'skipped')} skipped, ${countOf(items, 'passed')} passed of ${items.length} checks.`;
+ }
+ 
+-export const statusLine = (items: readonly CommitCheck[]): string =>
+-  `${items.length} checks, ${countOf(items, 'failed')} failed.`;
+-
+-export function problemLine(items: readonly CommitCheck[]): string | undefined {
+-  const bad = items.find((c) => c.state === 'failed');
+-  if (!bad) return undefined;
+-  const skipped = countOf(items, 'skipped');
+-  const note = bad.note ? `${bad.name}: ${bad.note}.` : `${bad.name} failed.`;
+-  return skipped > 0 ? `${note} ${skipped} checks were skipped because of it.` : note;
++export function mergeState(items: readonly CommitCheck[]): { kind: StatusKind; word: string } {
++  if (items.some((c) => c.state === 'failed')) return { kind: 'failed', word: 'not ready to merge' };
++  if (items.some((c) => c.required && c.state === 'unknown'))
++    return { kind: 'waiting', word: 'merge state unknown' };
++  if (waitingCount(items) > 0) return { kind: 'waiting', word: 'checks still running' };
++  return { kind: 'ok', word: 'ready to merge' };
+ }
+ 
+-/** The lead under the title: "repo · pull request #n · branch · commit sha". */
+-export function leadLine(d: CommitChecks): string {
+-  return [
+-    d.repository,
+-    d.pull_request ? `pull request #${d.pull_request.number}` : undefined,
+-    d.branch,
+-    `commit ${shortSha(d.sha)}`,
+-  ]
+-    .filter(Boolean)
+-    .join(' · ');
+-}
++export const checksTitle = (d: CommitChecks): string =>
++  d.pull_request ? `Checks for PR ${d.pull_request.number}` : `Checks for commit ${shortSha(d.sha)}`;
+ 
+ export const shortSha = (sha: string): string => sha.slice(0, 7);
+ 
+@@ -85,12 +78,7 @@ export const checksPath = (sha: string, repository?: string): string =>
+ /** A check of crsp's own runs opens its job, else its run; one from outside Actions has no address. */
+ export function checkLink(c: CommitCheck): string | undefined {
+   if (c.external) return undefined;
+-  if (c.job_id) return `/jobs/${c.job_id}`;
+-  if (c.run_id) return `/runs/${c.run_id}`;
++  if (c.job_id && c.run_id) return `/runs/${c.run_id}/jobs/${c.job_id}?tab=checks`;
++  if (c.run_id) return `/runs/${c.run_id}?tab=checks`;
+   return undefined;
+ }
+-
+-export const firstFailedLink = (items: readonly CommitCheck[]): string | undefined => {
+-  const bad = sortChecks(items).find((c) => c.state === 'failed');
+-  return bad ? checkLink(bad) : undefined;
+-};
+diff --git a/apps/ci-run-prototype/src/themes-css/snap/ui/components/Grant.tsx b/apps/ci-run-prototype/src/themes-css/snap/ui/components/Grant.tsx
+index 68614f3d..7b70830d 100644
+--- a/apps/ci-run-prototype/src/themes-css/snap/ui/components/Grant.tsx
++++ b/apps/ci-run-prototype/src/themes-css/snap/ui/components/Grant.tsx
+@@ -1,12 +1,14 @@
+-// Component 44: the GitHub grant (github-integration R5.86, R5.87; web-console R5.93). One list of steps with the
+-// live state of each, and ONE primary action that opens the page of the next missing step in a new tab. A later
+-// step is plain text until it is next. The part re-checks by itself when the tab regains focus and every so often
++// Component 44: the GitHub grant (github-integration R5.86, R5.87; web-console R5.93). A plain headline, what is asked
++// (each with Read-only or Read and write), then numbered steps shown ONE at a time with ONE primary action. A person who
++// cannot grant gets a link to send. `GrantLine` is the same thing folded to one line. The part re-checks by itself when the tab regains focus and every so often
+ // while it waits, and says Ready when everything is granted. The page passes data and the functions that read it.
+ import { useEffect, useRef, useState } from 'react';
+-import { ExternalButton } from './Button';
++import { Button, ExternalButton } from './Button';
+ import { Facts } from './Card';
+ import { Message } from './Message';
+ import { Status } from './Status';
++import { CodeBlock } from './Controls';
++import { Steps } from './Steps';
+ import { Cluster, Stack } from './layout';
+ 
+ export type GrantStepId = 'install' | 'ask' | 'accept';
+@@ -28,52 +30,6 @@ export interface GrantState {
+   steps: readonly GrantStepState[];
+ }
+ 
+-export interface GithubGrantLabels {
+-  /** Words of the permissions: GitHub's name to what the person reads. */
+-  permissions: Readonly<Record<string, string>>;
+-  ready: string;
+-  checking: string;
+-  opened: string;
+-  openInstall: string;
+-  openAsk: string;
+-  openAccept: string;
+-  later: string;
+-  done: string;
+-  missing: string;
+-  failed: string;
+-  tryAgain: string;
+-}
+-
+-export const DEFAULT_GITHUB_GRANT_LABELS: GithubGrantLabels = {
+-  permissions: {
+-    secrets: 'Secrets (write)',
+-    actions_variables: 'Variables (write)',
+-    administration: 'Administration (write)',
+-    actions: 'Actions (read)',
+-    contents: 'Contents (read)',
+-    metadata: 'Metadata (read)',
+-    organization_self_hosted_runners: 'Organization runners (write)',
+-  },
+-  ready: 'Ready.',
+-  checking: 'Checking GitHub.',
+-  opened:
+-    'GitHub is open in a new tab. Do the step there, then come back to this tab. It checks again by itself.',
+-  openInstall: 'Install the App on GitHub',
+-  openAsk: 'Ask for it on GitHub',
+-  openAccept: 'Accept it on GitHub',
+-  later: 'Do this after the step above.',
+-  done: 'done',
+-  missing: 'missing',
+-  failed: 'Could not check GitHub.',
+-  tryAgain: 'Try again',
+-};
+-
+-const OPEN_WORD: Record<GrantStepId, 'openInstall' | 'openAsk' | 'openAccept'> = {
+-  install: 'openInstall',
+-  ask: 'openAsk',
+-  accept: 'openAccept',
+-};
+-
+ /**
+  * Only the GitHub pages the controller names are opened: an https address, or
+  * http on this PC. The controller builds them from its GitHub setting
+@@ -97,39 +53,107 @@ export function permissionList(
+   return names.map((n) => words[n] ?? n).join(', ');
+ }
+ 
+-/** The label of a step: names the exact permissions that wait at it. */
+-export function stepLabel(
+-  step: GrantStepState,
+-  all: readonly string[],
+-  words: Readonly<Record<string, string>>,
+-): string {
+-  const names = permissionList(
+-    step.permissions.length > 0 ? step.permissions : all,
+-    words,
+-  );
+-  if (step.id === 'install') return 'Install the App on the account';
+-  if (step.id === 'ask') return `Ask for ${names} on the App page`;
+-  return `Accept the new permissions on the installation: ${names}`;
++export interface GithubGrantLabels {
++  /** Words of the permissions: GitHub's name to what the person reads. */
++  permissions: Readonly<Record<string, string>>;
++  /** Permissions asked as Read-only; every other one is Read and write. */
++  readOnly: ReadonlySet<string>;
++  headline: string;
++  why: string;
++  readOnlyWord: string;
++  writeWord: string;
++  granted: string;
++  missing: string;
++  stepOf: (n: number, of: number) => string;
++  ready: string;
++  checking: string;
++  waiting: string;
++  failed: string;
++  tryAgain: string;
++  checkNow: string;
++  notAllowed: string;
++  shareLabel: string;
++  steps: Record<GrantStepId, { title: string; how: readonly string[]; open: string }>;
+ }
+ 
+-function stepText(step: GrantStepState, isNext: boolean, l: GithubGrantLabels): string {
+-  if (step.id === 'install')
+-    return step.done
+-      ? 'The App is installed.'
+-      : isNext
+-        ? 'Pick the account and the repositories on GitHub.'
+-        : l.later;
+-  if (step.id === 'ask')
+-    return step.done
+-      ? 'The App asks for it.'
+-      : isNext
+-        ? 'On the App page, under Repository permissions, set the access to Read and write.'
+-        : l.later;
+-  return step.done
+-    ? 'The installation accepted it.'
+-    : isNext
+-      ? 'On the installation page, press Accept new permissions.'
+-      : l.later;
++export const DEFAULT_GITHUB_GRANT_LABELS: GithubGrantLabels = {
++  permissions: {
++    checks: 'Checks',
++    statuses: 'Commit statuses',
++    contents: 'Contents',
++    pull_requests: 'Pull requests',
++    workflows: 'Workflows',
++    actions: 'Actions',
++    administration: 'Administration',
++    actions_variables: 'Variables',
++    metadata: 'Metadata',
++    secrets: 'Secrets',
++    organization_self_hosted_runners: 'Organization runners',
++  },
++  readOnly: new Set(['checks', 'statuses', 'metadata']),
++  headline: 'Give crsp the access it needs on GitHub',
++  why: 'You do this once. crsp asks for everything it needs in this one change.',
++  readOnlyWord: 'Read-only',
++  writeWord: 'Read and write',
++  granted: 'granted',
++  missing: 'missing',
++  stepOf: (n, of) => `Step ${n} of ${of}`,
++  ready: 'Done. crsp has all the access it needs.',
++  checking: 'Checking GitHub.',
++  waiting: 'crsp checks again by itself when you come back to this tab.',
++  failed: 'Could not check GitHub.',
++  tryAgain: 'Try again',
++  checkNow: 'Try again',
++  notAllowed: 'Only an owner or admin can do this. Send them this link.',
++  shareLabel: 'Link to send',
++  steps: {
++    install: {
++      title: 'Install the App',
++      how: ['Pick your account.', 'Pick the repositories.', 'Press Install.'],
++      open: 'Install the App on GitHub',
++    },
++    ask: {
++      title: 'Ask for the access on the App page',
++      how: [
++        'Open Repository permissions.',
++        'Set each permission in the list above to the access shown.',
++        'Press Save changes at the bottom.',
++      ],
++      open: 'Ask for it on GitHub',
++    },
++    accept: {
++      title: 'Accept it on the installation page',
++      how: ['Press Review request.', 'Press Accept new permissions.'],
++      open: 'Accept it on GitHub',
++    },
++  },
++};
++
++/** The guide folded to one line: what is missing, one primary action, and Hide when the person may hide it. */
++export function GrantLine({
++  text,
++  action,
++  onOpen,
++  onHide,
++}: {
++  text: string;
++  action: string;
++  onOpen: () => void;
++  onHide?: (() => void) | undefined;
++}) {
++  return (
++    <Message
++      tone="needs-you"
++      action={
++        <Button kind="primary" onPress={onOpen}>
++          {action}
++        </Button>
++      }
++      onDismiss={onHide}
++    >
++      {text}
++    </Message>
++  );
+ }
+ 
+ export interface GithubGrantProps {
+@@ -141,10 +165,15 @@ export interface GithubGrantProps {
+   checking?: boolean | undefined;
+   /** The text of a failed check; shows a Try again action. */
+   error?: string | undefined;
+-  /** Every needed permission, for the labels of a step that is done. */
++  /** Every needed permission, granted ones included. */
+   needed?: readonly string[] | undefined;
+   /** Milliseconds between checks while waiting; 0 turns the timer off. */
+   every?: number | undefined;
++  /** False for a person who cannot grant: no steps, a link to send. */
++  allowed?: boolean | undefined;
++  shareUrl?: string | undefined;
++  /** Already inside a box (a dialog): no message frame around it. */
++  bare?: boolean | undefined;
+   labels?: GithubGrantLabels | undefined;
+ }
+ 
+@@ -155,10 +184,12 @@ export function GithubGrant({
+   checking = false,
+   error,
+   needed,
+-  every = 15000,
++  every = 5000,
++  allowed = true,
++  shareUrl,
++  bare = false,
+   labels = DEFAULT_GITHUB_GRANT_LABELS,
+ }: GithubGrantProps) {
+-  const [opened, setOpened] = useState(false);
+   const check = useRef(onCheck);
+   check.current = onCheck;
+   const ready = useRef(onReady);
+@@ -190,64 +221,73 @@ export function GithubGrant({
+     };
+   }, [isReady, every]);
+ 
+-  if (!state) {
+-    if (error)
+-      return (
+-        <Message tone="problem">
+-          {labels.failed} {error}
+-        </Message>
+-      );
+-    return (
++  const retry = <Button onPress={onCheck}>{labels.tryAgain}</Button>;
++  if (!state)
++    return error ? (
++      <Message tone="problem" action={retry}>
++        {labels.failed} {error}
++      </Message>
++    ) : (
+       <Message tone="note" dismissible={false}>
+         {labels.checking}
+       </Message>
+     );
+-  }
+-  const all = needed ?? state.missing;
+-  if (state.ready)
+-    return (
+-      <Message tone="done">
+-        {labels.ready} {permissionList(all, labels.permissions)} granted.
+-      </Message>
+-    );
+-  const next = state.steps.find((s) => s.id === state.next);
++  if (state.ready) return <Message tone="done">{labels.ready}</Message>;
++
++  // The install step counts only when it is still to do.
++  const steps = state.steps.filter((s) => s.id !== 'install' || !s.done);
++  const next = steps.find((s) => s.id === state.next);
+   const href = githubPage(next?.url);
+-  return (
+-    <Message tone="needs-you">
+-      <Stack gap="tight">
+-        <span>
+-          The GitHub App needs {permissionList(state.missing, labels.permissions)}.
+-          Nothing is lost: do the steps below, one at a time.
+-        </span>
+-        <Facts
+-          items={state.steps.map((s) => ({
+-            name: stepLabel(s, all, labels.permissions),
++  const words = next ? labels.steps[next.id] : undefined;
++  const all = needed ?? state.missing;
++  const body = (
++    <Stack gap="tight">
++      <strong>{labels.headline}</strong>
++      <span>{labels.why}</span>
++      <Facts
++        items={all.map((p) => {
++          const has = !state.missing.includes(p);
++          return {
++            name: labels.permissions[p] ?? p,
+             value: (
+               <span>
+-                <Status
+-                  kind={s.done ? 'ok' : s.id === state.next ? 'waiting' : 'off'}
+-                  word={s.done ? labels.done : labels.missing}
+-                />{' '}
+-                {stepText(s, s.id === state.next, labels)}
++                {labels.readOnly.has(p) ? labels.readOnlyWord : labels.writeWord}{' '}
++                <Status kind={has ? 'ok' : 'off'} word={has ? labels.granted : labels.missing} />
+               </span>
+             ),
+-          }))}
+-        />
+-        <Cluster>
+-          {next && href ? (
+-            <ExternalButton kind="primary" href={href} onOpen={() => setOpened(true)}>
+-              {labels[OPEN_WORD[next.id]]}
+-            </ExternalButton>
++          };
++        })}
++      />
++      {!allowed ? (
++        <>
++          <span>{labels.notAllowed}</span>
++          {shareUrl ? <CodeBlock label={labels.shareLabel} text={shareUrl} /> : null}
++        </>
++      ) : next && words ? (
++        <>
++          <strong>
++            {labels.stepOf(steps.indexOf(next) + 1, steps.length)}: {words.title}
++          </strong>
++          <Steps label={words.title} steps={words.how} />
++          {href ? (
++            <Cluster>
++              <ExternalButton kind="primary" href={href}>
++                {words.open}
++              </ExternalButton>
++            </Cluster>
+           ) : null}
+-        </Cluster>
+-        {opened ? <span>{labels.opened}</span> : null}
+-        {checking ? <span>{labels.checking}</span> : null}
+-        {error ? (
+-          <span role="alert">
+-            {labels.failed} {error}
+-          </span>
+-        ) : null}
+-      </Stack>
+-    </Message>
++        </>
++      ) : null}
++      {checking ? (
++        <Status kind="running" word={labels.checking} />
++      ) : error ? (
++        <Message tone="problem" action={retry}>
++          {labels.failed} {error}
++        </Message>
++      ) : (
++        <span>{labels.waiting}</span>
++      )}
++    </Stack>
+   );
++  return bare ? body : <Message tone="needs-you">{body}</Message>;
+ }
+diff --git a/docs/design-system/next-version/CHANGES.md b/docs/design-system/next-version/CHANGES.md
+index 99309c70..6fc7cf6a 100644
+--- a/docs/design-system/next-version/CHANGES.md
++++ b/docs/design-system/next-version/CHANGES.md
+@@ -270,3 +270,8 @@ One entry per change, `- C<n>: what changed (file; source)`.
+ - C-OPS150-1 (words only; no rule, token or component changed): content.md row Queued job has no runner: slots: the wait reason every ephemeral runner of the machine is in use now names what holds the slots in one line, with no clock (content.md; OPS150; CORE-1, CORE-3)
+ - C-OPS149-1 (words only; no rule, token or component changed): content.md Runner state words: the reason line Git cannot start jobs on this runner: it runs inside a locked Windows job. Restart the runner. (content.md; OPS149; CORE-1, CORE-3)
+ - C-CRSP928-1 (words only; no rule, token or component changed): content.md words of the Start time pane on the machine page (the five parts, the usual start against the aim, the notes for few starts and a slow start, the table of the latest starts) and the runner kind Ephemeral VM for a Hyper-V runner; shared parts only, no button (content.md; CRSP928; CORE-1, CORE-3, CORE-5, UX-61)
++
++## CRSP956, CRSP961, CRSP962 (prototype)
++
++- Component 44 (GitHub grant): headline, permission list with Read-only, one step at a time, link for a person who cannot grant, and a one-line folded form (GrantLine).
++- content.md: words of the Run page Checks tab and of GitHub access.
+diff --git a/docs/design-system/next-version/content.md b/docs/design-system/next-version/content.md
+index 8bce5396..1368f209 100644
+--- a/docs/design-system/next-version/content.md
++++ b/docs/design-system/next-version/content.md
+@@ -11001,3 +11001,27 @@ Words of the pane *Start time* on the Overview of a machine that starts Windows
+ | Table title | Latest starts |
+ | Table columns | Started; Job; Repository; Disk; Create; Network; Boot; Runner; Total |
+ | Runner kind of a Hyper-V runner | Ephemeral VM |
++
++## Run page Checks tab and GitHub access (CRSP956, CRSP961, CRSP962)
++
++Replaces the words of *GitHub grant words* where they differ.
++
++| Words | Where |
++|---|---|
++| Checks | The tab of the Run page, after Info. |
++| Checks for PR {n} / Checks for commit {sha} | Headline of the tab; the pull request title is under it. |
++| not ready to merge, ready to merge, checks still running, merge state unknown | The CI result. |
++| unknown | A check the branch rules name but crsp may not read. |
++| needs permission | The What happened cell that only a missing permission keeps empty. A link to the guide. |
++| Running now, Waiting for a runner, Skipped, Failed at step {n}, {name} | What happened, from the jobs of the run. |
++| crsp needs {n} more permissions on GitHub. (Ask an admin.) | The one line under the CI result. |
++| Grant permission / Get the link | Its one primary action (admin / other). |
++| GitHub access | Title of the guide dialog. |
++| Give crsp the access it needs on GitHub | Headline of the guide. |
++| You do this once. crsp asks for everything it needs in this one change. | Under it. |
++| Read-only, Read and write, granted, missing | The access of each permission. |
++| Step {n} of {m}: {title} | One step at a time: Install the App; Ask for the access on the App page; Accept it on the installation page. |
++| Only an owner or admin can do this. Send them this link. / Link to send | For a person who cannot grant. |
++| crsp checks again by itself when you come back to this tab. | Under the step. |
++| Checking GitHub. / Could not check GitHub. / Try again | The recheck. |
++| Done. crsp has all the access it needs. | Everything granted. |
