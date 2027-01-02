@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 04:43 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
+**CI Runners Shared Pool** · last update 02 Jan 2027, 04:44 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -52,13 +52,14 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>**02 Jan ~03:50**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud agent 1.5 h, join 30 min, CI 40 min</sub> |
 
-**RELEASE-199 CI as of 04:43 UTC** · CI 4 workflows: 4 passed
+**RELEASE-199 CI as of 04:44 UTC** · CI 5 workflows: 1 running, 4 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
 | <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>03:32 UTC</sub> | <sub>in 15m 22s</sub> | <sub>[CI run 53242567962 · pull request on CRSP930-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53242567962 "CI run 53242567962 · pull request on CRSP930-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>03:32 UTC</sub> | <sub>in 52s</sub> | <sub>[dev-standards run 53242567829 · pull request on CRSP930-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53242567829 "dev-standards run 53242567829 · pull request on CRSP930-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>03:32 UTC</sub> | <sub>in 1m 48s</sub> | <sub>[Package run 53242567835 · pull request on CRSP930-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53242567835 "Package run 53242567835 · pull request on CRSP930-integration")</sub> |
+| <sub>Train cleanup</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>04:44 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[Train cleanup run 53249812145 · pull request on CRSP930-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53249812145 "Train cleanup run 53249812145 · pull request on CRSP930-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>03:32 UTC</sub> | <sub>in 1m 09s</sub> | <sub>[website run 53242567830 · pull request on CRSP930-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53242567830 "website run 53242567830 · pull request on CRSP930-integration")</sub> |
 
 | Phase | Start | End | State |
@@ -92,7 +93,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`CRSP928`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Port VM start stages (machine page, CRSP921 prototype)</sub> | <sub>02 Jan ~04:00</sub> | <sub>CI 6 workflows: 1 running, 5 passed</sub> |
+| <sub>`CRSP928`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Port VM start stages (machine page, CRSP921 prototype)</sub> | <sub>02 Jan ~04:00</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`CRSP929`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Port S3 cache switch in AWS setup (CRSP906 prototype)</sub> | <sub>02 Jan ~04:30</sub> | <sub>—</sub> |
 
 </details>
