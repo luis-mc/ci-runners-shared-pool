@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 17:21 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**CI Runners Shared Pool** · last update 02 Jan 2027, 17:28 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**3**</sub> | <sub>**20**</sub> | <sub>**15**</sub> | <sub>**1**</sub> | <sub>**13**</sub> | <sub>**45**</sub> |
+| <sub>**3**</sub> | <sub>**21**</sub> | <sub>**15**</sub> | <sub>**1**</sub> | <sub>**13**</sub> | <sub>**45**</sub> |
 
 ![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS152` NUC host: find why it resets (power, heat, firmware); `OPS153` Docker volumes: confirm what fills the disk and clear
 
@@ -21,7 +21,7 @@ gantt
   R205 agents :done, r205p0, 2027-01-02T14:30, 2027-01-02T16:30
   R205 join :done, r205p1, 2027-01-02T16:30, 2027-01-02T16:45
   R205 ci :done, r205p2, 2027-01-02T16:45, 2027-01-02T17:15
-  R205 merge :active, r205p3, 2027-01-02T17:15, 2027-01-02T17:25
+  R205 merge :done, r205p3, 2027-01-02T17:15, 2027-01-02T17:25
   R205 Live :milestone, r205m, 2027-01-02T17:25, 0m
 ```
 
@@ -34,23 +34,23 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>**02 Jan ~17:25**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud agents ~2 h, then join and CI</sub> |
 
-**RELEASE-205 CI as of 17:21 UTC** · CI 6 workflows: 4 running, 2 queued
+**RELEASE-205 CI as of 17:28 UTC** · CI 6 workflows: 1 running, 5 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>17:21 UTC</sub> | <sub>—</sub> | <sub>[CI run 53331200515 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53331200515 "CI run 53331200515 · pull request on CRSP982-integration")</sub> |
-| <sub>dev-standards</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>17:21 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[dev-standards run 53331200415 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53331200415 "dev-standards run 53331200415 · pull request on CRSP982-integration")</sub> |
-| <sub>Installer packages</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>17:21 UTC</sub> | <sub>—</sub> | <sub>[Installer packages run 53331200427 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53331200427 "Installer packages run 53331200427 · pull request on CRSP982-integration")</sub> |
-| <sub>Package</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>17:21 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[Package run 53331200401 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53331200401 "Package run 53331200401 · pull request on CRSP982-integration")</sub> |
-| <sub>Tray smoke</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>17:21 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[Tray smoke run 53331200399 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53331200399 "Tray smoke run 53331200399 · pull request on CRSP982-integration")</sub> |
-| <sub>website</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>17:21 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[website run 53331200406 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53331200406 "website run 53331200406 · pull request on CRSP982-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>17:21 UTC</sub> | <sub>elapsed 6m 33s</sub> | <sub>[CI run 53331200515 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53331200515 "CI run 53331200515 · pull request on CRSP982-integration")</sub> |
+| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>17:21 UTC</sub> | <sub>in 41s</sub> | <sub>[dev-standards run 53331200415 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53331200415 "dev-standards run 53331200415 · pull request on CRSP982-integration")</sub> |
+| <sub>Installer packages</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>17:21 UTC</sub> | <sub>in 5m 18s</sub> | <sub>[Installer packages run 53331200427 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53331200427 "Installer packages run 53331200427 · pull request on CRSP982-integration")</sub> |
+| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>17:21 UTC</sub> | <sub>in 1m 55s</sub> | <sub>[Package run 53331200401 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53331200401 "Package run 53331200401 · pull request on CRSP982-integration")</sub> |
+| <sub>Tray smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>17:21 UTC</sub> | <sub>in 3m 43s</sub> | <sub>[Tray smoke run 53331200399 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53331200399 "Tray smoke run 53331200399 · pull request on CRSP982-integration")</sub> |
+| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>17:21 UTC</sub> | <sub>in 1m 04s</sub> | <sub>[website run 53331200406 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53331200406 "website run 53331200406 · pull request on CRSP982-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Agents</sub> | <sub>14:30</sub> | <sub>16:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>16:30</sub> | <sub>16:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>16:45</sub> | <sub>17:15</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>17:15</sub> | <sub>17:25</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>17:15</sub> | <sub>17:25</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -95,7 +95,7 @@ gantt
 
 </details>
 
-## Running outside a release (9)
+## Running outside a release (10)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -111,6 +111,7 @@ gantt
 | <sub>`CRSP961`</sub> | <sub>Checks: as a tab on the Run page, latest run per workflow, PR headline</sub> | <sub>02 Jan ~18:00</sub> | <sub>cloud prototype agent ~2 h</sub> |
 | <sub>`CRSP962`</sub> | <sub>GitHub App permissions: ask once, fill What happened from the jobs API</sub> | <sub>02 Jan ~18:00</sub> | <sub>cloud prototype agent ~2 h</sub> |
 | <sub>`CRSP964`</sub> | <sub>New project needing a database in CI works with no setup (UX prototype first)</sub> | <sub>02 Jan ~18:00</sub> | <sub>cloud prototype agent ~2 h</sub> |
+| <sub>`CRSP985`</sub> | <sub>Runners on a machine: one list for ephemeral and persistent (UX prototype first)</sub> | <sub>02 Jan ~19:30</sub> | <sub>cloud prototype agent ~1.5 h</sub> |
 
 </details>
 
@@ -252,14 +253,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1764)
+## All tasks by feature (1765)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>34</sub> | <sub>14</sub> | <sub>897</sub> | <sub>1010</sub> | <sub>95%</sub> |
+| <sub>project</sub> | <sub>35</sub> | <sub>14</sub> | <sub>897</sub> | <sub>1011</sub> | <sub>95%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
 | <sub>operations</sub> | <sub>3</sub> | <sub>0</sub> | <sub>139</sub> | <sub>153</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
