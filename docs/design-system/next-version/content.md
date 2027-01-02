@@ -11001,3 +11001,30 @@ Words of the pane *Start time* on the Overview of a machine that starts Windows 
 | Table title | Latest starts |
 | Table columns | Started; Job; Repository; Disk; Create; Network; Boot; Runner; Total |
 | Runner kind of a Hyper-V runner | Ephemeral VM |
+
+## Cache in S3 words, CRSP929
+
+The pane *Cache in S3* of Setup > Pool configuration > AWS. It shows only while AWS is connected. Words only: shared parts, no new part.
+
+| Where | Words |
+|---|---|
+| Pane title | Cache in S3 |
+| Lead | Off: each AWS machine starts with no caches and downloads and builds everything again. On: crsp keeps the caches in a bucket in your AWS account. A new machine copies them in when it starts, and copies changes back when its job ends. |
+| Switch | Keep caches in an S3 bucket. Off until you turn it on. |
+| What it keeps | It keeps git copies of your repositories, downloaded dependencies and build caches. It keeps no job logs, no secrets and no artifacts. |
+| Facts | Bucket; Region; Status; Last copied back; Last copied in |
+| Bucket note | crsp makes it in your account and the region above, private and encrypted, with the tag crsp-controller. |
+| Fields | Size limit (GB): When the bucket is bigger, crsp deletes the oldest files first. 0 is not allowed. Delete files older than (days): Files this many days old are deleted by S3. |
+| Cost | About $0.023 for each GB kept for a month. At the size limit of {n} GB that is about ${cost} a month. Copying between the bucket and a machine in the same region costs nothing; requests cost a few cents a month. |
+| Turn on question | Turn on the S3 cache? / crsp makes the bucket {bucket} in {region} in your AWS account, private and encrypted. / The AWS role crsp uses may read and write this one bucket and no other. / It costs about ${cost} a month at most. You can turn it off any time; that deletes the bucket and its files. Button: Turn on (busy: Turning on). |
+| Turn off question | Turn off the S3 cache? / crsp deletes the bucket {bucket} and all its files. This cannot be undone. / AWS machines start with no caches again, so jobs on them take longer. Button: Turn off and delete (busy: Deleting). |
+| States | Making the bucket; Ready; Emptying the cache; Deleting the bucket; Not yet |
+| Nothing copied yet | The first AWS machine that ends a job copies its caches into the bucket. |
+| Parts | What is in it; Size ({size} of {n} GB); Git copies; Downloaded dependencies; Build caches |
+| Empty | Empty the cache. Empty the S3 cache? / Deletes every file in the bucket. About {size} is freed. / The next AWS machine starts with no caches and copies them back when its job ends. Busy: Emptying. |
+| Saved | Cache in S3 saved. |
+| Save failed | Could not save. {why} |
+| Role may not use S3 | The AWS role may not use S3. Disconnect AWS, delete the stack in AWS, then connect AWS again with the new file. |
+| Name taken | A bucket named {bucket} exists and crsp did not make it. crsp leaves it alone. |
+| Connect, Review | It can make, read, write and delete one bucket, crsp-cache-{account}-{region}, for the S3 cache. |
+| Disconnect question, while the cache is on | The S3 cache bucket stays in your AWS account and you keep paying for it. Turn the cache off first to delete it. |
