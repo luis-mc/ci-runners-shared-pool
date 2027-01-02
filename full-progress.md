@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 18:52 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**CI Runners Shared Pool** · last update 02 Jan 2027, 18:53 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**3**</sub> | <sub>**17**</sub> | <sub>**12**</sub> | <sub>**1**</sub> | <sub>**22**</sub> | <sub>**55**</sub> |
+| <sub>**3**</sub> | <sub>**14**</sub> | <sub>**15**</sub> | <sub>**1**</sub> | <sub>**22**</sub> | <sub>**55**</sub> |
 
 ![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS152` NUC host: find why it resets (power, heat, firmware); `OPS153` Docker volumes: confirm what fills the disk and clear
 
@@ -38,11 +38,11 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~19:35**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
 
-**RELEASE-206 CI as of 18:52 UTC** · CI 6 workflows: 1 running, 5 passed
+**RELEASE-206 CI as of 18:53 UTC** · CI 6 workflows: 6 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>18:38 UTC</sub> | <sub>elapsed 13m 51s</sub> | <sub>[CI run 53340517957 · pull request on CRSP995-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53340517957 "CI run 53340517957 · pull request on CRSP995-integration")</sub> |
+| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>18:38 UTC</sub> | <sub>in 14m 30s</sub> | <sub>[CI run 53340517957 · pull request on CRSP995-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53340517957 "CI run 53340517957 · pull request on CRSP995-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>18:38 UTC</sub> | <sub>in 47s</sub> | <sub>[dev-standards run 53340517841 · pull request on CRSP995-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53340517841 "dev-standards run 53340517841 · pull request on CRSP995-integration")</sub> |
 | <sub>Installer packages</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>18:38 UTC</sub> | <sub>in 4m 12s</sub> | <sub>[Installer packages run 53340517869 · pull request on CRSP995-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53340517869 "Installer packages run 53340517869 · pull request on CRSP995-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>18:38 UTC</sub> | <sub>in 1m 38s</sub> | <sub>[Package run 53340517784 · pull request on CRSP995-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53340517784 "Package run 53340517784 · pull request on CRSP995-integration")</sub> |
@@ -76,6 +76,9 @@ gantt
 |:--|:--|:--|:--|:--|
 | <sub>`CRSP966`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Disk: empty the pool home after the last job, HOME per job</sub> | <sub>02 Jan</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`CRSP967`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Disk: measure the home, home_full reason, 5 GB stop line</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
+| <sub>`CRSP968`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Disk: read the right disk on Windows and Linux, disk_unknown</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
+| <sub>`CRSP971`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Cache service: crsp-cache container, job token, partitions, 12 GiB cap</sub> | <sub>02 Jan</sub> | <sub>CI 6 workflows: 6 passed</sub> |
+| <sub>`CRSP972`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Cache service: actions/cache on the local service, earlier (owner)</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 
 </details>
 
@@ -94,7 +97,7 @@ gantt
 
 </details>
 
-## Running outside a release (16)
+## Running outside a release (13)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -108,10 +111,7 @@ gantt
 | <sub>`CRSP960`</sub> | <sub>Speed: run, job and checks pages load under 1 s (cache and prefetch)</sub> | <sub>02 Jan ~19:15</sub> | <sub>cloud agent still pushing; 18:05 check</sub> |
 | <sub>`CRSP961`</sub> | <sub>Checks: as a tab on the Run page, latest run per workflow, PR headline</sub> | <sub>02 Jan ~19:15</sub> | <sub>cloud agent still pushing; 18:05 check</sub> |
 | <sub>`CRSP962`</sub> | <sub>GitHub App permissions: ask once, fill What happened from the jobs API</sub> | <sub>02 Jan ~19:15</sub> | <sub>cloud agent still pushing; 18:05 check</sub> |
-| <sub>`CRSP968`</sub> | <sub>Disk: read the right disk on Windows and Linux, disk_unknown</sub> | <sub>02 Jan ~18:45</sub> | <sub>agent pushed 18:03; READY not yet</sub> |
 | <sub>`CRSP970`</sub> | <sub>Cache lanes: cap at 8 GiB and clear after an untrusted job</sub> | <sub>02 Jan ~19:00</sub> | <sub>agent still working, PR draft CI green, no READY yet</sub> |
-| <sub>`CRSP971`</sub> | <sub>Cache service: crsp-cache container, job token, partitions, 12 GiB cap</sub> | <sub>02 Jan ~19:00</sub> | <sub>agent still working, PR draft CI green, no READY yet</sub> |
-| <sub>`CRSP972`</sub> | <sub>Cache service: actions/cache on the local service, earlier (owner)</sub> | <sub>02 Jan ~19:00</sub> | <sub>agent still working, PR draft CI green, no READY yet</sub> |
 | <sub>`CRSP974`</sub> | <sub>WSL: 7-day peak and the new memory cap formula</sub> | <sub>02 Jan ~19:00</sub> | <sub>agent still working, PR draft CI green, no READY yet</sub> |
 | <sub>`CRSP976`</sub> | <sub>WSL: ask in the console before changing .wslconfig (12b)</sub> | <sub>02 Jan ~19:00</sub> | <sub>agent still working, PR draft CI green, no READY yet</sub> |
 | <sub>`CRSP977`</sub> | <sub>Pools: remove an idle pool after 30 min, count all tmpfs, default limit</sub> | <sub>02 Jan ~19:00</sub> | <sub>agent still working, PR draft CI green, no READY yet</sub> |
@@ -291,7 +291,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>40</sub> | <sub>11</sub> | <sub>907</sub> | <sub>1023</sub> | <sub>95%</sub> |
+| <sub>project</sub> | <sub>37</sub> | <sub>14</sub> | <sub>907</sub> | <sub>1023</sub> | <sub>95%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
 | <sub>operations</sub> | <sub>3</sub> | <sub>0</sub> | <sub>139</sub> | <sub>153</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
