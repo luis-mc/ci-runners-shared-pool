@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 18:06 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**CI Runners Shared Pool** · last update 02 Jan 2027, 18:07 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**3**</sub> | <sub>**18**</sub> | <sub>**15**</sub> | <sub>**1**</sub> | <sub>**20**</sub> | <sub>**48**</sub> |
+| <sub>**3**</sub> | <sub>**18**</sub> | <sub>**11**</sub> | <sub>**1**</sub> | <sub>**20**</sub> | <sub>**52**</sub> |
 
 ![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS152` NUC host: find why it resets (power, heat, firmware); `OPS153` Docker volumes: confirm what fills the disk and clear
 
@@ -34,7 +34,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>**02 Jan ~17:25**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud agents ~2 h, then join and CI</sub> |
 
-**RELEASE-205 CI as of 18:06 UTC** · CI 7 workflows: 7 passed
+**RELEASE-205 CI as of 18:07 UTC** · CI 7 workflows: 7 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -69,15 +69,15 @@ gantt
 | <sub>`CRSP953`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>Plugin config: apply delivery 1.105.0, docs 2.52.0, setup 1.29.3</sub> | <sub>02 Jan ~16:00</sub> | <sub>—</sub> |
 | <sub>`CRSP942`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Registry: wire the image push from builds</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 | <sub>`CRSP943`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Activity: say the machine restarted, ignore small memory change</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-| <sub>`CRSP945`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Disk warning: one per filesystem, longer sample span</sub> | <sub>02 Jan</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`CRSP946`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Prune old release images on machines</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 | <sub>`CRSP947`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Registry spec and empty Images page: say builds are not pushed yet</sub> | <sub>02 Jan</sub> | <sub>CI 6 workflows: 6 passed</sub> |
-| <sub>`CRSP954`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Checks page: durations show 1000x too long (seconds read as ms)</sub> | <sub>02 Jan</sub> | <sub>CI 4 workflows: 4 passed · CI stale: as of 17:20 UTC, 46 min old</sub> |
-| <sub>`CRSP955`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Checks page: Needed to merge shows unknown, list every failed check</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-| <sub>`CRSP965`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Pool supervisor hangs on one stuck command; bound every tick command</sub> | <sub>02 Jan</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`CRSP969`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Health: size per Docker volume in the machine report</sub> | <sub>02 Jan</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`CRSP973`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Images: remove old base and daemon images, cap the build cache</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-| <sub>`CRSP975`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>WSL: stop writing .wslconfig by itself (12a, now)</sub> | <sub>02 Jan</sub> | <sub>CI 4 workflows: 4 passed · CI stale: as of 17:44 UTC, 22 min old</sub> |
+| <sub>`CRSP975`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>WSL: stop writing .wslconfig by itself (12a, now)</sub> | <sub>02 Jan</sub> | <sub>CI 4 workflows: 4 passed · CI stale: as of 17:44 UTC, 23 min old</sub> |
+| <sub>`CRSP945`</sub> | <sub>![Live](https://img.shields.io/badge/Live-1a7f37?style=flat-square)</sub> | <sub>Disk warning: one per filesystem, longer sample span</sub> | <sub>02 Jan</sub> | <sub>CI 6 workflows: 6 passed</sub> |
+| <sub>`CRSP954`</sub> | <sub>![Live](https://img.shields.io/badge/Live-1a7f37?style=flat-square)</sub> | <sub>Checks page: durations show 1000x too long (seconds read as ms)</sub> | <sub>02 Jan</sub> | <sub>CI 4 workflows: 4 passed · CI stale: as of 17:20 UTC, 47 min old</sub> |
+| <sub>`CRSP955`</sub> | <sub>![Live](https://img.shields.io/badge/Live-1a7f37?style=flat-square)</sub> | <sub>Checks page: Needed to merge shows unknown, list every failed check</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
+| <sub>`CRSP965`</sub> | <sub>![Live](https://img.shields.io/badge/Live-1a7f37?style=flat-square)</sub> | <sub>Pool supervisor hangs on one stuck command; bound every tick command</sub> | <sub>02 Jan</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 
 </details>
 
@@ -166,13 +166,17 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (85)
+## Shipped in the last 48 hours (89)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`CRSP945`</sub> | <sub>Disk warning: one per filesystem, longer sample span</sub> | <sub>CRSP982</sub> | <sub>02 Jan 18:07</sub> |
+| <sub>`CRSP954`</sub> | <sub>Checks page: durations show 1000x too long (seconds read as ms)</sub> | <sub>CRSP982</sub> | <sub>02 Jan 18:07</sub> |
+| <sub>`CRSP955`</sub> | <sub>Checks page: Needed to merge shows unknown, list every failed check</sub> | <sub>CRSP982</sub> | <sub>02 Jan 18:07</sub> |
+| <sub>`CRSP965`</sub> | <sub>Pool supervisor hangs on one stuck command; bound every tick command</sub> | <sub>CRSP982</sub> | <sub>02 Jan 18:07</sub> |
 | <sub>`CRSP944`</sub> | <sub>Machine page: Docker split, VM fact, last boot</sub> | <sub>—</sub> | <sub>02 Jan 17:54</sub> |
 | <sub>`CRSP964`</sub> | <sub>New project needing a database in CI works with no setup (UX prototype first)</sub> | <sub>—</sub> | <sub>02 Jan 17:54</sub> |
 | <sub>`CRSP985`</sub> | <sub>Runners on a machine: one list for ephemeral and persistent (UX prototype first)</sub> | <sub>—</sub> | <sub>02 Jan 17:33</sub> |
@@ -268,7 +272,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>39</sub> | <sub>14</sub> | <sub>900</sub> | <sub>1018</sub> | <sub>94%</sub> |
+| <sub>project</sub> | <sub>39</sub> | <sub>10</sub> | <sub>904</sub> | <sub>1018</sub> | <sub>95%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
 | <sub>operations</sub> | <sub>3</sub> | <sub>0</sub> | <sub>139</sub> | <sub>153</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
