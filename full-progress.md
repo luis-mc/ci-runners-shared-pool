@@ -1,57 +1,11 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 11:52 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**CI Runners Shared Pool** · last update 02 Jan 2027, 12:47 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
-| Needs you | Running | Built | To do | Live in 24 h |
-|:-:|:-:|:-:|:-:|:-:|
-| <sub>**5**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**18**</sub> | <sub>**52**</sub> |
+| Needs you | Built | To do | Live in 24 h |
+|:-:|:-:|:-:|:-:|
+| <sub>**5**</sub> | <sub>**5**</sub> | <sub>**19**</sub> | <sub>**52**</sub> |
 
 ![Needs you](https://img.shields.io/badge/5%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS144` comics-organizer: secret scan step times out after 2 min on Windows; `OPS152` NUC host: find why it resets (power, heat, firmware); `OPS153` Docker volumes: confirm what fills the disk and clear
-
-## Releases in flight (1)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'doneTaskBkgColor': '#DCEFE4', 'doneTaskBorderColor': '#17784A', 'activeTaskBkgColor': '#FBEBC8', 'activeTaskBorderColor': '#B26A00', 'taskBkgColor': '#DDE6FA', 'taskBorderColor': '#2D46C8', 'taskTextColor': '#141A23', 'taskTextDarkColor': '#141A23', 'taskTextOutsideColor': '#141A23', 'taskTextLightColor': '#141A23', 'todayLineColor': '#C0352B', 'gridColor': '#D5DAE1', 'sectionBkgColor': '#3D63DD', 'altSectionBkgColor': '#9A6BE8', 'sectionBkgColor2': '#3D63DD', 'fontSize': '12px'}, 'gantt': {'barHeight': 18, 'fontSize': 12, 'sectionFontSize': 12}}}%%
-gantt
-  dateFormat YYYY-MM-DDTHH:mm
-  axisFormat %H:%M
-  section RELEASE-203
-  R203 ci :active, r203p0, 2027-01-02T11:45, 2027-01-02T12:15
-  R203 merge :r203p1, 2027-01-02T12:15, 2027-01-02T12:25
-  R203 Live :milestone, r203m, 2027-01-02T12:25, 0m
-```
-
-### RELEASE-203 — Release: flaky update test fix (CRSP939)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~12:25**</sub> | <sub>[PR #1195](https://github.com/luis-mc/ci-runners-shared-pool/pull/1195)</sub> | <sub>CI ~30 min after PR opens</sub> |
-
-**RELEASE-203 CI as of 11:52 UTC** · CI 3 workflows: 1 failed, 2 running
-
-| CI workflow | State | Started | Time | Run |
-|:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>11:49 UTC</sub> | <sub>elapsed 2m 02s</sub> | <sub>[CI run 53293241962 · pull request on CRSP939-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53293241962 "CI run 53293241962 · pull request on CRSP939-integration")</sub> |
-| <sub>dev-standards</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>11:49 UTC</sub> | <sub>in 22s</sub> | <sub>[dev-standards run 53293241873 · pull request on CRSP939-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53293241873 "dev-standards run 53293241873 · pull request on CRSP939-integration")</sub> |
-| <sub>Package</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>11:49 UTC</sub> | <sub>elapsed 2m 02s</sub> | <sub>[Package run 53293241859 · pull request on CRSP939-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53293241859 "Package run 53293241859 · pull request on CRSP939-integration")</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Ci</sub> | <sub>11:45</sub> | <sub>12:15</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>12:15</sub> | <sub>12:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`CRSP939`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Fix flaky update test: TempDir cleanup not empty</sub> | <sub>02 Jan ~12:20</sub> | <sub>CI 3 workflows: 1 failed, 2 running</sub> |
-
-</details>
-
-</details>
 
 ## Needs you (5)
 
@@ -68,7 +22,7 @@ gantt
 
 </details>
 
-## To do (18)
+## To do (19)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -91,12 +45,13 @@ gantt
 | <sub>`CRSP945`</sub> | <sub>Disk warning: one per filesystem, longer sample span</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP946`</sub> | <sub>Prune old release images on machines</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP947`</sub> | <sub>Registry spec and empty Images page: say builds are not pushed yet</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`CRSP949`</sub> | <sub>WSL memory: cap below PC needs, give cache back, warn early</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS135`</sub> | <sub>Windows job VMs: fresh Hyper-V VM per job, per-repo cache disk</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS151`</sub> | <sub>NUC drops offline often; its 3 disks fill in a day</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
 
-## Built, not released (3)
+## Built, not released (5)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -105,6 +60,8 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`CRSP861`</sub> | <sub>Jobs with services: containers fail in the pool (no docker)</sub> | <sub>30 Dec</sub> | <sub>—</sub> |
 | <sub>`CRSP922`</sub> | <sub>Linux job containers killed at git checkout (exit 137)</sub> | <sub>01 Jan ~23:00</sub> | <sub>—</sub> |
+| <sub>`CRSP939`</sub> | <sub>Fix flaky update test: TempDir cleanup not empty</sub> | <sub>02 Jan ~13:15</sub> | <sub>—</sub> |
+| <sub>`CRSP948`</sub> | <sub>Release: flaky update test fix (CRSP939)</sub> | <sub>02 Jan ~13:15</sub> | <sub>—</sub> |
 | <sub>`LOOK464`</sub> | <sub>Console port 2: prototype LOOK446-LOOK461</sub> | <sub>18 Dec</sub> | <sub>—</sub> |
 
 </details>
@@ -196,14 +153,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1728)
+## All tasks by feature (1729)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>19</sub> | <sub>2</sub> | <sub>893</sub> | <sub>974</sub> | <sub>97%</sub> |
+| <sub>project</sub> | <sub>18</sub> | <sub>4</sub> | <sub>893</sub> | <sub>975</sub> | <sub>97%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
 | <sub>operations</sub> | <sub>6</sub> | <sub>0</sub> | <sub>138</sub> | <sub>153</sub> | <sub>96%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
