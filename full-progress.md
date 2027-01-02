@@ -34,11 +34,11 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>**02 Jan ~17:25**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud agents ~2 h, then join and CI</sub> |
 
-**RELEASE-205 CI as of 17:07 UTC** · CI 6 workflows: 1 failed, 1 running, 4 passed
+**RELEASE-205 CI as of 17:07 UTC** · CI 6 workflows: 1 failed, 1 queued, 4 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>16:55 UTC</sub> | <sub>elapsed 11m 03s</sub> | <sub>[CI run 53328080270 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53328080270 "CI run 53328080270 · pull request on CRSP982-integration")</sub> |
+| <sub>CI</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>16:55 UTC</sub> | <sub>—</sub> | <sub>[CI run 53328080270 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53328080270 "CI run 53328080270 · pull request on CRSP982-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>16:55 UTC</sub> | <sub>in 21s</sub> | <sub>[dev-standards run 53328080034 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53328080034 "dev-standards run 53328080034 · pull request on CRSP982-integration")</sub> |
 | <sub>Installer packages</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>16:55 UTC</sub> | <sub>in 5m 12s</sub> | <sub>[Installer packages run 53328080255 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53328080255 "Installer packages run 53328080255 · pull request on CRSP982-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>16:55 UTC</sub> | <sub>in 2m 12s</sub> | <sub>[Package run 53328080088 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53328080088 "Package run 53328080088 · pull request on CRSP982-integration")</sub> |
