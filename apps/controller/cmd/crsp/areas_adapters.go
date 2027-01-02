@@ -275,6 +275,18 @@ func (a linkAgent) forMachine(ctx context.Context, id string) (runners.Agent, er
 	return a.remote, nil
 }
 
+// ConfirmCacheTrust implements runners.CacheConfirmer.
+func (a linkAgent) ConfirmCacheTrust(ctx context.Context, id, runnerName string, own bool) error {
+	ag, err := a.forMachine(ctx, id)
+	if err != nil {
+		return err
+	}
+	if c, ok := ag.(runners.CacheConfirmer); ok {
+		return c.ConfirmCacheTrust(ctx, id, runnerName, own)
+	}
+	return nil
+}
+
 // Services lists the OS services of a machine. Only the controller's own
 // machine can answer until the agent link carries the service list; for any
 // other machine it errors, and the runner state does not claim a service fact

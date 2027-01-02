@@ -140,8 +140,8 @@ func TestLowDiskHoldsTheJobWithAReason(t *testing.T) {
 	}
 }
 
-// A disk that cannot be read never holds a job.
-func TestUnreadableDiskDoesNotHoldTheJob(t *testing.T) {
+// A backend made with no way to read the disk applies no disk rule.
+func TestNoDiskReaderAppliesNoRule(t *testing.T) {
 	r := newRig(t, func(c *Config) { c.DiskFree = nil })
 	r.start("job-1", "demo", r.image())
 }

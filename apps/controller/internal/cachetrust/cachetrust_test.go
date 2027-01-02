@@ -46,3 +46,22 @@ func TestParseUnknownIsNoWrite(t *testing.T) {
 		t.Error("parse trusted/untrusted wrong")
 	}
 }
+
+func TestOwnCode(t *testing.T) {
+	for _, c := range []struct {
+		f    Facts
+		want bool
+	}{
+		{Facts{Event: "push"}, true},
+		{Facts{Event: "pull_request"}, true},
+		{Facts{Event: "pull_request", FromFork: true}, false},
+		{Facts{Event: "push", Partial: true}, false},
+		{Facts{Event: "pull_request_target"}, false},
+		{Facts{Event: "workflow_run"}, false},
+		{Facts{}, false},
+	} {
+		if got := OwnCode(c.f); got != c.want {
+			t.Errorf("OwnCode(%+v) = %v", c.f, got)
+		}
+	}
+}

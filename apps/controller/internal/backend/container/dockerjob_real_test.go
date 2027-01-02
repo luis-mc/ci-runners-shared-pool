@@ -6,6 +6,7 @@ import (
 	"context"
 	"os/exec"
 	"runtime"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -125,5 +126,100 @@ func TestRealEngineProbe(t *testing.T) {
 	}
 	if out, _ := b.run(ctx, "ps", "-a", "-q", "--filter", "label="+LabelDockerJob+"="+probeKey); strings.TrimSpace(out.Stdout) != "" {
 		t.Fatalf("the probe left %q", out.Stdout)
+	}
+}
+
+// CRSP966: on a real engine, ten jobs in a row each write to the caches, the job folder and the
+// temporary folders of a pool container, and the clean-up scripts leave the volume as it was. The
+// container has the arguments of RunArgs; the runner is a shell with the runner's own HOME.
+// Live processes only: PID 1 is `sleep infinity`, which leaves a killed one as a zombie.
+func TestRealEngineHomeStaysFlat(t *testing.T) {
+	b := realBackend(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+	defer cancel()
+	const image = "ubuntu:24.04"
+	pool := PoolName("crsp966", "flat")
+	args, err := RunArgs(PoolSpec{Owner: "crsp966", Repo: "flat", ImageTag: image, ImageKey: "crsp966", Limits: Limits{MemoryMB: 2048, CPUs: 1}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := b.prepareHome(ctx, pool, JobUID, image); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = b.removePool(context.Background(), pool) })
+	if err := b.step(ctx, "pool create", args, ""); err != nil {
+		t.Fatal(err)
+	}
+	sh := func(script string, more ...string) string {
+		t.Helper()
+		res, err := b.run(ctx, append([]string{"exec", pool, "sh", "-c", script, "sh"}, more...)...)
+		if err != nil || res.ExitCode != 0 {
+			t.Fatalf("%v exit %d\n%s%s", err, res.ExitCode, res.Stdout, res.Stderr)
+		}
+		return res.Stdout
+	}
+	size := func() int64 {
+		t.Helper()
+		mb, _, ok := b.measureHome(ctx, pool)
+		if !ok {
+			t.Fatal("the home was not measured")
+		}
+		return mb
+	}
+	// work writes what a job writes, with a read-only folder as the Go module cache has.
+	work := `d="$1"; mkdir -p "$d/home"; export HOME="$d/home"; for f in /home/runner/.cache /home/runner/.npm "$HOME/.cache" "$d/_work" /tmp/x /var/tmp/x; do mkdir -p "$f" && dd if=/dev/zero of="$f/blob" bs=1M count=20 2>/dev/null || exit 1; done; mkdir -p "$HOME/go/pkg/mod/m" && echo x >"$HOME/go/pkg/mod/m/f" && chmod -R a-w "$HOME/go/pkg/mod/m"; nohup sleep 300 >/dev/null 2>&1 &`
+	before := size()
+	for i := range 10 {
+		name := "job-" + strconv.Itoa(i)
+		sh(work, jobDir(name))
+		if got := size(); got < before+80 {
+			t.Fatalf("the job wrote nothing: %d MB", got)
+		}
+		b.mu.Lock()
+		err := b.cleanUp(ctx, pool, name)
+		b.mu.Unlock()
+		if err != nil {
+			t.Fatalf("job %d: %v", i, err)
+		}
+		if got := size(); got > before+5 {
+			t.Fatalf("after job %d the home holds %d MB, before %d", i, got, before)
+		}
+		if left := sh(`find /home/runner /tmp /var/tmp -mindepth 1; ps -eo stat=,comm= | awk '$1!~/^Z/ && $2=="sleep"' | wc -l`); strings.TrimSpace(left) != "1" {
+			t.Fatalf("after job %d left: %s", i, left)
+		}
+	}
+}
+
+// CRSP967: on a real engine, the stop writes its words to the step's output, ends the job's
+// processes only, and removes its work.
+func TestRealEngineStopJob(t *testing.T) {
+	b := realBackend(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+	defer cancel()
+	const name = "crsp967-stop"
+	t.Cleanup(func() { _, _ = b.run(context.Background(), "rm", "-f", name) })
+	if err := b.step(ctx, "run", []string{"run", "-d", "--name", name, "--user", "1001:1001", "--tmpfs", RunnerHome + ":mode=1777,exec", "ubuntu:24.04", "sleep", "infinity"}, ""); err != nil {
+		t.Fatal(err)
+	}
+	// Two runners; each has a "step" that writes into a pipe. What reads the pipe is not a process of
+	// the job, as Runner.Worker is not one of the step.
+	start := `d="$1"; mkdir -p "$d/home" "$d/_work"; HOME="$d/home" nohup sleep 300 >/dev/null 2>&1 & nohup sh -c 'HOME="$1/home" sleep 301 | cat >"$1/step.log"' sh "$d" >/dev/null 2>&1 &`
+	for _, n := range []string{"a", "b"} {
+		if err := b.step(ctx, "job", []string{"exec", name, "sh", "-c", start, "sh", jobDir(n)}, ""); err != nil {
+			t.Fatal(err)
+		}
+	}
+	res, err := b.run(ctx, "exec", name, "sh", "-c", stopJobScript, "sh", jobDir("a"), StoppedForDiskText("here"), "1")
+	if err != nil || res.ExitCode != 0 {
+		t.Fatalf("%v exit %d\n%s", err, res.ExitCode, res.Stderr)
+	}
+	out, err := b.run(ctx, "exec", name, "sh", "-c", `cat "$1/step.log"; cat "$1/runner.log"; test ! -e "$1/_work" && echo gone; ps -eo stat=,comm= | awk '$1!~/^Z/ && $2=="sleep"' | wc -l`, "sh", jobDir("a"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The words are in the step's log and in the runner's log; the other runner's two sleeps live.
+	want := StoppedForDiskText("here") + "\n" + StoppedForDiskText("here") + "\ngone\n3\n"
+	if out.Stdout != want {
+		t.Fatalf("got %q, want %q", out.Stdout, want)
 	}
 }

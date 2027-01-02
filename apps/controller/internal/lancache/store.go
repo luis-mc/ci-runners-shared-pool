@@ -48,6 +48,10 @@ type Store struct {
 
 	mu    sync.Mutex
 	index map[string]Entry
+	// policy is set for the cache service of a machine; nil keeps the plain
+	// least-recently-used rule. dirty: reads not yet written to the index.
+	policy *DiskRule
+	dirty  bool
 }
 
 // Open makes or loads a store in dir with a cap in bytes (cap <= 0 is refused).
@@ -124,13 +128,24 @@ func (s *Store) PutChecked(name, want string, r io.Reader, extra hash.Hash, extr
 	if err != nil {
 		return Entry{}, fmt.Errorf("make temp file: %w", err)
 	}
-	defer func() { _ = os.Remove(tmp.Name()) }()
+	// Close first: an open file cannot be removed on Windows, and the early
+	// returns below leave it open. A second Close after the copy is harmless.
+	defer func() { _ = tmp.Close(); _ = os.Remove(tmp.Name()) }()
 	h := sha256.New()
 	w := io.MultiWriter(tmp, h)
 	if extra != nil {
 		w = io.MultiWriter(tmp, h, extra)
 	}
 	capNow := s.Cap()
+	s.mu.Lock()
+	if s.policy != nil {
+		var open bool
+		if capNow, open = s.policy.capFor(capNow); !open {
+			s.mu.Unlock()
+			return Entry{}, ErrDiskLow
+		}
+	}
+	s.mu.Unlock()
 	// One byte past the cap tells an oversize body without storing it all.
 	n, err := io.Copy(w, io.LimitReader(r, capNow+1))
 	if cerr := tmp.Close(); err == nil {
@@ -161,7 +176,11 @@ func (s *Store) PutChecked(name, want string, r io.Reader, extra hash.Hash, extr
 	}
 	e := Entry{Digest: got, Size: n, Used: s.now()}
 	s.index[name] = e
-	s.evictLocked(name)
+	if s.policy != nil {
+		s.evictPlanned(name, capNow)
+	} else {
+		s.evictLocked(name)
+	}
 	return e, s.saveLocked()
 }
 
@@ -181,6 +200,11 @@ func (s *Store) Get(name string) (*os.File, Entry, error) {
 			if _, err = f.Seek(0, io.SeekStart); err == nil {
 				e.Used = s.now()
 				s.index[name] = e
+				if s.policy != nil {
+					// The service batches the index: Maintain writes it.
+					s.dirty = true
+					return f, e, nil
+				}
 				return f, e, s.saveLocked()
 			}
 		}
@@ -312,10 +336,12 @@ func (s *Store) evictLocked(keep string) {
 			}
 		}
 		if !still {
-			_ = os.Remove(s.blob(victim.Digest))
+			s.removeBlob(victim.Digest)
 		}
 	}
 }
+
+func (s *Store) removeBlob(digest string) { _ = os.Remove(s.blob(digest)) }
 
 func (s *Store) saveLocked() error {
 	b, err := json.Marshal(s.index)
@@ -329,5 +355,6 @@ func (s *Store) saveLocked() error {
 	if err := os.Rename(tmp, filepath.Join(s.dir, "index.json")); err != nil {
 		return fmt.Errorf("write cache index: %w", err)
 	}
+	s.dirty = false
 	return nil
 }
