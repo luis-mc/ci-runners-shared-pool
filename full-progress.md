@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 15:52 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**CI Runners Shared Pool** · last update 02 Jan 2027, 17:01 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**4**</sub> | <sub>**30**</sub> | <sub>**5**</sub> | <sub>**1**</sub> | <sub>**13**</sub> | <sub>**45**</sub> |
+| <sub>**4**</sub> | <sub>**27**</sub> | <sub>**8**</sub> | <sub>**1**</sub> | <sub>**13**</sub> | <sub>**45**</sub> |
 
 ![Needs you](https://img.shields.io/badge/4%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS144` comics-organizer: secret scan step times out after 2 min on Windows; `OPS152` NUC host: find why it resets (power, heat, firmware); `OPS153` Docker volumes: confirm what fills the disk and clear
 
@@ -18,14 +18,14 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-204
-  R204 join :r204p0, 2027-01-02T16:00, 2027-01-02T16:15
-  R204 ci :r204p1, 2027-01-02T16:15, 2027-01-02T16:45
-  R204 merge :r204p2, 2027-01-02T16:45, 2027-01-02T16:55
+  R204 join :done, r204p0, 2027-01-02T16:00, 2027-01-02T16:15
+  R204 ci :done, r204p1, 2027-01-02T16:15, 2027-01-02T16:45
+  R204 merge :done, r204p2, 2027-01-02T16:45, 2027-01-02T16:55
   R204 Live :milestone, r204m, 2027-01-02T16:55, 0m
   section RELEASE-205
-  R205 agents :active, r205p0, 2027-01-02T14:30, 2027-01-02T16:30
-  R205 join :r205p1, 2027-01-02T16:30, 2027-01-02T16:45
-  R205 ci :r205p2, 2027-01-02T16:45, 2027-01-02T17:15
+  R205 agents :done, r205p0, 2027-01-02T14:30, 2027-01-02T16:30
+  R205 join :done, r205p1, 2027-01-02T16:30, 2027-01-02T16:45
+  R205 ci :active, r205p2, 2027-01-02T16:45, 2027-01-02T17:15
   R205 merge :r205p3, 2027-01-02T17:15, 2027-01-02T17:25
   R205 Live :milestone, r205m, 2027-01-02T17:25, 0m
 ```
@@ -41,13 +41,9 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Join</sub> | <sub>16:00</sub> | <sub>16:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>16:15</sub> | <sub>16:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>16:45</sub> | <sub>16:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`CRSP953`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>Plugin config: apply delivery 1.105.0, docs 2.52.0, setup 1.29.3</sub> | <sub>02 Jan ~16:00</sub> | <sub>—</sub> |
+| <sub>Join</sub> | <sub>16:00</sub> | <sub>16:15</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>16:15</sub> | <sub>16:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>16:45</sub> | <sub>16:55</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 
 </details>
 
@@ -60,37 +56,49 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>**02 Jan ~17:25**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud agents ~2 h, then join and CI</sub> |
 
+**RELEASE-205 CI as of 17:00 UTC** · CI 6 workflows: 1 failed, 2 running, 3 passed
+
+| CI workflow | State | Started | Time | Run |
+|:--|:--|:-:|--:|:-:|
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>16:55 UTC</sub> | <sub>elapsed 4m 03s</sub> | <sub>[CI run 53328080270 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53328080270 "CI run 53328080270 · pull request on CRSP982-integration")</sub> |
+| <sub>dev-standards</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>16:55 UTC</sub> | <sub>in 21s</sub> | <sub>[dev-standards run 53328080034 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53328080034 "dev-standards run 53328080034 · pull request on CRSP982-integration")</sub> |
+| <sub>Installer packages</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>16:55 UTC</sub> | <sub>elapsed 4m 03s</sub> | <sub>[Installer packages run 53328080255 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53328080255 "Installer packages run 53328080255 · pull request on CRSP982-integration")</sub> |
+| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>16:55 UTC</sub> | <sub>in 2m 12s</sub> | <sub>[Package run 53328080088 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53328080088 "Package run 53328080088 · pull request on CRSP982-integration")</sub> |
+| <sub>Tray smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>16:55 UTC</sub> | <sub>in 3m 19s</sub> | <sub>[Tray smoke run 53328080003 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53328080003 "Tray smoke run 53328080003 · pull request on CRSP982-integration")</sub> |
+| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>16:55 UTC</sub> | <sub>in 1m 15s</sub> | <sub>[website run 53328080296 · pull request on CRSP982-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53328080296 "website run 53328080296 · pull request on CRSP982-integration")</sub> |
+
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>14:30</sub> | <sub>16:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>16:30</sub> | <sub>16:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>16:45</sub> | <sub>17:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>14:30</sub> | <sub>16:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>16:30</sub> | <sub>16:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>16:45</sub> | <sub>17:15</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>17:15</sub> | <sub>17:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`CRSP942`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Registry: wire the image push from builds</sub> | <sub>02 Jan ~18:30</sub> | <sub>—</sub> |
 | <sub>`CRSP943`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Activity: say the machine restarted, ignore small memory change</sub> | <sub>02 Jan ~18:30</sub> | <sub>—</sub> |
-| <sub>`CRSP945`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Disk warning: one per filesystem, longer sample span</sub> | <sub>02 Jan ~16:30</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`CRSP946`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Prune old release images on machines</sub> | <sub>02 Jan ~18:30</sub> | <sub>—</sub> |
-| <sub>`CRSP947`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Registry spec and empty Images page: say builds are not pushed yet</sub> | <sub>02 Jan ~18:30</sub> | <sub>—</sub> |
-| <sub>`CRSP965`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Pool supervisor hangs on one stuck command; bound every tick command</sub> | <sub>02 Jan ~16:30</sub> | <sub>CI 6 workflows: 6 passed</sub> |
-| <sub>`CRSP966`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Disk: empty the pool home after the last job, HOME per job</sub> | <sub>02 Jan ~16:30</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`CRSP947`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Registry spec and empty Images page: say builds are not pushed yet</sub> | <sub>02 Jan ~18:30</sub> | <sub>CI 6 workflows: 6 passed</sub> |
+| <sub>`CRSP966`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Disk: empty the pool home after the last job, HOME per job</sub> | <sub>02 Jan ~16:30</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`CRSP967`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Disk: measure the home, home_full reason, 5 GB stop line</sub> | <sub>02 Jan ~16:30</sub> | <sub>—</sub> |
 | <sub>`CRSP968`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Disk: read the right disk on Windows and Linux, disk_unknown</sub> | <sub>02 Jan ~16:30</sub> | <sub>—</sub> |
-| <sub>`CRSP969`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Health: size per Docker volume in the machine report</sub> | <sub>02 Jan ~18:30</sub> | <sub>CI 2 workflows: 2 passed</sub> |
-| <sub>`CRSP970`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Cache lanes: cap at 8 GiB and clear after an untrusted job</sub> | <sub>02 Jan ~18:30</sub> | <sub>—</sub> |
+| <sub>`CRSP969`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Health: size per Docker volume in the machine report</sub> | <sub>02 Jan ~18:30</sub> | <sub>CI 4 workflows: 4 passed</sub> |
+| <sub>`CRSP970`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Cache lanes: cap at 8 GiB and clear after an untrusted job</sub> | <sub>02 Jan ~18:30</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`CRSP971`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Cache service: crsp-cache container, job token, partitions, 12 GiB cap</sub> | <sub>02 Jan ~18:30</sub> | <sub>—</sub> |
 | <sub>`CRSP972`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Cache service: actions/cache on the local service, earlier (owner)</sub> | <sub>02 Jan ~18:30</sub> | <sub>—</sub> |
 | <sub>`CRSP973`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Images: remove old base and daemon images, cap the build cache</sub> | <sub>02 Jan ~18:30</sub> | <sub>—</sub> |
-| <sub>`CRSP974`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>WSL: 7-day peak and the new memory cap formula</sub> | <sub>02 Jan ~18:30</sub> | <sub>CI 4 workflows: 4 passed</sub> |
-| <sub>`CRSP975`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>WSL: stop writing .wslconfig by itself (12a, now)</sub> | <sub>02 Jan ~16:30</sub> | <sub>CI 4 workflows: 4 passed</sub> |
+| <sub>`CRSP974`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>WSL: 7-day peak and the new memory cap formula</sub> | <sub>02 Jan ~18:30</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`CRSP976`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>WSL: ask in the console before changing .wslconfig (12b)</sub> | <sub>02 Jan ~18:30</sub> | <sub>—</sub> |
 | <sub>`CRSP977`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Pools: remove an idle pool after 30 min, count all tmpfs, default limit</sub> | <sub>02 Jan ~18:30</sub> | <sub>—</sub> |
 | <sub>`CRSP978`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Memory: warn at 80 percent host memory, hold new jobs at 90 percent</sub> | <sub>02 Jan ~18:30</sub> | <sub>—</sub> |
 | <sub>`CRSP979`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Controller label on pool containers and volumes, machine lock</sub> | <sub>02 Jan ~18:30</sub> | <sub>—</sub> |
+| <sub>`CRSP953`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>Plugin config: apply delivery 1.105.0, docs 2.52.0, setup 1.29.3</sub> | <sub>02 Jan ~16:00</sub> | <sub>—</sub> |
+| <sub>`CRSP945`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Disk warning: one per filesystem, longer sample span</sub> | <sub>02 Jan</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`CRSP954`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Checks page: durations show 1000x too long (seconds read as ms)</sub> | <sub>02 Jan</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`CRSP955`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Checks page: Needed to merge shows unknown, list every failed check</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
+| <sub>`CRSP965`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Pool supervisor hangs on one stuck command; bound every tick command</sub> | <sub>02 Jan</sub> | <sub>CI 6 workflows: 6 passed</sub> |
+| <sub>`CRSP975`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>WSL: stop writing .wslconfig by itself (12a, now)</sub> | <sub>02 Jan</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 
 </details>
 
@@ -273,7 +281,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>44</sub> | <sub>4</sub> | <sub>897</sub> | <sub>1009</sub> | <sub>95%</sub> |
+| <sub>project</sub> | <sub>41</sub> | <sub>7</sub> | <sub>897</sub> | <sub>1009</sub> | <sub>95%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
 | <sub>operations</sub> | <sub>4</sub> | <sub>0</sub> | <sub>139</sub> | <sub>153</sub> | <sub>97%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
