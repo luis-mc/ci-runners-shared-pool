@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 15:19 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**CI Runners Shared Pool** · last update 02 Jan 2027, 15:20 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**4**</sub> | <sub>**18**</sub> | <sub>**3**</sub> | <sub>**28**</sub> | <sub>**44**</sub> |
+| <sub>**4**</sub> | <sub>**24**</sub> | <sub>**3**</sub> | <sub>**22**</sub> | <sub>**44**</sub> |
 
 ![Needs you](https://img.shields.io/badge/4%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS144` comics-organizer: secret scan step times out after 2 min on Windows; `OPS152` NUC host: find why it resets (power, heat, firmware); `OPS153` Docker volumes: confirm what fills the disk and clear
 
@@ -69,7 +69,11 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
+| <sub>`CRSP942`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Registry: wire the image push from builds</sub> | <sub>02 Jan ~18:30</sub> | <sub>—</sub> |
+| <sub>`CRSP943`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Activity: say the machine restarted, ignore small memory change</sub> | <sub>02 Jan ~18:30</sub> | <sub>—</sub> |
 | <sub>`CRSP945`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Disk warning: one per filesystem, longer sample span</sub> | <sub>02 Jan ~16:30</sub> | <sub>CI 2 workflows: 2 passed</sub> |
+| <sub>`CRSP946`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Prune old release images on machines</sub> | <sub>02 Jan ~18:30</sub> | <sub>—</sub> |
+| <sub>`CRSP947`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Registry spec and empty Images page: say builds are not pushed yet</sub> | <sub>02 Jan ~18:30</sub> | <sub>—</sub> |
 | <sub>`CRSP954`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Checks page: durations show 1000x too long (seconds read as ms)</sub> | <sub>02 Jan ~16:30</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`CRSP955`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Checks page: Needed to merge shows unknown, list every failed check</sub> | <sub>02 Jan ~16:30</sub> | <sub>—</sub> |
 | <sub>`CRSP965`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Pool supervisor hangs on one stuck command; bound every tick command</sub> | <sub>02 Jan ~16:30</sub> | <sub>—</sub> |
@@ -85,6 +89,8 @@ gantt
 | <sub>`CRSP975`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>WSL: stop writing .wslconfig by itself (12a, now)</sub> | <sub>02 Jan ~16:30</sub> | <sub>CI 2 workflows: 2 passed</sub> |
 | <sub>`CRSP976`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>WSL: ask in the console before changing .wslconfig (12b)</sub> | <sub>02 Jan ~18:30</sub> | <sub>—</sub> |
 | <sub>`CRSP977`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Pools: remove an idle pool after 30 min, count all tmpfs, default limit</sub> | <sub>02 Jan ~18:30</sub> | <sub>—</sub> |
+| <sub>`CRSP978`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Memory: warn at 80 percent host memory, hold new jobs at 90 percent</sub> | <sub>02 Jan ~18:30</sub> | <sub>—</sub> |
+| <sub>`CRSP979`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Controller label on pool containers and volumes, machine lock</sub> | <sub>02 Jan ~18:30</sub> | <sub>—</sub> |
 
 </details>
 
@@ -116,7 +122,7 @@ gantt
 
 </details>
 
-## To do (25)
+## To do (19)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -131,11 +137,7 @@ gantt
 | <sub>`CRSP902`</sub> | <sub>Windows VMs: measure 20 cold, waiting and checkpoint starts</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP904`</sub> | <sub>Windows VMs: roll-out (Help, guide, site, defaults)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP916`</sub> | <sub>Main goes red on docs freshness after each release</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`CRSP942`</sub> | <sub>Registry: wire the image push from builds</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`CRSP943`</sub> | <sub>Activity: say the machine restarted, ignore small memory change</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP944`</sub> | <sub>Machine page: Docker split, VM fact, last boot</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`CRSP946`</sub> | <sub>Prune old release images on machines</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`CRSP947`</sub> | <sub>Registry spec and empty Images page: say builds are not pushed yet</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP956`</sub> | <sub>Checks page: permission banner below the result, one line (UX prototype first)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP957`</sub> | <sub>Runs on identity: GitHub-hosted runs not shown as crsp (UX prototype first)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP958`</sub> | <sub>Run and job detail: author, attempt, re-run, failure excerpt, queue reason</sub> | <sub>—</sub> | <sub>—</sub> |
@@ -144,8 +146,6 @@ gantt
 | <sub>`CRSP961`</sub> | <sub>Checks: as a tab on the Run page, latest run per workflow, PR headline</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP962`</sub> | <sub>GitHub App permissions: ask once, fill What happened from the jobs API</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP964`</sub> | <sub>New project needing a database in CI works with no setup (UX prototype first)</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`CRSP978`</sub> | <sub>Memory: warn at 80 percent host memory, hold new jobs at 90 percent</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`CRSP979`</sub> | <sub>Controller label on pool containers and volumes, machine lock</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP980`</sub> | <sub>Measure disk and memory on both machines before and after</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS135`</sub> | <sub>Windows job VMs: fresh Hyper-V VM per job, per-repo cache disk</sub> | <sub>—</sub> | <sub>—</sub> |
 
