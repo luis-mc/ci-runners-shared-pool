@@ -43,6 +43,10 @@ type Config struct {
 	Prepare func(ctx context.Context) error
 	Redact  func(string) string
 	Now     func() time.Time
+	// ExpectRestart is called just before crsp restarts the machine, so the next
+	// boot is not flagged as unexpected (CRSP943). The returned func takes the
+	// mark back when the restart could not be started. Nil does nothing.
+	ExpectRestart func() (undo func())
 	// ProgressEvery is how often a step with no percentage says it still runs
 	// (CRSP828 g); zero means ProgressInterval (15 s).
 	ProgressEvery time.Duration
@@ -849,7 +853,12 @@ func (r *Runner) RestartHost(jobID, name, role string) {
 		return
 	}
 	j.status("restart", "Restarting this machine in about a minute.")
+	undo := func() {}
+	if r.cfg.ExpectRestart != nil {
+		undo = r.cfg.ExpectRestart()
+	}
 	if err := r.cfg.Sys.Reboot(); err != nil {
+		undo()
 		j.final("restart", "failed", "The restart could not be started: "+err.Error(), "")
 		return
 	}
