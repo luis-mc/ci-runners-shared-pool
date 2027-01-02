@@ -9,7 +9,7 @@ owner: owner
 type: reference
 code: ["apps/controller/internal/registry/**", "apps/controller/internal/agentlink/registry.go", "apps/controller/internal/agent/registry.go", "apps/controller/internal/backend/container/ensure.go", "apps/controller/cmd/crsp/registry*wiring.go", "apps/controller/internal/backend/container/buildstream.go", "apps/controller/internal/store/imagebuilds.go", "apps/controller/internal/store/registry_core.go", "apps/controller/internal/regcreds/engineca.go", "apps/controller/internal/backend/container/engineca.go", "apps/controller/internal/api/handlers_registry*.go", "apps/controller/internal/api/stubs_registry_*.go", "apps/controller/internal/store/queries/registry_*.sql", "apps/controller/internal/store/queries/image_builds.sql", "apps/controller/internal/store/migrations/00019_registry.sql", "apps/controller-console/src/screens/registry/**"]
 design_system: [UX-4, UX-5, UX-13, UX-16, UX-19, UX-25, UX-28, UX-29, UX-30, UX-34, UX-38, UX-41, UX-49, UX-54, UX-58, UX-62, UX-71, UX-72, UX-73]
-last_verified: 2026-12-31
+last_verified: 2027-01-02
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -17,7 +17,7 @@ generator: luismc-docs 2.6.1
 
 The top half (sections 1 to 4) is for every reader. The bottom half (5 to 12) is for engineers.
 
-**BUILT (REG1 to REG15, IMG1 to IMG3).** The contract of REG10 is filled in: the image key (`apps/controller/internal/registry/key.go`, R5.21, R5.22), the store tables (migration 00019), the agent link messages (protocol version 3), the controller's answers under `/api/v1/registry/*` and the agent side (R5.13 to R5.20). The records, retention, replace and rollback, scan, pull-through mirror, profiles and the registry UI (R5.37 to R5.40) are built; see the change notes. IMG1 (build truth, R5.68 to R5.72) is built, except the link from an agent to the controller's recorder (see IMG1 below). Not built: the mirror re-check interval (R5.66, REG9). Every other requirement not marked built in its own text is planned.
+**BUILT (REG1 to REG15, IMG1 to IMG3).** The contract of REG10 is filled in: the image key (`apps/controller/internal/registry/key.go`, R5.21, R5.22), the store tables (migration 00019), the agent link messages (protocol version 3), the controller's answers under `/api/v1/registry/*` and the agent side (R5.13 to R5.20). The records, retention, replace and rollback, scan, pull-through mirror, profiles and the registry UI (R5.37 to R5.40) are built; see the change notes. IMG1 (build truth, R5.68 to R5.72) is built, with the link from an agent to the controller's recorder (see IMG1 below). **Not working yet:** builds are not pushed to the registry. The agent sets neither `Config.RegistryRequest` nor `Config.ControllerCA` and the pool build does not write the labels of R5.7, so every machine keeps the images it builds and the registry holds none. Not built: the mirror re-check interval (R5.66, REG9). Every other requirement not marked built in its own text is planned.
 
 **BUILT (REG1).** R5.1 to R5.12 (registry core) are implemented: Distribution v3 under `/v2/` on the controller's private listener, tokens, staging and promotion, the agent sink and the engine CA step. The staging root is `crsp/incoming/` (REG1 changed it from `crsp/_incoming/`, which is not a valid OCI name).
 
@@ -25,7 +25,7 @@ The top half (sections 1 to 4) is for every reader. The bottom half (5 to 12) is
 
 ## 1. In one paragraph
 
-Today every machine builds its own job image, which takes 15 to 36 minutes. The registry keeps every built image once, inside the controller, so the next machine that needs the same image pulls it in a few minutes instead. An image is named by a content key: the same profile, stack files, arch, base and pins give the same key, so a branch with the same stack files reuses the default branch's image. The first machine that needs a key builds it and pushes it; the controller checks it and offers it to the others. The console shows what the registry holds, what it saves, and what may go; crsp deletes alone only what the owner already decided, and asks for everything else.
+Today every machine builds its own job image, which takes 15 to 36 minutes. The registry keeps every built image once, inside the controller, so the next machine that needs the same image pulls it in a few minutes instead. An image is named by a content key: the same profile, stack files, arch, base and pins give the same key, so a branch with the same stack files reuses the default branch's image. The design: the first machine that needs a key builds it and pushes it; the controller checks it and offers it to the others. Today the push is not wired (see the status above). The console shows what the registry holds, what it saves, and what may go; crsp deletes alone only what the owner already decided, and asks for everything else.
 
 ## 2. Why
 

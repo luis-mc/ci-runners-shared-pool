@@ -1554,7 +1554,7 @@ The words of the Registry tab under Images and caches: the registry of ready-mad
 | Add runners | Pulling the job image from the registry on {machine}, {done} of {total} GB, about {time} left; The registry has key {key}, signed by crsp |
 | Note words | crsp never deletes what you may still want without your yes. Layers two images share are stored once. |
 | Banners | The registry is not running. {reason}; The registry is cleaning up. Machines can pull; new images wait until it ends. |
-| Empty | Nothing to recommend. The registry is within its budgets.; No images yet. The first machine that builds a job image pushes it here. |
+| Empty | Nothing to recommend. The registry is within its budgets.; No images yet. Builds are not pushed to the registry yet, so each machine keeps the images it builds. |
 | Image page | Repositories that use it, Shared layers, Time saved this week, Layer, Shared, only here, {n} other images, no copy, used now, holds a copy, Not scanned yet. The result shows here when the scan ends., Go back to this one, Going back, Open the image, Open the registry, Open the variant, Open the cleanup |
 | States (image page only) | staged, refused; The registry has not checked this image yet. It is offered to machines when it passes.; The registry refused this image. It stays in staging until the next cleanup. |
 | Recommendations | {image} is a newer version of an image the registry holds; {image} was replaced and its days to go back are over; {image} was made for a branch that is gone; {image} is unused; The {kind} images are over their budget; Layers no image uses; {image} belongs to a profile that was removed |
@@ -6957,7 +6957,7 @@ The words of the Registry tab under Images and caches: the registry of ready-mad
 | Add runners | Pulling the job image from the registry on {machine}, {done} of {total} GB, about {time} left; The registry has key {key}, signed by crsp |
 | Note words | crsp never deletes what you may still want without your yes. Layers two images share are stored once. |
 | Banners | The registry is not running. {reason}; The registry is cleaning up. Machines can pull; new images wait until it ends. |
-| Empty | Nothing to recommend. The registry is within its budgets.; No images yet. The first machine that builds a job image pushes it here. |
+| Empty | Nothing to recommend. The registry is within its budgets.; No images yet. Builds are not pushed to the registry yet, so each machine keeps the images it builds. |
 | Image page | Repositories that use it, Shared layers, Time saved this week, Layer, Shared, only here, {n} other images, no copy, used now, holds a copy, Not scanned yet. The result shows here when the scan ends., Go back to this one, Going back, Open the image, Open the registry, Open the variant, Open the cleanup |
 | States (image page only) | staged, refused; The registry has not checked this image yet. It is offered to machines when it passes.; The registry refused this image. It stays in staging until the next cleanup. |
 | Recommendations | {image} is a newer version of an image the registry holds; {image} was replaced and its days to go back are over; {image} was made for a branch that is gone; {image} is unused; The {kind} images are over their budget; Layers no image uses; {image} belongs to a profile that was removed |

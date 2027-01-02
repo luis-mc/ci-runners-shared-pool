@@ -204,7 +204,7 @@ function ImagesBody({
       </Text>
       <Pane title="Images in the registry" count={images.length}>
         {images.length === 0 ? (
-          <Empty title="No images yet. The first machine that builds a job image pushes it here." />
+          <Empty title="No images yet. Builds are not pushed to the registry yet, so each machine keeps the images it builds." />
         ) : (
           <Table
             caption="Images"
