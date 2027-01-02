@@ -25,6 +25,7 @@ import { installRunnerOps } from './runnerOps';
 import { installRegistrations } from './registrations';
 import { installMachinePrefs } from './machinePrefs';
 import { installMachineDisk } from './machineDisk';
+import { installJobDatabase } from './jobDatabase';
 
 export { ProtoClockBridge } from './bridge';
 
@@ -51,6 +52,7 @@ export function installProtoApi(mock: Mock): void {
   installUptime(mock);
   installProfiles(mock);
   installMachineDisk(mock);
+  installJobDatabase(mock);
   // LOOK388: last, so `/api/v1/jobs/stats` is not read as the job "stats" of `/api/v1/jobs/:id` (the last handler added wins).
   installAnalytics(mock);
   // LOOK416: after every module read the full fleet, a fresh install (First run) empties it.

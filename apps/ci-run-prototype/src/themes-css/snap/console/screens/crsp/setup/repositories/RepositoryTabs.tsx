@@ -31,6 +31,7 @@ import { useLoad } from '../../../../api/hooks';
 import { ElementProblems, onRepository } from '../../../doctor/ElementProblems';
 import { modelGet } from '../../../runnermodel/api';
 import { CiChecksPane } from '../../../insights/RepositoryPanes';
+import { JobDatabase } from '../../../repositories/JobDatabase';
 import { ImageTab, useImageLayerCount } from '../../../repositories/ImageTab';
 import { JobSizesPane } from '../../../repositories/JobSizes';
 import { NeedsPane, switchParts } from '../../../repositories/check';
@@ -39,7 +40,13 @@ import type { RepositoryParts } from '../../../repositories/Repositories';
 import { RunsOnPrPane } from '../../../repositories/RunsOnPr';
 import { issuesLabel } from '../../common/pageTabs';
 import { useRepoIssues } from './repoIssues';
-import { REPO_TABS, REPO_TAB_WORDS as T, REPO_WORDS as W, repoTabPath, type RepoTab } from './repoWords';
+import {
+  REPO_TABS,
+  REPO_TAB_WORDS as T,
+  REPO_WORDS as W,
+  repoTabPath,
+  type RepoTab,
+} from './repoWords';
 import {
   STEP_STATUS,
   nextLabel,
@@ -52,7 +59,12 @@ import {
   type SwitchPrInfo,
 } from './repoSteps';
 
-const LEGACY_TAB: Record<string, RepoTab> = { steps: 'overview', image: 'settings', policy: 'settings', activity: 'overview' };
+const LEGACY_TAB: Record<string, RepoTab> = {
+  steps: 'overview',
+  image: 'settings',
+  policy: 'settings',
+  activity: 'overview',
+};
 
 /** The tab the address names; the old anchors open the tab that holds them. */
 function useRepoTab(): RepoTab {
@@ -80,7 +92,9 @@ function useRepoRead(p: RepositoryParts): { read: RepoRead; refresh: () => void 
       if (!r.pool_on) return false;
       try {
         const out = await unwrap(
-          client.GET('/api/v1/runs-on-pr', { params: { query: { repository_id: r.id } } }),
+          client.GET('/api/v1/runs-on-pr', {
+            params: { query: { repository_id: r.id } },
+          }),
         );
         const first = out.items[0];
         return !(first?.state === 'nothing_to_change' && first.skipped.length === 0);
@@ -97,11 +111,14 @@ function useRepoRead(p: RepositoryParts): { read: RepoRead; refresh: () => void 
   const prRead = useLoad(
     async (): Promise<SwitchPrInfo | undefined> => {
       if (!r.pool_on) return undefined;
-      const x = await modelGet<{ state: 'none' | 'open' | 'merged'; number?: number; url?: string }>(
-        client,
-        `/api/v1/repositories/${r.id}/switch-pr`,
-      );
-      return x.state === 'none' ? undefined : { state: x.state, number: x.number ?? 0, url: x.url ?? '' };
+      const x = await modelGet<{
+        state: 'none' | 'open' | 'merged';
+        number?: number;
+        url?: string;
+      }>(client, `/api/v1/repositories/${r.id}/switch-pr`);
+      return x.state === 'none'
+        ? undefined
+        : { state: x.state, number: x.number ?? 0, url: x.url ?? '' };
     },
     [r.id, r.pool_on],
     [tick, r],
@@ -139,7 +156,11 @@ export function RepositoryTabs({ p }: { p: RepositoryParts }) {
         label={T.label}
         tabs={REPO_TABS.map((t) =>
           t === 'issues'
-            ? { id: t, label: issuesLabel(read.issues.length), tone: read.issues.length > 0 ? ('problem' as const) : undefined }
+            ? {
+                id: t,
+                label: issuesLabel(read.issues.length),
+                tone: read.issues.length > 0 ? ('problem' as const) : undefined,
+              }
             : { id: t, label: T[t] },
         )}
         current={tab}
@@ -182,7 +203,15 @@ export function RepositoryTabs({ p }: { p: RepositoryParts }) {
   );
 }
 
-function Overview({ p, read, refresh }: { p: RepositoryParts; read: RepoRead; refresh: () => void }) {
+function Overview({
+  p,
+  read,
+  refresh,
+}: {
+  p: RepositoryParts;
+  read: RepoRead;
+  refresh: () => void;
+}) {
   const { r } = p;
   const o = overviewOf(read);
   const next = o.next;
@@ -207,10 +236,15 @@ function Overview({ p, read, refresh }: { p: RepositoryParts; read: RepoRead; re
             {o.line ? ` ${o.line}` : ''}
           </Message>
           <Text tone="muted">
-            {o.issues.length > 0 ? W.issueNext : next ? W.nextStep(nextLabel(next, read.pr)) : W.allDone}
+            {o.issues.length > 0
+              ? W.issueNext
+              : next
+                ? W.nextStep(nextLabel(next, read.pr))
+                : W.allDone}
           </Text>
         </Stack>
       </Pane>
+      <JobDatabase repositoryIds={[r.id]} poolOn={r.pool_on} />
       <div id="steps">
         <SetupSteps p={p} read={read} refresh={refresh} />
       </div>
@@ -228,7 +262,15 @@ function StepTip({ s }: { s: Step }) {
   );
 }
 
-function SetupSteps({ p, read, refresh }: { p: RepositoryParts; read: RepoRead; refresh: () => void }) {
+function SetupSteps({
+  p,
+  read,
+  refresh,
+}: {
+  p: RepositoryParts;
+  read: RepoRead;
+  refresh: () => void;
+}) {
   const { r } = p;
   const steps = stepsOf(read);
   const needs = p.needs;
@@ -254,7 +296,11 @@ function SetupSteps({ p, read, refresh }: { p: RepositoryParts; read: RepoRead; 
         : read.pr?.state === 'merged'
           ? W.prMergedLine(read.pr.number)
           : W.switchDoneLine;
-  const anchor: Record<Step['id'], string> = { pool: 'pool', scan: 'needs', switch: 'runs-on-pr' };
+  const anchor: Record<Step['id'], string> = {
+    pool: 'pool',
+    scan: 'needs',
+    switch: 'runs-on-pr',
+  };
   const body = (s: Step): ReactNode => {
     switch (s.id) {
       case 'pool':
@@ -276,7 +322,9 @@ function SetupSteps({ p, read, refresh }: { p: RepositoryParts; read: RepoRead; 
           return (
             <Message
               tone="needs-you"
-              action={<ExternalButton href={read.pr.url}>{W.prOpenOnGithub}</ExternalButton>}
+              action={
+                <ExternalButton href={read.pr.url}>{W.prOpenOnGithub}</ExternalButton>
+              }
             >
               {W.prOpenLine(read.pr.number)}
             </Message>
@@ -293,7 +341,10 @@ function SetupSteps({ p, read, refresh }: { p: RepositoryParts; read: RepoRead; 
               }}
               bare
             />
-            <CiChecksPane repositoryId={r.id} onlyFailing={{ title: W.switchChecks, lead: W.switchChecksLead }} />
+            <CiChecksPane
+              repositoryId={r.id}
+              onlyFailing={{ title: W.switchChecks, lead: W.switchChecksLead }}
+            />
           </Stack>
         );
     }
@@ -313,7 +364,9 @@ function SetupSteps({ p, read, refresh }: { p: RepositoryParts; read: RepoRead; 
               <Status kind={st.kind} word={doneLine(s)} />
               <StepTip s={s} />
               {s.id === 'scan' ? <TextLink to={jobsPath}>{W.seeJobs}</TextLink> : null}
-              {s.id === 'switch' && read.pr?.state === 'merged' ? <Text>{W.prMergedDetail(read.pr.number)}</Text> : null}
+              {s.id === 'switch' && read.pr?.state === 'merged' ? (
+                <Text>{W.prMergedDetail(read.pr.number)}</Text>
+              ) : null}
             </Cluster>
           );
         if (s.state === 'later' && !(s.id === 'switch' && asksSwitch))
@@ -347,7 +400,12 @@ function JobsTab({ p }: { p: RepositoryParts }) {
   return (
     <Stack>
       {r.pool_on ? (
-        <NeedsPane repositoryId={r.id} fullName={r.full_name} onScanned={p.reload} title={W.needsTitle} />
+        <NeedsPane
+          repositoryId={r.id}
+          fullName={r.full_name}
+          onScanned={p.reload}
+          title={W.needsTitle}
+        />
       ) : null}
       <JobSizesPane fullName={r.full_name} />
     </Stack>

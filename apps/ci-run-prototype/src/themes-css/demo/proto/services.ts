@@ -23,6 +23,7 @@ import { isoOf, protoClock } from './clock';
 import { missingSystemFails } from './places';
 import { registryState, servicesState, storeState } from './stores';
 import { saveVar } from './world';
+import { DOCTOR_DB_REPOS, jobDatabaseOf, setJobDatabase } from './jobDatabase';
 
 const GIB = 1024 ** 3;
 const t = () => protoClock.t;
@@ -249,7 +250,10 @@ function apiImages(): Schemas['Image'][] {
 /** LOOK406: fixes the demo has run (a finding id here passes again) and how many times each was tried. */
 const resolvedFindings = new Set<string>();
 const fixTries = new Map<string, number>();
-const fixJobs = new Map<string, { findingId: string; action: string; at: number; ok: boolean; message: string }>();
+const fixJobs = new Map<
+  string,
+  { findingId: string; action: string; at: number; ok: boolean; message: string }
+>();
 /**
  * OPS124: how often the one check `github.app.permissions` was run on its own ("I did this, check again"). The demo plays
  * GitHub: after the first check the App page still lacks Actions (step 1 open), after the second the App asks for it but
@@ -261,8 +265,10 @@ const DEMO_APP_SLUG = 'crsp-home';
 // LOOK493: crsp waits and asks by itself, so the demo plays GitHub by the clock: the App page is saved 7 s after the steps first opened,
 // the installation accepts it 14 s after.
 let appPermOpenedAt = 0;
-const appPermAsked = () => appPermChecks >= 2 || (appPermOpenedAt > 0 && Date.now() - appPermOpenedAt >= 7000);
-const appPermAccepted = () => appPermChecks >= 3 || (appPermOpenedAt > 0 && Date.now() - appPermOpenedAt >= 14000);
+const appPermAsked = () =>
+  appPermChecks >= 2 || (appPermOpenedAt > 0 && Date.now() - appPermOpenedAt >= 7000);
+const appPermAccepted = () =>
+  appPermChecks >= 3 || (appPermOpenedAt > 0 && Date.now() - appPermOpenedAt >= 14000);
 /** How long a demo fix shows as running. */
 const FIX_RUN_MS = 3500;
 
@@ -337,7 +343,8 @@ function seededFindings(): Finding[] {
       name: ml.name,
       severity: 'fail',
       title: `${ml.name} is draining and takes no new jobs`,
-      detail: 'A person paused it 2 h ago and did not resume it. Jobs for its labels wait on other machines.',
+      detail:
+        'A person paused it 2 h ago and did not resume it. Jobs for its labels wait on other machines.',
       link: page(ml.id),
       action: { id: 'resume_machine', label: 'Resume' },
       checkName: `${ml.name}: takes new jobs`,
@@ -351,7 +358,8 @@ function seededFindings(): Finding[] {
       name: ma.name,
       severity: 'fail',
       title: `${ma.name} has 4 GB free on D:`,
-      detail: 'Docker images and the build cache fill the work drive; jobs fail when it is full.',
+      detail:
+        'Docker images and the build cache fill the work drive; jobs fail when it is full.',
       link: page(ma.id),
       admin: true,
       action: { id: 'clean_disk', label: 'Clean up' },
@@ -366,7 +374,8 @@ function seededFindings(): Finding[] {
       name: 'luis-mc',
       severity: 'fail',
       title: 'The App needs the new Actions permission on luis-mc',
-      detail: 'Cancel and re-run need Actions at write level. Missing: actions (needs write, has read).',
+      detail:
+        'Cancel and re-run need Actions at write level. Missing: actions (needs write, has read).',
       link: '/pool/configuration/github',
       admin: true,
       checkName: 'GitHub App has the Actions permission',
@@ -412,7 +421,12 @@ function seededFindings(): Finding[] {
             : k === 'vars'
               ? 'Repository variable CRSP_RUNS_ON_WINDOWS set'
               : 'Last event seen',
-        result: k === 'labels' ? '1 line has no runner' : k === 'vars' ? 'missing' : 'none for 3 h',
+        result:
+          k === 'labels'
+            ? '1 line has no runner'
+            : k === 'vars'
+              ? 'missing'
+              : 'none for 3 h',
       }),
     ),
     // LOOK493: ONE problem on five repositories ("no online runner carries the labels of X") is five findings with their own ids; the Doctor
@@ -457,8 +471,9 @@ function seededFindings(): Finding[] {
       id: 'luis-mc/padevia',
       name: 'padevia',
       severity: 'warn',
-      title: "padevia: its job limit held jobs back while slots were free",
-      detail: 'About 14 min a week (estimate). Raise the limit of this repository in its Policy.',
+      title: 'padevia: its job limit held jobs back while slots were free',
+      detail:
+        'About 14 min a week (estimate). Raise the limit of this repository in its Policy.',
       link: '/pool/repositories/luis-mc/padevia?tab=policy',
       button: 'Review the change',
       checkName: 'The job limit holds no jobs back',
@@ -472,7 +487,8 @@ function seededFindings(): Finding[] {
       name: ru.name,
       severity: 'fail',
       title: `Runner ${ru.name} does not answer`,
-      detail: 'Its listener has not answered for 9 min. Restart the agent on its machine.',
+      detail:
+        'Its listener has not answered for 9 min. Restart the agent on its machine.',
       link: `/pool/runners/${ru.name}`,
       action: { id: 'restart_agent', label: 'Restart agent' },
       checkName: 'Runner listener answers',
@@ -502,7 +518,8 @@ function seededFindings(): Finding[] {
       name: 'Pool',
       severity: 'warn',
       title: 'macOS jobs waited 9 min on average today',
-      detail: 'One Mac runs them. Add a Mac machine, or allow a second VM on the Mac mini.',
+      detail:
+        'One Mac runs them. Add a Mac machine, or allow a second VM on the Mac mini.',
       link: '/pool/machines/add',
       button: 'Add a Mac machine',
       checkName: 'macOS jobs start within 5 min',
@@ -534,7 +551,6 @@ const passedResult = (check: string): string =>
               ? 'event 2 min ago'
               : 'ok');
 
-
 // ----------------------------------------------------------------------------------------- the checking run (LOOK-doctor-checking)
 /**
  * The demo plays a full run of about 8 s: every check starts 1/n of 6 s after the one before it and takes 150 ms, except
@@ -563,7 +579,12 @@ function planAt(findings: Finding[], ms: number) {
     const start = Math.round((i / n) * RUN_SPREAD_MS);
     const k = slow.indexOf(i);
     const end = k >= 0 ? (RUN_SLOW_ENDS[k] ?? 8000) : start + RUN_FAST_MS;
-    const state = ms >= end ? ('done' as const) : ms >= start ? ('running' as const) : ('pending' as const);
+    const state =
+      ms >= end
+        ? ('done' as const)
+        : ms >= start
+          ? ('running' as const)
+          : ('pending' as const);
     return {
       check: f.check,
       subject_id: f.subject.id,
@@ -589,11 +610,16 @@ function runSnapshot(r: DemoRun) {
     lastRunIso = isoOf(t());
   }
   const counts: Record<string, number> = {};
-  for (const p of done) counts[p.finding.severity] = (counts[p.finding.severity] ?? 0) + 1;
+  for (const p of done)
+    counts[p.finding.severity] = (counts[p.finding.severity] ?? 0) + 1;
   return {
     id: r.id,
     trigger: 'web' as const,
-    state: cancelled ? ('cancelled' as const) : over ? ('done' as const) : ('running' as const),
+    state: cancelled
+      ? ('cancelled' as const)
+      : over
+        ? ('done' as const)
+        : ('running' as const),
     started_at: isoOf(t() - ms / 1000),
     ...(over || cancelled ? { finished_at: isoOf(t()) } : {}),
     counts,
@@ -601,6 +627,43 @@ function runSnapshot(r: DemoRun) {
     checks: plan.map(({ finding: _f, ...p }) => p),
     findings: done.map((p) => p.finding),
   };
+}
+
+/** CRSP964: what Doctor says about the database of each repository whose jobs need one. */
+function databaseFindings(): Finding[] {
+  return DOCTOR_DB_REPOS.flatMap((name) => {
+    const full = REPOS.find((r) => r.endsWith(`/${name}`));
+    if (!full) return [];
+    const d = jobDatabaseOf(full);
+    const open = d.state === 'found';
+    const f = finding({
+      check: `db-${name}`,
+      kind: 'repository',
+      id: full,
+      name,
+      severity: open ? 'warn' : 'ok',
+      title: open
+        ? `${name}: its tests need a database`
+        : `${name}: database for its jobs`,
+      detail: open
+        ? `${d.evidence.map((e) => `${e.file}, job ${e.job}: ${e.text}`).join('. ')}. No job gets a database yet.`
+        : d.state === 'on'
+          ? 'Each job gets its own Postgres 16.'
+          : 'You said these jobs need no database.',
+      link: `/pool/repositories/${full}`,
+      ...(open
+        ? {
+            action: {
+              id: 'job_database_on' as NonNullable<Finding['action']>['id'],
+              label: 'Give jobs a database',
+            },
+          }
+        : {}),
+      checkName: `${name}: database for its jobs`,
+      result: open ? 'needed, not on' : d.state === 'on' ? 'on' : 'off',
+    });
+    return [f];
+  });
 }
 
 function apiFindings(): Finding[] {
@@ -650,7 +713,11 @@ function apiFindings(): Finding[] {
   // A seeded check replaces the passing one of the same id, or is added when there is none.
   const out = [...base];
   for (const s of seededFindings()) {
-    const i = out.findIndex((f) => f.check === s.check && (s.check !== 'repo.runner_labels' || f.subject.id === s.subject.id));
+    const i = out.findIndex(
+      (f) =>
+        f.check === s.check &&
+        (s.check !== 'repo.runner_labels' || f.subject.id === s.subject.id),
+    );
     const done =
       resolvedFindings.has(s.finding_id ?? s.check) ||
       (s.check === 'github.app.permissions' && appPermAccepted()) ||
@@ -659,8 +726,14 @@ function apiFindings(): Finding[] {
       ? exact<Finding>({
           ...s,
           severity: 'ok',
-          title: s.check === 'pool-missing-system' ? 'Jobs for a system no machine offers' : s.title,
-          detail: s.check === 'pool-missing-system' ? 'The pool sends them to the places in Where jobs run.' : 'Fixed just now.',
+          title:
+            s.check === 'pool-missing-system'
+              ? 'Jobs for a system no machine offers'
+              : s.title,
+          detail:
+            s.check === 'pool-missing-system'
+              ? 'The pool sends them to the places in Where jobs run.'
+              : 'Fixed just now.',
           result: passedResult(s.check),
           action: undefined,
         })
@@ -668,16 +741,18 @@ function apiFindings(): Finding[] {
     if (i >= 0) out[i] = next;
     else out.push(next);
   }
+  out.push(...databaseFindings());
   return out;
 }
 
 // --------------------------------------------------------------------------------------------------- install
 
-let queueNow_: { order: string[]; fair_share: boolean; no_runner_wait_minutes: number } = {
-  order: ['queued_at'],
-  fair_share: false,
-  no_runner_wait_minutes: 10,
-};
+let queueNow_: { order: string[]; fair_share: boolean; no_runner_wait_minutes: number } =
+  {
+    order: ['queued_at'],
+    fair_share: false,
+    no_runner_wait_minutes: 10,
+  };
 
 export function installServices(mock: Mock): void {
   mock
@@ -780,16 +855,19 @@ export function installServices(mock: Mock): void {
       grace_seconds: 60,
       extend_minutes: 30,
     }))
-    .on('PUT', '/api/v1/timer-settings', (c: { body?: { job_minutes?: number; enforce?: boolean } }) => {
-      if (typeof c.body?.job_minutes === 'number')
-        saveSetting('timeout', String(c.body.job_minutes));
-      if (typeof c.body?.enforce === 'boolean')
-        enforceTimers_ = c.body.enforce;
-      return {
-        job_minutes: Number(storeState().settings.timeout ?? 360),
-        enforce: enforceTimers_,
-      };
-    })
+    .on(
+      'PUT',
+      '/api/v1/timer-settings',
+      (c: { body?: { job_minutes?: number; enforce?: boolean } }) => {
+        if (typeof c.body?.job_minutes === 'number')
+          saveSetting('timeout', String(c.body.job_minutes));
+        if (typeof c.body?.enforce === 'boolean') enforceTimers_ = c.body.enforce;
+        return {
+          job_minutes: Number(storeState().settings.timeout ?? 360),
+          enforce: enforceTimers_,
+        };
+      },
+    )
     .on('GET', '/api/v1/settings/queue', () => queueNow_)
     .on('PUT', '/api/v1/settings/queue', (c: { body?: Record<string, unknown> }) => {
       queueNow_ = { ...queueNow_, ...(c.body ?? {}) } as typeof queueNow_;
@@ -834,12 +912,16 @@ export function installServices(mock: Mock): void {
       if (!r) throw new Error('Unknown run.');
       return runSnapshot(r);
     })
-    .on('POST', '/api/v1/doctor/runs/:runId/cancel', (_c: unknown, p: Record<string, string>) => {
-      const r = demoRuns.get(p.runId ?? '');
-      if (!r) throw new Error('Unknown run.');
-      r.cancelledAt ??= performance.now();
-      return runSnapshot(r);
-    })
+    .on(
+      'POST',
+      '/api/v1/doctor/runs/:runId/cancel',
+      (_c: unknown, p: Record<string, string>) => {
+        const r = demoRuns.get(p.runId ?? '');
+        if (!r) throw new Error('Unknown run.');
+        r.cancelledAt ??= performance.now();
+        return runSnapshot(r);
+      },
+    )
     .on(
       'POST',
       '/api/v1/doctor/fixes',
@@ -868,25 +950,40 @@ export function installServices(mock: Mock): void {
         };
       },
     )
-    .on('GET', '/api/v1/doctor/fixes/:fixId', (_c: unknown, p: Record<string, string>) => {
-      const j = fixJobs.get(p.fixId ?? '');
-      if (!j)
-        return { id: p.fixId ?? '', state: 'failed' as const, progress: { done: 0, total: 1 }, message: 'Unknown fix.' };
-      const over = Date.now() - j.at >= FIX_RUN_MS;
-      if (over && j.ok) {
-        resolvedFindings.add(j.findingId);
-        // LOOK410 (D751): Finish setup writes the variable the repository was missing, so its page reads it back as set.
-        const repo = REPOS[0];
-        if (j.action === 'finish_repository_setup' && repo)
-          saveVar(repoId(repo), 'CRSP_RUNS_ON_WINDOWS', 'self-hosted');
-      }
-      return {
-        id: p.fixId ?? '',
-        state: over ? (j.ok ? ('done' as const) : ('failed' as const)) : ('running' as const),
-        progress: { done: over ? 1 : 0, total: 1 },
-        message: over ? j.message : '',
-      };
-    })
+    .on(
+      'GET',
+      '/api/v1/doctor/fixes/:fixId',
+      (_c: unknown, p: Record<string, string>) => {
+        const j = fixJobs.get(p.fixId ?? '');
+        if (!j)
+          return {
+            id: p.fixId ?? '',
+            state: 'failed' as const,
+            progress: { done: 0, total: 1 },
+            message: 'Unknown fix.',
+          };
+        const over = Date.now() - j.at >= FIX_RUN_MS;
+        if (over && j.ok) {
+          resolvedFindings.add(j.findingId);
+          const db = REPOS.find((r) => j.findingId === `db-${r.replace(/^[^/]+\//, '')}`);
+          if (j.action === 'job_database_on' && db) setJobDatabase(db, 'on');
+          // LOOK410 (D751): Finish setup writes the variable the repository was missing, so its page reads it back as set.
+          const repo = REPOS[0];
+          if (j.action === 'finish_repository_setup' && repo)
+            saveVar(repoId(repo), 'CRSP_RUNS_ON_WINDOWS', 'self-hosted');
+        }
+        return {
+          id: p.fixId ?? '',
+          state: over
+            ? j.ok
+              ? ('done' as const)
+              : ('failed' as const)
+            : ('running' as const),
+          progress: { done: over ? 1 : 0, total: 1 },
+          message: over ? j.message : '',
+        };
+      },
+    )
     .on('GET', '/api/v1/github/grant', () => {
       if (appPermOpenedAt === 0) appPermOpenedAt = Date.now();
       const web = 'https://github.com';
@@ -914,33 +1011,40 @@ export function installServices(mock: Mock): void {
         ],
       } satisfies Schemas['GithubGrant'];
     })
-    .on('POST', '/api/v1/doctor/runs', async (c: { body?: { scope?: { checks?: string[] } } }) => {
-      if (c.body?.scope?.checks?.includes('github.app.permissions')) {
-        // The demo asks GitHub: a short wait, so the busy state shows.
-        await new Promise((r) => setTimeout(r, 1200));
-        appPermChecks += 1;
-      }
-      if (!c.body?.scope?.checks) {
-        const r: DemoRun = { id: `run-${Math.round(performance.now())}`, at: performance.now() };
-        demoRuns.set(r.id, r);
-        return runSnapshot(r);
-      }
-      const findings = apiFindings();
-      const counts: Record<string, number> = {};
-      for (const f of findings) counts[f.severity] = (counts[f.severity] ?? 0) + 1;
-      return {
-        id: `run-${Math.round(t())}`,
-        trigger: 'web' as const,
-        state: 'done' as const,
-        started_at: isoOf(t()),
-        finished_at: isoOf(t()),
-        worst: findings.some((f) => f.severity === 'fail')
-          ? ('fail' as const)
-          : ('ok' as const),
-        counts,
-        findings,
-      } satisfies Schemas['DoctorRun'];
-    })
+    .on(
+      'POST',
+      '/api/v1/doctor/runs',
+      async (c: { body?: { scope?: { checks?: string[] } } }) => {
+        if (c.body?.scope?.checks?.includes('github.app.permissions')) {
+          // The demo asks GitHub: a short wait, so the busy state shows.
+          await new Promise((r) => setTimeout(r, 1200));
+          appPermChecks += 1;
+        }
+        if (!c.body?.scope?.checks) {
+          const r: DemoRun = {
+            id: `run-${Math.round(performance.now())}`,
+            at: performance.now(),
+          };
+          demoRuns.set(r.id, r);
+          return runSnapshot(r);
+        }
+        const findings = apiFindings();
+        const counts: Record<string, number> = {};
+        for (const f of findings) counts[f.severity] = (counts[f.severity] ?? 0) + 1;
+        return {
+          id: `run-${Math.round(t())}`,
+          trigger: 'web' as const,
+          state: 'done' as const,
+          started_at: isoOf(t()),
+          finished_at: isoOf(t()),
+          worst: findings.some((f) => f.severity === 'fail')
+            ? ('fail' as const)
+            : ('ok' as const),
+          counts,
+          findings,
+        } satisfies Schemas['DoctorRun'];
+      },
+    )
     .on('GET', '/api/v1/images', () => ({ items: apiImages() }))
     .on('GET', '/api/v1/caches', () => ({ items: apiCaches() }))
     .on('GET', '/api/v1/caches/hub', () => {

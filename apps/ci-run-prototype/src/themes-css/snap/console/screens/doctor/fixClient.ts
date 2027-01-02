@@ -55,6 +55,12 @@ export const FIX_WORDS: Partial<Record<string, FixWords>> = {
     does: 'write the missing repository variables and the runs-on lines',
     asksFirst: false,
   },
+  // CRSP964: the one click for a repository whose workflows need Postgres.
+  job_database_on: {
+    busyLabel: 'Saving',
+    does: 'give each job of this repository its own Postgres',
+    asksFirst: false,
+  },
   update_agent: {
     busyLabel: 'Updating',
     does: 'update the agent to the current version',
