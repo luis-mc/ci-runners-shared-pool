@@ -434,7 +434,7 @@ func ProtoSettings(st Settings, state string) *agentv1.MachineSettings {
 		PoolMemoryGib: st.PoolMemoryGiB, PoolCpus: int32(st.PoolCPUs), //nolint:gosec // validated
 		Mode: st.EffectiveMode(), PauseOnBattery: st.PauseOnBattery, PauseUntilResumed: st.PausedUntilResumed,
 		PauseUntilUnixMs: untilMs(st.PauseUntil), CpuCapPct: int32(st.EffectiveCPUCap()), //nolint:gosec // validated
-		DiskFloorGib: int32(st.DiskFloorGiB), //nolint:gosec // validated to 2000
+		DiskFloorGib:   int32(st.DiskFloorGiB), //nolint:gosec // validated to 2000
 		WslCapApproval: wslApprovalProto(st.WSLApproval),
 	}
 }
