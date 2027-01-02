@@ -3,7 +3,7 @@
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**4**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**28**</sub> | <sub>**55**</sub> |
+| <sub>**4**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**31**</sub> | <sub>**55**</sub> |
 
 ![Needs you](https://img.shields.io/badge/4%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS144` comics-organizer: secret scan step times out after 2 min on Windows; `OPS152` NUC host: find why it resets (power, heat, firmware); `OPS153` Docker volumes: confirm what fills the disk and clear
 
@@ -72,7 +72,7 @@ gantt
 
 </details>
 
-## To do (26)
+## To do (29)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -104,6 +104,9 @@ gantt
 | <sub>`CRSP958`</sub> | <sub>Run and job detail: author, attempt, re-run, failure excerpt, queue reason</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP959`</sub> | <sub>Consistency: titles, counts, button hierarchy, clocks across run pages</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP960`</sub> | <sub>Speed: run, job and checks pages load under 1 s (cache and prefetch)</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`CRSP961`</sub> | <sub>Checks: as a tab on the Run page, latest run per workflow, PR headline</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`CRSP962`</sub> | <sub>GitHub App permissions: ask once, fill What happened from the jobs API</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`CRSP963`</sub> | <sub>Investigate moobable artifact-prune runs cancelled 23-29 Dec with no runner</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS135`</sub> | <sub>Windows job VMs: fresh Hyper-V VM per job, per-repo cache disk</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
@@ -211,14 +214,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1740)
+## All tasks by feature (1743)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>29</sub> | <sub>2</sub> | <sub>895</sub> | <sub>986</sub> | <sub>96%</sub> |
+| <sub>project</sub> | <sub>32</sub> | <sub>2</sub> | <sub>895</sub> | <sub>989</sub> | <sub>96%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
 | <sub>operations</sub> | <sub>4</sub> | <sub>0</sub> | <sub>139</sub> | <sub>153</sub> | <sub>97%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
