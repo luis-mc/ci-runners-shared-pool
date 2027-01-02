@@ -1733,6 +1733,9 @@ message VolumeHealth {
   string unknown_reason = 4;
   int64 total_bytes = 5;
   int64 free_bytes = 6;
+  // other_roles are the further roles that live on the same filesystem as path (CRSP945): one filesystem is
+  // reported once, under its first role. An agent older than CRSP945 leaves it empty and repeats the filesystem.
+  repeated string other_roles = 7;
 }
 
 message SwapHealth {

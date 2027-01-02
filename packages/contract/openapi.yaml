@@ -21074,6 +21074,12 @@ components:
       properties:
         role: { type: string, enum: [system, data_dir, docker, runner_work] }
         path: { type: string }
+        other_roles:
+          {
+            type: array,
+            items: { type: string, enum: [system, data_dir, docker, runner_work] },
+            description: 'Further roles on the same filesystem; each filesystem is listed once.',
+          }
         unknown_reason: { type: string }
         total_bytes: { type: integer, format: int64 }
         free_bytes: { type: integer, format: int64 }
@@ -21081,7 +21087,7 @@ components:
         days_until_full:
           {
             type: number,
-            description: 'From the trend of the last 24 hours; absent when free space is not falling or there are too few samples.',
+            description: 'From the trend of the last day; absent when free space is not falling or the samples cover less than 24 hours.',
           }
         days_note: { type: string, description: 'Why days_until_full is absent.' }
     HealthSwap:

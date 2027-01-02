@@ -3,6 +3,7 @@ package health
 import (
 	"context"
 	"net/url"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -17,6 +18,9 @@ type Volume struct{ Role, Path string }
 type Config struct {
 	Env     Env
 	Volumes []Volume
+	// Filesystem names the filesystem a path is on; volumes with the same name are reported once (CRSP945).
+	// nil or "" leaves a volume on its own.
+	Filesystem func(path string) string
 	// GitHubURL is the configured GitHub address (internal/addresses); the
 	// reachability check sends a HEAD to it and resolves its host.
 	GitHubURL    string
@@ -159,6 +163,7 @@ func (m *Monitor) Collect(ctx context.Context) *agentv1.HealthReport {
 				return &agentv1.VolumeHealth{Role: v.Role, Path: v.Path, UnknownReason: why}
 			}))
 	}
+	r.Volumes = m.onePerFilesystem(r.Volumes)
 
 	r.Swap = budgeted(ctx, b, func() *agentv1.SwapHealth {
 		switch env.GOOS() {
@@ -217,6 +222,36 @@ func (m *Monitor) volume(v Volume) *agentv1.VolumeHealth {
 		return &agentv1.VolumeHealth{Role: v.Role, Path: v.Path, UnknownReason: "the volume cannot be read: " + err.Error()}
 	}
 	return &agentv1.VolumeHealth{Role: v.Role, Path: v.Path, Known: true, TotalBytes: total, FreeBytes: free}
+}
+
+// onePerFilesystem folds the volumes that share a filesystem into the first of them, which keeps the names of the
+// others in OtherRoles (CRSP945). A volume that could not be read stays on its own.
+func (m *Monitor) onePerFilesystem(vols []*agentv1.VolumeHealth) []*agentv1.VolumeHealth {
+	if m.cfg.Filesystem == nil {
+		return vols
+	}
+	first := map[string]*agentv1.VolumeHealth{}
+	out := make([]*agentv1.VolumeHealth, 0, len(vols))
+	for _, v := range vols {
+		fs := ""
+		if v.GetKnown() {
+			fs = m.cfg.Filesystem(v.GetPath())
+		}
+		if fs == "" {
+			out = append(out, v)
+			continue
+		}
+		f := first[fs]
+		if f == nil {
+			first[fs] = v
+			out = append(out, v)
+			continue
+		}
+		if v.Role != f.Role && !slices.Contains(f.OtherRoles, v.Role) {
+			f.OtherRoles = append(f.OtherRoles, v.Role)
+		}
+	}
+	return out
 }
 
 func (m *Monitor) oom(now time.Time) *agentv1.OomHealth {

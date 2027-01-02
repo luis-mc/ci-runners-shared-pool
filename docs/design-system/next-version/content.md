@@ -11001,3 +11001,18 @@ Words of the pane *Start time* on the Overview of a machine that starts Windows 
 | Table title | Latest starts |
 | Table columns | Started; Job; Repository; Disk; Create; Network; Boot; Runner; Total |
 | Runner kind of a Hyper-V runner | Ephemeral VM |
+
+## Disk warning words
+
+The words of the disk finding in the Doctor (machines R5.75, R5.158). One filesystem gives one finding, whatever crsp keeps on it.
+
+| Word | Where and meaning |
+|---|---|
+| system, crsp data, Docker, runner work | The names of what a filesystem holds, in the finding and in the machine page's disk row. |
+| The {role} disk of {machine} is filling up | Title when the filesystem holds one thing. |
+| The disk of {machine} for {roles} and {role} is filling up | Title when it holds several. |
+| needs 24 hours of samples | Why there is no days-until-full figure yet. |
+| Remove unused Docker images (all images take {size}) and the Docker build cache ({size}). Docker volumes ({size}) are not removed by that: list them with `docker system df -v` and remove only those you no longer need. | Fix text when Docker keeps its data on the filesystem. Without a reading the sizes are left out. |
+| Remove old job folders in the runner work folder on {path}. | Fix text for a filesystem with runner work and no Docker. |
+| Remove files you no longer need on {path}, such as old downloads and logs. | Fix text otherwise. |
+| Or add disk. Jobs stop when it is full. | The end of each fix text. |

@@ -1,6 +1,8 @@
 package health
 
 import (
+	"slices"
+	"fmt"
 	"context"
 	"errors"
 	"testing"
@@ -315,6 +317,25 @@ func TestBeats(t *testing.T) {
 	now = now.Add(2 * time.Hour)
 	if b.View().Reconnects24 != 1 {
 		t.Fatal("the old one drops out")
+	}
+}
+
+// CRSP945: the volumes of one filesystem are reported once, under the first role, with the others named.
+func TestMonitorOneVolumePerFilesystem(t *testing.T) {
+	f := newFake("linux")
+	for _, p := range []string{"/", "/data", "/var/lib/docker", "/work", "/work2"} {
+		f.disks[p] = [2]int64{100, 40}
+	}
+	m := NewMonitor(Config{Env: f, Sync: true,
+		Volumes:    []Volume{{"system", "/"}, {"data_dir", "/data"}, {"docker", "/var/lib/docker"}, {"docker", "/missing"}, {"runner_work", "/work"}, {"runner_work", "/work2"}},
+		Filesystem: func(p string) string { return map[string]string{"/": "a", "/data": "a", "/var/lib/docker": "a", "/work": "b", "/work2": "b"}[p] }})
+	var got []string
+	for _, v := range m.Collect(context.Background()).Volumes {
+		got = append(got, fmt.Sprintf("%s %s %v %v", v.Role, v.Path, v.Known, v.OtherRoles))
+	}
+	want := []string{"system / true [data_dir docker]", "docker /missing false []", "runner_work /work true []"}
+	if !slices.Equal(got, want) {
+		t.Fatalf("%q, want %q", got, want)
 	}
 }
 
