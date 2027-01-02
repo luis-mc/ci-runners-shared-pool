@@ -82,8 +82,8 @@ gantt
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`CRSP956`</sub> | <sub>Checks page: permission banner below the result, one line (UX prototype first)</sub> | <sub>02 Jan ~19:15</sub> | <sub>cloud agent still pushing; 18:05 check</sub> |
-| <sub>`CRSP957`</sub> | <sub>Runs on identity: GitHub-hosted runs not shown as crsp (UX prototype first)</sub> | <sub>02 Jan ~19:15</sub> | <sub>cloud agent still pushing; 18:05 check</sub> |
+| <sub>`CRSP956`</sub> | <sub>Checks page: permission banner below the result, one line (UX prototype first)</sub> | <sub>02 Jan ~20:30</sub> | <sub>no push in 2 h; check at 20:30, relaunch if none</sub> |
+| <sub>`CRSP957`</sub> | <sub>Runs on identity: GitHub-hosted runs not shown as crsp (UX prototype first)</sub> | <sub>02 Jan ~20:30</sub> | <sub>no push in 2 h; check at 20:30, relaunch if none</sub> |
 | <sub>`CRSP958`</sub> | <sub>Run and job detail: author, attempt, re-run, failure excerpt, queue reason</sub> | <sub>02 Jan ~19:15</sub> | <sub>cloud agent still pushing; 18:05 check</sub> |
 | <sub>`CRSP959`</sub> | <sub>Consistency: titles, counts, button hierarchy, clocks across run pages</sub> | <sub>02 Jan ~19:15</sub> | <sub>cloud agent still pushing; 18:05 check</sub> |
 | <sub>`CRSP960`</sub> | <sub>Speed: run, job and checks pages load under 1 s (cache and prefetch)</sub> | <sub>02 Jan ~19:15</sub> | <sub>cloud agent still pushing; 18:05 check</sub> |
