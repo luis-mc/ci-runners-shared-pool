@@ -184,14 +184,35 @@ func (c *REST) ListCommitStatuses(ctx context.Context, installationID int64, own
 	return res, nil
 }
 
-// RequiredChecks lists the check names branch protection requires on a branch:
-// GET /repos/{o}/{r}/branches/{branch}/protection/required_status_checks. It needs the optional permission
-// administration: read. A branch without protection answers 404: no check is required, so the list is empty and the
-// error is nil. A refusal is ErrForbidden.
+// ErrRulesIncomplete is a rule set that requires something no check name stands for (a required workflow).
+var ErrRulesIncomplete = errors.New("a rule of the branch cannot be matched to check names")
+
+// RequiredChecks lists the check names a merge into branch needs, from branch protection
+// (GET .../branches/{branch}/protection/required_status_checks, optional permission administration: read) and from
+// rulesets (GET .../rules/branches/{branch}). A branch without protection answers 404 there: protection requires
+// nothing. The list is complete only when the error is nil; with an error it holds what could be read, so a name
+// that is missing may still be required. A refusal is ErrForbidden.
 func (c *REST) RequiredChecks(ctx context.Context, installationID int64, owner, repo, branch string) ([]string, error) {
+	seen := map[string]bool{}
+	var res []string
+	add := func(n string) {
+		if !seen[n] {
+			seen[n] = true
+			res = append(res, n)
+		}
+	}
+	perr := c.protectionChecks(ctx, installationID, owner, repo, branch, add)
+	rerr := c.rulesetChecks(ctx, installationID, owner, repo, branch, add)
+	if perr != nil {
+		return res, perr
+	}
+	return res, rerr
+}
+
+func (c *REST) protectionChecks(ctx context.Context, installationID int64, owner, repo, branch string, add func(string)) error {
 	r, err := c.installationReq(ctx, installationID, req{path: fmt.Sprintf("%s/branches/%s/protection/required_status_checks", repoPath(owner, repo), url.PathEscape(branch))})
 	if err != nil {
-		return nil, err
+		return err
 	}
 	var out struct {
 		Contexts []string `json:"contexts"`
@@ -202,25 +223,51 @@ func (c *REST) RequiredChecks(ctx context.Context, installationID int64, owner, 
 	if _, err := c.do(ctx, r, &out); err != nil {
 		var api *APIError
 		if errors.As(err, &api) && api.Status == http.StatusNotFound {
-			return nil, nil
+			return nil
 		}
-		return nil, err
+		return err
 	}
-	seen := map[string]bool{}
-	var res []string
 	for _, n := range out.Contexts {
-		if !seen[n] {
-			seen[n] = true
-			res = append(res, n)
-		}
+		add(n)
 	}
 	for _, ch := range out.Checks {
-		if !seen[ch.Context] {
-			seen[ch.Context] = true
-			res = append(res, ch.Context)
+		add(ch.Context)
+	}
+	return nil
+}
+
+func (c *REST) rulesetChecks(ctx context.Context, installationID int64, owner, repo, branch string, add func(string)) error {
+	r, err := c.installationReq(ctx, installationID, req{path: fmt.Sprintf("%s/rules/branches/%s", repoPath(owner, repo), url.PathEscape(branch)),
+		query: url.Values{"per_page": {"100"}}})
+	if err != nil {
+		return err
+	}
+	var rules []struct {
+		Type       string `json:"type"`
+		Parameters struct {
+			RequiredStatusChecks []struct {
+				Context string `json:"context"`
+			} `json:"required_status_checks"`
+		} `json:"parameters"`
+	}
+	if _, err := c.do(ctx, r, &rules); err != nil {
+		return err
+	}
+	incomplete := len(rules) == 100 // a second page is not read
+	for _, rule := range rules {
+		switch rule.Type {
+		case "required_status_checks":
+			for _, ch := range rule.Parameters.RequiredStatusChecks {
+				add(ch.Context)
+			}
+		case "workflows":
+			incomplete = true
 		}
 	}
-	return res, nil
+	if incomplete {
+		return ErrRulesIncomplete
+	}
+	return nil
 }
 
 // CommitPR is the open pull request of a commit, with the commit message.
@@ -229,7 +276,8 @@ type CommitPR struct {
 	Number    int
 	Title     string
 	URL       string
-	Mergeable *bool // nil when GitHub has not worked it out
+	Mergeable *bool  // nil when GitHub has not worked it out
+	Base      string // the branch the pull request merges into
 }
 
 // CommitPullRequest finds the first pull request that holds a commit: GET /repos/{o}/{r}/commits/{sha}/pulls, and
@@ -259,6 +307,9 @@ func (c *REST) CommitPullRequest(ctx context.Context, installationID int64, owne
 		Title   string `json:"title"`
 		HTMLURL string `json:"html_url"`
 		State   string `json:"state"`
+		Base    struct {
+			Ref string `json:"ref"`
+		} `json:"base"`
 	}
 	if _, err := c.do(ctx, pr, &pulls); err != nil {
 		if IsForbiddenOrMissing(err) {
@@ -268,7 +319,7 @@ func (c *REST) CommitPullRequest(ctx context.Context, installationID int64, owne
 	}
 	for _, p := range pulls {
 		if p.State == "open" || res.Number == 0 {
-			res.Number, res.Title, res.URL = p.Number, p.Title, p.HTMLURL
+			res.Number, res.Title, res.URL, res.Base = p.Number, p.Title, p.HTMLURL, p.Base.Ref
 		}
 		if p.State == "open" {
 			break

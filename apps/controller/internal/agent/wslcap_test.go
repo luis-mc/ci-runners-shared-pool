@@ -20,14 +20,12 @@ type fakeWSLOS struct {
 	sessionErr             error
 	writeErr, shutdownErr  error
 	partialOnWriteFailure  bool
-	total                  int64
-	cpus                   int
 	shutdowns, writes      int
 	backups, restores, rms int
 }
 
 func newFakeWSL(file *string) *fakeWSLOS {
-	return &fakeWSLOS{file: file, total: 32 << 30, cpus: 16}
+	return &fakeWSLOS{file: file}
 }
 
 func (f *fakeWSLOS) ReadConfig() (string, bool, error) {
@@ -56,34 +54,8 @@ func (f *fakeWSLOS) RunningLinuxJobs() int {
 	return f.jobs
 }
 func (f *fakeWSLOS) InteractiveSession() (bool, error) { return f.session, f.sessionErr }
-func (f *fakeWSLOS) TotalMemoryBytes() int64           { return f.total }
-func (f *fakeWSLOS) LogicalCPUs() int                  { return f.cpus }
 
 func sp(s string) *string { return &s }
-
-// 32 GiB at 50% is 16, 16 CPUs at 25% is 4.
-func TestComputeWSLCap(t *testing.T) {
-	for _, c := range []struct {
-		name         string
-		mem, cpu     int
-		total        int64
-		cpus         int
-		wantM, wantP int
-		ok           bool
-	}{
-		{"half", 50, 25, 32 << 30, 16, 16, 4, true},
-		{"rounds", 85, 60, 16 << 30, 8, 14, 5, true},
-		{"min one", 1, 1, 2 << 30, 4, 1, 1, true},
-		{"ceiling 95 percent", 100, 100, 16 << 30, 8, 15, 8, true},
-		{"unknown RAM", 50, 50, 0, 8, 0, 0, false},
-		{"unknown CPUs", 50, 50, 8 << 30, 0, 0, 0, false},
-	} {
-		m, p, ok := agent.ComputeWSLCap(c.mem, c.cpu, c.total, c.cpus)
-		if m != c.wantM || p != c.wantP || ok != c.ok {
-			t.Errorf("%s: got %d %d %v", c.name, m, p, ok)
-		}
-	}
-}
 
 func TestMergeWSLCap(t *testing.T) {
 	for _, c := range []struct{ name, in, want string }{
@@ -104,111 +76,67 @@ func TestMergeWSLCap(t *testing.T) {
 	}
 }
 
-func TestWSLCapSync(t *testing.T) {
-	const right = "[wsl2]\nmemory=16GB\nprocessors=4\n"
+var approved = agent.WSLApproval{ApprovedBy: "owner", MemoryGiB: 16, Processors: 4}
+
+// CRSP975: without an approval nothing is written and WSL is not restarted.
+func TestApplyWSLCapNeedsAnApproval(t *testing.T) {
+	for name, a := range map[string]agent.WSLApproval{
+		"none":          {},
+		"nobody":        {MemoryGiB: 16, Processors: 4},
+		"no memory":     {ApprovedBy: "owner", Processors: 4},
+		"no processors": {ApprovedBy: "owner", MemoryGiB: 16},
+	} {
+		f := newFakeWSL(sp("[wsl2]\nmemory=4GB\n"))
+		if err := agent.ApplyWSLCap(f, a); !errors.Is(err, agent.ErrWSLNotApproved) {
+			t.Errorf("%s: %v", name, err)
+		}
+		if f.writes+f.backups+f.restores+f.rms+f.shutdowns != 0 {
+			t.Errorf("%s: something was touched: %+v", name, f)
+		}
+	}
+}
+
+func TestApplyWSLCap(t *testing.T) {
 	for _, c := range []struct {
 		name      string
 		file      *string
 		mod       func(*fakeWSLOS)
-		state     string
+		fails     bool
 		shutdowns int
 		wantFile  string // "" = no file
 		backups   int
-		idle      bool
-		jobs      int
 	}{
-		{name: "no file, idle: created and restarted", file: nil, state: "restarting", shutdowns: 1, wantFile: "[wsl2]\r\nmemory=16GB\r\nprocessors=4\r\n", idle: true},
-		{name: "other keys kept, backup made", file: sp("# c\n[wsl2]\nswap=0\n"), state: "restarting", shutdowns: 1,
-			wantFile: "# c\n[wsl2]\nswap=0\nmemory=16GB\nprocessors=4\n", backups: 1, idle: true},
-		{name: "crsp keys replaced", file: sp("[wsl2]\nmemory=4GB\nprocessors=2\n"), state: "restarting", shutdowns: 1, wantFile: right, backups: 1, idle: true},
-		{name: "already right: applied, nothing touched", file: sp(right), state: "applied", wantFile: right},
-		{name: "job runs: pending, no shutdown", file: sp("[wsl2]\nmemory=4GB\n"), mod: func(f *fakeWSLOS) { f.jobs = 2 },
-			state: "pending_idle", wantFile: "[wsl2]\nmemory=16GB\nprocessors=4\n", backups: 1, jobs: 2},
-		{name: "interactive session: pending", file: sp("[wsl2]\n"), mod: func(f *fakeWSLOS) { f.session = true },
-			state: "pending_idle", wantFile: "[wsl2]\nmemory=16GB\nprocessors=4\n", backups: 1},
-		{name: "session probe fails: pending", file: sp("[wsl2]\n"), mod: func(f *fakeWSLOS) { f.sessionErr = errors.New("no list") },
-			state: "pending_idle", wantFile: "[wsl2]\nmemory=16GB\nprocessors=4\n", backups: 1},
-		{name: "shutdown fails: file stays, failed", file: sp("[wsl2]\n"), mod: func(f *fakeWSLOS) { f.shutdownErr = errors.New("access denied") },
-			state: "failed", shutdowns: 1, wantFile: "[wsl2]\nmemory=16GB\nprocessors=4\n", backups: 1},
+		{name: "no file: created and restarted", shutdowns: 1, wantFile: "[wsl2]\r\nmemory=16GB\r\nprocessors=4\r\n"},
+		{name: "other keys kept, backup made", file: sp("# c\n[wsl2]\nswap=0\n"), shutdowns: 1,
+			wantFile: "# c\n[wsl2]\nswap=0\nmemory=16GB\nprocessors=4\n", backups: 1},
+		{name: "job runs: refused", file: sp("[wsl2]\n"), mod: func(f *fakeWSLOS) { f.jobs = 2 }, fails: true, wantFile: "[wsl2]\n"},
+		{name: "open session: refused", file: sp("[wsl2]\n"), mod: func(f *fakeWSLOS) { f.session = true }, fails: true, wantFile: "[wsl2]\n"},
+		{name: "session probe fails: refused", file: sp("[wsl2]\n"), mod: func(f *fakeWSLOS) { f.sessionErr = errors.New("no list") }, fails: true, wantFile: "[wsl2]\n"},
+		{name: "shutdown fails", file: sp("[wsl2]\n"), mod: func(f *fakeWSLOS) { f.shutdownErr = errors.New("access denied") },
+			fails: true, shutdowns: 1, wantFile: "[wsl2]\nmemory=16GB\nprocessors=4\n", backups: 1},
 		{name: "write fails: old file restored", file: sp("[wsl2]\nswap=0\n"), mod: func(f *fakeWSLOS) { f.writeErr = errors.New("disk full"); f.partialOnWriteFailure = true },
-			state: "failed", wantFile: "[wsl2]\nswap=0\n", backups: 1},
-		{name: "write fails on create: nothing left", file: nil, mod: func(f *fakeWSLOS) { f.writeErr = errors.New("denied"); f.partialOnWriteFailure = true },
-			state: "failed", wantFile: ""},
+			fails: true, wantFile: "[wsl2]\nswap=0\n", backups: 1},
+		{name: "write fails on create: nothing left", mod: func(f *fakeWSLOS) { f.writeErr = errors.New("denied"); f.partialOnWriteFailure = true }, fails: true},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			f := newFakeWSL(c.file)
 			if c.mod != nil {
 				c.mod(f)
 			}
-			st, ok := agent.NewWSLCap(f).Sync(50, 25)
-			if !ok || st.State != c.state || st.DesiredMemoryGiB != 16 || st.DesiredProcessors != 4 {
-				t.Fatalf("status = %+v ok=%v", st, ok)
-			}
-			if f.shutdowns != c.shutdowns || f.backups != c.backups || st.RestartedIdle != c.idle || st.RunningLinuxJobs != c.jobs {
-				t.Fatalf("shutdowns=%d backups=%d idle=%v jobs=%d", f.shutdowns, f.backups, st.RestartedIdle, st.RunningLinuxJobs)
+			if err := agent.ApplyWSLCap(f, approved); (err != nil) != c.fails {
+				t.Fatalf("err = %v", err)
 			}
 			got := ""
 			if f.file != nil {
 				got = *f.file
 			}
-			if got != c.wantFile {
-				t.Fatalf("file = %q, want %q", got, c.wantFile)
-			}
-			if c.state == "failed" && st.Detail == "" {
-				t.Fatal("failed without a reason")
+			if got != c.wantFile || f.shutdowns != c.shutdowns || f.backups != c.backups {
+				t.Fatalf("file=%q shutdowns=%d backups=%d", got, f.shutdowns, f.backups)
 			}
 			if c.backups > 0 && (f.backup == nil || *f.backup != *c.file) {
 				t.Fatalf("backup = %v, want the old file", f.backup)
 			}
 		})
-	}
-}
-
-// A pending restart goes through once the machine is idle; a failed one is retried.
-func TestWSLCapRetries(t *testing.T) {
-	f := newFakeWSL(sp("[wsl2]\n"))
-	f.jobs = 1
-	w := agent.NewWSLCap(f)
-	if st, _ := w.Sync(50, 25); st.State != "pending_idle" || f.shutdowns != 0 {
-		t.Fatalf("busy: %+v", st)
-	}
-	f.jobs, f.session = 0, true
-	if st, _ := w.Sync(50, 25); st.State != "pending_idle" || f.shutdowns != 0 {
-		t.Fatalf("session: %+v", st)
-	}
-	f.session, f.shutdownErr = false, errors.New("boom")
-	if st, _ := w.Sync(50, 25); st.State != "failed" || f.shutdowns != 1 {
-		t.Fatalf("failing: %+v", st)
-	}
-	f.shutdownErr = nil
-	if st, _ := w.Sync(50, 25); st.State != "restarting" || !st.RestartedIdle || f.shutdowns != 2 || f.writes != 1 {
-		t.Fatalf("retry: %+v shutdowns=%d writes=%d", st, f.shutdowns, f.writes)
-	}
-	if st, _ := w.Sync(50, 25); st.State != "applied" || !st.RestartedIdle || f.shutdowns != 2 {
-		t.Fatalf("done: %+v", st)
-	}
-}
-
-func TestWSLCapShareChangeRecomputes(t *testing.T) {
-	f := newFakeWSL(sp("[wsl2]\nmemory=16GB\nprocessors=4\n"))
-	w := agent.NewWSLCap(f)
-	if st, _ := w.Sync(50, 25); st.State != "applied" || f.shutdowns != 0 {
-		t.Fatalf("first sync: %+v", st)
-	}
-	st, _ := w.Sync(75, 50)
-	if st.State != "restarting" || st.DesiredMemoryGiB != 24 || st.DesiredProcessors != 8 || st.AppliedMemoryGiB != 24 {
-		t.Fatalf("after change: %+v", st)
-	}
-	if *f.file != "[wsl2]\nmemory=24GB\nprocessors=8\n" || *f.backup != "[wsl2]\nmemory=16GB\nprocessors=4\n" {
-		t.Fatalf("file %q backup %q", *f.file, *f.backup)
-	}
-}
-
-func TestWSLCapUnknownCapacityReportsNothing(t *testing.T) {
-	f := newFakeWSL(nil)
-	f.total = 0
-	if _, ok := agent.NewWSLCap(f).Sync(50, 25); ok || f.writes != 0 {
-		t.Fatalf("ok=%v writes=%d", ok, f.writes)
 	}
 }
 
