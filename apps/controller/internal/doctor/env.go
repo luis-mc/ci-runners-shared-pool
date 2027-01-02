@@ -28,6 +28,8 @@ type Env struct {
 	Engines EngineSource
 	// ContainerDNS is nil when no agent reports its pool containers' resolver; machine.container.dns then skips.
 	ContainerDNS ContainerDNSSource
+	// PoolHealth is nil when no agent reports its pool supervisor; machine.pool.supervisor and machine.kernel.lockup then skip (CRSP965).
+	PoolHealth PoolHealthSource
 	// RunnerLimits is nil when no agent reports its runner services' jobs; machine.runner.oldlimit then skips (CRSP832).
 	RunnerLimits RunnerLimitSource
 	// GitHubTiming is nil when no agent reports its time to GitHub; machine.github.timing then skips (CRSP832).
@@ -833,4 +835,19 @@ type AgentPackageStatus struct {
 // known (offline, no cache): the check then skips.
 type AgentPackageSource interface {
 	AgentPackages(ctx context.Context) (AgentPackageStatus, error)
+}
+
+// PoolHealthState is what one machine reported of its persistent pool (CRSP965).
+type PoolHealthState struct {
+	Machine Machine
+	// BeatAge is how long ago the pool supervisor did its last tick.
+	BeatAge time.Duration
+	// LogRead says the kernel log was readable; Lockups are its soft-lockup lines about the pool.
+	LogRead bool
+	Lockups []string
+}
+
+// PoolHealthSource lists the pool health per machine; ErrUnreachable when no agent answers.
+type PoolHealthSource interface {
+	PoolHealth(ctx context.Context) ([]PoolHealthState, error)
 }

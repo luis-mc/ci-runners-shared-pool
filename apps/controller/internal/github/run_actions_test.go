@@ -119,8 +119,10 @@ func TestCommitChecksReads(t *testing.T) {
 			return 200, `{"statuses":[{"context":"ci/x","state":"success","description":"ok","target_url":"https://x"}]}`
 		case strings.HasSuffix(r.URL.Path, "/required_status_checks"):
 			return 200, `{"contexts":["test"],"checks":[{"context":"test"},{"context":"lint"}]}`
+		case strings.Contains(r.URL.Path, "/rules/branches/"):
+			return 200, `[{"type":"required_status_checks","parameters":{"required_status_checks":[{"context":"lint"},{"context":"scan"}]}}]`
 		case strings.HasSuffix(r.URL.Path, "/pulls"):
-			return 200, `[{"number":5,"title":"T","html_url":"https://x/pr/5","state":"open"}]`
+			return 200, `[{"number":5,"title":"T","html_url":"https://x/pr/5","state":"open","base":{"ref":"main"}}]`
 		case strings.HasSuffix(r.URL.Path, "/pulls/5"):
 			return 200, `{"mergeable":false}`
 		}
@@ -136,11 +138,11 @@ func TestCommitChecksReads(t *testing.T) {
 		t.Fatalf("%+v %v", sts, err)
 	}
 	req, err := c.RequiredChecks(ctx, 10, "alice", "demo", "feature/x")
-	if err != nil || len(req) != 2 || req[0] != "test" || req[1] != "lint" {
+	if err != nil || len(req) != 3 || req[0] != "test" || req[1] != "lint" || req[2] != "scan" {
 		t.Fatalf("%v %v", req, err)
 	}
 	pr, err := c.CommitPullRequest(ctx, 10, "alice", "demo", "abc1234")
-	if err != nil || pr.Message != "Fix it" || pr.Number != 5 || pr.Mergeable == nil || *pr.Mergeable {
+	if err != nil || pr.Message != "Fix it" || pr.Number != 5 || pr.Base != "main" || pr.Mergeable == nil || *pr.Mergeable {
 		t.Fatalf("%+v %v", pr, err)
 	}
 	found := false
@@ -153,16 +155,28 @@ func TestCommitChecksReads(t *testing.T) {
 }
 
 func TestRequiredChecksUnprotectedAndForbidden(t *testing.T) {
-	code := http.StatusNotFound
-	c, _, mu := frontEnv(t, func(*http.Request) (int, string) { return code, `{"message":"Branch not protected"}` })
-	req, err := c.RequiredChecks(context.Background(), 10, "alice", "demo", "main")
-	if err != nil || len(req) != 0 {
-		t.Fatalf("an unprotected branch requires nothing: %v %v", req, err)
+	code, rules := http.StatusNotFound, `[]`
+	c, _, mu := frontEnv(t, func(r *http.Request) (int, string) {
+		if strings.Contains(r.URL.Path, "/rules/branches/") {
+			return 200, rules
+		}
+		return code, `{"message":"Branch not protected"}`
+	})
+	ask := func() ([]string, error) { return c.RequiredChecks(context.Background(), 10, "alice", "demo", "main") }
+	set := func(status int, body string) {
+		mu.Lock()
+		defer mu.Unlock()
+		code, rules = status, body
 	}
-	mu.Lock()
-	code = http.StatusForbidden
-	mu.Unlock()
-	if _, err := c.RequiredChecks(context.Background(), 10, "alice", "demo", "main"); !errors.Is(err, ErrForbidden) {
+	if req, err := ask(); err != nil || len(req) != 0 {
+		t.Fatalf("no protection and no ruleset requires nothing: %v %v", req, err)
+	}
+	set(http.StatusForbidden, `[{"type":"required_status_checks","parameters":{"required_status_checks":[{"context":"build"}]}}]`)
+	if req, err := ask(); !errors.Is(err, ErrForbidden) || len(req) != 1 || req[0] != "build" {
+		t.Fatalf("the ruleset's checks stay, the list is not complete: %v %v", req, err)
+	}
+	set(http.StatusNotFound, `[{"type":"workflows"}]`)
+	if _, err := ask(); !errors.Is(err, ErrRulesIncomplete) {
 		t.Fatalf("%v", err)
 	}
 }

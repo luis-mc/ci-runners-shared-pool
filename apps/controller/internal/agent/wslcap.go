@@ -2,6 +2,7 @@ package agent
 
 import (
 	"errors"
+	"fmt"
 	"math"
 	"os"
 	"path/filepath"
@@ -12,30 +13,21 @@ import (
 	"unicode/utf16"
 
 	agentv1 "github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/gen/agent/v1"
-	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/poolsize"
 )
 
-// The WSL cap (owner decision D769, machines R5.99): on a Windows PC whose Linux
-// jobs run in WSL 2, crsp writes `memory` and `processors` under [wsl2] of the
-// owner's `.wslconfig` so they follow the machine's CI share, and runs
-// `wsl --shutdown` only when nothing uses WSL. Every other line of the file is
-// kept as it was. Elsewhere than Windows the feature does nothing.
+// The WSL cap (machines R5.105, CRSP975): crsp writes `.wslconfig` and restarts
+// WSL only after the owner approves it, each time, and only when nothing uses
+// WSL. Nothing here does it by itself: the agent only reads the file and reports
+// the cap it holds. ApplyWSLCap is the one way to change it and no code calls it
+// yet; the console's approval screen is a later task.
 
 // WSLCapBackupSuffix is added to the file name for the copy made before a change.
 const WSLCapBackupSuffix = ".crsp-backup"
 
-// WSL cap states reported to the controller.
-const (
-	WSLCapApplied     = "applied"
-	WSLCapPendingIdle = "pending_idle"
-	WSLCapRestarting  = "restarting"
-	WSLCapFailed      = "failed"
-)
-
-// wslMemCeilingPct is the most of the PC's RAM WSL may be given, whatever the
-// share says: the rest stays for Windows itself.
-const wslMemCeilingPct = 95
+// WSLCapApplied is the one state this agent reports: the values are the ones the
+// file holds. Older agents also report other states (machines.WSLCap*).
+const WSLCapApplied = "applied"
 
 // WSLCapOS is every OS call of the WSL cap, so tests run with an in-memory fake
 // and never touch a real `.wslconfig` or run wsl.exe.
@@ -57,35 +49,7 @@ type WSLCapOS interface {
 	// InteractiveSession reports whether the owner has a WSL session open (a
 	// wsl.exe process that crsp did not start).
 	InteractiveSession() (bool, error)
-	// TotalMemoryBytes is the RAM of the PC; 0 when unknown.
-	TotalMemoryBytes() int64
-	// LogicalCPUs is the logical processor count; 0 when unknown.
-	LogicalCPUs() int
 }
-
-// ComputeWSLCap derives the `.wslconfig` values from the share of the PC and its
-// real capacity. memory is memPct of the RAM in GiB, rounded, at least 1 and
-// never above 95% of the RAM (floored); processors is cpuPct of the logical
-// CPUs, rounded, at least 1 and at most all of them. ok is false when the
-// capacity is unknown.
-func ComputeWSLCap(memPct, cpuPct int, totalBytes int64, cpus int) (memGiB, procs int, ok bool) {
-	if totalBytes <= 0 || cpus <= 0 {
-		return 0, 0, false
-	}
-	totalGiB := float64(totalBytes) / (1 << 30)
-	memGiB = int(math.Round(totalGiB * float64(clampPct(memPct)) / 100))
-	if ceil := int(math.Floor(totalGiB * wslMemCeilingPct / 100)); memGiB > ceil {
-		memGiB = ceil
-	}
-	if memGiB < 1 {
-		memGiB = 1
-	}
-	procs = int(math.Round(float64(cpus) * float64(clampPct(cpuPct)) / 100))
-	procs = min(max(procs, 1), cpus)
-	return memGiB, procs, true
-}
-
-func clampPct(p int) int { return min(max(p, 1), 100) }
 
 // MergeWSLCap sets `memory` and `processors` under [wsl2] and keeps every other
 // byte of text: comments, other keys, key order, and the line ending style (CRLF
@@ -184,115 +148,70 @@ func replaceValue(line, val string) string {
 	return head + lead + val + tail + cr
 }
 
-// WSLCapStatus is what one sync did.
-type WSLCapStatus struct {
-	State             string
-	Detail            string
-	DesiredMemoryGiB  int
-	DesiredProcessors int
-	AppliedMemoryGiB  int
-	AppliedProcessors int
-	RunningLinuxJobs  int
-	RestartedIdle     bool
+// WSLApproval is the owner's yes to one change of the WSL cap: who gave it and
+// the exact values. The zero value approves nothing.
+type WSLApproval struct {
+	ApprovedBy            string
+	MemoryGiB, Processors int
 }
 
-// Report is the message for the controller.
-func (s WSLCapStatus) Report() *agentv1.WslCapReport {
-	return &agentv1.WslCapReport{
-		DesiredMemoryGib: int32(s.DesiredMemoryGiB), DesiredProcessors: int32(s.DesiredProcessors), //nolint:gosec // small
-		AppliedMemoryGib: int32(s.AppliedMemoryGiB), AppliedProcessors: int32(s.AppliedProcessors), //nolint:gosec // small
-		State: s.State, Detail: s.Detail, RunningLinuxJobs: int32(s.RunningLinuxJobs), RestartedIdle: s.RestartedIdle, //nolint:gosec // small
+// The refusals of ApplyWSLCap.
+var (
+	ErrWSLNotApproved = errors.New("the change of .wslconfig is not approved")
+	ErrWSLInUse       = errors.New("WSL is in use, so .wslconfig was not changed")
+)
+
+// ApplyWSLCap writes the approved values into `.wslconfig` and restarts WSL. It
+// refuses, and touches nothing, without an approval or while a Linux job runs or
+// a WSL session is open. Nothing calls it by itself.
+func ApplyWSLCap(o WSLCapOS, a WSLApproval) error {
+	if a.ApprovedBy == "" || a.MemoryGiB <= 0 || a.Processors <= 0 {
+		return ErrWSLNotApproved
 	}
-}
-
-// WSLCap keeps the `.wslconfig` caps in step with the share of the PC.
-type WSLCap struct {
-	os WSLCapOS
-
-	mu          sync.Mutex
-	needRestart bool // the file holds values WSL has not been restarted for
-	restarted   bool // the last change was restarted while no Linux job ran
-}
-
-// NewWSLCap makes a syncer over os.
-func NewWSLCap(os WSLCapOS) *WSLCap { return &WSLCap{os: os} }
-
-// Sync brings the file to the share and restarts WSL when nothing uses it. ok
-// is false when the PC's capacity is unknown, so there is nothing to report.
-// The first sync of a new agent finding the file already right is applied: WSL
-// is taken to run with the file, since no restart of ours is pending.
-func (w *WSLCap) Sync(memPct, cpuPct int) (st WSLCapStatus, ok bool) {
-	w.mu.Lock()
-	defer w.mu.Unlock()
-	mem, procs, ok := ComputeWSLCap(memPct, cpuPct, w.os.TotalMemoryBytes(), w.os.LogicalCPUs())
-	if !ok {
-		return st, false
+	if o.RunningLinuxJobs() > 0 {
+		return ErrWSLInUse
 	}
-	st = WSLCapStatus{DesiredMemoryGiB: mem, DesiredProcessors: procs}
-	text, exists, err := w.os.ReadConfig()
+	busy, err := o.InteractiveSession()
 	if err != nil {
-		st.State, st.Detail = WSLCapFailed, "the .wslconfig file could not be read: "+err.Error()
-		return st, true
+		return err
 	}
-	am, ap := appliedOf(text)
-	if am != mem || ap != procs || !exists {
-		if msg := w.write(text, exists, mem, procs); msg != "" {
-			st.State, st.Detail = WSLCapFailed, msg
-			st.AppliedMemoryGiB, st.AppliedProcessors = am, ap
-			return st, true
-		}
-		am, ap = mem, procs
-		w.needRestart, w.restarted = true, false
+	if busy {
+		return ErrWSLInUse
 	}
-	st.AppliedMemoryGiB, st.AppliedProcessors = am, ap
-	if !w.needRestart {
-		st.State, st.RestartedIdle = WSLCapApplied, w.restarted
-		return st, true
+	text, exists, err := o.ReadConfig()
+	if err != nil {
+		return fmt.Errorf("the .wslconfig file could not be read: %w", err)
 	}
-	st.RunningLinuxJobs = w.os.RunningLinuxJobs()
-	if st.RunningLinuxJobs > 0 {
-		st.State, st.Detail = WSLCapPendingIdle, "WSL restarts when the Linux jobs have finished"
-		return st, true
+	if msg := writeWSLCap(o, text, exists, a.MemoryGiB, a.Processors); msg != "" {
+		return errors.New(msg)
 	}
-	busy, err := w.os.InteractiveSession()
-	switch {
-	case err != nil:
-		st.State, st.Detail = WSLCapPendingIdle, "could not tell whether WSL is in use, so it was not restarted: "+err.Error()
-		return st, true
-	case busy:
-		st.State, st.Detail = WSLCapPendingIdle, "WSL restarts when the open WSL session is closed"
-		return st, true
+	if err := o.Shutdown(); err != nil {
+		return fmt.Errorf("the file is written but WSL could not be restarted (wsl --shutdown): %w", err)
 	}
-	if err := w.os.Shutdown(); err != nil {
-		st.State, st.Detail = WSLCapFailed, "the file is written but WSL could not be restarted (wsl --shutdown): "+err.Error()
-		return st, true
-	}
-	w.needRestart, w.restarted = false, true
-	st.State, st.RestartedIdle = WSLCapRestarting, true
-	return st, true
+	return nil
 }
 
-// write merges the keys into the file: backup first, then the atomic write; a
+// writeWSLCap merges the keys into the file: backup first, then the atomic write; a
 // failed write puts the old file back. It returns the reason in words, or "".
-func (w *WSLCap) write(old string, exists bool, mem, procs int) string {
+func writeWSLCap(o WSLCapOS, old string, exists bool, mem, procs int) string {
 	next := MergeWSLCap(old, mem, procs)
 	backed := false
 	if exists && next != old {
-		if err := w.os.WriteBackup(old); err != nil {
+		if err := o.WriteBackup(old); err != nil {
 			return "the backup of .wslconfig could not be written, so the file was not changed: " + err.Error()
 		}
 		backed = true
 	}
-	werr := w.os.WriteConfig(next)
+	werr := o.WriteConfig(next)
 	if werr == nil {
 		return ""
 	}
 	var rerr error
 	switch {
 	case backed:
-		rerr = w.os.RestoreBackup()
+		rerr = o.RestoreBackup()
 	case !exists:
-		rerr = w.os.RemoveConfig()
+		rerr = o.RemoveConfig()
 	}
 	msg := "the .wslconfig file could not be written: " + werr.Error()
 	if rerr != nil {
@@ -481,38 +400,20 @@ func (o sysWSLCapOS) InteractiveSession() (bool, error) {
 	return n > 0, nil
 }
 
-func (o sysWSLCapOS) TotalMemoryBytes() int64 {
-	_, total, err := o.sys.WinMemory()
-	if err != nil {
-		return 0
-	}
-	return total
-}
-
-func (o sysWSLCapOS) LogicalCPUs() int { return o.sys.NumCPU() }
-
-// wslCapEvery is how often the WSL cap is looked at again while all is well;
-// a pending or failed one is retried at wslCapRetry.
-const (
-	wslCapEvery = time.Minute
-	wslCapRetry = 15 * time.Second
-)
+// wslCapEvery is how often the WSL cap is read again.
+const wslCapEvery = time.Minute
 
 // wslCapLink is the link's memory of the WSL cap.
 type wslCapLink struct {
-	mu       sync.Mutex
-	syncer   *WSLCap
-	at       time.Time
-	memPct   int
-	cpuPct   int
-	last     *agentv1.WslCapReport
-	lastDone bool // last is a final answer (applied), not a retry
+	mu   sync.Mutex
+	at   time.Time
+	last *agentv1.WslCapReport
 }
 
-// syncWSLCap reports the WSL cap for the share in set, or nil on a machine that
-// has none: not Windows, or Linux jobs do not run in WSL 2. The answer is reused
-// until the share changes or the interval has passed.
-func (l *link) syncWSLCap(set machines.Settings) *agentv1.WslCapReport {
+// readWSLCap reports the cap `.wslconfig` holds, or nil on a machine that has
+// none: not Windows, Linux jobs do not run in WSL 2, the file cannot be read or
+// it sets no memory. It only reads. The answer is reused for wslCapEvery.
+func (l *link) readWSLCap() *agentv1.WslCapReport {
 	w := &l.wsl
 	w.mu.Lock()
 	defer w.mu.Unlock()
@@ -520,33 +421,30 @@ func (l *link) syncWSLCap(set machines.Settings) *agentv1.WslCapReport {
 	if sys.GOOS() != "windows" {
 		return nil
 	}
-	every := wslCapEvery
-	if !w.lastDone {
-		every = wslCapRetry
-	}
-	if !w.at.IsZero() && w.memPct == set.BudgetMemoryPct && w.cpuPct == set.BudgetCPUPct && time.Since(w.at) < every {
+	if !w.at.IsZero() && time.Since(w.at) < wslCapEvery {
 		return w.last
 	}
-	w.at, w.memPct, w.cpuPct = time.Now(), set.BudgetMemoryPct, set.BudgetCPUPct
+	w.at, w.last = time.Now(), nil
 	if e := DetectEngine(sys); !e.Usable || e.ContainerOS != "linux" {
-		w.last, w.lastDone = nil, true
 		return nil
 	}
-	if w.syncer == nil {
-		o := l.cfg.WSLCapOS
-		if o == nil {
-			o = NewWSLCapOS(sys, l.cfg.Gate.SlotsUsed)
-		}
-		w.syncer = NewWSLCap(o)
+	o := l.cfg.WSLCapOS
+	if o == nil {
+		o = NewWSLCapOS(sys, l.cfg.Gate.SlotsUsed)
 	}
-	st, ok := w.syncer.Sync(set.BudgetMemoryPct, set.BudgetCPUPct)
-	if !ok {
-		w.last, w.lastDone = nil, true
+	text, _, err := o.ReadConfig()
+	if err != nil {
+		l.cfg.Logger.Warn("the WSL cap could not be read", "err", err)
 		return nil
 	}
-	if st.State == WSLCapFailed {
-		l.cfg.Logger.Warn("the WSL cap could not be set", "detail", st.Detail)
+	mem, procs := appliedOf(text)
+	if mem <= 0 {
+		return nil
 	}
-	w.last, w.lastDone = st.Report(), st.State == WSLCapApplied
+	w.last = &agentv1.WslCapReport{
+		DesiredMemoryGib: int32(mem), DesiredProcessors: int32(procs), //nolint:gosec // small
+		AppliedMemoryGib: int32(mem), AppliedProcessors: int32(procs), //nolint:gosec // small
+		State: WSLCapApplied,
+	}
 	return w.last
 }

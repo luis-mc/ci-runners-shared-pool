@@ -3,6 +3,7 @@
 package images
 
 import (
+	"context"
 	"io/fs"
 	"os"
 	"os/exec"
@@ -161,6 +162,122 @@ func TestSupervisorStartsRunnersWithNoBackgroundGitMaintenance(t *testing.T) {
 	for _, want := range []string{"GIT_CONFIG_KEY_0=gc.auto", "GIT_CONFIG_VALUE_0=0", "GIT_CONFIG_KEY_1=maintenance.auto", "GIT_CONFIG_KEY_2=gc.autoDetach", "GIT_CONFIG_COUNT=3"} {
 		if !strings.Contains(env, want) {
 			t.Errorf("the runner env lacks %s", want)
+		}
+	}
+}
+
+// CRSP965: a `basename` in the tick never returned (a kernel soft lockup), and
+// the supervisor waited for it and managed no runner. hangingTools puts fakes
+// first on PATH that never end and ignore TERM.
+func hangingTools(t *testing.T, names ...string) string {
+	t.Helper()
+	dir := t.TempDir()
+	pids := filepath.Join(dir, "hung.pids")
+	fake := "#!/bin/sh\necho $$ >>'" + pids + "'\ntrap '' TERM HUP INT\nwhile :; do /bin/sleep 1; done\n"
+	for _, n := range names {
+		if err := os.WriteFile(filepath.Join(dir, n), []byte(fake), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Cleanup(func() {
+		b, _ := os.ReadFile(pids)
+		for _, f := range strings.Fields(string(b)) {
+			if p, err := strconv.Atoi(f); err == nil && p > 1 {
+				_ = syscall.Kill(p, syscall.SIGKILL)
+			}
+		}
+	})
+	return dir
+}
+
+// tickOnce runs one tick and fails the test when it does not end in time.
+func (s *sup) tickOnce(limit time.Duration, extra ...string) string {
+	s.t.Helper()
+	ctx, cancel := context.WithTimeout(s.t.Context(), limit)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "sh", script(s.t, "pool-supervisor.sh"))
+	cmd.Env = append(s.env(), extra...)
+	cmd.WaitDelay = 3 * time.Second
+	out, err := cmd.CombinedOutput()
+	if ctx.Err() != nil {
+		s.t.Fatalf("the tick did not end in %s:\n%s", limit, out)
+	}
+	if err != nil {
+		s.t.Fatalf("%v\n%s", err, out)
+	}
+	return string(out)
+}
+
+func TestSupervisorTickIsNotBlockedByAHungBasename(t *testing.T) {
+	t.Parallel()
+	s := newSup(t)
+	s.reap()
+	s.manifest("r1")
+	s.path = hangingTools(t, "basename", "dirname")
+	if out := s.tickOnce(15 * time.Second); !strings.Contains(out, "starting runner r1") {
+		t.Fatalf("the runner was not started: %s", out)
+	}
+	if !until(5*time.Second, func() bool { return exists(s.file("r1/started")) }) {
+		t.Fatal("the runner never ran")
+	}
+}
+
+// Every command the tick still runs has a bound: with all of them hung, the
+// tick ends, writes its beat and goes on to the next runner.
+func TestSupervisorTickEndsWhenItsCommandsHang(t *testing.T) {
+	t.Parallel()
+	s := newSup(t)
+	(&pool{t: t}).write(s.file("runners.d/r1.note"), "1\nold\n")
+	(&pool{t: t}).write(s.file("busy/r1"), "")
+	// what the fakes leave behind ends when the clean-up kills them, and may
+	// write a last file then: this folder is removed without failing on that
+	rn, err := os.MkdirTemp("", "crsp-hung-run")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(rn) })
+	s.rn = rn
+	s.reap()
+	// a first start has made its folders
+	if err = os.MkdirAll(filepath.Join(s.rn, "bounded"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	s.path = hangingTools(t, "date", "stat", "rm", "grep", "mkdir", "cksum", "getent")
+	out := s.tickOnce(60*time.Second, "CRSP_CMD_TIMEOUT=1", "CRSP_PROC_TIMEOUT=1")
+	if !strings.Contains(out, "starting runner r1") {
+		t.Fatalf("the runner was not started: %s", out)
+	}
+	if !exists(filepath.Join(s.rn, "supervisor.beat")) {
+		t.Error("the tick left no beat")
+	}
+	// the runner has written its marker: nothing writes during the clean-up
+	if !until(10*time.Second, func() bool { return exists(s.file("r1/started")) }) {
+		t.Error("the runner never ran")
+	}
+}
+
+func TestSupervisorWritesItsBeatEveryTick(t *testing.T) {
+	t.Parallel()
+	s := newSup(t)
+	s.reap()
+	from := time.Now().Unix()
+	s.tickOnce(20 * time.Second)
+	b, err := os.ReadFile(filepath.Join(s.rn, "supervisor.beat"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if at, err := strconv.ParseInt(strings.TrimSpace(string(b)), 10, 64); err != nil || at < from || at > time.Now().Unix() {
+		t.Fatalf("beat %q, started %d", b, from)
+	}
+}
+
+// The tick does its string work in the shell.
+func TestSupervisorRunsNoStringToolOfItsOwn(t *testing.T) {
+	t.Parallel()
+	for i, line := range strings.Split(string(mustRead(t, "pool-supervisor.sh")), "\n") {
+		l := strings.TrimSpace(line)
+		if !strings.HasPrefix(l, "#") && (strings.Contains(l, "basename ") || strings.Contains(l, "dirname ")) {
+			t.Errorf("line %d: %s", i+1, l)
 		}
 	}
 }
