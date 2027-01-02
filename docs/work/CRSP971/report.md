@@ -1,17 +1,17 @@
 # CRSP971 + CRSP972 report
 
-Status: done. Branch CRSP971-cache-service at f36df16d, draft PR #1207, branch gate PASS.
+Status: done. Branch CRSP971-cache-service at e540dfb2, draft PR #1207, branch gate PASS.
 
 ## Findings
 - Decisions D325-D330 named by the brief are not in decisions.json (main ends at D163). Work follows the brief and design.md (CRSP950-work-notes).
 
 ## Done
-- CRSP971: `crsp cache serve` in a `crsp-cache` container per machine; job token; network per pool; grant by pool address and repository; write only for own-branch jobs; caps, eviction, disk floor, lane cap; npm, pip, Cargo proxies.
+- CRSP971: `crsp cache serve` in a `crsp-cache` container per machine; job token; network per pool; grant by pool address and repository; write only for own-branch jobs; caps, eviction, disk floor, lane cap; npm, pip, Cargo proxies; SHA-256 pinned tool downloads (CRSP_TOOL_URL).
 - CRSP972: actions/cache served locally on the pinned runner (SHA-256 of Runner.Worker.dll); job's runner copy patched; other results calls go to GitHub; real @actions/cache test (1 KiB, 140 MiB).
-- Specs: caches R5.222-R5.229, runners note, change notes.
+- Specs: caches R5.222-R5.230, runners note, change notes.
 
-## Left out (against the brief)
-- Tool cache endpoint (SHA-pinned download): not built, nothing would call it. The existing shared tool cache mount is unchanged apart from the lane cap.
+## Left out
+- `crsp tool` command (R5.23); a workflow calls CRSP_TOOL_URL itself. The shared tool cache mount is unchanged apart from the lane cap.
 
 ## Choices to check
 - Agent signs job tokens; controller only confirms the write right.
