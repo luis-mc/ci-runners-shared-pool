@@ -11001,3 +11001,16 @@ Words of the pane *Start time* on the Overview of a machine that starts Windows 
 | Table title | Latest starts |
 | Table columns | Started; Job; Repository; Disk; Create; Network; Boot; Runner; Total |
 | Runner kind of a Hyper-V runner | Ephemeral VM |
+
+## Work area words, CRSP966 to CRSP968
+
+The words for the disk of Linux container jobs (runners R5.63, R5.83). A job that waits shows its reason; the code before the colon names it. `{repo}` is owner/repository, `{machine}` the machine name, `{n}` whole GB.
+
+| Where | Words |
+|---|---|
+| Wait reason, home_full | home_full: The work area of {repo} holds {n} GB; the limit is 10 GB. It is emptied when its running jobs end. |
+| Wait reason, disk_low, disk already under the floor | disk_low: the disk has {n} GB free; a job needs at least 10 GB for its work folder, so it waits |
+| Wait reason, disk_low, running jobs may still use the room | disk_low: the disk has {n} GB free and running jobs may still use {n} GB of it; a job needs 10 GB, so it waits |
+| Wait reason, disk_unknown | disk_unknown: the free disk of {machine} cannot be read, so the job waits |
+| Job log and usage, a job crsp stopped | stopped by crsp: the disk of {machine} was almost full |
+
