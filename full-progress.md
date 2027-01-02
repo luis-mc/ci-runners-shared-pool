@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 11:49 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**CI Runners Shared Pool** · last update 02 Jan 2027, 11:50 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**5**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**19**</sub> | <sub>**52**</sub> |
+| <sub>**5**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**18**</sub> | <sub>**52**</sub> |
 
 ![Needs you](https://img.shields.io/badge/5%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS144` comics-organizer: secret scan step times out after 2 min on Windows; `OPS152` NUC host: find why it resets (power, heat, firmware); `OPS153` Docker volumes: confirm what fills the disk and clear
 
@@ -30,12 +30,24 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~12:25**</sub> | <sub>own run (not opened yet)</sub> | <sub>CI ~30 min after PR opens</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~12:25**</sub> | <sub>[PR #1195](https://github.com/luis-mc/ci-runners-shared-pool/pull/1195)</sub> | <sub>CI ~30 min after PR opens</sub> |
+
+**RELEASE-203 CI as of 11:50 UTC** · CI 3 workflows: 1 failed, 2 running
+
+| CI workflow | State | Started | Time | Run |
+|:--|:--|:-:|--:|:-:|
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>11:49 UTC</sub> | <sub>elapsed 2s</sub> | <sub>[CI run 53293241962 · pull request on CRSP939-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53293241962 "CI run 53293241962 · pull request on CRSP939-integration")</sub> |
+| <sub>dev-standards</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>11:49 UTC</sub> | <sub>in 22s</sub> | <sub>[dev-standards run 53293241873 · pull request on CRSP939-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53293241873 "dev-standards run 53293241873 · pull request on CRSP939-integration")</sub> |
+| <sub>Package</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>11:49 UTC</sub> | <sub>elapsed 2s</sub> | <sub>[Package run 53293241859 · pull request on CRSP939-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53293241859 "Package run 53293241859 · pull request on CRSP939-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Ci</sub> | <sub>11:45</sub> | <sub>12:15</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>12:15</sub> | <sub>12:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`CRSP939`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Fix flaky update test: TempDir cleanup not empty</sub> | <sub>02 Jan ~12:20</sub> | <sub>CI 3 workflows: 1 failed, 1 running, 1 queued</sub> |
 
 </details>
 
@@ -56,7 +68,7 @@ gantt
 
 </details>
 
-## To do (19)
+## To do (18)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -72,7 +84,6 @@ gantt
 | <sub>`CRSP904`</sub> | <sub>Windows VMs: roll-out (Help, guide, site, defaults)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP916`</sub> | <sub>Main goes red on docs freshness after each release</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP929`</sub> | <sub>Port S3 cache switch in AWS setup (CRSP906 prototype)</sub> | <sub>02 Jan ~15:00</sub> | <sub>cloud agent after notes branch push, ~2 h</sub> |
-| <sub>`CRSP939`</sub> | <sub>Fix flaky update test: TempDir cleanup not empty</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP941`</sub> | <sub>Runner home: empty after each job, bounded size</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP942`</sub> | <sub>Registry: wire the image push from builds</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP943`</sub> | <sub>Activity: say the machine restarted, ignore small memory change</sub> | <sub>—</sub> | <sub>—</sub> |
