@@ -1,11 +1,11 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 01:14 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
+**CI Runners Shared Pool** · last update 02 Jan 2027, 01:34 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**3**</sub> | <sub>**3**</sub> | <sub>**5**</sub> | <sub>**12**</sub> | <sub>**48**</sub> |
+| <sub>**4**</sub> | <sub>**2**</sub> | <sub>**5**</sub> | <sub>**12**</sub> | <sub>**48**</sub> |
 
-![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS144` comics-organizer: secret scan step times out after 2 min on Windows
+![Needs you](https://img.shields.io/badge/4%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `CRSP927` RELEASE-198: console ports of LOOK510/511/512 and CRSP863; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS144` comics-organizer: secret scan step times out after 2 min on Windows
 
 ## Releases in flight (2)
 
@@ -21,7 +21,7 @@ gantt
   R198 agents :done, r198p0, 2027-01-01T19:50, 2027-01-01T23:59
   R198 join :done, r198p1, 2027-01-01T23:59, 2027-01-02T00:30
   R198 ci :done, r198p2, 2027-01-02T00:30, 2027-01-02T01:10
-  R198 merge :active, r198p3, 2027-01-02T01:10, 2027-01-02T01:20
+  R198 merge :done, r198p3, 2027-01-02T01:10, 2027-01-02T01:20
   R198 Live :milestone, r198m, 2027-01-02T01:20, 0m
   section RELEASE-199
   R199 agents :active, r199p0, 2027-01-02T01:00, 2027-01-02T02:30
@@ -38,15 +38,16 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~01:20**</sub> | <sub>own run (not opened yet)</sub> | <sub>agent ~1 h more, join 30 min, CI 40 min</sub> |
+| <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>**02 Jan ~01:20**</sub> | <sub>own run (not opened yet)</sub> | <sub>agent ~1 h more, join 30 min, CI 40 min</sub> |
 
-**RELEASE-198 CI as of 01:14 UTC** · CI 5 workflows: 5 passed
+**RELEASE-198 CI as of 01:34 UTC** · CI 6 workflows: 6 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
 | <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>00:29 UTC</sub> | <sub>in 16m 36s</sub> | <sub>[CI run 53223143288 · pull request on CRSP927-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53223143288 "CI run 53223143288 · pull request on CRSP927-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>00:29 UTC</sub> | <sub>in 44s</sub> | <sub>[dev-standards run 53223143164 · pull request on CRSP927-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53223143164 "dev-standards run 53223143164 · pull request on CRSP927-integration")</sub> |
 | <sub>Installer</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>00:29 UTC</sub> | <sub>in 9m 01s</sub> | <sub>[Installer run 53223143297 · pull request on CRSP927-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53223143297 "Installer run 53223143297 · pull request on CRSP927-integration")</sub> |
+| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>01:16 UTC</sub> | <sub>in 19s</sub> | <sub>[Train cleanup run 53228259342 · pull request on CRSP927-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53228259342 "Train cleanup run 53228259342 · pull request on CRSP927-integration")</sub> |
 | <sub>Tray smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>00:29 UTC</sub> | <sub>in 3m 56s</sub> | <sub>[Tray smoke run 53223143082 · pull request on CRSP927-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53223143082 "Tray smoke run 53223143082 · pull request on CRSP927-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>00:29 UTC</sub> | <sub>in 1m 08s</sub> | <sub>[website run 53223143163 · pull request on CRSP927-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53223143163 "website run 53223143163 · pull request on CRSP927-integration")</sub> |
 
@@ -55,7 +56,7 @@ gantt
 | <sub>Agents</sub> | <sub>19:50</sub> | <sub>23:59</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>23:59</sub> | <sub>00:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>00:30</sub> | <sub>01:10</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>01:10</sub> | <sub>01:20</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>01:10</sub> | <sub>01:20</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
