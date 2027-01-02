@@ -18,11 +18,9 @@ import (
 	"strconv"
 	"strings"
 	"time"
-)
 
-// DefaultResultsURL is where GitHub serves artifacts and its own cache. Calls
-// that are not cache calls go on there unchanged (caches R5.6).
-const DefaultResultsURL = "https://results-receiver.actions.githubusercontent.com"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/addresses"
+)
 
 // WriteDenied starts the message of a refused save. The actions/cache client
 // reads it, warns and lets the job go on (caches section 7.1).
@@ -45,7 +43,7 @@ type JobService struct {
 	// Packages is the package proxy; nil serves none.
 	Packages *Proxy
 	// Upstream takes the calls that are not cache calls; empty means
-	// DefaultResultsURL.
+	// addresses.ActionsResultsURL.
 	Upstream string
 	Now      func() time.Time
 }
@@ -78,7 +76,7 @@ func remoteIP(r *http.Request) string {
 
 // Handler is the one HTTP handler of the service.
 func (j *JobService) Handler() http.Handler {
-	up, err := url.Parse(or(j.Upstream, DefaultResultsURL))
+	up, err := url.Parse(or(j.Upstream, addresses.ActionsResultsURL))
 	if err != nil {
 		up = &url.URL{Scheme: "https", Host: "results-receiver.actions.githubusercontent.com"}
 	}

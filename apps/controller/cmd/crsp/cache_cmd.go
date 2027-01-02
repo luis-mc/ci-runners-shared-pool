@@ -6,7 +6,9 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
+	"net/url"
 	"path/filepath"
 	"strconv"
 	"time"
@@ -57,7 +59,7 @@ func runCacheCmd(ctx context.Context, args []string, stderr io.Writer) int {
 	}
 	var err error
 	if args[0] == "ping" {
-		err = pingCache(ctx, "http://127.0.0.1:"+strconv.Itoa(container.CachePort))
+		err = pingCache(ctx, (&url.URL{Scheme: "http", Host: net.JoinHostPort("127.0.0.1", strconv.Itoa(container.CachePort))}).String())
 	} else {
 		err = serveCache(ctx, *data, *listen, int64(*capGiB)<<30)
 	}
