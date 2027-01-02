@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 15:37 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**CI Runners Shared Pool** · last update 02 Jan 2027, 15:40 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**4**</sub> | <sub>**23**</sub> | <sub>**3**</sub> | <sub>**22**</sub> | <sub>**45**</sub> |
+| <sub>**4**</sub> | <sub>**28**</sub> | <sub>**3**</sub> | <sub>**17**</sub> | <sub>**45**</sub> |
 
 ![Needs you](https://img.shields.io/badge/4%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS144` comics-organizer: secret scan step times out after 2 min on Windows; `OPS152` NUC host: find why it resets (power, heat, firmware); `OPS153` Docker volumes: confirm what fills the disk and clear
 
@@ -86,7 +86,7 @@ gantt
 | <sub>`CRSP972`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Cache service: actions/cache on the local service, earlier (owner)</sub> | <sub>02 Jan ~18:30</sub> | <sub>—</sub> |
 | <sub>`CRSP973`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Images: remove old base and daemon images, cap the build cache</sub> | <sub>02 Jan ~18:30</sub> | <sub>—</sub> |
 | <sub>`CRSP974`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>WSL: 7-day peak and the new memory cap formula</sub> | <sub>02 Jan ~18:30</sub> | <sub>CI 2 workflows: 2 passed</sub> |
-| <sub>`CRSP975`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>WSL: stop writing .wslconfig by itself (12a, now)</sub> | <sub>02 Jan ~16:30</sub> | <sub>CI 2 workflows: 2 passed</sub> |
+| <sub>`CRSP975`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>WSL: stop writing .wslconfig by itself (12a, now)</sub> | <sub>02 Jan ~16:30</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`CRSP976`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>WSL: ask in the console before changing .wslconfig (12b)</sub> | <sub>02 Jan ~18:30</sub> | <sub>—</sub> |
 | <sub>`CRSP977`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Pools: remove an idle pool after 30 min, count all tmpfs, default limit</sub> | <sub>02 Jan ~18:30</sub> | <sub>—</sub> |
 | <sub>`CRSP978`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Memory: warn at 80 percent host memory, hold new jobs at 90 percent</sub> | <sub>02 Jan ~18:30</sub> | <sub>—</sub> |
@@ -110,7 +110,7 @@ gantt
 
 </details>
 
-## Running outside a release (1)
+## Running outside a release (6)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -118,10 +118,15 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`CRSP929`</sub> | <sub>Port S3 cache switch in AWS setup (CRSP906 prototype)</sub> | <sub>02 Jan ~16:55</sub> | <sub>cloud agent starts 14:52, ~2 h</sub> |
+| <sub>`CRSP956`</sub> | <sub>Checks page: permission banner below the result, one line (UX prototype first)</sub> | <sub>02 Jan ~18:00</sub> | <sub>cloud prototype agent ~2 h</sub> |
+| <sub>`CRSP957`</sub> | <sub>Runs on identity: GitHub-hosted runs not shown as crsp (UX prototype first)</sub> | <sub>02 Jan ~18:00</sub> | <sub>cloud prototype agent ~2 h</sub> |
+| <sub>`CRSP958`</sub> | <sub>Run and job detail: author, attempt, re-run, failure excerpt, queue reason</sub> | <sub>02 Jan ~18:00</sub> | <sub>cloud prototype agent ~2 h</sub> |
+| <sub>`CRSP959`</sub> | <sub>Consistency: titles, counts, button hierarchy, clocks across run pages</sub> | <sub>02 Jan ~18:00</sub> | <sub>cloud prototype agent ~2 h</sub> |
+| <sub>`CRSP960`</sub> | <sub>Speed: run, job and checks pages load under 1 s (cache and prefetch)</sub> | <sub>02 Jan ~18:00</sub> | <sub>cloud prototype agent ~2 h</sub> |
 
 </details>
 
-## To do (19)
+## To do (14)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -137,11 +142,6 @@ gantt
 | <sub>`CRSP904`</sub> | <sub>Windows VMs: roll-out (Help, guide, site, defaults)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP916`</sub> | <sub>Main goes red on docs freshness after each release</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP944`</sub> | <sub>Machine page: Docker split, VM fact, last boot</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`CRSP956`</sub> | <sub>Checks page: permission banner below the result, one line (UX prototype first)</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`CRSP957`</sub> | <sub>Runs on identity: GitHub-hosted runs not shown as crsp (UX prototype first)</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`CRSP958`</sub> | <sub>Run and job detail: author, attempt, re-run, failure excerpt, queue reason</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`CRSP959`</sub> | <sub>Consistency: titles, counts, button hierarchy, clocks across run pages</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`CRSP960`</sub> | <sub>Speed: run, job and checks pages load under 1 s (cache and prefetch)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP961`</sub> | <sub>Checks: as a tab on the Run page, latest run per workflow, PR headline</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP962`</sub> | <sub>GitHub App permissions: ask once, fill What happened from the jobs API</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP964`</sub> | <sub>New project needing a database in CI works with no setup (UX prototype first)</sub> | <sub>—</sub> | <sub>—</sub> |
